@@ -99,5 +99,5 @@ export function setup(
     logger,
     warnings,
   };
-  return { run, logger, warnings, activator };
+  return { run, logger, warnings, activator, fs };
 }
