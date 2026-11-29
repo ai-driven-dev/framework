@@ -88,12 +88,15 @@ export async function proveAddedSource(
   const reading = await run.hosts.sources?.read(run.projectRoot);
   const current = reading?.entries?.get(hostName);
   const expected = await resolvedOrSelf(run.fs, builtDir);
+  const isExpected = async (path: string) => (await resolvedOrSelf(run.fs, path)) === expected;
   const sourceMatches =
-    current?.source === expected &&
+    current !== undefined &&
+    current !== null &&
+    (await isExpected(current.source)) &&
     (current.kind === "registry" ||
       (current.kind === "effective-list" &&
         current.sourceType === "local" &&
-        current.root === expected));
+        (await isExpected(current.root))));
   if (sourceMatches) return current;
   warnRegistration(
     run,
