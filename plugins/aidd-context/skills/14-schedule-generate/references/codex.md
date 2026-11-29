@@ -1,3 +1,5 @@
 # Codex
 
-In the desktop app, give the task its prompt, skills, cadence, timezone and project. Choose a fresh chat or the current chat. For project files, select the local directory or a Git worktree and keep the machine on and app running. Inspect the saved task in Scheduled. [Scheduled tasks](https://learn.chatgpt.com/docs/automations?surface=app)
+| Surface | Create | Constraints | Inspect | Source |
+| --- | --- | --- | --- | --- |
+| Desktop app | the task's prompt, skills, cadence, timezone and project, in a fresh chat or the current chat | for project files, select the local directory or a Git worktree; the machine stays on and the app running | Scheduled | [Scheduled tasks](https://learn.chatgpt.com/docs/automations?surface=app) |

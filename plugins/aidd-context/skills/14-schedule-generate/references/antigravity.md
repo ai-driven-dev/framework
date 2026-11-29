@@ -1,4 +1,6 @@
 # Google Antigravity
 
-- Current conversation (CLI or app). `/schedule` accepts a delay or five-field cron and a prompt. Inspect the timer in the CLI's `/tasks` panel or the app conversation. [Session schedules](https://antigravity.google/docs/commands/schedule/)
-- Persistent app task. Give `/automation` the prompt, cadence and timezone. The task starts paused. Review its permissions and state in Automations. [Background automations](https://antigravity.google/docs/commands/automation/)
+| Surface | Create | Constraints | Inspect | Source |
+| --- | --- | --- | --- | --- |
+| Current conversation, CLI or app | `/schedule` with a delay or five-field cron and a prompt | lives in the conversation | the CLI's `/tasks` panel or the app conversation | [Session schedules](https://antigravity.google/docs/commands/schedule/) |
+| Persistent app task | `/automation` with the prompt, cadence and timezone | starts paused; review its permissions | Automations | [Background automations](https://antigravity.google/docs/commands/automation/) |

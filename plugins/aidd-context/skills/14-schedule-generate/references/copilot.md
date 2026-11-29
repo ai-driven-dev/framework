@@ -1,5 +1,7 @@
 # GitHub Copilot
 
-- Interactive CLI. `/every INTERVAL PROMPT` repeats and `/after DELAY PROMPT` runs once. The creating session must stay open. Open either command without arguments to inspect entries. [CLI schedules](https://docs.github.com/en/copilot/how-tos/copilot-cli/automate-copilot-cli/schedule-prompts)
-- Cloud. In an eligible private or internal repository, open Agents → Automations. Choose the schedule, prompt and tools. [Cloud automations](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/cloud-agent/create-automations)
-- VS Code. Use `/automate` in the Agents window. Local schedules require an awake machine and an available agent. Custom cron requires a local Agent Host. [VS Code automations](https://code.visualstudio.com/docs/agents/run/automations)
+| Surface | Create | Constraints | Inspect | Source |
+| --- | --- | --- | --- | --- |
+| Interactive CLI | `/every INTERVAL PROMPT` repeats, `/after DELAY PROMPT` runs once | the creating session stays open | either command without arguments | [CLI schedules](https://docs.github.com/en/copilot/how-tos/copilot-cli/automate-copilot-cli/schedule-prompts) |
+| Cloud | Agents → Automations, with the schedule, prompt and tools | an eligible private or internal repository | Agents → Automations | [Cloud automations](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/cloud-agent/create-automations) |
+| VS Code | `/automate` in the Agents window | local schedules need an awake machine and an available agent; custom cron needs a local Agent Host | the Agents window | [VS Code automations](https://code.visualstudio.com/docs/agents/run/automations) |
