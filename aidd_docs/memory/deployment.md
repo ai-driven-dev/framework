@@ -39,7 +39,7 @@ Branch model: `vcs.md`. Cadence and safety rules: [`RELEASE.md`](../../RELEASE.m
 - The release PR merges with `--merge --admin`, the only method `.github/rulesets/main.json` allows.
 - So `main` never holds merged but unversioned code.
 - Tags: umbrella, `cli-v<semver>`, `<plugin>-v<semver>`.
-- `scripts/credit-release-authors.cjs` appends each author as `(@login)`, until release-please credits authors itself.
+- `scripts/credit-release-authors.cjs` appends each line's author, human co-authors and the authors of the pull requests its own one supersedes, as `(@login, ...)`.
 - The umbrella stays a draft until every asset is attached; n8n listens for its publication.
 - After publication, each marketplace job reads its own release ZIP and publishes its own tool branch and immutable version tag in the distribution repository. A failed job leaves the release and the other marketplace jobs independent. n8n announces the release on its publication, before the catalogs move. The job pushes the immutable version tag, verifies that tag with the tool's real client, and only then advances the stable branch, so a failed tool keeps serving its previous release on its stable branch.
 - Publication runs only while `AIDD_PUBLISH_MARKETPLACES` is `true` on `framework`, and needs `marketplaces` in the `aidd-bot` GitHub App installation with Contents write access. `docs/INSTALL.md` switches Copilot and Codex to `aidd-marketplace` in the same change that flips it.

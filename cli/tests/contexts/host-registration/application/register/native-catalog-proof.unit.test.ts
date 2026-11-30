@@ -75,6 +75,17 @@ describe("proving the source the host added", () => {
     expect(warnings).toEqual([]);
   });
 
+  it("returns the source the host follows through another spelling of the built directory", async () => {
+    const linked = { kind: "registry" as const, source: "/link/aidd" };
+    const { run, fs, warnings } = setup({
+      sources: new Map([["aidd", linked]]),
+      files: { [`${DIR}/catalog.json`]: "{}" },
+    });
+    fs.setSymlink("/link", "/built");
+    expect(await proveAddedSource(run, "aidd", DIR)).toEqual(linked);
+    expect(warnings).toEqual([]);
+  });
+
   it("warns and returns nothing when the host follows another directory", async () => {
     const { run, warnings } = setup({
       sources: new Map([["aidd", { kind: "registry" as const, source: "/elsewhere" }]]),

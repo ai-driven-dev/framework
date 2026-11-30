@@ -16,14 +16,15 @@ import type {
 import type { FlatArtifactLayout } from "../../../../../shared/domain/materialization/flat-paths.js";
 import type { PluginPresence } from "../../../../../shared/domain/materialization/plugin-presence.js";
 import { rewritePluginRootInJson } from "../../../../../shared/domain/materialization/plugin-root-path-rewrite.js";
+import { toolWarning } from "../../../../../shared/domain/plugin/plugin-translation-skip.js";
 import { portableAgentFrontmatter } from "../../formats/agents/portable-agent.js";
 import { AGENTS_FILE, agentsIndexFiles } from "../../formats/agents-rules-index.js";
-import type { HooksRouting } from "../../formats/hooks/descriptor.js";
+import type { HookEventMap, HooksRouting } from "../../formats/hooks/descriptor.js";
 import { pluginTreeHooksArtifact } from "../../formats/hooks/routes.js";
 import { hostToolNames } from "../../formats/host-tool-names.js";
 import { shapeEntries } from "../../hooks/hooks-entry-shape.js";
 import { routeEvents } from "../../hooks/hooks-route.js";
-import { toolWarning, unmappedEventWarning } from "../../hooks/hooks-warnings.js";
+import { unmappedEventWarning } from "../../hooks/hooks-warnings.js";
 import { matcherGroupsByEvent } from "../../hooks/plugin-hooks-shape.js";
 import { identityFields } from "../../marketplace-catalog.js";
 
@@ -110,12 +111,16 @@ export function buildKimiFlatContract(spec: KimiFlatSpec): ToolBuildContract {
 /** Where Kimi reads a plugin's manifest: https://www.kimi.com/code/docs/en/kimi-code-cli/customization/plugins.html */
 const PLUGIN_MANIFEST_RELATIVE = ".kimi-plugin/plugin.json";
 
+const CATALOG_VERSION = "2";
+
 /** Kimi's hooks, with the native event each canonical event fires on. */
-export type KimiHooks = HooksRouting & { readonly eventMap: Readonly<Record<string, string>> };
+export type KimiHooks = HooksRouting & { readonly eventMap: HookEventMap };
 
 export interface KimiPluginSpec {
   readonly agentTools: KimiAgentTools;
   readonly hooks: KimiHooks;
+  /** A catalog is any JSON path or URL a user names: https://www.kimi.com/code/docs/en/kimi-code-cli/customization/plugins.html */
+  readonly marketplaceRelative: string;
 }
 
 /** A hook as Kimi's manifest lists it: `event`, `matcher`, `command` and `timeout`
@@ -166,7 +171,11 @@ function kimiPluginManifest(hooks: KimiHooks) {
 /** The tree `aidd translate --to kimi --as marketplace` builds and the user-scope install hands
  * to Kimi's own plugin server: skills and agents under the plugin, the servers and hooks in the
  * manifest. */
-export function buildKimiPluginContract({ agentTools, hooks }: KimiPluginSpec): ToolBuildContract {
+export function buildKimiPluginContract({
+  agentTools,
+  hooks,
+  marketplaceRelative,
+}: KimiPluginSpec): ToolBuildContract {
   return {
     manifestFileRelative: PLUGIN_MANIFEST_RELATIVE,
     synthesizeManifest: kimiPluginManifest(hooks),
@@ -186,7 +195,15 @@ export function buildKimiPluginContract({ agentTools, hooks }: KimiPluginSpec): 
       mcp: { supported: false, reason: "Kimi reads a plugin's servers from its manifest" },
       hooks: pluginTreeHooksArtifact(hooks),
     },
-    buildMarketplaceCatalog: null,
-    buildMarketplaceEntry: null,
+    buildMarketplaceCatalog: async (_source, plugins) => ({
+      catalog: { version: CATALOG_VERSION, plugins },
+      schemaName: null,
+      destRelPath: marketplaceRelative,
+    }),
+    buildMarketplaceEntry: async ({ name }) => ({
+      id: name,
+      displayName: name,
+      source: `../plugins/${name}`,
+    }),
   };
 }
