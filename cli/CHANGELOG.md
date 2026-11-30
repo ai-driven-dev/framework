@@ -1,5 +1,90 @@
 # Changelog
 
+## [5.9.0](https://github.com/ai-driven-dev/framework/compare/cli-v5.7.0...cli-v5.9.0) (2026-11-30)
+
+
+### Features
+
+* **aidd-context:** judge Kiro agents and skills at turn end ([#1369](https://github.com/ai-driven-dev/framework/issues/1369)) ([317bf6c](https://github.com/ai-driven-dev/framework/commit/317bf6c030a85287fe163e74268ddc42f7e3cf0b)), closes [#1364](https://github.com/ai-driven-dev/framework/issues/1364)
+* **aidd-context:** write for kiro and kimi and detect kilo, kiro and kimi in the generators ([#1371](https://github.com/ai-driven-dev/framework/issues/1371)) ([ac73e9e](https://github.com/ai-driven-dev/framework/commit/ac73e9e87341dfc50ef1205a61c3fdac8b79bb9f))
+* **cli:** build opencode commands in flat builds ([#1390](https://github.com/ai-driven-dev/framework/issues/1390)) ([be27be8](https://github.com/ai-driven-dev/framework/commit/be27be8b1d77537d9d0be75022f2d8bd84bbf682))
+* **cli:** build opencode rules in flat builds ([#1377](https://github.com/ai-driven-dev/framework/issues/1377)) ([60934f0](https://github.com/ai-driven-dev/framework/commit/60934f0aa357e8fa6c39cb8c34feec7b13d0fd58))
+* **cli:** carry a session-start context to the model on Antigravity ([#1353](https://github.com/ai-driven-dev/framework/issues/1353)) ([e2d1eb8](https://github.com/ai-driven-dev/framework/commit/e2d1eb8fe0d0af97afcba7d378e9739cf7d6cc20))
+* **cli:** deliver aidd plugins to antigravity as project plugins ([#1386](https://github.com/ai-driven-dev/framework/issues/1386)) ([5c10ad1](https://github.com/ai-driven-dev/framework/commit/5c10ad14799b7150671ff84e8586f92de389e3ea))
+* **cli:** deliver aidd plugins to kimi through its local plugin server ([#1388](https://github.com/ai-driven-dev/framework/issues/1388)) ([be0325c](https://github.com/ai-driven-dev/framework/commit/be0325c1fe1bff6854266e5170f9342f7fcbf572))
+* **cli:** deliver kiro post tool use and stop hooks ([#1363](https://github.com/ai-driven-dev/framework/issues/1363)) ([1e86dff](https://github.com/ai-driven-dev/framework/commit/1e86dffb2038adc2c3b759aaeb363fb39570a104))
+* **cli:** deliver Kiro's prompt and subagent-stop hooks ([03e4afa](https://github.com/ai-driven-dev/framework/commit/03e4afa36c5ef9d638602d11646085c4d54bdbff))
+* **cli:** deliver plugin MCP servers to kiro's settings file ([#1374](https://github.com/ai-driven-dev/framework/issues/1374)) ([6a7b8d3](https://github.com/ai-driven-dev/framework/commit/6a7b8d395674eb28dac7d3e0fe00ef08d058745a))
+* **cli:** deliver plugin rules to antigravity and kiro builds ([#1381](https://github.com/ai-driven-dev/framework/issues/1381)) ([e11883f](https://github.com/ai-driven-dev/framework/commit/e11883fda974c364ac32d92c888306b31e79e107))
+* **cli:** deliver session start and prompt hooks to kimi plugins ([#1404](https://github.com/ai-driven-dev/framework/issues/1404)) ([994af93](https://github.com/ai-driven-dev/framework/commit/994af9340281edf745524ba2d31e51039710eb11))
+* **cli:** let a plugin hook refuse a file write on every host ([#1370](https://github.com/ai-driven-dev/framework/issues/1370)) ([5e6fd25](https://github.com/ai-driven-dev/framework/commit/5e6fd2589e3cb2ef8f4768b215cf60a1d7987839))
+* **cli:** list plugin rules in AGENTS.md for codex and kimi ([#1389](https://github.com/ai-driven-dev/framework/issues/1389)) ([61aa77c](https://github.com/ai-driven-dev/framework/commit/61aa77cfc02b2290c803ba1b874df178be500a74))
+* **cli:** relay a level two hook answer on antigravity through one release per install ([#1411](https://github.com/ai-driven-dev/framework/issues/1411)) ([9ede14b](https://github.com/ai-driven-dev/framework/commit/9ede14bfc6a7f856bcbc49bf48a03926da7c6190))
+* **cli:** relay agy PostToolUse under its own tool names ([#1355](https://github.com/ai-driven-dev/framework/issues/1355)) ([7cd868f](https://github.com/ai-driven-dev/framework/commit/7cd868fe7c7b7451e57dff0f1fa06eddffbdb1b4))
+* **cli:** relay every hook event through one opencode and kilo bridge, v1 and v2 ([#1378](https://github.com/ai-driven-dev/framework/issues/1378)) ([686af85](https://github.com/ai-driven-dev/framework/commit/686af8524263aeeaeebe396370e7bf3e25343b0f))
+* **cli:** relay prompt submit and subagent stop to kiro ([#1382](https://github.com/ai-driven-dev/framework/issues/1382)) ([03e4afa](https://github.com/ai-driven-dev/framework/commit/03e4afa36c5ef9d638602d11646085c4d54bdbff))
+* **cli:** run the built agents on a provider's models with translate --provider ([#1385](https://github.com/ai-driven-dev/framework/issues/1385)) ([85b7b0b](https://github.com/ai-driven-dev/framework/commit/85b7b0b2e5599bb5c60b9da6bc18f94a7883488a))
+* **cli:** run the main session and the agents on a chosen provider's models ([#1119](https://github.com/ai-driven-dev/framework/issues/1119)) ([a27436e](https://github.com/ai-driven-dev/framework/commit/a27436e06dde4abdb5f8e9714670a115841c9e2f))
+* **cli:** show the person a hook message on copilot as a progress line ([#1407](https://github.com/ai-driven-dev/framework/issues/1407)) ([6f7584c](https://github.com/ai-driven-dev/framework/commit/6f7584cfbcbfef031a69e41bc3b25c772cdc8fab))
+* **framework:** check written artifacts at turn end in plugins ([#1149](https://github.com/ai-driven-dev/framework/issues/1149)) ([2a3a53c](https://github.com/ai-driven-dev/framework/commit/2a3a53ce801c3f96d8da8e9de75247d8e4f1c4d1))
+
+
+### Bug Fixes
+
+* **aidd-context:** judge agents on every markdown host, keep challenge reports where the hook looks ([#1360](https://github.com/ai-driven-dev/framework/issues/1360)) ([90bfa3b](https://github.com/ai-driven-dev/framework/commit/90bfa3b63a448e7da2442d70f3d711b21d937992))
+* **cli:** build the expected kimi plugin paths the way the code joins them ([#1391](https://github.com/ai-driven-dev/framework/issues/1391)) ([22c657a](https://github.com/ai-driven-dev/framework/commit/22c657a690adafbb1a494dda035471ce025f33e5))
+* **cli:** compare opencode placed files in the manifest's posix spelling on windows ([#1431](https://github.com/ai-driven-dev/framework/issues/1431)) ([723f3c0](https://github.com/ai-driven-dev/framework/commit/723f3c0f0bc97a879a108a3f26a1a6d286a9a927))
+* **cli:** drop the comments that cited a removed reference ([#1257](https://github.com/ai-driven-dev/framework/issues/1257)) ([28cdb8c](https://github.com/ai-driven-dev/framework/commit/28cdb8c08d1f54ff6f186a62117fab71c758300e))
+* **cli:** emit a flat kilo build's rules through one placement owner ([#1367](https://github.com/ai-driven-dev/framework/issues/1367)) ([f9f3e77](https://github.com/ai-driven-dev/framework/commit/f9f3e7774d670238536bcb34c02369afd6b419fa))
+* **cli:** end the turn when a kiro hook script crashes ([#1373](https://github.com/ai-driven-dev/framework/issues/1373)) ([6d32521](https://github.com/ai-driven-dev/framework/commit/6d3252196183be4b42d946c3eeb7827d04cb0c4a))
+* **cli:** keep an upgraded project's files and cursor hooks tracked when updating from 5.8.0 ([#1427](https://github.com/ai-driven-dev/framework/issues/1427)) ([540b76c](https://github.com/ai-driven-dev/framework/commit/540b76c440f0bed3832ab8b34b3db8419bdcfc67))
+* **cli:** keep the host plugins in step with the cli across an upgrade, and see edited hooks in doctor ([#1440](https://github.com/ai-driven-dev/framework/issues/1440)) ([4ba3f63](https://github.com/ai-driven-dev/framework/commit/4ba3f63351a8fb813b2403472e698c9e2cdc47ba))
+* **cli:** keep the stop follow-up in kilo run ([#1402](https://github.com/ai-driven-dev/framework/issues/1402)) ([9e7e919](https://github.com/ai-driven-dev/framework/commit/9e7e9199306f9b100afa764f12da38e719fa7deb))
+* **cli:** leave an upgraded install clean, idempotent and in sync, and a refused setup unwritten ([#1428](https://github.com/ai-driven-dev/framework/issues/1428)) ([4d76c3a](https://github.com/ai-driven-dev/framework/commit/4d76c3a9b6e59b262a808eb082d8c86124b8d30c))
+* **cli:** make the generated support table say what a user gets ([#1380](https://github.com/ai-driven-dev/framework/issues/1380)) ([da46836](https://github.com/ai-driven-dev/framework/commit/da468367cec2e9667769e6077eaf5e7b2a01bdd7))
+* **cli:** prove the added host source whatever spelling the host reports it under ([#1442](https://github.com/ai-driven-dev/framework/issues/1442)) ([b94a5d0](https://github.com/ai-driven-dev/framework/commit/b94a5d0b12f14fd10bd097a5eb0b523a7a68c4ac))
+* **cli:** run cursor's stop hooks on the sessionEnd a headless run ends on ([#1429](https://github.com/ai-driven-dev/framework/issues/1429)) ([cc69f66](https://github.com/ai-driven-dev/framework/commit/cc69f662e3d39c81c410acbbfa3d655ed3456f1f))
+* **cli:** warn on setup of a hook event antigravity never fires ([#1437](https://github.com/ai-driven-dev/framework/issues/1437)) ([700caeb](https://github.com/ai-driven-dev/framework/commit/700caeb022d92fa4686ab24b8c05103d327b0c28))
+* **framework:** reload global plugins with the agents' models configured ([#1366](https://github.com/ai-driven-dev/framework/issues/1366)) ([66843f9](https://github.com/ai-driven-dev/framework/commit/66843f9ad674b092092f76296aebade2acce2d56))
+
+
+### Miscellaneous
+
+* **aidd-ui:** merge next into the compare page branch ([f20b663](https://github.com/ai-driven-dev/framework/commit/f20b663ab54c538cd963e34f45992ade5d0b835f))
+* **aidd-ui:** merge next into the screens branch ([33773a5](https://github.com/ai-driven-dev/framework/commit/33773a5baf545aa075fe40dee6a5ea4e001d6f08))
+* **aidd-ui:** merge the compare page branch, next included, into the screens branch ([bd32580](https://github.com/ai-driven-dev/framework/commit/bd3258044c50cf203c2c1dbedeb41f68a423058c))
+* **deps-dev:** bump the npm-dev-dependencies group across 1 directory with 10 updates ([#1351](https://github.com/ai-driven-dev/framework/issues/1351)) ([9589c51](https://github.com/ai-driven-dev/framework/commit/9589c510667ec76378edb7881abe3690374966f6))
+* **deps:** bump @inquirer/prompts from 8.7.5 to 8.8.0 in /cli ([#1267](https://github.com/ai-driven-dev/framework/issues/1267)) ([ff215aa](https://github.com/ai-driven-dev/framework/commit/ff215aa4a6f308d1aff8aa315ff79f27b71a8f57))
+* **deps:** bump commander from 15.0.0 to 15.1.0 in /cli ([#1268](https://github.com/ai-driven-dev/framework/issues/1268)) ([184d2f8](https://github.com/ai-driven-dev/framework/commit/184d2f882a5091092e67b24f2042c27238b4dff8))
+* **deps:** bump fast-uri to 3.1.9 ([#1401](https://github.com/ai-driven-dev/framework/issues/1401)) ([967a111](https://github.com/ai-driven-dev/framework/commit/967a11138b24d162a87baf62f73ff0d65f2b45bb))
+* **deps:** bump simple-git from 4.0.2 to 4.1.0 in /cli ([#1327](https://github.com/ai-driven-dev/framework/issues/1327)) ([95d67b6](https://github.com/ai-driven-dev/framework/commit/95d67b6f679abd6f88d469991855c35c5b9cd73e))
+* **framework:** merge feat/1149-artifact-hook ([#1149](https://github.com/ai-driven-dev/framework/issues/1149)) ([0c0a8e3](https://github.com/ai-driven-dev/framework/commit/0c0a8e38f6b3d40a8780a0df1f72e04ddd061c5f))
+* **framework:** merge feat/1149-artifact-hook into feat/1149-dev-contracts ([#1149](https://github.com/ai-driven-dev/framework/issues/1149)) ([6e866b8](https://github.com/ai-driven-dev/framework/commit/6e866b87c431085ed8cf1a9dd5b5baf85cd07d4c))
+* release main ([b7f3e40](https://github.com/ai-driven-dev/framework/commit/b7f3e40776ae6964e19c47a7651518af86fc5f2f))
+* **release:** reset the release anchors so the next release is a complete v5.15.0 ([ce5406f](https://github.com/ai-driven-dev/framework/commit/ce5406f4a6eea07afe4a80628f41aaa27afb9c34))
+
+
+### Documentation
+
+* say per host whether a hook's person message reaches the person ([#1399](https://github.com/ai-driven-dev/framework/issues/1399)) ([5a4f63e](https://github.com/ai-driven-dev/framework/commit/5a4f63ee35e2da644f9999420e9409c833eb9c38))
+
+
+### Refactoring
+
+* **aidd-context:** apply the lean skill contract to rule-generate ([#1226](https://github.com/ai-driven-dev/framework/issues/1226)) ([0604eaf](https://github.com/ai-driven-dev/framework/commit/0604eaf1a94be04b966c989052ef0edbf09aa719))
+* **aidd-refine:** give shadow-areas a router, a report contract and one home per fact ([e4c1d4f](https://github.com/ai-driven-dev/framework/commit/e4c1d4f5cfa2817e97bc9e632f76c54fbca78ffe))
+* **cli:** bring the cli bundle back under its budget by removing waste ([#1438](https://github.com/ai-driven-dev/framework/issues/1438)) ([4c67988](https://github.com/ai-driven-dev/framework/commit/4c679889471d4466a4d8a02a917ca1dbbc664678))
+* **cli:** converge the cli on its target architecture ([#1253](https://github.com/ai-driven-dev/framework/issues/1253)) ([364ca04](https://github.com/ai-driven-dev/framework/commit/364ca041e833d2bc2efe045656f81eaffdf06ec5))
+* **cli:** declare the kimi catalog path once ([#1420](https://github.com/ai-driven-dev/framework/issues/1420)) ([2493e25](https://github.com/ai-driven-dev/framework/commit/2493e25da9e12e7938192c8eefcd13e1c1a568a0))
+* **cli:** generate the seven hook adapters from one copy of each shared helper ([#1387](https://github.com/ai-driven-dev/framework/issues/1387)) ([a1c99ce](https://github.com/ai-driven-dev/framework/commit/a1c99cedfd524f93dfa59260611ccb20bd0f1733))
+* **cli:** move the remaining rules out of orchestration ([#1375](https://github.com/ai-driven-dev/framework/issues/1375)) ([3f19379](https://github.com/ai-driven-dev/framework/commit/3f193793eb26220c1ace3f7b522d5e9b25f907e5))
+* **cli:** one owner for each rule, helper and adapter part after the merge wave ([#1398](https://github.com/ai-driven-dev/framework/issues/1398)) ([31034ca](https://github.com/ai-driven-dev/framework/commit/31034cacaebfd7369f78d422f9a545399992ef58))
+* **cli:** one owner for recorded paths and for user-scope ownership ([#1435](https://github.com/ai-driven-dev/framework/issues/1435)) ([abc2b80](https://github.com/ai-driven-dev/framework/commit/abc2b808a016372500f0bed9ddacd3ed27378cdf))
+* **cli:** read a v8 manifest without writing it ([#1434](https://github.com/ai-driven-dev/framework/issues/1434)) ([cb9798e](https://github.com/ai-driven-dev/framework/commit/cb9798effc55dfc693967cf4f7dc41e86a501e84))
+* **hooks:** one owner for the hooks state folder ([#1392](https://github.com/ai-driven-dev/framework/issues/1392)) ([dee7be2](https://github.com/ai-driven-dev/framework/commit/dee7be204055174a136d48d9511cec8d8fbd3a8e))
+* **scripts:** lean, self-checking contract format, documented once ([#1357](https://github.com/ai-driven-dev/framework/issues/1357)) ([033b59e](https://github.com/ai-driven-dev/framework/commit/033b59e3e6846ac68db40b79bdc4fb73adbfdb50))
+* **telemetry:** leave no equivalent or unreached branch behind ([#1439](https://github.com/ai-driven-dev/framework/issues/1439)) ([dbeeada](https://github.com/ai-driven-dev/framework/commit/dbeeada435783e942c3f0871c1a744fdd624ff01))
+
 ## [5.7.0](https://github.com/ai-driven-dev/framework/compare/cli-v5.6.0...cli-v5.7.0) (2026-11-13)
 
 
