@@ -123,7 +123,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [01-test.md](skills/06-test/actions/01-test.md) | - |
 | `actions` | [02-test-journey.md](skills/06-test/actions/02-test-journey.md) | - |
 | `references` | [quality-criteria.md](skills/06-test/references/quality-criteria.md) | - |
-| `-` | [SKILL.md](skills/06-test/SKILL.md) | `Writes tests until they pass, or walks a user journey in the browser, while a feature is built; not for acceptance QA, test audits or debugging.` |
+| `-` | [SKILL.md](skills/06-test/SKILL.md) | `Finds untested behavior and writes tests until they pass, or walks a user journey in the browser while building; not for acceptance QA or debugging.` |
 
 #### `skills/07-refactor`
 

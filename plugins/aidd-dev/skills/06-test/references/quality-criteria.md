@@ -22,11 +22,11 @@ What a passing test meets before it counts as done, whatever the language.
 1. It is the behavior under test: never double it.
 2. The subject sends it a command whose call is the behavior: mock it for that call only, where the test can substitute it without patching the subject.
 3. It crosses a boundary (network, filesystem, clock, randomness, a third-party service) through a seam: a seam the project defines such as a port, a module whose sole job is that boundary, or the test framework's own interception of it such as fake timers. Double it at that seam, or use an isolated real resource that exposes the effect, such as a temporary directory or an in-memory store.
-4. It receives such a command or crosses such a boundary, but no seam lets the test substitute it and no isolated real resource exposes the effect: never patch the subject. Show the behavior to the user with its score and `missing seam at <dependency>`; once they agree, it becomes `pending` with that reason and the design change is left to its owner.
+4. It receives such a command or crosses such a boundary, but no seam lets the test substitute it and no isolated real resource exposes the effect: never patch the subject; the behavior is blocked by `missing seam at <dependency>`.
 5. Anything else, including a collaborator carrying domain logic: use the real one.
 
 ## Effectiveness check
 | Score | Check |
 | --- | --- |
-| 4 or 5 | `run`: copy the files the break touches, apply it and watch the test fail, restore them, confirm they match the copy, then rerun and watch the test pass |
+| 4 or 5 | `run`: copy the files the break touches, apply it and watch the test fail, restore them, confirm they match the copy, delete the copy, then rerun and watch the test pass |
 | below 4 | `run`, or `reasoned`: state why the test fails under the break |

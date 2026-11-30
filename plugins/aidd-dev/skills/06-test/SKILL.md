@@ -1,6 +1,6 @@
 ---
 name: 06-test
-description: Writes tests until they pass, or walks a user journey in the browser, while a feature is built; not for acceptance QA, test audits or debugging.
+description: Finds untested behavior and writes tests until they pass, or walks a user journey in the browser while building; not for acceptance QA or debugging.
 argument-hint: scope | journey
 ---
 
