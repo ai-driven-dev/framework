@@ -9,7 +9,7 @@ A text file inside the working directory.
 ## Process
 
 1. Check the source.
-   - Not a file: ask for it saved as a file, and stop.
+   - Not a file: ask the user to save it as a file, write nothing, and stop.
    - Outside the working directory, empty, or a shadow report: answer why and stop.
 2. List what a builder would have to guess, with [lenses.md](../references/lenses.md) as hints, each with the passages it comes from.
 3. Add each two statements on the same subject that cannot both hold.
