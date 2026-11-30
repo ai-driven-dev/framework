@@ -213,7 +213,10 @@
     "pluginMode": "flat",
     "nativeCli": null,
     "pluginTree": null,
-    "marketplace": null,
+    "marketplace": {
+      "catalog": ".kimi-plugin/marketplace.json",
+      "manifest": ".kimi-plugin/plugin.json"
+    },
     "builds": {
       "marketplace": {
         "skills": "yes",
