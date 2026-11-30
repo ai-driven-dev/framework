@@ -1,5 +1,5 @@
-import { tryParseJson } from "../../../../kernel/reading/json-file.js";
-import { asPlainObject } from "../../../../kernel/reading/plain-object.js";
+import { plainObjectIn } from "../../../../shared/domain/reading/plain-object.js";
+import { hasOnly, isInstant } from "../read-back.js";
 import { type CloneIdentity, cloneKey, parseCloneIdentity } from "./clone-identity.js";
 
 /** A line of `consents.jsonl`: an interval opened for a clone by `on`, or closed, by `off`, by
@@ -29,37 +29,41 @@ export interface ConsentRecords {
   readonly damaged: boolean;
 }
 
+/** The event that opens an interval for a clone at `at`, named by `token`. */
+export function openEvent(clone: CloneIdentity, token: string, at: Date): ConsentEvent {
+  return { kind: "open", token, clone, at: at.toISOString() };
+}
+
+/** The event that closes the interval named by `token` at `at`. */
+export function closeEvent(token: string, at: Date): ConsentEvent {
+  return { kind: "close", token, at: at.toISOString() };
+}
+
 export function renderConsentEvent(event: ConsentEvent): string {
   return event.kind === "open"
     ? JSON.stringify({ token: event.token, clone: event.clone, open: event.at })
     : JSON.stringify({ token: event.token, close: event.at });
 }
 
-function sameKeys(object: Record<string, unknown>, keys: readonly string[]): boolean {
-  const held = Object.keys(object);
-  return held.length === keys.length && keys.every((key) => held.includes(key));
+function openEventOf(object: Record<string, unknown>, token: string): ConsentEvent | null {
+  const clone = parseCloneIdentity(object.clone);
+  const at = object.open;
+  return clone === null || !isInstant(at) ? null : { kind: "open", token, clone, at };
 }
 
-function instantText(value: unknown): string | null {
-  return typeof value === "string" && !Number.isNaN(Date.parse(value)) ? value : null;
+function closeEventOf(object: Record<string, unknown>, token: string): ConsentEvent | null {
+  const at = object.close;
+  return isInstant(at) ? { kind: "close", token, at } : null;
 }
 
 /** A line that is not exactly an event is `null`, never guessed at. */
 export function parseConsentEvent(line: string): ConsentEvent | null {
-  const parsed = tryParseJson(line);
-  const object = parsed.ok ? asPlainObject(parsed.value) : null;
+  const object = plainObjectIn(line);
   if (object === null) return null;
   const { token } = object;
   if (typeof token !== "string" || !/^\S+$/u.test(token)) return null;
-  if (sameKeys(object, ["token", "clone", "open"])) {
-    const clone = parseCloneIdentity(object.clone);
-    const at = instantText(object.open);
-    return clone === null || at === null ? null : { kind: "open", token, clone, at };
-  }
-  if (sameKeys(object, ["token", "close"])) {
-    const at = instantText(object.close);
-    return at === null ? null : { kind: "close", token, at };
-  }
+  if (hasOnly(object, ["token", "clone", "open"])) return openEventOf(object, token);
+  if (hasOnly(object, ["token", "close"])) return closeEventOf(object, token);
   return null;
 }
 
@@ -70,8 +74,7 @@ export function parseConsentEvent(line: string): ConsentEvent | null {
 export function parseConsentRecords(text: string | null): ConsentRecords {
   const events: ConsentEvent[] = [];
   let damaged = false;
-  const terminated = (text ?? "").split("\n");
-  terminated.pop();
+  const terminated = text?.split("\n").slice(0, -1) ?? [];
   for (const line of terminated) {
     if (line.trim() === "") continue;
     const event = parseConsentEvent(line);
@@ -87,12 +90,7 @@ export function parseConsentRecords(text: string | null): ConsentRecords {
  * its lines says nothing about the order of events. A close of a token never opened changes
  * nothing. */
 export function foldConsent(events: readonly ConsentEvent[]): ConsentInterval[] {
-  const closes = new Map<string, number>();
-  for (const event of events) {
-    if (event.kind !== "close") continue;
-    const at = Date.parse(event.at);
-    closes.set(event.token, Math.min(at, closes.get(event.token) ?? at));
-  }
+  const closes = earliestCloses(events);
   const intervals = new Map<string, ConsentInterval>();
   for (const event of events) {
     if (event.kind !== "open" || intervals.has(event.token)) continue;
@@ -104,6 +102,16 @@ export function foldConsent(events: readonly ConsentEvent[]): ConsentInterval[] 
     });
   }
   return [...intervals.values()];
+}
+
+function earliestCloses(events: readonly ConsentEvent[]): Map<string, number> {
+  const closes = new Map<string, number>();
+  for (const event of events) {
+    if (event.kind !== "close") continue;
+    const at = Date.parse(event.at);
+    closes.set(event.token, Math.min(at, closes.get(event.token) ?? at));
+  }
+  return closes;
 }
 
 export function isOpen(interval: ConsentInterval): boolean {

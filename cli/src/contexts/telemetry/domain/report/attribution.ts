@@ -1,12 +1,7 @@
+import type { UnattributedReason } from "../../contract/usage-report.js";
 import { type BranchSnapshot, snapshotKey } from "../branch-binding.js";
 import { resolveBinding } from "../declaration/binding-resolution.js";
 import type { SessionCarry, SessionDeclaration } from "../declaration/task-declaration.js";
-
-/** Why a billed call has no task. A call from outside any repository, or from a directory never
- * seen alive, is never stored, so it reaches a report only as a count in `run.not_stored`
- * and is not a reason here. */
-export const UNATTRIBUTED_REASONS = ["no-binding", "declared-none"] as const;
-export type UnattributedReason = (typeof UNATTRIBUTED_REASONS)[number];
 
 export type Attribution =
   | { readonly state: "attributed"; readonly task: string; readonly ticket: string | null }
@@ -81,27 +76,36 @@ function inForce(
   generation: readonly DeclaredSnapshot[],
   at: number
 ): DeclaredSnapshot | undefined {
-  let first: DeclaredSnapshot | undefined;
+  return declaredBy(generation, at) ?? latestOfFirst(generation);
+}
+
+/** The latest declaration made by the instant, the later snapshot winning an equal time. */
+function declaredBy(
+  generation: readonly DeclaredSnapshot[],
+  at: number
+): DeclaredSnapshot | undefined {
   let current: DeclaredSnapshot | undefined;
   for (const snapshot of generation) {
-    if (first === undefined || declaredAt(snapshot) < declaredAt(first)) first = snapshot;
-    if (
-      declaredAt(snapshot) <= at &&
-      (current === undefined || declaredAt(snapshot) >= declaredAt(current))
-    ) {
+    const made = declaredAt(snapshot) <= at;
+    if (made && (current === undefined || declaredAt(snapshot) >= declaredAt(current))) {
       current = snapshot;
     }
   }
-  if (first === undefined) return undefined;
-  return current ?? latestOfFirst(generation, first);
+  return current;
 }
 
 /** The latest snapshot of the earliest declaration. */
-function latestOfFirst(
-  generation: readonly DeclaredSnapshot[],
-  first: DeclaredSnapshot
-): DeclaredSnapshot {
-  return generation.filter((s) => declaredAt(s) === declaredAt(first)).at(-1) ?? first;
+function latestOfFirst(generation: readonly DeclaredSnapshot[]): DeclaredSnapshot | undefined {
+  let first: DeclaredSnapshot | undefined;
+  for (const snapshot of generation) {
+    if (first === undefined || declaredAt(snapshot) <= declaredAt(first)) first = snapshot;
+  }
+  return first;
+}
+
+/** When the snapshot's generation took the name, `null` when no creation time dates it. */
+function createdAt(snapshot: BranchSnapshot): number | null {
+  return snapshot.branch_created_at === null ? null : Date.parse(snapshot.branch_created_at);
 }
 
 /** The snapshot that speaks for a branch at an instant. A name used again, after its branch was
@@ -114,22 +118,13 @@ function generationAt(
   snapshots: readonly BranchSnapshot[],
   at: number
 ): DeclaredSnapshot | undefined {
-  let chosenCreated = Number.NEGATIVE_INFINITY;
-  let found = false;
-  for (const snapshot of snapshots) {
-    if (snapshot.branch_created_at === null) continue;
-    const created = Date.parse(snapshot.branch_created_at);
-    if (created < at && created >= chosenCreated) {
-      chosenCreated = created;
-      found = true;
-    }
-  }
-  const generation = snapshots.filter((snapshot) =>
-    found
-      ? snapshot.branch_created_at !== null &&
-        Date.parse(snapshot.branch_created_at) === chosenCreated
-      : snapshot.branch_created_at === null
+  const youngest = Math.max(
+    ...snapshots
+      .map(createdAt)
+      .filter((created): created is number => created !== null && created < at)
   );
+  const chosen = Number.isFinite(youngest) ? youngest : null;
+  const generation = snapshots.filter((snapshot) => createdAt(snapshot) === chosen);
   // Chosen over every snapshot, so one no command wrote still marks its generation apart.
   return inForce(generation.filter(isDeclared), at);
 }

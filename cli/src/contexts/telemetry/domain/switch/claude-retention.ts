@@ -1,18 +1,11 @@
-import { tryParseJson } from "../../../../kernel/reading/json-file.js";
-import { stripJsonComments } from "../../../../kernel/reading/jsonc.js";
-import { asPlainObject } from "../../../../kernel/reading/plain-object.js";
-
-/** How long Claude Code keeps a transcript before deleting it, which is how far back a report
- * can read. */
-export const RETENTION_WANTED_DAYS = 3650;
-/** What Claude Code keeps them for when no settings file says otherwise. */
-export const RETENTION_DEFAULT_DAYS = 30;
+import { stripJsonComments } from "../../../../shared/domain/reading/jsonc.js";
+import { plainObjectIn } from "../../../../shared/domain/reading/plain-object.js";
+import { RETENTION_DEFAULT_DAYS, RETENTION_WANTED_DAYS } from "../../contract/claude-retention.js";
+import { counter } from "../read-back.js";
 
 function daysIn(text: string | null): number | null {
   if (text === null) return null;
-  const parsed = tryParseJson(stripJsonComments(text));
-  const value = parsed.ok ? asPlainObject(parsed.value)?.cleanupPeriodDays : undefined;
-  return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : null;
+  return counter(plainObjectIn(stripJsonComments(text))?.cleanupPeriodDays);
 }
 
 /** The first settings text that sets `cleanupPeriodDays` wins, so they are given the way

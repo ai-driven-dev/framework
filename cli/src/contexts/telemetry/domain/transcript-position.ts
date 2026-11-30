@@ -1,6 +1,13 @@
-import { tryParseJson } from "../../../kernel/reading/json-file.js";
-import { asPlainObject } from "../../../kernel/reading/plain-object.js";
+import { asPlainObject, plainObjectIn } from "../../../shared/domain/reading/plain-object.js";
+import { isCount } from "./read-back.js";
 import { compareText } from "./text-order.js";
+
+/** What a transcript line that is no usage line names of where and when it was written, so it
+ * can be tied to a clone's consent. */
+export interface LineNames {
+  readonly cwd: string | null;
+  readonly at: string | null;
+}
 
 /** Where a previous read of one transcript stopped, and the file it stopped in. */
 export interface TranscriptPosition {
@@ -32,24 +39,16 @@ export function resumeOffset(
 
 function isPosition(value: unknown): value is TranscriptPosition {
   const object = asPlainObject(value);
-  return (
-    object !== null &&
-    Number.isInteger(object.offset) &&
-    (object.offset as number) >= 0 &&
-    Number.isInteger(object.size) &&
-    (object.size as number) >= 0 &&
-    typeof object.identity === "string"
-  );
+  if (object === null) return false;
+  const { offset, size, identity } = object;
+  return isCount(offset) && isCount(size) && typeof identity === "string";
 }
 
 /** Where each transcript was read up to. Text that cannot be read is no positions at all,
  * which only means every transcript is read whole: the ledger takes a call once. */
 export function parsePositions(text: string | null): Map<string, TranscriptPosition> {
   const positions = new Map<string, TranscriptPosition>();
-  const parsed = tryParseJson(text ?? "");
-  for (const [path, position] of Object.entries(
-    parsed.ok ? (asPlainObject(parsed.value) ?? {}) : {}
-  )) {
+  for (const [path, position] of Object.entries(plainObjectIn(text) ?? {})) {
     if (isPosition(position)) positions.set(path, position);
   }
   return positions;

@@ -1,11 +1,14 @@
-import { copyFileSync } from "node:fs";
+import { copyFileSync, readFileSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "tsup";
+import { defineConfig, type Options } from "tsup";
+import { joinedHostAdapters } from "./scripts/host-adapter-parts.mjs";
+
+type Plugin = NonNullable<Options["esbuildPlugins"]>[number];
 
 /**
  * Where the build lands. `dist` normally; each e2e run passes its own directory under
- * `.e2e-build/` (`tests/e2e/global-setup.ts`) so two concurrent vitest invocations never
+ * `.e2e-build/` (`tests/setup/global-setup.ts`) so two concurrent vitest invocations never
  * share, and race to rewrite, one `dist/cli.js`.
  *
  * Those two are the whole legitimate set, and anything else is refused rather than
@@ -36,6 +39,24 @@ function resolveOutDir(): string {
 
 const outDir = resolveOutDir();
 
+/**
+ * The binary reads one field of this package's manifest: `version`, in
+ * `src/composition/shared.ts`. Importing the manifest would otherwise
+ * ship all of it, scripts and dev dependencies included. Limit: a new reader of another field
+ * gets `undefined` from the binary while the tests, which load the real file, still pass.
+ */
+const MANIFEST_PATH = resolve(PACKAGE_ROOT, "package.json");
+const versionOnlyManifest: Plugin = {
+  name: "version-only-manifest",
+  setup(build) {
+    build.onLoad({ filter: /package\.json$/ }, ({ path }) => {
+      if (path !== MANIFEST_PATH) return undefined;
+      const { version } = JSON.parse(readFileSync(path, "utf8"));
+      return { contents: JSON.stringify({ version }), loader: "json" };
+    });
+  },
+};
+
 export default defineConfig({
   entry: { cli: "src/cli.ts" },
   format: ["esm"],
@@ -55,6 +76,7 @@ export default defineConfig({
   splitting: false,
   shims: false,
   skipNodeModulesBundle: true,
+  esbuildPlugins: [versionOnlyManifest, joinedHostAdapters],
   esbuildOptions(options) {
     options.loader = {
       ...options.loader,
@@ -65,6 +87,9 @@ export default defineConfig({
     };
     options.minifySyntax = true;
     options.minifyWhitespace = true;
+    options.minifyIdentifiers = true;
+    // The binary ships no source map: a crash still names the error's class and the functions in its frames.
+    options.keepNames = true;
   },
   async onSuccess() {
     copyFileSync(

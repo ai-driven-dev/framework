@@ -1,6 +1,6 @@
-import { tryParseJson } from "../../../kernel/reading/json-file.js";
-import { asPlainObject } from "../../../kernel/reading/plain-object.js";
+import { asPlainObject, plainObjectIn } from "../../../shared/domain/reading/plain-object.js";
 import { type CloneIdentity, cloneKey, parseCloneIdentity } from "./consent/clone-identity.js";
+import { isFilledText, isInstant } from "./read-back.js";
 import { compareText } from "./text-order.js";
 
 /** What a working directory was found to be, the first time it was seen alive in a clone. A
@@ -58,7 +58,7 @@ export function ownerAt(
     (a, b) =>
       answeringFrom(a) - answeringFrom(b) || compareText(resolutionKeyOf(a), resolutionKeyOf(b))
   );
-  let owner = first as RepositoryResolution;
+  let owner = first;
   for (const candidate of later) if (answeringFrom(candidate) <= at) owner = candidate;
   return owner;
 }
@@ -73,10 +73,8 @@ function parseResolution(value: unknown): RepositoryResolution | null {
   const clone = parseCloneIdentity(object.clone);
   if (clone === null) return null;
   const { dir, repository_id: repositoryId, root, seen_at: seenAt } = object;
-  if (typeof dir !== "string" || dir === "") return null;
-  if (typeof repositoryId !== "string" || repositoryId === "") return null;
-  if (typeof root !== "string") return null;
-  if (typeof seenAt !== "string" || Number.isNaN(Date.parse(seenAt))) return null;
+  if (!isFilledText(dir) || !isFilledText(repositoryId) || typeof root !== "string") return null;
+  if (!isInstant(seenAt)) return null;
   return { dir, repository_id: repositoryId, root, clone, seen_at: seenAt };
 }
 
@@ -88,8 +86,7 @@ const FORMAT = 2;
 /** A file that is missing or unreadable is no resolutions. */
 export function parseResolutions(text: string | null): Map<string, RepositoryResolution> {
   const resolutions = new Map<string, RepositoryResolution>();
-  const parsed = tryParseJson(text ?? "");
-  const object = parsed.ok ? asPlainObject(parsed.value) : null;
+  const object = plainObjectIn(text);
   if (object === null || object.version !== FORMAT || !Array.isArray(object.directories)) {
     return resolutions;
   }
@@ -106,15 +103,3 @@ export function renderResolutions(resolutions: ReadonlyMap<string, RepositoryRes
     .map(([, resolution]) => resolution);
   return `${JSON.stringify({ version: FORMAT, directories: sorted }, null, 2)}\n`;
 }
-
-/** Why a billed call was read and not stored. `consent-closed`: the clone's live key names an
- * interval that was closed, so it did opt in once and can again; `no-consent` is a clone that
- * never did. */
-export type NotStoredReason =
-  | "outside-repo"
-  | "never-seen-alive"
-  | "no-consent"
-  | "consent-closed"
-  | "unreadable-consent"
-  | "no-cwd"
-  | "undated";
