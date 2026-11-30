@@ -4,8 +4,13 @@ import type {
   SupportedArtifact,
   ToolBuildContract,
 } from "../../../../shared/domain/materialization/build-contract.js";
+import { basename } from "../../../../shared/domain/paths.model.js";
+import {
+  carriesRelease,
+  PLUGIN_MCP_RELATIVE,
+} from "../../../../shared/domain/plugin/canon-paths.js";
 import type { PluginDistribution } from "../../../../shared/domain/plugin/plugin-distribution.js";
-import { PLUGIN_HOOKS_RELATIVE, PLUGIN_MCP_RELATIVE } from "../canon-format.js";
+import { PLUGIN_HOOKS_RELATIVE } from "../canon-format.js";
 import { agentLinks } from "../rules/agent-markdown.js";
 import {
   agentShape,
@@ -16,7 +21,7 @@ import { relativeLinks } from "../rules/links.js";
 import type { FrameworkBuildMode } from "../translate-profile.js";
 import { buildFlatPlans } from "./build-flat.js";
 import { flatRules } from "./build-flat-rules.js";
-import { agentFiles, baseOf, isEntry } from "./build-shared.js";
+import { agentFiles, convertedHooksFile, hooksPath, isEntry } from "./build-shared.js";
 
 /** Where a build puts one plugin for a tool and which rules each file goes through. The files
  * are named from the output directory; a flat layout leaves its MCP servers and hooks file to the
@@ -67,7 +72,7 @@ export function marketplaceAgentPlan(
   artifact: SupportedArtifact,
   { relativePath, content }: { relativePath: string; content: string }
 ): ComponentPlan {
-  const base = baseOf(relativePath);
+  const base = basename(relativePath);
   const place = { plugin, outName: base, from: `agents/${base}`, unshaped: "carry" } as const;
   return {
     source: relativePath,
@@ -95,30 +100,23 @@ function marketplaceHooks(
 ): PlannedComponents {
   const plugin = canon.manifest.name;
   const warnings: string[] = [];
-  const plans = canon.components.hooks.map(({ relativePath, content }) => {
-    const converted =
-      relativePath === PLUGIN_HOOKS_RELATIVE ? artifact.convertHooks?.(content, plugin) : undefined;
-    warnings.push(...(converted?.warnings ?? []));
+  const shipped = canon.components.hooks.filter(
+    ({ relativePath }) => !(artifact.skipHooksJson && relativePath === PLUGIN_HOOKS_RELATIVE)
+  );
+  const conversion = { plugin, carriesRelease: carriesRelease(plugin, canon.components.hooks) };
+  const plans = shipped.map((file) => {
+    const converted = convertedHooksFile(artifact, file, conversion);
+    warnings.push(...converted.warnings);
     return {
-      source: relativePath,
-      path: `plugins/${plugin}/${hooksPath(artifact, plugin, relativePath)}`,
-      content: converted?.content ?? content,
-      shape:
-        converted === undefined && artifact.transform && relativePath.endsWith(".json")
-          ? (text: string) => artifact.transform?.(text, plugin, baseOf(relativePath)) ?? text
-          : undefined,
+      source: file.relativePath,
+      path: `plugins/${plugin}/${hooksPath(artifact, plugin, file.relativePath)}`,
+      content: converted.content,
+      shape: converted.shape,
       rootToken,
-      script: (text: string) => artifact.script?.(relativePath, text) ?? text,
+      script: (text: string) => artifact.script?.(file.relativePath, text) ?? text,
     };
   });
   return { plans, warnings };
-}
-
-// Only the hooks manifest has a place of its own; a script stays where the plugin ships it.
-function hooksPath(artifact: SupportedArtifact, plugin: string, relativePath: string): string {
-  return relativePath === PLUGIN_HOOKS_RELATIVE
-    ? artifactPath(artifact, plugin, relativePath)
-    : relativePath;
 }
 
 function marketplaceMcp(

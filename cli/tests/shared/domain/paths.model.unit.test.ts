@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  basename,
   dedupePathSegments,
+  homeNamed,
   isStrictlyWithin,
   isWithin,
   pathContainsOrEquals,
@@ -116,6 +118,12 @@ describe("spelling a relative path with forward slashes", () => {
   });
 });
 
+describe("naming a path from the home", () => {
+  it("names a directory below a Windows home the way a person writes it", () => {
+    expect(homeNamed("C:\\Users\\u", "C:\\Users\\u\\.codex", "win32")).toBe("~/.codex");
+  });
+});
+
 const BOUNDARY = "/home/dev/.cursor/plugins/local";
 
 describe("checking a path stays strictly inside a boundary", () => {
@@ -165,5 +173,14 @@ describe("checking a path stays inside a boundary", () => {
   it("rejects the parent directory and a sibling", () => {
     expect(isWithin("/home/dev/.cursor/plugins", BOUNDARY)).toBe(false);
     expect(isWithin(`${BOUNDARY}-evil`, BOUNDARY)).toBe(false);
+  });
+});
+
+describe("the file name of a path", () => {
+  it.each([
+    ["a/b/c.md", "c.md"],
+    ["plain.md", "plain.md"],
+  ])("takes the last segment of %s", (path, expected) => {
+    expect(basename(path)).toBe(expected);
   });
 });

@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { builtPlacementOf } from "../../../../../src/composition/orchestration/built-placement.js";
 import { ReplacePluginFiles } from "../../../../../src/contexts/installation/application/materialize/replace-plugin-files.use-case.js";
-import type { Manifest } from "../../../../../src/contexts/installation/domain/manifest.js";
+import { Manifest } from "../../../../../src/contexts/installation/domain/manifest.js";
 import { RecordedPlugin } from "../../../../../src/contexts/installation/domain/plugins/recorded-plugin.js";
 import { PluginDistribution } from "../../../../../src/shared/domain/plugin/plugin-distribution.js";
 import { parsePluginName } from "../../../../../src/shared/domain/plugin/plugin-name.js";
@@ -40,7 +40,7 @@ function greetDistribution(): PluginDistribution {
   });
 }
 
-async function replaceOnClaude(marketplace: string | undefined) {
+async function replaceOnClaude(marketplace: string | undefined, strict = false) {
   const deps = await buildInstallationDeps({ tools: registeredTools() });
   await initAndInstall(deps, PROJECT_ROOT, TOOL.claude);
   deps.fs.setFile(join(PROJECT_ROOT, STALE_FILE), "old");
@@ -50,7 +50,7 @@ async function replaceOnClaude(marketplace: string | undefined) {
     name: "sample-plugin",
     version: "0.0.1",
     source: SOURCE,
-    strict: false,
+    strict,
     scope: "project",
     marketplace,
   }).withFiles(new Map([[STALE_FILE, "old-hash"]]));
@@ -64,6 +64,7 @@ async function replaceOnClaude(marketplace: string | undefined) {
     toolId: TOOL.claude,
     projectRoot: PROJECT_ROOT,
     manifest,
+    machine: Manifest.create(),
   });
   return {
     fs: deps.fs,
@@ -81,6 +82,12 @@ describe("replacing a plugin's files", () => {
       entry?.plugin.version,
       entry?.plugin.files.has(GREET_FILE),
     ]).toStrictEqual([false, true, "1.0.0", true]);
+  });
+
+  it("keeps the strictness the catalog gave the plugin, which its own manifest never carries", async () => {
+    const { entry } = await replaceOnClaude(undefined, true);
+
+    expect(entry?.plugin.strict).toBe(true);
   });
 
   it("registers a marketplace plugin again without writing any file", async () => {
@@ -148,6 +155,7 @@ describe("replacing a plugin that came from no marketplace", () => {
         toolId: TOOL.kiro,
         projectRoot: PROJECT_ROOT,
         manifest,
+        machine: Manifest.create(),
       });
     });
 

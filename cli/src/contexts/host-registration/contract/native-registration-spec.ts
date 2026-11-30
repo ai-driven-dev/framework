@@ -16,6 +16,9 @@ export type MarketplaceRegistryLayout = "install-locations-by-name";
 /** How a host's marketplace list answers when asked for JSON. */
 export type MarketplaceListLayout = "marketplaces-with-source" | "name-source-rows";
 
+/** How a host's `plugin list --json` answers. */
+export type PluginListLayout = "id-scope-rows" | "installed-plugin-ids" | "name-marketplace-rows";
+
 /** Where a host's registry lives under the home directory, and the layout its file is read as. */
 export interface HostRegistryDeclaration<Layout extends string> {
   readonly location: HomeTemplate;
@@ -62,10 +65,8 @@ export interface NativeActivationSpec {
    * Permits reclaiming a name, so declare it only alongside `sourceCheckVerb`. */
   forceRemoveArgs?: readonly string[];
   /** Verb after `plugin marketplace` whose exit code separates a registration whose source
-   * is gone from one that resolves. Measured: copilot's `update` discriminates and Claude's
-   * reports success on a path that does not exist. Codex's `upgrade` was reported to refuse a
-   * local marketplace on 0.169.1, which its source does not show (it skips non-git ones and
-   * exits 0): unverified, so nothing relies on it. */
+   * is gone from one that resolves.
+   * Limit: proven on copilot only; Claude reports success on a missing path. */
   sourceCheckVerb?: string;
   /** Verb this CLI uses to re-index its marketplaces, after `plugin marketplace`. Omit when
    * plugins are not enabled through the CLI. */
@@ -80,6 +81,8 @@ export interface NativeActivationSpec {
   /** Arguments every `plugin <verb> <ref>` call carries, after the reference. Claude needs
    * `--yes` on install and uninstall alike: a headless stdin can answer no prompt. */
   pluginArgs?: readonly string[];
+  /** How the host's own plugin list answers, read before a forced marketplace removal. */
+  pluginListLayout?: PluginListLayout;
   /** This tool's own plugin registry: the file it keeps and the layout it is read as. Read by
    * `doctor` to compare what the host loads with what a manifest claims. Omit for a tool whose
    * registry was never measured; it is then reported unanswerable rather than assumed to agree. */
@@ -130,7 +133,6 @@ export interface MarketplaceSettings {
 /** A host that takes plugins through a server it starts on demand, not through plugin verbs: how
  * to start it, how to read where it listens, and the route and refusal its plugin calls use. */
 export interface PluginServerSpec {
-  /** The host's executable. */
   readonly binary: string;
   /** What starts the server on a free port and opens nothing. */
   readonly args: readonly string[];
