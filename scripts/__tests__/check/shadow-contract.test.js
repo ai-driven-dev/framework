@@ -17,6 +17,7 @@ account.
 The system must respond quickly when the cart is submitted.
 On submit, the order is created and a confirmation is shown.
 A failed payment returns \`402\` and redirects to \`/cart?retry=1\`.
+The shop owner confirms each order.
 `;
 
 const REPORT = `---
@@ -46,6 +47,7 @@ open: 3
 ## Closed
 
 - Who confirms the order?
+  > The shop owner confirms each order.
 `;
 
 /** The verdict on prd-shadow-report.md holding `text`, written next to prd.md. */
@@ -79,7 +81,7 @@ describe("shadow contract", () => {
   it("accepts a report with no gap, and one with only closed gaps", () => {
     const head = "---\nsource: prd.md\nstatus: clean\nopen: 0\n---\n\n# Shadow areas: prd.md\n";
     assert.deepEqual(check(head), { code: 0, out: "", err: "" });
-    assert.deepEqual(check(`${head}\n## Closed\n\n- Who confirms the order?\n`), { code: 0, out: "", err: "" });
+    assert.deepEqual(check(`${head}\n## Closed\n\n- Who confirms the order?\n  > The shop owner confirms each order.\n`), { code: 0, out: "", err: "" });
   });
 
   it("refuses the raw template", () => {
@@ -96,7 +98,7 @@ describe("shadow contract", () => {
     refusedOnlyBy(REPORT.replace("## ambiguous term", "## vague wording"), "SHADOW-02");
     refusedOnlyBy(REPORT.replace("## missing failure mode", "## unstated assumption"), "SHADOW-02");
     refusedOnlyBy(`${REPORT}\n## unstated assumption\n\n- Is the cart kept after sign-in?\n  > the cart is submitted\n`.replace("open: 3", "open: 4"), "SHADOW-02");
-    refusedOnlyBy(REPORT.replace("- Who confirms the order?\n", ""), "SHADOW-02");
+    refusedOnlyBy(REPORT.replace("- Who confirms the order?\n  > The shop owner confirms each order.\n", ""), "SHADOW-02");
     refusedOnlyBy(REPORT.replace("## ambiguous term\n", "## missing edge case\n\n## ambiguous term\n"), "SHADOW-02");
   });
 
@@ -116,7 +118,13 @@ describe("shadow contract", () => {
     refusedOnlyBy(REPORT.replace("source: prd.md", "source: .."), "SHADOW-04");
   });
 
-  it("SHADOW-05 refuses the same question twice", () => {
+  it("SHADOW-04 refuses a closed gap without the passage that answers it, or with one not in the source", () => {
+    refusedOnlyBy(REPORT.replace("\n  > The shop owner confirms each order.", ""), "SHADOW-04");
+    refusedOnlyBy(REPORT.replace("> The shop owner confirms each order.", "> The cashier confirms each order."), "SHADOW-04");
+  });
+
+  it("SHADOW-05 refuses the same question twice, and a question both open and closed", () => {
+    refusedOnlyBy(REPORT.replace("- Who confirms the order?", "- Can a guest check out, or does checkout require an account?"), "SHADOW-05");
     refusedOnlyBy(REPORT.replace("  > respond quickly", "  > respond quickly\n- quel délai maximum signifie « quickly » au submit du panier ?\n  > the cart is submitted").replace("open: 3", "open: 4"), "SHADOW-05");
   });
 

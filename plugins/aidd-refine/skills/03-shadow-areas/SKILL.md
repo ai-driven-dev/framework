@@ -1,6 +1,6 @@
 ---
 name: 03-shadow-areas
-description: Finds what a written idea, story, PRD or spec leaves unsaid, when the user wants its gaps as questions before building on it.
+description: Finds what a written idea, story, PRD or spec leaves unsaid as questions, then writes the user's answers into it, before building on it.
 argument-hint: file
 ---
 
@@ -13,8 +13,12 @@ flowchart LR
   scan --> report["actions/02-report.md"]
   report -->|"validator fails"| report
   report --> done([report next to the source])
+  done -->|"user answers"| answer["actions/03-answer.md"]
+  answer -->|"diff approved"| scan
+  answer -->|"declined"| done
 ```
 
 ## Transversal rules
 
-- Never modify the source.
+- Change the source only through answer, with the user's answers and their approval of the diff.
+- Close a gap only when the source answers it, never from an answer given in the conversation.

@@ -72,12 +72,13 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 |-------|------|---|
 | `actions` | [01-scan.md](skills/03-shadow-areas/actions/01-scan.md) | - |
 | `actions` | [02-report.md](skills/03-shadow-areas/actions/02-report.md) | - |
+| `actions` | [03-answer.md](skills/03-shadow-areas/actions/03-answer.md) | - |
 | `assets` | [report-template.md](skills/03-shadow-areas/assets/report-template.md) | - |
 | `references` | [categories.md](skills/03-shadow-areas/references/categories.md) | - |
 | `references` | [lenses.md](skills/03-shadow-areas/references/lenses.md) | - |
 | `scripts` | [contract.json](skills/03-shadow-areas/scripts/contract.json) | - |
 | `scripts` | [validate-shadow-areas.cjs](skills/03-shadow-areas/scripts/validate-shadow-areas.cjs) | - |
-| `-` | [SKILL.md](skills/03-shadow-areas/SKILL.md) | `Finds what a written idea, story, PRD or spec leaves unsaid, when the user wants its gaps as questions before building on it.` |
+| `-` | [SKILL.md](skills/03-shadow-areas/SKILL.md) | `Finds what a written idea, story, PRD or spec leaves unsaid as questions, then writes the user's answers into it, before building on it.` |
 
 #### `skills/04-fact-check`
 
