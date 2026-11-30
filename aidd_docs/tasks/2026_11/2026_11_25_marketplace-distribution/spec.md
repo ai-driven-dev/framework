@@ -1,31 +1,51 @@
-# Publish AIDD marketplaces with each release
+---
+status: draft
+---
+
+# Publish each tool's marketplace with every release
 
 ## Target
 
-Users can install and update released AIDD plugins through the documented public distribution URL for their tool.
+Each release publishes, with no manual step, the marketplace of every tool whose own command line can add a catalog from a Git URL at a ref, and proves the install with that tool before it is served as the stable version.
 
 ## Hard constraints
 
-- A single public AIDD distribution repository hosts the catalogs. Every supported client gets a stable installation URL and version pinning where available.
-- Hosted catalogs, release ZIPs, and flat-file distributions come from the same release. Existing ZIPs remain available from GitHub Releases.
-- Each supported catalog publishes automatically. A failure is visible by tool and does not block other catalog publications.
-- Cursor, Antigravity and Kimi are not hosted: no client can install their catalog from a Git ref in an automated check. `notHosted` of `scripts/marketplace-distribution.json` lists them; `docs/INSTALL.md` states why.
-- The release pins no model for any agent.
-- A tool's stable branch moves only after its immutable version tag is verified with the real client. Deployment memory states the consequence.
+- `aidd marketplace publish` is the only publication route: the release and its rehearsal call it, and hold no publication rule themselves.
+- A tool's catalog is built from the same release sources and the same build as `aidd translate`, with no agent model pinned.
+- Every hosted catalog is named `aidd-framework`, the name the CLI registers locally: one plugin id per host, whatever the channel.
+- Per tool, an immutable version tag is published first. The stable branch moves only after the tool's own binary installed every plugin from that tag at the expected version.
+- An existing version tag is never moved. An older or equal release never moves a stable branch. A stable branch whose tip carries no release tag is refused.
+- One tool's failure never stops another tool's publication, and is named per tool in the run's output and exit status.
+- The verification runs the host in a profile of its own: it reads and writes none of the machine's host state.
+- A tool qualifies by its own declared capability to add a Git catalog unattended, never by a hand-kept list.
 
 ## Non-goals
 
 - Submission to vendor-curated directories.
+- Choosing marketplace or files per tool and scope during setup, catalog location, and migration of existing local registrations: the next deliverable.
+- Hosting a catalog for a tool whose binary cannot add a Git catalog unattended (Cursor, Kimi, Antigravity, OpenCode, Kilo Code, Kiro).
 
 ## Done-when
 
-- Each supported marketplace URL installs the expected release in the actual client and is documented with prerequisites, commands, and version support. CI exercises each flow the client allows it to automate.
-- Compatibility documentation identifies each available format and explains the evidence or client limitations for unavailable marketplace flows.
+- After a release, each qualifying tool serves the release on its version tag and its stable branch, and a clean profile of that tool installs every plugin at the released version from either.
+- A tool whose verification fails keeps serving its previous release on its stable branch, its version tag is reported as tagged and not verified, the other tools still advance, and the run exits non-zero naming that tool.
+- Replaying a release changes no ref; publishing an older release leaves every stable branch where it was; a catalog with another name than `aidd-framework` is refused before anything is pushed.
+- The rehearsal on a pull request runs the same command against a throwaway remote with the real host binaries, and pushes nothing to the distribution repository.
+- A tool whose binary is missing, hangs, or whose build fails is reported failed and the others still publish.
+- The install and compatibility guides list each hosted tool with its commands and pinning syntax, and each tool without a hosted catalog with the evidence why.
 
 ## Open Questions
 
-None. Cursor pinning and the settings required for Claude Code migration are verification outcomes.
+- TBD: When a host already holds `aidd-framework` from the other channel (local build or hosted catalog), what does the documented switch preserve: enabled plugins, per-plugin settings, both, or neither?
+- TBD: Does the `aidd-marketplace` registration already served on the Claude Code branch need a documented removal, or does the host carry it across the rename?
+
+## Stakeholders
+
+- Decider: framework maintainer
+- Owner: framework maintainers
+- Consumer: users installing AIDD through their tool's marketplace
 
 ## Context
 
-[Approved brainstorm](brainstorm.md)
+- Issue #1165
+- [Approved brainstorm](brainstorm.md); its legacy-catalog and distinct-name decisions are superseded by this spec
