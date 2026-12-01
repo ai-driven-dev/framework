@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  HostedCatalogNameError,
   InvalidMarketplaceScopeError,
+  InvalidReleaseVersionError,
   MalformedMarketplaceCatalogError,
   MarketplaceAlreadyRegisteredError,
   MarketplaceNotFoundError,
@@ -180,5 +182,18 @@ describe("when SharedMarketplaceRemovalError is raised", () => {
     expect(new SharedMarketplaceRemovalError("aidd-framework", "user").code).toBe(
       "shared-marketplace-removal"
     );
+  });
+});
+
+describe("when a publication error is raised", () => {
+  it.each([
+    [new InvalidReleaseVersionError("1.2.0"), "invalid-release-version", { version: "1.2.0" }],
+    [new HostedCatalogNameError("other"), "hosted-catalog-name", { found: "other" }],
+  ])("%o carries its stable code and its data, and says nothing itself", (error, code, data) => {
+    expect({ code: error.code, message: error.message, data: { ...error } }).toMatchObject({
+      code,
+      message: "",
+      data,
+    });
   });
 });

@@ -78,3 +78,19 @@ export class SharedMarketplaceRemovalError extends AiddError {
     super();
   }
 }
+
+/** A release version is `vMAJOR.MINOR.PATCH` and nothing else: no pre-release, no bare number. */
+export class InvalidReleaseVersionError extends AiddError {
+  readonly code = "invalid-release-version";
+  constructor(readonly version: string) {
+    super();
+  }
+}
+
+/** A hosted catalog keeps one name for every tool, so a host never holds two plugin ids. */
+export class HostedCatalogNameError extends AiddError {
+  readonly code = "hosted-catalog-name";
+  constructor(readonly found: string | undefined) {
+    super();
+  }
+}

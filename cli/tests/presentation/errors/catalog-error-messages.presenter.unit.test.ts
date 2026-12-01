@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  HostedCatalogNameError,
   InvalidMarketplaceScopeError,
+  InvalidReleaseVersionError,
   MalformedMarketplaceCatalogError,
   MarketplaceAlreadyRegisteredError,
   MarketplaceNotFoundError,
@@ -73,6 +75,18 @@ const cases: [() => Error, string][] = [
   [
     () => new UnreadableMarketplaceRegistryError("/p/r.json", "bad"),
     "Cannot read the marketplace registry at /p/r.json: bad. Repair the file, or delete it to start from an empty registry.",
+  ],
+  [
+    () => new InvalidReleaseVersionError("1.2.0"),
+    '"1.2.0" is not a release version. Use vMAJOR.MINOR.PATCH, for example v1.2.0.',
+  ],
+  [
+    () => new HostedCatalogNameError("other"),
+    'A hosted catalog must be named "aidd-framework", this one is named "other". Fix the catalog name in the build; nothing was published.',
+  ],
+  [
+    () => new HostedCatalogNameError(undefined),
+    'A hosted catalog must be named "aidd-framework", this one has no name. Fix the catalog name in the build; nothing was published.',
   ],
   [
     () => new FlatMergeTargetNotJsonError("a.json", "bad"),

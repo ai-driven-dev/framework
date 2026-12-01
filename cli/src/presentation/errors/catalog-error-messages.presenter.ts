@@ -1,4 +1,5 @@
 import type { CredentialAdvice } from "../../contexts/distribution/contract/distribution.error.js";
+import { FRAMEWORK_MARKETPLACE_NAME } from "../../contexts/distribution/contract/marketplace.js";
 import type { CatalogOwners, MessagesOf } from "./error-messages.types.js";
 
 const CREDENTIAL_ADVICE: Record<CredentialAdvice, string> = {
@@ -35,6 +36,12 @@ export const CATALOG: MessagesOf<CatalogOwners> = {
   "unreadable-marketplace-registry": (error) =>
     `Cannot read the marketplace registry at ${error.path}: ${error.reason}. Repair the file, or ` +
     `delete it to start from an empty registry.`,
+  "invalid-release-version": (error) =>
+    `"${error.version}" is not a release version. Use vMAJOR.MINOR.PATCH, for example v1.2.0.`,
+  "hosted-catalog-name": (error) =>
+    `A hosted catalog must be named "${FRAMEWORK_MARKETPLACE_NAME}", this one ${
+      error.found === undefined ? "has no name" : `is named "${error.found}"`
+    }. Fix the catalog name in the build; nothing was published.`,
   "flat-merge-target-not-json": (error) =>
     `${error.shownPath} is not valid JSON (${error.parseMessage}); left untouched.`,
   "flat-target-exists": (error) =>
