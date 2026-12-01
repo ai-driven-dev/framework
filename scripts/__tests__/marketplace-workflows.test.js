@@ -25,11 +25,20 @@ test("the rehearsal publishes through the same command, redirected to a throwawa
   assert.match(publish.run, /--redirect "\$RUNNER_TEMP\/marketplace\.git"/);
 });
 
-test("the rehearsal always reports, and does its host work only when a rehearsed path changed", () => {
-  const { jobs } = load("workflows", "marketplace-dry-run.yml");
-  assert.equal(jobs.rehearsal.if, undefined, "a skipped job would leave a required check pending");
-  const guarded = jobs.rehearsal.steps.filter((step) => step.if === "needs.changes.outputs.rehearse == 'true'" || String(step.if).startsWith("needs.changes.outputs.rehearse == 'true' &&"));
-  assert.equal(guarded.length, jobs.rehearsal.steps.length);
+test("the rehearsal is one job that always runs, on every pull request whatever its base", () => {
+  const workflow = load("workflows", "marketplace-dry-run.yml");
+  assert.deepEqual(Object.keys(workflow.jobs), ["rehearsal"], "a failed scope job would leave the required check skipped");
+  assert.equal(workflow.jobs.rehearsal.if, undefined);
+  assert.equal(workflow.on.pull_request?.branches, undefined, "a pull request retargeted to a stack base still gets a run");
+});
+
+test("the rehearsal decides its scope in its first step, and does its host work only inside it", () => {
+  const { steps } = load("workflows", "marketplace-dry-run.yml").jobs.rehearsal;
+  const [checkout, scope, ...work] = steps;
+  assert.equal(checkout.with["fetch-depth"], 0);
+  assert.equal(scope.id, "scope");
+  assert.ok(work.length > 0);
+  for (const step of work) assert.match(String(step.if), /^steps\.scope\.outputs\.rehearse == 'true'/, step.name ?? step.uses);
 });
 
 test("the rehearsal is a required check of both protected branches, under the name its job gives", () => {

@@ -3,7 +3,7 @@
   "private": true,
   "description": "The host clients the release and its rehearsal run to prove an install from a hosted catalog",
   "dependencies": {
-    "@anthropic-ai/claude-code": "2.1.331",
+    "@anthropic-ai/claude-code": "2.1.333",
     "@github/copilot": "1.0.114",
     "@openai/codex": "0.172.0"
   }
