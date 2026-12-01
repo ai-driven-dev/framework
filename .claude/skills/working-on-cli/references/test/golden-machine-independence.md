@@ -19,4 +19,3 @@ A golden or snapshot never holds a value derived, even indirectly, from an absol
 ## Proof
 
 - Grep the snapshot for `/Users/` and `/home/`: both absent.
-- The "two captures byte-identical" sub-test passes across two temp directories.

@@ -5,7 +5,6 @@
 - GitHub, `ai-driven-dev/framework`, driven through `gh`; tickets are GitHub Issues.
 - `main` is production and GitHub's default; `next` is integration. `gh pr create` needs `--base next`.
 - Pull request template: `.github/PULL_REQUEST_TEMPLATE.md`.
-- Release model: [`RELEASE.md`](../../RELEASE.md); its tooling: `deployment.md`.
 
 ## Branches
 
@@ -24,7 +23,6 @@
 - Only `hotfix/*` targets `main`; everything else ships in the weekly release.
 - The issue type categorizes; it never routes.
 - Automation owns `promote/*` and `back-merge/*`, outside this table.
-- Board conventions: `backlog.md`.
 
 ## Pull requests
 
@@ -36,7 +34,6 @@
 ## Commits
 
 - Conventional Commits, enforced by `commitlint.config.cjs`; read it first, it wins over this page.
-- `type(scope): description`: imperative, lowercase, no trailing period, header at most 100 characters.
-- Scope is optional and kebab-case; `scope-enum` only warns. `cli` is the CLI's scope.
+- `type(scope): description`, description in the imperative.
 - release-please attributes a change by path, never by scope.
 - A breaking change goes in the footer: `BREAKING CHANGE: …`.

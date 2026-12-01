@@ -20,15 +20,6 @@ $ <same exact commands>
 - The environment that matters: source kind, tool target, plugin selection, cache state.
 - Expected against observed output, stderr and exit codes included.
 
-## Sufficiency
-
-| Tier | Sufficient alone |
-| --- | --- |
-| unit | no |
-| integration | no |
-| e2e on a simplified fixture | no |
-| real binary, real scenario | yes |
-
 ## Limits
 
 - A network-gated scenario runs once locally; its transcript goes in the PR body, never in CI.

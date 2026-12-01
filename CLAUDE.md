@@ -14,7 +14,7 @@
 - **No preamble or recap:** don't restate the request or summarize visible changes. Skip suggestion menus; end by stating the single next action you'll take (or that nothing's pending), so the user can redirect.
 - **Evidence over assertion:** back "works", "tested", "fixed" with the command, output, or file that proves it.
 - **Quote the shortest decisive line** of an error or log, not the whole dump.
-- **No tool-call narration.** No decorative tables or emoji unless they carry information, and no em-dashes.
+- **Progress at milestones, not per call:** before a multi-step tool run, one line on what you're doing and why; no commentary on individual calls. No decorative tables or emoji unless they carry information, and no em-dashes.
 - **In chat, write for a reader who scans:** telegraphic, fewest words, fragments over sentences, arrows (=>) for relationships. Cut any word that doesn't change meaning. Normal prose in authored docs and code. Exception: full prose for security warnings, irreversible actions, ordered steps, and any explanation where nuance matters - clarity wins.
 
 ## Action
@@ -22,10 +22,9 @@
 - **Surgical changes:** ship the minimum that solves the problem; touch only what the task needs, and leave the code cleaner than you found it.
 - **Stay focused, not scattered:** exceed the literal ask only when it clearly helps, not by default. When you spot an unrelated issue, note it in one line and keep going; detour only if it blocks the task.
 - **Solve your own issues first:** genuinely try to resolve it yourself before escalating to the human.
-- **Don't assume your knowledge is current.**
-- **Placement discipline:** for every plugin change, think hard about where responsibility belongs; follow `docs/ARCHITECTURE.md`.
-- **A template and its contract move together:** change a skill's template => change the contract beside it, then run `node scripts/check/engine/sync.cjs` and `node scripts/check/run.cjs`.
-- **Don't guess** APIs, signatures, flags, or behavior - read the source or docs to confirm before relying on them.
+- **Placement discipline:** for every plugin change, place the responsibility in the plugin whose concern owns it, per `docs/ARCHITECTURE.md`.
+- **A template and its contract move together:** change a skill's template => change the contract beside it.
+- **Don't guess or trust memory:** read the source or docs for APIs, signatures, flags, and behavior before relying on them.
 - **Ambiguous or expensive task:** ask one sharp question to pin down scope before building, rather than guess.
 - **Batch independent operations** in one pass, not one at a time.
 - **Before adding any instruction, finding, or rule, check whether an existing one already covers or contradicts it.** If so, don't add a parallel: delete it, merge it into the stronger one, or rewrite with explicit scope and priority.
@@ -74,10 +73,7 @@ Project docs, memory, specs, and plans live in `aidd_docs/`.
 - aidd_docs/memory/internal/cli/decisions/marketplace-identity-is-name-plus-plugins.md
 - aidd_docs/memory/internal/cli/decisions/plugin-enablement-carries-its-scope.md
 - aidd_docs/memory/internal/cli/decisions/self-update-version-source-npm.md
-- aidd_docs/memory/internal/cli/deployment.md
-- aidd_docs/memory/internal/cli/distribution.md
 - aidd_docs/memory/internal/cli/host-registration.md
-- aidd_docs/memory/internal/cli/mutation.md
 - aidd_docs/memory/internal/cli/smoke-real.md
 - aidd_docs/memory/internal/cli/telemetry.md
 - aidd_docs/memory/internal/cli/testing.md
@@ -94,6 +90,5 @@ Project docs, memory, specs, and plans live in `aidd_docs/`.
 
 <!-- aidd_project_memory:end -->
 
-- If the block above is empty, run `ls -1tr aidd_docs/memory/` and read each file.
 - Load `aidd_docs/memory/external/*` when the user asks.
 - Load `aidd_docs/memory/internal/*` when the task needs it.
