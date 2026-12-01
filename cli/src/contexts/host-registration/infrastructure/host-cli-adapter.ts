@@ -1,17 +1,21 @@
-import { type SpawnSyncReturns, spawnSync } from "node:child_process";
-import { homedir } from "node:os";
 import type { Scope } from "../../../shared/domain/scope.js";
 import type { HostRefusal } from "../domain/native-refusal.js";
 import { isRefOnHost } from "../domain/record/host-ref.js";
+import {
+  type GitCatalogSource,
+  gitCatalogAddArguments,
+} from "../domain/verify/git-catalog-source.js";
 import type { HostActions } from "../ports/host-actions.js";
 import type { HostCliShape } from "../ports/host-cli-shape.js";
 import {
-  HOST_COMMAND_TIMEOUT_MS,
-  hostExecutableLookup,
-  resolveExecutableOnPath,
-  runsThroughShell,
-  windowsCommandLine,
-} from "./executable-on-path.js";
+  type HostProcess,
+  type HostRunContext,
+  hostHome,
+  hostSucceeds,
+  isHostAvailable,
+  runHost,
+  spawnHost,
+} from "./host-process.js";
 import { type ListedPlugin, PLUGIN_LIST_PARSERS } from "./plugin-list-parsers.js";
 
 /**
@@ -21,42 +25,45 @@ import { type ListedPlugin, PLUGIN_LIST_PARSERS } from "./plugin-list-parsers.js
  * verbs; it still registers its marketplaces here, because that it does better.
  */
 export class HostCliAdapter implements HostActions {
+  private readonly host: HostProcess;
+
   constructor(
     private readonly binary: string,
-    private readonly shape: HostCliShape
-  ) {}
-
-  /** Resolves the binary on PATH by filesystem check, with no process spawn: a `--version`
-   * probe just to test presence is flake-prone under load. */
-  isAvailable(): boolean {
-    return resolveExecutableOnPath(this.binary, hostExecutableLookup()) !== undefined;
+    private readonly shape: HostCliShape,
+    context?: HostRunContext
+  ) {
+    this.host = { binary, context };
   }
 
-  /** The binary as the OS will run it. A `.cmd`/`.bat` shim: what npm installs on Windows -
-   * cannot be spawned directly, so it goes through the command interpreter with its arguments
-   * quoted; anything else is spawned by its bare name. */
-  private spawn(
-    args: readonly string[],
-    stdio: ["ignore", "ignore" | "pipe", "ignore" | "pipe"],
-    cwd?: string
-  ): SpawnSyncReturns<string> {
-    const options = {
-      timeout: HOST_COMMAND_TIMEOUT_MS,
-      stdio,
-      encoding: "utf-8" as const,
-      ...(cwd === undefined ? {} : { cwd }),
-    };
-    const executable = resolveExecutableOnPath(this.binary, hostExecutableLookup());
-    if (executable !== undefined && runsThroughShell(executable)) {
-      return spawnSync(windowsCommandLine(executable, args), { ...options, shell: true });
-    }
-    return spawnSync(this.binary, [...args], options);
+  isAvailable(): boolean {
+    return isHostAvailable(this.host);
+  }
+
+  private run(args: readonly string[], label: string, cwd?: string): HostRefusal {
+    return runHost(this.host, { args, cwd }, label);
   }
 
   addMarketplace(source: string, scope: Scope): HostRefusal {
     return this.run(
       ["plugin", "marketplace", "add", source, ...this.scopeArgsFor(scope)],
       `marketplace add ${source}`
+    );
+  }
+
+  /** Adds a Git catalog pinned at its ref, the way the tool declares it reads one. */
+  addGitMarketplace(source: GitCatalogSource, scope: Scope): HostRefusal {
+    const git = this.shape.unattendedGitCatalog;
+    if (git === undefined)
+      throw new Error(`${this.binary} does not declare an unattended Git catalog.`);
+    return this.run(
+      [
+        "plugin",
+        "marketplace",
+        "add",
+        ...gitCatalogAddArguments(source, git.ref),
+        ...this.scopeArgsFor(scope),
+      ],
+      `marketplace add ${source.url}`
     );
   }
 
@@ -76,7 +83,7 @@ export class HostCliAdapter implements HostActions {
         ...force,
       ],
       `marketplace remove ${name}`,
-      everywhere ? homedir() : undefined
+      everywhere ? hostHome(this.host) : undefined
     );
   }
 
@@ -89,20 +96,35 @@ export class HostCliAdapter implements HostActions {
   }
 
   refsInstalledFrom(name: string): readonly string[] | undefined {
-    return this.listedPlugins()
-      ?.filter((plugin) => plugin.enabled && isRefOnHost(plugin.ref, name))
-      .map((plugin) => plugin.ref);
+    return this.enabledFrom(name)?.map((plugin) => plugin.ref);
+  }
+
+  /** The version of each enabled plugin of this marketplace the host states one for. */
+  installedVersionsFrom(name: string): ReadonlyMap<string, string> | undefined {
+    const enabled = this.enabledFrom(name);
+    if (enabled === undefined) return undefined;
+    return new Map(
+      enabled.flatMap((plugin) =>
+        plugin.version === undefined ? [] : [[plugin.ref, plugin.version]]
+      )
+    );
+  }
+
+  private enabledFrom(name: string): readonly ListedPlugin[] | undefined {
+    return this.listedPlugins()?.filter(
+      (plugin) => plugin.enabled && isRefOnHost(plugin.ref, name)
+    );
   }
 
   /** Every plugin the host lists from the home directory; `undefined` when it cannot be read. */
   private listedPlugins(): readonly ListedPlugin[] | undefined {
     const layout = this.shape.pluginListLayout;
     if (layout === undefined) return undefined;
-    const result = this.spawn(
-      ["plugin", "list", "--json"],
-      ["ignore", "pipe", "ignore"],
-      homedir()
-    );
+    const result = spawnHost(this.host, {
+      args: ["plugin", "list", "--json"],
+      stdio: ["ignore", "pipe", "ignore"],
+      cwd: hostHome(this.host),
+    });
     if (result.error !== undefined || result.status !== 0) return undefined;
     // biome-ignore lint/plugin: a list that does not parse answers nothing, like one that could not be read
     try {
@@ -117,7 +139,7 @@ export class HostCliAdapter implements HostActions {
   registrationState(name: string): "live" | "dead" | "unknown" {
     const verb = this.shape.sourceCheckVerb;
     if (verb === undefined) return "unknown";
-    return this.succeeds(["plugin", "marketplace", verb, name]) ? "live" : "dead";
+    return hostSucceeds(this.host, ["plugin", "marketplace", verb, name]) ? "live" : "dead";
   }
 
   upgradeMarketplaces(name: string): HostRefusal {
@@ -164,25 +186,5 @@ export class HostCliAdapter implements HostActions {
 
   private userRemoveArgs(): readonly string[] | undefined {
     return this.shape.userRemoveArgs;
-  }
-
-  /** Runs a command purely for its exit code; never throws. */
-  private succeeds(args: readonly string[]): boolean {
-    const result = this.spawn(args, ["ignore", "ignore", "ignore"]);
-    return result.error === undefined && result.status === 0;
-  }
-
-  private run(args: readonly string[], label: string, cwd?: string): HostRefusal {
-    const result = this.spawn(args, ["ignore", "pipe", "pipe"], cwd);
-    if (result.error) {
-      return { detail: `${this.binary} ${label} failed: ${result.error.message}` };
-    }
-    if (result.status !== 0) {
-      const detail = result.stderr?.trim() ?? "";
-      return {
-        detail: `${this.binary} ${label} failed: ${detail || `exited with code ${result.status ?? "unknown"}`}`,
-      };
-    }
-    return undefined;
   }
 }

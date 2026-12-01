@@ -86,6 +86,64 @@ describe("registering and removing a marketplace through the tool's own CLI", ()
   });
 });
 
+describe("adding a Git catalog at a ref", () => {
+  const SOURCE = { url: "https://example.test/c.git", ref: "v1.0.0" };
+
+  it("spells the ref the way the tool declares it, then the scope", () => {
+    mockSpawnSync.mockReturnValue(makeResult({}));
+
+    const pinned = adapter({
+      ...FULL_SHAPE,
+      unattendedGitCatalog: { ref: { form: "flag", flag: "--pin" }, stateVariables: [] },
+    });
+
+    expect(pinned.addGitMarketplace(SOURCE, "user")).toBeUndefined();
+    expect(mockSpawnSync).toHaveBeenCalledWith(
+      "probe-tool",
+      [
+        "plugin",
+        "marketplace",
+        "add",
+        "https://example.test/c.git",
+        "--pin",
+        "v1.0.0",
+        "--scope",
+        "user",
+      ],
+      RUN_OPTIONS
+    );
+  });
+
+  it("refuses, running nothing, for a tool that declares no way to pin a ref", () => {
+    expect(() => adapter().addGitMarketplace(SOURCE, "user")).toThrow(
+      "probe-tool does not declare an unattended Git catalog."
+    );
+    expect(mockSpawnSync).not.toHaveBeenCalled();
+  });
+});
+
+describe("running in a home of its own", () => {
+  const CONTEXT = { env: { PATH: "/own/bin", HOME: "/own/home" }, home: "/own/home" };
+
+  it("lists, and removes everywhere, from that home rather than the machine's", () => {
+    mockSpawnSync.mockReturnValue(makeResult({ stdout: "[]" }));
+    const shaped = new HostCliAdapter(
+      "probe-tool",
+      { ...FULL_SHAPE, userRemoveArgs: [], pluginListLayout: "id-scope-rows" },
+      CONTEXT
+    );
+
+    shaped.refsInstalledFrom("m");
+    shaped.removeMarketplace("m", "user");
+
+    expect(mockSpawnSync.mock.calls.map((call) => call[2]?.cwd)).toStrictEqual([
+      "/own/home",
+      "/own/home",
+      "/own/home",
+    ]);
+  });
+});
+
 describe("telling a live registration from a dead one", () => {
   it("answers unknown, without running anything, for a tool declaring no source check", () => {
     expect(adapter({}).registrationState("aidd-framework")).toBe("unknown");
@@ -248,6 +306,29 @@ describe("listing the plugins a host installed from a marketplace", () => {
     expect(
       adapter({ pluginListLayout: "name-marketplace-rows" }).refsInstalledFrom("mk-one")
     ).toEqual([]);
+  });
+
+  it("gives the version of each enabled plugin of that marketplace that states one", () => {
+    listing(
+      JSON.stringify([
+        { id: "a@m", scope: "user", enabled: true, version: "1.0.0" },
+        { id: "b@m", scope: "user", enabled: true },
+        { id: "c@m", scope: "user", enabled: false, version: "3.0.0" },
+        { id: "d@other", scope: "user", enabled: true, version: "4.0.0" },
+      ])
+    );
+
+    expect(adapter({ pluginListLayout: "id-scope-rows" }).installedVersionsFrom("m")).toStrictEqual(
+      new Map([["a@m", "1.0.0"]])
+    );
+  });
+
+  it("gives no versions when the list cannot be read", () => {
+    listing("", 1);
+
+    expect(
+      adapter({ pluginListLayout: "id-scope-rows" }).installedVersionsFrom("m")
+    ).toBeUndefined();
   });
 
   it.each([
