@@ -118,6 +118,13 @@ export function writeMarketplace(host, dir, plugin = "p") {
   writeFileSync(join(catalogDir, "marketplace.json"), JSON.stringify(catalog));
 }
 
+/** Moves the catalogue's copy of plugin `p` to `version`, leaving what a host installed from it behind. */
+function bumpPlugin(host, dir, version) {
+  const manifestDir = host === "codex" ? ".codex-plugin" : ".claude-plugin";
+  const file = join(dir, "plugins", "p", manifestDir, "plugin.json");
+  writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, "utf-8")), version }));
+}
+
 function scrubberFor(sandbox) {
   const replacements = [
     [sandbox.home, "<home>"],
@@ -200,6 +207,10 @@ export function recordHost(host) {
       step("install-local-scope", ["plugin", "install", ref, "--scope", "local", "--yes"]);
       step("uninstall-user-scope", ["plugin", "uninstall", ref, "--scope", "user", "--yes"]);
       step("plugin-list-after-refusal", ["plugin", "list", "--json"]);
+      bumpPlugin(host, marketB, "1.1.0");
+      step("plugin-list-catalogue-ahead", ["plugin", "list", "--json"]);
+      step("update-plugin", ["plugin", "update", ref, "--scope", "local"]);
+      step("plugin-list-after-update", ["plugin", "list", "--json"]);
       step("uninstall-local-scope", ["plugin", "uninstall", ref, "--scope", "local", "--yes"]);
       step("remove-marketplace", ["plugin", "marketplace", "remove", name]);
     } else if (host === "codex") {
@@ -209,6 +220,10 @@ export function recordHost(host) {
       step("upgrade-local-marketplace", ["plugin", "marketplace", "upgrade", name]);
       step("install", ["plugin", "add", ref]);
       step("plugin-list", ["plugin", "list", "--json"]);
+      bumpPlugin(host, marketA, "1.1.0");
+      step("plugin-list-catalogue-ahead", ["plugin", "list", "--json"]);
+      step("reinstall-over-installed", ["plugin", "add", ref]);
+      step("plugin-list-after-reinstall", ["plugin", "list", "--json"]);
       step("remove", ["plugin", "remove", ref]);
       step("remove-marketplace", ["plugin", "marketplace", "remove", name]);
     } else {
