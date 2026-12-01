@@ -16,6 +16,10 @@ describe("codex plugins", () => {
         enableVerb: "add",
         disableVerb: "remove",
         pluginListLayout: "installed-plugin-ids",
+        unattendedGitCatalog: {
+          ref: { form: "flag", flag: "--ref" },
+          stateVariables: ["CODEX_HOME"],
+        },
       });
       expect(activation?.pluginRegistryAt("/home/tester")?.layout).toBe("toml-plugin-tables");
       expect(activation?.marketplaceSourcesDeclaration()).toEqual(

@@ -27,6 +27,7 @@ describe("a tool's native activation", () => {
       updateVerb: "update",
       pluginArgs: ["--yes"],
       pluginListLayout: "id-scope-rows",
+      unattendedGitCatalog: { ref: { form: "flag", flag: "--ref" }, stateVariables: ["HOST_HOME"] },
     } as const;
 
     expect(new NativeActivation(declared).cliShape()).toStrictEqual({
@@ -40,6 +41,7 @@ describe("a tool's native activation", () => {
       disableVerb: declared.disableVerb,
       pluginArgs: declared.pluginArgs,
       pluginListLayout: declared.pluginListLayout,
+      unattendedGitCatalog: declared.unattendedGitCatalog,
     });
   });
 

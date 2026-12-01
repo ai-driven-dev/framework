@@ -54,6 +54,10 @@ describe("claude plugins", () => {
         upgradeVerb: "update",
         pluginArgs: ["--yes"],
         pluginListLayout: "id-scope-rows",
+        unattendedGitCatalog: {
+          ref: { form: "url-fragment" },
+          stateVariables: ["CLAUDE_CONFIG_DIR"],
+        },
       });
       expect(activation?.marketplaceRegistryAt("/home/tester")?.layout).toBe(
         "install-locations-by-name"
