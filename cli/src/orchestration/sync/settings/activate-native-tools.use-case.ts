@@ -16,8 +16,9 @@ import type { SyncedMarketplaces } from "./plugin-refs-run.js";
 
 export interface ActivationRun {
   outcomes: ReadonlyMap<ToolId, HostRegistrationOutcome>;
-  /** The tools whose host took plugins through its own server, which no registration records. */
-  served: readonly ToolId[];
+  /** The tools whose host took plugins through its own server, which no registration records,
+   * with the plugins that server installed. */
+  served: ReadonlyMap<ToolId, readonly string[]>;
   binaryMissing: readonly { toolId: ToolId; binary: string }[];
   warnings: readonly (string | HintedMessage)[];
   errors: readonly { scope: string; error: unknown }[];
@@ -26,7 +27,7 @@ export interface ActivationRun {
 /** The run while it is being collected: the same four answers, still open to writing. */
 interface ActivationAccumulator {
   outcomes: Map<ToolId, HostRegistrationOutcome>;
-  served: ToolId[];
+  served: Map<ToolId, readonly string[]>;
   binaryMissing: { toolId: ToolId; binary: string }[];
   warnings: (string | HintedMessage)[];
   errors: { scope: string; error: unknown }[];
@@ -65,7 +66,7 @@ export class ActivateNativeTools {
   async execute(request: ActivateNativeToolsRequest): Promise<ActivationRun> {
     const run: ActivationAccumulator = {
       outcomes: new Map(),
-      served: [],
+      served: new Map(),
       binaryMissing: [],
       warnings: [],
       errors: [],

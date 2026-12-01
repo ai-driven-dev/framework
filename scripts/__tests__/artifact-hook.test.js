@@ -322,6 +322,76 @@ test("a compaction's second start keeps the reference: a shell write before it i
   assert.ok(lines(s.stop()).every((line) => line.startsWith(`${STORY}:`)));
 });
 
+function fixtureGit(cwd, ...args) {
+  const config = ["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null"];
+  const result = spawnSync("git", [...config, ...args], { cwd, env: ENV, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  return result.stdout;
+}
+
+function addWorktree(s, folder, tracked) {
+  fixtureGit(s.root, "init", "--quiet");
+  fixtureGit(s.root, "add", "--", ...tracked);
+  fixtureGit(s.root, "commit", "--quiet", "-m", "Existing artifacts");
+  for (const rel of tracked) past(path.join(s.root, rel), 3600);
+  s.start();
+  fixtureGit(s.root, "worktree", "add", "--quiet", folder);
+  const root = path.join(s.root, folder);
+  assert.equal(fixtureGit(root, "status", "--porcelain"), "");
+  return root;
+}
+
+test("a shell turn ignores a committed shadow report freshly checked out below the project", () => {
+  const report = "aidd_docs/tasks/x/x-shadow-report.md";
+  const s = session("aidd-refine", "claude", { [report]: "# nope\n" });
+  addWorktree(s, ".claude/worktrees/w", [report]);
+  s.shell("echo done");
+  assert.equal(s.stop(), "");
+});
+
+test("a shell turn in a new worktree keeps existing and new files changed by the turn", () => {
+  const old = "aidd_docs/backlog/stories/old.md";
+  const added = "aidd_docs/backlog/stories/added.md";
+  const s = session("aidd-pm", "claude", { [STORY]: GOOD_STORY, [old]: BROKEN_STORY });
+  const root = addWorktree(s, "scratch/w", [STORY, old]);
+  fs.writeFileSync(path.join(root, STORY), BROKEN_STORY);
+  fs.writeFileSync(path.join(root, added), BROKEN_STORY);
+  s.shell("node rewrite-stories.cjs");
+  const stop = () => s.raw("check", stopPayload("claude", root));
+  const first = stop();
+  assert.equal(first.status, 0, first.stderr);
+  const found = lines(first.stdout);
+  assert.ok(found.some((line) => line.startsWith(`${STORY}:`)));
+  assert.ok(found.some((line) => line.startsWith(`${added}:`)));
+  assert.ok(found.every((line) => !line.startsWith(`${old}:`)));
+});
+
+test("an explicit write in a new worktree is checked even when it leaves the committed contents", () => {
+  const s = session("aidd-pm", "claude", { [STORY]: BROKEN_STORY });
+  const root = addWorktree(s, ".worktrees/w", [STORY]);
+  s.shell("echo done");
+  assert.equal(s.raw("mark", writePayload("claude", root, STORY)).status, 0);
+  const result = s.raw("check", stopPayload("claude", root));
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(lines(result.stdout).some((line) => line.startsWith(`${STORY}:`)));
+});
+
+test("a shell turn checks files that Git is told to skip in a new worktree", () => {
+  const sparse = "aidd_docs/backlog/stories/sparse.md";
+  const s = session("aidd-pm", "claude", { [STORY]: GOOD_STORY, [sparse]: GOOD_STORY });
+  const root = addWorktree(s, ".worktrees/w", [STORY, sparse]);
+  fixtureGit(root, "update-index", "--assume-unchanged", "--", STORY);
+  fixtureGit(root, "update-index", "--skip-worktree", "--", sparse);
+  for (const rel of [STORY, sparse]) fs.writeFileSync(path.join(root, rel), BROKEN_STORY);
+  assert.equal(fixtureGit(root, "diff", "--name-only", "HEAD", "--"), "");
+  s.shell("node rewrite-stories.cjs");
+  const result = s.raw("check", stopPayload("claude", root));
+  assert.equal(result.status, 0, result.stderr);
+  const found = lines(result.stdout);
+  assert.ok(found?.some((line) => line.startsWith(`${STORY}:`)));
+  assert.ok(found.some((line) => line.startsWith(`${sparse}:`)));
+});
+
 test("a bad entry in scope does not silence the turn: a dangling link, an unreadable folder", (t) => {
   const s = session("aidd-dev", "claude", { [PLAN]: "# Plan\n", [PHASE]: "# nope\n" });
   try {

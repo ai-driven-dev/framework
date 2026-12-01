@@ -42,6 +42,7 @@ async function inspect(subject: InspectHostMarketplaceSources, ...hosts: readonl
     findings: await subject.execute({
       projectRoot: PROJECT_ROOT,
       userCacheRoot: CACHE_ROOT,
+      scope: "project",
       hosts,
     }),
   };

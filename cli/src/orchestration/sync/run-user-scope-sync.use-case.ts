@@ -1,5 +1,7 @@
 import type { ReadMachineInstallation } from "../../contexts/installation/application/doctor/read-machine-installation.use-case.js";
+import type { StampMachineTools } from "../../contexts/installation/application/install/stamp-machine-tools.use-case.js";
 import type { ToolCatalog } from "../../contexts/tools/contract/tool-catalog.js";
+import type { AiToolId } from "../../shared/domain/tool.js";
 import { SyncFailedError, UserScopeFilterUnsupportedError } from "../orchestration.error.js";
 import type { UpdateUserPlugin } from "../plugin/update-user-plugin.use-case.js";
 import type { SyncSettingsResult } from "./settings/sync-settings.js";
@@ -14,10 +16,12 @@ export interface RunUserScopeSyncRequest {
 
 export interface RunUserScopeSyncReport {
   activated(activation: SyncSettingsResult): void;
-  synced(synced: { activated: readonly string[]; refreshed: readonly string[] }): void;
+  synced(synced: { registered: readonly string[]; refreshed: readonly string[] }): void;
 }
 
 export interface RunUserScopeSyncDeps {
+  /** Records the running version on the machine's tools, once the sync went through. */
+  readonly stamp: Pick<StampMachineTools, "execute">;
   readonly machine: Pick<ReadMachineInstallation, "execute">;
   readonly userPlugins: Pick<UpdateUserPlugin, "execute">;
   readonly syncSettings: Pick<SyncSettings, "execute">;
@@ -69,6 +73,17 @@ export class RunUserScopeSync {
     });
     report.activated(activation);
     if (activation.failed) throw new SyncFailedError(activation.errors);
-    report.synced({ activated: activation.activated, refreshed: [...new Set(refreshed)] });
+    report.synced({ registered: activation.registered, refreshed: [...new Set(refreshed)] });
+    await this.stampHeldTools(machine, toolIds);
+  }
+
+  /** Only tools the machine already holds: a named tool it never installed is no tool to stamp. */
+  private async stampHeldTools(
+    machine: Awaited<ReturnType<ReadMachineInstallation["execute"]>>,
+    wanted: readonly AiToolId[] | undefined
+  ): Promise<void> {
+    if (machine === null) return;
+    const held = machine.toolIds.flatMap((name) => this.tools.aiToolId(name) ?? []);
+    await this.deps.stamp.execute({ toolIds: held.filter((id) => wanted?.includes(id) ?? true) });
   }
 }

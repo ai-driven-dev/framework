@@ -184,6 +184,7 @@ for (const [toolId, catalogPath] of [
           })
         ).toEqual([ref]);
         expect(activator.updatedPlugins).toEqual([ref]);
+        expect(activator.updatedPluginScopes).toEqual(["user"]);
         const failed = new FakeHostActions({ available: true, failOnUpdate: [ref] });
         const failingUpdate = new UpdateUserPlugin(
           buildMachinePluginUpdate(

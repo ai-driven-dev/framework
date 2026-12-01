@@ -22,7 +22,7 @@ export interface ActivateHostToolsDeps {
 /** What one tool's server added to the run: the same answers an activation reports. */
 type Served = Omit<ActivationRun, "outcomes">;
 
-const NOTHING: Served = { served: [], binaryMissing: [], warnings: [], errors: [] };
+const NOTHING: Served = { served: new Map(), binaryMissing: [], warnings: [], errors: [] };
 
 /**
  * Activates every tool the machine installed plugins for: the ones whose own CLI enables them, then
@@ -42,7 +42,7 @@ export class ActivateHostTools {
     }
     return {
       outcomes: run.outcomes,
-      served: results.flatMap((result) => result.served),
+      served: new Map(results.flatMap((result) => [...result.served])),
       binaryMissing: results.flatMap((result) => result.binaryMissing),
       warnings: results.flatMap((result) => result.warnings),
       errors: results.flatMap((result) => result.errors),
@@ -64,7 +64,7 @@ export class ActivateHostTools {
       for (const problem of result.problems) this.deps.logger.warn(problem);
       return {
         ...NOTHING,
-        served: result.installed.length > 0 ? [toolId] : [],
+        served: new Map(result.installed.length > 0 ? [[toolId, result.installed]] : []),
         warnings: result.problems,
       };
     } catch (error) {

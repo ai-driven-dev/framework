@@ -42,7 +42,10 @@ export class InstallUserPlugins {
     private readonly tools: ToolCatalog
   ) {}
 
-  async execute(command: InstallUserPluginsRequest): Promise<void> {
+  /** The plugins each tool now holds the files of. */
+  async execute(
+    command: InstallUserPluginsRequest
+  ): Promise<ReadonlyMap<ToolId, readonly string[]>> {
     const manifest = await this.deps.repo.load();
     if (manifest === null) {
       throw new Error("No machine manifest: cannot record the user-scope plugins it installs.");
@@ -51,11 +54,14 @@ export class InstallUserPlugins {
     for (const toolId of command.toolIds) {
       plans.push(...(await this.planTool(toolId, manifest, command)));
     }
+    const copied = new Map<ToolId, string[]>();
     for (const plan of plans) {
       const next = await this.deps.materializer.applyUpdate(plan, this.deps.logger);
       manifest.withPlugin(plan.tool.toolId, next);
       await this.deps.repo.save(manifest);
+      copied.set(plan.tool.toolId, [...(copied.get(plan.tool.toolId) ?? []), next.plugin.name]);
     }
+    return copied;
   }
 
   private async planTool(

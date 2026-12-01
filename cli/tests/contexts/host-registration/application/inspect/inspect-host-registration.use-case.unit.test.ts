@@ -30,7 +30,8 @@ describe("inspecting a host's registries together", () => {
         new Map([
           [TOOL.claude, new FakeHostPluginRegistry({ location: LOCATION, refs: new Map() })],
         ]),
-        tools
+        tools,
+        new Map()
       ),
       new InspectHostMarketplaceSources(
         catalogIdentityReader(fs),
@@ -52,6 +53,7 @@ describe("inspecting a host's registries together", () => {
     const { findings } = await subject.execute({
       projectRoot: "/project",
       userCacheRoot: "/home/.config/aidd",
+      scope: "project",
       hosts: [
         {
           tool: TOOL.claude,
@@ -71,7 +73,11 @@ describe("inspecting a host's registries together", () => {
       { execute: async () => [] },
       registeredTools()
     );
-    const request = { projectRoot: "/project", userCacheRoot: "/home/.config/aidd" };
+    const request = {
+      projectRoot: "/project",
+      userCacheRoot: "/home/.config/aidd",
+      scope: "project" as const,
+    };
 
     await subject.execute({
       ...request,

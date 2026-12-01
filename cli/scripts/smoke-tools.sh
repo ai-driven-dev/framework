@@ -337,7 +337,12 @@ if true; then
   run "setup --release (local source)" 0 "" "$P_REL" -- \
     setup --source local --path "$FRAMEWORK_FIXTURE" --release v1.0.0 --ai claude --plugins none --yes
   for t in "${AI_TOOLS[@]}"; do
-    if [[ "$t" == copilot ]]; then
+    if [[ "$t" == copilot ]] && command -v copilot >/dev/null 2>&1; then
+      # The copilot CLI on PATH registers the catalogue natively, which is the source proof.
+      [[ -d "$BASE/.github" ]] \
+        && ok "copilot declarative settings written after native source proof" \
+        || bad "copilot declarative settings missing after native source proof"
+    elif [[ "$t" == copilot ]]; then
       [[ ! -d "$BASE/.github" ]] \
         && ok "copilot declarative settings absent without native source proof" \
         || bad "copilot declarative settings written without native source proof"

@@ -99,14 +99,13 @@ export function printScopeIssues(
   label: string,
   report: {
     issues: { severity: string; message: string; fix: IssueFix }[];
-    scope?: Scope;
+    scope: Scope;
   } | null
 ): void {
   if (report === null || report.issues.length === 0) return;
   output.print(`\n${label}:`);
-  for (const issue of report.issues.filter((i) => i.severity === "info")) {
+  for (const issue of report.issues.filter((i) => i.severity === "info"))
     output.warn(`  ${issue.message}\n    Fix: ${describeDoctorFix(issue.fix, report.scope)}`);
-  }
   for (const issue of report.issues.filter((i) => i.severity !== "info")) {
     const text = `  ${issue.message}\n    Fix: ${describeDoctorFix(issue.fix, report.scope)}`;
     if (issue.severity === "error") output.error(text);
@@ -137,7 +136,7 @@ const SYNC_FORCE_EFFECT = {
 } as const;
 
 /** The words of what a person does about a doctor issue. */
-export function describeDoctorFix(fix: IssueFix, scope?: Scope): string {
+export function describeDoctorFix(fix: IssueFix, scope: Scope): string {
   if (typeof fix === "string") return fix;
   switch (fix.code) {
     case "remove-or-track-directory":
@@ -147,7 +146,8 @@ export function describeDoctorFix(fix: IssueFix, scope?: Scope): string {
     case "sync-force":
       return `Run \`aidd sync --force\` to ${SYNC_FORCE_EFFECT[fix.effect]}.`;
     case "sync-reregister":
-      return `Run \`aidd sync${scope === "user" ? " --global" : ""}\` to re-register it.`;
+    case "sync-update-plugin":
+      return `Run \`aidd sync${scope === "user" ? " --global" : ""}\` to ${fix.code === "sync-reregister" ? "re-register it" : "bring it to the catalogue's version"}.`;
     case "sync-migrate-source":
       return "Run `aidd sync` to move it to the shared, machine-scope source.";
     case "update-cli":

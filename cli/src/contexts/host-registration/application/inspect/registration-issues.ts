@@ -22,6 +22,7 @@ function findingSeverity(finding: HostRegistrationFinding): Severity {
       return finding.found.drift.kind === "version-ahead" ? "error" : "warning";
     case "plugin-missing":
     case "plugin-disabled":
+    case "plugin-differs":
     case "source-conflict":
       return "error";
   }
@@ -76,6 +77,11 @@ function wordingOf(finding: HostRegistrationFinding): Pick<RegistrationIssue, "m
       return {
         message: `${tool}'s registry (${finding.location}) does not carry ${finding.ref}`,
         fix: { code: "sync-reregister" },
+      };
+    case "plugin-differs":
+      return {
+        message: `${tool}'s installed ${finding.ref} differs from the catalogue's version`,
+        fix: { code: "sync-update-plugin" },
       };
     case "plugin-disabled":
       return {

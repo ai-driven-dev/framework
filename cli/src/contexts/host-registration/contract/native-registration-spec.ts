@@ -83,6 +83,9 @@ export interface NativeActivationSpec {
   pluginArgs?: readonly string[];
   /** How the host's own plugin list answers, read before a forced marketplace removal. */
   pluginListLayout?: PluginListLayout;
+  /** Where a plugin's manifest sits inside its directory, for a host whose list names the
+   * catalogue's plugin directory but not the version it offers. */
+  catalogManifestPath?: string;
   /** This tool's own plugin registry: the file it keeps and the layout it is read as. Read by
    * `doctor` to compare what the host loads with what a manifest claims. Omit for a tool whose
    * registry was never measured; it is then reported unanswerable rather than assumed to agree. */

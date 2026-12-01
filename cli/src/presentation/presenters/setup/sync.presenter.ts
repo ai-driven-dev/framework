@@ -71,12 +71,12 @@ export function printActivationOutcome(output: Output, activation: ActivationOut
 
 export function printUserScopeSyncOutcome(
   output: Output,
-  activated: readonly string[],
+  registered: readonly string[],
   refreshed: readonly string[] = []
 ): void {
   if (refreshed.length > 0) output.success(`Refreshed global files for: ${refreshed.join(", ")}`);
-  if (activated.length > 0) {
-    output.success(`Synced native activation for: ${activated.join(", ")}`);
+  if (registered.length > 0) {
+    output.success(`Synced native activation for: ${registered.join(", ")}`);
   } else if (refreshed.length === 0) {
     output.success("Nothing to sync — no tool is registered at user scope yet.");
   }

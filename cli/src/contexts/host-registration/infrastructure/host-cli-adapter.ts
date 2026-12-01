@@ -2,7 +2,6 @@ import { type SpawnSyncReturns, spawnSync } from "node:child_process";
 import { homedir } from "node:os";
 import type { Scope } from "../../../shared/domain/scope.js";
 import type { HostRefusal } from "../domain/native-refusal.js";
-import { isRefOnHost } from "../domain/record/host-ref.js";
 import type { HostActions } from "../ports/host-actions.js";
 import type { HostCliShape } from "../ports/host-cli-shape.js";
 import {
@@ -12,7 +11,13 @@ import {
   runsThroughShell,
   windowsCommandLine,
 } from "./executable-on-path.js";
-import { type ListedPlugin, PLUGIN_LIST_PARSERS } from "./plugin-list-parsers.js";
+import {
+  enabledRefsOn,
+  type ListedPlugin,
+  parsePluginList,
+  refsDifferingFromCatalog,
+  usesMarketplaceBeyondUser,
+} from "./plugin-list-parsers.js";
 
 /**
  * Drives a host's own plugin CLI. Everything that differs between hosts comes from the shape its
@@ -61,8 +66,8 @@ export class HostCliAdapter implements HostActions {
   }
 
   removeMarketplace(name: string, scope: Scope, options?: { force?: boolean }): HostRefusal {
-    const force = options?.force === true ? this.forceRemoveArgs() : [];
-    const userArgs = scope === "user" ? this.userRemoveArgs() : undefined;
+    const force = options?.force === true ? (this.shape.forceRemoveArgs ?? []) : [];
+    const userArgs = scope === "user" ? this.shape.userRemoveArgs : undefined;
     // Removing from every scope also uninstalls what a project installed from this marketplace,
     // with its saved options: only a marketplace no project uses goes that far.
     const everywhere = userArgs !== undefined && !this.usedAtAnotherScope(name);
@@ -84,14 +89,18 @@ export class HostCliAdapter implements HostActions {
    * project. A list it cannot read counts as yes, since that keeps the narrower removal. */
   private usedAtAnotherScope(name: string): boolean {
     const listed = this.listedPlugins();
-    if (listed === undefined) return true;
-    return listed.some((plugin) => isRefOnHost(plugin.ref, name) && plugin.scope !== "user");
+    return listed === undefined || usesMarketplaceBeyondUser(listed, name);
   }
 
   refsInstalledFrom(name: string): readonly string[] | undefined {
-    return this.listedPlugins()
-      ?.filter((plugin) => plugin.enabled && isRefOnHost(plugin.ref, name))
-      .map((plugin) => plugin.ref);
+    return enabledRefsOn(this.listedPlugins(), name);
+  }
+
+  refsDifferingFromCatalog(
+    scope: Scope,
+    projectRoot: string
+  ): Promise<readonly string[] | undefined> {
+    return refsDifferingFromCatalog(this.listedPlugins(), this.scopeArgsFor(scope), projectRoot);
   }
 
   /** Every plugin the host lists from the home directory; `undefined` when it cannot be read. */
@@ -104,12 +113,7 @@ export class HostCliAdapter implements HostActions {
       homedir()
     );
     if (result.error !== undefined || result.status !== 0) return undefined;
-    // biome-ignore lint/plugin: a list that does not parse answers nothing, like one that could not be read
-    try {
-      return PLUGIN_LIST_PARSERS[layout](result.stdout);
-    } catch {
-      return undefined;
-    }
+    return parsePluginList(layout, result.stdout, this.shape.catalogManifestPath);
   }
 
   /** A tool that cannot tell a dead registration from a live one answers `"unknown"`, which
@@ -131,11 +135,14 @@ export class HostCliAdapter implements HostActions {
     return this.runPluginVerb(this.shape.enableVerb, pluginRef, scope);
   }
 
-  updatePlugin(pluginRef: string): HostRefusal {
+  updatePlugin(pluginRef: string, scope: Scope): HostRefusal {
     const verb = this.shape.updateVerb;
     if (verb === undefined)
       throw new Error(`${this.binary} does not support targeted native plugin update.`);
-    return this.run(["plugin", verb, pluginRef], `plugin ${verb} ${pluginRef}`);
+    return this.run(
+      ["plugin", verb, pluginRef, ...this.scopeArgsFor(scope)],
+      `plugin ${verb} ${pluginRef}`
+    );
   }
 
   /** Undoes what `enablePlugin` did. `scope` must match what `enablePlugin` was called with: a
@@ -156,14 +163,6 @@ export class HostCliAdapter implements HostActions {
 
   private scopeArgsFor(scope: Scope): readonly string[] {
     return this.shape.scopeArgs?.[scope] ?? [];
-  }
-
-  private forceRemoveArgs(): readonly string[] {
-    return this.shape.forceRemoveArgs ?? [];
-  }
-
-  private userRemoveArgs(): readonly string[] | undefined {
-    return this.shape.userRemoveArgs;
   }
 
   /** Runs a command purely for its exit code; never throws. */

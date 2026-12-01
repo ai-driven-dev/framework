@@ -15,6 +15,8 @@ const SHARED_MARKETPLACE_REMOVAL = {
 
 /** The words of the errors of marketplaces, builds and tool profiles. */
 export const CATALOG: MessagesOf<CatalogOwners> = {
+  "component-release-tag": (error) =>
+    `'${error.ref}' is a component tag, not a framework release: pass a root release tag such as v1.2.3.`,
   "invalid-marketplace-scope": (error) =>
     `Invalid marketplace scope: "${error.scope}". Expected "project" or "user".`,
   "malformed-marketplace-catalog": (error) =>
