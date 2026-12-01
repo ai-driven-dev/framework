@@ -94,18 +94,44 @@ describe("printing a setup outcome", () => {
     expect(output.at("success")).toEqual([]);
   });
 
-  it("names the plugins a machine-wide run installed, and nothing about the project", () => {
+  it("names, per tool, the plugins a machine-wide run installed, and nothing about the project", () => {
     const output = new CapturingOutput(false);
 
     printSetupOutcome(
       output,
-      { kind: "initialized", install: { results: [] }, globalPlugins: ["aidd-dev", "aidd-pm"] },
+      {
+        kind: "initialized",
+        install: { results: [] },
+        globalPlugins: ["aidd-dev", "aidd-pm"],
+        globalPluginsByTool: new Map([
+          ["claude", ["aidd-dev", "aidd-pm"]],
+          ["cursor", ["aidd-dev"]],
+        ]),
+      },
       false
     );
 
     expect(output.lines).toEqual([
-      "Installed for every project on this machine: aidd-dev, aidd-pm.",
+      "Installed on claude for every project on this machine: aidd-dev, aidd-pm.",
+      "Installed on cursor for every project on this machine: aidd-dev.",
     ]);
+  });
+
+  it("claims nothing when a machine-wide run asked for plugins and no tool holds one", () => {
+    const output = new CapturingOutput(false);
+
+    printSetupOutcome(
+      output,
+      {
+        kind: "initialized",
+        install: { results: [] },
+        globalPlugins: ["aidd-dev"],
+        globalPluginsByTool: new Map(),
+      },
+      false
+    );
+
+    expect(output.lines).toEqual([]);
   });
 
   it("says a machine-wide run with no plugin only registered the source", () => {

@@ -126,6 +126,7 @@ describe("toolIds narrows which tool's CLI is driven", () => {
     expect(codexActivator.addedMarketplaces).toStrictEqual([]);
     expect(result).toStrictEqual({
       activated: [SYNTHETIC_NATIVE_TOOL],
+      enabled: expect.any(Map),
       binaryMissing: [],
       warnings: [],
       errors: [],
@@ -170,6 +171,7 @@ describe("a project whose manifest also lists a tool with no plugin system", () 
 
     expect(result).toStrictEqual({
       activated: [SYNTHETIC_NATIVE_TOOL],
+      enabled: expect.any(Map),
       binaryMissing: [],
       warnings: [],
       errors: [],

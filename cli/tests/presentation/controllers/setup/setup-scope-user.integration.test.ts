@@ -89,7 +89,9 @@ describe("setup --global for OpenCode", () => {
     const setup = await aidd(globalOpencode);
     expect(setup.stderr).toBe("");
     expect(setup.exitCode).toBe(0);
-    expect(setup.stdout).toContain("Installed for every project on this machine: aidd-dev.");
+    expect(setup.stdout).toContain(
+      "Installed on opencode for every project on this machine: aidd-dev."
+    );
     expect(await gitStatusPorcelain(project)).toBe("");
     expect(await readFile(agentPath(), "utf-8")).toMatch(/^mode: '?subagent'?$/m);
     expect(

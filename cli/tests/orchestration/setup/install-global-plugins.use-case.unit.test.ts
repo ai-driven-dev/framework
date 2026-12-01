@@ -4,6 +4,7 @@ import {
   InstallGlobalPlugins,
   type InstallGlobalPluginsRequest,
 } from "../../../src/orchestration/setup/install-global-plugins.use-case.js";
+import type { ToolId } from "../../../src/shared/domain/tool.js";
 import { SYNTHETIC_TOOL } from "../../shared/testing/synthetic-tool-id.builder.js";
 
 function match(name: string, recommended: boolean): PluginSourceMatch {
@@ -25,7 +26,7 @@ const PM = match("aidd-pm", false);
 
 function setup() {
   const list = vi.fn(async () => [DEV, PM]);
-  const install = vi.fn(async () => {});
+  const install = vi.fn(async () => new Map<ToolId, readonly string[]>());
   return {
     list,
     install,

@@ -1,4 +1,5 @@
 import type { LoadSyncContext } from "../../../contexts/installation/application/sync/load-sync-context.use-case.js";
+import { parsePluginSpec } from "../../../contexts/installation/contract/plugin-spec.js";
 import type { Scope } from "../../../shared/domain/scope.js";
 import { type ClaimsSource, claimsViewOf } from "./claims-view-of.js";
 import type { ActivateHostTools } from "./host/activate-host-tools.use-case.js";
@@ -12,6 +13,7 @@ import type { SyncToolSettingsFiles } from "./sync-tool-settings-files.use-case.
 
 const EMPTY_RESULT: SyncSettingsResult = {
   activated: [],
+  enabled: new Map(),
   binaryMissing: [],
   warnings: [],
   errors: [],
@@ -28,12 +30,26 @@ export interface RunSettingsSyncDeps {
 
 function resultOf(activation: RecordSyncActivationRequest["activation"]): SyncSettingsResult {
   return {
-    activated: [...activation.outcomes.keys(), ...activation.served],
+    activated: [...activation.outcomes.keys(), ...activation.served.keys()],
+    enabled: enabledBy(activation),
     binaryMissing: activation.binaryMissing,
     warnings: activation.warnings,
     errors: activation.errors,
     failed: activation.errors.length > 0,
   };
+}
+
+/** The plugin names each tool's host confirmed from the refs it enabled (`name@marketplace`),
+ * and those its own server installed. */
+function enabledBy({ outcomes, served }: RecordSyncActivationRequest["activation"]) {
+  const enabled = new Map(served);
+  for (const [toolId, { pluginRefs }] of outcomes) {
+    enabled.set(
+      toolId,
+      pluginRefs.map((ref) => parsePluginSpec(ref).name)
+    );
+  }
+  return enabled;
 }
 
 /** One settings sync, run under whatever lock the caller holds. */

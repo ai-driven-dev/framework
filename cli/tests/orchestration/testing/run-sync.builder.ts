@@ -18,6 +18,7 @@ export const RESTORED_NOTHING: RestoreAllResult = {
 
 export const ACTIVATED_NOTHING: SyncSettingsResult = {
   activated: [],
+  enabled: new Map(),
   binaryMissing: [],
   warnings: [],
   errors: [],

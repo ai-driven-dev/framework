@@ -38,6 +38,7 @@ function refreshOver(placed: Placed, activationErrors: string[] = []) {
         activations.push({ toolIds: toolIds ?? [], ...(scope === undefined ? {} : { scope }) });
         return {
           activated: [],
+          enabled: new Map(),
           binaryMissing: [],
           warnings: [],
           errors: activationErrors.map((message) => ({ scope: "sync", error: new Error(message) })),

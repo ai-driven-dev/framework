@@ -215,6 +215,7 @@ describe("marketplaceNames narrows a sync run to the marketplaces named", () => 
 
     expect(result).toEqual({
       activated: [],
+      enabled: new Map(),
       binaryMissing: [],
       warnings: [],
       errors: [],

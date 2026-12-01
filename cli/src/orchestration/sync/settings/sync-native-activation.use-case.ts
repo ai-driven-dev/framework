@@ -14,6 +14,7 @@ export interface SyncNativeActivationRequest {
 
 const NOTHING_SERVED: SyncSettingsResult = {
   activated: [],
+  enabled: new Map(),
   binaryMissing: [],
   warnings: [],
   errors: [],

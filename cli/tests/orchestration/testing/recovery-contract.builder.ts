@@ -1,4 +1,5 @@
 import { resolve } from "node:path";
+import { expect } from "vitest";
 import type { RegisteredCatalog } from "../../../src/composition/contexts/tools.js";
 import { Marketplace } from "../../../src/contexts/distribution/domain/marketplace.js";
 import type { HostRefusal } from "../../../src/contexts/host-registration/domain/native-refusal.js";
@@ -33,7 +34,13 @@ export const ADD_ERROR = "catalogue already exists";
 export const RECLAIM = `Marketplace '${HOST}' was registered to a directory that no longer exists; re-registering it for this project. Plugins installed from it are removed and the ones this CLI manages are put back.`;
 
 /** What a sync reports when every tool ran and nothing went wrong, but for the tools named. */
-export const CLEAN_RUN = { binaryMissing: [], warnings: [], errors: [], failed: false };
+export const CLEAN_RUN = {
+  enabled: expect.any(Map),
+  binaryMissing: [],
+  warnings: [],
+  errors: [],
+  failed: false,
+};
 
 export class RecoveringActivator extends FakeHostActions {
   readonly adds: Array<{ source: string; scope: Scope | undefined }> = [];

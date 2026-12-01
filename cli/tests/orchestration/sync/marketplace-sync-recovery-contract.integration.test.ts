@@ -49,6 +49,7 @@ describe("marketplace sync recovery preserves public ownership and failure outco
       expect(activator.enabledPlugins).toEqual([REF]);
       expect(result).toEqual({
         activated: [tool],
+        enabled: expect.any(Map),
         binaryMissing: [],
         warnings: [RECLAIM],
         errors: [],
@@ -167,6 +168,7 @@ describe("marketplace sync recovery preserves public ownership and failure outco
     expect(activator.enabledPlugins).toEqual([]);
     expect(result).toEqual({
       activated: [],
+      enabled: new Map(),
       binaryMissing: [],
       warnings: [RECLAIM],
       errors: [{ scope: tool, error: new Error("retry crashed") }],

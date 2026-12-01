@@ -1,7 +1,11 @@
 import type { ConfigureMachineScope } from "../../contexts/installation/application/install/configure-machine-scope.use-case.js";
-import type { NativeActivationReport } from "../../contexts/installation/application/install/install-ai-tool.use-case.js";
 import type { InstallToolsResult } from "../../contexts/installation/application/install/install-tools.use-case.js";
-import type { InstallGlobalPlugins } from "./install-global-plugins.use-case.js";
+import type { ToolId } from "../../shared/domain/tool.js";
+import type { SyncSettingsResult } from "../sync/settings/sync-settings.js";
+import type {
+  InstallGlobalPlugins,
+  InstallGlobalPluginsResult,
+} from "./install-global-plugins.use-case.js";
 import type { ResolveSetupSource } from "./resolve-setup-source.use-case.js";
 import type { RegisterFrameworkSource, SetupResult } from "./setup-flow.js";
 import type { SetupFlow } from "./setup-flow.model.js";
@@ -12,7 +16,7 @@ export type SyncMachineScope = (options: {
   readonly projectRoot: string;
   readonly toolIds: SetupFlow["aiTools"];
   readonly enablePlugins: readonly string[];
-}) => Promise<NativeActivationReport>;
+}) => Promise<SyncSettingsResult>;
 
 export interface SetupMachineScopeDeps {
   readonly configureMachineScope: Pick<ConfigureMachineScope, "execute">;
@@ -50,26 +54,58 @@ export class SetupMachineScope {
     isNew: boolean
   ): Promise<SetupResult> {
     await this.deps.register(flow, source);
-    const plugins = await this.installGlobalPlugins(flow);
+    const { plugins, copied } = await this.installGlobalPlugins(flow);
     const activation = await this.deps.syncMachineScope({
       projectRoot: flow.projectRoot,
       toolIds: flow.aiTools,
       enablePlugins: plugins,
     });
     const install: InstallToolsResult = { results: [] };
-    const outcome = { install, activation, context: undefined, globalPlugins: plugins };
+    const globalPluginsByTool = installedBy(flow.aiTools, { plugins, copied, activation });
+    const outcome = {
+      install,
+      activation,
+      context: undefined,
+      globalPlugins: plugins,
+      globalPluginsByTool,
+    };
     return isNew ? { kind: "initialized", ...outcome } : { kind: "up-to-date", ...outcome };
   }
 
   /** Copies the chosen plugins' global files and returns their names, which every tool with
    * native activation then enables machine-wide. */
-  private async installGlobalPlugins(flow: SetupFlow): Promise<readonly string[]> {
-    const { plugins } = await this.deps.installPlugins.execute({
+  private installGlobalPlugins(flow: SetupFlow): Promise<InstallGlobalPluginsResult> {
+    return this.deps.installPlugins.execute({
       projectRoot: flow.projectRoot,
       toolIds: flow.aiTools,
       mode: flow.pluginMode,
       pluginNames: flow.pluginNames,
     });
-    return plugins;
   }
+}
+
+/** What each tool actually holds of the chosen plugins. A tool a host drives holds what the host
+ * confirmed, and nothing when its registration was refused or left untouched, whatever else was
+ * copied for it; a tool no host drives holds the files copied for it. */
+function installedBy(
+  toolIds: readonly ToolId[],
+  run: {
+    plugins: readonly string[];
+    copied: InstallGlobalPluginsResult["copied"];
+    activation: SyncSettingsResult;
+  }
+): ReadonlyMap<ToolId, readonly string[]> {
+  const { plugins, copied, activation } = run;
+  const hostDriven = new Set<string>([
+    ...activation.activated,
+    ...activation.binaryMissing.map(({ toolId }) => toolId),
+    ...activation.errors.map(({ scope }) => scope),
+  ]);
+  const installed = new Map<ToolId, readonly string[]>();
+  for (const toolId of toolIds) {
+    const held = (hostDriven.has(toolId) ? activation.enabled : copied).get(toolId) ?? [];
+    const chosen = held.filter((name) => plugins.includes(name));
+    if (chosen.length > 0) installed.set(toolId, chosen);
+  }
+  return installed;
 }
