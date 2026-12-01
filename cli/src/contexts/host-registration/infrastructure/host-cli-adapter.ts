@@ -2,7 +2,6 @@ import { type SpawnSyncReturns, spawnSync } from "node:child_process";
 import { homedir } from "node:os";
 import type { Scope } from "../../../shared/domain/scope.js";
 import type { HostRefusal } from "../domain/native-refusal.js";
-import { isRefOnHost } from "../domain/record/host-ref.js";
 import type { HostActions } from "../ports/host-actions.js";
 import type { HostCliShape } from "../ports/host-cli-shape.js";
 import {
@@ -12,7 +11,13 @@ import {
   runsThroughShell,
   windowsCommandLine,
 } from "./executable-on-path.js";
-import { type ListedPlugin, parsePluginList, refsBehindCatalog } from "./plugin-list-parsers.js";
+import {
+  enabledRefsOn,
+  type ListedPlugin,
+  parsePluginList,
+  refsDifferingFromCatalog,
+  usesMarketplaceBeyondUser,
+} from "./plugin-list-parsers.js";
 
 /**
  * Drives a host's own plugin CLI. Everything that differs between hosts comes from the shape its
@@ -84,19 +89,15 @@ export class HostCliAdapter implements HostActions {
    * project. A list it cannot read counts as yes, since that keeps the narrower removal. */
   private usedAtAnotherScope(name: string): boolean {
     const listed = this.listedPlugins();
-    if (listed === undefined) return true;
-    return listed.some((plugin) => isRefOnHost(plugin.ref, name) && plugin.scope !== "user");
+    return listed === undefined || usesMarketplaceBeyondUser(listed, name);
   }
 
   refsInstalledFrom(name: string): readonly string[] | undefined {
-    return this.listedPlugins()
-      ?.filter((plugin) => plugin.enabled && isRefOnHost(plugin.ref, name))
-      .map((plugin) => plugin.ref);
+    return enabledRefsOn(this.listedPlugins(), name);
   }
 
-  refsBehindCatalog(scope: Scope): readonly string[] | undefined {
-    const listed = this.listedPlugins();
-    return listed && refsBehindCatalog(listed, this.scopeArgsFor(scope));
+  refsDifferingFromCatalog(scope: Scope): readonly string[] | undefined {
+    return refsDifferingFromCatalog(this.listedPlugins(), this.scopeArgsFor(scope));
   }
 
   /** Every plugin the host lists from the home directory; `undefined` when it cannot be read. */

@@ -217,26 +217,26 @@ describe("ClaudeCliAdapter - bringing an installed plugin to its catalogue's ver
       row("aidd-vcs@aidd-framework", "local", "1.0.0", "1.1.0"),
     ]);
 
-    expect(adapter().refsBehindCatalog("user")).toEqual(["aidd-context@aidd-framework"]);
-    expect(adapter().refsBehindCatalog("project")).toEqual(["aidd-vcs@aidd-framework"]);
+    expect(adapter().refsDifferingFromCatalog("user")).toEqual(["aidd-context@aidd-framework"]);
+    expect(adapter().refsDifferingFromCatalog("project")).toEqual(["aidd-vcs@aidd-framework"]);
   });
 
   it("names nothing for a plugin the host lists as disabled", () => {
     listing([{ ...row("p@mk", "user", "1.0.0", "1.1.0"), enabled: false }]);
 
-    expect(adapter().refsBehindCatalog("user")).toEqual([]);
+    expect(adapter().refsDifferingFromCatalog("user")).toEqual([]);
   });
 
   it("names nothing for a plugin the host lists without a catalogue version", () => {
     listing([{ id: "p@mk", scope: "user", version: "1.0.0", enabled: true }]);
 
-    expect(adapter().refsBehindCatalog("user")).toEqual([]);
+    expect(adapter().refsDifferingFromCatalog("user")).toEqual([]);
   });
 
   it("answers nothing when the list cannot be read", () => {
     mockSpawnSync.mockReset();
     mockSpawnSync.mockReturnValue(makeResult({ status: 1 }));
 
-    expect(adapter().refsBehindCatalog("user")).toBeUndefined();
+    expect(adapter().refsDifferingFromCatalog("user")).toBeUndefined();
   });
 });

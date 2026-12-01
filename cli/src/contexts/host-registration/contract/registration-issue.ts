@@ -1,11 +1,10 @@
 import type { IssueSeverity } from "../../../shared/domain/issue/issue-severity.js";
-import type { Scope } from "../../../shared/domain/scope.js";
 
 /** What a person does about a registration issue: a sentence naming no command, or a code and its
  * facts that presentation words. */
 export type RegistrationFix =
   | { readonly code: "sync-reregister" }
-  | { readonly code: "sync-update-plugin"; readonly scope: Scope }
+  | { readonly code: "sync-update-plugin" }
   | { readonly code: "sync-migrate-source" }
   | { readonly code: "update-cli" }
   | { readonly code: "install-framework"; readonly tool: string }

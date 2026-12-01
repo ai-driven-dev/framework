@@ -39,7 +39,7 @@ export interface HostActions {
   /** The enabled refs installed at `scope` whose copy the host's own list shows differing from the
    * catalogue's version; `undefined` when the list cannot be read. A host whose list carries no
    * catalogue version names none. */
-  refsBehindCatalog(scope: Scope): readonly string[] | undefined;
+  refsDifferingFromCatalog(scope: Scope): readonly string[] | undefined;
   /**
    * Uninstalls a plugin referenced as `<plugin>@<marketplace>`, the counterpart of
    * {@link enablePlugin}. Refuses when the plugin is already absent from the tool's own

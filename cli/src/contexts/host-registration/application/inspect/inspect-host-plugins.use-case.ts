@@ -38,14 +38,15 @@ export class InspectHostPlugins {
     const answered = answeredRegistry(tool, reading, true);
     if ("detail" in answered)
       return [{ kind: "registry-unanswerable", tool, detail: answered.detail }];
-    const behind = reachableActivator(this.activators, activation.hostBinary())?.refsBehindCatalog(
-      scope
-    );
+    const behind = reachableActivator(
+      this.activators,
+      activation.hostBinary()
+    )?.refsDifferingFromCatalog(scope);
     return [
       ...host.expectedPlugins.flatMap((item) => pluginFinding(tool, item, answered)),
       ...(behind ?? [])
         .filter((ref) => host.expectedPlugins.some((expected) => expected.ref === ref))
-        .map((ref) => ({ kind: "plugin-outdated" as const, tool, ref, scope })),
+        .map((ref) => ({ kind: "plugin-differs" as const, tool, ref })),
     ];
   }
 }

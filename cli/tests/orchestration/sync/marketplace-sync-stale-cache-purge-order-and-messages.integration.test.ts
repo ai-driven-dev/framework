@@ -64,7 +64,7 @@ describe("SyncSettings - when the stale cache is purged and what it says", () =>
       refsInstalledFrom(): readonly string[] {
         return [];
       }
-      refsBehindCatalog(): readonly string[] {
+      refsDifferingFromCatalog(): readonly string[] {
         return [];
       }
       enablePlugin(): HostRefusal {

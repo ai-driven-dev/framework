@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { asPlainObject } from "../../../shared/domain/reading/plain-object.js";
 import type { PluginListLayout } from "../contract/native-registration-spec.js";
-import { refOnHostName } from "../domain/record/host-ref.js";
+import { isRefOnHost, refOnHostName } from "../domain/record/host-ref.js";
 
 /** One plugin a host's list names; `scope` only where the host has scopes. */
 export interface ListedPlugin {
@@ -82,14 +82,27 @@ const parseNameMarketplaceRows: PluginListParser = (output) =>
         ]
   );
 
+/** The enabled refs the host lists from the marketplace `name`. */
+export const enabledRefsOn = (
+  plugins: readonly ListedPlugin[] | undefined,
+  name: string
+): string[] | undefined =>
+  plugins?.filter((p) => p.enabled && isRefOnHost(p.ref, name)).map((p) => p.ref);
+
+/** Whether a plugin of the marketplace `name` is installed at a scope other than the user's. */
+export const usesMarketplaceBeyondUser = (
+  plugins: readonly ListedPlugin[],
+  name: string
+): boolean => plugins.some((p) => isRefOnHost(p.ref, name) && p.scope !== "user");
+
 /** The enabled refs whose installed copy differs from the version their catalogue offers, among
  * those at a scope `scopeArgs` names; a host with no scopes lists none, so every row counts. */
-export function refsBehindCatalog(
-  plugins: readonly ListedPlugin[],
+export function refsDifferingFromCatalog(
+  plugins: readonly ListedPlugin[] | undefined,
   scopeArgs: readonly string[]
-): string[] {
+): string[] | undefined {
   return plugins
-    .filter(
+    ?.filter(
       (plugin) =>
         plugin.enabled &&
         plugin.catalogVersion !== undefined &&

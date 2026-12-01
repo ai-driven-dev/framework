@@ -152,7 +152,7 @@ describe("inspecting the plugins a host's registry carries", () => {
     expect(findings).toEqual([]);
   });
 
-  describe("an installed plugin the host's own list shows behind its catalogue", () => {
+  describe("an installed plugin the host's own list shows differing from its catalogue's version", () => {
     const VCS = "aidd-vcs@aidd-framework";
     const enabledRegistry = () =>
       plugins(TOOL.claude, {
@@ -168,7 +168,7 @@ describe("inspecting the plugins a host's registry carries", () => {
           "claude",
           new FakeHostActions({
             available,
-            behindCatalog: new Map<Scope, readonly string[]>([["user", refs]]),
+            differingFromCatalog: new Map<Scope, readonly string[]>([["user", refs]]),
           }),
         ],
       ]);
@@ -184,9 +184,7 @@ describe("inspecting the plugins a host's registry carries", () => {
         claudeExpecting({ plugin: "aidd-vcs", ref: VCS }, { plugin: "aidd-dev", ref: REF })
       );
 
-      expect(findings).toEqual([
-        { kind: "plugin-outdated", tool: TOOL.claude, ref: REF, scope: "user" },
-      ]);
+      expect(findings).toEqual([{ kind: "plugin-differs", tool: TOOL.claude, ref: REF }]);
     });
 
     it("is not named at another scope", async () => {

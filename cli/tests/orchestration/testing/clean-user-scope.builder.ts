@@ -97,7 +97,7 @@ export class RecordingActivator implements HostActions {
   refsInstalledFrom(): readonly string[] {
     return [];
   }
-  refsBehindCatalog(): readonly string[] {
+  refsDifferingFromCatalog(): readonly string[] {
     return [];
   }
   enablePlugin(): HostRefusal {

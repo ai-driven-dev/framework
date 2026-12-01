@@ -298,12 +298,12 @@ describe("register plugin with host", () => {
       }
     );
 
-    describe("that the host lists behind its catalogue", () => {
+    describe("that the host lists differing from its catalogue's version", () => {
       const owned = { machine: async () => ({ ...CLAIMED, claimedRefs: [REF] }) };
       const behind = (refs: readonly string[]) =>
         new FakeHostActions({
           available: true,
-          behindCatalog: new Map<Scope, readonly string[]>([["user", refs]]),
+          differingFromCatalog: new Map<Scope, readonly string[]>([["user", refs]]),
         });
 
       it("brings it to the catalogue's version, at the scope of the run", async () => {
@@ -344,7 +344,7 @@ describe("register plugin with host", () => {
           claims: owned,
           activator: new FakeHostActions({
             available: true,
-            behindCatalog: new Map<Scope, readonly string[]>([["user", [REF]]]),
+            differingFromCatalog: new Map<Scope, readonly string[]>([["user", [REF]]]),
             failOnUpdate: [REF],
           }),
         });
@@ -359,7 +359,7 @@ describe("register plugin with host", () => {
           ...host,
           scope: "user",
           claims: owned,
-          activator: new FakeHostActions({ available: true, behindCatalog: "unlistable" }),
+          activator: new FakeHostActions({ available: true, differingFromCatalog: "unlistable" }),
         });
         await run();
         expect(activator.updatedPlugins).toEqual([]);

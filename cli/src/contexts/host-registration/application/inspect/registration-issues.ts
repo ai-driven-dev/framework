@@ -24,7 +24,7 @@ function findingSeverity(finding: HostRegistrationFinding): Severity {
       return "warning";
     case "plugin-missing":
     case "plugin-disabled":
-    case "plugin-outdated":
+    case "plugin-differs":
     case "source-conflict":
       return "error";
   }
@@ -80,10 +80,10 @@ function wordingOf(finding: HostRegistrationFinding): Pick<RegistrationIssue, "m
         message: `${tool}'s registry (${finding.location}) does not carry ${finding.ref}`,
         fix: { code: "sync-reregister" },
       };
-    case "plugin-outdated":
+    case "plugin-differs":
       return {
-        message: `${tool}'s installed ${finding.ref} is older than the catalogue it was installed from`,
-        fix: { code: "sync-update-plugin", scope: finding.scope },
+        message: `${tool}'s installed ${finding.ref} differs from the catalogue's version`,
+        fix: { code: "sync-update-plugin" },
       };
     case "plugin-disabled":
       return {

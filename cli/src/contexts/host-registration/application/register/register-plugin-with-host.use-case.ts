@@ -74,7 +74,7 @@ export class RegisterPluginWithHost {
     const outcome = { marketplaces, preservedMarketplaces, catalogClaims, buildFailed };
     const proven = await upgradeProven(run, settled);
     const pluginRefs = await enableRefs(run, command, proven);
-    updateRefsBehindCatalog(run, command.scope, pluginRefs);
+    updateRefsDifferingFromCatalog(run, command.scope, pluginRefs);
     return { status: "activated", outcome: { ...outcome, pluginRefs } };
   }
 
@@ -126,13 +126,13 @@ async function upgradeProven(
 
 /** A host enables a ref once and keeps its installed copy through a catalogue move: the host's own
  * list names the copies now differing from the catalogue, and its own update verb brings them up. */
-function updateRefsBehindCatalog(
+function updateRefsDifferingFromCatalog(
   run: RegistrationRun,
   scope: Scope,
   ownedRefs: readonly string[]
 ): void {
-  const behind = run.activator.refsBehindCatalog(scope);
-  for (const ref of ownedRefs.filter((owned) => behind?.includes(owned) === true))
+  const differing = run.activator.refsDifferingFromCatalog(scope);
+  for (const ref of ownedRefs.filter((owned) => differing?.includes(owned) === true))
     bestEffortNativeCall(
       () => run.activator.updatePlugin(ref, scope),
       skippedWarning(`update plugin '${ref}'`),

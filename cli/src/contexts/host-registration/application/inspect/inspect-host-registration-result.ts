@@ -1,4 +1,3 @@
-import type { Scope } from "../../../../shared/domain/scope.js";
 import type { AiToolId } from "../../../../shared/domain/tool.js";
 import type { MarketplaceSourceDriftFound } from "../../domain/source/marketplace-source-drift.js";
 
@@ -25,10 +24,9 @@ export type HostRegistrationFinding =
     }
   /** A plugin the host installed that its own list shows differing from the catalogue's version. */
   | {
-      readonly kind: "plugin-outdated";
+      readonly kind: "plugin-differs";
       readonly tool: AiToolId;
       readonly ref: string;
-      readonly scope: Scope;
     }
   | {
       readonly kind: "source-drift";

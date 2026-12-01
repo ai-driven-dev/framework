@@ -30,7 +30,7 @@ export class FakeHostActions implements HostActions {
   private readonly crashOnUninstall: boolean;
   private readonly installedAtScope: ReadonlyMap<string, Scope>;
   private readonly installed: readonly string[] | "unlistable";
-  private readonly behindCatalog: ReadonlyMap<Scope, readonly string[]> | "unlistable";
+  private readonly differingFromCatalog: ReadonlyMap<Scope, readonly string[]> | "unlistable";
 
   constructor(
     options: {
@@ -48,7 +48,7 @@ export class FakeHostActions implements HostActions {
       /** What the host lists as installed; gone from a marketplace once it is removed. */
       installed?: readonly string[] | "unlistable";
       /** The refs the host's list shows older than their catalogue, by the scope they sit at. */
-      behindCatalog?: ReadonlyMap<Scope, readonly string[]> | "unlistable";
+      differingFromCatalog?: ReadonlyMap<Scope, readonly string[]> | "unlistable";
     } = {}
   ) {
     const {
@@ -63,7 +63,7 @@ export class FakeHostActions implements HostActions {
       crashOnUninstall = false,
       installedAtScope = new Map(),
       installed = [],
-      behindCatalog = new Map(),
+      differingFromCatalog = new Map(),
     } = options;
     this.available = available;
     this.failOnPlugins = new Set(failOnPlugins);
@@ -76,12 +76,12 @@ export class FakeHostActions implements HostActions {
     this.crashOnUninstall = crashOnUninstall;
     this.installedAtScope = installedAtScope;
     this.installed = installed;
-    this.behindCatalog = behindCatalog;
+    this.differingFromCatalog = differingFromCatalog;
   }
 
-  refsBehindCatalog(scope: Scope): readonly string[] | undefined {
-    if (this.behindCatalog === "unlistable") return undefined;
-    return this.behindCatalog.get(scope) ?? [];
+  refsDifferingFromCatalog(scope: Scope): readonly string[] | undefined {
+    if (this.differingFromCatalog === "unlistable") return undefined;
+    return this.differingFromCatalog.get(scope) ?? [];
   }
 
   refsInstalledFrom(name: string): readonly string[] | undefined {

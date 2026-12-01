@@ -40,18 +40,15 @@ describe("registration issues", () => {
     expect(issue).toMatchObject({ severity: "error", fix: { code: "sync-reregister" } });
   });
 
-  it.each(["user", "project"] as const)(
-    "words an installed plugin behind its catalogue at %s scope as an error that points at sync",
-    (scope) => {
-      const issue = registrationIssueOf({ kind: "plugin-outdated", tool, ref: "p@m", scope });
+  it("words an installed plugin differing from its catalogue's version as an error that points at sync", () => {
+    const issue = registrationIssueOf({ kind: "plugin-differs", tool, ref: "p@m" });
 
-      expect(issue).toMatchObject({
-        severity: "error",
-        message: `${tool}'s installed p@m is older than the catalogue it was installed from`,
-        fix: { code: "sync-update-plugin", scope },
-      });
-    }
-  );
+    expect(issue).toMatchObject({
+      severity: "error",
+      message: `${tool}'s installed p@m differs from the catalogue's version`,
+      fix: { code: "sync-update-plugin" },
+    });
+  });
 
   it("words a disabled plugin as an error that points at the tool's install", () => {
     const issue = registrationIssueOf({

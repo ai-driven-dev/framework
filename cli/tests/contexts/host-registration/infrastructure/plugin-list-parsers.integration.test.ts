@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   PLUGIN_LIST_PARSERS,
-  refsBehindCatalog,
+  refsDifferingFromCatalog,
 } from "../../../../src/contexts/host-registration/infrastructure/plugin-list-parsers.js";
 import type { AiToolId } from "../../../../src/shared/domain/tool.js";
 import { registeredAiConfig } from "../../../shared/testing/catalog-of.builder.js";
@@ -47,21 +47,27 @@ describe("the plugin list each host printed, read with the layout its profile de
     ).toStrictEqual([{ ref: "p@m", enabled: true, scope: "user" }]);
   });
 
-  it("names a behind-catalogue plugin of a host with no scopes, whatever scope was asked", () => {
+  it("names a plugin differing from its catalogue of a host with no scopes, whatever scope was asked", () => {
     expect(
-      refsBehindCatalog(
+      refsDifferingFromCatalog(
         [{ ref: "p@m", enabled: true, version: "1.0.0", catalogVersion: "1.1.0" }],
         []
       )
     ).toEqual(["p@m"]);
   });
 
-  it("names the refs the host listed behind their catalogue in the recorded claude list", () => {
+  it("names the refs the host listed differing from their catalogue in the recorded claude list", () => {
     expect(
-      refsBehindCatalog(allListed(TOOL.claude, "plugin-list-catalogue-ahead"), ["--scope", "local"])
+      refsDifferingFromCatalog(allListed(TOOL.claude, "plugin-list-catalogue-ahead"), [
+        "--scope",
+        "local",
+      ])
     ).toEqual(["p@mk-one"]);
     expect(
-      refsBehindCatalog(allListed(TOOL.claude, "plugin-list-after-update"), ["--scope", "local"])
+      refsDifferingFromCatalog(allListed(TOOL.claude, "plugin-list-after-update"), [
+        "--scope",
+        "local",
+      ])
     ).toEqual([]);
   });
 
