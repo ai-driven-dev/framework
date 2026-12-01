@@ -61,11 +61,14 @@ describe("when a release is tagged", () => {
 
 describe("when a tagged release is to be served", () => {
   it("advances when nothing is served yet", () => {
-    expect(advancing(remote({ tagged: "t" }))).toEqual({ kind: "advance" });
+    expect(advancing(remote({ tagged: "t" }))).toEqual({ kind: "advance", commit: "tagged" });
   });
 
   it("advances when the release is newer than the one served", () => {
-    expect(advancing(remote({ served: ["v1.0.0"], tagged: "t" }))).toEqual({ kind: "advance" });
+    expect(advancing(remote({ served: ["v1.0.0"], tagged: "t" }))).toEqual({
+      kind: "advance",
+      commit: "tagged",
+    });
   });
 
   it("stays stale when the release is older than the one served", () => {

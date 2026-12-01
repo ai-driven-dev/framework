@@ -42,6 +42,17 @@ export const CATALOG: MessagesOf<CatalogOwners> = {
     `A hosted catalog must be named "${FRAMEWORK_MARKETPLACE_NAME}", this one ${
       error.found === undefined ? "has no name" : `is named "${error.found}"`
     }. Fix the catalog name in the build; nothing was published.`,
+  "plugin-version-missing": (error) =>
+    `Plugin '${error.plugin}' has no version in its manifest, so its release cannot be checked. Add one and build again; nothing was published.`,
+  "catalog-tag-conflict": (error) =>
+    `Tag '${error.tag}' already holds different content. A version tag is never moved: publish a new version instead.`,
+  "catalog-tag-missing": (error) =>
+    `Tag '${error.tag}' does not exist, so there is nothing to serve. Tag the release first.`,
+  "untagged-stable-tip": (error) =>
+    `The stable branch '${error.branch}' ends on a commit that carries no single release tag. Nothing was published: repair that branch by hand.`,
+  "catalog-ref-race": (error) =>
+    `Another run changed '${error.ref}' while this one was publishing. Nothing was overwritten: run the release again.`,
+  "catalog-remote": (error) => `The catalog remote failed: ${error.detail}`,
   "flat-merge-target-not-json": (error) =>
     `${error.shownPath} is not valid JSON (${error.parseMessage}); left untouched.`,
   "flat-target-exists": (error) =>

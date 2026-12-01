@@ -1,0 +1,106 @@
+import { join, resolve } from "node:path";
+import type { FileReader } from "../../../../shared/ports/file-reader.js";
+import {
+  CatalogTagConflictError,
+  PluginVersionMissingError,
+  UntaggedStableTipError,
+} from "../../contract/distribution.error.js";
+import { releaseTagName, stableBranchName } from "../../domain/publish/catalog-refs.js";
+import {
+  type HostedPlugin,
+  pluginVersionOf,
+  readHostedCatalog,
+} from "../../domain/publish/hosted-catalog.js";
+import { assertHostedCatalogName } from "../../domain/publish/hosted-catalog-name.js";
+import { tagDecision } from "../../domain/publish/publication-decision.js";
+import type { CatalogRemote } from "../../ports/catalog-remote.js";
+
+export interface TagCatalogReleaseRequest {
+  readonly remote: string;
+  /** The id of the tool: it names the tag family and the stable branch of its catalog. */
+  readonly tool: string;
+  readonly version: string;
+  /** The built catalog of the tool. */
+  readonly catalogDir: string;
+  /** The catalog file and the manifest inside each plugin directory, relative as the tool's profile gives them. */
+  readonly catalogFile: string;
+  readonly pluginManifestFile: string;
+}
+
+/** A plugin of the tagged catalog and the version a host must install it at. */
+export interface PublishedPlugin {
+  readonly plugin: string;
+  readonly version: string;
+}
+
+export interface TagCatalogReleaseResult {
+  readonly outcome: "tagged" | "already-tagged";
+  readonly plugins: readonly PublishedPlugin[];
+}
+
+/** Publishes a built catalog under the immutable tag of its version, and leaves the stable branch where it is. */
+export class TagCatalogRelease {
+  constructor(
+    private readonly fs: FileReader,
+    private readonly remote: CatalogRemote
+  ) {}
+
+  async execute(request: TagCatalogReleaseRequest): Promise<TagCatalogReleaseResult> {
+    const tag = releaseTagName(request.tool, request.version);
+    const catalog = readHostedCatalog(
+      await this.fs.readFile(join(request.catalogDir, request.catalogFile))
+    );
+    assertHostedCatalogName(catalog.name);
+    const plugins = await Promise.all(
+      catalog.plugins.map((plugin) => this.versionOf(request, plugin))
+    );
+    try {
+      return { outcome: await this.publish(request, tag), plugins };
+    } finally {
+      await this.remote.close();
+    }
+  }
+
+  private async publish(
+    request: TagCatalogReleaseRequest,
+    tag: string
+  ): Promise<TagCatalogReleaseResult["outcome"]> {
+    const { remote, tool, version } = request;
+    const branch = stableBranchName(tool);
+    const refs = await this.remote.readRefs({ remote, branch, tag });
+    const stage = { remote, dir: request.catalogDir, message: `Publish ${tool} ${version}` };
+    const probe = await this.remote.stageTree(stage);
+    const decision = tagDecision({ tool, refs, tree: probe.tree, version });
+    switch (decision.kind) {
+      case "already-tagged":
+        return "already-tagged";
+      case "conflict":
+        throw new CatalogTagConflictError(tag);
+      case "untagged-tip":
+        throw new UntaggedStableTipError(branch);
+      case "tag": {
+        const staged =
+          decision.parent === undefined
+            ? probe
+            : await this.remote.stageTree({ ...stage, parent: decision.parent });
+        await this.remote.pushRef({
+          remote,
+          commit: staged.commit,
+          ref: `refs/tags/${tag}`,
+          mode: "create",
+        });
+        return "tagged";
+      }
+    }
+  }
+
+  private async versionOf(
+    request: TagCatalogReleaseRequest,
+    plugin: HostedPlugin
+  ): Promise<PublishedPlugin> {
+    const manifest = join(resolve(request.catalogDir, plugin.dir), request.pluginManifestFile);
+    const version = pluginVersionOf(await this.fs.readFileIfReadable(manifest));
+    if (version === undefined) throw new PluginVersionMissingError(plugin.name);
+    return { plugin: plugin.name, version };
+  }
+}

@@ -7,7 +7,7 @@ export type TagDecision =
   | { readonly kind: "tag"; readonly parent?: string };
 
 export type AdvanceDecision =
-  | { readonly kind: "advance" }
+  | { readonly kind: "advance"; readonly commit: string }
   | { readonly kind: "stale" }
   | { readonly kind: "untagged-tip" }
   | { readonly kind: "tag-missing" };
@@ -40,9 +40,12 @@ export function tagDecision({ tool, refs, tree, version }: TagQuestion): TagDeci
 }
 
 export function advanceDecision({ tool, refs, version }: AdvanceQuestion): AdvanceDecision {
-  if (refs.release === undefined) return { kind: "tag-missing" };
-  if (refs.stable === undefined) return { kind: "advance" };
+  const { release, stable } = refs;
+  if (release === undefined) return { kind: "tag-missing" };
+  if (stable === undefined) return { kind: "advance", commit: release.commit };
   const served = stableVersionOf(tool, refs);
   if (served === undefined) return { kind: "untagged-tip" };
-  return { kind: isNewerRelease(version, served) ? "advance" : "stale" };
+  return isNewerRelease(version, served)
+    ? { kind: "advance", commit: release.commit }
+    : { kind: "stale" };
 }

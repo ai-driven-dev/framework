@@ -60,6 +60,6 @@ export class GitCloner {
   }
 }
 
-function scrubCredentials(msg: string): string {
+export function scrubCredentials(msg: string): string {
   return msg.replace(/https:\/\/[^@]+@/g, "https://");
 }
