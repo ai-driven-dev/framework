@@ -88,7 +88,7 @@ describe("aidd doctor --scope user", () => {
     await expect(run("--scope", "user")).rejects.toThrow(ExitRequested);
 
     expect(errors[0]).toBe(
-      "Error:   claude is not registered\n    Fix: Run `aidd sync` to re-register it.\n"
+      "Error:   claude is not registered\n    Fix: Run `aidd sync --global` to re-register it.\n"
     );
     expect(exit).toHaveBeenCalledWith(1);
   });

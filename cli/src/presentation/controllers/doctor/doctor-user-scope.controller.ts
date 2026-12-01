@@ -36,7 +36,7 @@ export async function runUserScopeDoctor({
     output.success("Nothing registered at user scope yet — run `aidd setup --global` first.");
     return;
   }
-  printScopeIssues(output, "User scope", { issues });
+  printScopeIssues(output, "User scope", { issues, scope: "user" });
   concludeDoctor(
     output,
     issues.every((issue) => issue.severity !== "error"),

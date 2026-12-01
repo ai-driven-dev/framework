@@ -59,7 +59,7 @@ export class RefreshHostPlugin {
     });
     if (verdict.outcome === "refuse")
       throw new RegistrationRefusedError(refusalMessage(toolId, ref, verdict));
-    return { apply: () => throwRefusal(activator.updatePlugin(ref)) };
+    return { apply: () => throwRefusal(activator.updatePlugin(ref, "user")) };
   }
 
   /** The proof of the catalogue the ref comes from, when this project recorded one. */

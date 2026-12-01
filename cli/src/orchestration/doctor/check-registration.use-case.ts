@@ -102,6 +102,7 @@ export class CheckRegistration {
     const { findings } = await this.deps.inspectHost.execute({
       projectRoot: command.projectRoot,
       userCacheRoot,
+      scope: command.globalInstall === true ? "user" : "project",
       hosts,
     });
     return findings.map(registrationIssueOf);

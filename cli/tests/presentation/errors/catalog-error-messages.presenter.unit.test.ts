@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  ComponentReleaseTagError,
   InvalidMarketplaceScopeError,
   MalformedMarketplaceCatalogError,
   MarketplaceAlreadyRegisteredError,
@@ -35,6 +36,10 @@ import { render } from "../../../src/presentation/errors/error-translator.presen
 
 /** Every error of marketplaces, builds and tool profiles, built with fixed arguments, and the exact words it shows. */
 const cases: [() => Error, string][] = [
+  [
+    () => new ComponentReleaseTagError("cli-v5.9.0"),
+    "'cli-v5.9.0' is a component tag, not a framework release: pass a root release tag such as v1.2.3.",
+  ],
   [
     () => new InvalidMarketplaceScopeError("team"),
     'Invalid marketplace scope: "team". Expected "project" or "user".',

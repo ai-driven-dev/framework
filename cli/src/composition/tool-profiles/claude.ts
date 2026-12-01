@@ -92,6 +92,9 @@ const CLAUDE_ACTIVATION: NativeActivationSpec = {
   enableVerb: "install",
   disableVerb: "uninstall",
   upgradeVerb: "update",
+  // `plugin update <ref> --scope <scope>` moves an installed copy to its catalogue's version;
+  // `marketplace update` above refreshes the catalogue and leaves the installed copies alone.
+  updateVerb: "update",
   // `--yes` gates a prune confirmation these calls never request, but a headless
   // stdin has no terminal to answer any prompt at all.
   pluginArgs: ["--yes"],

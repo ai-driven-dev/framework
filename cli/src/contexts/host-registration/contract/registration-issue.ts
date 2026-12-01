@@ -4,6 +4,7 @@ import type { IssueSeverity } from "../../../shared/domain/issue/issue-severity.
  * facts that presentation words. */
 export type RegistrationFix =
   | { readonly code: "sync-reregister" }
+  | { readonly code: "sync-update-plugin" }
   | { readonly code: "sync-migrate-source" }
   | { readonly code: "update-cli" }
   | { readonly code: "install-framework"; readonly tool: string }

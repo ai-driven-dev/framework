@@ -143,7 +143,7 @@ describe("setup --scope user", () => {
     expect(userManifestRepo.saveCount).toBe(1);
   });
 
-  it("leaves an already-registered tool at its recorded version, saving nothing", async () => {
+  it("restamps an already-registered tool with the version of the run that set it up", async () => {
     const seed = Manifest.create();
     seed.addTool(SYNTHETIC_TOOL, "9.9.9", []);
     const userManifestRepo = new InMemoryManifestRepository(seed);
@@ -151,8 +151,8 @@ describe("setup --scope user", () => {
 
     await useCase.execute(remoteFlow({ aiTools: [SYNTHETIC_TOOL], scope: "user" }));
 
-    expect(userManifestRepo.getCurrent()?.getToolVersion(SYNTHETIC_TOOL)).toBe("9.9.9");
-    expect(userManifestRepo.saveCount).toBe(0);
+    expect(userManifestRepo.getCurrent()?.getToolVersion(SYNTHETIC_TOOL)).toBe("0.0.0-test");
+    expect(userManifestRepo.saveCount).toBe(1);
   });
 
   it("writes nothing at all under projectRoot - full directory delta, not a list", async () => {

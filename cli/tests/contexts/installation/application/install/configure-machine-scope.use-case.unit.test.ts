@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { ConfigureMachineScope } from "../../../../../src/contexts/installation/application/install/configure-machine-scope.use-case.js";
 import { Manifest } from "../../../../../src/contexts/installation/domain/manifest.js";
+import { RecordedPlugin } from "../../../../../src/contexts/installation/domain/plugins/recorded-plugin.js";
+import { FileHash } from "../../../../../src/shared/domain/file-hash.js";
+import { InstallationFile } from "../../../../../src/shared/domain/installation-file.js";
 import { InMemoryManifestRepository } from "../../../../shared/testing/in-memory-manifest-repository.fake.js";
 import { TOOL } from "../../../../shared/testing/registered-tools.builder.js";
 
@@ -8,6 +11,19 @@ function setup(seed: Manifest | null = null) {
   const repo = new InMemoryManifestRepository(seed);
   return { repo, useCase: new ConfigureMachineScope(repo, "9.9.9") };
 }
+
+const aRecordedPlugin = (name: string) =>
+  RecordedPlugin.fromJSON({
+    name,
+    source: { kind: "github", repo: "owner/plugin" },
+    version: "1.0.0",
+    strict: false,
+    files: {},
+    scope: "user",
+  });
+
+const aFile = (relativePath: string) =>
+  new InstallationFile({ relativePath, content: "x", hash: new FileHash("a".repeat(32)) });
 
 const held = async (created: boolean) => created;
 
@@ -40,14 +56,37 @@ describe("configuring the machine scope", () => {
       expect(repo.saveCount).toBe(1);
     });
 
-    it("leaves a tool already recorded as it was, and does not save when nothing was added", async () => {
+    it("restamps a tool recorded under an older version with the running one, keeping what it holds", async () => {
       const seed = Manifest.create();
-      seed.addTool(TOOL.claude, "1.0.0", []);
+      seed.addTool(TOOL.claude, "1.0.0", [aFile(".claude/settings.json")]);
+      seed.addPlugin(TOOL.claude, aRecordedPlugin("aidd-dev"));
       const { repo, useCase } = setup(seed);
 
       await useCase.execute({ toolIds: [TOOL.claude], whileHeld: held });
 
-      expect(repo.getCurrent()?.getToolVersion(TOOL.claude)).toBe("1.0.0");
+      expect(repo.getCurrent()?.getToolVersion(TOOL.claude)).toBe("9.9.9");
+      expect(
+        repo
+          .getCurrent()
+          ?.getPlugins(TOOL.claude)
+          .map((plugin) => plugin.name)
+      ).toEqual(["aidd-dev"]);
+      expect(
+        repo
+          .getCurrent()
+          ?.getToolFiles(TOOL.claude)
+          .map((file) => file.relativePath)
+      ).toEqual([".claude/settings.json"]);
+      expect(repo.saveCount).toBe(1);
+    });
+
+    it("does not save when every requested tool is recorded under the running version", async () => {
+      const seed = Manifest.create();
+      seed.addTool(TOOL.claude, "9.9.9", []);
+      const { repo, useCase } = setup(seed);
+
+      await useCase.execute({ toolIds: [TOOL.claude], whileHeld: held });
+
       expect(repo.saveCount).toBe(0);
     });
   });

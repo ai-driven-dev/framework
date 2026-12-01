@@ -4,6 +4,7 @@ import { InspectHostMarketplaceSources } from "../../../src/contexts/host-regist
 import { InspectHostPlugins } from "../../../src/contexts/host-registration/application/inspect/inspect-host-plugins.use-case.js";
 import { InspectHostRegistration } from "../../../src/contexts/host-registration/application/inspect/inspect-host-registration.use-case.js";
 import { catalogIdentityReader } from "../../../src/contexts/host-registration/infrastructure/marketplace/marketplace-registry-reader.js";
+import type { HostActions } from "../../../src/contexts/host-registration/ports/host-actions.js";
 import type { HostMarketplaceRegistry } from "../../../src/contexts/host-registration/ports/host-marketplace-registry.js";
 import type { HostPluginRegistry } from "../../../src/contexts/host-registration/ports/host-plugin-registry.js";
 import type { AiToolId } from "../../../src/shared/domain/tool.js";
@@ -15,11 +16,12 @@ export function hostInspector(
   deps: {
     fs: FileReader;
     pluginRegistries: ReadonlyMap<AiToolId, HostPluginRegistry>;
+    activators?: ReadonlyMap<string, HostActions>;
     marketplaceRegistries: ReadonlyMap<AiToolId, HostMarketplaceRegistry>;
   }
 ): InspectHostRegistration {
   return new InspectHostRegistration(
-    new InspectHostPlugins(deps.pluginRegistries, tools),
+    new InspectHostPlugins(deps.pluginRegistries, tools, deps.activators ?? new Map()),
     new InspectHostMarketplaceSources(
       catalogIdentityReader(deps.fs),
       new CheckMarketplaceSource(deps.fs, catalogIdentityReader(deps.fs)),

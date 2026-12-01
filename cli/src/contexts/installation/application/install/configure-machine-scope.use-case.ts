@@ -39,15 +39,17 @@ export class ConfigureMachineScope {
 
   /** Every requested AI tool gets a manifest entry with no files at all: the honest record of
    * "registered at user scope, nothing installed under any project": so tool selection has
-   * something to iterate. A tool already present is left alone rather than reset. */
+   * something to iterate. A tool already present keeps what it holds and takes this run's version,
+   * since doctor words that version as the one that installed it. */
   private async registerTools(toolIds: readonly AiToolId[]): Promise<void> {
     const manifest = await this.userManifestRepo.load();
     if (manifest === null) return;
     const version = this.currentVersion;
     let changed = false;
     for (const toolId of toolIds) {
-      if (manifest.hasTool(toolId)) continue;
-      manifest.addTool(toolId, version, []);
+      if (manifest.getToolVersion(toolId) === version) continue;
+      if (manifest.hasTool(toolId)) manifest.restampTool(toolId, version);
+      else manifest.addTool(toolId, version, []);
       changed = true;
     }
     if (changed) await this.userManifestRepo.save(manifest);

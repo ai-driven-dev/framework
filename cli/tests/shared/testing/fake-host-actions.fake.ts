@@ -15,6 +15,9 @@ export class FakeHostActions implements HostActions {
   readonly enabledPlugins: string[] = [];
   readonly uninstalledPlugins: string[] = [];
   readonly updatedPlugins: string[] = [];
+  readonly updatedPluginScopes: Scope[] = [];
+  /** The project each differing-from-catalogue question was asked for. */
+  readonly askedProjectRoots: string[] = [];
   /** The scope each call actually carried, in call order, never guessed from the ref. */
   readonly enabledPluginScopes: Scope[] = [];
   readonly uninstalledPluginScopes: Scope[] = [];
@@ -29,6 +32,7 @@ export class FakeHostActions implements HostActions {
   private readonly crashOnUninstall: boolean;
   private readonly installedAtScope: ReadonlyMap<string, Scope>;
   private readonly installed: readonly string[] | "unlistable";
+  private readonly differingFromCatalog: ReadonlyMap<Scope, readonly string[]> | "unlistable";
 
   constructor(
     options: {
@@ -45,6 +49,8 @@ export class FakeHostActions implements HostActions {
       installedAtScope?: ReadonlyMap<string, Scope>;
       /** What the host lists as installed; gone from a marketplace once it is removed. */
       installed?: readonly string[] | "unlistable";
+      /** The refs the host's list shows older than their catalogue, by the scope they sit at. */
+      differingFromCatalog?: ReadonlyMap<Scope, readonly string[]> | "unlistable";
     } = {}
   ) {
     const {
@@ -59,6 +65,7 @@ export class FakeHostActions implements HostActions {
       crashOnUninstall = false,
       installedAtScope = new Map(),
       installed = [],
+      differingFromCatalog = new Map(),
     } = options;
     this.available = available;
     this.failOnPlugins = new Set(failOnPlugins);
@@ -71,6 +78,16 @@ export class FakeHostActions implements HostActions {
     this.crashOnUninstall = crashOnUninstall;
     this.installedAtScope = installedAtScope;
     this.installed = installed;
+    this.differingFromCatalog = differingFromCatalog;
+  }
+
+  async refsDifferingFromCatalog(
+    scope: Scope,
+    projectRoot: string
+  ): Promise<readonly string[] | undefined> {
+    this.askedProjectRoots.push(projectRoot);
+    if (this.differingFromCatalog === "unlistable") return undefined;
+    return this.differingFromCatalog.get(scope) ?? [];
   }
 
   refsInstalledFrom(name: string): readonly string[] | undefined {
@@ -143,9 +160,10 @@ export class FakeHostActions implements HostActions {
     return undefined;
   }
 
-  updatePlugin(pluginRef: string): HostRefusal {
+  updatePlugin(pluginRef: string, scope: Scope): HostRefusal {
     if (this.failOnUpdate.has(pluginRef)) return { detail: `plugin update '${pluginRef}' failed` };
     this.updatedPlugins.push(pluginRef);
+    this.updatedPluginScopes.push(scope);
     return undefined;
   }
 }

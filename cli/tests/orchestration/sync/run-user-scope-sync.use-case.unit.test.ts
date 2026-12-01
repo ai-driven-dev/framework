@@ -9,6 +9,7 @@ import { RunUserScopeSync } from "../../../src/orchestration/sync/run-user-scope
 import { aManifest } from "../../contexts/installation/testing/manifest.builder.js";
 import { manifestRepositoryLoading } from "../../shared/testing/partial-ports.builder.js";
 import {
+  SYNTHETIC_LISTED_TOOL,
   SYNTHETIC_NATIVE_TOOL,
   syntheticSyncCatalog,
 } from "../../shared/testing/synthetic-native-tool.builder.js";
@@ -34,8 +35,15 @@ function aRun(failed = false, registered = true) {
       })
     )
     .build();
+  const stamped: unknown[] = [];
   const useCase = new RunUserScopeSync(
     {
+      stamp: {
+        execute: async ({ toolIds }) => {
+          calls.push("stamp");
+          stamped.push(toolIds);
+        },
+      },
       machine: new ReadMachineInstallation(manifestRepositoryLoading(async () => machine)),
       userPlugins: {
         execute: async (command) => {
@@ -71,7 +79,7 @@ function aRun(failed = false, registered = true) {
       synced.push(outcome);
     },
   };
-  return { useCase, report, calls, refreshes, syncs, synced };
+  return { useCase, report, calls, refreshes, syncs, synced, stamped };
 }
 
 describe("syncing the user scope", () => {
@@ -99,10 +107,32 @@ describe("syncing the user scope", () => {
 
     await run.useCase.execute(GIVEN, run.report);
 
-    expect(run.calls).toEqual(["refresh", "syncSettings", "report activated", "report synced"]);
+    expect(run.calls).toEqual([
+      "refresh",
+      "syncSettings",
+      "report activated",
+      "report synced",
+      "stamp",
+    ]);
     expect(run.refreshes).toEqual([
       { toolIds: [SYNTHETIC_NATIVE_TOOL], projectRoot: "/p", scope: "user", rebuild: true },
     ]);
+  });
+
+  it("stamps the running version on the machine's tools once the sync succeeded", async () => {
+    const run = aRun();
+
+    await run.useCase.execute(GIVEN, run.report);
+
+    expect(run.stamped).toEqual([[SYNTHETIC_NATIVE_TOOL]]);
+  });
+
+  it("stamps nothing for a named tool the machine never installed", async () => {
+    const run = aRun();
+
+    await run.useCase.execute({ ...GIVEN, tool: SYNTHETIC_LISTED_TOOL }, run.report);
+
+    expect(run.stamped).toEqual([[]]);
   });
 
   it("throws after reporting the activation, and reports no sync, when the activation failed", async () => {
@@ -112,6 +142,7 @@ describe("syncing the user scope", () => {
       new SyncFailedError([{ scope: SYNTHETIC_NATIVE_TOOL, error: "x" }])
     );
     expect(run.calls.at(-1)).toBe("report activated");
+    expect(run.stamped).toEqual([]);
   });
 
   it("reports as synced only the tools whose registration the host holds", async () => {
