@@ -26,9 +26,9 @@ status: pending
     │           ├── glossary.md ✏️
     │           ├── application/
     │           │   └── verify/
+    │           │       ├── catalog-install-proof.ts ✅
     │           │       └── verify-catalog-install.use-case.ts ✅
     │           ├── contract/
-    │           │   ├── catalog-install-proof.ts ✅
     │           │   ├── host-registration.error.ts ✏️
     │           │   └── native-registration-spec.ts ✏️
     │           ├── domain/
@@ -90,8 +90,8 @@ status: pending
 | Setup | Maintainer gate: recorder serves a two-release catalog over smart HTTP on 127.0.0.1 and records add at a ref, install, list per host | new `observations.json` per host with every previous step plus the Git-catalog steps | cli |
 | Happy path | Verify a catalog whose listed versions equal the expected ones, on the fake and on the recorded hosts | proof `verified`, every expected ref listed at its version | system |
 | Edge case | A plugin listed at another version, or missing | proof names each mismatched or missing ref | system |
-| Edge case | A host refuses the add or an install | `CatalogInstallRefusedError` with the host's refusal, no list read | system |
-| Edge case | Host binary not on `PATH` | `HostBinaryMissingError` before the profile is opened | system |
+| Edge case | A host refuses the add or an install, or its list cannot be read | the existing native refusal (`throwRefusal`) with the host's detail, no list read | system |
+| Edge case | Host binary not on the profile's `PATH` | `HostBinaryMissingError`, judged inside the opened profile, which is removed in `finally` | system |
 | Edge case | Host hangs | the existing 120 s `HOST_COMMAND_TIMEOUT_MS` ends the call, reported as a refusal (written limit: one timeout for all verbs, Claude's clone takes up to 120 s itself) | system |
 | Edge case | Ambient `CLAUDE_CODE_PLUGIN_DIRS`, `CLAUDE_CONFIG_DIR`, `GIT_DIR`, `GIT_CONFIG_COUNT`, an unrelated `FOO` set | the stub sees exactly the allow-listed set, none of these | system |
 | Edge case | `open` with a redirect | the stub sees exactly one `insteadOf` pair built from it | system |
@@ -115,7 +115,7 @@ status: pending
 2. Declare it: claude `url-fragment`, `CLAUDE_CONFIG_DIR`; codex `flag --ref`, `CODEX_HOME`; copilot `url-fragment`, `COPILOT_HOME`, `COPILOT_CACHE_HOME`. Each comment names the spike's measured version. Cursor declares none: its marketplace verbs need login (spike: `Authentication required`).
 3. `native-activation.ts` answers from the declaration; `host-cli-shape.ts` carries the ref form.
 4. Conformance in `profile-conformance.contract.ts`: the capability requires a marketplace build contract; proven against a `ProfileBuilder` profile built to break it.
-5. Tool-support golden: replace the `marketplace` field with `hostedCatalog: { catalog, manifest } | null`, derived from `hostsUnattendedGitCatalog()` and the marketplace build contract; `pnpm golden:update tool-support`, read the diff (claude, codex, copilot non-null; cursor, kimi, antigravity null).
+5. Tool-support golden: replace the `marketplace` field with `hostedCatalog: boolean`, derived from `hostsUnattendedGitCatalog()` and the marketplace build contract; `pnpm golden:update tool-support`, read the diff (claude, codex, copilot true; cursor, kimi, antigravity false).
 
 ### `3)` A narrow port for verification, satisfied by the host adapter
 
@@ -150,8 +150,8 @@ status: pending
 > The host installed every expected plugin at the expected version.
 
 1. `domain/verify/install-proof.ts`: compares expected `{ plugin, version }` with the listed map for `<plugin>@aidd-framework`; returns `verified` or the mismatched and missing refs.
-2. `application/verify/verify-catalog-install.use-case.ts` (`VerifyCatalogInstall`, deps: `IsolatedHostProfiles`): binary missing throws `HostBinaryMissingError`; open profile, `addGitMarketplace` at user scope, `enablePlugin` per plugin, read versions, decide, dispose in `finally` (no `catch`, allowed by `application-catches.arch.test.ts`, which counts catch clauses only). A refusal throws `CatalogInstallRefusedError`, a mismatch `CatalogInstallMismatchError`, code and data only.
-3. `contract/catalog-install-proof.ts`: request and result types orchestration reads (`contract/` reaches 10 files).
+2. `application/verify/verify-catalog-install.use-case.ts` (`VerifyCatalogInstall`, deps: `IsolatedHostProfiles`): binary missing throws `HostBinaryMissingError`; open profile, `addGitMarketplace` at user scope, `enablePlugin` per plugin, read versions, decide, dispose in `finally` (no `catch`, allowed by `application-catches.arch.test.ts`, which counts catch clauses only). A refusal goes through `throwRefusal`, a mismatch `CatalogInstallMismatchError`, code and data only.
+3. `application/verify/catalog-install-proof.ts`: request and result types; phase 3 moves them to `contract/` once orchestration imports them.
 4. Wire `IsolatedHostProfiles` and the use case in `composition/contexts/host-registration.ts`.
 5. Glossary: unattended Git catalog, isolated host profile, install proof.
 
