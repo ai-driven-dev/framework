@@ -60,12 +60,13 @@ status: pending
 
 ### `2)` Rehearsal calls the CLI
 
-1. `marketplace-dry-run.yml`: same provisioning; `git init --bare "$RUNNER_TEMP/marketplace.git"`; then `marketplace publish --release v0.0.1 --remote "https://github.com/$OWNER/$REPO.git" --redirect "$RUNNER_TEMP/marketplace.git"`. The workflow owns the throwaway remote; the CLI only receives it. `paths:` drops `scripts/*marketplace*` and `scripts/lib/host-plugins.cjs`, adds `.github/marketplace-clients/**`; the token reach check stays on `workflow_dispatch`.
+1. `marketplace-dry-run.yml`: same provisioning; `git init --bare "$RUNNER_TEMP/marketplace.git"`; then `marketplace publish --release v0.0.1 --remote "https://github.com/$OWNER/$REPO.git" --redirect "$RUNNER_TEMP/marketplace.git"`. The workflow owns the throwaway remote; the CLI only receives it. It is a required check, so it drops its `paths:` filter and runs on every pull request: a `changes` job decides in bash whether a rehearsed path changed (`cli/src/contexts/distribution/**`, `cli/src/contexts/host-registration/**`, `.github/marketplace-clients/**`, the workflow itself), and the rehearsal job passes without host work when none did. The token reach check stays on `workflow_dispatch`.
 
 ### `3)` Client pins and token action
 
-1. `.github/marketplace-clients/package.json`: private, exact versions of `@anthropic-ai/claude-code`, `@openai/codex`, `@github/copilot` (today's pins). No Dependabot entry until the maintainer settles the open point on the rehearsal not being a required check.
-2. `marketplace-token/action.yml`: owner and repo as inputs with defaults `ai-driven-dev` and `marketplaces`, exposed as outputs; no file read. The one place the distribution URL is written.
+1. `.github/marketplace-clients/package.json`: private, exact versions of `@anthropic-ai/claude-code`, `@openai/codex`, `@github/copilot` (today's pins), with an npm entry in `.github/dependabot.yml` for that directory.
+2. `.github/rulesets/next.json` and `main.json`: add the rehearsal job to the required status checks.
+3. `marketplace-token/action.yml`: owner and repo as inputs with defaults `ai-driven-dev` and `marketplaces`, exposed as outputs; no file read. The one place the distribution URL is written.
 
 ### `4)` Delete the root scripts
 

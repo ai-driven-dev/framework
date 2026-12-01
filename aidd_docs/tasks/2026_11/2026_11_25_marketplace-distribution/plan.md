@@ -65,7 +65,7 @@ Source: [spec.md](spec.md), issue #1165, host spike (claude 2.1.332, codex 0.172
 | A pushed tag whose verification failed stays; the run reports it "tagged, not verified", and INSTALL and MAINTAINERS say a tag can exist unverified | immutable tags; the stable branch is the verified channel |
 | Delivery: PR A = phase 2, PR B = phase 1, PR C = phases 3, 4, 5 and reuses #1345; merged in that order, each targeting `next` | A and B touch no workflow and run no host binary in CI; C couples the workflow switch, the script deletion, the catalog rename and `AIDD_PUBLISH_MARKETPLACES` |
 | Push credentials come from the ambient git configuration (`gh auth setup-git`); only tests isolate git config | the App token is a CI concern; the adapter sets commit identity and `commit.gpgsign=false` itself |
-| Host client pins move to `.github/marketplace-clients/package.json`, with no Dependabot entry yet | the root scripts' JSON goes; Dependabot waits on the open point about the rehearsal not being required |
+| Host client pins move to `.github/marketplace-clients/package.json`, with a Dependabot entry. The rehearsal becomes a required check in `.github/rulesets/next.json` and `main.json`; it runs on every pull request and its job passes without host work when no rehearsed path changed, so a required check never waits on a skipped workflow | maintainer decision: a client bump merges only after the real hosts rehearsed it, and `dependabot-auto-merge.yml` stays unchanged |
 
 **Spike evidence.** Each fact measured in an isolated profile (`env -i`, relocated homes).
 
@@ -96,10 +96,9 @@ Source: [spec.md](spec.md), issue #1165, host spike (claude 2.1.332, codex 0.172
 | `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `COPILOT_HOME`, `HOME`, `XDG_*`, `USERPROFILE` relocate all host state on the pinned versions, including copilot's macOS `~/Library` cache | recorder run with an empty real home, then list the real home for changes |
 | Every built plugin manifest carries the version the host lists | phase 2 `TagCatalogRelease` test over a build of the repository; Run 1 matched `aidd-context` 2.11.0 only |
 | Copilot `url#ref` keeps working although its help does not document it | the recorded fixture and each rehearsal |
-| The rehearsal workflow is not a required check (`.github/rulesets/next.json` requires `lefthook (framework-local checks)` and others), and `dependabot-auto-merge.yml` merges passing dependency PRs: a client bump could merge unrehearsed | maintainer decides: make the rehearsal required for `.github/marketplace-clients/**` changes, or exclude that directory from auto-merge; only then add the Dependabot entry |
 | Existing users of the hosted `claude` branch | count is unknown: no telemetry; document the switch either way |
 
-**Deliverable 2 (next issue).** Setup offers marketplace or files per tool and per scope; outline and shadow areas still open.
+**Deliverable 2 (next issue).** Setup offers marketplace or files per tool and per scope. It starts by mapping every setup sequence (first install, rerun, channel switch, scope change, missing binary, partial failure) and what each one shows on screen, reviewed with the maintainer before any design; outline and shadow areas still open.
 
 | Outline | Shadow area still open |
 | --- | --- |
