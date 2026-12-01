@@ -97,6 +97,9 @@ export const INSTALLATION: MessagesOf<InstallationOwners> = {
   "invalid-plugin-mode-config": (error) => error.detail,
   "invalid-setup-tool-id": (error) =>
     `Invalid tool ID: "${error.id}". Valid IDs: ${error.validIds.join(", ")}`,
+  "no-hosted-catalog-tool": () =>
+    "No tool adds a Git catalog without a login, so there is nothing to publish. Declare it in a tool profile first.",
+  "tool-publication": (error, words) => words(error.cause),
   "no-marketplaces-registered": () =>
     "No marketplaces registered. Use `aidd marketplace add <name> <source>` first.",
   "agent-plugin-activation": (error, words) =>

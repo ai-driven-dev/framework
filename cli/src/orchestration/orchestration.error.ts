@@ -69,3 +69,21 @@ export class UserPluginUpdatePartialError extends AiddError {
     super(options);
   }
 }
+
+/** No registered tool adds a Git catalog unattended and builds a marketplace: nothing to publish. */
+export class NoHostedCatalogToolError extends AiddError {
+  readonly code = "no-hosted-catalog-tool";
+}
+
+/** How far one tool's publication got before `cause` stopped it. */
+export type PublicationProgress = "started" | "built" | "tagged" | "verified";
+
+export class ToolPublicationError extends AiddError {
+  readonly code = "tool-publication";
+  constructor(
+    readonly reached: PublicationProgress,
+    readonly cause: unknown
+  ) {
+    super();
+  }
+}

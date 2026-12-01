@@ -51,6 +51,7 @@ describe("copilot declarations the rest of the CLI reads", () => {
       registeredAiConfig(TOOL.copilot).nativeActivation()?.cliShape().unattendedGitCatalog
     ).toStrictEqual({
       ref: { form: "url-fragment" },
+      catalogFormat: "plugin-root",
       stateVariables: ["COPILOT_HOME", "COPILOT_CACHE_HOME"],
     });
   });

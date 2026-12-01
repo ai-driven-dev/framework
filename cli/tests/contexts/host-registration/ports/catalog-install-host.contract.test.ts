@@ -66,7 +66,11 @@ describe.skipIf(process.platform === "win32")("on a POSIX machine", () => {
       {
         pluginListLayout: "id-scope-rows",
         enableVerb: "install",
-        unattendedGitCatalog: { ref: { form: "url-fragment" }, stateVariables: [] },
+        unattendedGitCatalog: {
+          ref: { form: "url-fragment" },
+          catalogFormat: "typed-source",
+          stateVariables: [],
+        },
       },
       JSON.stringify([{ id: "p@m", scope: "user", enabled: true, version: "1.0.0" }]),
       { marketplace: "m", installed: FAKE_INSTALLED }

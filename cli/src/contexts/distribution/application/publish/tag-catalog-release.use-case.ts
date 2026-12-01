@@ -6,41 +6,18 @@ import {
   PluginVersionMissingError,
   UntaggedStableTipError,
 } from "../../contract/distribution.error.js";
-import {
-  type CatalogFormat,
-  parseBuiltCatalog,
-} from "../../domain/catalog-parsers/built-catalog.js";
+import type {
+  PublishedPlugin,
+  TagCatalogReleaseRequest,
+  TagCatalogReleaseResult,
+} from "../../contract/publish/tag-catalog-release.js";
+import { parseBuiltCatalog } from "../../domain/catalog-parsers/built-catalog.js";
 import { releaseTagName, stableBranchName } from "../../domain/publish/catalog-refs.js";
 import { assertHostedCatalogName } from "../../domain/publish/hosted-catalog-name.js";
 import { pluginVersionOf } from "../../domain/publish/plugin-manifest-version.js";
 import { tagDecision } from "../../domain/publish/publication-decision.js";
 import type { CatalogRemote } from "../../ports/publish/catalog-remote.js";
 import type { CatalogSession } from "../../ports/publish/catalog-session.js";
-
-export interface TagCatalogReleaseRequest {
-  readonly remote: string;
-  /** The id of the tool: it names the tag family and the stable branch of its catalog. */
-  readonly tool: string;
-  readonly version: string;
-  /** The built catalog of the tool. */
-  readonly catalogDir: string;
-  /** The catalog file and the manifest inside each plugin directory, relative as the tool's profile gives them. */
-  readonly catalogFile: string;
-  /** How the tool writes the plugins of that file. */
-  readonly catalogFormat: CatalogFormat;
-  readonly pluginManifestFile: string;
-}
-
-/** A plugin of the tagged catalog and the version a host must install it at. */
-export interface PublishedPlugin {
-  readonly plugin: string;
-  readonly version: string;
-}
-
-export interface TagCatalogReleaseResult {
-  readonly outcome: "tagged" | "already-tagged";
-  readonly plugins: readonly PublishedPlugin[];
-}
 
 /** Publishes a built catalog under the immutable tag of its version, and leaves the stable branch where it is. */
 export class TagCatalogRelease {
@@ -61,6 +38,7 @@ export class TagCatalogRelease {
     );
     return this.remote.session(request.remote, async (session) => ({
       outcome: await this.publish(session, request, tag),
+      tag,
       plugins,
     }));
   }

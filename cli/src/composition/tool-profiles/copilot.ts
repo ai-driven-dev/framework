@@ -116,6 +116,7 @@ const COPILOT_ACTIVATION: NativeActivationSpec = {
   // cache, which lives outside it on macOS.
   unattendedGitCatalog: {
     ref: { form: "url-fragment" },
+    catalogFormat: "plugin-root",
     stateVariables: ["COPILOT_HOME", "COPILOT_CACHE_HOME"],
   },
   // Measured on 1.0.98: `plugin uninstall` sets the ref to `false` in enabledPlugins

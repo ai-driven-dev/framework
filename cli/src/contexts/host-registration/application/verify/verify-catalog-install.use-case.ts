@@ -3,11 +3,14 @@ import {
   HostBinaryMissingError,
   NativePluginCliError,
 } from "../../contract/host-registration.error.js";
+import type {
+  CatalogInstallProof,
+  VerifyCatalogInstallRequest,
+} from "../../contract/verify/catalog-install.js";
 import { refOnHostName } from "../../domain/record/host-ref.js";
 import { proveInstall } from "../../domain/verify/install-proof.js";
 import type { IsolatedHostProfiles } from "../../ports/verify/isolated-host-profiles.js";
 import { throwRefusal } from "../throw-refusal.js";
-import type { CatalogInstallProof, VerifyCatalogInstallRequest } from "./catalog-install-proof.js";
 
 /** Proves a host installs a Git catalog's plugins at the versions the catalog declares, in a
  * profile of its own that is gone when the proof is. A host that lists no version of a plugin it

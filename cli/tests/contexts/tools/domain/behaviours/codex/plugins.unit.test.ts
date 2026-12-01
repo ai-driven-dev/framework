@@ -20,6 +20,7 @@ describe("codex plugins", () => {
         catalogManifestPath: ".codex-plugin/plugin.json",
         unattendedGitCatalog: {
           ref: { form: "flag", flag: "--ref" },
+          catalogFormat: "local-source",
           stateVariables: ["CODEX_HOME"],
         },
       });

@@ -94,7 +94,11 @@ describe("adding a Git catalog at a ref", () => {
 
     const pinned = adapter({
       ...FULL_SHAPE,
-      unattendedGitCatalog: { ref: { form: "flag", flag: "--pin" }, stateVariables: [] },
+      unattendedGitCatalog: {
+        ref: { form: "flag", flag: "--pin" },
+        catalogFormat: "local-source",
+        stateVariables: [],
+      },
     });
 
     expect(pinned.addGitMarketplace(SOURCE, "user")).toBeUndefined();

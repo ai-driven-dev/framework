@@ -1,3 +1,4 @@
+import type { CatalogFormat } from "../../../shared/domain/plugin/catalog-format.js";
 import type { Scope } from "../../../shared/domain/scope.js";
 import type { EnvironmentReader, HomePath, HomeTemplate } from "../../tools/contract/home-path.js";
 import type { CatalogAnswering } from "../../tools/contract/tool-catalog.js";
@@ -29,6 +30,8 @@ export type GitCatalogRefForm =
  * own. */
 export interface UnattendedGitCatalog {
   readonly ref: GitCatalogRefForm;
+  /** How the marketplace build of this tool writes the plugins of its catalog. */
+  readonly catalogFormat: CatalogFormat;
   readonly stateVariables: readonly string[];
 }
 

@@ -1,5 +1,5 @@
 import { compareSemver } from "../../../../shared/domain/plugin/semver.js";
-import { InvalidReleaseVersionError } from "../../contract/distribution.error.js";
+import { assertReleaseVersion, isReleaseVersion } from "../../contract/publish/release-version.js";
 
 /** What a remote holds for one release: the commit a version tag names and the tree it carries. */
 export interface ReleaseTagState {
@@ -18,12 +18,6 @@ export interface StableTip {
 export interface CatalogRefs {
   readonly stable?: StableTip;
   readonly release?: ReleaseTagState;
-}
-
-const RELEASE_VERSION = /^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/;
-
-export function assertReleaseVersion(version: string): void {
-  if (!RELEASE_VERSION.test(version)) throw new InvalidReleaseVersionError(version);
 }
 
 export function releaseTagName(tool: string, version: string): string {
@@ -48,6 +42,6 @@ export function stableVersionOf(tool: string, refs: CatalogRefs): string | undef
   const versions = refs.stable.tags
     .filter((tag) => tag.startsWith(prefix))
     .map((tag) => tag.slice(prefix.length))
-    .filter((version) => RELEASE_VERSION.test(version));
+    .filter(isReleaseVersion);
   return versions.length === 1 ? versions[0] : undefined;
 }

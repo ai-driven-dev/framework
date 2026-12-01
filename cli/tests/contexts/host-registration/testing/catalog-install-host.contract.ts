@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { InstalledPlugin } from "../../../../src/contexts/host-registration/domain/verify/install-proof.js";
+import type { InstalledPlugin } from "../../../../src/contexts/host-registration/contract/verify/catalog-install.js";
 import type { CatalogInstallHost } from "../../../../src/contexts/host-registration/ports/verify/catalog-install-host.js";
 
 /** How the host's CLI behaves: not installed, installed and accepting, installed and refusing. */

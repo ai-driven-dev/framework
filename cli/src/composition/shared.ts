@@ -83,6 +83,7 @@ function wireHost(parts: {
     marketplaceSources: nativeSources,
     pluginRegistries: hostPluginRegistries,
     pluginServers,
+    verifyCatalogInstall,
   } = wireHostRegistration(tools, home);
   const withdrawFromHost = new WithdrawFromHost(
     fs,
@@ -100,6 +101,7 @@ function wireHost(parts: {
     hostPluginRegistries,
     nativeSources,
     withdrawFromHost,
+    verifyCatalogInstall,
     pluginServerHosts: pluginServerHostsOver(pluginServers),
   };
 }

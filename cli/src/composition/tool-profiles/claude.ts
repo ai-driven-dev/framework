@@ -101,7 +101,11 @@ const CLAUDE_ACTIVATION: NativeActivationSpec = {
   pluginListLayout: "id-scope-rows",
   // Measured on 2.1.332: `marketplace add <url>#<ref>` pins a ref with no login, and
   // `CLAUDE_CONFIG_DIR` relocates every file it writes.
-  unattendedGitCatalog: { ref: { form: "url-fragment" }, stateVariables: ["CLAUDE_CONFIG_DIR"] },
+  unattendedGitCatalog: {
+    ref: { form: "url-fragment" },
+    catalogFormat: "typed-source",
+    stateVariables: ["CLAUDE_CONFIG_DIR"],
+  },
   // Root of claude's own marketplace registry, read by the sync guard that refuses a
   // name-stealing re-add before driving `marketplace add` at all. Declared here alone,
   // which is what keeps that guard claude-only by declaration.

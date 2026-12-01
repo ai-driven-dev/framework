@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { VerifyCatalogInstallRequest } from "../../../../../src/contexts/host-registration/application/verify/catalog-install-proof.js";
 import { VerifyCatalogInstall } from "../../../../../src/contexts/host-registration/application/verify/verify-catalog-install.use-case.js";
 import {
   CatalogInstallMismatchError,
   HostBinaryMissingError,
   NativePluginCliError,
 } from "../../../../../src/contexts/host-registration/contract/host-registration.error.js";
+import type { VerifyCatalogInstallRequest } from "../../../../../src/contexts/host-registration/contract/verify/catalog-install.js";
 import { TOOL } from "../../../../shared/testing/registered-tools.builder.js";
 import { FakeCatalogInstallHost } from "../../testing/catalog-install-host.fake.js";
 import { FakeIsolatedHostProfiles } from "../../testing/fake-isolated-host-profiles.fake.js";

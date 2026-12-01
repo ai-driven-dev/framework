@@ -57,6 +57,7 @@ describe("claude plugins", () => {
         pluginListLayout: "id-scope-rows",
         unattendedGitCatalog: {
           ref: { form: "url-fragment" },
+          catalogFormat: "typed-source",
           stateVariables: ["CLAUDE_CONFIG_DIR"],
         },
       });

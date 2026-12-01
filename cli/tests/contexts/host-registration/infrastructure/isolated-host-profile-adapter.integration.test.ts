@@ -41,7 +41,11 @@ async function writeRecordingHost(dir: string): Promise<string> {
 }
 
 const hostsOf = (
-  shape = { ref: { form: "url-fragment" as const }, stateVariables: STATE_VARIABLES }
+  shape = {
+    ref: { form: "url-fragment" as const },
+    catalogFormat: "typed-source" as const,
+    stateVariables: STATE_VARIABLES,
+  }
 ) => new Map([[TOOL.claude, { binary: STUB_HOST_BINARY, shape: { unattendedGitCatalog: shape } }]]);
 
 describe.skipIf(process.platform === "win32")("an isolated host profile", () => {

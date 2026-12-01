@@ -3,20 +3,13 @@ import {
   ReleaseBuiltOnOlderHistoryError,
   UntaggedStableTipError,
 } from "../../contract/distribution.error.js";
+import type {
+  AdvanceStableCatalogRequest,
+  AdvanceStableCatalogResult,
+} from "../../contract/publish/advance-stable-catalog.js";
 import { releaseTagName, stableBranchName } from "../../domain/publish/catalog-refs.js";
 import { advanceDecision } from "../../domain/publish/publication-decision.js";
 import type { CatalogRemote } from "../../ports/publish/catalog-remote.js";
-
-export interface AdvanceStableCatalogRequest {
-  readonly remote: string;
-  /** The id of the tool: it names the tag family and the stable branch of its catalog. */
-  readonly tool: string;
-  readonly version: string;
-}
-
-export interface AdvanceStableCatalogResult {
-  readonly outcome: "advanced" | "stale";
-}
 
 /** Serves a tagged release on the stable branch of its tool: the branch gets the tag's own commit,
  * so what was proven at the tag holds for the branch, and never moves back to an older release. */
