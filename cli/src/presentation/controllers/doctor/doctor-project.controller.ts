@@ -34,12 +34,16 @@ export async function runFullDoctor({
   // Before the health gate and unconditional: an `info` issue must survive a healthy run,
   // never be held back until something else fails.
   if (pluginName === undefined) {
-    printScopeIssues(output, "AI", doctorResult.ai);
-    printScopeIssues(output, "IDE", doctorResult.ide);
+    printScopeIssues(output, "AI", atProject(doctorResult.ai));
+    printScopeIssues(output, "IDE", atProject(doctorResult.ide));
   }
   printPluginIssues(output, doctorResult.pluginIssues);
   concludeDoctor(output, doctorResult.healthy, "\nInstallation is healthy");
 }
+
+/** A project doctor's report, worded at project scope. */
+const atProject = <R extends object>(report: R | null) =>
+  report && { ...report, scope: "project" as const };
 
 export async function runScopedDoctor({
   container,
@@ -77,7 +81,7 @@ export async function runScopedDoctor({
   printToolDrift(output, statusReport);
   // Unconditional, before the health gate: see the unscoped path above.
   if (pluginName === undefined) {
-    printScopeIssues(output, toolId, doctorReport);
+    printScopeIssues(output, toolId, atProject(doctorReport));
   }
   printPluginIssues(output, doctorReport.pluginIssues);
   concludeDoctor(output, isDoctorHealthy(doctorReport, pluginName), "\nInstallation is healthy");

@@ -77,7 +77,7 @@ describe("printing a scope's issues", () => {
   it("prints nothing when the scope reported no issue", () => {
     const output = new CapturingOutput(false);
 
-    printScopeIssues(output, "AI", { issues: [] });
+    printScopeIssues(output, "AI", { issues: [], scope: "project" });
 
     expect(output.lines).toEqual([]);
   });
@@ -86,6 +86,7 @@ describe("printing a scope's issues", () => {
     const output = new CapturingOutput(false);
 
     printScopeIssues(output, "AI", {
+      scope: "project",
       issues: [
         {
           severity: "error",
@@ -117,6 +118,7 @@ describe("printing a scope's issues", () => {
     const output = new CapturingOutput(false);
 
     printScopeIssues(output, "User scope", {
+      scope: "project",
       issues: [
         {
           severity: "error",
@@ -349,7 +351,7 @@ describe("the words of what a person does about a doctor issue", () => {
   ];
 
   it.each(cases)("words %j", (fix, words) => {
-    expect(describeDoctorFix(fix)).toBe(words);
+    expect(describeDoctorFix(fix, "project")).toBe(words);
   });
 
   it.each([
