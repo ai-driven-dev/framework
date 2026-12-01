@@ -1,0 +1,27 @@
+import type { UnattendedGitCatalog } from "../../../contexts/host-registration/contract/native-registration-spec.js";
+import type { CatalogFormat } from "../../../shared/domain/plugin/catalog-format.js";
+
+/** Where a tool's build puts its catalog and plugin manifests, and how it writes the catalog. */
+export interface HostedCatalog {
+  readonly file: string;
+  readonly pluginManifestFile: string;
+  readonly format: CatalogFormat;
+}
+
+/** What a tool answers about the catalog its host adds from Git. */
+export interface HostedCatalogProfile {
+  nativeActivation():
+    | { cliShape(): { readonly unattendedGitCatalog?: UnattendedGitCatalog } }
+    | undefined;
+  distributionPaths(kind: "manifest" | "marketplace"): readonly string[];
+}
+
+/** The catalog a tool hosts, or nothing when its host cannot add one from Git with no login. A tool
+ * that can builds a marketplace and probes both paths: the profile conformance suite holds it. */
+export function hostedCatalogOf(profile: HostedCatalogProfile): HostedCatalog | undefined {
+  const git = profile.nativeActivation()?.cliShape().unattendedGitCatalog;
+  if (git === undefined) return undefined;
+  const [file = ""] = profile.distributionPaths("marketplace");
+  const [pluginManifestFile = ""] = profile.distributionPaths("manifest");
+  return { file, pluginManifestFile, format: git.catalogFormat };
+}

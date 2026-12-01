@@ -8,6 +8,7 @@ export type TagDecision =
 
 export type AdvanceDecision =
   | { readonly kind: "advance"; readonly commit: string }
+  | { readonly kind: "current" }
   | { readonly kind: "stale" }
   | { readonly kind: "untagged-tip" }
   | { readonly kind: "tag-missing" }
@@ -46,6 +47,7 @@ export function advanceDecision({ tool, refs, version }: AdvanceQuestion): Advan
   if (stable === undefined) return { kind: "advance", commit: release.commit };
   const served = stableVersionOf(tool, refs);
   if (served === undefined) return { kind: "untagged-tip" };
+  if (version === served) return { kind: "current" };
   if (!isNewerRelease(version, served)) return { kind: "stale" };
   // The branch moves by fast-forward only: a release not built on the tip it is served after can
   // never land, and a retry would meet the same refusal.

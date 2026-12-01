@@ -6,5 +6,5 @@ export interface AdvanceStableCatalogRequest {
 }
 
 export interface AdvanceStableCatalogResult {
-  readonly outcome: "advanced" | "stale";
+  readonly outcome: "advanced" | "current" | "stale";
 }

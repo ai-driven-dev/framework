@@ -30,6 +30,8 @@ export class AdvanceStableCatalog {
           throw new UntaggedStableTipError(branch);
         case "built-on-older-history":
           throw new ReleaseBuiltOnOlderHistoryError(tag, branch);
+        case "current":
+          return { outcome: "current" };
         case "stale":
           return { outcome: "stale" };
         case "advance":

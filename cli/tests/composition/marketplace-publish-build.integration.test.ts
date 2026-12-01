@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { cp, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -35,26 +35,65 @@ describe("the marketplace build a publication runs", () => {
     );
   }
 
-  it("writes the tree `aidd translate` writes for the tool's marketplace, no agent model pinned", async () => {
+  /** The fixture framework with an agent whose role the framework tiers, so a provider has a model to pin. */
+  async function sourceWithTieredAgent(): Promise<string> {
+    const source = await emptyDir();
+    await cp(SOURCE, source, { recursive: true });
+    await writeFile(
+      join(source, "plugins", "aidd-test", "agents", "executor.md"),
+      "---\nname: executor\ndescription: Runs a task.\n---\n\nRun it.\n"
+    );
+    return source;
+  }
+
+  const dependencies = () => {
     const tools = wireTools();
-    const fs = new FileAdapter();
-    const assetProvider = new BundledAssetProviderAdapter(tools);
-    const logger = new CapturingLogger();
-    const published = await emptyDir();
-    const translated = await emptyDir();
-
-    await marketplaceBuildOf(tools, { fs, logger, assetProvider }).build({
-      tool: TOOL.claude,
-      sourceDir: SOURCE,
-      outDir: published,
-    });
-    await createFrameworkBuildUseCase(
+    return {
       tools,
-      { fs, logger, assetProvider },
-      { target: TOOL.claude, mode: "marketplace", outDir: translated, force: false }
-    )?.execute({ sourceDir: SOURCE, outDir: translated, target: TOOL.claude, mode: "marketplace" });
+      deps: {
+        fs: new FileAdapter(),
+        logger: new CapturingLogger(),
+        assetProvider: new BundledAssetProviderAdapter(tools),
+      },
+    };
+  };
 
-    expect(await filesOf(published)).toEqual(await filesOf(translated));
-    expect((await filesOf(published)).size).toBeGreaterThan(0);
-  });
+  it.each([
+    ["claude", TOOL.claude],
+    ["codex", TOOL.codex],
+    ["copilot", TOOL.copilot],
+  ])(
+    "writes the %s tree `aidd translate` writes, with no agent model pinned",
+    async (_name, tool) => {
+      const { tools, deps } = dependencies();
+      const source = await sourceWithTieredAgent();
+      const published = await emptyDir();
+      const translated = await emptyDir();
+      const pinned = await emptyDir();
+      const request = (outDir: string) => ({
+        sourceDir: source,
+        outDir,
+        target: tool,
+        mode: "marketplace" as const,
+      });
+
+      await marketplaceBuildOf(tools, deps).build({ tool, sourceDir: source, outDir: published });
+      await createFrameworkBuildUseCase(tools, deps, {
+        target: tool,
+        mode: "marketplace",
+        outDir: translated,
+        force: false,
+      })?.execute(request(translated));
+      await createFrameworkBuildUseCase(tools, deps, {
+        target: tool,
+        mode: "marketplace",
+        outDir: pinned,
+        force: false,
+        provider: tools.aiProfile(tool).agentModels()?.providers()[0],
+      })?.execute(request(pinned));
+
+      expect(await filesOf(published)).toEqual(await filesOf(translated));
+      expect(await filesOf(pinned)).not.toEqual(await filesOf(translated));
+    }
+  );
 });

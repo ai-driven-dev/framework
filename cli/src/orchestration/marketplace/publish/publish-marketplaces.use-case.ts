@@ -1,5 +1,4 @@
 import { assertReleaseVersion } from "../../../contexts/distribution/contract/publish/release-version.js";
-import type { UnattendedGitCatalog } from "../../../contexts/host-registration/contract/native-registration-spec.js";
 import type { CatalogAnswering } from "../../../contexts/tools/contract/tool-catalog.js";
 import type { AiToolId } from "../../../shared/domain/tool.js";
 import {
@@ -7,17 +6,18 @@ import {
   type PublicationProgress,
   ToolPublicationError,
 } from "../../orchestration.error.js";
+import {
+  type HostedCatalog,
+  type HostedCatalogProfile,
+  hostedCatalogOf,
+} from "./hosted-catalog.js";
 import type {
   PublishToolCatalog,
   PublishToolCatalogRequest,
 } from "./publish-tool-catalog.use-case.js";
 
-/** The tools, each answering whether its host adds a Git catalog with no login. */
-type HostedCatalogTools = CatalogAnswering<{
-  nativeActivation():
-    | { cliShape(): { readonly unattendedGitCatalog?: UnattendedGitCatalog } }
-    | undefined;
-}>;
+/** The tools, each answering which catalog its host adds from Git. */
+type HostedCatalogTools = CatalogAnswering<HostedCatalogProfile>;
 
 export interface PublishMarketplacesRequest {
   readonly release: string;
@@ -27,7 +27,7 @@ export interface PublishMarketplacesRequest {
 }
 
 export type ToolPublication =
-  | { readonly tool: AiToolId; readonly status: "advanced" | "stale" }
+  | { readonly tool: AiToolId; readonly status: "advanced" | "current" | "stale" }
   | {
       readonly tool: AiToolId;
       readonly status: "failed";
@@ -59,19 +59,10 @@ export class PublishMarketplaces {
     return { tools, failedCount: tools.filter((entry) => entry.status === "failed").length };
   }
 
-  /** The tools whose profile declares the capability and a marketplace build to serve. */
-  private hostedTools(): readonly {
-    tool: AiToolId;
-    catalog: PublishToolCatalogRequest["catalog"];
-  }[] {
+  private hostedTools(): readonly { tool: AiToolId; catalog: HostedCatalog }[] {
     return this.tools.idsInCanonicalOrder("ai").flatMap((tool) => {
-      const profile = this.tools.aiProfile(tool);
-      const git = profile.nativeActivation()?.cliShape().unattendedGitCatalog;
-      const file = profile.distributionPaths("marketplace")[0];
-      const pluginManifestFile = profile.distributionPaths("manifest")[0];
-      if (git === undefined || profile.buildContract("marketplace") === null) return [];
-      if (file === undefined || pluginManifestFile === undefined) return [];
-      return [{ tool, catalog: { file, pluginManifestFile, format: git.catalogFormat } }];
+      const catalog = hostedCatalogOf(this.tools.aiProfile(tool));
+      return catalog === undefined ? [] : [{ tool, catalog }];
     });
   }
 

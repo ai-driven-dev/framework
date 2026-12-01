@@ -15,14 +15,12 @@ import type { Base } from "../shared.js";
 export function marketplaceBuildOf(tools: ToolCatalog, deps: FrameworkBuildDeps): MarketplaceBuild {
   return {
     build: async ({ tool, sourceDir, outDir }) => {
-      const build = createFrameworkBuildUseCase(tools, deps, {
+      await createFrameworkBuildUseCase(tools, deps, {
         target: tool,
         mode: "marketplace",
         outDir,
         force: false,
-      });
-      if (build === undefined) throw new Error(`No marketplace build for target '${tool}'.`);
-      await build.execute({ sourceDir, outDir, target: tool, mode: "marketplace" });
+      })?.execute({ sourceDir, outDir, target: tool, mode: "marketplace" });
     },
   };
 }

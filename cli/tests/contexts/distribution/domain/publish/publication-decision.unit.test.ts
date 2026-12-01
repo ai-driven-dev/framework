@@ -111,8 +111,8 @@ describe("when a tagged release is to be served", () => {
     });
   });
 
-  it("stays stale when the release is the one already served", () => {
-    expect(advancing(remote({ served: ["v1.1.0"], tagged: "t" }))).toEqual({ kind: "stale" });
+  it("calls the release the one already served current, not stale", () => {
+    expect(advancing(remote({ served: ["v1.1.0"], tagged: "t" }))).toEqual({ kind: "current" });
   });
 
   it("says the tag is missing when the version was never tagged", () => {

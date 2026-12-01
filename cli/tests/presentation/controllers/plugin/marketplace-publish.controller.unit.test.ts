@@ -37,7 +37,7 @@ describe("aidd marketplace publish", () => {
       sourceDir: process.cwd(),
       redirect: undefined,
     });
-    expect(output.at("success")).toEqual(["Published v1.0.0 for 1 tools."]);
+    expect(output.at("success")).toEqual(["Release v1.0.0: 1 published."]);
   });
 
   it("reads the redirect as the path the remote is reached at, for the run and for the request", async () => {

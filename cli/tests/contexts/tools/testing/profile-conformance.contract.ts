@@ -186,14 +186,19 @@ export const PROFILE_CHECKS: readonly ConformanceCheck<ConformanceSubject>[] = [
     if (marketplace === undefined || marketplace.buildMarketplaceCatalog === null) return;
     expect(profile.distributionPaths("marketplace").length).toBeGreaterThan(0);
   }),
-  aiCheck("builds a marketplace when its host takes an unattended Git catalog", (profile) => {
-    if (
-      !isAssembled(profile) ||
-      profile.nativeActivation()?.cliShape().unattendedGitCatalog === undefined
-    )
-      return;
-    expect(profile.buildContracts?.marketplace).toBeDefined();
-  }),
+  aiCheck(
+    "builds and probes a marketplace when its host takes an unattended Git catalog",
+    (profile) => {
+      if (
+        !isAssembled(profile) ||
+        profile.nativeActivation()?.cliShape().unattendedGitCatalog === undefined
+      )
+        return;
+      expect(profile.buildContracts?.marketplace).toBeDefined();
+      expect(profile.distributionPaths("marketplace").length).toBeGreaterThan(0);
+      expect(profile.distributionPaths("manifest").length).toBeGreaterThan(0);
+    }
+  ),
   aiCheck("lets its flat build carry hooks exactly when it accepts them", (profile) => {
     const plugins = profile.plugins();
     const flat = profile.buildContracts?.flat?.();

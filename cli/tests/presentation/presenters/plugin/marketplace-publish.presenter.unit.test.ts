@@ -1,29 +1,47 @@
 import { describe, expect, it } from "vitest";
 import { CatalogTagConflictError } from "../../../../src/contexts/distribution/contract/distribution.error.js";
 import { printPublication } from "../../../../src/presentation/presenters/plugin/marketplace-publish.presenter.js";
-import { CapturingOutput, ExitRequested } from "../../../shared/testing/capturing-output.fake.js";
+import { CapturingOutput } from "../../../shared/testing/capturing-output.fake.js";
 import {
   SECOND_SYNTHETIC_TOOL,
   SYNTHETIC_TOOL,
+  syntheticToolId,
 } from "../../../shared/testing/synthetic-tool-id.builder.js";
 
+const THIRD_SYNTHETIC_TOOL = syntheticToolId("third");
+
 describe("printing what a release published", () => {
-  it("names each tool served and closes on a summary, exiting 0", () => {
+  it("says what each tool did and counts only what was published, exiting 0", () => {
     const output = new CapturingOutput();
 
     printPublication(output, "v1.0.0", {
       tools: [
         { tool: SYNTHETIC_TOOL, status: "advanced" },
-        { tool: SECOND_SYNTHETIC_TOOL, status: "stale" },
+        { tool: SECOND_SYNTHETIC_TOOL, status: "current" },
+        { tool: THIRD_SYNTHETIC_TOOL, status: "stale" },
       ],
       failedCount: 0,
     });
 
     expect(output.at("print")).toEqual([
       "synthetic: v1.0.0 served",
-      "syntheticb: a newer release is already served, left in place",
+      "syntheticb: v1.0.0 was already served, nothing changed",
+      "syntheticthird: a newer release is already served, left in place",
     ]);
-    expect(output.at("success")).toEqual(["Published v1.0.0 for 2 tools."]);
+    expect(output.at("success")).toEqual([
+      "Release v1.0.0: 1 published, 1 already published, 1 left on a newer release.",
+    ]);
+  });
+
+  it("says nothing was published for a replay", () => {
+    const output = new CapturingOutput();
+
+    printPublication(output, "v1.0.0", {
+      tools: [{ tool: SYNTHETIC_TOOL, status: "current" }],
+      failedCount: 0,
+    });
+
+    expect(output.at("success")).toEqual(["Release v1.0.0: 1 already published."]);
   });
 
   it.each([
@@ -52,15 +70,4 @@ describe("printing what a release published", () => {
       expect(output.at("success")).toEqual([]);
     }
   );
-
-  it("is a thrown exit, not a return, when a tool failed", () => {
-    expect(() =>
-      printPublication(new CapturingOutput(), "v1.0.0", {
-        tools: [
-          { tool: SYNTHETIC_TOOL, status: "failed", reached: "built", error: new Error("x") },
-        ],
-        failedCount: 1,
-      })
-    ).toThrow(ExitRequested);
-  });
 });

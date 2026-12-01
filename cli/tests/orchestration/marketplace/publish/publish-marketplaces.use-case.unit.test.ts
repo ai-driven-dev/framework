@@ -29,14 +29,12 @@ const HOSTED_B = syntheticNativeTool(
   { unattendedGitCatalog: git("local-source") },
   marketplace
 );
-/** Adds a Git catalog but builds no marketplace to serve. */
-const FILES_ONLY = syntheticNativeTool("syntheticc", { unattendedGitCatalog: git("typed-source") });
-/** Builds a marketplace but its host needs a login to add a Git catalog. */
+/** Its host needs a login to add a Git catalog. */
 const NEEDS_LOGIN = syntheticNativeTool("syntheticd", {}, marketplace);
 
 function publishing(failures: Record<string, unknown> = {}) {
   const asked: PublishToolCatalogRequest[] = [];
-  const tools = catalogOf([HOSTED_A, FILES_ONLY, HOSTED_B, NEEDS_LOGIN]);
+  const tools = catalogOf([HOSTED_A, NEEDS_LOGIN, HOSTED_B]);
   const useCase = new PublishMarketplaces(tools, {
     execute: async (request) => {
       asked.push(request);
@@ -48,7 +46,7 @@ function publishing(failures: Record<string, unknown> = {}) {
 }
 
 describe("publishing the marketplace of every hosted tool", () => {
-  it("publishes the tools whose profile adds a Git catalog unattended and builds a marketplace", async () => {
+  it("publishes the tools whose profile adds a Git catalog unattended", async () => {
     const { useCase, asked } = publishing();
 
     const result = await useCase.execute(REQUEST);
@@ -117,7 +115,7 @@ describe("publishing the marketplace of every hosted tool", () => {
   });
 
   it("refuses to publish when no tool qualifies", async () => {
-    const none = new PublishMarketplaces(catalogOf([FILES_ONLY, NEEDS_LOGIN]), {
+    const none = new PublishMarketplaces(catalogOf([NEEDS_LOGIN]), {
       execute: async () => ({ outcome: "advanced" }),
     });
 

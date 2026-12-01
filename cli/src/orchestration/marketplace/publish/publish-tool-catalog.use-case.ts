@@ -11,11 +11,11 @@ import type {
   CatalogInstallProof,
   VerifyCatalogInstallRequest,
 } from "../../../contexts/host-registration/contract/verify/catalog-install.js";
-import type { CatalogFormat } from "../../../shared/domain/plugin/catalog-format.js";
 import type { AiToolId } from "../../../shared/domain/tool.js";
 import { type PublicationProgress, ToolPublicationError } from "../../orchestration.error.js";
 import type { MarketplaceBuild } from "../../ports/marketplace-build.js";
 import type { CreateStagingDirectory } from "../../ports/staging-directory.js";
+import type { HostedCatalog } from "./hosted-catalog.js";
 
 export interface PublishToolCatalogRequest {
   readonly tool: AiToolId;
@@ -24,16 +24,11 @@ export interface PublishToolCatalogRequest {
   readonly remote: string;
   /** A remote read as another one, by the hosts' git as by the CLI's. */
   readonly redirect?: { readonly from: string; readonly to: string };
-  /** Where the tool's build puts its catalog and plugin manifests, and how it writes the catalog. */
-  readonly catalog: {
-    readonly file: string;
-    readonly pluginManifestFile: string;
-    readonly format: CatalogFormat;
-  };
+  readonly catalog: HostedCatalog;
 }
 
 export interface PublishToolCatalogResult {
-  readonly outcome: "advanced" | "stale";
+  readonly outcome: "advanced" | "current" | "stale";
 }
 
 /** One tool's release, in the one order that keeps the stable branch proven: build, tag, install

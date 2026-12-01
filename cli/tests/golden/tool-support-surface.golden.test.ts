@@ -4,6 +4,7 @@ import { join, posix } from "node:path";
 import { describe, it } from "vitest";
 import type { AiToolProfile } from "../../src/contexts/tools/contract/tool-profile.js";
 import { foldsFlatMcp } from "../../src/contexts/translate/domain/rules/flat-mcp.js";
+import { hostedCatalogOf } from "../../src/orchestration/marketplace/publish/hosted-catalog.js";
 import type {
   ArtifactContract,
   ToolBuildContract,
@@ -113,7 +114,7 @@ function capture(): ToolSupport[] {
       pluginMode: plugins === null ? null : pluginModeOf(plugins),
       nativeCli: tool.nativeActivation()?.hostBinary() ?? null,
       pluginTree: pluginTreeOf(plugins),
-      hostedCatalog: tool.nativeActivation()?.cliShape().unattendedGitCatalog !== undefined,
+      hostedCatalog: hostedCatalogOf(tool) !== undefined,
       builds: buildsOf(tool),
     });
   }

@@ -21,5 +21,6 @@ The language of the `distribution` context. A name in the code means what this p
 | Hosted catalog | A tool's catalog published to a Git remote, named `aidd-framework` whatever the tool | `HostedCatalogNameError`, `readHostedCatalog` |
 | Version tag | The immutable tag `<tool>-vMAJOR.MINOR.PATCH` that names one release of a hosted catalog, pushed before anything serves it | `releaseTagName`, `TagCatalogRelease` |
 | Stable branch | The branch named for the tool that serves its newest verified release: it only ever sits on a version tag's own commit | `stableBranchName`, `AdvanceStableCatalog` |
-| Stale release | A release equal to or older than the one the stable branch serves: its tag is kept, the branch does not move | `isNewerRelease`, `advanceDecision` |
+| Stale release | A release older than the one the stable branch serves: its tag is kept, the branch does not move | `isNewerRelease`, `advanceDecision` |
+| Current release | The release the stable branch already serves: replaying it changes no ref | `advanceDecision` |
 | Catalog remote | The Git remote a hosted catalog is read from and pushed to, with a scratch copy that lives for one run | `CatalogRemote`, `GitCatalogRemoteAdapter` |
