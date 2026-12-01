@@ -13,6 +13,8 @@ export class FakeCatalogInstallHost implements CatalogInstallHost {
   private readonly listed: ReadonlyMap<string, string>;
   private readonly available: boolean;
   private readonly refusal: HostRefusal;
+  private readonly refusesOnly: "add" | "enable" | undefined;
+  private readonly unreadable: boolean;
 
   constructor(
     options: {
@@ -21,11 +23,17 @@ export class FakeCatalogInstallHost implements CatalogInstallHost {
       available?: boolean;
       /** What it answers to an add or an install, in place of accepting. */
       refusal?: HostRefusal;
+      /** The one step it refuses, when it does not refuse both. */
+      refusesOnly?: "add" | "enable";
+      /** Whether its list cannot be read. */
+      unreadable?: boolean;
     } = {}
   ) {
     this.listed = options.listed ?? new Map();
     this.available = options.available ?? true;
     this.refusal = options.refusal;
+    this.refusesOnly = options.refusesOnly;
+    this.unreadable = options.unreadable ?? false;
   }
 
   isAvailable(): boolean {
@@ -34,16 +42,17 @@ export class FakeCatalogInstallHost implements CatalogInstallHost {
 
   addGitMarketplace(source: GitCatalogSource, scope: Scope): HostRefusal {
     this.added.push({ source, scope });
-    return this.refusal;
+    return this.refusesOnly === "enable" ? undefined : this.refusal;
   }
 
   enablePlugin(ref: string, scope: Scope): HostRefusal {
     this.enabled.push({ ref, scope });
-    return this.refusal;
+    return this.refusesOnly === "add" ? undefined : this.refusal;
   }
 
-  installedVersionsFrom(name: string): ReadonlyMap<string, string> {
+  installedVersionsFrom(name: string): ReadonlyMap<string, string> | undefined {
     this.listReads += 1;
+    if (this.unreadable) return undefined;
     const installed = new Set(this.enabled.map((call) => call.ref));
     return new Map(
       [...this.listed].filter(([ref]) => installed.has(ref) && isRefOnHost(ref, name))

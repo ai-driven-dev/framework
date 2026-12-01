@@ -1,8 +1,8 @@
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { UnregisteredToolError } from "../../../shared/domain/shared.error.js";
 import type { AiToolId } from "../../../shared/domain/tool.js";
+import { GitCatalogUnsupportedError } from "../contract/host-registration.error.js";
 import { isolatedEnvironment } from "../domain/verify/isolated-environment.js";
 import type { HostCliShape } from "../ports/host-cli-shape.js";
 import type { CatalogInstallHost } from "../ports/verify/catalog-install-host.js";
@@ -31,10 +31,10 @@ export class IsolatedHostProfileAdapter implements IsolatedHostProfiles {
 
   async open(
     tool: AiToolId,
-    options?: Parameters<IsolatedHostProfiles["open"]>[1]
+    options: Parameters<IsolatedHostProfiles["open"]>[1]
   ): Promise<IsolatedHostProfile> {
     const spec = this.hosts.get(tool);
-    if (spec === undefined) throw new UnregisteredToolError(tool);
+    if (spec === undefined) throw new GitCatalogUnsupportedError(tool);
     const profile = await mkdtemp(join(tmpdir(), "aidd-host-profile-"));
     const dispose = () => rm(profile, { recursive: true });
     try {
@@ -43,10 +43,10 @@ export class IsolatedHostProfileAdapter implements IsolatedHostProfiles {
         platform: process.platform,
         profile,
         stateVariables: spec.shape.unattendedGitCatalog.stateVariables,
-        redirect: options?.redirect,
+        redirect: options.redirect,
       });
       await Promise.all(directories.map((directory) => mkdir(directory, { recursive: true })));
-      return { host: this.hostOver(spec, { env: variables, home: profile }), dispose };
+      return { host: this.hostOver(spec, { env: variables }), dispose };
     } catch (error) {
       await dispose();
       throw error;

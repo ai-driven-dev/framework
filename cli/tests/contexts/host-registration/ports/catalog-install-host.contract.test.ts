@@ -14,7 +14,7 @@ import { STUB_HOST_BINARY, writeStubHost } from "../testing/catalog-install-stub
 import { newestRecording } from "../testing/recorded-host.builder.js";
 import { scratchDirectory } from "../testing/scratch-directory.builder.js";
 
-const FAKE_INSTALLED = { marketplace: "m", ref: "p@m", version: "1.0.0" } as const;
+const FAKE_INSTALLED = { ref: "p@m", version: "1.0.0" } as const;
 
 describeCatalogInstallHostContract(
   "the fake",
@@ -22,8 +22,9 @@ describeCatalogInstallHostContract(
     host: new FakeCatalogInstallHost({
       available: scenario !== "absent",
       listed: new Map([[FAKE_INSTALLED.ref, FAKE_INSTALLED.version]]),
-      ...(scenario === "refusing" ? { refusal: { detail: "refused" } } : {}),
+      ...(scenario === "refusing" ? { refusal: { detail: "refused" }, unreadable: true } : {}),
     }),
+    marketplace: "m",
     installed: FAKE_INSTALLED,
     dispose: async () => undefined,
   })
@@ -46,7 +47,7 @@ describe.skipIf(process.platform === "win32")("on a POSIX machine", () => {
     scenario: CatalogInstallScenario,
     shape: HostCliShape,
     listing: string,
-    installed: CatalogInstallSubject["installed"]
+    catalog: Pick<CatalogInstallSubject, "marketplace" | "installed">
   ): Promise<CatalogInstallSubject> {
     const scratch = await scratchDirectory();
     if (scenario !== "absent")
@@ -54,7 +55,7 @@ describe.skipIf(process.platform === "win32")("on a POSIX machine", () => {
     process.env.PATH = scratch.dir;
     return {
       host: new HostCliAdapter(STUB_HOST_BINARY, shape),
-      installed,
+      ...catalog,
       dispose: scratch.dispose,
     };
   }
@@ -68,7 +69,7 @@ describe.skipIf(process.platform === "win32")("on a POSIX machine", () => {
         unattendedGitCatalog: { ref: { form: "url-fragment" }, stateVariables: [] },
       },
       JSON.stringify([{ id: "p@m", scope: "user", enabled: true, version: "1.0.0" }]),
-      FAKE_INSTALLED
+      { marketplace: "m", installed: FAKE_INSTALLED }
     )
   );
 
@@ -86,8 +87,7 @@ describe.skipIf(process.platform === "win32")("on a POSIX machine", () => {
       (scenario) =>
         stubSubject(scenario, shape ?? {}, listing?.stdout ?? "", {
           marketplace: row?.ref.split("@")[1] ?? "",
-          ref: row?.ref ?? "",
-          version: row?.version ?? "",
+          installed: { ref: row?.ref ?? "", version: row?.version ?? "" },
         })
     );
   }

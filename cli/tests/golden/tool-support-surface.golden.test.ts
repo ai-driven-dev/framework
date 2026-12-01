@@ -2,7 +2,6 @@
 
 import { join, posix } from "node:path";
 import { describe, it } from "vitest";
-import type { RegisteredAiProfile } from "../../src/composition/tool-profiles/index.js";
 import type { AiToolProfile } from "../../src/contexts/tools/contract/tool-profile.js";
 import { foldsFlatMcp } from "../../src/contexts/translate/domain/rules/flat-mcp.js";
 import type {
@@ -34,9 +33,8 @@ interface ToolSupport {
   /** The directory of the project where the tool loads each plugin's tree that `aidd` writes there
    * itself, a native plugin install and no marketplace the tool could register; or null. */
   pluginTree: string | null;
-  /** Where the Git catalog a host takes with no login keeps its catalog file and its plugin
-   * manifest, or null for a tool whose host takes none or builds no marketplace. */
-  hostedCatalog: { catalog: string; manifest: string } | null;
+  /** Whether a host takes the tool's marketplace as a Git catalog with no login. */
+  hostedCatalog: boolean;
   /** What a user gets per output layout the tool supports: build output, plus the rules and commands the install
    * profile ships. */
   builds: Record<string, Record<Surface, Support>>;
@@ -91,14 +89,6 @@ function pluginTreeOf(plugins: ReturnType<AiToolProfile["plugins"]>): string | n
     : null;
 }
 
-function hostedCatalogOf(tool: RegisteredAiProfile): ToolSupport["hostedCatalog"] {
-  if (tool.nativeActivation()?.hostsUnattendedGitCatalog() !== true) return null;
-  if (tool.buildContract("marketplace") === null) return null;
-  const [catalog] = tool.distributionPaths("marketplace");
-  const [manifest] = tool.distributionPaths("manifest");
-  return catalog === undefined || manifest === undefined ? null : { catalog, manifest };
-}
-
 function capture(): ToolSupport[] {
   return catalogOf()
     .idsInCanonicalOrder("ai")
@@ -123,7 +113,7 @@ function capture(): ToolSupport[] {
         pluginMode: plugins === null ? null : pluginModeOf(plugins),
         nativeCli: tool.nativeActivation()?.hostBinary() ?? null,
         pluginTree: pluginTreeOf(plugins),
-        hostedCatalog: hostedCatalogOf(tool),
+        hostedCatalog: tool.nativeActivation()?.cliShape().unattendedGitCatalog !== undefined,
         builds,
       };
     });

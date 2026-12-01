@@ -123,7 +123,7 @@ describe("adding a Git catalog at a ref", () => {
 });
 
 describe("running in a home of its own", () => {
-  const CONTEXT = { env: { PATH: "/own/bin", HOME: "/own/home" }, home: "/own/home" };
+  const CONTEXT = { env: { PATH: "/own/bin", HOME: "/own/home" } };
 
   it("lists, and removes everywhere, from that home rather than the machine's", () => {
     mockSpawnSync.mockReturnValue(makeResult({ stdout: "[]" }));

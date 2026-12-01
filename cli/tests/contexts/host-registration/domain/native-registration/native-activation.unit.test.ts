@@ -45,16 +45,6 @@ describe("a tool's native activation", () => {
     });
   });
 
-  it("hosts an unattended Git catalog exactly when it declares how it pins a ref", () => {
-    expect(new NativeActivation(driven).hostsUnattendedGitCatalog()).toBe(false);
-    expect(
-      new NativeActivation({
-        ...driven,
-        unattendedGitCatalog: { ref: { form: "url-fragment" }, stateVariables: [] },
-      }).hostsUnattendedGitCatalog()
-    ).toBe(true);
-  });
-
   it("does not compile without an enable verb", () => {
     // @ts-expect-error enableVerb is required
     const spec: NativeActivationSpec = { binary: "codex", disableVerb: "remove" };

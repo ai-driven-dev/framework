@@ -57,10 +57,10 @@ export class HostBinaryMissingError extends AiddError {
   }
 }
 
-/** The host refused to add a catalog or to install a plugin from it; `detail` is its own reason. */
-export class CatalogInstallRefusedError extends AiddError {
-  readonly code = "catalog-install-refused";
-  constructor(readonly detail: string) {
+/** The tool's host takes no Git catalog without a login, so no install from one can be proven. */
+export class GitCatalogUnsupportedError extends AiddError {
+  readonly code = "git-catalog-unsupported";
+  constructor(readonly tool: string) {
     super();
   }
 }

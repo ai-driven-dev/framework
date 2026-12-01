@@ -13,6 +13,6 @@ export interface IsolatedHostProfiles {
   /** A fresh profile; `redirect` makes the host's Git read one remote as another. */
   open(
     tool: AiToolId,
-    options?: { readonly redirect?: { readonly from: string; readonly to: string } }
+    options: { readonly redirect?: { readonly from: string; readonly to: string } }
   ): Promise<IsolatedHostProfile>;
 }

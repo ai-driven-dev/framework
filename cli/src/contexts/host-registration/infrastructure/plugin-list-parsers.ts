@@ -31,7 +31,7 @@ function textOf(value: unknown): string {
 
 /** The installed version a row states, as nothing when it states none. */
 function versionOf(row: Record<string, unknown>): { readonly version?: string } {
-  return typeof row.version === "string" && row.version !== "" ? { version: row.version } : {};
+  return typeof row.version === "string" ? { version: row.version } : {};
 }
 
 /** `[{ id, scope, enabled, version }]`. */

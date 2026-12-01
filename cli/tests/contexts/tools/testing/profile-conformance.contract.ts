@@ -55,7 +55,7 @@ const PLUGIN_ROOT_TOKEN = /^\$\{[A-Z_]+\}$/u;
 
 /** A profile the registration assembled, which alone answers for its host's own CLI. */
 interface HostCliAnswering {
-  nativeActivation(): { hostsUnattendedGitCatalog(): boolean } | undefined;
+  nativeActivation(): { cliShape(): { unattendedGitCatalog?: unknown } } | undefined;
 }
 
 function isAssembled(profile: AiTool): profile is AiTool & HostCliAnswering {
@@ -187,7 +187,10 @@ export const PROFILE_CHECKS: readonly ConformanceCheck<ConformanceSubject>[] = [
     expect(profile.distributionPaths("marketplace").length).toBeGreaterThan(0);
   }),
   aiCheck("builds a marketplace when its host takes an unattended Git catalog", (profile) => {
-    if (!isAssembled(profile) || profile.nativeActivation()?.hostsUnattendedGitCatalog() !== true)
+    if (
+      !isAssembled(profile) ||
+      profile.nativeActivation()?.cliShape().unattendedGitCatalog === undefined
+    )
       return;
     expect(profile.buildContracts?.marketplace).toBeDefined();
   }),

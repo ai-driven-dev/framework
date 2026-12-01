@@ -37,7 +37,6 @@ describe("the plugin list each host printed, read with the layout its profile de
 describe("a plugin row that states no usable version", () => {
   it.each([
     ["states none", '[{"id":"p@m","scope":"user","enabled":true}]'],
-    ["states it empty", '[{"id":"p@m","scope":"user","enabled":true,"version":""}]'],
     ["states it as a number", '[{"id":"p@m","scope":"user","enabled":true,"version":1}]'],
   ])("is listed with no version when it %s", (_case, output) => {
     expect(PLUGIN_LIST_PARSERS["id-scope-rows"](output)).toStrictEqual([

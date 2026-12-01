@@ -9,11 +9,10 @@ import {
   windowsCommandLine,
 } from "./executable-on-path.js";
 
-/** Where a host process runs when it is not the machine's own: its whole environment, and the
- * home directory it reads and writes. */
+/** Where a host process runs when it is not the machine's own: its whole environment, whose
+ * `HOME` is the home directory it reads and writes. */
 export interface HostRunContext {
   readonly env: Readonly<Record<string, string>>;
-  readonly home: string;
 }
 
 /** One host binary, and the environment it runs in. */
@@ -41,7 +40,7 @@ export function isHostAvailable(host: HostProcess): boolean {
 
 /** The home directory the host reads and writes. */
 export function hostHome(host: HostProcess): string {
-  return host.context?.home ?? homedir();
+  return host.context?.env.HOME ?? homedir();
 }
 
 /** The binary as the OS will run it. A `.cmd`/`.bat` shim: what npm installs on Windows - cannot
@@ -52,7 +51,7 @@ export function spawnHost(host: HostProcess, call: HostCall): SpawnSyncReturns<s
     timeout: HOST_COMMAND_TIMEOUT_MS,
     stdio: call.stdio,
     encoding: "utf-8" as const,
-    ...(call.cwd === undefined ? {} : { cwd: call.cwd }),
+    cwd: call.cwd,
     ...(host.context === undefined ? {} : { env: host.context.env }),
   };
   const executable = resolveExecutableOnPath(host.binary, lookupOf(host));
@@ -77,7 +76,7 @@ export function runHost(
   const result = spawnHost(host, { ...call, stdio: ["ignore", "pipe", "pipe"] });
   if (result.error) return { detail: `${host.binary} ${label} failed: ${result.error.message}` };
   if (result.status !== 0) {
-    const detail = result.stderr?.trim() ?? "";
+    const detail = result.stderr.trim();
     return {
       detail: `${host.binary} ${label} failed: ${detail || `exited with code ${result.status ?? "unknown"}`}`,
     };

@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const GIT_CATALOG_RELEASES = ["1.0.0", "2.0.0"];
+const GIT_CATALOG_RELEASES = ["1.0.0", "2.0.0"];
 const SERVER = fileURLToPath(new URL("./git-http-server.mjs", import.meta.url));
 const SERVER_START_TIMEOUT_MS = 10000;
 const POLL_MS = 50;

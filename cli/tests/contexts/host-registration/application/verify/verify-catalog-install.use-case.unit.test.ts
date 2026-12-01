@@ -3,8 +3,8 @@ import type { VerifyCatalogInstallRequest } from "../../../../../src/contexts/ho
 import { VerifyCatalogInstall } from "../../../../../src/contexts/host-registration/application/verify/verify-catalog-install.use-case.js";
 import {
   CatalogInstallMismatchError,
-  CatalogInstallRefusedError,
   HostBinaryMissingError,
+  NativePluginCliError,
 } from "../../../../../src/contexts/host-registration/contract/host-registration.error.js";
 import { TOOL } from "../../../../shared/testing/registered-tools.builder.js";
 import { FakeCatalogInstallHost } from "../../testing/catalog-install-host.fake.js";
@@ -58,7 +58,7 @@ describe("proving an install from a Git catalog", () => {
     await verify.execute({ ...REQUEST, redirect });
 
     expect(profiles.opened).toStrictEqual([
-      { tool: TOOL.claude, options: undefined },
+      { tool: TOOL.claude, options: { redirect: undefined } },
       { tool: TOOL.claude, options: { redirect } },
     ]);
   });
@@ -74,16 +74,31 @@ describe("proving an install from a Git catalog", () => {
     );
   });
 
-  it("names the host's refusal, and reads no list after it", async () => {
-    const { host, verify } = given(
-      new FakeCatalogInstallHost({ listed: LISTED, refusal: { detail: "claude refused" } })
-    );
+  it("refuses, rather than read it as nothing installed, a list that cannot be read", async () => {
+    const { verify } = given(new FakeCatalogInstallHost({ unreadable: true }));
 
     await expect(verify.execute(REQUEST)).rejects.toStrictEqual(
-      new CatalogInstallRefusedError("claude refused")
+      new NativePluginCliError("claude: its plugin list cannot be read.")
     );
-    expect(host.listReads).toBe(0);
   });
+
+  it.each(["add", "enable"] as const)(
+    "names the host's refusal to %s, and reads no list after it",
+    async (step) => {
+      const { host, verify } = given(
+        new FakeCatalogInstallHost({
+          listed: LISTED,
+          refusal: { detail: "claude refused" },
+          refusesOnly: step,
+        })
+      );
+
+      await expect(verify.execute(REQUEST)).rejects.toStrictEqual(
+        new NativePluginCliError("claude refused")
+      );
+      expect(host.listReads).toBe(0);
+    }
+  );
 
   it("proves nothing, adding nothing, when the host's CLI is not on the PATH", async () => {
     const { host, verify } = given(new FakeCatalogInstallHost({ available: false }));
@@ -97,7 +112,15 @@ describe("proving an install from a Git catalog", () => {
   it.each([
     ["it verifies", new FakeCatalogInstallHost({ listed: LISTED })],
     ["the host refuses", new FakeCatalogInstallHost({ refusal: { detail: "no" } })],
-    ["the host lists the wrong version", new FakeCatalogInstallHost()],
+    [
+      "the host lists the wrong version",
+      new FakeCatalogInstallHost({
+        listed: new Map([
+          ["a@cat", "0.0.1"],
+          ["b@cat", "0.0.2"],
+        ]),
+      }),
+    ],
     ["the host's CLI is missing", new FakeCatalogInstallHost({ available: false })],
   ])("removes the profile when %s", async (_case, host) => {
     const { profiles, verify } = given(host);

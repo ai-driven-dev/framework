@@ -155,8 +155,7 @@ export function wireHostRegistration(
 function isolatedHostOf(activation: NativeActivation): IsolatedHostSpec | undefined {
   const shape = activation.cliShape();
   const { unattendedGitCatalog } = shape;
-  if (!activation.hostsUnattendedGitCatalog() || unattendedGitCatalog === undefined)
-    return undefined;
+  if (unattendedGitCatalog === undefined) return undefined;
   return { binary: activation.hostBinary(), shape: { ...shape, unattendedGitCatalog } };
 }
 

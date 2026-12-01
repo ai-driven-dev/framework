@@ -1,5 +1,5 @@
+import { binaryAbsentNotice } from "../../contract/binary-absent.js";
 import { RegistrationRefusedError } from "../../contract/host-registration.error.js";
-import { binaryAbsentNotice } from "../../domain/binary-absent.js";
 import type { HostRefusal } from "../../domain/native-refusal.js";
 import {
   type RegistrationRecord,

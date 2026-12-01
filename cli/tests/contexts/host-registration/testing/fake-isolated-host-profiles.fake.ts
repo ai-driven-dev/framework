@@ -14,7 +14,7 @@ export class FakeIsolatedHostProfiles implements IsolatedHostProfiles {
 
   constructor(private readonly host: FakeCatalogInstallHost) {}
 
-  async open(tool: AiToolId, options?: OpenOptions): Promise<IsolatedHostProfile> {
+  async open(tool: AiToolId, options: OpenOptions): Promise<IsolatedHostProfile> {
     this.opened.push({ tool, options });
     return {
       host: this.host,
