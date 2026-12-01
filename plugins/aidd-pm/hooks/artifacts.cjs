@@ -5,6 +5,7 @@
 // It knows no kind: each contract names where its artifacts live in a user's project (`scope`). A contract that sets
 // `"shell": false` is scanned after a shell turn only for the files a command of the turn names: an install writes them too,
 // and names none. Node built-ins only.
+const { execFileSync } = require("node:child_process");
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -164,8 +165,62 @@ function expand(root, glob, globRegex) {
   return [...files, ...outer.flatMap(filesBelow)];
 }
 
+/** A linked worktree's root has a fresh .git file pointing to Git's per-worktree metadata. */
+function isNewWorktree(marker, stat, since) {
+  if (!stat.isFile() || stat.mtimeMs <= since) return false;
+  const gitdir = attempt(() => /^gitdir: (.+)/u.exec(fs.readFileSync(marker, "utf8"))?.[1], undefined);
+  return gitdir !== undefined && statOf(path.resolve(path.dirname(marker), gitdir.trim(), "commondir"))?.isFile();
+}
+
+/** Share one Git time budget across the scan. A failed read leaves the existing mtime behavior in place. */
+function checkoutReader() {
+  const deadline = Date.now() + 1000;
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
+  env.GIT_OPTIONAL_LOCKS = "0";
+  const git = (cwd, ...args) => {
+    const timeout = deadline - Date.now();
+    if (timeout <= 0) return null;
+    return attempt(() => execFileSync("git", ["-c", "core.fsmonitor=false", ...args], {
+      cwd, env, timeout, maxBuffer: 16 * 1024 * 1024, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"],
+    }).split("\0"), null);
+  };
+  return (root) => {
+    const tracked = git(root, "ls-files", "-v", "--cached", "-z");
+    const changed = tracked && git(root, "diff", "--no-ext-diff", "--no-textconv", "--no-renames", "--name-only", "-z", "HEAD", "--");
+    if (!changed) return null;
+    // Only ordinary tracked files can be treated as clean. Git may skip checking the others.
+    const files = new Set(tracked.filter((entry) => entry.startsWith("H ")).map((entry) => entry.slice(2)));
+    for (const file of changed) files.delete(file);
+    return { root, files };
+  };
+}
+
+function withoutCheckoutCopies(files, since) {
+  if (files.length === 0) return files;
+  const roots = new Map();
+  const readCheckout = checkoutReader();
+  function checkoutAt(dir) {
+    if (roots.has(dir)) return roots.get(dir);
+    const marker = path.join(dir, ".git");
+    const stat = statOf(marker);
+    const parent = path.dirname(dir);
+    let checkout = null;
+    if (stat) {
+      if (isNewWorktree(marker, stat, since)) checkout = readCheckout(dir);
+    } else if (parent !== dir) {
+      checkout = checkoutAt(parent);
+    }
+    roots.set(dir, checkout);
+    return checkout;
+  }
+  return files.filter((file) => {
+    const checkout = checkoutAt(path.dirname(file));
+    return !checkout?.files.has(posix(path.relative(checkout.root, file)));
+  });
+}
+
 /**
- * The files under the contracts' scope whose mtime is after `since`; each scope glob walked and each file read once.
+ * The files under the contracts' scope whose mtime is after `since`, excluding clean copies from new linked worktrees.
  * A `"shell": false` contract keeps only the files whose project path one of `commands` names.
  */
 function modifiedSince(cwd, entries, since, commands) {
@@ -188,7 +243,7 @@ function modifiedSince(cwd, entries, since, commands) {
       }
     }
   }
-  return found;
+  return withoutCheckoutCopies(found, since);
 }
 
 // ---- goals --------------------------------------------------------------------------------------------
