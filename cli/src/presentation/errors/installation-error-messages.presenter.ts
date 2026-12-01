@@ -67,6 +67,19 @@ export const INSTALLATION: MessagesOf<InstallationOwners> = {
   "marketplace-source-conflict": (error) =>
     `${error.detail} Reconcile the host source manually before retrying \`aidd sync\`.`,
   "native-plugin-cli": (error) => error.detail,
+  "host-binary-missing": (error) =>
+    `${error.tool}: its CLI is not on the PATH, so an install from its catalog cannot be proven.`,
+  "catalog-install-refused": (error) => error.detail,
+  "catalog-install-mismatch": (error) =>
+    `The host did not install what the catalog declares.${
+      error.missing.length === 0 ? "" : ` Missing: ${error.missing.join(", ")}.`
+    }${
+      error.mismatched.length === 0
+        ? ""
+        : ` Wrong version: ${error.mismatched
+            .map((m) => `${m.ref} (expected ${m.expected}, listed ${m.listed})`)
+            .join(", ")}.`
+    }`,
   "native-registration-config": (error) => error.detail,
   "registration-refused": (error) => error.detail,
   "unreadable-built-catalog": (error) =>

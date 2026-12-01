@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  CatalogInstallMismatchError,
+  CatalogInstallRefusedError,
+  HostBinaryMissingError,
   MarketplaceSourceConflictError,
   NativePluginCliError,
   UnreadableBuiltCatalogError,
@@ -60,6 +63,19 @@ const cases: [() => Error, string][] = [
     "conflict Reconcile the host source manually before retrying `aidd sync`.",
   ],
   [() => new NativePluginCliError("cli failed"), "cli failed"],
+  [
+    () => new HostBinaryMissingError("claude"),
+    "claude: its CLI is not on the PATH, so an install from its catalog cannot be proven.",
+  ],
+  [() => new CatalogInstallRefusedError("claude refused the add"), "claude refused the add"],
+  [
+    () =>
+      new CatalogInstallMismatchError(
+        ["q@m"],
+        [{ ref: "p@m", expected: "2.0.0", listed: "1.0.0" }]
+      ),
+    "The host did not install what the catalog declares. Missing: q@m. Wrong version: p@m (expected 2.0.0, listed 1.0.0).",
+  ],
   [
     () => new UnreadableBuiltCatalogError("/p/c.json"),
     "Cannot read the marketplace catalog this project just built, at /p/c.json — nothing was registered for it. Run `aidd sync` again once the source is fixed.",
