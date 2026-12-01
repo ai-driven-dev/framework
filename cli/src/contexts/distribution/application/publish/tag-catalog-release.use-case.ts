@@ -1,17 +1,15 @@
 import { join, resolve } from "node:path";
 import type { FileReader } from "../../../../shared/ports/file-reader.js";
+import type { PluginCatalogEntry } from "../../contract/catalog.js";
 import {
   CatalogTagConflictError,
   PluginVersionMissingError,
   UntaggedStableTipError,
 } from "../../contract/distribution.error.js";
+import { parseBuiltCatalog } from "../../domain/catalog-parsers/built-catalog.js";
 import { releaseTagName, stableBranchName } from "../../domain/publish/catalog-refs.js";
-import {
-  type HostedPlugin,
-  pluginVersionOf,
-  readHostedCatalog,
-} from "../../domain/publish/hosted-catalog.js";
 import { assertHostedCatalogName } from "../../domain/publish/hosted-catalog-name.js";
+import { pluginVersionOf } from "../../domain/publish/plugin-manifest-version.js";
 import { tagDecision } from "../../domain/publish/publication-decision.js";
 import type { CatalogRemote } from "../../ports/catalog-remote.js";
 
@@ -47,8 +45,9 @@ export class TagCatalogRelease {
 
   async execute(request: TagCatalogReleaseRequest): Promise<TagCatalogReleaseResult> {
     const tag = releaseTagName(request.tool, request.version);
-    const catalog = readHostedCatalog(
-      await this.fs.readFile(join(request.catalogDir, request.catalogFile))
+    const catalog = parseBuiltCatalog(
+      await this.fs.readFile(join(request.catalogDir, request.catalogFile)),
+      request.catalogFile
     );
     assertHostedCatalogName(catalog.name);
     const plugins = await Promise.all(
@@ -94,12 +93,18 @@ export class TagCatalogRelease {
     }
   }
 
+  /** A plugin the catalog does not hold in its own directory has no manifest here to read. */
   private async versionOf(
     request: TagCatalogReleaseRequest,
-    plugin: HostedPlugin
+    plugin: PluginCatalogEntry
   ): Promise<PublishedPlugin> {
-    const manifest = join(resolve(request.catalogDir, plugin.dir), request.pluginManifestFile);
-    const version = pluginVersionOf(await this.fs.readFileIfReadable(manifest));
+    const manifest =
+      plugin.source.kind === "local"
+        ? join(resolve(request.catalogDir, plugin.source.path), request.pluginManifestFile)
+        : undefined;
+    const version = pluginVersionOf(
+      manifest === undefined ? undefined : await this.fs.readFileIfReadable(manifest)
+    );
     if (version === undefined) throw new PluginVersionMissingError(plugin.name);
     return { plugin: plugin.name, version };
   }
