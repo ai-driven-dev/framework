@@ -1,7 +1,7 @@
 import { simpleGit } from "simple-git";
 import { errorMessage } from "../../../shared/domain/describe-error.js";
 import { PluginFetchError } from "../contract/distribution.error.js";
-import { scrubCredentials, withoutCredentials } from "../domain/inject-token.model.js";
+import { withoutCredentials } from "../domain/inject-token.model.js";
 
 const AUTH_ERROR_PATTERN =
   /Authentication failed|403|could not read Username|Permission denied \(publickey\)|Repository not found/i;
@@ -56,6 +56,6 @@ export class GitCloner {
         safeUrl.startsWith("git@") ? "ssh-key" : "token"
       );
     }
-    throw new PluginFetchError(`git clone failed for "${safeUrl}": ${scrubCredentials(msg)}`);
+    throw new PluginFetchError(`git clone failed for "${safeUrl}": ${withoutCredentials(msg)}`);
   }
 }

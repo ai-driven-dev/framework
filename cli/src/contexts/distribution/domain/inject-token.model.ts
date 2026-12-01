@@ -36,12 +36,8 @@ export function injectTokenIntoUrl(url: string, token: string | undefined): stri
 }
 
 /** A credential typed into a source URL otherwise travels into the error a failed clone
- * prints and into the cache directory's name, where it is written to disk and stays. */
-export function withoutCredentials(url: string): string {
-  return url.replace(/^(https?:\/\/)[^/@]*@/, "$1");
-}
-
-/** A failure message with the credential of every https address it names dropped. */
-export function scrubCredentials(msg: string): string {
-  return msg.replace(/https:\/\/[^@]+@/g, "https://");
+ * prints and into the cache directory's name, where it is written to disk and stays. It is
+ * dropped from every http(s) address of `text`, a URL or a failure message. */
+export function withoutCredentials(text: string): string {
+  return text.replace(/(https?:\/\/)[^/@\s]*@/g, "$1");
 }

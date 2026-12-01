@@ -12,13 +12,23 @@ describe("injectTokenIntoUrl, Azure DevOps", () => {
   });
 });
 
-describe("stripping credentials from a URL", () => {
+describe("stripping credentials from a URL or a message", () => {
   it("strips a credential from an http URL as well", () => {
     expect(withoutCredentials("http://user:pw@host/repo.git")).toBe("http://host/repo.git");
   });
 
-  it("strips only a credential at the start of the URL", () => {
-    expect(withoutCredentials("x https://user@host/repo")).toBe("x https://user@host/repo");
+  it("strips the credential of every address a message names", () => {
+    expect(
+      withoutCredentials(
+        "fatal: https://tok3n@host.invalid/a.git and http://u:p@other.invalid/b.git"
+      )
+    ).toBe("fatal: https://host.invalid/a.git and http://other.invalid/b.git");
+  });
+
+  it("strips only the credential of an address, never the text between it and a later at sign", () => {
+    expect(withoutCredentials("https://host failed for ops@example.com")).toBe(
+      "https://host failed for ops@example.com"
+    );
   });
 
   it("leaves a URL carrying no credential alone", () => {

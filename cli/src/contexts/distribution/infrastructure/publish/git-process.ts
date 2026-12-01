@@ -2,7 +2,7 @@ import { execFile as execFileCallback } from "node:child_process";
 import { promisify } from "node:util";
 import { errorMessage } from "../../../../shared/domain/describe-error.js";
 import { CatalogRemoteError } from "../../contract/distribution.error.js";
-import { scrubCredentials } from "../../domain/inject-token.model.js";
+import { withoutCredentials } from "../../domain/inject-token.model.js";
 
 const execFile = promisify(execFileCallback);
 
@@ -18,7 +18,7 @@ export async function runGit(run: GitProcess, args: readonly string[]): Promise<
     const { stdout } = await execFile("git", [...args], { cwd: run.cwd, env: run.env });
     return stdout.trim();
   } catch (error) {
-    throw new CatalogRemoteError(scrubCredentials(failureOf(error)));
+    throw new CatalogRemoteError(withoutCredentials(failureOf(error)));
   }
 }
 
