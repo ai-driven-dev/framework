@@ -7,6 +7,8 @@ import { PluginFetchError } from "../../../../src/contexts/distribution/contract
 import { GitCloner } from "../../../../src/contexts/distribution/infrastructure/git-cloner-adapter.js";
 import { anAwaitedGit } from "../testing/awaited-git.fake.js";
 
+const NO_HELPER = ["-c", "credential.helper="];
+
 const REQUEST = {
   authUrl: "https://token@github.com/acme/repo.git",
   displayUrl: "https://github.com/acme/repo.git",
@@ -23,7 +25,17 @@ describe("cloning a repository", () => {
 
     expect(runGit).toHaveBeenCalledWith(
       ".",
-      ["clone", "--depth", "1", "--branch", "v1", "--", REQUEST.authUrl, REQUEST.targetDir],
+      [
+        ...NO_HELPER,
+        "clone",
+        "--depth",
+        "1",
+        "--branch",
+        "v1",
+        "--",
+        REQUEST.authUrl,
+        REQUEST.targetDir,
+      ],
       { userConfig: true }
     );
   });
@@ -34,11 +46,38 @@ describe("cloning a repository", () => {
     expect(runGit.mock.calls).toEqual([
       [
         ".",
-        ["clone", "--filter=blob:none", "--no-checkout", "--", REQUEST.authUrl, REQUEST.targetDir],
+        [
+          ...NO_HELPER,
+          "clone",
+          "--filter=blob:none",
+          "--no-checkout",
+          "--",
+          REQUEST.authUrl,
+          REQUEST.targetDir,
+        ],
         { userConfig: true },
       ],
-      [REQUEST.targetDir, ["sparse-checkout", "set", "packages/one"], { userConfig: true }],
-      [REQUEST.targetDir, ["checkout", "HEAD"], { userConfig: true }],
+      [
+        REQUEST.targetDir,
+        [...NO_HELPER, "sparse-checkout", "set", "packages/one"],
+        { userConfig: true },
+      ],
+      [REQUEST.targetDir, [...NO_HELPER, "checkout", "HEAD"], { userConfig: true }],
+    ]);
+  });
+
+  it("keeps the helper of the person for an address that carries no token", async () => {
+    const url = "https://github.com/acme/repo.git";
+
+    await new GitCloner(git).cloneShallow({ ...REQUEST, authUrl: url });
+
+    expect(runGit.mock.calls[0]?.[1]).toEqual([
+      "clone",
+      "--depth",
+      "1",
+      "--",
+      url,
+      REQUEST.targetDir,
     ]);
   });
 

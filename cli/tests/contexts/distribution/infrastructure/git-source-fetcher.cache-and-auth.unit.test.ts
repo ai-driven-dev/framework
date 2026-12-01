@@ -30,7 +30,7 @@ function gitCalls(): (readonly string[])[] {
 /** The arguments of the one clone, without the address and the directory it was asked to make. */
 function cloneOptions(): string[] {
   const clone = gitCalls()[0] ?? [];
-  return clone.slice(1, clone.indexOf("--"));
+  return clone.slice(clone.indexOf("clone") + 1, clone.indexOf("--"));
 }
 
 let lastFs: InMemoryFileAdapter;
