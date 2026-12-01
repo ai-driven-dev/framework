@@ -30,6 +30,7 @@ export type NativeCliShape = Pick<
   | "disableVerb"
   | "pluginArgs"
   | "pluginListLayout"
+  | "unattendedGitCatalog"
 >;
 
 /** A tool's native activation, asked and never read: every stored value sits behind an answer. */
@@ -65,6 +66,7 @@ export class NativeActivation implements NativeActivationAnswers {
       disableVerb: spec.disableVerb,
       pluginArgs: spec.pluginArgs,
       pluginListLayout: spec.pluginListLayout,
+      unattendedGitCatalog: spec.unattendedGitCatalog,
     };
   }
 

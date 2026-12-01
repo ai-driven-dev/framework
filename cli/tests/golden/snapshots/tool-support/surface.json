@@ -6,6 +6,7 @@
     "pluginMode": "native",
     "nativeCli": "claude",
     "pluginTree": null,
+    "hostedCatalog": true,
     "builds": {
       "marketplace": {
         "skills": "yes",
@@ -32,6 +33,7 @@
     "pluginMode": "native",
     "nativeCli": null,
     "pluginTree": null,
+    "hostedCatalog": false,
     "builds": {
       "marketplace": {
         "skills": "yes",
@@ -58,6 +60,7 @@
     "pluginMode": "native",
     "nativeCli": "copilot",
     "pluginTree": null,
+    "hostedCatalog": true,
     "builds": {
       "marketplace": {
         "skills": "yes",
@@ -84,6 +87,7 @@
     "pluginMode": "flat",
     "nativeCli": null,
     "pluginTree": null,
+    "hostedCatalog": false,
     "builds": {
       "flat": {
         "skills": "yes",
@@ -102,6 +106,7 @@
     "pluginMode": "flat",
     "nativeCli": null,
     "pluginTree": null,
+    "hostedCatalog": false,
     "builds": {
       "flat": {
         "skills": "yes",
@@ -120,6 +125,7 @@
     "pluginMode": "native",
     "nativeCli": "codex",
     "pluginTree": null,
+    "hostedCatalog": true,
     "builds": {
       "marketplace": {
         "skills": "yes",
@@ -146,6 +152,7 @@
     "pluginMode": "native",
     "nativeCli": null,
     "pluginTree": ".agents/plugins/",
+    "hostedCatalog": false,
     "builds": {
       "marketplace": {
         "skills": "yes",
@@ -172,6 +179,7 @@
     "pluginMode": "flat",
     "nativeCli": null,
     "pluginTree": null,
+    "hostedCatalog": false,
     "builds": {
       "flat": {
         "skills": "yes",
@@ -190,6 +198,7 @@
     "pluginMode": "flat",
     "nativeCli": null,
     "pluginTree": null,
+    "hostedCatalog": false,
     "builds": {
       "marketplace": {
         "skills": "yes",

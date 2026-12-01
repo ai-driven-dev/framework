@@ -260,9 +260,11 @@ const BROKEN: Readonly<Record<string, () => ProofSubject>> = {
         },
       })
     ),
-  "is reachable by at least one build": () => subjectOf({ ...NATIVE, buildContracts: {} }),
+  "is reachable by at least one build": () => subjectOf({ ...HOOKED, buildContracts: {} }),
   "is probed where it publishes a marketplace": () =>
     subjectOf({ ...NATIVE, distributionPaths: () => [] }),
+  "builds a marketplace when its host takes an unattended Git catalog": () =>
+    subjectOf({ ...NATIVE, buildContracts: { flat: NATIVE.buildContracts.flat } }),
   "lets its flat build carry hooks exactly when it accepts them": () =>
     subjectOf(
       withFlatBuild(FLAT, {

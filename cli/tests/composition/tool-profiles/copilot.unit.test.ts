@@ -46,6 +46,15 @@ describe("copilot declarations the rest of the CLI reads", () => {
     expect(activation?.takesRefForInUse(false)).toBe(false);
   });
 
+  it("pins a Git catalog ref in the URL, and keeps its state and its cache under their own variables", () => {
+    expect(
+      registeredAiConfig(TOOL.copilot).nativeActivation()?.cliShape().unattendedGitCatalog
+    ).toStrictEqual({
+      ref: { form: "url-fragment" },
+      stateVariables: ["COPILOT_HOME", "COPILOT_CACHE_HOME"],
+    });
+  });
+
   it("writes .vscode/settings.json from the CLI's own asset, gated on VS Code being present", () => {
     const declared = copilot.section("config");
     const settings = Array.isArray(declared) ? declared[0] : declared;

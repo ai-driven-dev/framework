@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  CatalogInstallMismatchError,
+  GitCatalogUnsupportedError,
+  HostBinaryMissingError,
   MarketplaceSourceConflictError,
   NativePluginCliError,
   NativeRegistrationConfigError,
@@ -67,5 +70,46 @@ describe("when a native-registration section contradicts itself", () => {
     expect(new NativeRegistrationConfigError("empty binary").code).toBe(
       "native-registration-config"
     );
+  });
+});
+
+describe("when a catalog install cannot be proven", () => {
+  it("carries the data of each failure and says nothing itself", () => {
+    const mismatched = [{ ref: "p@m", expected: "2.0.0", listed: "1.0.0" }];
+    const shown = ({ name, message, ...data }: Error) => ({ name, message, data });
+
+    expect([
+      shown(new HostBinaryMissingError("claude")),
+      shown(new GitCatalogUnsupportedError("cursor")),
+      shown(new CatalogInstallMismatchError(["q@m"], mismatched)),
+    ]).toStrictEqual([
+      {
+        name: "HostBinaryMissingError",
+        message: "",
+        data: { tool: "claude", code: expect.any(String) },
+      },
+      {
+        name: "GitCatalogUnsupportedError",
+        message: "",
+        data: { tool: "cursor", code: expect.any(String) },
+      },
+      {
+        name: "CatalogInstallMismatchError",
+        message: "",
+        data: { missing: ["q@m"], mismatched, code: expect.any(String) },
+      },
+    ]);
+  });
+
+  it("carries a stable code for each failure", () => {
+    expect([
+      new HostBinaryMissingError("claude").code,
+      new GitCatalogUnsupportedError("cursor").code,
+      new CatalogInstallMismatchError([], []).code,
+    ]).toStrictEqual([
+      "host-binary-missing",
+      "git-catalog-unsupported",
+      "catalog-install-mismatch",
+    ]);
   });
 });

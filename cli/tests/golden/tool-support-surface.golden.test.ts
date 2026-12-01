@@ -33,6 +33,8 @@ interface ToolSupport {
   /** The directory of the project where the tool loads each plugin's tree that `aidd` writes there
    * itself, a native plugin install and no marketplace the tool could register; or null. */
   pluginTree: string | null;
+  /** Whether a host takes the tool's marketplace as a Git catalog with no login. */
+  hostedCatalog: boolean;
   /** What a user gets per output layout the tool supports: build output, plus the rules and commands the install
    * profile ships. */
   builds: Record<string, Record<Surface, Support>>;
@@ -111,6 +113,7 @@ function capture(): ToolSupport[] {
         pluginMode: plugins === null ? null : pluginModeOf(plugins),
         nativeCli: tool.nativeActivation()?.hostBinary() ?? null,
         pluginTree: pluginTreeOf(plugins),
+        hostedCatalog: tool.nativeActivation()?.cliShape().unattendedGitCatalog !== undefined,
         builds,
       };
     });

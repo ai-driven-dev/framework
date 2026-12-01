@@ -2,11 +2,13 @@ import { asPlainObject } from "../../../shared/domain/reading/plain-object.js";
 import type { PluginListLayout } from "../contract/native-registration-spec.js";
 import { refOnHostName } from "../domain/record/host-ref.js";
 
-/** One plugin a host's list names; `scope` only where the host has scopes. */
+/** One plugin a host's list names; `scope` only where the host has scopes, `version` only
+ * where the row states one. */
 export interface ListedPlugin {
   readonly ref: string;
   readonly enabled: boolean;
   readonly scope?: string;
+  readonly version?: string;
 }
 
 /** Reads a host's `plugin list --json`; throws on a shape it does not know. */
@@ -27,22 +29,29 @@ function textOf(value: unknown): string {
   return value;
 }
 
-/** `[{ id, scope, enabled }]`. */
+/** The installed version a row states, as nothing when it states none. */
+function versionOf(row: Record<string, unknown>): { readonly version?: string } {
+  return typeof row.version === "string" ? { version: row.version } : {};
+}
+
+/** `[{ id, scope, enabled, version }]`. */
 const parseIdScopeRows: PluginListParser = (output) =>
   rowsOf(JSON.parse(output)).map((row) => ({
     ref: textOf(row.id),
     enabled: row.enabled === true,
     scope: textOf(row.scope),
+    ...versionOf(row),
   }));
 
-/** `{ installed: [{ pluginId, enabled }] }`. */
+/** `{ installed: [{ pluginId, enabled, version }] }`. */
 const parseInstalledPluginIds: PluginListParser = (output) =>
   rowsOf(asPlainObject(JSON.parse(output))?.installed).map((row) => ({
     ref: textOf(row.pluginId),
     enabled: row.enabled === true,
+    ...versionOf(row),
   }));
 
-/** `[{ name, marketplace, enabled }]`; a built-in plugin's empty marketplace names no ref. */
+/** `[{ name, marketplace, enabled, version }]`; a built-in plugin's empty marketplace names no ref. */
 const parseNameMarketplaceRows: PluginListParser = (output) =>
   rowsOf(JSON.parse(output)).flatMap((row) =>
     row.marketplace === ""
@@ -51,6 +60,7 @@ const parseNameMarketplaceRows: PluginListParser = (output) =>
           {
             ref: refOnHostName(textOf(row.name), textOf(row.marketplace)),
             enabled: row.enabled === true,
+            ...versionOf(row),
           },
         ]
   );
