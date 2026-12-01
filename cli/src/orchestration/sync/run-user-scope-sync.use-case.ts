@@ -14,7 +14,7 @@ export interface RunUserScopeSyncRequest {
 
 export interface RunUserScopeSyncReport {
   activated(activation: SyncSettingsResult): void;
-  synced(synced: { activated: readonly string[]; refreshed: readonly string[] }): void;
+  synced(synced: { registered: readonly string[]; refreshed: readonly string[] }): void;
 }
 
 export interface RunUserScopeSyncDeps {
@@ -69,6 +69,6 @@ export class RunUserScopeSync {
     });
     report.activated(activation);
     if (activation.failed) throw new SyncFailedError(activation.errors);
-    report.synced({ activated: activation.activated, refreshed: [...new Set(refreshed)] });
+    report.synced({ registered: activation.registered, refreshed: [...new Set(refreshed)] });
   }
 }

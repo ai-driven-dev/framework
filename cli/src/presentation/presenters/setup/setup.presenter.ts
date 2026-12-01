@@ -13,6 +13,7 @@ interface SetupOutcome {
   readonly install: { readonly results: readonly ToolInstallOutcome[] };
   readonly globalPlugins?: readonly string[];
   readonly globalPluginsByTool?: ReadonlyMap<string, readonly string[]>;
+  readonly globalRegisteredOn?: readonly string[];
 }
 
 function debugFiles(output: Output, installed: readonly ToolInstallOutcome[]): void {
@@ -38,16 +39,23 @@ function displayInstall(
   }
 }
 
+/** What a machine-wide run holds: the registration where a host kept it, and per tool the plugins
+ * it installed. A tool absent from both is the one whose warning already says why. */
+function printGlobalOutcome(output: Output, result: SetupOutcome): void {
+  const registered = result.globalRegisteredOn?.length ?? 0;
+  if (result.globalPlugins?.length === 0 && registered > 0) {
+    output.success("Registered for every project on this machine.");
+  }
+  for (const [toolId, plugins] of result.globalPluginsByTool ?? []) {
+    output.success(
+      `Installed on ${toolId} for every project on this machine: ${plugins.join(", ")}.`
+    );
+  }
+}
+
 export function printSetupOutcome(output: Output, result: SetupOutcome, verbose: boolean): void {
   if (result.globalPlugins !== undefined) {
-    if (result.globalPlugins.length === 0) {
-      output.success("Registered for every project on this machine.");
-    }
-    for (const [toolId, plugins] of result.globalPluginsByTool ?? []) {
-      output.success(
-        `Installed on ${toolId} for every project on this machine: ${plugins.join(", ")}.`
-      );
-    }
+    printGlobalOutcome(output, result);
     return;
   }
   switch (result.kind) {

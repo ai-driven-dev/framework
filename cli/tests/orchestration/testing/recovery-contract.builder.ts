@@ -35,6 +35,7 @@ export const RECLAIM = `Marketplace '${HOST}' was registered to a directory that
 
 /** What a sync reports when every tool ran and nothing went wrong, but for the tools named. */
 export const CLEAN_RUN = {
+  registered: expect.any(Array),
   enabled: expect.any(Map),
   binaryMissing: [],
   warnings: [],

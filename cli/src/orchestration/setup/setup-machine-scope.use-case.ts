@@ -68,6 +68,7 @@ export class SetupMachineScope {
       context: undefined,
       globalPlugins: plugins,
       globalPluginsByTool,
+      globalRegisteredOn: registeredOn(flow.aiTools, activation),
     };
     return isNew ? { kind: "initialized", ...outcome } : { kind: "up-to-date", ...outcome };
   }
@@ -96,11 +97,7 @@ function installedBy(
   }
 ): ReadonlyMap<ToolId, readonly string[]> {
   const { plugins, copied, activation } = run;
-  const hostDriven = new Set<string>([
-    ...activation.activated,
-    ...activation.binaryMissing.map(({ toolId }) => toolId),
-    ...activation.errors.map(({ scope }) => scope),
-  ]);
+  const hostDriven = hostDrivenBy(activation);
   const installed = new Map<ToolId, readonly string[]>();
   for (const toolId of toolIds) {
     const held = (hostDriven.has(toolId) ? activation.enabled : copied).get(toolId) ?? [];
@@ -108,4 +105,24 @@ function installedBy(
     if (chosen.length > 0) installed.set(toolId, chosen);
   }
   return installed;
+}
+
+/** The tools a host's own CLI was asked to drive, whatever it did. */
+function hostDrivenBy(activation: SyncSettingsResult): ReadonlySet<string> {
+  return new Set<string>([
+    ...activation.activated,
+    ...activation.binaryMissing.map(({ toolId }) => toolId),
+    ...activation.errors.map(({ scope }) => scope),
+  ]);
+}
+
+/** The tools that hold the shared source: all but those whose host ran and then refused or left
+ * its registration untouched. A host whose CLI is missing refused nothing: its own warning says
+ * so. */
+function registeredOn(
+  toolIds: readonly ToolId[],
+  activation: SyncSettingsResult
+): readonly ToolId[] {
+  const ran = new Set<string>([...activation.activated, ...activation.errors.map((e) => e.scope)]);
+  return toolIds.filter((toolId) => !ran.has(toolId) || activation.registered.includes(toolId));
 }

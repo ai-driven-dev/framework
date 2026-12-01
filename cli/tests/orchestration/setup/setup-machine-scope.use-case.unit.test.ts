@@ -20,6 +20,7 @@ const PROJECT = "/project";
 const SOURCE = remoteFrameworkSource();
 const ACTIVATION: SyncSettingsResult = {
   activated: [SYNTHETIC_TOOL],
+  registered: [SYNTHETIC_TOOL],
   enabled: new Map([[SYNTHETIC_TOOL, ["alpha"]]]),
   binaryMissing: [],
   warnings: [],
@@ -122,6 +123,7 @@ describe("setting up the machine scope", () => {
       context: undefined,
       globalPlugins: ["alpha"],
       globalPluginsByTool: new Map([[SYNTHETIC_TOOL, ["alpha"]]]),
+      globalRegisteredOn: [SYNTHETIC_TOOL],
     });
   });
 
@@ -164,6 +166,7 @@ describe("setting up the machine scope", () => {
     it("credits nothing to a tool whose host refused the run", async () => {
       const result = await runAcross({
         activated: [],
+        registered: [],
         enabled: new Map(),
         errors: [{ scope: SYNTHETIC_TOOL, error: new Error("refused") }],
         failed: true,
@@ -175,11 +178,46 @@ describe("setting up the machine scope", () => {
     it("credits nothing to a tool whose binary is missing", async () => {
       const result = await runAcross({
         activated: [],
+        registered: [],
         enabled: new Map(),
         binaryMissing: [{ toolId: REFUSED_TOOL, binary: REFUSED_TOOL }],
       });
 
       expect(result.globalPluginsByTool?.has(REFUSED_TOOL)).toBe(false);
+    });
+  });
+
+  describe("registering the shared source", () => {
+    it("says a tool a host drives is registered only when that host holds the registration, and a copy-only tool always", async () => {
+      const { useCase } = build(true, {
+        activation: {
+          ...ACTIVATION,
+          activated: [SYNTHETIC_TOOL, SECOND_SYNTHETIC_TOOL],
+          registered: [SYNTHETIC_TOOL],
+        },
+        plugins: [],
+      });
+
+      const result = await useCase.execute(
+        flow(["alpha"], [SYNTHETIC_TOOL, SECOND_SYNTHETIC_TOOL, COPYING_TOOL])
+      );
+
+      expect(result.globalRegisteredOn).toEqual([SYNTHETIC_TOOL, COPYING_TOOL]);
+    });
+
+    it("leaves a tool whose host CLI is missing registered: nothing was refused", async () => {
+      const { useCase } = build(true, {
+        activation: {
+          ...ACTIVATION,
+          activated: [],
+          registered: [],
+          binaryMissing: [{ toolId: SECOND_SYNTHETIC_TOOL, binary: SECOND_SYNTHETIC_TOOL }],
+        },
+      });
+
+      const result = await useCase.execute(flow(["alpha"], [SECOND_SYNTHETIC_TOOL]));
+
+      expect(result.globalRegisteredOn).toEqual([SECOND_SYNTHETIC_TOOL]);
     });
   });
 });

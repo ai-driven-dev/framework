@@ -16,8 +16,9 @@ import { ACTIVATED_NOTHING } from "../testing/run-sync.builder.js";
 
 const GIVEN = { projectRoot: "/p", files: [] };
 
-function aRun(failed = false) {
+function aRun(failed = false, registered = true) {
   const calls: string[] = [];
+  const synced: unknown[] = [];
   const refreshes: unknown[] = [];
   const syncs: unknown[] = [];
   const machine = aManifest()
@@ -53,7 +54,11 @@ function aRun(failed = false) {
                 errors: [{ scope: SYNTHETIC_NATIVE_TOOL, error: "x" }],
                 failed: true,
               }
-            : { ...ACTIVATED_NOTHING, activated: [SYNTHETIC_NATIVE_TOOL] };
+            : {
+                ...ACTIVATED_NOTHING,
+                activated: [SYNTHETIC_NATIVE_TOOL],
+                registered: registered ? [SYNTHETIC_NATIVE_TOOL] : [],
+              };
         },
       },
     },
@@ -61,9 +66,12 @@ function aRun(failed = false) {
   );
   const report = {
     activated: () => calls.push("report activated"),
-    synced: () => calls.push("report synced"),
+    synced: (outcome: unknown) => {
+      calls.push("report synced");
+      synced.push(outcome);
+    },
   };
-  return { useCase, report, calls, refreshes, syncs };
+  return { useCase, report, calls, refreshes, syncs, synced };
 }
 
 describe("syncing the user scope", () => {
@@ -104,5 +112,15 @@ describe("syncing the user scope", () => {
       new SyncFailedError([{ scope: SYNTHETIC_NATIVE_TOOL, error: "x" }])
     );
     expect(run.calls.at(-1)).toBe("report activated");
+  });
+
+  it("reports as synced only the tools whose registration the host holds", async () => {
+    const refused = aRun(false, false);
+    await refused.useCase.execute(GIVEN, refused.report);
+    const held = aRun();
+    await held.useCase.execute(GIVEN, held.report);
+
+    expect(refused.synced).toEqual([{ registered: [], refreshed: ["aidd-dev"] }]);
+    expect(held.synced).toEqual([{ registered: [SYNTHETIC_NATIVE_TOOL], refreshed: ["aidd-dev"] }]);
   });
 });

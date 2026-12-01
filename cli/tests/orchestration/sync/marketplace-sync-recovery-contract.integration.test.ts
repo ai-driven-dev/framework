@@ -49,6 +49,7 @@ describe("marketplace sync recovery preserves public ownership and failure outco
       expect(activator.enabledPlugins).toEqual([REF]);
       expect(result).toEqual({
         activated: [tool],
+        registered: expect.any(Array),
         enabled: expect.any(Map),
         binaryMissing: [],
         warnings: [RECLAIM],
@@ -104,6 +105,7 @@ describe("marketplace sync recovery preserves public ownership and failure outco
         `Native plugin activation: register marketplace '${HOST}' skipped: marketplace is already added from a different source; remove it before adding this source`,
       ]);
       expect(result.errors).toEqual([]);
+      expect(result.registered, "a refused registration is not a synced one").toEqual([]);
     }
   );
 
@@ -126,6 +128,7 @@ describe("marketplace sync recovery preserves public ownership and failure outco
       expect(result.warnings).toEqual([
         `Native plugin activation: catalogue '${HOST}' host catalogue source is unproven; host registration left untouched. ${ADD_ERROR}`,
       ]);
+      expect(result.registered, "an untouched registration is not a synced one").toEqual([]);
       expect(firstSourceOf(repo.records.get(tool))).toEqual({
         kind: "registry",
         source,
@@ -168,6 +171,7 @@ describe("marketplace sync recovery preserves public ownership and failure outco
     expect(activator.enabledPlugins).toEqual([]);
     expect(result).toEqual({
       activated: [],
+      registered: [],
       enabled: new Map(),
       binaryMissing: [],
       warnings: [RECLAIM],

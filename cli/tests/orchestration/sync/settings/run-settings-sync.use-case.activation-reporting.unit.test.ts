@@ -86,6 +86,12 @@ describe("what execute reports about activation", () => {
     expect(result.enabled).toEqual(new Map([[SYNTHETIC_NATIVE_TOOL, ["aidd-context"]]]));
   });
 
+  it("names in `registered` the tool whose host holds the registration this run proved", async () => {
+    const { result } = await sync();
+
+    expect(result.registered).toEqual([SYNTHETIC_NATIVE_TOOL]);
+  });
+
   it("holds no plugin for a tool whose host refused to enable it", async () => {
     const { result } = await sync({ failOnPlugins: ["aidd-context@aidd-framework"] });
 

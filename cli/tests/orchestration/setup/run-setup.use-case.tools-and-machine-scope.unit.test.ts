@@ -98,6 +98,7 @@ describe("setup --scope user", () => {
       context: undefined,
       globalPlugins: [],
       globalPluginsByTool: new Map(),
+      globalRegisteredOn: [SYNTHETIC_TOOL],
     });
   });
 
@@ -114,6 +115,7 @@ describe("setup --scope user", () => {
       context: undefined,
       globalPlugins: [],
       globalPluginsByTool: new Map(),
+      globalRegisteredOn: [SYNTHETIC_TOOL],
     });
   });
 

@@ -27,4 +27,7 @@ export interface SetupResult {
   /** Set by a global run: the plugins each tool actually holds of them. A tool whose registration
    * was refused or left untouched is absent. */
   readonly globalPluginsByTool?: ReadonlyMap<ToolId, readonly string[]>;
+  /** Set by a global run: the tools that hold the shared source's registration. A tool a host
+   * drives is absent when that host refused or left its registration untouched. */
+  readonly globalRegisteredOn?: readonly ToolId[];
 }

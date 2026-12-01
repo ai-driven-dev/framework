@@ -51,8 +51,8 @@ async function runSyncAction({
       { projectRoot, tool, plugin, files: fileArgs },
       {
         activated: (activation) => printActivationOutcome(output, activation),
-        synced: ({ activated, refreshed }) =>
-          printUserScopeSyncOutcome(output, activated, refreshed),
+        synced: ({ registered, refreshed }) =>
+          printUserScopeSyncOutcome(output, registered, refreshed),
       }
     );
     return;

@@ -13,6 +13,7 @@ import type { SyncToolSettingsFiles } from "./sync-tool-settings-files.use-case.
 
 const EMPTY_RESULT: SyncSettingsResult = {
   activated: [],
+  registered: [],
   enabled: new Map(),
   binaryMissing: [],
   warnings: [],
@@ -31,12 +32,18 @@ export interface RunSettingsSyncDeps {
 function resultOf(activation: RecordSyncActivationRequest["activation"]): SyncSettingsResult {
   return {
     activated: [...activation.outcomes.keys(), ...activation.served.keys()],
+    registered: registeredBy(activation),
     enabled: enabledBy(activation),
     binaryMissing: activation.binaryMissing,
     warnings: activation.warnings,
     errors: activation.errors,
     failed: activation.errors.length > 0,
   };
+}
+
+function registeredBy({ outcomes, served }: RecordSyncActivationRequest["activation"]) {
+  const proved = [...outcomes].filter(([, { catalogClaims }]) => catalogClaims.length > 0);
+  return [...proved.map(([toolId]) => toolId), ...served.keys()];
 }
 
 /** The plugin names each tool's host confirmed from the refs it enabled (`name@marketplace`),

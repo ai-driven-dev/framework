@@ -5,6 +5,7 @@ import type { Lock } from "../../../../src/shared/ports/lock.js";
 
 const RESULT: SyncSettingsResult = {
   activated: [],
+  registered: [],
   enabled: new Map(),
   binaryMissing: [],
   warnings: [],

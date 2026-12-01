@@ -139,11 +139,28 @@ describe("printing a setup outcome", () => {
 
     printSetupOutcome(
       output,
-      { kind: "up-to-date", install: { results: [] }, globalPlugins: [] },
+      {
+        kind: "up-to-date",
+        install: { results: [] },
+        globalPlugins: [],
+        globalRegisteredOn: ["claude"],
+      },
       false
     );
 
     expect(output.lines).toEqual(["Registered for every project on this machine."]);
+  });
+
+  it("claims no registration when no tool holds one", () => {
+    const output = new CapturingOutput(false);
+
+    printSetupOutcome(
+      output,
+      { kind: "up-to-date", install: { results: [] }, globalPlugins: [], globalRegisteredOn: [] },
+      false
+    );
+
+    expect(output.lines).toEqual([]);
   });
 
   it("warns about a tool already installed rather than counting it as installed", () => {

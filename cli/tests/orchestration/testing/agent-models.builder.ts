@@ -74,6 +74,7 @@ export function setup(
         activations.push(options);
         return {
           activated: [],
+          registered: [],
           enabled: new Map(),
           binaryMissing: [],
           warnings: [],
