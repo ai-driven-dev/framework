@@ -11,7 +11,7 @@ Check each render yourself before the person judges it.
 | widths | 390 and 1280 |
 | command | `"<browser>" --headless=new --hide-scrollbars --screenshot=<png> --window-size=<w>,<h> file://<path>` |
 | order | One capture at a time. Wait for it to end. Never start two together, never use `&` or a parallel loop |
-| time limit | Give each capture a timeout of 30 seconds |
+| time limit | Run each capture under `timeout 30`, or `perl -e 'alarm 30; exec @ARGV'` where `timeout` is missing, as on macOS |
 | cleanup | After each capture, kill the browser if it still runs |
 | scope | Only the renders this step wrote or changed. Never the whole showcase |
 | read | Fix wrapping text, uneven sizes, a missing state, a blank page |
