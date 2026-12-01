@@ -161,6 +161,49 @@
       "files": {
         ".copilot/settings.json": "{\n  \"extraKnownMarketplaces\": {},\n  \"enabledPlugins\": {\n    \"p@mk-one\": false\n  }\n}\n"
       }
+    },
+    {
+      "id": "add-git-at-ref",
+      "args": [
+        "plugin",
+        "marketplace",
+        "add",
+        "http://127.0.0.1:<port>/catalog.git#v1.0.0"
+      ],
+      "status": 0,
+      "stdout": "Marketplace \"mk-one\" added successfully.\n",
+      "stderr": "",
+      "files": {
+        ".copilot/settings.json": "{\n  \"extraKnownMarketplaces\": {\n    \"mk-one\": {\n      \"source\": {\n        \"source\": \"git\",\n        \"url\": \"http://127.0.0.1:<port>/catalog.git\",\n        \"ref\": \"v1.0.0\"\n      }\n    }\n  },\n  \"enabledPlugins\": {\n    \"p@mk-one\": false\n  }\n}\n"
+      }
+    },
+    {
+      "id": "install-from-git",
+      "args": [
+        "plugin",
+        "install",
+        "p@mk-one"
+      ],
+      "status": 0,
+      "stdout": "Plugin \"p\" installed successfully. Installed 1 skill.\n",
+      "stderr": "",
+      "files": {
+        ".copilot/settings.json": "{\n  \"extraKnownMarketplaces\": {\n    \"mk-one\": {\n      \"source\": {\n        \"source\": \"git\",\n        \"url\": \"http://127.0.0.1:<port>/catalog.git\",\n        \"ref\": \"v1.0.0\"\n      }\n    }\n  },\n  \"enabledPlugins\": {\n    \"p@mk-one\": true\n  }\n}\n"
+      }
+    },
+    {
+      "id": "plugin-list-from-git",
+      "args": [
+        "plugin",
+        "list",
+        "--json"
+      ],
+      "status": 0,
+      "stdout": "[\n  {\n    \"name\": \"p\",\n    \"marketplace\": \"mk-one\",\n    \"version\": \"1.0.0\",\n    \"enabled\": true,\n    \"source\": \"installed\"\n  },\n  {\n    \"name\": \"computer-use\",\n    \"marketplace\": \"\",\n    \"version\": \"0.1.97\",\n    \"enabled\": false,\n    \"source\": \"builtin\"\n  },\n  {\n    \"name\": \"browser-use\",\n    \"marketplace\": \"\",\n    \"version\": \"0.1.0\",\n    \"enabled\": false,\n    \"source\": \"builtin\"\n  }\n]\n",
+      "stderr": "",
+      "files": {
+        ".copilot/settings.json": "{\n  \"extraKnownMarketplaces\": {\n    \"mk-one\": {\n      \"source\": {\n        \"source\": \"git\",\n        \"url\": \"http://127.0.0.1:<port>/catalog.git\",\n        \"ref\": \"v1.0.0\"\n      }\n    }\n  },\n  \"enabledPlugins\": {\n    \"p@mk-one\": true\n  }\n}\n"
+      }
     }
   ]
 }

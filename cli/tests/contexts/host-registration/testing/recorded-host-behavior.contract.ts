@@ -52,8 +52,11 @@ export function describeHostBehaviorContract(
         expect(refused.status).toBe(1);
         expect(outputOf(refused)).toContain("is installed in local scope, not user");
         const installed = JSON.parse(stepOf(recording, "plugin-list-after-refusal").stdout);
+        // Claude also lists its own built-in plugins, from a marketplace named `builtin`.
         expect(
-          installed.map((plugin: { id: string; scope: string }) => [plugin.id, plugin.scope])
+          installed
+            .filter((plugin: { id: string }) => plugin.id.endsWith("@mk-one"))
+            .map((plugin: { id: string; scope: string }) => [plugin.id, plugin.scope])
         ).toEqual([["p@mk-one", "local"]]);
         expect(stepOf(recording, "uninstall-local-scope").status).toBe(0);
       },
@@ -80,6 +83,24 @@ export function describeHostBehaviorContract(
 
         expect(refused.status).toBe(1);
         expect(outputOf(refused)).toContain("is not configured as a Git marketplace");
+      },
+      timeoutMs
+    );
+
+    it.each(["claude", "codex", "copilot"] as const)(
+      "%s: a catalog added from Git at a ref installs that release, not the branch's tip",
+      (host) => {
+        if (skipHost(host)) return;
+        const recording = recordingOf(host);
+
+        expect(
+          ["add-git-at-ref", "install-from-git", "plugin-list-from-git"].map(
+            (id) => stepOf(recording, id).status
+          )
+        ).toEqual([0, 0, 0]);
+        const listed = stepOf(recording, "plugin-list-from-git").stdout;
+        expect(listed).toContain('"version": "1.0.0"');
+        expect(listed).not.toContain("2.0.0");
       },
       timeoutMs
     );

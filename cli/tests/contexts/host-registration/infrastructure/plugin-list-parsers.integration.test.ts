@@ -16,9 +16,11 @@ function listed(tool: AiToolId, id: string) {
 
 describe("the plugin list each host printed, read with the layout its profile declares", () => {
   it("names each plugin by its ref and installed version, with claude's scope", () => {
-    expect(listed(TOOL.claude, "plugin-list-after-refusal")).toEqual([
-      { ref: "p@mk-one", enabled: true, scope: "local", version: "1.0.0" },
-    ]);
+    // Claude also lists its own built-in plugins, from a marketplace named `builtin`.
+    const claude = listed(TOOL.claude, "plugin-list-after-refusal").filter((row) =>
+      row.ref.endsWith("@mk-one")
+    );
+    expect(claude).toEqual([{ ref: "p@mk-one", enabled: true, scope: "local", version: "1.0.0" }]);
     expect(listed(TOOL.codex, "plugin-list")).toEqual([
       { ref: "p@cx-one", enabled: true, version: "1.0.0" },
     ]);
