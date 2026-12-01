@@ -75,11 +75,10 @@ export class InMemoryCatalogRemote implements CatalogRemote {
     this.calls.push("pushRef");
     this.beforePush?.();
     const refs = this.refsOf(request.remote);
-    const current = refs.get(request.ref);
-    const refused =
-      current !== undefined &&
-      (request.mode === "create" || !this.descends(request.commit, current));
-    if (refused) throw new CatalogRefRaceError(request.ref);
+    if (this.refuses(request.mode, refs.get(request.ref), request.commit)) {
+      throw new CatalogRefRaceError(request.ref);
+    }
+
     refs.set(request.ref, request.commit);
   }
 
@@ -105,6 +104,13 @@ export class InMemoryCatalogRemote implements CatalogRemote {
   /** The parent of a commit, or undefined for a root commit. */
   parentOf(commit: string): string | undefined {
     return this.commits.get(commit)?.parent;
+  }
+
+  private refuses(mode: PushMode, current: string | undefined, commit: string): boolean {
+    if (current === undefined) return false;
+    if (mode === "create") return true;
+    if (mode === "fast-forward") return !this.descends(commit, current);
+    throw new Error(`unknown push mode ${String(mode)}`);
   }
 
   private refsOf(remote: string): Map<string, string> {

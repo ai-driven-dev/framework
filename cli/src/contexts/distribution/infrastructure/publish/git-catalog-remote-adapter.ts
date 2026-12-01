@@ -133,7 +133,7 @@ export class GitCatalogRemoteAdapter implements CatalogRemote {
   async close(): Promise<void> {
     const dirs = [...this.scratches.values()];
     this.scratches.clear();
-    await Promise.all(dirs.map((dir) => rm(dir, { recursive: true, force: true })));
+    await Promise.all(dirs.map((dir) => rm(dir, { recursive: true })));
   }
 
   private async scratchOf(remote: string): Promise<string> {

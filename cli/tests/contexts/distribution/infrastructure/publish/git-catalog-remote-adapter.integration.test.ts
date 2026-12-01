@@ -178,12 +178,40 @@ describe("when the git adapter publishes to a bare repository", () => {
     ).rejects.toThrow(expect.objectContaining({ code: "catalog-remote" }));
   });
 
+  it("says a push to a remote that is gone is a failure of the remote, not a lost race", async () => {
+    const bare = await remote();
+    const adapter = new GitCatalogRemoteAdapter({ env: bare.env });
+    cleanups.push(() => adapter.close());
+    const gone = join(bare.path, "missing.git");
+    const staged = await adapter.stageTree({
+      remote: gone,
+      dir: await catalogDir(),
+      message: "publish",
+    });
+
+    await expect(
+      adapter.pushRef({ remote: gone, commit: staged.commit, ref: TAG_REF, mode: "create" })
+    ).rejects.toThrow(expect.objectContaining({ code: "catalog-remote" }));
+  });
+
+  it("names the failure when git cannot be run at all", async () => {
+    const adapter = new GitCatalogRemoteAdapter({ env: { PATH: "" } });
+    cleanups.push(() => adapter.close());
+
+    await expect(
+      adapter.readRefs({ remote: "/anywhere.git", branch: "claude", tag: "claude-v1.0.0" })
+    ).rejects.toThrow(
+      expect.objectContaining({ code: "catalog-remote", detail: expect.stringContaining("ENOENT") })
+    );
+  });
+
   it.skipIf(process.platform === "win32")(
     "says a failure without the credential the remote address carried",
     async () => {
       const stub = await aFailingGit("fatal: unable to access 'https://tok3n@host.invalid/m.git/'");
       cleanups.push(stub.dispose);
       const adapter = new GitCatalogRemoteAdapter({ env: stub.env });
+      cleanups.push(() => adapter.close());
 
       const failure = await adapter
         .readRefs({

@@ -31,7 +31,7 @@ function pluginOf(raw: unknown, pluginRoot: string | undefined, index: number): 
   const name = nonEmpty(entry?.name);
   const dir = directoryOf(entry?.source, pluginRoot);
   if (name === undefined || dir === undefined) {
-    throw new InvalidPluginManifestError(`plugins[${index}] names no plugin and directory`);
+    throw new InvalidPluginManifestError(`plugins[${index}] has no name or no local directory`);
   }
   return { name, dir };
 }

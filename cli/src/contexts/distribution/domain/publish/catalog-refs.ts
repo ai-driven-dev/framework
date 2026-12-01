@@ -41,8 +41,9 @@ export function isNewerRelease(version: string, than: string): boolean {
 /** The version the stable tip carries: that of its one release tag. A tip with none, or with
  * several, serves no single release and is read as carrying none. */
 export function stableVersionOf(tool: string, refs: CatalogRefs): string | undefined {
+  if (refs.stable === undefined) return undefined;
   const prefix = `${tool}-`;
-  const versions = (refs.stable?.tags ?? [])
+  const versions = refs.stable.tags
     .filter((tag) => tag.startsWith(prefix))
     .map((tag) => tag.slice(prefix.length))
     .filter((version) => RELEASE_VERSION.test(version));

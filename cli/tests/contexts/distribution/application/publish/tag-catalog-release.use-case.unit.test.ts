@@ -30,6 +30,14 @@ describe("when a built catalog is tagged as a release", () => {
     expect(remote.refCommit(REMOTE, "refs/tags/claude-v1.0.0")).toBeDefined();
   });
 
+  it("stages the catalog once when the release builds on nothing", async () => {
+    const { remote, tag } = await tagging();
+
+    await tag("v1.0.0");
+
+    expect(remote.calls.filter((call) => call === "stageTree")).toHaveLength(1);
+  });
+
   it("moves no branch", async () => {
     const { remote, tag } = await tagging();
 
