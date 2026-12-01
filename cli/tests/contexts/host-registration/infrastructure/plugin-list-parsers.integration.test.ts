@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  PLUGIN_LIST_PARSERS,
+  parsePluginList,
   refsDifferingFromCatalog,
 } from "../../../../src/contexts/host-registration/infrastructure/plugin-list-parsers.js";
 import type { AiToolId } from "../../../../src/shared/domain/tool.js";
@@ -21,7 +21,7 @@ function allListed(tool: AiToolId, id: string) {
   if (layout === undefined) throw new Error(`${tool} declares no plugin list layout`);
   const step = newestRecording(tool).steps.find((candidate) => candidate.id === id);
   if (step === undefined) throw new Error(`no recorded step '${id}'`);
-  return PLUGIN_LIST_PARSERS[layout](step.stdout);
+  return parsePluginList(layout, step.stdout) ?? [];
 }
 
 describe("the plugin list each host printed, read with the layout its profile declares", () => {
@@ -50,7 +50,7 @@ describe("the plugin list each host printed, read with the layout its profile de
 
   it("carries no version for a claude row that lists none", () => {
     expect(
-      PLUGIN_LIST_PARSERS["id-scope-rows"]('[{"id":"p@m","scope":"user","enabled":true}]')
+      parsePluginList("id-scope-rows", '[{"id":"p@m","scope":"user","enabled":true}]')
     ).toStrictEqual([{ ref: "p@m", enabled: true, scope: "user" }]);
   });
 
@@ -98,7 +98,8 @@ describe("the plugin list each host printed, read with the layout its profile de
       );
       const recorded = JSON.parse(step?.stdout ?? "{}");
       recorded.installed[0].source = { source, path: dir };
-      return PLUGIN_LIST_PARSERS["installed-plugin-ids"](
+      return parsePluginList(
+        "installed-plugin-ids",
         JSON.stringify(recorded),
         ".codex-plugin/plugin.json"
       );
@@ -110,7 +111,7 @@ describe("the plugin list each host printed, read with the layout its profile de
       ]);
     });
 
-    it("names no catalogue version when the manifest is missing or the source is not a directory", () => {
+    it("names no catalogue version when the manifest is missing, and none for a marketplace sourced from git", () => {
       expect(listedOver(undefined)).toEqual([{ ref: "p@cx-one", enabled: true, version: "1.0.0" }]);
       expect(listedOver("1.1.0", "git")).toEqual([
         { ref: "p@cx-one", enabled: true, version: "1.0.0" },

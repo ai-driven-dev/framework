@@ -48,7 +48,8 @@ const parseIdScopeRows: PluginListParser = (output) =>
 
 /** The version in the manifest of a local catalogue's plugin directory, which codex names in
  * `source.path` and never versions itself; absent when the source is no directory or its manifest
- * does not read. */
+ * does not read. Limit: a marketplace sourced from git names no local directory, so its plugins are
+ * never flagged. */
 function catalogVersionOf(source: unknown, manifestPath: string | undefined): string | undefined {
   const { source: kind, path } = asPlainObject(source) ?? {};
   if (manifestPath === undefined || kind !== "local" || typeof path !== "string") return undefined;
@@ -134,7 +135,7 @@ export async function refsDifferingFromCatalog(
     .map((plugin) => plugin.ref);
 }
 
-export const PLUGIN_LIST_PARSERS = {
+const PLUGIN_LIST_PARSERS = {
   "id-scope-rows": parseIdScopeRows,
   "installed-plugin-ids": parseInstalledPluginIds,
   "name-marketplace-rows": parseNameMarketplaceRows,
