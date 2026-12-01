@@ -36,7 +36,7 @@ export class IsolatedHostProfileAdapter implements IsolatedHostProfiles {
     const spec = this.hosts.get(tool);
     if (spec === undefined) throw new UnregisteredToolError(tool);
     const profile = await mkdtemp(join(tmpdir(), "aidd-host-profile-"));
-    const dispose = () => rm(profile, { recursive: true, force: true });
+    const dispose = () => rm(profile, { recursive: true });
     try {
       const { variables, directories } = isolatedEnvironment({
         ambient: process.env,

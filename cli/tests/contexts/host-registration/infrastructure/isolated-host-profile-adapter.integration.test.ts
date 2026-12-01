@@ -149,6 +149,32 @@ describe.skipIf(process.platform === "win32")("an isolated host profile", () => 
     await profile.dispose();
   });
 
+  it("leaves no profile behind when the host cannot be set up in it", async () => {
+    let home = "";
+    const failing = new IsolatedHostProfileAdapter(
+      new Map([
+        [
+          TOOL.claude,
+          {
+            binary: STUB_HOST_BINARY,
+            shape: {
+              unattendedGitCatalog: { ref: { form: "url-fragment" as const }, stateVariables: [] },
+            },
+          },
+        ],
+      ]),
+      (_spec, context) => {
+        home = context.home;
+        throw new Error("no host");
+      }
+    );
+
+    await expect(failing.open(TOOL.claude)).rejects.toThrow("no host");
+
+    expect(home).not.toBe("");
+    expect(existsSync(home)).toBe(false);
+  });
+
   it("opens no profile for a tool that declares no unattended Git catalog", async () => {
     await expect(profiles().open(TOOL.cursor)).rejects.toStrictEqual(
       new UnregisteredToolError(TOOL.cursor)
