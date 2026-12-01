@@ -2,7 +2,7 @@
 status: pending
 ---
 
-# Instruction: Each tool declares its delivery routes per scope, and each scope records its delivery
+# Instruction: Delivery as profile data, the question, files delivery
 
 ## Architecture projection
 
@@ -13,133 +13,182 @@ status: pending
 └── cli/
     ├── src/
     │   ├── composition/
+    │   │   ├── orchestration/
+    │   │   │   └── setup.ts ✏️
     │   │   └── tool-profiles/
-    │   │       └── claude.ts ✏️
-    │   └── contexts/
-    │       ├── host-registration/
-    │       │   ├── glossary.md ✏️
-    │       │   ├── contract/
-    │       │   │   └── native-registration-spec.ts ✏️
-    │       │   └── domain/
-    │       │       └── native-registration/
-    │       │           ├── marketplace-routes.ts ✅
-    │       │           └── native-activation.ts ✏️
-    │       ├── installation/
-    │       │   ├── glossary.md ✏️
-    │       │   ├── contract/
-    │       │   │   └── setup/
-    │       │   │       └── delivery-options.model.ts ✅
-    │       │   └── domain/
-    │       │       └── manifest/
-    │       │           └── tool-entry.ts ✏️
-    │       └── tools/
-    │           ├── glossary.md ✏️
-    │           ├── contract/
-    │           │   └── tool-profile.ts ✏️
-    │           └── domain/
-    │               └── profile/
-    │                   └── plugin-answers.ts ✏️
+    │   │       ├── claude.ts ✏️
+    │   │       ├── codex.ts ✏️
+    │   │       └── copilot.ts ✏️
+    │   ├── contexts/
+    │   │   ├── host-registration/
+    │   │   │   ├── contract/
+    │   │   │   │   └── native-registration-spec.ts ✏️
+    │   │   │   └── domain/
+    │   │   │       └── native-registration/
+    │   │   │           ├── marketplace-routes.ts ✅
+    │   │   │           └── native-activation.ts ✏️
+    │   │   ├── installation/
+    │   │   │   ├── application/
+    │   │   │   │   ├── install/
+    │   │   │   │   │   └── install-user-plugins.use-case.ts ✏️
+    │   │   │   │   ├── materialize/
+    │   │   │   │   │   ├── plugin-placement.ts ✏️
+    │   │   │   │   │   └── rematerialize-plugin.ts ✏️
+    │   │   │   │   └── plugin/
+    │   │   │   │       └── add/
+    │   │   │   │           ├── place-plugin.use-case.ts ✏️
+    │   │   │   │           └── resolve-added-plugin-source.use-case.ts ✏️
+    │   │   │   ├── contract/
+    │   │   │   │   ├── installation.error.ts ✏️
+    │   │   │   │   └── setup/
+    │   │   │   │       └── delivery-options.model.ts ✅
+    │   │   │   └── domain/
+    │   │   │       └── manifest/
+    │   │   │           └── tool-entry.ts ✏️
+    │   │   └── tools/
+    │   │       ├── contract/
+    │   │       │   └── tool-profile.ts ✏️
+    │   │       └── domain/
+    │   │           ├── profile/
+    │   │           │   └── plugin-answers.ts ✏️
+    │   │           └── sections/
+    │   │               └── layout-section.ts ✏️
+    │   ├── orchestration/
+    │   │   ├── setup/
+    │   │   │   ├── run-setup.use-case.ts ✏️
+    │   │   │   ├── setup-flow.model.ts ✏️
+    │   │   │   ├── setup-machine-scope.use-case.ts ✏️
+    │   │   │   └── delivery/
+    │   │   │       ├── choose-delivery.use-case.ts ✅
+    │   │   │       └── delivery-questions.ts ✅
+    │   │   └── sync/
+    │   │       └── settings/
+    │   │           └── activate-native-tools.use-case.ts ✏️
+    │   └── presentation/
+    │       ├── controllers/
+    │       │   └── setup/
+    │       │       ├── setup-flags.controller.ts ✏️
+    │       │       └── setup-request.controller.ts ✏️
+    │       ├── errors/
+    │       │   └── installation-error-messages.presenter.ts ✏️
+    │       └── presenters/
+    │           └── setup/
+    │               └── setup.presenter.ts ✏️
     └── tests/
         ├── contexts/
         │   ├── host-registration/
         │   │   └── domain/
         │   │       └── native-registration/
         │   │           └── marketplace-routes.unit.test.ts ✅
-        │   ├── installation/
-        │   │   ├── contract/
-        │   │   │   └── setup/
-        │   │   │       └── delivery-options.model.unit.test.ts ✅
-        │   │   └── domain/
-        │   │       └── manifest/
-        │   │           └── tool-entry.unit.test.ts ✏️
-        │   └── tools/
-        │       ├── domain/
-        │       │   └── profile/
-        │       │       └── plugin-answers.unit.test.ts ✏️
-        │       └── testing/
-        │           └── profile-conformance.contract.ts ✏️
-        └── golden/
-            ├── snapshots/
-            │   └── tool-support/
-            │       └── surface.json ✏️
-            └── tool-support-surface.golden.test.ts ✏️
+        │   └── installation/
+        │       ├── application/
+        │       │   └── materialize/
+        │       │       └── plugin-placement.unit.test.ts ✏️
+        │       ├── contract/
+        │       │   └── setup/
+        │       │       └── delivery-options.model.unit.test.ts ✅
+        │       └── domain/
+        │           └── manifest/
+        │               └── tool-entry.unit.test.ts ✏️
+        ├── e2e/
+        │   └── setup-delivery.e2e.test.ts ✅
+        ├── golden/
+        │   └── snapshots/
+        │       ├── help/
+        │       │   └── surface.json ✏️
+        │       └── tool-support/
+        │           └── surface.json ✏️
+        └── orchestration/
+            └── setup/
+                └── delivery/
+                    └── choose-delivery.use-case.unit.test.ts ✅
 ```
 
 ## Test Scope
 
 | Scenario | Action | Observable outcome | Actor |
 | --- | --- | --- | --- |
-| Setup | `ProfileBuilder` profiles: plugin CLI with and without scope arguments, with a shared-project route, with a declarative shared settings file, without a plugin CLI | profiles built | system |
-| Happy path | Ask the routes of each profile at `user`, `project`, `local` | claude: marketplace at all three, the project one hosted-only and shared; codex: marketplace at user only; copilot: marketplace at user and a hosted-only shared one at project; files where today's layout places files | system |
-| Happy path | `deliveryOptions` over routes plus facts (binary present, hosted verified, recorded delivery) | options in matrix order, the recommended one preselected, the recorded one preselected when still offered | system |
-| Edge case | Binary absent | marketplace listed unavailable with reason `<binary> CLI not on PATH`, files preselected | system |
-| Edge case | Hosted not verified at a hosted-only route | that route listed unavailable with its reason | system |
-| Edge case | One option only | `question: false`, the option and its reason | system |
-| Edge case | A tool entry without `delivery` | read as `marketplace` for a tool with a plugin CLI, `files` otherwise | system |
-| Edge case | A tool entry with an unknown `delivery` value | read as absent; saved back unchanged only when the entry is rewritten | system |
-| Edge case | A profile declaring a shared-project route without a hosted capability | conformance fails | system |
+| Setup | `cli-sandbox.builder.ts`, `--source local --path tests/fixtures/framework-real`, `#!/bin/sh` stubs for `claude`, `codex`, `copilot` logging argv | built CLI reaches only stubs | cli |
+| Happy path | `setup --ide claude --plugins recommended --delivery files` | flat build under `.claude/`; no stub call; entry records `files` | cli |
+| Happy path | `setup --global --ide claude,codex,copilot --plugins recommended --delivery files` | files under relocated `~/.claude/`, `~/.codex/`, `~/.copilot/`; nothing under the project | cli |
+| Happy path | `setup --ide claude --plugins recommended`, no `--delivery` | marketplace as today, recorded `marketplace` | cli |
+| Happy path | interactive run, scripted prompter | one question for claude, none for codex or copilot at project scope | system |
+| Edge case | `--delivery marketplace`, `copilot` off `PATH` | exit 1, binary-missing text, nothing written | cli |
+| Edge case | interactive, `copilot` off `PATH`, user scope | marketplace unavailable with its reason, files preselected | system |
+| Edge case | `--delivery marketplace --ide opencode` | `opencode: files (no plugin CLI)` | cli |
+| Edge case | `--delivery bogus` | exit 1, the spec's text | cli |
+| Edge case | recorded `marketplace`, rerun `--delivery files` | exit 1, `DeliverySwitchUnsupportedError` (deleted by phase 2) | cli |
+| Edge case | entry without `delivery` | read as today's delivery; round-trips unchanged | system |
+| Teardown | remove the sandbox | gone | system |
 
 ## Tasks to do
 
-### `1)` Lock today's per-tool answers
+### `1)` Baseline and downgrade check
 
-> Safety net before `plugin-answers.ts` and the activation answers change.
+> Safety net and open point 3.
 
-1. Run `pnpm test:arch`, `tool-support-surface.golden`, `translate-install.golden`, the `plugin-answers` and `native-activation` units; record the green baseline.
-2. Open point 10: run the previous published CLI's `aidd sync --global` on a user manifest whose tool entry carries `delivery`; record whether the field survives. The outcome is a written limit in the glossary, not code.
+1. Green baseline: `pnpm test:arch`, `pnpm test:e2e`, `tool-support-surface.golden`, `translate-install.golden`.
+2. Open point 3 for `delivery`; the result is a written limit in the installation glossary.
 
-### `2)` Marketplace routes are host data
+### `2)` Routes are profile data
 
-> A tool says, per scope, how its own CLI registers a catalog and whether a machine's build may go there.
+> Every matrix cell from declarations, no tool id in code.
 
-1. `native-registration-spec.ts`: `NativeActivationSpec` gains `sharedProjectArgs?: readonly string[]` (the arguments that register in the committed project file). `NativeRegistrationAnswers` gains `marketplaceRoutes(scope: "user" | "project" | "local")` returning `{ shared: boolean; catalogs: "any" | "hosted" } | null`.
-2. `domain/native-registration/marketplace-routes.ts`: the pure derivation. User: a plugin CLI. Local: `scopeArgs.project` declared (the plugins' enablement for this project; the registration stays the machine's one). Project: `sharedProjectArgs` declared (CLI), or `MarketplaceSettings` declared with no machine-local file (declarative); both `catalogs: "hosted"` and require `unattendedGitCatalog` (#1465). Nothing else.
-3. `claude.ts` declares `sharedProjectArgs: ["--scope", "project"]` with the measured version. No other profile changes: codex gets user only from its missing `scopeArgs`, copilot gets a declarative project route from its settings section.
-4. `native-activation.ts` answers from the derivation.
+1. `native-registration-spec.ts`: `NativeRegistrationAnswers.marketplaceRoutes(scope)`, derived in `marketplace-routes.ts`: user when a plugin CLI exists; project when `scopeArgs.project` exists (claude, enablement only, machine registration).
+2. `layout-section.ts`: `nativeLayout` takes `files` (a flat placement) and `userFiles`; `claude.ts`, `codex.ts`, `copilot.ts` declare them from their existing flat layouts and `{home}/.claude`, `{home}/.copilot`, codex's `globalFiles`.
+3. `tool-profile.ts`, `plugin-answers.ts`: `filesRoute(scope)`, `materializesFromBuiltTree(delivery)`.
+4. Golden `tool-support`: each tool gains `delivery: { user, project }`; read the diff.
 
-### `3)` Files routes are tools data
+### `3)` The rule and the record
 
-> A tool says, per scope, whether files can be its delivery and where they land.
+> Options, preselection, and what the scope chose.
 
-1. `tool-profile.ts`: `PluginAnswers` gains `filesRoute(scope)`: `{ lands: string } | null`, from today's flat placement, materializing layout or user files folder; `materializesFromBuiltTree()` keeps its meaning for a tool with one route.
-2. `plugin-answers.ts` answers it; no profile changes in this phase.
+1. `delivery-options.model.ts`: input declared here (routes, binary on `PATH`, recorded); output options in matrix order, preselection, `question`, reasons. One unit case per cell, red first.
+2. `tool-entry.ts`: optional `delivery`; `deliveryOf(entry, hasPluginCli)`.
 
-### `4)` Offered options and the preselection
+### `4)` Placement follows the delivery
 
-> One pure rule turns routes and facts into what setup offers.
+> Files delivery is the host's flat build.
 
-1. `delivery-options.model.ts`: input type declared here (`routes`, `binaryOnPath`, `hostedVerified`, `recorded`), output `{ options, preselected, question }`, each unavailable option with its reason. Order: marketplace before files; at claude's project scope, shared before local when hosted is verified, local first otherwise (spec flow D).
-2. Unit test first, one case per matrix cell, red before the rule exists.
+1. `plugin-placement.ts`: `placementModeOf(tool, delivery)`; threaded through `place-plugin.use-case.ts`, `rematerialize-plugin.ts`, `resolve-added-plugin-source.use-case.ts`, `install-user-plugins.use-case.ts`.
+2. `activate-native-tools.use-case.ts`: a `files` tool is not activated.
 
-### `5)` The scope records its delivery
+### `5)` Flag, question, summary
 
-> Rerun and switch read what the person chose, not a guess.
+> One value per run, one question where there is a choice.
 
-1. `tool-entry.ts`: optional `delivery: "files" | "marketplace" | "shared-marketplace"`, parsed and serialized; `deliveryOf(entry, hasPluginCli)` gives today's value when absent.
-2. Glossaries: delivery, delivery route, files route, shared marketplace, recorded delivery.
+1. `--delivery <marketplace|files>` in `setup-flags.controller.ts`, a scripting flag in `setup-request.controller.ts`; carried on `setup-flow.model.ts`.
+2. `delivery/choose-delivery.use-case.ts` (deps: `Prompter`, routes, binary, recorded): asks via `delivery-questions.ts` when interactive, else flag, recorded, preselection; refuses binary-missing for all tools before any write; refuses a changed delivery with `DeliverySwitchUnsupportedError`.
+3. Called by `run-setup.use-case.ts` and `setup-machine-scope.use-case.ts` before installing; the choice is recorded.
+4. `setup.presenter.ts`: delivery on #1468's per-tool line; texts in `installation-error-messages.presenter.ts`.
 
-### `6)` The matrix is a frozen surface
+### `6)` Plants, mutation, real hosts
 
-> The tool-support golden shows every cell.
+> Each guard reddens its own test; real binaries load the files.
 
-1. `tool-support-surface.golden.test.ts`: each tool gains `delivery: { user, project, local }`, each a list of `{ route, catalogs }`; `pnpm golden:update tool-support`; read the diff (only the new field; claude, codex, copilot files routes still absent until phase 2).
-2. `profile-conformance.contract.ts`: a shared-project route without `unattendedGitCatalog` fails, proven on a profile built to break it.
+1. Plants: offer marketplace with the binary absent; ask a single-option tool; activate a `files` tool; place claude flat under `marketplace`; read absent `delivery` as `files` for claude. `pnpm test:mutation:installation`, `pnpm test:mutation:tools`.
+2. Maintainer, from the repository root after `cd cli && pnpm build`:
 
-### `7)` Plants
+```sh
+export SANDBOX="$(mktemp -d -t aidd-delivery)" && export HOME="$SANDBOX/home" && mkdir -p "$HOME"
+export XDG_CONFIG_HOME="$HOME/.config" XDG_CACHE_HOME="$HOME/.cache" XDG_DATA_HOME="$HOME/.local/share"
+export CLAUDE_CONFIG_DIR="$HOME/.claude" CODEX_HOME="$HOME/.codex" COPILOT_HOME="$HOME/.copilot" COPILOT_CACHE_HOME="$HOME/.cache/copilot"
+export AIDD_USER_CONFIG_DIR="$HOME/.config/aidd" FRAMEWORK="$PWD" AIDD="$PWD/cli/dist/cli.js"
+cd "$(mktemp -d -t aidd-delivery-project)" && git init -q
+node "$AIDD" setup --ide claude,codex,copilot --plugins recommended --delivery files --source local --path "$FRAMEWORK"
+node "$AIDD" setup --global --ide claude,codex,copilot --plugins recommended --delivery files --source local --path "$FRAMEWORK"
+node "$AIDD" doctor && node "$AIDD" doctor --global
+```
 
-> Each guard reddens its own test only.
-
-1. Plants: drop the hosted-only flag on the shared route; let local appear without `scopeArgs.project`; preselect files while marketplace is available; read an absent `delivery` as `files` for claude; accept a shared route without a Git capability.
-2. `pnpm test:mutation:installation` and `pnpm test:mutation:host-registration` on the new files; no survivor.
+   Expected: no host lists `aidd-framework`; doctor healthy.
 
 ## Test acceptance criteria
 
 | Task | Acceptance criteria |
 | --- | --- |
-| 1 | baseline green; the downgrade result written in the installation glossary |
-| 2 | routes per profile equal the matrix's marketplace cells; no tool id in the derivation |
-| 3 | files routes equal today's placements for every tool |
-| 4 | one passing case per matrix cell, each seen red first |
-| 5 | a manifest without `delivery` round-trips unchanged; a legacy entry reads as today's delivery |
-| 6 | golden diff adds only `delivery`; conformance fails on the broken profile |
-| 7 | each plant reddens its own test only; no surviving mutant on the new files |
+| 1 | baseline green; downgrade limit written |
+| 2 | golden diff adds only `delivery`, equal to the matrix |
+| 3 | one passing case per cell, each seen red first; legacy entries round-trip |
+| 4 | a files tool gets the flat build and no host call |
+| 5 | every e2e row passes on the built CLI; refusals write nothing |
+| 6 | each plant reddens its own test; real hosts register nothing |
