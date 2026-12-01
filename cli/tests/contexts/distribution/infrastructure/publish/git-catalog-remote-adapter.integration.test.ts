@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { GitCatalogRemoteAdapter } from "../../../../../src/contexts/distribution/infrastructure/publish/git-catalog-remote-adapter.js";
-import { git } from "../../../../shared/testing/git-sandbox.builder.js";
 import { aBareRemote, type GitRemote } from "../../testing/git-remote.builder.js";
 import { aFailingGit } from "../../testing/stub-git.builder.js";
 
@@ -240,23 +239,67 @@ describe("when the git adapter publishes to a bare repository", () => {
     expect([before.length, after]).toEqual([1, []]);
   });
 
-  it("reads no configuration of the machine under the sandbox it is given", async () => {
-    const owner = await tempDir("aidd-git-owner-");
-    await writeFile(join(owner, ".gitconfig"), "[user]\n\tname = Machine Owner\n");
+  it("stages every file of the catalog, whatever ignore rule the machine or the catalog holds", async () => {
     const bare = await remote();
+    const config = join(await tempDir("aidd-git-config-"), "config");
+    const excludes = join(await tempDir("aidd-git-excludes-"), "excludes");
+    await writeFile(excludes, "*.log\n");
+    await writeFile(config, `[core]\n\texcludesFile = ${excludes}\n`);
+    const dir = await catalogDir();
+    await writeFile(join(dir, "run.log"), "kept");
+    await writeFile(join(dir, ".gitignore"), "ignored.txt\n");
+    await writeFile(join(dir, "ignored.txt"), "kept");
+    const adapter = new GitCatalogRemoteAdapter({
+      env: { ...bare.env, GIT_CONFIG_GLOBAL: config },
+    });
+    cleanups.push(() => adapter.close());
 
-    const origins = git(
-      bare.path,
-      { ...bare.env, HOME: owner, XDG_CONFIG_HOME: owner },
-      "config",
-      "--list",
-      "--show-origin"
-    )
-      .split("\n")
-      .filter(Boolean)
-      .map((line) => line.split("\t")[0]);
+    const staged = await adapter.stageTree({ remote: bare.path, dir, message: "publish" });
+    await adapter.pushRef({
+      remote: bare.path,
+      commit: staged.commit,
+      ref: TAG_REF,
+      mode: "create",
+    });
 
-    expect(new Set(origins)).toEqual(new Set(["file:config", "command line:"]));
+    expect(bare.filesOf(staged.commit).sort()).toEqual([
+      ".claude-plugin/marketplace.json",
+      ".gitignore",
+      "ignored.txt",
+      "run.log",
+    ]);
+  });
+
+  it("ignores the configuration of the user whose home it runs under, under the sandbox it is given", async () => {
+    const owner = await tempDir("aidd-git-owner-");
+    const named = join(await tempDir("aidd-named-remote-"), "never-created.git");
+    const bare = await remote();
+    await writeFile(
+      join(owner, ".gitconfig"),
+      `[user]\n\tname = Machine Owner\n[core]\n\texcludesFile = ${join(owner, "excludes")}\n[url "${bare.path}"]\n\tinsteadOf = ${named}\n`
+    );
+    await writeFile(join(owner, "excludes"), "*.log\n");
+    const dir = await catalogDir();
+    await writeFile(join(dir, "run.log"), "kept");
+    const adapter = new GitCatalogRemoteAdapter({
+      env: { ...bare.env, HOME: owner, XDG_CONFIG_HOME: owner },
+    });
+    cleanups.push(() => adapter.close());
+    const staged = await adapter.stageTree({ remote: bare.path, dir, message: "publish" });
+
+    await adapter.pushRef({
+      remote: bare.path,
+      commit: staged.commit,
+      ref: TAG_REF,
+      mode: "create",
+    });
+    const refs = await adapter
+      .readRefs({ remote: named, branch: "claude", tag: "claude-v1.0.0" })
+      .catch((e: unknown) => e);
+
+    expect(bare.authorOf(staged.commit)).toBe("AIDD Release <release@ai-driven-dev.fr>");
+    expect(bare.filesOf(staged.commit)).toContain("run.log");
+    expect(refs).toEqual(expect.objectContaining({ code: "catalog-remote" }));
   });
 
   it("never asks for a credential when the remote demands one", async () => {

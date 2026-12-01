@@ -38,8 +38,8 @@ const IDENTITY = ["-c", "user.name=AIDD Release", "-c", "user.email=release@ai-d
 const REFUSED_PUSH = /\[rejected\]/;
 
 /** Serves hosted catalogs over real git. A commit a run stages exists only in the scratch
- * repository of its remote, which the run's pushes read: `close` removes it. Limit: a
- * `.gitignore` inside the staged directory would leave files out of the tree; no built catalog holds one. */
+ * repository of its remote, which the run's pushes read: `close` removes it.
+ * A scratch outlives a hard kill of the process: only `close` removes it. */
 export class GitCatalogRemoteAdapter implements CatalogRemote {
   private readonly scratches = new Map<string, string>();
   private readonly env: NodeJS.ProcessEnv;
@@ -91,6 +91,7 @@ export class GitCatalogRemoteAdapter implements CatalogRemote {
       `--work-tree=${request.dir}`,
       "add",
       "--all",
+      "--force",
     ]);
     const tree = await this.git({ cwd: scratch, env: { GIT_INDEX_FILE: index } }, ["write-tree"]);
     const commit = await this.git({ cwd: scratch }, [

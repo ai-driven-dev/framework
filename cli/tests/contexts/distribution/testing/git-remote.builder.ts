@@ -21,6 +21,8 @@ export interface GitRemote {
   refNames(): string[];
   /** Moves a branch to a commit that carries no tag, as a person pushing by hand would. */
   untagBranch(ref: string): void;
+  /** Every file path the tree of a commit holds. */
+  filesOf(commit: string): string[];
   treeOf(commit: string): string;
   parentsOf(commit: string): string[];
   authorOf(commit: string): string;
@@ -44,6 +46,7 @@ export async function aBareRemote(): Promise<GitRemote> {
       const bare = read("commit-tree", `${tip}^{tree}`, "-p", tip, "-m", "by hand");
       read("update-ref", ref, bare);
     },
+    filesOf: (commit) => read("ls-tree", "-r", "--name-only", commit).split("\n").filter(Boolean),
     treeOf: (commit) => read("rev-parse", `${commit}^{tree}`),
     parentsOf: (commit) => read("log", "-1", "--format=%P", commit).split(" ").filter(Boolean),
     authorOf: (commit) => read("log", "-1", "--format=%an <%ae>", commit),
