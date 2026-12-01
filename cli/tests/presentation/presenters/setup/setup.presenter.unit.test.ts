@@ -143,7 +143,7 @@ describe("printing a setup outcome", () => {
         kind: "up-to-date",
         install: { results: [] },
         globalPlugins: [],
-        globalRegisteredOn: ["claude"],
+        globalRegistered: true,
       },
       false
     );
@@ -156,7 +156,7 @@ describe("printing a setup outcome", () => {
 
     printSetupOutcome(
       output,
-      { kind: "up-to-date", install: { results: [] }, globalPlugins: [], globalRegisteredOn: [] },
+      { kind: "up-to-date", install: { results: [] }, globalPlugins: [], globalRegistered: false },
       false
     );
 

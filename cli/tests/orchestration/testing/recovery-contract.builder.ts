@@ -1,5 +1,4 @@
 import { resolve } from "node:path";
-import { expect } from "vitest";
 import type { RegisteredCatalog } from "../../../src/composition/contexts/tools.js";
 import { Marketplace } from "../../../src/contexts/distribution/domain/marketplace.js";
 import type { HostRefusal } from "../../../src/contexts/host-registration/domain/native-refusal.js";
@@ -35,8 +34,6 @@ export const RECLAIM = `Marketplace '${HOST}' was registered to a directory that
 
 /** What a sync reports when every tool ran and nothing went wrong, but for the tools named. */
 export const CLEAN_RUN = {
-  registered: expect.any(Array),
-  enabled: expect.any(Map),
   binaryMissing: [],
   warnings: [],
   errors: [],

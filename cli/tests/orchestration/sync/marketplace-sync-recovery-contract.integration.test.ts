@@ -49,8 +49,8 @@ describe("marketplace sync recovery preserves public ownership and failure outco
       expect(activator.enabledPlugins).toEqual([REF]);
       expect(result).toEqual({
         activated: [tool],
-        registered: expect.any(Array),
-        enabled: expect.any(Map),
+        registered: [tool],
+        enabled: new Map([[tool, ["review"]]]),
         binaryMissing: [],
         warnings: [RECLAIM],
         errors: [],
@@ -253,7 +253,12 @@ describe("marketplace sync recovery preserves public ownership and failure outco
     expect(result.errors).toEqual([]);
     const saveCount = repo.saveCount;
     const second = await useCase.execute({ projectRoot: ROOT });
-    expect(second).toEqual({ activated: [tool], ...CLEAN_RUN });
+    expect(second).toEqual({
+      activated: [tool],
+      registered: [tool],
+      enabled: new Map([[tool, ["review"]]]),
+      ...CLEAN_RUN,
+    });
     expect(repo.saveCount).toBe(saveCount);
     expect(activator.addedMarketplaces).toEqual([BUILT]);
     expect(manifest.getToolFiles(tool)[0]?.hash.value).toBe(

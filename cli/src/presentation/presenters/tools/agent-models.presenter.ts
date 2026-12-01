@@ -15,7 +15,7 @@ export interface AgentModelsReport {
   keepSaved?: boolean;
 }
 
-const EVERY_PROJECT = "for every project on this machine";
+export const EVERY_PROJECT = "for every project on this machine";
 
 function reportHostModels(
   { output, catalog, main, agentsOnly }: AgentModelsReport,
