@@ -146,6 +146,8 @@ export function describeDoctorFix(fix: IssueFix): string {
       return `Run \`aidd sync --force\` to ${SYNC_FORCE_EFFECT[fix.effect]}.`;
     case "sync-reregister":
       return "Run `aidd sync` to re-register it.";
+    case "sync-update-plugin":
+      return `Run \`aidd sync${fix.scope === "user" ? " --global" : ""}\` to bring it to the catalogue's version.`;
     case "sync-migrate-source":
       return "Run `aidd sync` to move it to the shared, machine-scope source.";
     case "update-cli":

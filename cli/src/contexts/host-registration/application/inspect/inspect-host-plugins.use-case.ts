@@ -5,7 +5,9 @@ import type {
 } from "../../contract/inspect-host-registration-request.js";
 import type { NativeHostCatalog } from "../../contract/native-registration-spec.js";
 import { answeredRegistry } from "../../domain/reading/host-registration-answers.js";
+import type { HostActions } from "../../ports/host-actions.js";
 import type { HostPluginRegistry } from "../../ports/host-plugin-registry.js";
+import { reachableActivator } from "../reachable-activator.js";
 import { pluginFinding } from "./host-registration-findings.js";
 import type { HostRegistrationFinding } from "./inspect-host-registration-result.js";
 
@@ -14,27 +16,36 @@ import type { HostRegistrationFinding } from "./inspect-host-registration-result
 export class InspectHostPlugins {
   constructor(
     private readonly pluginRegistries: ReadonlyMap<AiToolId, HostPluginRegistry>,
-    private readonly tools: NativeHostCatalog
+    private readonly tools: NativeHostCatalog,
+    private readonly activators: ReadonlyMap<string, HostActions> = new Map()
   ) {}
 
   async execute(command: InspectHostRegistrationRequest): Promise<HostRegistrationFinding[]> {
     const findings: HostRegistrationFinding[] = [];
-    for (const host of command.hosts)
-      findings.push(...(await this.inspectHost(command.projectRoot, host)));
+    for (const host of command.hosts) findings.push(...(await this.inspectHost(command, host)));
     return findings;
   }
 
   private async inspectHost(
-    projectRoot: string,
+    { projectRoot, scope }: InspectHostRegistrationRequest,
     host: InspectedHost
   ): Promise<HostRegistrationFinding[]> {
     const { tool } = host;
-    if (this.tools.aiProfile(tool).nativeActivation() === undefined) return [];
+    const activation = this.tools.aiProfile(tool).nativeActivation();
+    if (activation === undefined) return [];
     if (host.expectedPlugins.length === 0) return [];
     const reading = await this.pluginRegistries.get(tool)?.read(projectRoot);
     const answered = answeredRegistry(tool, reading, true);
     if ("detail" in answered)
       return [{ kind: "registry-unanswerable", tool, detail: answered.detail }];
-    return host.expectedPlugins.flatMap((item) => pluginFinding(tool, item, answered));
+    const behind = reachableActivator(this.activators, activation.hostBinary())?.refsBehindCatalog(
+      scope
+    );
+    return [
+      ...host.expectedPlugins.flatMap((item) => pluginFinding(tool, item, answered)),
+      ...(behind ?? [])
+        .filter((ref) => host.expectedPlugins.some((expected) => expected.ref === ref))
+        .map((ref) => ({ kind: "plugin-outdated" as const, tool, ref, scope })),
+    ];
   }
 }

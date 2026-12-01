@@ -316,6 +316,14 @@ describe("the words of what a person does about a doctor issue", () => {
     ],
     [{ code: "sync-reregister" }, "Run `aidd sync` to re-register it."],
     [
+      { code: "sync-update-plugin", scope: "user" },
+      "Run `aidd sync --global` to bring it to the catalogue's version.",
+    ],
+    [
+      { code: "sync-update-plugin", scope: "project" },
+      "Run `aidd sync` to bring it to the catalogue's version.",
+    ],
+    [
       { code: "sync-migrate-source" },
       "Run `aidd sync` to move it to the shared, machine-scope source.",
     ],

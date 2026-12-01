@@ -444,10 +444,11 @@ describe("CheckRegistration - order", () => {
 });
 
 describe("the hosts handed to the registry inspection", () => {
-  it("carry no marketplaces for a tool with no built marketplace", async () => {
+  async function inspectedBy(globalInstall: boolean) {
     const manifest = Manifest.create();
     manifest.addTool(SYNTHETIC_NATIVE_TOOL, "test", []);
     const inspected: unknown[] = [];
+    const scopes: unknown[] = [];
     const check = new CheckRegistration({
       resolve: resolveRegisteredBuildsOver(
         new InMemoryManifestRepository(manifest),
@@ -467,17 +468,28 @@ describe("the hosts handed to the registry inspection", () => {
         syntheticNativeFamilyCatalog()
       ),
       inspectHost: {
-        execute: async ({ hosts }) => {
+        execute: async ({ hosts, scope }) => {
           inspected.push(...hosts);
+          scopes.push(scope);
           return { findings: [] };
         },
       },
     });
 
-    await check.execute({ projectRoot: PROJECT_ROOT, allowedIds: null, globalInstall: true });
+    await check.execute({ projectRoot: PROJECT_ROOT, allowedIds: null, globalInstall });
+    return { inspected, scopes };
+  }
 
-    expect(inspected).toStrictEqual([
+  it("carry no marketplaces for a tool with no built marketplace", async () => {
+    expect((await inspectedBy(true)).inspected).toStrictEqual([
       { tool: SYNTHETIC_NATIVE_TOOL, expectedPlugins: [], marketplaces: [] },
     ]);
+  });
+
+  it.each([
+    [true, "user"],
+    [false, "project"],
+  ])("are asked at the scope a global install is %s: %s", async (globalInstall, scope) => {
+    expect((await inspectedBy(globalInstall)).scopes).toStrictEqual([scope]);
   });
 });

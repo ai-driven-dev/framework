@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 import { InspectHostPlugins } from "../../../../../src/contexts/host-registration/application/inspect/inspect-host-plugins.use-case.js";
 import type { InspectedHost } from "../../../../../src/contexts/host-registration/contract/inspect-host-registration-request.js";
 import type { HostPluginRegistryReading } from "../../../../../src/contexts/host-registration/domain/reading/plugin-registry-reading.js";
+import type { HostActions } from "../../../../../src/contexts/host-registration/ports/host-actions.js";
 import type { HostPluginRegistry } from "../../../../../src/contexts/host-registration/ports/host-plugin-registry.js";
+import type { Scope } from "../../../../../src/shared/domain/scope.js";
 import type { AiToolId } from "../../../../../src/shared/domain/tool.js";
+import { FakeHostActions } from "../../../../shared/testing/fake-host-actions.fake.js";
 import { registeredTools, TOOL } from "../../../../shared/testing/registered-tools.builder.js";
 import { FakeHostPluginRegistry } from "../../testing/fake-host-plugin-registry.fake.js";
 
@@ -15,13 +18,27 @@ function plugins(tool: AiToolId, reading: HostPluginRegistryReading) {
   return new Map([[tool, new FakeHostPluginRegistry(reading)]]);
 }
 
-function inspector(parts: { pluginRegistries?: ReadonlyMap<AiToolId, HostPluginRegistry> } = {}) {
-  return new InspectHostPlugins(parts.pluginRegistries ?? new Map(), registeredTools());
+function inspector(
+  parts: {
+    pluginRegistries?: ReadonlyMap<AiToolId, HostPluginRegistry>;
+    activators?: ReadonlyMap<string, HostActions>;
+  } = {}
+) {
+  return new InspectHostPlugins(
+    parts.pluginRegistries ?? new Map(),
+    registeredTools(),
+    parts.activators
+  );
 }
 
 async function inspect(subject: InspectHostPlugins, ...hosts: readonly InspectedHost[]) {
   return {
-    findings: await subject.execute({ projectRoot: "/project", userCacheRoot: CACHE_ROOT, hosts }),
+    findings: await subject.execute({
+      projectRoot: "/project",
+      userCacheRoot: CACHE_ROOT,
+      scope: "user",
+      hosts,
+    }),
   };
 }
 
@@ -133,5 +150,85 @@ describe("inspecting the plugins a host's registry carries", () => {
     });
 
     expect(findings).toEqual([]);
+  });
+
+  describe("an installed plugin the host's own list shows behind its catalogue", () => {
+    const VCS = "aidd-vcs@aidd-framework";
+    const enabledRegistry = () =>
+      plugins(TOOL.claude, {
+        location: LOCATION,
+        refs: new Map([
+          [REF, { enabled: true }],
+          [VCS, { enabled: true }],
+        ]),
+      });
+    const hostBehind = (refs: readonly string[], available = true) =>
+      new Map([
+        [
+          "claude",
+          new FakeHostActions({
+            available,
+            behindCatalog: new Map<Scope, readonly string[]>([["user", refs]]),
+          }),
+        ],
+      ]);
+
+    it("is named, at the scope inspected", async () => {
+      const subject = inspector({
+        pluginRegistries: enabledRegistry(),
+        activators: hostBehind([REF]),
+      });
+
+      const { findings } = await inspect(
+        subject,
+        claudeExpecting({ plugin: "aidd-vcs", ref: VCS }, { plugin: "aidd-dev", ref: REF })
+      );
+
+      expect(findings).toEqual([
+        { kind: "plugin-outdated", tool: TOOL.claude, ref: REF, scope: "user" },
+      ]);
+    });
+
+    it("is not named at another scope", async () => {
+      const subject = inspector({
+        pluginRegistries: enabledRegistry(),
+        activators: hostBehind([]),
+      });
+
+      const { findings } = await inspect(
+        subject,
+        claudeExpecting({ plugin: "aidd-dev", ref: REF })
+      );
+
+      expect(findings).toEqual([]);
+    });
+
+    it("is not named when it is no plugin aidd expects", async () => {
+      const subject = inspector({
+        pluginRegistries: enabledRegistry(),
+        activators: hostBehind(["hand@other"]),
+      });
+
+      const { findings } = await inspect(
+        subject,
+        claudeExpecting({ plugin: "aidd-dev", ref: REF })
+      );
+
+      expect(findings).toEqual([]);
+    });
+
+    it("is not asked of a host whose binary is not on the path", async () => {
+      const subject = inspector({
+        pluginRegistries: enabledRegistry(),
+        activators: hostBehind([REF], false),
+      });
+
+      const { findings } = await inspect(
+        subject,
+        claudeExpecting({ plugin: "aidd-dev", ref: REF })
+      );
+
+      expect(findings).toEqual([]);
+    });
   });
 });
