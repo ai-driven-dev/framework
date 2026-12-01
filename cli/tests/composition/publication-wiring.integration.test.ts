@@ -17,8 +17,10 @@ import { git, initRepository, sandboxGitEnv } from "../shared/testing/git-sandbo
 describe("the publication a run of the release is wired with", () => {
   const cleanups: (() => Promise<void>)[] = [];
 
-  /** The wired adapter runs git under the process environment: the machine's own git
-   * configuration is out of reach of every test below, which point `HOME` at an empty directory. */
+  /** The wired adapter runs git under the process environment: the user's own git
+   * configuration is out of reach of every test below, which point `HOME` at an empty directory.
+   * The stripped environment also drops `GIT_CONFIG_NOSYSTEM`, so the system git configuration is
+   * read here, by decision. */
   beforeEach(async () => {
     const home = await mkdtemp(join(tmpdir(), "aidd-wiring-home-"));
     cleanups.push(() => rm(home, { recursive: true, force: true }));

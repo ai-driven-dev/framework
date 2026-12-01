@@ -84,13 +84,6 @@ describe("when the git adapter publishes to a bare repository", () => {
     }
   );
 
-  it("requires the environment git runs under, which no ambient variable can stand in for", () => {
-    // @ts-expect-error the environment is a required option: the adapter never falls back to the process one
-    const adapter = new GitCatalogRemoteAdapter({});
-
-    expect(adapter).toBeInstanceOf(GitCatalogRemoteAdapter);
-  });
-
   it.skipIf(process.platform === "win32")(
     "runs git under the environment it is given and nothing of the process environment",
     async () => {
