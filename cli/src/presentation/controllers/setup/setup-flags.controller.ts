@@ -2,6 +2,7 @@ import { resolve } from "node:path";
 import { type Command, Option } from "commander";
 import {
   type FrameworkSource,
+  isComponentReleaseTag,
   localFrameworkSource,
   remoteFrameworkSource,
 } from "../../../contexts/distribution/contract/framework-source.js";
@@ -43,7 +44,14 @@ export function parseSourceFlag(
     }
     return localFrameworkSource(resolve(cmdOptions.path));
   }
-  return remoteFrameworkSource(undefined, cmdOptions.release);
+  const { release } = cmdOptions;
+  if (release !== undefined && isComponentReleaseTag(release)) {
+    output.error(
+      `--release '${release}' is a component tag, not a framework release: pass a root release tag such as v1.2.3.`
+    );
+    output.exit(1);
+  }
+  return remoteFrameworkSource(undefined, release);
 }
 
 export function expandAllKeyword(raw: string | undefined, all: readonly string[]): string[] {

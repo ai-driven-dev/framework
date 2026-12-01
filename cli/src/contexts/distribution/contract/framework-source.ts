@@ -16,6 +16,15 @@ export function remoteFrameworkSource(repo?: string, ref?: string): PluginSource
   return { kind: "github", repo: repo ?? DEFAULT_FRAMEWORK_REPO, ref };
 }
 
+/** A release-please per-component tag (`cli-v5.9.0`, `aidd-dev-v2.10.0`): a lowercase name, then `-v` and a full version. */
+const COMPONENT_RELEASE_TAG_REGEX = /^[a-z][a-z0-9-]*-v\d+\.\d+\.\d+/;
+
+/** Whether `ref` is a component tag: the repository has them, but none is a framework release,
+ * whose tags `rootReleaseTags` keeps. */
+export function isComponentReleaseTag(ref: string): boolean {
+  return COMPONENT_RELEASE_TAG_REGEX.test(ref);
+}
+
 /** A directory source. */
 export function localFrameworkSource(path: string): PluginSourceLocal {
   return { kind: "local", path };
