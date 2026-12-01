@@ -1,6 +1,9 @@
 import { join } from "node:path";
 import { AIDD_DIR } from "../../../shared/domain/layout/aidd-layout.js";
-import { SOURCE_MARKETPLACE_RELATIVE } from "../../../shared/domain/plugin/canon-paths.js";
+import {
+  PLUGIN_ROOT_MARKETPLACE_RELATIVE,
+  SOURCE_MARKETPLACE_RELATIVE,
+} from "../../../shared/domain/plugin/canon-paths.js";
 
 /** Where the catalog sits inside a fetched marketplace. */
 export const MARKETPLACE_CATALOG_RELATIVE = SOURCE_MARKETPLACE_RELATIVE;
@@ -9,7 +12,7 @@ export const MARKETPLACE_CATALOG_RELATIVE = SOURCE_MARKETPLACE_RELATIVE;
  * is the catalog. `plugin-root` entries name a bare subdirectory under `metadata.pluginRoot`;
  * `typed-source` entries carry a typed source each. */
 export const CATALOG_LOCATIONS = [
-  { format: "plugin-root", relative: ".plugin/marketplace.json" },
+  { format: "plugin-root", relative: PLUGIN_ROOT_MARKETPLACE_RELATIVE },
   { format: "typed-source", relative: MARKETPLACE_CATALOG_RELATIVE },
 ] as const;
 

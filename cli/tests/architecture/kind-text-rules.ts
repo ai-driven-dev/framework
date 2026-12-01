@@ -64,11 +64,7 @@ export function repositoryViolations(files: Readonly<Record<string, string>>): V
 
 // A host's plugin manifest path has one spelling outside the host's own profile: the canon's.
 
-const SOURCE_SPELLINGS = [
-  "src/shared/domain/plugin/canon-paths.ts",
-  // The locations the loader walks to find a framework's catalog, Copilot's among them.
-  "src/contexts/distribution/domain/marketplace-cache-paths.model.ts",
-];
+const SOURCE_SPELLING = "src/shared/domain/plugin/canon-paths.ts";
 const HOST_PROFILES = ["src/composition/tool-profiles/", "src/contexts/tools/domain/behaviours/"];
 const MANIFEST_PATH = /^\S*plugin\.json$/;
 const HOST_FILE = /^(.+)\/(?:plugin|marketplace)\.json$/;
@@ -96,7 +92,7 @@ export function manifestSpellingViolations(files: Readonly<Record<string, string
     Object.entries(files).filter(
       ([path, text]) =>
         path.startsWith("src/") &&
-        !SOURCE_SPELLINGS.includes(path) &&
+        path !== SOURCE_SPELLING &&
         !HOST_PROFILES.some((owner) => path.startsWith(owner)) &&
         (text.includes("plugin.json") || dirs.some((dir) => text.includes(dir)))
     )

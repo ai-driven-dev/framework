@@ -20,7 +20,7 @@ describe("a host's plugin manifest path is spelled once, by the canon or by its 
   /** A profile that declares the host paths the rule derives its list from. */
   const PROFILE = {
     "src/composition/tool-profiles/p.ts":
-      'export const P = [".cursor-plugin/plugin.json", ".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json", ".newhost-plugin/plugin.json"];',
+      'export const P = [".cursor-plugin/plugin.json", ".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json", ".newhost-plugin/plugin.json", ".plugin/marketplace.json"];',
   };
   const found = (path: string, text: string) =>
     entries(manifestSpellingViolations({ ...PROFILE, [path]: text }));
@@ -48,6 +48,17 @@ describe("a host's plugin manifest path is spelled once, by the canon or by its 
     ]);
   });
 
+  it("sees a host path written into the loader's catalog locations", () => {
+    expect(
+      found(
+        "src/contexts/distribution/domain/marketplace-cache-paths.model.ts",
+        'const C = ".plugin/marketplace.json";'
+      )
+    ).toEqual([
+      'src/contexts/distribution/domain/marketplace-cache-paths.model.ts :: ".plugin/marketplace.json"',
+    ]);
+  });
+
   it("sees a host the profiles declare tomorrow with no edit to the rule", () => {
     expect(found("src/contexts/translate/x.ts", 'join(root, ".newhost-plugin")')).toEqual([
       'src/contexts/translate/x.ts :: ".newhost-plugin"',
@@ -61,9 +72,6 @@ describe("a host's plugin manifest path is spelled once, by the canon or by its 
   it("leaves the canonical spelling, a profile, a comment and a test alone", () => {
     const text = 'const P = ".claude-plugin/plugin.json";';
     expect(found("src/shared/domain/plugin/canon-paths.ts", text)).toEqual([]);
-    expect(
-      found("src/contexts/distribution/domain/marketplace-cache-paths.model.ts", text)
-    ).toEqual([]);
     expect(found("src/composition/tool-profiles/claude.ts", text)).toEqual([]);
     expect(
       found("src/contexts/translate/x.ts", "// the plugin.json of a host\nconst a = 1;")
