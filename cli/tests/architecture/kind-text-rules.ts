@@ -64,26 +64,46 @@ export function repositoryViolations(files: Readonly<Record<string, string>>): V
 
 // A host's plugin manifest path has one spelling outside the host's own profile: the canon's.
 
-const SOURCE_SPELLING = "src/shared/domain/plugin/canon-paths.ts";
+const SOURCE_SPELLINGS = [
+  "src/shared/domain/plugin/canon-paths.ts",
+  // The locations the loader walks to find a framework's catalog, Copilot's among them.
+  "src/contexts/distribution/domain/marketplace-cache-paths.model.ts",
+];
 const HOST_PROFILES = ["src/composition/tool-profiles/", "src/contexts/tools/domain/behaviours/"];
-const HOST_PLUGIN_DIR = /\.(claude|cursor|codex)-plugin\b/;
 const MANIFEST_PATH = /^\S*plugin\.json$/;
+const HOST_FILE = /^(.+)\/(?:plugin|marketplace)\.json$/;
+
+/** The directories the profiles keep a plugin manifest or a catalog in, read from their own
+ * literals: a new host needs no edit here. */
+function hostPluginDirs(files: Readonly<Record<string, string>>): string[] {
+  const owners = Object.fromEntries(
+    Object.entries(files).filter(([path]) => HOST_PROFILES.some((owner) => path.startsWith(owner)))
+  );
+  const dirs = readEach(owners, (_path, root) =>
+    literalsOf(root).flatMap((text) => HOST_FILE.exec(text)?.[1] ?? [])
+  );
+  return [...new Set(dirs)];
+}
 
 /** A string spelling a host's plugin directory or manifest path, outside the canonical source and
  * the profiles that own a host's spelling: a second one is a copy that drifts from the profiles. */
 export function manifestSpellingViolations(files: Readonly<Record<string, string>>): Violation[] {
+  const dirs = hostPluginDirs(files);
+  const hostDir = new RegExp(
+    `(?:^|/)(?:${dirs.map((dir) => dir.replaceAll(".", "\\.")).join("|")})(?:/|$)`
+  );
   const outsideTheOwners = Object.fromEntries(
     Object.entries(files).filter(
       ([path, text]) =>
         path.startsWith("src/") &&
-        path !== SOURCE_SPELLING &&
+        !SOURCE_SPELLINGS.includes(path) &&
         !HOST_PROFILES.some((owner) => path.startsWith(owner)) &&
-        (text.includes("plugin.json") || HOST_PLUGIN_DIR.test(text))
+        (text.includes("plugin.json") || dirs.some((dir) => text.includes(dir)))
     )
   );
   return readEach(outsideTheOwners, (path, root) =>
     literalsOf(root)
-      .filter((text) => MANIFEST_PATH.test(text) || HOST_PLUGIN_DIR.test(text))
+      .filter((text) => MANIFEST_PATH.test(text) || (dirs.length > 0 && hostDir.test(text)))
       .map((text) =>
         violation(
           "manifestSpelling",
