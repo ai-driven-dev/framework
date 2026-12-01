@@ -190,10 +190,10 @@ describe("ClaudeCliAdapter - bringing an installed plugin to its catalogue's ver
     );
   });
 
-  it("updates at project scope, claude's local one, when no scope is asked", () => {
+  it("updates at project scope as claude's local one", () => {
     mockSpawnSync.mockReturnValue(makeResult({}));
 
-    adapter().updatePlugin("p@mk");
+    adapter().updatePlugin("p@mk", "project");
 
     expect(mockSpawnSync).toHaveBeenCalledWith(
       "claude",

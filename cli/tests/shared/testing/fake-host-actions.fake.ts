@@ -154,7 +154,7 @@ export class FakeHostActions implements HostActions {
     return undefined;
   }
 
-  updatePlugin(pluginRef: string, scope: Scope = "project"): HostRefusal {
+  updatePlugin(pluginRef: string, scope: Scope): HostRefusal {
     if (this.failOnUpdate.has(pluginRef)) return { detail: `plugin update '${pluginRef}' failed` };
     this.updatedPlugins.push(pluginRef);
     this.updatedPluginScopes.push(scope);

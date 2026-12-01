@@ -30,7 +30,8 @@ describe("inspecting a host's registries together", () => {
         new Map([
           [TOOL.claude, new FakeHostPluginRegistry({ location: LOCATION, refs: new Map() })],
         ]),
-        tools
+        tools,
+        new Map()
       ),
       new InspectHostMarketplaceSources(
         catalogIdentityReader(fs),

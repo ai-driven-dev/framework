@@ -34,8 +34,8 @@ export interface HostActions {
    */
   enablePlugin(pluginRef: string, scope?: Scope): HostRefusal;
   /** Brings an installed ref to the version its catalogue offers now, at `scope` where the host has
-   * scopes (`"project"` by default, as {@link enablePlugin}). */
-  updatePlugin(pluginRef: string, scope?: Scope): HostRefusal;
+   * scopes. */
+  updatePlugin(pluginRef: string, scope: Scope): HostRefusal;
   /** The enabled refs installed at `scope` whose copy the host's own list shows differing from the
    * catalogue's version; `undefined` when the list cannot be read. A host whose list carries no
    * catalogue version names none. */

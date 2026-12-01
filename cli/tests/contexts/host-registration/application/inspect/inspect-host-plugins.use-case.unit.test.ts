@@ -27,7 +27,7 @@ function inspector(
   return new InspectHostPlugins(
     parts.pluginRegistries ?? new Map(),
     registeredTools(),
-    parts.activators
+    parts.activators ?? new Map()
   );
 }
 

@@ -132,7 +132,7 @@ export class HostCliAdapter implements HostActions {
     return this.runPluginVerb(this.shape.enableVerb, pluginRef, scope);
   }
 
-  updatePlugin(pluginRef: string, scope: Scope = "project"): HostRefusal {
+  updatePlugin(pluginRef: string, scope: Scope): HostRefusal {
     const verb = this.shape.updateVerb;
     if (verb === undefined)
       throw new Error(`${this.binary} does not support targeted native plugin update.`);

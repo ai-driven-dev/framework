@@ -17,7 +17,7 @@ export class InspectHostPlugins {
   constructor(
     private readonly pluginRegistries: ReadonlyMap<AiToolId, HostPluginRegistry>,
     private readonly tools: NativeHostCatalog,
-    private readonly activators: ReadonlyMap<string, HostActions> = new Map()
+    private readonly activators: ReadonlyMap<string, HostActions>
   ) {}
 
   async execute(command: InspectHostRegistrationRequest): Promise<HostRegistrationFinding[]> {
