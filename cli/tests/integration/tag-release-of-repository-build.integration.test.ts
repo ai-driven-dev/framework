@@ -25,7 +25,10 @@ describe("when the build of this repository is tagged as a release", () => {
 
   beforeAll(async () => {
     seeded = new InMemoryFileAdapter();
-    await seedFromDirectory(seeded, REPOSITORY_ROOT, { useAbsolutePaths: true });
+    // Only what a build reads: seeding the whole checkout reads its dependency folders too.
+    for (const dir of [".claude-plugin", "plugins"]) {
+      await seedFromDirectory(seeded, join(REPOSITORY_ROOT, dir), { useAbsolutePaths: true });
+    }
   });
 
   async function builtFor(target: string) {
