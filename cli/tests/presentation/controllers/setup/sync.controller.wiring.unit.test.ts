@@ -31,7 +31,7 @@ const containerOf = vi.fn(async () => ({
     runSync: new RunSync({ execute: restoreAll }, { execute: restoreOne }, { execute: activation }),
     runUserScopeSync: new RunUserScopeSync(
       {
-        stamp: { execute: ({ whileHeld }) => whileHeld(false) },
+        stamp: { execute: async () => undefined },
         machine: new ReadMachineInstallation(userManifestRepo),
         userPlugins: { execute: userPluginUpdate },
         syncSettings: { execute: activation },

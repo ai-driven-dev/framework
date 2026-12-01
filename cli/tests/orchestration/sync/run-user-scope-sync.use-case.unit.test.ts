@@ -38,10 +38,9 @@ function aRun(failed = false) {
   const useCase = new RunUserScopeSync(
     {
       stamp: {
-        execute: ({ toolIds, whileHeld }) => {
+        execute: async ({ toolIds }) => {
           calls.push("stamp");
           stamped.push(toolIds);
-          return whileHeld(false);
         },
       },
       machine: new ReadMachineInstallation(manifestRepositoryLoading(async () => machine)),
@@ -101,18 +100,18 @@ describe("syncing the user scope", () => {
     await run.useCase.execute(GIVEN, run.report);
 
     expect(run.calls).toEqual([
-      "stamp",
       "refresh",
       "syncSettings",
       "report activated",
       "report synced",
+      "stamp",
     ]);
     expect(run.refreshes).toEqual([
       { toolIds: [SYNTHETIC_NATIVE_TOOL], projectRoot: "/p", scope: "user", rebuild: true },
     ]);
   });
 
-  it("stamps the running version on the machine's tools before refreshing them", async () => {
+  it("stamps the running version on the machine's tools once the sync succeeded", async () => {
     const run = aRun();
 
     await run.useCase.execute(GIVEN, run.report);
@@ -135,5 +134,6 @@ describe("syncing the user scope", () => {
       new SyncFailedError([{ scope: SYNTHETIC_NATIVE_TOOL, error: "x" }])
     );
     expect(run.calls.at(-1)).toBe("report activated");
+    expect(run.stamped).toEqual([]);
   });
 });
