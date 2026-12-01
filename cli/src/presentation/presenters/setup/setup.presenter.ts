@@ -1,5 +1,5 @@
 import type { Output } from "../../terminal/output.model.js";
-import { EVERY_PROJECT } from "../tools/agent-models.presenter.js";
+import { EVERY_PROJECT } from "../wording.js";
 
 interface ToolInstallOutcome {
   readonly toolId: string;
