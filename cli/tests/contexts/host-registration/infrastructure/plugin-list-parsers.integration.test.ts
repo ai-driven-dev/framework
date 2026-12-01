@@ -27,7 +27,14 @@ function allListed(tool: AiToolId, id: string) {
 describe("the plugin list each host printed, read with the layout its profile declares", () => {
   it("names each plugin by its ref, with claude's scope", () => {
     expect(listed(TOOL.claude, "plugin-list-after-refusal")).toEqual([
-      { ref: "p@mk-one", enabled: true, scope: "local", version: "1.0.0", catalogVersion: "1.0.0" },
+      {
+        ref: "p@mk-one",
+        enabled: true,
+        scope: "local",
+        version: "1.0.0",
+        catalogVersion: "1.0.0",
+        projectPath: "<proj>",
+      },
     ]);
     expect(listed(TOOL.codex, "plugin-list")).toEqual([
       { ref: "p@cx-one", enabled: true, version: "1.0.0" },
@@ -47,27 +54,24 @@ describe("the plugin list each host printed, read with the layout its profile de
     ).toStrictEqual([{ ref: "p@m", enabled: true, scope: "user" }]);
   });
 
-  it("names a plugin differing from its catalogue of a host with no scopes, whatever scope was asked", () => {
-    expect(
-      refsDifferingFromCatalog(
-        [{ ref: "p@m", enabled: true, version: "1.0.0", catalogVersion: "1.1.0" }],
-        []
-      )
-    ).toEqual(["p@m"]);
+  it("names a plugin differing from its catalogue of a host with no scopes, whatever scope was asked", async () => {
+    const listed = [{ ref: "p@m", enabled: true, version: "1.0.0", catalogVersion: "1.1.0" }];
+
+    expect(await refsDifferingFromCatalog(listed, [], "/p")).toEqual(["p@m"]);
   });
 
-  it("names the refs the host listed differing from their catalogue in the recorded claude list", () => {
+  it("names the refs the host listed differing from their catalogue in the recorded claude list", async () => {
+    const local = ["--scope", "local"];
+    const ahead = allListed(TOOL.claude, "plugin-list-catalogue-ahead");
+
+    expect(await refsDifferingFromCatalog(ahead, local, "<proj>")).toEqual(["p@mk-one"]);
+    expect(await refsDifferingFromCatalog(ahead, local, "/another/project")).toEqual([]);
     expect(
-      refsDifferingFromCatalog(allListed(TOOL.claude, "plugin-list-catalogue-ahead"), [
-        "--scope",
-        "local",
-      ])
-    ).toEqual(["p@mk-one"]);
-    expect(
-      refsDifferingFromCatalog(allListed(TOOL.claude, "plugin-list-after-update"), [
-        "--scope",
-        "local",
-      ])
+      await refsDifferingFromCatalog(
+        allListed(TOOL.claude, "plugin-list-after-update"),
+        local,
+        "<proj>"
+      )
     ).toEqual([]);
   });
 

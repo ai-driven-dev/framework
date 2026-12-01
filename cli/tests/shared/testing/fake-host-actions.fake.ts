@@ -16,6 +16,8 @@ export class FakeHostActions implements HostActions {
   readonly uninstalledPlugins: string[] = [];
   readonly updatedPlugins: string[] = [];
   readonly updatedPluginScopes: Scope[] = [];
+  /** The project each differing-from-catalogue question was asked for. */
+  readonly askedProjectRoots: string[] = [];
   /** The scope each call actually carried, in call order, never guessed from the ref. */
   readonly enabledPluginScopes: Scope[] = [];
   readonly uninstalledPluginScopes: Scope[] = [];
@@ -79,7 +81,11 @@ export class FakeHostActions implements HostActions {
     this.differingFromCatalog = differingFromCatalog;
   }
 
-  refsDifferingFromCatalog(scope: Scope): readonly string[] | undefined {
+  async refsDifferingFromCatalog(
+    scope: Scope,
+    projectRoot: string
+  ): Promise<readonly string[] | undefined> {
+    this.askedProjectRoots.push(projectRoot);
     if (this.differingFromCatalog === "unlistable") return undefined;
     return this.differingFromCatalog.get(scope) ?? [];
   }

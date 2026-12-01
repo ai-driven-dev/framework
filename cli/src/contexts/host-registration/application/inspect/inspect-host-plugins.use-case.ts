@@ -38,13 +38,13 @@ export class InspectHostPlugins {
     const answered = answeredRegistry(tool, reading, true);
     if ("detail" in answered)
       return [{ kind: "registry-unanswerable", tool, detail: answered.detail }];
-    const behind = reachableActivator(
+    const differing = await reachableActivator(
       this.activators,
       activation.hostBinary()
-    )?.refsDifferingFromCatalog(scope);
+    )?.refsDifferingFromCatalog(scope, projectRoot);
     return [
       ...host.expectedPlugins.flatMap((item) => pluginFinding(tool, item, answered)),
-      ...(behind ?? [])
+      ...(differing ?? [])
         .filter((ref) => host.expectedPlugins.some((expected) => expected.ref === ref))
         .map((ref) => ({ kind: "plugin-differs" as const, tool, ref })),
     ];

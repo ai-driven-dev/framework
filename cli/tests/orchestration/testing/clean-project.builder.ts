@@ -267,7 +267,7 @@ export class CrashingUninstallActivator implements HostActions {
   refsInstalledFrom(): readonly string[] {
     return [];
   }
-  refsDifferingFromCatalog(): readonly string[] {
+  async refsDifferingFromCatalog(): Promise<readonly string[]> {
     return [];
   }
   enablePlugin(): HostRefusal {
@@ -303,7 +303,7 @@ export class OrderRecordingActivator implements HostActions {
   refsInstalledFrom(): readonly string[] {
     return [];
   }
-  refsDifferingFromCatalog(): readonly string[] {
+  async refsDifferingFromCatalog(): Promise<readonly string[]> {
     return [];
   }
   enablePlugin(): HostRefusal {
@@ -341,7 +341,7 @@ export class AssertingActivator implements HostActions {
   refsInstalledFrom(): readonly string[] {
     return [];
   }
-  refsDifferingFromCatalog(): readonly string[] {
+  async refsDifferingFromCatalog(): Promise<readonly string[]> {
     return [];
   }
   enablePlugin(): HostRefusal {

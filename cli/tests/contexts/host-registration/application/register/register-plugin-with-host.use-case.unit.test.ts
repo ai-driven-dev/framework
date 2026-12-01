@@ -316,6 +316,7 @@ describe("register plugin with host", () => {
         expect(await run()).toMatchObject({ outcome: { pluginRefs: [REF] } });
         expect(activator.updatedPlugins).toEqual([REF]);
         expect(activator.updatedPluginScopes).toEqual(["user"]);
+        expect(activator.askedProjectRoots).toEqual(["/p"]);
       });
 
       it("is left alone when the host lists it at another scope", async () => {

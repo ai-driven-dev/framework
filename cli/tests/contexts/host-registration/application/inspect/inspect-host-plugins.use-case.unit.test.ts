@@ -162,16 +162,13 @@ describe("inspecting the plugins a host's registry carries", () => {
           [VCS, { enabled: true }],
         ]),
       });
+    const hostActions = (refs: readonly string[], available = true) =>
+      new FakeHostActions({
+        available,
+        differingFromCatalog: new Map<Scope, readonly string[]>([["user", refs]]),
+      });
     const hostBehind = (refs: readonly string[], available = true) =>
-      new Map([
-        [
-          "claude",
-          new FakeHostActions({
-            available,
-            differingFromCatalog: new Map<Scope, readonly string[]>([["user", refs]]),
-          }),
-        ],
-      ]);
+      new Map([["claude", hostActions(refs, available)]]);
 
     it("is named, at the scope inspected", async () => {
       const subject = inspector({
@@ -185,6 +182,18 @@ describe("inspecting the plugins a host's registry carries", () => {
       );
 
       expect(findings).toEqual([{ kind: "plugin-differs", tool: TOOL.claude, ref: REF }]);
+    });
+
+    it("is asked for the project inspected", async () => {
+      const actions = hostActions([REF]);
+      const subject = inspector({
+        pluginRegistries: enabledRegistry(),
+        activators: new Map([["claude", actions]]),
+      });
+
+      await inspect(subject, claudeExpecting({ plugin: "aidd-dev", ref: REF }));
+
+      expect(actions.askedProjectRoots).toEqual(["/project"]);
     });
 
     it("is not named at another scope", async () => {

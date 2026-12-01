@@ -66,8 +66,8 @@ export class HostCliAdapter implements HostActions {
   }
 
   removeMarketplace(name: string, scope: Scope, options?: { force?: boolean }): HostRefusal {
-    const force = options?.force === true ? this.forceRemoveArgs() : [];
-    const userArgs = scope === "user" ? this.userRemoveArgs() : undefined;
+    const force = options?.force === true ? (this.shape.forceRemoveArgs ?? []) : [];
+    const userArgs = scope === "user" ? this.shape.userRemoveArgs : undefined;
     // Removing from every scope also uninstalls what a project installed from this marketplace,
     // with its saved options: only a marketplace no project uses goes that far.
     const everywhere = userArgs !== undefined && !this.usedAtAnotherScope(name);
@@ -96,8 +96,11 @@ export class HostCliAdapter implements HostActions {
     return enabledRefsOn(this.listedPlugins(), name);
   }
 
-  refsDifferingFromCatalog(scope: Scope): readonly string[] | undefined {
-    return refsDifferingFromCatalog(this.listedPlugins(), this.scopeArgsFor(scope));
+  refsDifferingFromCatalog(
+    scope: Scope,
+    projectRoot: string
+  ): Promise<readonly string[] | undefined> {
+    return refsDifferingFromCatalog(this.listedPlugins(), this.scopeArgsFor(scope), projectRoot);
   }
 
   /** Every plugin the host lists from the home directory; `undefined` when it cannot be read. */
@@ -160,14 +163,6 @@ export class HostCliAdapter implements HostActions {
 
   private scopeArgsFor(scope: Scope): readonly string[] {
     return this.shape.scopeArgs?.[scope] ?? [];
-  }
-
-  private forceRemoveArgs(): readonly string[] {
-    return this.shape.forceRemoveArgs ?? [];
-  }
-
-  private userRemoveArgs(): readonly string[] | undefined {
-    return this.shape.userRemoveArgs;
   }
 
   /** Runs a command purely for its exit code; never throws. */

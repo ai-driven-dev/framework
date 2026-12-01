@@ -3,12 +3,15 @@ import { join } from "node:path";
 import { asPlainObject } from "../../../shared/domain/reading/plain-object.js";
 import type { PluginListLayout } from "../contract/native-registration-spec.js";
 import { isRefOnHost, refOnHostName } from "../domain/record/host-ref.js";
+import { resolvedPath } from "./plugin-registry/plugin-entries-by-scope-reader.js";
 
 /** One plugin a host's list names; `scope` only where the host has scopes. */
 export interface ListedPlugin {
   readonly ref: string;
   readonly enabled: boolean;
   readonly scope?: string;
+  /** The project a project-scope row was installed in, where the host says. */
+  readonly projectPath?: string;
   /** What the host installed, and the version its catalogue offers now: only where the list says both. */
   readonly version?: string;
   readonly catalogVersion?: string;
@@ -38,6 +41,7 @@ const parseIdScopeRows: PluginListParser = (output) =>
     ref: textOf(row.id),
     enabled: row.enabled === true,
     scope: textOf(row.scope),
+    ...(typeof row.projectPath === "string" ? { projectPath: row.projectPath } : {}),
     ...(typeof row.version === "string" ? { version: row.version } : {}),
     ...(typeof row.folderVersion === "string" ? { catalogVersion: row.folderVersion } : {}),
   }));
@@ -95,14 +99,32 @@ export const usesMarketplaceBeyondUser = (
   name: string
 ): boolean => plugins.some((p) => isRefOnHost(p.ref, name) && p.scope !== "user");
 
+/** The rows that count for the project at `projectRoot`: a row naming the project it was installed
+ * in is that project's alone, resolved as the plugin registry's reader resolves it. */
+async function rowsOfProject(
+  plugins: readonly ListedPlugin[],
+  projectRoot: string
+): Promise<ListedPlugin[]> {
+  const here = await resolvedPath(projectRoot);
+  const own = await Promise.all(
+    plugins.map(
+      async ({ projectPath }) =>
+        projectPath === undefined || (await resolvedPath(projectPath)) === here
+    )
+  );
+  return plugins.filter((_, index) => own[index]);
+}
+
 /** The enabled refs whose installed copy differs from the version their catalogue offers, among
  * those at a scope `scopeArgs` names; a host with no scopes lists none, so every row counts. */
-export function refsDifferingFromCatalog(
+export async function refsDifferingFromCatalog(
   plugins: readonly ListedPlugin[] | undefined,
-  scopeArgs: readonly string[]
-): string[] | undefined {
-  return plugins
-    ?.filter(
+  scopeArgs: readonly string[],
+  projectRoot: string
+): Promise<string[] | undefined> {
+  if (plugins === undefined) return undefined;
+  return (await rowsOfProject(plugins, projectRoot))
+    .filter(
       (plugin) =>
         plugin.enabled &&
         plugin.catalogVersion !== undefined &&
