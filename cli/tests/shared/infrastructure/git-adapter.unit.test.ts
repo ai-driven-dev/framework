@@ -29,12 +29,22 @@ const TRANSPORT = [
   "GIT_SSH",
   "GIT_SSH_COMMAND",
   "GIT_SSH_VARIANT",
-  "GIT_ASKPASS",
   "GIT_PROXY_COMMAND",
   "GIT_HTTP_PROXY_AUTHMETHOD",
   "GIT_SSL_CAINFO",
   "GIT_SSL_CAPATH",
 ];
+
+/** The configuration an environment hands git, key by key. */
+function configuredBy(env: NodeJS.ProcessEnv): Record<string, string | undefined> {
+  const count = Number(env.GIT_CONFIG_COUNT ?? 0);
+  return Object.fromEntries(
+    Array.from({ length: count }, (_, i) => [
+      env[`GIT_CONFIG_KEY_${i}`],
+      env[`GIT_CONFIG_VALUE_${i}`],
+    ])
+  );
+}
 
 const named = (names: readonly string[]) =>
   Object.fromEntries(names.map((n) => [n, `ambient-${n}`]));
@@ -54,17 +64,46 @@ describe("the environment git runs under", () => {
     expect(env).toMatchObject({ ...AMBIENT, ...named(TRANSPORT) });
   });
 
-  it("never prompts for a credential, whatever the process or the caller says", () => {
-    expect(gitEnvironment({ ...AMBIENT, GIT_TERMINAL_PROMPT: "1" }).GIT_TERMINAL_PROMPT).toBe("0");
-    expect(gitEnvironment(AMBIENT, { env: { GIT_TERMINAL_PROMPT: "1" } }).GIT_TERMINAL_PROMPT).toBe(
-      "0"
-    );
+  it("suppresses every prompt, whatever the process or the caller says", () => {
+    const ambient = {
+      ...AMBIENT,
+      GIT_TERMINAL_PROMPT: "1",
+      GIT_ASKPASS: "/usr/bin/dialog",
+      GCM_INTERACTIVE: "always",
+      SSH_ASKPASS_REQUIRE: "force",
+    };
+    const adding = { env: { GIT_TERMINAL_PROMPT: "1", GCM_INTERACTIVE: "always" } };
+
+    for (const env of [gitEnvironment(ambient), gitEnvironment(ambient, adding)]) {
+      expect(env).toMatchObject({
+        GIT_TERMINAL_PROMPT: "0",
+        GCM_INTERACTIVE: "never",
+        SSH_ASKPASS_REQUIRE: "never",
+      });
+      expect(env.GIT_ASKPASS).toBeUndefined();
+      expect(configuredBy(env)).toMatchObject({ "core.askPass": "" });
+    }
+  });
+
+  it("keeps the agent of ssh, which asks nobody", () => {
+    expect(gitEnvironment(AMBIENT).SSH_AUTH_SOCK).toBe("/run/agent.sock");
+  });
+
+  it("matches a variable by its name whatever its case, as Windows does", () => {
+    const env = gitEnvironment({ git_dir: "/elsewhere", Git_Ssh_Command: "ssh -i key" }, {});
+
+    expect(env.git_dir).toBeUndefined();
+    expect(env.Git_Ssh_Command).toBe("ssh -i key");
   });
 
   it("reads no configuration of the machine unless asked to", () => {
     expect(gitEnvironment(AMBIENT)).toMatchObject({
       GIT_CONFIG_GLOBAL: "/dev/null",
       GIT_CONFIG_NOSYSTEM: "1",
+      GIT_ATTR_NOSYSTEM: "1",
+    });
+    expect(configuredBy(gitEnvironment(AMBIENT))).toMatchObject({
+      "core.attributesFile": "/dev/null",
     });
     const asked = gitEnvironment(
       { ...AMBIENT, GIT_CONFIG_GLOBAL: "/elsewhere" },
@@ -72,6 +111,8 @@ describe("the environment git runs under", () => {
     );
     expect(asked.GIT_CONFIG_GLOBAL).toBeUndefined();
     expect(asked.GIT_CONFIG_NOSYSTEM).toBeUndefined();
+    expect(asked.GIT_ATTR_NOSYSTEM).toBeUndefined();
+    expect(configuredBy(asked)["core.attributesFile"]).toBeUndefined();
   });
 
   it("takes what the caller adds, over everything else", () => {

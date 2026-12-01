@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -66,6 +66,24 @@ describe("running git, waiting for it", () => {
 
     expect(person.runSync(dir, read, { userConfig: true }).stdout.trim()).toBe("Ada Example");
     expect(person.runSync(dir, read).stdout).toBe("");
+  });
+});
+
+describe("running git in a repository, with attributes of the machine around", () => {
+  it("reads those attributes only when asked to", async () => {
+    await mkdir(join(dir, "git"), { recursive: true });
+    await writeFile(join(dir, "git", "attributes"), "*.txt text\n");
+    const person = new GitAdapter({
+      PATH: process.env.PATH,
+      HOME: dir,
+      USERPROFILE: dir,
+      XDG_CONFIG_HOME: dir,
+    });
+    person.runSync(dir, ["init", "-q"]);
+    const attribute = ["check-attr", "text", "--", "a.txt"];
+
+    expect(person.runSync(dir, attribute, { userConfig: true }).stdout).toContain("text: set");
+    expect(person.runSync(dir, attribute).stdout).toContain("text: unspecified");
   });
 });
 

@@ -5,36 +5,71 @@ import type { GitOptions, GitRun, GitRunner } from "../ports/git-runner.js";
 
 const execFile = promisify(execFileCallback);
 
-/** The variables git reads for itself that a person sets to reach a remote: how to speak ssh, how
- * to ask for a password, which proxy and which certificates to trust. Every other `GIT_` variable
- * points git at a repository, an index, a configuration or a prompt: a hook or a CI step exports
- * them, and they would make git answer for another repository. */
+/** The variables git reads for itself that a person sets to reach a remote: how to speak ssh, which
+ * proxy and which certificates to trust. Every other `GIT_` variable points git at a repository,
+ * an index, a configuration, an identity or a password dialog: a hook or a CI step exports them,
+ * and they would make git answer for another repository or wait on a person. */
 const KEPT_TRANSPORT = new Set([
   "GIT_SSH",
   "GIT_SSH_COMMAND",
   "GIT_SSH_VARIANT",
-  "GIT_ASKPASS",
   "GIT_PROXY_COMMAND",
   "GIT_HTTP_PROXY_AUTHMETHOD",
   "GIT_SSL_CAINFO",
   "GIT_SSL_CAPATH",
 ]);
 
-const WITHOUT_MACHINE_CONFIG = { GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" };
+/** What no run may wait on a person for: git's own prompts on the terminal, the dialogs of a
+ * password program (`core.askPass`, `GIT_ASKPASS`), the interactive window of Git Credential
+ * Manager and the password dialog ssh opens through `SSH_ASKPASS`. Not suppressed: ssh asking on
+ * the terminal for a key passphrase or a host key, which only ssh can be told not to do. */
+const NEVER_ASK = {
+  GIT_TERMINAL_PROMPT: "0",
+  GCM_INTERACTIVE: "never",
+  SSH_ASKPASS_REQUIRE: "never",
+};
 
-/** What git runs under: `ambient` less every repository-pointing `GIT_` variable. Never a prompt,
- * whatever the caller adds; the machine's configuration only when asked for. */
+/** What a run with no `userConfig` reads of the machine: no global or system configuration, no
+ * global or system attributes (the `core.attributesFile` default under the config home). */
+const WITHOUT_MACHINE = {
+  env: { GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", GIT_ATTR_NOSYSTEM: "1" },
+  config: [["core.attributesFile", "/dev/null"]],
+} as const;
+
+/** Configuration given to git through its environment, which no file of the person overrides. */
+function configurationEnvironment(
+  pairs: readonly (readonly [string, string])[]
+): NodeJS.ProcessEnv {
+  return {
+    GIT_CONFIG_COUNT: String(pairs.length),
+    ...Object.fromEntries(
+      pairs.flatMap(([key, value], index) => [
+        [`GIT_CONFIG_KEY_${index}`, key],
+        [`GIT_CONFIG_VALUE_${index}`, value],
+      ])
+    ),
+  };
+}
+
+/** What git runs under: `ambient` less every `GIT_` variable but the transport ones, matched on the
+ * upper-cased name as Windows does. Never a prompt, whatever the caller adds; the configuration of
+ * the machine only when asked for. */
 export function gitEnvironment(
   ambient: NodeJS.ProcessEnv,
   options: GitOptions = {}
 ): NodeJS.ProcessEnv {
+  const machine = options.userConfig === true ? { env: {}, config: [] } : WITHOUT_MACHINE;
   return {
     ...Object.fromEntries(
-      Object.entries(ambient).filter(([key]) => !key.startsWith("GIT_") || KEPT_TRANSPORT.has(key))
+      Object.entries(ambient).filter(([key]) => {
+        const name = key.toUpperCase();
+        return !name.startsWith("GIT_") || KEPT_TRANSPORT.has(name);
+      })
     ),
-    ...(options.userConfig === true ? {} : WITHOUT_MACHINE_CONFIG),
+    ...machine.env,
     ...options.env,
-    GIT_TERMINAL_PROMPT: "0",
+    ...NEVER_ASK,
+    ...configurationEnvironment([["core.askPass", ""], ...machine.config]),
   };
 }
 
