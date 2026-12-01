@@ -18,6 +18,10 @@ describe("codex plugins", () => {
         updateVerb: "add",
         pluginListLayout: "installed-plugin-ids",
         catalogManifestPath: ".codex-plugin/plugin.json",
+        unattendedGitCatalog: {
+          ref: { form: "flag", flag: "--ref" },
+          stateVariables: ["CODEX_HOME"],
+        },
       });
       expect(activation?.pluginRegistryAt("/home/tester")?.layout).toBe("toml-plugin-tables");
       expect(activation?.marketplaceSourcesDeclaration()).toEqual(

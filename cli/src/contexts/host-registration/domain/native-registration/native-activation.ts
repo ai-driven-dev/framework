@@ -31,6 +31,7 @@ export type NativeCliShape = Pick<
   | "pluginArgs"
   | "pluginListLayout"
   | "catalogManifestPath"
+  | "unattendedGitCatalog"
 >;
 
 /** A tool's native activation, asked and never read: every stored value sits behind an answer. */
@@ -67,6 +68,7 @@ export class NativeActivation implements NativeActivationAnswers {
       pluginArgs: spec.pluginArgs,
       pluginListLayout: spec.pluginListLayout,
       catalogManifestPath: spec.catalogManifestPath,
+      unattendedGitCatalog: spec.unattendedGitCatalog,
     };
   }
 

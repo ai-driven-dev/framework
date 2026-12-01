@@ -112,6 +112,9 @@ const CODEX_ACTIVATION: NativeActivationSpec = {
   updateVerb: "add",
   pluginListLayout: "installed-plugin-ids",
   catalogManifestPath: OUTPUT_CODEX_MANIFEST_RELATIVE,
+  // Measured on 0.172.0: `marketplace add <url> --ref <ref>` pins a ref with no login, and
+  // `CODEX_HOME` relocates every file it writes.
+  unattendedGitCatalog: { ref: { form: "flag", flag: "--ref" }, stateVariables: ["CODEX_HOME"] },
   // Codex's own `plugin remove` deletes a marketplace's cached content but leaves the
   // now-empty `cache/<hostName>/` shell behind. No `marketplaceRegistry` is declared -
   // codex refuses a re-add from a different source itself, so there is no registry to

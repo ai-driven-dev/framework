@@ -37,6 +37,8 @@ interface ToolSupport {
   /** Where the marketplace layout puts its catalog and each plugin's manifest, or null when that layout
    * builds no catalog. The release publishes a catalog from this. */
   marketplace: { catalog: string; manifest: string } | null;
+  /** Whether a host takes the tool's marketplace as a Git catalog with no login. */
+  hostedCatalog: boolean;
   /** What a user gets per output layout the tool supports: build output, plus the rules and commands the install
    * profile ships. */
   builds: Record<string, Record<Surface, Support>>;
@@ -127,6 +129,7 @@ async function capture(): Promise<ToolSupport[]> {
       nativeCli: tool.nativeActivation()?.hostBinary() ?? null,
       pluginTree: pluginTreeOf(plugins),
       marketplace: await marketplaceOf(tool),
+      hostedCatalog: tool.nativeActivation()?.cliShape().unattendedGitCatalog !== undefined,
       builds: buildsOf(tool),
     });
   }

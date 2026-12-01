@@ -28,6 +28,7 @@ describe("a tool's native activation", () => {
       pluginArgs: ["--yes"],
       pluginListLayout: "id-scope-rows",
       catalogManifestPath: ".claude-plugin/plugin.json",
+      unattendedGitCatalog: { ref: { form: "flag", flag: "--ref" }, stateVariables: ["HOST_HOME"] },
     } as const;
 
     expect(new NativeActivation(declared).cliShape()).toStrictEqual({
@@ -42,6 +43,7 @@ describe("a tool's native activation", () => {
       pluginArgs: declared.pluginArgs,
       pluginListLayout: declared.pluginListLayout,
       catalogManifestPath: declared.catalogManifestPath,
+      unattendedGitCatalog: declared.unattendedGitCatalog,
     });
   });
 

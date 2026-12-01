@@ -35,6 +35,11 @@ function textOf(value: unknown): string {
   return value;
 }
 
+/** The installed version a row states, as nothing when it states none. */
+function versionOf(row: Record<string, unknown>): { readonly version?: string } {
+  return typeof row.version === "string" ? { version: row.version } : {};
+}
+
 /** `[{ id, scope, enabled, version, folderVersion }]`; `folderVersion` is the catalogue's own. */
 const parseIdScopeRows: PluginListParser = (output) =>
   rowsOf(JSON.parse(output)).map((row) => ({
@@ -42,7 +47,7 @@ const parseIdScopeRows: PluginListParser = (output) =>
     enabled: row.enabled === true,
     scope: textOf(row.scope),
     ...(typeof row.projectPath === "string" ? { projectPath: row.projectPath } : {}),
-    ...(typeof row.version === "string" ? { version: row.version } : {}),
+    ...versionOf(row),
     ...(typeof row.folderVersion === "string" ? { catalogVersion: row.folderVersion } : {}),
   }));
 
@@ -69,12 +74,12 @@ const parseInstalledPluginIds: PluginListParser = (output, manifestPath) =>
     return {
       ref: textOf(row.pluginId),
       enabled: row.enabled === true,
-      ...(typeof row.version === "string" ? { version: row.version } : {}),
+      ...versionOf(row),
       ...(catalogVersion === undefined ? {} : { catalogVersion }),
     };
   });
 
-/** `[{ name, marketplace, enabled }]`; a built-in plugin's empty marketplace names no ref. */
+/** `[{ name, marketplace, enabled, version }]`; a built-in plugin's empty marketplace names no ref. */
 const parseNameMarketplaceRows: PluginListParser = (output) =>
   rowsOf(JSON.parse(output)).flatMap((row) =>
     row.marketplace === ""
@@ -83,16 +88,22 @@ const parseNameMarketplaceRows: PluginListParser = (output) =>
           {
             ref: refOnHostName(textOf(row.name), textOf(row.marketplace)),
             enabled: row.enabled === true,
+            ...versionOf(row),
           },
         ]
   );
+
+/** The enabled plugins the host lists from the marketplace `name`. */
+export const enabledPluginsOn = (
+  plugins: readonly ListedPlugin[] | undefined,
+  name: string
+): ListedPlugin[] | undefined => plugins?.filter((p) => p.enabled && isRefOnHost(p.ref, name));
 
 /** The enabled refs the host lists from the marketplace `name`. */
 export const enabledRefsOn = (
   plugins: readonly ListedPlugin[] | undefined,
   name: string
-): string[] | undefined =>
-  plugins?.filter((p) => p.enabled && isRefOnHost(p.ref, name)).map((p) => p.ref);
+): string[] | undefined => enabledPluginsOn(plugins, name)?.map((p) => p.ref);
 
 /** Whether a plugin of the marketplace `name` is installed at a scope other than the user's. */
 export const usesMarketplaceBeyondUser = (

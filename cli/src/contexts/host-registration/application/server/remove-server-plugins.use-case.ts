@@ -1,6 +1,6 @@
 import type { ToolId } from "../../../../shared/domain/tool.js";
+import { binaryAbsentNotice } from "../../contract/binary-absent.js";
 import { RegistrationRefusedError } from "../../contract/host-registration.error.js";
-import { binaryAbsentNotice } from "../../domain/binary-absent.js";
 import type { PluginServerHosts, ServerHost } from "../../ports/server/plugin-server-hosts.js";
 import type { ServerPluginLedger } from "../../ports/server/server-plugin-ledger.js";
 
