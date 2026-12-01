@@ -2,7 +2,8 @@ import { readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GitCatalogRemoteAdapter } from "../../../../../src/contexts/distribution/infrastructure/publish/git-catalog-remote-adapter.js";
-import { aPublishSandbox } from "../../testing/publish-sandbox.builder.js";
+import { git } from "../../../../shared/testing/git-sandbox.builder.js";
+import { aPublishSandbox, inGitConfig } from "../../testing/publish-sandbox.builder.js";
 import { aFailingGit } from "../../testing/stub-git.builder.js";
 
 const TAG_REF = "refs/tags/claude-v1.0.0";
@@ -50,11 +51,27 @@ describe("when the git adapter publishes to a bare repository", () => {
     expect(bare.authorOf(staged.commit)).toBe("AIDD Release <release@ai-driven-dev.fr>");
   });
 
+  it("writes a Windows path into a git configuration file in a form git reads back", async () => {
+    const config = join(await tempDir("aidd-git-config-"), "config");
+    await writeFile(
+      config,
+      `[core]\n\texcludesFile = ${inGitConfig("C:\\Users\\runner\\excludes")}\n`
+    );
+    const bare = await remote();
+
+    const read = git(bare.path, bare.env, "config", "--file", config, "core.excludesFile").trim();
+
+    expect(read).toBe("C:/Users/runner/excludes");
+  });
+
   it("runs git with the environment it is given", async () => {
     const bare = await remote();
     const named = join(await tempDir("aidd-named-remote-"), "never-created.git");
     const config = join(await tempDir("aidd-git-config-"), "config");
-    await writeFile(config, `[url "${bare.path}"]\n\tinsteadOf = ${named}\n`);
+    await writeFile(
+      config,
+      `[url "${inGitConfig(bare.path)}"]\n\tinsteadOf = ${inGitConfig(named)}\n`
+    );
     const adapter = new GitCatalogRemoteAdapter({
       env: { ...bare.env, GIT_CONFIG_GLOBAL: config },
     });

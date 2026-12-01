@@ -34,3 +34,9 @@ export function aPublishSandbox() {
     },
   };
 }
+
+/** A path as a git configuration file reads it: a backslash starts an escape there, so a Windows
+ * path is written with forward slashes, which git takes on every platform. */
+export function inGitConfig(path: string): string {
+  return path.replaceAll("\\", "/");
+}
