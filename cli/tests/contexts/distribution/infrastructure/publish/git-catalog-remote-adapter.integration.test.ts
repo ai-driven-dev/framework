@@ -66,12 +66,11 @@ describe("when the git adapter publishes to a bare repository", () => {
 
   it("runs git with the environment it is given", async () => {
     const bare = await remote();
-    const named = join(await tempDir("aidd-named-remote-"), "never-created.git");
+    // A Windows-form address, written as the configuration reads it: git matches the text it is
+    // given against the text of the rule, so the remote is spelled the same way.
+    const named = inGitConfig("C:\\aidd-named-remote\\never-created.git");
     const config = join(await tempDir("aidd-git-config-"), "config");
-    await writeFile(
-      config,
-      `[url "${inGitConfig(bare.path)}"]\n\tinsteadOf = ${inGitConfig(named)}\n`
-    );
+    await writeFile(config, `[url "${inGitConfig(bare.path)}"]\n\tinsteadOf = ${named}\n`);
     const adapter = new GitCatalogRemoteAdapter({
       env: { ...bare.env, GIT_CONFIG_GLOBAL: config },
     });
