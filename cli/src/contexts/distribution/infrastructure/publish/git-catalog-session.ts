@@ -3,20 +3,12 @@ import type { GitRunner } from "../../../../shared/ports/git-runner.js";
 import { CatalogRefRaceError, CatalogRemoteError } from "../../contract/distribution.error.js";
 import type { CatalogRefs, ReleaseTagState } from "../../domain/publish/catalog-refs.js";
 import type { CatalogSession, PushMode, StagedTree } from "../../ports/publish/catalog-session.js";
-import { runCatalogGit } from "./catalog-git.js";
+import { type GitCall, runCatalogGit } from "./catalog-git.js";
 
 /** What every git call of a session runs with: the runner and the `-c` of a redirect. */
 export interface GitInvocation {
   readonly git: GitRunner;
   readonly redirect: readonly string[];
-}
-
-/** Where a call runs, what it adds to its environment, and whether it needs the user's own git
- * configuration: only a call to the remote does, for a credential helper. */
-interface GitRun {
-  readonly cwd: string;
-  readonly env?: NodeJS.ProcessEnv;
-  readonly userConfig?: boolean;
 }
 
 /** The identity a release commit carries, set here so no machine configuration is needed. */
@@ -116,7 +108,7 @@ class GitCatalogSession implements CatalogSession {
     return listed.split("\n").filter(Boolean);
   }
 
-  private git(run: GitRun, args: readonly string[]): Promise<string> {
+  private git(run: Omit<GitCall, "args">, args: readonly string[]): Promise<string> {
     return runCatalogGit(this.invocation.git, {
       ...run,
       args: [...this.invocation.redirect, ...args],

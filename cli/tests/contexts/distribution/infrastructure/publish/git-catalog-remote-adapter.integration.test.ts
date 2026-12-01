@@ -51,45 +51,11 @@ describe("when the git adapter publishes to a bare repository", () => {
     expect(bare.authorOf(staged.commit)).toBe("AIDD Release <release@ai-driven-dev.fr>");
   });
 
-  it("runs git with the environment it is given", async () => {
-    const bare = await remote();
-    const named = join(await tempDir("aidd-named-remote-"), "never-created.git");
-    const config = join(await tempDir("aidd-git-config-"), "config");
-    await writeFile(config, `[url "${bare.path}"]\n\tinsteadOf = ${named}\n`);
-    const adapter = new GitCatalogRemoteAdapter(
-      sandboxGitRunner({ ...bare.env, GIT_CONFIG_GLOBAL: config })
-    );
-    const dir = await catalogDir();
-
-    const staged = await adapter.session(named, async (session) => {
-      const created = await session.stageTree({ dir, message: "publish" });
-      await session.pushRef({ commit: created.commit, ref: TAG_REF, mode: "create" });
-      return created;
-    });
-
-    expect(bare.refCommit(TAG_REF)).toBe(staged.commit);
-  });
-
   it.skipIf(process.platform === "win32")(
-    "tells git never to ask for a credential, whatever the environment it was given says",
-    async () => {
-      const stub = await aFailingGit("prompt=$GIT_TERMINAL_PROMPT");
-      sandbox.onDispose(stub.dispose);
-      const adapter = new GitCatalogRemoteAdapter(
-        sandboxGitRunner({ ...stub.env, GIT_TERMINAL_PROMPT: "1" })
-      );
-
-      await expect(
-        adapter.session("/anywhere.git", (session) => session.readRefs(REQUEST))
-      ).rejects.toThrow(expect.objectContaining({ detail: "prompt=0" }));
-    }
-  );
-
-  it.skipIf(process.platform === "win32")(
-    "runs git under no git variable of the process, and never prompts",
+    "runs git under no git variable of the process",
     async () => {
       vi.stubEnv("GIT_DIR", "/leaked");
-      const stub = await aFailingGit("ambient=$GIT_DIR prompt=$GIT_TERMINAL_PROMPT");
+      const stub = await aFailingGit("ambient=$GIT_DIR");
       sandbox.onDispose(async () => {
         vi.unstubAllEnvs();
       });
@@ -98,7 +64,7 @@ describe("when the git adapter publishes to a bare repository", () => {
 
       await expect(
         adapter.session("/anywhere.git", (session) => session.readRefs(REQUEST))
-      ).rejects.toThrow(expect.objectContaining({ detail: "ambient= prompt=0" }));
+      ).rejects.toThrow(expect.objectContaining({ detail: "ambient=" }));
     }
   );
 

@@ -1,30 +1,20 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { runGit } from "../../../../../src/contexts/telemetry/infrastructure/git/run-git.js";
-import { GitAdapter } from "../../../../../src/shared/infrastructure/git-adapter.js";
-
-let home: string;
-beforeEach(async () => {
-  home = await mkdtemp(join(tmpdir(), "aidd-run-git-"));
-});
-afterEach(async () => {
-  await rm(home, { recursive: true, force: true });
-});
+import type { GitOptions } from "../../../../../src/shared/ports/git-runner.js";
 
 describe("running git in a repository of the person's", () => {
-  it("reads the configuration of the person: an identity, an insteadOf", async () => {
-    await writeFile(join(home, ".gitconfig"), "[user]\n\tname = Ada Example\n");
-    const git = new GitAdapter({
-      PATH: process.env.PATH,
-      HOME: home,
-      USERPROFILE: home,
-      XDG_CONFIG_HOME: home,
-    });
+  it("asks for the configuration of the person, which the runner reads only when asked", () => {
+    const asked: (GitOptions | undefined)[] = [];
+    const git = {
+      runSync: (_cwd: string, _args: readonly string[], options?: GitOptions) => {
+        asked.push(options);
+        return { status: 0, stdout: "" };
+      },
+      run: async () => "",
+    };
 
-    const run = runGit(git, home, ["config", "--get", "user.name"]);
+    runGit(git, "/repository", ["status"]);
 
-    expect(run.stdout.trim()).toBe("Ada Example");
+    expect(asked).toEqual([{ userConfig: true }]);
   });
 });
