@@ -14,26 +14,9 @@ Code map. Formats, rules and stores: [usage contract](../../../product/usage-con
 
 ## Data flow
 
-```mermaid
-flowchart LR
-    Files[("each tool's session files")] -->|read from the saved offset| Reader["read: one reader per tool"]
-    Reader --> Resolver["resolve: cwd to repository and consent"]
-    Resolver -->|upsert, one record per call| Ledger[("ledger/")]
-    Resolver -->|measured, not storable, by hash| Left[("ledger/left-out.txt")]
-    Left --> Report
-    Task["telemetry task"] -->|write| Bindings
-    Ledger --> Report["report: attribute, filter, split by one axis"]
-    Bindings --> Report
-    Report --> Out["text or the version 2 envelope"]
-```
-
-- A transcript is read in 1 MiB blocks: an ingest holds about three copies of the longest line.
 - Rewrite, shrink or replacement during a read: [residual limits](../../../product/usage-contract.md#residual-limits).
 - An envelope keeps its figures apart from its `run`: [envelope reference](../../../../plugins/aidd-telemetry/skills/01-usage/references/envelope.md#figures-and-run).
-- Only reading is tool-specific; everything after the usage record is written once.
 - Hooks and CLI meet only in files, pinned for both by `scripts/__tests__/fixtures/telemetry-bindings/`.
-- Two `SessionStart` hooks: `task.cjs remind` prints one person-facing line when the branch has no task, and `ledger.cjs ingest` runs `aidd telemetry ingest --quiet` (both in `plugins/aidd-telemetry/hooks/`).
-- Another tool's calls are attributed by branch. `telemetry task` binds the session `CLAUDE_CODE_SESSION_ID` names. Codex names none to a command, so one run from a Codex started inside Claude Code binds the inherited parent session (limit in the usage contract).
 
 ## Where to look
 
@@ -56,8 +39,4 @@ flowchart LR
 
 ## Tests
 
-- Anonymized records in `cli/tests/fixtures/claude-usage/` and `cli/tests/fixtures/codex-usage/` pin each line format.
-- `cli/tests/e2e/telemetry-journey.e2e.test.ts` drives the real hooks through a shim to the built binary.
-- `pnpm test:foreign-clock` runs the telemetry tests under `TZ` `Pacific/Kiritimati` and locale `ar_SA.UTF-8`; CI runs it in `cli-coverage`.
 - A cross-zone test sets `TZ` itself; only a child process can vary the locale.
-- `scripts/__tests__/telemetry-skills-name-real-commands.test.js` checks the skills' commands against the help golden.

@@ -6,7 +6,6 @@ Read before adding a cost, a price or a currency amount to telemetry.
 
 - The framework carries no price table and computes no amount.
 - A usage record holds counters only, never a cost (`cli/src/contexts/telemetry/contract/usage-record.ts`).
-- The usage contract states it: "No currency amount: the destination owns the price table."
 
 ## Why
 
@@ -18,7 +17,6 @@ Read before adding a cost, a price or a currency amount to telemetry.
 ## Consequences
 
 - A report answers in tokens and calls; whoever holds the rates finishes the calculation from the per-model counters.
-- Any amount a destination shows is its own, never one the framework derived.
 
 ## Overturning this
 

@@ -25,7 +25,6 @@ Files and paths: [`cli/README.md`](../../../../../cli/README.md#on-the-machine).
 ## `references.json`
 
 - `setup` and `sync` claim only after the native registration is proven.
-- `clean` drops only this project's claim; the shared registration stays.
 - Advisory: a deleted `projectRoot` is ignored.
 - At zero claims, `clean` and `marketplace remove aidd-framework` name `clean --global` as the purge.
 

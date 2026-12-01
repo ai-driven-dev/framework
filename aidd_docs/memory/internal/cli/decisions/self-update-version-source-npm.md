@@ -15,6 +15,4 @@ Read before touching how `aidd update` finds a release.
 
 ## Consequences
 
-- Version resolution works for every user, with or without a token.
 - The registry is hardcoded to `registry.npmjs.org`; a corporate npm mirror would need this revisited.
-- Test overrides: `AIDD_SELF_UPDATE_NPM_BASE` and `AIDD_SELF_UPDATE_API_BASE`, wired in `cli/src/composition/contexts/update.ts`.

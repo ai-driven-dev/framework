@@ -12,8 +12,6 @@ What a host (Claude Code, Codex, Copilot, Kimi) says it registered, and the call
 | `HostActions` | register, enable, update and remove through the host's CLI | `cli/src/contexts/host-registration/infrastructure/host-cli-adapter.ts` |
 | `HostPluginServer` | install, list and remove plugins through a server the host's CLI starts for one piece of work | `cli/src/contexts/host-registration/infrastructure/server/plugin-server-adapter.ts` |
 
-- Only the composition root imports `infrastructure/`; it is also the one reader of `tools`' declarations.
-
 ## Choosing a reader
 
 - A tool never names itself here: its declared layout selects a reader from a `satisfies Record<Layout, ...>` table.
@@ -23,10 +21,6 @@ What a host (Claude Code, Codex, Copilot, Kimi) says it registered, and the call
 ## Reading and driving
 
 - A reading is the refs or the reason there are none; `answeredRegistry` keeps an unknown from reading as zero.
-- The Codex TOML is line-scanned.
-- `HostCliAdapter` spawns the declared binary with a 120 second timeout.
-- On Windows, `.cmd` and `.bat` launchers run through a shell, quoted by `windowsCommandLine`.
-- `scopeArgs` turns a scope into host flags; an uninstall uses the scope the plugin was enabled with.
 
 ## Plugin server
 
@@ -37,6 +31,3 @@ What a host (Claude Code, Codex, Copilot, Kimi) says it registered, and the call
 ## Tests
 
 - Each port has one contract suite in `cli/tests/contexts/host-registration/testing/`, run on its fake and its real adapter. The server's real arm replays `tests/fixtures/hosts/kimi-0.42.0/server-exchanges.json`.
-- The real `HostActions` and `HostMarketplaceSources` arms run a `#!/bin/sh` script on a narrowed `PATH`: Windows skips them.
-- The disabled case is skipped where the host records none (`recordsDisabled: false`).
-- Mutation: one `host-registration` scope; `ports/` is excluded.

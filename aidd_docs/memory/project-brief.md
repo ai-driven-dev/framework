@@ -3,7 +3,6 @@
 ## What it is
 
 - A plugin marketplace of SDLC workflows for AI coding tools; the supported tools are in [`docs/COMPATIBILITY.md`](../../docs/COMPATIBILITY.md).
-- `aidd`, published as `@ai-driven-dev/cli`, installs them once per tool and records every file it writes.
 - For developers who work with an AI assistant daily and want repeatable output.
 
 ## Why it exists
@@ -43,5 +42,3 @@
 | Build a target-native plugin tree | `aidd translate <source> --to <tool> --out <dir>` |
 | Count token consumption locally | `aidd telemetry`, `aidd-telemetry:00-init`, `aidd-telemetry:01-usage` |
 | Project memory | `aidd-context:02-project-memory` |
-
-The plugins and their skills are listed in `.claude-plugin/marketplace.json`.

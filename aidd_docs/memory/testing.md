@@ -1,17 +1,13 @@
 # Testing
 
-CLI projects and gates: [`internal/cli/testing.md`](internal/cli/testing.md); mutation: [`internal/cli/mutation.md`](internal/cli/mutation.md).
+CLI projects and gates: [`internal/cli/testing.md`](internal/cli/testing.md). Mutation scopes and floors: the `$comment` of `cli/mutation-scopes.json`; before a push, `node cli/scripts/run-mutation.mjs --changed`.
 
 ## Strategy
 
 | Surface | Validated by |
 | --- | --- |
-| Skills, agents, hook configs, plugin manifests | the contract of each kind, run over the tree by `node scripts/check/run.cjs` (CI job `lefthook`, step "Check framework content"): only findings absent from the baseline in `scripts/check/baseline.json` fail. The pre-commit hook `framework-content` runs it on the staged files with `--fix`; `architecture-rules` keeps router coherence for a skill with no flowchart |
+| Skills, agents, hook configs, plugin manifests | the contract of each kind, run by `node scripts/check/run.cjs` (pre-commit `framework-content`, with `--fix`); a finding fails unless `scripts/check/baseline.json` holds it |
 | Plans, runs, rules, commands, stories | the contract beside the skill that writes them, run by its `validate-<kind>.cjs`; archived plans are not validated in CI. A new kind: [`docs/MAINTAINERS.md`](../../docs/MAINTAINERS.md#add-to-the-framework) |
-| `scripts/` and bundled hooks | `node --test`, wrapped |
-| `cli/`, `kanban/` | their own vitest suites; they share no code |
-| Per-tool distributions | goldens in `cli/tests/golden/`, the `build-per-tool` CI matrix, Claude Code's `plugin validate` in `cli-ci.yml` |
-| Browser journeys | `aidd-qa:01-acceptance-qa` |
 
 Baseline keys in `scripts/check/baseline.json` start with the file path. On a skill rename, rewrite that path prefix in its keys in the same commit, or `run.cjs` reports the old findings as fresh and the old keys as gone.
 
@@ -27,12 +23,8 @@ Baseline keys in `scripts/check/baseline.json` start with the file path. On a sk
 | --- | --- |
 | `pnpm test:changed` | only the specs a change can break; run it while working |
 | `node scripts/check-tests-leave-git-alone.js -- node --test 'scripts/__tests__/**/*.test.js'` | repository scripts and hooks |
-| `cd kanban && pnpm test` | the board |
-
-- `validate.yml` reruns the whole pre-commit over the whole tree; `cli-ci.yml` adds jobs no hook has (`deployment.md`).
 
 ## Browser QA
 
 - Runner: `npx --yes @playwright/cli@0.1.17`, pinned; never `latest`.
-- Needs `ffmpeg` and `ffprobe`; each scenario yields WebM evidence.
 - This repository ships the capability; it has no browser journey of its own.
