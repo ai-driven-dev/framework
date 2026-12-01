@@ -7,6 +7,7 @@
 - A platform that is also the tracker gets one entry per role.
 - The VCS platform is always an entry, so the graph is never empty.
 - Evidence is service config, repo integration or a badge; the user's word fills what the repo cannot prove.
+- An `Agent` edge's evidence is also on the machine: a signed-in CLI, a declared MCP server, a credential variable's name, an installed plugin's source repository.
 - A node's middle-dot part names the memory file holding its details.
 - Rebuild the graph from the scan, not the template's example.
 
