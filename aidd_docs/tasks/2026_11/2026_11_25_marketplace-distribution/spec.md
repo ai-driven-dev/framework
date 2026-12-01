@@ -36,8 +36,8 @@ Each release publishes, with no manual step, the marketplace of every tool whose
 
 ## Open Questions
 
-- TBD: When a host already holds `aidd-framework` from the other channel (local build or hosted catalog), what does the documented switch preserve: enabled plugins, per-plugin settings, both, or neither?
-- TBD: Does the `aidd-marketplace` registration already served on the Claude Code branch need a documented removal, or does the host carry it across the rename?
+- Answered by measurement (plan.md, open points): a switch preserves nothing a host does not already keep. Claude Code's removal uninstalls the plugins and deletes their options, secrets and data, Copilot's uninstalls them, Codex keeps the plugin at its cached version, and no host reinstalls on add: the switch is remove, add, reinstall.
+- Answered by measurement (plan.md, open points): a Claude Code registration named `aidd-marketplace` keeps that name across the rename and updates to the new version, so its removal is only needed to adopt the new name.
 
 ## Stakeholders
 

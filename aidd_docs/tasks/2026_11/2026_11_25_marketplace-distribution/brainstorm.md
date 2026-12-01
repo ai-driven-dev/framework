@@ -1,8 +1,10 @@
 ---
-status: approved
+status: superseded
 ---
 
 # Distribute AIDD marketplaces with each release
+
+Superseded by [spec.md](spec.md) and [plan.md](plan.md): its legacy-catalog and distinct-name decisions no longer hold.
 
 Users install and update a released version of AIDD from the documented distribution URL for their tool.
 

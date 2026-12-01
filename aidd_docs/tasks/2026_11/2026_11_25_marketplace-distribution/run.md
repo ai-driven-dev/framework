@@ -1,5 +1,7 @@
 # Run: Release marketplace distribution
 
+Superseded by [plan.md](plan.md): these runs predate the CLI publication and its scripts.
+
 ## Run 1
 
 - Head: `b0ab7d085`

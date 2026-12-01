@@ -57,7 +57,7 @@ The commands below follow the latest version available for each tool in the [AID
 
 Each tool has a branch named after it (`claude`, `copilot`, `codex`) that serves the latest release, and a tag per release (`claude-v<version>`). A tag is published first and installed with the tool's own client before the branch moves, but a tag can exist without having been verified: the branch is the verified channel, and a version you pin is yours to check.
 
-A host holds one catalog named `aidd-framework`: this hosted one, or the local build that `aidd setup` registers, never both. Measured: Claude Code refuses a second source under that name, Codex and Copilot warn and keep the first. To switch, remove the registration, add the other one, then install the plugins again. Claude Code's removal uninstalls the plugins and deletes their options, secrets and data; Copilot's uninstalls them and needs `--force` while plugins are installed; Codex keeps the plugin at its cached version.
+A host holds one catalog named `aidd-framework`: this hosted one, or the local build that `aidd setup` registers, never both. Measured on the three hosts: each refuses a catalog under that name from another source (exit 1). `aidd setup` on a host that already holds the hosted catalog fails on Claude Code, and warns and leaves it on Codex and Copilot. To switch, remove the registration, add the other one, then install the plugins again. Claude Code's removal uninstalls the plugins and deletes their options, secrets and data; Copilot's uninstalls them and needs `--force` while plugins are installed; Codex keeps the plugin at its cached version.
 
 ### Claude Code
 

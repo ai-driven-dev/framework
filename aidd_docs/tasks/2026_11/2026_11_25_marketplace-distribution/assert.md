@@ -1,5 +1,7 @@
 # Assert: Release marketplace distribution
 
+Superseded by [plan.md](plan.md): these runs predate the CLI publication and its scripts.
+
 ## Round 1
 
 - Head: `60ccf359f`
