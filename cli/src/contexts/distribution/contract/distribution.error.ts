@@ -78,3 +78,11 @@ export class SharedMarketplaceRemovalError extends AiddError {
     super();
   }
 }
+
+/** A release-please component tag asked for as the framework release to install. */
+export class ComponentReleaseTagError extends AiddError {
+  readonly code = "component-release-tag";
+  constructor(readonly ref: string) {
+    super();
+  }
+}

@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { rootReleaseTags } from "../../../../src/contexts/distribution/domain/root-release.js";
+import {
+  isComponentReleaseTag,
+  rootReleaseTags,
+} from "../../../../src/contexts/distribution/domain/root-release.js";
 
 describe("picking the root release tags", () => {
   it("drops release-please per-component tags", () => {
@@ -22,5 +25,28 @@ describe("picking the root release tags", () => {
       "v3.9.1",
       "v10.0.0",
     ]);
+  });
+});
+
+describe("recognising a release-please component tag", () => {
+  it.each(["cli-v5.9.0", "aidd-dev-v2.10.0", "aidd-context-v2.13.0-beta.1"])(
+    "takes %s for one",
+    (ref) => {
+      expect(isComponentReleaseTag(ref)).toBe(true);
+    }
+  );
+
+  it.each([
+    "v5.15.0",
+    "v3.7.3-pm.1",
+    "main",
+    "feat/cli-v2-rework",
+    "8f3a2c1",
+    "my-v2",
+    "release-v5.15.0",
+    "hotfix-v5.9.1",
+    "cli-v5.9.0-hotfix/x",
+  ])("takes %s for a ref a person may mean", (ref) => {
+    expect(isComponentReleaseTag(ref)).toBe(false);
   });
 });

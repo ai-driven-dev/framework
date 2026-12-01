@@ -29,26 +29,6 @@ describe("reading the --source flag", () => {
     expect(source).toMatchObject({ kind: "github", ref: "v1.2.3" });
   });
 
-  it("refuses a component tag, which is no framework release, naming the root tag shape", () => {
-    const output = new CapturingOutput(false);
-
-    expect(() => parseSourceFlag({ source: "remote", release: "cli-v5.9.0" }, output)).toThrow(
-      new ExitRequested(1)
-    );
-
-    expect(output.at("error")).toEqual([
-      "--release 'cli-v5.9.0' is a component tag, not a framework release: pass a root release tag such as v1.2.3.",
-    ]);
-  });
-
-  it("takes a branch as the raw git ref it is", () => {
-    const output = new CapturingOutput(false);
-
-    expect(parseSourceFlag({ source: "remote", release: "main" }, output)).toMatchObject({
-      ref: "main",
-    });
-  });
-
   it("resolves a local source's path against the working directory", () => {
     const output = new CapturingOutput(false);
 
