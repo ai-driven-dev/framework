@@ -1,4 +1,5 @@
 import type { Output } from "../../terminal/output.model.js";
+import { EVERY_PROJECT } from "../wording.js";
 
 interface ToolInstallOutcome {
   readonly toolId: string;
@@ -12,6 +13,8 @@ interface SetupOutcome {
   readonly kind: "initialized" | "up-to-date";
   readonly install: { readonly results: readonly ToolInstallOutcome[] };
   readonly globalPlugins?: readonly string[];
+  readonly globalPluginsByTool?: ReadonlyMap<string, readonly string[]>;
+  readonly globalRegistered?: boolean;
 }
 
 function debugFiles(output: Output, installed: readonly ToolInstallOutcome[]): void {
@@ -37,13 +40,20 @@ function displayInstall(
   }
 }
 
+/** What a machine-wide run holds: the registration where a host kept it, and per tool the plugins
+ * it installed. A tool absent from both is the one whose warning already says why. */
+function printGlobalOutcome(output: Output, result: SetupOutcome): void {
+  if (result.globalPlugins?.length === 0 && result.globalRegistered === true) {
+    output.success(`Registered ${EVERY_PROJECT}.`);
+  }
+  for (const [toolId, plugins] of result.globalPluginsByTool ?? []) {
+    output.success(`Installed on ${toolId} ${EVERY_PROJECT}: ${plugins.join(", ")}.`);
+  }
+}
+
 export function printSetupOutcome(output: Output, result: SetupOutcome, verbose: boolean): void {
   if (result.globalPlugins !== undefined) {
-    output.success(
-      result.globalPlugins.length === 0
-        ? "Registered for every project on this machine."
-        : `Installed for every project on this machine: ${result.globalPlugins.join(", ")}.`
-    );
+    printGlobalOutcome(output, result);
     return;
   }
   switch (result.kind) {

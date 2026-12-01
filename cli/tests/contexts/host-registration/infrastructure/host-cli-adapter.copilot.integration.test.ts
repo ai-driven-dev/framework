@@ -115,7 +115,8 @@ describe("driving the Copilot CLI", () => {
   it("updates only the exact Copilot plugin ref, not its entire catalogue", () => {
     mockSpawnSync.mockReturnValue(makeResult({}));
     new HostCliAdapter("copilot", { updateVerb: "update" }).updatePlugin(
-      "aidd-context@real-catalog"
+      "aidd-context@real-catalog",
+      "user"
     );
     expect(mockSpawnSync).toHaveBeenCalledWith(
       "copilot",
@@ -129,7 +130,8 @@ describe("driving the Copilot CLI", () => {
     mockSpawnSync.mockReturnValue(makeResult({ status: 1, stderr: "plugin update failed" }));
     expect(
       new HostCliAdapter("copilot", { updateVerb: "update" }).updatePlugin(
-        "aidd-context@real-catalog"
+        "aidd-context@real-catalog",
+        "user"
       )
     ).toMatchObject({ detail: expect.any(String) });
     expect(mockSpawnSync).toHaveBeenCalledTimes(1);

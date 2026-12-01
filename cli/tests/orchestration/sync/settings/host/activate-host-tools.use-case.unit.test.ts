@@ -16,7 +16,7 @@ type ServerSync = Pick<SyncServerPlugins, "execute">;
 
 const NATIVE_RUN: ActivationRun = {
   outcomes: new Map(),
-  served: [SECOND_SYNTHETIC_TOOL],
+  served: new Map([[SECOND_SYNTHETIC_TOOL, ["aidd-pm"]]]),
   binaryMissing: [{ toolId: SECOND_SYNTHETIC_TOOL, binary: "claude" }],
   warnings: ["from the native run"],
   errors: [],
@@ -91,11 +91,15 @@ describe("activating the tools a machine installed plugins for", () => {
       server: async () => ({ status: "installed", installed: [], problems: [] }),
     });
 
-    expect((await served.useCase.execute(request({ names: ["aidd-dev"] }))).served).toEqual([
-      SECOND_SYNTHETIC_TOOL,
-      SYNTHETIC_TOOL,
-    ]);
-    expect((await idle.useCase.execute(request())).served).toEqual([SECOND_SYNTHETIC_TOOL]);
+    expect((await served.useCase.execute(request({ names: ["aidd-dev"] }))).served).toEqual(
+      new Map([
+        [SECOND_SYNTHETIC_TOOL, ["aidd-pm"]],
+        [SYNTHETIC_TOOL, ["aidd-dev"]],
+      ])
+    );
+    expect((await idle.useCase.execute(request())).served).toEqual(
+      new Map([[SECOND_SYNTHETIC_TOOL, ["aidd-pm"]]])
+    );
   });
 
   it("has the framework plugins asked for installed from the tree built for the tool", async () => {

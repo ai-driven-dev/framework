@@ -31,7 +31,12 @@ function inspector(
 
 async function inspect(subject: InspectHostMarketplaceSources, ...hosts: readonly InspectedHost[]) {
   return {
-    findings: await subject.execute({ projectRoot: "/project", userCacheRoot: CACHE_ROOT, hosts }),
+    findings: await subject.execute({
+      projectRoot: "/project",
+      userCacheRoot: CACHE_ROOT,
+      scope: "project",
+      hosts,
+    }),
   };
 }
 

@@ -32,6 +32,13 @@ export interface SyncSettingsRequest {
 export interface SyncSettingsResult {
   /** Tools whose own CLI actually ran, whether or not every step inside it succeeded. */
   activated: readonly ToolId[];
+  /** Tools whose host holds a registration this run proved, as opposed to one it refused or left
+   * untouched: a tool's CLI can run (`activated`) and register nothing. Limit: it counts any
+   * catalogue the host claimed this run, not the framework's alone. */
+  registered: readonly ToolId[];
+  /** The plugins each tool's host now holds enabled, as this run confirmed them: what a tool that
+   * was refused, left untouched or never reached is absent of. */
+  enabled: ReadonlyMap<ToolId, readonly string[]>;
   /** Tools with a native activation whose binary was not on PATH: nothing of theirs
    * ran, so the settings this pass wrote will not load until it has. */
   binaryMissing: readonly { toolId: ToolId; binary: string }[];

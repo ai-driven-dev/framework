@@ -79,8 +79,9 @@ describe("installing plugins at user scope", () => {
   it("records each plugin's global files for a tool that copies them, under its marketplace", async () => {
     const { repo, useCase, planUpdate } = setup();
 
-    await run(useCase, [DEV, PM]);
+    const copied = await run(useCase, [DEV, PM]);
 
+    expect(copied).toEqual(new Map([[TOOL.opencode, ["aidd-dev", "aidd-pm"]]]));
     const manifest = repo.getCurrent();
     expect(
       manifest

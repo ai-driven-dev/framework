@@ -42,7 +42,13 @@ async function requestOf(
     options: { projectRoot: PROJECT_ROOT, ...extra },
     scope,
     context,
-    activation: { outcomes: new Map(), served: [], binaryMissing: [], warnings: [], errors: [] },
+    activation: {
+      outcomes: new Map(),
+      served: new Map(),
+      binaryMissing: [],
+      warnings: [],
+      errors: [],
+    },
   };
 }
 

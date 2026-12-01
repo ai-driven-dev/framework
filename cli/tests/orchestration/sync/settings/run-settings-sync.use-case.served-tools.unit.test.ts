@@ -22,7 +22,7 @@ describe("reporting what a settings sync activated", () => {
       activateNativeTools: {
         execute: async () => ({
           outcomes: new Map(),
-          served: [SECOND_SYNTHETIC_TOOL],
+          served: new Map([[SECOND_SYNTHETIC_TOOL, ["aidd-dev"]]]),
           binaryMissing: [],
           warnings: [],
           errors: [],
@@ -39,5 +39,6 @@ describe("reporting what a settings sync activated", () => {
     const result = await sync.execute({ projectRoot: "/project", scope: "user" });
 
     expect(result.activated).toEqual([SECOND_SYNTHETIC_TOOL]);
+    expect(result.enabled).toEqual(new Map([[SECOND_SYNTHETIC_TOOL, ["aidd-dev"]]]));
   });
 });

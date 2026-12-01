@@ -52,8 +52,11 @@ export function describeHostBehaviorContract(
         expect(refused.status).toBe(1);
         expect(outputOf(refused)).toContain("is installed in local scope, not user");
         const installed = JSON.parse(stepOf(recording, "plugin-list-after-refusal").stdout);
+        // Claude 2.1.333 lists its own built-in plugins beside the installed ones.
         expect(
-          installed.map((plugin: { id: string; scope: string }) => [plugin.id, plugin.scope])
+          installed
+            .filter((plugin: { id: string }) => !plugin.id.endsWith("@builtin"))
+            .map((plugin: { id: string; scope: string }) => [plugin.id, plugin.scope])
         ).toEqual([["p@mk-one", "local"]]);
         expect(stepOf(recording, "uninstall-local-scope").status).toBe(0);
       },

@@ -33,7 +33,17 @@ export interface HostActions {
    * copilot) ignores it.
    */
   enablePlugin(pluginRef: string, scope?: Scope): HostRefusal;
-  updatePlugin(pluginRef: string): HostRefusal;
+  /** Brings an installed ref to the version its catalogue offers now, at `scope` where the host has
+   * scopes. */
+  updatePlugin(pluginRef: string, scope: Scope): HostRefusal;
+  /** The enabled refs installed at `scope` whose copy the host's own list shows differing from the
+   * catalogue's version, for the project at `projectRoot` where a row names its project; `undefined`
+   * when the list cannot be read. A host whose list carries no
+   * catalogue version names none. */
+  refsDifferingFromCatalog(
+    scope: Scope,
+    projectRoot: string
+  ): Promise<readonly string[] | undefined>;
   /**
    * Uninstalls a plugin referenced as `<plugin>@<marketplace>`, the counterpart of
    * {@link enablePlugin}. Refuses when the plugin is already absent from the tool's own

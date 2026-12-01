@@ -244,11 +244,11 @@ Acceptance QA with video evidence
 
 Built by the [AI-Driven Dev](https://www.ai-driven-dev.fr/) community.
 
-- Based on the [AI-Driven Development Manifesto](https://www.ai-driven-development.org/)
+- Name: **AI-Driven Dev Framework**, open source (MIT) since June 5, 2026, announced at the TechReady keynote in Nantes
+- Based on the separate [Manifesto for AI-Driven Development](https://www.ai-driven-development.org/), published May 8, 2026
 - 3 years of R&D
 - 500+ developers trained
 - Production software shipped with 100% AI-generated code
-- Free and open source (MIT)
 
 [Discord 🇫🇷](https://discord.gg/EWySJSpjWs) · [Discussions](https://github.com/ai-driven-dev/framework/discussions) · [Issues](https://github.com/ai-driven-dev/framework/issues) · [Team training](https://www.ai-driven-dev.fr/entreprise) · [How the roadmap is set](GOVERNANCE.md#influence-the-roadmap)
 

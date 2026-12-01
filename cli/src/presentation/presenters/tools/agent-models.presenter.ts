@@ -2,6 +2,7 @@ import type { ToolCatalog } from "../../../contexts/tools/contract/tool-catalog.
 import type { SetAgentModels } from "../../../orchestration/agent-models/set-agent-models.use-case.js";
 import type { AiToolId } from "../../../shared/domain/tool.js";
 import type { Output } from "../../terminal/output.model.js";
+import { EVERY_PROJECT } from "../wording.js";
 
 export interface AgentModelsReport {
   output: Output;
@@ -14,8 +15,6 @@ export interface AgentModelsReport {
   /** No provider was named: each tool kept its own, which `main.chosen` says. */
   keepSaved?: boolean;
 }
-
-const EVERY_PROJECT = "for every project on this machine";
 
 function reportHostModels(
   { output, catalog, main, agentsOnly }: AgentModelsReport,

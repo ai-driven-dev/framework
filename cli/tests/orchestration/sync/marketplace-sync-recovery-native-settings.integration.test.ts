@@ -44,7 +44,12 @@ describe("proven native catalogues update declarative settings only when require
     const f = await ownedNativeSettings({ ...WITH_SETTINGS, names: ["first", "second"] });
     const result = await f.sync.execute({ projectRoot: ROOT });
     const content = await f.fs.readFile(resolve(ROOT, f.settingsPath));
-    expect(result).toEqual({ activated: [tool], ...CLEAN_RUN });
+    expect(result).toEqual({
+      activated: [tool],
+      registered: [tool],
+      enabled: new Map([[tool, ["review-first", "review-second"]]]),
+      ...CLEAN_RUN,
+    });
     expect(JSON.parse(content)).toEqual({
       permissions: { allow: ["Read"] },
       enabledPlugins: { "review-first@first-catalog": true, "review-second@second-catalog": true },
@@ -82,7 +87,12 @@ describe("proven native catalogues update declarative settings only when require
     const settings = "{ personalSetting: true,";
     const f = await ownedNativeSettings({ ...WITH_SETTINGS, withPlugins: false, settings });
     const result = await f.sync.execute({ projectRoot: ROOT });
-    expect(result).toEqual({ activated: [tool], ...CLEAN_RUN });
+    expect(result).toEqual({
+      activated: [tool],
+      registered: [tool],
+      enabled: new Map([[tool, []]]),
+      ...CLEAN_RUN,
+    });
     expect(await f.fs.readFile(resolve(ROOT, f.settingsPath))).toBe(settings);
     expect(f.logger.warnMessages).toEqual([]);
     expect(f.projectRepo.saveCount).toBe(0);
@@ -95,7 +105,12 @@ describe("proven native catalogues update declarative settings only when require
       cachedRoot: "/host/cache/copied-marketplace",
     });
     const result = await f.sync.execute({ projectRoot: ROOT });
-    expect(result).toEqual({ activated: [tool], ...CLEAN_RUN });
+    expect(result).toEqual({
+      activated: [tool],
+      registered: [tool],
+      enabled: new Map([[tool, ["review-first"]]]),
+      ...CLEAN_RUN,
+    });
     expect(f.activator.addedMarketplaces).toEqual([`/built/${tool}/first`]);
     expect(f.activator.removedMarketplaces).toEqual([]);
     expect(f.activator.enabledPlugins).toEqual([]);

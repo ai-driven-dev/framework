@@ -53,7 +53,7 @@ function registrationCheckOver(base: Base, manifests: ManifestRepository & Scope
       tools
     ),
     inspectHost: new InspectHostRegistration(
-      new InspectHostPlugins(base.hostPluginRegistries, tools),
+      new InspectHostPlugins(base.hostPluginRegistries, tools, base.nativePluginActivators),
       new InspectHostMarketplaceSources(
         catalogReaders(fs).identities,
         catalogReaders(fs).checkSource,

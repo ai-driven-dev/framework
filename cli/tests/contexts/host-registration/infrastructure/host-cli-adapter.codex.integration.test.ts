@@ -79,9 +79,9 @@ describe("HostCliAdapter (codex)", () => {
 
   it("refuses a targeted plugin update when Codex declares no verified update verb", () => {
     mockSpawnSync.mockClear();
-    expect(() => new HostCliAdapter("codex", {}).updatePlugin("aidd-context@real-catalog")).toThrow(
-      /does not support targeted native plugin update/
-    );
+    expect(() =>
+      new HostCliAdapter("codex", {}).updatePlugin("aidd-context@real-catalog", "user")
+    ).toThrow(/does not support targeted native plugin update/);
     expect(mockSpawnSync).not.toHaveBeenCalled();
   });
 

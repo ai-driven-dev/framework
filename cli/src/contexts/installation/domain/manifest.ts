@@ -52,6 +52,11 @@ export class Manifest {
     );
   }
 
+  /** Records the version of the run that last handled the tool, whatever else the entry holds. */
+  restampTool(toolId: ToolId, version: string): void {
+    this.changeEntry(toolId, (entry) => ({ ...entry, version }));
+  }
+
   getInstalledToolIds(): ToolId[] {
     return [...this._tools.values()].map((entry) => entry.toolId);
   }

@@ -35,6 +35,7 @@ import { buildInstallationDeps } from "../../shared/testing/installation-deps.bu
 import { OverwritePrompter } from "../../shared/testing/scripted-prompter.fake.js";
 import { askMarketplaceSource } from "./ask-marketplace-source.builder.js";
 import { runSetupOf } from "./run-setup-of.builder.js";
+import { ACTIVATED_NOTHING } from "./run-sync.builder.js";
 import { setupMarketplaceRegistrar } from "./setup-marketplace-registrar.builder.js";
 
 export const CURRENT_VERSION = "0.0.0-test";
@@ -63,7 +64,7 @@ function makeNoOpMarketplaceRefresh(): RefreshMock {
 }
 
 function makeNoOpMarketplaceSyncSettings(): Pick<SyncSettings, "execute"> {
-  return { execute: vi.fn().mockResolvedValue({ updatedTools: [] }) };
+  return { execute: vi.fn().mockResolvedValue(ACTIVATED_NOTHING) };
 }
 
 function makeNoOpPluginPick(): PluginPick {
@@ -180,7 +181,7 @@ async function buildUseCaseOver(tools: RegisteredCatalog, args: UseCaseArgs) {
           register: setupMarketplaceRegistration.register,
           syncMachineScope: (syncOptions) => syncSettings.execute(syncOptions),
           installPlugins: options.installGlobalPlugins ?? {
-            execute: async () => ({ plugins: [] }),
+            execute: async () => ({ plugins: [], copied: new Map() }),
           },
         });
   const useCase = runSetupOf({

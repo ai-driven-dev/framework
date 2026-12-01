@@ -5,8 +5,12 @@ import type { RegistrationRecord } from "../../../../src/contexts/host-registrat
 import type { HostPluginRegistry } from "../../../../src/contexts/host-registration/ports/host-plugin-registry.js";
 import { FakeHostActions } from "../../../shared/testing/fake-host-actions.fake.js";
 import { registeredTools, TOOL } from "../../../shared/testing/registered-tools.builder.js";
+import {
+  SYNTHETIC_NATIVE_TOOL,
+  syntheticNativeFamilyCatalog,
+} from "../../../shared/testing/synthetic-native-tool.builder.js";
 
-const { copilot, codex } = TOOL;
+const { copilot, codex, claude } = TOOL;
 
 const REF = "test-plugin@real-catalog";
 const HOST = "real-catalog";
@@ -55,17 +59,36 @@ describe("refresh host plugin", () => {
     expect(activator.updatedPlugins).toEqual([]);
   });
 
-  it("requires the verified target-update verb before contacting a Codex host", async () => {
+  it("requires the verified target-update verb before contacting a host", async () => {
+    const tool = SYNTHETIC_NATIVE_TOOL;
     const activator = new FakeHostActions({ available: true });
     const command = new RefreshHostPlugin(
-      new Map([[codex, activator]]),
-      new Map([[codex, reader(enabled())]])
+      new Map([[tool, activator]]),
+      new Map([[tool, reader(enabled())]])
     );
-    await expect(refresh(codex, command)).rejects.toThrow(
-      /does not support targeted native plugin update/
-    );
+    await expect(
+      command.execute({
+        tool: syntheticNativeFamilyCatalog().aiProfile(tool),
+        ref: REF,
+        projectRoot: "/A",
+      })
+    ).rejects.toThrow(/does not support targeted native plugin update/);
     expect(activator.updatedPlugins).toEqual([]);
   });
+
+  it.each([claude, codex])(
+    "reaches the source proof of %s, which declares an update verb",
+    async (tool) => {
+      const activator = new FakeHostActions({ available: true });
+      const command = new RefreshHostPlugin(
+        new Map([[tool, activator]]),
+        new Map([[tool, reader(enabled())]])
+      );
+      await expect(refresh(tool, command)).rejects.toThrow(
+        /has no canonical catalogue source proof/
+      );
+    }
+  );
 
   it("refuses with a typed registration refusal, not a bare error", async () => {
     const command = new RefreshHostPlugin(
