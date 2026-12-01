@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { HostRecording, RecordedStep } from "../../../../scripts/host-recording.mjs";
+import { PLUGIN_LIST_PARSERS } from "../../../../src/contexts/host-registration/infrastructure/plugin-list-parsers.js";
+import { registeredAiConfig } from "../../../shared/testing/catalog-of.builder.js";
+import { TOOL } from "../../../shared/testing/registered-tools.builder.js";
 
 export type RecordedHost = "claude" | "codex" | "copilot";
 
@@ -98,9 +101,13 @@ export function describeHostBehaviorContract(
             (id) => stepOf(recording, id).status
           )
         ).toEqual([0, 0, 0]);
-        const listed = stepOf(recording, "plugin-list-from-git").stdout;
-        expect(listed).toContain('"version": "1.0.0"');
-        expect(listed).not.toContain("2.0.0");
+        const layout = registeredAiConfig(TOOL[host])
+          .nativeActivation()
+          ?.cliShape().pluginListLayout;
+        const listed = PLUGIN_LIST_PARSERS[layout ?? "id-scope-rows"](
+          stepOf(recording, "plugin-list-from-git").stdout
+        );
+        expect(listed.find((plugin) => plugin.ref.startsWith("p@"))?.version).toBe("1.0.0");
       },
       timeoutMs
     );
