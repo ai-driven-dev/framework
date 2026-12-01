@@ -111,11 +111,11 @@ status: pending
 
 > A tool says how its binary pins a ref without login, and which variables hold its state.
 
-1. `native-registration-spec.ts`: add `unattendedGitCatalog` (`{ ref: { form: "url-fragment" } | { form: "flag"; flag: string }; stateVariables: readonly string[] }`) to `NativeActivationSpec`; add `hostsUnattendedGitCatalog(): boolean` to `NativeActivationAnswers`.
+1. `native-registration-spec.ts`: add `unattendedGitCatalog` (`{ ref: { form: "url-fragment" } | { form: "flag"; flag: string }; stateVariables: readonly string[] }`) to `NativeActivationSpec`; readers take it from `cliShape().unattendedGitCatalog`, no answer method until a source caller needs one.
 2. Declare it: claude `url-fragment`, `CLAUDE_CONFIG_DIR`; codex `flag --ref`, `CODEX_HOME`; copilot `url-fragment`, `COPILOT_HOME`, `COPILOT_CACHE_HOME`. Each comment names the spike's measured version. Cursor declares none: its marketplace verbs need login (spike: `Authentication required`).
 3. `native-activation.ts` answers from the declaration; `host-cli-shape.ts` carries the ref form.
 4. Conformance in `profile-conformance.contract.ts`: the capability requires a marketplace build contract; proven against a `ProfileBuilder` profile built to break it.
-5. Tool-support golden: replace the `marketplace` field with `hostedCatalog: boolean`, derived from `hostsUnattendedGitCatalog()` and the marketplace build contract; `pnpm golden:update tool-support`, read the diff (claude, codex, copilot true; cursor, kimi, antigravity false).
+5. Tool-support golden: replace the `marketplace` field with `hostedCatalog: boolean`, derived from `cliShape().unattendedGitCatalog` and the marketplace build contract; `pnpm golden:update tool-support`, read the diff (claude, codex, copilot true; cursor, kimi, antigravity false).
 
 ### `3)` A narrow port for verification, satisfied by the host adapter
 

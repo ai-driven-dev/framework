@@ -85,7 +85,7 @@ status: pending
 
 > Select the qualifying tools, isolate each failure.
 
-1. `publish-marketplaces.use-case.ts` (`PublishMarketplaces`, deps: `ToolCatalog`, `PublishToolCatalog`): tools whose native activation `hostsUnattendedGitCatalog()` and whose profile has a marketplace build; per tool a catch on a line tagged `// @policy report-and-continue`, collecting `{ scope: tool, error, reached }`; result `{ tools, failedCount }`.
+1. `publish-marketplaces.use-case.ts` (`PublishMarketplaces`, deps: `ToolCatalog`, `PublishToolCatalog`): tools whose `cliShape().unattendedGitCatalog` is set (or an answer method added back here, with this first caller) and whose profile has a marketplace build; per tool a catch on a line tagged `// @policy report-and-continue`, collecting `{ scope: tool, error, reached }`; result `{ tools, failedCount }`.
 2. Unit tests: a failure in tool A (build, tag race, verify, binary missing) leaves B published; an empty selection is refused; selection follows the profile capability, not a list.
 
 ### `4)` The command
