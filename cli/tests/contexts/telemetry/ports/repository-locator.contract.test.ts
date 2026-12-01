@@ -2,7 +2,12 @@ import { mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { GitRepositoryLocatorAdapter } from "../../../../src/contexts/telemetry/infrastructure/git/git-repository-locator-adapter.js";
-import { git, initRepository, sandboxGitEnv } from "../../../shared/testing/git-sandbox.builder.js";
+import {
+  git,
+  initRepository,
+  sandboxGitEnv,
+  sandboxGitRunner,
+} from "../../../shared/testing/git-sandbox.builder.js";
 import { cloneOf } from "../testing/clone.builder.js";
 import { FakeLocator } from "../testing/fake-locator.fake.js";
 import {
@@ -50,7 +55,7 @@ describeRepositoryLocatorContract("git", async (): Promise<RepositoryLocatorSubj
   const env = sandboxGitEnv(base);
   let made = 0;
   return {
-    locator: new GitRepositoryLocatorAdapter(env),
+    locator: new GitRepositoryLocatorAdapter(sandboxGitRunner(env)),
     missingDirectory: () => join(base, "missing"),
     plainDirectory: async () => {
       const plain = join(base, "plain");

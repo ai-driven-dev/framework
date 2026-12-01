@@ -2,9 +2,10 @@ import { readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GitCatalogRemoteAdapter } from "../../../../../src/contexts/distribution/infrastructure/publish/git-catalog-remote-adapter.js";
-import { git } from "../../../../shared/testing/git-sandbox.builder.js";
+import { git, sandboxGitRunner } from "../../../../shared/testing/git-sandbox.builder.js";
+import { aFailingGit } from "../../../../shared/testing/stub-git.builder.js";
+import { anAwaitedGit } from "../../testing/awaited-git.fake.js";
 import { aPublishSandbox, inGitConfig } from "../../testing/publish-sandbox.builder.js";
-import { aFailingGit } from "../../testing/stub-git.builder.js";
 
 const TAG_REF = "refs/tags/claude-v1.0.0";
 const REQUEST = { branch: "claude", tag: "claude-v1.0.0" };
@@ -18,8 +19,7 @@ describe("when the git adapter publishes to a bare repository", () => {
   it("reaches the redirected remote and never the address it was named by", async () => {
     const bare = await remote();
     const named = join(await tempDir("aidd-named-remote-"), "never-created.git");
-    const adapter = new GitCatalogRemoteAdapter({
-      env: bare.env,
+    const adapter = new GitCatalogRemoteAdapter(sandboxGitRunner(bare.env), {
       redirect: { from: named, to: bare.path },
     });
     const dir = await catalogDir();
@@ -37,9 +37,9 @@ describe("when the git adapter publishes to a bare repository", () => {
     const bare = await remote();
     const config = join(await tempDir("aidd-git-config-"), "config");
     await writeFile(config, "[user]\n\tname = Machine Owner\n\temail = owner@example.invalid\n");
-    const adapter = new GitCatalogRemoteAdapter({
-      env: { ...bare.env, GIT_CONFIG_GLOBAL: config },
-    });
+    const adapter = new GitCatalogRemoteAdapter(
+      sandboxGitRunner({ ...bare.env, GIT_CONFIG_GLOBAL: config })
+    );
     const dir = await catalogDir();
 
     const staged = await adapter.session(bare.path, async (session) => {
@@ -64,59 +64,44 @@ describe("when the git adapter publishes to a bare repository", () => {
     expect(read).toBe("C:/Users/runner/excludes");
   });
 
-  it("runs git with the environment it is given", async () => {
-    const bare = await remote();
-    const named = join(await tempDir("aidd-named-remote-"), "never-created.git");
-    const config = join(await tempDir("aidd-git-config-"), "config");
-    await writeFile(
-      config,
-      `[url "${inGitConfig(bare.path)}"]\n\tinsteadOf = ${inGitConfig(named)}\n`
-    );
-    const adapter = new GitCatalogRemoteAdapter({
-      env: { ...bare.env, GIT_CONFIG_GLOBAL: config },
-    });
-    const dir = await catalogDir();
-
-    const staged = await adapter.session(named, async (session) => {
-      const created = await session.stageTree({ dir, message: "publish" });
-      await session.pushRef({ commit: created.commit, ref: TAG_REF, mode: "create" });
-      return created;
-    });
-
-    expect(bare.refCommit(TAG_REF)).toBe(staged.commit);
-  });
-
   it.skipIf(process.platform === "win32")(
-    "tells git never to ask for a credential, whatever the environment it was given says",
+    "runs git under no git variable of the process",
     async () => {
-      const stub = await aFailingGit("prompt=$GIT_TERMINAL_PROMPT");
-      sandbox.onDispose(stub.dispose);
-      const adapter = new GitCatalogRemoteAdapter({
-        env: { ...stub.env, GIT_TERMINAL_PROMPT: "1" },
-      });
-
-      await expect(
-        adapter.session("/anywhere.git", (session) => session.readRefs(REQUEST))
-      ).rejects.toThrow(expect.objectContaining({ detail: "prompt=0" }));
-    }
-  );
-
-  it.skipIf(process.platform === "win32")(
-    "runs git under the environment it is given and nothing of the process environment",
-    async () => {
-      vi.stubEnv("AIDD_AMBIENT", "leaked");
-      const stub = await aFailingGit("ambient=$AIDD_AMBIENT");
+      vi.stubEnv("GIT_DIR", "/leaked");
+      const stub = await aFailingGit("ambient=$GIT_DIR");
       sandbox.onDispose(async () => {
         vi.unstubAllEnvs();
       });
       sandbox.onDispose(stub.dispose);
-      const adapter = new GitCatalogRemoteAdapter({ env: stub.env });
+      const adapter = new GitCatalogRemoteAdapter(sandboxGitRunner(stub.env));
 
       await expect(
         adapter.session("/anywhere.git", (session) => session.readRefs(REQUEST))
       ).rejects.toThrow(expect.objectContaining({ detail: "ambient=" }));
     }
   );
+
+  it("reads the configuration of the person for the remote only, and stages under none", async () => {
+    const calls: { command: string | undefined; userConfig: boolean | undefined }[] = [];
+    const git = anAwaitedGit(async (_cwd, args, options) => {
+      calls.push({
+        command: args.find((arg) => !arg.startsWith("-")),
+        userConfig: options?.userConfig,
+      });
+      return "";
+    });
+
+    await new GitCatalogRemoteAdapter(git).session("/anywhere.git", async (session) => {
+      await session.readRefs(REQUEST);
+      await session.pushRef({ commit: "abc", ref: TAG_REF, mode: "create" });
+    });
+
+    const asked = (command: string) => calls.find((call) => call.command === command);
+    expect(asked("fetch")?.userConfig).toBe(true);
+    expect(asked("push")?.userConfig).toBe(true);
+    expect(asked("init")?.userConfig).toBeUndefined();
+    expect(asked("for-each-ref")?.userConfig).toBeUndefined();
+  });
 
   describe("and a session has its scratch repository", () => {
     async function scratchesOf(root: string): Promise<string[]> {
@@ -126,7 +111,7 @@ describe("when the git adapter publishes to a bare repository", () => {
     it("while its work runs, and removes it when the work is done", async () => {
       const bare = await remote();
       const scratchRoot = await tempDir("aidd-scratch-root-");
-      const adapter = new GitCatalogRemoteAdapter({ env: bare.env, scratchRoot });
+      const adapter = new GitCatalogRemoteAdapter(sandboxGitRunner(bare.env), { scratchRoot });
 
       const during = await adapter.session(bare.path, () => scratchesOf(scratchRoot));
 
@@ -136,7 +121,7 @@ describe("when the git adapter publishes to a bare repository", () => {
     it("and removes it when the work throws", async () => {
       const bare = await remote();
       const scratchRoot = await tempDir("aidd-scratch-root-");
-      const adapter = new GitCatalogRemoteAdapter({ env: bare.env, scratchRoot });
+      const adapter = new GitCatalogRemoteAdapter(sandboxGitRunner(bare.env), { scratchRoot });
 
       await adapter
         .session(bare.path, async () => {
@@ -150,7 +135,7 @@ describe("when the git adapter publishes to a bare repository", () => {
     it("of its own, so a session that ends leaves the scratch of one still running", async () => {
       const bare = await remote();
       const scratchRoot = await tempDir("aidd-scratch-root-");
-      const adapter = new GitCatalogRemoteAdapter({ env: bare.env, scratchRoot });
+      const adapter = new GitCatalogRemoteAdapter(sandboxGitRunner(bare.env), { scratchRoot });
 
       const [outerDuring, outerAfterInner] = await adapter.session(bare.path, async () => {
         const during = await scratchesOf(scratchRoot);

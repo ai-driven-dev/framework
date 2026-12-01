@@ -33,8 +33,8 @@ import type { PluginFetcher } from "../../contexts/distribution/ports/plugin-fet
 import type { RawCatalogFetcher } from "../../contexts/distribution/ports/raw-catalog-fetcher.js";
 import type { RepositoryVisibility } from "../../contexts/distribution/ports/repository-visibility.js";
 import type { LoadDistribution } from "../../contexts/installation/ports/plugin/load-plugin-distribution.js";
-import { environmentWithoutGitVariables } from "../../contexts/telemetry/domain/resolution/git-environment.js";
 import { atomicWriteFile } from "../../shared/infrastructure/atomic-write.js";
+import { GitAdapter } from "../../shared/infrastructure/git-adapter.js";
 import { GitHubAdapter } from "../../shared/infrastructure/github-adapter.js";
 import type { HttpClient } from "../../shared/infrastructure/http-client.js";
 import { PrivateStorageAdapter } from "../../shared/infrastructure/private-storage-adapter.js";
@@ -130,21 +130,21 @@ function marketplaceUseCasesOf(inputs: MarketplaceUseCaseInputs): MarketplaceUse
   };
 }
 
+const gitRunner = new GitAdapter(process.env);
+
 function pluginFetcherOf(shared: DistributionWiringShared): PluginFetcher {
   return new PluginFetcherAdapter(
     shared.fs,
-    new GitSourceFetcher(shared.fs, new GitCloner(), shared.tokenProvider),
+    new GitSourceFetcher(shared.fs, new GitCloner(gitRunner), shared.tokenProvider),
     new NpmSourceFetcher(shared.fs, new PnpmInstallerAdapter())
   );
 }
 
 /** A run owns its adapter, and so its scratch repositories: two runs in one process never close
- * each other's. The environment loses what a git hook exports (`GIT_DIR` and the like), which would
- * point every git call at that repository instead of the scratch one. */
+ * each other's. */
 function publicationOf(shared: DistributionWiringShared) {
   return (options: PublicationOptions): PublicationUseCases => {
-    const catalogRemote = new GitCatalogRemoteAdapter({
-      env: environmentWithoutGitVariables(process.env),
+    const catalogRemote = new GitCatalogRemoteAdapter(gitRunner, {
       ...(options.redirect !== undefined && { redirect: options.redirect }),
     });
     return {

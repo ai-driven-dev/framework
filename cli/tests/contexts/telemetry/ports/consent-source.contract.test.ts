@@ -4,7 +4,12 @@ import { join } from "node:path";
 import { cloneKey } from "../../../../src/contexts/telemetry/domain/consent/clone-identity.js";
 import { GitConsentAdapter } from "../../../../src/contexts/telemetry/infrastructure/git/git-consent-adapter.js";
 import { readCloneIdentity } from "../../../../src/contexts/telemetry/infrastructure/storage/consent/clone-identity-reader.js";
-import { git, initRepository, sandboxGitEnv } from "../../../shared/testing/git-sandbox.builder.js";
+import {
+  git,
+  initRepository,
+  sandboxGitEnv,
+  sandboxGitRunner,
+} from "../../../shared/testing/git-sandbox.builder.js";
 import { cloneOf } from "../testing/clone.builder.js";
 import {
   type ConsentSourceSubject,
@@ -48,7 +53,7 @@ describeConsentSourceContract("git config", async (): Promise<ConsentSourceSubje
   const clone = await readCloneIdentity(join(root, ".git"));
   if (typeof clone === "string" || clone === null) throw new Error("the clone has no identity");
   return {
-    source: new GitConsentAdapter(env),
+    source: new GitConsentAdapter(sandboxGitRunner(env)),
     root,
     clone,
     set: async (value) => {

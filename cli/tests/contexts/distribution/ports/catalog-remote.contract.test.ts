@@ -1,5 +1,6 @@
 import { GitCatalogRemoteAdapter } from "../../../../src/contexts/distribution/infrastructure/publish/git-catalog-remote-adapter.js";
 import { FileAdapter } from "../../../../src/shared/infrastructure/file-adapter.js";
+import { sandboxGitRunner } from "../../../shared/testing/git-sandbox.builder.js";
 import {
   type CatalogRemoteSubject,
   describeCatalogRemoteContract,
@@ -18,7 +19,7 @@ describeCatalogRemoteContract("by the fake", async () => {
 describeCatalogRemoteContract("by the git adapter over a bare repository", async () => {
   const bare = await aBareRemote();
   return {
-    remote: new GitCatalogRemoteAdapter({ env: bare.env }),
+    remote: new GitCatalogRemoteAdapter(sandboxGitRunner(bare.env)),
     location: bare.path,
     dispose: bare.dispose,
   } satisfies CatalogRemoteSubject;
