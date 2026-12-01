@@ -140,6 +140,36 @@ describe("the native activators", () => {
   });
 });
 
+describe("the proof of an install from a Git catalog", () => {
+  const previousPath = process.env.PATH;
+
+  afterEach(() => {
+    process.env.PATH = previousPath;
+  });
+
+  it("runs for the tools whose host takes a Git catalog with no login, and for no other", async () => {
+    process.env.PATH = home;
+    const tools = catalogOf();
+    const { verifyCatalogInstall } = wireHostRegistration(tools, home);
+
+    const refused = await Promise.all(
+      tools.inHelpOrder("ai").map(async (tool) => {
+        const request = { tool, url: "u", ref: "r", marketplace: "m", plugins: [] };
+        const error = await verifyCatalogInstall.execute(request).catch((thrown) => thrown);
+        return [tool, error.code] as const;
+      })
+    );
+
+    const hosted = refused.filter(([, code]) => code === "host-binary-missing");
+    expect(hosted.map(([tool]) => tool).sort()).toStrictEqual(
+      [TOOL.claude, TOOL.codex, TOOL.copilot].sort()
+    );
+    expect(new Set(refused.map(([, code]) => code))).toStrictEqual(
+      new Set(["host-binary-missing", "unregistered-tool"])
+    );
+  });
+});
+
 describe("the marketplace source list contracts", () => {
   it.each([TOOL.codex, TOOL.copilot] as const)(
     "ask %s's own binary for its marketplace list as JSON",

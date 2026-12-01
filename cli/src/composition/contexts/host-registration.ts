@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { CheckMarketplaceSource } from "../../contexts/host-registration/application/check-marketplace-source.use-case.js";
 import type { CatalogReaders } from "../../contexts/host-registration/application/register/registration-run.js";
+import { VerifyCatalogInstall } from "../../contexts/host-registration/application/verify/verify-catalog-install.use-case.js";
 import type {
   MarketplaceRegistryLayout,
   PluginRegistryLayout,
@@ -14,6 +15,10 @@ import {
   withoutMarketplaces,
 } from "../../contexts/host-registration/domain/settings-declaration.js";
 import { HostCliAdapter } from "../../contexts/host-registration/infrastructure/host-cli-adapter.js";
+import {
+  IsolatedHostProfileAdapter,
+  type IsolatedHostSpec,
+} from "../../contexts/host-registration/infrastructure/isolated-host-profile-adapter.js";
 import { HostRegistryMarketplaceSourceReaderAdapter } from "../../contexts/host-registration/infrastructure/marketplace/host-registry-marketplace-source-reader-adapter.js";
 import { marketplaceListContract } from "../../contexts/host-registration/infrastructure/marketplace/marketplace-list-parsers.js";
 import {
@@ -96,6 +101,7 @@ interface MutableWiring {
   marketplaceRegistries: Map<AiToolId, HostMarketplaceRegistry>;
   marketplaceSources: Map<AiToolId, HostMarketplaceSources>;
   pluginServers: Map<ToolId, ServerHost>;
+  isolatedHosts: Map<AiToolId, IsolatedHostSpec>;
 }
 
 export interface HostRegistrationDeps {
@@ -105,6 +111,7 @@ export interface HostRegistrationDeps {
   marketplaceRegistries: ReadonlyMap<AiToolId, HostMarketplaceRegistry>;
   marketplaceSources: ReadonlyMap<AiToolId, HostMarketplaceSources>;
   pluginServers: ReadonlyMap<ToolId, ServerHost>;
+  verifyCatalogInstall: VerifyCatalogInstall;
 }
 
 /** Everything a host's own CLI and registries need, read off each tool's declared activation:
@@ -120,6 +127,7 @@ export function wireHostRegistration(
     marketplaceRegistries: new Map(),
     marketplaceSources: new Map(),
     pluginServers: new Map(),
+    isolatedHosts: new Map(),
   };
   for (const aiId of tools.inHelpOrder("ai")) {
     const server = tools.aiProfile(aiId).pluginServer();
@@ -134,7 +142,22 @@ export function wireHostRegistration(
     if (activation === undefined) throw new UnregisteredToolError(aiId);
     wireHost({ aiId, activation, home }, wiring);
   }
-  return wiring;
+  const { isolatedHosts, ...wired } = wiring;
+  const profiles = new IsolatedHostProfileAdapter(
+    isolatedHosts,
+    (spec, context) => new HostCliAdapter(spec.binary, spec.shape, context)
+  );
+  return { ...wired, verifyCatalogInstall: new VerifyCatalogInstall(profiles) };
+}
+
+/** The host a tool's activation drives when it adds a Git catalog with no login, none for a
+ * tool that does not. */
+function isolatedHostOf(activation: NativeActivation): IsolatedHostSpec | undefined {
+  const shape = activation.cliShape();
+  const { unattendedGitCatalog } = shape;
+  if (!activation.hostsUnattendedGitCatalog() || unattendedGitCatalog === undefined)
+    return undefined;
+  return { binary: activation.hostBinary(), shape: { ...shape, unattendedGitCatalog } };
 }
 
 interface HostToWire {
@@ -146,6 +169,8 @@ interface HostToWire {
 function wireHost({ aiId, activation, home }: HostToWire, wiring: MutableWiring): void {
   const binary = activation.hostBinary();
   wiring.hostActions.set(binary, new HostCliAdapter(binary, activation.cliShape()));
+  const isolated = isolatedHostOf(activation);
+  if (isolated !== undefined) wiring.isolatedHosts.set(aiId, isolated);
   const pluginRegistry = activation.pluginRegistryAt(home);
   if (pluginRegistry !== undefined)
     wiring.pluginRegistries.set(aiId, PLUGIN_READERS[pluginRegistry.layout](pluginRegistry.path));

@@ -169,6 +169,8 @@ export interface NativeActivationAnswers {
   refreshesOnePlugin(): boolean;
   /** Whether the host keeps a registry of marketplaces that this CLI can read. */
   keepsMarketplaceRegistry(): boolean;
+  /** Whether the host's binary adds a Git catalog at a ref with no login. */
+  hostsUnattendedGitCatalog(): boolean;
   /** Where the host leaves its plugin cache under `home`, or undefined when it declares none. */
   pluginCacheRoot(home: string): string | undefined;
   /** The host's own user-scope settings file under `home`, or undefined when none is declared. */

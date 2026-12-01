@@ -103,6 +103,11 @@ export class NativeActivation implements NativeActivationAnswers {
     return this.#spec.marketplaceRegistry !== undefined;
   }
 
+  /** Whether the host's binary adds a Git catalog at a ref with no login. */
+  hostsUnattendedGitCatalog(): boolean {
+    return this.#spec.unattendedGitCatalog !== undefined;
+  }
+
   /** Whether the host's own CLI can update one installed plugin ref. */
   refreshesOnePlugin(): boolean {
     return this.#spec.updateVerb !== undefined;

@@ -22,6 +22,7 @@ export interface NativeActivationAnswers {
   hostBinary(): string;
   refreshesOnePlugin(): boolean;
   keepsMarketplaceRegistry(): boolean;
+  hostsUnattendedGitCatalog(): boolean;
   pluginCacheRoot(home: string): string | undefined;
   userSettingsFile(home: string, env: EnvironmentReader): string | undefined;
 }
