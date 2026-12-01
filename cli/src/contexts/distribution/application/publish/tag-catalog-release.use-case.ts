@@ -14,7 +14,8 @@ import { releaseTagName, stableBranchName } from "../../domain/publish/catalog-r
 import { assertHostedCatalogName } from "../../domain/publish/hosted-catalog-name.js";
 import { pluginVersionOf } from "../../domain/publish/plugin-manifest-version.js";
 import { tagDecision } from "../../domain/publish/publication-decision.js";
-import type { CatalogRemote } from "../../ports/catalog-remote.js";
+import type { CatalogRemote } from "../../ports/publish/catalog-remote.js";
+import type { CatalogSession } from "../../ports/publish/catalog-session.js";
 
 export interface TagCatalogReleaseRequest {
   readonly remote: string;
@@ -58,22 +59,22 @@ export class TagCatalogRelease {
     const plugins = await Promise.all(
       catalog.plugins.map((plugin) => this.versionOf(request, plugin))
     );
-    try {
-      return { outcome: await this.publish(request, tag), plugins };
-    } finally {
-      await this.remote.close();
-    }
+    return this.remote.session(request.remote, async (session) => ({
+      outcome: await this.publish(session, request, tag),
+      plugins,
+    }));
   }
 
   private async publish(
+    session: CatalogSession,
     request: TagCatalogReleaseRequest,
     tag: string
   ): Promise<TagCatalogReleaseResult["outcome"]> {
-    const { remote, tool, version } = request;
+    const { tool, version } = request;
     const branch = stableBranchName(tool);
-    const refs = await this.remote.readRefs({ remote, branch, tag });
-    const stage = { remote, dir: request.catalogDir, message: `Publish ${tool} ${version}` };
-    const probe = await this.remote.stageTree(stage);
+    const refs = await session.readRefs({ branch, tag });
+    const stage = { dir: request.catalogDir, message: `Publish ${tool} ${version}` };
+    const probe = await session.stageTree(stage);
     const decision = tagDecision({ tool, refs, tree: probe.tree, version });
     switch (decision.kind) {
       case "already-tagged":
@@ -86,13 +87,8 @@ export class TagCatalogRelease {
         const staged =
           decision.parent === undefined
             ? probe
-            : await this.remote.stageTree({ ...stage, parent: decision.parent });
-        await this.remote.pushRef({
-          remote,
-          commit: staged.commit,
-          ref: `refs/tags/${tag}`,
-          mode: "create",
-        });
+            : await session.stageTree({ ...stage, parent: decision.parent });
+        await session.pushRef({ commit: staged.commit, ref: `refs/tags/${tag}`, mode: "create" });
         return "tagged";
       }
     }

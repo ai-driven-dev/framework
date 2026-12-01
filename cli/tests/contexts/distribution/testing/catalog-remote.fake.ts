@@ -5,11 +5,12 @@ import type {
   CatalogRefs,
   ReleaseTagState,
 } from "../../../../src/contexts/distribution/domain/publish/catalog-refs.js";
+import type { CatalogRemote } from "../../../../src/contexts/distribution/ports/publish/catalog-remote.js";
 import type {
-  CatalogRemote,
+  CatalogSession,
   PushMode,
   StagedTree,
-} from "../../../../src/contexts/distribution/ports/catalog-remote.js";
+} from "../../../../src/contexts/distribution/ports/publish/catalog-session.js";
 import type { FileReader } from "../../../../src/shared/ports/file-reader.js";
 
 interface Commit {
@@ -23,8 +24,6 @@ const digest = (...parts: readonly (string | undefined)[]): string =>
 /** A Git remote held in memory: refs, commits and trees named by what they hold. It answers what
  * the port promises and decides nothing a release rule decides. */
 export class InMemoryCatalogRemote implements CatalogRemote {
-  /** How many times the remote was closed. */
-  closes = 0;
   /** What was asked of the remote, in order, by method name. */
   readonly calls: string[] = [];
   /** Every push that was asked for, in order. */
@@ -36,9 +35,34 @@ export class InMemoryCatalogRemote implements CatalogRemote {
 
   constructor(private readonly fs: FileReader) {}
 
-  async readRefs(request: { remote: string; branch: string; tag: string }): Promise<CatalogRefs> {
+  async session<Result>(
+    remote: string,
+    work: (session: CatalogSession) => Promise<Result>
+  ): Promise<Result> {
+    this.calls.push("session");
+    return work({
+      readRefs: (request) => this.readRefs(remote, request),
+      stageTree: (request) => this.stageTree(remote, request),
+      pushRef: (request) => this.pushRef(remote, request),
+    });
+  }
+
+  /** The commit a ref points at, or undefined. */
+  refCommit(remote: string, ref: string): string | undefined {
+    return this.refsOf(remote).get(ref);
+  }
+
+  /** Makes `branch` serve `commit`, as an earlier release run left it. */
+  serve(remote: string, branch: string, commit: string | undefined): void {
+    if (commit !== undefined) this.refsOf(remote).set(`refs/heads/${branch}`, commit);
+  }
+
+  private async readRefs(
+    remote: string,
+    request: { branch: string; tag: string }
+  ): Promise<CatalogRefs> {
     this.calls.push("readRefs");
-    const refs = this.refsOf(request.remote);
+    const refs = this.refsOf(remote);
     const tip = refs.get(`refs/heads/${request.branch}`);
     const tagged = refs.get(`refs/tags/${request.tag}`);
     const tagPrefix = `refs/tags/${request.branch}-v`;
@@ -51,12 +75,10 @@ export class InMemoryCatalogRemote implements CatalogRemote {
     };
   }
 
-  async stageTree(request: {
-    remote: string;
-    dir: string;
-    parent?: string;
-    message: string;
-  }): Promise<StagedTree> {
+  private async stageTree(
+    _remote: string,
+    request: { dir: string; parent?: string; message: string }
+  ): Promise<StagedTree> {
     this.calls.push("stageTree");
     this.stagedParents.push(request.parent);
     const files = (await this.fs.listDirectory(request.dir)).sort();
@@ -72,34 +94,18 @@ export class InMemoryCatalogRemote implements CatalogRemote {
     return { commit, tree };
   }
 
-  async pushRef(request: {
-    remote: string;
-    commit: string;
-    ref: string;
-    mode: PushMode;
-  }): Promise<void> {
+  private async pushRef(
+    remote: string,
+    request: { commit: string; ref: string; mode: PushMode }
+  ): Promise<void> {
     this.calls.push("pushRef");
     this.pushes.push({ ref: request.ref, mode: request.mode, commit: request.commit });
-    const refs = this.refsOf(request.remote);
+    const refs = this.refsOf(remote);
     if (this.refuses(request.mode, refs.get(request.ref), request.commit)) {
       throw new CatalogRefRaceError(request.ref);
     }
 
     refs.set(request.ref, request.commit);
-  }
-
-  async close(): Promise<void> {
-    this.closes += 1;
-  }
-
-  /** The commit a ref points at, or undefined. */
-  refCommit(remote: string, ref: string): string | undefined {
-    return this.refsOf(remote).get(ref);
-  }
-
-  /** Makes `branch` serve `commit`, as an earlier release run left it. */
-  serve(remote: string, branch: string, commit: string | undefined): void {
-    if (commit !== undefined) this.refsOf(remote).set(`refs/heads/${branch}`, commit);
   }
 
   private refuses(mode: PushMode, current: string | undefined, commit: string): boolean {

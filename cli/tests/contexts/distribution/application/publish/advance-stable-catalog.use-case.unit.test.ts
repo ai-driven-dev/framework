@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { InMemoryFileAdapter } from "../../../../shared/testing/in-memory-file-adapter.fake.js";
 import { aBuiltCatalog } from "../../testing/built-catalog.builder.js";
 import { InMemoryCatalogRemote } from "../../testing/catalog-remote.fake.js";
-import { aPublicationRun, failureOf } from "../../testing/publication-run.builder.js";
+import { aPublicationRun } from "../../testing/publication-run.builder.js";
 
 const REMOTE = "memory://marketplaces";
 const DIR = "/build/claude";
@@ -31,23 +31,6 @@ describe("when a tagged release is advanced to the stable branch", () => {
         commit: remote.refCommit(REMOTE, "refs/tags/claude-v1.0.0"),
       },
     ]);
-  });
-
-  it("closes the remote when it is done", async () => {
-    const { remote, tagged, advance } = await publishing();
-    await tagged("v1.0.0");
-
-    await advance("v1.0.0");
-
-    expect(remote.closes).toBe(2);
-  });
-
-  it("closes the remote when the release is refused", async () => {
-    const { remote, advance } = await publishing();
-
-    await failureOf(() => advance("v1.0.0"));
-
-    expect(remote.closes).toBe(1);
   });
 
   it("sends nothing to the remote for a version that is not a release", async () => {

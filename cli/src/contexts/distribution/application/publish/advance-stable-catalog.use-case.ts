@@ -5,7 +5,7 @@ import {
 } from "../../contract/distribution.error.js";
 import { releaseTagName, stableBranchName } from "../../domain/publish/catalog-refs.js";
 import { advanceDecision } from "../../domain/publish/publication-decision.js";
-import type { CatalogRemote } from "../../ports/catalog-remote.js";
+import type { CatalogRemote } from "../../ports/publish/catalog-remote.js";
 
 export interface AdvanceStableCatalogRequest {
   readonly remote: string;
@@ -27,8 +27,8 @@ export class AdvanceStableCatalog {
     const { remote, tool, version } = request;
     const tag = releaseTagName(tool, version);
     const branch = stableBranchName(tool);
-    try {
-      const refs = await this.remote.readRefs({ remote, branch, tag });
+    return this.remote.session(remote, async (session) => {
+      const refs = await session.readRefs({ branch, tag });
       const decision = advanceDecision({ tool, refs, version });
       switch (decision.kind) {
         case "tag-missing":
@@ -40,16 +40,13 @@ export class AdvanceStableCatalog {
         case "stale":
           return { outcome: "stale" };
         case "advance":
-          await this.remote.pushRef({
-            remote,
+          await session.pushRef({
             commit: decision.commit,
             ref: `refs/heads/${branch}`,
             mode: "fast-forward",
           });
           return { outcome: "advanced" };
       }
-    } finally {
-      await this.remote.close();
-    }
+    });
   }
 }

@@ -1,6 +1,6 @@
 import { AdvanceStableCatalog } from "../../../../src/contexts/distribution/application/publish/advance-stable-catalog.use-case.js";
 import { TagCatalogRelease } from "../../../../src/contexts/distribution/application/publish/tag-catalog-release.use-case.js";
-import type { CatalogRemote } from "../../../../src/contexts/distribution/ports/catalog-remote.js";
+import type { CatalogRemote } from "../../../../src/contexts/distribution/ports/publish/catalog-remote.js";
 import type { FileReader } from "../../../../src/shared/ports/file-reader.js";
 import type { FileWriter } from "../../../../src/shared/ports/file-writer.js";
 import { CATALOG_FILE, PLUGIN_MANIFEST_FILE } from "./built-catalog.builder.js";

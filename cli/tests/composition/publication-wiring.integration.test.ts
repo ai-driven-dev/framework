@@ -1,17 +1,31 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { wireDistribution } from "../../src/composition/contexts/distribution.js";
 import { GitCatalogRemoteAdapter } from "../../src/contexts/distribution/infrastructure/publish/git-catalog-remote-adapter.js";
+import type { PushMode } from "../../src/contexts/distribution/ports/publish/catalog-session.js";
 import { FileAdapter } from "../../src/shared/infrastructure/file-adapter.js";
 import { HttpClient } from "../../src/shared/infrastructure/http-client.js";
-import { aBareRemote } from "../contexts/distribution/testing/git-remote.builder.js";
+import {
+  aBareRemote,
+  type GitRemote,
+} from "../contexts/distribution/testing/git-remote.builder.js";
 import { CapturingLogger } from "../shared/testing/capturing-logger.fake.js";
 import { git, initRepository, sandboxGitEnv } from "../shared/testing/git-sandbox.builder.js";
 
 describe("the publication a run of the release is wired with", () => {
   const cleanups: (() => Promise<void>)[] = [];
+
+  /** The wired adapter runs git under the process environment: the machine's own git
+   * configuration is out of reach of every test below, which point `HOME` at an empty directory. */
+  beforeEach(async () => {
+    const home = await mkdtemp(join(tmpdir(), "aidd-wiring-home-"));
+    cleanups.push(() => rm(home, { recursive: true, force: true }));
+    vi.stubEnv("HOME", home);
+    vi.stubEnv("USERPROFILE", home);
+    vi.stubEnv("XDG_CONFIG_HOME", home);
+  });
 
   afterEach(async () => {
     vi.unstubAllEnvs();
@@ -29,27 +43,19 @@ describe("the publication a run of the release is wired with", () => {
     });
   }
 
-  it("builds the use cases of a run over a git remote of its own, so a run closes only its scratch", async () => {
-    const { publication } = distribution();
-
-    const [first, second] = [publication({}), publication({})];
-
-    expect(first.tagCatalogRelease).not.toBe(second.tagCatalogRelease);
-    expect(first.advanceStableCatalog).not.toBe(second.advanceStableCatalog);
-  });
-
-  it("reaches the remote it is asked to through the redirect it is given", async () => {
+  /** A bare remote holding one commit, on the tag or branch `ref` names. */
+  async function remoteHolding(ref: string, mode: PushMode): Promise<GitRemote> {
     const bare = await aBareRemote();
     cleanups.push(bare.dispose);
-    const seeding = new GitCatalogRemoteAdapter({ env: bare.env });
-    const staged = await seeding.stageTree({ remote: bare.path, dir: bare.path, message: "seed" });
-    await seeding.pushRef({
-      remote: bare.path,
-      commit: staged.commit,
-      ref: "refs/tags/claude-v1.0.0",
-      mode: "create",
+    await new GitCatalogRemoteAdapter({ env: bare.env }).session(bare.path, async (session) => {
+      const staged = await session.stageTree({ dir: bare.path, message: "seed" });
+      await session.pushRef({ commit: staged.commit, ref, mode });
     });
-    await seeding.close();
+    return bare;
+  }
+
+  it("reaches the remote it is asked to through the redirect it is given", async () => {
+    const bare = await remoteHolding("refs/tags/claude-v1.0.0", "create");
     const named = join(bare.path, "..", "never-created.git");
 
     const { advanceStableCatalog } = distribution().publication({
@@ -63,17 +69,7 @@ describe("the publication a run of the release is wired with", () => {
   });
 
   it("runs git without the repository a hook exports to its environment", async () => {
-    const bare = await aBareRemote();
-    cleanups.push(bare.dispose);
-    const seeding = new GitCatalogRemoteAdapter({ env: bare.env });
-    const staged = await seeding.stageTree({ remote: bare.path, dir: bare.path, message: "seed" });
-    await seeding.pushRef({
-      remote: bare.path,
-      commit: staged.commit,
-      ref: "refs/heads/claude",
-      mode: "fast-forward",
-    });
-    await seeding.close();
+    const bare = await remoteHolding("refs/heads/claude", "fast-forward");
     const other = await mkdtemp(join(tmpdir(), "aidd-other-repo-"));
     cleanups.push(() => rm(other, { recursive: true, force: true }));
     const env = sandboxGitEnv(other);

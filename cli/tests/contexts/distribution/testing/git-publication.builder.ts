@@ -2,22 +2,26 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { GitCatalogRemoteAdapter } from "../../../../src/contexts/distribution/infrastructure/publish/git-catalog-remote-adapter.js";
-import type { CatalogRemote } from "../../../../src/contexts/distribution/ports/catalog-remote.js";
+import type { CatalogRemote } from "../../../../src/contexts/distribution/ports/publish/catalog-remote.js";
 import { FileAdapter } from "../../../../src/shared/infrastructure/file-adapter.js";
 import { aBuiltCatalog, type BuiltCatalogOptions } from "./built-catalog.builder.js";
 import { aBareRemote } from "./git-remote.builder.js";
 import { aPublicationRun } from "./publication-run.builder.js";
 
-/** A remote that lets something else happen just before a push lands: another run getting there first. */
+/** A remote that lets something else happen just before a push of its sessions lands: another run getting there first. */
 function interrupted(remote: CatalogRemote, before: () => Promise<void>): CatalogRemote {
   return {
-    readRefs: (request) => remote.readRefs(request),
-    stageTree: (request) => remote.stageTree(request),
-    pushRef: async (request) => {
-      await before();
-      return remote.pushRef(request);
-    },
-    close: () => remote.close(),
+    session: (location, work) =>
+      remote.session(location, (session) =>
+        work({
+          readRefs: (request) => session.readRefs(request),
+          stageTree: (request) => session.stageTree(request),
+          pushRef: async (request) => {
+            await before();
+            return session.pushRef(request);
+          },
+        })
+      ),
   };
 }
 

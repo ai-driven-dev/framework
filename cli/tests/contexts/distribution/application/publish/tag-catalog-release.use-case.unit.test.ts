@@ -3,7 +3,7 @@ import { AiddError } from "../../../../../src/shared/domain/shared.error.js";
 import { InMemoryFileAdapter } from "../../../../shared/testing/in-memory-file-adapter.fake.js";
 import { aBuiltCatalog, type BuiltCatalogOptions } from "../../testing/built-catalog.builder.js";
 import { InMemoryCatalogRemote } from "../../testing/catalog-remote.fake.js";
-import { aPublicationRun, failureOf } from "../../testing/publication-run.builder.js";
+import { aPublicationRun } from "../../testing/publication-run.builder.js";
 
 const REMOTE = "memory://marketplaces";
 const DIR = "/build/claude";
@@ -58,24 +58,6 @@ describe("when a built catalog is tagged as a release", () => {
     await tag("v1.1.0");
 
     expect(remote.stagedParents).toEqual([undefined, served]);
-  });
-
-  it("closes the remote when it is done", async () => {
-    const { remote, tag } = await tagging();
-
-    await tag("v1.0.0");
-
-    expect(remote.closes).toBe(1);
-  });
-
-  it("closes the remote when the release is refused", async () => {
-    const { fs, remote, tag } = await tagging();
-    await tag("v1.0.0");
-    await fs.writeFile(`${DIR}/README.md`, "changed");
-
-    await failureOf(() => tag("v1.0.0"));
-
-    expect(remote.closes).toBe(2);
   });
 
   it.each([
