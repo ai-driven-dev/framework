@@ -1,6 +1,6 @@
 ---
 name: 13-access-check
-description: Check that the assistant can reach the services recorded in project memory, read-only. Use when the user wants to verify or diagnose service access. Not for installing or configuring services.
+description: Checks read-only each service link in project memory against this machine's access, when the user wants to verify or diagnose it, not to install it.
 argument-hint: tool
 ---
 
@@ -16,9 +16,9 @@ flowchart LR
 
 Run the flow above, reading the action file first.
 
-| Action | Does                                         |
-| ------ | -------------------------------------------- |
-| check  | probe each access in memory, print the report |
+| Action | Does                                                          |
+| ------ | ------------------------------------------------------------- |
+| check  | inventory this machine, probe each link in memory, print the report |
 
 ## Transversal rules
 
