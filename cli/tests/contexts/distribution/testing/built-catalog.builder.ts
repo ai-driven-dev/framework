@@ -10,6 +10,8 @@ export interface BuiltCatalogOptions {
   readonly name?: string;
   /** Plugin names whose manifest is not written at all. */
   readonly withoutManifest?: readonly string[];
+  /** Plugin names the catalog reads from a repository instead of a directory of the build. */
+  readonly fromRepository?: readonly string[];
 }
 
 /** A built catalog in `dir`: the catalog file and one manifest per plugin, in the layout one tool writes. */
@@ -21,7 +23,12 @@ export async function aBuiltCatalog(
   const plugins = options.plugins ?? { "aidd-dev": "1.0.0", "aidd-vcs": "2.1.0" };
   const catalog = {
     name: options.name ?? "aidd-framework",
-    plugins: Object.keys(plugins).map((name) => ({ name, source: `./plugins/${name}` })),
+    plugins: Object.keys(plugins).map((name) => ({
+      name,
+      source: options.fromRepository?.includes(name)
+        ? { kind: "github", repo: `acme/${name}` }
+        : `./plugins/${name}`,
+    })),
   };
   await fs.writeFile(join(dir, CATALOG_FILE), JSON.stringify(catalog));
   for (const [name, version] of Object.entries(plugins)) {

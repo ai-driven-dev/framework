@@ -25,10 +25,12 @@ const digest = (...parts: readonly (string | undefined)[]): string =>
 export class InMemoryCatalogRemote implements CatalogRemote {
   /** How many times the remote was closed. */
   closes = 0;
-  /** Runs just before a push lands: another run getting there first. */
-  beforePush: (() => void) | undefined;
   /** What was asked of the remote, in order, by method name. */
   readonly calls: string[] = [];
+  /** Every push that was asked for, in order. */
+  readonly pushes: { ref: string; mode: PushMode; commit: string }[] = [];
+  /** The parent each staging asked for, in order; undefined for a root commit. */
+  readonly stagedParents: (string | undefined)[] = [];
   private readonly commits = new Map<string, Commit>();
   private readonly refsByRemote = new Map<string, Map<string, string>>();
 
@@ -56,6 +58,7 @@ export class InMemoryCatalogRemote implements CatalogRemote {
     message: string;
   }): Promise<StagedTree> {
     this.calls.push("stageTree");
+    this.stagedParents.push(request.parent);
     const files = (await this.fs.listDirectory(request.dir)).sort();
     const entries = await Promise.all(
       files.map(async (file) => [file, await this.fs.readFile(join(request.dir, file))] as const)
@@ -76,7 +79,7 @@ export class InMemoryCatalogRemote implements CatalogRemote {
     mode: PushMode;
   }): Promise<void> {
     this.calls.push("pushRef");
-    this.beforePush?.();
+    this.pushes.push({ ref: request.ref, mode: request.mode, commit: request.commit });
     const refs = this.refsOf(request.remote);
     if (this.refuses(request.mode, refs.get(request.ref), request.commit)) {
       throw new CatalogRefRaceError(request.ref);
@@ -97,16 +100,6 @@ export class InMemoryCatalogRemote implements CatalogRemote {
   /** Makes `branch` serve `commit`, as an earlier release run left it. */
   serve(remote: string, branch: string, commit: string | undefined): void {
     if (commit !== undefined) this.refsOf(remote).set(`refs/heads/${branch}`, commit);
-  }
-
-  /** Makes a version tag name `commit`, as another run left it. */
-  tagAt(remote: string, tag: string, commit: string | undefined): void {
-    if (commit !== undefined) this.refsOf(remote).set(`refs/tags/${tag}`, commit);
-  }
-
-  /** The parent of a commit, or undefined for a root commit. */
-  parentOf(commit: string): string | undefined {
-    return this.commits.get(commit)?.parent;
   }
 
   private refuses(mode: PushMode, current: string | undefined, commit: string): boolean {
