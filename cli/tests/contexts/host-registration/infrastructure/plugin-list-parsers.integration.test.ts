@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
 import {
   PLUGIN_LIST_PARSERS,
   refsBehindCatalog,
@@ -10,6 +13,10 @@ import { newestRecording } from "../testing/recorded-host.builder.js";
 
 /** What a host's recorded `plugin list --json` parses to, with the layout its profile declares. */
 function listed(tool: AiToolId, id: string) {
+  return allListed(tool, id).filter((plugin) => !plugin.ref.endsWith("@builtin"));
+}
+
+function allListed(tool: AiToolId, id: string) {
   const layout = registeredAiConfig(tool).nativeActivation()?.cliShape().pluginListLayout;
   if (layout === undefined) throw new Error(`${tool} declares no plugin list layout`);
   const step = newestRecording(tool).steps.find((candidate) => candidate.id === id);
@@ -22,7 +29,9 @@ describe("the plugin list each host printed, read with the layout its profile de
     expect(listed(TOOL.claude, "plugin-list-after-refusal")).toEqual([
       { ref: "p@mk-one", enabled: true, scope: "local", version: "1.0.0", catalogVersion: "1.0.0" },
     ]);
-    expect(listed(TOOL.codex, "plugin-list")).toEqual([{ ref: "p@cx-one", enabled: true }]);
+    expect(listed(TOOL.codex, "plugin-list")).toEqual([
+      { ref: "p@cx-one", enabled: true, version: "1.0.0" },
+    ]);
     expect(listed(TOOL.copilot, "plugin-list")).toEqual([{ ref: "p@mk-one", enabled: true }]);
   });
 
@@ -45,5 +54,57 @@ describe("the plugin list each host printed, read with the layout its profile de
         []
       )
     ).toEqual(["p@m"]);
+  });
+
+  it("names the refs the host listed behind their catalogue in the recorded claude list", () => {
+    expect(
+      refsBehindCatalog(allListed(TOOL.claude, "plugin-list-catalogue-ahead"), ["--scope", "local"])
+    ).toEqual(["p@mk-one"]);
+    expect(
+      refsBehindCatalog(allListed(TOOL.claude, "plugin-list-after-update"), ["--scope", "local"])
+    ).toEqual([]);
+  });
+
+  describe("codex, whose list names the catalogue's plugin directory but not its version", () => {
+    let dirs: string[] = [];
+    afterEach(() => {
+      for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
+      dirs = [];
+    });
+
+    /** The recorded codex list, its installed entry pointing at a plugin directory holding `catalogVersion`. */
+    function listedOver(catalogVersion: string | undefined, source = "local") {
+      const dir = mkdtempSync(join(tmpdir(), "aidd-codex-catalog-"));
+      dirs.push(dir);
+      if (catalogVersion !== undefined) {
+        mkdirSync(join(dir, ".codex-plugin"));
+        writeFileSync(
+          join(dir, ".codex-plugin", "plugin.json"),
+          JSON.stringify({ name: "p", version: catalogVersion })
+        );
+      }
+      const step = newestRecording(TOOL.codex).steps.find(
+        (s) => s.id === "plugin-list-catalogue-ahead"
+      );
+      const recorded = JSON.parse(step?.stdout ?? "{}");
+      recorded.installed[0].source = { source, path: dir };
+      return PLUGIN_LIST_PARSERS["installed-plugin-ids"](
+        JSON.stringify(recorded),
+        ".codex-plugin/plugin.json"
+      );
+    }
+
+    it("reads the catalogue's version from the plugin manifest it names", () => {
+      expect(listedOver("1.1.0")).toEqual([
+        { ref: "p@cx-one", enabled: true, version: "1.0.0", catalogVersion: "1.1.0" },
+      ]);
+    });
+
+    it("names no catalogue version when the manifest is missing or the source is not a directory", () => {
+      expect(listedOver(undefined)).toEqual([{ ref: "p@cx-one", enabled: true, version: "1.0.0" }]);
+      expect(listedOver("1.1.0", "git")).toEqual([
+        { ref: "p@cx-one", enabled: true, version: "1.0.0" },
+      ]);
+    });
   });
 });

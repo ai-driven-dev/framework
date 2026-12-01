@@ -111,6 +111,7 @@ const CODEX_ACTIVATION: NativeActivationSpec = {
   // `plugin add` over an installed plugin installs the catalogue's current version (probed 0.172.0): codex has no `plugin update`.
   updateVerb: "add",
   pluginListLayout: "installed-plugin-ids",
+  catalogManifestPath: OUTPUT_CODEX_MANIFEST_RELATIVE,
   // Codex's own `plugin remove` deletes a marketplace's cached content but leaves the
   // now-empty `cache/<hostName>/` shell behind. No `marketplaceRegistry` is declared -
   // codex refuses a re-add from a different source itself, so there is no registry to

@@ -17,6 +17,7 @@ describe("codex plugins", () => {
         disableVerb: "remove",
         updateVerb: "add",
         pluginListLayout: "installed-plugin-ids",
+        catalogManifestPath: ".codex-plugin/plugin.json",
       });
       expect(activation?.pluginRegistryAt("/home/tester")?.layout).toBe("toml-plugin-tables");
       expect(activation?.marketplaceSourcesDeclaration()).toEqual(

@@ -27,7 +27,7 @@ What a host (Claude Code, Codex, Copilot, Kimi) says it registered, and the call
 - `HostCliAdapter` spawns the declared binary with a 120 second timeout.
 - On Windows, `.cmd` and `.bat` launchers run through a shell, quoted by `windowsCommandLine`.
 - `scopeArgs` turns a scope into host flags; an uninstall uses the scope the plugin was enabled with.
-- A host keeps an installed copy through a catalogue move: `plugin list --json` names a copy behind its catalogue (`version` against `folderVersion`, Claude only), `HostActions.refsBehindCatalog` answers it, and `RegisterPluginWithHost` updates each owned one with the declared `updateVerb`. Doctor reports the same set as `plugin-outdated`.
+- A host keeps an installed copy through a catalogue move: `plugin list --json` names a copy behind its catalogue (Claude: `version` against `folderVersion`; Codex: `version` against the manifest of the plugin directory its `source.path` names), `HostActions.refsBehindCatalog` answers it, and `RegisterPluginWithHost` updates each owned one with the declared `updateVerb`. Doctor reports the same set as `plugin-outdated`.
 
 ## Plugin server
 

@@ -109,7 +109,7 @@ export class HostCliAdapter implements HostActions {
       homedir()
     );
     if (result.error !== undefined || result.status !== 0) return undefined;
-    return parsePluginList(layout, result.stdout);
+    return parsePluginList(layout, result.stdout, this.shape.catalogManifestPath);
   }
 
   /** A tool that cannot tell a dead registration from a live one answers `"unknown"`, which
