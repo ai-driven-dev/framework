@@ -84,21 +84,19 @@ function wireHost(parts: {
     pluginRegistries: hostPluginRegistries,
     pluginServers,
   } = wireHostRegistration(tools, home);
-  const withdrawFromHost = new WithdrawFromHost(
-    fs,
-    logger,
-    hostPortsOver({
-      activators: nativePluginActivators,
-      pluginRegistries: hostPluginRegistries,
-      marketplaceRegistries: hostMarketplaceRegistries,
-      sources: nativeSources,
-    })
-  );
+  const nativeHostPorts = hostPortsOver({
+    activators: nativePluginActivators,
+    pluginRegistries: hostPluginRegistries,
+    marketplaceRegistries: hostMarketplaceRegistries,
+    sources: nativeSources,
+  });
+  const withdrawFromHost = new WithdrawFromHost(fs, logger, nativeHostPorts);
   return {
     nativePluginActivators,
     hostMarketplaceRegistries,
     hostPluginRegistries,
     nativeSources,
+    nativeHostPorts,
     withdrawFromHost,
     pluginServerHosts: pluginServerHostsOver(pluginServers),
   };

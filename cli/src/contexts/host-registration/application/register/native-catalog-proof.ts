@@ -4,7 +4,10 @@ import type {
 } from "../../domain/record/native-marketplace-source.js";
 import { pluginRefsOf, recordedMarketplaces } from "../../domain/record/registration-record.js";
 import { findForeignRef } from "../../domain/source-proof.js";
-import { resolvedOrSelf } from "../check-marketplace-source.use-case.js";
+import {
+  resolvedLocalMarketplaceSource,
+  resolvedOrSelf,
+} from "../check-marketplace-source.use-case.js";
 import { inspectHostSource } from "../read-host.js";
 import { type RegistrationRun, warnRegistration } from "./registration-run.js";
 
@@ -88,16 +91,8 @@ export async function proveAddedSource(
   const reading = await run.hosts.sources?.read(run.projectRoot);
   const current = reading?.entries?.get(hostName);
   const expected = await resolvedOrSelf(run.fs, builtDir);
-  const isExpected = async (path: string) => (await resolvedOrSelf(run.fs, path)) === expected;
-  const sourceMatches =
-    current !== undefined &&
-    current !== null &&
-    (await isExpected(current.source)) &&
-    (current.kind === "registry" ||
-      (current.kind === "effective-list" &&
-        current.sourceType === "local" &&
-        (await isExpected(current.root))));
-  if (sourceMatches) return current;
+  if (current && (await resolvedLocalMarketplaceSource(run.fs, current)) === expected)
+    return current;
   warnRegistration(
     run,
     `${toolId}: catalogue '${hostName}' add returned but effective host source could not be proven as '${expected}'; no AIDD claim or enablement recorded. Reconcile manually.`

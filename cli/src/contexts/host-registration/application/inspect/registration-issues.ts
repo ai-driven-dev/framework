@@ -12,16 +12,14 @@ type Severity = RegistrationIssue["severity"];
 /** A settings file that cannot be read, or whose declarations drifted from the project, is never a fault that blocks anything. */
 const SETTINGS_DECLARATION_SEVERITY: Severity = "warning";
 
-/** How serious a host registry finding is. An unanswered registry or an unrecorded marketplace is
- * information; a drift is a `warning`, never an `error`, since the project did not cause it and it
- * blocks nothing; a missing or disabled plugin and a different-catalog conflict are errors. */
+/** A host still serving an older build needs repair, just as a missing or disabled plugin does. */
 function findingSeverity(finding: HostRegistrationFinding): Severity {
   switch (finding.kind) {
     case "registry-unanswerable":
     case "plugin-unrecorded":
       return "info";
     case "source-drift":
-      return "warning";
+      return finding.found.drift.kind === "version-ahead" ? "error" : "warning";
     case "plugin-missing":
     case "plugin-disabled":
     case "source-conflict":
@@ -102,12 +100,12 @@ function driftIssue(
   switch (drift.kind) {
     case "version-behind":
       return {
-        message: `${toolId}'s marketplace registry (${found.location}) already carries a newer aidd-framework build, ${drift.registeredVersion}, than this run's own ${drift.requestedVersion}`,
+        message: `${toolId}'s marketplace '${found.name}' (${found.location}) already carries a newer aidd-framework build, ${drift.registeredVersion}, than this run's own ${drift.requestedVersion}`,
         fix: { code: "update-cli" },
       };
     case "version-ahead":
       return {
-        message: `${toolId}'s marketplace registry (${found.location}) still carries an older aidd-framework build, ${drift.registeredVersion}, than this run's own ${drift.requestedVersion}`,
+        message: `${toolId}'s marketplace '${found.name}' (${found.location}) still carries an older aidd-framework build, ${drift.registeredVersion}, than this run's own ${drift.requestedVersion} (registered source: ${found.registeredSource})`,
         fix: { code: "sync-reregister" },
       };
     case "unmigrated-foreign-project-source":

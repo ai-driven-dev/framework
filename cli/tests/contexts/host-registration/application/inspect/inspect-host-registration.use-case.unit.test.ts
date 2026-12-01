@@ -35,15 +35,14 @@ describe("inspecting a host's registries together", () => {
       new InspectHostMarketplaceSources(
         catalogIdentityReader(fs),
         new CheckMarketplaceSource(fs, catalogIdentityReader(fs)),
-        new Map([
-          [
-            TOOL.claude,
+        {
+          marketplaceRegistry: () =>
             new FakeHostMarketplaceRegistry({
               location: MARKETPLACE_LOCATION,
               entries: new Map([[NAME, "/registered"]]),
             }),
-          ],
-        ]),
+          sources: () => undefined,
+        },
         "linux",
         tools
       ),

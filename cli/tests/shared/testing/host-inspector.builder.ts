@@ -23,7 +23,10 @@ export function hostInspector(
     new InspectHostMarketplaceSources(
       catalogIdentityReader(deps.fs),
       new CheckMarketplaceSource(deps.fs, catalogIdentityReader(deps.fs)),
-      deps.marketplaceRegistries,
+      {
+        marketplaceRegistry: (tool) => deps.marketplaceRegistries.get(tool),
+        sources: () => undefined,
+      },
       process.platform,
       tools
     ),

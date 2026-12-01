@@ -34,6 +34,7 @@ export function hostBinaryAvailableIn(
 /** The registration check, over whichever manifest the scope reads. */
 function registrationCheckOver(base: Base, manifests: ManifestRepository & ScopeRecordsRepository) {
   const { fs, tools } = base;
+  const catalogs = catalogReaders(fs);
   return new CheckRegistration({
     resolve: new ResolveRegisteredBuilds(
       new ListRegisteredPlugins(manifests),
@@ -55,9 +56,9 @@ function registrationCheckOver(base: Base, manifests: ManifestRepository & Scope
     inspectHost: new InspectHostRegistration(
       new InspectHostPlugins(base.hostPluginRegistries, tools),
       new InspectHostMarketplaceSources(
-        catalogReaders(fs).identities,
-        catalogReaders(fs).checkSource,
-        base.hostMarketplaceRegistries,
+        catalogs.identities,
+        catalogs.checkSource,
+        base.nativeHostPorts,
         process.platform,
         tools
       ),

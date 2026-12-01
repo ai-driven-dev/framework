@@ -1,6 +1,7 @@
 import type { AuthenticationFix } from "../../contexts/auth/contract/authentication-issue.js";
 import type { RegistrationFix } from "../../contexts/host-registration/contract/registration-issue.js";
 import type { DoctorFix } from "../../contexts/installation/contract/doctor-issue.js";
+import type { Scope } from "../../shared/domain/scope.js";
 import { render } from "../errors/error-translator.presenter.js";
 import type { Output } from "../terminal/output.model.js";
 import { printPluginDrift, printScopeReport } from "./setup/status.presenter.js";
@@ -98,15 +99,16 @@ export function printScopeIssues(
   label: string,
   report: {
     issues: { severity: string; message: string; fix: IssueFix }[];
+    scope?: Scope;
   } | null
 ): void {
   if (report === null || report.issues.length === 0) return;
   output.print(`\n${label}:`);
   for (const issue of report.issues.filter((i) => i.severity === "info")) {
-    output.warn(`  ${issue.message}\n    Fix: ${describeDoctorFix(issue.fix)}`);
+    output.warn(`  ${issue.message}\n    Fix: ${describeDoctorFix(issue.fix, report.scope)}`);
   }
   for (const issue of report.issues.filter((i) => i.severity !== "info")) {
-    const text = `  ${issue.message}\n    Fix: ${describeDoctorFix(issue.fix)}`;
+    const text = `  ${issue.message}\n    Fix: ${describeDoctorFix(issue.fix, report.scope)}`;
     if (issue.severity === "error") output.error(text);
     else output.warn(text);
   }
@@ -135,7 +137,7 @@ const SYNC_FORCE_EFFECT = {
 } as const;
 
 /** The words of what a person does about a doctor issue. */
-export function describeDoctorFix(fix: IssueFix): string {
+export function describeDoctorFix(fix: IssueFix, scope?: Scope): string {
   if (typeof fix === "string") return fix;
   switch (fix.code) {
     case "remove-or-track-directory":
@@ -145,7 +147,7 @@ export function describeDoctorFix(fix: IssueFix): string {
     case "sync-force":
       return `Run \`aidd sync --force\` to ${SYNC_FORCE_EFFECT[fix.effect]}.`;
     case "sync-reregister":
-      return "Run `aidd sync` to re-register it.";
+      return `Run \`aidd sync${scope === "user" ? " --global" : ""}\` to re-register it.`;
     case "sync-migrate-source":
       return "Run `aidd sync` to move it to the shared, machine-scope source.";
     case "update-cli":
