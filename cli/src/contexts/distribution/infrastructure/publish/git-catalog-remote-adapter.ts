@@ -13,8 +13,9 @@ export interface CatalogRedirect {
 }
 
 export interface GitCatalogRemoteOptions {
-  /** What git runs with. Production keeps the ambient configuration, which holds the credential helper. */
-  readonly env?: NodeJS.ProcessEnv;
+  /** What git runs with, decided by the caller: the composition hands in the process environment
+   * minus the variables a git hook exports, so the credential helper of the user stays in reach. */
+  readonly env: NodeJS.ProcessEnv;
   readonly redirect?: CatalogRedirect;
   /** Where the scratch repositories are made. */
   readonly scratchRoot?: string;
@@ -26,9 +27,9 @@ export class GitCatalogRemoteAdapter implements CatalogRemote {
   private readonly invocation: GitInvocation;
   private readonly scratchRoot: string;
 
-  constructor(options: GitCatalogRemoteOptions = {}) {
+  constructor(options: GitCatalogRemoteOptions) {
     this.invocation = {
-      env: { ...(options.env ?? process.env), GIT_TERMINAL_PROMPT: "0" },
+      env: { ...options.env, GIT_TERMINAL_PROMPT: "0" },
       redirect:
         options.redirect === undefined
           ? []

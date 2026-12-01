@@ -1,6 +1,6 @@
 import { readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { GitCatalogRemoteAdapter } from "../../../../../src/contexts/distribution/infrastructure/publish/git-catalog-remote-adapter.js";
 import { aPublishSandbox } from "../../testing/publish-sandbox.builder.js";
 import { aFailingGit } from "../../testing/stub-git.builder.js";
@@ -81,6 +81,30 @@ describe("when the git adapter publishes to a bare repository", () => {
       await expect(
         adapter.session("/anywhere.git", (session) => session.readRefs(REQUEST))
       ).rejects.toThrow(expect.objectContaining({ detail: "prompt=0" }));
+    }
+  );
+
+  it("requires the environment git runs under, which no ambient variable can stand in for", () => {
+    // @ts-expect-error the environment is a required option: the adapter never falls back to the process one
+    const adapter = new GitCatalogRemoteAdapter({});
+
+    expect(adapter).toBeInstanceOf(GitCatalogRemoteAdapter);
+  });
+
+  it.skipIf(process.platform === "win32")(
+    "runs git under the environment it is given and nothing of the process environment",
+    async () => {
+      vi.stubEnv("AIDD_AMBIENT", "leaked");
+      const stub = await aFailingGit("ambient=$AIDD_AMBIENT");
+      sandbox.onDispose(async () => {
+        vi.unstubAllEnvs();
+      });
+      sandbox.onDispose(stub.dispose);
+      const adapter = new GitCatalogRemoteAdapter({ env: stub.env });
+
+      await expect(
+        adapter.session("/anywhere.git", (session) => session.readRefs(REQUEST))
+      ).rejects.toThrow(expect.objectContaining({ detail: "ambient=" }));
     }
   );
 
