@@ -21,7 +21,10 @@ import {
 } from "../../contexts/distribution/infrastructure/plugin-distribution-reader-adapter.js";
 import { PluginFetcherAdapter } from "../../contexts/distribution/infrastructure/plugin-fetcher-adapter.js";
 import { PnpmInstallerAdapter } from "../../contexts/distribution/infrastructure/pnpm-installer-adapter.js";
-import { GitCatalogRemoteAdapter } from "../../contexts/distribution/infrastructure/publish/git-catalog-remote-adapter.js";
+import {
+  type CatalogRedirect,
+  GitCatalogRemoteAdapter,
+} from "../../contexts/distribution/infrastructure/publish/git-catalog-remote-adapter.js";
 import type { MarketplaceCachePort } from "../../contexts/distribution/ports/marketplace-cache.js";
 import type { MarketplaceRegistry } from "../../contexts/distribution/ports/marketplace-registry.js";
 import type { MarketplaceTrustStore } from "../../contexts/distribution/ports/marketplace-trust-store.js";
@@ -30,6 +33,7 @@ import type { PluginFetcher } from "../../contexts/distribution/ports/plugin-fet
 import type { RawCatalogFetcher } from "../../contexts/distribution/ports/raw-catalog-fetcher.js";
 import type { RepositoryVisibility } from "../../contexts/distribution/ports/repository-visibility.js";
 import type { LoadDistribution } from "../../contexts/installation/ports/plugin/load-plugin-distribution.js";
+import { environmentWithoutGitVariables } from "../../contexts/telemetry/domain/resolution/git-environment.js";
 import { atomicWriteFile } from "../../shared/infrastructure/atomic-write.js";
 import { GitHubAdapter } from "../../shared/infrastructure/github-adapter.js";
 import type { HttpClient } from "../../shared/infrastructure/http-client.js";
@@ -60,8 +64,18 @@ export interface DistributionDeps {
   marketplacesToRefresh: ListMarketplacesToRefresh;
   refreshMarketplaceUseCase: RefreshMarketplace;
   registerFrameworkMarketplace: RegisterFrameworkMarketplace;
-  tagCatalogRelease: TagCatalogRelease;
-  advanceStableCatalog: AdvanceStableCatalog;
+  /** The use cases of one publication run, each run over a git remote of its own. */
+  publication: (options: PublicationOptions) => PublicationUseCases;
+}
+
+export interface PublicationOptions {
+  /** A remote address this run reaches at another one: a rehearsal's throwaway remote. */
+  readonly redirect?: CatalogRedirect;
+}
+
+export interface PublicationUseCases {
+  readonly tagCatalogRelease: TagCatalogRelease;
+  readonly advanceStableCatalog: AdvanceStableCatalog;
 }
 
 interface MarketplaceUseCaseInputs {
@@ -124,13 +138,19 @@ function pluginFetcherOf(shared: DistributionWiringShared): PluginFetcher {
   );
 }
 
-function publicationUseCasesOf(
-  shared: DistributionWiringShared
-): Pick<DistributionDeps, "tagCatalogRelease" | "advanceStableCatalog"> {
-  const catalogRemote = new GitCatalogRemoteAdapter();
-  return {
-    tagCatalogRelease: new TagCatalogRelease(shared.fs, catalogRemote),
-    advanceStableCatalog: new AdvanceStableCatalog(catalogRemote),
+/** A run owns its adapter, and so its scratch repositories: two runs in one process never close
+ * each other's. The environment loses what a git hook exports (`GIT_DIR` and the like), which would
+ * point every git call at that repository instead of the scratch one. */
+function publicationOf(shared: DistributionWiringShared) {
+  return (options: PublicationOptions): PublicationUseCases => {
+    const catalogRemote = new GitCatalogRemoteAdapter({
+      env: environmentWithoutGitVariables(process.env),
+      ...(options.redirect !== undefined && { redirect: options.redirect }),
+    });
+    return {
+      tagCatalogRelease: new TagCatalogRelease(shared.fs, catalogRemote),
+      advanceStableCatalog: new AdvanceStableCatalog(catalogRemote),
+    };
   };
 }
 
@@ -165,6 +185,6 @@ export function wireDistribution(shared: DistributionWiringShared): Distribution
     marketplaceTrustStore,
     releaseResolver,
     ...useCases,
-    ...publicationUseCasesOf(shared),
+    publication: publicationOf(shared),
   };
 }
