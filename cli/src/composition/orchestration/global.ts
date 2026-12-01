@@ -6,6 +6,7 @@ import { InstallConfig } from "../../contexts/installation/application/install/i
 import { InstallIdeTool } from "../../contexts/installation/application/install/install-ide-tool.use-case.js";
 import { InstallTools } from "../../contexts/installation/application/install/install-tools.use-case.js";
 import { InstallUserPlugins } from "../../contexts/installation/application/install/install-user-plugins.use-case.js";
+import { StampMachineTools } from "../../contexts/installation/application/install/stamp-machine-tools.use-case.js";
 import { ListInstalledTools } from "../../contexts/installation/application/list-installed-tools.use-case.js";
 import { ReportStatus } from "../../contexts/installation/application/report-status.use-case.js";
 import { ResolveSyncConflict } from "../../contexts/installation/application/resolve-sync-conflict.use-case.js";
@@ -187,6 +188,7 @@ export function wireGlobal(parts: GlobalParts) {
     runSync: new RunSync(restore.restoreAllUseCase, restore.restoreToolUseCase, syncSettings),
     runUserScopeSync: new RunUserScopeSync(
       {
+        stamp: new StampMachineTools(base.userManifestRepo, base.currentVersion),
         machine: installation.readMachineInstallation,
         userPlugins: plugin.updateUserPlugin,
         syncSettings: syncSettings,

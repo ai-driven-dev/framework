@@ -52,6 +52,7 @@ describe("claude plugins", () => {
         enableVerb: "install",
         disableVerb: "uninstall",
         upgradeVerb: "update",
+        updateVerb: "update",
         pluginArgs: ["--yes"],
         pluginListLayout: "id-scope-rows",
       });

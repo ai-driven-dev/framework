@@ -22,6 +22,12 @@ export type HostRegistrationFinding =
       readonly ref: string;
       readonly location: string;
     }
+  /** A plugin the host installed that its own list shows differing from the catalogue's version. */
+  | {
+      readonly kind: "plugin-differs";
+      readonly tool: AiToolId;
+      readonly ref: string;
+    }
   | {
       readonly kind: "source-drift";
       readonly tool: AiToolId;

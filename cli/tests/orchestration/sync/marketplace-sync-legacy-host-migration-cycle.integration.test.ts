@@ -66,6 +66,9 @@ describe("settings migration: legacy host entries", () => {
       refsInstalledFrom(): readonly string[] {
         return [];
       }
+      async refsDifferingFromCatalog(): Promise<readonly string[]> {
+        return [];
+      }
       enablePlugin(): HostRefusal {
         return undefined;
       }

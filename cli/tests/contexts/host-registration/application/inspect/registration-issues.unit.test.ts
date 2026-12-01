@@ -40,6 +40,16 @@ describe("registration issues", () => {
     expect(issue).toMatchObject({ severity: "error", fix: { code: "sync-reregister" } });
   });
 
+  it("words an installed plugin differing from its catalogue's version as an error that points at sync", () => {
+    const issue = registrationIssueOf({ kind: "plugin-differs", tool, ref: "p@m" });
+
+    expect(issue).toMatchObject({
+      severity: "error",
+      message: `${tool}'s installed p@m differs from the catalogue's version`,
+      fix: { code: "sync-update-plugin" },
+    });
+  });
+
   it("words a disabled plugin as an error that points at the tool's install", () => {
     const issue = registrationIssueOf({
       kind: "plugin-disabled",

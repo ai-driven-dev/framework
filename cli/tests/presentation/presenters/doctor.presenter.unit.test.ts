@@ -77,7 +77,7 @@ describe("printing a scope's issues", () => {
   it("prints nothing when the scope reported no issue", () => {
     const output = new CapturingOutput(false);
 
-    printScopeIssues(output, "AI", { issues: [] });
+    printScopeIssues(output, "AI", { issues: [], scope: "project" });
 
     expect(output.lines).toEqual([]);
   });
@@ -86,6 +86,7 @@ describe("printing a scope's issues", () => {
     const output = new CapturingOutput(false);
 
     printScopeIssues(output, "AI", {
+      scope: "project",
       issues: [
         {
           severity: "error",
@@ -117,6 +118,7 @@ describe("printing a scope's issues", () => {
     const output = new CapturingOutput(false);
 
     printScopeIssues(output, "User scope", {
+      scope: "project",
       issues: [
         {
           severity: "error",
@@ -315,6 +317,7 @@ describe("the words of what a person does about a doctor issue", () => {
       "Run `aidd sync --force` to restore the original value.",
     ],
     [{ code: "sync-reregister" }, "Run `aidd sync` to re-register it."],
+    [{ code: "sync-update-plugin" }, "Run `aidd sync` to bring it to the catalogue's version."],
     [
       { code: "sync-migrate-source" },
       "Run `aidd sync` to move it to the shared, machine-scope source.",
@@ -348,6 +351,29 @@ describe("the words of what a person does about a doctor issue", () => {
   ];
 
   it.each(cases)("words %j", (fix, words) => {
-    expect(describeDoctorFix(fix)).toBe(words);
+    expect(describeDoctorFix(fix, "project")).toBe(words);
+  });
+
+  it.each([
+    [{ code: "sync-reregister" }, "Run `aidd sync --global` to re-register it."],
+    [
+      { code: "sync-update-plugin" },
+      "Run `aidd sync --global` to bring it to the catalogue's version.",
+    ],
+  ] as const)("words %j at user scope", (fix, words) => {
+    expect(describeDoctorFix(fix, "user")).toBe(words);
+  });
+
+  it("words every issue of a user-scope report with its fix at that scope", () => {
+    const output = new CapturingOutput(false);
+
+    printScopeIssues(output, "User scope", {
+      scope: "user",
+      issues: [{ severity: "error", message: "m", fix: { code: "sync-update-plugin" } }],
+    });
+
+    expect(output.at("error")).toEqual([
+      "  m\n    Fix: Run `aidd sync --global` to bring it to the catalogue's version.",
+    ]);
   });
 });

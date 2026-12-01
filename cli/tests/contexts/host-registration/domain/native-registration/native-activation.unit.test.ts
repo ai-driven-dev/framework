@@ -27,6 +27,7 @@ describe("a tool's native activation", () => {
       updateVerb: "update",
       pluginArgs: ["--yes"],
       pluginListLayout: "id-scope-rows",
+      catalogManifestPath: ".claude-plugin/plugin.json",
     } as const;
 
     expect(new NativeActivation(declared).cliShape()).toStrictEqual({
@@ -40,6 +41,7 @@ describe("a tool's native activation", () => {
       disableVerb: declared.disableVerb,
       pluginArgs: declared.pluginArgs,
       pluginListLayout: declared.pluginListLayout,
+      catalogManifestPath: declared.catalogManifestPath,
     });
   });
 

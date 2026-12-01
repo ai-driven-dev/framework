@@ -65,7 +65,7 @@ async function scopeForProject(
  * missing. A path that cannot be resolved falls back to itself rather than throwing, so a stale
  * entry for a deleted project fails to match instead of costing every other entry its answer.
  */
-async function resolvedPath(path: string): Promise<string> {
+export async function resolvedPath(path: string): Promise<string> {
   try {
     return await realpath(path);
   } catch {

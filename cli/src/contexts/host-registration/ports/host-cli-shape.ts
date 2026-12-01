@@ -17,4 +17,5 @@ export interface HostCliShape {
    * `--yes`: a headless stdin cannot answer its prune confirmation. */
   readonly pluginArgs?: readonly string[];
   readonly pluginListLayout?: PluginListLayout;
+  readonly catalogManifestPath?: string;
 }
