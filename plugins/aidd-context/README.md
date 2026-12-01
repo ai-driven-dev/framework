@@ -7,7 +7,7 @@ Project knowledge: memory, context files and generators.
 | | |
 | --- | --- |
 | Status | stable |
-| Install | [Add the Claude Code marketplace](../../docs/INSTALL.md#marketplace), then run `/plugin install aidd-context@aidd-marketplace` |
+| Install | [Add the Claude Code marketplace](../../docs/INSTALL.md#marketplace), then run `/plugin install aidd-context@aidd-framework` |
 | Start with | `/aidd-context:00-onboard` |
 | Skills, agents, hooks | [Catalog](../../docs/CATALOG.md#-aidd-context) |
 

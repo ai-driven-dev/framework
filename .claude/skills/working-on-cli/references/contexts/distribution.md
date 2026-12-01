@@ -5,6 +5,7 @@ Where a plugin's content comes from: which marketplaces are registered, trusted 
 ## Ports
 
 - `MarketplaceRegistry`, `MarketplaceTrustStore`, `MarketplaceCachePort`, `PluginFetcher`, `RawCatalogFetcher`: each contract kit in `tests/contexts/distribution/testing/` runs on the fake and the real adapter.
+- `CatalogRemote`: its contract kit (`catalog-remote.contract.ts`) runs on the in-memory fake and the git adapter; a session is made, used and removed per execution.
 - `RepositoryVisibility`, `PluginDistributionReader`, `PluginCatalogRepository`: no contract kit yet.
 - `updateVersion` has a caller (`RefreshMarketplace`) and no contract case. The registry case "keeps one user entry for every project" has no one-line plant: `userPath()` takes no project argument.
 

@@ -60,7 +60,9 @@ Release rules: [Release](../RELEASE.md#rules).
 
 ## Marketplace releases
 
-After the GitHub release goes live, the CI publishes each tool’s marketplace ZIP to its branch and version tag in the [AIDD distribution repository](https://github.com/ai-driven-dev/marketplaces). Check the release recap for failures. A failed tool’s stable branch is not advanced: see [deployment memory](../aidd_docs/memory/deployment.md). Compare its branch and version tag before sharing the install link as up to date.
+After the GitHub release goes live, the CI runs `aidd marketplace publish --release <tag> --remote <distribution URL>`: for each tool whose host adds a Git catalog without a login, it publishes the immutable version tag in the [AIDD distribution repository](https://github.com/ai-driven-dev/marketplaces), installs from that tag with the tool's own client, and only then advances the tool's stable branch. Check the release recap for failures.
+
+A run line `tagged, not verified` means the tag exists and the stable branch did not move: that tool keeps serving its previous release. Replaying the same release changes no ref, so rerun the job once the cause is fixed. The same command runs on every pull request that touches what it rehearses, against a throwaway remote (`--redirect`), as the required `Marketplace rehearsal` check; run it by hand with `workflow_dispatch` to also check the token can write. Details: [deployment memory](../aidd_docs/memory/deployment.md).
 
 ## Add to the framework
 

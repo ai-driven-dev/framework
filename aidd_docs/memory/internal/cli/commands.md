@@ -17,6 +17,7 @@ Read them live with `aidd --help`; `cli/tests/golden/help-surface.golden.test.ts
 - Parser: `commander`, in `cli/src/cli.ts`.
 - No argument on a TTY opens the menu; without a TTY, help goes to stderr and the exit is 1.
 - Global flags: `--version`, `--verbose` (or `AIDD_VERBOSE=true`).
+- `marketplace publish --release <vX.Y.Z> --remote <url> [--source <dir>] [--redirect <path>]` is the maintainers' publication route, outside the menu and the update notice: the release and its rehearsal call it, and it exits 1 when any tool failed. `--redirect` makes git, the CLI's and the hosts', read `<path>` wherever it is asked for the remote.
 - `--scope project|user` picks where a plugin or marketplace lives.
 - `--global` runs `setup`, `doctor`, `sync` and `clean` machine-wide (`--scope user` is its former spelling).
 - Channels and exit codes: the skill's [`references/architecture.md`](../../../../.claude/skills/working-on-cli/references/architecture.md), Process.

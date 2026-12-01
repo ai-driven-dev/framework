@@ -29,6 +29,13 @@ What a host (Claude Code, Codex, Copilot, Kimi) says it registered, and the call
 - `scopeArgs` turns a scope into host flags; an uninstall uses the scope the plugin was enabled with.
 - A host keeps an installed copy through a catalogue move: `plugin list --json` names a copy whose version differs from its catalogue's (Claude: `version` against `folderVersion`; Codex: `version` against the manifest of the plugin directory its `source.path` names), `HostActions.refsDifferingFromCatalog` answers it, and `RegisterPluginWithHost` updates each owned one with the declared `updateVerb`. Doctor reports the same set as `plugin-differs`.
 
+## Proving an install from a Git catalog
+
+- `VerifyCatalogInstall` opens a profile of its own through `IsolatedHostProfiles`: a fresh directory holding the host's whole state, removed when the proof ends. The host runs under an allow-list of the machine's variables (`PATH`, locale, proxy and certificate variables), with `HOME`, `XDG_*`, the Windows profile variables and the variables the tool's `unattendedGitCatalog` names moved under the profile; nothing else of the machine reaches it.
+- A host reads a remote it was given as another one through the `GIT_CONFIG_*` redirect pair, the only `GIT_*` variables the profile sets.
+- `HostActions` is unchanged: the narrower `CatalogInstallHost` (`ports/verify/`) is what the proof drives, served by the same `HostCliAdapter`.
+- A host that lists no version for a plugin it installed is a mismatch; one whose list cannot be read proves nothing and is refused.
+
 ## Plugin server
 
 - A host with no plugin verbs declares a `pluginServer` in its native-registration section; selection is by that declaration, never by tool id.

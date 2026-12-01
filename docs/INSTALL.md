@@ -53,7 +53,11 @@ It lists what is installed and what needs fixing.
 
 Choose your tool. [Claude Code](#claude-code) · [GitHub Copilot](#github-copilot) · [Codex](#codex) · [Cursor](#cursor) · [Antigravity CLI](#antigravity-cli)
 
-The commands below follow the latest version available for each tool in the [AIDD distribution repository](https://github.com/ai-driven-dev/marketplaces). Each tool also has [release ZIPs](https://github.com/ai-driven-dev/framework/releases). The catalog name differs per tool: `aidd-marketplace` for Claude Code, `aidd-framework` for Copilot and Codex.
+The commands below follow the latest version available for each tool in the [AIDD distribution repository](https://github.com/ai-driven-dev/marketplaces). Each tool also has [release ZIPs](https://github.com/ai-driven-dev/framework/releases). The catalog is named `aidd-framework` for every tool, so a plugin is `<plugin>@aidd-framework` on each host.
+
+Each tool has a branch named after it (`claude`, `copilot`, `codex`) that serves the latest release, and a tag per release (`claude-v<version>`). A tag is published first and installed with the tool's own client before the branch moves, but a tag can exist without having been verified: the branch is the verified channel, and a version you pin is yours to check.
+
+A host holds one catalog named `aidd-framework`: this hosted one, or the local build that `aidd setup` registers, never both. Measured: Claude Code refuses a second source under that name, Codex and Copilot warn and keep the first. To switch, remove the registration, add the other one, then install the plugins again. Claude Code's removal uninstalls the plugins and deletes their options, secrets and data; Copilot's uninstalls them and needs `--force` while plugins are installed; Codex keeps the plugin at its cached version.
 
 ### Claude Code
 
@@ -61,17 +65,17 @@ Register the AIDD catalog and install the first plugin from your terminal:
 
 ```sh
 claude plugin marketplace add 'https://github.com/ai-driven-dev/marketplaces.git#claude'
-claude plugin install aidd-context@aidd-marketplace
+claude plugin install aidd-context@aidd-framework
 ```
 
 Open Claude Code in your project and run `/aidd-context:00-onboard`. Add the other recommended plugins as needed:
 
 ```text
-/plugin install aidd-refine@aidd-marketplace
-/plugin install aidd-dev@aidd-marketplace
-/plugin install aidd-vcs@aidd-marketplace
-/plugin install aidd-pm@aidd-marketplace
-/plugin install aidd-orchestrator@aidd-marketplace
+/plugin install aidd-refine@aidd-framework
+/plugin install aidd-dev@aidd-framework
+/plugin install aidd-vcs@aidd-framework
+/plugin install aidd-pm@aidd-framework
+/plugin install aidd-orchestrator@aidd-framework
 ```
 
 For a pinned install, replace `claude` with `claude-v<version>`.
@@ -81,9 +85,11 @@ For a pinned install, replace `claude` with `claude-v<version>`.
 
 If you already use `ai-driven-dev/framework`, that catalog keeps serving the repository. Before switching, use `claude plugin list --json` to record plugin names and scopes. In your user, project, and project-local settings, check for old IDs in `enabledPlugins` and `pluginConfigs` and for an old marketplace declaration in `extraKnownMarketplaces`.
 
-1. Add the new catalog and install each plugin using `claude plugin install <plugin>@aidd-marketplace --scope <scope>` for each scope where it was installed.
-2. Restore enablement and settings under the new plugin IDs. Re-enter secrets in Claude Code. Update any project or user settings that declare the old marketplace. Avoid enabling both copies of a plugin during normal use.
-3. Verify the new plugins and their settings, then remove the old catalog with `claude plugin marketplace remove aidd-framework`. Removal uninstalls plugins tied to the old catalog and can delete their saved settings and data. [Claude Code marketplace management](https://code.claude.com/docs/en/plugins/host-marketplace) · [Settings scopes](https://code.claude.com/docs/en/settings)
+1. The hosted catalog and the local `aidd-framework` catalog cannot coexist: remove the old one with `claude plugin marketplace remove aidd-framework`, which uninstalls its plugins and can delete their saved settings and data.
+2. Add the hosted catalog and install each plugin using `claude plugin install <plugin>@aidd-framework --scope <scope>` for each scope where it was installed.
+3. Restore enablement and settings, and re-enter secrets in Claude Code. [Claude Code marketplace management](https://code.claude.com/docs/en/plugins/host-marketplace) · [Settings scopes](https://code.claude.com/docs/en/settings)
+
+Registered `aidd-marketplace` from the previous hosted branch? Claude Code keeps that name, and `claude plugin marketplace update aidd-marketplace` then `claude plugin update <plugin>@aidd-marketplace` still move the plugins to the new version. To use the new name, remove it with `claude plugin marketplace remove aidd-marketplace`, which uninstalls its plugins, then follow the steps above.
 
 </details>
 
@@ -192,7 +198,7 @@ cp -R aidd-framework-<tool>-flat-<version>/. .
 | --- | --- |
 | CLI | `npx @ai-driven-dev/cli@latest plugin update` |
 | CLI, every project | `npx @ai-driven-dev/cli@latest sync --global` |
-| Claude Code marketplace | `claude plugin marketplace update aidd-marketplace`, then `claude plugin update <plugin>@aidd-marketplace` |
+| Claude Code marketplace | `claude plugin marketplace update aidd-framework`, then `claude plugin update <plugin>@aidd-framework` |
 | Flat files | The same `translate` command, with `--force` |
 
 For another tool's marketplace, use that tool's plugin manager.
