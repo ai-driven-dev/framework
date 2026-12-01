@@ -187,6 +187,7 @@ export function wireGlobal(parts: GlobalParts) {
     runSync: new RunSync(restore.restoreAllUseCase, restore.restoreToolUseCase, syncSettings),
     runUserScopeSync: new RunUserScopeSync(
       {
+        stamp: new ConfigureMachineScope(base.userManifestRepo, base.currentVersion),
         machine: installation.readMachineInstallation,
         userPlugins: plugin.updateUserPlugin,
         syncSettings: syncSettings,
