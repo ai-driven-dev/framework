@@ -140,3 +140,15 @@ export class CatalogRemoteError extends AiddError {
     super();
   }
 }
+
+/** The tag was built on a stable history that is not the one the branch now serves: no retry of the
+ * same advance can ever succeed. */
+export class ReleaseBuiltOnOlderHistoryError extends AiddError {
+  readonly code = "release-built-on-older-history";
+  constructor(
+    readonly tag: string,
+    readonly branch: string
+  ) {
+    super();
+  }
+}

@@ -1,5 +1,6 @@
 import {
   CatalogTagMissingError,
+  ReleaseBuiltOnOlderHistoryError,
   UntaggedStableTipError,
 } from "../../contract/distribution.error.js";
 import { releaseTagName, stableBranchName } from "../../domain/publish/catalog-refs.js";
@@ -34,6 +35,8 @@ export class AdvanceStableCatalog {
           throw new CatalogTagMissingError(tag);
         case "untagged-tip":
           throw new UntaggedStableTipError(branch);
+        case "built-on-older-history":
+          throw new ReleaseBuiltOnOlderHistoryError(tag, branch);
         case "stale":
           return { outcome: "stale" };
         case "advance":

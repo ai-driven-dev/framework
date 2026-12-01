@@ -13,6 +13,7 @@ import {
   PluginFetchError,
   PluginNotInMarketplaceError,
   PluginVersionMissingError,
+  ReleaseBuiltOnOlderHistoryError,
   SharedMarketplaceRemovalError,
   UnreadableMarketplaceRegistryError,
   UntaggedStableTipError,
@@ -113,6 +114,10 @@ const cases: [() => Error, string][] = [
   [
     () => new CatalogRefRaceError("refs/heads/claude"),
     "Another run changed 'refs/heads/claude' while this one was publishing. Nothing was overwritten: run the release again.",
+  ],
+  [
+    () => new ReleaseBuiltOnOlderHistoryError("claude-v1.2.0", "claude"),
+    "Tag 'claude-v1.2.0' was built on a history that the stable branch 'claude' no longer ends on, and retrying cannot change that. Nothing was moved: publish a new version instead.",
   ],
   [() => new CatalogRemoteError("push refused"), "The catalog remote failed: push refused"],
   [

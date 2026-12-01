@@ -52,6 +52,8 @@ export const CATALOG: MessagesOf<CatalogOwners> = {
     `The stable branch '${error.branch}' ends on a commit that carries no single release tag. Nothing was published: repair that branch by hand.`,
   "catalog-ref-race": (error) =>
     `Another run changed '${error.ref}' while this one was publishing. Nothing was overwritten: run the release again.`,
+  "release-built-on-older-history": (error) =>
+    `Tag '${error.tag}' was built on a history that the stable branch '${error.branch}' no longer ends on, and retrying cannot change that. Nothing was moved: publish a new version instead.`,
   "catalog-remote": (error) => `The catalog remote failed: ${error.detail}`,
   "flat-merge-target-not-json": (error) =>
     `${error.shownPath} is not valid JSON (${error.parseMessage}); left untouched.`,

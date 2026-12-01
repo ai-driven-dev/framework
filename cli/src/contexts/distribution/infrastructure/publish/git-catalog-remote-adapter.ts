@@ -1,15 +1,10 @@
-import { execFile as execFileCallback } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { promisify } from "node:util";
-import { errorMessage } from "../../../../shared/domain/describe-error.js";
 import { CatalogRefRaceError, CatalogRemoteError } from "../../contract/distribution.error.js";
-import { scrubCredentials } from "../../domain/inject-token.model.js";
-import type { CatalogRefs } from "../../domain/publish/catalog-refs.js";
+import type { CatalogRefs, ReleaseTagState } from "../../domain/publish/catalog-refs.js";
 import type { CatalogRemote, PushMode, StagedTree } from "../../ports/catalog-remote.js";
-
-const execFile = promisify(execFileCallback);
+import { runGit } from "./git-process.js";
 
 /** A remote address a run reaches at another one: every git call reads `from` as `to`. */
 export interface CatalogRedirect {
@@ -72,9 +67,7 @@ export class GitCatalogRemoteAdapter implements CatalogRemote {
       ...(tip !== undefined && {
         stable: { commit: tip, tags: await this.tagsOn(scratch, tip) },
       }),
-      ...(tagged !== undefined && {
-        release: { commit: tagged, tree: await this.treeOf(scratch, tagged) },
-      }),
+      ...(tagged !== undefined && { release: await this.releaseOf(scratch, tagged) }),
     };
   }
 
@@ -151,8 +144,12 @@ export class GitCatalogRemoteAdapter implements CatalogRemote {
     return found === "" ? undefined : found;
   }
 
-  private treeOf(scratch: string, commit: string): Promise<string> {
-    return this.git({ cwd: scratch }, ["rev-parse", `${commit}^{tree}`]);
+  private async releaseOf(scratch: string, commit: string): Promise<ReleaseTagState> {
+    const tree = await this.git({ cwd: scratch }, ["rev-parse", `${commit}^{tree}`]);
+    const [parent] = (await this.git({ cwd: scratch }, ["log", "-1", "--format=%P", commit])).split(
+      " "
+    );
+    return { commit, tree, ...(parent !== undefined && parent !== "" && { parent }) };
   }
 
   private async tagsOn(scratch: string, tip: string): Promise<string[]> {
@@ -160,20 +157,7 @@ export class GitCatalogRemoteAdapter implements CatalogRemote {
     return listed.split("\n").filter(Boolean);
   }
 
-  private async git(run: GitRun, args: readonly string[]): Promise<string> {
-    try {
-      const { stdout } = await execFile("git", [...this.redirect, ...args], {
-        cwd: run.cwd,
-        env: { ...this.env, ...run.env },
-      });
-      return stdout.trim();
-    } catch (error) {
-      throw new CatalogRemoteError(scrubCredentials(failureOf(error)));
-    }
+  private git(run: GitRun, args: readonly string[]): Promise<string> {
+    return runGit({ cwd: run.cwd, env: { ...this.env, ...run.env } }, [...this.redirect, ...args]);
   }
-}
-
-function failureOf(error: unknown): string {
-  const stderr = error instanceof Error && "stderr" in error ? String(error.stderr).trim() : "";
-  return stderr === "" ? errorMessage(error) : stderr;
 }

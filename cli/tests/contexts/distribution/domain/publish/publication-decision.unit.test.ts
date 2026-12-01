@@ -8,7 +8,9 @@ import {
 const NEW_TREE = "tree-new";
 
 /** A remote serving `served` on its stable branch, with `tagged` as the version tag asked about. */
-function remote(options: { served?: string[]; tipCommit?: string; tagged?: string } = {}) {
+function remote(
+  options: { served?: string[]; tipCommit?: string; tagged?: string; builtOn?: string | null } = {}
+) {
   const refs: CatalogRefs = {
     ...(options.served !== undefined && {
       stable: {
@@ -16,7 +18,14 @@ function remote(options: { served?: string[]; tipCommit?: string; tagged?: strin
         tags: options.served.map((version) => `claude-${version}`),
       },
     }),
-    ...(options.tagged !== undefined && { release: { commit: "tagged", tree: options.tagged } }),
+    ...(options.tagged !== undefined && {
+      release: {
+        commit: "tagged",
+        tree: options.tagged,
+        // Built on the tip it is served after, unless the case says otherwise; null is a root commit.
+        ...(options.builtOn !== null && { parent: options.builtOn ?? options.tipCommit ?? "tip" }),
+      },
+    }),
   };
   return refs;
 }
@@ -69,6 +78,31 @@ describe("when a tagged release is to be served", () => {
       kind: "advance",
       commit: "tagged",
     });
+  });
+
+  it("refuses a release built on a stable history that is no longer the one served", () => {
+    const refs = remote({ served: ["v1.1.0"], tagged: "t", builtOn: "older-tip" });
+
+    expect(advancing(refs, "v1.2.0")).toEqual({ kind: "built-on-older-history" });
+  });
+
+  it("refuses a newer release that is a root commit when the branch serves another release", () => {
+    const refs = remote({ served: ["v1.0.0"], tagged: "t", builtOn: null });
+
+    expect(advancing(refs, "v1.1.0")).toEqual({ kind: "built-on-older-history" });
+  });
+
+  it("serves a first release whatever it was built on", () => {
+    expect(advancing(remote({ tagged: "t", builtOn: "anything" }))).toEqual({
+      kind: "advance",
+      commit: "tagged",
+    });
+  });
+
+  it("calls an older release stale before it asks what it was built on", () => {
+    const refs = remote({ served: ["v1.2.0"], tagged: "t", builtOn: null });
+
+    expect(advancing(refs, "v1.1.0")).toEqual({ kind: "stale" });
   });
 
   it("stays stale when the release is older than the one served", () => {

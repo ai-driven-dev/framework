@@ -13,6 +13,7 @@ import {
   PluginFetchError,
   PluginNotInMarketplaceError,
   PluginVersionMissingError,
+  ReleaseBuiltOnOlderHistoryError,
   SharedMarketplaceRemovalError,
   UnreadableMarketplaceRegistryError,
   UntaggedStableTipError,
@@ -209,6 +210,11 @@ describe("when a publication error is raised", () => {
       { ref: "refs/heads/claude" },
     ],
     [new CatalogRemoteError("push refused"), "catalog-remote", { detail: "push refused" }],
+    [
+      new ReleaseBuiltOnOlderHistoryError("claude-v1.2.0", "claude"),
+      "release-built-on-older-history",
+      { tag: "claude-v1.2.0", branch: "claude" },
+    ],
   ])("%o carries its stable code and its data, and says nothing itself", (error, code, data) => {
     expect({ code: error.code, message: error.message, data: { ...error } }).toMatchObject({
       code,

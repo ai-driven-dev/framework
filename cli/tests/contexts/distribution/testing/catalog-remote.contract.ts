@@ -81,6 +81,21 @@ export function describeCatalogRemoteContract(
       expect(await read()).toEqual({ release: { commit: staged.commit, tree: staged.tree } });
     });
 
+    it("reads the commit a tagged release was built on, and none for a root commit", async () => {
+      const { stage, push, read } = await given();
+      const root = await stage(CATALOG);
+      const child = await stage({ ...CATALOG, "a/b.txt": "c" }, root.commit);
+      await push(root.commit, `refs/tags/${TAG}`, "create");
+      await push(child.commit, `refs/tags/${NEXT_TAG}`, "create");
+
+      const [rootRelease, childRelease] = [
+        (await read(TAG)).release,
+        (await read(NEXT_TAG)).release,
+      ];
+
+      expect([rootRelease?.parent, childRelease?.parent]).toEqual([undefined, root.commit]);
+    });
+
     it("reads the release tags that sit on the tip of the branch", async () => {
       const { stage, push, read } = await given();
       const staged = await stage(CATALOG);

@@ -5,6 +5,8 @@ import { InvalidReleaseVersionError } from "../../contract/distribution.error.js
 export interface ReleaseTagState {
   readonly commit: string;
   readonly tree: string;
+  /** The commit it was built on; none for a root commit. */
+  readonly parent?: string;
 }
 
 /** The stable branch's tip and the tag names that sit on it. */

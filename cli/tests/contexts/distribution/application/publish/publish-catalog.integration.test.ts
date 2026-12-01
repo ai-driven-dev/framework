@@ -100,6 +100,23 @@ describe("when a catalog is published to a real git remote", () => {
     expect(refs()).toEqual(before);
   });
 
+  it("refuses a release tagged before a newer one was served, and says no retry can serve it", async () => {
+    const { tagged, advance, refs } = await given();
+    await tagged("v1.0.0");
+    await advance("v1.0.0");
+    await tagged("v1.2.0");
+    await tagged("v1.1.0");
+    await advance("v1.1.0");
+    const before = refs();
+
+    const failure = await failureOf(() => advance("v1.2.0"));
+
+    expect(failure).toEqual(
+      expect.objectContaining({ code: "release-built-on-older-history", tag: "claude-v1.2.0" })
+    );
+    expect(refs()).toEqual(before);
+  });
+
   it("refuses to advance a version nobody tagged", async () => {
     const { advance, refs } = await given();
 

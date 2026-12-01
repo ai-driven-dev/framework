@@ -1,7 +1,10 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { CatalogRefRaceError } from "../../../../src/contexts/distribution/contract/distribution.error.js";
-import type { CatalogRefs } from "../../../../src/contexts/distribution/domain/publish/catalog-refs.js";
+import type {
+  CatalogRefs,
+  ReleaseTagState,
+} from "../../../../src/contexts/distribution/domain/publish/catalog-refs.js";
 import type {
   CatalogRemote,
   PushMode,
@@ -42,7 +45,7 @@ export class InMemoryCatalogRemote implements CatalogRemote {
       .map(([name]) => name.slice("refs/tags/".length));
     return {
       ...(tip !== undefined && { stable: { commit: tip, tags: onTip } }),
-      ...(tagged !== undefined && { release: { commit: tagged, tree: this.treeOf(tagged) } }),
+      ...(tagged !== undefined && { release: this.releaseOf(tagged) }),
     };
   }
 
@@ -121,10 +124,14 @@ export class InMemoryCatalogRemote implements CatalogRemote {
     return created;
   }
 
-  private treeOf(commit: string): string {
+  private releaseOf(commit: string): ReleaseTagState {
     const found = this.commits.get(commit);
     if (found === undefined) throw new Error(`unknown commit ${commit}`);
-    return found.tree;
+    return {
+      commit,
+      tree: found.tree,
+      ...(found.parent !== undefined && { parent: found.parent }),
+    };
   }
 
   /** Whether `commit` is `ancestor` or has it in its history. */

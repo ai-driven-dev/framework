@@ -5,7 +5,6 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { GitCatalogRemoteAdapter } from "../../../../../src/contexts/distribution/infrastructure/publish/git-catalog-remote-adapter.js";
 import { aBareRemote, type GitRemote } from "../../testing/git-remote.builder.js";
-import { aFailingGit } from "../../testing/stub-git.builder.js";
 
 const TAG_REF = "refs/tags/claude-v1.0.0";
 
@@ -192,39 +191,6 @@ describe("when the git adapter publishes to a bare repository", () => {
       adapter.pushRef({ remote: gone, commit: staged.commit, ref: TAG_REF, mode: "create" })
     ).rejects.toThrow(expect.objectContaining({ code: "catalog-remote" }));
   });
-
-  it("names the failure when git cannot be run at all", async () => {
-    const adapter = new GitCatalogRemoteAdapter({ env: { PATH: "" } });
-    cleanups.push(() => adapter.close());
-
-    await expect(
-      adapter.readRefs({ remote: "/anywhere.git", branch: "claude", tag: "claude-v1.0.0" })
-    ).rejects.toThrow(
-      expect.objectContaining({ code: "catalog-remote", detail: expect.stringContaining("ENOENT") })
-    );
-  });
-
-  it.skipIf(process.platform === "win32")(
-    "says a failure without the credential the remote address carried",
-    async () => {
-      const stub = await aFailingGit("fatal: unable to access 'https://tok3n@host.invalid/m.git/'");
-      cleanups.push(stub.dispose);
-      const adapter = new GitCatalogRemoteAdapter({ env: stub.env });
-      cleanups.push(() => adapter.close());
-
-      const failure = await adapter
-        .readRefs({
-          remote: "https://tok3n@host.invalid/m.git",
-          branch: "claude",
-          tag: "claude-v1.0.0",
-        })
-        .catch((error: unknown) => error);
-
-      expect(failure).toEqual(
-        expect.objectContaining({ detail: "fatal: unable to access 'https://host.invalid/m.git/'" })
-      );
-    }
-  );
 
   it("removes its scratch repositories when it is closed, and only then", async () => {
     const bare = await remote();
