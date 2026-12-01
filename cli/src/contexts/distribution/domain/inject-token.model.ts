@@ -40,3 +40,8 @@ export function injectTokenIntoUrl(url: string, token: string | undefined): stri
 export function withoutCredentials(url: string): string {
   return url.replace(/^(https?:\/\/)[^/@]*@/, "$1");
 }
+
+/** A failure message with the credential of every https address it names dropped. */
+export function scrubCredentials(msg: string): string {
+  return msg.replace(/https:\/\/[^@]+@/g, "https://");
+}

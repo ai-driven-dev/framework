@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { injectTokenIntoUrl } from "../../../../src/contexts/distribution/domain/inject-token.model.js";
+import {
+  injectTokenIntoUrl,
+  scrubCredentials,
+} from "../../../../src/contexts/distribution/domain/inject-token.model.js";
 
 describe("injecting a token into a URL", () => {
   it("returns the URL unchanged when token is undefined", () => {
@@ -62,5 +65,21 @@ describe("injecting a token into a URL", () => {
 
   it("leaves a string that is not a parseable URL untouched", () => {
     expect(injectTokenIntoUrl("https://", "tk")).toBe("https://");
+  });
+});
+
+describe("scrubbing credentials out of a failure message", () => {
+  it("drops what precedes the host of every https address it names", () => {
+    expect(
+      scrubCredentials(
+        "fatal: https://tok3n@host.invalid/a.git and https://u:p@other.invalid/b.git"
+      )
+    ).toBe("fatal: https://host.invalid/a.git and https://other.invalid/b.git");
+  });
+
+  it("leaves a message with no credentials as it was", () => {
+    expect(scrubCredentials("fatal: https://host.invalid/a.git not found")).toBe(
+      "fatal: https://host.invalid/a.git not found"
+    );
   });
 });

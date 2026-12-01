@@ -5,9 +5,9 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { errorMessage } from "../../../../shared/domain/describe-error.js";
 import { CatalogRefRaceError, CatalogRemoteError } from "../../contract/distribution.error.js";
+import { scrubCredentials } from "../../domain/inject-token.model.js";
 import type { CatalogRefs } from "../../domain/publish/catalog-refs.js";
 import type { CatalogRemote, PushMode, StagedTree } from "../../ports/catalog-remote.js";
-import { scrubCredentials } from "../git-cloner-adapter.js";
 
 const execFile = promisify(execFileCallback);
 
