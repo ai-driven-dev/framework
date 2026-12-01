@@ -26,8 +26,12 @@ describe("parsing a Codex marketplace catalog", () => {
     });
   });
 
-  it("reads no name from a catalog that has none", () => {
-    expect(parseCodexMarketplaceCatalog(catalog([], { name: undefined })).name).toBeUndefined();
+  it.each([
+    ["has none", undefined],
+    ["has an empty one", ""],
+    ["has one that is no text", 3],
+  ])("reads no name from a catalog that %s", (_case, name) => {
+    expect(parseCodexMarketplaceCatalog(catalog([], { name }))).toStrictEqual({ plugins: [] });
   });
 
   it.each([
@@ -36,6 +40,18 @@ describe("parsing a Codex marketplace catalog", () => {
     ["an object with no plugin list", JSON.stringify({ name: "x" }), "plugins"],
     ["a plugin that is not an object", catalog([1]), "plugins[0]"],
     ["a plugin with no name", catalog([entry({ name: undefined })]), "plugins[0].name"],
+    ["a plugin with an empty name", catalog([entry({ name: "" })]), "plugins[0].name"],
+    ["a plugin whose name is no text", catalog([entry({ name: 3 })]), "plugins[0].name"],
+    [
+      "a local source with an empty path",
+      catalog([entry({ source: { source: "local", path: "" } })]),
+      "plugins[0].source",
+    ],
+    [
+      "a local source whose path is no text",
+      catalog([entry({ source: { source: "local", path: 3 } })]),
+      "plugins[0].source",
+    ],
     ["a plugin with no source", catalog([entry({ source: undefined })]), "plugins[0].source"],
     [
       "a plugin read from a repository",

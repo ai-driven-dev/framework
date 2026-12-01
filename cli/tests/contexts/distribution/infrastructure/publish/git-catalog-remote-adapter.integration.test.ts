@@ -1,10 +1,10 @@
 import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
-import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { GitCatalogRemoteAdapter } from "../../../../../src/contexts/distribution/infrastructure/publish/git-catalog-remote-adapter.js";
 import { aBareRemote, type GitRemote } from "../../testing/git-remote.builder.js";
+import { aFailingGit } from "../../testing/stub-git.builder.js";
 
 const TAG_REF = "refs/tags/claude-v1.0.0";
 
@@ -268,30 +268,19 @@ describe("when the git adapter publishes to a bare repository", () => {
     expect(refs).toEqual(expect.objectContaining({ code: "catalog-remote" }));
   });
 
-  it("never asks for a credential when the remote demands one", async () => {
-    const bare = await remote();
-    const server = createServer((_request, response) => {
-      response.writeHead(401, { "WWW-Authenticate": 'Basic realm="catalog"' }).end();
-    });
-    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-    cleanups.push(() => new Promise((resolve) => server.close(() => resolve())));
-    const address = server.address();
-    const port = typeof address === "object" && address !== null ? address.port : 0;
-    const adapter = new GitCatalogRemoteAdapter({
-      env: { ...bare.env, GIT_TERMINAL_PROMPT: "1", LC_ALL: "C" },
-    });
-    cleanups.push(() => adapter.close());
+  it.skipIf(process.platform === "win32")(
+    "tells git never to ask for a credential, whatever the environment it was given says",
+    async () => {
+      const stub = await aFailingGit("prompt=$GIT_TERMINAL_PROMPT");
+      cleanups.push(stub.dispose);
+      const adapter = new GitCatalogRemoteAdapter({
+        env: { ...stub.env, GIT_TERMINAL_PROMPT: "1" },
+      });
+      cleanups.push(() => adapter.close());
 
-    const failure = await adapter
-      .readRefs({
-        remote: `http://127.0.0.1:${port}/m.git`,
-        branch: "claude",
-        tag: "claude-v1.0.0",
-      })
-      .catch((error: unknown) => error);
-
-    expect(failure).toEqual(
-      expect.objectContaining({ detail: expect.stringContaining("terminal prompts disabled") })
-    );
-  });
+      await expect(
+        adapter.readRefs({ remote: "/anywhere.git", branch: "claude", tag: "claude-v1.0.0" })
+      ).rejects.toThrow(expect.objectContaining({ detail: "prompt=0" }));
+    }
+  );
 });

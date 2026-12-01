@@ -34,6 +34,14 @@ describe("when a built catalog is read by the file it was written to", () => {
     );
   });
 
+  it("reads a catalog written at any other location as the typed-source format", () => {
+    const text = named({ plugins: [{ name: "aidd-dev", source: "./plugins/aidd-dev" }] });
+
+    expect(parseBuiltCatalog(text, ".cursor-plugin/marketplace.json").plugins[0]?.source).toEqual(
+      AIDD_DEV
+    );
+  });
+
   it("refuses a catalog that is not JSON, whatever format its location names", () => {
     expect(() => parseBuiltCatalog("not json", ".claude-plugin/marketplace.json")).toThrow(
       expect.objectContaining({ code: "invalid-plugin-manifest" })

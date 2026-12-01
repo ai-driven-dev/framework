@@ -98,13 +98,12 @@ export class TagCatalogRelease {
     request: TagCatalogReleaseRequest,
     plugin: PluginCatalogEntry
   ): Promise<PublishedPlugin> {
-    const manifest =
-      plugin.source.kind === "local"
-        ? join(resolve(request.catalogDir, plugin.source.path), request.pluginManifestFile)
-        : undefined;
-    const version = pluginVersionOf(
-      manifest === undefined ? undefined : await this.fs.readFileIfReadable(manifest)
+    if (plugin.source.kind !== "local") throw new PluginVersionMissingError(plugin.name);
+    const manifest = join(
+      resolve(request.catalogDir, plugin.source.path),
+      request.pluginManifestFile
     );
+    const version = pluginVersionOf(await this.fs.readFileIfReadable(manifest));
     if (version === undefined) throw new PluginVersionMissingError(plugin.name);
     return { plugin: plugin.name, version };
   }

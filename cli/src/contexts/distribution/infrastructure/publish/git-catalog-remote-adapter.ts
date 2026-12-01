@@ -146,10 +146,9 @@ export class GitCatalogRemoteAdapter implements CatalogRemote {
 
   private async releaseOf(scratch: string, commit: string): Promise<ReleaseTagState> {
     const tree = await this.git({ cwd: scratch }, ["rev-parse", `${commit}^{tree}`]);
-    const [parent] = (await this.git({ cwd: scratch }, ["log", "-1", "--format=%P", commit])).split(
-      " "
-    );
-    return { commit, tree, ...(parent !== undefined && parent !== "" && { parent }) };
+    // A release commit has one parent or none: this flow makes no merge.
+    const parent = await this.git({ cwd: scratch }, ["log", "-1", "--format=%P", commit]);
+    return { commit, tree, ...(parent !== "" && { parent }) };
   }
 
   private async tagsOn(scratch: string, tip: string): Promise<string[]> {

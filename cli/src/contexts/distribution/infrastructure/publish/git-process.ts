@@ -23,6 +23,6 @@ export async function runGit(run: GitProcess, args: readonly string[]): Promise<
 }
 
 function failureOf(error: unknown): string {
-  const stderr = error instanceof Error && "stderr" in error ? String(error.stderr).trim() : "";
+  const stderr = String(Reflect.get(Object(error), "stderr")).trim();
   return stderr === "" ? errorMessage(error) : stderr;
 }
