@@ -2,6 +2,8 @@ import type { TokenProvider } from "../../contexts/auth/contract/token-provider.
 import { FetchMarketplaceSource } from "../../contexts/distribution/application/fetch-marketplace-source.use-case.js";
 import { ListMarketplaces } from "../../contexts/distribution/application/list-marketplaces.use-case.js";
 import { LoadPluginDistribution } from "../../contexts/distribution/application/plugin-source/load-plugin-distribution.use-case.js";
+import { AdvanceStableCatalog } from "../../contexts/distribution/application/publish/advance-stable-catalog.use-case.js";
+import { TagCatalogRelease } from "../../contexts/distribution/application/publish/tag-catalog-release.use-case.js";
 import { ListMarketplacesToRefresh } from "../../contexts/distribution/application/refresh/list-marketplaces-to-refresh.use-case.js";
 import { RefreshMarketplace } from "../../contexts/distribution/application/refresh/refresh-marketplace.use-case.js";
 import { RegisterFrameworkMarketplace } from "../../contexts/distribution/application/register-framework-marketplace.use-case.js";
@@ -19,6 +21,10 @@ import {
 } from "../../contexts/distribution/infrastructure/plugin-distribution-reader-adapter.js";
 import { PluginFetcherAdapter } from "../../contexts/distribution/infrastructure/plugin-fetcher-adapter.js";
 import { PnpmInstallerAdapter } from "../../contexts/distribution/infrastructure/pnpm-installer-adapter.js";
+import {
+  type CatalogRedirect,
+  GitCatalogRemoteAdapter,
+} from "../../contexts/distribution/infrastructure/publish/git-catalog-remote-adapter.js";
 import type { MarketplaceCachePort } from "../../contexts/distribution/ports/marketplace-cache.js";
 import type { MarketplaceRegistry } from "../../contexts/distribution/ports/marketplace-registry.js";
 import type { MarketplaceTrustStore } from "../../contexts/distribution/ports/marketplace-trust-store.js";
@@ -28,6 +34,7 @@ import type { RawCatalogFetcher } from "../../contexts/distribution/ports/raw-ca
 import type { RepositoryVisibility } from "../../contexts/distribution/ports/repository-visibility.js";
 import type { LoadDistribution } from "../../contexts/installation/ports/plugin/load-plugin-distribution.js";
 import { atomicWriteFile } from "../../shared/infrastructure/atomic-write.js";
+import { GitAdapter } from "../../shared/infrastructure/git-adapter.js";
 import { GitHubAdapter } from "../../shared/infrastructure/github-adapter.js";
 import type { HttpClient } from "../../shared/infrastructure/http-client.js";
 import { PrivateStorageAdapter } from "../../shared/infrastructure/private-storage-adapter.js";
@@ -57,6 +64,18 @@ export interface DistributionDeps {
   marketplacesToRefresh: ListMarketplacesToRefresh;
   refreshMarketplaceUseCase: RefreshMarketplace;
   registerFrameworkMarketplace: RegisterFrameworkMarketplace;
+  /** The use cases of one publication run, each run over a git remote of its own. */
+  publication: (options: PublicationOptions) => PublicationUseCases;
+}
+
+export interface PublicationOptions {
+  /** A remote address this run reaches at another one: a rehearsal's throwaway remote. */
+  readonly redirect?: CatalogRedirect;
+}
+
+export interface PublicationUseCases {
+  readonly tagCatalogRelease: TagCatalogRelease;
+  readonly advanceStableCatalog: AdvanceStableCatalog;
 }
 
 interface MarketplaceUseCaseInputs {
@@ -111,12 +130,28 @@ function marketplaceUseCasesOf(inputs: MarketplaceUseCaseInputs): MarketplaceUse
   };
 }
 
+const gitRunner = new GitAdapter(process.env);
+
 function pluginFetcherOf(shared: DistributionWiringShared): PluginFetcher {
   return new PluginFetcherAdapter(
     shared.fs,
-    new GitSourceFetcher(shared.fs, new GitCloner(), shared.tokenProvider),
+    new GitSourceFetcher(shared.fs, new GitCloner(gitRunner), shared.tokenProvider),
     new NpmSourceFetcher(shared.fs, new PnpmInstallerAdapter())
   );
+}
+
+/** A run owns its adapter, and so its scratch repositories: two runs in one process never close
+ * each other's. */
+function publicationOf(shared: DistributionWiringShared) {
+  return (options: PublicationOptions): PublicationUseCases => {
+    const catalogRemote = new GitCatalogRemoteAdapter(gitRunner, {
+      ...(options.redirect !== undefined && { redirect: options.redirect }),
+    });
+    return {
+      tagCatalogRelease: new TagCatalogRelease(shared.fs, catalogRemote),
+      advanceStableCatalog: new AdvanceStableCatalog(catalogRemote),
+    };
+  };
 }
 
 export function wireDistribution(shared: DistributionWiringShared): DistributionDeps {
@@ -150,5 +185,6 @@ export function wireDistribution(shared: DistributionWiringShared): Distribution
     marketplaceTrustStore,
     releaseResolver,
     ...useCases,
+    publication: publicationOf(shared),
   };
 }

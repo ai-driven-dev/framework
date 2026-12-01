@@ -9,6 +9,7 @@ import {
   git,
   initRepository,
   sandboxGitEnv,
+  sandboxGitRunner,
 } from "../../../../shared/testing/git-sandbox.builder.js";
 
 let root: string;
@@ -21,7 +22,7 @@ beforeEach(async () => {
   env = sandboxGitEnv(root);
   repo = join(root, "repo");
   initRepository(repo, env);
-  consent = new GitConsentAdapter(env);
+  consent = new GitConsentAdapter(sandboxGitRunner(env));
 });
 afterEach(async () => {
   await rm(root, { recursive: true, force: true });
@@ -56,7 +57,7 @@ describe("a clone's consent in its git config", () => {
     await writeFile(globalConfig, "[aidd]\n\ttelemetry = 2\n");
     const withGlobal = { ...env, GIT_CONFIG_GLOBAL: globalConfig };
     expect(git(repo, withGlobal, "config", "--get", "aidd.telemetry").trim()).toBe("2");
-    expect(await new GitConsentAdapter(withGlobal).read(repo)).toEqual({
+    expect(await new GitConsentAdapter(sandboxGitRunner(withGlobal)).read(repo)).toEqual({
       kind: "value",
       value: null,
     });
@@ -103,7 +104,7 @@ describe("a clone's consent in its git config", () => {
 
     it("is unreadable, and not gone, when the file system can no longer identify the path", async () => {
       const clone = await identityOf(join(repo, ".git"));
-      const blind = new GitConsentAdapter(env, async () => "unidentified");
+      const blind = new GitConsentAdapter(sandboxGitRunner(env), async () => "unidentified");
       expect(await blind.readClone(clone)).toEqual({ kind: "unreadable" });
     });
 
@@ -112,7 +113,7 @@ describe("a clone's consent in its git config", () => {
       const globalConfig = join(root, "global-gitconfig");
       await writeFile(globalConfig, "[aidd]\n\ttelemetry = 2\n");
       const withGlobal = { ...env, GIT_CONFIG_GLOBAL: globalConfig };
-      expect(await new GitConsentAdapter(withGlobal).readClone(clone)).toEqual({
+      expect(await new GitConsentAdapter(sandboxGitRunner(withGlobal)).readClone(clone)).toEqual({
         kind: "value",
         value: null,
       });

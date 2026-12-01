@@ -12,7 +12,7 @@ Where a plugin's content comes from: which marketplaces are registered, trusted 
 
 ## Suppliers
 
-- `auth/contract/token-provider.ts` for a private source (edge `distribution->auth`); `simple-git` in the plugin fetcher adapter.
+- `auth/contract/token-provider.ts` for a private source (edge `distribution->auth`); the shared git runner (`shared/infrastructure/git-adapter.ts`, which owns the environment of every git call) in the plugin fetcher adapter.
 - `shared/`: errors, `Logger`, `aidd-layout`, the source value, scope, tool, `FileReader`, `FileWriter`, `ReleaseLister`, `PrivateStorage`, `FileHash`.
 
 ## Never
