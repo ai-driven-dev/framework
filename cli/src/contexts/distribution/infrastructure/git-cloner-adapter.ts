@@ -1,5 +1,5 @@
-import { simpleGit } from "simple-git";
 import { errorMessage } from "../../../shared/domain/describe-error.js";
+import type { GitRunner } from "../../../shared/ports/git-runner.js";
 import { PluginFetchError } from "../contract/distribution.error.js";
 import { withoutCredentials } from "../domain/inject-token.model.js";
 
@@ -14,17 +14,21 @@ export interface CloneRequest {
   ref?: string;
 }
 
+/** The remote is a credential's business: the user's own git configuration is in reach. */
+const REMOTE = { userConfig: true } as const;
+
 /** Clones a git remote without ever prompting, and says a failure without the credential it ran with. */
 export class GitCloner {
-  private gitWithNoPrompt(baseDir?: string): ReturnType<typeof simpleGit> {
-    const git = simpleGit({ baseDir, allowEnvironment: ["GIT_TERMINAL_PROMPT"] });
-    return git.env("GIT_TERMINAL_PROMPT", "0");
-  }
+  constructor(private readonly git: GitRunner) {}
 
   async cloneShallow({ authUrl, displayUrl, targetDir, ref }: CloneRequest): Promise<void> {
-    const args = ["--depth", "1", ...(ref ? ["--branch", ref] : [])];
+    const branch = ref ? ["--branch", ref] : [];
     try {
-      await this.gitWithNoPrompt().clone(authUrl, targetDir, args);
+      await this.git.run(
+        ".",
+        ["clone", "--depth", "1", ...branch, "--", authUrl, targetDir],
+        REMOTE
+      );
     } catch (err) {
       this.classifyAndThrow(err, displayUrl);
     }
@@ -35,12 +39,13 @@ export class GitCloner {
     subpath: string
   ): Promise<void> {
     try {
-      await this.gitWithNoPrompt().clone(authUrl, targetDir, [
-        "--filter=blob:none",
-        "--no-checkout",
-      ]);
-      await this.gitWithNoPrompt(targetDir).raw(["sparse-checkout", "set", subpath]);
-      await this.gitWithNoPrompt(targetDir).checkout(ref ?? "HEAD");
+      await this.git.run(
+        ".",
+        ["clone", "--filter=blob:none", "--no-checkout", "--", authUrl, targetDir],
+        REMOTE
+      );
+      await this.git.run(targetDir, ["sparse-checkout", "set", subpath], REMOTE);
+      await this.git.run(targetDir, ["checkout", ref ?? "HEAD"], REMOTE);
     } catch (err) {
       this.classifyAndThrow(err, displayUrl);
     }

@@ -5,23 +5,8 @@
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
-const mockEnvFn = vi.fn().mockReturnThis();
-const mockCloneFn = vi.fn().mockResolvedValue(undefined);
-const mockRawFn = vi.fn().mockResolvedValue(undefined);
-const mockCheckoutFn = vi.fn().mockResolvedValue(undefined);
-
-const mockGitInstance = {
-  env: mockEnvFn,
-  clone: mockCloneFn,
-  raw: mockRawFn,
-  checkout: mockCheckoutFn,
-};
-
-const mockSimpleGit = vi.fn((..._args: unknown[]) => mockGitInstance);
-
-vi.mock("simple-git", () => ({
-  simpleGit: (...args: unknown[]) => mockSimpleGit(...args),
-}));
+const mockRunGit = vi.fn(async (_cwd: string, _args: readonly string[]): Promise<string> => "");
+const git = anAwaitedGit((cwd, args) => mockRunGit(cwd, args));
 
 import type { TokenProvider } from "../../../../src/contexts/auth/contract/token-provider.js";
 import { PluginFetchError } from "../../../../src/contexts/distribution/contract/distribution.error.js";
@@ -29,14 +14,23 @@ import { GitCloner } from "../../../../src/contexts/distribution/infrastructure/
 import { GitSourceFetcher } from "../../../../src/contexts/distribution/infrastructure/git-source-fetcher.js";
 import type { PluginSource } from "../../../../src/shared/domain/plugin/source.js";
 import { InMemoryFileAdapter } from "../../../shared/testing/in-memory-file-adapter.fake.js";
+import { anAwaitedGit } from "../testing/awaited-git.fake.js";
 
 const CACHE = "/tmp/cache";
 
 function reset(): void {
-  mockCloneFn.mockClear().mockResolvedValue(undefined);
-  mockRawFn.mockClear().mockResolvedValue(undefined);
-  mockCheckoutFn.mockClear().mockResolvedValue(undefined);
-  mockSimpleGit.mockClear();
+  mockRunGit.mockReset().mockResolvedValue("");
+}
+
+/** The arguments of the git calls the fetcher made, in order. */
+function gitCalls(): (readonly string[])[] {
+  return mockRunGit.mock.calls.map((call) => call[1]);
+}
+
+/** The arguments of the one clone, without the address and the directory it was asked to make. */
+function cloneOptions(): string[] {
+  const clone = gitCalls()[0] ?? [];
+  return clone.slice(1, clone.indexOf("--"));
 }
 
 let lastFs: InMemoryFileAdapter;
@@ -46,16 +40,16 @@ function adapter(token?: string, files: Record<string, string> = {}): GitSourceF
   lastFs = new InMemoryFileAdapter(files);
   const provider: TokenProvider | undefined =
     token === undefined ? undefined : { resolve: async () => token };
-  return new GitSourceFetcher(lastFs, new GitCloner(), provider);
+  return new GitSourceFetcher(lastFs, new GitCloner(git), provider);
 }
 
 function clonedInto(): string {
-  return mockCloneFn.mock.calls[0]?.[1];
+  return gitCalls()[0]?.at(-1) ?? "";
 }
 
 /** The URL the clone was given - the one that may legitimately carry a token. */
 function clonedFrom(): string {
-  return mockCloneFn.mock.calls[0]?.[0];
+  return gitCalls()[0]?.at(-2) ?? "";
 }
 
 describe("where a fetched source lands in the cache", () => {
@@ -81,7 +75,7 @@ describe("where a fetched source lands in the cache", () => {
 
       const result = await fetcher.fetch({ kind: "github", repo: "acme/widgets" }, CACHE);
 
-      expect(mockCloneFn).not.toHaveBeenCalled();
+      expect(mockRunGit).not.toHaveBeenCalled();
       expect(result).toBe(join(CACHE, "github-acme-widgets-HEAD"));
     });
   });
@@ -187,10 +181,10 @@ describe("the token the CLI adds for the user", () => {
 describe("how each kind of clone is asked for", () => {
   it("clones shallow, and asks for the branch only when one is pinned", async () => {
     await adapter().fetch({ kind: "github", repo: "acme/widgets", ref: "v2" }, CACHE);
-    expect(mockCloneFn.mock.calls[0]?.[2]).toEqual(["--depth", "1", "--branch", "v2"]);
+    expect(cloneOptions()).toEqual(["--depth", "1", "--branch", "v2"]);
 
     await adapter().fetch({ kind: "github", repo: "acme/widgets" }, CACHE);
-    expect(mockCloneFn.mock.calls[0]?.[2]).toEqual(["--depth", "1"]);
+    expect(cloneOptions()).toEqual(["--depth", "1"]);
   });
 
   it("fetches a subdirectory without blobs, then narrows, then checks out", async () => {
@@ -201,9 +195,11 @@ describe("how each kind of clone is asked for", () => {
       CACHE
     );
 
-    expect(mockCloneFn.mock.calls[0]?.[2]).toEqual(["--filter=blob:none", "--no-checkout"]);
-    expect(mockRawFn).toHaveBeenCalledWith(["sparse-checkout", "set", "packages/one"]);
-    expect(mockCheckoutFn, "no ref pinned means HEAD").toHaveBeenCalledWith("HEAD");
+    expect(cloneOptions()).toEqual(["--filter=blob:none", "--no-checkout"]);
+    expect(gitCalls().slice(1), "no ref pinned means HEAD").toEqual([
+      ["sparse-checkout", "set", "packages/one"],
+      ["checkout", "HEAD"],
+    ]);
   });
 
   it("checks out the pinned ref of a subdirectory source", async () => {
@@ -217,7 +213,7 @@ describe("how each kind of clone is asked for", () => {
       CACHE
     );
 
-    expect(mockCheckoutFn).toHaveBeenCalledWith("release");
+    expect(gitCalls().at(-1)).toEqual(["checkout", "release"]);
   });
 });
 
@@ -226,7 +222,7 @@ describe("what the user is told when a clone fails", () => {
 
   it("does not print the credential the user typed", async () => {
     const fetcher = adapter();
-    mockCloneFn.mockRejectedValue(new Error("fatal: repository not reachable"));
+    mockRunGit.mockRejectedValue(new Error("fatal: repository not reachable"));
 
     await expect(fetcher.fetch({ kind: "url", url }, CACHE)).rejects.toThrow(
       expect.objectContaining({
@@ -237,7 +233,7 @@ describe("what the user is told when a clone fails", () => {
 
   it("does not print the token the CLI itself injected", async () => {
     const fetcher = adapter("injected-token");
-    mockCloneFn.mockRejectedValue(
+    mockRunGit.mockRejectedValue(
       new Error("fatal: could not clone https://x-access-token:injected-token@github.com/a/b.git")
     );
 
@@ -248,7 +244,7 @@ describe("what the user is told when a clone fails", () => {
 
   it("keeps the rest of git's message, so the failure is still diagnosable", async () => {
     const fetcher = adapter("injected-token");
-    mockCloneFn.mockRejectedValue(
+    mockRunGit.mockRejectedValue(
       new Error("fatal: could not clone https://x-access-token:injected-token@github.com/a/b.git")
     );
 
@@ -262,7 +258,7 @@ describe("what the user is told when a clone fails", () => {
   describe("when the remote refused the credentials", () => {
     it("tells an https user how to supply a token", async () => {
       const fetcher = adapter();
-      mockCloneFn.mockRejectedValue(new Error("remote: Repository not found"));
+      mockRunGit.mockRejectedValue(new Error("remote: Repository not found"));
 
       await expect(
         fetcher.fetch({ kind: "url", url: "https://example.com/private.git" }, CACHE)
@@ -271,7 +267,7 @@ describe("what the user is told when a clone fails", () => {
 
     it("tells an ssh user to check their key instead", async () => {
       const fetcher = adapter();
-      mockCloneFn.mockRejectedValue(new Error("Permission denied (publickey)"));
+      mockRunGit.mockRejectedValue(new Error("Permission denied (publickey)"));
 
       await expect(
         fetcher.fetch({ kind: "url", url: "git@example.com:acme/private.git" }, CACHE)
@@ -281,7 +277,7 @@ describe("what the user is told when a clone fails", () => {
 
   it("reports an unrecognised failure as a clone failure, not an auth one", async () => {
     const fetcher = adapter();
-    mockCloneFn.mockRejectedValue(new Error("fatal: unable to access: server hung up"));
+    mockRunGit.mockRejectedValue(new Error("fatal: unable to access: server hung up"));
 
     await expect(
       fetcher.fetch({ kind: "url", url: "https://example.com/repo.git" }, CACHE)
@@ -301,7 +297,7 @@ describe("a tree already in the cache", () => {
 
   it("surfaces a failure of the narrowing clone rather than swallowing it", async () => {
     const fetcher = adapter();
-    mockCloneFn.mockRejectedValue(new Error("fatal: filter not supported"));
+    mockRunGit.mockRejectedValue(new Error("fatal: filter not supported"));
 
     await expect(fetcher.fetch(source, CACHE)).rejects.toThrow(PluginFetchError);
   });
@@ -311,7 +307,7 @@ describe("a tree already in the cache", () => {
 
     const result = await fetcher.fetch(source, CACHE);
 
-    expect(mockCloneFn, "a cached tree is the whole point of the cache").not.toHaveBeenCalled();
+    expect(mockRunGit, "a cached tree is the whole point of the cache").not.toHaveBeenCalled();
     expect(result).toBe(join(dir, "packages", "one"));
   });
 
@@ -320,7 +316,7 @@ describe("a tree already in the cache", () => {
 
     await fetcher.fetch(source, CACHE);
 
-    expect(mockCloneFn, "no options must not mean force-refresh").not.toHaveBeenCalled();
+    expect(mockRunGit, "no options must not mean force-refresh").not.toHaveBeenCalled();
   });
 
   it("is thrown away and re-cloned when the caller forces a refresh", async () => {
@@ -328,6 +324,6 @@ describe("a tree already in the cache", () => {
 
     await fetcher.fetch(source, CACHE, { forceRefresh: true });
 
-    expect(mockCloneFn).toHaveBeenCalledTimes(1);
+    expect(gitCalls().filter((call) => call[0] === "clone")).toHaveLength(1);
   });
 });

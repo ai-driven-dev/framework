@@ -1,10 +1,11 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { GitRunner } from "../../../../shared/ports/git-runner.js";
 import type { CatalogRemote } from "../../ports/publish/catalog-remote.js";
 import type { CatalogSession } from "../../ports/publish/catalog-session.js";
+import { runCatalogGit } from "./catalog-git.js";
 import { catalogSessionOver, type GitInvocation } from "./git-catalog-session.js";
-import { runGit } from "./git-process.js";
 
 /** A remote address a run reaches at another one: every git call reads `from` as `to`. */
 export interface CatalogRedirect {
@@ -13,9 +14,6 @@ export interface CatalogRedirect {
 }
 
 export interface GitCatalogRemoteOptions {
-  /** What git runs with, decided by the caller: the composition hands in the process environment
-   * minus the variables a git hook exports, so the credential helper of the user stays in reach. */
-  readonly env: NodeJS.ProcessEnv;
   readonly redirect?: CatalogRedirect;
   /** Where the scratch repositories are made. */
   readonly scratchRoot?: string;
@@ -27,9 +25,9 @@ export class GitCatalogRemoteAdapter implements CatalogRemote {
   private readonly invocation: GitInvocation;
   private readonly scratchRoot: string;
 
-  constructor(options: GitCatalogRemoteOptions) {
+  constructor(git: GitRunner, options: GitCatalogRemoteOptions = {}) {
     this.invocation = {
-      env: { ...options.env, GIT_TERMINAL_PROMPT: "0" },
+      git,
       redirect:
         options.redirect === undefined
           ? []
@@ -44,7 +42,7 @@ export class GitCatalogRemoteAdapter implements CatalogRemote {
   ): Promise<Result> {
     const scratch = await mkdtemp(join(this.scratchRoot, "aidd-catalog-"));
     try {
-      await runGit({ cwd: scratch, env: this.invocation.env }, ["init", "--quiet"]);
+      await runCatalogGit(this.invocation.git, { cwd: scratch, args: ["init", "--quiet"] });
       return await work(catalogSessionOver(remote, scratch, this.invocation));
     } finally {
       await rm(scratch, { recursive: true });

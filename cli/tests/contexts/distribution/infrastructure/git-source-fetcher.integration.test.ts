@@ -8,25 +8,18 @@ import { describe, expect, it } from "vitest";
 import { GitCloner } from "../../../../src/contexts/distribution/infrastructure/git-cloner-adapter.js";
 import { GitSourceFetcher } from "../../../../src/contexts/distribution/infrastructure/git-source-fetcher.js";
 import { FileAdapter } from "../../../../src/shared/infrastructure/file-adapter.js";
+import { GitAdapter, gitEnvironment } from "../../../../src/shared/infrastructure/git-adapter.js";
 
 const execFileAsync = promisify(execFile);
 
-const GIT_ENV_VARS = [
-  "GIT_DIR",
-  "GIT_WORK_TREE",
-  "GIT_INDEX_FILE",
-  "GIT_COMMON_DIR",
-  "GIT_OBJECT_DIRECTORY",
-];
-
 function gitEnv(): NodeJS.ProcessEnv {
-  const env = { ...process.env };
-  for (const k of GIT_ENV_VARS) delete env[k];
-  env.GIT_AUTHOR_NAME = "Test";
-  env.GIT_AUTHOR_EMAIL = "test@example.com";
-  env.GIT_COMMITTER_NAME = "Test";
-  env.GIT_COMMITTER_EMAIL = "test@example.com";
-  return env;
+  return {
+    ...gitEnvironment(process.env, { userConfig: true }),
+    GIT_AUTHOR_NAME: "Test",
+    GIT_AUTHOR_EMAIL: "test@example.com",
+    GIT_COMMITTER_NAME: "Test",
+    GIT_COMMITTER_EMAIL: "test@example.com",
+  };
 }
 
 describe("fetching a git source", () => {
@@ -52,7 +45,10 @@ describe("fetching a git source", () => {
         await execFileAsync("git", ["commit", "-m", "init"], { cwd: workPath, env });
         await execFileAsync("git", ["push", repoPath, "main"], { cwd: workPath, env });
 
-        const fetcher = new GitSourceFetcher(new FileAdapter(), new GitCloner());
+        const fetcher = new GitSourceFetcher(
+          new FileAdapter(),
+          new GitCloner(new GitAdapter(process.env))
+        );
         const localPath = await fetcher.fetch(
           {
             kind: "git-subdir",

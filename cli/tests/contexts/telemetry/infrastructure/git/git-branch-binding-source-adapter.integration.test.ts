@@ -7,6 +7,7 @@ import {
   git,
   initRepository,
   sandboxGitEnv,
+  sandboxGitRunner,
 } from "../../../../shared/testing/git-sandbox.builder.js";
 
 let base: string;
@@ -19,7 +20,7 @@ beforeEach(async () => {
   repo = join(base, "repo");
   env = sandboxGitEnv(base);
   initRepository(repo, env);
-  source = new GitBranchBindingSourceAdapter(env);
+  source = new GitBranchBindingSourceAdapter(sandboxGitRunner(env));
 });
 afterEach(async () => {
   await rm(base, { recursive: true, force: true });

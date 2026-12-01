@@ -12,7 +12,12 @@ import {
   type GitRemote,
 } from "../contexts/distribution/testing/git-remote.builder.js";
 import { CapturingLogger } from "../shared/testing/capturing-logger.fake.js";
-import { git, initRepository, sandboxGitEnv } from "../shared/testing/git-sandbox.builder.js";
+import {
+  git,
+  initRepository,
+  sandboxGitEnv,
+  sandboxGitRunner,
+} from "../shared/testing/git-sandbox.builder.js";
 
 describe("the publication a run of the release is wired with", () => {
   const cleanups: (() => Promise<void>)[] = [];
@@ -49,10 +54,13 @@ describe("the publication a run of the release is wired with", () => {
   async function remoteHolding(ref: string, mode: PushMode): Promise<GitRemote> {
     const bare = await aBareRemote();
     cleanups.push(bare.dispose);
-    await new GitCatalogRemoteAdapter({ env: bare.env }).session(bare.path, async (session) => {
-      const staged = await session.stageTree({ dir: bare.path, message: "seed" });
-      await session.pushRef({ commit: staged.commit, ref, mode });
-    });
+    await new GitCatalogRemoteAdapter(sandboxGitRunner(bare.env)).session(
+      bare.path,
+      async (session) => {
+        const staged = await session.stageTree({ dir: bare.path, message: "seed" });
+        await session.pushRef({ commit: staged.commit, ref, mode });
+      }
+    );
     return bare;
   }
 

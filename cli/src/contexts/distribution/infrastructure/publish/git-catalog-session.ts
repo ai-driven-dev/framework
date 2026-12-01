@@ -1,18 +1,22 @@
 import { join } from "node:path";
+import type { GitRunner } from "../../../../shared/ports/git-runner.js";
 import { CatalogRefRaceError, CatalogRemoteError } from "../../contract/distribution.error.js";
 import type { CatalogRefs, ReleaseTagState } from "../../domain/publish/catalog-refs.js";
 import type { CatalogSession, PushMode, StagedTree } from "../../ports/publish/catalog-session.js";
-import { runGit } from "./git-process.js";
+import { runCatalogGit } from "./catalog-git.js";
 
-/** What every git call of a session runs with: its environment and the `-c` of a redirect. */
+/** What every git call of a session runs with: the runner and the `-c` of a redirect. */
 export interface GitInvocation {
-  readonly env: NodeJS.ProcessEnv;
+  readonly git: GitRunner;
   readonly redirect: readonly string[];
 }
 
+/** Where a call runs, what it adds to its environment, and whether it needs the user's own git
+ * configuration: only a call to the remote does, for a credential helper. */
 interface GitRun {
   readonly cwd: string;
   readonly env?: NodeJS.ProcessEnv;
+  readonly userConfig?: boolean;
 }
 
 /** The identity a release commit carries, set here so no machine configuration is needed. */
@@ -32,7 +36,7 @@ class GitCatalogSession implements CatalogSession {
 
   async readRefs(request: { branch: string; tag: string }): Promise<CatalogRefs> {
     const family = `refs/tags/${request.branch}-v*`;
-    await this.git({ cwd: this.scratch }, [
+    await this.git({ cwd: this.scratch, userConfig: true }, [
       "fetch",
       "--quiet",
       "--no-tags",
@@ -76,7 +80,7 @@ class GitCatalogSession implements CatalogSession {
     // branch that exists and builds on its own tip for a fast-forward.
     const lease = request.mode === "create" ? [`--force-with-lease=${request.ref}:`] : [];
     try {
-      await this.git({ cwd: this.scratch }, [
+      await this.git({ cwd: this.scratch, userConfig: true }, [
         "push",
         "--quiet",
         ...lease,
@@ -113,10 +117,10 @@ class GitCatalogSession implements CatalogSession {
   }
 
   private git(run: GitRun, args: readonly string[]): Promise<string> {
-    return runGit({ cwd: run.cwd, env: { ...this.invocation.env, ...run.env } }, [
-      ...this.invocation.redirect,
-      ...args,
-    ]);
+    return runCatalogGit(this.invocation.git, {
+      ...run,
+      args: [...this.invocation.redirect, ...args],
+    });
   }
 }
 

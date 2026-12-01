@@ -2,7 +2,12 @@ import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { GitBranchBindingStoreAdapter } from "../../../../src/contexts/telemetry/infrastructure/git/git-branch-binding-store-adapter.js";
-import { git, initRepository, sandboxGitEnv } from "../../../shared/testing/git-sandbox.builder.js";
+import {
+  git,
+  initRepository,
+  sandboxGitEnv,
+  sandboxGitRunner,
+} from "../../../shared/testing/git-sandbox.builder.js";
 import {
   type BranchBindingStoreSubject,
   describeBranchBindingStoreContract,
@@ -26,7 +31,7 @@ describeBranchBindingStoreContract("git config", async (): Promise<BranchBinding
   initRepository(root, env);
   git(root, env, "switch", "-q", "-c", "feat/x");
   return {
-    store: new GitBranchBindingStoreAdapter(env),
+    store: new GitBranchBindingStoreAdapter(sandboxGitRunner(env)),
     root,
     branch: "feat/x",
     dispose: () => rm(base, { recursive: true, force: true }),

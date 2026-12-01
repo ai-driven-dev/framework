@@ -1,6 +1,7 @@
 import { existsSync, realpath } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
+import type { GitRunner } from "../../../../shared/ports/git-runner.js";
 import type { LocatedDirectory } from "../../domain/resolution/located-directory.js";
 import type { RepositoryLocator } from "../../ports/repository-locator.js";
 import { isAbsent } from "../reading/text-file.js";
@@ -23,9 +24,8 @@ function holdsGit(dir: string): boolean {
 
 /** Tells what a working directory is by asking git, from the directory's real path. */
 export class GitRepositoryLocatorAdapter implements RepositoryLocator {
-  /** `env` carries none of git's own variables, which would point it at another repository. */
   constructor(
-    private readonly env: NodeJS.ProcessEnv,
+    private readonly git: GitRunner,
     private readonly identify: CloneIdentityReader = readCloneIdentity
   ) {}
 
@@ -37,7 +37,7 @@ export class GitRepositoryLocatorAdapter implements RepositoryLocator {
       if (isAbsent(error)) return { status: "gone" };
       return { status: "unreadable" };
     }
-    const top = runGit(this.env, real, ["rev-parse", "--show-toplevel", "--git-common-dir"]);
+    const top = runGit(this.git, real, ["rev-parse", "--show-toplevel", "--git-common-dir"]);
     if (top.status !== 0) return this.refusedByGit(real);
     // Git answers each on its own line, the last one ended too.
     const end = top.stdout.indexOf("\n");
@@ -64,20 +64,20 @@ export class GitRepositoryLocatorAdapter implements RepositoryLocator {
    * it fine; a directory that holds a `.git` git cannot read at all is a repository it cannot
    * read, which is not the same as no repository. */
   private refusedByGit(real: string): LocatedDirectory {
-    const gitDir = runGit(this.env, real, ["rev-parse", "--git-common-dir"]);
+    const gitDir = runGit(this.git, real, ["rev-parse", "--git-common-dir"]);
     if (gitDir.status === 0) return { status: "outside-repository" };
     return holdsGit(real) ? { status: "unreadable" } : { status: "outside-repository" };
   }
 
   private remote(cwd: string): string | null {
-    const run = runGit(this.env, cwd, ["remote", "get-url", "origin"]);
+    const run = runGit(this.git, cwd, ["remote", "get-url", "origin"]);
     return run.status === 0 ? run.stdout.trim() : null;
   }
 
   /** A history can have several roots; the lowest sha is the same one on every machine. */
   private rootCommit(cwd: string): string | null {
     // Before the first commit git answers with a failure and nothing on stdout.
-    const run = runGit(this.env, cwd, ["rev-list", "--max-parents=0", "HEAD"]);
+    const run = runGit(this.git, cwd, ["rev-list", "--max-parents=0", "HEAD"]);
     return (
       run.stdout
         .split("\n")

@@ -9,6 +9,7 @@ import {
   git,
   initRepository,
   sandboxGitEnv,
+  sandboxGitRunner,
 } from "../../../../shared/testing/git-sandbox.builder.js";
 
 let base: string;
@@ -22,7 +23,7 @@ beforeEach(async () => {
   env = sandboxGitEnv(base);
   initRepository(repo, env);
   git(repo, env, "switch", "-q", "-c", "feat/x");
-  store = new GitBranchBindingStoreAdapter(env);
+  store = new GitBranchBindingStoreAdapter(sandboxGitRunner(env));
 });
 afterEach(async () => {
   await rm(base, { recursive: true, force: true });
@@ -73,7 +74,7 @@ describe("declaring on a branch", () => {
     expect(config("branch.feat/x.aiddTicket")).toBe("PROJ-12");
     expect(config("branch.feat/x.aiddDeclaredFor")).toBe("feat/x");
     expect(config("branch.feat/x.aiddDeclaredAt")).toBe("2026-10-09T10:00:00.000Z");
-    expect(await new GitBranchBindingSourceAdapter(env).bindings(repo)).toEqual([
+    expect(await new GitBranchBindingSourceAdapter(sandboxGitRunner(env)).bindings(repo)).toEqual([
       {
         branch: "feat/x",
         task: "checkout-fix",
@@ -90,10 +91,15 @@ describe("declaring on a branch", () => {
     git(repo, env, "branch", "-m", "feat/x", "feat/renamed");
     expect(config("branch.feat/renamed.aiddTask")).toBe("checkout-fix");
     expect(absent("branch.feat/x.aiddTask")).toBe(true);
-    expect(await new GitBranchBindingSourceAdapter(env).bindings(repo)).toEqual([]);
+    expect(await new GitBranchBindingSourceAdapter(sandboxGitRunner(env)).bindings(repo)).toEqual(
+      []
+    );
     await store.declare(repo, "feat/renamed", task("again"));
     expect(
-      (await new GitBranchBindingSourceAdapter(env).bindings(repo)).map((b) => [b.branch, b.task])
+      (await new GitBranchBindingSourceAdapter(sandboxGitRunner(env)).bindings(repo)).map((b) => [
+        b.branch,
+        b.task,
+      ])
     ).toEqual([["feat/renamed", "again"]]);
   });
 
@@ -104,11 +110,14 @@ describe("declaring on a branch", () => {
     git(repo, env, "branch", "-C", "feat/x", "feat/y");
     // Both declarations are now mixed under feat/y: it is declared by neither.
     expect(
-      (await new GitBranchBindingSourceAdapter(env).bindings(repo)).map((b) => [b.branch, b.task])
+      (await new GitBranchBindingSourceAdapter(sandboxGitRunner(env)).bindings(repo)).map((b) => [
+        b.branch,
+        b.task,
+      ])
     ).toEqual([["feat/x", "theirs"]]);
     await store.declare(repo, "feat/y", task("again"));
     expect(
-      (await new GitBranchBindingSourceAdapter(env).bindings(repo)).map((b) => [
+      (await new GitBranchBindingSourceAdapter(sandboxGitRunner(env)).bindings(repo)).map((b) => [
         b.branch,
         b.task,
         b.ticket,
@@ -132,9 +141,9 @@ describe("declaring on a branch", () => {
     expect(absent("branch.feat/x.aiddTask")).toBe(true);
     expect(absent("branch.feat/x.aiddTicket")).toBe(true);
     expect(config("branch.feat/x.aiddDeclaredAt")).toBe("2026-10-09T10:00:00.000Z");
-    expect(await new GitBranchBindingSourceAdapter(env).bindings(repo)).toMatchObject([
-      { task: null, none: true },
-    ]);
+    expect(
+      await new GitBranchBindingSourceAdapter(sandboxGitRunner(env)).bindings(repo)
+    ).toMatchObject([{ task: null, none: true }]);
   });
 
   it("fails loudly when git cannot write its config, another writer holding it", async () => {
