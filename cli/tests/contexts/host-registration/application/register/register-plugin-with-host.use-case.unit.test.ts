@@ -7,6 +7,7 @@ import type { ClaimsView } from "../../../../../src/contexts/host-registration/c
 import type { HostMarketplaceRegistryReading } from "../../../../../src/contexts/host-registration/domain/reading/marketplace-registry-reading.js";
 import type { HostPluginRegistryReading } from "../../../../../src/contexts/host-registration/domain/reading/plugin-registry-reading.js";
 import type { NativeMarketplaceSource } from "../../../../../src/contexts/host-registration/domain/record/native-marketplace-source.js";
+import type { Scope } from "../../../../../src/shared/domain/scope.js";
 import type { AiToolId, ToolId } from "../../../../../src/shared/domain/tool.js";
 import { CapturingLogger } from "../../../../shared/testing/capturing-logger.fake.js";
 import { catalogReadersOver } from "../../../../shared/testing/catalog-readers.builder.js";
@@ -47,6 +48,7 @@ function setup(
     tool?: AiToolId;
     files?: Record<string, string>;
     userCacheRoot?: string;
+    scope?: Scope;
   } = {}
 ) {
   const tool = options.tool ?? TOOL.claude;
@@ -97,8 +99,8 @@ function setup(
     command.execute({
       toolId,
       projectRoot: "/p",
-      scope: "project",
-      marketplaces: [{ name: "aidd", scope: "project" }],
+      scope: options.scope ?? "project",
+      marketplaces: [{ name: "aidd", scope: options.scope ?? "project" }],
       claims: { ...NONE, ...options.claims },
       build: async () => (options.build === undefined ? DIR : options.build),
       refsToEnable: (known) => (known.has("aidd") ? (options.refs ?? []) : []),
@@ -295,6 +297,75 @@ describe("register plugin with host", () => {
         expect(activator.enabledPlugins).toEqual([]);
       }
     );
+
+    describe("that the host lists behind its catalogue", () => {
+      const owned = { machine: async () => ({ ...CLAIMED, claimedRefs: [REF] }) };
+      const behind = (refs: readonly string[]) =>
+        new FakeHostActions({
+          available: true,
+          behindCatalog: new Map<Scope, readonly string[]>([["user", refs]]),
+        });
+
+      it("brings it to the catalogue's version, at the scope of the run", async () => {
+        const { activator, run } = setup({
+          ...host,
+          scope: "user",
+          claims: owned,
+          activator: behind([REF]),
+        });
+        expect(await run()).toMatchObject({ outcome: { pluginRefs: [REF] } });
+        expect(activator.updatedPlugins).toEqual([REF]);
+        expect(activator.updatedPluginScopes).toEqual(["user"]);
+      });
+
+      it("is left alone when the host lists it at another scope", async () => {
+        const { activator, run } = setup({ ...host, claims: owned, activator: behind([REF]) });
+        await run();
+        expect(activator.updatedPlugins).toEqual([]);
+      });
+
+      it("is left alone when this run does not own it", async () => {
+        const { activator, run } = setup({
+          ...host,
+          scope: "user",
+          plugins: enabled("q@other"),
+          refs: ["q@other"],
+          claims: { machine: async () => CLAIMED },
+          activator: behind(["q@other"]),
+        });
+        await run();
+        expect(activator.updatedPlugins).toEqual([]);
+      });
+
+      it("is warned about, and still counted, when the host refuses the update", async () => {
+        const { warnings, run } = setup({
+          ...host,
+          scope: "user",
+          claims: owned,
+          activator: new FakeHostActions({
+            available: true,
+            behindCatalog: new Map<Scope, readonly string[]>([["user", [REF]]]),
+            failOnUpdate: [REF],
+          }),
+        });
+        expect(await run()).toMatchObject({ outcome: { pluginRefs: [REF] } });
+        expect(warnings).toEqual([
+          "Native plugin activation: update plugin 'p@aidd' skipped: plugin update 'p@aidd' failed",
+        ]);
+      });
+
+      it("is left alone, without a warning, when the host's list cannot be read", async () => {
+        const { activator, warnings, run } = setup({
+          ...host,
+          scope: "user",
+          claims: owned,
+          activator: new FakeHostActions({ available: true, behindCatalog: "unlistable" }),
+        });
+        await run();
+        expect(activator.updatedPlugins).toEqual([]);
+        expect(warnings).toEqual([]);
+      });
+    });
 
     it("is left as it is, and said so, when this project never asked for it", async () => {
       const { activator, logger, run } = setup({

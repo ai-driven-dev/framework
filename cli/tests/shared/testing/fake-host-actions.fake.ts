@@ -15,6 +15,7 @@ export class FakeHostActions implements HostActions {
   readonly enabledPlugins: string[] = [];
   readonly uninstalledPlugins: string[] = [];
   readonly updatedPlugins: string[] = [];
+  readonly updatedPluginScopes: Scope[] = [];
   /** The scope each call actually carried, in call order, never guessed from the ref. */
   readonly enabledPluginScopes: Scope[] = [];
   readonly uninstalledPluginScopes: Scope[] = [];
@@ -29,6 +30,7 @@ export class FakeHostActions implements HostActions {
   private readonly crashOnUninstall: boolean;
   private readonly installedAtScope: ReadonlyMap<string, Scope>;
   private readonly installed: readonly string[] | "unlistable";
+  private readonly behindCatalog: ReadonlyMap<Scope, readonly string[]> | "unlistable";
 
   constructor(
     options: {
@@ -45,6 +47,8 @@ export class FakeHostActions implements HostActions {
       installedAtScope?: ReadonlyMap<string, Scope>;
       /** What the host lists as installed; gone from a marketplace once it is removed. */
       installed?: readonly string[] | "unlistable";
+      /** The refs the host's list shows older than their catalogue, by the scope they sit at. */
+      behindCatalog?: ReadonlyMap<Scope, readonly string[]> | "unlistable";
     } = {}
   ) {
     const {
@@ -59,6 +63,7 @@ export class FakeHostActions implements HostActions {
       crashOnUninstall = false,
       installedAtScope = new Map(),
       installed = [],
+      behindCatalog = new Map(),
     } = options;
     this.available = available;
     this.failOnPlugins = new Set(failOnPlugins);
@@ -71,6 +76,12 @@ export class FakeHostActions implements HostActions {
     this.crashOnUninstall = crashOnUninstall;
     this.installedAtScope = installedAtScope;
     this.installed = installed;
+    this.behindCatalog = behindCatalog;
+  }
+
+  refsBehindCatalog(scope: Scope): readonly string[] | undefined {
+    if (this.behindCatalog === "unlistable") return undefined;
+    return this.behindCatalog.get(scope) ?? [];
   }
 
   refsInstalledFrom(name: string): readonly string[] | undefined {
@@ -143,9 +154,10 @@ export class FakeHostActions implements HostActions {
     return undefined;
   }
 
-  updatePlugin(pluginRef: string): HostRefusal {
+  updatePlugin(pluginRef: string, scope: Scope = "project"): HostRefusal {
     if (this.failOnUpdate.has(pluginRef)) return { detail: `plugin update '${pluginRef}' failed` };
     this.updatedPlugins.push(pluginRef);
+    this.updatedPluginScopes.push(scope);
     return undefined;
   }
 }

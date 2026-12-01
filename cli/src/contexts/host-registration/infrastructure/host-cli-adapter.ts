@@ -12,7 +12,7 @@ import {
   runsThroughShell,
   windowsCommandLine,
 } from "./executable-on-path.js";
-import { type ListedPlugin, PLUGIN_LIST_PARSERS } from "./plugin-list-parsers.js";
+import { type ListedPlugin, parsePluginList, refsBehindCatalog } from "./plugin-list-parsers.js";
 
 /**
  * Drives a host's own plugin CLI. Everything that differs between hosts comes from the shape its
@@ -94,6 +94,11 @@ export class HostCliAdapter implements HostActions {
       .map((plugin) => plugin.ref);
   }
 
+  refsBehindCatalog(scope: Scope): readonly string[] | undefined {
+    const listed = this.listedPlugins();
+    return listed && refsBehindCatalog(listed, this.scopeArgsFor(scope));
+  }
+
   /** Every plugin the host lists from the home directory; `undefined` when it cannot be read. */
   private listedPlugins(): readonly ListedPlugin[] | undefined {
     const layout = this.shape.pluginListLayout;
@@ -104,12 +109,7 @@ export class HostCliAdapter implements HostActions {
       homedir()
     );
     if (result.error !== undefined || result.status !== 0) return undefined;
-    // biome-ignore lint/plugin: a list that does not parse answers nothing, like one that could not be read
-    try {
-      return PLUGIN_LIST_PARSERS[layout](result.stdout);
-    } catch {
-      return undefined;
-    }
+    return parsePluginList(layout, result.stdout);
   }
 
   /** A tool that cannot tell a dead registration from a live one answers `"unknown"`, which
@@ -131,11 +131,14 @@ export class HostCliAdapter implements HostActions {
     return this.runPluginVerb(this.shape.enableVerb, pluginRef, scope);
   }
 
-  updatePlugin(pluginRef: string): HostRefusal {
+  updatePlugin(pluginRef: string, scope: Scope = "project"): HostRefusal {
     const verb = this.shape.updateVerb;
     if (verb === undefined)
       throw new Error(`${this.binary} does not support targeted native plugin update.`);
-    return this.run(["plugin", verb, pluginRef], `plugin ${verb} ${pluginRef}`);
+    return this.run(
+      ["plugin", verb, pluginRef, ...this.scopeArgsFor(scope)],
+      `plugin ${verb} ${pluginRef}`
+    );
   }
 
   /** Undoes what `enablePlugin` did. `scope` must match what `enablePlugin` was called with: a

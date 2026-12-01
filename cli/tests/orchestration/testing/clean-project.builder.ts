@@ -267,6 +267,9 @@ export class CrashingUninstallActivator implements HostActions {
   refsInstalledFrom(): readonly string[] {
     return [];
   }
+  refsBehindCatalog(): readonly string[] {
+    return [];
+  }
   enablePlugin(): HostRefusal {
     return undefined;
   }
@@ -298,6 +301,9 @@ export class OrderRecordingActivator implements HostActions {
     return undefined;
   }
   refsInstalledFrom(): readonly string[] {
+    return [];
+  }
+  refsBehindCatalog(): readonly string[] {
     return [];
   }
   enablePlugin(): HostRefusal {
@@ -333,6 +339,9 @@ export class AssertingActivator implements HostActions {
     return undefined;
   }
   refsInstalledFrom(): readonly string[] {
+    return [];
+  }
+  refsBehindCatalog(): readonly string[] {
     return [];
   }
   enablePlugin(): HostRefusal {

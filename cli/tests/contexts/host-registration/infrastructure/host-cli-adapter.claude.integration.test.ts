@@ -156,3 +156,87 @@ describe("ClaudeCliAdapter - removing a user-scope marketplace deletes its regis
     );
   });
 });
+
+describe("ClaudeCliAdapter - bringing an installed plugin to its catalogue's version", () => {
+  const adapter = () =>
+    new HostCliAdapter("claude", {
+      scopeArgs: { project: ["--scope", "local"], user: ["--scope", "user"] },
+      updateVerb: "update",
+      pluginListLayout: "id-scope-rows",
+    });
+
+  const row = (id: string, scope: string, version: string, folderVersion: string) => ({
+    id,
+    scope,
+    version,
+    folderVersion,
+    enabled: true,
+  });
+
+  function listing(rows: unknown) {
+    mockSpawnSync.mockReset();
+    mockSpawnSync.mockReturnValue(makeResult({ stdout: JSON.stringify(rows) }));
+  }
+
+  it("updates the exact ref at the scope it is installed at", () => {
+    mockSpawnSync.mockReturnValue(makeResult({}));
+
+    adapter().updatePlugin("aidd-context@aidd-framework", "user");
+
+    expect(mockSpawnSync).toHaveBeenCalledWith(
+      "claude",
+      ["plugin", "update", "aidd-context@aidd-framework", "--scope", "user"],
+      expect.anything()
+    );
+  });
+
+  it("updates at project scope, claude's local one, when no scope is asked", () => {
+    mockSpawnSync.mockReturnValue(makeResult({}));
+
+    adapter().updatePlugin("p@mk");
+
+    expect(mockSpawnSync).toHaveBeenCalledWith(
+      "claude",
+      ["plugin", "update", "p@mk", "--scope", "local"],
+      expect.anything()
+    );
+  });
+
+  it("words a refused update with the command it ran", () => {
+    mockSpawnSync.mockReturnValue(makeResult({ status: 1, stderr: "boom" }));
+
+    expect(adapter().updatePlugin("p@mk", "user")).toEqual({
+      detail: "claude plugin update p@mk failed: boom",
+    });
+  });
+
+  it("names the refs installed at that scope whose copy differs from the catalogue's version", () => {
+    listing([
+      row("aidd-context@aidd-framework", "user", "2.11.0", "2.13.0"),
+      row("aidd-dev@aidd-framework", "user", "2.10.0", "2.10.0"),
+      row("aidd-vcs@aidd-framework", "local", "1.0.0", "1.1.0"),
+    ]);
+
+    expect(adapter().refsBehindCatalog("user")).toEqual(["aidd-context@aidd-framework"]);
+    expect(adapter().refsBehindCatalog("project")).toEqual(["aidd-vcs@aidd-framework"]);
+  });
+
+  it("names nothing for a plugin the host lists as disabled", () => {
+    listing([{ ...row("p@mk", "user", "1.0.0", "1.1.0"), enabled: false }]);
+
+    expect(adapter().refsBehindCatalog("user")).toEqual([]);
+  });
+
+  it("names nothing for a plugin the host lists without a catalogue version", () => {
+    listing([{ id: "p@mk", scope: "user", version: "1.0.0", enabled: true }]);
+
+    expect(adapter().refsBehindCatalog("user")).toEqual([]);
+  });
+
+  it("answers nothing when the list cannot be read", () => {
+    mockSpawnSync.mockReset();
+    mockSpawnSync.mockReturnValue(makeResult({ status: 1 }));
+
+    expect(adapter().refsBehindCatalog("user")).toBeUndefined();
+  });
+});
