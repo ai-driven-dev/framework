@@ -244,5 +244,5 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 |-------|------|---|
 | `actions` | [01-check.md](skills/13-access-check/actions/01-check.md) | - |
 | `assets` | [access-report.md](skills/13-access-check/assets/access-report.md) | - |
-| `-` | [SKILL.md](skills/13-access-check/SKILL.md) | `Checks read-only each service link in project memory against this machine's access, when the user wants to verify or diagnose it, not to install it.` |
+| `-` | [SKILL.md](skills/13-access-check/SKILL.md) | `Checks read-only each link of the project's ecosystem against this machine's access, when the user wants to verify or diagnose service access.` |
 
