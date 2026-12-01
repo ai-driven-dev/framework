@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { GitCatalogRemoteAdapter } from "../../../../../src/contexts/distribution/infrastructure/publish/git-catalog-remote-adapter.js";
 import { sandboxGitRunner } from "../../../../shared/testing/git-sandbox.builder.js";
-import { aPublishSandbox } from "../../testing/publish-sandbox.builder.js";
+import { aPublishSandbox, inGitConfig } from "../../testing/publish-sandbox.builder.js";
 
 const TAG_REF = "refs/tags/claude-v1.0.0";
 const REQUEST = { branch: "claude", tag: "claude-v1.0.0" };
@@ -59,7 +59,7 @@ describe("when a git session works on a bare repository", () => {
     const config = join(await tempDir("aidd-git-config-"), "config");
     const excludes = join(await tempDir("aidd-git-excludes-"), "excludes");
     await writeFile(excludes, "*.log\n");
-    await writeFile(config, `[core]\n\texcludesFile = ${excludes}\n`);
+    await writeFile(config, `[core]\n\texcludesFile = ${inGitConfig(excludes)}\n`);
     const dir = await catalogDir();
     await writeFile(join(dir, "run.log"), "kept");
     await writeFile(join(dir, ".gitignore"), "ignored.txt\n");

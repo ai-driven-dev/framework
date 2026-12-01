@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { AiddError } from "../../../../../src/shared/domain/shared.error.js";
 import { InMemoryFileAdapter } from "../../../../shared/testing/in-memory-file-adapter.fake.js";
@@ -6,7 +7,8 @@ import { InMemoryCatalogRemote } from "../../testing/catalog-remote.fake.js";
 import { aPublicationRun } from "../../testing/publication-run.builder.js";
 
 const REMOTE = "memory://marketplaces";
-const DIR = "/build/claude";
+/** Absolute on every platform: the use case resolves the plugin directories, and on Windows that adds a drive. */
+const DIR = resolve("/build/claude").replaceAll("\\", "/");
 
 async function tagging(catalog: BuiltCatalogOptions = {}) {
   const fs = new InMemoryFileAdapter();
