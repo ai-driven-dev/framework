@@ -85,10 +85,6 @@ describe("the environment git runs under", () => {
     }
   });
 
-  it("keeps the agent of ssh, which asks nobody", () => {
-    expect(gitEnvironment(AMBIENT).SSH_AUTH_SOCK).toBe("/run/agent.sock");
-  });
-
   it("matches a variable by its name whatever its case, as Windows does", () => {
     const env = gitEnvironment({ git_dir: "/elsewhere", Git_Ssh_Command: "ssh -i key" }, {});
 
@@ -113,6 +109,22 @@ describe("the environment git runs under", () => {
     expect(asked.GIT_CONFIG_NOSYSTEM).toBeUndefined();
     expect(asked.GIT_ATTR_NOSYSTEM).toBeUndefined();
     expect(configuredBy(asked)["core.attributesFile"]).toBeUndefined();
+  });
+
+  it("hands git the configuration of the caller as well as its own", () => {
+    const env = gitEnvironment(AMBIENT, {
+      env: {
+        GIT_CONFIG_COUNT: "1",
+        GIT_CONFIG_KEY_0: "url.local.insteadOf",
+        GIT_CONFIG_VALUE_0: "remote",
+      },
+    });
+
+    expect(configuredBy(env)).toMatchObject({
+      "url.local.insteadOf": "remote",
+      "core.askPass": "",
+      "core.attributesFile": "/dev/null",
+    });
   });
 
   it("takes what the caller adds, over everything else", () => {

@@ -1,6 +1,7 @@
 export interface GitOptions {
-  /** Added over the environment git runs under, and winning over it except for the prompt: the
-   * one way in for an index file, a credential or a test's redirect. */
+  /** Added over the environment git runs under, and winning over it except for the prompts, which
+   * stay off. The runner's own configuration entries follow the caller's `GIT_CONFIG_COUNT`
+   * ones. The one way in for an index file, a credential or a test's redirect. */
   readonly env?: NodeJS.ProcessEnv;
   /** Lets git read the configuration of the machine: a credential helper, an identity, an
    * `insteadOf`, the `safe.directory` of a repository another user owns. Off, git reads none. */

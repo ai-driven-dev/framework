@@ -36,16 +36,18 @@ const WITHOUT_MACHINE = {
   config: [["core.attributesFile", "/dev/null"]],
 } as const;
 
-/** Configuration given to git through its environment, which no file of the person overrides. */
+/** Configuration given to git through its environment, which no file of the person overrides. The
+ * entries follow the `GIT_CONFIG_COUNT` the caller already carries, so both reach git. */
 function configurationEnvironment(
-  pairs: readonly (readonly [string, string])[]
+  pairs: readonly (readonly [string, string])[],
+  callerCount: number
 ): NodeJS.ProcessEnv {
   return {
-    GIT_CONFIG_COUNT: String(pairs.length),
+    GIT_CONFIG_COUNT: String(callerCount + pairs.length),
     ...Object.fromEntries(
       pairs.flatMap(([key, value], index) => [
-        [`GIT_CONFIG_KEY_${index}`, key],
-        [`GIT_CONFIG_VALUE_${index}`, value],
+        [`GIT_CONFIG_KEY_${callerCount + index}`, key],
+        [`GIT_CONFIG_VALUE_${callerCount + index}`, value],
       ])
     ),
   };
@@ -69,7 +71,10 @@ export function gitEnvironment(
     ...machine.env,
     ...options.env,
     ...NEVER_ASK,
-    ...configurationEnvironment([["core.askPass", ""], ...machine.config]),
+    ...configurationEnvironment(
+      [["core.askPass", ""], ...machine.config],
+      Number(options.env?.GIT_CONFIG_COUNT ?? 0)
+    ),
   };
 }
 
