@@ -17,8 +17,13 @@ import {
 import { declaredCommands, tsFilesUnder } from "./source-graph.js";
 
 describe("a host's plugin manifest path is spelled once, by the canon or by its profile", () => {
+  /** A profile that declares the host paths the rule derives its list from. */
+  const PROFILE = {
+    "src/composition/tool-profiles/p.ts":
+      'export const P = [".cursor-plugin/plugin.json", ".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json", ".newhost-plugin/plugin.json", ".plugin/marketplace.json"];',
+  };
   const found = (path: string, text: string) =>
-    entries(manifestSpellingViolations({ [path]: text }));
+    entries(manifestSpellingViolations({ ...PROFILE, [path]: text }));
 
   it("sees a host manifest path written into a translate file", () => {
     expect(
@@ -30,6 +35,38 @@ describe("a host's plugin manifest path is spelled once, by the canon or by its 
     expect(
       found("src/contexts/distribution/x.ts", 'const C = ".claude-plugin/marketplace.json";')
     ).toEqual(['src/contexts/distribution/x.ts :: ".claude-plugin/marketplace.json"']);
+  });
+
+  it("sees a catalog path of a host the rule never listed, as the profiles declare it", () => {
+    expect(
+      found(
+        "src/contexts/distribution/domain/catalog-parsers/x.ts",
+        'const C = ".agents/plugins/marketplace.json";'
+      )
+    ).toEqual([
+      'src/contexts/distribution/domain/catalog-parsers/x.ts :: ".agents/plugins/marketplace.json"',
+    ]);
+  });
+
+  it("sees a host path written into the loader's catalog locations", () => {
+    expect(
+      found(
+        "src/contexts/distribution/domain/marketplace-cache-paths.model.ts",
+        'const C = ".plugin/marketplace.json";'
+      )
+    ).toEqual([
+      'src/contexts/distribution/domain/marketplace-cache-paths.model.ts :: ".plugin/marketplace.json"',
+    ]);
+  });
+
+  it("sees a host the profiles declare tomorrow with no edit to the rule", () => {
+    expect(found("src/contexts/translate/x.ts", 'join(root, ".newhost-plugin")')).toEqual([
+      'src/contexts/translate/x.ts :: ".newhost-plugin"',
+    ]);
+  });
+
+  it("leaves a literal that only resembles a host directory alone", () => {
+    expect(found("src/contexts/translate/x.ts", 'const a = "my.newhost-plugins";')).toEqual([]);
   });
 
   it("leaves the canonical spelling, a profile, a comment and a test alone", () => {

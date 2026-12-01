@@ -78,3 +78,77 @@ export class SharedMarketplaceRemovalError extends AiddError {
     super();
   }
 }
+
+/** A release version is `vMAJOR.MINOR.PATCH` and nothing else: no pre-release, no bare number. */
+export class InvalidReleaseVersionError extends AiddError {
+  readonly code = "invalid-release-version";
+  constructor(readonly version: string) {
+    super();
+  }
+}
+
+/** A hosted catalog keeps one name for every tool, so a host never holds two plugin ids. */
+export class HostedCatalogNameError extends AiddError {
+  readonly code = "hosted-catalog-name";
+  constructor(readonly found: string | undefined) {
+    super();
+  }
+}
+
+export class PluginVersionMissingError extends AiddError {
+  readonly code = "plugin-version-missing";
+  constructor(readonly plugin: string) {
+    super();
+  }
+}
+
+/** A version tag is immutable: the same tag with another tree is a different release. */
+export class CatalogTagConflictError extends AiddError {
+  readonly code = "catalog-tag-conflict";
+  constructor(readonly tag: string) {
+    super();
+  }
+}
+
+export class CatalogTagMissingError extends AiddError {
+  readonly code = "catalog-tag-missing";
+  constructor(readonly tag: string) {
+    super();
+  }
+}
+
+/** The stable branch only ever sits on a release tag; one that does not is not served on. */
+export class UntaggedStableTipError extends AiddError {
+  readonly code = "untagged-stable-tip";
+  constructor(readonly branch: string) {
+    super();
+  }
+}
+
+/** Another run moved or created the ref between this run's read and its push. */
+export class CatalogRefRaceError extends AiddError {
+  readonly code = "catalog-ref-race";
+  constructor(readonly ref: string) {
+    super();
+  }
+}
+
+/** A fetch or a push that failed for a reason other than a lost race, credentials scrubbed. */
+export class CatalogRemoteError extends AiddError {
+  readonly code = "catalog-remote";
+  constructor(readonly detail: string) {
+    super();
+  }
+}
+
+/** The tag was built on a stable history that is not the one the branch now serves: no retry of the
+ * same advance can ever succeed. */
+export class ReleaseBuiltOnOlderHistoryError extends AiddError {
+  readonly code = "release-built-on-older-history";
+  constructor(
+    readonly tag: string,
+    readonly branch: string
+  ) {
+    super();
+  }
+}

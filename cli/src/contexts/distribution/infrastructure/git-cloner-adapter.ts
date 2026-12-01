@@ -56,10 +56,6 @@ export class GitCloner {
         safeUrl.startsWith("git@") ? "ssh-key" : "token"
       );
     }
-    throw new PluginFetchError(`git clone failed for "${safeUrl}": ${scrubCredentials(msg)}`);
+    throw new PluginFetchError(`git clone failed for "${safeUrl}": ${withoutCredentials(msg)}`);
   }
-}
-
-function scrubCredentials(msg: string): string {
-  return msg.replace(/https:\/\/[^@]+@/g, "https://");
 }
