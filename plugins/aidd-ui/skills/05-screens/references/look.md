@@ -35,7 +35,7 @@ A browser left running slows the whole machine.
 
 - Run captures in turn, each ending before the next starts.
 - Never background a capture with `&`, nor loop in parallel.
-- Wrap each capture in a 30 second limit.
+- Run each capture under `timeout 30`, or `perl -e 'alarm 30; exec @ARGV'` where `timeout` is missing, as on macOS.
 - Kill the browser process after each one that did not exit.
 - Capture only the screens this change reached, not every page.
 
