@@ -6,7 +6,10 @@ import {
   PluginVersionMissingError,
   UntaggedStableTipError,
 } from "../../contract/distribution.error.js";
-import { parseBuiltCatalog } from "../../domain/catalog-parsers/built-catalog.js";
+import {
+  type CatalogFormat,
+  parseBuiltCatalog,
+} from "../../domain/catalog-parsers/built-catalog.js";
 import { releaseTagName, stableBranchName } from "../../domain/publish/catalog-refs.js";
 import { assertHostedCatalogName } from "../../domain/publish/hosted-catalog-name.js";
 import { pluginVersionOf } from "../../domain/publish/plugin-manifest-version.js";
@@ -22,6 +25,8 @@ export interface TagCatalogReleaseRequest {
   readonly catalogDir: string;
   /** The catalog file and the manifest inside each plugin directory, relative as the tool's profile gives them. */
   readonly catalogFile: string;
+  /** How the tool writes the plugins of that file. */
+  readonly catalogFormat: CatalogFormat;
   readonly pluginManifestFile: string;
 }
 
@@ -47,7 +52,7 @@ export class TagCatalogRelease {
     const tag = releaseTagName(request.tool, request.version);
     const catalog = parseBuiltCatalog(
       await this.fs.readFile(join(request.catalogDir, request.catalogFile)),
-      request.catalogFile
+      request.catalogFormat
     );
     assertHostedCatalogName(catalog.name);
     const plugins = await Promise.all(

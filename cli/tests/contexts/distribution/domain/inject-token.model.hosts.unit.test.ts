@@ -31,6 +31,12 @@ describe("stripping credentials from a URL or a message", () => {
     );
   });
 
+  it("leaves an at sign in the path of an address alone", () => {
+    expect(withoutCredentials("https://host/users/@me/repo.git")).toBe(
+      "https://host/users/@me/repo.git"
+    );
+  });
+
   it("leaves a URL carrying no credential alone", () => {
     expect(withoutCredentials("https://host/repo.git")).toBe("https://host/repo.git");
   });

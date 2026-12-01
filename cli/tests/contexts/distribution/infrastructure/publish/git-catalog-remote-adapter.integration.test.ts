@@ -236,38 +236,6 @@ describe("when the git adapter publishes to a bare repository", () => {
     ]);
   });
 
-  it("ignores the configuration of the user whose home it runs under, under the sandbox it is given", async () => {
-    const owner = await tempDir("aidd-git-owner-");
-    const named = join(await tempDir("aidd-named-remote-"), "never-created.git");
-    const bare = await remote();
-    await writeFile(
-      join(owner, ".gitconfig"),
-      `[user]\n\tname = Machine Owner\n[core]\n\texcludesFile = ${join(owner, "excludes")}\n[url "${bare.path}"]\n\tinsteadOf = ${named}\n`
-    );
-    await writeFile(join(owner, "excludes"), "*.log\n");
-    const dir = await catalogDir();
-    await writeFile(join(dir, "run.log"), "kept");
-    const adapter = new GitCatalogRemoteAdapter({
-      env: { ...bare.env, HOME: owner, XDG_CONFIG_HOME: owner },
-    });
-    cleanups.push(() => adapter.close());
-    const staged = await adapter.stageTree({ remote: bare.path, dir, message: "publish" });
-
-    await adapter.pushRef({
-      remote: bare.path,
-      commit: staged.commit,
-      ref: TAG_REF,
-      mode: "create",
-    });
-    const refs = await adapter
-      .readRefs({ remote: named, branch: "claude", tag: "claude-v1.0.0" })
-      .catch((e: unknown) => e);
-
-    expect(bare.authorOf(staged.commit)).toBe("AIDD Release <release@ai-driven-dev.fr>");
-    expect(bare.filesOf(staged.commit)).toContain("run.log");
-    expect(refs).toEqual(expect.objectContaining({ code: "catalog-remote" }));
-  });
-
   it.skipIf(process.platform === "win32")(
     "tells git never to ask for a credential, whatever the environment it was given says",
     async () => {

@@ -19,6 +19,7 @@ export function aPublicationRun(
       version,
       catalogDir: dir,
       catalogFile: CATALOG_FILE,
+      catalogFormat: "typed-source",
       pluginManifestFile: PLUGIN_MANIFEST_FILE,
     });
   return {

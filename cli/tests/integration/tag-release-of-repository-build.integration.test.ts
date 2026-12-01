@@ -2,6 +2,7 @@ import { readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { TagCatalogRelease } from "../../src/contexts/distribution/application/publish/tag-catalog-release.use-case.js";
+import type { CatalogFormat } from "../../src/contexts/distribution/domain/catalog-parsers/built-catalog.js";
 import { BundledSchemaProviderAdapter } from "../../src/contexts/translate/infrastructure/schema-provider.js";
 import { AjvSchemaValidatorAdapter } from "../../src/contexts/translate/infrastructure/schema-validator.js";
 import { BundledAssetProviderAdapter } from "../../src/shared/infrastructure/asset-loader.js";
@@ -50,7 +51,7 @@ describe("when the build of this repository is tagged as a release", () => {
     return { fs, id, profile };
   }
 
-  async function tagBuildFor(target: string) {
+  async function tagBuildFor(target: string, catalogFormat: CatalogFormat) {
     const { fs, id, profile } = await builtFor(target);
     const [catalogFile] = profile.distributionPaths("marketplace");
     const [pluginManifestFile] = profile.distributionPaths("manifest");
@@ -60,14 +61,19 @@ describe("when the build of this repository is tagged as a release", () => {
       version: "v1.0.0",
       catalogDir: OUT,
       catalogFile: catalogFile ?? "",
+      catalogFormat,
       pluginManifestFile: pluginManifestFile ?? "",
     });
   }
 
-  it.each(["claude", "codex", "copilot"])(
+  it.each([
+    ["claude", "typed-source"],
+    ["codex", "local-source"],
+    ["copilot", "plugin-root"],
+  ] as const)(
     "tags the %s build with every plugin of the repository at a version",
-    async (target) => {
-      const result = await tagBuildFor(target);
+    async (target, format) => {
+      const result = await tagBuildFor(target, format);
 
       expect(result.outcome).toBe("tagged");
       expect(result.plugins.map((published) => published.plugin).sort()).toEqual(PLUGINS);
