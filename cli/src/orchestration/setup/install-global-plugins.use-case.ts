@@ -13,6 +13,8 @@ export interface InstallGlobalPluginsRequest {
 export interface InstallGlobalPluginsResult {
   /** The framework plugins this run chose, which a tool with native activation enables next. */
   readonly plugins: readonly string[];
+  /** The plugins each tool that copies files now holds, which no host enables. */
+  readonly copied: ReadonlyMap<ToolId, readonly string[]>;
 }
 
 /**
@@ -27,15 +29,16 @@ export class InstallGlobalPlugins {
   ) {}
 
   async execute(options: InstallGlobalPluginsRequest): Promise<InstallGlobalPluginsResult> {
-    if (options.mode === "none" || options.mode === "interactive") return { plugins: [] };
+    if (options.mode === "none" || options.mode === "interactive")
+      return { plugins: [], copied: new Map() };
     const catalogue = await this.listFrameworkPlugins.execute({ projectRoot: options.projectRoot });
     const chosen = select(catalogue, options);
-    await this.installUserPlugins.execute({
+    const copied = await this.installUserPlugins.execute({
       projectRoot: options.projectRoot,
       toolIds: options.toolIds,
       plugins: chosen,
     });
-    return { plugins: chosen.map((match) => match.entry.name) };
+    return { plugins: chosen.map((match) => match.entry.name), copied };
   }
 }
 

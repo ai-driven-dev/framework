@@ -4,38 +4,54 @@ import type {
   ConfigureMachineScope,
   ConfigureMachineScopeRequest,
 } from "../../../src/contexts/installation/application/install/configure-machine-scope.use-case.js";
-import type { NativeActivationReport } from "../../../src/contexts/installation/application/install/install-ai-tool.use-case.js";
 import { SetupFlow } from "../../../src/orchestration/setup/setup-flow.model.js";
 import { SetupMachineScope } from "../../../src/orchestration/setup/setup-machine-scope.use-case.js";
+import type { SyncSettingsResult } from "../../../src/orchestration/sync/settings/sync-settings.js";
+import type { AiToolId } from "../../../src/shared/domain/tool.js";
 import {
+  SECOND_SYNTHETIC_TOOL,
   SYNTHETIC_TOOL,
+  syntheticConfig,
   syntheticFlowTools,
+  syntheticMixedCatalog,
 } from "../../shared/testing/synthetic-tool-id.builder.js";
 
 const PROJECT = "/project";
 const SOURCE = remoteFrameworkSource();
-const ACTIVATION: NativeActivationReport = {
+const ACTIVATION: SyncSettingsResult = {
   activated: [SYNTHETIC_TOOL],
+  registered: [SYNTHETIC_TOOL],
+  enabled: new Map([[SYNTHETIC_TOOL, ["alpha"]]]),
   binaryMissing: [],
   warnings: [],
   failed: false,
   errors: [],
 };
 
-function flow(pluginNames: string[] = ["alpha"]): SetupFlow {
+const COPYING = syntheticConfig("syntheticcopy");
+const COPYING_TOOL = COPYING.toolId;
+
+function flow(pluginNames: string[] = ["alpha"], aiTools: string[] = [SYNTHETIC_TOOL]): SetupFlow {
   return new SetupFlow({
-    ...syntheticFlowTools(),
+    ...syntheticFlowTools(syntheticMixedCatalog([COPYING])),
     supportsUserScopeActivation: () => true,
     projectRoot: PROJECT,
     source: SOURCE,
-    aiTools: [SYNTHETIC_TOOL],
+    aiTools,
     pluginMode: "named",
     pluginNames,
     scope: "user",
   });
 }
 
-function build(initialized: boolean) {
+function build(
+  initialized: boolean,
+  {
+    activation = ACTIVATION,
+    copied = new Map<AiToolId, readonly string[]>(),
+    plugins = ["alpha"],
+  } = {}
+) {
   const calls: string[] = [];
   const record = <T>(name: string, value: T) =>
     vi.fn(async (..._args: unknown[]) => {
@@ -54,12 +70,12 @@ function build(initialized: boolean) {
   const register = record("register", undefined);
   const sync = vi.fn(async (_options: unknown) => {
     calls.push("sync");
-    return ACTIVATION;
+    return activation;
   });
   const installPlugins = {
     execute: vi.fn(async (_options: unknown) => {
       calls.push("installPlugins");
-      return { plugins: ["alpha"] };
+      return { plugins, copied };
     }),
   };
   const useCase = new SetupMachineScope({
@@ -106,6 +122,8 @@ describe("setting up the machine scope", () => {
       activation: ACTIVATION,
       context: undefined,
       globalPlugins: ["alpha"],
+      globalPluginsByTool: new Map([[SYNTHETIC_TOOL, ["alpha"]]]),
+      globalRegistered: true,
     });
   });
 
@@ -113,5 +131,115 @@ describe("setting up the machine scope", () => {
     const { useCase } = build(false);
 
     expect((await useCase.execute(flow())).kind).toBe("up-to-date");
+  });
+
+  describe("crediting a plugin to the tools that hold it", () => {
+    const REFUSED_TOOL = SECOND_SYNTHETIC_TOOL;
+    const TOOLS = [SYNTHETIC_TOOL, REFUSED_TOOL, COPYING_TOOL];
+
+    function runAcross(activation: Partial<SyncSettingsResult>) {
+      const { useCase } = build(true, {
+        activation: { ...ACTIVATION, ...activation },
+        plugins: ["alpha", "beta"],
+        copied: new Map([
+          [REFUSED_TOOL, ["alpha", "beta"]],
+          [COPYING_TOOL, ["alpha", "beta"]],
+        ]),
+      });
+      return useCase.execute(flow(["alpha", "beta"], TOOLS));
+    }
+
+    it("credits a tool its enabled plugins only, and a copy-only tool its copied ones", async () => {
+      const result = await runAcross({
+        activated: [SYNTHETIC_TOOL, REFUSED_TOOL],
+        enabled: new Map([[SYNTHETIC_TOOL, ["alpha"]]]),
+      });
+
+      expect(result.globalPluginsByTool).toEqual(
+        new Map([
+          [SYNTHETIC_TOOL, ["alpha"]],
+          [COPYING_TOOL, ["alpha", "beta"]],
+        ])
+      );
+    });
+
+    it("credits nothing to a tool whose host refused the run", async () => {
+      const result = await runAcross({
+        activated: [],
+        registered: [],
+        enabled: new Map(),
+        errors: [{ scope: REFUSED_TOOL, error: new Error("refused") }],
+        failed: true,
+      });
+
+      expect(result.globalPluginsByTool?.has(REFUSED_TOOL)).toBe(false);
+    });
+
+    it("credits nothing to a tool whose binary is missing", async () => {
+      const result = await runAcross({
+        activated: [],
+        registered: [],
+        enabled: new Map(),
+        binaryMissing: [{ toolId: REFUSED_TOOL, binary: REFUSED_TOOL }],
+      });
+
+      expect(result.globalPluginsByTool?.has(REFUSED_TOOL)).toBe(false);
+    });
+  });
+
+  describe("registering the shared source", () => {
+    function registeredWith(activation: Partial<SyncSettingsResult>, toolId: AiToolId) {
+      const { useCase } = build(true, {
+        activation: { ...ACTIVATION, activated: [], registered: [], ...activation },
+        plugins: [],
+      });
+      return useCase.execute(flow(["alpha"], [toolId])).then((result) => result.globalRegistered);
+    }
+
+    it("holds when a host proved its registration", async () => {
+      expect(
+        await registeredWith(
+          { activated: [SYNTHETIC_TOOL], registered: [SYNTHETIC_TOOL] },
+          SYNTHETIC_TOOL
+        )
+      ).toBe(true);
+    });
+
+    it("does not hold when a host ran and left its registration untouched", async () => {
+      expect(await registeredWith({ activated: [SYNTHETIC_TOOL] }, SYNTHETIC_TOOL)).toBe(false);
+    });
+
+    it("does not hold when a host refused the run", async () => {
+      expect(
+        await registeredWith(
+          { errors: [{ scope: SYNTHETIC_TOOL, error: new Error("refused") }], failed: true },
+          SYNTHETIC_TOOL
+        )
+      ).toBe(false);
+    });
+
+    it("holds for a tool no host drives", async () => {
+      expect(await registeredWith({}, COPYING_TOOL)).toBe(true);
+    });
+
+    it("holds for a tool whose host CLI is missing: nothing was refused", async () => {
+      expect(
+        await registeredWith(
+          { binaryMissing: [{ toolId: SECOND_SYNTHETIC_TOOL, binary: SECOND_SYNTHETIC_TOOL }] },
+          SECOND_SYNTHETIC_TOOL
+        )
+      ).toBe(true);
+    });
+
+    it("holds as soon as one tool holds it, however another fared", async () => {
+      const { useCase } = build(true, {
+        activation: { ...ACTIVATION, activated: [SYNTHETIC_TOOL], registered: [] },
+        plugins: [],
+      });
+
+      const result = await useCase.execute(flow(["alpha"], [SYNTHETIC_TOOL, COPYING_TOOL]));
+
+      expect(result.globalRegistered).toBe(true);
+    });
   });
 });

@@ -19,6 +19,7 @@ import {
   PROJECT_ROOT,
   runSetupScenarioOf,
 } from "../testing/run-setup-scenario.builder.js";
+import { ACTIVATED_NOTHING } from "../testing/run-sync.builder.js";
 
 const { buildUseCase, remoteFlow } = runSetupScenarioOf(syntheticMixedCatalog());
 
@@ -93,9 +94,11 @@ describe("setup --scope user", () => {
     expect(result).toStrictEqual({
       kind: "initialized",
       install: { results: [] },
-      activation: { updatedTools: [] },
+      activation: ACTIVATED_NOTHING,
       context: undefined,
       globalPlugins: [],
+      globalPluginsByTool: new Map(),
+      globalRegistered: true,
     });
   });
 
@@ -108,9 +111,11 @@ describe("setup --scope user", () => {
     expect(result).toStrictEqual({
       kind: "up-to-date",
       install: { results: [] },
-      activation: { updatedTools: [] },
+      activation: ACTIVATED_NOTHING,
       context: undefined,
       globalPlugins: [],
+      globalPluginsByTool: new Map(),
+      globalRegistered: true,
     });
   });
 
@@ -175,7 +180,7 @@ describe("setup --scope user", () => {
 
   it("hands the machine-wide sync the tools it registered and the plugins it enabled", async () => {
     const userManifestRepo = new InMemoryManifestRepository();
-    const syncSettings = { execute: vi.fn().mockResolvedValue({ updatedTools: [] }) };
+    const syncSettings = { execute: vi.fn().mockResolvedValue(ACTIVATED_NOTHING) };
     const { useCase } = await buildUseCase(undefined, undefined, undefined, {
       userManifestRepo,
       syncSettings,
@@ -190,8 +195,8 @@ describe("setup --scope user", () => {
 
   it("installs the named plugins machine-wide and enables exactly those it installed", async () => {
     const userManifestRepo = new InMemoryManifestRepository();
-    const syncSettings = { execute: vi.fn().mockResolvedValue({ updatedTools: [] }) };
-    const execute = vi.fn(async () => ({ plugins: ["aidd-dev"] }));
+    const syncSettings = { execute: vi.fn().mockResolvedValue(ACTIVATED_NOTHING) };
+    const execute = vi.fn(async () => ({ plugins: ["aidd-dev"], copied: new Map() }));
     const { useCase } = await buildUseCase(undefined, undefined, undefined, {
       userManifestRepo,
       syncSettings,

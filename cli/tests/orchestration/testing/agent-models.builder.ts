@@ -72,7 +72,15 @@ export function setup(
     syncSettings: {
       execute: async (options) => {
         activations.push(options);
-        return { activated: [], binaryMissing: [], warnings: [], errors: [], failed: false };
+        return {
+          activated: [],
+          registered: [],
+          enabled: new Map(),
+          binaryMissing: [],
+          warnings: [],
+          errors: [],
+          failed: false,
+        };
       },
     },
   });

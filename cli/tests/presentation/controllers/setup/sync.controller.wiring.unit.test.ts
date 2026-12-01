@@ -83,7 +83,13 @@ beforeEach(() => {
     totalKept: 0,
     unrestorable: [],
   });
-  activation.mockResolvedValue({ binaryMissing: [], errors: [], failed: false, activated: [] });
+  activation.mockResolvedValue({
+    binaryMissing: [],
+    errors: [],
+    failed: false,
+    activated: [],
+    registered: [],
+  });
   loadUserManifest.mockResolvedValue({
     getInstalledToolIds: () => [SYNTHETIC_TOOL],
     getPlugins: () => [],
@@ -139,6 +145,7 @@ describe("aidd sync - the whole project", () => {
       errors: [{ scope: SECOND_SYNTHETIC_TOOL, error: `${SECOND_SYNTHETIC_TOOL} CLI refused` }],
       failed: true,
       activated: [],
+      registered: [],
     });
     const exit = vi.spyOn(process, "exit").mockImplementation((code) => {
       throw new ExitRequested(Number(code ?? 0));
@@ -175,6 +182,7 @@ describe("aidd sync - the whole project", () => {
       errors: [],
       failed: false,
       activated: [],
+      registered: [],
     });
 
     await run();
@@ -248,6 +256,7 @@ describe("aidd sync --tool - a refused activation", () => {
       errors: [{ scope: SYNTHETIC_TOOL, error: `${SYNTHETIC_TOOL} CLI refused` }],
       failed: true,
       activated: [],
+      registered: [],
     });
     const exit = vi.spyOn(process, "exit").mockImplementation((code) => {
       throw new ExitRequested(Number(code ?? 0));
@@ -270,6 +279,7 @@ describe("aidd sync --scope user", () => {
       errors: [],
       failed: false,
       activated: [SYNTHETIC_TOOL],
+      registered: [SYNTHETIC_TOOL],
     });
 
     expect(await run("--scope", "user")).toEqual([
@@ -371,6 +381,7 @@ describe("aidd sync --scope user", () => {
       errors: [{ scope: SYNTHETIC_TOOL, error: `${SYNTHETIC_TOOL} CLI refused` }],
       failed: true,
       activated: [SYNTHETIC_TOOL],
+      registered: [SYNTHETIC_TOOL],
     });
     const exit = vi.spyOn(process, "exit").mockImplementation((code) => {
       throw new ExitRequested(Number(code ?? 0));

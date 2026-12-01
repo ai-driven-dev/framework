@@ -253,6 +253,8 @@ describe("the shared source's own reference, recorded by sync", () => {
 
     expect(result).toEqual({
       activated: [],
+      registered: [],
+      enabled: new Map(),
       binaryMissing: [],
       warnings: [],
       errors: [],
@@ -309,6 +311,8 @@ describe("the shared source's own reference, recorded by sync", () => {
 
     expect(result).toStrictEqual({
       activated: [],
+      registered: [],
+      enabled: new Map(),
       binaryMissing: [],
       warnings: [],
       errors: [],
@@ -344,6 +348,8 @@ describe("a project with no readable manifest to sync", () => {
 
     expect(result).toStrictEqual({
       activated: [],
+      registered: [],
+      enabled: new Map(),
       binaryMissing: [],
       warnings: [],
       errors: [],
