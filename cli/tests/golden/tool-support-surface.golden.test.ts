@@ -9,7 +9,6 @@ import type {
   ToolBuildContract,
 } from "../../src/shared/domain/materialization/build-contract.js";
 import type { PluginPresence } from "../../src/shared/domain/materialization/plugin-presence.js";
-import type { SourceMarketplaceRef } from "../../src/shared/domain/plugin/source-refs.js";
 import { pluginModeOf } from "../contexts/tools/testing/plugin-mode.builder.js";
 import { catalogOf, registeredAiConfig } from "../shared/testing/catalog-of.builder.js";
 import { REPOSITORY_ROOT } from "../shared/testing/repository-root.builder.js";
@@ -34,9 +33,6 @@ interface ToolSupport {
   /** The directory of the project where the tool loads each plugin's tree that `aidd` writes there
    * itself, a native plugin install and no marketplace the tool could register; or null. */
   pluginTree: string | null;
-  /** Where the marketplace layout puts its catalog and each plugin's manifest, or null when that layout
-   * builds no catalog. The release publishes a catalog from this. */
-  marketplace: { catalog: string; manifest: string } | null;
   /** Whether a host takes the tool's marketplace as a Git catalog with no login. */
   hostedCatalog: boolean;
   /** What a user gets per output layout the tool supports: build output, plus the rules and commands the install
@@ -93,17 +89,6 @@ function pluginTreeOf(plugins: ReturnType<AiToolProfile["plugins"]>): string | n
     : null;
 }
 
-const PROBE_SOURCE: SourceMarketplaceRef = { name: "probe", plugins: [] };
-
-async function marketplaceOf(tool: AiToolProfile): Promise<ToolSupport["marketplace"]> {
-  const contract = tool.buildContract("marketplace");
-  if (!contract?.buildMarketplaceCatalog || contract.manifestFileRelative === null) return null;
-  const { destRelPath } = await contract.buildMarketplaceCatalog(PROBE_SOURCE, [], {
-    readFile: async () => "",
-  });
-  return { catalog: destRelPath, manifest: contract.manifestFileRelative };
-}
-
 function buildsOf(tool: AiToolProfile): ToolSupport["builds"] {
   const builds: ToolSupport["builds"] = {};
   for (const mode of ["marketplace", "flat"] as const) {
@@ -116,7 +101,7 @@ function buildsOf(tool: AiToolProfile): ToolSupport["builds"] {
   return builds;
 }
 
-async function capture(): Promise<ToolSupport[]> {
+function capture(): ToolSupport[] {
   const support: ToolSupport[] = [];
   for (const id of catalogOf().idsInCanonicalOrder("ai")) {
     const tool = registeredAiConfig(id);
@@ -128,7 +113,6 @@ async function capture(): Promise<ToolSupport[]> {
       pluginMode: plugins === null ? null : pluginModeOf(plugins),
       nativeCli: tool.nativeActivation()?.hostBinary() ?? null,
       pluginTree: pluginTreeOf(plugins),
-      marketplace: await marketplaceOf(tool),
       hostedCatalog: tool.nativeActivation()?.cliShape().unattendedGitCatalog !== undefined,
       builds: buildsOf(tool),
     });
@@ -138,6 +122,6 @@ async function capture(): Promise<ToolSupport[]> {
 
 describe("tool support surface", () => {
   it("matches the stored record of what each tool is declared to support", async () => {
-    await expectGolden(SNAPSHOT_FILE, await capture());
+    await expectGolden(SNAPSHOT_FILE, capture());
   });
 });

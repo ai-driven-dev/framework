@@ -26,7 +26,7 @@ function scratchTree() {
         pluginMode: "native",
         nativeCli: "claude",
         pluginTree: null,
-        marketplace: { catalog: ".claude-plugin/marketplace.json", manifest: ".claude-plugin/plugin.json" },
+        hostedCatalog: true,
         builds: {
           marketplace: { skills: "yes", agents: "yes", mcp: "yes", hooks: "bridge", rules: "no", commands: "no" },
           flat: { skills: "yes", agents: "yes", mcp: "no", hooks: "bridge", rules: "no", commands: "no" },
@@ -39,7 +39,7 @@ function scratchTree() {
         pluginMode: "native",
         nativeCli: "codex",
         pluginTree: ".agents/plugins/",
-        marketplace: { catalog: ".agents/plugins/marketplace.json", manifest: ".codex-plugin/plugin.json" },
+        hostedCatalog: false,
         builds: {
           flat: { skills: "yes", agents: "yes", mcp: "no", hooks: "bridge", rules: "no", commands: "no" },
         },

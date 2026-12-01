@@ -6,10 +6,6 @@
     "pluginMode": "native",
     "nativeCli": "claude",
     "pluginTree": null,
-    "marketplace": {
-      "catalog": ".claude-plugin/marketplace.json",
-      "manifest": ".claude-plugin/plugin.json"
-    },
     "hostedCatalog": true,
     "builds": {
       "marketplace": {
@@ -37,10 +33,6 @@
     "pluginMode": "native",
     "nativeCli": null,
     "pluginTree": null,
-    "marketplace": {
-      "catalog": ".cursor-plugin/marketplace.json",
-      "manifest": ".cursor-plugin/plugin.json"
-    },
     "hostedCatalog": false,
     "builds": {
       "marketplace": {
@@ -68,10 +60,6 @@
     "pluginMode": "native",
     "nativeCli": "copilot",
     "pluginTree": null,
-    "marketplace": {
-      "catalog": ".plugin/marketplace.json",
-      "manifest": ".plugin/plugin.json"
-    },
     "hostedCatalog": true,
     "builds": {
       "marketplace": {
@@ -99,7 +87,6 @@
     "pluginMode": "flat",
     "nativeCli": null,
     "pluginTree": null,
-    "marketplace": null,
     "hostedCatalog": false,
     "builds": {
       "flat": {
@@ -119,7 +106,6 @@
     "pluginMode": "flat",
     "nativeCli": null,
     "pluginTree": null,
-    "marketplace": null,
     "hostedCatalog": false,
     "builds": {
       "flat": {
@@ -139,10 +125,6 @@
     "pluginMode": "native",
     "nativeCli": "codex",
     "pluginTree": null,
-    "marketplace": {
-      "catalog": ".agents/plugins/marketplace.json",
-      "manifest": ".codex-plugin/plugin.json"
-    },
     "hostedCatalog": true,
     "builds": {
       "marketplace": {
@@ -170,10 +152,6 @@
     "pluginMode": "native",
     "nativeCli": null,
     "pluginTree": ".agents/plugins/",
-    "marketplace": {
-      "catalog": ".antigravity-plugin/marketplace.json",
-      "manifest": "plugin.json"
-    },
     "hostedCatalog": false,
     "builds": {
       "marketplace": {
@@ -201,7 +179,6 @@
     "pluginMode": "flat",
     "nativeCli": null,
     "pluginTree": null,
-    "marketplace": null,
     "hostedCatalog": false,
     "builds": {
       "flat": {
@@ -221,10 +198,6 @@
     "pluginMode": "flat",
     "nativeCli": null,
     "pluginTree": null,
-    "marketplace": {
-      "catalog": ".kimi-plugin/marketplace.json",
-      "manifest": ".kimi-plugin/plugin.json"
-    },
     "hostedCatalog": false,
     "builds": {
       "marketplace": {

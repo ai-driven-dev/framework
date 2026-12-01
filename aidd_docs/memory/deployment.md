@@ -41,8 +41,9 @@ Branch model: `vcs.md`. Cadence and safety rules: [`RELEASE.md`](../../RELEASE.m
 - Tags: umbrella, `cli-v<semver>`, `<plugin>-v<semver>`.
 - `scripts/credit-release-authors.cjs` appends each line's author, human co-authors and the authors of the pull requests its own one supersedes, as `(@login, ...)`.
 - The umbrella stays a draft until every asset is attached; n8n listens for its publication.
-- After publication, each marketplace job reads its own release ZIP and publishes its own tool branch and immutable version tag in the distribution repository. A failed job leaves the release and the other marketplace jobs independent. n8n announces the release on its publication, before the catalogs move. The job pushes the immutable version tag, verifies that tag with the tool's real client, and only then advances the stable branch, so a failed tool keeps serving its previous release on its stable branch.
-- Publication runs only while `AIDD_PUBLISH_MARKETPLACES` is `true` on `framework`, and needs `marketplaces` in the `aidd-bot` GitHub App installation with Contents write access. `docs/INSTALL.md` switches Copilot and Codex to `aidd-marketplace` in the same change that flips it.
+- After publication, one job runs `aidd marketplace publish` at the release tag. For each tool whose profile declares an unattended Git catalog, it rebuilds the marketplace (never unzips the release asset: byte identity with the attached ZIP is not checked), pushes the immutable version tag, installs from that tag with the tool's real client, and only then advances the stable branch. A tool that fails keeps serving its previous release, the others still publish, and the run exits non-zero naming it. n8n announces the release on its publication, before the catalogs move.
+- Publication runs only while `AIDD_PUBLISH_MARKETPLACES` is `true` on `framework`, and needs `marketplaces` in the `aidd-bot` GitHub App installation with Contents write access. Every hosted catalog is named `aidd-framework`.
+- `marketplace-dry-run.yml` runs the same command against a throwaway remote on every pull request, as a required check on `next` and `main`: it does its host work only when a rehearsed path changed, so a client bump merges only after the real hosts rehearsed it.
 - A failed video build keeps the release a draft: nothing is announced without its video.
 - A failed YouTube upload still lets Discord and Skool post, without the video link.
 - Their text is the video's programme, one section per theme.
@@ -52,7 +53,7 @@ Branch model: `vcs.md`. Cadence and safety rules: [`RELEASE.md`](../../RELEASE.m
 ## Gotchas
 
 - `build-per-tool` builds the CLI from the run's own checkout, never a published version: nothing to bump or go stale.
-- Each hosted catalog comes from the same ZIP used for local marketplace installs, renamed `aidd-marketplace` for every tool because the CLI reserves `aidd-framework`. The tools published are the ones the CLI's tool registry says have a catalog (`scripts/marketplace-tools.cjs`). Client versions are pinned in `scripts/marketplace-distribution.json` where Dependabot does not look: bumping them is manual.
+- Host client versions are pinned in `.github/marketplace-clients/`, which Dependabot watches. The distribution repository is named in one place, `.github/actions/marketplace-token/action.yml`.
 
 ## Local reload
 

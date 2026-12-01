@@ -1,13 +1,23 @@
-name: Marketplace distribution token
-description: A GitHub App token that can write to the distribution repository and nothing else.
+name: Marketplace distribution
+description: Names the distribution repository, and mints a GitHub App token that can write to it and nothing else when an app id is given.
 
 inputs:
   app-id:
-    description: The GitHub App id.
-    required: true
+    description: The GitHub App id. Leave empty to only name the repository.
+    required: false
+    default: ""
   private-key:
     description: The GitHub App private key.
-    required: true
+    required: false
+    default: ""
+  owner:
+    description: The distribution repository owner.
+    required: false
+    default: ai-driven-dev
+  repo:
+    description: The distribution repository name.
+    required: false
+    default: marketplaces
 
 outputs:
   token:
@@ -15,28 +25,20 @@ outputs:
     value: ${{ steps.app-token.outputs.token }}
   owner:
     description: The distribution repository owner.
-    value: ${{ steps.destination.outputs.owner }}
+    value: ${{ inputs.owner }}
   repo:
     description: The distribution repository name.
-    value: ${{ steps.destination.outputs.repo }}
+    value: ${{ inputs.repo }}
 
 runs:
   using: composite
   steps:
-    - name: Get distribution repository
-      id: destination
-      shell: bash
-      run: |
-        node <<'NODE' >> "$GITHUB_OUTPUT"
-        const { repository } = require('./scripts/marketplace-distribution.json');
-        const [, owner, repo] = new URL(repository).pathname.replace(/\.git$/, '').split('/');
-        console.log(`owner=${owner}\nrepo=${repo}`);
-        NODE
     - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
       id: app-token
+      if: inputs.app-id != ''
       with:
         app-id: ${{ inputs.app-id }}
         private-key: ${{ inputs.private-key }}
-        owner: ${{ steps.destination.outputs.owner }}
-        repositories: ${{ steps.destination.outputs.repo }}
+        owner: ${{ inputs.owner }}
+        repositories: ${{ inputs.repo }}
         permission-contents: write
