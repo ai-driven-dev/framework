@@ -66,6 +66,11 @@ Source: [spec.md](spec.md), issue #1165, host spike (claude 2.1.332, codex 0.172
 | Delivery: PR A = phase 2, PR B = phase 1, PR C = phases 3, 4, 5 and reuses #1345; merged in that order, each targeting `next` | A and B touch no workflow and run no host binary in CI; C couples the workflow switch, the script deletion, the catalog rename and `AIDD_PUBLISH_MARKETPLACES` |
 | Push credentials come from the ambient git configuration (`gh auth setup-git`); only tests isolate git config | the App token is a CI concern; the adapter sets commit identity and `commit.gpgsign=false` itself |
 | Host client pins move to `.github/marketplace-clients/package.json`, with a Dependabot entry. The rehearsal becomes a required check in `.github/rulesets/next.json` and `main.json`; it runs on every pull request and its job passes without host work when no rehearsed path changed, so a required check never waits on a skipped workflow | maintainer decision: a client bump merges only after the real hosts rehearsed it, and `dependabot-auto-merge.yml` stays unchanged |
+| PR A: `CatalogRemote.session(remote, work)` owns one scratch repository per use-case execution, removed in `finally` | a session cannot be shared or left open, whatever the wiring |
+| PR A: the caller names the catalog format (`typed-source`, `plugin-root`, `local-source`); distribution holds no host path | phase 3 maps each tool to its format from the profiles, never from a literal |
+| PR A: an advance whose release parent is not the served stable tip is refused as built on an older history; the race error is kept for a tip that moved between read and push | an out-of-order release is never told to retry |
+| PR A: `GIT_*` is stripped in the distribution composition with telemetry's helper, and the git adapter requires its environment | `composition/` allows one module per context, so the helper stays in telemetry |
+| PR A: request and result types stay beside the use cases | phase 3 moves them to `contract/publish/` once an orchestration use case imports them |
 
 **Spike evidence.** Each fact measured in an isolated profile (`env -i`, relocated homes).
 
