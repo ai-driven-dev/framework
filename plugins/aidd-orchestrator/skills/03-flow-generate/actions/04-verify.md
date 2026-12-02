@@ -1,0 +1,27 @@
+# 04 - Verify the orchestration
+
+## Input
+
+The written orchestration skill and its flow contract.
+
+## Process
+
+1. Run `validate-skill.cjs` from `aidd-context:04-skill-generate` when its script path is available.
+   - Structural finding: go to step 5.
+2. Run `node <generator-folder>/scripts/validate-flow.cjs <flow-folder>`.
+   - Structural finding: go to step 5.
+3. Compare each phase and completion outcome with the defined contract.
+   - Revision: compare decisions, handoffs, side effects and failure paths with the source.
+   - Scope decision needed: go to step 5.
+4. Report which validators ran and name two paths to exercise.
+5. Read [write](03-write.md) for a finding or [decide](02-decide.md) for a scope decision.
+
+## Output
+
+A validated structure and a trial scenario with its execution status.
+
+## Rules
+
+- Mark execution unverified where no trial observed the required evidence.
+- Report common conformance as unverified when its validator is unavailable.
+- End a verification loop that repeats the same finding without a change that could resolve it.

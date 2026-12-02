@@ -1,13 +1,15 @@
 "use strict";
-// The router diagram is a flowchart LR whose boxes are exactly the action files, named by plain ids.
+// Routers may run horizontally or vertically. The flow contract checks phase layout.
 const { flowOf, lineOf, splitArrows, nodeIds, actionBoxes, BOX } = require("./mermaid.cjs");
 
 module.exports = function routerDiagram(ctx) {
   const flow = flowOf(ctx.text);
-  if (flow === undefined) return [{ line: 1, fix: "draw the actions as a flowchart LR diagram" }];
+  if (flow === undefined) return [{ line: 1, fix: "draw the router as a Mermaid flowchart" }];
   const hits = [];
   const at = (needle) => lineOf(ctx.text, needle);
-  if (!/^\s*flowchart LR\b/mu.test(flow)) hits.push({ line: at("```mermaid") + 1, offending: flow.split("\n")[0], fix: "start the diagram with flowchart LR" });
+  if (!/^\s*flowchart (LR|TD)\b/mu.test(flow)) {
+    hits.push({ line: at("```mermaid") + 1, offending: flow.split("\n")[0], fix: "start the diagram with flowchart LR or TD" });
+  }
   const drawn = new Set(actionBoxes(flow).values());
   const present = ctx.files.filter((f) => /^actions\/[^/]+\.md$/u.test(f));
   for (const action of present) if (!drawn.has(action)) hits.push({ line: at("```mermaid"), offending: action, fix: `draw a node labeled ${action}` });

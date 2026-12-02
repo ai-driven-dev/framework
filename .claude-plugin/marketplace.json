@@ -46,7 +46,7 @@
     {
       "name": "aidd-orchestrator",
       "source": "./plugins/aidd-orchestrator",
-      "description": "Orchestration: synchronous SDLC pipeline, async issue-to-PR automation, and product backlog. Hosts the generic agents.",
+      "description": "Coordinates skills and agents in flows.",
       "strict": true,
       "metadata": {
         "recommended": true

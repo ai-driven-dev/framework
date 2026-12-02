@@ -1,0 +1,122 @@
+"use strict";
+
+const ID = "([a-z][a-z0-9]*(?:-[a-z0-9]+)*)";
+const PHASE_PATH = "references/[0-9]{2}-[a-z0-9-]+\\.md";
+const PHASE = new RegExp(`^${ID}\\("(${PHASE_PATH})"\\)$`, "u");
+const STEP = new RegExp(`^${ID}\\["([^"]+)"\\]$`, "u");
+const ENDPOINT = new RegExp(`^${ID}\\(\\[([^\\]]+)\\]\\)$`, "u");
+const EDGE = new RegExp(`^${ID} -->(?:\\|${ID}\\|)? ${ID}$`, "u");
+const PHASE_FILE = new RegExp(`^${PHASE_PATH}$`, "u");
+const SLOT = /\{\{[^}\n]+\}\}/u;
+
+function reachable(start, routes) {
+  const reached = new Set(start);
+  for (const id of reached) {
+    for (const target of routes.get(id) ?? []) reached.add(target);
+  }
+  return reached;
+}
+
+function readGraph(text, declaration, hit) {
+  const lines = text.split("\n");
+  const start = lines.indexOf("```mermaid");
+  const end = lines.indexOf("```", start + 1);
+  if (start < 0 || end < 0 || lines[start + 1]?.trim() !== "flowchart TD") {
+    hit(1, "write a Mermaid flowchart TD");
+    return;
+  }
+  if (SLOT.test(text)) hit(start + 1, "fill the remaining template slots");
+
+  const nodes = new Map();
+  const edges = [];
+  for (let index = start + 2; index < end; index++) {
+    const row = lines[index].trim();
+    if (!row) continue;
+    const edge = EDGE.exec(row);
+    if (edge) {
+      const [, from, outcome, to] = edge;
+      edges.push({ from, outcome, to, line: index + 1 });
+      continue;
+    }
+    const step = declaration.exec(row);
+    const node = step ?? ENDPOINT.exec(row);
+    if (!node) {
+      hit(index + 1, "use a node or edge from the template");
+      continue;
+    }
+    const [, id, value] = node;
+    if (nodes.has(id)) hit(index + 1, `declare ${id} only once`);
+    else nodes.set(id, { value: step ? value : undefined, line: index + 1, routes: new Map() });
+  }
+  return { nodes, edges, start, end, lines };
+}
+
+function checkRoutes(graph, root, hit) {
+  const { nodes, edges, start } = graph;
+  const entry = nodes.get("entry");
+  if (!entry || entry.value) hit(start + 1, "declare entry as an endpoint");
+  const forward = new Map();
+  const backward = new Map();
+  for (const { from, outcome, to, line } of edges) {
+    const source = nodes.get(from);
+    const target = nodes.get(to);
+    if (!source || !target) {
+      hit(line, "declare both ends of this route");
+      continue;
+    }
+    if (to === "entry" || (from === "entry" && (outcome || !target.value)) || (from !== "entry" && (!source.value || (root && !outcome)))) {
+      hit(line, "route from entry to a step, or from a step to its next node");
+      continue;
+    }
+    if (source.routes.has(outcome)) {
+      hit(line, `give ${from} only one route for ${outcome ?? "the default"}`);
+      continue;
+    }
+    source.routes.set(outcome, to);
+    forward.set(from, [...(forward.get(from) ?? []), to]);
+    backward.set(to, [...(backward.get(to) ?? []), from]);
+  }
+  const terminals = [...nodes].filter(([id, node]) => id !== "entry" && !node.value).map(([id]) => id);
+  const fromEntry = reachable(["entry"], forward);
+  const toTerminal = reachable(terminals, backward);
+  for (const [id, { line }] of nodes) {
+    if (!fromEntry.has(id)) hit(line, `make ${id} reachable from entry`);
+    if (!toTerminal.has(id)) hit(line, `give ${id} a path to a terminal outcome`);
+  }
+  return terminals;
+}
+
+module.exports = (ctx) => {
+  const hits = [];
+  const hit = (line, fix) => hits.push({ line, fix });
+  const root = readGraph(ctx.text, PHASE, hit);
+  if (!root) return hits;
+  checkRoutes(root, true, hit);
+
+  const usedFiles = new Set();
+  for (const { value: file, line, routes } of root.nodes.values()) {
+    if (!file) continue;
+    if (usedFiles.has(file)) hit(line, `give ${file} exactly one phase node`);
+    usedFiles.add(file);
+    if (!ctx.files.includes(file)) {
+      hit(line, `write the phase protocol at ${file}`);
+      continue;
+    }
+    const phaseHit = (phaseLine, fix) => hit(line, `${file}:${phaseLine}: ${fix}`);
+    const phase = readGraph(ctx.view(file).text, STEP, phaseHit);
+    if (!phase) continue;
+    const title = phase.lines.slice(0, phase.start).join("\n").trimEnd();
+    const rules = phase.lines.slice(phase.end + 1).join("\n").trim();
+    if (!/^# [^\n]+$/u.test(title) || (rules && !/^## Rules\n\n- \S[^\n]*(?:\n- \S[^\n]*)*$/u.test(rules))) {
+      phaseHit(1, "use a title, the phase Mermaid and optional Rules bullets");
+    }
+    const outcomes = checkRoutes(phase, false, phaseHit);
+    if (outcomes.length !== routes.size || outcomes.some((name) => !routes.has(name))) {
+      hit(line, `make the terminal IDs in ${file} match its named root routes`);
+    }
+  }
+  for (const file of ctx.files.filter((name) => PHASE_FILE.test(name))) {
+    if (!usedFiles.has(file)) hit(root.start + 1, `give ${file} a phase node`);
+  }
+  return hits;
+};

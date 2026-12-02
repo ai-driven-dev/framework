@@ -1,0 +1,20 @@
+{
+  "kind": "flow",
+  "unit": "folder",
+  "marker": "SKILL.md",
+  "rules": {
+    "FLOW-01": {
+      "op": "custom",
+      "in": "SKILL.md",
+      "check": "flow-graph",
+      "why": "a flow can only follow declared routes with matching phase outcomes"
+    },
+    "FLOW-02": {
+      "op": "oneSentence",
+      "in": "references/*.md",
+      "sections": ["Rules"],
+      "why": "one rule carries one instruction",
+      "fix": "write one instruction per rule"
+    }
+  }
+}

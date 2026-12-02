@@ -60,7 +60,7 @@ Code transformation: plan, implement, assert, audit, review, test, refactor, deb
 | `05-review`     | Read-only review of a diff - code quality and feature behavior             | `01-prepare`, `02-review`, `03-conclude`                                          |
 | `06-test`       | Write and iterate developer-side tests, validate journeys in the browser during implementation - not independent acceptance QA or reviewer evidence | `01-test`, `02-test-journey` |
 | `07-refactor`   | Improve code without changing behavior across four axes                    | `01-performance`, `02-security`, `03-cleanup`, `04-architecture`                 |
-| `08-debug`      | Reproduce and fix bugs with a test-driven workflow                         | `01-reproduce`, `02-debug`, `03-reflect-issue`                                   |
+| `08-debug`      | Reproduce symptoms and diagnose bugs from evidence                         | `01-reproduce` to `04-report`                                   |
 | `09-for-sure`   | Iterative loop that retries until a success condition is met               | `01-init-tracking`, `02-auto-accept`, `03-autonomous-loop`                       |
 | `10-batch`       | Execute independent tasks in parallel and summarize each agent's status and result | `01-batch`                                                            |
 
@@ -153,6 +153,8 @@ Runs synchronous feature delivery, optional async issue automation, and the prod
 | `00-async-dev`   | Single entry point for the async-dev pipeline           | `setup`, `run`, `review`    |
 | `01-sdlc`        | Drive the full development flow end to end, autonomous or supervised | `frame`, `deliver`, `check` |
 | `02-backlog`     | Route backlog intake, refinement, lifecycle, and repair | `01-inspect` to `08-verify` |
+| `03-flow-generate` | Create or revise an orchestration skill | `define`, `decide`, `write`, `verify` |
+| `04-fix-bug` | Diagnose, correct and deliver a checked bug fix as a draft pull request | `diagnose`, `repair`, `assert`, `review`, `publish` |
 
 <!--extras-aidd-orchestrator:start-->
 

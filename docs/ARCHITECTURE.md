@@ -39,7 +39,7 @@ Every other plugin delegates to it.
 | `aidd-refine` | Thinking about the work: brainstorm, challenge, fact-check |
 | `aidd-dev` | Code: plan, build, validate, review, debug |
 | `aidd-vcs` | Version control: commits, pull requests, tags |
-| `aidd-orchestrator` | Running other skills end to end |
+| `aidd-orchestrator` | Orchestrating skills and agents |
 | `aidd-ui` | UI and UX design |
 | `aidd-qa` | Acceptance QA with video evidence |
 | `aidd-telemetry` | Token measurement |

@@ -1,0 +1,15 @@
+{
+  "kind": "debug",
+  "unit": "file",
+  "scope": ["aidd_docs/**/debug.md"],
+  "rules": {
+    "DEBUG-01": {
+      "op": "template",
+      "in": "debug.md",
+      "template": "../assets/debug-template.md",
+      "optional": ["Additional investigation"],
+      "why": "a correction or resumed investigation can read the same diagnosis and evidence",
+      "fix": "follow debug-template.md and keep each investigation round"
+    }
+  }
+}

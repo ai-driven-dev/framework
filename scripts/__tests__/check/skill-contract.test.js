@@ -139,8 +139,8 @@ describe("skill check", () => {
     expectError("diagram");
   });
 
-  it("diagram: a diagram that is not flowchart LR", () => {
-    mutate("SKILL.md", "flowchart LR", "flowchart TD");
+  it("diagram: a diagram with an unsupported direction", () => {
+    mutate("SKILL.md", "flowchart LR", "flowchart RL");
     expectError("diagram");
   });
 
