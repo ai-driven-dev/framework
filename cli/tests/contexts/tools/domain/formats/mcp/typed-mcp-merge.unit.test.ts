@@ -150,8 +150,7 @@ describe("merging typed mcp servers", () => {
 });
 
 describe("tolerates a JSONC user-owned opencode.json", () => {
-  // A user opencode.json may carry comments and trailing commas, which a strict `JSON.parse`
-  // refuses with "Expected double-quoted property name in JSON".
+  // A user opencode.json may carry comments and trailing commas, which a strict `JSON.parse` refuses.
   const JSONC_EXISTING = `{
   "$schema": "https://opencode.ai/config.json",
   // user-authored comment

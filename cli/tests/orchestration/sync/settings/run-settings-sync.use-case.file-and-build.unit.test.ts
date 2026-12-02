@@ -7,8 +7,7 @@ import {
 } from "../../../shared/testing/synthetic-native-tool.builder.js";
 import { PROJECT_ROOT, syncOf } from "../../testing/sync-settings.builder.js";
 
-/** This flow writes into a file it does not own: whatever a person put there survives, and a
- * trailing comma they left behind must not take the whole sync down with it. */
+/** This flow writes into a file it does not own: whatever a person put there survives, and a trailing comma they left must not take the sync down. */
 const sync = syncOf(syntheticSyncCatalog(), SYNTHETIC_NATIVE_TOOL);
 
 describe("the settings file a user also edits", () => {
@@ -34,8 +33,7 @@ describe("the settings file a user also edits", () => {
   });
 
   it("leaves a plugin somebody turned off turned off", async () => {
-    // The sync adds a key only when it is absent. Adding it unconditionally would
-    // silently re-enable a plugin on the next `aidd sync`.
+    // The sync adds a key only when absent: adding it unconditionally would silently re-enable a plugin on the next `aidd sync`.
     const { written } = await sync({
       settings: JSON.stringify({ enabledPlugins: { "aidd-context@aidd-framework": false } }),
     });

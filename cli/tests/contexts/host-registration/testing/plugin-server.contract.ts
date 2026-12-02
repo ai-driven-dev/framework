@@ -12,9 +12,7 @@ export interface PluginServerSubject {
   dispose(): Promise<void>;
 }
 
-/** What taking plugins through a host's own server promises: availability never throws, an
- * install is listed and installing again keeps one, a removal of what is not there is done, a
- * refusal is typed, and no server is left running however the work ended. */
+/** Availability never throws, installing again keeps one entry, removing what is not there is done, a refusal is typed, and no server is left running however the work ended. */
 export function describePluginServerContract(
   subjectName: string,
   makeSubject: (scenario: PluginServerScenario) => Promise<PluginServerSubject>

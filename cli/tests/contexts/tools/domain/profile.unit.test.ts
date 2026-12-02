@@ -5,8 +5,7 @@ import {
   type ProfileSectionKey,
 } from "../../../../src/contexts/tools/domain/profile.js";
 
-/** Typed over every key of `ProfileSections`, so a section added there fails to compile here
- * until it is listed. */
+/** Typed over every key of `ProfileSections`, so a section added there fails to compile here until it is listed. */
 const EVERY_SECTION: Record<ProfileSectionKey, true> = {
   agents: true,
   skills: true,

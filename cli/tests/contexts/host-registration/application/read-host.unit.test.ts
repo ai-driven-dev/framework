@@ -139,9 +139,7 @@ describe("current native marketplace source proof", () => {
       )
     ).toEqual(refs);
   });
-  /** One verdict per host source reading and recorded claim: a source is owned only when the host
-   * names exactly the one AIDD recorded; everything unreadable, unnamed or different is refused
-   * with a reason that names the catalogue. */
+  /** A source is owned only when the host names exactly the one AIDD recorded; anything unreadable, unnamed or different is refused. */
   const legacy = { alias: claim.alias, hostName: claim.hostName };
   const named = (entry: NativeMarketplaceSource | null) =>
     reader(new Map([[claim.hostName, entry]]));

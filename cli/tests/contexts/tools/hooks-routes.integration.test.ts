@@ -30,14 +30,9 @@ import {
 import { present } from "../../shared/testing/present.builder.js";
 import { REPOSITORY_ROOT } from "../../shared/testing/repository-root.builder.js";
 
-/**
- * Every route that writes or removes a tool's hook files, driven through the same use cases
- * the commands call, against the real aidd-context and aidd-telemetry plugins. The expected
- * output of each tool and route is a file under tests/fixtures/hooks-routes/.
- */
+/** Driven through the same use cases the commands call, against the real aidd-context and aidd-telemetry plugins. */
 
-// A worker thread's `process.env` never reaches the native `os.homedir()` (a mutation run uses
-// threads), so every route would share one profile and see the previous test's user-scope files.
+// A worker thread's `process.env` never reaches the native `os.homedir()` (a mutation run uses threads), so every route would share one profile.
 vi.mock("node:os", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:os")>();
   return { ...actual, homedir: () => process.env.HOME ?? actual.homedir() };
@@ -215,8 +210,6 @@ const DESCRIPTORS: Readonly<Record<string, HooksDescriptor>> = {
   kilo: present(kilo.hooks),
 };
 
-/** Each tool's host adapter by content, so a delivered copy names the one it is: an asset file
- * shipped as is, or the text a descriptor stamps from one, named for its tool. */
 async function hostAdapters(): Promise<Map<string, string>> {
   const adapters = new Map<string, string>();
   // `parts/` holds what the adapters are generated from: no route delivers it.
@@ -285,11 +278,7 @@ async function hookFileSection(
   return shownContent === null ? null : `## ${shown}\n${normalize(shownContent, ws)}\n`;
 }
 
-/**
- * Hook scripts are plugin content, not route output: they are pinned by path and by whether
- * they arrive byte for byte. Everything a route composes (config, bridges, descriptors'
- * hooks reference) is pinned in full.
- */
+/** Hook scripts are plugin content, not route output: pinned by path and byte-for-byte arrival; everything a route composes is pinned in full. */
 async function describeHookFiles(ws: Workspace, bases: readonly string[]): Promise<string> {
   const sources = { scripts: await sourceHookScripts(), adapters: await hostAdapters() };
   const sections: string[] = [];
@@ -374,11 +363,7 @@ async function pluginsRecorded(ws: Workspace): Promise<string> {
   return `${normalize(lines.join("\n"), ws)}\n`;
 }
 
-/**
- * `aidd setup --plugins <names>` is the route that reinstalls: ChoosePlugins asks
- * for `replace: true`, so an existing plugin's entries are dropped and added again. The plugins
- * are installed from a marketplace first, as setup does, then setup runs over them.
- */
+/** `aidd setup --plugins <names>` reinstalls: ChoosePlugins asks for `replace: true`, so an existing plugin's entries are dropped and added again. */
 async function reinstallThroughSetup(ws: Workspace): Promise<string> {
   await writeSource(ws.source);
   const wired = await deps(ws.project);

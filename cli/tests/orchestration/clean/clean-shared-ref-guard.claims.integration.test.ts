@@ -1,5 +1,4 @@
-/** At a host that enables a plugin machine-wide (no `NativeActivation.scopeArgs` - codex,
- * copilot), a ref is left enabled while another project still references its shared source. */
+/** At a host that enables a plugin machine-wide (no `NativeActivation.scopeArgs`, as codex and copilot), a ref is left enabled while another project still references its shared source. */
 
 import { describe, expect, it } from "vitest";
 import { UpdateGitignore } from "../../../src/contexts/installation/application/update-gitignore.use-case.js";

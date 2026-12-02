@@ -8,8 +8,7 @@ import { registeredTools, TOOL } from "../../../shared/testing/registered-tools.
 import { catalogDeclaring } from "../testing/declared-tool-catalog.builder.js";
 
 describe("listing the probes that detect a distribution", () => {
-  // Order is behaviour: the reader takes the first probe that resolves, and a bare
-  // `plugin.json` at the root is satisfied by almost any directory.
+  // Order is behaviour: the reader takes the first probe that resolves, and a bare `plugin.json` at the root is satisfied by almost any directory.
   it("puts the deepest path first and a bare filename last", () => {
     const catalog = catalogDeclaring([
       { id: TOOL.claude, manifestPaths: ["plugin.json"] },

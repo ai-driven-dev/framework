@@ -1,8 +1,4 @@
-/**
- * What OpenCode's generated bridge does its own way, under a fake host that emits its events: its
- * loader, and the follow-ups its disposal waits for. Kilo's bridge has nothing of its
- * own.
- */
+/** What OpenCode's bridge does its own way: its loader and the follow-ups its disposal waits for; Kilo's has nothing of its own. */
 
 import { setTimeout as delay } from "node:timers/promises";
 import { afterEach, describe, expect, it } from "vitest";

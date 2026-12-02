@@ -1,25 +1,4 @@
-/**
- * Where a whole tool profile flows into a parameter that is typed as the whole profile.
- *
- * A reader that never names `AiToolProfile` can still be coupled to all of it: it asks the catalog
- * for a profile and hands that profile to a callee whose parameter is the whole profile. The
- * import-based reading cannot see that file, so this one asks the compiler. A profile expression
- * (an identifier or a call whose type is a whole-profile type) is a hit when it is an argument of
- * a call or a `new`, directly or inside an object or array literal argument, and the type the
- * parameter asks for is a whole-profile type too. A profile assembled with more answers (an
- * intersection naming a whole-profile type) is a profile expression as well.
- *
- * A hit is skipped when the callee is declared in a file the caller lists as exempt: the debt of
- * handing a whole profile on belongs to that listed file, and callers of it are not new coupling.
- * A listed file may keep adding whole-profile functions, and new callers of those pass silently:
- * the debt stays with the listed file.
- *
- * Written limits: a return, an assignment and a field initializer are not read, only an argument;
- * a call whose signature is generic is skipped, because the compiler infers its parameter type
- * from the argument and the answer would be the argument's own type; a profile that may be absent
- * (`AiToolProfile | undefined`) and an optional profile parameter are not followed; and the
- * caller names the files to read, so a file the caller leaves out is not seen.
- */
+/** Limits: a return, assignment or field initializer is not read, only an argument; a generic call, an optional or `| undefined` profile is not followed; a file the caller leaves out is not seen. */
 import {
   type CallExpression,
   type Identifier,
@@ -100,8 +79,6 @@ function wholeProfileTypeIds(project: Project, declaration: Node, profileModule:
   return whole;
 }
 
-/** Whether the expression, of the given type, is a whole profile handed to a whole-profile
- * parameter of a callee that is not exempt. */
 function handsWholeProfileOn(
   reading: Reading,
   expression: CallExpression | Identifier,
@@ -156,11 +133,7 @@ function flowsIn(
   });
 }
 
-/**
- * The files among `files` that pass a whole profile into a whole-profile parameter, read from the
- * project at `cwd` through its `tsconfig.json`. Paths are relative to `cwd`; a callee declared in
- * one of `exemptCallees` is not a hit.
- */
+/** Paths are relative to `cwd`; a callee declared in one of `exemptCallees` is not a hit. */
 export function wholeProfileFlows(
   cwd: string,
   profileModule: string,
@@ -199,8 +172,6 @@ const CATALOG_PROFILE_CALL = new RegExp(String.raw`\.(?:${CATALOG_PROFILE_METHOD
 export const HANDS_PROFILE_ON =
   /biome-ignore lint\/plugin:[^\n]*\n(?:import|export)[^;]*tools\/contract\/tool-profile\.js/;
 
-/** The files of `texts` outside the tools context and the composition root that call a catalog
- * profile method, and the files among them that hand the profile on. */
 export function profileReaders(texts: Readonly<Record<string, string>>): {
   readers: string[];
   handsOn: string[];

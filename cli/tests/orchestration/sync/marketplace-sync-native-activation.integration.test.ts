@@ -55,8 +55,7 @@ describe("native activation", () => {
       expect(activator.enabledPlugins).toEqual([]);
     });
 
-    // `mergeEnabledPlugins` skips a plugin whose marketplace does not resolve with a bare
-    // `continue`, so it reaches neither a settings file nor the host CLI.
+    // `mergeEnabledPlugins` skips a plugin whose marketplace does not resolve with a bare `continue`, so it reaches neither a settings file nor the host CLI.
     it("registers nothing for a plugin whose marketplace does not resolve, and says nothing about it", async () => {
       const activator = new FakeHostActions({ available: true });
       const { useCase, registry } = buildSync(activator, "a-marketplace-nobody-added");
@@ -136,8 +135,7 @@ describe("native activation", () => {
       });
     });
 
-    // This project's local alias for a marketplace is free to differ from the name its catalog
-    // declares, and `claude` only ever knows the marketplace by the catalog's own name.
+    // This project's local alias for a marketplace may differ from the name its catalog declares, and `claude` only knows the catalog's name.
     it("drives the host CLI and records the catalog's own name when this project's local alias differs from it", async () => {
       const CATALOG_NAME = "aidd-framework-catalog";
       const activator = new FakeHostActions({ available: true });
@@ -181,8 +179,7 @@ describe("native activation", () => {
     });
   });
 
-  // `buildSync` always installs a plugin, so a guard `if (refs.length === 0) return false;` at the
-  // top of `activateTool` would still pass every other test in this file.
+  // `buildSync` always installs a plugin, so a guard `if (refs.length === 0) return false;` at the top of `activateTool` would still pass every other test here.
   describe("registering a marketplace does not wait for a plugin to point at it", () => {
     it("registers every known marketplace even when the manifest declares no plugin", async () => {
       const activator = new FakeHostActions({ available: true });
@@ -210,8 +207,7 @@ describe("native activation", () => {
     });
   });
 
-  // Claude Code declares one `settingsPath` for both marketplaces and enabled plugins, so the
-  // host's own CLI writes into the very file `syncTool` hashed just before activation ran.
+  // Claude Code declares one `settingsPath` for marketplaces and enabled plugins, so the host's CLI writes into the very file `syncTool` hashed just before activation.
   describe("what native activation leaves behind is not reported as the user's drift", () => {
     it("tracks a hash that still matches the settings file after the host CLI has written to it", async () => {
       const registry = new InMemoryMarketplaceRegistry();
@@ -233,8 +229,7 @@ describe("native activation", () => {
       await registry.save(PROJECT_ROOT, marketplace());
 
       await useCase.execute({ projectRoot: PROJECT_ROOT });
-      // The port is synchronous and the host CLI's write is not, so let the writes the
-      // activator queued actually land before reading the file back.
+      // The port is synchronous and the host CLI's write is not, so let the activator's queued writes land before reading the file back.
       await activator.settled();
 
       const onDisk = await fs.readFile(settingsAbsolutePath);
@@ -245,8 +240,7 @@ describe("native activation", () => {
       expect(entry, "the settings file is tracked at all").toBeDefined();
       expect(entry?.hash).toEqual(FileHash.of(onDisk));
     });
-    // A tool whose CLI is not on the PATH wrote nothing, so a settings file differing from its
-    // tracked hash differs because a person changed it - re-hashing would bless that as ours.
+    // A tool whose CLI is not on the PATH wrote nothing, so a settings file differing from its tracked hash differs because a person changed it: re-hashing would bless that as ours.
     it("leaves a hash alone for a tool whose own CLI never ran", async () => {
       const registry = new InMemoryMarketplaceRegistry();
       const fs = new InMemoryFileAdapter();
@@ -281,6 +275,5 @@ describe("native activation", () => {
     });
   });
 
-  // Asking about the local alias would answer "dead" for a registration the host holds live under
-  // the catalog's own name, and then force-remove a name the host never held.
+  // Asking about the local alias would answer "dead" for a registration the host holds live under the catalog's name, then force-remove a name the host never held.
 });

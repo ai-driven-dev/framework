@@ -1,7 +1,4 @@
-/**
- * Unlike `clean`'s codex path, this purge is never gated on emptiness: the plugin's cache is
- * what the removal asks the host to forget, so it goes only once the host confirms.
- */
+/** Unlike `clean`'s codex path, this purge is never gated on emptiness: it goes only once the host confirms the removal. */
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -21,8 +18,7 @@ const PROJECT_ROOT = "/test-project";
 const ALIAS = "my-local-alias";
 const HOST_NAME = "upstream-catalog-name";
 const PLUGIN_NAME = "aidd-telemetry";
-// The host is addressed by `hostName`, never by `ALIAS`, this project's own local key,
-// which a host never learns.
+// The host is addressed by `hostName`, never by `ALIAS`, this project's local key, which a host never learns.
 const REF = `${PLUGIN_NAME}@${HOST_NAME}`;
 const CLAUDE_CACHE_ROOT = join(homedir(), ".claude", "plugins", "cache");
 
@@ -53,8 +49,7 @@ async function seededRepository(): Promise<InMemoryManifestRepository> {
     manifest,
     marketplace: ALIAS,
   });
-  // hostName differs from this project's own local alias - the same divergence
-  // `clean`'s own marketplace cache purge already addresses by hostName, never alias.
+  // hostName differs from this project's local alias, the divergence `clean`'s cache purge also addresses by hostName.
   const records = new Map([
     [
       TOOL.claude,

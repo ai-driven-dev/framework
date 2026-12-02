@@ -84,8 +84,7 @@ const copy = fc.record({
 const call = fc.record({
   anchor: fc.nat(ANCHORS.length - 1),
   tool: fc.constantFrom("claude-code" as const, "codex" as const),
-  // A Claude Code call with no request id, as an earlier or an older CLI stored it: a line this
-  // version does not accept.
+  // A Claude Code call with no request id, as an older CLI stored it: a line this version does not accept.
   keyed: fc.constantFrom("request", "session", "timestamped"),
   copies: fc.array(copy, { minLength: 1, maxLength: 3 }),
 });
@@ -346,9 +345,7 @@ describe("a report on a bounded period", () => {
   }, 60_000);
 });
 
-/** A call with a request id keeps its copies under half a day apart, the measured bound. A
- * call with none is never stored by this version: its copies are lines an earlier or an older
- * CLI wrote, keyed by message and session, or by its own timestamp too, any days apart. */
+/** A call with a request id keeps its copies under half a day apart, the measured bound; one with none is never stored by this version, so its copies are lines an older CLI wrote, any days apart. */
 const storedCall = fc.record({
   anchor: fc.nat(ANCHORS.length - 1),
   requestless: fc.boolean(),

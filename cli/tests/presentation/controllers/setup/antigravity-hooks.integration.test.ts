@@ -133,8 +133,7 @@ describe("antigravity hooks the user edited after setup", () => {
   });
 });
 
-/** What the released CLI wrote for aidd-context: the group in the project's `.agents/hooks.json`
- * and the entry's digest it recorded, both as captured from that release. */
+/** The group in the project's `.agents/hooks.json` and the entry's digest, both as captured from the released CLI. */
 const RELEASED_COMMAND =
   "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAuLy5hZ2VudHMvaG9va3MvYWlkZC1jb250ZXh0L21lbW9yeS5janMgbG9hZA==";
 const RELEASED_DIGEST = "1daba6a99a2ff06947caaa0ee5d6c2e8";
@@ -147,8 +146,7 @@ type Manifest = {
   tools: { antigravity: { plugins: { name: string; projectHooks?: unknown }[] } };
 };
 
-/** An install of the released CLI over the project: its hooks group, its script, and the
- * provenance it recorded for both. */
+/** The hooks group, the script and the provenance the released CLI recorded for both. */
 async function leaveReleasedHooks(): Promise<void> {
   await mkdir(join(project, ".agents", "hooks", PLUGIN), { recursive: true });
   await writeFile(join(project, RELEASED_SCRIPT), "released script\n");

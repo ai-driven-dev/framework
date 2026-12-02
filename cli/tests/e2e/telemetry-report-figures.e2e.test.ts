@@ -8,8 +8,7 @@ import { WINDOW } from "../contexts/telemetry/testing/telemetry-report-seed.buil
 
 useReportSandbox();
 
-/** The baseline, and one foreign pair: a zone a day ahead of UTC with a locale that writes
- * numbers and dates otherwise. The other zones run in process, where the locale cannot vary. */
+/** The baseline, and one foreign pair: a zone a day ahead of UTC with a locale that writes numbers and dates otherwise; the other zones run in process, where the locale cannot vary. */
 const SETTINGS = [
   { zone: "UTC", locale: "C" },
   { zone: "Pacific/Kiritimati", locale: "ar_SA.UTF-8" },

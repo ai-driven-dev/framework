@@ -1,14 +1,4 @@
-/**
- * CI and the git hooks live outside this package, so a script renamed here goes on being
- * called there while every local check passes. The same distance hides a job that runs a script
- * on a bare checkout: a script of this package that imports a package from `node_modules` fails
- * there unless the job installs this package's dependencies first, and every local run already
- * has them.
- *
- * Calls: Only calls that run against this package
- * count: a `cd cli && pnpm x` line, or a call in a `run:` block that `cd`s here first -
- * `cd` on one line still governs a `pnpm` call two lines later, in the same shell.
- */
+/** CI and git hooks live outside this package, so a script renamed or importing a `node_modules` package fails there while every local check passes. */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";

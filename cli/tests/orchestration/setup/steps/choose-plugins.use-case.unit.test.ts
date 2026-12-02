@@ -253,8 +253,7 @@ describe("ChoosePlugins - the interactive pick", () => {
     ]);
   });
 
-  // Nothing can be picked where nobody is there to pick, and a run that cannot ask must
-  // install nothing rather than fall through to a scripted mode nobody chose.
+  // Nothing can be picked where nobody is there to pick, and a run that cannot ask must install nothing rather than fall through to a scripted mode nobody chose.
   it("installs nothing, and never reaches the pick, on a run that cannot ask", async () => {
     const { useCase, pick, installer } = await build(ONE_MARKETPLACE);
 

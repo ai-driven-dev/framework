@@ -18,9 +18,7 @@ export const SAMPLE_MARKETPLACE = join(
   "tests/fixtures/framework/marketplace-sample"
 );
 
-// A machine of its own: no home, no user config, no token and no host binary of the real
-// one. `HOME` alone only sandboxes POSIX: `os.homedir()` reads `USERPROFILE` on Windows,
-// and the config-dir rule reads `APPDATA` ahead of it.
+// A machine of its own: `HOME` alone only sandboxes POSIX, `os.homedir()` reads `USERPROFILE` on Windows and the config-dir rule reads `APPDATA` ahead of it.
 export function stubMachineEnv(root: string): void {
   const home = join(root, "home");
   vi.stubEnv("HOME", home);

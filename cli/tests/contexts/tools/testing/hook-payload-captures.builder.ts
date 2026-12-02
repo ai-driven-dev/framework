@@ -1,7 +1,4 @@
-/**
- * The payloads the hosts really sent their hooks, captured once and scrubbed: the one reader every
- * test of a host's payload goes through.
- */
+/** The payloads the hosts really sent their hooks, captured once and scrubbed. */
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -42,8 +39,7 @@ export function capturedSamples<T = Record<string, unknown>>(
   return (JSON.parse(text) as { samples: CapturedSample<T>[] }).samples;
 }
 
-/** The first sample of a capture file that `matches`; `what` names it when none does. Given
- * `project`, the scrubbed project folder names it. */
+/** Given `project`, the scrubbed project folder names it. */
 export function capturedSample<T = Record<string, unknown>>(
   file: string,
   matches: (sample: CapturedSample<T>, index: number) => boolean,
@@ -55,8 +51,7 @@ export function capturedSample<T = Record<string, unknown>>(
   return found;
 }
 
-/** What `host` handed each hook in the captured `run`, by hook: `of(hook)` is that hook's first
- * sample. Given `project`, the scrubbed project folder names it. */
+/** Given `project`, the scrubbed project folder names it. */
 export function capturedRunOf<T = unknown>(
   host: string,
   run: string,

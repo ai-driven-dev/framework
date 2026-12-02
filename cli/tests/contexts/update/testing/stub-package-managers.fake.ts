@@ -34,9 +34,7 @@ function managerScript(dir: string, name: string, stderr: string | null): string
   return `#!/bin/sh\necho "${name} $*" >> "${dir}/log"\n${failure}`;
 }
 
-/** A machine whose lookup and package managers are scripts in a directory that is the whole
- * `PATH`, never a real manager. Before it is handed out it proves that: a tool that resolved
- * elsewhere would be a real one, and an install would be real. */
+/** The `PATH` is one directory of scripts, proved before it is handed out: a tool that resolved elsewhere would be a real one. */
 export async function aStubMachine(options: StubMachineOptions): Promise<StubMachine> {
   const dir = await mkdtemp(join(tmpdir(), "aidd-update-installer-"));
   const write = (name: string, body: string) => writeFile(join(dir, name), body, { mode: 0o755 });

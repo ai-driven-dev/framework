@@ -1,8 +1,4 @@
-/**
- * The compiler projects the architecture guards read: a real one opened from a `tsconfig.json`,
- * and a virtual one built from files given as text. Each call starts a compiler process and
- * closes it before returning, so a caller reads everything it needs inside `run`.
- */
+/** Each call starts a compiler process and closes it before returning, so a caller reads everything it needs inside `run`. */
 import { tmpdir } from "node:os";
 import type { Node } from "typescript/unstable/ast";
 import { createVirtualFileSystem } from "typescript/unstable/fs";
@@ -32,10 +28,6 @@ export function withRealProject<T>(cwd: string, run: (project: Project) => T): T
   }
 }
 
-/**
- * A project whose files are `files`, a map from a path to its text. `at` gives the absolute path
- * the compiler knows a file by.
- */
 export function withVirtualProject<T>(
   name: string,
   files: Readonly<Record<string, string>>,

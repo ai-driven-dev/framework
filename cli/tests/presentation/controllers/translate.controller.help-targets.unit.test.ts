@@ -6,10 +6,7 @@ import { bindOutput } from "../../../src/presentation/controllers/menu/global-op
 import { registerTranslateCommand } from "../../../src/presentation/controllers/translate.controller.js";
 import { processOutputFactory } from "../../shared/testing/output-factory.builder.js";
 
-/**
- * The help text names targets in prose nothing derives, while the validation beside it reads
- * the profiles. Asserting the set, not the sentence, leaves the wording free.
- */
+/** The help text names targets in prose nothing derives while validation reads the profiles; asserting the set, not the sentence, leaves the wording free. */
 const noContainer = async () => {
   throw new Error("help builds no container");
 };

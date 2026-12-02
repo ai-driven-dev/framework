@@ -31,8 +31,7 @@ function declaring(declared: DeclaredTool): RegisteredProfile {
   return Object.create(registeredTools().aiProfile(declared.id), ownMembers(overrides));
 }
 
-/** The real catalog over only the given tools, in the registered order. A tool declares only its probes and build modes; every other answer is the
- * registered tool's own. An id it was not given is refused. */
+/** A tool declares only its probes and build modes, every other answer is the registered tool's own; an id it was not given is refused. */
 export function catalogDeclaring(tools: readonly DeclaredTool[]): RegisteredCatalog {
   const byId = new Map(tools.map((tool) => [tool.id, declaring(tool)]));
   const registered = registeredTools()

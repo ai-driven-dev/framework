@@ -1,9 +1,4 @@
-/**
- * `cli/biome.json` against the edge table. `scripts/generate-biome-boundaries.mjs` writes the
- * context boundary overrides from `allowed-edges.ts`. Biome replaces a rule's whole `options` with
- * the LAST override matching a file rather than merging pattern arrays, so each file must carry
- * exactly one `noRestrictedImports` override.
- */
+/** Biome keeps only the LAST matching override's `options`, so each file must carry exactly one `noRestrictedImports` override. */
 
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";

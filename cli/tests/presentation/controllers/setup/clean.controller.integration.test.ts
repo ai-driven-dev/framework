@@ -53,8 +53,7 @@ describe("cleaning the user scope after a plain project-scope setup", () => {
   it("still purges the whitelist when no user manifest exists", async () => {
     const git = sandboxGitEnv(home);
     initRepository(project, git);
-    // A plain, project-scope setup, no `--scope user`, never writes a user manifest, yet still
-    // registers the shared source machine-wide.
+    // A plain project-scope setup, no `--scope user`, writes no user manifest yet registers the shared source machine-wide.
     const setup = await aidd(setupFromFixture("claude", "none"));
     expect(setup.exitCode, setup.stderr).toBe(0);
 

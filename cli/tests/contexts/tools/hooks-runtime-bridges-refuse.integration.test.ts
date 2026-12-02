@@ -1,8 +1,4 @@
-/**
- * The moment before a tool on OpenCode 1, Kilo and OpenCode 2, through the real bridge into a hook
- * that speaks only the neutral interface: it reads the call about to run, and refuses it with
- * `host.refuse`. Every payload is what the host sent.
- */
+/** Through the real bridge into a hook that speaks only the neutral interface; every payload is what the host sent. */
 
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -29,8 +25,6 @@ interface Before {
   readonly output: { readonly args: { readonly command?: string } };
 }
 
-/** Calls a host's hook before the captured call of `tool`, its file write or its shell call, and
- * hands back the arguments that call carried. */
 type BeforeTool = (
   ws: Workspace,
   tool: "write" | "shell"

@@ -1,7 +1,4 @@
-/**
- * OpenCode sends a hook nothing on stdin: its bridge runs the hook with a payload of its own, read
- * by the adapter, and shows what the hook prints for the person as a toast.
- */
+/** OpenCode sends a hook nothing on stdin: its bridge runs the hook with a payload of its own, read by the adapter. */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { capturedRunOf, SESSION } from "./testing/hook-payload-captures.builder.js";

@@ -1,14 +1,4 @@
-/**
- * The shape a use case holds, read from the syntax tree: one class named after its file with a
- * public `execute`, and the tool catalog arriving at construction, never as a method parameter or
- * a property of an options type, and no repository typed with `ScopeRecords`. Every class of an
- * application folder, a command or not, takes at most five constructor dependencies, and one that
- * is not a command implements a port declared in a `ports` or `contract` folder.
- *
- * Written limits: a class a method instantiates inline is not counted as a dependency; a file that
- * declares no class holds a port or a function and owes no shape. How a bag counts is in
- * `use-case-shape-dependencies.ts`.
- */
+/** Limits: a class a method instantiates inline is not counted as a dependency; a file that declares no class owes no shape. */
 import {
   type ClassDeclaration,
   isClassDeclaration,
@@ -60,8 +50,6 @@ const isHidden = (node: Node): boolean =>
 
 const NAMED_IMPORT = /import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+["']([^"']+)["']/g;
 
-/** Names the file imports from a `ports` or `contract` folder: an interface a class implements
- * from there names the questions it answers. */
 function portNames(source: string): Set<string> {
   return new Set(
     [...source.matchAll(NAMED_IMPORT)]
@@ -183,9 +171,7 @@ function portlessBreaks(
     : [];
 }
 
-/** A deps object an application folder declares, a type named `*Deps`, is counted as a constructor
- * counts it: it hides a longer list from the cap unless its fields are counted where it is
- * declared, whether a class or a function takes it. */
+/** A `*Deps` type declared in an application folder counts by its fields, or it hides a longer list from the cap. */
 function bagBreaks(reader: DependencyReader, file: string, root: SourceFile): string[] {
   if (!APPLICATION_FILE.test(file)) return [];
   return root.statements
@@ -201,8 +187,7 @@ function bagBreaks(reader: DependencyReader, file: string, root: SourceFile): st
     });
 }
 
-/** The classes the dependency cap reads: every class of an application folder, and elsewhere
- * those that implement no port, an adapter being shaped by its port. */
+/** An adapter is shaped by its port, so the cap reads every application class and elsewhere only those implementing no port. */
 function cappedClasses(
   file: string,
   root: SourceFile,
@@ -237,8 +222,6 @@ function breaksOf(reader: DependencyReader, file: string, root: SourceFile): str
   ];
 }
 
-/** The use cases among `files` that break the shape, one entry per file, `root` being the
- * absolute path the project resolves `files` against. */
 function shapeBreaksIn(
   project: Project,
   root: string,
@@ -259,8 +242,6 @@ function shapeBreaksIn(
   return found;
 }
 
-/** The use cases among `files`, a map from a path to its text, that break the shape. The other
- * files are there for the use cases to import. */
 export function useCaseShapeBreaks(files: Readonly<Record<string, string>>): Map<string, string[]> {
   if (Object.keys(files).length === 0) return new Map();
   return withVirtualProject(

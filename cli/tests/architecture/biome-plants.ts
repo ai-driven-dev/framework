@@ -1,7 +1,3 @@
-/**
- * The files `biome-guards-bite.arch.test.ts` plants in a throwaway tree: one row per file, naming
- * the rule that must fire on it and how many times. `times` 0 is a file the rule must spare.
- */
 import { ERROR_PLANTS } from "./error-plants.js";
 import { PLUGIN_PLANTS } from "./plugin-plants.js";
 

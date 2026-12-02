@@ -1,13 +1,4 @@
-/**
- * The rules of the kind gate about what a file must not spell or exceed: a path that climbs out of
- * `cli/`, a plugin manifest path translate keeps for itself, a test file past the size limit, the
- * project-or-user union written inline. Each takes the files as text and returns violations;
- * `kinds.rules.arch.test.ts` holds the tree to them, with no violation tolerated.
- *
- * Written limits: the union is read when its two members sit side by side; a cache is seen when it
- * is a module-level `let` or a module-level `Map`/`Set` a method call mutates, not an object literal
- * assigned to.
- */
+/** Limits: the union is read when its two members sit side by side; a cache is a module-level `let`, or a `Map`/`Set` a method call mutates. */
 import {
   isCallExpression,
   isIdentifier,
@@ -29,13 +20,10 @@ const CLIMB = /["'`]((?:\.\.\/)+)[^"'`]*["'`]/g;
 const CWD_PARENT = /process\.cwd\(\)\s*,\s*["']\.\.["']/g;
 const PACKAGE_PARENT = /\b(?:resolve|join)\(\s*CLI_ROOT\s*,\s*["']\.\.["']/g;
 const REPOSITORY_ROOT_BUILDER = "tests/shared/testing/repository-root.builder.ts";
-/** The gate's own tests read the checkout as text and plant climbing literals on purpose; test
- * data is never copied. */
+/** The gate's own tests plant climbing literals on purpose; test data is never copied. */
 const NEVER_COPIED = /^tests\/(?:architecture|fixtures|golden\/snapshots)\//;
 
-/** What a test does to leave `cli/`: a literal with more `../` than its depth, a `process.cwd()`
- * joined to `..`, or the package root joined to `..`. A test that climbs reads the wrong tree the
- * day the package is copied, which a mutation run does. */
+/** A test that climbs reads the wrong tree the day the package is copied, which a mutation run does. */
 export function repositoryViolations(files: Readonly<Record<string, string>>): Violation[] {
   const out: Violation[] = [];
   for (const [file, text] of Object.entries(files)) {
@@ -69,8 +57,7 @@ const HOST_PROFILES = ["src/composition/tool-profiles/", "src/contexts/tools/dom
 const HOST_PLUGIN_DIR = /\.(claude|cursor|codex)-plugin\b/;
 const MANIFEST_PATH = /^\S*plugin\.json$/;
 
-/** A string spelling a host's plugin directory or manifest path, outside the canonical source and
- * the profiles that own a host's spelling: a second one is a copy that drifts from the profiles. */
+/** A second spelling of a host's plugin directory or manifest path is a copy that drifts from the profiles. */
 export function manifestSpellingViolations(files: Readonly<Record<string, string>>): Violation[] {
   const outsideTheOwners = Object.fromEntries(
     Object.entries(files).filter(
@@ -100,8 +87,7 @@ export function manifestSpellingViolations(files: Readonly<Record<string, string
 
 export const MAX_TEST_LINES = 800;
 
-/** A test file past 800 lines stops being one situation and becomes a pile. Lines as `wc -l`
- * counts them. */
+/** Lines as `wc -l` counts them. */
 export function sizeViolations(files: Readonly<Record<string, string>>): Violation[] {
   return Object.entries(files)
     .filter(
@@ -121,19 +107,15 @@ export function sizeViolations(files: Readonly<Record<string, string>>): Violati
     );
 }
 
-/** Where a registration lives, project or user, is `Scope` of `shared/domain/scope.ts`. A credential
- * level names who may use a token, a different notion carrying the same two words. */
+/** A credential level names who may use a token, a different notion from `Scope` carrying the same two words. */
 const SCOPE_HOMES: readonly string[] = [
   "src/shared/domain/scope.ts",
   "src/contexts/auth/contract/credential.ts",
 ];
 
-/** The two members side by side, across a line break or not. One with another member between them
- * goes unseen: none exists in the code today. */
+/** The two members side by side, across a line break or not; one with another member between them goes unseen. */
 const INLINE_UNION = /"project"\s*\|\s*"user"|"user"\s*\|\s*"project"/;
 
-/** A file other than the scope module that spells the project-or-user union inline. A second
- * spelling drifts the day a third scope is added, and the compiler cannot say so. */
 export function scopeViolations(files: Readonly<Record<string, string>>): Violation[] {
   return Object.entries(files)
     .filter(([path, text]) => !SCOPE_HOMES.includes(path) && INLINE_UNION.test(text))
@@ -150,12 +132,10 @@ export function scopeViolations(files: Readonly<Record<string, string>>): Violat
 
 // A command the binary names is spoken by presentation alone.
 
-/** `aidd` and the word after it: a command the CLI declares or a placeholder, never the prose
- * word that follows the name ("not an aidd command"). */
+/** `aidd` and the word after it: a command or placeholder, never the prose word that follows the name. */
 const BINARY_NAMED = /\baidd ([a-z][a-z-]*|<)/g;
 
-/** A string or template outside presentation that names the binary: a layer below presentation
- * returns a code and its facts, and presentation words the command a person is told to run. */
+/** A layer below presentation returns a code and its facts; presentation words the command a person is told to run. */
 export function binaryViolations(
   files: Readonly<Record<string, string>>,
   declared: ReadonlySet<string>
@@ -235,8 +215,6 @@ function moduleState(root: SourceFile): { lets: string[]; containers: Map<string
   };
 }
 
-/** What a node reads from the clock or the console: `new Date()` with no argument, a clock call, a
- * `console.` call. */
 function worldRead(node: Node): string | undefined {
   if (isNewExpression(node)) {
     return dotted(node.expression) === "Date" && !node.arguments?.length ? "new Date()" : undefined;
@@ -267,9 +245,7 @@ function calls(root: SourceFile): { impure: string[]; written: Set<string> } {
   return { impure, written };
 }
 
-/** What a domain file reads from the world or keeps between calls: the clock, `console.`, a
- * module-level `let` and a module-level `Map` or `Set` that a method call writes. A string that
- * spells them (a script the domain generates) is text, never a call. */
+/** A string that spells a clock or console call (a script the domain generates) is text, never a call. */
 function impurities(root: SourceFile): string[] {
   const { lets, containers } = moduleState(root);
   const { impure, written } = calls(root);
@@ -282,9 +258,7 @@ function impurities(root: SourceFile): string[] {
   ];
 }
 
-/** A file of the domain kind that reads a clock, logs, or keeps a cache between calls. The domain
- * stays a function of its arguments: time comes in through the clock port, a message goes out as a
- * returned fact, and a memo lives in the layer that owns the lifetime. */
+/** The domain stays a function of its arguments: time comes in through the clock port, a memo lives in the layer that owns the lifetime. */
 export function purityViolations(files: Readonly<Record<string, string>>): Violation[] {
   const domain = Object.fromEntries(
     Object.entries(files).filter(([path]) =>
@@ -307,8 +281,7 @@ export function purityViolations(files: Readonly<Record<string, string>>): Viola
 const ASSET_IMPORT =
   /^\s*(?:import|export)\b[^"';]*?\bfrom\s*["']([^"']+\.(?:cjs|txt|json|md))["']/gm;
 
-/** A file of a domain folder that imports a raw asset (a script, a text, a json): the domain
- * receives that text from composition, through a port or as data. */
+/** The domain receives raw asset text from composition, through a port or as data. */
 export function domainAssetViolations(files: Readonly<Record<string, string>>): Violation[] {
   return Object.entries(files)
     .filter(([path]) => /^src\/(?:contexts\/[^/]+|shared)\/domain\//.test(path))

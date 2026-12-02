@@ -1,7 +1,3 @@
-/**
- * The kind table itself: what each kind of file is called, where it lives, what it may import and
- * which test it owes. `kinds.ts` reads it to classify a file, `kind-imports.ts` to judge an import.
- */
 export type KindId =
   | "use-case"
   | "model"
@@ -240,8 +236,7 @@ export const KINDS: readonly Kind[] = [
     tests: [],
   },
   {
-    // A setup file is claimed by its folder or its named file alone: a vitest config loads it, nothing imports it. The
-    // mutation run's sequencer and reporter filter sit beside their tests in `tests/mutation/`.
+    // A setup file is claimed by its folder or its named file alone: a vitest config loads it, nothing imports it.
     id: "setup",
     suffix: /(?!)/,
     folders: [...SETUP_FOLDER, ...SETUP_FILE],
@@ -253,8 +248,7 @@ export const KINDS: readonly Kind[] = [
   },
 ];
 
-/** Outside the catalog on purpose: the entry point, ambient declarations, glossaries, test data and
- * the architecture gate's own support files. */
+/** Outside the catalog on purpose: the entry point, ambient declarations, glossaries, test data and the gate's own support files. */
 export const OUTSIDE: readonly string[] = [
   "src/cli.ts",
   "src/**/*.d.ts",

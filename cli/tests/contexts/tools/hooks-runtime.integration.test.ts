@@ -1,14 +1,4 @@
-/**
- * One host adapter per tool, behind the one interface every framework hook speaks:
- * `readEvent()`, `answer({ level, text })`, `continueTurn(text)`. Each payload here is one a
- * host was seen sending (the repository's hook-payload fixtures); where a case was never seen,
- * the test name says it is derived from a captured payload.
- * OpenCode and Kilo receive what their bridge sends, so they are read through the bridge in
- * `hooks-runtime-bridges.integration.test.ts`; garbage reaches all six adapters here, beside the
- * Antigravity adapter, which answers SessionStart and Stop, and holds a PostToolUse requirement
- * for the next model call. The other hosts have their own file:
- * `hooks-runtime-<host>.integration.test.ts`.
- */
+/** OpenCode and Kilo receive what their bridge sends, so they are read through the bridge in `hooks-runtime-bridges.integration.test.ts`; the other hosts have their own `hooks-runtime-<host>.integration.test.ts`. */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";

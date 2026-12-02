@@ -9,8 +9,7 @@ import { FileAdapter } from "../../../../../src/shared/infrastructure/file-adapt
 let root: string;
 
 beforeEach(async () => {
-  // macOS aliases its own tmpdir under a symlink (`/var` -> `/private/var`), so a fixture
-  // built under an unresolved `root` would disagree with itself.
+  // macOS aliases its tmpdir under a symlink (`/var` to `/private/var`), so a fixture built under an unresolved `root` would disagree with itself.
   root = await realpath(await mkdtemp(join(tmpdir(), "aidd-shared-source-reference-")));
 });
 

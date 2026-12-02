@@ -39,8 +39,7 @@ export function makeAssetProvider(): AssetProvider {
   };
 }
 
-/** A layout stated in the test itself: the shipped contracts cover no artifact that declares
- * no transform, no extension and no merge, and those are the branches a flat build turns on. */
+/** The shipped contracts cover no artifact that declares no transform, no extension and no merge, and those are the branches a flat build turns on. */
 // Posix on every platform: the adapter keys writes that way and expectations concatenate on it.
 export const STUB_OUT = resolve("/tmp/aidd-flat-stub-test").replaceAll("\\", "/");
 export const STUB_PLUGIN_SRC = "/src/plugins/aidd-test";

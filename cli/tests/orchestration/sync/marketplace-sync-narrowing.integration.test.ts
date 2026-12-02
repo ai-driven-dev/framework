@@ -1,7 +1,4 @@
-/**
- * A narrowed run's outcome carries only the marketplace it touched, so replacing
- * `nativeRegistrations` wholesale would erase every other marketplace's record.
- */
+/** A narrowed run's outcome carries only the marketplace it touched, so replacing `nativeRegistrations` wholesale would erase every other marketplace's record. */
 import { describe, expect, it } from "vitest";
 import { Marketplace } from "../../../src/contexts/distribution/domain/marketplace.js";
 import type { BuiltMarketplaceEnsurer } from "../../../src/contexts/installation/contract/built-marketplace.js";
@@ -34,8 +31,7 @@ function marketplace(name: string): Marketplace {
   });
 }
 
-/** Keyed by marketplace name rather than tool - the default fake keys by tool alone,
- * which would resolve two marketplaces to the same built tree and the same catalog. */
+/** The default fake keys by tool alone, which would resolve two marketplaces to the same built tree and catalog. */
 function ensureBuiltPerMarketplace(): BuiltMarketplaceEnsurer {
   return {
     execute: async (options) => ({

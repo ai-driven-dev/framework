@@ -1,9 +1,4 @@
-/**
- * The rules Biome holds, planted and linted once. A rule Biome silently stops applying is
- * invisible, so each row of `PLANTS` names a file, what it holds, the rule that must fire and how
- * many times; a `times` of 0 is a file the rule must spare, and a file two overrides could both
- * match must draw both diagnostics, since Biome keeps only the last matching override's options.
- */
+/** A rule Biome silently stops applying is invisible, so each row of `PLANTS` names a file, the rule that must fire and how many times (0 = spared). */
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { builtinModules } from "node:module";
 import { tmpdir } from "node:os";
@@ -14,8 +9,7 @@ import { biomeConfig } from "./biome-config.js";
 import { PLANTS } from "./biome-plants.js";
 import { biomeFindings, CLI_ROOT, read, reportedFile } from "./source-graph.js";
 
-/** The folders that import nothing from the platform or a package but the two modules that
- * hold no I/O. */
+/** The folders that import nothing but the two modules that hold no I/O. */
 const PURE_FOLDERS = [
   "src/contexts/auth/domain/**/*.ts",
   "src/contexts/auth/ports/**/*.ts",

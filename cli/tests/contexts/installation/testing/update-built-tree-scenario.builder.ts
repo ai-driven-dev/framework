@@ -118,8 +118,7 @@ export async function installStalePlugin(
   if (machine === null) throw new Error("user manifest not found");
   const owned = machine.getRecordedPlugins(cursor).find((p) => p.plugin.name === "sample-plugin");
   if (owned === undefined) throw new Error("machine plugin not found");
-  // The fake built-tree install records this file but its test adapter does not deliver it.
-  // Supply the recorded install bytes so the provenance guard has a real current file.
+  // The fake built-tree install records this file but its test adapter does not deliver it, so supply the recorded bytes for the provenance guard.
   deps.fs.setFile(join(USER_PLUGINS_DIR, "sample-plugin/skills/demo/SKILL.md"), "# Demo skill");
   machine.updatePlugin(cursor, owned.withPlugin(owned.plugin.withVersion("0.0.1")));
   await deps.userManifestRepo.save(machine);

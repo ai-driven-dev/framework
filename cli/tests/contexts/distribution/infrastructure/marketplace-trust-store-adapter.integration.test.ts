@@ -9,8 +9,7 @@ import { machinePrivateStorage } from "../../../shared/testing/machine-private-s
 const githubSource: PluginSource = { kind: "github", repo: "owner/repo" };
 const posix = process.platform === "win32" ? it.skip : it;
 
-// What trust promises whatever holds it is in `ports/marketplace-trust-store.contract`;
-// what stays here is the file it is written to.
+// What stays here is the file it is written to.
 describe("storing trusted marketplace sources", () => {
   let projectRoot: string;
   let store: MarketplaceTrustStoreAdapter;

@@ -22,8 +22,6 @@ function settingsAt(path: string | null): MarketplaceSettings {
   };
 }
 
-/** A content profile: whether it reaches a user scope on its own, whether it takes plugins, and
- * one answer of its own that assembling must keep. */
 function contentProfile(plugins: object | null, userScope = false) {
   return {
     supportsUserScopeActivation: () => userScope,

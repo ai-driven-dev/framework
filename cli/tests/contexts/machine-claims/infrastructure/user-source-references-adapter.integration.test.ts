@@ -13,8 +13,7 @@ function adapter(fs: InMemoryFileAdapter = new InMemoryFileAdapter()): UserSourc
   return new UserSourceReferencesAdapter(fs, () => USER_CONFIG_DIR);
 }
 
-/** Marks `root` as an existing project directory, the way a real one always has at least
- * `.aidd/manifest.json`; a bare path with no children reads as "gone" to `fileExists`. */
+/** A real project always has at least `.aidd/manifest.json`; a bare path with no children reads as "gone" to `fileExists`. */
 function markExisting(fs: InMemoryFileAdapter, root: string): void {
   fs.setFile(`${root}/marker`, "");
 }
@@ -64,8 +63,7 @@ describe("the shared source's own project references", () => {
     expect(written["2.0.0"]).toEqual(["/project-b"]);
   });
 
-  // A help, not an authority: a project a person deleted with `rm -rf` decrements
-  // nothing, so it must never be counted as still live either.
+  // A help, not an authority: a project deleted with `rm -rf` decrements nothing, so it must never be counted as still live either.
   it("ignores a reference whose own projectRoot no longer exists", async () => {
     const fs = new InMemoryFileAdapter();
     const refs = adapter(fs);
@@ -75,19 +73,16 @@ describe("the shared source's own project references", () => {
     expect(await refs.listAllReferencingProjects()).toEqual([]);
   });
 
-  // A help, not an authority, all the way to the file: a vanished project's entry is ignored at
-  // read but survives until the next write, so every read keeps `stat`-ing a dead path.
+  // A vanished project's entry is ignored at read but survives until the next write, so every read keeps `stat`-ing a dead path.
   it("purges a vanished project's own entry from the file at the next write", async () => {
     const fs = new InMemoryFileAdapter();
     markExisting(fs, "/project-a");
     const refs = adapter(fs);
     await refs.addReference("1.0.0", "/project-a");
-    // /project-b is never marked existing: the same `rm -rf` situation as the test
-    // above, recorded once and then abandoned.
+    // /project-b is never marked existing: the same `rm -rf` situation, recorded once and abandoned.
     await refs.addReference("1.0.0", "/project-b");
 
-    // Another project's own `setup` runs later on this machine and adds its claim -
-    // the ordinary event that triggers the next write to this file.
+    // Another project's `setup` runs later and adds its claim, the ordinary event that triggers the next write.
     markExisting(fs, "/project-c");
     await refs.addReference("1.0.0", "/project-c");
 
@@ -95,8 +90,7 @@ describe("the shared source's own project references", () => {
     expect(written["1.0.0"]).toEqual(["/project-a", "/project-c"]);
   });
 
-  // Nothing here asks which version is "current", only where the project is recorded, so a CLI
-  // self-update between the `sync` that wrote the reference and this read cannot strand it.
+  // Nothing here asks which version is "current", only where the project is recorded, so a CLI self-update between `sync` and this read cannot strand it.
   it("re-adding a project already recorded under its version leaves the file untouched, even a vanished neighbour", async () => {
     const fs = new InMemoryFileAdapter();
     markExisting(fs, "/project-a");
@@ -164,8 +158,7 @@ describe("the shared source's own project references", () => {
       markExisting(fs, "/project-a");
       markExisting(fs, "/project-b");
       const refs = adapter(fs);
-      // Recorded while the CLI was at 1.0.0 - never re-synced since, the ordinary case
-      // an `aidd update` in between produces.
+      // Recorded while the CLI was at 1.0.0 and never re-synced since: the ordinary case an `aidd update` in between produces.
       await refs.addReference("1.0.0", "/project-a");
       await refs.addReference("1.0.0", "/project-b");
 
@@ -208,8 +201,7 @@ describe("the shared source's own project references", () => {
       const refs = adapter(fs);
 
       await expect(refs.removeReference("/project-a")).resolves.toBeUndefined();
-      // Never found a claim to drop, so it never had a reason to write at all -
-      // the file this project's own `setup` or `sync` never ran stays absent.
+      // Never found a claim to drop, so it had no reason to write: the file stays absent.
       expect(fs.getFile(REFERENCES_PATH)).toBeUndefined();
     });
   });

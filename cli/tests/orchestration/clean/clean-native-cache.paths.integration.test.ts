@@ -60,8 +60,7 @@ describe("clean purges a host's own plugin cache: paths", () => {
 
     expect(await fs.fileExists(cacheEntry)).toBe(true);
     expect(reader.reads).toBe(0);
-    // Not just that the cache survives - the output says where, the same absolute path the
-    // dry-run preview would have announced.
+    // Not just that the cache survives: the output says where, the same absolute path the dry-run preview announced.
     expect(
       logger.warnMessages.some(
         (m) => m.includes("not on the PATH") && m.includes(join(CLAUDE_CACHE_ROOT, MARKETPLACE))
@@ -70,8 +69,7 @@ describe("clean purges a host's own plugin cache: paths", () => {
   });
 
   it("leaves claude's cache in place without trusting a registry read after host removal fails", async () => {
-    // `removeMarketplace` throws (host refused, or the call failed for any other
-    // reason `bestEffort` swallows), so the registry mirror never drops the name.
+    // `removeMarketplace` throws (host refused, or any other reason `bestEffort` swallows), so the registry mirror never drops the name.
     const fs = new RecordingFileAdapter({}, EXISTING_DIRECTORIES);
     const cacheEntry = join(CLAUDE_CACHE_ROOT, MARKETPLACE, "plugin-a", "1.0.0", "plugin.json");
     await fs.writeFile(cacheEntry, "{}");
@@ -168,8 +166,7 @@ describe("clean purges a host's own plugin cache: paths", () => {
   });
 
   it("refuses project clean under the same HOME its registry reader proves absent", async () => {
-    // A sentinel, never this machine's real home: a cache root composed from `os.homedir()`
-    // directly ignores the injected `homeDir` and looks under the real home instead.
+    // A sentinel, never this machine's real home: a cache root composed from `os.homedir()` ignores the injected `homeDir`.
     const SENTINEL_HOME = "/sentinel-home-clean-cache-parity";
     const fs = new RecordingFileAdapter({}, EXISTING_DIRECTORIES);
     const cacheEntry = join(
@@ -182,8 +179,7 @@ describe("clean purges a host's own plugin cache: paths", () => {
     await fs.writeFile(cacheEntry, "{}");
 
     const activator = new FakeHostActions({ available: true });
-    // The real adapter, resolved from the same sentinel the cache root is composed from - a
-    // fake reader built independently of `homeDir` could never catch the two halves drifting.
+    // The real adapter, resolved from the same sentinel the cache root is composed from: a fake reader independent of `homeDir` could never catch the two drifting.
     const reader = wireHostRegistration(
       hostCatalog(),
       SENTINEL_HOME,
@@ -217,8 +213,7 @@ describe("clean purges a host's own plugin cache: paths", () => {
     const hostName = "../../../evil";
     const fs = new RecordingFileAdapter({}, EXISTING_DIRECTORIES);
     const witness = join(CLAUDE_CACHE_ROOT, hostName);
-    // Written exactly where an unresolved join lands - so the guard is proven against the
-    // collapse `path.join` already performs, not a path this test invents.
+    // Written exactly where an unresolved join lands, so the guard is proven against the collapse `path.join` already performs.
     await fs.writeFile(join(witness, "keep-me.txt"), "still here");
 
     const activator = new FakeHostActions({ available: true });
@@ -313,8 +308,7 @@ describe("clean purges a host's own plugin cache: paths", () => {
 
     expect(await fs.fileExists(cacheEntry)).toBe(true);
     expect(logger.warnMessages.some((m) => m.includes(candidate))).toBe(true);
-    // removeAiddState sits well past the cache purge in execute()'s own order, so its
-    // running is what proves nothing aborted mid-course.
+    // removeAiddState sits well past the cache purge in execute()'s order, so its running proves nothing aborted mid-course.
     expect(fs.deletedDirectories).toContain(join(PROJECT_ROOT, AIDD_DIR, "cache"));
   });
 
@@ -382,8 +376,7 @@ describe("clean purges a host's own plugin cache: paths", () => {
   });
 
   it("purges codex's empty cache shell once its own CLI has removed the marketplace", async () => {
-    // No reader registered for codex - its profile declares `pluginCacheDir` alone, no
-    // `marketplaceRegistry`, so `purgeOneMarketplaceCache` proves emptiness instead.
+    // No reader registered for codex: its profile declares `pluginCacheDir` alone, so `purgeOneMarketplaceCache` proves emptiness instead.
     const fs = new RecordingFileAdapter({}, EXISTING_DIRECTORIES);
     await fs.createDirectory(join(CODEX_CACHE_ROOT, MARKETPLACE));
     const activator = new FakeHostActions({ available: true });
@@ -407,8 +400,7 @@ describe("clean purges a host's own plugin cache: paths", () => {
   });
 
   it("leaves codex's cache in place, even empty, when marketplace removal was not confirmed", async () => {
-    // Nothing under the cache directory - the shape `purgeCacheIfEmpty` reads as safe - while
-    // `removeMarketplace` throws, so the host was never confirmed to have forgotten the name.
+    // Nothing under the cache directory (the shape `purgeCacheIfEmpty` reads as safe) while `removeMarketplace` throws: the host was never confirmed to have forgotten the name.
     const fs = new RecordingFileAdapter({}, [
       ...EXISTING_DIRECTORIES,
       join(CODEX_CACHE_ROOT, MARKETPLACE),

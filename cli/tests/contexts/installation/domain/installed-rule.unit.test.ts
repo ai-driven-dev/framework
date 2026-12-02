@@ -16,8 +16,7 @@ describe("toInstalledRule - one installed file, read as a rule", () => {
     expect(rule.tool).toBe("claude");
   });
 
-  // Copilot's installed extension is several segments long, so trimming at the last dot
-  // would leave `.instructions` glued to every Copilot rule's name.
+  // Copilot's installed extension has several segments, so trimming at the last dot would leave `.instructions` glued to every rule's name.
   it("trims the whole installed extension, however many segments it carries", () => {
     const rule = toInstalledRule({
       tool: TOOL.copilot,
@@ -47,8 +46,7 @@ describe("toInstalledRule - one installed file, read as a rule", () => {
     expect(bare.description).toBe("");
   });
 
-  /** Each tool names the scope field differently - `paths`, `globs`, `applyTo` - and a file
-   * converted between tools can carry more than one, so they are merged rather than picked. */
+  /** Each tool names the scope field differently (`paths`, `globs`, `applyTo`) and a converted file can carry more than one, so they are merged. */
   it("merges every spelling of the scope field into one list", () => {
     const rule = toInstalledRule({
       tool: TOOL.cursor,
@@ -60,8 +58,7 @@ describe("toInstalledRule - one installed file, read as a rule", () => {
     expect(rule.paths).toEqual(["src/**", "tests/**", "docs/**"]);
   });
 
-  // A rule that names no scope applies everywhere, which is a different statement from
-  // "applies to an empty list of paths" - so the field is absent, never an empty array.
+  // A rule that names no scope applies everywhere, which differs from "an empty list of paths": the field is absent, never an empty array.
   it("states no scope at all for a rule that names none", () => {
     const rule = toInstalledRule({
       tool: TOOL.claude,
@@ -95,8 +92,7 @@ describe("toInstalledRule - one installed file, read as a rule", () => {
     expect(rule.paths).toStrictEqual(["src/**", "tests/**"]);
   });
 
-  /** `SCOPE_FIELDS.flatMap` concatenates without deduplicating, so a glob carried under two
-   * field names at once would come out twice in `InstalledRule.paths`. */
+  /** `SCOPE_FIELDS.flatMap` concatenates without deduplicating, so a glob under two field names would come out twice in `InstalledRule.paths`. */
   it("states a glob carried under two field names only once", () => {
     const rule = toInstalledRule({
       tool: TOOL.cursor,

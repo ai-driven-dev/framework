@@ -92,8 +92,7 @@ describe("a recorded plugin", () => {
 
     it("throws MalformedPluginScopeError, naming the plugin, when scope is missing", () => {
       const data = makePluginData();
-      // Proving the runtime guard a missing field trips, which a type-level `Omit`
-      // cannot construct as invalid data.
+      // Proves the runtime guard a missing field trips, which a type-level `Omit` cannot construct as invalid data.
       delete (data as { scope?: unknown }).scope;
       expect(() => RecordedPlugin.fromJSON(data)).toThrow(MalformedPluginScopeError);
       expect(() => RecordedPlugin.fromJSON(data)).toThrow(saying(/my-plugin/));

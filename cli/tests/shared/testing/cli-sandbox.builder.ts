@@ -17,10 +17,7 @@ import { environmentWithoutGitVariables as withoutGitEnv } from "../../../src/co
 
 export const execFileAsync = promisify(execFile);
 
-/**
- * No fallback to `dist/cli.js`: that path is shared across concurrent vitest runs, so a run
- * would read another run's binary.
- */
+/** No fallback to `dist/cli.js`: that path is shared across concurrent vitest runs, so a run would read another run's binary. */
 function resolveCliPath(): string {
   const cliPath = inject("cliPath");
   if (!cliPath) {
@@ -35,10 +32,7 @@ function resolveCliPath(): string {
 
 let cachedCliPath: string | undefined;
 
-/**
- * Resolved on first use, never at import time: `inject()` called while the module graph is
- * still loading kills collection for every file importing this one outside the e2e project.
- */
+/** Resolved on first use, never at import time: `inject()` while the module graph is loading kills collection for every file importing this one outside the e2e project. */
 export function cliPath(): string {
   cachedCliPath ??= resolveCliPath();
   return cachedCliPath;
@@ -51,17 +45,13 @@ export async function createTestEnv(prefix: string): Promise<{
   fakeHome: string;
   cleanup: () => Promise<void>;
 }> {
-  // `realpath` because the CLI resolves the roots it prints and compares, and `tmpdir()` does
-  // not: Windows hands back the 8.3 short form (`C:\\Users\\RUNNER~1\\…`) and macOS a symlink
-  // (`/var` → `/private/var`). Without this every assertion naming a workspace path compares
-  // two spellings of the same directory.
+  // `realpath` because the CLI resolves the roots it prints and compares, and `tmpdir()` does not: Windows hands back the 8.3 short form and macOS a symlink (`/var` to `/private/var`).
   const tempDir = await realpath(await mkdtemp(join(tmpdir(), `aidd-e2e-${prefix}-`)));
   const projectDir = join(tempDir, "project");
   const fakeHome = join(tempDir, "home");
   await mkdir(projectDir, { recursive: true });
   await mkdir(fakeHome, { recursive: true });
-  // Mirror the real ~/.gitconfig so git keeps its identity and credential helpers under the
-  // sandboxed HOME.
+  // Mirror the real ~/.gitconfig so git keeps its identity and credential helpers under the sandboxed HOME.
   const realGitconfig = join(homedir(), ".gitconfig");
   if (existsSync(realGitconfig)) {
     await copyFile(realGitconfig, join(fakeHome, ".gitconfig"));
@@ -74,10 +64,7 @@ export async function createTestEnv(prefix: string): Promise<{
   };
 }
 
-/**
- * A sandboxed run must reach none of these: the CLI registers marketplaces through a tool's
- * own command when its binary is there, making recorded output depend on the machine.
- */
+/** The CLI registers marketplaces through a tool's own command when its binary is there, making recorded output depend on the machine. */
 const DRIVABLE_TOOL_BINARIES = ["opencode", "claude", "codex", "copilot", "cursor-agent"];
 
 let isolatedNodeDir: string | undefined;
@@ -97,10 +84,7 @@ function sandboxNodeDir(nodeDir: string): string {
   return isolatedNodeDir;
 }
 
-/**
- * Judged by what a directory holds, never by a keep-list: `node` and `copilot` share
- * `/opt/homebrew/bin` on macOS, so callers reach node through `process.execPath`.
- */
+/** Judged by what a directory holds, never by a keep-list: `node` and `copilot` share `/opt/homebrew/bin` on macOS, so callers reach node through `process.execPath`. */
 function withoutDrivableToolBinary(dir: string): boolean {
   return DRIVABLE_TOOL_BINARIES.every((binary) => {
     try {
@@ -117,8 +101,7 @@ function hasExecutable(dir: string, name: string): boolean {
   return existsSync(join(dir, exeName));
 }
 
-/** Skips, never stops at, a directory carrying both: `git` and a globally-linked `aidd` can
- * share one Homebrew directory, which would readmit the binary the sandbox excludes. */
+/** Skips, never stops at, a directory carrying both: `git` and a globally-linked `aidd` can share one Homebrew directory, which would readmit the binary the sandbox excludes. */
 function findGitDirWithoutAidd(): string | undefined {
   for (const dir of (process.env.PATH ?? "").split(delimiter)) {
     if (dir === "") continue;
@@ -127,10 +110,7 @@ function findGitDirWithoutAidd(): string | undefined {
   return undefined;
 }
 
-/**
- * Git looks a hook's shebang interpreter up by name on `PATH`, so the narrow sandbox `PATH`
- * must carry a shell - selected by what a directory holds, never from where `git.exe` lives.
- */
+/** Git looks a hook's shebang interpreter up by name on `PATH`, so the narrow sandbox `PATH` must carry a shell, selected by what a directory holds, never from where `git.exe` lives. */
 export function shellDirsWithoutAidd(
   pathDirs: readonly string[],
   holds: (dir: string, name: string) => boolean = hasExecutable
@@ -166,10 +146,7 @@ export function pathDirsWithoutAidd({
   return dirs;
 }
 
-/**
- * Narrow by construction, then filtered of any directory holding a drivable tool binary -
- * without the filter a tool shipped into `/usr/bin` stays reachable.
- */
+/** Filtered of any directory holding a drivable tool binary: without the filter a tool shipped into `/usr/bin` stays reachable. */
 const REACHABLE_BINARIES = ["node", "git", "gh"] as const;
 
 const reachableBinDirs = new Map<string, string>();
@@ -230,43 +207,34 @@ export function sandboxedEnv(
   extra?: Record<string, string>,
   options?: { realHome?: boolean }
 ): NodeJS.ProcessEnv {
-  // A minimal PATH, not the runner's own: the OpenCode reader shells out to an `opencode`
-  // binary and waits up to 10s for it, so a machine carrying the tool pays a cost one
-  // without it does not.
+  // A minimal PATH, not the runner's own: the OpenCode reader shells out to an `opencode` binary and waits up to 10s for it, so a machine carrying the tool pays a cost one without does not.
   const base: NodeJS.ProcessEnv = {
     ...withoutGitEnv(process.env),
     PATH: pathWithoutAidd(),
     Path: pathWithoutAidd(),
   };
-  // The test runner may itself be nested in Codex or Claude. Host session variables must not
-  // leak into a sandboxed child, otherwise a Claude fixture can be classified as Codex before
-  // the test's explicit `env` is applied.
+  // The runner may be nested in Codex or Claude: host session variables must not leak into a sandboxed child, or a Claude fixture can be classified as Codex before `env` applies.
   delete base.CODEX_THREAD_ID;
   delete base.CLAUDE_CODE_SESSION_ID;
-  // Claude Code reads its user settings under this directory when set, and `setup --provider`
-  // writes the main session's model there: left in, a run would edit the runner's own settings.
+  // Claude Code reads its user settings under this directory when set, and `setup --provider` writes the model there: left in, a run would edit the runner's own settings.
   delete base.CLAUDE_CONFIG_DIR;
   if (options?.realHome) {
     return { ...base, ...extra, AIDD_USER_CONFIG_DIR: join(fakeHome, ".config", "aidd") };
   }
   return {
     ...base,
-    // Defaults, before `extra`: a caller passing one means to change it. The sandbox's own
-    // home variables come after, where nothing can override them.
+    // Defaults, before `extra`: a caller passing one means to change it; the sandbox's own home variables come after, where nothing can override them.
     AIDD_USER_CONFIG_DIR: join(fakeHome, ".config", "aidd"),
-    // The check asks GitHub for the latest release and prints a notice from the answer, so
-    // captured stderr would change with every publish.
+    // The check asks GitHub for the latest release and prints a notice from the answer, so captured stderr would change with every publish.
     AIDD_SKIP_UPDATE_CHECK: "1",
     // Codex reads `CODEX_HOME` before `HOME`, and so does the telemetry reader of its sessions.
     CODEX_HOME: join(fakeHome, ".codex"),
     ...extra,
-    // Windows reads `Path`, and an in-process run folds both spellings into one variable: a
-    // caller's `PATH` has to win under either name.
+    // Windows reads `Path`, and an in-process run folds both spellings into one variable: a caller's `PATH` has to win under either name.
     ...(extra?.PATH === undefined ? {} : { Path: extra.PATH }),
     HOME: fakeHome,
     XDG_CONFIG_HOME: join(fakeHome, ".config"),
-    // `HOME` alone only sandboxes POSIX: `os.homedir()` reads `USERPROFILE` on Windows, and
-    // the CLI's own Windows config-dir rule reads `APPDATA` ahead of that.
+    // `HOME` alone only sandboxes POSIX: `os.homedir()` reads `USERPROFILE` on Windows, and the CLI's Windows config-dir rule reads `APPDATA` ahead of that.
     USERPROFILE: fakeHome,
     APPDATA: join(fakeHome, "AppData", "Roaming"),
   };
@@ -291,10 +259,7 @@ export async function runCli(
   }
 }
 
-/**
- * On Windows a bare shell script is not executable; what a `PATH` really holds is a `.cmd`
- * shim, so that is what the stand-in is written as.
- */
+/** On Windows a bare shell script is not executable; a `PATH` really holds a `.cmd` shim, so the stand-in is written as one. */
 export async function writeFakeToolBinary(
   binDir: string,
   name: string,
@@ -313,9 +278,7 @@ export async function writeFakeToolBinary(
   });
 }
 
-/** The person opted in long ago. A child process cannot be given another clock, so after `on`
- * every interval it opened is moved back to `since`, and transcripts dated before today fall
- * inside it. */
+/** A child process cannot be given another clock, so after `on` every interval it opened is moved back to `since`, and transcripts dated before today fall inside it. */
 export async function backdateConsent(
   telemetryDir: string,
   since = "2026-09-01T00:00:00.000Z"

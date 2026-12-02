@@ -5,8 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { MARKETPLACE_CACHE_SUBDIR } from "../../../../src/contexts/distribution/domain/marketplace-cache-paths.model.js";
 import { MarketplaceCacheAdapter } from "../../../../src/contexts/distribution/infrastructure/marketplace-cache-adapter.js";
 
-// What clearing promises whatever holds the cache is in `ports/marketplace-cache.contract`;
-// what stays here is a cache directory that is not there.
+// What stays here is a cache directory that is not there.
 describe("clearing a marketplace cache", () => {
   let projectRoot: string;
 

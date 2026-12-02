@@ -1,7 +1,4 @@
-/**
- * What one reference to a file is made of is spelled once, in shared materialization, and every reader
- * of a reference imports it: a second spelling is a second place to drift from the first.
- */
+/** What one reference to a file is made of is spelled once, in shared materialization; a second spelling drifts. */
 import { describe, expect, it } from "vitest";
 import { read, sourceFiles } from "./source-graph.js";
 

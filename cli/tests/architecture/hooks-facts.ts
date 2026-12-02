@@ -1,5 +1,4 @@
-// A tool's hooks facts live in the `declareHooks(` call of its profile alone. Read lexically, with strings and
-// comments blanked, because `typescript` 7 ships no in-process parser.
+// Hooks facts live in the profile's `declareHooks(` call alone, read lexically because `typescript` 7 ships no in-process parser.
 
 export const PROFILE_FILE =
   /^src\/(?:composition\/tool-profiles\/[^/]+|contexts\/tools\/domain\/behaviours\/[^/]+\/[^/]+)\.ts$/;
@@ -21,8 +20,7 @@ const NO_DELIVERY =
 
 const HOOKS_PATH = /^["'`][^"'`]*[/.{}"'`]hooks(?:\/|\.json)/;
 
-/** Each member of an interface in the descriptor's type file, true when its type is another of
- * them: a route, which only an object literal restates, so `scopeArgs.project` stays out. */
+/** Each member whose type is another of them: a route, which only an object literal restates. */
 export function descriptorKeys(types: string): Map<string, boolean> {
   const blocks = [...types.matchAll(/^export interface (\w+) \{([\s\S]*?)\n\}/gm)];
   const names = new Set(blocks.map((block) => block[1]));
@@ -51,8 +49,7 @@ const opensType = (line: string): boolean => /^\s*(?:export\s+)?(?:type|interfac
 const braceBalance = (line: string): number => line.split("{").length - line.split("}").length;
 const at = (rows: readonly string[], index: number): string => rows[index] ?? "";
 
-// A hook-named key counts only leading its line: Codex's own `features: { hooks: true }`
-// is a setting of the tool, not a hooks fact of ours.
+// A hook-named key counts only leading its line: Codex's `features: { hooks: true }` is a tool setting.
 function statesFact(
   name: string,
   value: string,
@@ -65,8 +62,7 @@ function statesFact(
   return isRoute === true && value.startsWith("{");
 }
 
-/** `config: [...]` is the profile's config section list; the descriptor's own `config`
- * is an object literal and stays a fact. */
+/** `config: [...]` is the profile's section list; the descriptor's own `config` is an object literal and stays a fact. */
 const DECLARES_ABSENCE: ReadonlyArray<(name: string, value: string) => boolean> = [
   (name) => name === "hooksUnsupportedReason",
   (name, value) => name === "config" && value.startsWith("["),
@@ -86,8 +82,7 @@ function keyFacts(
     .map(({ name }) => name);
 }
 
-/** Found on the blanked line, so the text a bridge generates declares nothing; the path is
- * read on the raw line, where the literal still holds it. A value may start on the next line. */
+/** Found on the blanked line so generated bridge text declares nothing; the path is read on the raw line. */
 function constantFact(
   index: number,
   lines: readonly string[],

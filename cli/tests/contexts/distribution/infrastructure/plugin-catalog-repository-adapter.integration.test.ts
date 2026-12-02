@@ -95,8 +95,7 @@ describe("PluginCatalogRepositoryAdapter.load (Copilot-native path)", () => {
   });
 });
 
-// A cached marketplace.json holding a non-array `plugins` must surface an actionable,
-// recovery-bearing error, and the hint differs for a cache source and a user-provided one.
+// A cached marketplace.json with a non-array `plugins` must surface a recovery-bearing error; the hint differs for a cache source and a user-provided one.
 describe("PluginCatalogRepositoryAdapter.load - malformed catalog recovery", () => {
   async function writeCatalog(frameworkDir: string, content: string): Promise<void> {
     await mkdir(join(frameworkDir, ".claude-plugin"), { recursive: true });

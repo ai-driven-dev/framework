@@ -318,8 +318,7 @@ export class OrderRecordingActivator implements HostActions {
   }
 }
 
-/** Runs `onRemoveMarketplace` at the exact moment `removeMarketplace` is called, so a test
- * can prove native undo happens before the built tree it depends on is deleted. */
+/** Runs `onRemoveMarketplace` the moment `removeMarketplace` is called, so a test can prove native undo happens before the built tree it depends on is deleted. */
 export class AssertingActivator implements HostActions {
   constructor(private readonly onRemoveMarketplace: () => void | Promise<void>) {}
   isAvailable(): boolean {

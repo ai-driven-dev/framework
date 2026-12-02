@@ -9,10 +9,7 @@ export interface HostActionsSubject {
   dispose(): Promise<void>;
 }
 
-/**
- * What driving a host's own CLI promises: availability never throws, an accepting host takes
- * every call, and a refusing one returns the typed refusal rather than answering quietly.
- */
+/** Availability never throws, an accepting host takes every call, and a refusing one returns the typed refusal rather than answering quietly. */
 export function describeHostActionsContract(
   subjectName: string,
   makeSubject: (scenario: HostActionsScenario) => Promise<HostActionsSubject>

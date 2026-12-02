@@ -10,8 +10,7 @@ export class InMemoryManifestRepository
   extends InMemoryRepository<Manifest>
   implements ManifestRepository, ScopeRecords
 {
-  /** Derived from the root the test drives the use case with, never a fixed literal: a
-   * double naming a fictional file lets a diagnostic go wrong with every test still green. */
+  /** Derived from the root the test drives the use case with, never a fixed literal: a double naming a fictional file lets a diagnostic go wrong with every test green. */
   readonly path: string;
   /** The records as last saved. A test seeds them here and reads them back here. */
   records: ToolRecords;

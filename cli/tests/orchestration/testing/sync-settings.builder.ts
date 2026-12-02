@@ -68,8 +68,7 @@ export class ActivatorFailingAtUpgrade extends FakeHostActions {
   }
 }
 
-/** A real build always leaves a catalog where `fakeEnsureBuiltMarketplace()` resolves
- * the synthetic native tool, and an unreadable one is a hard failure, so the fixture must leave one too. */
+/** A real build always leaves a catalog where `fakeEnsureBuiltMarketplace()` resolves the synthetic native tool, and an unreadable one is a hard failure. */
 export function seededBuiltCatalog(name = "aidd-framework"): InMemoryFileAdapter {
   return new InMemoryFileAdapter({
     [`/built/${SYNTHETIC_NATIVE_TOOL}/${SYNTHETIC_NATIVE_MARKETPLACE_FILE}`]: JSON.stringify({

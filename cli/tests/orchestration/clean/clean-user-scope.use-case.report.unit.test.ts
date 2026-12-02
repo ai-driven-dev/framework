@@ -64,15 +64,13 @@ describe("clean --scope user: report", () => {
         saying(/the shared framework source.*active projects.*\/project-a/)
       );
       expect(fs.order).not.toContain(`deleteDirectory:${join(USER_CONFIG_DIR, "cache", "built")}`);
-      // No manifest means no `nativeRegistrations` to drive a host's own CLI through -
-      // the activator that would have recorded a real call never sees one.
+      // No manifest means no `nativeRegistrations` to drive a host's CLI through, so the activator never sees a call.
       expect(activator.removedMarketplaces).toEqual([]);
       expect(activator.uninstalledPlugins).toEqual([]);
       const info = logger.infoMessages.find((m) => m.includes("No host registration"));
       expect(info).toBeDefined();
       expect(info).toContain("/project-a");
-      // Both removal commands, in order: `aidd clean --scope user` also satisfies a bare
-      // `.toContain("aidd clean")`, so the per-project half needs its own assertion.
+      // Both removal commands, in order: `aidd clean --scope user` also satisfies a bare `.toContain("aidd clean")`, so the per-project half needs its own assertion.
       expect(info).toContain("`aidd clean`");
       expect(info).toContain("`aidd clean --scope user`");
       expect(info?.indexOf("`aidd clean`")).toBeLessThan(

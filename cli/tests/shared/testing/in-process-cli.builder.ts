@@ -8,23 +8,7 @@ import { describeMessage } from "../../../src/presentation/errors/describe-messa
 import { OutputAdapter } from "../../../src/presentation/terminal/output.adapter.js";
 import { sandboxedEnv } from "./cli-sandbox.builder.js";
 
-/**
- * Drives the real Commander tree and the real container inside the test process, under a
- * substituted environment (HOME, PATH, cwd) and nothing else. It never calls `process.chdir`,
- * which throws on worker threads: the working directory is a spy on `process.cwd`, so a child
- * process the command spawns must be given its `cwd` explicitly.
- *
- * It runs on the main thread only. On a worker thread `os.homedir()` reads the main process's
- * environment, not the substituted HOME, so the product would resolve the runner's real home.
- * Stryker runs Vitest on worker threads, so the tests that use this builder are left out of the
- * mutation run (`vitest.mutation.config.ts`).
- *
- * It restores what it changed and nothing else: a spy or an environment stub the caller made
- * before the call is still in place after it.
- *
- * It is not a copy of `src/cli.ts`, which parses at import: it registers the same commands through
- * the same `registerCommands`, and leaves out the update-check hooks, which stay an end-to-end concern.
- */
+/** Main thread only: on a worker `os.homedir()` reads the main process's environment, not the substituted HOME, so tests using this builder are left out of the mutation run (`vitest.mutation.config.ts`); it never calls `process.chdir`, so a spawned child must be given its `cwd`. */
 export interface InProcessResult {
   readonly exitCode: number;
   readonly stdout: string;
@@ -61,10 +45,7 @@ function assertUnderTemporaryDirectory(path: string): void {
   }
 }
 
-/**
- * Every variable of the runner that is not in the sandbox is removed, so none leaks through.
- * Returns the function that puts back each key it touched, to the value it had at the call.
- */
+/** Returns the function that puts back each key it touched, to the value it had at the call. */
 function substituteEnvironment(sandbox: NodeJS.ProcessEnv): () => void {
   const previous = new Map<string, string | undefined>();
   const assign = (key: string, value: string | undefined): void => {

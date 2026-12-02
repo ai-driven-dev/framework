@@ -1,8 +1,3 @@
-/**
- * The answer rules of the kind gate (`kind-answer-rules.ts`): a section declares nothing nobody
- * calls, and a plugin answer is asked, never read. Each is held to the case it names and then to
- * the real tree, with no violation tolerated.
- */
 import { describe, expect, it } from "vitest";
 import {
   answerViolations,

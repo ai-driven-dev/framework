@@ -1,8 +1,4 @@
-/**
- * The size guards Biome carries, per kind of file: each guard's rule, scope and cap in
- * `biome.json`, and a planted violator that makes each guard bite, one step past its cap.
- * What a rule spares, rather than caps, is guarded by `biome-exemptions.arch.test.ts`.
- */
+/** Each size guard's rule, scope and cap in `biome.json`, with a planted violator one step past its cap. */
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";

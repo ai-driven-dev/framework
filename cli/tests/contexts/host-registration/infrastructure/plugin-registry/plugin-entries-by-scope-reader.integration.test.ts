@@ -43,8 +43,7 @@ describe("Claude Code's own installed_plugins.json", () => {
     const reading = await readerFor(TOOL.claude).read(PROJECT);
 
     expect(reading.refs?.has("aidd-telemetry@aidd-framework")).toBe(false);
-    // A ref absent from a map that exists is `not-registered`, never the `unanswerable` an
-    // unread registry produces.
+    // A ref absent from a map that exists is `not-registered`, never the `unanswerable` an unread registry produces.
     expect(reading.unreadable).toBeUndefined();
   });
 
@@ -94,10 +93,7 @@ describe("Claude Code's own installed_plugins.json", () => {
     expect(reading.unreadable).toBeUndefined();
   });
 
-  /**
-   * Copilot's own `~/.copilot/config.json` opens with two `//` lines, so a registry that
-   * looks like JSON and turns out to be JSONC is a file a reader really does meet.
-   */
+  /** Copilot's own `~/.copilot/config.json` opens with two `//` lines, so a registry that turns out to be JSONC is a real case. */
   it("reads a JSONC registry as unreadable, never as carrying no plugins", async () => {
     await write(PATH, '// managed automatically\n{ "version": 1, "plugins": {} }\n');
 

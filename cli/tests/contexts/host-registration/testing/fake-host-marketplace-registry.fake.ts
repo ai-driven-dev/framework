@@ -1,8 +1,7 @@
 import type { HostMarketplaceRegistryReading } from "../../../../src/contexts/host-registration/domain/reading/marketplace-registry-reading.js";
 import type { HostMarketplaceRegistry } from "../../../../src/contexts/host-registration/ports/host-marketplace-registry.js";
 
-/** Stand-in for a host's own marketplace registry: one fixed reading unless a caller queues
- * several, each `read()` consuming the next and the last repeating forever. */
+/** One fixed reading unless a caller queues several, each `read()` consuming the next and the last repeating forever. */
 export class FakeHostMarketplaceRegistry implements HostMarketplaceRegistry {
   private readonly queue: HostMarketplaceRegistryReading[];
   reads = 0;

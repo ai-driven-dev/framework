@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RepositoryVisibility } from "../../../../src/contexts/distribution/ports/repository-visibility.js";
 
-/** The world every subject serves: a public repository, a private (or missing) one, and one
- * whose lookup fails for a reason other than "not found". */
 export const VISIBLE_REPO = "owner/visible";
 export const HIDDEN_REPO = "owner/hidden";
 export const RATE_LIMITED_REPO = "owner/rate-limited";

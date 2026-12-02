@@ -1,7 +1,4 @@
-/**
- * These tests read source as text and never import the code under test, so they stay fast
- * enough for a pre-commit hook and cannot be broken by runtime wiring.
- */
+/** These tests read source as text and never import the code under test. */
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { join, posix, resolve } from "node:path";
@@ -89,12 +86,7 @@ export function pluginReadmes(): string[] {
   return found.sort();
 }
 
-/**
- * Every way one file names another: `from "./x.js"`, a bare side-effect `import "./x.js"`,
- * and the `import("./x.js")` type expression. A second extractor anywhere in this directory
- * would disagree with this one and hide a real dependency. The `@/` alias resolves to `src/`
- * and is handled although nothing uses it today, so using it takes no file out of sight.
- */
+/** A second extractor in this directory would disagree with this one and hide a real dependency. */
 export const INTERNAL_IMPORT = /(?:from|import)\s*\(?\s*["'](\.[^"']+|@\/[^"']+)["']/g;
 
 export function resolveImportTarget(file: string, specifier: string): string {
@@ -124,17 +116,10 @@ export function importersByFile(): Map<string, Set<string>> {
   return importers;
 }
 
-/**
- * The subset of glob syntax this suite declares: a literal prefix, `/**\/` for any number of
- * directories *including none* - `src/shared/domain/**\/*.ts` must match `src/shared/domain/tool.ts` too,
- * or a scope silently covers only its subdirectories - and `*` within one segment.
- */
+/** The glob subset this suite declares; a directory wildcard matches zero or more directories. */
 export function matchesGlob(glob: string, path: string): boolean {
   return scopeGlob(glob, path);
 }
-
-// The context graph. The edge table is `allowed-edges.ts`; `biome-boundaries.arch.test.ts` holds
-// biome's per-context `noRestrictedImports` overrides to it.
 
 export function contextNames(): string[] {
   return readdirSync(join(SRC, "contexts"), { withFileTypes: true })
@@ -153,49 +138,38 @@ export function contextOf(file: string): string {
   return "outside";
 }
 
-/** A layer a context may not depend on: the arrows run towards shared, never back. The
- * composition wires every context and is imported by the composition root alone; the
- * orchestration chains contexts and is reached from presentation and the composition. */
+/** A layer a context may not depend on: the arrows run towards shared, never back. */
 export const BELOW_NOTHING = new Set(["presentation", "composition", "orchestration"]);
 
 export function isContext(name: string): boolean {
   return !BELOW_NOTHING.has(name) && !["shared", "outside"].includes(name);
 }
 
-/**
- * Every invocation the CLI declares: a top-level verb, and each `noun verb` pair. The pair
- * matters - `aidd plugin marketplace add` passes any check reading only the first word.
- */
+/** A top-level verb and each `noun verb` pair; reading only the first word would pass any subcommand. */
 export function declaredCommands(): Set<string> {
   const declared = new Set<string>();
   for (const file of sourceFiles().filter((f) => f.startsWith("src/presentation/controllers/"))) {
     const source = read(file);
-    // `program.command("noun")` names a parent; every other `.command("verb")` in that file
-    // is one of its subcommands.
+    // `program.command("noun")` names a parent; every other `.command("verb")` in that file is a subcommand.
     const parent = /program\s*\n?\s*\.?command\("([a-z][a-z-]*)"/.exec(source)?.[1];
     for (const match of source.matchAll(/\.command\("([a-z][a-z-]*)/g)) {
       declared.add(present(match[1]));
       if (parent !== undefined && match[1] !== parent) declared.add(`${parent} ${match[1]}`);
     }
   }
-  // An empty set would clear every document at once: nothing can be undeclared when nothing
-  // is declared.
+  // An empty set would clear every document at once: nothing is undeclared when nothing is declared.
   if (declared.size === 0) throw new Error("no command found - the scope of this rule is stale");
   return declared;
 }
 
-/** A placeholder, or a word a path continues right past: `aidd sync rules/naming.md` names a
- * file, and the `/` right after it is the tell no placeholder syntax gives. */
+/** `aidd sync rules/naming.md` names a file: the `/` right after the word is the tell no placeholder syntax gives. */
 function isArgumentLike(word: string, trailing: string): boolean {
   return word.startsWith("<") || word.startsWith("[") || trailing.startsWith("/");
 }
 
 const INSTRUCTED_COMMAND = /\baidd ([a-z][a-z-]*)(?: ([a-z][a-z-]*)([^\s`]*))?/g;
 
-/** The command a mention names that the declared set does not have, when it names one.
- * A bare verb needs only itself declared - `aidd setup --ai` reads as one, a flag being no word
- * this pattern captures. A pair needs the pair, unless its first word is a declared verb followed
- * by an argument: `aidd marketplace add` is a pair, `aidd update --force` is not. */
+/** A bare verb needs only itself declared; a pair needs the pair, unless its first word is a declared verb followed by an argument. */
 function undeclaredMention(
   declared: ReadonlySet<string>,
   first: string,
@@ -208,8 +182,6 @@ function undeclaredMention(
   return verbWithArgument ? undefined : `${first} ${second}`;
 }
 
-/** `aidd <verb>` or `aidd <noun> <verb>` as it appears inside text, resolved against a
- * pair-aware declared set. */
 export function unresolvedCommandMentions(text: string, declared: ReadonlySet<string>): string[] {
   return [...text.matchAll(INSTRUCTED_COMMAND)].flatMap((match) => {
     const [, first, second, trailing] = match;

@@ -17,8 +17,7 @@ const baseData = (overrides: Partial<MarketplaceData> = {}): MarketplaceData => 
   ...overrides,
 });
 
-// What the registry promises whatever holds it is in `ports/marketplace-registry.contract`;
-// what stays here is what only a real file can show.
+// What stays here is what only a real file can show.
 describe("storing the marketplace registry in files", () => {
   let projectRoot: string;
   let configDir: string;
@@ -37,8 +36,7 @@ describe("storing the marketplace registry in files", () => {
     await rm(configDir, { recursive: true, force: true });
   });
 
-  // A registry file that exists but holds no list is not an empty registry: `save()` reads
-  // that same list, appends and writes the file back, so one silent empty read loses all.
+  // A registry file that exists but holds no list is not an empty registry: one silent empty read would lose all on the next `save()`.
   it("refuses a registry file that carries no list, naming the file rather than crashing", async () => {
     await writeFile(userFile, '{"version":1}', "utf-8");
 
@@ -58,9 +56,7 @@ describe("storing the marketplace registry in files", () => {
     );
   });
 
-  // Only an absent file is an empty registry. A registry that exists but cannot be read (here a
-  // directory stands where the file belongs) must not read as empty: `save()` would then
-  // rewrite the file from nothing and drop every marketplace registered.
+  // Only an absent file is an empty registry; an unreadable one (a directory in its place) must not read as empty or `save()` drops every marketplace.
   it("refuses a registry path it cannot read rather than reading it as empty", async () => {
     await mkdir(userFile);
 

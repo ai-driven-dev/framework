@@ -14,8 +14,7 @@ import {
 } from "./telemetry-report-seed.builder.js";
 import { createTelemetrySandbox, type TelemetrySandbox } from "./telemetry-sandbox.builder.js";
 
-/** The report world of `telemetry-report-seed.builder.ts`, seeded through the command layer in process
- * and removed once each test ends: the integration counterpart of the e2e report sandbox. */
+/** The integration counterpart of the e2e report sandbox, seeded through the command layer in process. */
 export interface InProcessReportWorld {
   readonly box: TelemetrySandbox;
   readonly paths: ReportPaths;

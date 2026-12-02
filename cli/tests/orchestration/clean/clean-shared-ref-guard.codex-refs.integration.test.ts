@@ -1,5 +1,4 @@
-/** At a host that enables a plugin machine-wide (no `NativeActivation.scopeArgs` - codex,
- * copilot), a ref is left enabled while another project still references its shared source. */
+/** At a host that enables a plugin machine-wide (no `NativeActivation.scopeArgs`, as codex and copilot), a ref is left enabled while another project still references its shared source. */
 
 import { describe, expect, it } from "vitest";
 import { UserSourceReferencesAdapter } from "../../../src/contexts/machine-claims/infrastructure/user-source-references-adapter.js";
@@ -184,8 +183,7 @@ describe("clean guards a ref another project on this machine still needs", () =>
 
   it("leaves an unclaimed global Codex ref enabled even without a recorded project reference", async () => {
     const fs = new InMemoryFileAdapter({});
-    // No references.json at all: no claim of this project's own to drop, and nothing else
-    // referencing the source to guard on either.
+    // No references.json at all: no claim of this project's own to drop, and nothing else referencing the source to guard on.
     const activator = new FakeHostActions({ available: true });
 
     const useCase = buildUseCase({
@@ -211,8 +209,7 @@ describe("clean guards a ref another project on this machine still needs", () =>
     expect(activator.removedMarketplaces).toEqual([]);
   });
 
-  // "This project's own claim was never recorded" and "no other project references it" are
-  // different facts: only `OTHER_PROJECT` is named here, and its live claim still guards.
+  // "This project's own claim was never recorded" and "no other project references it" are different facts: only `OTHER_PROJECT` is named, and its live claim still guards.
   it("keeps codex's ref enabled when this project's own claim was never recorded but another project's still is", async () => {
     const fs = new InMemoryFileAdapter({});
     fs.setFile(`${USER_CONFIG_DIR}/references.json`, JSON.stringify({ "1.0.0": [OTHER_PROJECT] }));

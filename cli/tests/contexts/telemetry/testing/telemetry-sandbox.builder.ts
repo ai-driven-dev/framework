@@ -3,9 +3,7 @@ import { tmpdir } from "node:os";
 import { join, relative, sep } from "node:path";
 import { initRepository, sandboxGitEnv } from "../../../shared/testing/git-sandbox.builder.js";
 
-/** A throwaway machine: a home, a telemetry directory, a Claude profile and repositories, all
- * under the operating system's temporary directory. `forget` deletes, so every path it can be
- * pointed at is checked to be inside that directory before any test runs it. */
+/** `forget` deletes, so every path it can be pointed at is checked to be inside the temporary directory before any test runs it. */
 export interface TelemetrySandbox {
   readonly root: string;
   readonly home: string;

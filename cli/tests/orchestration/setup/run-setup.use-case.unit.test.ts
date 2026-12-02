@@ -290,8 +290,7 @@ describe("setup without TTY", () => {
       expect(await referencesFs.readFile(referencesPath)).toBe(recordedByAnOlderVersion);
     });
 
-    // `references.json` is a help, not an authority: a corrupted copy must never block `setup`,
-    // which does not depend on it.
+    // `references.json` is a help, not an authority: a corrupted copy must never block `setup`, which does not depend on it.
     it("warns and still completes setup when references.json is corrupted", async () => {
       const logger = new CapturingLogger();
       const referencesFs = new InMemoryFileAdapter();

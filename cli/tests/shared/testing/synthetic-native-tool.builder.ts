@@ -39,13 +39,10 @@ export const SYNTHETIC_NATIVE_PLUGIN_REGISTRY = homeDir(NAME, "plugins", "instal
 /** The project file the native tool registers marketplaces and enables plugins in. */
 export const SYNTHETIC_NATIVE_SETTINGS = settingsFile(NAME);
 
-/** The catalogue and manifest files a plugin of the native tool ships: the open plugin format the
- * shared plugin fixtures are written in. */
 export const SYNTHETIC_NATIVE_MARKETPLACE_FILE = ".claude-plugin/marketplace.json";
 export const SYNTHETIC_NATIVE_MANIFEST_FILE = ".claude-plugin/plugin.json";
 
-/** A native tool whose CLI can update one installed plugin: with no marketplace registry, it learns
- * a marketplace's source only by asking its own CLI. */
+/** With no marketplace registry, it learns a marketplace's source only by asking its own CLI. */
 const UPDATING_ONLY = {
   updateVerb: "update",
   sourceCheckVerb: "update",
@@ -79,12 +76,9 @@ function nativeConfig(toolId: string, updating: boolean) {
 const NATIVE_CONFIG = nativeConfig(NAME, false);
 const UPDATING_CONFIG = nativeConfig(`${NAME}update`, true);
 
-/** An AI tool id no registry lists, that registers marketplaces and enables plugins itself: for a
- * test whose subject is what a native-registering tool answers. */
 export const SYNTHETIC_NATIVE_TOOL = NATIVE_CONFIG.toolId;
 
-/** The native tool again, its own CLI able to update one installed plugin: for a test that tells a
- * tool that can from one that cannot. */
+/** For a test that tells a tool that can update one installed plugin from one that cannot. */
 export const SYNTHETIC_UPDATING_NATIVE_TOOL = UPDATING_CONFIG.toolId;
 
 /** Where the listing and the proof-requiring synthetic tools' builds leave their catalogue. */
@@ -100,8 +94,7 @@ const PROVEN_CONFIG = syntheticSourcedTool("syntheticproven", "list-command-with
 
 /** A native tool whose host lists catalogue sources by command and keeps no shared settings file. */
 export const SYNTHETIC_LISTED_TOOL = LISTED_CONFIG.toolId;
-/** A native tool whose host lists catalogue sources by command, updates a plugin itself, and whose
- * settings file takes a plugin only once the host proved it. */
+/** Its settings file takes a plugin only once the host proved it. */
 export const SYNTHETIC_PROVEN_TOOL = PROVEN_CONFIG.toolId;
 /** The shared settings file the proof-requiring synthetic tool declares its catalogues in. */
 export const SYNTHETIC_PROVEN_SETTINGS = settingsFile(SYNTHETIC_PROVEN_TOOL);
@@ -110,8 +103,6 @@ const ACTIVATED_NAME = "syntheticactivated";
 /** The settings file the activated native tool keeps under a home directory. */
 export const syntheticActivatedSettingsFile = homeDir(ACTIVATED_NAME, "settings.json");
 
-/** The profile of a native tool whose own CLI activates plugins at user scope and nothing else:
- * for a catalog of a test that reads its activation. */
 export const ACTIVATED_SYNTHETIC_CONFIG = syntheticNativeTool(ACTIVATED_NAME, {
   enableVerb: "install",
   disableVerb: "uninstall",
@@ -170,9 +161,7 @@ const USER_CONFIG = defineAiTool({
   linkSyntax: [],
 });
 
-/** An AI tool id no registry lists, that installs its plugins per user, merges hooks into a project file, has no native
- * activation and shows itself in a project by an aidd-named file under `.syntheticuser/commands/`: for a test whose
- * subject is a user-scope tool. */
+/** Installs per user, merges hooks into a project file, has no native activation and shows itself by an aidd-named file under `.syntheticuser/commands/`. */
 export const SYNTHETIC_USER_TOOL = USER_CONFIG.toolId;
 
 /** The native and user-scope synthetic tools, the plain synthetic tools and the synthetic IDE tool. */
@@ -217,6 +206,4 @@ const MCP_CONFIG = defineAiTool({
   linkSyntax: [],
 });
 
-/** An AI tool id no registry lists, that merges plugin MCP servers into a project file of its own: for
- * a test whose subject is what removing a plugin does to that file. */
 export const SYNTHETIC_MCP_TOOL = MCP_CONFIG.toolId;

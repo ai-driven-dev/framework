@@ -91,8 +91,7 @@ describe("native activation: reclaim", () => {
 
       expect(activator.removedMarketplaces).toEqual([CATALOG_NAME]);
       expect(activator.removedMarketplaces).not.toContain(MARKETPLACE);
-      // The reclaim's second `addMarketplace` succeeded once `removedMarketplaces` was
-      // non-empty (the fake's own `conflictOnAdd` bypass), so activation still finished.
+      // The reclaim's second `addMarketplace` succeeded once `removedMarketplaces` was non-empty (the fake's `conflictOnAdd` bypass), so activation still finished.
       expect(activator.addedMarketplaces).not.toEqual([]);
     });
   });

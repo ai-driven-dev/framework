@@ -318,8 +318,7 @@ describe("building a native tree on disk", () => {
   });
 });
 
-/** Each layout step reports what it wrote, and the use case is the only place those counts are
- * added up; a stub layout states them so the arithmetic is readable. */
+/** The use case is the only place the layout steps' counts are added up; a stub layout states them so the arithmetic is readable. */
 const LAYOUT = {
   contract: buildContractOf(registeredTools(), TOOL.copilot, "marketplace"),
   mode: "marketplace",

@@ -107,10 +107,7 @@ function countingReader(fs: Deps["fs"]): {
 }
 
 describe("RestoreAll - the --force flag", () => {
-  /**
-   * `--force` has to reach the use case: folded into `interactive`, a non-TTY run decided
-   * with `force: false` and reported "all files are unmodified" over a modified file.
-   */
+  /** `--force` has to reach the use case: folded into `interactive`, a non-TTY run reported "all files are unmodified" over a modified file. */
   async function setupWithModifiedTrackedFile(): Promise<{
     deps: Deps;
     reader: PluginDistributionReaderAdapter;
@@ -277,8 +274,7 @@ describe("RestoreAll - plugin materialization", () => {
   });
 
   it("interactive restore with an explicit file selection also skips unselected plugin files (translate-mode)", async () => {
-    // The interactive picker never offers plugin drift, so once the user picks any specific
-    // regular file ctx.fileFilter is active and no plugin path can match it.
+    // The interactive picker never offers plugin drift, so once a regular file is picked, no plugin path can match `ctx.fileFilter`.
     const deps = await buildInstallationDeps({ tools: registeredTools() });
     await initAndInstall(deps, PROJECT_ROOT, TOOL.claude);
     await installTool(deps, PROJECT_ROOT, TOOL.vscode);
@@ -288,13 +284,11 @@ describe("RestoreAll - plugin materialization", () => {
 
     const pluginFile = join(PROJECT_ROOT, ".claude/plugins/sample-plugin/commands/greet.md");
     await deps.fs.writeFile(pluginFile, "CORRUPTED CONTENT");
-    // keybindings.json is a plain tracked file (unlike settings.json, which is merge-type
-    // and reports composite "path > key" drift entries, not a plain selectable path).
+    // keybindings.json is a plain tracked file, unlike merge-type settings.json whose drift entries are composite "path > key".
     const vscodeKeybindingsPath = join(PROJECT_ROOT, ".vscode/keybindings.json");
     await deps.fs.writeFile(vscodeKeybindingsPath, "CORRUPTED KEYBINDINGS");
 
-    // Any explicit selection turns fileFilter on, and once on it excludes every plugin path.
-    // Whether keybindings.json is itself repaired is not asserted.
+    // Any explicit selection turns fileFilter on and excludes every plugin path; whether keybindings.json is repaired is not asserted.
     const prompter = new ScriptedPrompter([
       ScriptedPrompter.answer.checkbox([".vscode/keybindings.json"]),
     ]);

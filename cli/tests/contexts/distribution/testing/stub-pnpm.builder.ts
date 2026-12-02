@@ -8,8 +8,7 @@ export interface StubPnpm {
   dispose(): Promise<void>;
 }
 
-/** Answers `add --prefix P -- SPEC`
- * for the one package it serves and nothing else: any other argv shape or package fails. */
+/** Answers `add --prefix P -- SPEC` for the one package it serves; any other argv shape or package fails. */
 function pnpmScript(served: string): string {
   return `#!/bin/sh
 [ "$1" = add ] && [ "$2" = --prefix ] && [ "$4" = -- ] && [ "$#" = 5 ] || { echo "unexpected argv: $*" >&2; exit 2; }

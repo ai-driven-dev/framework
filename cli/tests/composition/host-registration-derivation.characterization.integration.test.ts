@@ -12,11 +12,7 @@ import { listContractOf } from "../contexts/host-registration/testing/list-comma
 import { catalogOf, registeredConfig } from "../shared/testing/catalog-of.builder.js";
 import { TOOL } from "../shared/testing/registered-tools.builder.js";
 
-/**
- * What the host-registration derivation produces today, per native tool: the map keys, the
- * file each registry is read from, the kind of reader behind it and the kind of source a list
- * answers. Written before the derivation moves, so a path or a kind that drifts goes red here.
- */
+/** Written before the derivation moves, so a path or a kind that drifts goes red here. */
 const PROJECT = "/repo/mine";
 
 let home: string;

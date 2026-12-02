@@ -14,11 +14,7 @@ function stepOf(recording: HostRecording | undefined, id: string): RecordedStep 
 
 const outputOf = (step: RecordedStep): string => `${step.stdout}${step.stderr}`;
 
-/**
- * The host behaviours the adapters and the withdrawal rely on, each one measured against the real
- * binary. Run over the recorded outputs, and over a live host where one is installed, so a host
- * that changes breaks the same case in both.
- */
+/** Run over recorded outputs and over a live host where installed, so a host that changes breaks the same case in both. */
 export function describeHostBehaviorContract(
   subjectName: string,
   recordingOf: RecordingSource,
@@ -102,8 +98,7 @@ export function describeHostBehaviorContract(
   });
 }
 
-/** Whether two recordings of one host agree on every step's exit status: the drift a host
- * version bump must not hide. */
+/** The drift a host version bump must not hide. */
 export function statusesOf(recording: HostRecording): [string, number | null][] {
   return recording.steps.map((step) => [step.id, step.status]);
 }

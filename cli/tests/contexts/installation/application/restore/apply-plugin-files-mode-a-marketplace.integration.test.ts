@@ -17,8 +17,7 @@ const PLUGIN_FIXTURE = join(process.cwd(), "tests/fixtures/plugins/claude-format
 const PROJECT_ROOT = "/test-project";
 const HOME = "/home/u";
 
-// A plugin whose catalog entry resolves to a github-hosted source (git-subdir), the shape
-// PluginInstallFromMarketplaceUseCase produces for any plugin catalogued in a github marketplace.
+// A plugin whose catalog entry resolves to a github-hosted source (git-subdir).
 const GIT_SUBDIR_SOURCE = {
   kind: "git-subdir" as const,
   url: "https://github.com/ai-driven-dev/framework.git",
@@ -47,8 +46,7 @@ function makeRestoreUseCase(deps: Deps, registry: FakeMarketplaceRegistry): Rest
   });
 }
 
-/** Installs a github-sourced marketplace plugin on claude, so its manifest entry carries
- * both `marketplace` and a non-local `source.kind`. */
+/** Installs a github-sourced marketplace plugin on claude, so its manifest entry carries `marketplace` and a non-local `source.kind`. */
 async function installGithubPlugin(deps: Deps, registry: FakeMarketplaceRegistry): Promise<void> {
   await seedFromDirectory(deps.fs, PLUGIN_FIXTURE, { useAbsolutePaths: true });
   deps.pluginFetcher.register(GIT_SUBDIR_SOURCE, PLUGIN_FIXTURE);
@@ -87,8 +85,7 @@ describe("RestoreAllPlugins - Mode A marketplace tools (claude/codex/copilot)", 
       .find((p) => p.plugin.name === "sample-plugin");
     if (plugin === undefined) throw new Error("plugin not found");
 
-    // Files materialized and recorded on the manifest entry, though Mode A's own contract
-    // is register-only.
+    // Files materialized and recorded on the manifest entry, though Mode A is register-only.
     const strayFiles = new Map([
       [".claude/plugins/sample-plugin/commands/greet.md", "stray-hash-1"],
       [".claude/plugins/sample-plugin/agents/reviewer.md", "stray-hash-2"],
@@ -131,8 +128,7 @@ describe("RestoreAllPlugins - Mode A marketplace tools (claude/codex/copilot)", 
     const untrackedPath = ".claude/plugins/sample-plugin/notes.md";
     manifest.updatePlugin(TOOL.claude, plugin.withFiles(new Map([[trackedPath, "stray-hash"]])));
     await deps.fs.writeFile(join(PROJECT_ROOT, trackedPath), "stray content");
-    // Not in the manifest entry - a file placed alongside the plugin's tracked ones, which
-    // the cleanup must never delete, since it only iterates the manifest's own keys.
+    // A file placed alongside the tracked ones, which the cleanup must never delete since it only iterates the manifest's keys.
     await deps.fs.writeFile(join(PROJECT_ROOT, untrackedPath), "keep me");
 
     await makeRestoreUseCase(deps, registry).execute({
@@ -164,8 +160,7 @@ describe("RestoreAllPlugins - Mode A marketplace tools (claude/codex/copilot)", 
       fileFilter: null,
     });
 
-    // Mode A's whole contract: register the reference, materialize nothing. Restore must
-    // not write plugin files that install never wrote, nor record them in the manifest.
+    // Mode A registers the reference and materializes nothing: restore must not write plugin files install never wrote, nor record them.
     expect(result.totalFiles).toBe(0);
     expect(deps.fs.listAll().some((p) => p.includes(".claude/plugins/"))).toBe(false);
 

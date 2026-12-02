@@ -19,8 +19,7 @@ describe("registering the framework marketplace", () => {
     expect(result.registered).toBe(true);
     const list = await registry.list(PROJECT_ROOT);
     expect(list[0]?.name).toBe(FRAMEWORK_MARKETPLACE_NAME);
-    // Machine scope: the framework entry is shared by every project on this machine,
-    // never tied to the one that happened to run `setup` first.
+    // Machine scope: the framework entry is shared by every project, never tied to the one that ran `setup` first.
     expect(list[0]?.scope).toBe("user");
     expect(list[0]?.source.kind).toBe("github");
     if (list[0]?.source.kind === "github") {
@@ -64,8 +63,7 @@ describe("registering the framework marketplace", () => {
     ]);
   });
 
-  // `list()` puts a project entry first and filters a user one of the same name out, so writing
-  // the migrated entry beside a stale project one would leave `list()` answering the old one.
+  // `list()` puts a project entry first and filters a user one of the same name out, so a stale project entry would shadow the migrated one.
   it("migrates a pre-existing project-scope entry to the shared user-scope one, leaving a single entry", async () => {
     const registry = new InMemoryMarketplaceRegistry();
     await registry.save(

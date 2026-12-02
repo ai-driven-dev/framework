@@ -6,13 +6,9 @@ import type { BuiltToolConfig } from "../../../../shared/testing/catalog-of.buil
 import { REPOSITORY_ROOT } from "../../../../shared/testing/repository-root.builder.js";
 import { describeProfileFileConformance } from "../../testing/profile-file-conformance.contract.js";
 
-/**
- * Adding a tool that runs hooks costs one `hooks:` descriptor in the profile, and one
- * payload the tool was seen sending. This reads the disk; the checks themselves are pure.
- */
+/** This reads the disk; the checks themselves are pure. */
 
-// Resolved beside this file: a profile loaded from another copy of the package registers into
-// that copy's registry, which this test does not read.
+// Resolved beside this file: a profile loaded from another copy of the package registers into that copy's registry, which this test does not read.
 const PROFILES = join(
   import.meta.dirname,
   "..",

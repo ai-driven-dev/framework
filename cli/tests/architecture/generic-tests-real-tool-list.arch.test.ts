@@ -1,12 +1,4 @@
-/**
- * A test of generic logic names a synthetic tool, not the registered list: only the composition,
- * the conformance suite and the golden know the real tools. The generic folders below reach the
- * real list, by `registered-tools.builder`, by the registered accessors of `catalog-of.builder`,
- * by `catalogOf()` with no profiles or by `REGISTERED_PROFILES`, only from the files the
- * `real-tool-list:*` debts in `kinds-debt.json` hold, each under the change that closes it: a test
- * of a real tool's behaviour moves beside its profile or runs on a synthetic profile carrying the
- * section it needs. A file that stops reaching it leaves the debt, and a new one is a violation.
- */
+/** A test of generic logic names a synthetic tool, not the registered list; only files held by `real-tool-list:*` debts in `kinds-debt.json` may reach it. */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";

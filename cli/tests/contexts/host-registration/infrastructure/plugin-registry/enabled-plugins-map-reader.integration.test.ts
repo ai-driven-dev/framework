@@ -4,10 +4,7 @@ import { PROJECT, registryHome } from "../../testing/registry-home.builder.js";
 
 const { write, readerFor } = registryHome();
 
-/**
- * Every shape below was driven live against `GitHub Copilot CLI 1.0.82`; the fixtures carry
- * that file's shape, never its contents.
- */
+/** Fixtures carry the shape the real host file has, never its contents. */
 describe("Copilot's own settings.json", () => {
   const PATH = ".copilot/settings.json";
 
@@ -25,8 +22,7 @@ describe("Copilot's own settings.json", () => {
     ).toEqual({ enabled: true });
   });
 
-  // Measured: `copilot plugin uninstall` writes `false` and keeps the key, so
-  // registered-but-off is an ordinary state on this host.
+  // `copilot plugin uninstall` writes `false` and keeps the key, so registered-but-off is an ordinary state.
   it("reads an uninstalled plugin as registered and disabled, not as absent", async () => {
     await write(
       PATH,
@@ -38,8 +34,7 @@ describe("Copilot's own settings.json", () => {
     ).toEqual({ enabled: false });
   });
 
-  // A settings file exists from the first `copilot` run and gains `enabledPlugins` only on
-  // the first install, so its absence is "carries none" - a real answer, not a failed read.
+  // A settings file gains `enabledPlugins` only on the first install, so its absence is "carries none", not a failed read.
   it("reads a settings file with no enabledPlugins as carrying none", async () => {
     await write(PATH, JSON.stringify({ extraKnownMarketplaces: {} }));
 

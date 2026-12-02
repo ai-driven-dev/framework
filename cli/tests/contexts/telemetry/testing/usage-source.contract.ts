@@ -33,9 +33,7 @@ async function countedLines(
   return { counted, read, position: read.position };
 }
 
-/** What a usage source promises about listing and reading transcripts, stated once and run
- * against every implementation. A tool that re-reads earlier lines to rebuild its context hands
- * them on as not counted, so only the counted lines are compared. */
+/** A tool that re-reads earlier lines to rebuild its context hands them on as not counted, so only the counted lines are compared. */
 export function describeUsageSourceContract(
   subjectName: string,
   makeSubject: () => Promise<UsageSourceSubject>

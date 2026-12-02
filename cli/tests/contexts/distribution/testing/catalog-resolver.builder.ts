@@ -8,11 +8,7 @@ export function fetchedPathOf(repo: string): string {
   return `/fetched/${repo}`;
 }
 
-/**
- * A resolver over catalogs keyed by the path their marketplace resolves to: a local source's own
- * path, or `fetchedPathOf(repo)` for a repository. A catalog of `null` is a marketplace with none,
- * an `Error` is a fetch that fails.
- */
+/** A catalog of `null` is a marketplace with none, an `Error` is a fetch that fails. */
 export function resolvingCatalogs(
   catalogs: Readonly<Record<string, PluginCatalog | Error | null>>
 ): ResolveMarketplace {

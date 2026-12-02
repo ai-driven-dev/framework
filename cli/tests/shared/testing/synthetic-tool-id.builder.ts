@@ -94,9 +94,7 @@ export const SYNTHETIC_IDE_CONFIG = defineIdeTool({
 /** An IDE tool id no registry lists, for a test that tells the two categories apart. */
 export const SYNTHETIC_IDE_TOOL = SYNTHETIC_IDE_CONFIG.toolId;
 
-/** The synthetic IDE tool and both AI tools, the first running the agents on anthropic and the
- * second on openai: for a test that reads both categories or the providers the tools run. Any
- * `extra` profile is listed after them. */
+/** The first runs the agents on anthropic and the second on openai; any `extra` profile is listed after them. */
 export function syntheticMixedCatalog(extra: readonly BuiltToolConfig[] = []): RegisteredCatalog {
   return catalogOf([...syntheticMixedConfigs(), ...extra]);
 }
@@ -115,8 +113,7 @@ export function syntheticCatalog(): RegisteredCatalog {
   return catalogOf(CONFIGS);
 }
 
-/** The tool ids a setup flow is built over, read from the given synthetic catalog, the mixed one by
- * default: a flow test names no registered tool. */
+/** A flow test names no registered tool. */
 export function syntheticFlowTools(tools: RegisteredCatalog = syntheticMixedCatalog()) {
   return {
     registeredToolIds: tools.idsInCanonicalOrder(),
@@ -176,8 +173,6 @@ export function registryHost(id: string): Partial<NativeActivationSpec> {
   };
 }
 
-/** What a synthetic native tool takes beyond its host verbs: layout fields, the settings it
- * declares marketplaces in, models and its catalogue file. */
 interface NativeToolParts {
   readonly layout?: Partial<NativeLayoutParams>;
   readonly marketplace?: MarketplaceSettings;
@@ -233,9 +228,7 @@ export function syntheticNativeTool(
   return withNativeRegistration(profile, { activation, marketplace: parts.marketplace });
 }
 
-/** How the synthetic host answers which marketplaces it knows: from a registry file it keeps
- * and a settings file the project carries, from a list its own command prints, or from that
- * list plus a shared settings file that only declares plugins the host proved. */
+/** From a registry file and a settings file, from a list its own command prints, or from that list plus a shared settings file that only declares plugins the host proved. */
 export type SyntheticNativeSources = "registry" | "list-command" | "list-command-with-settings";
 
 /** The shared settings file a synthetic tool declares its catalogues in. */
@@ -289,8 +282,6 @@ export function syntheticNativeCatalogOf(
   return catalogOf(tools.map(([id, sources]) => syntheticSourcedTool(id, sources)));
 }
 
-/** A catalog listing one synthetic AI tool under the given id, driven through its own host CLI
- * the way a native tool is: for a test of the native activation flow that names no real tool. */
 export function syntheticNativeCatalog(
   id: string,
   sources: SyntheticNativeSources = "registry"

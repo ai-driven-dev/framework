@@ -1,7 +1,3 @@
-/**
- * The import rules of the file-kind gate. `kind-imports.ts` holds the rules; this file holds the
- * tree to them and each rule to the case it names. No violation is tolerated.
- */
 import { readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import { describe, expect, it } from "vitest";

@@ -169,8 +169,7 @@ describe("clean --scope user: whitelist purge", () => {
         join(USER_CONFIG_DIR, "cache", "built", "1.0.0", "aidd-framework", "claude", "x"),
         "1"
       );
-      // Written by any online command into the same `cache/` directory `cache/built/` sits
-      // in - the occupant that used to survive a machine-scope clean and keep the shell alive.
+      // Written by any online command into the `cache/` directory `cache/built/` sits in: the occupant that used to survive a machine-scope clean and keep the shell alive.
       fs.setFile(join(USER_CONFIG_DIR, "cache", "update-check.json"), '{"latest":"9.9.9"}');
       // And where an older CLI wrote the same cache, before it moved under `cache/`.
       fs.setFile(join(USER_CONFIG_DIR, "update-check.json"), '{"latest":"8.0.0"}');
@@ -197,8 +196,7 @@ describe("clean --scope user: whitelist purge", () => {
     it("never deletes userConfigDir() itself, even when references.json resolves back to it through a symlink", async () => {
       const fs = new RecordingFileAdapter();
       fs.setFile(join(USER_CONFIG_DIR, "marker"), "1");
-      // A corrupted or attacker-controlled state: the references file has become a
-      // symlink pointing straight back at userConfigDir() itself.
+      // A corrupted or attacker-controlled state: the references file is a symlink pointing straight back at userConfigDir().
       fs.setSymlink(join(USER_CONFIG_DIR, "references.json"), USER_CONFIG_DIR);
       const logger = new CapturingLogger();
       const useCase = userScopeCleaner({
@@ -213,25 +211,21 @@ describe("clean --scope user: whitelist purge", () => {
         force: true,
       });
 
-      // references.json's own candidate resolves straight back to userConfigDir() itself,
-      // which containment refuses regardless of equality.
+      // references.json's candidate resolves back to userConfigDir() itself, which containment refuses regardless of equality.
       expect(fs.order).not.toContain(`deleteFile:${join(USER_CONFIG_DIR, "references.json")}`);
       expect(fs.order).not.toContain(`deleteFile:${USER_CONFIG_DIR}`);
       expect(fs.order.some((entry) => entry.endsWith(USER_CONFIG_DIR))).toBe(false);
-      // userConfigDir() itself must still exist - the marker file placed directly under it
-      // proves the directory was never recursively removed.
+      // userConfigDir() must still exist: the marker file directly under it proves the directory was never recursively removed.
       expect(await fs.fileExists(join(USER_CONFIG_DIR, "marker"))).toBe(true);
     });
 
     it("leaves a cursor plugin file in place when it resolves outside the user plugins boundary through a symlink", async () => {
       const fs = new RecordingFileAdapter([], [resolveHomeTemplate(hostUserPluginsDir, HOME)]);
       const boundary = resolveHomeTemplate(hostUserPluginsDir, HOME);
-      // A sibling sharing `boundary`'s name as a string prefix, not a path under it: a raw
-      // `startsWith` would call it contained, where `relative()` sees the leading `..`.
+      // A sibling sharing `boundary`'s name as a string prefix, not a path under it: a raw `startsWith` would call it contained, `relative()` sees the leading `..`.
       const escapeTarget = `${boundary}-evil`;
       fs.setFile(join(escapeTarget, "evil.md"), "danger");
-      // The manifest's own entry names a plugin directory that, since install, became a
-      // symlink escaping the declared user-scope boundary.
+      // The manifest's entry names a plugin directory that, since install, became a symlink escaping the declared user-scope boundary.
       fs.setSymlink(join(boundary, "rogue-plugin"), escapeTarget);
       const manifest = Manifest.create();
       manifest.addTool(HOST.cursor, "1.0.0", []);

@@ -1,5 +1,4 @@
-/** A hook a native tool delivers is not a skip but a component with a precondition: Codex
- * gates every hook behind a per-hook trust grant it can decline in silence. */
+/** A delivered hook is a component with a precondition, not a skip: Codex gates every hook behind a per-hook trust grant it can decline in silence. */
 
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";

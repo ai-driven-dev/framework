@@ -15,8 +15,7 @@ import type { AiToolId, ToolId } from "../../../src/shared/domain/tool.js";
 /** A profile only the factory could have produced, before the composition registers it. */
 export type BuiltToolConfig = (AiTool | IdeToolConfig) & ProfileBrand;
 
-/** A profile as the composition registers it: an AI content profile built by a test carries no
- * native section, so it is assembled with an empty one. */
+/** An AI content profile built by a test carries no native section, so it is assembled with an empty one. */
 export function registeredFrom(profile: BuiltToolConfig | RegisteredProfile): RegisteredProfile {
   return isRegistered(profile) ? profile : withNativeRegistration(profile, {});
 }
@@ -26,8 +25,7 @@ function isRegistered(profile: BuiltToolConfig | RegisteredProfile): profile is 
   return profile.kind !== "ai" || "nativeActivation" in profile;
 }
 
-/** A catalog over the given profiles, in the given order, the registered ones when none is given.
- * Built inside the `it` that reads it: a catalog is a value, never shared state. */
+/** Built inside the `it` that reads it: a catalog is a value, never shared state. */
 export function catalogOf(
   profiles: readonly (BuiltToolConfig | RegisteredProfile)[] = REGISTERED_PROFILES
 ): RegisteredCatalog {
@@ -49,8 +47,6 @@ export function registeredCatalog(): RegisteredCatalog {
   return catalogOf();
 }
 
-/** The registered profile as the composition holds it, for a test of what a profile declares
- * beyond what the contract answers. */
 export function registeredConfig(id: ToolId): RegisteredProfile {
   const found = REGISTERED_PROFILES.find((profile) => profile.toolId === id);
   if (found === undefined) throw new UnregisteredToolError(id);

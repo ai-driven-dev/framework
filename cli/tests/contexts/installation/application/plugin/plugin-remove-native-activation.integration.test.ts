@@ -1,5 +1,4 @@
-// `claude`, `codex` and `copilot` only load a plugin once their own CLI has registered it, so
-// removal must drive `uninstallPlugin` with the same `<plugin>@<marketplace>` ref install used.
+// `claude`, `codex` and `copilot` load a plugin only once their own CLI registered it, so removal must drive `uninstallPlugin` with the same `<plugin>@<marketplace>` ref.
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";

@@ -1,7 +1,4 @@
-/**
- * hooks.json is not tracked in Plugin.files: hooksDestination:"project" merges its entries
- * into the project's own .cursor/hooks.json, which baseDir-relative deletion cannot find.
- */
+/** hooks.json is not tracked in Plugin.files: `hooksDestination: "project"` merges its entries into the project's own .cursor/hooks.json, which baseDir-relative deletion cannot find. */
 
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -138,8 +135,7 @@ describe("plugin remove unmerges Cursor project hooks (Phase 7, Task 3)", () => 
   });
 
   it("installing the same plugin twice leaves one copy in .cursor/hooks.json", async () => {
-    // Mirrors `aidd plugin install --replace`: the manifest entry is dropped before re-adding,
-    // but the .cursor/hooks.json this plugin already merged into is untouched by that drop.
+    // Mirrors `aidd plugin install --replace`: the manifest entry is dropped before re-adding, but the .cursor/hooks.json it merged into is untouched.
     const fs = new InMemoryFileAdapter({}, [PROJECT_ROOT]);
     const manifest = Manifest.create();
     manifest.addTool(TOOL.cursor, "test", []);

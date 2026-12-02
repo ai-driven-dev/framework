@@ -276,8 +276,7 @@ describe("refreshing marketplaces end to end", () => {
         plugins: [{ name: "aidd-dev", source: "./plugins/aidd-dev" }],
       });
       await fs.writeFile(join(cacheDir, ".claude-plugin/marketplace.json"), freshCatalogJson);
-      // `resolve()`, unlike `join()`, fills in the current drive letter on Windows for a
-      // rootless absolute path, so seeding through it is what makes the written key match.
+      // `resolve()`, unlike `join()`, fills in the current drive letter on Windows for a rootless absolute path, so seeding through it makes the written key match.
       await fs.writeFile(join(resolve(cacheDir, "plugins/aidd-dev"), "plugin.json"), "{}");
 
       const resolveMarketplace = new ResolveMarketplace(

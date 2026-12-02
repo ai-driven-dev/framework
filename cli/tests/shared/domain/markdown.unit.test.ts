@@ -111,8 +111,7 @@ describe("parseFrontmatter() - block scalars", () => {
     const { frontmatter } = parseFrontmatter(content);
     expect(frontmatter.tools).toBe("[invalid json}");
   });
-  // A Windows checkout hands the parser the same document with CRLF, and the transform is
-  // pure string work, so this fails on any platform when the fix is reverted.
+  // A Windows checkout hands the parser the same document with CRLF; the transform is pure string work, so this fails on any platform when the fix is reverted.
   it("parses the same document whichever way its lines end", () => {
     const lf = "---\nname: hi\nallowed_tools:\n  - Read\n  - Bash\n---\nbody\n";
     const crlf = lf.replace(/\n/g, "\r\n");
@@ -130,10 +129,6 @@ describe("parseFrontmatter() - block scalars", () => {
   });
 });
 
-/**
- * Frontmatter is where every tool profile meets the content it rewrites, so a change here is
- * a change everywhere: the quoting decisions, the delimiter checks, an empty document.
- */
 describe("frontmatter, at the edges", () => {
   it("keeps a glob quoted so YAML cannot read it as a pattern", () => {
     const out = serializeFrontmatter({ globs: ["*.ts", "a?b", "{x,y}"] }, "body");

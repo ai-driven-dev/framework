@@ -4,11 +4,7 @@ import { exchangeOf, SERVER_RECORDING } from "./server-recording.builder.js";
 
 const TOKEN = "replayed-token";
 
-/** A host binary that serves what the real host's plugin server was recorded answering: the
- * banner it printed and, for each call, the body it replied with, with the installed plugin's id
- * and source taken from the call. Stateful, so a list shows what was installed. Each server it
- * starts appends its pid to `pids`, and with `refusing` answers every plugin call with the
- * recorded refusal of a bad path. */
+/** Stateful, so a list shows what was installed; each server it starts appends its pid to `pids`, and with `refusing` answers every plugin call with the recorded refusal. */
 export async function writeReplayHost(
   dir: string,
   options: { refusing: boolean }

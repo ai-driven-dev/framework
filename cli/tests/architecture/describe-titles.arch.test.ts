@@ -1,7 +1,4 @@
-/**
- * A `describe` names a situation ("when the manifest is missing"), not a bare identifier. No title
- * of the suite is one identifier; the fixtures under `tests/fixtures/` are data, not the suite.
- */
+/** A `describe` names a situation, not a bare identifier. */
 import { describe, expect, it } from "vitest";
 import { read, tsFilesUnder } from "./source-graph.js";
 

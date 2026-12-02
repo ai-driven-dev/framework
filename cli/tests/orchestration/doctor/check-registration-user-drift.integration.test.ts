@@ -18,16 +18,14 @@ import {
 } from "../../shared/testing/synthetic-native-tool.builder.js";
 import { buildCheckRegistration } from "../testing/build-check-registration.builder.js";
 
-// resolve(): compared in `marketplaceSourceDrift` against an already-resolved source, so a
-// drive-less literal makes win32 misclassify this project's own pre-migration cache as foreign.
+// resolve(): compared against an already-resolved source in `marketplaceSourceDrift`, so a drive-less literal makes win32 misclassify this project's pre-migration cache as foreign.
 const PROJECT_ROOT = resolve("/project");
 const NAME = "probe-mkt";
 const CATALOG_RELATIVE = ".claude-plugin/marketplace.json";
 const REGISTRY_LOCATION = resolveHomeTemplate(SYNTHETIC_NATIVE_MARKETPLACE_REGISTRY, "/home");
 
 describe("CheckRegistration - user-scope marketplace source drift", () => {
-  // resolve(): compared against an already-resolved requested/registered source, so a
-  // drive-less literal misses the base compare and every drift below returns undefined.
+  // resolve(): compared against an already-resolved requested/registered source, so a drive-less literal misses the base compare and every drift returns undefined.
   const USER_CACHE_ROOT = resolve("/user-cache");
   const CURRENT_VERSION = "2.0.0";
 
@@ -128,8 +126,7 @@ describe("CheckRegistration - user-scope marketplace source drift", () => {
     expect(issues).toHaveLength(1);
     expect(issues[0]?.severity).toBe("warning");
     expect(issues[0]?.message).toContain(foreignProjectCache);
-    // Never the wording pinned for *this* project's own cache above - a project
-    // reading its own pre-migration path back would be told the wrong story.
+    // Never the wording pinned above for this project's cache: a project reading its pre-migration path back would be told the wrong story.
     expect(issues[0]?.message).not.toContain("this project's own pre-migration cache");
     expect(issues[0]?.message).toContain("another project's pre-migration cache");
     expect(issues[0]?.fix).toEqual({ code: "sync-migrate-source" });

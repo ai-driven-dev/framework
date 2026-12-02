@@ -33,9 +33,7 @@ import { InMemorySessions } from "../../testing/in-memory-sessions.fake.js";
 import { InMemorySnapshots } from "../../testing/in-memory-snapshots.fake.js";
 import { ledgerOver } from "../../testing/ledger-adapters.builder.js";
 
-/* The figures of a report, every field of its envelope but `run`, depend on what is stored,
- * declared and asked, and on nothing else: not on how the calls reached the ledger, not on what
- * the read before it found, not on the zone of the machine's clock. */
+/* The figures of a report depend on what is stored, declared and asked, and on nothing else: not on how the calls reached the ledger, nor the zone of the clock. */
 
 let root: string;
 let ledgers = 0;
@@ -50,8 +48,7 @@ afterEach(async () => {
 /** UTC, and two zones 25 hours apart: whatever reads the local day reads another one. */
 const ZONES = ["UTC", "Pacific/Kiritimati", "America/Adak"] as const;
 type Zone = (typeof ZONES)[number];
-/** The offset `getTimezoneOffset` gives each zone on a day of the calls, so a switch that did
- * not take fails here instead of passing for nothing. */
+/** The offset `getTimezoneOffset` gives each zone on a day of the calls, so a switch that did not take fails here instead of passing for nothing. */
 const OFFSETS: Readonly<Record<Zone, number>> = {
   UTC: 0,
   "Pacific/Kiritimati": -840,
@@ -150,12 +147,10 @@ const scenario = fc.record({
     }),
     { maxLength: 3 }
   ),
-  // Snapshots an earlier ingest already wrote, each in its day, unfolded: both histories start
-  // from them, and the first read that reaches a day settles it.
+  // Snapshots an earlier ingest already wrote, each in its day, unfolded: both histories start from them.
   heldBefore: fc.array(fc.boolean(), { minLength: 40, maxLength: 40 }),
   request: fc.record({ axis: fc.constantFrom(...REPORT_AXES), period, filters }),
-  // How another history reached the same data: each snapshot and left-out entry in a batch of
-  // its own choosing, the batches in any order, and stores that bring nothing in between.
+  // How another history reached the same data: each snapshot and left-out entry in a batch of its own choosing, in any order, with stores that bring nothing between.
   history: fc.record({
     batchOf: fc.array(fc.nat(3), { minLength: 40, maxLength: 40 }),
     order: fc.shuffledSubarray([0, 1, 2, 3], { minLength: 4, maxLength: 4 }),
@@ -193,8 +188,6 @@ function recordsOf(calls: Scenario["calls"]): StoredUsage[] {
   );
 }
 
-/** A ledger directory as an earlier ingest or a hand edit left it: records in their day's file,
- * unfolded, and lines that are no record. */
 async function ledgerWith(
   damaged: readonly { day: string; text: string }[],
   earlier: readonly StoredUsage[] = []
@@ -234,9 +227,7 @@ function ingestResultOf(facts: Run): IngestUsageResult {
   };
 }
 
-/** Node moves the clock's zone when `TZ` is set, but only on a process's main thread: a worker
- * thread (Stryker runs Vitest on them) keeps the zone it started in. There the zone is not
- * varied, and the zones are left to the forked suite and to `pnpm test:foreign-clock`. */
+/** Node moves the clock's zone when `TZ` is set only on a process's main thread; a worker thread (Stryker) keeps its zone, so the zones are left to the forked suite and `pnpm test:foreign-clock`. */
 async function inZone<T>(zone: Zone, work: () => Promise<T>): Promise<T> {
   if (!isMainThread) return work();
   const before = process.env.TZ;
@@ -250,8 +241,6 @@ async function inZone<T>(zone: Zone, work: () => Promise<T>): Promise<T> {
   }
 }
 
-/** Reports once over the ledger, after a read that found `facts`, with the clock in `zone`:
- * the envelope, and the figures' bytes, are made in that zone too. */
 async function report(
   held: Scenario,
   ledger: UsageLedgerAdapter,
@@ -296,8 +285,6 @@ function figuresOf(envelope: object): string {
 type Held = typeof scenario extends fc.Arbitrary<infer T> ? T : never;
 type Records = ReturnType<typeof recordsOf>;
 
-/** Another history: in batches, in another order, with stores that bring nothing, stored with
- * the clock in another zone. */
 async function storedInBatches(held: Held, earlier: Records, records: Records, zone: Zone) {
   const batched = await ledgerWith(held.damaged, earlier);
   const { batchOf, order, noOps } = held.history;

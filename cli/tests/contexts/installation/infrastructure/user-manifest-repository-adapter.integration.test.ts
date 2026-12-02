@@ -58,8 +58,7 @@ describe("storing the user manifest on disk", () => {
     it("never removes the user config dir itself - auth.json, marketplaces.json and references.json live there too", async () => {
       const manifest = Manifest.create();
       await adapter.save(manifest);
-      // A neighbour this adapter must never touch, standing in for everything else living
-      // directly under userConfigDir.
+      // A neighbour this adapter must never touch, standing in for everything else directly under userConfigDir.
       const neighbour = join(userConfigDir, "marketplaces.json");
       await writeFile(neighbour, "{}");
 

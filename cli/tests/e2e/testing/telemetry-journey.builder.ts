@@ -12,12 +12,7 @@ import { git, initRepository, sandboxGitEnv } from "../../shared/testing/git-san
 import { parseJsonRecord } from "../../shared/testing/json-value.builder.js";
 import { REPOSITORY_ROOT } from "../../shared/testing/repository-root.builder.js";
 
-/**
- * The whole telemetry journey on the built binary, driven by the plugin's real hooks: a person
- * opts in, is reminded once at session start, declares the task with the command, clears, and a
- * headless run follows on the same branch. No AI tool binary is reachable: the only `aidd` on
- * `PATH` is a shim to the binary under test, and the transcripts are synthetic.
- */
+/** No AI tool binary is reachable: the only `aidd` on `PATH` is a shim to the binary under test, and the transcripts are synthetic. */
 
 export const HOOKS = join(REPOSITORY_ROOT, "plugins", "aidd-telemetry", "hooks");
 export const AXES = [
@@ -54,8 +49,7 @@ interface Call {
   write: number;
 }
 
-/** Offsets in minutes from a base after the declaration, so a session's calls come after what
- * its person declared. */
+/** So a session's calls come after what its person declared. */
 export const CALLS: Call[] = [
   {
     id: "1",
@@ -114,8 +108,7 @@ export const CALLS: Call[] = [
   },
 ];
 
-/** `aidd` as a person's `PATH` holds it: a `.cmd` on Windows, a node script elsewhere. Neither
- * is a shell script, so the same journey runs on every platform. */
+/** Neither a `.cmd` on Windows nor a node script elsewhere is a shell script, so the same journey runs on every platform. */
 async function writeAiddShim(dir: string, binary: string): Promise<void> {
   await mkdir(dir, { recursive: true });
   if (process.platform === "win32") {
@@ -248,16 +241,12 @@ export class Journey {
     });
   }
 
-  /** `aidd telemetry task`, as the model runs it from a Claude Code session: the session's id is
-   * in its environment. */
   declare(session: Session, ...args: string[]) {
     return runCli(["telemetry", "task", ...args], this.repo, this.env.fakeHome, {
       env: { ...this.sandboxVariables(), CLAUDE_CODE_SESSION_ID: session.id },
     });
   }
 
-  /** `task.cjs remind`, the plugin's real SessionStart hook, as Claude Code runs it: payload on
-   * stdin, Claude's variables in the environment. */
   sessionStart(
     session: Session,
     source: string

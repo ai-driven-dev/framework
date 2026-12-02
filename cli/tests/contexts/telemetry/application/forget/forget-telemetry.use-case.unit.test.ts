@@ -76,8 +76,7 @@ function setup(entries: ErasureEntry[] = [ENTRY]) {
 
 const CLONE = "/w/repo/.git";
 
-/** A directory remembered with its clone, which exists and holds `taskKeys` task keys. Whether
- * the clone ever consented is told apart: `consenting` gives it an interval. */
+/** A directory remembered with its clone, which exists and holds `taskKeys` task keys; `consenting` gives the clone an interval. */
 function remember(
   s: ReturnType<typeof setup>,
   cwd: string,

@@ -34,10 +34,7 @@ import {
 import { translatePlugin } from "../../testing/translate-plugin.builder.js";
 import { vendoredSchemas } from "../../testing/vendored-schemas.builder.js";
 
-/**
- * A conformance check that nothing fails is a comment. For each check, one subject broken in
- * exactly that one way: the check must fail on it, and every other check must still hold.
- */
+/** A conformance check that nothing fails is a comment: each check gets one subject broken in exactly that one way. */
 
 type ProofSubject = FileConformanceSubject & TranslationSubject;
 
@@ -53,8 +50,6 @@ function aiTool(toolId: string): AiTool {
   return found;
 }
 
-/** The native tool and the flat tool that ships a hooks bridge: between them every check has a
- * subject it does not skip. */
 const NATIVE = aiTool("claude");
 const FLAT = aiTool("opencode");
 const HOOKED = aiTool("cursor");

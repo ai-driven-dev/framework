@@ -269,9 +269,7 @@ describe("the engine translate()", () => {
   });
 });
 
-/** The path a plugin's own content takes on its way to disk: the chain `aidd plugin install`
- * follows, and the one the golden suite cannot see, since `aidd translate` never calls
- * `rewriteContent` at all. */
+/** The chain `aidd plugin install` follows, which the golden suite cannot see since `aidd translate` never calls `rewriteContent`. */
 describe("a plugin whose content references the framework", () => {
   const withPlaceholder = () => {
     const skills = [
@@ -280,8 +278,7 @@ describe("a plugin whose content references the framework", () => {
         `---\nname: hello\ndescription: Hello skill\n---\n\nSee \`{{TOOLS}}/plugins/aidd-pm/x.yml\` and @{{DOCS}}/memory/testing.md\n`
       ),
     ];
-    // `files` and `components` both, or the override keeps the default skill content and
-    // the assertion passes on a file that never carried a placeholder.
+    // `files` and `components` both, or the override keeps the default skill content and the assertion passes on a file that never carried a placeholder.
     return makeDist({
       files: skills,
       components: { skills, commands: [], agents: [], rules: [], hooks: [], mcp: [] },

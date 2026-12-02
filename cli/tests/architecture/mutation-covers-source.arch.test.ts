@@ -1,8 +1,4 @@
-/**
- * A file escaping mutation is silent: the score does not drop, because the mutants that would
- * have died were never generated. `mutation-scopes.json` declares the globs, the floor each
- * scope must hold, and what is left out, so a directory belonging to neither fails by name.
- */
+/** A file escaping mutation is silent: the score does not drop, because the mutants that would have died were never generated. */
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";

@@ -34,8 +34,7 @@ describe("when the framework source is shared", () => {
   });
 });
 
-// Nothing else in the suite pins this sentence's grammar, so a swapped singular/plural branch
-// ("references"/"reference", "project"/"projects") would pass every other test.
+// Nothing else pins this sentence's grammar, so a swapped singular/plural branch would pass every other test.
 describe("wording the guarded plugin ref message", () => {
   it("uses singular wording for exactly one other project", () => {
     const message = describeGuardedPluginRefMessage({

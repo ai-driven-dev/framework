@@ -58,8 +58,7 @@ function manifestWithPluginOf(
   return new InMemoryManifestRepository(manifest);
 }
 
-/** An unreadable built catalog is a hard failure (`UnreadableBuiltCatalogError`), so this
- * fixture must leave a readable one where `fakeEnsureBuiltMarketplace()` resolves the tool. */
+/** An unreadable built catalog is a hard failure (`UnreadableBuiltCatalogError`), so a readable one must sit where `fakeEnsureBuiltMarketplace()` resolves the tool. */
 export function seededBuiltCatalog(tool: AiToolId): InMemoryFileAdapter {
   return new InMemoryFileAdapter({
     [`/built/${tool}/.plugin/marketplace.json`]: JSON.stringify({
@@ -155,14 +154,12 @@ export function settingsPathOf(tool: AiToolId): string {
   return `.${tool}/settings.json`;
 }
 
-/** `resolve`, exactly as `syncMarketplacesFile` does: on Windows the production key is
- * the settings path under `C:\\test-project`, which a `/`-joined literal never addresses. */
+/** `resolve`, exactly as `syncMarketplacesFile` does: on Windows the production key is under `C:\\test-project`, which a `/`-joined literal never addresses. */
 export function settingsPathIn(projectRoot: string, tool: AiToolId): string {
   return resolve(projectRoot, settingsPathOf(tool));
 }
 
-/** The host's own CLI writes its `marketplace add` and `plugin enable` results into the very
- * file `syncTool` just hashed. The fake shells out to nothing, so it stands in for that write. */
+/** The host's CLI writes its results into the file `syncTool` just hashed; the fake shells out to nothing, so it stands in for that write. */
 export class ActivatorThatWritesSettings extends FakeHostActions {
   constructor(
     private readonly fs: InMemoryFileAdapter,

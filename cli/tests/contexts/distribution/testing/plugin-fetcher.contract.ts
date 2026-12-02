@@ -20,10 +20,7 @@ export interface PluginFetcherSubject {
   dispose(): Promise<void>;
 }
 
-/**
- * Cases a subject is known to fail, each with the divergence it stands for. Such a case runs as
- * an expected failure: it goes red the day the subject is fixed, and the entry is then deleted.
- */
+/** Cases a subject is known to fail run as expected failures: red the day the subject is fixed, then the entry is deleted. */
 export interface KnownDivergences {
   readonly missingLocalPath?: string;
 }

@@ -1,16 +1,11 @@
-/**
- * A module is shared only when it has callers in at least two functional areas. One caller
- * means the code belongs to that caller: move it down, do not promote it. Under `src/shared/`
- * the callers counted are contexts: a module only one context imports belongs to that context.
- */
+/** A module is shared only when callers in at least two functional areas use it; one caller means it belongs to that caller. */
 import { describe, expect, it } from "vitest";
 import { present } from "../shared/testing/present.builder.js";
 import { contextOf, importersByFile, isContext, read, sourceFiles } from "./source-graph.js";
 
 /** The functional area a file belongs to. Two callers in one area are still one area. */
 function areaOf(file: string): string {
-  // The composition root constructs every use case by definition: counting it as an area
-  // would let any module satisfy the rule by being wired rather than needed twice.
+  // The composition root constructs every use case, so counting it would let any module pass by being wired.
   if (file.startsWith("src/composition/")) {
     return "composition-root";
   }
@@ -31,10 +26,7 @@ function areaOf(file: string): string {
 
 const NON_AREAS = new Set(["use-case:shared", "scenario:shared", "composition-root"]);
 
-/**
- * Only a file sitting directly inside a `shared/` directory is offered to callers; one nested
- * further under a shared module is that module's own private step.
- */
+/** Only a file directly inside a `shared/` directory is offered to callers. */
 function underSharedDirectory(file: string): boolean {
   return /\/shared\/[^/]+$/.test(file);
 }
@@ -58,10 +50,7 @@ function contextsImporting(file: string, importers: Map<string, Set<string>>): S
   return contexts;
 }
 
-/**
- * A declaration file with no top-level import or export is ambient: it types what the build
- * inlines, nothing imports it, so it has no callers to count. Told by its content, not its name.
- */
+/** An ambient declaration file (no top-level import or export) has no callers to count; told by content, not name. */
 function isAmbientDeclaration(file: string, textOf: (file: string) => string): boolean {
   return file.endsWith(".d.ts") && !/^(?:import|export)\b/m.test(textOf(file));
 }
@@ -71,8 +60,6 @@ function declaredBy(portText: string): string[] {
   return [...portText.matchAll(/export (?:interface|type) (\w+)/g)].map((m) => present(m[1]));
 }
 
-/** What the search for earned shared files holds: who imports each file, which files are earned so
- * far, and the text of a file. */
 interface Sharing {
   readonly importers: Map<string, Set<string>>;
   readonly earned: Set<string>;
@@ -125,13 +112,7 @@ function growEarned(groups: readonly Candidates[], sharing: Sharing): void {
   }
 }
 
-/**
- * Every file under `src/shared/` that is not earned. Domain and ports are earned by two
- * contexts. An infrastructure file is earned when it implements an earned port, when an earned
- * infrastructure file imports it, or when two compositions wire it: no context reaches it. A
- * port is also earned when an earned infrastructure file reads it: that adapter is the second
- * caller its contexts no longer are.
- */
+/** Every file under `src/shared/` that is not earned. */
 function unearnedShared(
   files: readonly string[],
   importers: Map<string, Set<string>>,

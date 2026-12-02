@@ -10,11 +10,7 @@ export interface RepositorySubject {
 
 const LEVELS: readonly AuthLevel[] = ["project", "user"];
 
-/**
- * What the repository promises, stated once and run against every implementation of it. A
- * case red on the real adapter is a wrong case; red on the fake, a lie the fake tells. The
- * unreadable file is no case here: the port has no operation that writes one.
- */
+/** A case red on the real adapter is a wrong case; red on the fake, a lie the fake tells. */
 export function describeCredentialRecordRepositoryContract(
   subjectName: string,
   makeSubject: () => Promise<RepositorySubject>

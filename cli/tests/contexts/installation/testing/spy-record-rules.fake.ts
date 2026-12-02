@@ -3,15 +3,12 @@ import { registrationRecordRules } from "../../../../src/composition/contexts/in
 
 type RecordRules = typeof registrationRecordRules;
 
-/** What every rewrite of the spied rules stamps on the record it hands back, so a test can tell
- * a record the host rewrote from one the use case built itself. */
+/** Stamped on every rewrite so a test can tell a record the host rewrote from one the use case built itself. */
 export const REWRITTEN_BINARY = "rewritten-by-the-host";
 
 type CallOf<Rule extends keyof RecordRules> = (...asked: Parameters<RecordRules[Rule]>) => void;
 
-/** The record rules with each rewrite spied and answering a record only the host could have
- * produced. The lookups stay the real ones. A spy records what the rule was asked: a mock cannot
- * keep a rule's generic signature, so the rule itself is an arrow that calls it. */
+/** A mock cannot keep a rule's generic signature, so the rule itself is an arrow that calls the spy. */
 export function spiedRecordRules() {
   const withoutRef = vi.fn<CallOf<"withoutRef">>();
   const withoutClaimedRef = vi.fn<CallOf<"withoutClaimedRef">>();

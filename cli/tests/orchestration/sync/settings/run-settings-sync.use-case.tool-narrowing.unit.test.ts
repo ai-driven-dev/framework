@@ -23,8 +23,7 @@ import {
   seededBuiltCatalog,
 } from "../../testing/sync-settings.builder.js";
 
-/** `sync --tool <id>` must touch only that tool - otherwise a person fixing one tool's
- * registration would silently re-drive every other tool's CLI too. */
+/** `sync --tool <id>` must touch only that tool, or fixing one tool's registration would silently re-drive every other tool's CLI. */
 describe("toolIds narrows which tool's CLI is driven", () => {
   it("never calls the activator of a tool not named in toolIds", async () => {
     const fs = seededBuiltCatalog();

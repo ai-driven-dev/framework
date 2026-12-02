@@ -23,10 +23,7 @@ export interface StubBinary {
   dispose(): Promise<void>;
 }
 
-/**
- * Runs inside the stub before node reads its arguments. Node resolves the first argument against
- * the working directory, so a relative one is handed back as it was written.
- */
+/** Runs inside the stub before node reads its arguments; node resolves the first argument against the working directory. */
 const STUB_MODULE = `
 import { appendFileSync, writeSync } from "node:fs";
 import { isAbsolute, relative } from "node:path";
@@ -52,12 +49,7 @@ async function cloneNode(target: string): Promise<void> {
   await link(process.execPath, target).catch(() => copyFile(process.execPath, target));
 }
 
-/**
- * A machine whose `PATH` is one temp directory. It holds an executable named `name`, a copy of the
- * running node preloaded with a stub that behaves as told, or nothing at all when `behaviour` is
- * null, so the command is absent. It resolves without a shell on POSIX and on Windows. No real
- * binary is reachable, and the environment is restored on `dispose`.
- */
+/** A machine whose `PATH` is one temp directory holding `name`, a stub, or nothing when `behaviour` is null; no real binary is reachable. */
 export async function aMachineWith(
   name: string,
   behaviour: StubBehaviour | null

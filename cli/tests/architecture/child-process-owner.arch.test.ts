@@ -1,10 +1,4 @@
-/**
- * A host binary (an AI host CLI such as claude, codex or copilot) is spawned only from
- * `host-registration/infrastructure`. A host binary is any name a tool profile declares as
- * `binary:`, so a new host is covered with no list to edit. Other child processes (git, gh,
- * icacls, the package manager, the CLI itself) are not hosts and may run from any adapter.
- * Limit: a binary name built at run time, not written as a literal, is not seen.
- */
+/** A host binary is spawned only from `host-registration/infrastructure`; limit: a binary name built at run time is not seen. */
 import { describe, expect, it } from "vitest";
 import { read, sourceFiles } from "./source-graph.js";
 

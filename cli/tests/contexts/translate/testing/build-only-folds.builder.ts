@@ -1,13 +1,7 @@
 import type { FrameworkBuildMode } from "../../../../src/contexts/tools/contract/tool-profile.js";
 import type { ToolBuildContract } from "../../../../src/shared/domain/materialization/build-contract.js";
 
-/**
- * What a build writes that no single plugin's translation holds. Each step folds across plugins
- * or reads the output tree, so it stays in the sink and nowhere else: the engine hands the sink a
- * plugin's hooks and MCP servers, and the sink merges them into the file other plugins share.
- * Two more sink steps write no file, so they have no entry: `assertFlatDestinationFree`
- * (`sinks/flat-collision.ts`, called by `DiskSink`) and `DiskSink.prepare`.
- */
+/** Steps that fold across plugins or read the output tree stay in the sink; `assertFlatDestinationFree` and `DiskSink.prepare` write no file, so they have no entry. */
 export const BUILD_ONLY_FOLDS = [
   "plugin manifest",
   "marketplace catalog",
@@ -29,8 +23,7 @@ const CATALOG: Record<string, string> = {
   cursor: ".cursor-plugin/marketplace.json",
 };
 
-/** The flat files a cell folds into, by fold. A hooks file one plugin owns is no fold: the engine
- * writes it, so copilot lists none here. Written down, so a new one is a deliberate edit. */
+/** A hooks file one plugin owns is no fold (the engine writes it, so copilot lists none); written down so a new one is a deliberate edit. */
 const FLAT_FOLDS: Record<string, Record<string, string[]>> = {
   claude: { "flat hooks file": [".claude/settings.json"], "flat MCP file": [".mcp.json"] },
   cursor: { "flat hooks file": [".cursor/hooks.json"], "flat MCP file": [".cursor/mcp.json"] },

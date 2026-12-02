@@ -104,8 +104,7 @@ function logText(logLines: readonly LogLine[], tail = ""): string {
 const declarations = () => lines("sessions.jsonl").map((line) => parseSessionDeclaration(line));
 const carries = () => lines("carries.jsonl").map((line) => parseSessionCarry(line));
 
-/** What `git config --local -z --get-regexp` prints for a case: the variable part of every
- * key in lower case, the branch name as it is. */
+/** The variable part of every key in lower case, the branch name as it is. */
 function gitConfigOutput(config: GitConfigCase): string {
   return (Array.isArray(config.keys) ? config.keys : Object.entries(config.keys))
     .map(([variable, value]) => `branch.${config.branch}.${variable.toLowerCase()}\n${value}\0`)

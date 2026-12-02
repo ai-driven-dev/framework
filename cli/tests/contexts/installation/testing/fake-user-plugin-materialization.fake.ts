@@ -5,8 +5,7 @@ import type {
   UserPluginUpdateRequest,
 } from "../../../../src/contexts/installation/ports/plugin/user-plugin-materialization.js";
 
-/** A materialization that plans as told, then applies the next version it planned. It records each
- * plan asked and each plan applied. */
+/** Plans as told, then applies the next version it planned. */
 export class FakeUserPluginMaterialization implements UserPluginMaterialization {
   readonly planned: (UserPluginUpdateRequest & { readonly rebuild: boolean })[] = [];
   readonly applied: PlannedUserPluginFileUpdate[] = [];

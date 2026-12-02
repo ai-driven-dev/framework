@@ -1,9 +1,4 @@
-/**
- * The Claude Code host adapter behind the one interface every framework hook speaks: `readEvent()`,
- * `answer({ level, text })`, `continueTurn(text)`. Each payload is one the host was seen sending
- * (the repository's hook-payload fixtures); where a case was never seen, the test name says it
- * is derived from a captured payload.
- */
+/** Each payload is one the host was seen sending; where a case was never seen, the test name says it is derived from a captured payload. */
 import { afterEach, describe, expect, it } from "vitest";
 import { SESSION } from "./testing/hook-payload-captures.builder.js";
 import {

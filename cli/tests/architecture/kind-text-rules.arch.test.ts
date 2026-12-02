@@ -1,8 +1,3 @@
-/**
- * The text rules of the kind gate (`kind-text-rules.ts`): what a manifest path, a test, a repository
- * reach and a scope spelling may say. Each is held to the case it names and then to the real
- * tree, with no violation tolerated.
- */
 import { describe, expect, it } from "vitest";
 import { entries, expectNone, src, textsOf } from "./kind-rule-fixtures.js";
 import {

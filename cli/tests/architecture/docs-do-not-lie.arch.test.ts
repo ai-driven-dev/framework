@@ -1,15 +1,4 @@
-/**
- * A reader cannot tell a promised command or a promised directory from a real one; this test can.
- *
- * Commands: naming a command in order to say it is gone is not a lie, so a citation is accepted
- * when its line marks it removed or is a migration row - which keeps the check honest without a
- * name allowlist.
- *
- * Map: `codebase-map.md` is the single place that says where things live, and a map maintained by
- * hand drifts both ways. The comparison is over full paths reconstructed from the tree block's
- * indentation - comparing names alone reads `application/` as present wherever it exists - and
- * it runs in both directions: an invented directory sends a reader to create a file there.
- */
+/** A promised command or directory in the docs must exist; a citation is accepted when its line marks it removed or is a migration row. */
 import { describe, expect, it } from "vitest";
 import { present } from "../shared/testing/present.builder.js";
 import {
@@ -21,8 +10,7 @@ import {
   unresolvedCommandMentions,
 } from "./source-graph.js";
 
-/** Documents that present the CLI's surface to a reader - the memory bank included, since an
- * agent reads it first in every session. */
+/** Documents that present the CLI's surface, the memory bank included. */
 const DOCS = [
   "ARCHITECTURE.md",
   "README.md",
@@ -38,11 +26,7 @@ function isMigrationRow(line: string): boolean {
   return line.trimStart().startsWith("|") && [...line.matchAll(/\baidd\s+[a-z]/g)].length >= 2;
 }
 
-/**
- * `MARKED_GONE` is checked against a whole paragraph unwrapped to one line: markdown wraps
- * prose, so a citation and the word marking it gone can land on different physical lines. A
- * migration row is still read one line at a time, a table having no blank line to unwrap at.
- */
+/** `MARKED_GONE` is checked against a whole paragraph unwrapped to one line, since markdown wraps prose. */
 function textClaimingCommandsWork(text: string): string {
   const paragraphs = text.split(/\n\s*\n/);
   const kept: string[] = [];
@@ -136,8 +120,7 @@ function realDirectories(): Set<string> {
   return real;
 }
 
-/** The map draws `src/<area>/<unit>`; a layer folder inside a context is the architecture
- * reference's to describe, so it is not compared. */
+/** A layer folder inside a context is the architecture reference's to describe, so it is not compared. */
 const MAP_DEPTH = 2;
 
 function withinMapDepth(dir: string): boolean {
