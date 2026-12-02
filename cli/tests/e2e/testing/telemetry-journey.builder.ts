@@ -12,7 +12,7 @@ import { git, initRepository, sandboxGitEnv } from "../../shared/testing/git-san
 import { parseJsonRecord } from "../../shared/testing/json-value.builder.js";
 import { REPOSITORY_ROOT } from "../../shared/testing/repository-root.builder.js";
 
-/** No AI tool binary is reachable: the only `aidd` on `PATH` is a shim to the binary under test, and the transcripts are synthetic. */
+/** The only `aidd` on `PATH` is a shim to the binary under test; transcripts are synthetic. */
 
 export const HOOKS = join(REPOSITORY_ROOT, "plugins", "aidd-telemetry", "hooks");
 export const AXES = [
@@ -108,7 +108,7 @@ export const CALLS: Call[] = [
   },
 ];
 
-/** Neither a `.cmd` on Windows nor a node script elsewhere is a shell script, so the same journey runs on every platform. */
+/** A `.cmd` or node script is no shell script: one journey runs on every platform. */
 async function writeAiddShim(dir: string, binary: string): Promise<void> {
   await mkdir(dir, { recursive: true });
   if (process.platform === "win32") {

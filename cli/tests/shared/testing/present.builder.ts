@@ -1,4 +1,4 @@
-/** An indexed read types as possibly absent under `noUncheckedIndexedAccess`; reading it here states what was missing instead of asserting it away. */
+/** An indexed read is possibly absent: say what was missing instead of asserting it away. */
 export function present<T>(value: T | undefined, what = "value"): T {
   if (value === undefined) throw new Error(`expected ${what} to be present`);
   return value;

@@ -32,7 +32,7 @@ describe("the telemetry journey of a Codex session, on the built binary", () => 
       payload: Record<string, unknown>,
       at = "2026-10-19T10:00:00.000Z"
     ) => `${JSON.stringify({ timestamp: at, type, payload })}\n`;
-    // Codex names no session to a command, so the branch's declaration is what attributes: the branch a session started on is in its first line.
+    // Codex names no session to a command: the branch a session started on is in its first line.
     const meta = (id: string, source: unknown, originator: string) =>
       line("session_meta", {
         id,
@@ -49,7 +49,7 @@ describe("the telemetry journey of a Codex session, on the built binary", () => 
     await writeFile(rootFile, meta(S_CODEX, "cli", "codex-tui") + turn);
     await writeFile(execFile, meta(S_CODEX_EXEC, "exec", "codex_exec") + turn);
 
-    // The hook as Codex runs it: the plugin's hooks with Codex's adapter, none of Claude Code's variables, the session in the payload.
+    // The plugin's hooks with Codex's adapter, no Claude Code variables, session in the payload.
     const hooks = join(j.env.tempDir, "codex-hooks");
     await cp(HOOKS, hooks, { recursive: true });
     await copyFile(

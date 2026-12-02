@@ -86,7 +86,7 @@ describe("Manifest read from a document", () => {
       expect(restored.toJSON().version).toBe(9);
     });
 
-    // No published CLI ever wrote v7 and every write path loads through this guard, so no command migrates it forward: deleting the document is the exit.
+    // No CLI ever wrote v7, so no command migrates it: deleting the document is the exit.
     const RECOVERY_INVOCATION = /delete \.aidd\/manifest\.json.*aidd setup/;
 
     it("rejects a version below 8 and names the file to delete, not a command to migrate it", () => {
@@ -94,7 +94,7 @@ describe("Manifest read from a document", () => {
       expect(() => Manifest.fromJSON(v7, resolveRegisteredToolId)).toThrow(
         saying(RECOVERY_INVOCATION)
       );
-      // The string this guard once sent a stuck user toward: a CLI that only ever wrote v7 and would refuse the document again.
+      // A CLI that only ever wrote v7 would refuse the document again.
       expect(() => Manifest.fromJSON(v7, resolveRegisteredToolId)).not.toThrow(
         saying(/update --force/)
       );
@@ -103,7 +103,7 @@ describe("Manifest read from a document", () => {
       );
     });
 
-    // 5.2.2 migrated a v5 document to v6 and re-saved it, so "no published CLI can write this version" is false for v6, the one version it must not name.
+    // 5.2.2 re-saved v5 as v6, so v6 is the one version it must not name.
     it("names 5.2.2 for a version 6 manifest, since that published CLI actually wrote it", () => {
       const v6 = { version: 6, tools: {} };
       expect(() => Manifest.fromJSON(v6, resolveRegisteredToolId)).toThrow(
@@ -115,7 +115,7 @@ describe("Manifest read from a document", () => {
       );
     });
 
-    // 5.2.2's reader accepts exactly version 6, so its `clean --force` can still unregister a host's native registrations, but only before the manifest naming them is deleted.
+    // 5.2.2 accepts exactly v6: its `clean --force` works only before the manifest goes.
     it("names `clean --force` on 5.2.2 before naming the deletion, for a version 6 manifest", () => {
       const v6 = { version: 6, tools: {} };
       let message = "";
@@ -131,7 +131,7 @@ describe("Manifest read from a document", () => {
       expect(deleteIndex).toBeGreaterThan(cleanIndex);
     });
 
-    // 5.2.2 refuses to read anything past version 6, so naming its `clean` for a v7 document would send a stuck user to a command that cannot open the file.
+    // 5.2.2 refuses anything past v6: naming its `clean` for v7 sends a user to a dead end.
     it("never names 5.2.2's clean for a version 7 manifest, which that CLI cannot read either", () => {
       const v7 = { version: 7, tools: {} };
       expect(() => Manifest.fromJSON(v7, resolveRegisteredToolId)).not.toThrow(saying(/5\.2\.2/));
@@ -180,7 +180,7 @@ describe("Manifest read from a document", () => {
       );
     });
 
-    // `scope` is mandatory since v7: a default would guess exactly what the field exists to stop guessing.
+    // `scope` is mandatory since v7: a default would guess.
     it("rejects a plugin entry carrying no scope, naming the plugin", () => {
       const data = {
         version: 9,

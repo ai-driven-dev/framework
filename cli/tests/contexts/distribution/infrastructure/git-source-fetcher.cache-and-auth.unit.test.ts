@@ -1,4 +1,4 @@
-/** A cache key that changes between runs re-clones every time; one two sources share hands one plugin's tree to the other. */
+/** A key that drifts re-clones every time; a shared one crosses plugin trees. */
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 

@@ -1,4 +1,4 @@
-/** What OpenCode's bridge does its own way: its loader and the follow-ups its disposal waits for; Kilo's has nothing of its own. */
+/** OpenCode's own loader and disposal follow-ups; Kilo's has nothing of its own. */
 
 import { setTimeout as delay } from "node:timers/promises";
 import { afterEach, describe, expect, it } from "vitest";

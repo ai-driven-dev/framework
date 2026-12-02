@@ -143,7 +143,7 @@ describe("clean: tracked project files", () => {
     const deps = await buildInstallationDeps({ tools: hostCatalog() });
     await initAndInstall(deps, PROJECT_ROOT, HOST.claude);
 
-    // Written by `marketplace add`, not by an install, so it survived a clean that removed only the caches and the manifest and kept `.aidd/` alive.
+    // Written by `marketplace add`: it survived a clean that kept `.aidd/` alive.
     const registry = join(PROJECT_ROOT, ".aidd", "marketplaces.json");
     await deps.fs.writeFile(registry, JSON.stringify({ version: 1, marketplaces: [] }));
 
@@ -163,7 +163,7 @@ describe("clean: tracked project files", () => {
     const deps = await buildInstallationDeps({ tools: hostCatalog() });
     await initAndInstall(deps, PROJECT_ROOT, HOST.claude);
 
-    // One file clean wrote and must take back, one it never wrote and must leave: each proven alone says nothing about the pair.
+    // One file clean wrote, one it never wrote: each alone proves nothing about the pair.
     const config = join(PROJECT_ROOT, ".aidd", "config.json");
     const registry = join(PROJECT_ROOT, ".aidd", "marketplaces.json");
     await deps.fs.writeFile(config, JSON.stringify({ telemetry: { enabled: true } }));

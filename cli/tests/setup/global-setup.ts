@@ -13,7 +13,7 @@ declare module "vitest" {
 
 const execFileAsync = promisify(execFile);
 const CLI_ROOT = resolve(import.meta.dirname, "..", "..");
-// tsup's own entry, run through this node: the `.bin/tsup` shim is an extensionless shell script Windows cannot spawn without a shell.
+// tsup's own entry, via this node: the `.bin/tsup` shim is a shell script Windows cannot spawn.
 const TSUP_ENTRY = join(CLI_ROOT, "node_modules", "tsup", "dist", "cli-default.js");
 /** Gitignored: one directory per run, removed on teardown. */
 const BUILD_ROOT = join(CLI_ROOT, ".e2e-build");

@@ -15,7 +15,7 @@ import type { AiToolId, ToolId } from "../../../src/shared/domain/tool.js";
 /** A profile only the factory could have produced, before the composition registers it. */
 export type BuiltToolConfig = (AiTool | IdeToolConfig) & ProfileBrand;
 
-/** An AI content profile built by a test carries no native section, so it is assembled with an empty one. */
+/** A test-built content profile has no native section: assembled with an empty one. */
 export function registeredFrom(profile: BuiltToolConfig | RegisteredProfile): RegisteredProfile {
   return isRegistered(profile) ? profile : withNativeRegistration(profile, {});
 }

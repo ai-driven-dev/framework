@@ -1,4 +1,4 @@
-/** OpenCode sends a hook nothing on stdin: its bridge runs the hook with a payload of its own, read by the adapter. */
+/** OpenCode sends a hook nothing on stdin: its bridge supplies a payload. */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { capturedRunOf, SESSION } from "./testing/hook-payload-captures.builder.js";
@@ -63,7 +63,7 @@ interface CapturedToast {
   readonly event: { readonly properties: { readonly message: string; readonly variant: string } };
 }
 
-/** The toast OpenCode accepted and published, as captured: what a plugin asked for, and what the bus carried. */
+/** The toast OpenCode accepted and published: what was asked, and what the bus carried. */
 async function capturedToast(project: string): Promise<CapturedToast> {
   const [sample] = await capturedPayloads<CapturedToast>("opencode", "tui.toast.show", project);
   if (sample === undefined) throw new Error("no captured toast");

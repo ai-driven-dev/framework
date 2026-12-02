@@ -63,7 +63,7 @@ function makeUpdateUseCase(deps: Deps, registry: FakeMarketplaceRegistry): Updat
   );
 }
 
-/** Installs a github-sourced marketplace plugin, then lowers its recorded version so update sees it as stale. */
+/** Then lowers its recorded version so update sees it as stale. */
 async function installStaleGithubPlugin(
   deps: Deps,
   registry: FakeMarketplaceRegistry,
@@ -124,7 +124,7 @@ describe("UpdatePlugin - Mode A marketplace tools (claude/codex/copilot)", () =>
       ?.getRecordedPlugins(TOOL.claude)
       .find((p) => p.plugin.name === "sample-plugin");
     expect(plugin?.plugin.version).toBe("1.0.0");
-    // Mode A registers the reference and materializes nothing: update must not write plugin files install never wrote, nor record them.
+    // Mode A materializes nothing: update must not write plugin files, nor record them.
     expect(plugin?.plugin.files.size).toBe(0);
     expect(deps.fs.listAll().some((p) => p.includes(".claude/plugins/"))).toBe(false);
   });

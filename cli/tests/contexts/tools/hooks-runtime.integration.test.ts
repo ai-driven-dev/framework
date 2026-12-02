@@ -1,4 +1,4 @@
-/** OpenCode and Kilo receive what their bridge sends, so they are read through the bridge in `hooks-runtime-bridges.integration.test.ts`; the other hosts have their own `hooks-runtime-<host>.integration.test.ts`. */
+/** OpenCode and Kilo go through the bridge; others have their own file. */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";

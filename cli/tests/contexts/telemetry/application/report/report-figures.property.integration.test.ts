@@ -33,7 +33,7 @@ import { InMemorySessions } from "../../testing/in-memory-sessions.fake.js";
 import { InMemorySnapshots } from "../../testing/in-memory-snapshots.fake.js";
 import { ledgerOver } from "../../testing/ledger-adapters.builder.js";
 
-/* The figures of a report depend on what is stored, declared and asked, and on nothing else: not on how the calls reached the ledger, nor the zone of the clock. */
+/* Figures depend on what is stored, declared and asked, not on the clock's zone. */
 
 let root: string;
 let ledgers = 0;
@@ -48,7 +48,7 @@ afterEach(async () => {
 /** UTC, and two zones 25 hours apart: whatever reads the local day reads another one. */
 const ZONES = ["UTC", "Pacific/Kiritimati", "America/Adak"] as const;
 type Zone = (typeof ZONES)[number];
-/** The offset `getTimezoneOffset` gives each zone on a day of the calls, so a switch that did not take fails here instead of passing for nothing. */
+/** A zone switch that did not take fails here instead of passing for nothing. */
 const OFFSETS: Readonly<Record<Zone, number>> = {
   UTC: 0,
   "Pacific/Kiritimati": -840,
@@ -147,10 +147,10 @@ const scenario = fc.record({
     }),
     { maxLength: 3 }
   ),
-  // Snapshots an earlier ingest already wrote, each in its day, unfolded: both histories start from them.
+  // Snapshots an earlier ingest wrote, each in its day, unfolded.
   heldBefore: fc.array(fc.boolean(), { minLength: 40, maxLength: 40 }),
   request: fc.record({ axis: fc.constantFrom(...REPORT_AXES), period, filters }),
-  // How another history reached the same data: each snapshot and left-out entry in a batch of its own choosing, in any order, with stores that bring nothing between.
+  // Another history: snapshots and left-out entries in any batches and order.
   history: fc.record({
     batchOf: fc.array(fc.nat(3), { minLength: 40, maxLength: 40 }),
     order: fc.shuffledSubarray([0, 1, 2, 3], { minLength: 4, maxLength: 4 }),
@@ -227,7 +227,7 @@ function ingestResultOf(facts: Run): IngestUsageResult {
   };
 }
 
-/** Node moves the clock's zone when `TZ` is set only on a process's main thread; a worker thread (Stryker) keeps its zone, so the zones are left to the forked suite and `pnpm test:foreign-clock`. */
+/** A worker thread (Stryker) keeps its zone, so zones go to the forked suite. */
 async function inZone<T>(zone: Zone, work: () => Promise<T>): Promise<T> {
   if (!isMainThread) return work();
   const before = process.env.TZ;

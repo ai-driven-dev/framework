@@ -19,7 +19,7 @@ function blockEnd(lines: readonly string[], from: number, keyIndent: number): nu
   return end;
 }
 
-/** `run: |` opens a block scalar ending at the first line back at or above the `run:` key's indentation, not at the next blank line. */
+/** The block ends at the first line at or above the `run:` key's indentation. */
 export function runBodies(text: string): string[][] {
   const lines = text.split("\n");
   const bodies: string[][] = [];
@@ -44,7 +44,7 @@ export function runBodies(text: string): string[][] {
 const CHANGE_DIRECTORY = /^cd\s+(\S+)/;
 const PNPM_CALL = /^pnpm\s+([a-z][\w:.-]*)/;
 
-/** A `cd` governs every later `pnpm` call in the same body and does not survive into the next `run:`, its own shell. */
+/** A `cd` governs every later `pnpm` call in its body, not the next `run:`. */
 export function pnpmCallsAgainst(dir: string, body: readonly string[]): string[] {
   let cwd: string | undefined;
   const calls: string[] = [];

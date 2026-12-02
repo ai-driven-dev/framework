@@ -1,4 +1,4 @@
-/** Through the real bridge into a hook that speaks only the neutral interface; every payload is what the host sent. */
+/** Through the real bridge into a hook that speaks only the neutral interface. */
 
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";

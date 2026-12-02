@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { isRecord, parseJsonRecord } from "../../shared/testing/json-value.builder.js";
 import { REPOSITORY_ROOT } from "../../shared/testing/repository-root.builder.js";
 
-/** A build or setup reads every plugin it is given, so the nine of the repository cost nine times the proof of one. */
+/** A build reads every plugin it is given: nine cost nine times the proof of one. */
 export async function singlePluginSource(
   plugin: string
 ): Promise<{ readonly source: string; readonly remove: () => Promise<void> }> {

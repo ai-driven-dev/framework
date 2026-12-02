@@ -214,7 +214,7 @@ describe("removing a project marketplace", () => {
     ).toBe(false);
   });
 
-  // `aidd-framework` is machine-scope: removing it from one project would orphan the host's registration for every other project.
+  // `aidd-framework` is machine-scope: removing it would orphan every other project's registration.
   it("refuses to remove the reserved aidd-framework marketplace, leaving the registry untouched", async () => {
     const { useCase, registry } = buildUseCase(syntheticCatalog());
     await registry.save(

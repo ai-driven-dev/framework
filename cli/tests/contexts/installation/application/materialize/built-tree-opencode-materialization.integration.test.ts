@@ -59,7 +59,7 @@ describe("placeBuiltTreePlugin - opencode (integration)", () => {
   it("copies only this plugin's flat files into the project, byte-for-byte", async () => {
     const fs = new InMemoryFileAdapter();
     const skill = "Load [assets/x.md](../assets/x.md)";
-    // Skills nest under the plugin's own segment (aidd-vcs/...) and agents stay hyphen-prefixed; another plugin's files must be ignored.
+    // Skills nest under the plugin's segment, agents stay hyphen-prefixed; ignore other plugins.
     fs.setFile(`${BUILT}/.opencode/skills/aidd-vcs/01-commit/SKILL.md`, skill);
     fs.setFile(`${BUILT}/.opencode/agents/aidd-vcs-helper.md`, "agent body");
     fs.setFile(`${BUILT}/.opencode/skills/aidd-dev/00-sdlc/SKILL.md`, "OTHER PLUGIN");
@@ -97,7 +97,7 @@ describe("placeBuiltTreePlugin - opencode (integration)", () => {
     expect(installed?.plugin.files.size).toBe(2);
   });
 
-  // Hook paths follow none of the "<plugin>-" naming `belongsToPlugin` reads, so they are matched by path from the plugin's own distribution.
+  // Hook paths follow no "<plugin>-" naming: matched by path from the plugin's distribution.
   it("copies this plugin's flat hooks by their computed paths, not by naming convention", async () => {
     const fs = new InMemoryFileAdapter();
     fs.setFile(`${BUILT}/.opencode/hooks/aidd-vcs/journal.cjs`, "// journal");

@@ -27,7 +27,7 @@ export const HOOKS_JSON = JSON.stringify({
   },
 });
 
-/** Refuses with the reason `AIDD_REFUSE` holds at any event, informs after a write, and at a turn end continues it, or answers there when `AIDD_STOP` says so. */
+/** Refuses with `AIDD_REFUSE`, informs after a write, continues a turn end unless `AIDD_STOP`. */
 export const RECORDER = `const fs = require("node:fs");
 const host = require("./lib/host.cjs");
 const event = host.readEvent();
@@ -115,7 +115,7 @@ export async function workspace(
 const RECORD_TIMEOUT_MS = 10_000;
 
 export async function recorded(ws: Workspace, count: number): Promise<readonly Recorded[]> {
-  // A deadline, not an attempt count: each read and each hook process takes as long as a loaded machine makes it.
+  // A deadline, not an attempt count: a loaded machine takes as long as it takes.
   const deadline = Date.now() + RECORD_TIMEOUT_MS;
   while (Date.now() < deadline) {
     const lines = await jsonLines<Recorded>(ws.record);

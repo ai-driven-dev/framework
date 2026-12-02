@@ -34,7 +34,7 @@ function managerScript(dir: string, name: string, stderr: string | null): string
   return `#!/bin/sh\necho "${name} $*" >> "${dir}/log"\n${failure}`;
 }
 
-/** The `PATH` is one directory of scripts, proved before it is handed out: a tool that resolved elsewhere would be a real one. */
+/** The `PATH` is one directory of scripts, proved before use: a tool elsewhere would be real. */
 export async function aStubMachine(options: StubMachineOptions): Promise<StubMachine> {
   const dir = await mkdtemp(join(tmpdir(), "aidd-update-installer-"));
   const write = (name: string, body: string) => writeFile(join(dir, name), body, { mode: 0o755 });

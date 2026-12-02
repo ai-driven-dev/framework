@@ -15,7 +15,7 @@ import {
   PLUGIN_METADATA,
 } from "./update-built-tree-scenario.builder.js";
 
-/** A cursor plugin the machine installed in its user directory, which the project recorded at project scope, a scope cursor's profile disagrees with. */
+/** Cursor's profile disagrees with the project-scope record of a user-directory plugin. */
 export async function machineOwnedPluginRecordedByProject(
   deps: Deps,
   where: { projectRoot: string; userPluginsDir: string }

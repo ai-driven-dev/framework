@@ -104,6 +104,6 @@ export function output(): unknown {
 }
 
 export const CWD = SCRUBBED_PROJECT;
-// The adapters resolve a path against the session folder, which gives a drive-rooted path on Windows.
+// Adapters resolve against the session folder, giving a drive-rooted path on Windows.
 export const at = (relative: string): string => resolve(CWD, relative);
 export const NOTES = at("notes.md");

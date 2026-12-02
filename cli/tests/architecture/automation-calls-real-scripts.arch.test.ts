@@ -1,4 +1,4 @@
-/** CI and git hooks live outside this package, so a script renamed or importing a `node_modules` package fails there while every local check passes. */
+/** Hooks and CI sit outside this package, so a renamed script fails only there. */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";

@@ -102,7 +102,7 @@ describe("declaring a task", () => {
     ]);
     expect(branches.declared).toHaveLength(1);
     expect(branches.declared[0]).toMatchObject({ root: CWD, branch: "feat/x" });
-    // The snapshot sees the declaration, so it follows the git config write; the session line and the snapshot each take the bindings lock, never the ledger's.
+    // Snapshot follows the git config write; session line and snapshot take the bindings lock.
     expect(events).toEqual([
       "bindings-lock",
       "append",

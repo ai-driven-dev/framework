@@ -1,4 +1,4 @@
-/** Each payload is one the host was seen sending; where a case was never seen, the test name says it is derived from a captured payload. */
+/** Each payload was seen sent; an unseen case is named derived in its test name. */
 import { afterEach, describe, expect, it } from "vitest";
 import { SESSION } from "./testing/hook-payload-captures.builder.js";
 import {
@@ -14,7 +14,7 @@ import {
 
 afterEach(restoreHostIo);
 
-/** Cursor's `stop`, captured in an interactive run: a completed turn, its follow-up, then an aborted turn and the error that ended it. */
+/** Captured interactively: a completed turn, its follow-up, then an aborted turn and its error. */
 const CURSOR_COMPLETED = 0;
 const CURSOR_FOLLOW_UP = 1;
 const CURSOR_ABORTED = 2;

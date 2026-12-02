@@ -1,4 +1,4 @@
-/** Limits: a call is spelled as `.method(` in another file and nothing proves a real path reaches it; an error thrown through a variable is not seen. */
+/** An error thrown through a variable is not seen. */
 import {
   isCallExpression,
   isClassDeclaration,
@@ -96,7 +96,7 @@ export function errorViolations(
 
 // An error carries no text.
 
-/** The words of an error live in the presentation table; the empty string the base passes to `Error` is no text. */
+/** The empty string the base passes to `Error` is no text. */
 export function errorTextViolations(files: Readonly<Record<string, string>>): Violation[] {
   const declaring = Object.fromEntries(
     Object.entries(files).filter(([path]) => path.endsWith(".error.ts"))
@@ -200,7 +200,7 @@ export function compositionViolations(
 
 // A port declares nothing nobody calls.
 
-/** "ports" and "contract" must be their own path segment: a substring also matches `supports/` and `reports/`. */
+/** A substring also matches `supports/` and `reports/`. */
 export const isPortFile = (path: string): boolean => /(^|\/)(ports|contract)\//.test(path);
 
 const isOptional = (method: MethodSignatureDeclaration): boolean =>
@@ -248,7 +248,7 @@ function methodViolations(
   ];
 }
 
-/** A port method nobody calls, or an optional one, which hides a second port behind a `!== undefined` branch. */
+/** An optional one hides a second port behind a `!== undefined` branch. */
 export function portViolations(bodies: ReadonlyMap<string, string>): Violation[] {
   const ports = Object.fromEntries([...bodies].filter(([path]) => isPortFile(path)));
   return readEach(ports, (path, root) =>
@@ -276,7 +276,7 @@ const readFromOutside = (files: Readonly<Record<string, string>>): Set<string> =
       )
   );
 
-/** A `contract/` file nobody outside its context reads; the composition root does not count, it wires everything. */
+/** The composition root does not count: it wires everything. */
 export function contractReaderViolations(files: Readonly<Record<string, string>>): Violation[] {
   const read = readFromOutside(files);
   return Object.keys(files)
@@ -296,7 +296,7 @@ export function contractReaderViolations(files: Readonly<Record<string, string>>
 const CLASS_DECLARATION = /^export (?:abstract )?class (\w+)/gm;
 const BUILT_KINDS: readonly KindId[] = ["adapter", "use-case"];
 
-/** A class of an adapter, use case or orchestration file built with `new` outside `composition/`; the kind is decided by suffix or folder. */
+/** The kind is decided by suffix or folder. */
 export function constructionViolations(files: Readonly<Record<string, string>>): Violation[] {
   const composed = Object.entries(files)
     .filter(([path]) => kindsOf(path).some((kind) => BUILT_KINDS.includes(kind)))
@@ -319,7 +319,7 @@ export function constructionViolations(files: Readonly<Record<string, string>>):
     );
 }
 
-/** A file outside tools that passes a catalog profile into a parameter typed as the whole profile; this half needs types, so the compiler reads the project at `cwd`. */
+/** This half needs types, so the compiler reads the project at `cwd`. */
 export function profileViolations(
   texts: Readonly<Record<string, string>>,
   cwd: string
@@ -338,7 +338,7 @@ export function profileViolations(
 
 const ERROR_IMPORT = /import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+"[^"]*\.error\.js"/g;
 
-/** Importing a controller error to test it is no violation; building one is a decision the scenario owns. */
+/** Building one is a decision the scenario owns. */
 export function controllerBuildsErrorViolations(
   files: Readonly<Record<string, string>>
 ): Violation[] {

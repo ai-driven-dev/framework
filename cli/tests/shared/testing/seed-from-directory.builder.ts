@@ -3,7 +3,7 @@ import { join, relative } from "node:path";
 import type { InMemoryFileAdapter } from "./in-memory-file-adapter.fake.js";
 
 interface SeedOptions {
-  /** Keys are absolute paths, required when the use case builds paths via join(frameworkPath, relativePart). */
+  /** Absolute keys, as the use case builds paths via join(frameworkPath, relativePart). */
   useAbsolutePaths?: boolean;
   /** Path prefix to prepend when useAbsolutePaths is false (default: ""). */
   prefix?: string;

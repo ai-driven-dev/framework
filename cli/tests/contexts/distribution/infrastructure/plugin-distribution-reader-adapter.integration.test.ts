@@ -165,7 +165,7 @@ describe("reading a plugin distribution from disk", () => {
   });
 
   describe("a directory two tools could claim", () => {
-    // The reader takes the first probe that resolves: with both manifests present, the one listed first names the format.
+    // The first probe that resolves names the format.
     it("resolves to the format of the first probe that finds a manifest", async () => {
       const root = await mkdtemp(join(tmpdir(), "aidd-ambiguous-"));
       try {

@@ -112,7 +112,7 @@ describe("RemovePlugin drives the host CLI the way install did", () => {
     expect(logger.warnMessages).toEqual([]);
   });
 
-  // A real `claude` binary registers at its implicit `"user"` default whatever scope the manifest records, and refuses an uninstall aimed at another scope.
+  // A real `claude` registers at its implicit "user" scope and refuses another scope.
   it("uses the host registry's exact user scope when the project manifest differs", async () => {
     const activator = new FakeHostActions({
       available: true,

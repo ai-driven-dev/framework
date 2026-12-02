@@ -1,4 +1,4 @@
-/** The fixture plugin is extended in a private copy of the source; OpenCode's loader imports every file one level under `.opencode/plugin/` in-process, so a script calling `process.exit` there kills the host uncatchably. */
+/** OpenCode imports `.opencode/plugin/` files in-process: `process.exit` kills the host. */
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { cp, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
@@ -21,12 +21,12 @@ import {
 
 const execFileAsync = promisify(execFile);
 
-// Imports its one argument as a module in THIS process, under a non-empty `process.argv`, as a real host provides.
+// Imports its argument as a module in THIS process, under a non-empty `process.argv`.
 const IMPORT_HARNESS =
   'import(process.argv[2]).then(() => { console.log("HOST ALIVE"); process.exit(0); })' +
   ".catch((err) => { console.error(String(err)); process.exit(1); });\n";
 
-// A `process.exit` at module scope, no export: OpenCode's loader catches a thrown error, never a process exit.
+// OpenCode's loader catches a thrown error, never a process exit.
 const HOSTILE_SCRIPT = "(() => {\n  process.exit(1);\n})();\n";
 
 // A well-formed OpenCode plugin module: a function export, nothing else.
@@ -237,7 +237,7 @@ describe("opencode flat build: nothing hostile lands where the loader imports it
       expect(existsSync(join(outDir, ".opencode", "hooks", "aidd-test", "hostile.js"))).toBe(true);
       expect(existsSync(join(outDir, ".opencode", "plugin", "hostile.js"))).toBe(false);
 
-      // (b) exactly the renamed loader entry remains, not zero files, which would make the import loop below pass over nothing.
+      // (b) exactly the renamed loader entry remains: zero files would pass the loop vacuously.
       const pluginDir = join(outDir, ".opencode", "plugin");
       const remaining = existsSync(pluginDir) ? await readdir(pluginDir) : [];
       expect(remaining).toEqual(["aidd-test.js"]);

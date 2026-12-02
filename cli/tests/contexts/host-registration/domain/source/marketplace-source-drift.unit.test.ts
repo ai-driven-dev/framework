@@ -41,7 +41,7 @@ describe("marketplaceSourceDrift - deciding purely from the path's own segments,
     });
   });
 
-  // Semver precedence, pre-release included: a host on the final release and a run on its own release candidate are not "no drift".
+  // A host on the final release and a run on its release candidate are not "no drift".
   it("is a version-behind drift when the registered version is a release and the requested one is that release's own pre-release", () => {
     const drift = marketplaceSourceDrift(
       sharedPath("5.3.0"),

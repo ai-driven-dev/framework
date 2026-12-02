@@ -1,4 +1,4 @@
-/** A new runtime dependency is a decision made by raising the cap here, never by an install alone. */
+/** Raise the cap here to add a dependency, never an install alone. */
 import { describe, expect, it } from "vitest";
 import { parseJsonRecord } from "../shared/testing/json-value.builder.js";
 import { read } from "./source-graph.js";

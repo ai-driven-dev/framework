@@ -3,7 +3,7 @@ import { parsePluginSourceShorthand } from "../../../../src/shared/domain/plugin
 import { InvalidPluginSourceError } from "../../../../src/shared/domain/shared.error.js";
 import { saying } from "../../testing/saying.builder.js";
 
-/** The wrong kind sends the plugin to the wrong fetch adapter, and a dropped ref installs the default branch, both silently. */
+/** A wrong kind picks the wrong fetch adapter; a dropped ref installs the default branch. */
 describe("the source spellings a user types", () => {
   describe("a bare owner/repo", () => {
     it("resolves to a github source with no ref", () => {
@@ -31,7 +31,7 @@ describe("the source spellings a user types", () => {
     });
 
     it("splits on the last @, so a ref containing one is refused rather than mangled", () => {
-      // The repo half would be "owner/repo@release", not owner/repo, so the spelling falls through to the JSON branch and is rejected rather than installing a mangled name.
+      // The repo half would be "owner/repo@release": the JSON branch rejects it.
       expect(() => parsePluginSourceShorthand("owner/repo@release@2")).toThrow(
         new InvalidPluginSourceError('unrecognized source format: "owner/repo@release@2"')
       );
@@ -126,7 +126,7 @@ describe("the source spellings a user types", () => {
     });
 
     it("reports the JSON's own complaint when the object is a bad source", () => {
-      // Both branches throw InvalidPluginSourceError, so asserting the class alone would pass even with the parser's message swallowed by the generic one.
+      // Both throw InvalidPluginSourceError: the class alone would pass with the message swallowed.
       expect(() => parsePluginSourceShorthand('{"kind":"github"}')).toThrow(
         saying(/"repo" must be a non-empty string/)
       );

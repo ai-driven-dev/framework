@@ -9,3 +9,4 @@ plugins/aidd-telemetry/hooks/lib/git.cjs 8
 plugins/aidd-telemetry/hooks/lib/jsonl.cjs 3
 plugins/aidd-telemetry/hooks/lib/telemetry-dir.cjs 4
 plugins/aidd-telemetry/hooks/lib/tool.cjs 1
+plugins/aidd-telemetry/hooks/task.cjs 1

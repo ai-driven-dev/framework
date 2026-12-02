@@ -80,9 +80,9 @@ describe("clean: shared source own reference", () => {
 
         await useCase.execute({ ...AT_PROJECT, force: true });
 
-        // The shared marketplace is never unregistered from claude/codex/copilot by a single project's `clean`.
+        // A single project's `clean` never unregisters the shared marketplace.
         expect(activator.removedMarketplaces).toEqual([]);
-        // Only this project's own claim is dropped; the other project reading the same registry still finds the marketplace registered.
+        // Only this project's claim is dropped; the other project still finds it registered.
         expect(await userSourceReferences.listAllReferencingProjects()).toContain(
           OTHER_PROJECT_ROOT
         );
@@ -143,7 +143,7 @@ describe("clean: shared source own reference", () => {
         );
       });
 
-      // A verb-agreement bug hides in the plural alone: the passive phrasing sidesteps the question for either count.
+      // Verb agreement hides in the plural alone; the passive phrasing avoids it.
       it("names the other project still referencing the shared source in a dry-run, without dropping anything", async () => {
         const { manifest, records } = seedManifestWithNativeRegistrations(TOOL);
         const fs = new InMemoryFileAdapter({}, [PROJECT_ROOT]);
@@ -185,7 +185,7 @@ describe("clean: shared source own reference", () => {
         );
       });
 
-      // Two projects synced under different CLI versions record claims under different keys, so only a read across every key sees the other's.
+      // Claims under different CLI versions sit under different keys: read across every key.
       it("names the other project in a dry-run even when the two projects were recorded under different CLI versions", async () => {
         const { manifest, records } = seedManifestWithNativeRegistrations(TOOL);
         const fs = new InMemoryFileAdapter({}, [PROJECT_ROOT]);
@@ -223,7 +223,7 @@ describe("clean: shared source own reference", () => {
         expect(result.preview.sharedSourceOtherProjects).toEqual([OTHER_PROJECT_ROOT]);
       });
 
-      // A reference sits under the CLI version that wrote it, which the running binary may have moved past; `CleanUseCase` has no version reader and must still find it.
+      // A reference sits under its writer's version; `CleanUseCase` has no version reader.
       it("drops this project's reference even though it was recorded under an older CLI version", async () => {
         const { manifest, records } = seedManifestWithNativeRegistrations(TOOL);
         const fs = new InMemoryFileAdapter({}, [PROJECT_ROOT]);
@@ -240,7 +240,7 @@ describe("clean: shared source own reference", () => {
           })
         );
         const userSourceReferences = seedReferences(fs, [PROJECT_ROOT, OTHER_PROJECT_ROOT]);
-        // Both projects registered at an older CLI version: this use case cannot know what version is "current".
+        // Both registered at an older CLI version: "current" is unknowable here.
         await userSourceReferences.addReference("0.9.0", PROJECT_ROOT);
         await userSourceReferences.addReference("0.9.0", OTHER_PROJECT_ROOT);
         const logger = new CapturingLogger();
@@ -268,7 +268,7 @@ describe("clean: shared source own reference", () => {
         expect(message).toContain("Still referenced by 1 other project on this machine.");
       });
 
-      // `references.json` is a help, not an authority: a corrupted copy must never block the destructive command that does not depend on it.
+      // `references.json` is a help, not an authority: corruption must never block `clean`.
       it("warns and still previews a dry-run when references.json is corrupted", async () => {
         const { manifest, records } = seedManifestWithNativeRegistrations(TOOL);
         const fs = new InMemoryFileAdapter({}, [PROJECT_ROOT]);

@@ -8,7 +8,7 @@ import { describeProfileFileConformance } from "../../testing/profile-file-confo
 
 /** This reads the disk; the checks themselves are pure. */
 
-// Resolved beside this file: a profile loaded from another copy of the package registers into that copy's registry, which this test does not read.
+// A profile loaded from another copy of the package registers into that copy's registry.
 const PROFILES = join(
   import.meta.dirname,
   "..",

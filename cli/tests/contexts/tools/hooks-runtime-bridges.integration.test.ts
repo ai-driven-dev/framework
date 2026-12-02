@@ -1,4 +1,4 @@
-/** Both hosts ship one adapter source and one bridge body, so what the adapter reads is held once, on Kilo; only the host each adapter names is held per host. */
+/** One adapter source and bridge body: held once on Kilo; the host each names, per host. */
 
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";

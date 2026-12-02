@@ -1,4 +1,4 @@
-/** A test of generic logic names a synthetic tool, not the registered list; only files held by `real-tool-list:*` debts in `kinds-debt.json` may reach it. */
+/** Only files held by `real-tool-list:*` debts in `kinds-debt.json` may reach it. */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";

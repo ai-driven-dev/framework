@@ -34,7 +34,7 @@ import {
 import { translatePlugin } from "../../testing/translate-plugin.builder.js";
 import { vendoredSchemas } from "../../testing/vendored-schemas.builder.js";
 
-/** A conformance check that nothing fails is a comment: each check gets one subject broken in exactly that one way. */
+/** A check nothing fails is a comment: each gets one subject broken in exactly one way. */
 
 type ProofSubject = FileConformanceSubject & TranslationSubject;
 

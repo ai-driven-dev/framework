@@ -25,7 +25,7 @@ export function manifestWithTool(tool: AiToolId): InMemoryManifestRepository {
   return new InMemoryManifestRepository(manifest);
 }
 
-/** The built catalogue `fakeEnsureBuiltMarketplace()` resolves for `toolId`, the registered claude by default, left where a real build leaves it. */
+/** The built catalogue the fake resolves for `toolId`, where a real build leaves it. */
 export function seededBuiltCatalog(toolId?: AiToolId): InMemoryFileAdapter {
   return new InMemoryFileAdapter(
     {

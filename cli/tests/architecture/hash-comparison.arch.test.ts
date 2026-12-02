@@ -1,4 +1,4 @@
-/** A recorded digest is judged by `driftOf` alone; limit: a comparison of two operands neither named for a hash or digest is not seen. */
+/** A comparison of two operands neither named for a hash nor digest is not seen. */
 import {
   isAwaitExpression,
   isBinaryExpression,
@@ -17,7 +17,7 @@ import { walk } from "./ts-project.js";
 const THE_ONE_COMPARISON = "src/contexts/installation/domain/drift.ts";
 const NAMED_FOR_A_HASH = /(hash|digest)$/i;
 
-/** The name an operand ends in: `digest`, `file.hash.value` => `hash`, `(await readFileHash(p)).value` => `readFileHash`. */
+/** `file.hash.value` => `hash`, `(await readFileHash(p)).value` => `readFileHash`. */
 function endsIn(node: Node): string {
   if (isIdentifier(node)) return node.text;
   if (isPropertyAccessExpression(node)) {

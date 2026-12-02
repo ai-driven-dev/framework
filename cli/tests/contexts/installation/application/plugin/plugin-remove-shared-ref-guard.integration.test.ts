@@ -1,4 +1,4 @@
-/** At a host that enables a plugin machine-wide, removing it in one project must not disable it for another referencing the shared source. */
+/** Removing it in one project must not disable it for another sharing the source. */
 
 import { describe, expect, it } from "vitest";
 import { FRAMEWORK_MARKETPLACE_NAME } from "../../../../../src/contexts/distribution/contract/marketplace.js";

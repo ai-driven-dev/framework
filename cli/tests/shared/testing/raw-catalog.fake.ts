@@ -7,7 +7,7 @@ import { InMemoryFileAdapter } from "./in-memory-file-adapter.fake.js";
 /** What a forge answers for a catalog file: the catalog text, or an error it throws. */
 export type RawCatalogWorld = (source: PluginSourceGitHub, catalogPath: string) => string;
 
-/** The one double every consumer uses, and the one the raw catalog contract certifies against the real adapter. */
+/** The one double every consumer uses, certified against the real adapter. */
 export class InMemoryRawCatalog implements RawCatalogFetcher {
   constructor(private readonly world: RawCatalogWorld) {}
 

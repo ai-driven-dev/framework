@@ -1,4 +1,4 @@
-/** Each size guard's rule, scope and cap in `biome.json`, with a planted violator one step past its cap. */
+/** Each planted violator sits one step past its cap. */
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";

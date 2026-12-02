@@ -1,7 +1,7 @@
 import { expect } from "vitest";
 import { render } from "../../../src/presentation/errors/error-translator.presenter.js";
 
-/** Matches a thrown error by the words the CLI says for it, which the error class no longer carries. */
+/** Matches by the words the CLI says: the error class no longer carries them. */
 export function saying(words: string | RegExp) {
   return expect.toSatisfy((thrown: unknown) => {
     const said = render(thrown);

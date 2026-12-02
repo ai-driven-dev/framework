@@ -1,11 +1,11 @@
-/** A module is shared only when callers in at least two functional areas use it; one caller means it belongs to that caller. */
+/** One caller means the module belongs to that caller. */
 import { describe, expect, it } from "vitest";
 import { present } from "../shared/testing/present.builder.js";
 import { contextOf, importersByFile, isContext, read, sourceFiles } from "./source-graph.js";
 
 /** The functional area a file belongs to. Two callers in one area are still one area. */
 function areaOf(file: string): string {
-  // The composition root constructs every use case, so counting it would let any module pass by being wired.
+  // Counting the composition root would let any module pass by being wired.
   if (file.startsWith("src/composition/")) {
     return "composition-root";
   }
@@ -50,7 +50,7 @@ function contextsImporting(file: string, importers: Map<string, Set<string>>): S
   return contexts;
 }
 
-/** An ambient declaration file (no top-level import or export) has no callers to count; told by content, not name. */
+/** An ambient declaration file has no callers to count; told by content. */
 function isAmbientDeclaration(file: string, textOf: (file: string) => string): boolean {
   return file.endsWith(".d.ts") && !/^(?:import|export)\b/m.test(textOf(file));
 }

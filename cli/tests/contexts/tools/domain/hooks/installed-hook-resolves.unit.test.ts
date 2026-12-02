@@ -20,7 +20,7 @@ import type { WithSections } from "../../testing/with-sections.builder.js";
 const TOML = new SmolTomlCodec();
 const codex = defineAiTool(codexSpec, { toml: TOML });
 
-/** A hook command pointing at nothing installs clean and does nothing, so the file the installed command names is looked for. */
+/** A hook command pointing at nothing installs clean and does nothing: look for its file. */
 
 const PLUGIN = "aidd-telemetry";
 const SOURCE_TOKEN = nativeOf(claude.plugins()).rootToken() ?? "";
@@ -88,7 +88,7 @@ describe("a hook that was installed", () => {
       const { paths, manifest } = installed(tool);
       const targets = commandTargets(manifest, tool);
 
-      // An installed hook that names nothing would pass every assertion below by never reaching them.
+      // A hook naming nothing would pass every assertion below by never reaching them.
       expect(targets, `${tool.toolId} installed no hook command to check`).not.toHaveLength(0);
       for (const target of targets) {
         expect(
@@ -118,7 +118,7 @@ describe("a hook that was installed", () => {
   });
 });
 
-/** The two routes write different layouts by design, so what has to agree is the plugin's own file the command names. */
+/** The routes write different layouts: what must agree is the plugin's file the command names. */
 const BUILT_BY: ReadonlyArray<
   [AiTool<WithSections<"layout">>, () => { pluginRootToken?: string | null }]
 > = [

@@ -93,7 +93,7 @@ export type TestCleanArgs = [
   sources?: ProjectCleanerParts["sources"],
 ];
 
-/** The production clean use case over the given tools, with each host's catalogue and registry known. */
+/** The production clean over the given tools, each host's catalogue and registry known. */
 export function knownHostSourceCleaner(
   tools: RegisteredCatalog,
   ids: HostIds
@@ -318,7 +318,7 @@ export class OrderRecordingActivator implements HostActions {
   }
 }
 
-/** Runs `onRemoveMarketplace` the moment `removeMarketplace` is called, so a test can prove native undo happens before the built tree it depends on is deleted. */
+/** Runs when `removeMarketplace` is called: native undo must precede deleting the built tree. */
 export class AssertingActivator implements HostActions {
   constructor(private readonly onRemoveMarketplace: () => void | Promise<void>) {}
   isAvailable(): boolean {

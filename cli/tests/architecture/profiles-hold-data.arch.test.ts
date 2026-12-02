@@ -1,4 +1,4 @@
-/** A function written in `composition/tool-profiles/` is logic the conformance contract cannot see. */
+/** A function there is logic the conformance contract cannot see. */
 import {
   isArrowFunction,
   isFunctionDeclaration,

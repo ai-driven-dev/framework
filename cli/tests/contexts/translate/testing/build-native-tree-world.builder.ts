@@ -13,7 +13,7 @@ import { minimalSchemas } from "./schema-provider.builder.js";
 
 const FIXTURE_DIR = resolve(process.cwd(), "tests/fixtures/framework");
 export const SOURCE_DIR = FIXTURE_DIR;
-// resolve(), not the bare literal: on Windows a leading "/" is drive-relative, so production's resolve(outDir) would key the tree differently.
+// resolve(), not the bare literal: a leading "/" is drive-relative on Windows.
 export const OUT_DIR = resolve("/tmp/aidd-build-test-out");
 
 export function makeValidator(fail = false): JsonSchemaValidator {

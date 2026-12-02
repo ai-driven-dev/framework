@@ -1,4 +1,4 @@
-/** Limits: a class a method instantiates inline is not counted as a dependency; a file that declares no class owes no shape. */
+/** A file that declares no class owes no shape. */
 import {
   type ClassDeclaration,
   isClassDeclaration,
@@ -124,7 +124,7 @@ const asksForCatalog = (node: TypeReferenceNode): boolean => {
   return name === CATALOG || (name === "Pick" && node.typeArguments?.[0]?.getText() === CATALOG);
 };
 
-/** What the declaration that holds a catalog type reference breaks, when it is not a constructor. */
+/** What the declaration holding a catalog type reference breaks. */
 function catalogHolderBreaks(node: Node): string[] {
   for (let at = node.parent; at !== undefined; at = at.parent) {
     if (isConstructorDeclaration(at)) return [];
@@ -144,7 +144,7 @@ function catalogBreaks(root: SourceFile): string[] {
   return breaks;
 }
 
-/** A manifest repository typed `& ScopeRecords`: the records come from the rules object, not the repository. */
+/** The records come from the rules object, not the repository. */
 function recordsBreaks(root: SourceFile): string[] {
   const breaks: string[] = [];
   walk(root, (node) => {
@@ -171,7 +171,7 @@ function portlessBreaks(
     : [];
 }
 
-/** A `*Deps` type declared in an application folder counts by its fields, or it hides a longer list from the cap. */
+/** A `*Deps` type in an application folder counts by its fields. */
 function bagBreaks(reader: DependencyReader, file: string, root: SourceFile): string[] {
   if (!APPLICATION_FILE.test(file)) return [];
   return root.statements
@@ -187,7 +187,7 @@ function bagBreaks(reader: DependencyReader, file: string, root: SourceFile): st
     });
 }
 
-/** An adapter is shaped by its port, so the cap reads every application class and elsewhere only those implementing no port. */
+/** The cap reads every application class, elsewhere only those implementing no port. */
 function cappedClasses(
   file: string,
   root: SourceFile,

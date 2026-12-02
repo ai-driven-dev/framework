@@ -1,4 +1,4 @@
-/** No live fixture reaches `collectHooksSkips`'s non-empty branch, so the warn format is pinned tool-agnostically below. */
+/** No live fixture reaches the non-empty branch, so the warn format is pinned here. */
 
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";

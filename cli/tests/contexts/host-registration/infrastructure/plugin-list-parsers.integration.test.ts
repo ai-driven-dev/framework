@@ -82,7 +82,7 @@ describe("the plugin list each host printed, read with the layout its profile de
       dirs = [];
     });
 
-    /** The recorded codex list, its installed entry pointing at a plugin directory holding `catalogVersion`. */
+    /** Its installed entry points at a plugin directory holding `catalogVersion`. */
     function listedOver(catalogVersion: string | undefined, source = "local") {
       const dir = mkdtempSync(join(tmpdir(), "aidd-codex-catalog-"));
       dirs.push(dir);

@@ -1,4 +1,4 @@
-// Codex enables plugins through its own CLI, which writes the user-global `~/.codex/config.toml` and plugin cache, so a project-local settings file is inert.
+// Codex's CLI writes the user-global config and cache: a project settings file is inert.
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { registerMarketplacePlugin } from "../../../../../src/contexts/installation/application/materialize/register-marketplace-plugin.js";
@@ -53,7 +53,7 @@ function syncWithProvenFreshHost(
   });
 }
 
-/** A real build always leaves a readable catalog at the path `fakeEnsureBuiltMarketplace()` resolves "codex" to; an unreadable one is `UnreadableBuiltCatalogError`. */
+/** A real build leaves a readable catalog; an unreadable one is `UnreadableBuiltCatalogError`. */
 async function seedBuiltCatalog(fs: InMemoryFileAdapter, name = MARKETPLACE_NAME): Promise<void> {
   await fs.writeFile(
     "/built/codex/.agents/plugins/marketplace.json",
@@ -142,7 +142,7 @@ describe("install codex plugin via Mode A (integration)", () => {
     );
     await useCase.execute({ projectRoot: PROJECT_ROOT });
 
-    // Registers the BUILT (transformed) tree, not the raw source; a fresh add succeeds outright, with no pre-emptive remove.
+    // Registers the BUILT tree, not the raw source; a fresh add needs no pre-emptive remove.
     expect(activator.removedMarketplaces).toEqual([]);
     expect(activator.addedMarketplaces).toEqual(["/built/codex"]);
     expect(activator.upgradeCount).toBe(0);

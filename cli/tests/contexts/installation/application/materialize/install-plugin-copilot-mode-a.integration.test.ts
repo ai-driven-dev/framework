@@ -47,7 +47,7 @@ function readableHostPlugins() {
   ]);
 }
 
-/** A real build always leaves a catalog at copilot's `distributionProbes.marketplace` path, and an unreadable one is a hard failure. */
+/** A real build leaves a catalog at the probe path; an unreadable one fails hard. */
 async function seedBuiltCatalog(fs: InMemoryFileAdapter, name = MARKETPLACE_NAME): Promise<void> {
   await fs.writeFile(
     "/built/copilot/.plugin/marketplace.json",
@@ -224,7 +224,7 @@ describe("install copilot plugin via Mode A (integration)", () => {
     await seedBuiltCatalog(fs);
     const manifestRepo = new InMemoryManifestRepository();
     const registry = new FakeMarketplaceRegistry();
-    // Held, and the source resolves: another project is alive behind it, and taking the name would make both steal it back on every sync.
+    // Another project is alive behind it: taking the name would make both steal it back.
     const activator = new FakeHostActions({
       available: true,
       conflictOnAdd: true,
@@ -254,7 +254,7 @@ describe("install copilot plugin via Mode A (integration)", () => {
     await seedBuiltCatalog(fs);
     const manifestRepo = new InMemoryManifestRepository();
     const registry = new FakeMarketplaceRegistry();
-    // The tool offers no way to tell a dead registration from a live one, which must read as "leave it alone".
+    // The tool cannot tell a dead registration from a live one: leave it alone.
     const activator = new FakeHostActions({
       available: true,
       conflictOnAdd: true,

@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join, relative, sep } from "node:path";
 import { initRepository, sandboxGitEnv } from "../../../shared/testing/git-sandbox.builder.js";
 
-/** `forget` deletes, so every path it can be pointed at is checked to be inside the temporary directory before any test runs it. */
+/** `forget` deletes: every path it can be pointed at is checked inside the temp directory. */
 export interface TelemetrySandbox {
   readonly root: string;
   readonly home: string;

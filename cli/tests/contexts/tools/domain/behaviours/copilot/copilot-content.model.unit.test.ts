@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { COPILOT_LINK_SYNTAX } from "../../../../../../src/contexts/tools/domain/behaviours/copilot/copilot-content.model.js";
 import { applyLinkSyntax } from "../../../../../../src/shared/domain/materialization/link-syntax.js";
 
-/** No other gate sees this: the byte-frozen golden cell is claude, whose rewrite is the identity, so the whole rewritten string is asserted. */
+/** The golden cell is claude, whose rewrite is the identity: assert the whole string. */
 describe("a reference to another framework file, installed for Copilot", () => {
   const rewrite = (text: string) => applyLinkSyntax(text, COPILOT_LINK_SYNTAX);
 
@@ -99,7 +99,7 @@ describe("a reference to another framework file, installed for Copilot", () => {
   });
 
   describe("a plain path reference, which stays plain text", () => {
-    // Frontmatter cannot hold a markdown link, so the form without the @ replaces the directory prefix and nothing else.
+    // Frontmatter cannot hold a markdown link: the form without @ replaces the prefix only.
     it("replaces the agents prefix and leaves the filename alone", () => {
       expect(rewrite("Path: {{TOOLS}}/agents/executor.md")).toBe(
         "Path: .github/agents/executor.md"

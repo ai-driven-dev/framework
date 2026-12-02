@@ -9,7 +9,7 @@ export interface HostActionsSubject {
   dispose(): Promise<void>;
 }
 
-/** Availability never throws, an accepting host takes every call, and a refusing one returns the typed refusal rather than answering quietly. */
+/** A refusing host returns the typed refusal, never a quiet answer. */
 export function describeHostActionsContract(
   subjectName: string,
   makeSubject: (scenario: HostActionsScenario) => Promise<HostActionsSubject>

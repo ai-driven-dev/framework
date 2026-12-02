@@ -13,7 +13,7 @@ import { REPOSITORY_ROOT } from "../../../../shared/testing/repository-root.buil
 
 const PLUGINS_DIR = join(REPOSITORY_ROOT, "plugins");
 
-/** The fixture's non-skill children under skills/ are what makes a drift between the two paths visible. */
+/** Non-skill children under skills/ make a drift between the two paths visible. */
 
 const PLUGIN_NAME = "aidd-telemetry";
 
@@ -90,7 +90,7 @@ function pluginsByLeafSkillName(): Map<string, string[]> {
   return byLeaf;
 }
 
-// Nesting a skill under its plugin's directory shortens its `name` to the leaf, so nothing stops two plugins shipping the same leaf any more; this does.
+// Nested skills share a leaf `name`, so nothing else stops two plugins shipping the same.
 describe("skill names across plugins, now that the plugin prefix is a directory", () => {
   it("no two plugins ship a skill with the same leaf name", () => {
     const byLeaf = pluginsByLeafSkillName();

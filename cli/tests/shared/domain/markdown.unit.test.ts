@@ -111,7 +111,7 @@ describe("parseFrontmatter() - block scalars", () => {
     const { frontmatter } = parseFrontmatter(content);
     expect(frontmatter.tools).toBe("[invalid json}");
   });
-  // A Windows checkout hands the parser the same document with CRLF; the transform is pure string work, so this fails on any platform when the fix is reverted.
+  // A Windows checkout gives CRLF: pure string work, so this fails anywhere if the fix reverts.
   it("parses the same document whichever way its lines end", () => {
     const lf = "---\nname: hi\nallowed_tools:\n  - Read\n  - Bash\n---\nbody\n";
     const crlf = lf.replace(/\n/g, "\r\n");

@@ -1,4 +1,4 @@
-/** A host binary is spawned only from `host-registration/infrastructure`; limit: a binary name built at run time is not seen. */
+/** A binary name built at run time is not seen. */
 import { describe, expect, it } from "vitest";
 import { read, sourceFiles } from "./source-graph.js";
 

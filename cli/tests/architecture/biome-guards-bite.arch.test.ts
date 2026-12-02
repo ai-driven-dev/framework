@@ -1,4 +1,4 @@
-/** A rule Biome silently stops applying is invisible, so each row of `PLANTS` names a file, the rule that must fire and how many times (0 = spared). */
+/** Each row names a file, the rule that must fire and how many times (0 = spared). */
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { builtinModules } from "node:module";
 import { tmpdir } from "node:os";

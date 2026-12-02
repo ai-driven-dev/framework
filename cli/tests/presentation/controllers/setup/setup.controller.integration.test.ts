@@ -71,7 +71,7 @@ describe("setup from the local framework fixture", () => {
     const manifest = await readManifest();
     expect(manifest.version).toBe(9);
     expect(manifest.tools).toHaveProperty("claude");
-    // The framework marketplace is machine-scope: one registration for every project, under the user config dir, never the project's `.aidd/`.
+    // One machine-scope registration for every project, under the user config dir, not `.aidd/`.
     const marketplaces = (await readJson(join(home, ".config", "aidd", "marketplaces.json"))) as {
       marketplaces: Array<{ name: string; source: { kind: string; path: string } }>;
     };

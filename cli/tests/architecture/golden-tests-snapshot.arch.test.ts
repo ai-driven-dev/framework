@@ -1,4 +1,4 @@
-/** A golden test compares an output to a versioned snapshot through `expectGolden`; the suffix names the level and must not lie. */
+/** The suffix names the level and must not lie. */
 import { describe, expect, it } from "vitest";
 import { read, tsFilesUnder } from "./source-graph.js";
 

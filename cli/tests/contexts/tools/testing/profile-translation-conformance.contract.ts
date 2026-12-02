@@ -17,7 +17,7 @@ export interface SchemaSource {
   loadSchema(name: SchemaName): object;
 }
 
-/** What a translation check is told: the schemas the produced JSON is held to come from the caller. */
+/** The schemas the produced JSON is held to come from the caller. */
 export interface TranslationSubject extends ConformanceSubject {
   readonly schemas: SchemaSource;
 }

@@ -85,7 +85,7 @@ describe("clean: native registration undo order", () => {
         return registry;
       }
 
-      // A real `claude` binary registers at its implicit default `"user"` whatever the manifest recorded, so a `"project"`-only uninstall left the plugin behind silently.
+      // A real `claude` registers at "user" whatever the manifest says.
       it("falls back to the other scope when the manifest's own scope does not match what was actually registered, with no host registry to ask", async () => {
         const { manifest, records } = seedClaudeManifest("project");
         const fs = new InMemoryFileAdapter({}, [PROJECT_ROOT]);

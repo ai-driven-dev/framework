@@ -18,7 +18,7 @@ export function marketplaceNamed(name: string): Marketplace {
   });
 }
 
-/** Records every path `deleteFile` is called with, so a test can prove where a plugin's file got deleted without inspecting private state. */
+/** Proves where a plugin's file got deleted without inspecting private state. */
 class RecordingFileAdapter extends InMemoryFileAdapter {
   readonly deletedPaths: string[] = [];
 

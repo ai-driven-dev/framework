@@ -46,7 +46,7 @@ function makeRestoreUseCase(deps: Deps, registry: FakeMarketplaceRegistry): Rest
   });
 }
 
-/** Installs a github-sourced marketplace plugin on claude, so its manifest entry carries `marketplace` and a non-local `source.kind`. */
+/** Its manifest entry carries `marketplace` and a non-local `source.kind`. */
 async function installGithubPlugin(deps: Deps, registry: FakeMarketplaceRegistry): Promise<void> {
   await seedFromDirectory(deps.fs, PLUGIN_FIXTURE, { useAbsolutePaths: true });
   deps.pluginFetcher.register(GIT_SUBDIR_SOURCE, PLUGIN_FIXTURE);
@@ -128,7 +128,7 @@ describe("RestoreAllPlugins - Mode A marketplace tools (claude/codex/copilot)", 
     const untrackedPath = ".claude/plugins/sample-plugin/notes.md";
     manifest.updatePlugin(TOOL.claude, plugin.withFiles(new Map([[trackedPath, "stray-hash"]])));
     await deps.fs.writeFile(join(PROJECT_ROOT, trackedPath), "stray content");
-    // A file placed alongside the tracked ones, which the cleanup must never delete since it only iterates the manifest's keys.
+    // Cleanup only iterates the manifest's keys, so it must never delete this file.
     await deps.fs.writeFile(join(PROJECT_ROOT, untrackedPath), "keep me");
 
     await makeRestoreUseCase(deps, registry).execute({
@@ -160,7 +160,7 @@ describe("RestoreAllPlugins - Mode A marketplace tools (claude/codex/copilot)", 
       fileFilter: null,
     });
 
-    // Mode A registers the reference and materializes nothing: restore must not write plugin files install never wrote, nor record them.
+    // Mode A materializes nothing: restore must not write plugin files, nor record them.
     expect(result.totalFiles).toBe(0);
     expect(deps.fs.listAll().some((p) => p.includes(".claude/plugins/"))).toBe(false);
 

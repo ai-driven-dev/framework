@@ -16,7 +16,7 @@ export class ExitRequested extends Error {
   }
 }
 
-/** Extends the real output rather than standing in for it, so a widened double cannot stop failing the day the class grows a method a display starts calling. */
+/** Extends the real output: a widened double cannot stop failing when the class grows a method. */
 export class CapturingOutput extends OutputAdapter {
   readonly captured: CapturedLine[] = [];
 

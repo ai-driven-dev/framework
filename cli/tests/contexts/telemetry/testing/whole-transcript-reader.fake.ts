@@ -9,7 +9,7 @@ import type {
   TranscriptRequest,
 } from "../../../../src/contexts/telemetry/ports/usage-source.js";
 
-/** The oracle: how a transcript's unread tail was read before streaming, in one buffer and one string; listing and a file skipped for being old are the adapter's own. */
+/** The oracle: the pre-streaming read, one buffer and one string; listing is the adapter's. */
 export class WholeTranscriptReader extends ClaudeUsageSourceAdapter {
   override async read(
     request: TranscriptRequest,

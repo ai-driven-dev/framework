@@ -1,4 +1,4 @@
-/** A tool identifier may appear only in its profile file and its own behaviour folder; elsewhere behaviour is read from the profile. */
+/** Elsewhere behaviour is read from the profile. */
 import { describe, expect, it } from "vitest";
 import { REGISTERED_PROFILES } from "../../src/composition/tool-profiles/index.js";
 import { present } from "../shared/testing/present.builder.js";
@@ -15,7 +15,7 @@ const PROFILES = "src/composition/tool-profiles/";
 const REGISTRATION = `${PROFILES}index.ts`;
 const BEHAVIOURS = "src/contexts/tools/domain/behaviours/";
 
-/** The tools, from the profile files: a hand-written list leaves the rule blind to the next tool. */
+/** A hand-written list leaves the rule blind to the next tool. */
 function toolIds(files: readonly string[]): string[] {
   const ids = new Set<string>();
   for (const file of files) {
@@ -33,7 +33,7 @@ function registrationGaps(ids: readonly string[], registered: readonly string[])
   ];
 }
 
-/** `usage-record.ts` is the one permanent exemption: `USAGE_TOOLS` is the stored-data vocabulary of a user's ledger. */
+/** `USAGE_TOOLS` is the stored-data vocabulary of a user's ledger. */
 const STORED_VOCABULARY = { path: "src/contexts/telemetry/contract/usage-record.ts", named: 1 };
 
 /** A folder named for one tool, a behaviour or a telemetry source, names that tool alone. */
@@ -59,7 +59,7 @@ function code(source: string): string {
 /** Composition registers a measured tool once, by importing its adapter from its own folder. */
 const SOURCE_IMPORT_PATH = /(["'])[^"']*\/telemetry\/infrastructure\/sources\/[^"']*\1/g;
 
-/** Six forms force an edit: quoted literal, object key, profile import path, dotfile directory literal, file suffix literal, and a string enumerating two or more tools. */
+/** Quoted literal, object key, import path, dotfile directory, suffix, enumeration. */
 function namedByForms(body: string, ids: readonly string[]): string[] {
   const alternation = ids.join("|");
   const forms = [
@@ -100,7 +100,7 @@ function words(identifier: string): string[] {
     .filter((word) => word !== "");
 }
 
-/** Identifiers that carry a tool's name as a word: a function named after a tool is a branch a sixth tool must join. */
+/** A function named after a tool is a branch a sixth tool must join. */
 function toolIdentifiersIn(source: string, ids: readonly string[]): string[] {
   const body = code(source).replace(STRING_LITERAL, '""');
   const named = new Set<string>();

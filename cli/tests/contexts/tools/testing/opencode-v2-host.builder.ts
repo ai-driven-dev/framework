@@ -1,4 +1,4 @@
-/** Calls the hooks with what OpenCode 2.4.1 really sent and answers the session calls the bridge makes as that host did. */
+/** What OpenCode 2.4.1 really sent; answers the session calls as that host did. */
 
 import { setTimeout as delay } from "node:timers/promises";
 import { descriptorOf } from "./bridged-hosts.builder.js";
@@ -16,7 +16,7 @@ export interface Synthetic {
 
 type Hook = (input: unknown) => Promise<void>;
 
-/** A synthetic message is admitted `admitAfter` ms after the bridge sends it, as a real host's call takes a while, or refused with `refusal`. */
+/** Admitted `admitAfter` ms after sending, as a real host's call takes a while; or refused. */
 export async function setupV2(
   ws: Workspace,
   { admitAfter = 0, refusal }: { readonly admitAfter?: number; readonly refusal?: Error } = {}

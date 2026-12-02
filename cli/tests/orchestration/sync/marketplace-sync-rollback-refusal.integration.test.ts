@@ -147,7 +147,7 @@ async function sync(options: {
 }
 
 describe("the sync write path refuses to roll a host back to an older aidd-framework build", () => {
-  // The host already follows a newer build of the shared source than this run would request, so writing anyway would silently repoint it backward.
+  // The host follows a newer shared build: writing would silently repoint it backward.
   it("writes nothing and warns naming both versions and `aidd update`, when the host already follows a newer shared build", async () => {
     const { result, activator, logger } = await sync({
       requestedVersion: "1.0.0",
@@ -165,7 +165,7 @@ describe("the sync write path refuses to roll a host back to an older aidd-frame
     expect(result.warnings.some((m) => describeMessage(m).includes("aidd update"))).toBe(true);
   });
 
-  // The migration itself: the host still points at this project's pre-migration cache and this run's build is the newer shared source, so it must proceed.
+  // The migration: the host points at the pre-migration cache and this build is newer: proceed.
   it("proceeds when the host still points at this project's own pre-migration cache", async () => {
     const { result, activator } = await sync({
       requestedVersion: "1.0.0",

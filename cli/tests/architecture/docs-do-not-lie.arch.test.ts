@@ -1,4 +1,4 @@
-/** A promised command or directory in the docs must exist; a citation is accepted when its line marks it removed or is a migration row. */
+/** A citation passes when its line marks it removed or is a migration row. */
 import { describe, expect, it } from "vitest";
 import { present } from "../shared/testing/present.builder.js";
 import {
@@ -26,7 +26,7 @@ function isMigrationRow(line: string): boolean {
   return line.trimStart().startsWith("|") && [...line.matchAll(/\baidd\s+[a-z]/g)].length >= 2;
 }
 
-/** `MARKED_GONE` is checked against a whole paragraph unwrapped to one line, since markdown wraps prose. */
+/** Compared against a paragraph unwrapped to one line, since markdown wraps prose. */
 function textClaimingCommandsWork(text: string): string {
   const paragraphs = text.split(/\n\s*\n/);
   const kept: string[] = [];
@@ -120,7 +120,7 @@ function realDirectories(): Set<string> {
   return real;
 }
 
-/** A layer folder inside a context is the architecture reference's to describe, so it is not compared. */
+/** Layer folders inside a context belong to the architecture reference. */
 const MAP_DEPTH = 2;
 
 function withinMapDepth(dir: string): boolean {

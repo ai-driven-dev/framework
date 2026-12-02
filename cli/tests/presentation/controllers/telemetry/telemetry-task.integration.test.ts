@@ -25,7 +25,7 @@ afterEach(async () => {
   await rm(box.root, { recursive: true, force: true });
 });
 
-/** `CLAUDE_CODE_SESSION_ID` is set explicitly in every run: it is in the environment of the session that runs this suite, and a leaked one would bind the wrong session. */
+/** Set explicitly each run: the suite's own session id would leak and bind the wrong session. */
 function telemetry(args: string[], extra: Record<string, string> = {}) {
   return runInProcess(["telemetry", ...args], {
     cwd: repo,

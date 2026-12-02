@@ -1,15 +1,15 @@
-/** Limits: a call is spelled as `.method(` in another file and nothing proves a real path reaches it; a plugin answer held in a variable is out of sight. */
+/** A plugin answer held in a variable is out of sight. */
 import { present } from "../shared/testing/present.builder.js";
 import { violation } from "./kind-rule-support.js";
 import type { Violation } from "./kinds.js";
 
-// `knip` cannot hold this: its entries include the tests, so a method only a test calls reads as used.
+// `knip` cannot hold this: its entries include the tests.
 
 const SECTION_FILE = /^src\/contexts\/[^/]+\/domain\/sections\/[^/]+\.ts$/;
 const SECTION_CLASS = /^export class (\w+)Section\b[^{]*\{([\s\S]*?)\n\}/gm;
 const CLASS_METHOD = /^ {2}(?:(static) )?(?:async )?(?:(get) )?(\w+)\s*(?:<[^>]*>)?\(/gm;
 
-/** The receivers a section is reached through: its key, the key with `Cap` or `Section`, or `cap`, `section`, `capability`. */
+/** The key, the key with `Cap` or `Section`, or `cap`, `section`, `capability`. */
 const namesSection = (receiver: string, key: string): boolean =>
   [key, `${key}cap`, `${key}section`, "cap", "section", "capability"].includes(
     receiver.toLowerCase()
@@ -62,7 +62,7 @@ function isCalled(method: SectionMethod, bodies: ReadonlyMap<string, string>): b
   );
 }
 
-/** A method is called through `this.m(`, `<receiver>.m(`, a static on the class or a getter without parentheses. */
+/** Through `this.m(`, `<receiver>.m(`, a static on the class or a getter. */
 export function sectionViolations(bodies: ReadonlyMap<string, string>): Violation[] {
   return [...bodies]
     .flatMap(sectionMethods)
@@ -85,7 +85,7 @@ const PUBLIC_FIELD =
   /^ {2}(?!static |constructor|abstract |override |async |get |set )(?:(?:public|private|protected) )?(?:readonly )?(\w+)[?!]?\s*[:=]/gm;
 /** A parameter property cannot be a `#` field, so it is refused outright. */
 const PARAMETER_PROPERTY = /constructor\([^)]*\b(?:public|private|protected|readonly)\s+(\w+)/g;
-/** A stored-value answer: a stored field, an optional read, a `?? literal` default or a spread copy; a call makes it a computation. */
+/** A stored field, an optional read, a `?? literal` default or a spread copy. */
 const STORED = String.raw`(?:this\.#?\w+(?:\??\.\w+)*(?: \?\? [^;()]+)?|\{\s*\.\.\.this\.#?\w+(?:\.\w+)*\s*\})`;
 const STORED_VALUE_GETTER = new RegExp(
   String.raw`^ {2}(?:override )?get (\w+)\(\)[^{]*\{\s*return ${STORED};\s*\}`,
@@ -107,7 +107,7 @@ export const isPluginAnswerFile = (path: string): boolean =>
 const ANSWER_FILE = "src/contexts/tools/domain";
 const NATIVE_FILE = "src/contexts/host-registration/domain/native-registration";
 
-/** Stored values a caller needs as they are; permanent, each entry names its caller and why no method can answer. */
+/** Each entry names its caller and why no method can answer. */
 export const STORED_ANSWERS: readonly {
   readonly file: string;
   readonly member: string;

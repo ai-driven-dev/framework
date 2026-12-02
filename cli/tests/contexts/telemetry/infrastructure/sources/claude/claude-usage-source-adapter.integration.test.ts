@@ -401,7 +401,7 @@ describe("reading a transcript in blocks of a few bytes", () => {
     expect(read.position).toMatchObject({ offset: 8, size: 8 });
   });
 
-  // Windows refuses to rename over a file another handle holds open, so the case cannot arise there.
+  // Windows refuses to rename over a file another handle holds open.
   it.skipIf(process.platform === "win32")(
     "reads a file replaced at its path while it reads as it was, and the new one whole next time",
     async () => {

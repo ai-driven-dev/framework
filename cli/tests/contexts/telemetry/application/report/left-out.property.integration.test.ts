@@ -47,7 +47,7 @@ const PLACES = [
   "/work/locked",
 ] as const;
 const CONSENTING = ["/work/in", "/work/locked"];
-/** A call's copies are all of one kind: the contract assumes no call has both a dated and an undated copy. */
+/** No call has both a dated and an undated copy. */
 const TIMES = [
   ["2026-10-07T23:59:59.000Z", "2026-10-08T00:00:01.000Z"],
   ["2026-10-08T12:00:00.000Z"],
@@ -74,7 +74,7 @@ const transcriptLine = fc.oneof(
     weight: 4,
     arbitrary: fc
       .record({ id: fc.nat(CALLS * 2 - 1), output: fc.nat(3), time: fc.nat(1) })
-      // A call is made in one place, at one kind of time, with or without a request id: only its snapshots differ.
+      // Only its snapshots differ.
       .map(({ id, output, time }) => {
         const times = TIMES[Math.floor((id % CALLS) / PLACES.length)] ?? [];
         const place = PLACES[id % PLACES.length];
@@ -147,7 +147,7 @@ const scenario = fc.record({
     minLength: 1,
     maxLength: 3,
   }),
-  // Each ingest before the last: how far each transcript has been written, and whether every position was forgotten first, as a lost offsets file makes it.
+  // How far each transcript was written, and whether positions were forgotten first.
   ingests: fc.array(
     fc.record({
       written: fc.array(fc.nat(6), { minLength: 3, maxLength: 3 }),

@@ -1,4 +1,4 @@
-/** Kiro hands a SessionStart hook's output to the model as printed, so that answer is bare text; output at PostToolUse was never seen reaching the model, so none is printed there. */
+/** SessionStart output reaches the model as printed; PostToolUse output was never seen to. */
 import { afterEach, describe, expect, it } from "vitest";
 import {
   at,

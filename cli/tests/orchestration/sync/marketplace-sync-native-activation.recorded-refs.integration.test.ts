@@ -33,7 +33,7 @@ const { buildSync, nativeSource, readableHostPlugins } = nativeActivationOf({
 
 describe("native activation: recorded refs", () => {
   describe("what doctor tells a person to run becomes true once sync has run", () => {
-    /** A registry reading always reflects exactly what the last `execute()` asked the host CLI to enable. */
+    /** A registry reading reflects exactly what the last `execute()` asked the host to enable. */
     class RegistryBoundToActivator implements HostPluginRegistry {
       constructor(private readonly activator: FakeHostActions) {}
 
@@ -62,7 +62,7 @@ describe("native activation: recorded refs", () => {
         "1.0.0",
         syntheticNativeCatalog(tool)
       );
-      // `SyncSettings.execute` mutates the loaded manifest in place, so one load kept across both doctor calls sees the sync between them.
+      // `SyncSettings.execute` mutates the manifest in place: one load sees the sync between calls.
       const manifest = await manifestRepo.load();
       expect(manifest, "buildSync always seeds a manifest").not.toBeNull();
       if (manifest === null) throw new Error("unreachable - asserted above");
@@ -92,7 +92,7 @@ describe("native activation: recorded refs", () => {
     });
   });
 
-  // The native-registrations keyed merge applies only to a narrowed run: an unnarrowed one replaces the whole entry, or a ref the registry no longer carries is retained forever.
+  // The keyed merge applies only to a narrowed run, or a dropped ref is retained forever.
   describe("an unnarrowed run replaces the whole recorded entry (lot 9 review C-B1)", () => {
     const LIVE_MARKETPLACE = "market-live";
     const LIVE_PLUGIN = "plugin-live";
@@ -165,7 +165,7 @@ describe("native activation: recorded refs", () => {
     });
   });
 
-  // Two local aliases can resolve to one `hostName`; `retainedMarketplaces` filters by alias, so refs must be retained by alias too, never by hostName alone.
+  // Two aliases can share a `hostName`: retain refs by alias, never by hostName alone.
   describe("a narrowed run preserves another alias's refs at a shared hostName (lot 9 review C-B2)", () => {
     const SHARED_HOST_NAME = "shared-catalog";
     const ALIAS_X = "alias-x";

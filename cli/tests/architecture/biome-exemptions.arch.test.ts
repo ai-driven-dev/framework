@@ -1,11 +1,11 @@
-/** What `biome.json` spares from a rule: each exemption is held to the one carrier that writes it. */
+/** Each exemption is held to the one carrier that writes it. */
 import { describe, expect, it } from "vitest";
 import { biomeConfig, type Override } from "./biome-config.js";
 
 const PLUGIN = "biome-plugins/no-process-exit.grit";
 const GITHUB_PLUGIN = "biome-plugins/one-github-api-url.grit";
 
-/** An ambient module declaration needs `export default`; declaration files are the one kind `noDefaultExport` spares. */
+/** Declaration files are the one kind `noDefaultExport` spares. */
 const DEFAULT_EXPORT_EXEMPT_DECLARATIONS = ["**/*.d.ts"];
 
 type Carrier = (o: Override) => boolean | undefined;

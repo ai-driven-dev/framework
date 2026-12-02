@@ -13,7 +13,7 @@ const read = (roots: string[]) =>
     since: new Map(),
   });
 
-/** Each fixture stands for a group of versions that starts where one introduces a line type or usage payload key; a group with no `token_usage_record` holds no call, pinned as observed. */
+/** A group with no `token_usage_record` holds no call, pinned as observed. */
 const COMPRESSED = "0.149.0-alpha.4.1";
 const GROUPS = [
   ["0.124.0", "", 0, 0, 0, 0, 0],
@@ -27,7 +27,7 @@ const GROUPS = [
   ["0.166.0", "gpt-6.1-sol", 2, 23898, 190, 33536, 0],
 ] as const;
 
-/** A journal line of a type not listed here is one nobody classified: add it here, and to the group that introduces it. */
+/** A line type not listed is unclassified: add it here and to its group. */
 const KNOWN_LINE_TYPES = [
   "compacted",
   "event_msg:item_completed",
@@ -92,7 +92,7 @@ describe("the Codex journal as each observed tool version writes it", () => {
           total("cache_read"),
           total("cache_write"),
         ]).toEqual([input, output, cacheRead, cacheWrite]);
-        // The version comes from the file's `session_meta`, the model and directory from its latest `turn_context`.
+        // Version from `session_meta`; model and directory from the latest `turn_context`.
         for (const record of records) {
           expect([record.tool_version, record.model]).toEqual([version, model]);
           expect(record.cwd).toMatch(/^\/workspace\/p\d+$/);

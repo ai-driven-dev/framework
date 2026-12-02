@@ -228,7 +228,7 @@ describe("settings migration", () => {
       expect(activator.addedMarketplaces).toEqual([]);
     });
 
-    // `isUnguardedFrameworkMarketplace` excludes a tool declaring its own marketplace registry from the reclaim door: a registry conflict is a reported error, never a silent remove-add.
+    // A tool with its own registry is excluded from reclaim: a conflict is reported.
     it("does not force reclaim a reserved name that Claude's registry points at a foreign source", async () => {
       const registry = new InMemoryMarketplaceRegistry();
       await registry.save(PROJECT_ROOT, frameworkAtUserScope());
@@ -250,7 +250,7 @@ describe("settings migration", () => {
           plugins: [{ name: "foreign-plugin" }],
         }),
       });
-      // No `hostMarketplaceRegistries` reader for claude: `guardAgainstConflict` returns "proceed" without reading one, so the exclusion is decided in `reclaimOrReport`.
+      // No registry reader for claude: `guardAgainstConflict` proceeds; `reclaimOrReport` decides.
       const useCase = marketplaceSync({
         tools: syntheticSyncCatalog(),
         fs,

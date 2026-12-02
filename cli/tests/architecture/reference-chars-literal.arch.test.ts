@@ -1,4 +1,4 @@
-/** What one reference to a file is made of is spelled once, in shared materialization; a second spelling drifts. */
+/** A second spelling drifts from shared materialization. */
 import { describe, expect, it } from "vitest";
 import { read, sourceFiles } from "./source-graph.js";
 

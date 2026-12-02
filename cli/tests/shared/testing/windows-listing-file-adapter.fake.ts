@@ -1,6 +1,6 @@
 import { InMemoryFileAdapter } from "./in-memory-file-adapter.fake.js";
 
-/** `InMemoryFileAdapter` keys on forward slashes alone, so a backslash seeded into it never reaches the code that has to normalise one. */
+/** A seeded backslash never reaches the code that normalises one: the double keys on "/" alone. */
 export class WindowsListingFileAdapter extends InMemoryFileAdapter {
   override async listFilesRecursive(dirPath: string): Promise<string[]> {
     const listed = await super.listFilesRecursive(dirPath);

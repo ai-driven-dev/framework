@@ -44,10 +44,10 @@ interface Setup {
   readonly hostReader?: FakeHostMarketplaceRegistry;
   /** Omitted, that path holds nothing readable, standing in for a directory that is gone. */
   readonly heldCatalog?: HeldCatalog;
-  /** Stands in for a build that reported success but left nothing readable where its tool profile probes. */
+  /** A build that reported success but left nothing readable where its profile probes. */
   readonly omitRequestedCatalog?: boolean;
   readonly fs?: InMemoryFileAdapter;
-  /** A prior user manifest claim, not this project's plugin projection, proves catalogue ownership. */
+  /** A prior user manifest claim, not the project's projection, proves catalogue ownership. */
   readonly ownedCatalog?: true;
 }
 
@@ -283,7 +283,7 @@ describe("the sync guard against a marketplace name a host already holds", () =>
   it("does not refuse when the host's registry already holds the same resolved source", async () => {
     const hostReader = new FakeHostMarketplaceRegistry({
       location: REGISTRY_LOCATION,
-      // InMemoryFileAdapter.realpath is identity absent a declared symlink, so this is exactly what the guard resolves `builtDir` to.
+      // InMemoryFileAdapter.realpath is identity absent a symlink: what the guard resolves to.
       entries: new Map([["probe-mkt", `/built/${tool}`]]),
     });
 
@@ -294,7 +294,7 @@ describe("the sync guard against a marketplace name a host already holds", () =>
   });
 
   it("does not refuse when the same catalog is registered from a different, resolved path - two projects sharing one build", async () => {
-    // Two independent projects build the same framework fixture to their own cache and register under the same name: same version, same plugins, different directory.
+    // Two projects build one fixture to their own cache and register one name.
     const hostReader = new FakeHostMarketplaceRegistry({
       location: REGISTRY_LOCATION,
       entries: new Map([["probe-mkt", `/other-project/built/${tool}`]]),
@@ -322,7 +322,7 @@ describe("the sync guard against a marketplace name a host already holds", () =>
       entries: new Map([["probe-mkt", "/gone"]]),
     });
 
-    // No `heldCatalog`: nothing is written at "/gone", so reading its catalog fails as for a directory that no longer exists.
+    // No `heldCatalog`: nothing is written at "/gone", so reading fails as for a missing directory.
     const { result, activator } = await sync({ hostReader });
 
     expect(activator.addedMarketplaces).toEqual([]);
@@ -351,7 +351,7 @@ describe("the sync guard against a marketplace name a host already holds", () =>
   });
 
   it("never reads a host registry for a tool whose profile declares none, and still registers it", async () => {
-    // A listed host's profile declares no `marketplaceRegistry`: this reader would refuse every request if consulted, which proves it is not.
+    // No `marketplaceRegistry` declared: this reader refuses if consulted, proving it is not.
     const hostReader = new FakeHostMarketplaceRegistry({
       location: "/wherever",
       entries: new Map([["probe-mkt", "/anything-else"]]),
@@ -409,9 +409,9 @@ describe("when the catalog this project just built cannot be read back", () => {
 
     expect(activator.addedMarketplaces).toEqual([]);
     expect(result.errors).toHaveLength(1);
-    // join(), matching `marketplaceCatalogProbePath`: on win32 it yields a backslash-joined path, which a forward-slash template literal never finds in the thrown message.
+    // join() on win32 gives a backslash path a forward-slash template never finds in the message.
     expect(render(result.errors[0]?.error)).toContain(join(builtDir, catalogRelative));
-    // Never written as `hostName`: a manifest that guessed the alias would go on claiming a registration the host was never asked to hold.
+    // Never `hostName`: a guessed alias would claim a registration the host never held.
     expect(manifestRepo.records.get(tool)).toBeUndefined();
   });
 });

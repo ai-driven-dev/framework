@@ -62,7 +62,7 @@ describe("adding a plugin to a project on disk", () => {
       it("materializes flat files even when source is local marketplace", async () => {
         const deps = await buildInstallationDeps({ tools: registeredTools() });
         await initAndInstall(deps, PROJECT_ROOT, opencode);
-        // OpenCode copies its per-target flat BUILT tree: skills nested under <plugin>/, agents namespaced <plugin>-<name>.
+        // OpenCode copies its flat BUILT tree: skills under <plugin>/, agents <plugin>-<name>.
         deps.fs.setFile(
           "/built/opencode/.opencode/skills/sample-plugin/demo/SKILL.md",
           "# Demo skill"
@@ -105,7 +105,7 @@ describe("adding a plugin to a project on disk", () => {
 
   describe("zero-files guard regression (Blocker 2)", () => {
     it("native tool + local source + marketplace + zero-translation distribution → manifest entry NOT added", async () => {
-      // A distribution with no recognized manifest path yields zero translated files for a native tool, and a plugin with zero files is never added.
+      // No recognized manifest path yields zero files for a native tool: never added.
       const deps = await buildInstallationDeps({ tools: registeredTools() });
       await initAndInstall(deps, PROJECT_ROOT, TOOL.claude);
       const loadZeroFiles: LoadDistribution = async () =>

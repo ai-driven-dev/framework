@@ -1,4 +1,4 @@
-/** Limits: a return, assignment or field initializer is not read, only an argument; a generic call, an optional or `| undefined` profile is not followed; a file the caller leaves out is not seen. */
+/** An optional or `| undefined` profile is not followed; a file left out is not seen. */
 import {
   type CallExpression,
   type Identifier,
@@ -168,7 +168,7 @@ export const PROFILE_MODULE_FILE = "src/contexts/tools/contract/tool-profile.ts"
 /** The catalog methods that answer a whole profile. */
 export const CATALOG_PROFILE_METHODS = ["profile", "aiProfile", "ideProfile", "aiProfileIfAny"];
 const CATALOG_PROFILE_CALL = new RegExp(String.raw`\.(?:${CATALOG_PROFILE_METHODS.join("|")})\(`);
-/** An import of the profile module under a `biome-ignore lint/plugin` comment: a file that hands the profile on. */
+/** An import of the profile module under a `biome-ignore lint/plugin` comment. */
 export const HANDS_PROFILE_ON =
   /biome-ignore lint\/plugin:[^\n]*\n(?:import|export)[^;]*tools\/contract\/tool-profile\.js/;
 

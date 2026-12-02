@@ -56,7 +56,7 @@ export function sourceFiles(): string[] {
   return srcFiles();
 }
 
-/** Every `.ts` file under a `cli/`-relative directory, kits and support files included, as a `cli/`-relative path, sorted. */
+/** Sorted, kits and support files included. */
 export function tsFilesUnder(dir: string): string[] {
   return readdirSync(join(CLI_ROOT, dir), { recursive: true, encoding: "utf8" })
     .map((entry) => canonicalPath(join(dir, entry)))
@@ -145,31 +145,31 @@ export function isContext(name: string): boolean {
   return !BELOW_NOTHING.has(name) && !["shared", "outside"].includes(name);
 }
 
-/** A top-level verb and each `noun verb` pair; reading only the first word would pass any subcommand. */
+/** Reading only the first word would pass any subcommand. */
 export function declaredCommands(): Set<string> {
   const declared = new Set<string>();
   for (const file of sourceFiles().filter((f) => f.startsWith("src/presentation/controllers/"))) {
     const source = read(file);
-    // `program.command("noun")` names a parent; every other `.command("verb")` in that file is a subcommand.
+    // `program.command("noun")` names a parent; other `.command("verb")` are subcommands.
     const parent = /program\s*\n?\s*\.?command\("([a-z][a-z-]*)"/.exec(source)?.[1];
     for (const match of source.matchAll(/\.command\("([a-z][a-z-]*)/g)) {
       declared.add(present(match[1]));
       if (parent !== undefined && match[1] !== parent) declared.add(`${parent} ${match[1]}`);
     }
   }
-  // An empty set would clear every document at once: nothing is undeclared when nothing is declared.
+  // An empty set would clear every document at once.
   if (declared.size === 0) throw new Error("no command found - the scope of this rule is stale");
   return declared;
 }
 
-/** `aidd sync rules/naming.md` names a file: the `/` right after the word is the tell no placeholder syntax gives. */
+/** The `/` right after the word is the tell no placeholder syntax gives. */
 function isArgumentLike(word: string, trailing: string): boolean {
   return word.startsWith("<") || word.startsWith("[") || trailing.startsWith("/");
 }
 
 const INSTRUCTED_COMMAND = /\baidd ([a-z][a-z-]*)(?: ([a-z][a-z-]*)([^\s`]*))?/g;
 
-/** A bare verb needs only itself declared; a pair needs the pair, unless its first word is a declared verb followed by an argument. */
+/** A pair needs the pair, unless its first word is a declared verb with an argument. */
 function undeclaredMention(
   declared: ReadonlySet<string>,
   first: string,

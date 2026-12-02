@@ -7,7 +7,7 @@ import {
 } from "../../../shared/testing/synthetic-native-tool.builder.js";
 import { ActivatorFailingAtUpgrade, syncOf } from "../../testing/sync-settings.builder.js";
 
-/** The build runs for every tool before the branch that decides who writes the registration, so a build that fails is on the path of every sync. */
+/** The build runs for every tool before the writer branch: it is on every sync's path. */
 const sync = syncOf(syntheticSyncCatalog(), SYNTHETIC_NATIVE_TOOL);
 
 describe("a marketplace that will not build", () => {
@@ -40,7 +40,7 @@ describe("a marketplace that will not build", () => {
   });
 });
 
-/** Every known marketplace is registered whether or not a plugin was installed from it, so one no plugin points at still needs its tree built. */
+/** Every known marketplace is registered even with no plugin installed: its tree must be built. */
 describe("a marketplace no plugin points at", () => {
   it("is still built", async () => {
     const built: string[] = [];
@@ -60,7 +60,7 @@ describe("a marketplace no plugin points at", () => {
     expect(built).toContain("unused");
   });
   it("is registered anyway, without a plugin attached to it", async () => {
-    // Declaring a marketplace and installing a plugin from it are two acts, and a person often does the first alone; measured, the real binary knew of neither.
+    // Declaring a marketplace and installing a plugin are two acts; the real binary knew neither.
     const { activator } = await sync({
       marketplaceNames: ["aidd-framework", "unused"],
     });
@@ -114,7 +114,7 @@ describe("what execute reports about activation", () => {
     expect(warnings.some((w) => w.includes("aidd-context@aidd-framework"))).toBe(true);
   });
 
-  // A failure shape a real adapter never produces: activation must not swallow it as best-effort, and the decision to throw belongs to the caller of `execute`.
+  // No real adapter produces this: activation must not swallow it; `execute`'s caller throws.
   it("carries a hard, unexpected activator failure in `errors` rather than throwing", async () => {
     const { result } = await sync({ crashOnAddMarketplace: true });
 

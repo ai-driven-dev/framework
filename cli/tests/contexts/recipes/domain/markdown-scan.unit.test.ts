@@ -83,4 +83,4 @@ test("local links retain line, target, and image identity; external schemes are 
   ]);
 });
 
-// Raw HTML is publishable Markdown, not unfinished scaffold: CommonMark permits attributes, uppercase names and self-closing tags.
+// CommonMark permits attributes, uppercase names and self-closing tags.

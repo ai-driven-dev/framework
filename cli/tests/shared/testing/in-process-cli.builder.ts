@@ -8,7 +8,7 @@ import { describeMessage } from "../../../src/presentation/errors/describe-messa
 import { OutputAdapter } from "../../../src/presentation/terminal/output.adapter.js";
 import { sandboxedEnv } from "./cli-sandbox.builder.js";
 
-/** Main thread only: on a worker `os.homedir()` reads the main process's environment, not the substituted HOME, so tests using this builder are left out of the mutation run (`vitest.mutation.config.ts`); it never calls `process.chdir`, so a spawned child must be given its `cwd`. */
+/** Main thread only: a worker's `os.homedir()` ignores substituted HOME; no `chdir`. */
 export interface InProcessResult {
   readonly exitCode: number;
   readonly stdout: string;

@@ -237,7 +237,7 @@ async function buildWith(setup: Setup) {
   return { useCase, manifestRepo, manifest, fs, activator, machineRepo };
 }
 
-/** The scenario's three readers of one sync: build it, read the recorded registrations, read the tracked settings hash. */
+/** One sync's three readers: build, recorded registrations, tracked settings hash. */
 export function manifestWrites(tools: RegisteredCatalog, claude: AiToolId) {
   return {
     build: (setup: Omit<Setup, "tools" | "claude"> = {}) => buildWith({ ...setup, tools, claude }),

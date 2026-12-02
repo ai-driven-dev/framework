@@ -50,7 +50,7 @@ const records: ToolRecords = new Map([
   [TOOL.codex, { pluginClaims: [{ ref: "c@d", dependents: [] }] }],
 ]);
 
-/** A case red on the real adapter is a wrong case; red on the fake, a lie the fake tells. A document the fake cannot hold stays with `describeManifestFileContract`. */
+/** Red on the real adapter is a wrong case; red on the fake, a lie. */
 export function describeManifestRepositoryContract(
   subjectName: string,
   makeSubject: () => Promise<ManifestRepositorySubject>

@@ -59,7 +59,7 @@ describe("parsing a user-scope built marketplace dir", () => {
     ).toEqual({ version: "5.0.0", marketplaceName: "aidd-framework", target: "claude" });
   });
 
-  // A real filesystem tolerates a trailing separator on a directory, so one from `userConfigDir()` is not a corrupted path.
+  // A trailing separator from `userConfigDir()` is not a corrupted path.
   it("tolerates a trailing separator on the user config dir", () => {
     const path = userBuiltMarketplaceDir({
       userConfigDir: "/user-cache",
@@ -75,7 +75,7 @@ describe("parsing a user-scope built marketplace dir", () => {
     });
   });
 
-  // `C:\Users\A` and `c:\users\a` are the same directory on a case-insensitive platform, which is passed explicitly, not read from `process.platform`.
+  // Case-insensitive platform passed explicitly, not read from `process.platform`.
   it("matches a case-differing user config dir on a case-insensitive platform", () => {
     expect(
       parseUserBuiltMarketplaceDir(
@@ -209,7 +209,7 @@ describe("parsing a built marketplace dir at any root", () => {
     });
   });
 
-  // Every other writer of `references.json` records a `realpath` result, and `samePathSegment` folds case but never separators.
+  // `samePathSegment` folds case but never separators.
   it("keeps the platform's own separator in the returned project root on win32", () => {
     expect(
       parseBuiltMarketplaceDirAtAnyRoot(

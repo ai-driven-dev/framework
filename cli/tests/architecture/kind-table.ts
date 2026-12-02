@@ -33,7 +33,7 @@ export interface Kind {
   readonly within?: readonly string[];
   /** A builder, fake or suite imports no other context's kit. */
   readonly ownKitOnly?: true;
-  /** The levels of the test a source of this kind owes at its mirror path, none when it owes none. */
+  /** None when it owes none. */
   readonly tests: readonly TestLevel[];
 }
 
@@ -236,7 +236,7 @@ export const KINDS: readonly Kind[] = [
     tests: [],
   },
   {
-    // A setup file is claimed by its folder or its named file alone: a vitest config loads it, nothing imports it.
+    // A vitest config loads it, nothing imports it.
     id: "setup",
     suffix: /(?!)/,
     folders: [...SETUP_FOLDER, ...SETUP_FILE],
@@ -248,7 +248,7 @@ export const KINDS: readonly Kind[] = [
   },
 ];
 
-/** Outside the catalog on purpose: the entry point, ambient declarations, glossaries, test data and the gate's own support files. */
+/** The entry point, ambient declarations, glossaries, test data and gate support. */
 export const OUTSIDE: readonly string[] = [
   "src/cli.ts",
   "src/**/*.d.ts",

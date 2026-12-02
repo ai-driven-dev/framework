@@ -20,7 +20,7 @@ import type { BuiltToolConfig } from "./catalog-of.builder.js";
 import { catalogOf } from "./catalog-of.builder.js";
 import { anEmptyContract } from "./empty-build-contract.builder.js";
 
-/** The one file an install of a synthetic tool writes, so that a tool has something to update or lose. */
+/** The one file an install writes, so a tool has something to update or lose. */
 function shippedSettings(name: string, delivery: "install" | "section") {
   return {
     name: "settings.json",
@@ -94,7 +94,7 @@ export const SYNTHETIC_IDE_CONFIG = defineIdeTool({
 /** An IDE tool id no registry lists, for a test that tells the two categories apart. */
 export const SYNTHETIC_IDE_TOOL = SYNTHETIC_IDE_CONFIG.toolId;
 
-/** The first runs the agents on anthropic and the second on openai; any `extra` profile is listed after them. */
+/** The first runs agents on anthropic, the second on openai; `extra` follows. */
 export function syntheticMixedCatalog(extra: readonly BuiltToolConfig[] = []): RegisteredCatalog {
   return catalogOf([...syntheticMixedConfigs(), ...extra]);
 }
@@ -108,7 +108,7 @@ export function syntheticMixedConfigs() {
   ];
 }
 
-/** A catalog listing only the synthetic tools: what a generic test hands code that asks its tools. */
+/** Only synthetic tools: what a generic test hands code that asks its tools. */
 export function syntheticCatalog(): RegisteredCatalog {
   return catalogOf(CONFIGS);
 }
@@ -161,7 +161,7 @@ function listedHost(id: string): Partial<NativeActivationSpec> {
   };
 }
 
-/** A host that keeps its catalogue sources in a registry file: the one shape every registry host shares. */
+/** The one shape every registry host shares. */
 export function registryHost(id: string): Partial<NativeActivationSpec> {
   return {
     ...scopedHost(id),
@@ -228,7 +228,7 @@ export function syntheticNativeTool(
   return withNativeRegistration(profile, { activation, marketplace: parts.marketplace });
 }
 
-/** From a registry file and a settings file, from a list its own command prints, or from that list plus a shared settings file that only declares plugins the host proved. */
+/** From a registry file, a command's list, or that list plus a settings file. */
 export type SyntheticNativeSources = "registry" | "list-command" | "list-command-with-settings";
 
 /** The shared settings file a synthetic tool declares its catalogues in. */

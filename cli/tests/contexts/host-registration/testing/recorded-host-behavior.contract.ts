@@ -14,7 +14,7 @@ function stepOf(recording: HostRecording | undefined, id: string): RecordedStep 
 
 const outputOf = (step: RecordedStep): string => `${step.stdout}${step.stderr}`;
 
-/** Run over recorded outputs and over a live host where installed, so a host that changes breaks the same case in both. */
+/** A host that changes breaks the same case in both runs. */
 export function describeHostBehaviorContract(
   subjectName: string,
   recordingOf: RecordingSource,

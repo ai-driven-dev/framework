@@ -132,7 +132,7 @@ describe("a hook or MCP command naming an agent lands on the file the agents bui
     }
   });
 
-  // Kilo, OpenCode and Antigravity leave no reference readable as text, so the per-tool check above may see none; one tool leaving one keeps it from passing on nothing.
+  // Kilo, OpenCode, Antigravity leave no readable reference: one tool leaving one avoids vacuity.
   it("leaves a rewritten reference for at least one flat tool to check", async () => {
     const built = await Promise.all(flatTools().map((tool) => build(tool, "reviewer.md")));
 

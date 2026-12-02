@@ -14,7 +14,7 @@ interface Transcript {
   readonly unrecognised?: readonly string[];
 }
 
-/** `call:KEY` is a billed call, `ctx:X` sets the context the next line is decoded with, `named` names a directory, `odd` is not recognised. */
+/** `call:KEY` is a billed call, `ctx:X` sets context, `named` names a directory. */
 function decodeLine(line: string, context: unknown) {
   if (line.startsWith("call:")) {
     const { repository_id: _, ...record } = aUsageRecord()

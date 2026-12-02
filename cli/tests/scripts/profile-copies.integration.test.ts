@@ -1,4 +1,4 @@
-/** The profile copy check runs before push (`pnpm jscpd:profiles`), not here: this file plants the copies it must see and the look-alikes it must not. */
+/** Runs before push, not here: this plants copies it must see and look-alikes it must not. */
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";

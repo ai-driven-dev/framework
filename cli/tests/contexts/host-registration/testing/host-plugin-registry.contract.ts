@@ -14,7 +14,7 @@ export interface PluginRegistrySubject {
   dispose(): Promise<void>;
 }
 
-/** Only a registry that does not exist says `absent`; one that exists and cannot be read says why. `recordsDisabled` is false for a host with no notion of a disabled entry. */
+/** Only a registry that does not exist says `absent`; one unreadable says why. */
 export function describeHostPluginRegistryContract(
   subjectName: string,
   makeSubject: (scenario: PluginRegistryScenario) => Promise<PluginRegistrySubject>,

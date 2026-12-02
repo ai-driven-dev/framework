@@ -5,7 +5,7 @@ import { read, tsFilesUnder } from "./source-graph.js";
 const THIS_FILE = "tests/architecture/describe-titles.arch.test.ts";
 const DESCRIBE_TITLE = /\bdescribe(?:\.[a-zA-Z]+)?\(\s*(?:"([^"]*)"|'([^']*)'|`([^`]*)`)/g;
 
-/** The titles of the `describe` calls in a text that hold no whitespace: one identifier, no situation. */
+/** Titles holding no whitespace: one identifier, no situation. */
 function bareTitles(text: string): string[] {
   return [...text.matchAll(DESCRIBE_TITLE)]
     .map((match) => match[1] ?? match[2] ?? match[3] ?? "")

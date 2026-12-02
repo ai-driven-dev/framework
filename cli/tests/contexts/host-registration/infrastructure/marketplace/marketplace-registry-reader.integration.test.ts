@@ -8,7 +8,7 @@ import { registeredTools, TOOL } from "../../../../shared/testing/registered-too
 let home: string;
 
 beforeEach(async () => {
-  // realpath'd once so fixture paths match the reader's own realpath: macOS aliases its tmpdir under a symlink.
+  // realpath'd so fixture paths match the reader's; macOS aliases its tmpdir.
   home = await realpath(await mkdtemp(join(tmpdir(), "aidd-host-marketplace-registry-")));
 });
 
@@ -65,7 +65,7 @@ describe("Claude Code's own known_marketplaces.json", () => {
 
     const reading = await reader().read();
 
-    // Two writes of "the same" directory, one through a link, must compare equal once both go through realpath.
+    // Two writes of one directory, one through a link, compare equal after realpath.
     expect(reading.entries?.get("probe-mkt")).toBe(realTarget);
   });
 
@@ -78,7 +78,7 @@ describe("Claude Code's own known_marketplaces.json", () => {
   });
 
   it("says a registry path it cannot read for any other reason is unreadable, never absent", async () => {
-    // A directory where the registry file belongs fires EISDIR, not ENOENT: the shape ENOENT-only handling would report as absent.
+    // EISDIR, not ENOENT: ENOENT-only handling would report it absent.
     await mkdir(registryPath(), { recursive: true });
 
     const reading = await reader().read();

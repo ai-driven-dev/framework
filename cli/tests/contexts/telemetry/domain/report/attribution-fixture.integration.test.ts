@@ -13,7 +13,7 @@ import {
 import { attribute } from "../../../../../src/contexts/telemetry/domain/report/attribution.js";
 import { REPOSITORY_ROOT } from "../../../../shared/testing/repository-root.builder.js";
 
-/** The hook decides whether to ask at one instant, the report knows a whole session; they agree on every shared case but the two below. */
+/** They agree on every shared case but the two below. */
 const FIXTURE = join(REPOSITORY_ROOT, "scripts", "__tests__", "fixtures", "telemetry-bindings");
 const text = (name: string): string => readFileSync(join(FIXTURE, name), "utf8");
 const lines = (name: string): string[] => text(name).split("\n").filter(Boolean);
@@ -83,13 +83,13 @@ function hookAnswer(name: string) {
 }
 
 const DIVERGES = {
-  // The report moves the whole carried session to its first declaration; the hook only knows the moment it was asked.
+  // The report moves the carried session to its first declaration; the hook cannot.
   "carried-then-declared-before-own-declaration": {
     state: "attributed",
     task: "own-after-carry",
     ticket: null,
   },
-  // A call cannot predate its own session's carry; the hook is asked at a moment, the report about a whole session.
+  // A call cannot predate its session's carry.
   "carried-before-the-carry-falls-to-branch": {
     state: "attributed",
     task: "checkout-fix",

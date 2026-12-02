@@ -1,7 +1,7 @@
 import type { FrameworkBuildMode } from "../../../../src/contexts/tools/contract/tool-profile.js";
 import type { ToolBuildContract } from "../../../../src/shared/domain/materialization/build-contract.js";
 
-/** Steps that fold across plugins or read the output tree stay in the sink; `assertFlatDestinationFree` and `DiskSink.prepare` write no file, so they have no entry. */
+/** `assertFlatDestinationFree` and `DiskSink.prepare` write no file, so they have no entry. */
 export const BUILD_ONLY_FOLDS = [
   "plugin manifest",
   "marketplace catalog",
@@ -23,7 +23,7 @@ const CATALOG: Record<string, string> = {
   cursor: ".cursor-plugin/marketplace.json",
 };
 
-/** A hooks file one plugin owns is no fold (the engine writes it, so copilot lists none); written down so a new one is a deliberate edit. */
+/** A hooks file one plugin owns is no fold; written down so a new one is deliberate. */
 const FLAT_FOLDS: Record<string, Record<string, string[]>> = {
   claude: { "flat hooks file": [".claude/settings.json"], "flat MCP file": [".mcp.json"] },
   cursor: { "flat hooks file": [".cursor/hooks.json"], "flat MCP file": [".cursor/mcp.json"] },

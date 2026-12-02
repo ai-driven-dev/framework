@@ -16,9 +16,9 @@ export class InMemoryFileAdapter implements FileReader, FileWriter, FileMerger {
   }
 
   private readonly files = new Map<string, string>();
-  /** Every ancestor of a file, plus what `createDirectory` made; deleting a file leaves them, as on a real filesystem. */
+  /** Every ancestor of a file plus `createDirectory`'s; deleting leaves them, as on disk. */
   private readonly directories = new Set<string>();
-  /** Path to what it resolves to, for proving `realpath`-based containment without a real filesystem (see `setSymlink`). */
+  /** Path to its resolution, proving `realpath` containment (see `setSymlink`). */
   private readonly symlinks = new Map<string, string>();
 
   /** `directories` exist empty, as a project root does before anything is installed into it. */
@@ -100,7 +100,7 @@ export class InMemoryFileAdapter implements FileReader, FileWriter, FileMerger {
     return FileHash.of(content);
   }
 
-  /** Resolves through the longest matching registered symlink like `fs.realpath`; identity when none was declared, `ENOENT` for a path neither a file nor a known directory. */
+  /** Longest matching symlink; identity when none; `ENOENT` for an unknown path. */
   async realpath(path: string): Promise<string> {
     const key = norm(resolve(path));
     const bestMatch = this.longestSymlinkAbove(key);
@@ -157,7 +157,7 @@ export class InMemoryFileAdapter implements FileReader, FileWriter, FileMerger {
     this.registerAncestors(key);
   }
 
-  /** On Windows, product code resolves a virtual `/project` to `D:\project` (the working drive) before asking `realpath`; a tree seeded either way matches a path spelled either way. */
+  /** On Windows `/project` resolves to `D:\\project`: either seeding matches either spelling. */
   private async existsIgnoringDrive(path: string): Promise<boolean> {
     return (
       (await this.fileExists(path)) ||
@@ -202,14 +202,14 @@ export class InMemoryFileAdapter implements FileReader, FileWriter, FileMerger {
   }
 }
 
-// A real Windows filesystem treats "/" and "\" as equivalent; this Map<path, content> double does not unless every path is normalized to one spelling first.
+// A real Windows filesystem treats "/" and "\\" alike; this Map double needs one spelling.
 const DRIVE_PREFIX = /^[A-Za-z]:(?=\/)/;
 
 function norm(path: string): string {
   return path.replaceAll("\\", "/");
 }
 
-// The real adapter's `stat` and `readdir` accept a trailing separator on a directory, and callers spell directories that way.
+// The real `stat` and `readdir` accept a trailing separator on a directory.
 function dirKey(path: string): string {
   const key = norm(path);
   return key.length > 1 && key.endsWith("/") ? key.replace(/\/+$/, "") || "/" : key;

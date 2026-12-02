@@ -3,7 +3,7 @@ import { join, relative } from "node:path";
 import { backdateConsent } from "../../../shared/testing/cli-sandbox.builder.js";
 import { git, initRepository, sandboxGitEnv } from "../../../shared/testing/git-sandbox.builder.js";
 
-/* Seeded through a command runner, so the same seeding serves the e2e files (built binary) and the integration ones (command layer in process). */
+/* One seeding serves the e2e files and the in-process integration ones. */
 
 export interface CommandResult {
   readonly exitCode: number;
@@ -304,7 +304,7 @@ export async function held(paths: ReportPaths): Promise<Record<string, string>> 
 
 export const WINDOW = ["--from", "2026-10-07", "--to", "2026-10-08"];
 
-/** Writes git config and snapshots the branch at once, while the reflog still tells when the branch was created. */
+/** The reflog still tells when the branch was created. */
 export async function declareBranch(aidd: Aidd): Promise<void> {
   const run = await aidd(["task", "checkout", "--ticket", "PROJ-1"]);
   if (run.exitCode !== 0) throw new Error(`task checkout failed: ${run.stderr}`);

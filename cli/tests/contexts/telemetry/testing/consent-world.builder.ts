@@ -18,7 +18,7 @@ import { prompterAnswering } from "../../../shared/testing/partial-ports.builder
 import { REPOSITORY_ROOT } from "../../../shared/testing/repository-root.builder.js";
 import { createTelemetrySandbox, type TelemetrySandbox } from "./telemetry-sandbox.builder.js";
 
-/** A row that expects a call not stored always holds a control that must be, so it cannot pass because ingest stored nothing; time is seconds from `base`, the real now, because a clone's birth time is the file system's. */
+/** Time is seconds from `base`, the real now: a clone's birth time is the file system's. */
 
 export const SHARED = "git@github.com:acme/shared.git";
 export const OTHER = "git@github.com:acme/other.git";
@@ -28,7 +28,7 @@ export const SESSION = "00000000-0000-4000-8000-000000000001";
 const HOOKS = join(REPOSITORY_ROOT, "plugins", "aidd-telemetry", "hooks");
 export const FAKE_AIDD = "process.exit(0);\n";
 
-/** Windows only tries `PATHEXT` extensions, so a bare file is never found and the machine's own `aidd` answers; a `.cmd` with its CLI entry beside it runs with this node, not through cmd.exe. */
+/** Windows tries only `PATHEXT` extensions: a `.cmd` beside its CLI entry runs with this node. */
 export function writeAiddStandIn(bin: string): void {
   mkdirSync(bin, { recursive: true });
   if (process.platform === "win32") {
@@ -99,7 +99,7 @@ export class World {
     return this.runHook(dir, "task.cjs", "remind").includes("Telemetry: no task on");
   }
 
-  /** Prints nothing; what it does is end the consent of a clone whose key no longer names its interval. */
+  /** Prints nothing; ends the consent of a clone whose key no longer names its interval. */
   ingestHook(dir: string): void {
     this.runHook(dir, "ledger.cjs", "ingest");
   }
@@ -188,7 +188,7 @@ export class World {
       .sort();
   }
 
-  /** The clone is moved, not deleted: a deleted clone's inode may be given to the next one on some file systems, and a row must not depend on that. */
+  /** Moved, not deleted: a deleted clone's inode may be reused on some file systems. */
   removeClone(dir: string): void {
     renameSync(dir, `${dir}.removed`);
   }

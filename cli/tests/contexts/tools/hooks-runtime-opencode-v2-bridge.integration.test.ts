@@ -1,4 +1,4 @@
-/** OpenCode 2 loads a plugin through its `setup` alone; the V2 entrypoint maps each hook onto the ones the shared bridge body hands OpenCode 1. */
+/** OpenCode 2 loads through `setup` alone; V2 maps each hook onto the shared bridge's. */
 
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";

@@ -11,8 +11,8 @@ import {
 
 const execFileAsync = promisify(execFile);
 
-/** A test's result must not depend on which AI tools the runner has installed: the OpenCode reader shells out to a binary and waits ten seconds for it. */
-// AI tools only: `gh` is the CLI's own auth dependency, like `git` and `node` below, and a runner shipping it is normal.
+/** Results must not depend on installed AI tools: the OpenCode reader waits ten seconds. */
+// AI tools only: `gh` is the CLI's own auth dependency, like `git` and `node`.
 const TOOL_BINARIES = ["opencode", "claude", "codex", "copilot", "cursor-agent"] as const;
 
 async function whichUnderSandbox(binary: string, cwd: string, env: NodeJS.ProcessEnv) {
@@ -72,7 +72,7 @@ describe("the sandbox a test spawns into", () => {
     try {
       const env = sandboxedEnv(fakeHome);
 
-      // A hook shells out to git and every spawned command is node itself; a sandbox that reached neither would pass this guard by breaking everything.
+      // A sandbox reaching neither git nor node would pass this guard by breaking everything.
       expect(await whichUnderSandbox("git", projectDir, env)).not.toBe("");
       // The node directory can also hold Codex, so callers deliberately use its absolute path.
       const { stdout } = await execFileAsync(process.execPath, ["--version"], {

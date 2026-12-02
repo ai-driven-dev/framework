@@ -30,9 +30,9 @@ import {
 import { present } from "../../shared/testing/present.builder.js";
 import { REPOSITORY_ROOT } from "../../shared/testing/repository-root.builder.js";
 
-/** Driven through the same use cases the commands call, against the real aidd-context and aidd-telemetry plugins. */
+/** Driven through the commands' use cases, against the real aidd-context and aidd-telemetry. */
 
-// A worker thread's `process.env` never reaches the native `os.homedir()` (a mutation run uses threads), so every route would share one profile.
+// A worker thread's `process.env` never reaches `os.homedir()`: routes would share one profile.
 vi.mock("node:os", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:os")>();
   return { ...actual, homedir: () => process.env.HOME ?? actual.homedir() };
@@ -278,7 +278,7 @@ async function hookFileSection(
   return shownContent === null ? null : `## ${shown}\n${normalize(shownContent, ws)}\n`;
 }
 
-/** Hook scripts are plugin content, not route output: pinned by path and byte-for-byte arrival; everything a route composes is pinned in full. */
+/** Scripts are pinned by path and bytes; everything a route composes is pinned in full. */
 async function describeHookFiles(ws: Workspace, bases: readonly string[]): Promise<string> {
   const sources = { scripts: await sourceHookScripts(), adapters: await hostAdapters() };
   const sections: string[] = [];
@@ -363,7 +363,7 @@ async function pluginsRecorded(ws: Workspace): Promise<string> {
   return `${normalize(lines.join("\n"), ws)}\n`;
 }
 
-/** `aidd setup --plugins <names>` reinstalls: ChoosePlugins asks for `replace: true`, so an existing plugin's entries are dropped and added again. */
+/** `setup --plugins` reinstalls with `replace: true`: existing entries are dropped and added. */
 async function reinstallThroughSetup(ws: Workspace): Promise<string> {
   await writeSource(ws.source);
   const wired = await deps(ws.project);

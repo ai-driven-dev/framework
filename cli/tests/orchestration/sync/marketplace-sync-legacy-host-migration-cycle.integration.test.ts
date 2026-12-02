@@ -33,7 +33,7 @@ const CATALOG_RELATIVE = ".plugin/marketplace.json";
 
 describe("settings migration: legacy host entries", () => {
   describe("SyncSettings + CheckRegistration - the full migration cycle", () => {
-    /** Reads live from a `Map` the activator double mutates on `addMarketplace`, so a `doctor` call after a `sync` sees what that `sync` did. */
+    /** Live from a `Map` the activator double mutates: `doctor` after `sync` sees its effect. */
     class LiveHostMarketplaceRegistryReader {
       constructor(
         private readonly entries: Map<string, string>,
@@ -84,7 +84,7 @@ describe("settings migration: legacy host entries", () => {
       const PROJECT_B = "/project-b";
       const REGISTRY_LOCATION = `/home/.${tool}/known_marketplaces.json`;
       const CURRENT_VERSION = "2.0.0";
-      // resolve(): doctor's `resolvedBuiltDir()` and the sync guard's `realpath(builtDir)` compare against a resolved path, so a drive-less key is never looked up on win32.
+      // resolve(): doctor and the guard compare resolved paths; a drive-less key misses on win32.
       const USER_CACHE_ROOT = resolve("/user-cache");
       const sharedBuiltDir = resolve(
         userBuiltMarketplaceDir({

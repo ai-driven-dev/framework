@@ -22,7 +22,7 @@ describe("Copilot's own settings.json", () => {
     ).toEqual({ enabled: true });
   });
 
-  // `copilot plugin uninstall` writes `false` and keeps the key, so registered-but-off is an ordinary state.
+  // `copilot plugin uninstall` writes `false` and keeps the key.
   it("reads an uninstalled plugin as registered and disabled, not as absent", async () => {
     await write(
       PATH,
@@ -34,7 +34,7 @@ describe("Copilot's own settings.json", () => {
     ).toEqual({ enabled: false });
   });
 
-  // A settings file gains `enabledPlugins` only on the first install, so its absence is "carries none", not a failed read.
+  // Absence of `enabledPlugins` means "carries none", not a failed read.
   it("reads a settings file with no enabledPlugins as carrying none", async () => {
     await write(PATH, JSON.stringify({ extraKnownMarketplaces: {} }));
 

@@ -13,7 +13,7 @@ import {
   FRAMEWORK_SOURCE,
 } from "../testing/framework-real-distribution.builder.js";
 
-/** Each difference is written down with the reason it exists, and an entry that no longer differs fails the test, so a difference cannot outlive its cause. */
+/** A stale entry fails, so a difference cannot outlive its cause. */
 interface Difference {
   readonly cell: string;
   readonly component: string;
@@ -27,7 +27,7 @@ const markdown = (source: string): boolean => source.endsWith(".md");
 
 const withoutName = (content: string): string => content.replace(/^name\s*[:=].*$/m, "");
 
-/** Its frontmatter read as data, without the keys a layout owns, so a quoting or a folding of a value is no difference. */
+/** Read as data, minus layout-owned keys: quoting or folding is no difference. */
 const meaning =
   (keep: (key: string) => boolean = () => true) =>
   (content: string): string => {
@@ -61,7 +61,7 @@ const DIFFERENCES: readonly Difference[] = [
   },
 ];
 
-/** Each entry names a side, so a file one side starts writing alone is a failure, and so is an entry whose file no side writes any more. */
+/** A file one side starts writing alone fails, and so does an entry no side writes. */
 interface OneSided {
   readonly cell: string;
   readonly side: "install" | "build";

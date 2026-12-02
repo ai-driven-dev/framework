@@ -1,11 +1,11 @@
-/** Limits: an import is read by the one extractor in `source-graph.ts`, so a specifier quoted in a comment counts; an unresolved import is not judged. */
+/** A specifier quoted in a comment counts; an unresolved import is not judged. */
 import { present } from "../shared/testing/present.builder.js";
 import { ALLOWED } from "./allowed-edges.js";
 import { KINDS, KIT_FOLDER, type Kind, SETUP_FOLDER } from "./kind-table.js";
 import { anyOf, article, contextOfSource, isInCatalog, soleKind, type Violation } from "./kinds.js";
 import { INTERNAL_IMPORT, matchesGlob, resolveImportTarget } from "./source-graph.js";
 
-/** Bare specifiers from import and export statements only, so `Array.from(", ")` and a quoted sentence do not count. */
+/** So `Array.from(", ")` and a quoted sentence do not count. */
 const EXTERNAL_IMPORT =
   /^\s*(?:import|export)\b[^"';]*?\bfrom\s*["']([^"']+)["']|^\s*import\s*["']([^"']+)["']|\bimport\(\s*["']([^"']+)["']\s*\)/gm;
 const TOOL_FILE =
@@ -18,7 +18,7 @@ const kitOwner = (path: string): string | undefined => {
   return at < 0 ? undefined : path.slice(0, at);
 };
 
-/** Orchestration, presentation, composition, e2e and golden tests compose contexts and may import any kit. */
+/** They compose contexts and may import any kit. */
 const KIT_BOUND = /^tests\/(?:contexts\/[^/]+|shared)\//;
 
 const CONTEXT_KIT = /^tests\/contexts\/[^/]+\/testing\//;

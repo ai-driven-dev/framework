@@ -70,7 +70,7 @@ describe("settings migration: legacy host entries", () => {
           version: CURRENT_VERSION,
           plugins: [],
         }),
-        // The foreign project's directory still exists, which a host registry pointing there implies, so its claim on the shared source is worth recording.
+        // The foreign directory exists, as a host registry pointing there implies.
         [`${foreignProjectCache}/${CATALOG_RELATIVE}`]: JSON.stringify({
           name: FRAMEWORK_MARKETPLACE_NAME,
           version: "1.0.0",
@@ -129,7 +129,7 @@ describe("settings migration: legacy host entries", () => {
       const manifest = Manifest.create();
       manifest.addTool(tool, "test", []);
       const activator = new FakeHostActions({ available: true });
-      // Nothing is seeded under `foreignProjectCache`: the directory a real `rm -rf` would have removed after the fact.
+      // Nothing under `foreignProjectCache`: what a real `rm -rf` would have removed.
       const fs = fsAt(PROJECT_ROOT, {
         [`${sharedBuiltDir()}/${CATALOG_RELATIVE}`]: JSON.stringify({
           name: FRAMEWORK_MARKETPLACE_NAME,

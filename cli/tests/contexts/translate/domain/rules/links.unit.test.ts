@@ -126,7 +126,7 @@ describe("rewriting relative links", () => {
 
   describe("resolveTargetPath override", () => {
     it("uses the override to compute the link path instead of the default relative computation", () => {
-      // posix.relative("agents", ".github/agents/my-plugin/agents/reviewer.md") = "../.github/agents/my-plugin/agents/reviewer.md"
+      // posix.relative("agents", ".github/agents/p/r.md") = "../.github/agents/p/r.md"
       const opts = {
         currentFilePluginRelative: "agents/reviewer.md",
         resolveTargetPath: (rel: string) => `.github/agents/my-plugin/${rel}`,
@@ -154,7 +154,7 @@ describe("rewriting relative links", () => {
     });
   });
 
-  // node's posix flavour is the oracle for the slash arithmetic: current files and targets are plugin-relative, so never rooted and never above the plugin root.
+  // node's posix flavour is the oracle: paths are plugin-relative, never rooted or above the root.
   describe("link path matches node's posix path arithmetic", () => {
     const CASES: ReadonlyArray<readonly [string, string]> = [
       ["SKILL.md", "rules/r.md"],

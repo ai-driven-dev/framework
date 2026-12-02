@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { environmentWithoutGitVariables } from "../../../src/contexts/telemetry/domain/resolution/git-environment.js";
 
-/** A global `insteadOf`, a signing key or a default branch name must not change what a test sees. */
+/** A global `insteadOf`, signing key or default branch name must not change what a test sees. */
 export function sandboxGitEnv(home: string, extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   return {
     ...environmentWithoutGitVariables(process.env),

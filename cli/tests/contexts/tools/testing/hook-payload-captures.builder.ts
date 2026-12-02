@@ -31,7 +31,7 @@ export function capturedSamples<T = Record<string, unknown>>(
   project?: string
 ): readonly CapturedSample<T>[] {
   const raw = readFileSync(join(PAYLOADS, file), "utf8");
-  // Replaced inside the JSON text, so the folder goes in JSON-escaped: a Windows path's backslashes.
+  // Replaced inside JSON text: the folder goes in JSON-escaped, as Windows backslashes.
   const text =
     project === undefined
       ? raw

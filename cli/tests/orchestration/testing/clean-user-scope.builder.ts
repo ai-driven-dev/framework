@@ -42,7 +42,7 @@ export async function seedWhitelist(
   fs.setFile(join(root, "references.json"), "{}");
 }
 
-/** Records every delete in order, so an ordering constraint is proved without the use case's private state; a shared array correlates with another recorder. */
+/** Records deletes in order to prove an ordering; a shared array correlates recorders. */
 export class RecordingFileAdapter extends InMemoryFileAdapter {
   readonly order: string[];
 
@@ -62,7 +62,7 @@ export class RecordingFileAdapter extends InMemoryFileAdapter {
   }
 }
 
-/** Pushes into the shared `order` log the file adapter writes to, so "the host was asked to forget this marketplace" and "its cache was deleted" sit on one timeline. */
+/** Pushes into the shared `order` log: forget-then-delete sit on one timeline. */
 export class RecordingActivator implements HostActions {
   readonly order: string[];
   readonly removedMarketplaces: string[] = [];

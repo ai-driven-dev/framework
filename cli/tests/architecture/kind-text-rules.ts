@@ -1,4 +1,4 @@
-/** Limits: the union is read when its two members sit side by side; a cache is a module-level `let`, or a `Map`/`Set` a method call mutates. */
+/** A cache is a module-level `let`, or a `Map`/`Set` a method call mutates. */
 import {
   isCallExpression,
   isIdentifier,
@@ -23,7 +23,7 @@ const REPOSITORY_ROOT_BUILDER = "tests/shared/testing/repository-root.builder.ts
 /** The gate's own tests plant climbing literals on purpose; test data is never copied. */
 const NEVER_COPIED = /^tests\/(?:architecture|fixtures|golden\/snapshots)\//;
 
-/** A test that climbs reads the wrong tree the day the package is copied, which a mutation run does. */
+/** A climbing test reads the wrong tree the day the package is copied. */
 export function repositoryViolations(files: Readonly<Record<string, string>>): Violation[] {
   const out: Violation[] = [];
   for (const [file, text] of Object.entries(files)) {
@@ -57,7 +57,7 @@ const HOST_PROFILES = ["src/composition/tool-profiles/", "src/contexts/tools/dom
 const HOST_PLUGIN_DIR = /\.(claude|cursor|codex)-plugin\b/;
 const MANIFEST_PATH = /^\S*plugin\.json$/;
 
-/** A second spelling of a host's plugin directory or manifest path is a copy that drifts from the profiles. */
+/** A second spelling drifts from the profiles. */
 export function manifestSpellingViolations(files: Readonly<Record<string, string>>): Violation[] {
   const outsideTheOwners = Object.fromEntries(
     Object.entries(files).filter(
@@ -107,13 +107,13 @@ export function sizeViolations(files: Readonly<Record<string, string>>): Violati
     );
 }
 
-/** A credential level names who may use a token, a different notion from `Scope` carrying the same two words. */
+/** Not `Scope`, which carries the same two words. */
 const SCOPE_HOMES: readonly string[] = [
   "src/shared/domain/scope.ts",
   "src/contexts/auth/contract/credential.ts",
 ];
 
-/** The two members side by side, across a line break or not; one with another member between them goes unseen. */
+/** One with another member between them goes unseen. */
 const INLINE_UNION = /"project"\s*\|\s*"user"|"user"\s*\|\s*"project"/;
 
 export function scopeViolations(files: Readonly<Record<string, string>>): Violation[] {
@@ -132,10 +132,10 @@ export function scopeViolations(files: Readonly<Record<string, string>>): Violat
 
 // A command the binary names is spoken by presentation alone.
 
-/** `aidd` and the word after it: a command or placeholder, never the prose word that follows the name. */
+/** A command or placeholder, never the prose word after the name. */
 const BINARY_NAMED = /\baidd ([a-z][a-z-]*|<)/g;
 
-/** A layer below presentation returns a code and its facts; presentation words the command a person is told to run. */
+/** Presentation words the command a person is told to run. */
 export function binaryViolations(
   files: Readonly<Record<string, string>>,
   declared: ReadonlySet<string>
@@ -182,7 +182,7 @@ function dotted(node: Node): string | undefined {
   return owner && `${owner}.${node.name.text}`;
 }
 
-/** The module-level bindings of a file, each with whether it is a `const` and what it is built by. */
+/** Each with whether it is a `const` and what builds it. */
 function moduleBindings(root: SourceFile) {
   return root.statements.filter(isVariableStatement).flatMap((statement) =>
     statement.declarationList.declarations.flatMap(({ name, initializer }) =>
@@ -245,7 +245,7 @@ function calls(root: SourceFile): { impure: string[]; written: Set<string> } {
   return { impure, written };
 }
 
-/** A string that spells a clock or console call (a script the domain generates) is text, never a call. */
+/** A string that spells a clock or console call is text, never a call. */
 function impurities(root: SourceFile): string[] {
   const { lets, containers } = moduleState(root);
   const { impure, written } = calls(root);
@@ -258,7 +258,7 @@ function impurities(root: SourceFile): string[] {
   ];
 }
 
-/** The domain stays a function of its arguments: time comes in through the clock port, a memo lives in the layer that owns the lifetime. */
+/** Time comes in through the clock port; a memo lives in the lifetime's owner. */
 export function purityViolations(files: Readonly<Record<string, string>>): Violation[] {
   const domain = Object.fromEntries(
     Object.entries(files).filter(([path]) =>

@@ -45,7 +45,7 @@ export type ContractCaseId =
   | "C28"
   | "C29";
 
-/** Known-failing cases run as expected failures: red the day the subject is fixed, then the entry is deleted; a reference subject passes none. */
+/** Known failures run as expected failures: red once fixed, then the entry goes. */
 export type KnownDivergences = Partial<Record<ContractCaseId, string>>;
 
 const WRITTEN_CONTENTS: readonly [string, string][] = [
@@ -55,7 +55,7 @@ const WRITTEN_CONTENTS: readonly [string, string][] = [
   ["a leading byte order mark", "﻿content"],
 ];
 
-/** Paths are compared as sets and errors by `code` alone: listing order is unspecified. C15 and C20 can only fail on the real adapter: the double lists no symlink and has no file modes. */
+/** Paths as sets, errors by `code`: C15 and C20 fail only on the real adapter. */
 export function describeFileContract(
   subjectName: string,
   makeSubject: () => Promise<FileSubject>,

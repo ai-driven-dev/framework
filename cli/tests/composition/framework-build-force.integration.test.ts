@@ -36,7 +36,7 @@ describe("createFrameworkBuildUseCase threads the caller's --force through to th
     outDir = await mkdtemp(join(tmpdir(), "aidd-force-wiring-"));
     fs = new InMemoryFileAdapter();
     await seedFromDirectory(fs, FIXTURE_DIR, { useAbsolutePaths: true });
-    // outDir must exist for both the in-memory fs and the real disk (the flat sink's directory guard).
+    // outDir must exist for both the in-memory fs and the real disk.
     fs.setFile(`${outDir}/.keep`, "");
     fs.setFile(`${outDir}/${COLLIDING_RELATIVE_PATH}`, STALE_CONTENT);
   });

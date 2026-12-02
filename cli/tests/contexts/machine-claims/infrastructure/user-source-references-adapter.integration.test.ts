@@ -13,7 +13,7 @@ function adapter(fs: InMemoryFileAdapter = new InMemoryFileAdapter()): UserSourc
   return new UserSourceReferencesAdapter(fs, () => USER_CONFIG_DIR);
 }
 
-/** A real project always has at least `.aidd/manifest.json`; a bare path with no children reads as "gone" to `fileExists`. */
+/** A real project has `.aidd/manifest.json`; a bare path reads as "gone" to `fileExists`. */
 function markExisting(fs: InMemoryFileAdapter, root: string): void {
   fs.setFile(`${root}/marker`, "");
 }
@@ -63,7 +63,7 @@ describe("the shared source's own project references", () => {
     expect(written["2.0.0"]).toEqual(["/project-b"]);
   });
 
-  // A help, not an authority: a project deleted with `rm -rf` decrements nothing, so it must never be counted as still live either.
+  // A project deleted with `rm -rf` decrements nothing, so it must not count as live.
   it("ignores a reference whose own projectRoot no longer exists", async () => {
     const fs = new InMemoryFileAdapter();
     const refs = adapter(fs);
@@ -73,16 +73,16 @@ describe("the shared source's own project references", () => {
     expect(await refs.listAllReferencingProjects()).toEqual([]);
   });
 
-  // A vanished project's entry is ignored at read but survives until the next write, so every read keeps `stat`-ing a dead path.
+  // A vanished entry is ignored at read but survives until the next write.
   it("purges a vanished project's own entry from the file at the next write", async () => {
     const fs = new InMemoryFileAdapter();
     markExisting(fs, "/project-a");
     const refs = adapter(fs);
     await refs.addReference("1.0.0", "/project-a");
-    // /project-b is never marked existing: the same `rm -rf` situation, recorded once and abandoned.
+    // /project-b is never marked existing: `rm -rf`, recorded once and abandoned.
     await refs.addReference("1.0.0", "/project-b");
 
-    // Another project's `setup` runs later and adds its claim, the ordinary event that triggers the next write.
+    // Another project's `setup` adds its claim: the event that triggers the next write.
     markExisting(fs, "/project-c");
     await refs.addReference("1.0.0", "/project-c");
 
@@ -90,7 +90,7 @@ describe("the shared source's own project references", () => {
     expect(written["1.0.0"]).toEqual(["/project-a", "/project-c"]);
   });
 
-  // Nothing here asks which version is "current", only where the project is recorded, so a CLI self-update between `sync` and this read cannot strand it.
+  // Only where the project is recorded, so a self-update between `sync` and read is harmless.
   it("re-adding a project already recorded under its version leaves the file untouched, even a vanished neighbour", async () => {
     const fs = new InMemoryFileAdapter();
     markExisting(fs, "/project-a");
@@ -158,7 +158,7 @@ describe("the shared source's own project references", () => {
       markExisting(fs, "/project-a");
       markExisting(fs, "/project-b");
       const refs = adapter(fs);
-      // Recorded while the CLI was at 1.0.0 and never re-synced since: the ordinary case an `aidd update` in between produces.
+      // Recorded at 1.0.0, never re-synced: the case an `aidd update` in between produces.
       await refs.addReference("1.0.0", "/project-a");
       await refs.addReference("1.0.0", "/project-b");
 

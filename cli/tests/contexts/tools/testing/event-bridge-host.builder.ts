@@ -1,4 +1,4 @@
-/** Loads a bridge module the way a host does, with real hook scripts that record what reached them. */
+/** The way a host does, with real hook scripts recording what reached them. */
 
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -51,7 +51,7 @@ export function recordingScript(tail: string): string {
 
 // A script that exits without ever reading its stdin.
 export const DEAF = "process.exit(0);";
-// A script that outlasts the bridge's 5 s timeout and ends by itself after 8 s: a bridge that stopped bounding a synchronous run would block for that long, not for good.
+// Outlasts the 5 s timeout, ends after 8 s: an unbounded synchronous run would block that long.
 export const HANG = `require("node:fs").writeFileSync(require("node:path").resolve(__dirname, "../../hang.pid"), String(process.pid)); setTimeout(() => process.exit(0), 8000);`;
 
 export interface Server {
@@ -91,7 +91,7 @@ export function sessionStarted(host: BridgedHost, id: string, directory: string)
   };
 }
 
-/** SessionStart scripts are not awaited by the event that starts them, so one still running when a test ends would fail in a removed folder and report into the next test's spy. */
+/** A running SessionStart script would report into the next test's spy. */
 const unsettled: Array<() => Promise<unknown>> = [];
 
 function sessionOf(event: unknown): string | undefined {
@@ -130,7 +130,7 @@ export async function open(
   });
   const descriptor = await descriptorOf<Descriptor>(module);
   const delivered: Prompt[] = [];
-  // The follow-up call resolves once its turn is delivered, after a delay as a real turn is; `promptAsync` once queued.
+  // Resolves once its turn is delivered, after a delay as a real turn; `promptAsync` once queued.
   const { prompts, session } = promptRecorder(host, {
     deliver: async (request) => {
       await delay(100);

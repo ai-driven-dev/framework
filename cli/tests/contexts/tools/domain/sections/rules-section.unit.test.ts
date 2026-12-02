@@ -11,7 +11,7 @@ const stubParams = {
 describe("a rules section", () => {
   const params = { toolSuffix: ".claude.md", ...stubParams };
 
-  // Where a rule lands is `buildInstallPath`, a closure per tool: asking it with a sentinel keeps the knowledge there, not in a path parser here.
+  // `buildInstallPath` is a closure per tool: a sentinel keeps the knowledge there.
   describe("when an installed rule is located", () => {
     it("answers the directory and the extension an installed rule actually carries", () => {
       const cap = new RulesSection({
@@ -35,7 +35,7 @@ describe("a rules section", () => {
       });
     });
 
-    // A tool free to answer `null` for a name it will not install is free to answer `null` here, and a caller scans nothing rather than guessing a directory.
+    // A tool free to answer `null` for an uninstalled name: a caller scans nothing.
     it("answers nothing when the tool installs no rule for the name it is asked about", () => {
       const cap = new RulesSection({ ...params, buildInstallPath: () => null });
 

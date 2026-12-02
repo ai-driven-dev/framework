@@ -57,7 +57,7 @@ describeHostMarketplaceSourcesContract(
   }
 );
 
-/** The listing is a script on a `PATH` that holds nothing else; the repository fakes binaries with `#!/bin/sh` only, so Windows runs the other arms. */
+/** Binaries are faked with `#!/bin/sh` only, so Windows runs the other arms. */
 describe.skipIf(process.platform === "win32")("on a POSIX machine", () => {
   let previousPath: string | undefined;
 

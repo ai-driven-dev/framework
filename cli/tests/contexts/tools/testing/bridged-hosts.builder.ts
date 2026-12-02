@@ -61,7 +61,7 @@ export interface Prompt {
   readonly body: { readonly parts: readonly unknown[] };
 }
 
-/** The session calls a host's client offers its bridge: its own follow-up call, and `promptAsync`, through which both queue a required finding. */
+/** A host's follow-up call, and `promptAsync`, through which both queue a required finding. */
 export function sessionOf(
   host: BridgedHost,
   calls: { readonly prompt: Send; readonly promptAsync: Send }
@@ -82,7 +82,7 @@ const OPENCODE_EVENTS = join(
   "opencode-events.js.txt"
 );
 
-/** `refusal` rejects each prompt, and `deliver` is how the host's follow-up call lands once queued. */
+/** `deliver` is how the follow-up lands once queued. */
 export function promptRecorder(
   host: BridgedHost,
   {
@@ -113,7 +113,7 @@ export async function jsonLines<T>(path: string): Promise<T[]> {
     .map((line): T => JSON.parse(line));
 }
 
-/** Writes the bridge beside the events adapter OpenCode's module imports (`eventsAdapter`, the shipped one unless a test replaces it). */
+/** Beside the events adapter OpenCode's module imports (`eventsAdapter`). */
 export async function placeBridge({
   prefix,
   plugin,

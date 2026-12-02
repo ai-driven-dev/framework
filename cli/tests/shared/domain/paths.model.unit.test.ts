@@ -37,7 +37,7 @@ describe("comparing two paths", () => {
   });
 });
 
-// Backslash-spelled paths, as a Windows run passes, which a hardcoded "/" comparison never recognises.
+// Backslash-spelled paths, as Windows passes, which a hardcoded "/" never recognises.
 describe("asking whether a path contains another", () => {
   it("sees the same directory spelled either way", () => {
     expect(pathContainsOrEquals("/a/b", "/a/b")).toBe(true);
@@ -131,13 +131,13 @@ describe("checking a path stays strictly inside a boundary", () => {
   });
 
   it("rejects a manifest entry whose `..` segments resolve outside the boundary", () => {
-    // What a real `realpath` returns for `${BOUNDARY}/aidd-context/../../../.ssh/id_rsa`: this function trusts its caller already resolved the path and only compares.
+    // A real `realpath` of `${BOUNDARY}/aidd-context/../../../.ssh/id_rsa`: the caller resolved it.
     const escapedViaDotDot = "/home/dev/.ssh/id_rsa";
     expect(isStrictlyWithin(escapedViaDotDot, BOUNDARY)).toBe(false);
   });
 
   it("rejects a symlinked plugin directory whose real location is outside the boundary", () => {
-    // What `realpath` returns when `${BOUNDARY}/aidd-context` is itself a symlink elsewhere: no `..` anywhere in the manifest's path this time.
+    // `realpath` of a symlinked `${BOUNDARY}/aidd-context`: no `..` in the manifest path.
     const escapedViaSymlink = "/tmp/evil/payload";
     expect(isStrictlyWithin(escapedViaSymlink, BOUNDARY)).toBe(false);
   });
@@ -151,7 +151,7 @@ describe("checking a path stays strictly inside a boundary", () => {
   });
 
   it("rejects a path that merely starts with the boundary's characters without a separator", () => {
-    // Textually starts with BOUNDARY but is a sibling directory, not inside it: a naive `startsWith` would accept it.
+    // Starts with BOUNDARY but is a sibling: a naive `startsWith` would accept it.
     expect(isStrictlyWithin(`${BOUNDARY}-evil/payload`, BOUNDARY)).toBe(false);
   });
 });

@@ -1,4 +1,4 @@
-/** A file with no kind suffix falls back to the folder that owns a kind today, so the suffix rollout is not a violation of its own. */
+/** The suffix rollout is no violation of its own. */
 import { posix } from "node:path";
 import { KINDS, type Kind, type KindId, OUTSIDE } from "./kind-table.js";
 import { matchesGlob } from "./source-graph.js";
@@ -54,7 +54,7 @@ export function isInCatalog(path: string): boolean {
   return !anyOf(OUTSIDE, path);
 }
 
-/** The kinds that claim a file: the suffix decides, a file with none takes the kind of its folder. */
+/** The suffix decides; a file with none takes its folder's kind. */
 function claimants(path: string, kinds: readonly Kind[]): Kind[] {
   const bySuffix = kinds.filter((kind) => kind.suffix.test(path));
   return bySuffix.length > 0
@@ -128,7 +128,7 @@ export function shapeViolations(breaks: ReadonlyMap<string, readonly string[]>):
   }));
 }
 
-/** A BSD `sed -i -E` leaves a `<file>-E` backup no gate reads; a committed one ships as dead code. */
+/** A committed `<file>-E` backup of BSD `sed -i -E` ships as dead code. */
 export function strayViolations(allPaths: readonly string[]): Violation[] {
   return allPaths
     .filter((path) => path.startsWith("src/") && !/\.(?:ts|md)$/.test(path))

@@ -94,7 +94,7 @@ const transcript = fc
     const bytes = Buffer.concat(lines.flatMap(({ line, end }) => [line, Buffer.from(end)]));
     return fc.record({
       bytes: fc.constant(bytes),
-      // How far it is written at each ingest before the last: anywhere, mid-line and mid-character included.
+      // Anywhere, mid-line and mid-character included.
       cuts: fc
         .array(fc.nat(bytes.length), { maxLength: 3 })
         .map((cuts) => cuts.sort((a, b) => a - b)),

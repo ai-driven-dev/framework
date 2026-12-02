@@ -142,7 +142,7 @@ describe("RemovePlugin proves the native source before undoing activation", () =
     ]);
   });
 
-  // The host call addresses the host by `hostName` from `nativeRegistrations`, never by `plugin.marketplace`, a local alias a host never learns.
+  // The host is addressed by `hostName`, never `plugin.marketplace`, a local alias.
   it("uses the host's own name for the marketplace, read from this tool's own native registrations", async () => {
     const activator = new FakeHostActions({ available: true });
     const logger = new CapturingLogger();

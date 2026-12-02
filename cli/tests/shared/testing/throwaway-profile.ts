@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-/** Set in the main process before any worker exists: a worker thread's own env never reaches `os.homedir()`, so only this leaves a mutant no real profile to write. */
+/** Set in the main process: a worker's env never reaches `os.homedir()`. */
 export function setup(): () => void {
   const home = mkdtempSync(join(tmpdir(), "aidd-test-profile-"));
   process.env.HOME = home;

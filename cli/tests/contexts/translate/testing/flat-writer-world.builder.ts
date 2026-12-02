@@ -39,7 +39,7 @@ export function makeAssetProvider(): AssetProvider {
   };
 }
 
-/** The shipped contracts cover no artifact that declares no transform, no extension and no merge, and those are the branches a flat build turns on. */
+/** No shipped contract has an artifact with no transform, extension and merge. */
 // Posix on every platform: the adapter keys writes that way and expectations concatenate on it.
 export const STUB_OUT = resolve("/tmp/aidd-flat-stub-test").replaceAll("\\", "/");
 export const STUB_PLUGIN_SRC = "/src/plugins/aidd-test";
@@ -86,7 +86,7 @@ export function stubTarget(contract: ToolBuildContract, force = false) {
   return { contract, mode: "flat", force, sourceDir: "/src", outDir: STUB_OUT } as const;
 }
 
-/** Builds the stub plugin whole: the source holds one artifact kind, so the count is that kind's. */
+/** The source holds one artifact kind, so the count is that kind's. */
 export async function stubWrite(
   memFs: InMemoryFileAdapter,
   contract: ToolBuildContract,

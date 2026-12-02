@@ -27,7 +27,7 @@ afterEach(async () => {
 const stored = (overrides: Partial<StoredUsage> = {}): StoredUsage =>
   aUsageRecord().with(overrides).build();
 
-/** The files written from now on: the one thing a rewritten partition shows that no file system hides. */
+/** What a rewritten partition shows that no file system hides. */
 const writtenFrom = (): (() => string[]) => {
   const replace = vi.spyOn(storage, "replace");
   return () => replace.mock.calls.map(([path]) => path).sort();

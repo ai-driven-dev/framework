@@ -16,7 +16,7 @@ describe("telling whether a string is a version", () => {
     expect(isSemver("1.0.0-rc.1+build.5")).toBe(true);
   });
 
-  // Unanchored, `isSemver` matches trailing garbage after the three components, so a corrupted version field reads as valid semver.
+  // Unanchored, `isSemver` matches trailing garbage: a corrupted version would read valid.
   it("rejects trailing garbage after the three numeric components", () => {
     expect(isSemver("1.2.3abc")).toBe(false);
     expect(isSemver("1.2.3.4")).toBe(false);
@@ -38,7 +38,7 @@ describe("comparing two versions", () => {
     expect(compareSemver("5.3.0", "5.3.0")).toBe(0);
   });
 
-  // Compared equal, a host on the final release and a run on its own release candidate are told "no drift", and the rollback refusal's equality gate lets a rollback through.
+  // Equal, a final-release host and its release candidate read "no drift": a rollback gets through.
   it("orders a pre-release version below its own release", () => {
     expect(compareSemver("5.3.0-rc.1", "5.3.0")).toBe(-1);
     expect(compareSemver("5.3.0", "5.3.0-rc.1")).toBe(1);

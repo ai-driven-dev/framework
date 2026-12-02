@@ -104,7 +104,7 @@ describe("the telemetry journey, on the built binary", () => {
       oracle.input + oracle.output + oracle.cache_read + oracle.cache_write,
     ]);
 
-    // Every token lands on the declared task and ticket: the first session by its own declaration, the cleared and headless ones by the branch.
+    // The first session by its declaration, the cleared and headless ones by the branch.
     const task = await j.report("task", first, last);
     expect(task.rows.map((row) => [row.kind, row.key, row.records])).toEqual([
       ["value", "checkout-fix", CALLS.length],

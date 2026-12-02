@@ -92,7 +92,7 @@ const PROVEN_CONFIG = syntheticSourcedTool("syntheticproven", "list-command-with
   catalogue: SYNTHETIC_PROVEN_CATALOGUE,
 });
 
-/** A native tool whose host lists catalogue sources by command and keeps no shared settings file. */
+/** Its host lists catalogue sources by command and keeps no shared settings file. */
 export const SYNTHETIC_LISTED_TOOL = LISTED_CONFIG.toolId;
 /** Its settings file takes a plugin only once the host proved it. */
 export const SYNTHETIC_PROVEN_TOOL = PROVEN_CONFIG.toolId;
@@ -112,7 +112,7 @@ export const ACTIVATED_SYNTHETIC_CONFIG = syntheticNativeTool(ACTIVATED_NAME, {
 /** An AI tool id no registry lists, whose plugins its own CLI activates at user scope. */
 export const ACTIVATED_SYNTHETIC_TOOL = ACTIVATED_SYNTHETIC_CONFIG.toolId;
 
-/** The synthetic native tools and the synthetic IDE tool: what a generic sync test hands code that drives hosts. */
+/** What a generic sync test hands code that drives hosts. */
 export function syntheticSyncCatalog(): RegisteredCatalog {
   return catalogOf([NATIVE_CONFIG, LISTED_CONFIG, PROVEN_CONFIG, SYNTHETIC_IDE_CONFIG]);
 }
@@ -161,10 +161,10 @@ const USER_CONFIG = defineAiTool({
   linkSyntax: [],
 });
 
-/** Installs per user, merges hooks into a project file, has no native activation and shows itself by an aidd-named file under `.syntheticuser/commands/`. */
+/** Per user, hooks merged into a project file, no native activation, an aidd-named command file. */
 export const SYNTHETIC_USER_TOOL = USER_CONFIG.toolId;
 
-/** The native and user-scope synthetic tools, the plain synthetic tools and the synthetic IDE tool. */
+/** Native and user-scope synthetic tools, plain ones and the IDE tool. */
 export function syntheticNativeFamilyCatalog(): RegisteredCatalog {
   return catalogOf([
     NATIVE_CONFIG,

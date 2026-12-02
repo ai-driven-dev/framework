@@ -1,4 +1,4 @@
-// Hooks facts live in the profile's `declareHooks(` call alone, read lexically because `typescript` 7 ships no in-process parser.
+// Read lexically: `typescript` 7 ships no in-process parser.
 
 export const PROFILE_FILE =
   /^src\/(?:composition\/tool-profiles\/[^/]+|contexts\/tools\/domain\/behaviours\/[^/]+\/[^/]+)\.ts$/;
@@ -49,7 +49,7 @@ const opensType = (line: string): boolean => /^\s*(?:export\s+)?(?:type|interfac
 const braceBalance = (line: string): number => line.split("{").length - line.split("}").length;
 const at = (rows: readonly string[], index: number): string => rows[index] ?? "";
 
-// A hook-named key counts only leading its line: Codex's `features: { hooks: true }` is a tool setting.
+// Codex's `features: { hooks: true }` is a tool setting, not a hook.
 function statesFact(
   name: string,
   value: string,
@@ -62,7 +62,7 @@ function statesFact(
   return isRoute === true && value.startsWith("{");
 }
 
-/** `config: [...]` is the profile's section list; the descriptor's own `config` is an object literal and stays a fact. */
+/** The descriptor's own `config` is an object literal and stays a fact. */
 const DECLARES_ABSENCE: ReadonlyArray<(name: string, value: string) => boolean> = [
   (name) => name === "hooksUnsupportedReason",
   (name, value) => name === "config" && value.startsWith("["),
@@ -82,7 +82,7 @@ function keyFacts(
     .map(({ name }) => name);
 }
 
-/** Found on the blanked line so generated bridge text declares nothing; the path is read on the raw line. */
+/** Found on the blanked line so generated bridge text declares nothing. */
 function constantFact(
   index: number,
   lines: readonly string[],

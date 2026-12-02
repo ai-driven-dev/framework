@@ -1,4 +1,4 @@
-/** Both from captured runs: a hook refused a write to a locked spec in a real session of each host. */
+/** A hook refused a write to a locked spec in a real session of each host. */
 import { afterEach, describe, expect, it } from "vitest";
 import {
   at,
@@ -32,7 +32,7 @@ const HOSTS = [
   { host: "kiro", fixture: "kiro-PreToolUse.json", after: "kiro-PostToolUse.json" },
 ] as const;
 
-// Every fixture holds the refused write first, then a file created, a file edited, and calls that write no file.
+// The refused write first, then a file created, one edited, and calls writing no file.
 describe.each(HOSTS)("$host before a tool", ({ host, fixture, after }) => {
   it("reads the write about to land as the path it will write, and no text", () => {
     const { event } = read(host, sample(fixture, 0).payload);

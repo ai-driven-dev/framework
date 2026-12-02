@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { REPOSITORY_ROOT } from "../shared/testing/repository-root.builder.js";
 
-/** Shared with the plugin's `node:test` suites (`scripts/sweep-stale-test-dirs.cjs`) so one housekeeping rule is never written twice. */
+/** Shared with the plugin's `node:test` suites so one housekeeping rule is written once. */
 const require_ = createRequire(import.meta.url);
 
 interface Sweep {

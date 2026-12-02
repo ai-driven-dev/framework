@@ -80,7 +80,7 @@ describe("detecting a marketplace source conflict", () => {
     });
   });
 
-  // Identity is a catalog's declared name plus its plugin set, never its version; each case isolates one component.
+  // Identity is name plus plugin set, never version; each case isolates one part.
   describe("identity: declared name plus plugin set, never version", () => {
     const reading = { location: LOCATION, entries: new Map([["probe-mkt", "/src/A"]]) };
 

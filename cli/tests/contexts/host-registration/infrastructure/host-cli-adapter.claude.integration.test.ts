@@ -22,7 +22,7 @@ function makeResult(overrides: Partial<ReturnType<typeof spawnSync>>) {
   } as ReturnType<typeof spawnSync>;
 }
 
-// Claude is the one profile that declares `scopeArgs`; codex and copilot get nothing appended whatever is passed.
+// Claude alone declares `scopeArgs`; codex and copilot get nothing appended.
 function claudeAdapter(): HostCliAdapter {
   return new HostCliAdapter("claude", {
     scopeArgs: { project: ["--scope", "local"], user: ["--scope", "user"] },

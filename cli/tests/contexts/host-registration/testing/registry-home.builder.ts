@@ -6,7 +6,7 @@ import type { AiToolId } from "../../../../src/shared/domain/tool.js";
 import { registeredTools } from "../../../shared/testing/registered-tools.builder.js";
 import { scratchDirectory } from "./scratch-directory.builder.js";
 
-/** Fixtures carry the recorded shape only: a real machine's file holds hashed keys, absolute project paths and somebody's marketplaces. */
+/** A real machine's file holds hashed keys, absolute paths and somebody's marketplaces. */
 export const PROJECT = "/repo/mine";
 
 /** Registers a fresh home per test; `write` fills it, `readerFor` reads it through the wiring. */

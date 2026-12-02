@@ -139,7 +139,7 @@ describe("FlatOutputStrategy integration", () => {
   describe("AC #11: unsupported hooks warn-and-skip", () => {
     it("warns and skips hooks for a hooks-bearing plugin when hooks is unsupported", async () => {
       const captLogger = new CapturingLogger();
-      // No shipped flat contract declares hooks unsupported, so this exercises writeHooks's own unsupported branch on a contract built for it.
+      // No shipped flat contract declares hooks unsupported: a built one exercises that branch.
       const base = buildContractOf(registeredTools(), TOOL.opencode, "flat");
       const useCase = buildTree(
         memFs,

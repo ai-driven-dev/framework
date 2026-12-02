@@ -36,7 +36,7 @@ describe("storing the marketplace registry in files", () => {
     await rm(configDir, { recursive: true, force: true });
   });
 
-  // A registry file that exists but holds no list is not an empty registry: one silent empty read would lose all on the next `save()`.
+  // One silent empty read would lose every entry on the next `save()`.
   it("refuses a registry file that carries no list, naming the file rather than crashing", async () => {
     await writeFile(userFile, '{"version":1}', "utf-8");
 
@@ -56,7 +56,7 @@ describe("storing the marketplace registry in files", () => {
     );
   });
 
-  // Only an absent file is an empty registry; an unreadable one (a directory in its place) must not read as empty or `save()` drops every marketplace.
+  // An unreadable file (a directory in its place) must not read as empty.
   it("refuses a registry path it cannot read rather than reading it as empty", async () => {
     await mkdir(userFile);
 

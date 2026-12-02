@@ -44,7 +44,7 @@ const foreign = ["foreign@real-catalog", enabled] as const;
 
 type Outcome = "proceeds" | string;
 
-/** A refusal names its exact message, so a verdict that moves between refusal and proceeding shows here whichever intent it moved in. */
+/** A refusal names its exact message: a verdict moving between refusal and proceeding shows. */
 const REGISTRY_VERDICTS: ReadonlyArray<{
   reading: string;
   registry: HostPluginRegistryReading;

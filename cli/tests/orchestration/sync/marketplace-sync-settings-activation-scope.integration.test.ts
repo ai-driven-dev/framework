@@ -46,7 +46,7 @@ describe("SyncSettings - the activation scope a caller asks for", () => {
 
     await useCase.execute({ projectRoot: PROJECT_ROOT });
 
-    // No plugin declared, so nothing to enable: this asserts the marketplace registration path ran at all.
+    // No plugin declared, so nothing to enable: the registration path ran at all.
     expect(activator.addedMarketplaces).toHaveLength(1);
   });
 
@@ -101,7 +101,7 @@ describe("SyncSettings - the activation scope a caller asks for", () => {
     expect(activator.enabledPluginScopes).toEqual(["user"]);
   });
 
-  // A manifest carrying a plugin whose marketplace resolves, so `syncEnabledPluginsFile` has an entry to write: a no-plugin manifest wrote nothing under either scope.
+  // A plugin whose marketplace resolves gives `syncEnabledPluginsFile` an entry to write.
   async function pluginFixture(): Promise<{
     fs: InMemoryFileAdapter;
     manifestRepo: InMemoryManifestRepository;
@@ -155,7 +155,7 @@ describe("SyncSettings - the activation scope a caller asks for", () => {
       scope: "user",
     });
 
-    // resolve(): a project-scope write lands at resolve(projectRoot, settingsPath), which carries a drive letter on win32, so a drive-less literal proves nothing.
+    // resolve(): a project-scope write carries a win32 drive letter; a bare literal misses.
     expect(fs.listUnder(resolve(PROJECT_ROOT))).toEqual([]);
   });
 
@@ -226,7 +226,7 @@ describe("SyncSettings - the activation scope a caller asks for", () => {
 
     await useCase.execute({ projectRoot: PROJECT_ROOT });
 
-    // resolve(): the write carries a drive letter on win32, which a forward-slash template literal never matches.
+    // resolve(): the write carries a win32 drive letter a forward-slash literal never matches.
     const written = await fs.readFile(resolve(PROJECT_ROOT, `.${tool}`, "settings.json"));
     expect(written).toContain("aidd-telemetry");
   });

@@ -25,7 +25,7 @@ import { registeredTools, TOOL } from "../../shared/testing/registered-tools.bui
 
 const TOML = new SmolTomlCodec();
 
-/** The file holds this plugin's entries from an earlier run, another plugin's and a person's; merging again must leave it once and everything else as it was. */
+/** Merging again must leave this plugin's entries once and everything else as it was. */
 
 const PLUGIN = parsePluginName("aidd-test");
 const SRC = "/source/plugins/aidd-test";

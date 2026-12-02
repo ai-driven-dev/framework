@@ -12,7 +12,7 @@ export interface MarketplaceSourcesSubject {
   dispose(): Promise<void>;
 }
 
-/** A host that could not be asked says why and answers no map, since a missing name in a readable map is what proves absence. */
+/** A missing name in a readable map is what proves absence. */
 export function describeHostMarketplaceSourcesContract(
   subjectName: string,
   makeSubject: (scenario: MarketplaceSourcesScenario) => Promise<MarketplaceSourcesSubject>

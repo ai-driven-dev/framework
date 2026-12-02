@@ -1,4 +1,4 @@
-/** Each payload is one the host was seen sending; where a case was never seen, the test name says it is derived from a captured payload. */
+/** Each payload was seen sent; an unseen case is named derived in its test name. */
 import { afterEach, describe, expect, it } from "vitest";
 import { SESSION } from "./testing/hook-payload-captures.builder.js";
 import {

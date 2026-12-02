@@ -16,7 +16,7 @@ import {
   opencode,
 } from "../testing/registered-profiles.builder.js";
 
-/** Prose (skill, agent, rule) is translated; an artefact is carried byte for byte, since a path rewritten inside a program no longer parses. */
+/** An artefact is carried byte for byte: a path rewritten inside a program no longer parses. */
 function pluginFile(relativePath: string): string {
   return readFileSync(join(REPOSITORY_ROOT, "plugins", "aidd-context", relativePath), "utf8");
 }
@@ -31,7 +31,7 @@ describe("a plugin's executable files survive being installed", () => {
         .idsInCanonicalOrder("ai")
         .map((tool) => applyLinkSyntax(content, registeredTools().aiProfile(tool).linkSyntax));
 
-      // Where a tool's rewrite happens to leave the file alone, that is luck; where it does not, this names it.
+      // Where a rewrite leaves the file alone that is luck; where it does not, this names it.
       const damagedBy = registeredTools()
         .idsInCanonicalOrder("ai")
         .filter((_, index) => rewritten[index] !== content);
@@ -83,12 +83,12 @@ describe("installing the plugin carries a skill's own script, on every tool", ()
       .translate(distributionOf(), claude)
       .find((file) => file.relativePath.endsWith("02-project-memory/SKILL.md"));
 
-    // Carrying artefacts verbatim must not turn every skill into one: this one still goes through the frontmatter conversion.
+    // Verbatim artefacts must not turn every skill into one: this one is still converted.
     expect(installed?.content).not.toBe(pluginFile("skills/02-project-memory/SKILL.md"));
     expect(installed?.content).toContain("memory of its architecture");
   });
 
-  /** Each tool rewrites its own directory's paths, so a single shared sample would let three tools pass by luck. */
+  /** Each tool rewrites its own directory's paths: one shared sample would pass three by luck. */
   function rewritableScript(directory: string): string {
     return `const p = "${directory}commands/01_plan/x";\nconst q = "@${directory}commands/02_do/y";\n`;
   }
@@ -111,7 +111,7 @@ describe("installing the plugin carries a skill's own script, on every tool", ()
 
   for (const tool of [claude, codex, copilot, cursor, opencode]) {
     it(`${tool.toolId} leaves a script's own paths alone`, () => {
-      // Paths this tool's own rewrite is built to touch, in a file that is not prose; non-vacuity is asserted once below over every tool.
+      // Paths the rewrite touches, in a non-prose file; non-vacuity is asserted once below.
       const script = rewritableScript(tool.directory);
 
       const installed = translator
@@ -123,7 +123,7 @@ describe("installing the plugin carries a skill's own script, on every tool", ()
   }
 
   it("carries it verbatim on a flat install too, not just a native one", () => {
-    // OpenCode installs flat, where every file used to be rewritten: the script survives only because that rewrite leaves it alone.
+    // OpenCode installs flat: the script survives only because the rewrite leaves it alone.
     const installed = translator
       .translate(distributionOf(), opencode)
       .find((file) => file.relativePath.endsWith("02-project-memory/scripts/example.cjs"));

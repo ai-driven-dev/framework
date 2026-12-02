@@ -17,7 +17,7 @@ import {
 } from "../../shared/testing/synthetic-native-tool.builder.js";
 import { buildCheckRegistration } from "../testing/build-check-registration.builder.js";
 
-// resolve(): compared against an already-resolved source in `marketplaceSourceDrift`, so a drive-less literal makes win32 misclassify this project's pre-migration cache as foreign.
+// resolve(): a drive-less literal makes win32 misclassify the pre-migration cache as foreign.
 const PROJECT_ROOT = resolve("/project");
 const NAME = "probe-mkt";
 const CATALOG_RELATIVE = ".claude-plugin/marketplace.json";
@@ -28,7 +28,7 @@ function expectedBuiltDir(): string {
   return resolve(builtMarketplaceDir(PROJECT_ROOT, NAME, SYNTHETIC_NATIVE_TOOL));
 }
 
-/** Stands in for a built tree never built or since deleted: the one case `checkMarketplaceSources` stays silent on rather than inventing a conflict. */
+/** A built tree never built or since deleted: `checkMarketplaceSources` stays silent. */
 class UnresolvableFileReader implements FileReader {
   async readFile(): Promise<string> {
     throw new Error("not used by this test");
@@ -128,7 +128,7 @@ async function issuesFor(
     projectRoot: PROJECT_ROOT,
     allowedIds: null,
   });
-  // Not filtered by `NAME`, this project's local alias: a conflict message names the catalog's declared name, which a test may diverge from the alias.
+  // Not filtered by `NAME`: a conflict message names the catalog's declared name.
   return issues.filter((issue) => issue.message.includes("catalog"));
 }
 
@@ -170,7 +170,7 @@ describe("CheckRegistration - marketplace source conflicts", () => {
     const HOST_NAME = "upstream";
     const hostReader = new FakeHostMarketplaceRegistry({
       location: REGISTRY_LOCATION,
-      // Nothing is registered under this project's local alias, only under the catalog's declared name: a pass keyed by `marketplace.name` would find nothing and stay silent.
+      // Registered under the catalog's name only: a `marketplace.name` pass would find nothing.
       entries: new Map([[HOST_NAME, "/other/src"]]),
     });
 
@@ -244,9 +244,9 @@ describe("CheckRegistration - marketplace source conflicts", () => {
     const hostReader = new FakeHostMarketplaceRegistry({
       location: REGISTRY_LOCATION,
       entries: new Map([
-        // An unrelated catalog is registered under this project's local alias, which `checkMarketplaceSources` must never look up: the host never keyed this project by it.
+        // An unrelated catalog under the local alias, which the host never keyed this project by.
         [NAME, "/other/unrelated/src"],
-        // The host's real key for this project's catalog: its declared name, pointed at the exact tree this project built.
+        // The host's key for this catalog: its declared name, at the exact tree this project built.
         [CATALOG_NAME, expectedBuiltDir()],
       ]),
     });

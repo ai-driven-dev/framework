@@ -26,7 +26,7 @@ export function installed(tool: AiTool<WithSections<"agents">>, content: string)
   return agents.serialize(agents.convertFrontmatter(frontmatter, "planner.md"), body);
 }
 
-/** The flat build is checked against the shipped agents in `tests/composition/shipped-agents.integration.test.ts`. */
+/** The flat build is checked against shipped agents in `shipped-agents.integration.test.ts`. */
 export function inMarketplace(
   tool: AiTool<WithSections<"agents">>,
   content: string

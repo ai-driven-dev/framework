@@ -17,7 +17,7 @@ import type { WithSections } from "../../testing/with-sections.builder.js";
 
 const codex = defineAiTool(codexSpec, { toml: new SmolTomlCodec() });
 
-/** A hook that arrives is not a hook that runs: every failure this covers installed cleanly and did nothing. */
+/** Every failure covered here installed cleanly and did nothing. */
 
 const SOURCE_TOKEN = nativeOf(claude.plugins()).rootToken() ?? "";
 const HOOK_COMMAND = `node ${SOURCE_TOKEN}/hooks/journal.cjs session-start`;
@@ -83,14 +83,14 @@ describe("installing a plugin that ships hooks", () => {
   });
 
   it("leaves a script beside the hook byte for byte, its plugin root untouched", () => {
-    // Measured: rewriting a script's content changed it by six bytes on one tool and lost one on another; a script is carried, never translated.
+    // Measured: rewriting a script changed its size on two tools: carried, never translated.
     for (const tool of HOOK_HOSTS) {
       expect(contentEndingWith(installedFor(tool), "journal.cjs"), tool.toolId).toBe(SCRIPT);
     }
   });
 
   it("points an mcp server at the plugin root the target tool expands", () => {
-    // The one place the substitution changes an installed byte: Cursor's converter rewrites a hook manifest wholesale.
+    // The one place substitution changes an installed byte: Cursor rewrites its manifest.
     for (const tool of HOOK_HOSTS) {
       const served = contentEndingWith(
         installedFor(tool),

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { CredentialRecordFileAdapter } from "../../../../src/contexts/auth/infrastructure/credential-record-file-adapter.js";
 import { aMachineWith, type StubBinary } from "../testing/stub-binary.builder.js";
 
-/** `process.platform` is a plain value property, so it is redefined rather than spied on; the win32 branch shells out and needs `USERNAME`. */
+/** `process.platform` is redefined, not spied on; the win32 branch needs `USERNAME`. */
 async function asWin32<T>(run: () => Promise<T>, account: string | null = "tester"): Promise<T> {
   const platform = Object.getOwnPropertyDescriptor(process, "platform");
   const username = process.env.USERNAME;
@@ -143,7 +143,7 @@ describe("storing a credential record in a file", () => {
     );
 
     it("passes a path carrying shell metacharacters as one verbatim argument", async () => {
-      // No `"`: the file is really written, and that is illegal on NTFS; `&`, space, `;` and `$` still split under a real shell.
+      // No `"`: illegal on NTFS; `&`, space, `;` and `$` still split under a real shell.
       userDir = join(root, "a & echo pwned; $HOME & b");
       const machine = await givenIcacls();
 

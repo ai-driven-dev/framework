@@ -1,4 +1,4 @@
-/** The command runs from the plugin's directory on the SessionStart payload `agy` was seen sending. */
+/** The command runs from the plugin's directory on the payload `agy` was seen sending. */
 import { spawnSync } from "node:child_process";
 import {
   cpSync,
@@ -72,7 +72,7 @@ describe("the memory hook under Antigravity", () => {
     return first.command;
   }
 
-  /** The payload captured from a plugin's `hooks.json`, its scrubbed project path pointed at this project. */
+  /** The payload captured from a plugin's `hooks.json`, its project path pointed here. */
   function payload(): string {
     return JSON.stringify({
       ...sample("antigravity-SessionStart.json", PLUGIN_ROUTE_SAMPLE).payload,

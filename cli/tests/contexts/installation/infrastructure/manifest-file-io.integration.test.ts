@@ -7,7 +7,7 @@ import { TOOL } from "../../../shared/testing/registered-tools.builder.js";
 import { aManifest } from "../testing/manifest.builder.js";
 import { manifestFileDeps } from "../testing/manifest-file-deps.builder.js";
 
-// What every scope's manifest file shares and the repository contract does not state: how a write replaces the file.
+// How a write replaces the file, which the repository contract does not state.
 describe("manifest file", () => {
   let root: string;
   let file: ManifestRepositoryAdapter;

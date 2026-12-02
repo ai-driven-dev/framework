@@ -11,7 +11,7 @@ export async function madeFolder(prefix: string): Promise<string> {
   return folder;
 }
 
-/** A hook may still hold a folder when the test ends (a load-time hook writing gives ENOTEMPTY, a detached hook's working folder on Windows EBUSY), hence the retries. */
+/** Hooks may hold a folder past the test end (ENOTEMPTY, EBUSY on Windows): hence retries. */
 export async function removeMadeFolders(): Promise<void> {
   await Promise.all(
     made

@@ -1,4 +1,4 @@
-/** A use case never catches its own errors: only a scenario collects a partial failure, keeping the typed error. */
+/** Only a scenario collects a partial failure, keeping the typed error. */
 import {
   isCallExpression,
   isCatchClause,

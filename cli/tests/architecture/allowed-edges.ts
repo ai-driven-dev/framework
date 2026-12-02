@@ -9,11 +9,11 @@ export const ALLOWED = new Set([
   "update->auth",
   // Installation reads the installed tools' profiles.
   "installation->tools",
-  // host-registration reaches tools only through its contract; Biome keeps tools' domain and application out of reach.
+  // host-registration reaches tools through their contract only.
   "host-registration->tools",
 ]);
 
-/** Contexts whose interior Biome's folder groups hold; the list is data for `generate-biome-boundaries.mjs`. */
+/** The list is data for `generate-biome-boundaries.mjs`. */
 export const HELD_BY_BIOME: readonly string[] = [
   "auth",
   "distribution",

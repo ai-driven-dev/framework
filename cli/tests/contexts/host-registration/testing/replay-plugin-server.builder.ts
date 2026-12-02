@@ -4,7 +4,7 @@ import { exchangeOf, SERVER_RECORDING } from "./server-recording.builder.js";
 
 const TOKEN = "replayed-token";
 
-/** Stateful, so a list shows what was installed; each server it starts appends its pid to `pids`, and with `refusing` answers every plugin call with the recorded refusal. */
+/** Each started server appends its pid to `pids`; `refusing` answers with the recorded refusal. */
 export async function writeReplayHost(
   dir: string,
   options: { refusing: boolean }
