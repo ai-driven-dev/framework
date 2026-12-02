@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 "use strict";
-// Usage: node scripts/check-comments.js [--write] [--root <dir>]
+// Usage: node scripts/check-comments.js [--write [--bootstrap]] [--root <dir>]
 // A comment is one line, says only what the code cannot, names no issue, path, date or decision.
-// Two counts per file, held by a baseline in scripts/comment-baseline/ that only shrinks.
 //   `<file> N`       comment lines beyond the first, plus one per started 100 columns past 100.
 //   `<file>:refs N`  comments citing an issue, ticket, date, document path or decision.
-// Above the baseline is growth, refused; below it is stale, refused too: `--write` only lowers it.
+// A count above its baseline is refused, as is a stale one; --write lowers it and follows a rename.
+// --bootstrap, with --write, rebuilds the baseline and may raise it: a first run or a new metric.
 
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
@@ -13,7 +13,7 @@ const path = require("node:path");
 
 const LINE_WIDTH = 100;
 const BASELINE_DIR = "scripts/comment-baseline";
-const SOURCE = /\.(?:[cm]?js|[cm]?ts)$/u;
+const SOURCE = /\.(?:[cm]?js|[cm]?ts|jsx|tsx)$/u;
 const MEASURED_ROOTS = ["cli/src/", "cli/tests/", "cli/scripts/", "scripts/", "kanban/src/"];
 const MEASURED_PLUGIN = /^plugins\/[^/]+\/(?:.+\/)?(?:hooks|scripts)\//u;
 const EXCLUDED = [
@@ -23,8 +23,16 @@ const EXCLUDED = [
   /^plugins\/[^/]+\/skills\/[^/]+\/scripts\/lib\/(?:engine|ops|markdown)\.cjs$/u,
   /^plugins\/aidd-ui\/skills\/[^/]+\/scripts\/aidd-ui\//u,
 ];
-const DIRECTIVE =
-  /^(?:eslint-|@ts-|prettier-|istanbul|c8\s|v8\s|biome-|stryker|@vitest|vitest-|@jsx|<reference|!)/iu;
+const DIRECTIVE = [
+  /^biome-ignore(?:-all|-start|-end)?(?:\s|$)/u,
+  /^@ts-(?:expect-error|ignore|nocheck|check)(?:\s|$)/u,
+  /^eslint-(?:disable|enable)(?:-next-line|-line)?(?:\s|$)/u,
+  /^[Ss]tryker (?:disable|restore)\b/u,
+  /^(?:istanbul|c8|v8) ignore\b/u,
+  /^@vitest-environment\s/u,
+  /^prettier-ignore(?:\s|$)/u,
+];
+const TRIPLE_SLASH = /^\/\/\/\s*<reference\s/u;
 const LICENSE = /licen[sc]e|copyright/iu;
 const MONTHS =
   "jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?";
@@ -149,10 +157,11 @@ function commentsOf(text) {
     ).filter((line) => line !== "");
     const own = text.slice(text.lastIndexOf("\n", one.start - 1) + 1, one.start).trim() === "";
     const continues = last !== null && own && !one.block && last.run && /^\n[ \t]*$/u.test(text.slice(last.end, one.start));
-    if (continues) last.end = one.end;
+    if (continues && lines.length === 0) last.end = one.end;
     if (lines.length === 0) continue;
-    if (DIRECTIVE.test(lines[0])) continue;
+    if (DIRECTIVE.some((rule) => rule.test(lines[0])) || TRIPLE_SLASH.test(raw)) continue;
     if (one.start === 0 && one.block && (raw.startsWith("/*!") || LICENSE.test(raw))) continue;
+    if (continues) last.end = one.end;
     const physical = (own ? text.slice(text.lastIndexOf("\n", one.start - 1) + 1, one.end) : raw).split("\n");
     const wide = physical.reduce((total, line) => total + Math.max(0, Math.ceil(line.length / LINE_WIDTH) - 1), 0);
     if (continues) {
@@ -258,13 +267,44 @@ function writeBaseline(root, measured) {
   }
 }
 
+/** Renamed tracked files, old path to new, as git sees the work tree against HEAD. */
+function renames(root) {
+  let listed = "";
+  try {
+    listed = execFileSync("git", ["diff", "HEAD", "-M", "--name-status", "-z"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 });
+  } catch {
+    return new Map();
+  }
+  const fields = listed.split("\0");
+  const moved = new Map();
+  for (let i = 0; i < fields.length; i += 1) {
+    if (!fields[i].startsWith("R")) continue;
+    moved.set(fields[i + 1], fields[i + 2]);
+    i += 2;
+  }
+  return moved;
+}
+
+/** The baseline with each renamed file's keys moved to its new path. */
+function carryRenames(baseline, moved) {
+  const carried = new Map(baseline);
+  for (const [from, to] of moved) {
+    for (const suffix of ["", ":refs"]) {
+      if (!carried.has(from + suffix)) continue;
+      carried.set(to + suffix, carried.get(from + suffix));
+      carried.delete(from + suffix);
+    }
+  }
+  return carried;
+}
+
 /** Runs the guard on a repository; returns `{ code, out, err }`. */
-function run(root, { write = false } = {}) {
+function run(root, { write = false, bootstrap = false } = {}) {
   const measured = measureTree(root);
   const baseline = readBaseline(root);
   const findings = compare(measured, baseline);
-  const bootstrap = baseline.size === 0;
-  const growth = findings.filter((one) => one.kind === "growth");
+  const writable = write ? compare(measured, carryRenames(baseline, renames(root))) : findings;
+  const growth = writable.filter((one) => one.kind === "growth");
   if (write && (bootstrap || growth.length === 0)) {
     writeBaseline(root, measured);
     return { code: 0, out: `Comments: baseline written (${measured.size} files)\n`, err: "" };
@@ -282,7 +322,7 @@ if (require.main === module) {
   const args = process.argv.slice(2);
   const at = args.indexOf("--root");
   const root = at >= 0 ? path.resolve(args[at + 1] ?? ".") : path.resolve(__dirname, "..");
-  const { code, out, err } = run(root, { write: args.includes("--write") });
+  const { code, out, err } = run(root, { write: args.includes("--write"), bootstrap: args.includes("--bootstrap") });
   process.stdout.write(out);
   process.stderr.write(err);
   process.exitCode = code;

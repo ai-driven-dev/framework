@@ -85,12 +85,45 @@ test("a trailing comment is measured by its own text, not the code before it", (
 });
 
 test("a directive and a license header are not counted", () => {
-  assert.equal(measure("// eslint-disable-next-line x\n// y\nconst a = 1;\n").extra, 0);
-  assert.equal(measure("// @ts-expect-error\n// y\nconst a: number = '';\n").extra, 0);
-  assert.equal(measure("/* biome-ignore lint: x */\n// y\nconst a = 1;\n").extra, 0);
-  assert.equal(measure("/// <reference types=\"x\" />\nconst a = 1;\n").extra, 0);
+  for (const directive of [
+    "// eslint-disable-next-line x",
+    "// @ts-expect-error",
+    "// @ts-ignore",
+    "// @ts-nocheck",
+    "/* biome-ignore lint: x */",
+    "// biome-ignore-all lint: x",
+    "// Stryker disable next-line x",
+    "// stryker disable next-line x",
+    "// Stryker restore all",
+    "// istanbul ignore next",
+    "// c8 ignore next",
+    "/* v8 ignore next */",
+    "// @vitest-environment node",
+    "// prettier-ignore",
+    '/// <reference types="x" />',
+  ]) {
+    assert.deepEqual(measure(`${directive}\n// y\nconst a = 1;\n`), { extra: 0, refs: 0 }, directive);
+  }
   assert.equal(measure("/*\n * Copyright X\n * MIT\n */\nconst a = 1;\n").extra, 0);
 });
+
+test("prose that merely starts like a directive is a comment", () => {
+  for (const prose of ["// Stryker reuses the cache", "// V8 does it lazily", "// C8 is a", "// Biome-ignore is", "// !important: issue #42", "// eslint is slow", "// @ts-whatever"]) {
+    assert.equal(measure(`${prose}\n// more\nconst a = 1;\n`).extra, 1, prose);
+  }
+  assert.equal(measure("// !important: issue #42\nconst a = 1;\n").refs, 1);
+});
+
+test("a directive exempts its own line, never the lines around it", () => {
+  assert.equal(measure("// biome-ignore x: why\n// a\n// b\nconst a = 1;\n").extra, 1);
+  assert.equal(measure("// a\n// @ts-ignore\n// b\nconst a = 1;\n").extra, 0);
+});
+
+test("a source in a tsx or jsx file is measured", () => {
+  assert.equal(isMeasured("kanban/src/a.tsx"), true);
+  assert.equal(isMeasured("kanban/src/a.jsx"), true);
+});
+
 
 test("an issue number, a ticket id, a date, a document path and a decision are references", () => {
   for (const comment of [
@@ -175,6 +208,11 @@ test("each area owns its own baseline file", () => {
   assert.equal(areaOf("plugins/aidd-dev/hooks/a.cjs"), "plugins-aidd-dev");
 });
 
+/** In-process git: under a hook GIT_DIR names the repository being committed, not the fixture. */
+const hookGit = Object.entries(process.env).filter(([key]) => key.startsWith("GIT_"));
+test.before(() => hookGit.forEach(([key]) => delete process.env[key]));
+test.after(() => hookGit.forEach(([key, value]) => (process.env[key] = value)));
+
 /** A hook runs with GIT_DIR set: left in, a fixture's git would act on the committed repository. */
 const withoutGitEnv = () => Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
 
@@ -189,6 +227,8 @@ function repository(files) {
   git("add", "-A");
   return { dir, git };
 }
+
+const boot = (dir) => run(dir, { write: true, bootstrap: true });
 
 const THREE = "// a\n// b\n// c\nconst a = 1;\n";
 const TWO = "// a\n// b\nconst a = 1;\n";
@@ -206,7 +246,7 @@ function withRepository(files, body) {
 test("a repository with no baseline is bootstrapped by --write, then holds", () => {
   withRepository({ "cli/src/a.ts": THREE }, (dir) => {
     assert.equal(run(dir).code, 1);
-    assert.equal(run(dir, { write: true }).code, 0);
+    assert.equal(boot(dir).code, 0);
     assert.match(fs.readFileSync(path.join(dir, "scripts/comment-baseline/cli-src.txt"), "utf8"), /cli\/src\/a\.ts 2/u);
     assert.equal(run(dir).code, 0);
   });
@@ -214,7 +254,7 @@ test("a repository with no baseline is bootstrapped by --write, then holds", () 
 
 test("a comment added above the baseline is refused", () => {
   withRepository({ "cli/src/a.ts": THREE }, (dir) => {
-    run(dir, { write: true });
+    boot(dir);
     fs.writeFileSync(path.join(dir, "cli/src/a.ts"), `${THREE}// d\n// e\nconst b = 1;\n`);
     const result = run(dir);
     assert.equal(result.code, 1);
@@ -224,7 +264,7 @@ test("a comment added above the baseline is refused", () => {
 
 test("a new file with comment lines is refused", () => {
   withRepository({ "cli/src/a.ts": TWO }, (dir) => {
-    run(dir, { write: true });
+    boot(dir);
     fs.writeFileSync(path.join(dir, "cli/src/b.ts"), THREE);
     assert.match(run(dir).err, /cli\/src\/b\.ts : 2 .*\(baseline 0\)/u);
   });
@@ -232,7 +272,7 @@ test("a new file with comment lines is refused", () => {
 
 test("a baseline above the measure is refused as stale, and --write lowers it", () => {
   withRepository({ "cli/src/a.ts": THREE }, (dir) => {
-    run(dir, { write: true });
+    boot(dir);
     fs.writeFileSync(path.join(dir, "cli/src/a.ts"), "// a\n// b\nconst a = 1;\n");
     const stale = run(dir);
     assert.equal(stale.code, 1);
@@ -245,7 +285,7 @@ test("a baseline above the measure is refused as stale, and --write lowers it", 
 
 test("--write never raises a baseline", () => {
   withRepository({ "cli/src/a.ts": TWO }, (dir) => {
-    run(dir, { write: true });
+    boot(dir);
     fs.writeFileSync(path.join(dir, "cli/src/a.ts"), THREE);
     assert.equal(run(dir, { write: true }).code, 1);
     assert.match(fs.readFileSync(path.join(dir, "scripts/comment-baseline/cli-src.txt"), "utf8"), /cli\/src\/a\.ts 1\n/u);
@@ -259,5 +299,80 @@ test("the command line exits non-zero on growth", () => {
     const result = spawnSync("node", [SCRIPT, "--root", dir], { env: withoutGitEnv(), encoding: "utf8" });
     assert.equal(result.status, 1);
     assert.match(result.stderr, /beyond the first/u);
+  });
+});
+
+function commitAll(dir, git) {
+  git("add", "-A");
+  git("commit", "-q", "-m", "x");
+}
+
+test("a baseline is rebuilt from nothing only with --bootstrap", () => {
+  withRepository({ "cli/src/a.ts": THREE }, (dir) => {
+    assert.equal(run(dir, { write: true }).code, 1);
+    assert.equal(fs.existsSync(path.join(dir, "scripts/comment-baseline")), false);
+    assert.equal(boot(dir).code, 0);
+    fs.rmSync(path.join(dir, "scripts/comment-baseline"), { recursive: true });
+    assert.equal(run(dir, { write: true }).code, 1);
+  });
+});
+
+test("a renamed file keeps its count: --write carries it, a plain run refuses", () => {
+  withRepository({ "cli/src/a.ts": THREE, "cli/src/keep.ts": TWO }, (dir, git) => {
+    boot(dir);
+    commitAll(dir, git);
+    git("mv", "cli/src/a.ts", "cli/src/b.ts");
+    assert.equal(run(dir).code, 1);
+    assert.equal(run(dir, { write: true }).code, 0);
+    const baseline = fs.readFileSync(path.join(dir, "scripts/comment-baseline/cli-src.txt"), "utf8");
+    assert.match(baseline, /cli\/src\/b\.ts 2\n/u);
+    assert.doesNotMatch(baseline, /cli\/src\/a\.ts/u);
+    assert.equal(run(dir).code, 0);
+  });
+});
+
+test("a renamed file carries its reference count too", () => {
+  const cited = `// see ${ISSUE}\nconst a = 1;\n`;
+  withRepository({ "cli/src/a.ts": cited }, (dir, git) => {
+    boot(dir);
+    commitAll(dir, git);
+    git("mv", "cli/src/a.ts", "cli/src/b.ts");
+    assert.equal(run(dir, { write: true }).code, 0);
+    assert.match(fs.readFileSync(path.join(dir, "scripts/comment-baseline/cli-src.txt"), "utf8"), /cli\/src\/b\.ts:refs 1\n/u);
+    assert.equal(run(dir).code, 0);
+  });
+});
+
+test("a rename into another area moves the count between baseline files", () => {
+  withRepository({ "cli/src/a.ts": THREE }, (dir, git) => {
+    boot(dir);
+    commitAll(dir, git);
+    fs.mkdirSync(path.join(dir, "cli/src/shared"), { recursive: true });
+    git("mv", "cli/src/a.ts", "cli/src/shared/a.ts");
+    assert.equal(run(dir, { write: true }).code, 0);
+    assert.match(fs.readFileSync(path.join(dir, "scripts/comment-baseline/cli-src-shared.txt"), "utf8"), /cli\/src\/shared\/a\.ts 2/u);
+    assert.equal(fs.existsSync(path.join(dir, "scripts/comment-baseline/cli-src.txt")), false);
+  });
+});
+
+test("a rename carries the count and nothing more: growth with it is refused", () => {
+  withRepository({ "cli/src/a.ts": THREE }, (dir, git) => {
+    boot(dir);
+    commitAll(dir, git);
+    git("mv", "cli/src/a.ts", "cli/src/b.ts");
+    fs.appendFileSync(path.join(dir, "cli/src/b.ts"), "// x\n// y\n// z\n");
+    const result = run(dir, { write: true });
+    assert.equal(result.code, 1);
+    assert.match(result.err, /cli\/src\/b\.ts : 4 .*\(baseline 2\)/u);
+  });
+});
+
+test("a copy is no rename: a new file with the same comments is refused", () => {
+  withRepository({ "cli/src/a.ts": THREE }, (dir, git) => {
+    boot(dir);
+    commitAll(dir, git);
+    fs.copyFileSync(path.join(dir, "cli/src/a.ts"), path.join(dir, "cli/src/b.ts"));
+    git("add", "-A");
+    assert.equal(run(dir, { write: true }).code, 1);
   });
 });
