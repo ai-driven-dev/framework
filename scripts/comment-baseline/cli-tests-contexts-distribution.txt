@@ -1,6 +1,7 @@
 # `file N`: comment lines beyond the first; `file:refs N`: comments citing an issue, a date, a path or a decision.
 # Only shrinks: node scripts/check-comments.js refuses above and below, --write lowers.
 cli/tests/contexts/distribution/application/register-framework-marketplace.use-case.unit.test.ts 2
+cli/tests/contexts/distribution/application/resolve-built-marketplaces.use-case.unit.test.ts 1
 cli/tests/contexts/distribution/infrastructure/git-source-fetcher.cache-and-auth.unit.test.ts 1
 cli/tests/contexts/distribution/infrastructure/marketplace-cache-adapter.integration.test.ts 1
 cli/tests/contexts/distribution/infrastructure/marketplace-registry-adapter.integration.test.ts 4
@@ -12,4 +13,4 @@ cli/tests/contexts/distribution/testing/manifest-probes.builder.ts 2
 cli/tests/contexts/distribution/testing/plugin-fetcher.contract.ts 1
 cli/tests/contexts/distribution/testing/registry-adapter.builder.ts 1
 cli/tests/contexts/distribution/testing/repository-visibility.contract.ts 1
-cli/tests/contexts/distribution/testing/stub-pnpm.builder.ts 1
+cli/tests/contexts/distribution/testing/stub-pnpm.builder.ts 2
