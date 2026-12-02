@@ -10,13 +10,9 @@ import type { AiToolId, IdeToolId, ToolId } from "../../shared/domain/tool.js";
 
 export interface SetupFlowParams {
   projectRoot: string;
-  /** Every id a registered tool bears, in the order a refusal names them. */
   registeredToolIds: readonly ToolId[];
-  /** The registered AI ids: what `aiTools` is picked from. */
   aiToolIds: readonly AiToolId[];
-  /** The registered editor ids: what `ideTools` is picked from. */
   ideToolIds: readonly IdeToolId[];
-  /** Whether `--scope user` has anywhere to point this tool, as the tool answers it. */
   supportsUserScopeActivation: (toolId: ToolId) => boolean;
   source?: FrameworkSource;
   aiTools?: readonly string[];
@@ -26,13 +22,10 @@ export interface SetupFlowParams {
   interactive?: boolean;
   force?: boolean;
   registerDefaultMarketplace?: boolean;
-  /** `"project"` (the default) installs into this project alone. `"user"` registers
-   * the shared framework source and native activation machine-wide instead, writing
-   * nothing under `projectRoot`: see `architecture.md`'s user-scope section. */
+  /** `"user"` registers the shared source and native activation machine-wide and writes nothing under `projectRoot`. */
   scope?: Scope;
 }
 
-/** What a setup asks for once every unanswered option has its default. */
 function withDefaults(params: SetupFlowParams) {
   return {
     aiTools: params.aiTools ?? [],

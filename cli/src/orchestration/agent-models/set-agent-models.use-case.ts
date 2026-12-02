@@ -13,20 +13,15 @@ export interface SetAgentModelsRequest {
   readonly hosts: readonly AiToolId[];
   /** Absent, the hosts go back to the IDE's model. */
   readonly provider?: string;
-  /** `"user"` also refreshes what `setup --global` installed; the provider and the main
-   * session's model hold for the whole machine either way. */
+  /** `"user"` also refreshes what `setup --global` installed; the provider and the main session's model hold machine-wide either way. */
   readonly scope: Scope;
-  /** Refreshes the agents alone: the main session's model and the record of what it replaced
-   * are left as they are. */
+  /** The main session's model and the record of what it replaced are left as they are. */
   readonly agentsOnly?: boolean;
-  /** As `RecordAgentProvidersRequest.keepSaved`. */
   readonly keepSaved?: boolean;
 }
 
 export interface SetAgentModelsResult extends MainSessionModelsResult {
-  /** Plugins this project re-installed with the new models. */
   readonly reinstalled: readonly string[];
-  /** The provider each host's agents now run on, for the hosts that run one. */
   readonly chosen: ReadonlyMap<string, string>;
 }
 
@@ -37,12 +32,7 @@ export interface SetAgentModelsDeps {
   readonly refresh: Pick<RefreshAgentPlugins, "execute">;
 }
 
-/**
- * The setter for agent models, run once the install has succeeded. Records the provider each
- * host's agents run on, which every later build of that host applies, re-installs this project's
- * plugins so they carry it, then points the host's main session at the provider's main-tier
- * model, unless the request is for the agents alone.
- */
+/** The provider is recorded before the re-install so every later build of that host applies it; the main session follows unless the request is for the agents alone. */
 export class SetAgentModels {
   constructor(private readonly deps: SetAgentModelsDeps) {}
 

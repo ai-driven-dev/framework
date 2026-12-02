@@ -32,8 +32,7 @@ import {
   flatArtifactLayout,
 } from "../../shared/domain/materialization/flat-paths.js";
 
-/** OpenCode names an agent after its file, so no `name`; `mode: subagent` keeps it out of
- * the primary agents. V2 reads the effort as the model's `#variant`. */
+/** `mode: subagent` keeps it out of the primary agents; V2 reads the effort as the model's `#variant`. */
 const AGENT_FRONTMATTER = agentFrontmatterOf({
   keep: ["description", "model"],
   effortInModel: { open: "#" },
@@ -43,7 +42,6 @@ const AGENT_FRONTMATTER = agentFrontmatterOf({
 const DIRECTORY = ".opencode/";
 const TOOL_SUFFIX = ".opencode.md";
 
-/** Where a flat build, and a flat install, put opencode's skills and agents. */
 const OPENCODE_FLAT_LAYOUT: FlatArtifactLayout = flatArtifactLayout(".opencode/", {
   skills: "nested",
   rules: "top-level-no-frontmatter",
@@ -70,8 +68,6 @@ const OPENCODE_CONFIG_REF: ConfigRef = {
   path: `${CONFIG_PREFIX}.opencode/opencode.json`,
 };
 
-/** A machine-scope install puts a plugin's skills and agents where OpenCode loads them for every
- * project: its global config directory. */
 const FLAT_PLACEMENT = flatPlacement({
   artifacts: OPENCODE_FLAT_LAYOUT,
   namespacePrefix: "aidd-",
@@ -81,15 +77,13 @@ const FLAT_PLACEMENT = flatPlacement({
   },
 });
 
-// No family OpenCode's loader scans is named "hooks", so a plugin's scripts land under
-// `hooks/`, namespaced per plugin, and nothing there is ever imported.
+// No family OpenCode's loader scans is named "hooks": a plugin's scripts land under `hooks/`, namespaced per plugin, and nothing there is imported.
 const hooks = declareBridgeHooks(
   { toolId: "opencode", directory: DIRECTORY, adapter },
   // SessionStart runs on the first event naming a session; `session.created` marks a new one.
   ["session.created", "tool.execute.after", "session.idle", "tool.execute.before", "chat.message"],
   {
-    // The loader scans `{plugin,plugins}/*.{ts,js}`, one level: only a plugin's own module, or
-    // the bridge generated for it, belongs there, renamed so two plugins cannot collide.
+    // The loader scans `{plugin,plugins}/*.{ts,js}` one level: only a plugin's own module or its generated bridge belongs there.
     loaderEntry: {
       dir: `${DIRECTORY}plugin/`,
       // The one hook filename that is, by convention, a plugin's own OpenCode plugin module.
@@ -164,8 +158,7 @@ export const opencode = defineAiTool(
         convertFrontmatter: descriptionOnlyRule,
       },
       mcp: { config: MCP_CONFIG },
-      // Flat mode has no `marketplaceSettings` field, and opencode's `plugin[]` array accepts
-      // only npm package names: no source or version a marketplace entry could express.
+      // Flat mode has no `marketplaceSettings` field, and `plugin[]` accepts only npm package names.
       hooks: { delivery: hooksDelivery },
       layout: FLAT_PLACEMENT,
       // OpenCode loads opencode.json, then opencode.jsonc over it: the model goes in the .jsonc.

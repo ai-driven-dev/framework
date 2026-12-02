@@ -7,11 +7,9 @@ import type { CleanClaims } from "./clean-claims.js";
 export interface CleanUserScopePreview {
   toolIds: readonly ToolId[];
   activePluginDependents: readonly string[];
-  /** Every version directory found under `userConfigDir()/cache/built/`: read structurally,
-   * never trusted from any one tool's own manifest entry. */
+  /** Read structurally, never trusted from any one tool's own manifest entry. */
   builtVersions: readonly string[];
-  /** Every project on this machine that `references.json` still names, existing paths only. Empty
-   * when the port was never wired in, or nothing else references the source. */
+  /** Empty when the port was never wired in, or nothing else references the source. */
   referencingProjects: readonly string[];
 }
 
@@ -21,7 +19,6 @@ export interface InspectedUserScope {
   inspection: UserScopeInspected;
   manifestFound: boolean;
   preview: CleanUserScopePreview;
-  /** What a non-`--force` run asks the person before it removes anything. */
   question: string;
 }
 
@@ -31,8 +28,7 @@ export interface InspectUserScopeDeps {
   readonly logger: Logger;
 }
 
-/** What `aidd clean --scope user` would remove from the machine, and what the person is asked. A
- * run without a user manifest says so in the log. */
+/** A run without a user manifest says so in the log. */
 export class InspectUserScope {
   constructor(private readonly deps: InspectUserScopeDeps) {}
 
@@ -45,10 +41,7 @@ export class InspectUserScope {
     return { inspection, manifestFound, preview, question: this.confirmationMessage(preview) };
   }
 
-  /** What a manifest-less run states plainly, in the logged output and in a non-`--force` run's
-   * confirmation: no host registration exists to undo, and, when `references.json` still lists
-   * other projects, that each must run its own `aidd clean` first: their hosts still resolve the
-   * shared source this run is about to purge. */
+  /** Other projects still listed in `references.json` must run their own `aidd clean` first: their hosts still resolve the shared source about to be purged. */
   private describeNoUserRegistration(preview: CleanUserScopePreview): string | HintedMessage {
     const base = "No host registration was undone: nothing was registered at user scope.";
     if (preview.referencingProjects.length === 0) return base;

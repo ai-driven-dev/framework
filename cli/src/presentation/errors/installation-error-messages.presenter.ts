@@ -2,7 +2,6 @@ import type { InstallationOwners, MessagesOf } from "./error-messages.types.js";
 
 const REINSTALL = { project: "aidd setup", user: "aidd setup --global" } as const;
 
-/** The words of the errors of installing, registering and orchestrating tools and plugins. */
 export const INSTALLATION: MessagesOf<InstallationOwners> = {
   "unproven-install-digest": (e) =>
     `${e.toolId}: '${e.pluginName}' file '${e.relativePath}' has an unproven install digest; removal refused.`,

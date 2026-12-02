@@ -39,7 +39,6 @@ export interface InstallFromMarketplaceDeps {
   readonly logger?: Logger;
 }
 
-/** Installs a plugin a registered marketplace catalogues, asking which one when several do. */
 export class InstallFromMarketplace implements PluginInstallFromMarketplace {
   constructor(private readonly deps: InstallFromMarketplaceDeps) {}
 

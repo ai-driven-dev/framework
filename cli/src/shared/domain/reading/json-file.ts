@@ -2,7 +2,6 @@ export type ParsedJson =
   | { readonly ok: true; readonly value: unknown }
   | { readonly ok: false; readonly error: unknown };
 
-/** `JSON.parse` that says whether it parsed and why not; no text, an absent file, is no JSON. */
 export function tryParseJson(text: string | null): ParsedJson {
   if (text === null) return { ok: false, error: null };
   try {
@@ -12,7 +11,7 @@ export function tryParseJson(text: string | null): ParsedJson {
   }
 }
 
-/** The result of `read`, or `fallback` when what it reads is absent (`ENOENT`). Any other failure rethrows. */
+/** Any failure other than absence (`ENOENT`) rethrows. */
 export async function whenAbsent<T, F>(read: () => Promise<T>, fallback: F): Promise<T | F> {
   try {
     return await read();

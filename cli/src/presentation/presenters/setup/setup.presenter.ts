@@ -40,8 +40,7 @@ function displayInstall(
   }
 }
 
-/** What a machine-wide run holds: the registration where a host kept it, and per tool the plugins
- * it installed. A tool absent from both is the one whose warning already says why. */
+/** A tool absent from both is the one whose warning already says why. */
 function printGlobalOutcome(output: Output, result: SetupOutcome): void {
   if (result.globalPlugins?.length === 0 && result.globalRegistered === true) {
     output.success(`Registered ${EVERY_PROJECT}.`);

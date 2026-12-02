@@ -17,12 +17,7 @@ export interface RemoveProjectInOrderDeps {
   readonly release: ReleaseProjectClaims;
 }
 
-/**
- * Removes what a project installed, in a fixed order: the host's own registrations are undone
- * while the built tree they resolve against still exists, then the project's files go, and only
- * then is its claim on the machine record released, so a failed local cleanup never frees the
- * shared source. Resolves to the number of files removed.
- */
+/** Host registrations go first, while the built tree they resolve against exists; the claim on the machine record is released last, so a failed local cleanup never frees the shared source. */
 export class RemoveProjectInOrder {
   constructor(private readonly deps: RemoveProjectInOrderDeps) {}
 
@@ -35,23 +30,17 @@ export class RemoveProjectInOrder {
       facts,
     });
     await this.deps.cleanProject.execute({ kind: "assert-removable", projectRoot, force });
-    // Read the other projects before host cleanup, but keep this project's claim until every
-    // local cleanup step succeeds. A failed file or gitignore cleanup must not free the source.
     const sharedSource = await this.deps.sharedClaim({
       projectRoot,
       list: async () => [...facts.marketplaceScopes].map(([name, scope]) => ({ name, scope })),
     });
-    // Undoing a host's own registration must happen before any of the rest: the tool's CLI
-    // resolves the marketplace name against the built tree under `.aidd/cache/`, which the
-    // removal of AIDD's state deletes next, and a host may refuse to unregister a source that is
-    // gone.
+    // The tool's CLI resolves the marketplace name against the built tree under `.aidd/cache/`, which removing AIDD's state deletes next, and a host may refuse a source that is gone.
     await this.deps.withdrawFromHost.execute({
       kind: "withdraw-project-registrations",
       withdrawals: plan.withdrawals,
       facts: { ...facts, sharedSource },
     });
     const fileCount = await this.deps.cleanProject.execute({ kind: "remove", projectRoot, force });
-    // One project-level decrement, only after the local projection has been cleaned successfully.
     await this.deps.release(projectRoot, plan, sharedSource?.resolvedRoot);
     return fileCount;
   }

@@ -82,8 +82,6 @@ import {
   type FrameworkBuildDeps,
 } from "./translate.js";
 
-/** The rules over one scope's records, with the records themselves, read and written through
- * that scope's repository. */
 export function recordsOf(
   repository: ScopeRecordsRepository
 ): RegistrationRecordRules & RecordClaimRules & ScopeRecordsRepository {
@@ -94,13 +92,10 @@ export function recordsOf(
   };
 }
 
-/** A project is set up once the installation has recorded a manifest for it. */
 export function projectSetupOf(manifestRepo: ManifestRepository): ProjectSetupState {
   return { isSetUp: async () => (await manifestRepo.load()) !== null };
 }
 
-/** The rules over a recorded registration: the host registration answers for the host data, the
- * machine claims for the claims kept beside it. */
 export const registrationRecordRules: RegistrationRecordRules & RecordClaimRules = {
   pluginRefsOf,
   marketplaceOf,
@@ -122,7 +117,6 @@ export const registrationRecordRules: RegistrationRecordRules & RecordClaimRules
   }),
 };
 
-/** Builds a distribution into the aidd-owned cache, overwriting what a previous build left there. */
 export function cacheBuildFor(
   tools: RegisteredCatalog,
   deps: FrameworkBuildDeps
@@ -137,8 +131,7 @@ export function cacheBuildFor(
     });
 }
 
-/** The cache builds, each tool's tree carrying the provider its agents run on, the variant a
- * changed provider makes stale. */
+/** A changed provider makes a cached build stale. */
 export function frameworkBuildsOf(
   tools: RegisteredCatalog,
   buildFor: FrameworkBuilds["buildFor"],
@@ -154,7 +147,6 @@ export function frameworkBuildsOf(
   };
 }
 
-/** A logger whose every level lands at debug, for work that runs behind almost every command. */
 export function debugOnly(logger: Logger): Logger {
   return {
     debug: (message, cause) => logger.debug(message, cause),
@@ -171,12 +163,11 @@ function projectHooksOf(fs: FileReader & FileWriter) {
   return { withinRoot, unchanged, removeRecorded, materializer };
 }
 
-/** The project hooks materializer alone, for what places files and removes nothing. */
 export function projectHooksMaterializerOf(fs: FileReader & FileWriter): ProjectHooksMaterializer {
   return projectHooksOf(fs).materializer;
 }
 
-/** A user-scope plugin's files under the machine's home, deleted only where `proven` allows. */
+/** Deleted only where `proven` allows. */
 export function userScopePluginFilesOf(
   fs: FileReader & FileWriter,
   proven: UserScopePluginFileRemoval["proven"]
@@ -184,14 +175,10 @@ export function userScopePluginFilesOf(
   return new UserScopePluginFiles({ fs, platform: process.platform }, proven);
 }
 
-/** Takes a plugin's enabling entry out of a shared settings file, with the host-registration rules
- * the installation context does not reach itself. */
 export function removeEnabledPluginOf(settings: TrackedSharedSettings) {
   return new RemoveEnabledPlugin(settings, withoutEnabledPlugin, enabledEntryRef);
 }
 
-/** The project hooks and MCP use cases, built once over one file system and the installation's
- * own shared settings writer. */
 export function projectIntegrationOf(fs: FileReader & FileWriter, settings: TrackedSharedSettings) {
   const { withinRoot, unchanged, removeRecorded, materializer } = projectHooksOf(fs);
   const removeHooks = new RemoveProjectHooks(removeRecorded);
@@ -222,7 +209,6 @@ export function projectIntegrationOf(fs: FileReader & FileWriter, settings: Trac
   };
 }
 
-/** What installing a tool's configuration writes, and the steps that follow each install. */
 function wireConfigInstallation(base: Base, assetProvider: BundledAssetProviderAdapter) {
   const { tools, fs, logger, manifestRepo } = base;
   const updateGitignore = new UpdateGitignore(fs);
@@ -249,13 +235,9 @@ function wireConfigInstallation(base: Base, assetProvider: BundledAssetProviderA
   };
 }
 
-/** The build cache a marketplace is materialized through, and the agent models it bakes in. */
 function wireBuiltMarketplace(base: Base, assetProvider: BundledAssetProviderAdapter) {
   const { tools, fs, logger, currentVersion, resolveMarketplaceUseCase } = base;
-  // `force: true` is safe here: `outDir` is always an aidd-owned disposable cache, never a
-  // user-owned directory, so a collision only means a previous build's cache exists. Its
-  // diagnostics drop to debug because this build runs behind almost every command, where
-  // they would report an implementation detail as news; `--verbose` still shows them.
+  // `force: true` is safe: `outDir` is an aidd-owned disposable cache, and its diagnostics drop to debug because this build runs behind almost every command.
   const frameworkBuildFor = cacheBuildFor(tools, {
     fs,
     assetProvider,
@@ -276,7 +258,6 @@ function wireBuiltMarketplace(base: Base, assetProvider: BundledAssetProviderAda
   return { agentModelStore, ensureBuiltMarketplaceUseCase };
 }
 
-/** The installation context's shared commands and the build cache they read. */
 export function wireInstallation(base: Base) {
   const { tools, fs, manifestRepo, userManifestRepo, marketplaceRegistry } = base;
   const assetProvider = new BundledAssetProviderAdapter(tools);
@@ -284,8 +265,7 @@ export function wireInstallation(base: Base) {
     base,
     assetProvider
   );
-  // Restore re-materializes through the build pipeline, matching what install wrote:
-  // rewriting raw content instead would itself be drift.
+  // Restore re-materializes through the build pipeline: rewriting raw content would itself be drift.
   const builtMaterializationDeps: BuiltMaterializationDeps = {
     ensureBuilt: ensureBuiltMarketplaceUseCase,
     marketplaceRegistry,

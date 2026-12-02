@@ -16,7 +16,6 @@ function isTrailingComma(content: string, commaAt: number): boolean {
   return content[j] === "}" || content[j] === "]";
 }
 
-/** The text of a string literal from its opening quote, escapes kept, and where it ends. */
 function readStringLiteral(content: string, from: number): { text: string; end: number } {
   let i = from + 1;
   while (i < content.length && content[i] !== '"') i += content[i] === "\\" ? 2 : 1;
@@ -24,7 +23,6 @@ function readStringLiteral(content: string, from: number): { text: string; end: 
   return { text: content.slice(from, end), end };
 }
 
-/** What survives of the text at `from`, and where the next token starts. */
 function readToken(content: string, from: number): { text: string; end: number } {
   const ch = content[from];
   const next = content[from + 1];

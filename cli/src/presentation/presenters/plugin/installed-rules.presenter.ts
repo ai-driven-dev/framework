@@ -1,14 +1,12 @@
 import type { InstalledRule } from "../../../contexts/installation/contract/installed-rule.js";
 import type { Output } from "../../terminal/output.model.js";
 
-/** The contract the explore skill reads, field for field; the two-space indent and the
- * trailing newline are part of it. */
+/** The two-space indent and the trailing newline are part of the contract. */
 export function printInstalledRulesJson(output: Output, rules: readonly InstalledRule[]): void {
   output.print(JSON.stringify(rules, null, 2));
 }
 
-/** A project with no rule says so rather than printing nothing: on a terminal an empty
- * answer and a command that never ran look identical. */
+/** On a terminal an empty answer and a command that never ran look identical. */
 export function printInstalledRules(output: Output, rules: readonly InstalledRule[]): void {
   if (rules.length === 0) {
     output.info("No rules installed for any AI tool.");

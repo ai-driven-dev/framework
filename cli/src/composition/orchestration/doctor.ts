@@ -23,15 +23,13 @@ import { type Installation, recordsOf } from "../contexts/installation.js";
 import type { Base } from "../shared.js";
 import { userConfigDir } from "../user-config-dir.js";
 
-/** Whether the host CLI behind a binary is reachable, as the activator that drives it answers;
- * a binary no activator drives is not. */
+/** A binary no activator drives is not reachable. */
 export function hostBinaryAvailableIn(
   activators: ReadonlyMap<string, { isAvailable(): boolean }>
 ): (binary: string) => boolean {
   return (binary) => activators.get(binary)?.isAvailable() ?? false;
 }
 
-/** The registration check, over whichever manifest the scope reads. */
 function registrationCheckOver(base: Base, manifests: ManifestRepository & ScopeRecordsRepository) {
   const { fs, tools } = base;
   const catalogs = catalogReaders(fs);
@@ -67,7 +65,6 @@ function registrationCheckOver(base: Base, manifests: ManifestRepository & Scope
   });
 }
 
-/** The doctor checks and the commands that run them. */
 export function wireDoctor(base: Base, inst: Installation) {
   const { fs, tools } = base;
   const runDoctor = new RunDoctor(
@@ -85,7 +82,6 @@ export function wireDoctor(base: Base, inst: Installation) {
     },
     tools
   );
-  // `doctor --scope user` checks the same registrations against the machine-wide manifest.
   const runUserScopeDoctor = new RunUserScopeDoctor(
     inst.readMachineInstallation,
     registrationCheckOver(base, base.userManifestRepo)

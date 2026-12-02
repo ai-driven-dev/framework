@@ -48,9 +48,7 @@ const PLUGIN_MCP = acceptedPluginMcp();
 const DIRECTORY = ".codex/";
 const TOOL_SUFFIX = ".codex.md";
 
-// Codex scans `.agents/skills/` (cwd to repo root) for workspace skills, the documented project
-// skill root; verified live, a SKILL.md there appears in Codex's "Available skills" context.
-// `.codex/skills/` also resolves but is undocumented, so the documented root is what is used.
+// Codex scans `.agents/skills/` for workspace skills (verified live); `.codex/skills/` also resolves but is undocumented.
 const CODEX_FLAT: { readonly layout: FlatArtifactLayout; readonly configPath: string } = {
   layout: flatArtifactLayout(".codex/", {
     skillsDir: ".agents/skills/",
@@ -67,17 +65,12 @@ const LINK_SYNTAX: LinkSyntax = [{ from: /\.codex\/skills\//g, to: ".agents/skil
 const hooks = declareHooks(
   { toolId: "codex", directory: DIRECTORY, adapter },
   {
-    // Measured: four consecutive `codex exec` sessions installed a plugin's hooks and ran none of
-    // them, with no warning, until `--dangerously-bypass-hook-trust` made the same install run
-    // all three. Codex writes one `trusted_hash` per hook under `[hooks.state]` when a person
-    // approves it; a hook with no entry is skipped in silence, and nothing prompts outside a
-    // terminal.
+    // A hook with no `trusted_hash` under `[hooks.state]` is skipped in silence, and nothing prompts outside a terminal (measured).
     trustNotice:
       "Codex will not run this plugin's hooks until each one is trusted — approve the prompt " +
       "once in an interactive session, or pass --dangerously-bypass-hook-trust to codex exec " +
       "for a headless run. Until then, none of its hooks run and nothing says why.",
-    // Each item kept whole: Codex trusts a hook by its whole entry, and an entry stripped of
-    // `async` runs in the way of the session it was written to stay out of.
+    // Codex trusts a hook by its whole entry, and an entry stripped of `async` runs in the way of its session.
     file: { wrapper: {}, entries: { shape: "matchers", itemsKept: "commands" } },
     // The variable Codex expands to an installed plugin's directory in a hooks file.
     rootToken: PLUGIN_ROOT_TOKEN,
@@ -101,25 +94,19 @@ const CODEX_CONFIG_ASSETS: readonly ShippedConfig[] = [
   },
 ];
 
-// Codex only enables plugins from its user-global config plus its own plugin cache; a
-// project-local settings file is inert, so the `codex` CLI is driven directly instead.
+// Codex enables plugins only from its user-global config and plugin cache; a project-local settings file is inert.
 const CODEX_ACTIVATION: NativeActivationSpec = {
   binary: "codex",
-  // No upgrade verb: `marketplace upgrade` refreshes Git marketplaces only, and codex reads a local one live (probed 0.172.0).
+  // No upgrade verb: `marketplace upgrade` refreshes Git marketplaces only, and codex reads a local one live.
   enableVerb: "add",
   disableVerb: "remove",
-  // `plugin add` over an installed plugin installs the catalogue's current version (probed 0.172.0): codex has no `plugin update`.
+  // `plugin add` over an installed plugin installs the catalogue's current version: codex has no `plugin update`.
   updateVerb: "add",
   pluginListLayout: "installed-plugin-ids",
   catalogManifestPath: OUTPUT_CODEX_MANIFEST_RELATIVE,
-  // Codex's own `plugin remove` deletes a marketplace's cached content but leaves the
-  // now-empty `cache/<hostName>/` shell behind. No `marketplaceRegistry` is declared -
-  // codex refuses a re-add from a different source itself, so there is no registry to
-  // reread: which is why `clean` proves this leftover safe to remove by its own
-  // emptiness instead.
+  // `plugin remove` leaves the empty `cache/<hostName>/` shell and codex refuses a re-add itself, so there is no `marketplaceRegistry`: `clean` proves the leftover safe by its emptiness.
   pluginCacheDir: "{home}/.codex/plugins/cache",
-  // The registry is read from `~/.codex/config.toml` whatever `CODEX_HOME` says, unlike
-  // `userSettingsPath` below: a measured behaviour kept as it is, not an oversight.
+  // Read from `~/.codex/config.toml` whatever `CODEX_HOME` says, unlike `userSettingsPath`: measured, not an oversight.
   pluginRegistry: {
     location: "{home}/.codex/config.toml",
     layout: "toml-plugin-tables",
@@ -132,8 +119,7 @@ const CODEX_ACTIVATION: NativeActivationSpec = {
     unavailableMessage: "Codex marketplace list --json unavailable; inspect the host CLI and retry",
     unverifiedMessage: "Codex marketplace list --json output shape is not verified",
   },
-  // `$CODEX_HOME/config.toml` when set: a real codex binary reads there whatever `HOME`
-  // says: else `~/.codex/config.toml`. Never written by aidd; named for a diagnostic alone.
+  // `$CODEX_HOME/config.toml` when set, else `~/.codex/config.toml`; never written by aidd, named for a diagnostic alone.
   userSettingsPath: { env: "CODEX_HOME", fallback: "{home}/.codex", fileName: "config.toml" },
 };
 
@@ -142,7 +128,6 @@ const CODEX_LAYOUT = nativeLayout({
   globalFiles: { dir: "{home}/.codex", map: codexGlobalFilePath },
 });
 
-/** The MCP servers file, merged as TOML with the codec the composition wires. */
 const MCP_CONFIG: McpTomlDeclaration = {
   outputPath: ".codex/config.toml",
   format: "toml",
@@ -150,9 +135,7 @@ const MCP_CONFIG: McpTomlDeclaration = {
   consumes: [MCP_CONFIG_REF],
 };
 
-// Codex reads markdown guidance only from AGENTS.md, and `.codex/rules/` takes Starlark command
-// policy (https://developers.openai.com/codex/rules): a plugin's rules are placed in
-// `.codex/instructions/` and listed in AGENTS.md, by the flat build and by an install alike.
+// Codex reads markdown guidance only from AGENTS.md and `.codex/rules/` takes Starlark: rules go in `.codex/instructions/`, listed in AGENTS.md.
 const CODEX_CAPABILITIES = {
   agents: { format: "toml", frontmatter: tomlAgentFrontmatter },
   skills: { agentsSkillsDirectory: true },
@@ -171,7 +154,6 @@ const CODEX_CAPABILITIES = {
   models: new ModelsSection({ providers: ["openai"] }),
 } satisfies DeclaredSections;
 
-/** The Codex declaration. Its agents and MCP file name the TOML format. */
 export const codexSpec = {
   toolId: "codex",
   distributionProbes: {
@@ -195,8 +177,6 @@ export const codexSpec = {
   linkSyntax: LINK_SYNTAX,
 } satisfies AiToolSpec<typeof CODEX_CAPABILITIES>;
 
-/** Codex names the TOML format; its codec is the one adapter wired here. */
 export const codex = defineAiTool(codexSpec, { toml: new SmolTomlCodec() });
 
-/** The section host-registration reads: how Codex's own plugin CLI activates plugins. */
 export const codexNativeRegistration: NativeRegistrationSection = { activation: CODEX_ACTIVATION };

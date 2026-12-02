@@ -14,15 +14,12 @@ interface SyncRun {
   readonly marketplaces: SyncedMarketplaces;
 }
 
-/** One tool's shared settings file within a run. */
 interface ToolSettings extends SyncRun {
   readonly toolId: AiToolId;
   readonly settings: MarketplaceRegistrationAnswers;
 }
 
-/** `project-tools`: every tool that registers by its own settings file, never one that needs the
- * host's proof. `proven-plugins`: only the refs the host itself proved, for a tool whose settings
- * file needs that proof. Each answers whether it changed the manifest. */
+/** `proven-plugins` is only the refs the host itself proved; `project-tools` never needs the host's proof. */
 export type SyncToolSettingsFilesRequest =
   | (SyncRun & { readonly kind: "project-tools"; readonly toolIds: readonly ToolId[] })
   | (SyncRun & {
@@ -30,7 +27,6 @@ export type SyncToolSettingsFilesRequest =
       readonly outcomes: ReadonlyMap<ToolId, HostRegistrationOutcome>;
     });
 
-/** The new content of a parsed shared settings file, null when there is nothing to change. */
 export interface SettingsDeclarationRules {
   readonly withoutMarketplaces: (
     shared: Record<string, unknown>,
@@ -50,7 +46,6 @@ export interface SettingsDeclarationRules {
   ) => string[];
 }
 
-/** What SyncToolSettingsFiles is built from. */
 export interface SyncToolSettingsFilesDeps {
   readonly tracked: TrackedSharedSettings;
   readonly buildMarketplace: BuildMarketplaceForTool;
@@ -58,7 +53,6 @@ export interface SyncToolSettingsFilesDeps {
   readonly refs: RefRules;
 }
 
-/** The project settings files a tool shares with its host, kept in step with the manifest. */
 export class SyncToolSettingsFiles {
   constructor(
     private readonly deps: SyncToolSettingsFilesDeps,
@@ -117,19 +111,15 @@ export class SyncToolSettingsFiles {
     return marketplaceChanged || pluginsChanged;
   }
 
-  // The marketplaces key names built trees by absolute path, so a profile may send it to a file
-  // of its own. That file is written but never hashed: an absolute path recorded in the manifest
-  // would read as drift on every other machine.
+  // That file is written but never hashed: an absolute path in the manifest would read as drift on every other machine.
   private async syncMarketplaces(target: ToolSettings): Promise<boolean> {
-    // Building the tree is this CLI's job whoever registers it: a tool that is not installed
-    // today may be tomorrow, and the tree is what any registration points at.
+    // Building the tree is this CLI's job whoever registers it: a tool not installed today may be tomorrow.
     for (const m of target.marketplaces)
       await this.deps.buildMarketplace.execute(target.toolId, m, target.projectRoot);
     return this.evictMarketplaces(target);
   }
 
-  // The key kept an absolute path in the shared, committed file, wrong for everyone but its
-  // author. Take it out and re-hash, so the move reaches projects that already exist.
+  // The key kept an absolute path in the shared, committed file: take it out and re-hash so the move reaches existing projects.
   private async evictMarketplaces(target: ToolSettings): Promise<boolean> {
     const without = this.deps.declaration.withoutMarketplaces(
       await this.read(target),

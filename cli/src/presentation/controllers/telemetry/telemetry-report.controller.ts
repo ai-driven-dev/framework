@@ -27,10 +27,7 @@ type ReportCommandOptions = {
   json: boolean;
 } & Partial<ReportFilters>;
 
-/** One value per flag, checked by the request. Commander keeps the last of a repeated flag
- * silently, and its own `choices` replaces any parser, so both are checked here. A repeat is
- * refused by the flag's name: a bare flag's value is its preset, not what was typed. Its help
- * says what it keeps: "Only the " then `kept`. */
+/** Commander keeps the last of a repeated flag silently and its `choices` replaces any parser, so a repeat is refused by the flag's name here. */
 function filterOptionOf(command: Command, requests: TelemetryRequests) {
   return (flags: string, kept: string, choices?: readonly string[]): Option => {
     const option = new Option(flags, `Only the ${kept}`);
@@ -47,7 +44,6 @@ function filterOptionOf(command: Command, requests: TelemetryRequests) {
   };
 }
 
-/** One narrowing flag: its text, what it keeps, and the values it accepts when they are a closed set. */
 interface FilterFlag {
   readonly flags: string;
   readonly kept: string;
@@ -92,7 +88,6 @@ function declareReportOptions(report: Command, requests: TelemetryRequests): Com
     .option("--json", "Print a versioned JSON envelope instead of text", false);
 }
 
-/** The outcomes that end the run with a failure after saying why. */
 const FAILED_REPORT = new Set<string>(["conflicting", "not-a-repository", "ambiguous"]);
 
 type FailedReport = Extract<

@@ -2,7 +2,6 @@ import { FileHash } from "./file-hash.js";
 import type { MergeStrategy } from "./merge.js";
 
 export class InstallationFile {
-  /** A file whose hash is that of `content`. */
   static hashing(relativePath: string, content: string, mergeStrategy?: MergeStrategy) {
     return new InstallationFile({
       relativePath,
@@ -12,8 +11,7 @@ export class InstallationFile {
     });
   }
 
-  /** The file holding `content` at the path `place` names, or at `outputPath` when it names none;
-   * what a person wrote in it wins unless `at` says otherwise. */
+  /** What a person wrote in it wins unless `at` says otherwise. */
   static placed(
     content: string,
     place: { readonly relativePath?: string; readonly frameworkPath?: string },

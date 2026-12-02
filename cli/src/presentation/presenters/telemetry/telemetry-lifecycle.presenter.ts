@@ -43,12 +43,10 @@ function identityLine({ personId, previous }: OnIdentity): string {
   return `Measured as "${personId}"${before}.`;
 }
 
-/** A typed identifier refused, before it is asked for again. */
 export function printIdentityRule(output: Output): void {
   output.warn(IDENTITY_RULE);
 }
 
-/** What `on` did, with how long Claude Code keeps the transcripts of a clone it turned on. */
 type OnOutcome =
   | Extract<EnableTelemetryResult, { status: "refused" }>
   | (Extract<EnableTelemetryResult, { status: "on" }> & {

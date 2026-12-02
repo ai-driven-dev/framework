@@ -31,10 +31,7 @@ export interface UpdateToolsDeps {
   readonly version: string;
 }
 
-/**
- * Updates the installed tools of the project, or the one named, category by category. A tool that
- * fails is reported and the rest go on; a manifest that cannot be read stops the run.
- */
+/** A tool that fails is reported and the rest go on; a manifest that cannot be read stops the run. */
 export class UpdateTools {
   constructor(private readonly deps: UpdateToolsDeps) {}
 
@@ -49,7 +46,6 @@ export class UpdateTools {
     };
   }
 
-  /** A manifest that cannot be read fails the run: only a tool's own failure lets the rest go on. */
   private async updateCategory(
     command: UpdateToolsRequest,
     category: ToolCategory
@@ -63,8 +59,7 @@ export class UpdateTools {
   ): Promise<UpdateToolsResult> {
     const { projectRoot, userForce, interactive } = command;
     const version = this.deps.version;
-    // Scoped to this run only, never a field, so an "overwrite all" choice cannot leak
-    // into a later, unrelated update run.
+    // Scoped to this run, never a field, so an "overwrite all" choice cannot leak into a later update run.
     const bulkState = new BulkConflictState();
     const updatedTools: UpdateToolsResult["updatedTools"] = [];
     const errors: GlobalExecutionError[] = [];
@@ -91,9 +86,7 @@ export class UpdateTools {
     return { updatedTools, errors };
   }
 
-  // @policy report-and-continue: one tool failing must not abort a batch update.
-  // InputRequiredError is the exception: it means a prompt is needed and the run
-  // cannot proceed unattended, so it propagates and stops the batch.
+  // @policy report-and-continue: one tool failing must not abort a batch update, except InputRequiredError, which propagates.
   private async updateOne(
     prepared: PreparedUpdate
   ): Promise<UpdateToolResult | { kind: "failed"; error: unknown }> {

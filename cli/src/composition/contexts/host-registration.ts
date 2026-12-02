@@ -48,7 +48,6 @@ import type { FileReader } from "../../shared/ports/file-reader.js";
 import { REGISTERED_PROFILES, type RegisteredProfile } from "../tool-profiles/index.js";
 import type { RegisteredCatalog } from "./tools.js";
 
-/** The new content of a tool's shared settings file, answered by the host registration that owns it. */
 export const settingsDeclaration: SettingsDeclarationRules = {
   withoutMarketplaces,
   withEnabledPlugins,
@@ -57,13 +56,12 @@ export const settingsDeclaration: SettingsDeclarationRules = {
   declaredRefs: declaredSettingsRefs,
 };
 
-/** What reads a catalogue: its declared identity, and whether a host holds a different one. */
 export function catalogReaders(fs: FileReader): CatalogReaders {
   const identities = catalogIdentityReader(fs);
   return { identities, checkSource: new CheckMarketplaceSource(fs, identities) };
 }
 
-/** One line per layout: a layout declared in a profile with no line here fails to compile. */
+/** A layout declared in a profile with no line here fails to compile. */
 const PLUGIN_READERS = {
   "plugin-entries-by-scope": (file) => new PluginEntriesByScopeReader(file),
   "toml-plugin-tables": (file) => new TomlPluginTablesReader(file),
@@ -74,8 +72,7 @@ const MARKETPLACE_READERS = {
   "install-locations-by-name": (file) => new InstallLocationsByNameReader(file),
 } satisfies Record<MarketplaceRegistryLayout, (file: string) => HostMarketplaceRegistry>;
 
-/** The native activation each given profile declares, by tool id. A profile that declares none
- * has no entry, and a tool registered twice is refused rather than resolved to its first copy. */
+/** A tool registered twice is refused rather than resolved to its first copy. */
 export function nativeRegistrationsOf(
   profiles: readonly RegisteredProfile[]
 ): ReadonlyMap<ToolId, NativeActivation> {
@@ -99,7 +96,6 @@ interface MutableWiring {
 }
 
 export interface HostRegistrationDeps {
-  /** Keyed by the binary each activation declares. */
   hostActions: ReadonlyMap<string, HostActions>;
   pluginRegistries: ReadonlyMap<AiToolId, HostPluginRegistry>;
   marketplaceRegistries: ReadonlyMap<AiToolId, HostMarketplaceRegistry>;
@@ -107,8 +103,7 @@ export interface HostRegistrationDeps {
   pluginServers: ReadonlyMap<ToolId, ServerHost>;
 }
 
-/** Everything a host's own CLI and registries need, read off each tool's declared activation:
- * a new tool costs its profile and no edit here, a new layout one reader and one table line. */
+/** A new tool costs its profile and no edit here, a new layout one reader and one table line. */
 export function wireHostRegistration(
   tools: RegisteredCatalog,
   home: string,
@@ -171,7 +166,6 @@ function marketplaceRegistryOf(
   return registry;
 }
 
-/** The host data of every tool's record, in one file beside the manifest of its scope. */
 export function registrationRecordFile(
   dir: () => string,
   deps: ToolKeyedJsonFileDeps
@@ -190,7 +184,6 @@ export function pluginServerHostsOver(servers: ReadonlyMap<ToolId, ServerHost>):
   return { of: (toolId) => servers.get(toolId) };
 }
 
-/** The plugins aidd installed in each host's own server, in one file beside the machine manifest. */
 export function serverPluginLedgerFile(
   dir: () => string,
   deps: ToolKeyedJsonFileDeps

@@ -19,7 +19,6 @@ import {
   type MarketplaceContainer,
 } from "./marketplace-add.controller.js";
 
-/** The factory of the container these commands read. */
 type Factory = ContainerFactory<MarketplaceContainer>;
 
 const MENU: readonly MenuChoice[] = [

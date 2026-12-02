@@ -22,13 +22,9 @@ import {
 const DIRECTORY = ".kiro/";
 const TOOL_SUFFIX = ".kiro.md";
 const STEERING = "steering/";
-/** Kiro's project MCP servers file, an `mcpServers` object (https://kiro.dev/docs/mcp/configuration/). */
 const MCP_PATH = `${DIRECTORY}settings/mcp.json`;
 
-/** An agent file may be Markdown with YAML front matter, its name derived from the filename when
- * absent and `*` meaning every tool (https://kiro.dev/docs/custom-agents/configuration-reference/).
- * `set: { tools: ["*"] }` also replaces a list a plugin agent declares, which widens it; no plugin
- * agent declares tools today. Its `model` is left out: Kiro's ids are not Claude's. */
+/** `set: { tools: ["*"] }` also replaces a list a plugin agent declares, which widens it; `model` is left out as Kiro's ids are not Claude's. */
 const AGENT_FRONTMATTER = agentFrontmatterOf({
   keep: ["name", "description"],
   set: { tools: ["*"] },
@@ -39,10 +35,7 @@ const AGENT_MARKDOWN: AgentMarkdown = {
   pluginPrefixedName: true,
 };
 
-/** Skills, agents and rules live under `.kiro/skills/`, `.kiro/agents/` and `.kiro/steering/`
- * (https://kiro.dev/docs/configuration/); a skill's `name` must equal its folder
- * (https://kiro.dev/docs/skills/), so the folder carries the plugin. A rule is a steering file
- * scoped by its `inclusion` front matter (https://kiro.dev/docs/steering/). */
+/** A skill's `name` must equal its folder, so the folder carries the plugin. */
 const KIRO_FLAT_LAYOUT: FlatArtifactLayout = flatArtifactLayout(DIRECTORY, {
   skills: "single-level",
   rules: "top-level",
@@ -50,11 +43,7 @@ const KIRO_FLAT_LAYOUT: FlatArtifactLayout = flatArtifactLayout(DIRECTORY, {
   agent: { ext: ".md" },
 });
 
-/** The tag Kiro selects a tool by, for each Claude tool a plugin's hook matcher names: the `write`
- * tag was seen matching `fs_write` and `str_replace`, the `shell` tag `execute_bash`. `Delete` and
- * `PowerShell` rest on the vendor docs' tool families alone (https://kiro.dev/docs/hooks/types/),
- * no capture. A name with no entry, such as `apply_patch`, selects nothing. A hook is never given
- * a regular expression to select by: each tag gets its own hook. */
+/** `Delete` and `PowerShell` rest on the vendor docs alone, no capture; a name with no entry selects nothing, and each tag gets its own hook, never a regular expression. */
 const MATCHER_TOOLS: ReadonlyMap<string, string> = new Map([
   ["Write", "write"],
   ["Edit", "write"],
@@ -67,7 +56,7 @@ const MATCHER_TOOLS: ReadonlyMap<string, string> = new Map([
 const hooks = declareHooks(
   { toolId: "kiro", directory: DIRECTORY, adapter },
   {
-    // Only events with a captured payload are delivered (https://kiro.dev/docs/hooks/types/); SessionEnd was seen firing in one of six headless runs, so it is skipped with a warning.
+    // Only events with a captured payload are delivered; SessionEnd fired in one of six headless runs, so it is skipped with a warning.
     undeclaredEvents: "skipped",
     events: {
       SessionStart: "SessionStart",
@@ -78,8 +67,7 @@ const hooks = declareHooks(
       SubagentStop: "SubagentStop",
     },
     toolNames: MATCHER_TOOLS,
-    // Kiro loads every `.kiro/hooks/*.json` of a project, and CLI V3 those of `~/.kiro/hooks/`
-    // too (https://kiro.dev/docs/hooks/): every plugin's entries share one file of AIDD's own.
+    // Kiro loads every `.kiro/hooks/*.json` of a project (CLI V3 also `~/.kiro/hooks/`): every plugin's entries share one file of AIDD's own.
     flat: { scriptsDir: `${DIRECTORY}hooks/`, sharedFile: `${DIRECTORY}hooks/aidd.json` },
   }
 );

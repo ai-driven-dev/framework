@@ -15,15 +15,9 @@ const RAW_ACCEPT = "application/vnd.github.raw";
 
 interface GitHubAdapterConfig {
   apiBase?: string;
-  /** The token read for each authenticated call; `null` or no provider sends none. */
   tokenProvider?: { resolve(): Promise<string | null> };
 }
 
-/**
- * The one place the GitHub API is spoken. It satisfies by shape the ports of the contexts that
- * read from GitHub: the identity check, the release listing, the repository visibility and the
- * raw catalog read.
- */
 export class GitHubAdapter {
   private readonly apiBase: string;
   private readonly tokenProvider: GitHubAdapterConfig["tokenProvider"];
@@ -57,8 +51,7 @@ export class GitHubAdapter {
   }
 
   async listReleaseTags(repo: string): Promise<string[]> {
-    // `per_page=100`, GitHub's maximum, so root tags are not buried under release-please's
-    // per-component tags on a busy repository.
+    // `per_page=100`, GitHub's maximum, so root tags are not buried under release-please's per-component tags.
     const url = `${this.apiBase}/repos/${repo}/releases?per_page=100`;
     const token = (await this.tokenProvider?.resolve()) ?? undefined;
     try {
@@ -89,8 +82,7 @@ export class GitHubAdapter {
   }
 
   async isRepoPublic(repo: string): Promise<boolean> {
-    // Deliberately tokenless: only a 404 unambiguously means "auth required", so any other
-    // error resolves true and a rate-limited or offline public user is not sent to login.
+    // Deliberately tokenless: only a 404 means "auth required", so any other error resolves true and a rate-limited or offline public user is not sent to login.
     const url = `${this.apiBase}/repos/${repo}`;
     try {
       await this.http.get(url);

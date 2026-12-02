@@ -13,11 +13,9 @@ export interface ReportAllStatusResult {
   errors: GlobalExecutionError[];
 }
 
-/** The status over every category, as a command asks for it. */
 export type ReportAllStatus = (projectRoot: string) => Promise<ReportAllStatusResult>;
 
-/** Reports the status once per category. A category that fails is replaced by an empty in-sync
- * report and listed in `errors`. */
+/** A category that fails is replaced by an empty in-sync report and listed in `errors`. */
 export async function reportAllStatus(
   status: StatusQuery,
   projectRoot: string

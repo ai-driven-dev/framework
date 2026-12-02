@@ -14,7 +14,6 @@ import {
   resolveScopeFlags,
 } from "../menu/global-options.controller.js";
 
-/** What this command reads of the container. */
 export interface CleanContainer {
   clean: {
     cleanProject: Pick<CleanProject, "execute">;
@@ -67,8 +66,7 @@ async function runUserScopeClean({
 
   printUserScopeCleanOutcome(output, result, interactive);
 
-  // The agents' provider and the main sessions' models are machine-wide choices too, undone
-  // exactly when the clean itself ran: --force, or a confirmed prompt.
+  // The agents' provider and the main sessions' models are machine-wide too, undone exactly when the clean ran: --force or a confirmed prompt.
   const models = await container.agentModels.resetAgentModels.execute({ dryRun: result.dryRun });
   const verb = result.dryRun ? "would be restored" : "restored";
   for (const { host, path } of models.changed)

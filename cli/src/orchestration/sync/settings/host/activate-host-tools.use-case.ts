@@ -11,25 +11,17 @@ import type { BuildMarketplaceForTool } from "../build-marketplace-for-tool.use-
 
 export interface ActivateHostToolsDeps {
   readonly native: Pick<ActivateNativeTools, "execute">;
-  /** A host with no plugin verbs, which takes plugins through its own server. */
   readonly serverPlugins: Pick<SyncServerPlugins, "execute">;
   readonly buildMarketplace: Pick<BuildMarketplaceForTool, "execute">;
   readonly logger: Logger;
-  /** The name the framework marketplace is registered under: the plugins a run asks for are its. */
   readonly frameworkName: string;
 }
 
-/** What one tool's server added to the run: the same answers an activation reports. */
 type Served = Omit<ActivationRun, "outcomes">;
 
 const NOTHING: Served = { served: new Map(), binaryMissing: [], warnings: [], errors: [] };
 
-/**
- * Activates every tool the machine installed plugins for: the ones whose own CLI enables them, then
- * the ones whose host takes them through its own server, installed from the framework's tree. The
- * server is the user's, so a project run leaves it alone. A tool's failure is returned as an error
- * and the rest go on.
- */
+/** The server is the user's, so a project run leaves it alone; a tool's failure is returned as an error and the rest go on. */
 export class ActivateHostTools {
   constructor(private readonly deps: ActivateHostToolsDeps) {}
 

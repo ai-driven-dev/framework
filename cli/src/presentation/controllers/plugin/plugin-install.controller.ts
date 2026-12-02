@@ -8,7 +8,6 @@ import { printPluginInstallOutcome } from "../../presenters/plugin/plugin.presen
 import { reportNativeActivation } from "../../presenters/setup/sync.presenter.js";
 import { type ContainerFactory, parseGlobalOptions } from "../menu/global-options.controller.js";
 
-/** What installing a plugin reads of the container. */
 export interface InstallContainer {
   plugin: { installPlugin: Pick<InstallPlugin, "execute"> };
   marketplace: { syncNativeActivation: Pick<SyncNativeActivation, "execute"> };
@@ -22,7 +21,6 @@ export interface InstallOptions {
   readonly yes?: boolean;
 }
 
-/** The command `install` belongs to, the tools it can target, and how it builds its container. */
 interface InstallEnvironment {
   readonly program: Command;
   readonly catalog: ToolCatalog;

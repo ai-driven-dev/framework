@@ -22,17 +22,13 @@ import {
 const CLI_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const REPORT_ROOT = join(CLI_ROOT, "reports", "mutation");
 
-/** The two paths stryker.conf.json writes, before they are filed by scope. */
 const WRITTEN_REPORTS = ["report.html", "mutation.json"];
 
 function loadScopes(root = CLI_ROOT) {
   return JSON.parse(readFileSync(join(root, "mutation-scopes.json"), "utf8")).scopes;
 }
 
-/** Static mutants run only while a file loads, so each reloads the environment and reruns every
- * test; `--ignoreStatic` reports them Ignored, outside the score.
- * One incremental file per scope: what a run learned about `kernel` says nothing about
- * `tools`, and a shared file would let one scope's result skip another's mutants. */
+/** Static mutants run only while a file loads, so `--ignoreStatic` leaves them out of the score; one incremental file per scope, never shared. */
 export function strykerArgs(scope, scopes, { force = false } = {}) {
   const declared = scopes[scope];
   if (declared === undefined) {
@@ -51,9 +47,7 @@ export function strykerArgs(scope, scopes, { force = false } = {}) {
   return args;
 }
 
-/** The config one shard runs under: the whole `stryker.conf.json`, with only what it mutates,
- * where it keeps its incremental file, its sandbox and its reports made its own, so two shards
- * never share a file and each measures exactly what one run would have measured of its files. */
+/** Two shards never share a file, and each measures exactly what one run would have measured of its files. */
 export function shardConfig(base, { files, dir, tempDirName }) {
   return {
     ...base,
@@ -67,7 +61,6 @@ export function shardConfig(base, { files, dir, tempDirName }) {
   };
 }
 
-/** `i/n`, with `n` the shards the scope declares: a leg cut otherwise measures another split. */
 export function parseShard(text, declared) {
   const match = /^(\d+)\/(\d+)$/.exec(text ?? "");
   const of = declared.shards ?? 1;
@@ -79,8 +72,7 @@ export function parseShard(text, declared) {
   return { shard, of };
 }
 
-/** Stryker's own score: detected (killed, timed out) over detected plus undetected (survived,
- * uncovered); an ignored or errored mutant counts on neither side. No mutant scores zero. */
+/** An ignored or errored mutant counts on neither side, and no mutant scores zero. */
 export function scoreOf(report) {
   let detected = 0;
   let undetected = 0;
@@ -94,9 +86,7 @@ export function scoreOf(report) {
   return total === 0 ? 0 : (100 * detected) / total;
 }
 
-/** Stryker reuses an incremental result unless the mutant's file or a test that covered it
- * changed, so a test written after the fact never reaches a mutant recorded as survived,
- * uncovered or static: those rerun every time, and only a kill is carried forward. */
+/** Stryker reuses an incremental result unless the file or a covering test changed, so survived, uncovered and static mutants rerun and only a kill is carried forward. */
 export function pruneIncremental(report) {
   const files = {};
   for (const [name, file] of Object.entries(report.files ?? {})) {
@@ -110,8 +100,7 @@ export function pruneIncremental(report) {
 
 const HUNK = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/;
 
-/** The lines a `git diff -U0` adds or changes under `src/`, as stryker `file:start-end` ranges.
- * A pure deletion adds no line to mutate, and a file outside `src/` belongs to no scope. */
+/** A pure deletion adds no line to mutate, and a file outside `src/` belongs to no scope. */
 export function changedRanges(diff) {
   const ranges = [];
   let file = null;
@@ -131,7 +120,7 @@ export function changedRanges(diff) {
   return ranges;
 }
 
-/** No scope, no incremental file and no floor: a check on a branch must never move a gate. */
+/** A check on a branch must never move a gate. */
 export function changedArgs(ranges) {
   return ["run", "--mutate", ranges.join(","), "--ignoreStatic"];
 }
@@ -149,8 +138,7 @@ export function survivorsOf(report) {
   return survivors;
 }
 
-/** Below the declared floor is a failure the run itself raises; stryker's own `thresholds`
- * would need a config file per scope to say the same thing. */
+/** Stryker's own `thresholds` would need a config file per scope. */
 export function breakVerdict(score, declared) {
   if (declared.break !== undefined && score < declared.break) {
     return `mutation score ${score.toFixed(1)} is below the ${declared.break} declared in mutation-scopes.json`;
@@ -158,7 +146,7 @@ export function breakVerdict(score, declared) {
   return null;
 }
 
-/** Reads first rather than checking first: a file that vanishes in between is simply absent. */
+/** A file that vanishes in between is simply absent. */
 function pruneIncrementalFile(path) {
   let raw;
   try {
@@ -217,7 +205,6 @@ function mainChanged(base = "origin/next") {
   for (const survivor of survivorsOf(report)) console.log(`  survived: ${survivor}`);
 }
 
-/** One shard of a scope: its files only, no floor. The aggregate scores the scope. */
 async function mainShard(scope, scopes, text, force) {
   const { shard, of } = parseShard(text, scopes[scope]);
   const dir = `reports/mutation/${scope}/shard-${shard}-of-${of}`;
@@ -242,7 +229,6 @@ async function mainShard(scope, scopes, text, force) {
   );
 }
 
-/** Scores a sharded scope once, over every shard's report in `from`, against its floor. */
 async function mainAggregate(scope, scopes, from) {
   const declared = scopes[scope];
   if (from === undefined || !existsSync(from)) {

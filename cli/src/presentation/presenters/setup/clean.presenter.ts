@@ -68,14 +68,11 @@ export function printProjectCleanOutcome(
   else output.success(wouldRemove(result.preview));
 }
 
-/** What a dry run says it would remove when nobody is there to confirm it. */
 function wouldRemove({ totalFileCount, tools }: ProjectCleanResult["preview"]): string {
   const files = totalFileCount === 1 ? "file" : "files";
   return `Would remove ${totalFileCount} ${files} across ${tools.length} ${tools.length === 1 ? "tool" : "tools"}. Use --force to confirm.`;
 }
 
-/** Names what `--scope user` is about to purge before anything is removed: the shared
- * source's versions and the projects `references.json` names, existing paths only. */
 function printUserScopePreview(output: Output, result: UserScopeCleanResult): void {
   const { preview } = result;
   output.print("The following will be removed for this machine:");
@@ -108,8 +105,7 @@ export function printUserScopeCleanOutcome(
   }
 
   if (!result.manifestFound) {
-    // The use case already logged that no user-scope manifest existed, so no host
-    // registration was there to undo; this names the whitelist purge alone.
+    // The use case already logged that no user-scope manifest existed, so this names the whitelist purge alone.
     output.success(`Purged the shared ${FRAMEWORK_MARKETPLACE_NAME} source's machine-local state`);
     return;
   }

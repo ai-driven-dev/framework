@@ -23,16 +23,10 @@ export interface RefreshAgentPluginsDeps {
   readonly syncSettings: Pick<SyncSettings, "execute">;
 }
 
-/**
- * Rewrites the files a plugin wrote from the rebuilt tree, and drives again a host that installs
- * plugins itself, which hands it that tree. The provider is machine-wide, so this project is
- * always refreshed, and a plugin installed in the user's home, as Cursor's always is, too;
- * `--global` adds the machine-scope registrations.
- */
+/** This project is always refreshed, and plugins in the user's home too (Cursor's always are); `--global` adds the machine-scope registrations. */
 export class RefreshAgentPlugins {
   constructor(private readonly deps: RefreshAgentPluginsDeps) {}
 
-  /** The plugins re-installed with the new models. */
   async execute(options: RefreshAgentPluginsRequest): Promise<readonly string[]> {
     const placed = await this.deps.pluginHosts.execute(options.hosts);
     const rewritten = await this.rewrite(placed, options.projectRoot);

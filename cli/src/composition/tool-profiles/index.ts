@@ -15,15 +15,10 @@ import { kiro } from "./kiro.js";
 import { opencode } from "./opencode.js";
 import { vscode } from "./vscode.js";
 
-/** A registered AI profile: its content profile assembled with its native-registration section,
- * empty for a tool whose own CLI takes no plugins. */
 export type RegisteredAiProfile = AiTool & AssembledNativeRegistration & ProfileBrand;
 export type RegisteredProfile = RegisteredAiProfile | (IdeToolConfig & ProfileBrand);
 
-/** The registration list, in the canonical order: the order the messages that list tools name
- * them and a manifest's tools are walked. The help order is derived from it, see
- * `ToolCatalog.inHelpOrder`. A new tool adds its line here. The setup and doctor flows walk the
- * tools sorted by id instead, see `ToolCatalog.sortedIds`. */
+/** The canonical order: messages that list tools name them in it and a manifest's tools are walked in it; a new tool adds its line here. */
 export const REGISTERED_PROFILES = [
   withNativeRegistration(claude, claudeNativeRegistration),
   withNativeRegistration(cursor, {}),

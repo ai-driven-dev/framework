@@ -1,10 +1,4 @@
-/* Drives a real host binary through its plugin and marketplace subcommands inside a throwaway
- * HOME and returns what it did, scrubbed of this machine. Used by `pnpm record:host <host>`, which
- * writes the answer under tests/fixtures/hosts, and by the contract suites that compare a live
- * host with that recording.
- *
- * No command here calls a model or needs a login: only subcommands over local marketplaces the
- * recording writes itself. The host sees a minimal environment, never the caller's. POSIX only. */
+/* Runs a real host binary in a throwaway HOME with a minimal environment: no model call, no login, POSIX only. */
 import { spawnSync } from "node:child_process";
 import {
   existsSync,
@@ -25,7 +19,6 @@ const MARKETPLACE_NAME = { claude: "mk-one", codex: "cx-one", copilot: "mk-one" 
 const TERMINAL_CODES = new RegExp(`${String.fromCharCode(27)}\\[[0-9;?]*[A-Za-z]`, "g");
 const PLUGIN_REF = (host) => `p@${MARKETPLACE_NAME[host]}`;
 
-/** What each host exposes: the registry files and cache tree read after every step. */
 const HOSTS = {
   claude: {
     binary: "claude",
@@ -46,8 +39,7 @@ const HOSTS = {
 
 export const RECORDED_HOSTS = Object.keys(HOSTS);
 
-/** The host's own `--version`, as `x.y.z`, asked inside a throwaway HOME; absent when the binary
- * is not on PATH. */
+/** Absent when the binary is not on PATH. */
 export function hostVersion(host) {
   const sandbox = createSandbox();
   try {
@@ -64,8 +56,7 @@ export function hostVersion(host) {
   }
 }
 
-/** A throwaway HOME, project and marketplace root. The environment names nothing of the caller's
- * but PATH, so no credential of theirs reaches a host. */
+/** The environment names nothing of the caller's but PATH, so no credential of theirs reaches a host. */
 export function createSandbox() {
   const work = realpathSync(mkdtempSync(join(tmpdir(), "aidd-host-recording-")));
   const home = join(work, "home");
@@ -85,7 +76,6 @@ export function createSandbox() {
 
 const PLUGIN_MANIFEST = { name: "p", version: "1.0.0", description: "d" };
 
-/** A local marketplace named for the host, holding one plugin `p`, in the format the host reads. */
 export function writeMarketplace(host, dir, plugin = "p") {
   const name = MARKETPLACE_NAME[host];
   const manifestDir = host === "codex" ? ".codex-plugin" : ".claude-plugin";
@@ -118,7 +108,7 @@ export function writeMarketplace(host, dir, plugin = "p") {
   writeFileSync(join(catalogDir, "marketplace.json"), JSON.stringify(catalog));
 }
 
-/** Moves the catalogue's copy of plugin `p` to `version`, leaving what a host installed from it behind. */
+/** Leaves what a host already installed from the catalogue behind. */
 function bumpPlugin(host, dir, version) {
   const manifestDir = host === "codex" ? ".codex-plugin" : ".claude-plugin";
   const file = join(dir, "plugins", "p", manifestDir, "plugin.json");
@@ -157,8 +147,6 @@ function listTree(root) {
   return paths.sort();
 }
 
-/** Runs the host's scenarios in a fresh sandbox. Each step keeps its arguments, exit status,
- * output, the registry files after it, and the cache tree for a host that has one. */
 export function recordHost(host) {
   const spec = HOSTS[host];
   const version = hostVersion(host);

@@ -76,7 +76,7 @@ import { PrivateStorageAdapter } from "../../shared/infrastructure/private-stora
 import type { PrivateStorage } from "../../shared/ports/private-storage.js";
 import { MACHINE_PRIVATE_STORAGE_HOST, userConfigDirOf } from "../user-config-dir.js";
 
-/** The requests a command checks before anything is wired: no file, no process, only the clock. */
+/** Only the clock: no file, no process. */
 export function wireTelemetryRequests() {
   return {
     parseTaskFlags: new ParseTaskFlags(),
@@ -87,8 +87,7 @@ export function wireTelemetryRequests() {
   };
 }
 
-/** Where a person's measurement lives. `AIDD_TELEMETRY_DIR` moves it outright; otherwise it is
- * a subdirectory of the user configuration, apart from the files that live at its root. */
+/** `AIDD_TELEMETRY_DIR` moves it outright; otherwise it is a subdirectory of the user configuration. */
 export function telemetryDirOf(
   env: NodeJS.ProcessEnv,
   home: string,
@@ -104,7 +103,7 @@ export function telemetryDir(): string {
   return telemetryDirOf(process.env, homedir());
 }
 
-/** The session a declaration binds: Claude Code's. An empty variable is no session. */
+/** An empty variable is no session. */
 export function declaringSessionOf(env: NodeJS.ProcessEnv): string | null {
   return env.CLAUDE_CODE_SESSION_ID || null;
 }
@@ -114,8 +113,7 @@ export function caseInsensitiveFileSystem(platform: NodeJS.Platform): boolean {
   return platform === "darwin" || platform === "win32";
 }
 
-/** The lock on `.lock` in `dir`; it names what it guards in the error of a lock that stays held,
- * the ledger when it names nothing. */
+/** Names what it guards in the error of a lock that stays held, the ledger when it names nothing. */
 function directoryLock(dir: string, storage: PrivateStorage, name?: string): DirectoryLock {
   return new DirectoryLock({
     dir,
@@ -124,7 +122,6 @@ function directoryLock(dir: string, storage: PrivateStorage, name?: string): Dir
   });
 }
 
-/** What lives on disk: the ledger, the bindings, the consents and the person's identity. */
 function wireStores(root: string) {
   const ledgerDir = join(root, "ledger");
   const bindingsDir = join(root, "bindings");
@@ -148,7 +145,6 @@ type Stores = ReturnType<typeof wireStores>;
 
 const processEnvironment = new EnvironmentAdapter(process.env);
 
-/** What git answers: the repositories, their consents and the branch a task is declared on. */
 function wireGit(stores: Stores) {
   const gitEnv = environmentWithoutGitVariables(process.env);
   const locator = new GitRepositoryLocatorAdapter(gitEnv);
@@ -182,7 +178,6 @@ const environment = {
   now: () => new Date(),
 };
 
-/** Declaring the task a person works on, and reading which one is declared. */
 function wireDeclaration(stores: Stores, git: Git) {
   const session = { sessionId: declaringSessionOf(process.env), now: () => new Date() };
   return {
@@ -202,7 +197,6 @@ function wireDeclaration(stores: Stores, git: Git) {
   };
 }
 
-/** Counting the tokens the measured tools consumed, and reporting them. */
 function wireMeasurement(stores: Stores, git: Git, homedir: () => string) {
   // The measured tools, registered once: a tool is one source here and nowhere else.
   const usageSources: readonly UsageSource[] = [
@@ -236,7 +230,6 @@ function wireMeasurement(stores: Stores, git: Git, homedir: () => string) {
   return { ingestUsage, requestReport };
 }
 
-/** Naming the person the measurement is attributed to. */
 function wireIdentity(stores: Stores, git: Git, prompter: Prompter) {
   const manageIdentity = new ManageIdentity(stores.identity);
   const proposeIdentity = new ProposeIdentity(
@@ -254,7 +247,6 @@ function wireIdentity(stores: Stores, git: Git, prompter: Prompter) {
   };
 }
 
-/** Forgetting what was measured: the stores and every remembered clone. */
 function forgetTelemetryOf(stores: Stores, git: Git) {
   const { resolutionStore, consentHistory, ledger } = stores;
   return new ForgetTelemetry({
@@ -265,7 +257,6 @@ function forgetTelemetryOf(stores: Stores, git: Git) {
   });
 }
 
-/** Turning measurement on and off for a repository, and forgetting what was measured. */
 function wireConsent(stores: Stores, git: Git, homedir: () => string) {
   const { locator, consents } = git;
   const { ledger, resolutionStore, consentHistory } = stores;

@@ -1,7 +1,5 @@
 #!/usr/bin/env node
-/* Records a host's plugin and marketplace behaviour: `pnpm record:host <host>`. Runs the real
- * binary in a throwaway HOME and writes tests/fixtures/hosts/<host>-<version>/observations.json.
- * Never part of a test run: re-record when a host changes. */
+/* Never part of a test run: re-record when a host changes. */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";

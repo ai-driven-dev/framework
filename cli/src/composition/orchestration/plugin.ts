@@ -48,12 +48,10 @@ import type { Base } from "../shared.js";
 import { userConfigDir } from "../user-config-dir.js";
 import { builtPlacementOf, placePluginOf, pluginMaterializerOf } from "./built-placement.js";
 
-/** Where a fetched plugin distribution is kept between runs. */
 export function pluginCacheDir(): string {
   return join(userConfigDir(), "cache", "plugin-cache");
 }
 
-/** The materializer with the machine-scope containment rule bound, and no rebuild unless asked. */
 export function withinUserScope(
   materializer: Pick<UserPluginMaterialization, "planUpdate" | "applyUpdate">
 ): BoundPluginMaterializer {
@@ -69,12 +67,10 @@ export function withinUserScope(
   };
 }
 
-/** Resolves a cache path a removal may delete, through the purge that owns the rule. */
 export function purgeCandidateResolverOf(purge: Pick<ResolvePurgeCandidate, "execute">) {
   return (...args: Parameters<ResolvePurgeCandidate["execute"]>) => purge.execute(...args);
 }
 
-/** The host's two steps a user-scope removal takes: prove a claimed ref removable, then withdraw it. */
 export function claimedRefWithdrawal(
   withdrawFromHost: WithdrawFromHost
 ): ClaimedRefWithdrawal<ProvenHostRef> {
@@ -85,7 +81,6 @@ export function claimedRefWithdrawal(
   };
 }
 
-/** A user-scope removal under the machine's home directory, which the command line does not know. */
 export function underMachineHome(removal: Pick<RemoveMachinePlugin, "execute">, home: string) {
   return {
     execute: (options: Omit<RemoveUserPluginRequest, "home" | "records">) =>
@@ -93,7 +88,6 @@ export function underMachineHome(removal: Pick<RemoveMachinePlugin, "execute">, 
   };
 }
 
-/** Removing a plugin from the machine, under its home directory. */
 function wireUserPluginRemoval(base: Base) {
   const { tools, fs, logger, userManifestRepo, withdrawFromHost } = base;
   const removal = new RemoveUserPlugin(
@@ -112,7 +106,6 @@ function wireUserPluginRemoval(base: Base) {
   );
 }
 
-/** Removing a plugin from a project or from the machine, and the claims it leaves behind. */
 function wirePluginRemoval(base: Base, inst: Installation) {
   const { tools, fs, logger, manifestRepo, userManifestRepo, withdrawFromHost } = base;
   const removalClaims = pluginRemovalClaims(
@@ -151,7 +144,6 @@ function wirePluginRemoval(base: Base, inst: Installation) {
   return { removePlugin, userPluginRemove };
 }
 
-/** Writing a plugin's files under the machine's user scope, from the build it was fetched into. */
 function machinePluginMaterializer(base: Base, inst: Installation) {
   return pluginMaterializerOf({
     fs: base.fs,
@@ -162,7 +154,6 @@ function machinePluginMaterializer(base: Base, inst: Installation) {
   });
 }
 
-/** Updating the plugins of a project, recorded in its manifest. */
 function projectPluginUpdateOf(base: Base, inst: Installation) {
   const { tools, fs } = base;
   return new UpdateProjectPlugins(
@@ -179,7 +170,6 @@ function projectPluginUpdateOf(base: Base, inst: Installation) {
   );
 }
 
-/** Updating a plugin in a project or on the machine. */
 function wirePluginUpdate(base: Base, inst: Installation) {
   const { tools, logger, userManifestRepo } = base;
   const pluginMaterializer = machinePluginMaterializer(base, inst);
@@ -210,7 +200,6 @@ function wirePluginUpdate(base: Base, inst: Installation) {
   };
 }
 
-/** Adding a plugin to a project or to the machine, resolving its source and placing its files. */
 function pluginAddOf(base: Base, inst: Installation) {
   const { tools, fs, logger, manifestRepo, userManifestRepo } = base;
   const { builtMaterializationDeps } = inst;
@@ -239,7 +228,6 @@ function pluginAddOf(base: Base, inst: Installation) {
   );
 }
 
-/** Installing a plugin a registered marketplace catalogues, from the source it resolves to. */
 function installFromMarketplaceOf(base: Base, addPlugin: AddPlugin): InstallFromMarketplace {
   const { marketplaceRegistry, resolveMarketplaceUseCase, prompter, logger } = base;
   return new InstallFromMarketplace({
@@ -254,7 +242,6 @@ function installFromMarketplaceOf(base: Base, addPlugin: AddPlugin): InstallFrom
   });
 }
 
-/** The plugin lifecycle: add, install, update and remove. */
 export function wirePlugin(base: Base, inst: Installation) {
   const { tools, prompter, manifestRepo, marketplaceRegistry } = base;
   const { listMarketplaces, marketplaceTrustStore, resolveMarketplaceUseCase } = base;

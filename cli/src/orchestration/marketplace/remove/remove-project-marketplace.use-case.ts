@@ -21,12 +21,7 @@ export interface RemoveProjectMarketplaceDeps {
   readonly detachClaims: DetachPluginClaims;
 }
 
-/** Removes a project marketplace: finds it, proves the hosts that registered it will let go of it,
- * removes the plugins installed from it once the person agrees, withdraws it from those hosts,
- * forgets it and its built trees, then lets go of what those plugins claimed.
- *
- * The hosts are asked while the built tree and the registry entry still exist: a host's CLI
- * resolves the name against the one and the scope of the registration comes from the other. */
+/** The hosts are asked while the built tree and the registry entry still exist: a host's CLI resolves the name against the one and the scope of the registration comes from the other. */
 export class RemoveProjectMarketplace {
   constructor(private readonly deps: RemoveProjectMarketplaceDeps) {}
 

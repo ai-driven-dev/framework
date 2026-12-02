@@ -20,7 +20,6 @@ function formatVersion(version: string): string {
 }
 
 const tools = wireTools();
-/** The output a run writes to, worded by the catalogue; `end` is how the run stops. */
 const outputOfRun = (end: (code: number) => never) =>
   outputEndingWith(end, render, describeMessage);
 const createOutput = outputOfRun((code) => process.exit(code));
@@ -31,7 +30,6 @@ const version = createContainer({ projectRoot: process.cwd(), verbose: false, to
 const containerOf = containerFactory(tools);
 const telemetryRequests = wireTelemetryRequests();
 
-/** The binary's program: its options, its commands and its hooks, each run ending through `end`. */
 function registerProgram(program: Command, end: (code: number) => never): Command {
   program
     .name("aidd")
@@ -49,7 +47,6 @@ function registerProgram(program: Command, end: (code: number) => never): Comman
   return program;
 }
 
-/** A command the menu runs: in this process, ending its run rather than the process. */
 const runInMenu = inProcessCommand(registerProgram);
 const terminal = { runner: { run: runInMenu }, pause: { untilEnter: waitForEnter } };
 const menuOfProject = (projectRoot: string) =>
@@ -60,8 +57,7 @@ const menuOfProject = (projectRoot: string) =>
 
 const program = registerProgram(new Command(), (code) => process.exit(code));
 
-// A reader that stops reading (`aidd … | head -1`) closes stdout under the run: what is left to
-// print has nobody to read it, so the run goes on without it and exits on its own outcome.
+// A reader that stops reading (`aidd ... | head -1`) closes stdout: the run goes on without output and exits on its own outcome.
 process.stdout.on("error", (error: NodeJS.ErrnoException) => {
   if (error.code !== "EPIPE") throw error;
 });

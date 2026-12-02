@@ -14,11 +14,9 @@ import {
 import { reportNativeActivation } from "../../presenters/setup/sync.presenter.js";
 import { type ContainerFactory, parseGlobalOptions } from "../menu/global-options.controller.js";
 
-/** What removing or updating a plugin reads of the container. */
 export interface ChangeContainer {
   plugin: {
     removePlugin: Pick<RemovePlugin, "execute">;
-    /** The user-scope removal, its home directory already bound. */
     userPluginRemove: {
       execute: (options: Omit<RemoveUserPluginRequest, "home" | "records">) => Promise<void>;
     };
@@ -33,14 +31,12 @@ export interface ChangeOptions {
   readonly scope?: string;
 }
 
-/** The command a change belongs to, the tools it can target, and how it builds its container. */
 interface ChangeEnvironment {
   readonly program: Command;
   readonly catalog: ToolCatalog;
   readonly containerOf: ContainerFactory<ChangeContainer>;
 }
 
-/** What every change shares: where it runs, what it reaches, and at which scope. */
 async function changeOf(
   { program, catalog, containerOf }: ChangeEnvironment,
   options: ChangeOptions

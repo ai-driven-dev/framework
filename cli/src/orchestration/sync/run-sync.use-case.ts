@@ -9,23 +9,19 @@ type ToolRestoreResult = Awaited<ReturnType<RestoreTool["execute"]>>;
 export interface RunSyncRequest {
   projectRoot: string;
   force: boolean;
-  /** Whether a person can be asked. */
   interactive: boolean;
   tool?: string;
   plugin?: string;
   files: readonly string[];
 }
 
-/** What each step of the run found, handed over as it is known so the person reads it in order. */
 export interface RunSyncReport {
   restored(result: RestoreAllResult): void;
   toolRestored(result: ToolRestoreResult): void;
   activated(activation: SyncSettingsResult): void;
 }
 
-/** Restores a project's files from its record, then re-drives native activation. A run that
- * errored synced nothing for that scope, so reporting success would name the unhealthy state
- * healthy: it throws, and the translator turns that into the non-zero exit. */
+/** A run that errored synced nothing for that scope, so it throws and the translator turns that into the non-zero exit. */
 export class RunSync {
   constructor(
     private readonly restoreAll: Pick<RestoreAll, "execute">,
@@ -39,8 +35,7 @@ export class RunSync {
     const result = await this.restoreAll.execute(projectRoot, force, !force && interactive);
     report.restored(result);
 
-    // After restoration, never before: activation drives the host CLI that writes into the
-    // settings file restoration regenerates, which must be on disk before that CLI runs.
+    // After restoration: activation drives the host CLI that writes into the settings file restoration regenerates.
     const activation = await this.syncSettings.execute({
       projectRoot,
       recreateFrameworkIfMissing: true,
@@ -67,8 +62,7 @@ export class RunSync {
     });
     report.toolRestored(result);
 
-    // Same order as the full sync, narrowed to this one tool so fixing it re-drives no other
-    // installed tool's activation.
+    // Narrowed to this one tool so fixing it re-drives no other tool's activation.
     const activation = await this.syncSettings.execute({
       projectRoot,
       toolIds: result.tools.map((tool) => tool.toolId),

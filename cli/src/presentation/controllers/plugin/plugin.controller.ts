@@ -32,7 +32,6 @@ import {
 
 const TOOL_FLAG_HELP = "Target AI tool (default: all installed)";
 
-/** What this command reads of the container. */
 export type PluginContainer = InstallContainer &
   ChangeContainer &
   GroupMenuContainer & {

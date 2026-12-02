@@ -11,7 +11,6 @@ import type { Output } from "../../terminal/output.model.js";
 import { count, leftOutLines } from "./telemetry-read.presenter.js";
 import { labelOf, table } from "./telemetry-report-table.presenter.js";
 
-/** Each filter given, as the row it selects is labelled; `null` when none is. */
 function selectionLine(selected: readonly (readonly [ReportAxis, Selector])[]): string | null {
   const parts = selected.map(
     ([axis, selector]) =>
@@ -20,7 +19,6 @@ function selectionLine(selected: readonly (readonly [ReportAxis, Selector])[]): 
   return parts.length === 0 ? null : `Selected: ${parts.join(", ")}`;
 }
 
-/** Two flags given that select on one axis, as they were typed. */
 function conflictWords(result: Extract<ReportUsageResult, { status: "conflicting" }>): string {
   const [first, second] = result.flags.map((flag) =>
     flag === "absent" ? `--absent ${result.absent}` : `--${flag}`

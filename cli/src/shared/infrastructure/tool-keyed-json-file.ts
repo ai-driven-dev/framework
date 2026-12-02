@@ -7,17 +7,12 @@ import { JsonParseError } from "../domain/shared.error.js";
 import type { ToolId, ToolIdResolver } from "../domain/tool.js";
 import type { AtomicWrite } from "../ports/file-writer.js";
 
-/** What a tool-keyed file is read and written with. */
 export interface ToolKeyedJsonFileDeps {
   readonly atomicWriter: AtomicWrite;
   readonly resolveToolId: ToolIdResolver;
 }
 
-/**
- * One JSON object holding a value per tool, read and written whole. No file reads as no values,
- * and saving none removes the file. A key no tool resolves to, or a value `readValue` refuses,
- * makes the whole file unreadable: a rewrite would otherwise drop what it could not read.
- */
+/** A key no tool resolves to, or a value `readValue` refuses, makes the whole file unreadable: a rewrite would otherwise drop what it could not read. */
 export class ToolKeyedJsonFile<V> {
   constructor(
     private readonly path: () => string,

@@ -26,16 +26,7 @@ export interface CheckRegistrationDeps {
   readonly inspectHost: Pick<InspectHostRegistration, "execute">;
 }
 
-/**
- * Checks the registrations the CLI writes but does not track, worded as doctor issues.
- *
- * Two unrelated facets share this check because they share a shape: both look past a tracked
- * file's own hash, at state a tool's own CLI wrote and this CLI only observes. A tool's
- * machine-local settings file is deliberately untracked (absolute paths), so nothing else would
- * notice it emptied, edited or deleted; a native-activation tool's own plugin registry answers
- * `registered`, `not-registered`, `registered-disabled` or `unanswerable`, and only the first two
- * are errors: `unanswerable` is the normal state on a machine that has never run that binary.
- */
+/** `unanswerable` is the normal state on a machine that has never run that binary. */
 export class CheckRegistration {
   constructor(private readonly deps: CheckRegistrationDeps) {}
 
@@ -77,12 +68,7 @@ export class CheckRegistration {
     return issues;
   }
 
-  /**
-   * What a host's own registries say about what this project asked them to register. Includes
-   * whether a host's marketplace registry already holds this project's marketplace name pointed
-   * at a source other than the one this project would register: the doctor-side half of the
-   * sync-time guard, so a conflict is visible between two `sync` runs.
-   */
+  /** Also catches a host's marketplace registry holding this project's marketplace name at another source: the doctor-side half of the sync-time guard. */
   private async hostRegistrations({
     command,
     registered,

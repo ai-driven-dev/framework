@@ -6,7 +6,6 @@ import { render } from "../errors/error-translator.presenter.js";
 import type { Output } from "../terminal/output.model.js";
 import { printPluginDrift, printScopeReport } from "./setup/status.presenter.js";
 
-/** What a person does about a doctor issue, whichever context found it. */
 type IssueFix = string | DoctorFix | RegistrationFix | AuthenticationFix;
 
 type PluginIssue = { pluginName: string; toolId: string; issue: string; filePath?: string };
@@ -40,8 +39,7 @@ interface Inventory {
   statusTools: readonly { toolId: string; version: string }[];
 }
 
-/** Which tools are equipped and how much they carry, independent of health and drift, which
- * are reported separately. Versions come from the status report already fetched for drift. */
+/** Independent of health and drift, which are reported separately; versions come from the status report already fetched for drift. */
 export function printInventory(
   output: Output,
   { label, doctorReport, statusTools }: Inventory
@@ -135,7 +133,6 @@ const SYNC_FORCE_EFFECT = {
   "restore-value": "restore the original value",
 } as const;
 
-/** The words of what a person does about a doctor issue. */
 export function describeDoctorFix(fix: IssueFix, scope: Scope): string {
   if (typeof fix === "string") return fix;
   switch (fix.code) {

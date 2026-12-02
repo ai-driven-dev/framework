@@ -49,8 +49,7 @@ import {
   flatArtifactLayout,
 } from "../../shared/domain/materialization/flat-paths.js";
 
-/** Copilot reads `effort` as `reasoningEffort`, and gives a subagent the repository
- * instructions only when `include-custom-instructions` is set; it defaults to false. */
+/** `include-custom-instructions` defaults to false, so a subagent gets the repository instructions only when it is set. */
 const AGENT_FRONTMATTER = agentFrontmatterOf({
   keep: ["name", "description", "model", "reasoningEffort", "include-custom-instructions"],
   rename: { reasoningEffort: "effort" },
@@ -66,7 +65,6 @@ const OUTPUT_PLUGIN_TREE = {
   agentExt: EXT_AGENT,
 };
 
-/** Where a flat build puts copilot's skills and agents: `.github/agents/<plugin>-<name>.agent.md`. */
 const COPILOT_FLAT_LAYOUT: FlatArtifactLayout = flatArtifactLayout(".github/", {
   skills: "single-level",
   agent: { ext: ".agent.md" },
@@ -81,8 +79,7 @@ const hooks = declareHooks(
   { toolId: "copilot", directory: DIRECTORY, adapter },
   {
     manifestNamesHooks: true,
-    // Copilot CLI honours the matcher, measured live: a `Write|Edit` PostToolUse entry stays
-    // silent on Read.
+    // Copilot CLI honours the matcher (measured): a `Write|Edit` PostToolUse entry stays silent on Read.
     file: {
       wrapper: { version: 1 },
       entries: { shape: "flat", fieldsKept: ["type", "command", "matcher", "timeout"] },
@@ -96,12 +93,7 @@ const hooks = declareHooks(
 
 const hooksSupport = nativeHooksSupport(hooks);
 
-// Copilot auto-installs repo-level enabledPlugins; a foreign catalogue at the same name
-// must therefore never receive a declarative true entry before native source proof.
-// Its registry is global to the user and keyed by name, so a name held by a project that
-// no longer exists breaks every other project's installs: measured; `update` exits 1 on a
-// local path that is gone and 0 otherwise, which is what lets a dead name be reclaimed with
-// `--force` without ever taking one that still resolves.
+// A foreign catalogue at the same name must never get a declarative true entry before native source proof; the registry is global and keyed by name, and `--force` reclaims only a name whose local path is gone.
 const COPILOT_ACTIVATION: NativeActivationSpec = {
   binary: "copilot",
   upgradeVerb: "update",
@@ -111,19 +103,16 @@ const COPILOT_ACTIVATION: NativeActivationSpec = {
   sourceCheckVerb: "update",
   forceRemoveArgs: ["--force"],
   pluginListLayout: "name-marketplace-rows",
-  // Measured on 1.0.98: `plugin uninstall` sets the ref to `false` in enabledPlugins
-  // rather than deleting it.
+  // `plugin uninstall` sets the ref to `false` in enabledPlugins rather than deleting it.
   uninstallLeavesRefDisabled: true,
-  // Where `copilot plugin marketplace add`/`install` land, measured against the real
-  // binary. Never written by aidd; named here for a diagnostic alone.
+  // Never written by aidd; named here for a diagnostic alone.
   userSettingsPath: "{home}/.copilot/settings.json",
-  // Copilot's registry is `settings.json`, never `config.json`, whose `installedPlugins`
-  // reads empty on a machine that has run installs.
+  // The registry is `settings.json`, never `config.json`, whose `installedPlugins` reads empty on a machine that has run installs.
   pluginRegistry: {
     location: "{home}/.copilot/settings.json",
     layout: "enabled-plugins-map",
   },
-  // 1.0.98 answers `--json`; the installed 1.0.83 rejects it and stays unreadable.
+  // An older copilot rejects `--json` and stays unreadable.
   marketplaceSources: {
     from: "list-command",
     args: ["plugin", "marketplace", "list", "--json"],
@@ -136,8 +125,7 @@ const COPILOT_ACTIVATION: NativeActivationSpec = {
   },
 };
 
-// Copilot CLI and cloud agent read this repository file; enabledPlugins auto-installs.
-// Keep machine-local marketplace paths out and project only proven native refs.
+// Copilot auto-installs repo-level enabledPlugins: keep machine-local marketplace paths out and project only proven native refs.
 const COPILOT_MARKETPLACE_SETTINGS: MarketplaceSettings = {
   settingsPath: ".github/copilot/settings.json",
   settingsKey: "extraKnownMarketplaces",
@@ -181,8 +169,7 @@ export const copilot = defineAiTool({
   toolId: "copilot",
   distributionProbes: {
     manifest: [".plugin/plugin.json", ".github/plugin/plugin.json", "plugin.json"],
-    // `.github/plugin/plugin.json` is the manifest's own second-choice location, never a
-    // marketplace catalog: a real build leaves one at `.plugin/marketplace.json`.
+    // `.github/plugin/plugin.json` is never a marketplace catalog: a real build leaves one at `.plugin/marketplace.json`.
     marketplace: [".plugin/marketplace.json"],
   },
   directory: DIRECTORY,
@@ -243,8 +230,6 @@ export const copilot = defineAiTool({
   linkSyntax: COPILOT_LINK_SYNTAX,
 });
 
-/** The section host-registration reads: how Copilot's own plugin CLI activates plugins and
- * where it records marketplaces. */
 export const copilotNativeRegistration: NativeRegistrationSection = {
   activation: COPILOT_ACTIVATION,
   marketplace: COPILOT_MARKETPLACE_SETTINGS,

@@ -10,7 +10,6 @@ export interface AgentModelsReport {
   provider: string | undefined;
   hosts: readonly AiToolId[];
   main: Awaited<ReturnType<SetAgentModels["execute"]>>;
-  /** The run left the main session alone, so none is reported. */
   agentsOnly?: boolean;
   /** No provider was named: each tool kept its own, which `main.chosen` says. */
   keepSaved?: boolean;
@@ -39,8 +38,6 @@ function reportHostModels(
   }
 }
 
-/** Says, per host, what the main session and each agent now run on, where the main session's
- * model was written, which plugins were updated, and what other projects still need. */
 export function reportAgentModels(report: AgentModelsReport): void {
   const { output, provider, main } = report;
   const unchanged = report.agentsOnly === true ? "; main session unchanged" : "";
@@ -60,7 +57,6 @@ export function reportAgentModels(report: AgentModelsReport): void {
   );
 }
 
-/** The run that repeats this one in another project. */
 function repeatedRun({ hosts, provider, keepSaved, agentsOnly }: AgentModelsReport): string {
   const named = keepSaved === true ? "" : ` --provider ${provider ?? "none"}`;
   return `aidd setup --ide ${hosts.join(",")}${named}${agentsOnly === true ? " --agents-only" : ""}`;

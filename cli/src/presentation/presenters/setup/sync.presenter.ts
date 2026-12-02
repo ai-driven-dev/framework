@@ -62,8 +62,7 @@ export function printToolRestoreOutcome(output: Output, result: ToolRestoreResul
   printUnrestorable(output, result.unrestorable);
 }
 
-/** Every line native activation produced, in the order a host's own CLI produced them: a
- * missing binary first, then whatever the run refused. The refusal itself stays the caller's. */
+/** A missing binary first, then whatever the run refused; the refusal itself stays the caller's. */
 export function printActivationOutcome(output: Output, activation: ActivationOutcome): void {
   printNativeActivation(output, activation.binaryMissing);
   for (const e of activation.errors) output.warn(`[${e.scope}] ${render(e.error)}`);
@@ -82,7 +81,6 @@ export function printUserScopeSyncOutcome(
   }
 }
 
-/** Named structurally: every real caller's result already satisfies this shape. */
 interface SyncActivationOutcome {
   readonly errors: readonly ScopedError[];
   readonly failed: boolean;
@@ -92,9 +90,7 @@ export function printScopedFailures(output: Output, failures: readonly ScopedErr
   for (const failure of failures) output.warn(`[${failure.scope}] ${render(failure.error)}`);
 }
 
-/** Prints what an activation reported and turns its `failed` verdict into the failing exit.
- * A result thrown away would turn a refusal into exit 0 with nothing printed and a plugin that
- * never loads. */
+/** A result thrown away would turn a refusal into exit 0 with nothing printed and a plugin that never loads. */
 export function reportNativeActivation(output: Output, activation: SyncActivationOutcome): void {
   printScopedFailures(output, activation.errors);
   if (activation.failed) throw new SyncFailedError(activation.errors);

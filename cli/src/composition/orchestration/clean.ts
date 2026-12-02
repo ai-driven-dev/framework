@@ -40,7 +40,6 @@ import type { Base } from "../shared.js";
 import { userConfigDir } from "../user-config-dir.js";
 import { wireCleanClaims } from "./clean-claims.js";
 
-/** The machine-scope half of a clean: the user-scope files, the machine state and the host. */
 function wireCleanUserScope(
   base: Base,
   wired: { purgeCache: ResolvePurgeCandidate; claims: CleanClaims }
@@ -82,8 +81,6 @@ function wireCleanUserScope(
   });
 }
 
-/** What a project's removals ask of the machine, answered once for a clean and for a marketplace
- * removal alike. */
 export function wireCleanMachine(base: Base) {
   const { fs, logger, userManifestRepo } = base;
   const purgeCache = new ResolvePurgeCandidate(fs, logger);
@@ -97,7 +94,6 @@ export function wireCleanMachine(base: Base) {
   return { purgeCache, claims };
 }
 
-/** The plan of what a project's tools registered and installed, as every project removal reads it. */
 export function wireProjectCleanPlan(base: Base, inst: Installation) {
   const asks: ProjectCleanAsks = {
     homeDir: base.homedir,
@@ -110,7 +106,6 @@ export function wireProjectCleanPlan(base: Base, inst: Installation) {
   };
 }
 
-/** What a project clean removes: its files, with the records the registrations left. */
 function wireCleanProjectFiles(base: Base, inst: Installation) {
   const { fs, logger, manifestRepo, tools } = base;
   const { updateGitignore, projectIntegration } = inst;
@@ -134,7 +129,6 @@ function wireCleanProjectFiles(base: Base, inst: Installation) {
   });
 }
 
-/** The project clean: what it would remove, the confirmation, and the ordered removal. */
 function wireCleanProject(base: Base, inst: Installation, claims: CleanClaims) {
   const cleanProject = wireCleanProjectFiles(base, inst);
   const marketplaces = new ListMarketplaces(base.marketplaceRegistry);
@@ -156,7 +150,6 @@ function wireCleanProject(base: Base, inst: Installation, claims: CleanClaims) {
   });
 }
 
-/** Clean and uninstall. */
 export function wireClean(base: Base, inst: Installation) {
   const { fs, logger, manifestRepo, userManifestRepo, tools } = base;
   const ownership = machineOwnership(userManifestRepo, fs);

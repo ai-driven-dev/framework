@@ -15,7 +15,6 @@ import { printTranslateResult } from "../presenters/translate.presenter.js";
 import type { Output } from "../terminal/output.model.js";
 import { type ContainerFactory, parseGlobalOptions } from "./menu/global-options.controller.js";
 
-/** What this command reads of the container. */
 export interface TranslateContainer {
   translate: {
     frameworkBuild: (ctx: FrameworkBuildContext) => Pick<BuildNativeTree, "execute"> | undefined;
@@ -35,13 +34,11 @@ interface TranslateExecutionParams {
   provider: string | undefined;
 }
 
-/** No build exists for this target in this layout, which ends the run. */
 function refuseCombination(output: Output, target: string, mode: string): never {
   output.error(`Unsupported target/mode combination: ${target} (${mode}).`);
   return output.exit(1);
 }
 
-/** The build+report core, once `--to`/`--as`/`--out` flags are validated and resolved. */
 async function runTranslateCore({
   containerOf,
   projectRoot,
@@ -71,7 +68,6 @@ async function runTranslateCore({
   });
 }
 
-/** The build target the person named, or the supported ones when it is none of them. */
 function buildTargetOf(raw: string, tools: ToolCatalog, output: Output): FrameworkBuildTarget {
   const targets = supportedBuildTargets(tools);
   const target = targets.find((candidate) => candidate === raw);

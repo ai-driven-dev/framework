@@ -13,13 +13,10 @@ export interface RunUserScopeDoctorRequest {
 }
 
 export interface RunUserScopeDoctorReport {
-  /** What the machine has registered, known before the registrations are checked against it. */
   registered(machine: MachineInstallationView): void;
 }
 
-/** A user-scope install writes nothing under any project, so the only check left is the
- * registrations against the user manifest: versus a host's own registry file, the one check
- * that is not project-file-shaped. Nothing registered answers `null`. */
+/** The one check that is not project-file-shaped: registrations against the user manifest. Nothing registered answers `null`. */
 export class RunUserScopeDoctor {
   constructor(
     private readonly machine: Pick<ReadMachineInstallation, "execute">,
@@ -30,8 +27,7 @@ export class RunUserScopeDoctor {
     { projectRoot, tool, plugin }: RunUserScopeDoctorRequest,
     report: RunUserScopeDoctorReport
   ): Promise<RegistrationIssue[] | null> {
-    // At user scope doctor checks registrations, not plugin files: there is nothing `--plugin`
-    // could narrow: so it is refused rather than silently read and discarded.
+    // `--plugin` has nothing to narrow at user scope: it is refused rather than silently read and discarded.
     if (plugin !== undefined) {
       throw new UserScopeFilterUnsupportedError("--plugin", "doctor --plugin <name>");
     }

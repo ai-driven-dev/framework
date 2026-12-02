@@ -26,7 +26,6 @@ import {
 } from "./global-options.controller.js";
 import type { RunCommand } from "./group-menu.controller.js";
 
-/** Every context the commands read: the real container carries them all. */
 type CommandsContainer = CleanContainer &
   DoctorContainer &
   SetupContainer &
@@ -40,8 +39,7 @@ type CommandsContainer = CleanContainer &
   UpdateContainer &
   TranslateContainer;
 
-/** The commands of the binary, in the order `aidd --help` lists them. The binary and the in-process
- * test runner both call it, so a command added here is in both. */
+/** The binary and the in-process test runner both call it, so a command added here is in both. */
 export interface CommandWiring {
   readonly tools: SetupCatalog;
   readonly containerOf: ContainerFactory<CommandsContainer>;

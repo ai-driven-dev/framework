@@ -2,8 +2,6 @@ import type { ToolCatalog } from "../../../contexts/tools/contract/tool-catalog.
 import { printScopeIssues, printUserScopeTools } from "../../presenters/doctor.presenter.js";
 import { concludeDoctor, type DoctorCmdOptions, type DoctorRun } from "./doctor-run.controller.js";
 
-/** A user-scope install writes nothing under any project: the scenario checks the registrations
- * against the user manifest, and this prints what it finds as it finds it. */
 export async function runUserScopeDoctor({
   tools,
   container,

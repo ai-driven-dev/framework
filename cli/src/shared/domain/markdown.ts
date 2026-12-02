@@ -4,10 +4,7 @@ export function parseFrontmatter(content: string): {
   frontmatter: Record<string, unknown>;
   body: string;
 } {
-  // A line ends either way: a Windows checkout hands this the same document with CRLF, and
-  // the key-only pattern below is `$`-anchored, so a trailing carriage return makes it
-  // miss. Splitting on either ending is not the same as stripping every `\r`:
-  // one inside a value is content, and stays.
+  // A Windows checkout hands this CRLF and the `$`-anchored key-only pattern would miss a trailing `\r`: split on either ending, since a `\r` inside a value is content.
   const lines = content.split(/\r?\n/);
 
   if (lines[0].trim() !== FRONTMATTER_DELIMITER) {
@@ -40,7 +37,7 @@ function isJsonArray(s: string): boolean {
 
 function serializeListItem(item: unknown): string {
   const s = String(item);
-  // Glob patterns (*, ?, {) are syntactically ambiguous in YAML: quote them to prevent misinterpretation.
+  // Glob patterns (*, ?, {) are ambiguous in YAML: quote them.
   return s.includes("*") || s.includes("?") || s.startsWith("{") ? `  - "${s}"` : `  - ${s}`;
 }
 
@@ -59,7 +56,7 @@ function serializeEntry(key: string, value: unknown, quote?: "single" | "double"
   return [serializeScalar(key, value, quote)];
 }
 
-/** `quote: "double"` writes strings as YAML double-quoted scalars, for readers that keep single quotes literally. */
+/** For readers that keep single quotes literally. */
 export function serializeFrontmatter(
   frontmatter: Record<string, unknown>,
   body: string,
@@ -78,9 +75,7 @@ export function serializeFrontmatter(
   return `${lines.join("\n")}\n${body}`;
 }
 
-// `[^\n]` rather than `.` throughout: `.` excludes a carriage return, so a value pattern
-// silently misses any line carrying one: and splitting already removed the `\r` of a CRLF
-// ending, so what is left is content.
+// `[^\n]` rather than `.`: `.` excludes a carriage return and a value pattern would silently miss a line carrying one; the split already removed a CRLF's `\r`.
 function parseYamlLike(lines: string[]): Record<string, unknown> {
   const result: Record<string, unknown> = {};
   let i = 0;
@@ -88,7 +83,6 @@ function parseYamlLike(lines: string[]): Record<string, unknown> {
   return result;
 }
 
-/** Reads the entry starting at `index` into `result` and returns the index of the next line. */
 function readYamlEntry(lines: string[], index: number, result: Record<string, unknown>): number {
   const line = lines[index];
   const keyOnlyMatch = /^(\w[\w-]*):\s*$/.exec(line);
@@ -164,13 +158,10 @@ function parseScalar(value: string): unknown {
   return unquote(value) ?? value;
 }
 
-/** How a document's frontmatter is rewritten: the one shape every rule that touches a document's
- * header goes through, whichever layout asks. */
+/** Every rule that touches a document's header goes through this one shape, whichever layout asks. */
 export interface FrontmatterShape {
   readonly frontmatter: (frontmatter: Record<string, unknown>) => Record<string, unknown>;
-  /** The tool's own writer, for one that keeps its header in a form of its own. */
   readonly serialize?: (frontmatter: Record<string, unknown>, body: string) => string;
-  /** `double` for a reader that keeps single quotes literally. */
   readonly quote?: "double";
 }
 
@@ -182,7 +173,6 @@ export function reshapeFrontmatter(content: string, shape: FrontmatterShape): st
     : serializeFrontmatter(reshaped, body, shape.quote);
 }
 
-/** The glob patterns a rule scopes itself to, `paths` before `globs`; none when it declares neither. */
 export function rulePatterns(fm: Record<string, unknown>): unknown[] {
   if (Array.isArray(fm.paths)) return fm.paths;
   return Array.isArray(fm.globs) ? fm.globs : [];

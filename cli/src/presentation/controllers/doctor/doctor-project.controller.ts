@@ -31,8 +31,7 @@ export async function runFullDoctor({
     statusTools: statusResult.ideTools.tools,
   });
   printAllToolsDrift(output, statusResult);
-  // Before the health gate and unconditional: an `info` issue must survive a healthy run,
-  // never be held back until something else fails.
+  // Before the health gate and unconditional: an `info` issue must survive a healthy run.
   if (pluginName === undefined) {
     printScopeIssues(output, "AI", atProject(doctorResult.ai));
     printScopeIssues(output, "IDE", atProject(doctorResult.ide));
@@ -41,7 +40,6 @@ export async function runFullDoctor({
   concludeDoctor(output, doctorResult.healthy, "\nInstallation is healthy");
 }
 
-/** A project doctor's report, worded at project scope. */
 const atProject = <R extends object>(report: R | null) =>
   report && { ...report, scope: "project" as const };
 
@@ -58,8 +56,7 @@ export async function runScopedDoctor({
   pluginName: string | undefined;
 }): Promise<void> {
   const category: ToolCategory = tools.isAiTool(toolId) ? "ai" : "ide";
-  // DoctorUseCase scopes by category, never by tool: the inventory below narrows to the exact
-  // tool, the issue list stays category-wide.
+  // DoctorUseCase scopes by category, never by tool: the inventory narrows to the exact tool, the issue list stays category-wide.
   const doctorReport = await container.doctor.runDoctor.execute({
     projectRoot,
     category,

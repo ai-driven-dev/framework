@@ -9,9 +9,7 @@ import type { Prompter } from "../ports/prompter.js";
 import type { RemoveRegisteredMarketplace } from "./remove/remove-registered-marketplace.use-case.js";
 
 export interface AddMarketplaceRequest extends Omit<PrepareMarketplaceRequest, "replace"> {
-  /** Trusts the source without asking. */
   autoTrust: boolean;
-  /** Removes the registered marketplace of the same name, with what was installed from it, once the new one is fetched. */
   overwrite?: boolean;
 }
 
@@ -26,9 +24,7 @@ export interface AddMarketplaceDeps {
   readonly prompter: Prompter;
 }
 
-/** Adds a marketplace. With `overwrite`, the registered one is removed only once the new one is
- * fetched and trusted, so a failure keeps it: removing deletes installed plugin files, which
- * distribution does not own. An untrusted source is asked about before anything is removed. */
+/** With `overwrite`, the registered one is removed only once the new one is fetched and trusted, so a failure keeps it: removing deletes installed plugin files. */
 export class AddMarketplace {
   constructor(private readonly deps: AddMarketplaceDeps) {}
 

@@ -11,7 +11,6 @@ export interface RemoveMarketplacePluginsRequest {
   autoConfirm: boolean;
 }
 
-/** Removes the plugins installed from a project marketplace, once the person agrees. */
 export class RemoveMarketplacePlugins {
   constructor(
     private readonly plugins: Pick<RemovePluginsFromMarketplace, "execute">,

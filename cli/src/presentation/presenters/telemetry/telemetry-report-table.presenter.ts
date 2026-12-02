@@ -31,7 +31,6 @@ const UNATTRIBUTED: Readonly<Record<Reason, string>> = {
   "declared-none": "unattributed: declared no task",
 };
 
-/** One line, whatever a person typed into a task name. */
 function oneLine(text: string): string {
   // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are what is replaced
   return text.replace(/[\u0000-\u001f\u007f\s]+/g, " ").trim();
@@ -45,14 +44,12 @@ export function labelOf(axis: ReportAxis, value: AxisValue): string {
   return oneLine(shown);
 }
 
-/** A sum that left calls out is marked `+?`; one with nothing known at all is `unknown`. */
 function cell(sum: CounterSum, records: number): string {
   if (sum.unknownRecords === 0) return grouped(sum.known);
   return sum.unknownRecords >= records ? "unknown" : `${grouped(sum.known)}+?`;
 }
 
-/** The four counters added: partial when any call left one out, unknown only when no counter
- * of any call was reported. */
+/** Partial when any call left one out, unknown only when no counter of any call was reported. */
 function totalCell(tally: Tally): string {
   if (COUNTERS.every((name) => tally.counters[name].unknownRecords >= tally.records)) {
     return "unknown";

@@ -38,12 +38,10 @@ export interface MachineClaimsDeps {
   userSourceReferences: UserSourceReferences;
 }
 
-/** Wires the machine-wide claims over the file system and the user directory. */
 export function wireMachineClaims(fs: FileReader & FileWriter): MachineClaimsDeps {
   return { userSourceReferences: new UserSourceReferencesAdapter(fs, userConfigDir) };
 }
 
-/** The files of a user-scope plugin safe to delete, read through the one use case that proves it. */
 export function userScopeFilesSafeToDelete(
   reach: ConstructorParameters<typeof ResolveSafeUserScopeFiles>[0],
   plugin: Parameters<ResolveSafeUserScopeFiles["execute"]>[0],
@@ -59,7 +57,6 @@ export const userScopeFileGuard: UserScopeFileGuard = {
     new AssertUserScopeWriteBoundary(reach).execute(tool, write),
 };
 
-/** The use cases that read and release the claims a project holds on the machine manifest. */
 export function machineOwnership(
   repo: (MachineManifestRepository & Lock) | undefined,
   fs: FileReader
@@ -71,7 +68,7 @@ export function machineOwnership(
   };
 }
 
-/** The references a command they do not gate may use: an unreadable file warns and reads as absent. */
+/** An unreadable file warns and reads as absent. */
 export function lenientSourceReferences(
   references: UserSourceReferences | undefined,
   logger: Logger
@@ -79,11 +76,7 @@ export function lenientSourceReferences(
   return references && new LenientUserSourceReferences(references, logger);
 }
 
-/**
- * This project's claim on the shared source, `undefined` when `references.json` cannot be read: a
- * help, not an authority, so it must never block the clean it does not gate, and the claim stays
- * unknown rather than read as held by no other project.
- */
+/** `undefined` when `references.json` cannot be read: unknown, never read as held by no other project. */
 export function readSharedSourceClaimLeniently(
   parts: Parameters<typeof readSharedSourceClaim>[0],
   logger: Logger
@@ -100,7 +93,7 @@ export function readSharedSourceClaimLeniently(
   };
 }
 
-/** The reads of the shared source's references; the other-projects read is absent without the references. */
+/** The other-projects read is absent without the references. */
 export function sharedSourceReads(parts: {
   fs: FileReader;
   platform: string;
@@ -115,8 +108,7 @@ export function sharedSourceReads(parts: {
   };
 }
 
-/** The user scope's repository, its mutations held one at a time across the machine by the lock
- * beside its file. */
+/** Mutations are held one at a time across the machine by the lock beside its file. */
 export function heldByMachineLock<R extends { readonly path: string }>(repository: R): R & Lock {
   const lock = new UserScopeLockAdapter(() => `${repository.path}.lock`);
   return Object.assign(repository, {
@@ -124,14 +116,12 @@ export function heldByMachineLock<R extends { readonly path: string }>(repositor
   });
 }
 
-/** Where one scope's records are kept. Saving none removes what was kept. */
+/** Saving none removes what was kept. */
 interface RecordStore {
   load(): Promise<MachineRecords>;
   save(records: ReadonlyMap<ToolId, Readonly<Record<string, unknown>>>): Promise<void>;
 }
 
-/** One scope's records, kept in `dir` as two files: the host data host registration reads, and
- * the claims machine claims keeps on its refs. */
 export function registrationRecordStore(
   dir: () => string,
   deps: ToolKeyedJsonFileDeps
@@ -148,7 +138,6 @@ export function registrationRecordStore(
   };
 }
 
-/** Every tool's claims, in one file beside the manifest of its scope. */
 export function pluginClaimsFile(
   dir: () => string,
   deps: ToolKeyedJsonFileDeps

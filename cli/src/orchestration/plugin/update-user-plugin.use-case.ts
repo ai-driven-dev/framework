@@ -11,10 +11,6 @@ import { UserPluginUpdatePartialError } from "../orchestration.error.js";
 
 export type UpdateUserPluginRequest = UpdatePluginRequest;
 
-/**
- * Updates the machine-scope plugins and the native refs aidd owns. The host proves and refreshes
- * each native ref through its own context, and the installation command decides when.
- */
 export class UpdateUserPlugin {
   constructor(
     private readonly updatePlugin: Pick<UpdatePlugin, "execute">,
