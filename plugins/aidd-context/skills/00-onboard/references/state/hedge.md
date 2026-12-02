@@ -10,4 +10,12 @@ The plan's `status:` frontmatter refines the build-to-ship pin, so review is nev
 | `blocked`                    | surface the blocker, not a normal pin |
 | the field is missing or unreadable | surface the plan as broken, not a normal pin |
 
-The plan has no reviewed status; review is recorded in the `review.md` beside it (`aidd-dev:05-review`). An `implemented` plan whose `review.md` last round ends on `Verdict: approve` pins Ship (commit, pull request). No `review.md`, or any other verdict, keeps Review.
+The plan has no reviewed status; review is recorded in the `review.md` beside it (`aidd-dev:05-review`). For an `implemented` plan, the `Verdict:` of the last `## Round` decides, unless HEAD has moved past the sha in its `Diff:` line, which keeps Review:
+
+| Verdict             | Pin                                   |
+| ------------------- | ------------------------------------- |
+| `approve`           | Ship (commit, pull request)           |
+| `changes-requested` | Implement alone, to fix the findings  |
+| `blocked`           | surface the blocker, not a normal pin |
+
+No `review.md` keeps Review.

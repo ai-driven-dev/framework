@@ -159,11 +159,16 @@ describe("validate-plan", () => {
     assert.deepEqual(run(files), OK);
   });
 
-  it("accepts every plan status the onboard hedge names", () => {
+  it("accepts every plan status the onboard hedge names, in the plan and implement checks", () => {
     const hedge = fs.readFileSync(path.resolve(__dirname, "../../../plugins/aidd-context/skills/00-onboard/references/state/hedge.md"), "utf8");
-    const statuses = [...hedge.matchAll(/^\| `([a-z-]+)` +\|/gm)].map((m) => m[1]);
+    const table = hedge.split("\n\n")[2];
+    const statuses = [...table.matchAll(/^\| `([a-z-]+)` +\|/gm)].map((m) => m[1]);
+    assert.deepEqual(statuses, ["pending", "in-progress", "implemented", "blocked"]);
     const refusals = statuses.map((status) => run(mutate("plan.md", (s) => s.replace("status: pending", `status: ${status}`))).out.trim()).filter(Boolean);
     assert.equal(refusals.length, 0, `onboard expects a plan status the plan check refuses: ${refusals.join("; ")}`);
+    const contract = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../../plugins/aidd-dev/skills/02-implement/scripts/contract.json"), "utf8"));
+    const accepts = new RegExp(contract.rules["IMPLEMENT-01"].regex);
+    assert.deepEqual(statuses.filter((status) => !accepts.test(status)), [], "onboard expects a plan status the implement check refuses");
   });
 
   it("accepts an omitted optional section and a placeholder inside code", () => {
