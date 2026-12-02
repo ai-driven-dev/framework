@@ -1,13 +1,8 @@
 #!/usr/bin/env node
 "use strict";
-// Usage: node write-hook.cjs --describe [--hosts a,b]
-//        node write-hook.cjs --project <abs dir> (--input <hook.json> | --remove <name>) [--plan] [--force]
-// Writes one hook as each named host's native entry, in the format that host documents: a config
-// entry and its own script for a host that runs commands, a plugin file for a host that runs plugins.
-// HOSTS is the only per-host mapping; --describe prints it, and validation reads the same table.
-// Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error. Prints one JSON object on stdout.
-// Limits: owns a config entry only when its command names the script under that host's hooks/ folder;
-// writes no Windows-only command; reads a config as UTF-8 JSON and refuses JSONC comments.
+// Usage: node write-hook.cjs --describe [--hosts a,b] | --project <abs dir> (--input <hook.json> | --remove <name>) [--plan] [--force]
+
+// Limits: owns a config entry only when its command names the script under that host's hooks/ folder; reads a config as UTF-8 JSON and refuses JSONC comments.
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -120,9 +115,7 @@ const NOT_DOCUMENTED = "not documented";
 const NO_TRUST = "none documented";
 const NAMES = "<name>";
 
-// The one mapping. Every fact carries `source`: a vendor URL, or a capture under
-// scripts/__tests__/fixtures/hook-payloads/, cited only when it was recorded through the route written here.
-// A moment's `matcher` says whether its event takes one; `payload` names the fields a hook reads.
+// Every fact carries `source`: a vendor URL, or a capture cited only when it was recorded through the route written here.
 const moment = (event, matcher, source, payload) => ({ event, matcher, ...(payload ? { payload } : {}), source });
 const effect = (answer, at, source, pin) => ({ answer, at, source, ...pin });
 const NO_EFFECT = null;
@@ -308,8 +301,7 @@ const HOSTS = {
 };
 const TOOLS = Object.keys(HOSTS);
 
-// What writing needs beyond the facts. `locate` turns the script's path from the project root into
-// what the host's command line resolves.
+// `locate` turns the script's path from the project root into what the host's command line resolves.
 const WRITERS = {
   claude: { format: GROUPED, locate: (script) => `"$CLAUDE_PROJECT_DIR"/${script}` },
   codex: { format: GROUPED, locate: (script) => `"$(git rev-parse --show-toplevel)/${script}"` },

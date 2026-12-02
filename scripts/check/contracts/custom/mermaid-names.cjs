@@ -1,5 +1,4 @@
 "use strict";
-// A Mermaid class is never named like a node or a subgraph of its diagram. Anchor: README.md.
 // Such a collision makes the whole diagram fail to parse, and every diagram after it on the page: GitHub shows raw text, with no error in the repository.
 const fs = require("node:fs");
 const path = require("node:path");

@@ -1,9 +1,5 @@
 "use strict";
-// Refuses a write to a spec whose file, as it stands on disk, declares `status: locked`: only the person who
-// approves a spec unlocks it, by hand. It reads the file already there, never the content being written.
-// Runs before a tool; under an adapter that does not report that moment, it does nothing. Node built-ins only.
-// A shell command is let through: what it writes is unknown before it runs, and refusing every command naming a
-// locked spec would refuse reading it too. Every rewrite observed went through a file tool.
+// Refuses a write to a spec whose file on disk declares `status: locked`; a shell command is let through, its writes being unknown before it runs.
 const fs = require("node:fs");
 const path = require("node:path");
 const host = require("./lib/host.cjs");

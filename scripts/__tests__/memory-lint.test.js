@@ -140,8 +140,7 @@ test("an excerpt over 40 characters is cut with an ellipsis", () => {
   assert.equal(lint(`# T\n\nSee \`src/${long}.cfg\`.\n`, { "src/here.cfg": "" })[0].message, `\`src/${"x".repeat(35)}…\` names nothing on disk`);
 });
 
-// Counts and time words as observed in real banks, in any language: telling a count that goes
-// stale from a business constant needs judgment, so the reader rules own them, not the engine.
+// Counts and time words as observed in real banks: telling a count that goes stale from a business constant needs judgment, so the reader rules own them, not the engine.
 const COUNTS_AND_TIME_WORDS = [
   "9 plugins ship, 3 off the curated install path",
   "Config: `release-please-config.json`, eleven packages.",

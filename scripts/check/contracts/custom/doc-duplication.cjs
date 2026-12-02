@@ -1,7 +1,5 @@
 "use strict";
-// No two documents carry the same sentence of twelve words or more. Anchor: README.md.
-// A fact copied into a second page stops being one fact: the copies drift. A sentence, not a paragraph or a file hash: a paragraph moves a word and stops matching.
-// Repetition inside one page is deliberate as often as not, so only cross-file carriers count.
+// A sentence, not a paragraph or a file hash: a paragraph moves a word and stops matching; only cross-file carriers count, repetition inside one page being deliberate as often as not.
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -20,11 +18,7 @@ const INLINE_CODE = /`([^`]*)`/gu;
 const LIST_OR_QUOTE_MARKER = /^\s*(?:[>*+-]\s+|\d+[.)]\s+)/u;
 const SENTENCE_END = /(?<=[.!?])\s+/u;
 
-/**
- * A line break ends a sentence as surely as a period does: this repository's prose is mostly
- * bullets and pointers that carry no terminator, and joining them would hide every duplicate
- * inside a paragraph-sized blob.
- */
+/** A line break ends a sentence as surely as a period does: the prose is mostly bullets and pointers that carry no terminator, and joining them would hide every duplicate inside a blob. */
 function sentenceLines(markdown) {
   const skipped = markdown.length - markdown.replace(FRONTMATTER, "").length;
   const offset = markdown.slice(0, skipped).split("\n").length - 1;
@@ -87,8 +81,7 @@ function markdownUnder(root, directory) {
     .map((entry) => path.relative(root, path.join(entry.parentPath ?? entry.path, entry.name)));
 }
 
-/** One shape only, a named file one directory down: a glob engine would be a dependency for
- * a single pattern. */
+/** One shape only: a glob engine would be a dependency for a single pattern. */
 function matchingGlob(root, glob) {
   const [parent, , name] = glob.split("/");
   const absolute = path.resolve(root, parent);

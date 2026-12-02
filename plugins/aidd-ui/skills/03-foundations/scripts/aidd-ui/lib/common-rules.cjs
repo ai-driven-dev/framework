@@ -1,23 +1,15 @@
-/**
- * What every plugin's hooks share, copied byte for byte into each plugin's `hooks/lib/` and held
- * identical by the `hook-rule-copies` check (`scripts/check/contracts/custom/hook-rule-copies.cjs`). Edit one copy, then copy it over the others.
- *
- * - `isShellWrite`: whether a shell command's text matches a write form.
- * - `formatFindings`: the one output shape every hook prints.
- */
+/** Copied byte for byte into each plugin's `hooks/lib/` and held identical by the `hook-rule-copies` check: edit one copy, then copy it over the others. */
 
 const path = require("node:path");
 
 const DEFAULT_WARNINGS_CAP = 10;
 
-// A quoted word (`"rm"`) is read unquoted; any other quoted string is an argument, never a
-// command or a redirection, and is dropped.
+// A quoted word (`"rm"`) is read unquoted; any other quoted string is an argument, never a command or a redirection.
 const QUOTED = /'[^']*'|"(?:[^"\\]|\\.)*"/gu;
 const QUOTED_WORD = /^.[\w./-]+.$/u;
 const ARITHMETIC = /\$\(\([^()]*\)\)/gu;
 
-// A heredoc body is text fed to a command, never a command or a redirection. A here-string
-// (`<<<`) opens no body, and neither does a `<<` inside quotes or arithmetic (`$((1<<2))`).
+// A heredoc body is text fed to a command; a here-string (`<<<`) opens no body, nor does a `<<` inside quotes or arithmetic.
 const HEREDOC = /(?<!<)<<(?!<)(-?)\s*(['"]?)([\w.-]+)\2/gu;
 
 /** The text with every character but a line break blanked, so masked lines stay aligned. */
@@ -45,21 +37,17 @@ function withoutHeredocBodies(command) {
   return kept.join("\n");
 }
 
-// A file descriptor duplicated onto another (`2>&1`, `>&2`) and a redirection to /dev/null, or
-// to PowerShell's `$null`, write no file. Any other `>` is a redirection to a file: `>f`, `>>f`, `1>f`, `&>f`, `2>f`.
+// A file descriptor duplicated onto another (`2>&1`) and a redirection to /dev/null or PowerShell's `$null` write no file.
 const FD_DUPLICATION = /(?<!\d)\d*>&(?:\d+|-)(?![\w./-])/gu;
 const TO_DEV_NULL = /(?<!\d)(?:\d+|&)?>>?\|?\s*(?:\/dev\/null|\$null)(?![\w./-])/gu;
 const REDIRECTION = />/u;
 
-// A command starts a line, or follows `;`, `&`, `|`, `(`, `)`, a backtick or `-exec`. The text is
-// split there and each piece is read word by word, so no pattern can backtrack across pieces.
+// The text is split where a command starts, each piece read word by word, so no pattern can backtrack across pieces.
 const SEPARATOR = /[;&|()`\n]|\s-exec\s/u;
-// Words that run the command after them, and an assignment before a command (`A=1 rm f`).
 // `then`, `do`, `else` and `elif` open the command of a compound statement.
 const RUNNERS = new Set(["sudo", "exec", "xargs", "env", "time", "nohup", "command", "{", "!", "then", "do", "else", "elif"]);
 const ASSIGNMENT = /^\w+=/u;
-// PowerShell cmdlets that write, with their aliases documented by Microsoft (`rm`, `mv` and `cp`
-// are listed once). Names are compared lowercased: PowerShell ignores case.
+// Names are compared lowercased: PowerShell ignores case.
 const WRITE_COMMANDS = new Set([
   "tee",
   "mv",
@@ -95,8 +83,7 @@ const WRITE_COMMANDS = new Set([
   "clc",
 ]);
 const SED_IN_PLACE = /^(?:-[A-Za-z]*i|--in-place)/u;
-// `-i`, `-i.ext`, or a bundle of single-letter flags holding `i`; `-M` and `-m` load a module
-// whose name follows (`-Mstrict`), so a bundle starting with one is no in-place flag.
+// `-M` and `-m` load a module whose name follows (`-Mstrict`), so a bundle starting with one is no in-place flag.
 const PERL_IN_PLACE = /^-[A-LN-Za-ln-z]*i/u;
 const STASH_WRITES = new Set(["push", "pop", "apply", "drop", "clear"]);
 const RESET_WRITES = new Set(["--hard", "--merge", "--keep"]);
@@ -119,8 +106,7 @@ function commandIndex(words) {
     // `command -v` and `-V` only look the command up.
     if (words[index] === "command" && /^-[vV]$/u.test(words[index + 1] ?? "")) return words.length;
     index += 1;
-    // A runner's flags are skipped. The word after a flag is that flag's argument (`sudo -u x`),
-    // unless it is a command this reader knows (`sudo -E rm`): then it is the command.
+    // The word after a flag is its argument (`sudo -u x`), unless it is a command this reader knows (`sudo -E rm`).
     while (index < words.length && words[index].startsWith("-")) {
       index += 1;
       if (index < words.length && !words[index].startsWith("-") && !KNOWN.has(nameOf(words[index]))) index += 1;
@@ -129,10 +115,6 @@ function commandIndex(words) {
   return index;
 }
 
-/**
- * Whether a git command writes the working tree. Past `-C dir`, `-c key=value` and bare flags,
- * the subcommand decides; those that can touch only the index, a branch or nothing are reads.
- */
 function gitWrites(args) {
   let index = 0;
   while (index < args.length && args[index].startsWith("-")) index += /^-[cC]$/u.test(args[index]) ? 2 : 1;
@@ -224,10 +206,6 @@ function counted(count, noun) {
   return `${count} ${noun}${count === 1 ? "" : "s"}`;
 }
 
-/**
- * The findings of one write or one turn, in the contract's shape: a count line, every error,
- * the reached errors grouped, then the warnings up to the cap. An empty string when clean.
- */
 function formatFindings(plugin, findings, options = {}) {
   const { errors = [], reached = [], warnings = [] } = findings ?? {};
   const { warningsCap = DEFAULT_WARNINGS_CAP } = options;

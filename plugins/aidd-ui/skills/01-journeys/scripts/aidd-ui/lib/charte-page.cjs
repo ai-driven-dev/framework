@@ -1,6 +1,4 @@
-// The sections of the charte page and of the identity page, as `{id, title, html}`: one list that the page
-// draws and the navigation links, so a link can never name a section the page lacks. Pure: values, names
-// and labels come in, markup goes out.
+// Pure: values, names and labels come in, markup goes out; one list that the page draws and the navigation links, so a link never names a section the page lacks.
 const { escaped, documentOf, inlined, STYLESHEET_LINK } = require("./html.cjs");
 const { charteOf, contrastOf } = require("./charte.cjs");
 const { LINE_BREAK } = require("./markdown.cjs");
@@ -178,9 +176,6 @@ function breakpointsOf(rows, labels) {
   return `<ol class="ruler">${stops.map(stop).join("")}</ol>`;
 }
 
-/** The sections of the charte page: `{id, title, html}` in the order of the page, only those with something to show.
- * `entries` are the catalog's, `values` the base values, `citations` name to the names a token reads, `rows` the
- * Breakpoints table, `notes` the rest of system.md as html, `tokens` the stylesheet text. */
 function charteSectionsOf({ entries, values, citations, primitives, rows, notes, tokens, labels, language }) {
   const held = charteOf(entries, primitives, citations);
   const bodies = {
@@ -222,8 +217,7 @@ function glossaryOf(own, labels) {
   return `<ul class="glossary">${row([head[concept], labels.glossary.say, labels.glossary.never], false)}${entries.map((cells) => row(cells, true)).join("")}</ul>`;
 }
 
-/** What each heading of the brand becomes on the page: its class, the group it sits in and where it stands. The
- * personality leads, the references stand side by side, the rest follow in the order written. */
+/** The personality leads, the references stand side by side, the rest follow in the order written. */
 const IDENTITY_LAYOUT = {
   "Personality and tone": { cls: "personality", rank: 0 },
   References: { group: "sides", rank: 1 },
@@ -235,8 +229,6 @@ const IDENTITY_LAYOUT = {
 };
 const UNPLACED_RANK = 5;
 
-/** The sections of the identity page: one per `## ` heading of the lines, named in the language of `labels`, laid
- * out as a brand page: the personality first, the references in two sides, the glossary as rows. */
 function identitySectionsOf(lines, labels) {
   const found = [];
   for (const line of lines) {

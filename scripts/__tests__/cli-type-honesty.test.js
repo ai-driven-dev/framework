@@ -7,11 +7,7 @@ const test = require("node:test");
 
 const GUARD = path.resolve(__dirname, "..", "check-cli-type-honesty.mjs");
 
-/**
- * The guard reads process.cwd(), so every case is a whole miniature package under a temp
- * directory. Both cli/src and cli/tests must exist: a missing one throws ENOENT, which exits
- * non-zero with no breach and would pass an exit-code-only assertion for the wrong reason.
- */
+/** Both cli/src and cli/tests must exist: a missing one throws ENOENT, which exits non-zero with no breach and would pass an exit-code-only assertion for the wrong reason. */
 const ALLOWED_CAST_FILE = "cli/src/contexts/translate/application/build-native-tree.use-case.ts";
 const A_CAST = "const parsed = raw as unknown as SourceMarketplace;";
 
@@ -39,11 +35,7 @@ const git = (dir, ...args) =>
     env: withoutGitEnv(),
   });
 
-/**
- * The tree is a git repository whose one commit is the base, holding `baseBaseline`
- * (`null`: the base has no baseline file); the files planted after it are the change, staged.
- * `moved` is `{ from, to, source }`: `source` is in the base at `from`, and the change `git mv`s it to `to` (cli-relative paths).
- */
+/** `moved` is `{ from, to, source }`: `source` is in the base at `from`, and the change `git mv`s it to `to` (cli-relative paths). */
 function runOn(files, baseline = ALLOWED_CAST_BASELINE, baseBaseline = baseline, moved = null) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aidd-type-honesty-"));
   try {

@@ -12,14 +12,7 @@ const {
 
 const GUARD = path.resolve(__dirname, "..", "check-tests-leave-git-alone.js");
 
-/**
- * The guard that catches a test writing into the repository's own hooks. A suite's own
- * `git init` inheriting an exported `GIT_DIR` lands its stubs in the real `.git/hooks` with
- * every test green, and `.git/hooks` is in no history.
- *
- * Deliberately narrower than "tests must strip GIT_*": some tests query the real repository
- * on purpose. Reading it is fine, changing it is never fine.
- */
+/** Deliberately narrower than "tests must strip GIT_*": some tests query the real repository on purpose; reading it is fine, changing it is never fine. */
 
 function withDir(run) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aidd-git-alone-"));
@@ -116,14 +109,7 @@ test("a file that disappeared is reported as removed, never ignored", () => {
   });
 });
 
-// A mode change alone is what turned the leaked hook inert: git silently ignores a
-// `prepare-commit-msg` it cannot execute, so losing the bit is losing the feature.
-//
-// Compared on two snapshots built by hand, never by `chmod`. Windows records no execute bit
-// — every writable file reports `0o666` whatever it was chmod'ed to — so a filesystem round
-// trip there produces no mode change to notice, and the test would be measuring the platform
-// instead of the comparison. The comparison is pure; only *producing* a mode change needs a
-// filesystem that keeps one.
+// Compared on two snapshots built by hand, never by `chmod`: Windows records no execute bit, so a filesystem round trip there produces no mode change to notice.
 test("a mode change alone is reported", () => {
   const same = { size: 10, hash: "deadbeefdeadbeef" };
 
@@ -179,12 +165,10 @@ test("a command that writes into the watched directory fails the guard, naming t
   });
 });
 
-// The guard reports the command's own failure, never replaces it: a red suite must stay red
-// with its own exit code, or the guard becomes a way to lose test failures.
+// The guard reports the command's own failure, never replaces it, or it becomes a way to lose test failures.
 test("a failing command keeps its own exit code when nothing was touched", () => {
   withDir((dir) => {
-    // Exit 3, not 1: the guard's own failure code is 1, so asserting on 1 would hold
-    // whether the code was passed through or invented.
+    // Exit 3, not 1: the guard's own failure code is 1, so asserting on 1 would hold whether the code was passed through or invented.
     const run = spawnSync(
       process.execPath,
       [GUARD, "--watch", dir, "--", process.execPath, "-e", "process.exit(3)"],

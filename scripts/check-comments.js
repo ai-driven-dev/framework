@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 "use strict";
 // Usage: node scripts/check-comments.js [--write] [--root <dir>]
+
 // A comment is one line, says only what the code cannot, and names no task, issue, document path, date or decision.
-// Two counts per file, each held by a baseline that only shrinks (scripts/comment-baseline/, one file per area so two cleanups never touch the same line):
-//   `<file> N`       lines beyond the first of each comment (a `//` run or a block)
-//   `<file>:refs N`  comments citing an issue or PR number, a ticket id, a date, a document path or a decision
-// More than the baseline is growth and is refused; fewer is stale and is refused too: `--write` lowers it, and refuses to raise it.
+
+// Counts per file against a baseline that only shrinks, one file per area in scripts/comment-baseline/: `<file> N` lines beyond the first of a comment, `<file>:refs N` comments citing an issue, ticket, date, document path or decision; above it is growth, below it is stale, `--write` lowers it and never raises.
 
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");

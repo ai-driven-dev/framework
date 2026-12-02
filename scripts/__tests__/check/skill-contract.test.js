@@ -7,10 +7,6 @@ const { describe, it, beforeEach, afterEach } = require("node:test");
 
 const ENGINE = path.resolve(__dirname, "../../../plugins/aidd-context/skills/04-skill-generate/scripts/validate-skill.cjs");
 
-/**
- * The generator's lexical gate: a clean skill passes, each rule has the one mutation that makes
- * it fail, and the skills the generator produced in this tree pass with no finding at all.
- */
 
 const CLEAN = {
   "SKILL.md": [

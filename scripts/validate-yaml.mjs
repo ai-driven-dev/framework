@@ -9,8 +9,7 @@ const errors = [];
 
 for (const file of files) {
   try {
-    // `loadAll`, not `load`: pnpm 12 writes a multi-document lockfile, and `load` rejects
-    // one as "expected a single document". Document count is not a syntax error.
+    // `loadAll`, not `load`: pnpm 12 writes a multi-document lockfile, and `load` rejects one as "expected a single document".
     loadAll(await readFile(file, "utf8"), null, { filename: file });
   } catch (error) {
     errors.push(`${file}: ${error.message}`);

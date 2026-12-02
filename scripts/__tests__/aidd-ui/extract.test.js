@@ -5,8 +5,7 @@ const { describe, it, beforeEach, afterEach } = require("node:test");
 const { UI, LIB, makeTmp, removeTmp, engine, validate, put, record, editTokens } = require("../fixtures/aidd-ui/project.js");
 const { WEB_CSS, MOBILE_TS } = require("../fixtures/aidd-ui/token-sources.js");
 
-// The extract command is driven as a subprocess, as the skill calls it. Its output is judged by the
-// engine itself: `tokens` then `validate` must find no token rule broken in what it wrote.
+// `tokens` then `validate` must find no token rule broken in what extract wrote.
 const { pathsOf } = require(path.join(LIB, "extract.cjs"));
 const { fromCss, fromNumber } = require(path.join(LIB, "values.cjs"));
 const { objectsOf } = require(path.join(LIB, "script.cjs"));
@@ -259,8 +258,7 @@ describe("aidd-ui extract", () => {
     });
   });
 
-  // A token change stops at aidd_docs/ui/ while the code reads its own token files: C10 names each of
-  // their values that is no longer the design system's, so neither side drifts unseen.
+  // C10 names each code token value that is no longer the design system's, so neither side drifts unseen.
   describe("C10 the code's token files against the design system", () => {
     beforeEach(() => setup({ platforms: ["web", "mobile"], roots: ["web=src/web", "mobile=src/mobile"], tokens: ["src/web/tokens.css", "src/mobile/tokens.ts"], files: { "src/web/tokens.css": WEB_CSS, "src/mobile/tokens.ts": MOBILE_TS } }));
     const drift = () => validate(tmp).out.filter((line) => / C10 /.test(line));

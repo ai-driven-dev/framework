@@ -164,18 +164,13 @@ function fixture(home, plugins = ["aidd-dev"]) {
   return source;
 }
 
-/** On POSIX, nothing but the stubs and the platform's own utilities, so a real `opencode` or
- * `claude` installed on the machine running these tests can never answer in their place.
- * Windows has neither directory, and the utilities `dev-sync.sh` calls live wherever Git for
- * Windows put them, so there the inherited `PATH` is kept with the stubs merely first. */
+/** On POSIX, nothing but the stubs and the platform's own utilities, so a real `opencode` or `claude` on the machine can never answer in their place; on Windows the inherited `PATH` is kept with the stubs first. */
 const BASE_PATH =
   process.platform === "win32" ? (process.env.PATH ?? "") : ["/usr/bin", "/bin"].join(delimiter);
 
 function runSync(fakeBin, home, args = ["all"], overrides = {}, cwd = home) {
   executable(join(fakeBin, "node"), `exec '${process.execPath}' "$@"`);
-  // `bash`, resolved on PATH, never the literal `/bin/bash`: that path does not exist on
-  // Windows, where bash is the one Git for Windows ships. `spawnSync` resolves a bare name
-  // through the platform's own rules on both.
+  // `bash`, resolved on PATH, never the literal `/bin/bash`: that path does not exist on Windows.
   return spawnSync("bash", [join(repo, "scripts/dev-sync.sh"), ...args], {
     cwd,
     env: {

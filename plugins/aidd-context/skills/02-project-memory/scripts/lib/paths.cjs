@@ -1,7 +1,3 @@
-/**
- * The paths a memory file names: `deadPaths`, a backticked path that names nothing on disk, and
- * `namesIn`, a folder's entry names, or none.
- */
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -10,19 +6,14 @@ const { proseLines } = require("./markdown.cjs");
 const BACKTICKED = /`([^`\n]+)`/gu;
 const IGNORED_ENTRY = ".git";
 
-// A line, a line and column, a line range, an anchor or a query after a path points inside the
-// file (`a.md:42`, `a.md:L42`, `a.md:4-9`, `a.md#part`, `a.md?plain=1`); the file is what must exist.
+// A line, range, anchor or query after a path points inside the file (`a.md:42`, `a.md#part`); the file is what must exist.
 const LOCATION_SUFFIX = /(?::L?\d+(?:[-:]L?\d+)?|#.*|\?.*)$/u;
 
 function isUnder(realRoot, real) {
   return real === realRoot || real.startsWith(realRoot + path.sep);
 }
 
-/**
- * Whether a path stays under the root. Its segments are walked from the root down without
- * following a link, and the walk stops at the first link that resolves outside, before anything
- * is read through it. A missing segment ends the walk: nothing past it can lead out.
- */
+/** Segments are walked from the root without following a link, stopping at the first one that resolves outside, before anything is read through it. */
 function staysUnder(root, realRoot, segments) {
   let current = root;
   for (const segment of segments) {
@@ -76,8 +67,7 @@ function textOrEmpty(file) {
   }
 }
 
-/** Whether a file exists under `base` along `segments`, each segment by its exact name: a
- * case-insensitive disk answers as a case-sensitive one. */
+/** Each segment is matched by its exact name, so a case-insensitive disk answers as a case-sensitive one. */
 function existsExact(base, segments) {
   let dir = base;
   for (const segment of segments) {
@@ -92,11 +82,7 @@ function existsUnder(base, segments) {
   return staysUnder(base, fs.realpathSync(base), segments) && existsExact(base, segments);
 }
 
-/**
- * One `.gitignore` line as a rule on a path segment, or null for a form this reader leaves out:
- * `dir/`, `dir`, `*.ext` and `/dir` are read. Any other form (a negation, a slash inside the
- * pattern, `**`, `?`, `[...]`) names no real segment, so a path it would ignore is still checked.
- */
+/** Null for a form this reader leaves out (negation, inner slash, `**`, `?`, `[...]`): a path it would ignore is still checked. */
 function ignoreRule(line) {
   const pattern = line.trim();
   if (pattern === "" || pattern.startsWith("#")) return null;
@@ -143,16 +129,7 @@ function absentByDesign(base, top, segments) {
   return inEmptySubmodule(base, segments) || ignoredFrom(top, path.resolve(base, ...segments));
 }
 
-/**
- * Each backticked file path whose top-level folder exists under `root` but whose file does not.
- * Anchored on a real top-level entry rather than on "looks like a path", as
- * `scripts/check/contracts/custom/referenced-paths.cjs` is: anything wider reports MIME types and shell fragments.
- * Each segment is compared by its exact name. A file also exists when it does under the nearest
- * ancestor holding `.git`, or beside the citing file when its `folder` is given. A path never
- * leaves the root it is read from: a `..` segment is not checked, and neither is a link out. A
- * path is not reported when it sits under a folder a `.gitignore` ignores (plain forms only, see
- * `ignoreRule`) or in an empty submodule.
- */
+/** Anchored on a real top-level entry, not on "looks like a path": anything wider reports MIME types and shell fragments. */
 function deadPaths(text, root, folder = root) {
   const heads = new Set(namesIn(root).filter((entry) => entry !== IGNORED_ENTRY).map((entry) => entry.toLowerCase()));
   const realRoot = fs.realpathSync(root);

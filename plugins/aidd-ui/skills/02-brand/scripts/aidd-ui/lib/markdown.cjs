@@ -42,8 +42,7 @@ const lineOf = (text, offset) => text.slice(0, offset).split(LINE_BREAK).length;
 /** `word` as a pattern source matching it literally. */
 const escapeRegex = (word) => word.replace(REGEX_SPECIALS, "\\$&");
 
-/** Front matter between the first two `---` lines, with one problem (`line`, `message`, `fix`, and the `excerpt` it quotes) per line that is neither
- * `key: value` nor `key: [a, b]`. Lines are numbered as in the file. */
+/** One problem per line that is neither `key: value` nor `key: [a, b]`. */
 function parseFrontMatter(lines) {
   const close = frontMatterEnd(lines);
   if (!isFence(lines[0]) || close < 0) return { found: false, values: {}, end: 0, problems: [{ line: 1, message: NO_FRONT_MATTER, fix: FRONT_MATTER_FIX }] };

@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 "use strict";
 
-// The skill's deterministic steps, run from the project root: what changed, the files from templates, the wiring.
-// It writes no memory fact, and nothing between the markers.
+// Writes no memory fact, and nothing between the markers.
 
 const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");

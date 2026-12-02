@@ -33,15 +33,11 @@ const PATTERNS = {
   },
 };
 
-// A colour code writes as numbers, whatever its platform: a colour type (`Color`, `UIColor`) or
-// Swift's colour literal called with a number first, past a colour space (`.sRGB,`) and a label
-// (`red:`, `red =`), or a colour property set to a hex number. A type, not a variable: `color.slice(0`
-// is a string's method. A palette constant (`Colors.blue`) is a name, like a token.
+// A type, not a variable: `color.slice(0` is a string's method; a palette constant (`Colors.blue`) is a name, like a token.
 const NUMERIC_COLOUR = /(?:\b(?:[A-Z]\w*)?Colou?r\b(?:\.\w+)?|#colorLiteral)\s*\(\s*(?:\.\w+\s*,\s*)?(?:\w+\s*[:=]\s*)?(?:0[xX][0-9a-fA-F]+|\d+(?:\.\d+)?|\.\d+)|\b\w*[cC]olou?r\w*\s*[:=]\s*0[xX](?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6})\b/g;
 const SPACES = /\s+/g;
 
-/** Each colour `code` writes as numbers, as `findLiterals` gives a literal. The literal is the
- * call's head without its spaces, so a call spread over lines counts as its one-line form. */
+/** The literal is the call's head without its spaces, so a call spread over lines counts as its one-line form. */
 function findNumericColours(code) {
   return [...code.matchAll(NUMERIC_COLOUR)].map((match) => {
     const literal = match[0].replace(SPACES, "");
@@ -62,12 +58,8 @@ function split(source, regex, other, own = (kept) => kept) {
   return kept + other(source.slice(at));
 }
 
-/** `source` with its style blocks and style attribute values kept and the rest passed through
- * `other`, blanked by default, so the patterns read styles and not copy. */
 const styled = (source, other = blank) => split(source, STYLE, other);
 
-/** A render as the colour pattern reads it: its styles, plus the values of its colour attributes
- * that are no token. */
 const painted = (source) => styled(source, (rest) => split(rest, PAINT, blank, (value) => (TOKEN_VALUE.test(value) ? blank(value) : value)));
 
 /** Each match of `pattern` in `text`, as `{severity, message, fix, excerpt, literal}`, lines numbered from 1. */

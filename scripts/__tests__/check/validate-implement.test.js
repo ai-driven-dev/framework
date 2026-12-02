@@ -7,17 +7,13 @@ const { describe, it, before, after } = require("node:test");
 
 const SCRIPT = path.resolve(__dirname, "../../../plugins/aidd-dev/skills/02-implement/scripts/validate-implement.cjs");
 
-/**
- * A plan folder is described by the plan's status and, per phase, its status and `Depends on`.
- * Each rule has the one mutation that makes it fail, so a rule nothing fails for cannot stay.
- */
+/** Each rule has the one mutation that makes it fail, so a rule nothing fails for cannot stay. */
 
 let root;
 
 const FINDING = / IMPLEMENT-\d+ /;
 
-/** A git hook runs with GIT_DIR and GIT_INDEX_FILE set: a command that inherits them acts on the
- * repository being committed, not on the scratch one a test made for itself. */
+/** A git hook runs with GIT_DIR and GIT_INDEX_FILE set: a command that inherits them acts on the repository being committed, not on the scratch one a test made for itself. */
 const cleanEnv = () => Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
 
 const planMd = (status, phases) =>

@@ -45,8 +45,7 @@ function isUnder(file, prefix) {
   return file === folder || file.startsWith(`${folder}${PATH_SEPARATOR}`);
 }
 
-/** Every file under `dir`, sorted, minus the folders `skip` names; [] when it is no directory.
- * A folder that cannot be listed goes to `unlisted`, never a crash. */
+/** A folder that cannot be listed goes to `unlisted`, never a crash. */
 function walk(dir, skip = () => false, unlisted = () => {}) {
   let entries;
   try {
@@ -67,8 +66,7 @@ function walk(dir, skip = () => false, unlisted = () => {}) {
 /** A text without a byte order mark and with `\n` line ends, as Windows editors may write otherwise. */
 const clean = (content) => content.replace(BYTE_ORDER_MARK, "").replace(WINDOWS_LINE_ENDING, LINE_BREAK);
 
-/** A file's text, read once per run, cleaned; null when it cannot be read, which `unreadable`
- * reports. */
+/** Read once per run; null when it cannot be read, which `unreadable` reports. */
 function text(project, file) {
   if (!project.texts.has(file)) {
     let content = null;
@@ -82,8 +80,6 @@ function text(project, file) {
   return project.texts.get(file);
 }
 
-/** A check that runs each rule of `rules`, an object keyed by rule id, through `run`: every
- * problem carries its rule, and is an error unless the rule says it is a warning. */
 const checkOf = (rules, run = (find, project) => find(project)) => (project) =>
   Object.entries(rules).flatMap(([rule, find]) => run(find, project).map((problem) => ({ rule, severity: ERROR, ...problem })));
 
@@ -91,7 +87,6 @@ const checkOf = (rules, run = (find, project) => find(project)) => (project) =>
 const unreadable = (project) =>
   [...project.texts].filter(([, content]) => content === null).map(([file]) => ({ rule: "U1", severity: ERROR, file, message: UNREADABLE, fix: "make it readable, or remove it" }));
 
-/** A record with its file, folder under `aidd_docs/ui/`, name, front matter and sections; none when unreadable. */
 function readRecord(project, file) {
   const content = text(project, file);
   if (content === null) return [];

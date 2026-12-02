@@ -1,6 +1,5 @@
 "use strict";
-// Each gap quotes the source verbatim: an open gap where it comes from, a contradiction both sides, a closed gap the passage
-// that now answers it. The source is a file next to the report.
+// Each gap quotes its source verbatim: an open gap where it comes from, a contradiction both sides, a closed gap the passage that now answers it.
 const fs = require("node:fs");
 const path = require("node:path");
 const { report, flat } = require("./report-model.cjs");

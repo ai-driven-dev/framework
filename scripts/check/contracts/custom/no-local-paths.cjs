@@ -1,20 +1,10 @@
 "use strict";
-// No tracked text file holds a path from somebody's machine: a home directory, a Claude scratchpad, a macOS temp folder. Anchor: marketplace.json.
-// Such a path names its owner and their layout, and once pushed it stays in history for good.
 // Patterns, not the current account: a check keyed to one username passes for everyone else. Line by line: multi-line structures are not parsed.
 const cp = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 
-/**
- * Account names that are placeholders in tests and examples, never a person. Each one is
- * matched on the tree, in a test or a task document:
- * - generic stand-ins: user, u, a, me, dev, someone, alice, tester, test, p;
- * - `aidd`, the product's own name used as a fake account;
- * - `jane` and `first`, the first word of `Jane Doe` and `First Last`, homes with a space;
- * - the GitHub Actions accounts `runner` and Windows' `runneradmin`, the former also in its 8.3
- *   short form (`RUNNER~1`).
- */
+/** Placeholder account names in tests and examples, never a person: generic stand-ins, `aidd`, `jane` and `first` (homes with a space), and the CI accounts `runner` and `runneradmin`, the former also as `RUNNER~1`. */
 const PLACEHOLDER_NAMES = new Set([
   "user",
   "u",
@@ -52,8 +42,7 @@ const PATTERNS = [
     re: new RegExp(String.raw`${ROOTED}[A-Za-z]:\\+Users\\+${NAME}${NAME_END}`, "giu"),
     named: true,
   },
-  // A home folded into one directory name, as Claude Code names its projects (`C--Users-…` on
-  // Windows). No dash in the name: the dash is where the next folder starts.
+  // A home folded into one directory name, as Claude Code names its projects (`C--Users-…` on Windows): no dash in the name, the dash is where the next folder starts.
   {
     label: "-Users-<name>-",
     re: /(?<![\w.-])(?:[A-Za-z]-)?-(?:Users|home)-([A-Za-z0-9][A-Za-z0-9.]*)-/gu,

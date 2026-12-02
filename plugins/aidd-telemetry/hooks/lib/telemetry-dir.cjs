@@ -5,11 +5,7 @@ function set(value) {
   return typeof value === "string" && value !== "" ? value : null;
 }
 
-/** Where the person's telemetry lives. Same rule as the CLI, pinned by the shared fixture:
- * an empty variable is unset, and `platform` picks the separator so a Windows answer can be
- * checked anywhere. The home is the operating system's, as the CLI's `userConfigDir()` takes
- * it: `HOME` is not read, because on Windows `os.homedir()` ignores it and the two sides would
- * look in different directories. */
+/** The home is the OS's, as the CLI's `userConfigDir()` takes it: `HOME` is not read, because on Windows `os.homedir()` ignores it. */
 function telemetryDir({ env = process.env, platform = process.platform, home } = {}) {
   const flavour = platform === "win32" ? path.win32 : path.posix;
   const explicit = set(env.AIDD_TELEMETRY_DIR);

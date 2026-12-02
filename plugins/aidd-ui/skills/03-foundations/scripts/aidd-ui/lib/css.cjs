@@ -1,11 +1,4 @@
-// A token tree as CSS text, and a stylesheet read back as rules and custom properties by line: one
-// custom property per token, all on the root element, so every `var()` computes against the final
-// values there. A render sets `data-theme` and `data-platform` on `<html>` alone. After the base
-// `:root` come the theme, the platform and the pair of both, each as `:root` plus its attributes, so
-// the specificity grows with the combination, then each breakpoint repeating them in an `@media`
-// block. A block holds the value the Resolver gives its combination, by `resolutionOrder`, for
-// each token the cascade would not already give it. The same tokens always give the same bytes. A
-// value DTCG has no CSS for is a composite type; it reaches the stylesheet only as raw CSS.
+// One custom property per token, all on the root element, so every `var()` computes against the final values there; a value DTCG has no CSS for is a composite type and reaches the stylesheet only as raw CSS.
 const { LINE_BREAK, blank, lineOf } = require("./markdown.cjs");
 const { MODIFIERS } = require("./resolver.cjs");
 
@@ -51,9 +44,6 @@ function closeOf(text, from) {
   return text.length;
 }
 
-/** The rules of a stylesheet as `{media, selector, body, line, bodyLine}`, `media` being the query of
- * the `@media` block holding a rule, else null; and the other at-rules, nested ones included, as
- * `{prelude, body, line, bodyLine}`. A statement such as `@import` is neither. */
 function rulesOf(css) {
   const text = blankComments(css);
   const rules = [];
@@ -83,8 +73,7 @@ function rulesOf(css) {
   return { rules, others };
 }
 
-/** The custom properties a rule's body declares, `{name, value, line}`: the value as written,
- * trimmed, the last declaration needing no `;`. A `;` inside quotes or parentheses ends nothing. */
+/** A `;` inside quotes or parentheses ends nothing. */
 function declarationsIn(body, bodyLine) {
   const found = [];
   let begin = 0;
@@ -110,8 +99,6 @@ function declarationsIn(body, bodyLine) {
   return found;
 }
 
-/** A generated stylesheet's custom properties by selector: the base, `:root`, under BASE_KEY; a
- * breakpoint of the base under its query, and under its query then the selector it repeats. */
 function declarationsOf(css) {
   const found = new Map();
   for (const { media, selector, body, bodyLine } of rulesOf(css).rules) {
@@ -134,9 +121,7 @@ function splitKey(key) {
   return key.startsWith(MEDIA_PREFIX) ? [key, BASE_KEY] : [undefined, key];
 }
 
-/** The keys of `declarationsOf` whose custom properties are in force on the root carrying the
- * attributes of `key`, the weakest first: by specificity, the base, the theme and the platform, the
- * pair; at one specificity, a breakpoint's rule after the others. */
+/** Weakest first: by specificity, the base, the theme and the platform, the pair; at one specificity, a breakpoint's rule after the others. */
 function layersOf(key) {
   const [media, selector] = splitKey(key);
   const singles = [...new Map([...selector.matchAll(ATTRIBUTE)].map(([found, kind]) => [found, kind]))].sort(([, a], [, b]) => compareKinds(a, b)).map(([found]) => `:root${found}`);
@@ -147,8 +132,6 @@ function layersOf(key) {
 /** The custom properties in force on the root `key` of a stylesheet read by `declarationsOf` stands for. */
 const layered = (sheet, key) => new Map(layersOf(key).flatMap((each) => [...(sheet.get(each) ?? [])]));
 
-/** The roots a stylesheet read by `declarationsOf` can be asked about, as keys: each selector all
- * `sheets` hold, alone and at each query any of them holds. */
 function contextsOf(sheets) {
   const split = sheets.map((sheet) => [...sheet.keys()].map(splitKey));
   const selectorsOf = (parts) => new Set([BASE_KEY, ...parts.filter(([media]) => media === undefined).map(([, selector]) => selector)]);
@@ -229,8 +212,6 @@ function citedBy(entry) {
   return entry.alias === undefined ? [] : [customProperty(entry.alias)];
 }
 
-/** The tokens of `base`, in its order, that depend on one of `redefined`, transitively, and are not
- * among them. */
 function dependents(base, redefined) {
   const own = new Set(redefined.map((entry) => customProperty(entry.name)));
   const reached = new Set(own);
@@ -257,11 +238,7 @@ const block = (selector, declarations) => [`${selector} {`, ...declarations.map(
 const keyed = (tokens) => new Map(tokens.map((entry) => [entry.name, entry]));
 const attribute = (kind, value) => `[data-${kind}="${value}"]`;
 
-/** The stylesheet of `base`, then of each `{theme, tokens}` of `themes`, each `{platform, tokens}`
- * of `platforms` and each `{media, tokens}` of `breakpoints`, with the problems naming each token
- * that has no CSS. Each token is `{name, type, value | alias | raw, file}`. A context holds a token
- * name once; for a combination of contexts, `order` names the modifiers from the weakest to the
- * one that wins. `css` is null when a problem remains. */
+/** A context holds a token name once; for a combination of contexts, `order` names the modifiers from the weakest to the one that wins. `css` is null when a problem remains. */
 function render({ base, themes, platforms = [], breakpoints = [], order = MODIFIERS }) {
   const problems = [];
   for (const entry of [base, ...themes, ...platforms, ...breakpoints].flatMap((each) => each.tokens ?? each)) {

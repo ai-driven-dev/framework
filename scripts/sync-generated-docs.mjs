@@ -1,10 +1,5 @@
 #!/usr/bin/env node
-// Renders the tables that read the CLI's stored tool-support record, so they stay outside
-// scripts/check/run.cjs (the framework runs without the CLI): docs/COMPATIBILITY.md and the
-// tool list in README.md. Each block sits between its own markers. Everything else generated
-// (catalogs, README grid and counts, docs/CATALOG.md) is `node scripts/check/run.cjs --fix`.
-// `--check` reports instead of writing; `--root <dir>` points the script at another tree,
-// which is how its test runs it.
+// Reads the CLI's stored tool-support record, so it stays outside scripts/check/run.cjs: the framework runs without the CLI. `--root <dir>` points it at another tree, which is how its test runs it.
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -40,8 +35,7 @@ function table(header, rows) {
   return [line(header), line(header.map(() => "---")), ...rows.map(line)].join("\n");
 }
 
-/** A tool that loads the plugin tree `aidd` writes into a project directory has a native plugin
- * install, and no marketplace to register: `withPath` names the directory, `mark` says the rest. */
+/** A tool that loads the plugin tree `aidd` writes into a project directory has a native plugin install and no marketplace to register. */
 function marketplaceCell(tool, { mark, withPath }) {
   if (tool.pluginTree === null) return mark(tool.builds.marketplace);
   return withPath ? `Plugin directory \`${tool.pluginTree}\`` : "Plugin directory";
@@ -77,11 +71,7 @@ function supportTables() {
   );
 }
 
-/**
- * GitHub sizes every table to its content and ignores a width on the table itself. A width on
- * the header cells is honored: cells that ask for more than the page offers fill it, and squeeze
- * back on a narrow screen. The numbers are proportions, not pixels.
- */
+/** GitHub sizes every table to its content and ignores a width on the table itself, but honors one on the header cells; the numbers are proportions, not pixels. */
 function wideTable(header, rows, widths) {
   const cell = (tag, width) => (text, index) =>
     `<${tag}${width ? ` width="${width[index]}"` : ""}${index > 0 ? ' align="center"' : ""}>${text}</${tag}>`;

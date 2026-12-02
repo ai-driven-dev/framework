@@ -1,6 +1,5 @@
 "use strict";
-// A memory template, put in a bank under another name, raises what its kind allows: the README template none, a memory template only its questions (M3 on a `{{` line).
-// Anchor: each file of the skill's assets/templates.
+// A memory template put in a bank under another name raises what its kind allows: the README template none, a memory template only its questions (M3 on a `{{` line).
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");

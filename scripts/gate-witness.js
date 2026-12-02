@@ -1,18 +1,5 @@
 #!/usr/bin/env node
-/**
- * Runs a gate unless this exact tree already passed it. The witness is keyed on everything a
- * gate reads from the checkout: the index, so `git add` and `git rm` count; unstaged edits to
- * tracked files; and untracked files git does not ignore. It is taken before the run and saved
- * only when the run is green and the tree is still the one it was taken on, so an edit made
- * while the gate ran is never signed off. The command's own exit code passes through.
- *
- * What follows `--` is one shell command line, run by the platform's shell everywhere: on
- * Windows only a shell can start `pnpm`, and a shell given separate arguments would re-split
- * them unquoted, so the caller quotes once and every platform reads the same line.
- *
- * Usage:
- *   node scripts/gate-witness.js <name> -- <command...>
- */
+/** The witness is taken before the run and saved only when the run is green and the tree is still the one it was taken on. What follows `--` is one shell command line run by the platform's shell: on Windows only a shell can start `pnpm`, so the caller quotes once. */
 const { execFileSync, spawnSync } = require("node:child_process");
 const { createHash } = require("node:crypto");
 const fs = require("node:fs");

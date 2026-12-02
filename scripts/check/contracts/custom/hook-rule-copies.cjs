@@ -1,6 +1,5 @@
 "use strict";
-// The shared hook library of each plugin stays one library, and a copy no hook of its plugin requires is named. Anchor: marketplace.json.
-// Each plugin ships its own copy under its hooks folder, because a plugin never reaches outside itself. The host adapter is not checked here: sync.cjs writes it.
+// Each plugin ships its own copy under its hooks folder, because a plugin never reaches outside itself; sync.cjs writes the host adapter, so it is not checked here.
 const fs = require("node:fs");
 const path = require("node:path");
 

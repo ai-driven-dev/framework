@@ -133,8 +133,7 @@ function stateProblems(project) {
   });
 }
 
-/** The platforms of a component or screen, each one system.md declares; `code` and `platforms`
- * belong to components and screens alone, assets being files. */
+/** `code` and `platforms` belong to components and screens alone, assets being files. */
 function implementationProblems(project) {
   const declared = list(systemOf(project) && fm(systemOf(project)).platforms);
   return placed(project).flatMap((record) => {
@@ -252,8 +251,7 @@ function usageProblems(project) {
     .map((record) => problem(record, `lacks "## ${USAGE_SECTION}", saying when to use it and when not`, `add a "## ${USAGE_SECTION}" section saying when to use it and when not`));
 }
 
-/** A wireframe comes before the components it expects: one the design system lacks, or has
- * deprecated, informs. */
+/** A wireframe comes before the components it expects: one the design system lacks, or has deprecated, informs. */
 function expectedProblems(project) {
   const index = byId(project);
   return placed(project)
@@ -273,8 +271,7 @@ function expectedProblems(project) {
     );
 }
 
-/** A screen dresses one wireframe: without it the screen answers no agreed layout, which warns;
- * naming a record that is no wireframe errs. */
+/** A screen without a wireframe answers no agreed layout, which warns; naming a record that is no wireframe errs. */
 function wireframeProblems(project) {
   const index = byId(project);
   return placed(project)
@@ -289,8 +286,7 @@ function wireframeProblems(project) {
     });
 }
 
-/** The one problem a system.md written for another format earns, since every rule would misread
- * it; null when the format is this one or not stated, which R3 names. */
+/** Null when the format is this one or not stated, which R3 names. */
 function formatProblem(project) {
   const system = systemOf(project);
   const format = system && fm(system).format;

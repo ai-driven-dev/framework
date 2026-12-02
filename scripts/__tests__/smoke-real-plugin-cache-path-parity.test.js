@@ -5,12 +5,7 @@ const { describe, it } = require("node:test");
 
 const ROOT = path.resolve(__dirname, "../..");
 
-/**
- * `smoke-real.sh` cannot call into the built CLI to read `NativeActivation.pluginCacheDir`
- * back out, so it names the cache paths as bash literals — a second home of the same fact
- * each profile declares. Unpinned, the profile's path could drift and every "the cache is
- * gone" assertion in the script would watch the wrong directory in silence.
- */
+/** `smoke-real.sh` cannot read `NativeActivation.pluginCacheDir` from the built CLI, so it names the cache paths as bash literals: unpinned, they could drift and every `cache is gone` assertion would watch the wrong directory. */
 
 function pluginCacheDirSegments(profileFile) {
   const text = fs.readFileSync(path.join(ROOT, "cli/src/composition/tool-profiles", profileFile), "utf8");

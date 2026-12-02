@@ -1,8 +1,4 @@
-/**
- * aidd-context's reader of markdown structure: `markdownLines` and `proseLines` are the one reader
- * of fences, comments, front matter and code. The hook and the project-memory skill ship apart, so
- * each holds this file, byte for byte the same.
- */
+/** The hook and the project-memory skill ship apart, so each holds this file byte for byte the same. */
 
 const QUOTE_PREFIX = /^(?:\s{0,3}>)+\s?/u;
 const FENCE_OPENER = /^(`{3,}|~{3,})(.*)$/u;
@@ -39,14 +35,7 @@ function frontMatterEnd(lines) {
   return lines.findIndex((line, index) => index > 0 && FRONT_MATTER_FENCE.test(line));
 }
 
-/**
- * The one reader of markdown structure: every line with the place it stands in, so each rule and
- * the sync read fences, comments and code the same way. `kind` is `front` (front matter), `fence`
- * (a code or diagram fence, backtick or tilde, nested, quoted or indented, delimiters included),
- * `comment` (a line holding only HTML comment), `code` (a four-space indented block outside a
- * list) or `text`. `text` is the trimmed line without its comments, `source` the line as written,
- * and `hardBreak` tells a line ending in two spaces or a backslash.
- */
+/** Every line with its place: `kind` is `front`, `fence`, `comment`, `code` or `text`; `text` drops comments, `source` is as written, `hardBreak` marks a trailing double space or backslash. */
 function markdownLines(content) {
   const lines = content.split("\n").map((line) => line.replace(/\r$/u, ""));
   const frontEnd = frontMatterEnd(lines);

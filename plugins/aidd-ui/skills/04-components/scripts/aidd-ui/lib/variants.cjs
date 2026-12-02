@@ -1,5 +1,4 @@
-// The page of a set of variants in the showcase: one column per variant, its axes, its records as text
-// and its renders in two fixed frames. Pure: it is handed the set the drafts read.
+// Pure: it is handed the set the drafts read.
 const { escaped, documentOf, inlined } = require("./html.cjs");
 const { LINE_BREAK } = require("./markdown.cjs");
 
@@ -29,8 +28,6 @@ const titleOf = (name) => {
 
 const HEADING = /^# +(.+?)\s*$/m;
 
-/** What a person is shown for a file of a variant, never its path: the first heading of its record, of the record
- * beside it for a render, else the name of the file as words. */
 function fileTitleOf(variant, file) {
   const stem = file.path.replace(/\.[^./]+$/, "");
   const record = file.path.endsWith(".md") ? file : variant.files.find((each) => each.path === `${stem}.md`);
@@ -57,8 +54,7 @@ function sectionsOf(text) {
   return sections.map(({ heading, lines }) => ({ heading, text: lines.join(LINE_BREAK).trim() })).filter((section) => section.text);
 }
 
-/** For each markdown path every variant holds, what each variant shows of it: the sections that differ
- * between them, since one that reads the same in all leaves nothing to compare. */
+/** The sections that differ between variants, since one that reads the same in all leaves nothing to compare. */
 function sharedOf(variants) {
   const shared = new Map();
   if (variants.length < 2) return shared;
@@ -83,9 +79,7 @@ const FAMILY = /\b(sans-serif|serif|monospace)\b/i;
 const PIXELS = /(\d+(?:\.\d+)?)\s*px\b/gi;
 const FAMILIES = { "sans-serif": "system-ui, sans-serif", serif: "Georgia, serif", monospace: "ui-monospace, monospace" };
 
-/** What a variant says of its look in a form to read: the hex colours of its palette axis (background, text, then
- * accent), the generic font family any other axis names, and the sizes a cell gives in `px` (text, headings, then
- * buttons) found by its values, never by its axis name. Null when it gives fewer than two colours. */
+/** Found by its values, never by its axis name; null when it gives fewer than two colours. */
 function lookOf(variant) {
   const colours = variant.axes.filter(([axis]) => PALETTE_AXIS.test(axis)).flatMap(([, value]) => String(value ?? "").match(COLOUR) ?? []);
   if (colours.length < 2) return null;
@@ -98,8 +92,7 @@ const TAG = /<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1\s*>|<(\/?)([a-zA-Z][
 const VOID_TAGS = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
 const STATE_VALUE = /\bdata-state="([^"]*)"/;
 
-/** The states a render names for the screen itself, each once, in the order first seen.
- * An element inside another that names a state is a component's own state, never the screen's. */
+/** An element inside another that names a state is a component's own state, never the screen's. */
 function statesOf(html) {
   const found = [];
   const open = [];
@@ -129,8 +122,7 @@ const stateNameOf = (labels, state) => (Object.hasOwn(labels.stateNames, state) 
 
 const NAMED_FONT = /([A-Z][\w-]*(?: [A-Z0-9][\w-]*)*)\s*,?\s*$/;
 
-/** The font stack a cell names: the font written just before its generic family, then that family's fallbacks.
- * Null when it names no generic family. */
+/** Null when it names no generic family. */
 function fontOf(value) {
   const text = String(value ?? "");
   const found = FAMILY.exec(text);
@@ -143,9 +135,6 @@ function fontOf(value) {
 /** The sizes in `px` of the first cell that gives two or more, or null. */
 const sizesOf = (variant) => variant.axes.map(([, value]) => [...String(value ?? "").matchAll(PIXELS)].map((match) => match[1])).find((found) => found.length >= 2) ?? null;
 
-/** What an axis cell says as a tile: each `#rrggbb` as a swatch with its code under it, a sample button in the accent
- * after the first colours of a look, a generic font family as a heading and a body line in that font at the sizes
- * the variant gives, the rest as escaped text. */
 function cellOf(value, { variant, labels, sampled }) {
   const text = String(value ?? "");
   const tones = text
@@ -176,8 +165,7 @@ function dressedOf(html, { background, text, accent, font, sizes }) {
 /** A frame of a document at a size, scaled by the script to the width of its column. */
 const frameOf = ({ variant, title, doc, size: [size, width, height] }) => `<figure class="frame"><div class="fit" data-size="${size}" data-width="${width}" data-height="${height}" style="height: ${height}px"><iframe title="${escaped(`${titleOf(variant.name)} ${title}`)}" style="width: ${width}px; height: ${height}px" srcdoc="${escaped(doc)}"></iframe></div></figure>`;
 
-/** A render in one mobile frame, whole: the script of the bar above the columns picks its state and its size. It names the
- * states the render holds, and keeps a note, hidden until the chosen state is one it lacks. */
+/** The note is hidden until the chosen state is one the render lacks. */
 function framesOf({ variant, file, tokens, labels, page }) {
   const doc = inlined(file.text, tokens);
   const named = statesOf(file.text);
@@ -188,8 +176,6 @@ function framesOf({ variant, file, tokens, labels, page }) {
 const DESKTOP = SIZES.find(([size]) => size === "desktop");
 const MOBILE = SIZES.find(([size]) => size === "mobile");
 
-/** The one screen a column shows: the first dressed wireframe in a mobile frame, and the document of each
- * dressed wireframe kept beside it for the select above the columns to switch to. */
 function screenOf({ variant, docs, tokens }) {
   const [first] = docs;
   const kept = docs.map((each) => `<template class="screen-doc" data-path="${escaped(each.path)}" data-doc="${escaped(inlined(each.text, tokens))}"></template>`).join("");
@@ -217,8 +203,7 @@ function columnOf({ variant, at, shared, tokens, labels, wireframes, parent, sib
   return `<section class="variant" data-variant="${escaped(variant.name)}"><header class="column-head"><h2>${escaped(titleOf(variant.name))}</h2><p class="intent">${escaped(variant.intent ?? "")}</p>${votes}</header><table class="axes"><tbody>${axes}</tbody></table>${renders.concat(screens ?? [], large, full).join("")}</section>`;
 }
 
-/** The bar above a round's columns: a tab per state the renders of the round show (none when they show one or none)
- * and the size to see them at, so the variants compare on the same state at the same size. Empty when no variant has a render. */
+/** Empty when no variant has a render; none when the renders show one state or none. */
 function compareOf({ variants, labels }) {
   const files = variants.flatMap((variant) => variant.files.filter((file) => RENDER_FILE.test(file.path)));
   if (!files.length) return "";
@@ -235,8 +220,6 @@ const largeOf = (labels) => {
   return `<dialog id="large" aria-label="${escaped(labels.large)}" data-width="${width}" data-height="${height}"><div class="large-head"><button type="button" data-step="-1">${escaped(labels.previousVariant)}</button><strong id="large-title"></strong><button type="button" data-step="1">${escaped(labels.nextVariant)}</button><button type="button" class="close" id="large-close" aria-label="${escaped(labels.close)}">&times;</button></div><div class="large-fit"><iframe title="${escaped(labels.large)}"></iframe></div></dialog>`;
 };
 
-/** The body of a set's page: its name, then the problems that keep it from being shown, else the paths the
- * variants share and one column per variant. */
 function setBodyOf({ set, tokens, labels, wireframes = [] }) {
   const head = `<header class="head"><p class="crumb">${labels.choose}</p><h1>${escaped(set.title ?? titleOf(set.id))}</h1></header>`;
   if (set.problems.length) {

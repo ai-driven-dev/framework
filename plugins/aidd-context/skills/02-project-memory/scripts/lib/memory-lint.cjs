@@ -1,7 +1,3 @@
-/**
- * The lint of the bank's root files: each rule of `memory-rules.cjs` over one file, and the
- * findings formatted as one count line, the errors, then at most `WARNINGS_CAP` warnings.
- */
 
 const fs = require("node:fs");
 const path = require("node:path");

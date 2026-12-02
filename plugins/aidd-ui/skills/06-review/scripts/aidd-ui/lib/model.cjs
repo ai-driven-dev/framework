@@ -1,5 +1,3 @@
-// The record model every check reads: which kinds exist, where each lives, and the records a
-// rule can trust.
 const { list, table } = require("./markdown.cjs");
 
 const SYSTEM_ID = "system";
@@ -63,8 +61,7 @@ function byId(project) {
   return index;
 }
 
-/** The tokens a record declares, then those of every element it uses, transitively: what its render
- * may show, so what a token change reaches. */
+/** What a record's render may show, so what a token change reaches. */
 function tokensUsedBy(index, record) {
   const seen = new Set();
   const visit = (each) => {

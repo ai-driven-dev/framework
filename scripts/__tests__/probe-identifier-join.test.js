@@ -10,8 +10,7 @@ const ID = "00000000-0000-4000-8000-000000000001";
 const CONFIG = path.join(os.tmpdir(), "probe-config");
 const TRANSCRIPT = path.join(CONFIG, "projects", "-w-project", `${ID}.jsonl`);
 
-/** What a real headless run showed on 2.1.295: the hook handed the session's id, the same in
- * its payload, its environment and every transcript line. */
+/** Observed in a real headless run: the hook handed the session's id, the same in its payload, its environment and every transcript line. */
 function held(overrides = {}) {
   return {
     configDir: CONFIG,
@@ -68,9 +67,7 @@ describe("the join the telemetry rests on, judged from one headless run", () => 
 
 });
 
-/** A `claude` stand-in, a node script: it reads the probe's SessionStart hook from the project,
- * runs it with a payload, and writes a transcript under `CLAUDE_CONFIG_DIR`. With `silent`, it
- * does neither, as a tool that stopped firing the hook before the API would. */
+/** With `silent`, it fires no hook, as a tool that stopped firing it before the API would. */
 function fakeClaude(t, mode) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "probe-join-fake-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));

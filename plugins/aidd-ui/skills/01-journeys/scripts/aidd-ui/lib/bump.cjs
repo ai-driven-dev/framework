@@ -1,5 +1,3 @@
-// Writes the history rows: the versions a change raises, the first row of a created record, the
-// removal of a record, a publication of the system, and the validation of an element.
 const fs = require("node:fs");
 const path = require("node:path");
 const { list, cells, frontMatterEnd, LINE_BREAK } = require("./markdown.cjs");
@@ -51,8 +49,6 @@ function rowOf(...cells) {
   return `${ROW_START}${cells.map((cell) => (cell === "" ? " " : ` ${cell} `)).join(ROW_START)}${ROW_START}`;
 }
 
-/** The lines of the files being changed, each with the line end it was written with, and what
- * writing them takes. */
 function editing(root) {
   const edited = new Map(); // file -> {lines, end}
   return {
@@ -77,9 +73,7 @@ const rowAt = (lines, id, version) => lines.findIndex((line) => {
   return rowId === id && rowVersion === String(version);
 });
 
-/** Writes the first row of each record named, its version 1 and its task `folder`. The system has
- * two kinds of row: the integer ones, its content, written here as 1; and the semver ones, its
- * publications, of which this writes the first, 1.0.0, only when it has none. */
+/** The system has two kinds of row: the integer ones (its content, written here as 1) and the semver ones (its publications), of which this writes 1.0.0 only when it has none. */
 function create(root, folder, ids) {
   const project = required(root);
   const index = byId(project);
@@ -103,8 +97,7 @@ function create(root, folder, ids) {
   return { changed: [...changed, CODE_DEBT_FILE].sort() };
 }
 
-/** Writes a `removed` row for each id named, one version above its last, breaking: the record and
- * its render are deleted next. */
+/** The row is one version above the last and breaking: the record and its render are deleted next. */
 function remove(root, folder, ids) {
   const project = required(root);
   const files = editing(root);
@@ -121,10 +114,7 @@ function remove(root, folder, ids) {
 /** history.md as `files` edits it, written from its header when absent. */
 const historyIn = (files) => files.editOf(HISTORY_FILE, HISTORY_HEADER);
 
-/** Raises the versions `refs` reach, as `change` of `task`, with `created` writes the first row
- * of the records `refs` name, with `removed` their removal. Returns the files changed and, for a change, `left`, the elements
- * reached and not raised with why: deprecated, or already raised for this task and left as its row
- * says. A refusal is a `Refusal`, thrown before any file is written. */
+/** `left` lists the elements reached and not raised, with why: deprecated, or already raised for this task. A refusal is a `Refusal`, thrown before any file is written. */
 function bump(root, { task, change, breaking, created, removed, refs }) {
   const folder = withoutTrailingSeparators(path.posix.normalize(task));
   if (!folder.startsWith(TASKS_DIR)) throw new Refusal(`the task "${task}" must be a folder under ${TASKS_DIR}`);
@@ -188,17 +178,13 @@ function bump(root, { task, change, breaking, created, removed, refs }) {
   return { changed: files.save(), left: left.sort((a, b) => (a.id < b.id ? -1 : 1)) };
 }
 
-/** The newest of `reviews`: the one whose own row comes last in history.md, a review with no row older than any with one,
- * and of two equal the one loaded later. */
+/** A review with no row is older than any with one; of two equal, the one loaded later. */
 function newestOf(project, reviews) {
   const rank = (review) => project.history.findLastIndex((row) => row.Id === fm(review).id);
   return reviews.reduce((best, review) => (best === undefined || rank(review) >= rank(best) ? review : best), undefined);
 }
 
-/** Appends the system's next publication to history.md: its Task lists every task folder with an
- * element row and no earlier publication, sorted. The version raises the major when one of them
- * broke an element or `breaking` says the tokens alone did, else the minor. Returns
- * `{version, tasks}`; a refusal is thrown before the file is written. */
+/** The version raises the major when a listed task broke an element or `breaking` says the tokens alone did, else the minor; a refusal is thrown before the file is written. */
 function publish(root, { breaking }) {
   const project = required(root);
   const last = byVersion(rowsOf(project, SYSTEM_ID), true).at(-1);
@@ -238,9 +224,7 @@ function uncapturedState(project, record) {
 /** A journey is agreed in the conversation: no review judges it, so no verdict and no state stand in its way. */
 const isAgreed = (record) => fm(record).kind === "journey";
 
-/** Validates each element, wireframe or journey `ids` names, each but a journey with an ok verdict at its current version
- * for every state: sets its status to validated and writes its fingerprint in the row of its current version. Returns `{validated}`, each `{id, version, fingerprint}`; a
- * refusal is thrown before any file is written. */
+/** Each element but a journey needs an ok verdict at its current version for every state; a refusal is thrown before any file is written. */
 function validate(root, ids) {
   const project = required(root);
   const index = byId(project);

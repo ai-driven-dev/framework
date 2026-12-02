@@ -5,9 +5,7 @@ const path = require("node:path");
 const { describe, it, beforeEach, afterEach } = require("node:test");
 const { fixLedger, UI, PATHS, LIB, makeTmp, removeTmp, writeProject, edit, put } = require("../fixtures/aidd-ui/project.js");
 
-// Each rule has one mutation of the valid project, and the test asserts the whole problem
-// list: dropping the rule turns its own test red and leaves every other one green. Link
-// mutations land on search-field: it owns no file and is not coded, so none orphans a file.
+// Link mutations land on search-field: it owns no file and is not coded, so none orphans a file.
 const { load } = require(path.join(LIB, "project.cjs"));
 const code = require(path.join(LIB, "code.cjs"));
 
@@ -592,8 +590,7 @@ describe("aidd-ui code link", () => {
   });
 });
 
-// Every rule case above notes the problems it saw; each carries a fix, and this table pins the rule, message, excerpt
-// and fix of all of them (`-` for no excerpt). It reads what the cases before it saw, so it runs with the whole file.
+// Reads what the cases before it saw, so it runs with the whole file.
 const FIXES = [
   "C1 | code \"package:@radix-ui/react-dialog\" lacks its version, @<version> | \"package:@radix-ui/react-dialog\" | add @<version> to the link",
   "C1 | code \"package:@radix-ui/react-dialog#Root\" lacks its version, @<version> | \"package:@radix-ui/react-dialog#Root\" | add @<version> to the link",

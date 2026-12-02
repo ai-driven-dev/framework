@@ -1,7 +1,4 @@
-// C1 to C9, C2 retired: each code link resolves and names the version it implements, every file under a code
-// root is linked or ignored, UI code outside its tests holds no colour literal beyond the debt
-// code-debt.json records, the code's token file exists, and each link sits on a platform its
-// record lists. Other literals are a stated limit.
+// C2 is retired; literals other than colours are a stated limit.
 const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -40,11 +37,9 @@ const isTest = (file) => TEST_FOLDER.test(file) || TEST_NAME.test(file);
 // a comment, then a string or template literal, then any other character
 const SCRIPT_TOKEN = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\[\s\S]|[^`\\])*`)|[^\n"'`/]+|[^\n]/g;
 
-/** A script with all but its string and template literals blanked, lines kept: a colour in
- * code lives in a string, and a `#` in a comment is an issue number. */
+/** A colour in code lives in a string, and a `#` in a comment is an issue number. */
 const stringsOnly = (source) => source.replace(SCRIPT_TOKEN, (found, literal) => literal ?? blank(found));
-/** A script with its comments and its string and template literals blanked, lines kept: a colour
- * written as numbers lives in the code itself. */
+/** A colour written as numbers lives in the code itself. */
 const codeOnly = (source) => source.replace(SCRIPT_TOKEN, (found, literal) => (literal !== undefined || /^\/[/*]/.test(found) ? blank(found) : found));
 
 /** An `ignore` list normalised, so `./src` reads as `src`. */
@@ -55,8 +50,7 @@ const platformsOf = (project) => list(systemOf(project)?.frontMatter[PLATFORMS_K
 /** The platform a bare root or package link belongs to: the one declared, none among several. */
 const soleOf = (project) => (platformsOf(project).length === 1 ? platformsOf(project)[0] : null);
 
-/** The items of a list as `{item, named, platform, path}`: `platform=path` names its platform, a bare
- * path belongs to the only one declared, and the path is normalised so `./src` reads as `src`. */
+/** A bare path belongs to the only platform declared; the path is normalised so `./src` reads as `src`. */
 function platformEntries(project, key) {
   return list(systemOf(project)?.frontMatter[key]).map((item) => {
     const named = ROOT_PLATFORM.exec(item);
@@ -68,9 +62,7 @@ const rootEntries = (project) => platformEntries(project, CODE_ROOTS_KEY);
 const tokenEntries = (project) => platformEntries(project, CODE_TOKENS_KEY);
 const codeRoots = (project) => rootEntries(project).map((root) => root.path).filter(isInside);
 
-/** A `code` value as `{platform, target, name, version, library}`: `target` is a path or
- * `package:<name>`, `platform` the prefix of a package link, `name` and `version` null when not written;
- * null when malformed. */
+/** `target` is a path or `package:<name>`; null when malformed. */
 function parseLink(value) {
   if (typeof value !== "string") return null;
   const prefix = LINK_PLATFORM.exec(value);
@@ -104,9 +96,7 @@ const codeTokens = (project) => tokenEntries(project).map((entry) => entry.path)
 // A listing past this size is no UI code: git's output is then left for the walk.
 const GIT_LISTING_BYTES = 64 * 1024 * 1024;
 
-/** The files under the code roots git does not ignore, tracked or not, relative to the project root:
- * a root's dependencies and builds are no UI code. Null outside a repository or without git. A git
- * variable the caller set never points the listing at another repository. */
+/** A git variable the caller set never points the listing at another repository; null outside a repository or without git. */
 function listedByGit(project, roots) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")));
   const run = spawnSync("git", ["-C", project.root, "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", ...roots], { env, encoding: "utf8", maxBuffer: GIT_LISTING_BYTES });
@@ -118,8 +108,6 @@ function listedByGit(project, roots) {
 /** Whether a path passes through a dot file or folder: configuration, a cache or a tool's state, not UI code. */
 const isDotted = (file) => file.split("/").some((segment) => segment.startsWith("."));
 
-/** The code side, listed once per run: every file under a code root, and the ignored prefixes,
- * the code's token files among them. */
 function codeTree(project) {
   if (!project.codeTree) {
     const roots = codeRoots(project);
@@ -129,8 +117,7 @@ function codeTree(project) {
   return project.codeTree;
 }
 
-/** Whether the first bytes of a file hold a NUL, as a binary file does; false when it cannot be read,
- * which the loader reports once. */
+/** False when it cannot be read, which the loader reports once. */
 function holdsNul(project, file) {
   let descriptor;
   try {
@@ -150,9 +137,7 @@ const isRead = (project, file) => !SKIPPED_EXTENSIONS.includes(path.extname(file
 /** Whether an `ignore` entry covers a file: `*.suffix` by the end of its name, else as a prefix. */
 const ignores = (entry, file) => (entry.startsWith("*") ? file.endsWith(entry.slice(1)) : isUnder(file, entry));
 
-/** Every file to read under a code root that no `ignore` entry covers, relative to the project root:
- * of them, only those of `project.scope` when a caller narrows the check to the files a turn wrote,
- * so no other file is opened. */
+/** Only the files of `project.scope` when a caller narrows the check to a turn's writes, so no other file is opened. */
 function codeFiles(project) {
   const tree = codeTree(project);
   tree.read ??= tree.files
@@ -164,8 +149,7 @@ function codeFiles(project) {
 
 const scanned = (project, extensions) => codeFiles(project).filter((file) => !extensions || extensions.includes(path.extname(file)));
 
-/** A code file's text as the literal patterns read it: styles and markup whole, an Astro file its
- * strings and style blocks, any other file its strings only, since a colour in code lives in one. */
+/** A colour in code lives in a string, so an Astro file gives its strings and style blocks, any other file its strings only. */
 function searchable(project, file) {
   const source = text(project, file) ?? "";
   if (path.extname(file) === ASTRO_EXTENSION) return styled(source, stringsOnly);
@@ -199,8 +183,7 @@ function linkProblems(project) {
 /** The base name of a file up to its first dot: `ui-button.component.tsx` gives `ui-button`. */
 const stem = (file) => path.posix.basename(file).split(".")[0];
 
-/** Whether a link covers a file. A component in a folder of its own name covers that folder,
- * styles, hooks and tests included; one among siblings covers only the files of its stem. */
+/** A component in a folder of its own name covers that folder; one among siblings covers only the files of its stem. */
 function covers(target, file) {
   const folder = path.posix.dirname(target);
   if (path.posix.basename(folder) === stem(target)) return isUnder(file, folder);
@@ -232,8 +215,6 @@ const colourLiterals = (project) =>
       return [...findLiterals(searchable(project, file), PATTERNS.colour), ...numeric].map((found) => ({ file, ...found }));
     }));
 
-/** How many times each colour literal occurs in each code file, as code-debt.json holds it: files
- * and literals sorted. */
 function colourDebt(project) {
   const debt = {};
   for (const { file, literal } of colourLiterals(project)) {
@@ -244,9 +225,7 @@ function colourDebt(project) {
   return Object.fromEntries(Object.entries(sorted(debt)).map(([file, literals]) => [file, sorted(literals)]));
 }
 
-/** A colour literal is existing debt, a warning, while its file holds it no more times than
- * code-debt.json records; beyond, every occurrence of it in that file is an error, as no line can
- * say which one is new. Without code-debt.json, every one is an error. */
+/** Debt is a warning while its file holds the literal no more times than code-debt.json records; beyond, every occurrence is an error, as no line can say which one is new. */
 function colourProblems(project) {
   const found = colourDebt(project);
   if (!Object.keys(found).length) return [];
@@ -299,8 +278,7 @@ const rootOf = (project, file) =>
     .filter((root) => isInside(root.path) && isUnder(file, root.path))
     .sort((a, b) => b.path.length - a.path.length)[0];
 
-/** A link's platform: a package link's prefix, else the platform of the root holding a file. When it
- * has none, `unknown` says why if the link is to blame, and `fix` what clears it; a bare root among several is C7's. */
+/** A bare root among several is C7's. */
 function platformOf(project, link) {
   if (link.library !== null) return { platform: link.platform ?? soleOf(project), unknown: "needs a platform=: system.md declares several platforms", fix: "prefix the link with platform=" };
   const root = rootOf(project, path.posix.normalize(link.target));

@@ -3,8 +3,6 @@ const path = require("node:path");
 const { describe, it } = require("node:test");
 const { LIB } = require("../fixtures/aidd-ui/project.js");
 
-// Each kind of token value has one test asserting its exact CSS text, then the whole stylesheet
-// is asserted for its order and its bytes.
 const { HEADER, render, customProperty, rulesOf, declarationsIn, declarationsOf, layered, resolved } = require(path.join(LIB, "css.cjs"));
 
 /** A token value as the stylesheet writes it; null when it has no CSS. */
@@ -303,8 +301,7 @@ describe("aidd-ui css", () => {
     const large = [size("space.md", 3), size("ring.width", 0.25), color("color.ink", "#333333")];
     const inputs = (order) => ({ base, themes: [{ theme: "dark", tokens: dark }], platforms: [{ platform: "mobile", tokens: mobile }], breakpoints: [{ media: MEDIUM, tokens: medium }, { media: LARGE, tokens: large }], order });
 
-    /** The cascade of a generated stylesheet on the root alone, carrying `attributes`, at the width of `active`: its custom
-     * properties computed there. The weight of a rule is the number of its `:root` and attribute parts; the later rule wins a tie. */
+    /** The weight of a rule is the number of its `:root` and attribute parts; the later rule wins a tie. */
     function cascade(css, attributes, active) {
       const parts = (selector) => selector.match(/:root|\[data-\w+="[^"]+"\]/g);
       const holds = (part) => part === ":root" || attributes.some(([kind, value]) => part === `[data-${kind}="${value}"]`);

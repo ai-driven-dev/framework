@@ -1,9 +1,6 @@
 #!/usr/bin/env node
 "use strict";
 // Usage: node write-agent.cjs --project <abs dir> --tools <ids> --input <agent.json> [--plan] [--force]
-// Tool ids: claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi.
-// Renders one canonical agent as each host's native file, with the key mapping of the aidd CLI.
-// Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error. Prints one JSON object on stdout.
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -24,7 +21,6 @@ const MISSING = ["ENOENT", "ENOTDIR"];
 const withEffort = (open, close = "") => (agent) =>
   agent.model && agent.effort ? `${agent.model}${open}${agent.effort}${close}` : agent.model;
 
-// Each host keeps its own keys only, and `effort` becomes its own spelling of it.
 // Claude also keeps the keys only it reads, which the CLI drops, so an existing agent survives a rewrite.
 const HOSTS = {
   claude: {

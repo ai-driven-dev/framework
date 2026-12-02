@@ -217,8 +217,7 @@ test("a session start, or any sync, never adds a block to a file holding none, a
   }
 });
 
-// The @ import form is Claude-only. AGENTS.md is read by codex, cursor and
-// opencode, none of which resolve it, so an @ line there was inert text.
+// The @ import form is Claude-only: AGENTS.md is read by codex, cursor and opencode, none of which resolve it.
 test("a link to nothing and a copilot file linked to AGENTS.md are still never written", () => {
   const root = sandbox({ "AGENTS.md": EMPTY }, { "CLAUDE.md": "gone.md", [".github/copilot-instructions.md"]: "../AGENTS.md" });
   try {
@@ -256,8 +255,7 @@ test("a line the generator would not write in the block leaves the file as it is
   }
 });
 
-// A line shaped like a generated one is a team's unless it is exactly one the generator writes now,
-// or a bare path to something that no longer exists.
+// A line shaped like a generated one is a team's unless it is exactly what the generator writes now, or a bare path to something that no longer exists.
 test("a team line shaped like a generated one is held and reported, never erased", () => {
   const lines = [
     "- aidd_docs/ui/ is owned by the design team, ask Ana before editing",
@@ -381,8 +379,7 @@ test("sync is silent about a read-only or missing target it has no block for", (
   }
 });
 
-// Copilot reads AGENTS.md, so its own file only points there: a block copied into both files
-// would load the memory twice. The wiring adds the pointer; the sync only retires an old block.
+// Copilot reads AGENTS.md, so its own file only points there: a block copied into both would load the memory twice.
 const POINTER = "Project memory: [AGENTS.md](../AGENTS.md).";
 const COPILOT = ".github/copilot-instructions.md";
 const exists = (root, name) => fs.existsSync(path.join(root, name));

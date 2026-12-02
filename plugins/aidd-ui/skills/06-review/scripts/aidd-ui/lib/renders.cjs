@@ -1,8 +1,4 @@
-// V1 to V13: each component and screen has its HTML render, showing every variant, axis and state
-// through the tokens its record declares alone, from the stylesheet generated out of the tokens; a
-// wireframe's shows every state and zone, and no style at all. A screen's also keeps its text
-// readable (V11), on its own background or on the one an ancestor lays behind it, and its controls
-// large enough to touch (V12).
+// A wireframe's render shows every state and zone, and no style at all; a screen's also keeps its text readable (V11) and its controls large enough to touch (V12).
 const path = require("node:path");
 const { list, blank, lineOf, escapeRegex, LINE_BREAK } = require("./markdown.cjs");
 const { placed, byId, tokensUsedBy, variantOf, systemOf, fm, TOKENED_KINDS } = require("./model.cjs");
@@ -102,8 +98,6 @@ function referenceProblems(project) {
   });
 }
 
-/** A render uses only the tokens its record declares, or the elements it shows declare, so an
- * impact report read from the records misses none of them. */
 function declaredProblems(project) {
   const tokens = cssNames(project);
   if (tokens === null) return [];
@@ -188,8 +182,7 @@ const classesOf = (attributes) => (CLASS_ATTRIBUTE.exec(attributes)?.slice(1).fi
 
 const attributeNames = (attributes) => [...attributes.replace(QUOTED_VALUE, "").matchAll(/\s([^\s=/>]+)/g)].map(([, name]) => name.toLowerCase());
 
-/** The elements of a render as `{tag, classes, attributes, parent}`, nested by their tags alone: a closing tag
- * closes the last one open. */
+/** A closing tag closes the last one open. */
 function elementsIn(html) {
   const open = [];
   const elements = [];
@@ -204,8 +197,7 @@ function elementsIn(html) {
   return elements;
 }
 
-/** A selector's chains, each from its outermost compound to the one it targets, as `{tag, classes}`.
- * `>` reads as a descendant; an attribute filter asks for the attribute, whatever its value. */
+/** `>` reads as a descendant; an attribute filter asks for the attribute, whatever its value. */
 const chainsOf = (selector) =>
   selectorsOf(selector).map((each) =>
     each.split(/\s*>\s*|\s+/).map((compound) => ({ tag: /^[a-z][\w-]*/i.exec(compound)?.[0].toLowerCase(), classes: [...compound.matchAll(/\.([\w-]+)/g)].map(([, name]) => name), attributes: [...compound.matchAll(/\[\s*([\w:-]+)/g)].map(([, name]) => name.toLowerCase()) }))
@@ -235,16 +227,13 @@ function backdropOf(rules, properties) {
   return colour?.a === 1 ? colour : null;
 }
 
-/** The ratio of a text over a background, the background composed over the body's when translucent;
- * null when it has nothing to lie on. */
+/** The background is composed over the body's when translucent; null when it has nothing to lie on. */
 function ratioOf(top, below, backdrop) {
   const back = below.a === 1 ? below : backdrop && over(below, backdrop);
   return back ? contrast(over(top, back), back) : null;
 }
 
-/** The backgrounds behind an element, nearest first, read from itself up through its ancestors. A state's is
- * read and the walk goes on; a transparent one is passed over; the first base one is the last read;
- * one in another notation ends the walk unread. */
+/** A state's background is read and the walk goes on; a transparent one is passed over; one in another notation ends the walk unread. */
 function backgroundsBehind(element, rules, properties) {
   const found = [];
   for (let each = element; each; each = each.parent) {
@@ -264,10 +253,7 @@ function backgroundsBehind(element, rules, properties) {
   return found;
 }
 
-/** A pair's text and background are read once their tokens are resolved, a translucent background
- * over the body's. A text with a colour alone is read on each background behind the elements its
- * rule targets, one finding per background rule, except one a pair targets: that pair reads it
- * alone, but for a state's colour. Any other notation leaves it unchecked. */
+/** A text with a colour alone is read on each background behind the elements its rule targets, one finding per background rule, except one a pair targets: that pair reads it alone, but for a state's colour. */
 function contrastProblems(project) {
   const resolved = resolvedOf(project);
   const themes = list(systemOf(project)?.frontMatter.themes);

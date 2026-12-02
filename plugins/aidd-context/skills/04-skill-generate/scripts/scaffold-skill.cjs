@@ -1,10 +1,6 @@
 #!/usr/bin/env node
 "use strict";
-// Usage: node scaffold-skill.cjs <plan.json|-> <skill-folder> (- reads JSON from stdin)
-// Fills the structural slots of ../assets/skill-template.md and ../assets/action-template.md
-// from a plan, and leaves every content slot to the model. Creates only missing files.
-// Plan: {"name", "description", "entries"?: [{"to": <slug>, "label"?}], "actions": [{"slug", "title",
-// "next": [{"to": <slug> or "end": <outcome>, "label"?}]}]}. Without entries, the request enters the first action. Exit 0 written, 1 refused plan or template, 2 usage.
+// Usage: node scaffold-skill.cjs <plan.json|-> <skill-folder> (- reads JSON from stdin); creates only missing files.
 
 const fs = require("node:fs");
 const path = require("node:path");

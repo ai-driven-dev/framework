@@ -1,6 +1,4 @@
-// The exported object literals of a script file, read as far as a token file goes: `export const
-// name = { key: "literal" or number, group: { key: literal } }`. Anything else in one is returned as
-// such, never guessed.
+// Anything else in an exported object is returned as such, never guessed.
 const { LINE_BREAK, lineOf } = require("./markdown.cjs");
 
 const EXPORT = /export\s+const\s+([A-Za-z_$][\w$]*)\s*(?::[^=]+)?=\s*\{/g;
@@ -9,9 +7,6 @@ const NUMBER = /[+-]?(?:\d+\.?\d*|\.\d+)(?![\w$.])/y;
 const QUOTES = ["\"", "'", "`"];
 const OPENERS = { "(": ")", "[": "]", "{": "}" };
 
-/** The object literals exported by `source`: `[{name, entries}]`, each entry `{key, line, kind, ...}` with
- * `kind` `string` (`value`), `number` (`value`), `object` (`entries`) or `other` (`text`, what it
- * is written as). */
 function objectsOf(source) {
   let at = 0;
 

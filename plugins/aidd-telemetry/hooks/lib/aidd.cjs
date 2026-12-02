@@ -25,13 +25,7 @@ function pathEntries(env, platform) {
   return value.split(delimiter).filter((entry) => entry !== "" && flavour.isAbsolute(entry));
 }
 
-/** Where `aidd` is, as a way to run it with an argument list and no shell:
- * `{command, prefix}` (run directly), or `{shim}` (a Windows .cmd with no CLI beside it, which
- * only cmd.exe can run). Null when `aidd` is not on PATH.
- *
- * On Windows a .cmd cannot be spawned without a shell (Node refuses it), and a shell would
- * re-read the arguments. So the shim's own CLI entry is run with this node when it is beside
- * the shim, and cmd.exe is the last resort, reached only with arguments `CMD_SAFE` allows. */
+/** A Windows .cmd cannot be spawned without a shell (Node refuses it) and a shell re-reads arguments: the shim's own CLI runs with this node, cmd.exe last, with `CMD_SAFE` arguments only. */
 function resolveAidd({ env = process.env, platform = process.platform } = {}) {
   const flavour = platform === "win32" ? path.win32 : path.posix;
   const extensions =
@@ -60,15 +54,12 @@ function resolveAidd({ env = process.env, platform = process.platform } = {}) {
   return null;
 }
 
-/** The line `cmd.exe /d /s /c` is given for a shim. `/s` strips the first and the last quote of
- * the line, so the shim's own quoted path is wrapped in one more pair, as Node does for
- * `shell: true`; without it a path holding a space loses its quotes and does not run. */
+/** `/s` strips the first and last quote of the line, so the shim's quoted path gets one more pair, as Node does for `shell: true`. */
 function cmdLine(shim, argv) {
   return `""${shim}" ${argv.join(" ")}"`;
 }
 
-/** Runs the resolved `aidd` with `argv`. Never inherits stdio: the hook's stdout is the
- * protocol. A refusal or a timeout is a result with `status` null. */
+/** Never inherits stdio: the hook's stdout is the protocol. */
 function runAidd(resolved, argv, { cwd, env = process.env, timeout }) {
   let run;
   if (resolved.shim !== undefined) {

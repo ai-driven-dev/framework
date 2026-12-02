@@ -10,9 +10,7 @@ const root = path.resolve(__dirname, "../..");
 const cliCiWorkflow = () =>
   yaml.load(fs.readFileSync(path.join(root, ".github/workflows/cli-ci.yml"), "utf8"));
 
-// A pull request merges with `cli CI`'s real jobs red when no required check names one of
-// them. `gate` fans every job in, so a job silently missing from its `needs` is that bug
-// again: this reads the job list live off the workflow rather than duplicating it by hand.
+// `gate` fans every job in, so a job silently missing from its `needs` lets a pull request merge with real jobs red; the job list is read live off the workflow.
 test("cli-ci.yml's gate job needs every other job in the workflow", () => {
   const jobs = cliCiWorkflow().jobs;
   const everyOtherJob = Object.keys(jobs)
@@ -27,8 +25,7 @@ test("gate reports even when a needed job fails or is skipped (if: always())", (
   assert.equal(cliCiWorkflow().jobs.gate.if, "always()");
 });
 
-// The ruleset JSON is the one GitHub actually enforces once an admin applies it
-// (`docs/MAINTAINERS.md`); this only pins that the file names the right check.
+// The ruleset JSON is the one GitHub enforces once an admin applies it; this only pins that the file names the right check.
 test("both branch rulesets require the cli/gate check by its exact job name", () => {
   const gateName = cliCiWorkflow().jobs.gate.name;
 
@@ -46,9 +43,7 @@ test("both branch rulesets require the cli/gate check by its exact job name", ()
   }
 });
 
-// The filter decides whether the suite runs at all. A change to the workflow itself is a
-// change nothing else in the filter matches, so unless the filter names its own file, the
-// commit that changes how the suite runs is the one commit the suite never runs on.
+// A change to the workflow itself matches nothing else in the filter, so unless the filter names its own file, the commit that changes how the suite runs never runs it.
 test("the changes filter names the workflow file itself as relevant", () => {
   const changes = cliCiWorkflow().jobs.changes;
   const script = changes.steps.map((step) => step.run ?? "").join("\n");
@@ -61,8 +56,7 @@ test("the changes filter names the workflow file itself as relevant", () => {
   );
 });
 
-// Promotion reuse may skip only the mutation matrix; every other check still validates the
-// current merge ref and so must stay gated on a relevant change.
+// Promotion reuse may skip only the mutation matrix; every other check validates the current merge ref and stays gated on a relevant change.
 test("only the mutation matrix is skippable by promotion reuse: every other check still depends on changes", () => {
   const workflow = cliCiWorkflow();
   for (const name of [
@@ -88,9 +82,7 @@ test("only the mutation matrix is skippable by promotion reuse: every other chec
   }
 });
 
-// Only a scope with a floor may fail a run: the others report their score. The workflow says
-// so by letting a leg without `blocking` fail without failing the job, and the weekly run is
-// also a manual one.
+// Only a scope with a floor may fail a run: the others report their score, so a leg without `blocking` may fail without failing the job.
 test("a mutation leg without a floor cannot fail the run, and the weekly run can be started by hand", () => {
   const workflow = cliCiWorkflow();
 
@@ -105,9 +97,7 @@ test("a mutation leg without a floor cannot fail the run, and the weekly run can
   );
 });
 
-// The Windows checks run as parallel parts so none sets the wall clock of a pull request. Each
-// part must own at least one step, every check that ran serially must still run, and the
-// architecture suite stays on Linux: it is static source analysis, the same on any OS.
+// Each Windows part must own at least one step, every check that ran serially must still run, and the architecture suite stays on Linux: it is static source analysis.
 test("Windows runs every check in parallel parts, none of them the architecture suite", () => {
   const windows = cliCiWorkflow().jobs.windows;
   const parts = windows.strategy.matrix.part;
@@ -141,9 +131,7 @@ test("Windows runs every check in parallel parts, none of them the architecture 
   assert.ok(!/test:arch|--project=architecture/.test(commands), "the architecture suite runs on Windows");
 });
 
-// The Windows and macOS jobs are the only runs of the plugin suite off Linux, and a plugin's
-// bundled script or hook is what handles paths and line endings there. Runs the filter's own
-// `case` under bash, so the assertion is what the workflow decides, not a reading of its text.
+// Runs the filter's own `case` under bash, so the assertion is what the workflow decides, not a reading of its text.
 test("the changes filter runs the suite for a plugin's bundled script or hook, not its prose", () => {
   const script = cliCiWorkflow().jobs.changes.steps.map((step) => step.run ?? "").join("\n");
   const filter = script.match(/^\s*case "\$f" in\n[\s\S]*?^\s*esac$/m);

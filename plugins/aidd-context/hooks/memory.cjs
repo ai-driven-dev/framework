@@ -1,10 +1,6 @@
 #!/usr/bin/env node
 "use strict";
-/**
- * The memory hook: `load` at session start and `sync` at the turn end keep the context files'
- * memory blocks true. It keeps no state, reads its event only through `lib/host.cjs`, and at a turn
- * end names a context file it could not sync that misses a bank file. Node built-ins only.
- */
+/** Keeps no state and reads its event only through `lib/host.cjs`; Node built-ins only. */
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -301,10 +297,7 @@ function tryWrite(file, text, shown, notSynced) {
   }
 }
 
-/**
- * Stages nothing. A block it cannot fill is left as it is and named in the list it returns, never
- * forced; with `onlyMissing`, named only while that file misses a bank file: one naming them all lost nothing.
- */
+/** Stages nothing: a block it cannot fill is left as it is and named in the returned list. */
 function sync(root, { onlyMissing = false } = {}) {
   const absolute = realish(path.resolve(root));
   const notSynced = [];

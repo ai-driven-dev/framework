@@ -1,5 +1,3 @@
-// What every page of the engine builds on: text as HTML, a markdown file as a document, a render with
-// its tokens inline, and the fingerprint of what a set shows.
 const { createHash } = require("node:crypto");
 
 const STYLESHEET_LINK = '<link rel="stylesheet" href="../tokens.css">'; // how a render loads the tokens
@@ -13,8 +11,7 @@ const inline = (text) => escaped(text).replace(/`([^`]+)`/g, "<code>$1</code>");
 const cellsOf = (line) => line.replace(/^\s*\|/, "").replace(/\|\s*$/, "").split("|").map((cell) => cell.trim());
 const isRule = (line) => /^\s*\|(\s*:?-+:?\s*\|)+\s*$/.test(line ?? "");
 
-/** A markdown file as a document: headings, paragraphs, lists, tables and inline code. Its front matter is
- * dropped: the checks read it, a person does not. Every other line is an escaped paragraph. */
+/** Front matter is dropped: the checks read it, a person does not. */
 function documentOf(text) {
   const lines = text.replaceAll("\r", "").split("\n");
   const html = [];

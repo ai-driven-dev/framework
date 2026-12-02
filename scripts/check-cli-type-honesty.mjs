@@ -1,8 +1,5 @@
 #!/usr/bin/env node
-// Enforces the one invariant of the working-on-cli skill's architecture reference that a
-// linter cannot express: no value is widened away from the type it claims to hold.
-// Dependency direction belongs to biome, whose per-layer `noRestrictedImports` overrides
-// match the resolved path — a hand-picked prefix here goes stale the moment a layer moves.
+// Dependency direction belongs to biome: a hand-picked prefix here goes stale the moment a layer moves.
 
 import { execFileSync } from "node:child_process";
 import { readdir, readFile } from "node:fs/promises";
@@ -15,30 +12,17 @@ const SRC = path.join(CLI, "src");
 const TESTS = path.join(CLI, "tests");
 const ASSERTIONS_BASELINE = path.join(CLI, "type-assertions-baseline.json");
 
-/**
- * `\bas` keeps prose out - "was never" has no word boundary before its "as". `any` needs the
- * negative lookahead on top: it is also an English word, and a real cast's `any` is a
- * complete type, so what follows it is punctuation, never another word.
- */
+/** The word boundary before `as` keeps prose out ("was never"); `any` needs a negative lookahead: it is also an English word, and a real cast's `any` is followed by punctuation, never another word. */
 const WIDENING_ANYWHERE = [
   /\bas\s+unknown\s+as\b/,
   /\bas\s+never\b/,
   /\bas\s+any\b(?!\s*[a-zA-Z])/,
 ];
 
-/**
- * Checked in `src/` only: a test whose whole point is that a shape does not compile has no
- * other way to assert it, and that is a compiler assertion rather than a widened value.
- * Production code has no "prove this doesn't compile" to make.
- */
+/** A test whose whole point is that a shape does not compile has no other way to assert it, and production code has no such assertion to make. */
 const WIDENING_SRC_ONLY = [/@ts-expect-error\b/, /@ts-ignore\b/];
 
-/**
- * Every spelling that turns text into a tool id: an `as` followed by any type that names a tool
- * id (`as AiToolId`, `as readonly ToolId[]`, `as Set<ToolId>`, `as Record<ToolId, x>`), `as typeof
- * TOOL.x`, and an angle-bracket cast. `\s` lets a line break follow `as`. Checked in `src/` and
- * `tests/` alike, outside `TOOL_ID_MINTER`.
- */
+/** Checked in `src/` and `tests/` alike, outside `TOOL_ID_MINTER`; a line break may follow `as`. */
 const TOOL_ID_CAST = new RegExp(
   [
     String.raw`\bas\s+[^;=\n]{0,80}?\b(?:Ai|Ide)?ToolId\b`,
@@ -47,15 +31,10 @@ const TOOL_ID_CAST = new RegExp(
   ].join("|")
 );
 
-/**
- * A type predicate or assertion to a tool id (`x is ToolId`, `asserts x is IdeToolId`), whatever
- * the parameter type or position: a hand-written one turns any text into an id the catalog never
- * saw. Only the catalog's own declarations and `TOOL_ID_MINTER` may write one.
- */
+/** A hand-written predicate turns any text into an id the catalog never saw: only the catalog's own declarations and `TOOL_ID_MINTER` may write one. */
 const TOOL_ID_PREDICATE = /\bis\s+(?:Ai|Ide)?ToolId\b/;
 
-/** An import or export specifier list renames with `as` (`import { a as b, type ToolId }`): it
- * casts nothing, so the tool-id rules read the source without it. */
+/** A specifier list renames with `as` and casts nothing, so the tool-id rules read the source without it. */
 const SPECIFIER_LIST =
   /^(?:import|export)\b[^;]*?\bfrom\s*["'][^"']*["']|^export\s*(?:type\s*)?\{[^}]*\}/gm;
 
@@ -69,8 +48,7 @@ const TOOL_ID_PREDICATE_HOLDERS = new Set([
   "src/contexts/tools/application/registered-tool-catalog.ts",
 ]);
 
-/** Cli-relative paths, each with the reason the cast survives. Listed so adding one is a
- * decision rather than a default. */
+/** Cli-relative paths, each with the reason the cast survives, so adding one is a decision rather than a default. */
 const CASTS_ALLOWED = new Map([
   [
     "src/contexts/translate/application/build-native-tree.use-case.ts",
@@ -80,15 +58,7 @@ const CASTS_ALLOWED = new Map([
   ],
 ]);
 
-/**
- * Type assertions (`x as T`, `<T>x`) are counted per file against a baseline that only shrinks:
- * `satisfies` checks instead of asserting, and `as const` asserts nothing wider than the value.
- * A disguised assertion counts too: a variable declared with a type annotation (neither `any` nor
- * `unknown`) whose initializer the checker types as `any`, such as `const x: T = JSON.parse(s)`,
- * a `require(...)` or an `any` value. Limit: only variable declarations are read; an `any` passed
- * as an argument, returned, or assigned to a property or parameter default is not counted.
- * The parser is the TypeScript compiler's own, reached through the cli's installed package.
- */
+/** `satisfies` and `as const` assert nothing wider than the value. Limit: only variable declarations typed `any` by the checker count; an `any` passed as an argument, returned, or assigned to a property or parameter default is not. */
 const ANY_FLAG = 1; // TypeFlags.Any, which the package exposes only as a type-level enum
 const ANY_OR_UNKNOWN_FLAGS = 3; // TypeFlags.AnyOrUnknown
 const cliRequire = createRequire(new URL("../cli/package.json", import.meta.url));
@@ -155,13 +125,7 @@ async function readAssertionsBaseline() {
 
 const BASELINE_PATH = "type-assertions-baseline.json";
 
-/**
- * The baseline at the merge-base with `ARCH_BASE_REF`, else with `origin/` and the branch a pull
- * request targets, else with `origin/next`, and the files
- * the change renamed, old cli path to new. Only the change that adds the baseline file may meet a
- * base without it; any other base without it, or one git cannot give, fails: a
- * ratchet that skips is not one.
- */
+/** Only the change that adds the baseline file may meet a base without it; any other base without it, or one git cannot give, fails: a ratchet that skips is not one. */
 function readBaseBaseline(breaches) {
   const ref = process.env.ARCH_BASE_REF || `origin/${process.env.GITHUB_BASE_REF || "next"}`;
   const git = (...args) => execFileSync("git", args, { encoding: "utf-8", stdio: "pipe" }).trim();
@@ -197,11 +161,7 @@ function readBaseBaseline(breaches) {
 
 const sum = (counts) => Object.values(counts).reduce((total, count) => total + count, 0);
 
-/**
- * The total may not rise, so a file split moves counts without growing them. A file the base
- * already counts, under its new path when renamed, may not rise either. A path the base never
- * counted is bound by the total alone.
- */
+/** The total may not rise, so a file split moves counts without growing them; a path the base never counted is bound by the total alone. */
 function baselineRises(baseline, { base, renames }) {
   const followed = {};
   for (const [cliPath, count] of Object.entries(base)) {

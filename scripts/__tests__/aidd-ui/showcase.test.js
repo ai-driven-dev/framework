@@ -32,8 +32,6 @@ const written = (...args) => {
   const run = engine("showcase", "--root", tmp, ...args);
   return { code: run.status, out: run.stdout, err: run.stderr };
 };
-/** Rewrites the review of the fixture with these rows, `[screen, state, version, verdict, comment]`, after the
- * brand and the system reviewed at their version. */
 const verdicts = (...all) => {
   const rows = [["brand", "default", "1", "ok", ""], ["system", "default", "1", "ok", ""], ...all];
   const table = ["## Verdicts", "", "| Screen | State | Version | Verdict | Comment |", "| --- | --- | --- | --- | --- |", ...rows.map((cells) => `| ${cells.join(" | ")} |`)].join("\n");

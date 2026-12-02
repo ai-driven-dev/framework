@@ -4,8 +4,6 @@ const path = require("node:path");
 const { describe, it, beforeEach, afterEach } = require("node:test");
 const { UI, PATHS, makeTmp, removeTmp, engine, engineIn, writeProject, edit, editTokens, put } = require("../fixtures/aidd-ui/project.js");
 
-// The impact command is driven as a subprocess, as the skill calls it: its refs on the command
-// line, its report as JSON on stdout.
 
 const { BUTTON } = PATHS;
 

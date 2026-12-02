@@ -1,5 +1,4 @@
-// WCAG contrast of the colours a render states, read from the three notations tokens are written
-// in; any other value reads as null, so the pair holding it goes unchecked.
+// Any value outside the three notations tokens are written in reads as null, so the pair holding it goes unchecked.
 const BYTE = 255;
 const NUMBER = "(\\d*\\.?\\d+)";
 const HEX = /^#([0-9a-f]{6}|[0-9a-f]{3})$/;

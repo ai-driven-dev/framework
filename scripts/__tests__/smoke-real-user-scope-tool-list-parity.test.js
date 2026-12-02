@@ -5,18 +5,9 @@ const { describe, it } = require("node:test");
 
 const ROOT = path.resolve(__dirname, "../..");
 
-/**
- * `setup --scope user` refuses an AI tool declaring no machine-wide activation, and
- * `smoke-real.sh` cannot call into the built CLI to ask which those are, so its
- * `user_ai_list` names the answer as a bash literal — a second home of the same fact.
- *
- * The failure mode is quiet in both directions: a tool gaining machine-wide activation
- * leaves the script measuring one tool fewer than the CLI supports, and one losing it turns
- * every `--scope user` phase into an unexpected exit 1.
- */
+/** `smoke-real.sh` names the tools with machine-wide activation as a bash literal, as it cannot ask the built CLI: a drift is quiet both ways, a tool missed or an unexpected exit 1 in every `--scope user` phase. */
 
-// A script test cannot read the registration without building the CLI, so it takes the file
-// name of each profile as the registered id: file name = registered id.
+// A script test cannot read the registration without building the CLI, so file name = registered id.
 const PROFILES = path.join(ROOT, "cli/src/composition/tool-profiles");
 
 function profileFile(toolId) {

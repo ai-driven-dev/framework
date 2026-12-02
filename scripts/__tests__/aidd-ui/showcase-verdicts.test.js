@@ -219,9 +219,7 @@ describe("the verdicts beside the state tabs", () => {
       node.querySelector = (selector) => (node.below[selector] ?? [])[0] ?? null;
       return node;
     };
-    // A record page as the script sees it: one review of home at version 1 with two tabs, the drawer holding the
-    // row of `empty` only, as a state already settled has none there.
-    // A drawer item with one state not settled, naming the screen that dresses it when it is a wireframe.
+    // The drawer holds the row of `empty` only, as a state already settled has none there.
     const pending = (record, dressedBy, href) => {
       const row = element({ state: "default", current: "pending" }, { below: { ".verdict": ["ok", "revise"].map((verdict) => element({ verdict })), ".comment": [element()], ".pick": [element()] } });
       const own = element({ record, version: "1", ...(dressedBy ? { dressedBy } : {}), ...(href ? { href } : {}) }, { below: { "li.pstate": [row], ".done": [element()] } });

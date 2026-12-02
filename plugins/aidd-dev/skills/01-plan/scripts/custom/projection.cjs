@@ -5,8 +5,7 @@ const path = require("node:path");
 const { phaseRows, section } = require("./plan-model.cjs");
 
 const MARK = /✅|✏|❌/u;
-// A name is words joined by single spaces: a run of two or more spaces starts an annotation.
-// Limit: a single-spaced note made only of path characters ("composition wiring") reads as part of the name.
+// A name is single-spaced words: two or more spaces start an annotation, so a single-spaced note made only of path characters reads as part of the name.
 const LINE = /^([\s│├└─|]*)(\S+(?: \S+)*)/u;
 const PATH = /^[\w@./ -]+$/u;
 

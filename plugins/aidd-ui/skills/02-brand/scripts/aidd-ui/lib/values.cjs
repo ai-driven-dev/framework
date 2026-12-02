@@ -1,8 +1,4 @@
-// A token value of the code, a CSS string or a number of a script, as the DTCG token it stands for.
-// The inverse of css.cjs's writers, for the few shapes real token files hold: a hex or numeric
-// rgb() colour, a length in px or rem, a duration, a lone var(). Anything else is raw CSS, which
-// the stylesheet writes back verbatim; it carries a `$type` only when it is a colour function or a
-// font stack, since DTCG has no value for those.
+// Anything but a hex or numeric rgb() colour, a px or rem length, a duration or a lone var() is raw CSS, written back verbatim; it carries a `$type` only for a colour function or a font stack, since DTCG has no value for those.
 const NUMBER = "[+-]?(?:\\d+\\.?\\d*|\\.\\d+)";
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const RGB = new RegExp(`^rgba?\\(\\s*(${NUMBER})(?:\\s*,\\s*|\\s+)(${NUMBER})(?:\\s*,\\s*|\\s+)(${NUMBER})(?:\\s*[,/]\\s*(${NUMBER}))?\\s*\\)$`, "i");
@@ -41,9 +37,6 @@ function isFontStack(value) {
   return items.every((item) => FONT_STACK_ITEM.test(item)) && items.some((item) => GENERIC_FAMILIES.includes(item));
 }
 
-/** A CSS value of the code as `{kind, ...}`: `kind` is `value` (`type`, `value`), `alias` (`alias`, a
- * CSS name) or `raw` (`raw`, and a `type` for a colour function or a font stack). `css` is the value
- * as CSS, to write it back verbatim where a DTCG value cannot stand. */
 function fromCss(text) {
   const css = text.trim().replace(WHITESPACE, " ");
   const alias = LONE_VAR.exec(css);
@@ -60,8 +53,6 @@ function fromCss(text) {
   return isFontStack(css) ? { kind: "raw", type: "fontFamily", raw: css, css } : { kind: "raw", raw: css, css };
 }
 
-/** A bare number of a script under `name`, a CSS name without its dashes: a px length when the name
- * holds a size, a radius or a space, else a number. */
 function fromNumber(name, number) {
   const measure = name.split(WORD_SEPARATOR).some((word) => SIZE_WORDS.includes(word));
   return measure ? { kind: "value", type: "dimension", value: { value: number, unit: "px" }, css: `${number}px` } : { kind: "value", type: "number", value: number, css: String(number) };

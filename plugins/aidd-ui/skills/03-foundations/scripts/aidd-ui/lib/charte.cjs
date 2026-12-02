@@ -1,7 +1,4 @@
-// The charte of a design system: which section of the page each token belongs to. Pure, so the page and
-// its navigation read one answer. A token is judged by its type and the words of its name, in the
-// order of SECTIONS; whatever no section claims is "autres". "points-de-rupture" claims no token: the page
-// fills it from the breakpoints system.md declares.
+// Pure, so the page and its navigation read one answer; a token is judged by its type and the words of its name, in the order of SECTIONS, and `points-de-rupture` claims none: the page fills it from system.md's breakpoints.
 const { parse, over, contrast } = require("./colour.cjs");
 
 const PATH_SEPARATOR = ".";
@@ -33,8 +30,6 @@ function sectionOf({ name, type }, primitives) {
   return "autres";
 }
 
-/** The entries `{name, type, property}` of a catalog by section, each in its order. A role carries `cites`, the
- * tokens `citations` (name to names) says it reads. */
 function charteOf(entries, primitives, citations) {
   const held = Object.fromEntries(SECTIONS.map((id) => [id, []]));
   for (const entry of entries) {
@@ -61,10 +56,7 @@ const verdictOf = (ratio, nonText) => {
   return !nonText && ratio >= LARGE_TEXT_RATIO ? "large" : "fail";
 };
 
-/** The contrast of the roles, read from their names: a `text-on-X` role on the role `X`, any other `text` role and
- * any `border` or `focus` role on the background and the surface. `roles` are the entries of the roles section, `values`
- * the colour of each by name. `{columns, rows}`: the grounds in order of appearance, each text or non-text role as `{fg, cells}`
- * with a `{ratio, verdict}` per column, null where the pair is not one or a colour cannot be read. */
+/** A `text-on-X` role is read on the role `X`, any other `text` role and any `border` or `focus` role on the background and the surface; null where the pair is not one or a colour cannot be read. */
 function contrastOf(roles, values) {
   const byKey = new Map(roles.map(({ name }) => [keyOf(name), name]));
   const pairs = roles.flatMap(({ name }) => {

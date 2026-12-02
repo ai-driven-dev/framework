@@ -91,8 +91,7 @@ test("deadPaths: a folder linked outside the root is never followed", () => {
   }
 });
 
-// A bank in a subproject names paths from its repository's root: such a path exists under the
-// nearest ancestor holding a `.git` entry, a folder or a worktree's file alike.
+// A path in a subproject's bank exists under the nearest ancestor holding a `.git` entry, a folder or a worktree's file alike.
 test("deadPaths: a path missing under the root but present under the repository's root exists", () => {
   for (const gitEntry of [".git/HEAD", ".git"]) {
     inProject({ [gitEntry]: "", "tools/x.cfg": "", "pkg/tools/own.cfg": "" }, (repo) => {

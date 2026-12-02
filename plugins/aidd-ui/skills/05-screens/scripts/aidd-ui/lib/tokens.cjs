@@ -1,7 +1,4 @@
-// T1 to T10: tokens.json against the DTCG 2025.10 format and color modules, themes, platforms and
-// breakpoints through its Resolver module, raw CSS extensions, components and screens citing semantic tokens only, and
-// the generated tokens.css agreeing with all of it. Composite values are checked for presence
-// only, and reach tokens.css as raw CSS alone.
+// Composite values are checked for presence only, and reach tokens.css as raw CSS alone.
 const fs = require("node:fs");
 const nodePath = require("node:path");
 const { list } = require("./markdown.cjs");
@@ -67,8 +64,7 @@ function collect(node, path, groupType, found) {
 
 const emptyTree = () => ({ tokens: new Map(), groups: new Set(), badNames: [] });
 
-/** A JSON object of the design system, or the one problem it earns: null when unreadable,
- * which the loader reports. */
+/** Null when unreadable, which the loader reports. */
 function readJson(project, file) {
   if (!fs.existsSync(nodePath.join(project.root, file))) return { problem: MISSING };
   const source = text(project, file);
@@ -97,8 +93,7 @@ function read(project) {
 const rawCssOf = (token) => token.node.$extensions?.[RAW_CSS_EXTENSION];
 const isRaw = (token) => rawCssOf(token) !== undefined;
 
-/** A token's `$type`: its own, else its alias target's, else its closest group's. A cycle
- * stops at the token it comes back to. */
+/** A cycle stops at the token it comes back to. */
 function typeOf(tree, token, seen = new Set()) {
   if (token.node.$type !== undefined) return token.node.$type;
   const target = tree.tokens.get(aliasOf(token.node.$value));
@@ -174,8 +169,6 @@ const SHAPES = {
 /** What is wrong with a value of `type` as `{message, fix}`, or null. Aliases and composites are not shapes. */
 const shapeProblem = (type, value) => (aliasOf(value) !== undefined || !SHAPES[type] ? null : SHAPES[type](value));
 
-/** A problem builder for a token file, tokens.json by default, naming the token path first; the
- * token's path is the excerpt unless another is given. */
 const tokenProblem = (project, file = project.tokensFile) => (path, message, fix, excerpt = path) => ({ file, message: `${path}: ${message}`, fix, excerpt });
 /** Every token's CSS custom property. */
 const propertiesOf = (tree) => new Set([...tree.tokens.keys()].map(customProperty));
@@ -214,8 +207,6 @@ function shapeProblems(tree, project) {
   });
 }
 
-/** What is wrong with an alias as `{message, fix}`, or null: its target must be a token, of `type` when given, that
- * never leads back to the token `name` holding it. */
 function aliasProblem(tree, value, type, name) {
   const target = aliasOf(value);
   if (target === undefined) return null;
@@ -239,33 +230,26 @@ const cssFileOf = (project) => besideTokens(project, CSS_FILE);
 
 const applies = (resolver, modifier) => (resolver.resolutionOrder ?? []).some((step) => step?.$ref === orderRef(modifier));
 
-/** A context's files, resolver-relative paths made project-relative, with the problem of a source
- * that is no file reference. */
 function contextFiles(name, sources, file, problems) {
   const refs = (Array.isArray(sources) ? sources : []).map((source) => source?.$ref);
   if (refs.some((ref) => typeof ref !== "string")) problems.push({ file, message: `context "${name}": each source is {"$ref": "<file>"}`, fix: RUN_TOKENS, excerpt: name });
   return refs.filter((ref) => typeof ref === "string").map((ref) => nodePath.posix.join(nodePath.posix.dirname(file), ref));
 }
 
-/** What keeps the Resolver from being the profile this plugin reads: its version, and a set holding
- * tokens.json. */
 function resolverBaseProblems(resolver, project, file) {
   const at = (message) => ({ file, message, fix: RUN_TOKENS });
   const holdsTokens = Object.values(isObject(resolver.sets) ? resolver.sets : {}).some((set) => (set?.sources ?? []).some((source) => source?.$ref === nodePath.posix.basename(project.tokensFile)));
   return [...(resolver.version !== RESOLVER_VERSION ? [at(`version must be "${RESOLVER_VERSION}"`)] : []), ...(holdsTokens ? [] : [at(`no set holds ${nodePath.posix.basename(project.tokensFile)}`)])];
 }
 
-/** The two kinds of named context: a theme, whose modifier is needed from two on, and a platform,
- * whose modifier is optional. `names` are those system.md declares, the first being the base. */
+/** A theme's modifier is needed from two on; a platform's is optional. */
 const themeKind = (project) => {
   const names = list(systemOf(project)?.frontMatter.themes);
   return { modifier: THEME_MODIFIER, names, required: names.length >= MIN_THEMES_FOR_MODIFIER, region: "themed" };
 };
 const platformKind = (project) => ({ modifier: PLATFORM_MODIFIER, names: list(systemOf(project)?.frontMatter.platforms), required: false, region: "platform" });
 
-/** The Resolver's contexts of one kind as `{name: [file]}`, with what keeps it from naming them. This
- * plugin reads one profile of the module: a modifier whose contexts are the names system.md
- * declares, each a list of `$ref` files, the base the `default`. */
+/** This plugin reads one profile of the module: a modifier whose contexts are the names system.md declares, each a list of `$ref` files, the base the `default`. */
 function namedContexts(resolver, { modifier: key, names, required }, file) {
   const at = (message, excerpt) => ({ file, message, fix: RUN_TOKENS, ...(excerpt === undefined ? {} : { excerpt }) });
   const problems = [];
@@ -284,12 +268,7 @@ function namedContexts(resolver, { modifier: key, names, required }, file) {
   return { problems, contexts };
 }
 
-/** The Resolver's breakpoint contexts in its order, `[{breakpoint, media, files}]`, with what keeps
- * it from naming them. The modifier is optional. Its `default` is the context tokens.json holds,
- * so it lists no source and has no query: the module needs it to resolve without an input. Every
- * other context lists `$ref` files, and its query sits in the modifier's extension, a context
- * being an array that has no place for one. Contexts follow system.md's order, which the @media
- * blocks take. */
+/** The default is the context tokens.json holds, so it lists no source and has no query: the module needs it to resolve without an input. Every other query sits in the modifier's extension, a context being an array that has no place for one. */
 function breakpointContexts(resolver, breakpoints, file) {
   const at = (message, excerpt, fix = RUN_TOKENS) => ({ file, message, fix, ...(excerpt === undefined ? {} : { excerpt }) });
   const modifier = resolver.modifiers?.[BREAKPOINT_MODIFIER];
@@ -325,8 +304,6 @@ function rawValueProblems(token, names) {
   return [...raw.matchAll(VAR_REFERENCE)].filter((match) => !names.has(match[1])).map((match) => bad(`var(${match[1]}) names no token`, "cite a token that exists, or add the token"));
 }
 
-/** What a theme or breakpoint file earns: each token it redefines exists in tokens.json, keeps its
- * type, and holds a value of that type or raw CSS. `owner` names who redefines it. */
 function redefinitionProblems(tree, project, owner, file) {
   const themed = readTree(project, file);
   if (themed.unusable) return themed.problem ? [{ file, message: themed.problem, fix: themed.problem === MISSING ? RUN_TOKENS : "make it a JSON object" }] : [];
@@ -344,10 +321,7 @@ function redefinitionProblems(tree, project, owner, file) {
   });
 }
 
-/** The first theme and the first platform system.md declares are the base, held by tokens.json;
- * every other one, and every breakpoint that changes a value, is a context of
- * tokens.resolver.json, whose files redefine base tokens only. A token several modifiers redefine
- * takes the value of the one later in `resolutionOrder`. */
+/** A token several modifiers redefine takes the value of the one later in `resolutionOrder`. */
 function resolverProblems(tree, project) {
   const file = resolverFileOf(project);
   const resolver = readJson(project, file);
@@ -365,8 +339,7 @@ function resolverProblems(tree, project) {
   ];
 }
 
-/** A raw CSS value's `var()`s name tokens, and never lead back to it: they are its dependencies.
- * A cycle of aliases alone has no raw value here: T5 names it. */
+/** A cycle of aliases alone has no raw value here: T5 names it. */
 function rawCssProblems(tree, project) {
   const at = tokenProblem(project);
   const names = propertiesOf(tree);
@@ -405,8 +378,6 @@ function entryOf(name, token, type, file) {
   return alias === undefined ? { name, type, file, value: token.node.$value } : { name, type, file, alias };
 }
 
-/** What each non-base context of a kind redefines, in system.md order, as its Resolver context files
- * list it: `{owner, region, name, files: [{file, tree}]}`, `owner` naming it as a message does. */
 function regionTrees(project, kind) {
   const resolver = readJson(project, resolverFileOf(project));
   const { contexts } = resolver.value ? namedContexts(resolver.value, kind, resolverFileOf(project)) : { contexts: {} };
@@ -428,8 +399,7 @@ const contextEntries = (files, typeFor = () => undefined) => files.flatMap(({ fi
 /** The tokens of tokens.json as the stylesheet sees them. */
 const baseEntries = (tree, project) => contextEntries([{ file: project.tokensFile, tree }]);
 
-/** What a declaration earns when it depends on itself among `declarations` as `{message, fix}`, or null: the browser
- * computes such a value as if the property were never set. */
+/** The browser computes such a value as if the property were never set. */
 function loopProblem(declarations, entry) {
   const cited = loopOf(declarations, entry);
   if (cited === undefined) return null;
@@ -438,8 +408,7 @@ function loopProblem(declarations, entry) {
     : bad(`cites ${cited}, which leads back to it`, "break the loop: cite a token that does not lead back");
 }
 
-/** A context's value depending on itself once the context is layered on the base, which neither
- * file shows alone. */
+/** Which neither file shows alone. */
 function contextLoopProblems(tree, project) {
   const base = baseEntries(tree, project);
   const contexts = [...themeTrees(project), ...platformTrees(project), ...breakpointTrees(project).map(({ breakpoint, files }) => ({ owner: `breakpoint "${breakpoint}"`, files }))];
@@ -460,8 +429,7 @@ function modifierOrder(project) {
   return MODIFIERS.filter((modifier) => steps.includes(orderRef(modifier))).sort((a, b) => steps.indexOf(orderRef(a)) - steps.indexOf(orderRef(b)));
 }
 
-/** The stylesheet of tokens that have no error, `{css, problems}`: `css` is null when a composite
- * token has no raw CSS, which `problems` names. */
+/** `css` is null when a composite token has no raw CSS, which `problems` names. */
 function generate(project) {
   const tree = read(project);
   const base = [...tree.tokens].map(([name, token]) => entryOf(name, token, typeOf(tree, token), project.tokensFile));
@@ -494,8 +462,7 @@ const blockers = checkOf(BASE_RULES, run);
 
 const REGENERATE = "with the engine's tokens command";
 
-/** tokens.css is what the tokens generate. It is not judged while the tokens have an error, and a
- * composite token without raw CSS is named, since no stylesheet can carry it. */
+/** Not judged while the tokens have an error; a composite token without raw CSS is named, since no stylesheet can carry it. */
 function stylesheetProblems(tree, project) {
   if (blockers(project).length || awaitsElements(tree, project)) return [];
   const { css, problems } = generate(project);
@@ -526,15 +493,13 @@ const RULES = { ...BASE_RULES, T10: stylesheetProblems, T11: coverageProblems };
 /** Every broken token rule, in rule order. */
 const check = checkOf(RULES, run);
 
-/** Every token's CSS custom property, `--` plus its path joined by `-`; null when tokens.json
- * cannot be read, so renders do not repeat T1. */
+/** Null when tokens.json cannot be read, so renders do not repeat T1. */
 function cssNames(project) {
   const tree = read(project);
   return tree.unusable ? null : propertiesOf(tree);
 }
 
-/** Every token as `{name, type, property}`, in tokens.json's order. `type` is absent for a raw CSS
- * token without `$type`. */
+/** `type` is absent for a raw CSS token without `$type`. */
 function catalog(project) {
   const tree = read(project);
   return [...tree.tokens].map(([name, token]) => ({ name, type: typeOf(tree, token), property: customProperty(name) }));
@@ -543,9 +508,6 @@ function catalog(project) {
 /** Every token's name by its CSS custom property. */
 const namesByProperty = (tree) => new Map([...tree.tokens.keys()].map((name) => [customProperty(name), name]));
 
-/** The tokens each token cites, by name: those whose custom property a `var()` of its raw CSS
- * names, or else the one its alias names, in tokens.json or in any theme, platform or breakpoint file. Empty when tokens.json
- * cannot be read. */
 function citations(project) {
   const tree = read(project);
   const byProperty = namesByProperty(tree);
@@ -556,9 +518,7 @@ function citations(project) {
   return new Map([...found].map(([name, cited]) => [name, [...new Set(cited.map((property) => byProperty.get(property)).filter(Boolean))]]));
 }
 
-/** Each token's value once its `var()`s are followed, in the base and in every theme, platform and
- * breakpoint the stylesheet holds: `Map<context, Map<token, value>>`, the context being its key in
- * the stylesheet. Empty when no stylesheet can be generated. */
+/** Empty when no stylesheet can be generated. */
 function resolvedValues(project) {
   const { css } = generate(project);
   if (css === null) return new Map();
@@ -572,8 +532,6 @@ function resolvedValues(project) {
   );
 }
 
-/** The token a ref names, whether written as its path or as its CSS custom property; the ref
- * itself when it names none. */
 const tokenNameOf = (project, ref) => namesByProperty(read(project)).get(ref) ?? ref;
 
 module.exports = { check, blockers, generate, catalog, citations, resolvedValues, TYPES, tokenNameOf, cssNames, cssFileOf };

@@ -1,6 +1,3 @@
-// The engine's `hook` command: runs the design system checks after a write and at Stop, handing the
-// same short text to every host through its adapter; at session start it sweeps old turn state and
-// notes the errors the project holds.
 const fs = require("node:fs");
 const path = require("node:path");
 const { load, relative, isUnder, UI_DIR } = require("./project.cjs");
@@ -15,9 +12,7 @@ const STOP = "Stop";
 const EXIT_SILENT = 0;
 // A session id is a file-name part, so only these characters reach the state's paths.
 const SAFE_SESSION_ID = /^[A-Za-z0-9_-]{1,128}$/;
-// A shell command marks the turn when it runs one of the engine's writing commands (flat or plugin install
-// alike), or when it names the design system's folder and matches a write form the hooks share. Any other
-// command only reads: `validate`, `impact`, and `publish` given ids, which validates them.
+// Any other command only reads: `validate`, `impact`, and `publish` given ids, which validates them.
 const ENGINE_RUN = /aidd-ui\.cjs["']?\s+(\w+)([^;&|\n]*)/g;
 const ENGINE_WRITES = new Set(["tokens", "extract", "bump", "keep"]);
 const PUBLISH_OPTIONS = /\s--breaking\b|\s--root\s+\S+/g;
@@ -53,8 +48,7 @@ function stateFolder() {
   return hooksFolder(PLUGIN, true);
 }
 
-/** The mark a turn leaves for its Stop, one file per session in the state folder; its baseline sits
- * beside it. Null when the session cannot be told apart. */
+/** Null when the session cannot be told apart. */
 function markFile(event) {
   const { sessionId } = event;
   if (typeof sessionId !== "string" || !SAFE_SESSION_ID.test(sessionId)) return null;
@@ -77,8 +71,7 @@ function sweepState() {
   }
 }
 
-/** A state file's `[key, count]` pairs; null when it is missing or unreadable as pairs. A link planted
- * at its path can only change what the hook says, never what it writes, so it is read like the file. */
+/** A link planted at the path can only change what the hook says, never what it writes, so it is read like the file. */
 function readPairs(file) {
   try {
     return new Map(JSON.parse(fs.readFileSync(file, "utf8")));
@@ -87,8 +80,7 @@ function readPairs(file) {
   }
 }
 
-/** Writes `pairs` by writing a new file beside `file`, created only where nothing exists, then renaming
- * it over: a rename replaces a link planted at the path instead of writing through it, on every system. */
+/** A rename replaces a link planted at the path instead of writing through it, on every system. */
 function writePairs(file, pairs) {
   const next = `${file}.${process.pid}`;
   fs.writeFileSync(next, JSON.stringify([...pairs]), { flag: "wx", mode: 0o600 });
@@ -115,8 +107,7 @@ const countKeys = (problems) => problems.reduce((counts, problem) => counts.set(
 /** The baseline: the errors the project held at the session's start or at the last turn's end. */
 const readBaseline = (mark) => (mark ? readPairs(`${mark}${BASELINE_SUFFIX}`) : null);
 
-/** The code files the baseline read, each under a key of its name alone: the checks read no other's
- * text, so the cost of a hook run follows what the session wrote, not the size of the code. */
+/** The checks read no other's text, so the cost of a hook run follows what the session wrote, not the size of the code. */
 const readCode = (baseline) => new Set([...(baseline ?? new Map()).keys()].map((key) => JSON.parse(key)).filter((key) => key.length === 1).map(([file]) => file));
 
 /** Leaves the baseline: the errors as they stand, and the code files `scope` names, whose text was read. */
@@ -130,9 +121,7 @@ function leaveBaseline(mark, problems, scope) {
 /** A text's lines, trimmed, the empty ones left out. */
 const linesOf = (text) => (text ?? "").split(/\r?\n/u).map((line) => line.trim()).filter(Boolean);
 
-/** The lines a write added or changed: the whole lines of `written` left once those of `replaced`
- * are taken out, each as many times as it appears. Null when they are unknown: the host said
- * nothing of the text, or the write only removed lines. */
+/** Null when unknown: the host said nothing of the text, or the write only removed lines. */
 function changedLines({ written, replaced }) {
   if (typeof written !== "string") return null;
   const left = new Map();
@@ -145,9 +134,7 @@ function changedLines({ written, replaced }) {
   return changed.size === 0 && linesOf(replaced).length > 0 ? null : changed;
 }
 
-/** A write widened to the whole lines the file now holds its text in, and what those lines held
- * before: an edit's strings can be fragments of a line, which match no line of the file. Every
- * place the file holds that text counts, as every copy of a line raises the same errors. */
+/** An edit's strings can be fragments of a line, which match no line of the file; every place the file holds that text counts, as every copy of a line raises the same errors. */
 function wholeLines(root, entry) {
   const { written, replaced } = entry;
   if (typeof written !== "string" || typeof replaced !== "string" || written === "") return entry;
@@ -168,18 +155,14 @@ function wholeLines(root, entry) {
   return { ...entry, written: lines.join("\n"), replaced: lines.map((line) => line.split(written).join(replaced)).join("\n") };
 }
 
-/** Adds a write to the turn's net changed lines: its written lines in, its replaced lines out, so a
- * line changed and changed back nets to nothing. A write that says nothing of what it replaced proves
- * a line new only against a baseline that read the file; without one it adds nothing, and nothing of
- * it is required. */
+/** A write that says nothing of what it replaced proves a line new only against a baseline that read the file; without one it adds nothing. */
 function addToNet(net, { file, written, replaced }, known) {
   if (typeof written !== "string" || (typeof replaced !== "string" && !known)) return;
   for (const line of linesOf(written)) net.set(lineKey(file, line), (net.get(lineKey(file, line)) ?? 0) + 1);
   for (const line of linesOf(replaced)) net.set(lineKey(file, line), (net.get(lineKey(file, line)) ?? 0) - 1);
 }
 
-/** The 1-based lines of a file equal, once trimmed, to a changed line: every copy raises the same
- * errors. Null when the file cannot be read: its errors then say so, grouped. */
+/** Null when the file cannot be read: its errors then say so, grouped. */
 function touchedLines(file, changed) {
   let text;
   try {
@@ -192,8 +175,6 @@ function touchedLines(file, changed) {
   return touched;
 }
 
-/** The turn's state for its Stop: the mark holds its net changed lines, and the errors elsewhere it
- * was already told of, so they are told once. */
 function readTurn(mark) {
   const pairs = (mark && readPairs(mark)) ?? new Map();
   const net = new Map();
@@ -212,8 +193,7 @@ function leaveTurn(mark, { net, told, code }) {
   if (mark) writePairs(mark, [...[...net].map(([key, count]) => [`+${key}`, count]), ...[...told].map(([key, count]) => [`!${key}`, count]), ...[...code].map((file) => [`*${file}`, 1])]);
 }
 
-/** The errors outside `files` that no baseline counts and the turn was not yet told of; they join
- * what it was told. None without a baseline: nothing then proves an error new. */
+/** None without a baseline: nothing then proves an error new. */
 function tellOnce(problems, files, baseline, told) {
   if (!baseline) return [];
   const fresh = newErrors(problems.filter((problem) => isError(problem) && !files.includes(problem.file)), baseline);
@@ -222,11 +202,7 @@ function tellOnce(problems, files, baseline, told) {
   return untold;
 }
 
-/** Marks the turn, then hands the model what the write produced (rule 3 of the hooks' contract):
- * the errors on the lines it added or changed, one by one, then those lines' warnings. A file whose
- * changed lines are unknown has its errors grouped under its name. Errors the write left in another
- * file, new against the baseline, follow grouped, told once per turn: their fix is elsewhere, so they
- * only inform. */
+/** Errors the write left in another file, new against the baseline, follow grouped and told once per turn: their fix is elsewhere, so they only inform. */
 function afterWrite(project, event) {
   const written = event.files
     .map((file) => ({ ...file, file: relative(project.root, path.resolve(project.root, file.path)) }))
@@ -278,10 +254,7 @@ function jargonIn(reply) {
   return found.length ? `${PLUGIN}: the reply shows ${found.join(", ")}. Say it in plain words: a colour by its name, a size by what it looks like, never a code, a unit or the word token.` : "";
 }
 
-/** Holds the turn's end once on the errors it produced: those on the lines its writes changed, net,
- * and, when a baseline exists, past what it counts. No error left, it holds it on the jargon its reply
- * shows. Nothing else is ever required, no line being proof of nothing. The baseline then takes the
- * project's errors as they stand, so what was asked once is never asked again. */
+/** Nothing else is ever required, no line being proof of nothing; the baseline then takes the project's errors as they stand, so what was asked once is never asked again. */
 function atStop(project, mark, turn, reply) {
   const baseline = readBaseline(mark);
   project.scope = new Set([...readCode(baseline), ...turn.code]);

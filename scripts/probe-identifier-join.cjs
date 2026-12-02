@@ -1,21 +1,5 @@
 #!/usr/bin/env node
-/**
- * Re-checks, without spending quota, what the telemetry rests on in Claude Code: one session id,
- * the same in a hook's payload, in the hook's environment and on every transcript line, so a
- * declaration made in the session and a billed call meet on it.
- *
- * It costs nothing because Claude Code mints the session id, fires `SessionStart` and opens the
- * transcript before it reaches the API: pointed at a dead address with a fake key and an empty
- * home, it does all three and then retries in vain until the probe stops it.
- *
- * The verdicts use the shipped predicate (`claude-only.cjs`), so a change in the tool is judged by
- * what the hooks will actually do with it.
- *
- * Exit codes:
- *   0  the join holds
- *   1  the tool changed: it ran, and what the telemetry assumes is no longer true
- *   2  the probe is broken: it could not get far enough to have an opinion
- */
+/** Costs nothing because Claude Code mints the session id, fires `SessionStart` and opens the transcript before it reaches the API: pointed at a dead address with a fake key and an empty home, it does all three and then retries in vain until the probe stops it. */
 const fs = require("node:fs");
 const path = require("node:path");
 const { isClaudePayload } = require("../plugins/aidd-telemetry/hooks/lib/claude-only.cjs");
@@ -31,14 +15,11 @@ const {
 const TOOL_CHANGED = 1;
 const PROBE_BROKEN = 2;
 
-/** Every artefact this probe reads is written before the first API call; the tool then retries
- * against the dead address, so the timeout only bounds the run. */
+/** The tool then retries against the dead address, so the timeout only bounds the run. */
 const RUN_TIMEOUT_MS = 90_000;
 
 const changed = (message) => ({ code: TOOL_CHANGED, message });
 
-/** The verdict on one headless run: `captured` is what the hook saw (null when it never ran),
- * `transcript` the parsed lines of the file the payload names (null when there is none). */
 function judge({ configDir, captured, transcript }) {
   if (captured === null) return changed("the SessionStart hook never fired before the API call");
   const { payload, env } = captured;

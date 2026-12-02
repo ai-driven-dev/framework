@@ -1,9 +1,6 @@
 #!/usr/bin/env node
 "use strict";
 // Usage: node write-rule.cjs --project <abs dir> (--input <request.json> --tools <ids> | --remove <category>/<slug> | --publish [--tools <ids>]) [--plan] [--force]
-// Tool ids: claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi.
-// Writes a rule source under aidd_docs/rules and publishes it to each host it targets.
-// Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error. Prints one JSON object on stdout.
 const fs = require("node:fs");
 const path = require("node:path");
 const { createHash } = require("node:crypto");
@@ -59,9 +56,7 @@ function expandBraces(glob) {
   return group[1].split(",").flatMap((alternative) => expandBraces(`${before}${alternative}${after}`));
 }
 
-// Each host's copy path and frontmatter, in `targets` order. Codex and Kimi have no rule files: they read a line of the root AGENTS.md index.
-// Kilo also reads the OpenCode config, so a rule targeting both is published through OpenCode alone.
-// Kilo and OpenCode ignore copy frontmatter and load copies only through a glob in a config's `instructions`; the first config is created when none exists.
+// Codex and Kimi have no rule files and read a line of the root AGENTS.md index; Kilo and OpenCode load copies only through a config's `instructions` glob.
 const HOSTS = {
   claude: {
     path: (rule) => `.claude/rules/${rule.category}/${rule.slug}.md`,

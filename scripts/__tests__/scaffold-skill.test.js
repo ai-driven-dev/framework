@@ -9,11 +9,7 @@ const SKILL = path.resolve(__dirname, "../../plugins/aidd-context/skills/04-skil
 const ENGINE = path.join(SKILL, "scripts/scaffold-skill.cjs");
 const CHECK = path.join(SKILL, "scripts/validate-skill.cjs");
 
-/**
- * The generator's scaffold: it fills the structural slots of the skill's own templates from a
- * plan, leaves every content slot to the model, refuses a plan it cannot draw, and never
- * overwrites a file. A scaffold whose content slots are filled passes the skill check.
- */
+/** It leaves every content slot to the model, refuses a plan it cannot draw, and never overwrites a file. */
 
 const PLAN = {
   name: "brainstorm",

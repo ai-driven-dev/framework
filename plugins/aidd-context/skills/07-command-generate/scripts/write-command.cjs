@@ -1,9 +1,6 @@
 #!/usr/bin/env node
 "use strict";
 // Usage: node write-command.cjs --project <abs dir> --tools <ids> --input <command.json> [--plan] [--force]
-// Tool ids: claude,cursor,copilot,opencode,kilo.
-// Renders one canonical command as each host's native file.
-// Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error. Prints one JSON object on stdout.
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -20,7 +17,6 @@ const PLAIN_SCALAR = /^[A-Za-z0-9][A-Za-z0-9 ._/,'()-]*$/;
 const YAML_KEYWORD = /^(true|false|null|yes|no|on|off)$/i;
 const MISSING = ["ENOENT", "ENOTDIR"];
 
-// Each host keeps the keys it documents, in this order. Cursor documents no frontmatter for a command.
 // Claude's own `agent` names a forked subagent, not the primary agent the other hosts mean.
 const HOSTS = {
   claude: {

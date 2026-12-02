@@ -1,7 +1,4 @@
-// The showcase: one static page per record of the design system and a home page, rendered from
-// the project, the tokens stylesheet and the captures already read; the engine's checks stay with validate. Pure:
-// the command reads the files and writes the pages. Each page holds the review of its record,
-// handed back as one copy.
+// Pure: the command reads the files and writes the pages; the engine's checks stay with validate.
 const path = require("node:path");
 const { list, table, frontMatterEnd, LINE_BREAK } = require("./markdown.cjs");
 const { placed, fm, BREAKPOINTS_SECTION, breakpointRows, STEPS_SECTION, PERSONA_SECTION, verdictRows, stateVerdict, reviewStatesOf, REVIEW_KIND, SYSTEM_ID, isElement } = require("./model.cjs");
@@ -28,9 +25,7 @@ const AGREE_MARK = "\u25CF"; // the mark of a step that only awaits the agreemen
 const JOURNEY_PREFIX = "_journey-"; // so a journey named like another record never takes that record's page name
 const HOME = "index"; // the overview's page name, which a record named like it would otherwise take
 const HOME_PREFIX = "_record-"; // what a record named like the overview's page takes instead
-/** The file of a record's page: ids are unique per kind, so a journey is told apart by its prefix, and a record named like the overview
- * by its own. Every link to a page goes through it, the next record of the verdict bar by its drawer row's `data-href`, but the anchors
- * under the brand and the system (`charte-page.cjs`), which can only name those two records. */
+/** Ids are unique per kind, so a journey is told apart by its prefix, and a record named like the overview by its own. */
 const pageName = (kind, id) => `${kind === "journey" ? JOURNEY_PREFIX : id === HOME ? HOME_PREFIX : ""}${id}.html`;
 
 /** The words of the page chrome, one table per language: the same keys in each. */
@@ -298,9 +293,7 @@ const filled = (label, values) => label.replace(/\{(\w+)\}/g, (_, key) => values
 const byCode = (a, b) => (a < b ? -1 : a > b ? 1 : 0); // the same order on every machine
 const byRecordId = (a, b) => byCode(fm(a).id, fm(b).id);
 
-/** The narrowest readable card of a storyboard, the widest one, so a short journey keeps small cards, the gap that holds the arrow between two cards, and the
- * longest journey that can stand on one row: a container query cannot read a variable, so the width that
- * a count of steps needs is written out for each count. Longer, or narrower, a journey reads as a list. */
+/** A container query cannot read a variable, so the width a count of steps needs is written out for each count; longer or narrower, a journey reads as a list. */
 const CARD_MIN = 240;
 const CARD_MAX = 320;
 const CARD_GAP = 48;
@@ -314,10 +307,7 @@ const rowBoards = () => Array.from({ length: ROW_MAX_STEPS - 1 }, (_, at) => {
   return `@container (min-width: ${n * CARD_MIN + (n - 1) * CARD_GAP}px) { ${board} { display: grid; grid-template-columns: repeat(var(--steps), minmax(0, ${CARD_MAX}px)); column-gap: ${CARD_GAP}px; } ${board} .card { display: flex; flex-direction: column; gap: var(--s2); } ${board} .screen { align-self: stretch; } ${board} .card:not(:first-child)::before { left: auto; right: 100%; top: 0; inline-size: ${CARD_GAP}px; padding-top: 62.5%; background: var(--control); mask: ${ARROW_RIGHT} center / 20px 12px no-repeat; } }`;
 }).join("\n");
 
-/** The look of the showcase: a graphite instrument, the project's own design the only saturated thing on screen.
- * One scale for space, type, radius and motion, one set of role tokens in a light and a dark scheme, the system
- * fonts only. The stage behind a render is a mid neutral, so a dark shell does not glare against light renders;
- * a render keeps its own paper in both schemes. Colour is written once, in the tokens. */
+/** The stage behind a render is a mid neutral so a dark shell does not glare against light renders; a render keeps its own paper in both schemes. */
 /** The dark chrome, a soft grey: written once, applied under the system preference and under the dark theme chosen. */
 const DARK_CHROME = `
     color-scheme: dark;
@@ -753,10 +743,7 @@ if (sides) sides.addEventListener("click", () => {
 });
 `;
 
-/** What the review skill reads back from a copy: each record with a state decided, its decided states in
- * the order given, and each set with a variant decided, as fenced JSON: always a list, even of one entry, so
- * what reads it never tells an object from a list. A set keeps its variants all, the undecided as null. Nothing decided copies nothing. Embedded in
- * the pages as its own source, so the test and the page run the same function. */
+/** Always a list, even of one entry, so what reads it never tells an object from a list; embedded in the pages as its own source, so the test and the page run the same function. */
 function copiedOf(entries) {
   const body = entries.flatMap((entry) => {
     if (entry.variants) {
@@ -775,9 +762,7 @@ function copiedOf(entries) {
   return "```json\n" + JSON.stringify(body, null, 2) + "\n```\n";
 }
 
-/** The entries of a copy from the page's `model` and its `choices`: `model.records` each `{key, record,
- * version, states: [{state, settled}]}`, `model.sets` each `{key, set, variants: [name]}`, `choices` by key
- * then by state or variant name. A variant with no choice is null. Records come first, then sets. */
+/** A variant with no choice is null. Records come first, then sets. */
 function entriesOf(model, choices) {
   const records = model.records.map((each) => ({
     record: each.record,
@@ -800,9 +785,6 @@ function entriesOf(model, choices) {
   return records.concat(sets);
 }
 
-/** What the copy will hold, one line per decided state, per decided variant and per axis picked, from the page's
- * `model` (each record and set with its `title`, each state with its `name`) and its `choices`: what the drawer lists
- * so a verdict given is seen before it is copied. Records come first, then sets, as in the copy. */
 function decisionsOf(model, choices) {
   const records = model.records.flatMap((each) => each.states.filter((one) => (choices[each.key] || {})[one.state]).map((one) => {
     const choice = choices[each.key][one.state];
@@ -818,8 +800,7 @@ function decisionsOf(model, choices) {
   return records.concat(sets);
 }
 
-/** The picks of a set after one more pick of `variant` for `axis`: the last pick of an axis stands, and the same
- * pick again takes it back. Picks are by axis name, kept in the set's choices under `@picks`, which no variant is named. */
+/** Picks are by axis name, kept in the set's choices under `@picks`, which no variant is named; the last pick of an axis stands and the same pick again takes it back. */
 function pickedOf(picks, axis, variant) {
   const next = Object.assign({}, picks);
   if (next[axis] === variant) delete next[axis];
@@ -827,9 +808,7 @@ function pickedOf(picks, axis, variant) {
   return next;
 }
 
-/** The next record to review after `id` in the review's `order`: the first, wrapping at the end and never `id` itself,
- * with a state that is neither settled nor given a verdict in `choices`, as `{record, state}` with its first such state;
- * null when none is left. A page the order does not hold starts from its head. */
+/** The first record after `id`, wrapping at the end and never `id` itself; a page the order does not hold starts from its head. */
 function nextToReviewOf(order, known, choices, id) {
   const at = order.indexOf(id);
   const after = order.slice(at + 1).concat(order.slice(0, Math.max(at, 0)));
@@ -841,8 +820,7 @@ function nextToReviewOf(order, known, choices, id) {
   return null;
 }
 
-/** The next state of a record with no verdict, after `shown` in the order of `states` and wrapping, never `shown`:
- * `states` are `{state, settled}`, `decided` the verdicts given by state. Null when none is left. */
+/** Wraps, and never returns `shown`. */
 function nextOpenOf(states, decided, shown) {
   const at = states.findIndex((one) => one.state === shown);
   const after = states.slice(at + 1).concat(states.slice(0, Math.max(at, 0)));
@@ -856,15 +834,12 @@ function blockedOf(entries) {
   return entries.some((entry) => (entry.variants || entry.verdicts).some(bare));
 }
 
-/** The states a click on a step's "all OK" marks: each state of the records of that step (of every step when none
- * is named) with no choice that is not settled already, as `{key, state}`. A variant is a choice between options,
- * never one of these. */
+/** A variant is a choice between options, never one of these. */
 function remainingOf(model, choices, step) {
   return model.records.filter((each) => !step || each.step === step).flatMap((each) => each.states.filter((one) => !one.settled && !(choices[each.key] || {})[one.state]).map((one) => ({ key: each.key, state: one.state })));
 }
 
-/** The verdicts kept in the browser, limited to the records at the versions `keys` names (`id@version`):
- * a raised version, or a record gone, leaves its verdicts behind. Anything unreadable keeps nothing. */
+/** A raised version, or a record gone, leaves its verdicts behind; anything unreadable keeps nothing. */
 function keptOf(store, keys) {
   const kept = {};
   if (!store || typeof store !== "object") return kept;
@@ -872,8 +847,6 @@ function keptOf(store, keys) {
   return kept;
 }
 
-/** The script of the review panel, on every page: a verdict by state of every record, kept in the browser
- * across the pages when it shares their storage, else for the page alone; then one copy of all decided. */
 const PANEL = `${DELIVER}
 const AGREE_MARK = ${JSON.stringify(AGREE_MARK)};
 ${copiedOf.toString()}
@@ -1282,8 +1255,7 @@ clear.addEventListener("click", () => {
 paint();
 `;
 
-/** The script of the state tabs: one panel open at a time, its frames fitted as it opens, the state
- * marked in the review panel; the tab the address names opens first. Runs after the panel's script. */
+/** Runs after the panel's script. */
 const TABS = `
 const tabs = [...document.querySelectorAll('.tabs [role="tab"]')];
 function openTab(tab) {
@@ -1311,8 +1283,7 @@ if (tabs.includes(asked)) openTab(asked);
 else if (tabs.length) marked(tabs.find((tab) => tab.getAttribute("aria-selected") === "true").dataset.tab);
 `;
 
-/** What a review says of a state of `record`: `current` is the verdict that decides it at the record's version
- * ("none" when there is none), `outdated` the version of the latest older verdict when only older ones exist. */
+/** `outdated` is the version of the latest older verdict when only older ones exist. */
 function verdictOf(rows, record, state) {
   const now = stateVerdict(rows, record, state);
   if (now) return { current: now.Verdict, comment: now.Comment ?? "", outdated: null };
@@ -1326,8 +1297,7 @@ const hasRender = (project, record) => list(fm(record).states).length > 0 && pro
 /** Whether the drawer reviews the record: one with a render, or a brand or a system, which has a version and no render. */
 const reviewable = (project, record) => hasRender(project, record) || (["brand", SYSTEM_ID].includes(fm(record).kind) && fm(record).version !== undefined);
 
-/** Whether the record is still proposed: one the drawer cannot review (an asset, a journey) is validated elsewhere,
- * so the step holding it is not done. */
+/** One the drawer cannot review (an asset, a journey) is validated elsewhere, so the step holding it is not done. */
 const unvalidated = (record) => fm(record).status === "proposed";
 
 /** Whether a screen's code is at its version: its states then each need a capture. */
@@ -1359,17 +1329,10 @@ const recordLine = (record, title, after = "") => `<li data-id="${escaped(fm(rec
 /** What a step still asks, in words: the records to review, else the records awaiting agreement. */
 const leftWordOf = (labels, each) => (each.todo ? filled(labels.toReview, { count: each.count }) : filled(labels.proposedCount, { count: each.count }));
 
-/** What a step says once nothing is left to review and nothing is proposed: complete when it holds something, else empty.
- * The page script writes the same words when verdicts bring a step to nothing. */
+/** The page script writes the same words when verdicts bring a step to nothing. */
 const restOf = (labels, each) => (each.records.length || each.sets.length ? { state: "done", word: labels.stepDone, mark: "\u2713" } : { state: "empty", word: labels.stepEmpty, mark: "\u2014" });
 
-/** What each step holds and what in it awaits review: its records, its sets, the records with a render and a state
- * not settled, the open sets, and the records the drawer cannot review that are still proposed. `todo` counts records
- * and open sets, never states, a wireframe awaiting beside the awaiting screen that dresses it once (`dressedBy` names
- * that screen, `counted` is what is left), and leaves the proposed ones out: the drawer cannot clear them. A wireframe
- * leaves the review once one screen that dresses it has nothing left awaiting. `count` is the one number a step
- * shows wherever it is shown: what the drawer reviews, else the records still proposed. `listed` is what that
- * number counts, record by record: one row per screen, the proposed ones when nothing is left to review. */
+/** `todo` counts records and open sets, never states, a wireframe awaiting beside the awaiting screen that dresses it once, and leaves the proposed ones out: the drawer cannot clear them. A wireframe leaves the review once one screen that dresses it has nothing left awaiting. */
 function stepsOf({ project, records, rows, sets }) {
   const settledWireframes = new Set(records.filter((record) => fm(record).kind === "screen" && fm(record).wireframe && reviewable(project, record) && !awaitingOf(rows, record).length).map((record) => fm(record).wireframe));
   return STEPS.map((step) => {
@@ -1385,9 +1348,7 @@ function stepsOf({ project, records, rows, sets }) {
   });
 }
 
-/** The records of the screens step, grouped under the first journey whose Steps table names them, in step order;
- * the rest under an empty journey id. One group with no journey when none names any. A step that names a wireframe
- * is held by the screens that dress it, the wireframe a `sketches` record the navigation leaves out, so a step reads once. */
+/** A step that names a wireframe is held by the screens that dress it, the wireframe a `sketches` record the navigation leaves out, so a step reads once. */
 function screenGroupsOf(records, journeys) {
   const byId = new Map(records.map((record) => [fm(record).id, record]));
   const placedIds = new Set();
@@ -1414,8 +1375,7 @@ function screenGroupsOf(records, journeys) {
   return groups;
 }
 
-/** The ids of the records to review, in the order the sidebar lists them: step by step, a step's records as it lists them,
- * the screens by journey. Only what a step counts is in it: a wireframe a screen dresses is reviewed through that screen. */
+/** Only what a step counts is in it: a wireframe a screen dresses is reviewed through that screen. */
 function reviewOrderOf(held, journeys) {
   const counted = new Set(held.flatMap((each) => each.counted));
   const ordered = ({ step, records: own }) => {
@@ -1469,16 +1429,14 @@ function navigationOf(project, records, labels, current, sets = [], rows = [], a
 /** The state a miniature shows: `default` when the record has it, else its first. */
 const shownState = (record) => (list(fm(record).states).includes("default") ? "default" : list(fm(record).states)[0]);
 
-/** A live miniature of a record's shown state, sketched for a wireframe; an empty box when it has no render.
- * Out of `.render`, so the frames script never dresses nor fits it. */
+/** Out of `.render`, so the frames script never dresses nor fits it. */
 function miniatureOf(project, record, tokens, labels) {
   if (!record || !hasRender(project, record)) return `<span class="mini empty">${labels.noRender}</span>`;
   const doc = stateDocument(text(project, renderOf(record)), tokens, shownState(record), fm(record).kind === "wireframe");
   return `<span class="mini"><iframe tabindex="-1" aria-hidden="true" loading="eager" title="${escaped(fm(record).id)}" srcdoc="${escaped(doc)}"></iframe></span>`;
 }
 
-/** The persona of a journey as one line under its title: "For" the name the front matter gives, then the
- * text of its Persona section. A text that already opens with the name is a sentence, shown as written. */
+/** A text that already opens with the name is a sentence, shown as written. */
 function personaOf(record, labels) {
   const said = (record.sections[PERSONA_SECTION]?.lines ?? []).map((line) => line.trim()).filter(Boolean).join(" ");
   const name = String(fm(record).persona ?? "").trim();
@@ -1488,12 +1446,9 @@ function personaOf(record, labels) {
   return `<p class="persona">${escaped(line)}</p>`;
 }
 
-/** The address of a step of a journey: the page of its screen, the journey and the step in the query, since a
- * screen can come twice in one journey. The hash stays the tabs'. */
+/** The journey and the step are in the query since a screen can come twice in one journey; the hash stays the tabs'. */
 const stepAddress = (journey, screen, step) => `${pageNameOf(screen)}?journey=${encodeURIComponent(journey)}&step=${step}`;
 
-/** A journey as a storyboard: a card per step of its Steps table, showing a miniature of the record that
- * bears the name and linking its page, the screen named under it, then the action numbered. */
 function journeyOf({ project, record, recordsById, tokens, labels }) {
   const steps = table(record.sections[STEPS_SECTION]);
   if (!steps.length) return "";
@@ -1506,9 +1461,7 @@ function journeyOf({ project, record, recordsById, tokens, labels }) {
   return `<section class="journey"><ol class="board" data-steps="${steps.length}" style="--steps: ${steps.length}">${steps.map(card).join("")}</ol></section>`;
 }
 
-/** The bars of a page a journey passes through, one per step that names it, hidden until the script shows the
- * one the address names, else the first: the journey to go back to, where the step stands, the steps around. The
- * last step has no next, and links back to the journey instead. */
+/** The last step has no next, and links back to the journey instead. */
 function barsOf({ project, record, journeys, recordsById, labels }) {
   const id = fm(record).id;
   const bars = [];
@@ -1562,10 +1515,7 @@ function appearsOf({ project, ids, recordsById, labels }) {
   return `<section class="appears"><h2>${labels.appearsIn}</h2><ul>${ids.map(card).join("")}</ul></section>`;
 }
 
-/** How a wireframe looks in the showcase: a lo-fi sketch on paper. Text in a readable scale, buttons as
- * grey rounded blocks, fields as outlined boxes, tables with light rules, links as plain dark text,
- * emphasis as a pill, images as crossed boxes, each zone a faint outline named small in its corner.
- * Fixed colours, so the paper stays light whatever the reader's scheme. The record stays unstyled. */
+/** Fixed colours, so the paper stays light whatever the reader's scheme; the record stays unstyled. */
 const GREY_BOX = `
 :root { color-scheme: light; background: #fbfbfa; }
 body { margin: 0; padding: 24px 28px 28px; font: 14px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #45453f; background: #fbfbfa; }
@@ -1624,9 +1574,7 @@ function toolbarOf(system, labels) {
 const tabId = (state) => `tab-${state}`;
 const panelId = (state) => `panel-${state}`;
 
-/** One state of a record, as the panel of its tab: an older verdict or a comment already given, then its
- * render on the canvas, the capture beside it for a coded screen. Only the first panel starts open. The
- * verdicts are chosen in the review panel. */
+/** Only the first panel starts open; the verdicts are chosen in the review panel. */
 function stateOf({ record, title, state, verdict, render, tokens, captures, labels, platform, first }) {
   const { id, version } = fm(record);
   const file = `${record.folder}/${id}.${state}@${version}.png`;
@@ -1661,8 +1609,6 @@ function orderedStates(rows, record) {
 /** How many states of a record a verdict at its version already settles, ok or revise. */
 const settledOf = (states) => states.filter(({ verdict }) => !UNRESOLVED.includes(verdict.current)).length;
 
-/** The verdict of the state the tabs show, given after the states it judges: the same choice, key and values as the drawer's row,
- * its comment asked in place, with the count of states reviewed and the way on, which the page script shows as the review goes. */
 const verdictBarOf = (labels, states) => `<div class="verdict-bar"><span class="choose"><button type="button" class="verdict" data-verdict="ok" aria-pressed="false">${labels.ok}</button><button type="button" class="verdict" data-verdict="revise" aria-pressed="false">${labels.revise}</button></span><span class="reviewed" data-template="${escaped(labels.reviewed)}" data-total="${states.length}">${escaped(filled(labels.reviewed, { done: settledOf(states), total: states.length }))}</span><button type="button" class="next-state" hidden>${labels.nextState}</button><a class="next-record" href="index.html" data-next="${escaped(labels.nextRecord)}" data-overview="${escaped(labels.backToOverview)}" hidden>${labels.nextRecord}</a><textarea class="comment" rows="2" placeholder="${escaped(labels.comment)}" aria-label="${escaped(labels.comment)}" hidden></textarea></div>`;
 
 /** The review of a record: each state as a tab, the ones still to review first. */
@@ -1681,10 +1627,7 @@ function reviewOf({ project, system, record, rows, tokens, captures, labels }) {
   ].join("\n");
 }
 
-/** The review panel, the same on every page but for the step of the page, which starts open: one group per step
- * with something left to review, each record awaiting review with only its states not settled, each state with a
- * link to its tab, its verdict pair and a comment field, then one copy of all that is decided. A group carries its
- * own "all OK". Opened by the button at the foot of the sidebar, which counts what awaits review. */
+/** The step of the page starts open; opened by the button at the foot of the sidebar. */
 function drawerOf({ project, held, here, rows, labels, current, order }) {
   const item = (record) => {
     const { id, version } = fm(record);
@@ -1741,16 +1684,13 @@ function bodyLines(project, record) {
   return lines.slice(frontMatterEnd(lines) + 1);
 }
 
-/** The title a page shows for a record: the brand and the system by the name of their kind in the language of `labels`,
- * any other by the first `# ` heading of its text, else its id. */
 const titleOf = (project, record, labels) => (labels && Object.hasOwn(labels.kindNames, fm(record).kind) ? labels.kindNames[fm(record).kind] : bodyLines(project, record).map((line) => TITLE_LINE.exec(line)?.[1]).find(Boolean) ?? fm(record).id);
 
 /** The `## ` sections a page already shows in its own shape, so its text leaves them out. */
 const SHOWN_SECTIONS = { journey: [PERSONA_SECTION, STEPS_SECTION], system: [BREAKPOINTS_SECTION] };
 const SECTION_LINE = /^## +(.+?)\s*$/;
 
-/** Where the record's description stands among its body lines: the first paragraph under its title, before
- * any heading; null without one. A paragraph is taken as prose: a list or a table there would be read as one. */
+/** A paragraph is taken as prose: a list or a table there would be read as one. */
 function descriptionAt(lines) {
   let start = lines.findIndex((line) => TITLE_LINE.test(line)) + 1;
   while (start < lines.length && !lines[start].trim()) start += 1;
@@ -1767,8 +1707,6 @@ function descriptionOf(project, record) {
   return at ? lines.slice(at.start, at.end).map((line) => line.trim()).join(" ") : "";
 }
 
-/** The record as text under its title, without its front matter, its title and its description, which the
- * page heading shows, and the sections the page draws otherwise. */
 function specLines(project, record) {
   const shown = SHOWN_SECTIONS[fm(record).kind] ?? [];
   const lines = bodyLines(project, record);
@@ -1790,8 +1728,7 @@ function specOf(project, record, labels) {
   return documentOf(named.join(LINE_BREAK));
 }
 
-/** The image of an asset, under its heading: its `file` beside the record, at most its natural size, else a note naming
- * where to save it. Nothing for another kind, for an asset without a `file`, or one whose file lies outside the design system folder. */
+/** Nothing for another kind, for an asset without a `file`, or one whose file lies outside the design system folder. */
 function assetImageOf({ project, record, labels }) {
   const file = fm(record).file;
   if (fm(record).kind !== "asset" || typeof file !== "string" || !file.trim()) return "";
@@ -1801,8 +1738,7 @@ function assetImageOf({ project, record, labels }) {
   return `<figure class="asset-image" data-file="${escaped(resolved)}"><img src="../${escaped(resolved)}" alt="${escaped(String(fm(record).alt ?? ""))}"></figure>`;
 }
 
-/** The heading of a record's page: its group, its title, its status and version under the title, clear of the
- * review button at the top right, then its description and a journey's persona. */
+/** Clear of the review button at the top right. */
 const headOf = ({ record, title, description, persona, labels }) => `<header class="head"><p class="crumb">${labels.stepNames[stepOf(record)]}</p><h1>${escaped(title)}</h1>${stampOf(record, labels)}${description ? `<p class="lede">${escaped(description)}</p>` : ""}${persona}</header>`;
 
 const PALETTE_SHOWN = 10;
@@ -1823,8 +1759,7 @@ const hrefOf = (each, order) => {
   return each.sets.length ? variants.setFileOf(each.sets[0].id) : null;
 };
 
-/** The steps that wait on the person, in order, each a link to the first thing to open with its count in words. Every step with
- * something to open is drawn, hidden while nothing is left in it, so the page script shows or hides it as verdicts are given. */
+/** Every step with something to open is drawn, hidden while nothing is left in it, so the page script shows or hides it as verdicts are given. */
 function waitingOf(held, labels, order) {
   const item = (each) => {
     const href = hrefOf(each, order);
@@ -1834,9 +1769,7 @@ function waitingOf(held, labels, order) {
   return `<ul class="waiting">${held.map(item).join("")}</ul>`;
 }
 
-/** The line that says what awaits review, with the way in: a primary link to the first step that has work.
- * The lede carries its words as templates, and each step its name, its proposed count and where to open it with no
- * record left to review, so the page script words and aims it again as verdicts are given. */
+/** The lede carries its words as templates, so the page script words and aims it again as verdicts are given. */
 function reviewLineOf(held, labels, order) {
   const waiting = held.filter((each) => each.todo);
   const proposed = held.filter((each) => each.proposed.length);
@@ -1851,17 +1784,14 @@ function reviewLineOf(held, labels, order) {
   return `<p class="lede"${words}>${escaped(text)}</p><p class="start-row"><a class="start" href="${escaped(hrefOf(first, order))}">${labels.start}</a></p>`;
 }
 
-/** A static thumbnail of a record's shown state, sketched for a wireframe: no script runs in it, it loads when scrolled near,
- * and assistive technology skips it. A record with no render is a plain blank box. `size` is `s` for a strip, `l` for a card. */
+/** No script runs in it, it loads when scrolled near, and assistive technology skips it. */
 function thumbOf(project, record, tokens, labels, size) {
   if (!record || !hasRender(project, record)) return `<span class="thumb ${size} blank" aria-hidden="true"></span>`;
   const doc = stateDocument(text(project, renderOf(record)), tokens, shownState(record), fm(record).kind === "wireframe");
   return `<span class="thumb ${size}" aria-hidden="true"><iframe tabindex="-1" loading="lazy" sandbox title="${escaped(titleOf(project, record, labels))}" srcdoc="${escaped(doc)}"></iframe></span>`;
 }
 
-/** The overview: under what waits, a section per step that holds something, in step order. Journeys are cards with a strip of
- * their screens, the identity and the charter one card each, the elements small cards by category, the screens a grid of
- * thumbnails. Every number is the drawer's: `counted` marks what the step counts, `orderedStates` the progress. */
+/** Every number is the drawer's: `counted` marks what the step counts, `orderedStates` the progress. */
 function overviewOf({ project, held, records, rows, labels, tokens, palette, order }) {
   const recordOf = (id) => records.find((record) => fm(record).id === id);
   const dresserOf = (id) => records.filter((record) => fm(record).kind === "screen" && fm(record).wireframe === id).sort(byRecordId)[0];
@@ -1971,9 +1901,7 @@ if (navToggle) {
 
 const pageOf = ({ title, lang, navigation, body, drawer, script, wide }) => ["<!doctype html>", `<html lang="${lang}">`, "<head>", '<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">', `<script data-theme-init>${THEME_INIT}</script>`, `<title>${escaped(title)}</title>`, `<style>${SHELL}${variants.STYLE}${CHARTE_STYLE}</style>`, "</head>", "<body>", '<div class="shell">', navigation, wide ? '<main class="wide">' : "<main>", body, "</main>", "</div>", drawer, `<script>${script}${NAVIGATION}${THEME}</script>`, "</body>", "</html>", ""].join("\n");
 
-/** The pages of the showcase by file name: `index.html`, one page per record that is not a review and one per set of variants.
- * `tokens` is the stylesheet text or null, `captures` the png paths beside
- * the records, relative to the design system folder. */
+/** `captures` are the png paths beside the records, relative to the design system folder. */
 function showcaseOf({ project, tokens, captures, lang, sets: found = [] }) {
   const language = languageOf(lang);
   const labels = LABELS[language];

@@ -1,6 +1,3 @@
-// H1 to H9: the history of each versioned record, read from history.md, the system version its
-// publications raise, the task folder each change names, a held element whose fingerprint no
-// longer matches the one its validation wrote, and a removal its records do not follow.
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const nodePath = require("node:path");
@@ -95,9 +92,7 @@ function breakingProblems(project) {
 /** The task folders a task of which broke an element: the Task of every breaking row. */
 const brokenTasks = (project) => new Set(project.history.filter((row) => row.Breaking === BREAKING).map((row) => row.Task));
 
-/** A system row publishes a list of tasks. It breaks, and raises the major version, when one of
- * them broke an element or when it says so itself, for tokens alone; otherwise it raises the
- * minor. A task no row lists yet is unpublished, never a problem. */
+/** A task no row lists yet is unpublished, never a problem. */
 function publicationProblems(project) {
   if (!systemOf(project)) return [];
   const breaking = brokenTasks(project);
@@ -137,8 +132,7 @@ function substance(content) {
   return lines.filter((line, index) => index > close || !UNVERSIONED_KEYS.some((key) => line.startsWith(`${key}:`))).join(LINE_BREAK);
 }
 
-/** The custom property values a stylesheet holds, by context key, read once per run; empty
- * without one, which is T10's. */
+/** Empty without a stylesheet, which is T10's. */
 function sheetOf(project) {
   if (!project.fingerprintSheet) {
     const file = cssFileOf(project);
@@ -149,12 +143,7 @@ function sheetOf(project) {
   return project.fingerprintSheet;
 }
 
-/** What an element is as validated, hashed: its record without the unversioned keys, its render
- * when there is one, an asset's file bytes when it has one, then each token it uses with its
- * resolved value in every context of tokens.css, one `token TAB context TAB value` line each, sorted.
- * A wireframe holds no tokens: bump raises it only when named, never for a token its components use,
- * so a token changed under it would break H8 with no raise to clear it.
- * Each part is its label, a NUL, its content and a NUL. The first 12 hex characters of the sha256. */
+/** A wireframe holds no tokens: bump raises it only when named, so a token changed under it would break H8 with no raise to clear it. Each part is its label, a NUL, its content and a NUL; the first 12 hex characters of the sha256. */
 function fingerprint(project, record) {
   const hash = crypto.createHash("sha256");
   const part = (label, content) => hash.update(`${label}\0`).update(content).update("\0");
@@ -177,8 +166,7 @@ function fingerprint(project, record) {
 /** The row of a record's current version, or undefined. */
 const currentRow = (project, record) => project.history.find((row) => row.Id === fm(record).id && row.Version === fm(record).version);
 
-/** A validated element is held to the fingerprint `publish` wrote in its current row; a deprecated
- * one only when that row carries one. A proposed or draft element is still being designed. */
+/** A deprecated element is held only when its row carries a fingerprint; a proposed or draft one is still being designed. */
 function fingerprintProblems(project) {
   return placed(project)
     .filter((record) => isReviewed(record) && HELD_STATUSES.includes(fm(record).status))

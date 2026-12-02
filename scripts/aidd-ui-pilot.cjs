@@ -1,31 +1,5 @@
 #!/usr/bin/env node
-/**
- * Runs the aidd-ui skills in chain, with Haiku, on throwaway copies of three projects (a blank
- * one and two real checkouts), then checks without AI what the chain left: the engine's verdict,
- * a wireframe behind every journey step, and the project's code untouched. Run it by hand after
- * a change to the plugin; nothing calls it. Each step must also change only its own files
- * and the engine files it drives, and at least one of its own. A hand-written history
- * and an engine-written one cannot be told apart.
- *
- * The copies keep the tracked files of a checkout and nothing else, made by `git archive`, so the
- * checkout itself is only read. They live under the system temp folder (set `TMPDIR` to choose
- * it), are kept, and their paths are printed. Remove them with
- * `rm -rf "${TMPDIR:-/tmp}"/aidd-ui-pilot-*`.
- *
- * A step may delete a file only through `Bash(rm aidd_docs/ui/*)`: a real user would approve that `rm`,
- * the pilot cannot. The rule is a text match, so `..` in the path would escape it; the step check on
- * files outside its own set still catches that.
- *
- * Warnings follow the model's choices (the code roots and platforms it picks) and do not count:
- * compare the errors, the wireframes and the code.
- *
- * Usage: node scripts/aidd-ui-pilot.cjs --gouvernail <checkout> --kairos <checkout> [--only blank|gouvernail|kairos]
- *
- * Exit codes:
- *   0  no pilot has an error, every step has its wireframe, the code is untouched, each step stayed in its files, the showcase is reachable and stable, and no review id holds a date
- *   1  any error, a missing wireframe, changed code, a step outside its files, an unreached or unstable showcase, or a dated review id
- *   2  a step could not run
- */
+/** Run by hand after a change to the plugin; nothing calls it. Usage: node scripts/aidd-ui-pilot.cjs --gouvernail <checkout> --kairos <checkout> [--only blank|gouvernail|kairos] */
 const { spawnSync } = require("node:child_process");
 const crypto = require("node:crypto");
 const fs = require("node:fs");
@@ -74,10 +48,9 @@ function changedBetween(before, after) {
   return [...paths].filter((file) => before[file] !== after[file]).sort();
 }
 
-/** The files changed between two snapshots outside `aidd_docs/ui/`, sorted. */
 const changedOutsideUi = (before, after) => changedBetween(before, after).filter((file) => !file.startsWith(`${UI_DIR}/`));
 
-// What each skill writes under `aidd_docs/ui/`, as its SKILL.md "Write only" line says; a folder ends with `/`.
+// What each skill writes, as its SKILL.md "Write only" line says; a folder ends with `/`.
 const OWNED = {
   "01-journeys": ["journeys/", "wireframes/"],
   "02-brand": ["brand.md"],
@@ -98,16 +71,13 @@ const ENGINE_FILES = {
 
 const isIn = (file, entries) => entries.some((entry) => (entry.endsWith("/") ? file.startsWith(`${UI_DIR}/${entry}`) : file === `${UI_DIR}/${entry}`));
 
-/** What a step got wrong between two snapshots: each file it changed outside its set and the
- * engine's files, then, when it changed none of its own, that. */
 function stepBreaks(skill, before, after) {
   const changed = changedBetween(before, after);
   const outside = changed.filter((file) => !isIn(file, [...OWNED[skill], ...ENGINE_FILES[skill]]));
   return [...outside.map((file) => `${skill} wrote ${file}`), ...(changed.some((file) => isIn(file, OWNED[skill])) ? [] : [`${skill} wrote none of its files`])];
 }
 
-/** The tracked files of `source` copied into the empty `dest`, as a git repository with one commit.
- * The source is only read, by `git archive`. */
+/** The source is only read, by `git archive`. */
 function copyProject(source, dest) {
   const archive = spawnSync("git", ["-C", source, "archive", "HEAD"], { maxBuffer: 2 ** 32, env: cleanEnv() });
   if (archive.status !== 0) throw new Error(`git archive failed in the source: ${archive.stderr}`);
@@ -120,8 +90,7 @@ function copyProject(source, dest) {
   }
 }
 
-/** The sorted unique rule ids `validate` prints for `root`, the errors apart from the warnings: the
- * engine marks a warning line with `warning` after its rule. */
+/** The engine marks a warning line with `warning` after its rule. */
 function verdict(root) {
   const run = spawnSync(process.execPath, [ENGINE, "validate", root], { encoding: "utf8" });
   const out = run.stdout.trim();
@@ -271,8 +240,7 @@ const CHAIN = [
 /** The request of one step: its part, then the non-interactive suffix. */
 const requestOf = (pilot, skill, part) => `/aidd-ui:${skill} ${REQUESTS[pilot][part]} ${NON_INTERACTIVE(part)}`;
 
-/** The folders of `~/.claude/projects` holding the chat of the copy `dir`: Claude names a folder
- * after the path it ran in, so it ends with the copy's two last folder names. */
+/** Claude names a folder after the path it ran in, so it ends with the copy's two last folder names. */
 const chatsOf = (names, dir) => names.filter((name) => name.endsWith(`-${path.basename(path.dirname(dir))}-${path.basename(dir)}`));
 
 /** Deletes the chats a run in `dir` left, `--no-session-persistence` keeping only its tool results. */

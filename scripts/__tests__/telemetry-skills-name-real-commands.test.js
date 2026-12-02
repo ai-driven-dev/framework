@@ -7,12 +7,7 @@ const ROOT = path.resolve(__dirname, "../..");
 const SKILLS = path.join(ROOT, "plugins", "aidd-telemetry", "skills");
 const SURFACE = path.join(ROOT, "cli", "tests", "golden", "snapshots", "help", "surface.json");
 
-/**
- * The telemetry skills are thin over `aidd telemetry`: every command they tell a model to run
- * is checked here against the help the CLI really prints (the help golden), so a command
- * renamed in the CLI turns the skill red instead of silently sending a person to a command
- * that does not exist. Only code spans and fenced blocks are read: prose may name the group.
- */
+/** A command renamed in the CLI turns the skill red instead of sending a person to one that does not exist; only code spans and fenced blocks are read, prose may name the group. */
 
 const FLAG = /(?<![\w-])--[a-z][a-z-]*/gu;
 const COMMAND = /aidd telemetry\b([^;&|\n]*)/gu;

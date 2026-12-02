@@ -7,8 +7,7 @@ const { telemetryDir } = require("./telemetry-dir.cjs");
 /** A key that grants names an interval: `2:` (this version of measurement) and its token. */
 const GRANTING = /^2:(\S+)$/u;
 
-/** The token a key names, or null when it grants nothing: a bare `2`, `off`, another number or
- * nothing. */
+/** Null when the key grants nothing: a bare `2`, `off`, another number or nothing. */
 function tokenOfKey(value) {
   if (typeof value !== "string") return null;
   const match = GRANTING.exec(value);
@@ -20,9 +19,7 @@ function refusedByEnvironment(env = process.env) {
   return env.AIDD_TELEMETRY === "0";
 }
 
-/** `git config --local aidd.telemetry` as seen from `cwd`, or null when it is unset, or git
- * cannot answer (not a repository, no git). `--local` is the repository's own config, which
- * every linked worktree of it shares and no commit carries. */
+/** `--local` is the repository's own config: shared by every linked worktree, carried by no commit. */
 function readConsent(cwd, env = process.env) {
   const run = git(cwd, ["config", "--local", "--get", "aidd.telemetry"], env);
   return run.status === 0 ? run.stdout.replace(/\r?\n$/u, "") : null;
@@ -54,10 +51,7 @@ function parseClone(value) {
   return { path: clonePath, identity: { dev, ino, birthtimeMs } };
 }
 
-/** The identity of a directory from `fs.statSync(path, { bigint: true })`, normalised exactly as
- * the CLI's `clone-identity.ts` does, and pinned by the shared fixture (`cloneIdentity` cases):
- * the inode and device as text, so a Windows file index is not rounded; a missing birth time as
- * `0`, and any other kept as it is, even equal to the change time; null when there is no inode. */
+/** Normalised exactly as the CLI's `clone-identity.ts`: inode and device as text so a Windows file index is not rounded, a missing birth time as `0`. */
 function identityFromStat(stat) {
   if (stat.ino === 0n) return null;
   const born = stat.birthtimeMs <= 0n ? 0n : stat.birthtimeMs;
@@ -68,8 +62,7 @@ function sameIdentity(a, b) {
   return a.dev === b.dev && a.ino === b.ino && a.birthtimeMs === b.birthtimeMs;
 }
 
-/** One line of `consents.jsonl`: `{token, clone, open}` or `{token, close}`, exactly. Anything
- * else is null. */
+/** `{token, clone, open}` or `{token, close}` exactly; anything else is null. */
 function parseLine(line) {
   let value;
   try {
@@ -92,15 +85,11 @@ function parseLine(line) {
   return null;
 }
 
-/** The intervals the file says, and whether a line of it was not an event. Same rules as the
- * CLI, pinned by the shared fixture: a blank line is not damage, a token opened twice is its
- * first opening, a token closed twice ends at the earliest close, and an unterminated last
- * line is not written yet. */
+/** Same rules as the CLI: a blank line is not damage, a token opened twice is its first opening, closed twice ends at the earliest close. */
 function parseConsentLog(text) {
   const events = [];
   let damaged = false;
-  // The text after the last newline is a write a crash cut short, or one still in flight: not
-  // written yet, so ignored whole, even when it would parse.
+  // The text after the last newline is a write cut short or still in flight: ignored whole, even when it would parse.
   const terminated = (text ?? "").split("\n");
   terminated.pop();
   for (const line of terminated) {
@@ -127,14 +116,7 @@ function parseConsentLog(text) {
   return { damaged, intervals: [...intervals.values()] };
 }
 
-/** What a clone's key and the consent log say together, for the clone whose git common dir has
- * the real path `realpath` and the identity `identity` (null when the platform gives it none).
- * The clone consents only when its key names an interval that is open and was opened for this
- * very clone, path and identity both: a key set by hand, one carried by a copy, one left in a
- * clone that was moved, or a copy swapped in at the path of a deleted original names no
- * interval open here. `close` lists the open intervals of this clone that the key no longer
- * names, which the hook ends. Another clone's interval at the same path is not this clone's to
- * end: the CLI closes it when it sees the swap. */
+/** A clone consents only when its key names an interval opened for this very clone, path and identity both: a key set by hand, carried by a copy, or left in a moved clone names none. */
 function decideConsent({ key, log, realpath, identity }) {
   if (log.damaged) return { granted: false, close: [] };
   const token = tokenOfKey(key);
@@ -184,12 +166,7 @@ function identityOf(realpath) {
   }
 }
 
-/** Whether the clone at `cwd` is measured: its key names an open interval opened for it. The
- * environment is asked first, then the log, so a refusal and a machine where nobody ever opted
- * in spawn nothing. Along the way, an open interval of this clone that its key no longer names
- * is closed, now, whoever is present: that is what ends a manual `git config aidd.telemetry
- * off` at the next session start or ingest. Nothing in the work tree is consent: a committed file
- * cannot opt a teammate in. */
+/** The environment is asked first, then the log, so a refusal and a machine where nobody opted in spawn nothing; a committed file cannot opt a teammate in. */
 function consentGranted(cwd, env = process.env, now = new Date()) {
   if (refusedByEnvironment(env)) return false;
   const file = consentLogFile(env);

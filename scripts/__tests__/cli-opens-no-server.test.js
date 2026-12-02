@@ -7,23 +7,11 @@ const { describe, it } = require("node:test");
 const ROOT = path.resolve(__dirname, "../..");
 const CLI_SRC_PREFIX = "cli/src/";
 
-/**
- * Nothing this system runs opens a network listener, and the constraint has to stay true of
- * the code rather than of a document. This walks every tracked source file under `cli/src`
- * and greps for the literal patterns a listener is built from, so a future listener has to be
- * a deliberate decision — this assertion updated, with a reason — never an accident.
- *
- * Deliberately narrow to server construction, not merely importing `node:http` or `node:net`:
- * this codebase makes plenty of outbound calls, and a client is not what this forbids.
- */
+/** The constraint has to stay true of the code rather than of a document: a future listener must be a deliberate decision, never an accident. Narrow to server construction: outbound calls are fine. */
 const FORBIDDEN_PATTERNS = [
-  // No leading `\.`: `createServer` imported by name (`import { createServer } from
-  // "node:http"`) and called bare is the same listener as `http.createServer(...)`, and the
-  // dotted-only pattern missed it.
+  // No leading `.`: `createServer` imported by name and called bare is the same listener, and the dotted-only pattern missed it.
   { pattern: /\bcreateServer\s*\(/u, label: "createServer(" },
-  // No constraint on the argument: `.listen(process.env.PORT)`, `.listen({ port })` and
-  // `.listen(PORT)` (an uppercase identifier) all bind a server, and none starts with a
-  // literal "port" or a digit the way `.listen(\s*(?:port|\d)` required.
+  // No constraint on the argument: `.listen(process.env.PORT)` and `.listen(PORT)` bind a server too.
   { pattern: /\.listen\s*\(/u, label: ".listen(" },
   { pattern: /from ["']node:net["']/u, label: 'import from "node:net"' },
   { pattern: /require\(["']node:net["']\)/u, label: 'require("node:net")' },
