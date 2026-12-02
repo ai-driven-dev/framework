@@ -161,7 +161,7 @@ describe("validate-plan", () => {
 
   it("accepts every plan status the onboard hedge names, in the plan and implement checks", () => {
     const hedge = fs.readFileSync(path.resolve(__dirname, "../../../plugins/aidd-context/skills/00-onboard/references/state/hedge.md"), "utf8");
-    const table = hedge.split("\n\n")[2];
+    const table = hedge.slice(hedge.indexOf("| Plan `status:`"), hedge.indexOf("\n\n", hedge.indexOf("| Plan `status:`")));
     const statuses = [...table.matchAll(/^\| `([a-z-]+)` +\|/gm)].map((m) => m[1]);
     assert.deepEqual(statuses, ["pending", "in-progress", "implemented", "blocked"]);
     const refusals = statuses.map((status) => run(mutate("plan.md", (s) => s.replace("status: pending", `status: ${status}`))).out.trim()).filter(Boolean);
