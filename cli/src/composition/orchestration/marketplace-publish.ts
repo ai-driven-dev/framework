@@ -21,7 +21,7 @@ export function marketplaceBuildOf(tools: ToolCatalog, deps: FrameworkBuildDeps)
   };
 }
 
-/** Publishing the marketplace of each tool, over a git remote of the run's own. */
+/** Publishing the marketplace of each tool, through the one git runner and the tag and advance use cases. */
 export function wireMarketplacePublish(base: Base, assetProvider: AssetProvider) {
   return {
     publishMarketplaces: new PublishMarketplaces(

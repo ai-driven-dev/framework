@@ -2,8 +2,9 @@ import { mkdir } from "node:fs/promises";
 import { UnregisteredToolError } from "../../../shared/domain/shared.error.js";
 import type { AiToolId } from "../../../shared/domain/tool.js";
 import type { MakeTemporaryDirectory } from "../../../shared/ports/file-writer.js";
+import type { WithGitCatalog } from "../contract/verify/git-catalog-shape.js";
 import { isolatedEnvironment } from "../domain/verify/isolated-environment.js";
-import type { GitCatalogShape } from "../ports/host-cli-shape.js";
+import type { HostCliShape } from "../ports/host-cli-shape.js";
 import type { CatalogInstallHost } from "../ports/verify/catalog-install-host.js";
 import type {
   IsolatedHostProfile,
@@ -15,7 +16,7 @@ import type { HostProcess } from "./host-process.js";
  * takes a Git catalog. */
 export interface IsolatedHostSpec {
   readonly binary: string;
-  readonly shape: GitCatalogShape;
+  readonly shape: WithGitCatalog<HostCliShape>;
 }
 
 /** Runs a tool's host in a directory of its own, so nothing it reads or writes is the machine's. */

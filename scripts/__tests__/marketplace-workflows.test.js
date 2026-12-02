@@ -75,8 +75,16 @@ test("the release and its rehearsal build the CLI and install the host clients t
   assert.ok(steps.some((step) => /pnpm --dir cli build/.test(String(step.run ?? ""))));
 });
 
-test("the token action names the distribution repository itself, with no input to name another", () => {
-  const { inputs, outputs } = load("actions", "marketplace-token", "action.yml");
-  assert.deepEqual(Object.keys(inputs), ["app-id", "private-key"]);
-  assert.deepEqual([outputs.owner.value, outputs.repo.value], ["ai-driven-dev", "marketplaces"]);
+test("the token action names the distribution repository once, as the defaults of its inputs", () => {
+  const { inputs, outputs, runs } = load("actions", "marketplace-token", "action.yml");
+  assert.deepEqual([inputs.owner.default, inputs.repo.default], ["ai-driven-dev", "marketplaces"]);
+  assert.deepEqual([outputs.owner.value, outputs.repo.value], ["${{ inputs.owner }}", "${{ inputs.repo }}"]);
+  assert.ok(!JSON.stringify(runs).includes("marketplaces"), "the app token step reads the inputs, not a second spelling");
+});
+
+test("the rehearsal's scope reruns it for a change of the git code it exercises", () => {
+  const { steps } = load("workflows", "marketplace-dry-run.yml").jobs.rehearsal;
+  const filter = steps.find((step) => step.id === "scope").run;
+  for (const path of ["cli/src/shared/domain/git/git-redirect.ts", "cli/src/shared/infrastructure/git-adapter.ts", "cli/src/shared/infrastructure/file-adapter.ts"])
+    assert.ok(new RegExp(/grep -Eq '([^']+)'/.exec(filter)[1]).test(path), path);
 });

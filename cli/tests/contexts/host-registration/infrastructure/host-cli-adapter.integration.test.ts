@@ -5,10 +5,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { windowsCommandLine } from "../../../../src/contexts/host-registration/infrastructure/executable-on-path.js";
 import { HostCliAdapter } from "../../../../src/contexts/host-registration/infrastructure/host-cli-adapter.js";
-import type {
-  GitCatalogShape,
-  HostCliShape,
-} from "../../../../src/contexts/host-registration/ports/host-cli-shape.js";
+import type { HostCliShape } from "../../../../src/contexts/host-registration/ports/host-cli-shape.js";
 import { newestRecording } from "../testing/recorded-host.builder.js";
 
 vi.mock("node:child_process", () => ({
@@ -95,7 +92,7 @@ describe("adding a Git catalog at a ref", () => {
   it("spells the ref the way the tool declares it, then the scope", () => {
     mockSpawnSync.mockReturnValue(makeResult({}));
 
-    const shape: GitCatalogShape = {
+    const shape: HostCliShape = {
       ...FULL_SHAPE,
       unattendedGitCatalog: {
         ref: { form: "flag", flag: "--pin" },
@@ -120,6 +117,13 @@ describe("adding a Git catalog at a ref", () => {
       ],
       RUN_OPTIONS
     );
+  });
+
+  it("refuses, running nothing, for a tool that declares no way to pin a ref", () => {
+    expect(() => adapter().addGitMarketplace(SOURCE, "user")).toThrow(
+      "probe-tool does not declare an unattended Git catalog."
+    );
+    expect(mockSpawnSync).not.toHaveBeenCalled();
   });
 });
 

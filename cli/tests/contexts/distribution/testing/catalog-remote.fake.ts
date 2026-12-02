@@ -11,6 +11,7 @@ import type {
   PushMode,
   StagedTree,
 } from "../../../../src/contexts/distribution/ports/publish/catalog-session.js";
+import type { GitRedirect } from "../../../../src/shared/domain/git/git-redirect.js";
 import type { FileReader } from "../../../../src/shared/ports/file-reader.js";
 
 interface Commit {
@@ -30,6 +31,8 @@ export class InMemoryCatalogRemote implements CatalogRemote {
   readonly pushes: { ref: string; mode: PushMode; commit: string }[] = [];
   /** The parent each staging asked for, in order; undefined for a root commit. */
   readonly stagedParents: (string | undefined)[] = [];
+  /** The redirect each session was opened with, in order; undefined when none. */
+  readonly redirects: (GitRedirect | undefined)[] = [];
   private readonly commits = new Map<string, Commit>();
   private readonly refsByRemote = new Map<string, Map<string, string>>();
 
@@ -37,9 +40,11 @@ export class InMemoryCatalogRemote implements CatalogRemote {
 
   async session<Result>(
     remote: string,
-    work: (session: CatalogSession) => Promise<Result>
+    work: (session: CatalogSession) => Promise<Result>,
+    redirect?: GitRedirect
   ): Promise<Result> {
     this.calls.push("session");
+    this.redirects.push(redirect);
     return work({
       readRefs: (request) => this.readRefs(remote, request),
       stageTree: (request) => this.stageTree(remote, request),

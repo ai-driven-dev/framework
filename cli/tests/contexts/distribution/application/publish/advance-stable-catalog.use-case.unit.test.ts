@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import type { GitRedirect } from "../../../../../src/shared/domain/git/git-redirect.js";
 import { InMemoryFileAdapter } from "../../../../shared/testing/in-memory-file-adapter.fake.js";
 import { aBuiltCatalog } from "../../testing/built-catalog.builder.js";
 import { InMemoryCatalogRemote } from "../../testing/catalog-remote.fake.js";
@@ -9,11 +10,11 @@ const REMOTE = "memory://marketplaces";
 /** Absolute on every platform: the use case resolves the plugin directories, and on Windows that adds a drive. */
 const DIR = resolve("/build/claude").replaceAll("\\", "/");
 
-async function publishing() {
+async function publishing(redirect?: GitRedirect) {
   const fs = new InMemoryFileAdapter();
   await aBuiltCatalog(fs, DIR);
   const remote = new InMemoryCatalogRemote(fs);
-  return { remote, ...aPublicationRun(fs, remote, REMOTE, DIR) };
+  return { remote, ...aPublicationRun(fs, remote, REMOTE, DIR, redirect) };
 }
 
 /** The decisions are held by `publication-decision.unit.test.ts` and, on a real remote, by
@@ -33,6 +34,17 @@ describe("when a tagged release is advanced to the stable branch", () => {
         commit: remote.refCommit(REMOTE, "refs/tags/claude-v1.0.0"),
       },
     ]);
+  });
+
+  it("opens its session with the redirect it was asked for", async () => {
+    const redirect = { from: REMOTE, to: "/bare.git" };
+    const { remote, tagged, advance } = await publishing(redirect);
+    await tagged("v1.0.0");
+    remote.redirects.length = 0;
+
+    await advance("v1.0.0");
+
+    expect(remote.redirects).toEqual([redirect]);
   });
 
   it("sends nothing to the remote for a version that is not a release", async () => {

@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import type { GitRedirect } from "../../../../../src/shared/domain/git/git-redirect.js";
 import { AiddError } from "../../../../../src/shared/domain/shared.error.js";
 import { InMemoryFileAdapter } from "../../../../shared/testing/in-memory-file-adapter.fake.js";
 import { aBuiltCatalog, type BuiltCatalogOptions } from "../../testing/built-catalog.builder.js";
@@ -10,11 +11,11 @@ const REMOTE = "memory://marketplaces";
 /** Absolute on every platform: the use case resolves the plugin directories, and on Windows that adds a drive. */
 const DIR = resolve("/build/claude").replaceAll("\\", "/");
 
-async function tagging(catalog: BuiltCatalogOptions = {}) {
+async function tagging(catalog: BuiltCatalogOptions = {}, redirect?: GitRedirect) {
   const fs = new InMemoryFileAdapter();
   await aBuiltCatalog(fs, DIR, catalog);
   const remote = new InMemoryCatalogRemote(fs);
-  return { fs, remote, tag: aPublicationRun(fs, remote, REMOTE, DIR).tag };
+  return { fs, remote, tag: aPublicationRun(fs, remote, REMOTE, DIR, redirect).tag };
 }
 
 /** The decisions are held by `publication-decision.unit.test.ts` and, on a real remote, by
@@ -29,6 +30,15 @@ describe("when a built catalog is tagged as a release", () => {
       { plugin: "aidd-dev", version: "1.0.0" },
       { plugin: "aidd-vcs", version: "2.1.0" },
     ]);
+  });
+
+  it("opens its session with the redirect it was asked for", async () => {
+    const redirect = { from: REMOTE, to: "/bare.git" };
+    const { remote, tag } = await tagging({}, redirect);
+
+    await tag("v1.0.0");
+
+    expect(remote.redirects).toEqual([redirect]);
   });
 
   it("pushes the tag once, in create mode, and no branch", async () => {

@@ -3,7 +3,6 @@ import type {
   PluginListLayout,
   UnattendedGitCatalog,
 } from "../contract/native-registration-spec.js";
-import type { WithGitCatalog } from "../contract/verify/git-catalog-shape.js";
 
 /** Everything about a tool's plugin CLI that differs between tools, read off its profile. */
 export interface HostCliShape {
@@ -25,6 +24,3 @@ export interface HostCliShape {
   /** How the binary pins a Git catalog to a ref, and where it keeps its state. */
   readonly unattendedGitCatalog?: UnattendedGitCatalog;
 }
-
-/** The shape of a host that adds a Git catalog with no login: how it pins a ref is declared. */
-export type GitCatalogShape = WithGitCatalog<HostCliShape>;
