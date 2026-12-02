@@ -85,6 +85,7 @@ const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8"));
 // 941 KB: 922.6 KB, Kimi's plugins through its local server and the plugin rules listed in AGENTS.md for Codex and Kimi (+9.0 KB over the 913.6 KB above); 2.0% measured headroom.
 // 960 KB: 941.1 KB, the Kimi and Copilot hook channels, Antigravity level-two relay, the 5.8.0 upgrade fixes and Cursor's stop hooks on sessionEnd again (+18.5 KB over the 922.6 KB above); 2.0% measured headroom.
 // 734 KB: 718.7 KB, local identifiers mangled with every function and class name kept (-201.7 KB), each host adapter joined from its parts so a shared part ships once (-21.3 KB), and duplicated error, file and plugin-source helpers merged (-0.6 KB), measured after merging next (-222.4 KB under the 941.1 KB above); 2.1% measured headroom.
+// 760 KB: 745.1 KB, hosted marketplace publication: the git catalog session, the install proof in an isolated host profile and the publish command (746.0 KB before the publication code was made lean); 2.0% measured headroom.
 const budgetKB = pkg.bundleBudgetKB ?? 500;
 const budgetBytes = budgetKB * 1024;
 
