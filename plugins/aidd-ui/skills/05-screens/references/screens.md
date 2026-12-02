@@ -5,7 +5,7 @@
 | place | records and renders in `aidd_docs/ui/screens/` |
 | `id` | its own, never the wireframe's: ids are unique among all records |
 | `wireframe` | the id of the wireframe it dresses |
-| `uses` | the components it shows, each already in `components/` |
+| `uses` | the components it shows, each already in `components/`. A zone one of them fits is drawn with it |
 | `states` | those of its wireframe |
 | `tokens` | the semantic tokens its render uses, never a primitive |
 | `breakpoints` | each one `system.md` declares that the screen adapts to |
