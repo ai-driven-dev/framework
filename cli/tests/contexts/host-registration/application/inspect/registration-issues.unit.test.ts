@@ -75,7 +75,7 @@ describe("registration issues", () => {
     expect(issue.message).toContain("/requested");
   });
 
-  it("words each drift as a warning, never an error", () => {
+  it("words an older build as an error while other drift stays a warning", () => {
     const drifts = [
       { kind: "version-behind", registeredVersion: "2", requestedVersion: "1" },
       { kind: "unmigrated-foreign-project-source", projectRoot: "/other" },
@@ -91,7 +91,7 @@ describe("registration issues", () => {
       "warning",
       "warning",
       "warning",
-      "warning",
+      "error",
     ]);
     expect(issues[0].message).toContain("newer aidd-framework build, 2");
     expect(issues[1].message).toContain("another project's");
@@ -100,6 +100,7 @@ describe("registration issues", () => {
       message: expect.stringContaining("older aidd-framework build, 1"),
       fix: { code: "sync-reregister" },
     });
+    expect(issues[3].message).toContain(found.registeredSource);
   });
 
   it("words a settings file that cannot be read as a warning that asks for a hand repair", () => {
