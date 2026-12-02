@@ -7,12 +7,12 @@ hook files unchanged by the second run: true
     "SessionStart": [
       {
         "type": "command",
-        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAuLy5hZ2VudHMvcGx1Z2lucy9haWRkLWNvbnRleHQvaG9va3MvbWVtb3J5LmNqcyBsb2Fk",
+        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1jb250ZXh0L2hvb2tzL21lbW9yeS5janMiIGxvYWQ=",
         "timeout": 5
       },
       {
         "type": "command",
-        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAuLy5hZ2VudHMvcGx1Z2lucy9haWRkLWNvbnRleHQvaG9va3MvYXJ0aWZhY3RzLmNqcyBzdGFydA==",
+        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1jb250ZXh0L2hvb2tzL2FydGlmYWN0cy5janMiIHN0YXJ0",
         "timeout": 5
       }
     ],
@@ -22,7 +22,7 @@ hook files unchanged by the second run: true
         "hooks": [
           {
             "type": "command",
-            "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAuLy5hZ2VudHMvcGx1Z2lucy9haWRkLWNvbnRleHQvaG9va3MvYXJ0aWZhY3RzLmNqcyBtYXJr",
+            "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1jb250ZXh0L2hvb2tzL2FydGlmYWN0cy5janMiIG1hcms=",
             "timeout": 5
           }
         ]
@@ -31,7 +31,7 @@ hook files unchanged by the second run: true
     "Stop": [
       {
         "type": "command",
-        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAuLy5hZ2VudHMvcGx1Z2lucy9haWRkLWNvbnRleHQvaG9va3MvbWVtb3J5LmNqcyBzeW5j",
+        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1jb250ZXh0L2hvb2tzL21lbW9yeS5janMiIHN5bmM=",
         "timeout": 5
       }
     ],
@@ -145,12 +145,12 @@ script, identical to the plugin source
     "SessionStart": [
       {
         "type": "command",
-        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAuLy5hZ2VudHMvcGx1Z2lucy9haWRkLXRlbGVtZXRyeS9ob29rcy90YXNrLmNqcyByZW1pbmQ=",
+        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC10ZWxlbWV0cnkvaG9va3MvdGFzay5janMiIHJlbWluZA==",
         "timeout": 5
       },
       {
         "type": "command",
-        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAuLy5hZ2VudHMvcGx1Z2lucy9haWRkLXRlbGVtZXRyeS9ob29rcy9sZWRnZXIuY2pzIGluZ2VzdA==",
+        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC10ZWxlbWV0cnkvaG9va3MvbGVkZ2VyLmNqcyIgaW5nZXN0",
         "timeout": 5
       }
     ]

@@ -4,38 +4,38 @@
   "hooks": {
     "sessionStart": [
       {
-        "command": "node ./.cursor/hooks/aidd-context/memory.cjs load",
+        "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" load",
         "timeout": 5
       },
       {
-        "command": "node ./.cursor/hooks/aidd-context/artifacts.cjs start",
+        "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" start",
         "timeout": 5
       },
       {
-        "command": "node ./.cursor/hooks/aidd-telemetry/task.cjs remind",
+        "command": "node \"./.cursor/hooks/aidd-telemetry/task.cjs\" remind",
         "timeout": 5
       },
       {
-        "command": "node ./.cursor/hooks/aidd-telemetry/ledger.cjs ingest",
+        "command": "node \"./.cursor/hooks/aidd-telemetry/ledger.cjs\" ingest",
         "timeout": 5
       }
     ],
     "postToolUse": [
       {
-        "command": "node ./.cursor/hooks/aidd-context/artifacts.cjs mark",
+        "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" mark",
         "matcher": "Write|Edit|Bash|Shell|bash|PowerShell",
         "timeout": 5
       }
     ],
     "stop": [
       {
-        "command": "node ./.cursor/hooks/aidd-context/memory.cjs sync",
+        "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" sync",
         "timeout": 5
       }
     ],
     "sessionEnd": [
       {
-        "command": "node ./.cursor/hooks/aidd-context/memory.cjs sync",
+        "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" sync",
         "timeout": 5
       }
     ]

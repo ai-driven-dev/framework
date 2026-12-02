@@ -2,7 +2,7 @@
  * command action (https://kiro.dev/docs/hooks/). No `HooksFileFormat` describes that list, so its
  * merge is Kiro's own.
  *
- * Limit: only `node ${CLAUDE_PLUGIN_ROOT}/hooks/...` commands are delivered; a `|` matcher is a regex in Kiro, so each tag gets its own hook. */
+ * Limit: only `node "${CLAUDE_PLUGIN_ROOT}/hooks/..."` commands are delivered, the path quoted or not; a `|` matcher is a regex in Kiro, so each tag gets its own hook. */
 
 import type { ShippedHooks } from "../../../../../shared/domain/materialization/build-contract.js";
 import { genericFlatHooksScriptPath } from "../../../../../shared/domain/materialization/flat-paths.js";

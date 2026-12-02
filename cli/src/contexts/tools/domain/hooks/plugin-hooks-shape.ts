@@ -33,17 +33,18 @@ export interface BridgeHookCall {
   readonly matcher?: string;
 }
 
-// Only `node <plugin root>/hooks/<rel> [args...]` can be replayed; any other shape is one only
-// Claude Code's own settings run, and is dropped rather than guessed at.
+// Only `node <plugin root>/hooks/<rel> [args...]` can be replayed, the path quoted (a plugin root
+// may hold a space) or bare; any other shape is one only Claude Code's own settings run, and is
+// dropped rather than guessed at.
 const BRIDGED_COMMAND = new RegExp(
-  `^node\\s+${escapeRegExp(SOURCE_PLUGIN_ROOT_TOKEN)}/hooks/(\\S+)(.*)$`
+  `^node\\s+("?)${escapeRegExp(SOURCE_PLUGIN_ROOT_TOKEN)}/hooks/([^\\s"]+)\\1(.*)$`
 );
 
 function bridgedCall(command: string | undefined): BridgeHookCall | null {
   if (typeof command !== "string") return null;
   const match = BRIDGED_COMMAND.exec(command.trim());
   if (match === null) return null;
-  const [, script, rest] = match;
+  const [, , script, rest] = match;
   return { script, args: rest.length === 0 ? [] : rest.trim().split(/\s+/) };
 }
 

@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node ${CLAUDE_PLUGIN_ROOT}/hooks/task.cjs remind",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/task.cjs\" remind",
             "statusMessage": "AIDD Telemetry: remind the task",
             "timeout": 5
           }
@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node ${CLAUDE_PLUGIN_ROOT}/hooks/ledger.cjs ingest",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/ledger.cjs\" ingest",
             "statusMessage": "AIDD Telemetry: update the measurement ledger",
             "timeout": 5
           }

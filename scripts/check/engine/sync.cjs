@@ -143,7 +143,9 @@ function unwired(plugin) {
   const read = (file) => (fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "");
   const config = read(path.join(hooks, "hooks.json"));
   const relayed = fs.existsSync(hooks) && fs.readdirSync(hooks).some((file) => file.endsWith(".cjs") && file !== "artifacts.cjs" && read(path.join(hooks, file)).includes('require("./artifacts.cjs")'));
-  return Object.keys(GOAL_EVENTS).filter((goal) => !config.includes(`hooks/artifacts.cjs ${goal}`) && !(goal === "check" && relayed));
+  // The path is quoted in the command, so in the JSON text its closing quote is `\"`.
+  const calls = (goal) => config.includes(`hooks/artifacts.cjs ${goal}`) || config.includes(`hooks/artifacts.cjs\\" ${goal}`);
+  return Object.keys(GOAL_EVENTS).filter((goal) => !calls(goal) && !(goal === "check" && relayed));
 }
 
 /** Whether a script of the plugin's hooks, other than the generated contracts, requires the host adapter. */

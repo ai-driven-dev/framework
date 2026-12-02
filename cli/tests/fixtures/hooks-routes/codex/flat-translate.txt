@@ -13,13 +13,13 @@ hooks = true
         "hooks": [
           {
             "type": "command",
-            "command": "node ./.codex/hooks/aidd-context/memory.cjs load",
+            "command": "node \"./.codex/hooks/aidd-context/memory.cjs\" load",
             "timeout": 5,
             "statusMessage": "AIDD Context: refresh project memory"
           },
           {
             "type": "command",
-            "command": "node ./.codex/hooks/aidd-context/artifacts.cjs start",
+            "command": "node \"./.codex/hooks/aidd-context/artifacts.cjs\" start",
             "timeout": 5,
             "statusMessage": "AIDD Context: note turn start"
           }
@@ -29,7 +29,7 @@ hooks = true
         "hooks": [
           {
             "type": "command",
-            "command": "node ./.codex/hooks/aidd-telemetry/task.cjs remind",
+            "command": "node \"./.codex/hooks/aidd-telemetry/task.cjs\" remind",
             "statusMessage": "AIDD Telemetry: remind the task",
             "timeout": 5
           }
@@ -39,7 +39,7 @@ hooks = true
         "hooks": [
           {
             "type": "command",
-            "command": "node ./.codex/hooks/aidd-telemetry/ledger.cjs ingest",
+            "command": "node \"./.codex/hooks/aidd-telemetry/ledger.cjs\" ingest",
             "statusMessage": "AIDD Telemetry: update the measurement ledger",
             "timeout": 5
           }
@@ -52,7 +52,7 @@ hooks = true
         "hooks": [
           {
             "type": "command",
-            "command": "node ./.codex/hooks/aidd-context/artifacts.cjs mark",
+            "command": "node \"./.codex/hooks/aidd-context/artifacts.cjs\" mark",
             "timeout": 5,
             "statusMessage": "AIDD Context: check written artifacts"
           }
@@ -64,7 +64,7 @@ hooks = true
         "hooks": [
           {
             "type": "command",
-            "command": "node ./.codex/hooks/aidd-context/memory.cjs sync",
+            "command": "node \"./.codex/hooks/aidd-context/memory.cjs\" sync",
             "timeout": 5,
             "statusMessage": "AIDD Context: sync project memory"
           }
