@@ -3,16 +3,14 @@ import { isStrictlyWithin } from "../../../shared/domain/paths.model.js";
 import type { FileReader } from "../../../shared/ports/file-reader.js";
 import type { Logger } from "../../../shared/ports/logger.js";
 
-/**
- * Proves a path a manifest names sits inside the cache that owns it, before anything deletes it.
- */
+/** Proves a path a manifest names sits inside the cache that owns it, before any delete. */
 export class ResolvePurgeCandidate {
   constructor(
     private readonly fs: FileReader,
     private readonly logger: Logger
   ) {}
 
-  /** Never on the manifest's word alone: `relativeSegments` may carry a `..` or a symlink escape. `null` for a root or candidate that does not exist (silent), one unresolvable (named and kept), or one resolving outside (named and kept). */
+  /** Never on the manifest's word alone: `relativeSegments` may carry a `..` or symlink escape. */
   async execute(
     cacheRoot: string,
     relativeSegments: string,

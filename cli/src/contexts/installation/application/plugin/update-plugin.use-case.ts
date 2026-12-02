@@ -32,7 +32,7 @@ export interface UpdatePluginDeps {
 
 type MachineCommand = UpdatePluginRequest & MachinePluginUpdate;
 
-/** Brings the plugins of a project, or of the machine with the native refs aidd owns, to their latest version. */
+/** Brings a project's plugins, or the machine's with the native refs aidd owns, to latest. */
 export class UpdatePlugin {
   constructor(
     private readonly deps: UpdatePluginDeps,

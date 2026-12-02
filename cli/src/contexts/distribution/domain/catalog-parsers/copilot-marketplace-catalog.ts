@@ -1,4 +1,4 @@
-/** An entry's `source` is a bare subdirectory name, joined with `metadata.pluginRoot` into a relative local source. */
+/** An entry's `source` is a bare subdirectory, joined with `metadata.pluginRoot`. */
 
 import { asPlainObject } from "../../../../shared/domain/reading/plain-object.js";
 import { InvalidPluginManifestError } from "../../../../shared/domain/shared.error.js";

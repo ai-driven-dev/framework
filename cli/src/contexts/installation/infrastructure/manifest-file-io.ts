@@ -39,7 +39,7 @@ interface Read {
   readonly v8Records?: ToolRecords;
 }
 
-/** A v8 document is read as v9 in memory and reading writes nothing; its first save writes the records, then the manifest, each atomically. The v8 document stays until that last write, so a save cut short leaves the scope as it was. */
+/** A v8 document is read as v9 in memory; its first save writes records, then the manifest. */
 export abstract class ManifestFile implements ScopeRecords {
   constructor(protected readonly deps: ManifestFileDeps) {}
 
@@ -109,7 +109,7 @@ export abstract class ManifestFile implements ScopeRecords {
     return { manifest, v8Records: records };
   }
 
-  /** The records a v8 document carries inline. None for any other file, which a save writes over. */
+  /** The records a v8 document carries inline; none for any other file. */
   private async inlineRecords(): Promise<ToolRecords | undefined> {
     const parsed = await readDocument(this.path);
     if (!parsed?.ok || !isV8Manifest(parsed.value)) return undefined;

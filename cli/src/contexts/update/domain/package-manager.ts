@@ -9,7 +9,7 @@ export const INSTALL_COMMANDS: Readonly<Record<PackageManager, string>> = {
   bun: `bun add -g ${CLI_PACKAGE}@latest`,
 };
 
-/** A path with no manager's marker is npm's: it installs to system paths such as `/usr/local/bin`. */
+/** A path with no manager's marker is npm's: it installs to system paths like `/usr/local/bin`. */
 export function packageManagerOf(binaryPath: string): PackageManager {
   const path = binaryPath.replace(/\\/g, "/");
   if (path.includes("/pnpm/")) return "pnpm";

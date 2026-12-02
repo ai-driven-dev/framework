@@ -23,7 +23,7 @@ export interface UserHome {
   readonly platform: string;
 }
 
-/** The machine-scope file safety checks, supplied by the composition root so installation never reaches machine claims. */
+/** The machine-scope file safety checks, supplied by the composition root. */
 export interface UserScopeFileGuard {
   safeToDelete(
     reach: { readonly fs: FileReader; readonly logger: Logger; readonly home: string },
@@ -58,7 +58,7 @@ export interface UserPluginMaterialization {
   ): Promise<RecordedPlugin>;
 }
 
-/** The same two steps with the containment rule already bound, for a caller that is not a scenario. */
+/** The same two steps with the containment rule bound, for a caller that is no scenario. */
 export interface BoundPluginMaterializer {
   planUpdate(
     request: Omit<UserPluginUpdateRequest, "isWithinUserScope" | "rebuild"> & {

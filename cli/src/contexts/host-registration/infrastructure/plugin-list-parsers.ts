@@ -12,7 +12,7 @@ export interface ListedPlugin {
   readonly scope?: string;
   /** The project a project-scope row was installed in, where the host says. */
   readonly projectPath?: string;
-  /** What the host installed, and the version its catalogue offers now: only where the list says both. */
+  /** What the host installed and the version its catalogue offers, where the list says both. */
   readonly version?: string;
   readonly catalogVersion?: string;
 }
@@ -46,7 +46,7 @@ const parseIdScopeRows: PluginListParser = (output) =>
     ...(typeof row.folderVersion === "string" ? { catalogVersion: row.folderVersion } : {}),
   }));
 
-/** Limit: a marketplace sourced from git names no local directory, so its plugins are never flagged. */
+/** Limit: a git-sourced marketplace names no local directory, so its plugins are never flagged. */
 function catalogVersionOf(source: unknown, manifestPath: string | undefined): string | undefined {
   const { source: kind, path } = asPlainObject(source) ?? {};
   if (manifestPath === undefined || kind !== "local" || typeof path !== "string") return undefined;
@@ -59,7 +59,7 @@ function catalogVersionOf(source: unknown, manifestPath: string | undefined): st
   }
 }
 
-/** `{ installed: [{ pluginId, enabled, version, source }] }`; `source` is the catalogue's own copy. */
+/** `{ installed: [{ pluginId, enabled, version, source }] }`; `source` is the catalogue's copy. */
 const parseInstalledPluginIds: PluginListParser = (output, manifestPath) =>
   rowsOf(asPlainObject(JSON.parse(output))?.installed).map((row) => {
     const catalogVersion = catalogVersionOf(row.source, manifestPath);
@@ -136,7 +136,7 @@ const PLUGIN_LIST_PARSERS = {
   "name-marketplace-rows": parseNameMarketplaceRows,
 } satisfies Record<PluginListLayout, PluginListParser>;
 
-/** What a host's list says, or nothing when it does not parse: like a list that could not be read. */
+/** What a host's list says, or nothing when it does not parse. */
 export function parsePluginList(
   layout: PluginListLayout,
   output: string,

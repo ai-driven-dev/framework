@@ -18,7 +18,7 @@ interface ExistingPlugin {
   readonly replace?: boolean;
 }
 
-/** Refuses a duplicate, and refuses when the user has edited what the earlier install contributed. */
+/** Refuses a duplicate, and refuses when the user has edited what the earlier install wrote. */
 export async function supersedeExisting(
   assertIntegration: Pick<AssertProjectIntegrationRemovable, "execute">,
   tools: ToolCatalog,

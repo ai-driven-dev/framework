@@ -9,7 +9,7 @@ import type { HostRegistrationFinding } from "./inspect-host-registration-result
 
 type Severity = RegistrationIssue["severity"];
 
-/** A settings file that cannot be read, or whose declarations drifted from the project, is never a fault that blocks anything. */
+/** An unreadable settings file, or one that drifted from the project, never blocks anything. */
 const SETTINGS_DECLARATION_SEVERITY: Severity = "warning";
 
 /** A host still serving an older build needs repair, just as a missing or disabled plugin does. */
@@ -51,7 +51,7 @@ export function undeclaredMarketplaceIssue(found: UndeclaredMarketplace): Regist
   };
 }
 
-/** A declaration left in a tool's settings file for a marketplace the project no longer registers. */
+/** A declaration left in a tool's settings for a marketplace the project no longer registers. */
 export function staleDeclarationIssue(entry: UndeclaredMarketplace): RegistrationIssue {
   return {
     severity: SETTINGS_DECLARATION_SEVERITY,

@@ -2,7 +2,7 @@ import { asPlainObject } from "../../../../shared/domain/reading/plain-object.js
 
 import type { NativeRefusal } from "../native-refusal.js";
 
-/** A refusal is returned, never thrown, so one plugin the host will not take does not stop the others. */
+/** A refusal is returned, never thrown, so one refused plugin does not stop the others. */
 export type ServerInstallation =
   | { readonly plugin: ServerPlugin }
   | { readonly refusal: NativeRefusal };
@@ -13,7 +13,7 @@ export interface ServerPlugin {
   readonly healthy: boolean;
 }
 
-/** Limit: a plugin without an id or a source is read as one with empty ones; the server has never been seen to answer such. */
+/** Limit: a plugin without an id or a source reads as empty ones; never seen from the server. */
 export function serverPluginOf(data: unknown): ServerPlugin {
   const plugin = asPlainObject(data) ?? {};
   return {

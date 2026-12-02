@@ -7,7 +7,7 @@ import type {
 import type { HostPluginRegistry } from "../../ports/host-plugin-registry.js";
 import { readPluginRegistryFile } from "./plugin-registry-file.js";
 
-/** An entry installed at a project scope also carries `projectPath`, which tells one project's ref from a machine-wide one. */
+/** A project-scope entry carries `projectPath`, which tells its ref from a machine-wide one. */
 export class PluginEntriesByScopeReader implements HostPluginRegistry {
   constructor(private readonly path: string) {}
 
@@ -32,7 +32,7 @@ interface ScopedEntry {
   readonly projectPath?: string;
 }
 
-/** A user-scope entry wins over a project-path match whatever the array's order; an entry with neither is ignored, not guessed. */
+/** A user-scope entry wins over a project-path match in any order; one with neither is ignored. */
 async function scopeForProject(
   entries: readonly ScopedEntry[],
   projectRoot: string
@@ -46,7 +46,7 @@ async function scopeForProject(
   return null;
 }
 
-/** Both sides go through `realpath` (on macOS `/var` is a symlink to `/private/var`); an unresolvable path falls back to itself so a stale entry fails to match. */
+/** Both sides go through `realpath`; an unresolvable path falls back to itself. */
 export async function resolvedPath(path: string): Promise<string> {
   try {
     return await realpath(path);

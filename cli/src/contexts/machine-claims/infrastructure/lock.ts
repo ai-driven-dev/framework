@@ -5,7 +5,7 @@ import { isErrnoException } from "../../../shared/domain/reading/json-file.js";
 import type { Lock } from "../../../shared/ports/lock.js";
 import { UserManifestBusyError } from "../contract/machine-claims.error.js";
 
-/** A directory only one process can create, waited on up to a deadline and never stolen. Not re-entrant: asking again waits on itself until the deadline. */
+/** A directory one process can create, waited on up to a deadline, never stolen; not re-entrant. */
 export class UserScopeLockAdapter implements Lock {
   constructor(private readonly lockPath: () => string) {}
 

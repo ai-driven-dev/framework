@@ -29,7 +29,7 @@ export interface SyncServerPluginsDeps {
   readonly ledger: ServerPluginLedger;
 }
 
-/** A plugin the server holds from another source is left alone: the server keys plugins by id, so installing over it would replace a person's own. */
+/** A plugin the server holds from another source is left alone, never replaced. */
 export class SyncServerPlugins {
   constructor(private readonly deps: SyncServerPluginsDeps) {}
 

@@ -13,7 +13,7 @@ export interface DriftDescriptor {
   reason: "deleted" | "modified";
 }
 
-/** `unrestorable` entries are still tracked as drifted but the current distribution provides nothing to restore them from. */
+/** `unrestorable` entries stay tracked as drifted, but the distribution has nothing to restore. */
 export interface DriftCollection<TDrift extends DriftDescriptor> {
   drift: TDrift[];
   unrestorable: DriftDescriptor[];
@@ -56,7 +56,7 @@ export class RestoreDriftEntries {
     );
   }
 
-  /** Throws InputRequiredError when a modified file meets a non-interactive run that does not force. */
+  /** Throws InputRequiredError when a modified file meets a non-interactive run without force. */
   private async keeps(
     { relativePath, reason }: DriftDescriptor,
     { force, interactive }: { force: boolean; interactive: boolean }

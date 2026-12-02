@@ -3,7 +3,7 @@ import type { EnvironmentReader, HomePath, HomeTemplate } from "../../tools/cont
 import type { CatalogAnswering } from "../../tools/contract/tool-catalog.js";
 import type { MarketplaceSettingsInput } from "../../tools/contract/tool-vocabulary.js";
 
-/** The names describe the file's shape, never the tool, so a second host with the same shape declares the same layout. */
+/** The names describe the file's shape, never the tool, so another host can reuse them. */
 export type PluginRegistryLayout =
   | "plugin-entries-by-scope"
   | "toml-plugin-tables"
@@ -36,15 +36,15 @@ export type MarketplaceSourcesDeclaration =
       readonly unverifiedMessage: string;
     };
 
-/** Driving the command is preferred to writing the file, so the tool owns its own configuration; `binary` keys the matching `HostActions`. */
+/** Driving the command is preferred to writing the file; `binary` keys the `HostActions`. */
 export interface NativeActivationSpec {
   /** Names the host's executable and keys the matching `HostActions`. Refused when empty. */
   binary: string;
-  /** One mapping serves add and remove: omitting the scope the add used drops Claude's declaration from every scope. A project-scoped marketplace maps to Claude's local scope since it names an absolute path. */
+  /** One mapping serves add and remove: omitting the add's scope drops Claude's declaration. */
   scopeArgs?: Readonly<Record<Scope, readonly string[]>>;
-  /** Scope arguments for user-scope removal when no project uses the marketplace: a remove naming no scope also uninstalls that project's plugins. */
+  /** Scope arguments for removal when no project uses it: no scope also uninstalls plugins. */
   userRemoveArgs?: readonly string[];
-  /** The host keeps an uninstalled ref, disabled, so a disabled ref cannot be told from one the person disabled. */
+  /** The host keeps an uninstalled ref, disabled: it cannot be told from a disabled one. */
   uninstallLeavesRefDisabled?: boolean;
   /** Permits reclaiming a name, so declare it only alongside `sourceCheckVerb`. */
   forceRemoveArgs?: readonly string[];
@@ -52,7 +52,7 @@ export interface NativeActivationSpec {
   sourceCheckVerb?: string;
   /** Omit when plugins are not enabled through the CLI. */
   upgradeVerb?: string;
-  /** Exact host command for updating one installed plugin ref. Copilot declares `update`; Codex does not. */
+  /** Exact host command to update one installed plugin ref; Codex declares none. */
   updateVerb?: string;
   /** Verb this CLI uses to enable a plugin, after `plugin`. */
   enableVerb: string;
@@ -64,13 +64,13 @@ export interface NativeActivationSpec {
   pluginListLayout?: PluginListLayout;
   /** For a host whose list names the plugin directory but not the version it offers. */
   catalogManifestPath?: string;
-  /** Omit for a tool whose registry was never measured: it is reported unanswerable, not assumed to agree. */
+  /** Omit for a tool whose registry was never measured: reported unanswerable. */
   pluginRegistry?: HostRegistryDeclaration<PluginRegistryLayout>;
-  /** Declared for Claude alone, which derives a registration's name from the source's catalog and silently repoints a same-named entry. */
+  /** Declared for Claude alone, which names a registration from its catalog and repoints. */
   marketplaceRegistry?: HostRegistryDeclaration<MarketplaceRegistryLayout>;
-  /** Omit and no source witness exists; `from: "marketplace-registry"` requires `marketplaceRegistry`. */
+  /** Omit and no source witness exists; `from: "marketplace-registry"` requires the registry. */
   marketplaceSources?: MarketplaceSourcesDeclaration;
-  /** Declared only where the host leaves something after `clean`: claude keeps the built tree marked `.orphaned_at`, codex an empty `cache/<hostName>/` shell; no path is invented for a tool that omits it. */
+  /** Declared only where the host leaves something after `clean`; no path is invented otherwise. */
   pluginCacheDir?: HomeTemplate;
   /** Never written by aidd, read by a diagnostic alone. */
   userSettingsPath?: HomePath;
@@ -83,7 +83,7 @@ export interface MarketplaceSettings {
   enabledPluginsKey?: string;
   /** Only project native refs proven during this run may be projected into this file. */
   declarativePluginActivationRequiresNativeProof?: boolean;
-  /** A path names a file of its own, uncommitted and unhashed since it holds absolute paths; `null` means no machine-local file, its shared one being for teammates. */
+  /** A path names an uncommitted file of its own, holding absolute paths; `null` means none. */
   marketplacesSettingsPath: string | null;
   /** `null` when the tool cannot express its source, so no key is written. */
   toEntryKey(input: MarketplaceSettingsInput): string | null;
@@ -96,7 +96,7 @@ export interface PluginServerSpec {
   readonly args: readonly string[];
   /** First group is the server's address, second the bearer token every call carries. */
   readonly bannerPattern: string;
-  /** The route plugins are installed to and listed from; one is removed at `<route>/<id>:remove`. */
+  /** The route plugins are installed to and listed from; one is removed at `<id>:remove`. */
   readonly pluginsPath: string;
   /** The refusal code that says a plugin is not installed, which a removal reads as done. */
   readonly notInstalledCode: number;
@@ -104,7 +104,7 @@ export interface PluginServerSpec {
 
 /** What a tool's own plugin CLI declares about itself. */
 export interface NativeActivationAnswers {
-  /** The executable the host's own plugin CLI is run by: the key its driver and registry answer to. */
+  /** The executable the host's plugin CLI is run by: the key its driver and registry answer to. */
   hostBinary(): string;
   /** Whether the host's own CLI can update one installed plugin ref. */
   refreshesOnePlugin(): boolean;
@@ -149,7 +149,7 @@ export interface NativeRegistrationAnswers {
   marketplaceRegistration(): MarketplaceRegistrationAnswers | null;
   /** Every ref counts for a tool with no native CLI. */
   hostRefInUse(enabled: boolean): boolean;
-  /** Whether enabling a plugin acts on the whole machine: its own CLI takes no scope, or it has none. */
+  /** Whether enabling a plugin acts on the whole machine: its CLI takes no scope, or has none. */
   pluginEnablementIsMachineGlobal(): boolean;
 }
 

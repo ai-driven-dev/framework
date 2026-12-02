@@ -134,7 +134,7 @@ export class RemovePlugin {
     return removed;
   }
 
-  /** The base dir is resolved first, so a tool with no user directory refuses a user-scope plugin; a user-scope plugin's files are the machine's, released by its claim. */
+  /** The base dir is resolved first: a tool with no user directory refuses a user-scope plugin. */
   private async deletePluginFiles(
     plugin: InstalledPlugin,
     tool: PluginPlacement,

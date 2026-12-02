@@ -17,14 +17,14 @@ export function sameNativeMarketplaceSource(
   return JSON.stringify(identityOf(recorded)) === JSON.stringify(identityOf(current));
 }
 
-/** A registry source is its source alone; an effective list adds where it is rooted and what kind it is. */
+/** A registry source is its source alone; an effective list adds its root and kind. */
 function identityOf(source: NativeMarketplaceSource): readonly string[] {
   return source.kind === "registry"
     ? [source.kind, source.source]
     : [source.kind, source.source, source.root, source.sourceType];
 }
 
-/** `alias` is aidd's local name, `hostName` the catalog's declared name that every host-facing call must use; they differ when a project picks an alias its catalog does not declare. */
+/** `alias` is aidd's local name, `hostName` the catalog's declared one every host call uses. */
 export type NativeMarketplaceRegistration = {
   readonly alias: string;
   readonly hostName: string;

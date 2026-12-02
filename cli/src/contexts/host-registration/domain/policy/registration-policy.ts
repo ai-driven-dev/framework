@@ -101,7 +101,7 @@ function firstRefusal(readings: Exclude<Readings, EnableReadings>): Found {
   }
 }
 
-/** On an owned source a ref no claim names is the person's own, so only an unowned source refuses for it. */
+/** On an owned source a ref no claim names is the person's, so only an unowned source refuses. */
 export function refusingForeignRef(
   readings: Pick<RegisterReadings, "sourceStatus" | "foreignRef">
 ): string | undefined {

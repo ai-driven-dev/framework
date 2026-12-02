@@ -60,7 +60,7 @@ export interface CacheBuiltMarketplaceDeps {
   readonly fs: FileReader & FileWriter;
   readonly builds: FrameworkBuilds;
   readonly version: string;
-  /** Building under the project that happened to register it would tie a global declaration to that project: delete it and the registration points at nothing. */
+  /** Building under the registering project would tie a global declaration to it. */
   readonly userCacheRoot: () => string;
   /** A predictable shared path would let another local user pre-create or link it. */
   readonly createStagingDirectory: () => Promise<string>;
@@ -75,7 +75,7 @@ export class CacheBuiltMarketplace {
     options: CacheBuiltMarketplaceRequest,
     resolved: ResolvedMarketplace
   ): Promise<EnsureBuiltMarketplaceResult> {
-    // `resolve()`, matching `sourceDir`: on Windows a drive-less `projectRoot` would yield a `builtDir` diverging from the outDir the build validates.
+    // `resolve()` like `sourceDir`: a drive-less Windows `projectRoot` would diverge from outDir.
     const builtDir = resolve(
       options.marketplace.scope === "user"
         ? userBuiltMarketplaceDir({
@@ -109,7 +109,7 @@ export class CacheBuiltMarketplace {
     return variant === undefined ? base : `${base}:${variant}`;
   }
 
-  /** A published source's version changes with its content; a directory on this machine can be edited with the version unchanged, so an explicit refresh re-reads it (about 0.2s for the real framework). */
+  /** A local directory can change under one version, so an explicit refresh re-reads it. */
   private versionIsTrustworthy(options: EnsureBuiltMarketplaceRequest): boolean {
     if (options.forceRefresh === true) return false;
     return options.marketplace.source.kind !== "local";
@@ -156,7 +156,7 @@ export class CacheBuiltMarketplace {
     await this.deps.fs.deleteDirectory(temp);
   }
 
-  // An aidd-owned cache, never a user directory, so a collision is stale-cache reuse, not data loss.
+  // An aidd-owned cache: a collision is stale-cache reuse, not data loss.
   private async runBuild(job: BuildJob & { outDir: string }): Promise<void> {
     const { target, mode, sourceDir, outDir, variant } = job;
     await this.deps.fs.createDirectory(outDir);

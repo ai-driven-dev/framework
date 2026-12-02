@@ -24,7 +24,7 @@ export interface InstallUserPluginsDeps {
   readonly logger: Logger;
 }
 
-/** A first install is a rebuild of a plugin that owns no file yet, so both go through one writer. Every plan is checked before the first write and the manifest saved after each plugin, so a stopped run still owns what it wrote. */
+/** A first install is a rebuild of a plugin owning no file yet: both go through one writer. */
 export class InstallUserPlugins {
   constructor(
     private readonly deps: InstallUserPluginsDeps,

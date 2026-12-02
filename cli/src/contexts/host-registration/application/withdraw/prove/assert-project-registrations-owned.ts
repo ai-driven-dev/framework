@@ -9,7 +9,7 @@ import type {
   WithdrawalDeps,
 } from "../withdrawal.js";
 
-/** Refuses a project clean, before any change, whose catalogue the host no longer proves owned or readable. */
+/** Refuses a project clean, before any change, whose catalogue the host does not prove owned. */
 export async function assertProjectRegistrationsOwned(
   deps: WithdrawalDeps,
   withdrawals: readonly ProjectRegistrationWithdrawal[],

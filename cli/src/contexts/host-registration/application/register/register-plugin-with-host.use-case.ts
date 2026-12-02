@@ -44,7 +44,7 @@ export type RegisterPluginWithHostResult =
   | { readonly status: "binary-missing"; readonly binary: string }
   | { readonly status: "activated"; readonly outcome: HostRegistrationOutcome };
 
-/** Only a tool whose profile declares a registry is looked up, so a tool with none wired still registers. */
+/** Only a tool whose profile declares a registry is looked up; one with none still registers. */
 export interface RegisterPluginWithHostDeps {
   readonly fs: FileReader;
   readonly catalogs: CatalogReaders;
@@ -55,7 +55,7 @@ export interface RegisterPluginWithHostDeps {
 export class RegisterPluginWithHost {
   constructor(private readonly deps: RegisterPluginWithHostDeps) {}
 
-  /** Each step is best-effort: one failing plugin or marketplace warns and lets the others through. */
+  /** Each step is best-effort: one failing plugin or marketplace warns and the rest go on. */
   async execute<M extends RegistrationSubject>(
     command: RegisterPluginWithHostRequest<M>
   ): Promise<RegisterPluginWithHostResult> {
@@ -117,7 +117,7 @@ async function upgradeProven(
   return stillProven;
 }
 
-/** A host keeps its installed copy through a catalogue move; its own update verb brings the differing copies up. */
+/** A host keeps its installed copy through a catalogue move; its update verb refreshes it. */
 async function updateRefsDifferingFromCatalog(
   run: RegistrationRun,
   scope: Scope,

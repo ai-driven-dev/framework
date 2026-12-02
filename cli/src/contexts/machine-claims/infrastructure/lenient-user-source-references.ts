@@ -2,7 +2,7 @@ import { UnreadableUserSourceReferencesError } from "../../../shared/domain/shar
 import type { Logger } from "../../../shared/ports/logger.js";
 import type { UserSourceReferences } from "../ports/user-source-references.js";
 
-/** A `references.json` this CLI cannot make sense of is warned about and read as absent; a caller that must refuse, such as `clean --scope user`, uses the wrapped references. Anything but `UnreadableUserSourceReferencesError` is a bug and propagates. */
+/** An unreadable `references.json` is warned about and read as absent; refusing callers wrap it. */
 export class LenientUserSourceReferences implements UserSourceReferences {
   constructor(
     private readonly references: UserSourceReferences,

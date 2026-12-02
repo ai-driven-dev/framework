@@ -81,7 +81,7 @@ interface UninstallRequest {
   readonly projectRoot: string;
 }
 
-/** A real `claude` refuses a mismatched-scope uninstall, so each scope is tried in order until the host accepts one. */
+/** A real `claude` refuses a mismatched-scope uninstall, so each scope is tried in order. */
 async function uninstallViaActivator(
   deps: WithdrawalDeps,
   request: UninstallRequest

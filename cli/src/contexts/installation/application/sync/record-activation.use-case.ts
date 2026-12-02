@@ -36,7 +36,7 @@ export class RecordActivation {
     return this.recordWhatActivationWrote(request);
   }
 
-  /** A host's CLI writes its registration into the file `syncTool` just hashed, so the hash is re-read after activation: what is stored is the observation, not a guess. */
+  /** A host's CLI writes into the file just hashed, so the hash is re-read after activation. */
   private async recordWhatActivationWrote({
     projectRoot,
     manifest,

@@ -4,7 +4,7 @@ import type { MarketplaceSourceDriftFound } from "../../domain/source/marketplac
 export type HostRegistrationFinding =
   /** The host's plugin registry gave no answer, so nothing about its plugins is known. */
   | { readonly kind: "registry-unanswerable"; readonly tool: AiToolId; readonly detail: string }
-  /** A plugin the host was asked to load whose marketplace was never recorded, so it cannot be looked up. */
+  /** A plugin the host was asked to load whose marketplace was never recorded. */
   | { readonly kind: "plugin-unrecorded"; readonly tool: AiToolId; readonly plugin: string }
   | {
       readonly kind: "plugin-missing";

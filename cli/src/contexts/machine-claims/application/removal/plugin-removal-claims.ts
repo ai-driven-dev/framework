@@ -77,7 +77,7 @@ function pluginRefGuardMessage(deps: PluginRefGuardDeps) {
   };
 }
 
-/** A ref enabled through the shared source at a machine-wide host (no `scopeArgs`: codex, copilot) must survive a `plugin remove` while another project still references it. `plugin remove` never decrements `references.json` as `clean` does, so this project's root is subtracted by hand. `ref` is the host's own name for the marketplace and `marketplaceAlias` the registry key; both must move together. */
+/** A shared-source ref at a machine-wide host survives `plugin remove` while others use it. */
 export function pluginRemovalClaims(
   deps: PluginRemovalClaimsDeps,
   guard: PluginRefGuardDeps

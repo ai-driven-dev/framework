@@ -27,6 +27,6 @@ export interface PluginIssueEntry {
   toolId: AiToolId;
   pluginName: string;
   issue: PluginIssueKind;
-  /** Absent for `not-installed-on-machine`: one line for the whole plugin, not one path per tracked file. */
+  /** Absent for `not-installed-on-machine`: one line for the plugin, not one per tracked file. */
   filePath?: string;
 }

@@ -55,7 +55,7 @@ export interface MainSessionModelsDeps {
 export class MainSessionModels {
   constructor(private readonly deps: MainSessionModelsDeps) {}
 
-  /** A settings file it cannot safely rewrite is skipped, never half-written. Limit: one that exists but cannot be read stops the run; none was observed. */
+  /** A settings file it cannot safely rewrite is skipped. Limit: an unreadable one stops. */
   async execute({
     hosts,
     chosen,
@@ -71,7 +71,7 @@ export class MainSessionModels {
     }
     const outcome = { changed: changes.map(({ host, path }) => ({ host, path })), skipped };
     if (dryRun) return outcome;
-    // The record goes first, so a run stopped between two files still knows what each held and unsetting restores the person's value.
+    // The record goes first, so a run stopped between two files can restore the person's value.
     await this.deps.store.saveMainModels(mainModels);
     for (const { path, content } of changes) {
       if (content === null) await this.deps.fs.deleteFile(path);

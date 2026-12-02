@@ -12,9 +12,7 @@ import type { CheckMarketplaceSource } from "../check-marketplace-source.use-cas
 import { sourceFinding } from "./host-registration-findings.js";
 import type { HostRegistrationFinding } from "./inspect-host-registration-result.js";
 
-/**
- * Inspects the registry of hosts that keep one, or the effective source of hosts that list it.
- */
+/** Inspects the registry of hosts that keep one, or the effective source of those that list it. */
 export class InspectHostMarketplaceSources {
   constructor(
     private readonly identities: CatalogIdentityReader,
@@ -57,7 +55,7 @@ export class InspectHostMarketplaceSources {
     return { tool: profile, effective: await sources.read(projectRoot) };
   }
 
-  // Keyed by the catalog's declared name, never aidd's alias; drift context goes to every entry whatever its recorded `scope`.
+  // Keyed by the catalog's declared name, never aidd's alias; drift context goes to every entry.
   private async checkSource(
     scene: {
       readonly command: InspectHostRegistrationRequest;

@@ -20,7 +20,7 @@ export class InstalledPlugin implements InstalledPluginFields {
   readonly version: string;
   readonly strict: boolean;
   readonly files: PathHashMap;
-  /** Recorded once, at install, and never re-derived from a tool's current profile, which can disagree with what was true then. */
+  /** Recorded once at install, never re-derived from a profile that may since disagree. */
   readonly scope: Scope;
 
   constructor(fields: InstalledPluginFields) {

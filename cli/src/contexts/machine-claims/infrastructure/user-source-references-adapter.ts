@@ -26,7 +26,7 @@ const holdsRoot = (roots: readonly string[], at: RootAt): boolean =>
 const withoutRoot = (roots: readonly string[], at: RootAt): string[] =>
   roots.filter((root) => !samePathSegment(root, at.projectRoot, at.platform));
 
-/** Path equality goes through `samePathSegment`, never `===`, so a case-insensitive platform matches a root a real `realpath` returns with different casing. */
+/** Path equality goes through `samePathSegment`, never `===`: `realpath` may differ in casing. */
 function findVersionFor(
   references: ReferencesFile,
   at: RootAt
@@ -68,7 +68,7 @@ export class UserSourceReferencesAdapter implements UserSourceReferences {
     const record = { version, projectRoot, platform: this.platform };
     if (isRecordedOnlyAt(references, record)) return;
     const next = recordedAt(references, record);
-    // `projectRoot` is protected from the prune: a project vanishing between being recorded and this write would otherwise drop the claim `addReference` was asked to add.
+    // `projectRoot` is protected from the prune, or a vanished project would drop the added claim.
     await this.write(next, projectRoot);
   }
 
@@ -108,7 +108,7 @@ export class UserSourceReferencesAdapter implements UserSourceReferences {
     return parseReferencesFile(raw, path);
   }
 
-  /** Every write purges a dead `projectRoot` from the file, since reads kept `stat`-ing dead paths; `protectedRoot` is never pruned, so a write cannot drop the claim it records. */
+  /** Every write purges dead `projectRoot`s; `protectedRoot` is never pruned. */
   private async write(references: ReferencesFile, protectedRoot?: string): Promise<void> {
     const pruned = await this.pruneVanishedRoots(references, protectedRoot);
     await this.fs.createDirectory(dirname(this.path));
@@ -141,7 +141,7 @@ export class UserSourceReferencesAdapter implements UserSourceReferences {
   }
 }
 
-/** A version key whose value is not a list of strings is as unreadable as unparseable JSON: half-trusting it would let a later write drop what it could not validate. */
+/** A version key whose value is not a list of strings is unreadable, like unparseable JSON. */
 function parseReferencesFile(raw: string, path: string): ReferencesFile {
   const parsed = tryParseJson(raw);
   if (!parsed.ok) throw new UnreadableUserSourceReferencesError(path, errorMessage(parsed.error));

@@ -2,7 +2,7 @@ import type { FileHash } from "../../../shared/domain/file-hash.js";
 
 export type DriftVerdict = "ok" | "missing" | "modified";
 
-/** The recorded side is the raw string: a manifest never validated it at load, so a malformed one reads as modified instead of throwing. */
+/** The recorded side is the raw string: a malformed one reads as modified, never throws. */
 export function driftOf(recordedDigest: string, onDisk: FileHash | null): DriftVerdict {
   if (onDisk === null) return "missing";
   return recordedDigest === onDisk.value ? "ok" : "modified";

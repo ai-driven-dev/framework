@@ -41,7 +41,7 @@ export class TrackedConfigFiles {
     private readonly logger: Logger
   ) {}
 
-  /** `is-user-owned` marks a file the manifest does not track as the user's: left alone with a warning. */
+  /** `is-user-owned` marks a file the manifest does not track as the user's: left alone, warned. */
   async execute(command: TrackedConfigFilesRequest): Promise<boolean>;
   async execute(command: WriteAndTrackRequest): Promise<InstallationFile[]>;
   async execute(command: MergeAndTrackRequest): Promise<MergeFileEntry[]>;

@@ -16,7 +16,7 @@ export function areScopesHealthy(
   return ai?.healthy === true && ide?.healthy === true;
 }
 
-/** Drift never gates the exit code; only structural health issues do, and a named plugin narrows that gate to its own issues. */
+/** Drift never gates the exit code; only structural issues do, narrowed to a named plugin's. */
 export function isDoctorHealthy(
   report: { readonly pluginIssues: readonly unknown[]; readonly healthy: boolean },
   pluginName: string | undefined

@@ -4,7 +4,7 @@ import type { FileReader } from "../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../shared/ports/file-writer.js";
 import type { FileMerger } from "../ports/file-merger.js";
 
-/** Delegates every read and write to the file port so a flow holds one object for both without the context reaching `shared/infrastructure`. */
+/** Delegates reads and writes to the file port so the context avoids `shared/infrastructure`. */
 export class JsonFileMergerAdapter implements FileReader, FileWriter, FileMerger {
   constructor(private readonly files: FileReader & FileWriter) {}
 

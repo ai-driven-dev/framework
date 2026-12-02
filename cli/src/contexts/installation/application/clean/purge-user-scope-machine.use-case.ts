@@ -27,7 +27,7 @@ export class PurgeUserScopeMachine {
     await this.deps.purgeMachineState.purge();
   }
 
-  /** A `..` segment in a corrupted entry, or a plugin directory turned symlink after install, is left in place and named, never deleted. */
+  /** A `..` segment, or a plugin directory turned symlink after install, is left and named. */
   private async purgeUserPluginFiles(manifest: Manifest, projectRoot: string): Promise<void> {
     const home = this.deps.homeDir();
     for (const { toolId, plugin } of userPluginsOf(manifest, this.tools)) {

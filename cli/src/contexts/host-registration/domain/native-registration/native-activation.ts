@@ -70,7 +70,7 @@ export class NativeActivation implements NativeActivationAnswers {
     };
   }
 
-  /** Where the host's plugin registry sits for this home and how it is read, when it was measured. */
+  /** Where the host's plugin registry sits for this home and how it is read, if measured. */
   pluginRegistryAt(home: string): HostRegistryPlacement<PluginRegistryLayout> | undefined {
     const declared = this.#spec.pluginRegistry;
     return (
@@ -78,7 +78,7 @@ export class NativeActivation implements NativeActivationAnswers {
     );
   }
 
-  /** Where the host's marketplace registry sits for this home and how it is read, when it keeps one. */
+  /** Where the host's marketplace registry sits for this home and how it is read, if kept. */
   marketplaceRegistryAt(
     home: string
   ): HostRegistryPlacement<MarketplaceRegistryLayout> | undefined {
@@ -108,7 +108,7 @@ export class NativeActivation implements NativeActivationAnswers {
     return this.#spec.updateVerb !== undefined;
   }
 
-  /** Where the host leaves its plugin cache after an uninstall, or undefined when it declares none. */
+  /** Where the host leaves its plugin cache after an uninstall, undefined when none. */
   pluginCacheRoot(home: string): string | undefined {
     const root = this.#spec.pluginCacheDir;
     return root === undefined ? undefined : resolveHomeTemplate(root, home);

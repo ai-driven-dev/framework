@@ -3,7 +3,7 @@ import { isStrictlyWithin, isWithin } from "../../../../shared/domain/paths.mode
 import { whenAbsent } from "../../../../shared/domain/reading/json-file.js";
 import type { FileReader } from "../../../../shared/ports/file-reader.js";
 
-/** Resolve an existing file or its nearest existing parent before mutating project-local content. */
+/** Resolves an existing file or its nearest parent before mutating project-local content. */
 export class AssertProjectPathWithinRoot {
   constructor(private readonly fs: FileReader) {}
 
@@ -26,7 +26,7 @@ export class AssertProjectPathWithinRoot {
   }
 }
 
-/** The real path of `candidate`, or of its nearest existing parent; null once `root` itself is gone. */
+/** The real path of `candidate`, or of its nearest parent; null once `root` is gone. */
 async function realpathOfNearest(
   fs: FileReader,
   candidate: string,

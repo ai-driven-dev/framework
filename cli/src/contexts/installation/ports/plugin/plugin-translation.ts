@@ -21,7 +21,7 @@ export interface PluginTranslationResult {
   readonly flatHookPaths: ReadonlySet<string>;
   readonly skipped: ReadonlySkipList;
   readonly notices: ReadonlyNoticeList;
-  /** The plugin's MCP servers in the shape the tool's own config holds, for the install to merge. */
+  /** The plugin's MCP servers in the shape the tool's own config holds, to merge on install. */
   readonly installedMcp: string | null;
   readonly projectHooks: {
     readonly manifest: string | null;

@@ -120,7 +120,7 @@ export async function materializeRequestedMcp(
   return mcp;
 }
 
-/** The glob listing the plugin's rules in the tool's config, when the install placed any under it. */
+/** The glob listing the plugin's rules in the tool's config, when the install placed any. */
 export function placedRulesGlob(
   { dist, tool }: AddPluginRequest,
   files: readonly { readonly relativePath: string }[]

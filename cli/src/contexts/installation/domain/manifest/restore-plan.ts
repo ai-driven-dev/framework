@@ -13,7 +13,7 @@ export interface RestoreStep {
   readonly reason: RestoreReason;
 }
 
-/** A file the distribution no longer provides has nothing to restore from, so it is only reported; asking the user is the caller's concern. */
+/** A file the distribution no longer provides is only reported; asking the user is the caller's. */
 export function planRestore(
   recorded: readonly RecordedVerdict[],
   distributed: ReadonlySet<string>

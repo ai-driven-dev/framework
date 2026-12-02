@@ -15,7 +15,7 @@ export interface TrackedProjectFilesDeps {
   readonly homedir: () => string;
 }
 
-/** Limit: an empty tool directory the user made before setup is not told apart, since the manifest records no directory. */
+/** Limit: an empty tool directory the user made before setup is not told apart. */
 export class DeleteTrackedProjectFiles {
   constructor(
     private readonly deps: TrackedProjectFilesDeps,
@@ -48,7 +48,7 @@ export class DeleteTrackedProjectFiles {
     return deleted;
   }
 
-  /** A user-scope plugin lives under the OS home: only the machine clean removes it, behind its containment check. */
+  /** A user-scope plugin lives under the OS home: only the machine clean removes it. */
   private async deleteToolPluginFiles(
     manifest: Manifest,
     tool: ProjectPluginIntegration,

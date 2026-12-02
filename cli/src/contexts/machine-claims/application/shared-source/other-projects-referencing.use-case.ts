@@ -8,7 +8,7 @@ export class OtherProjectsReferencing {
     private readonly platform: string
   ) {}
 
-  /** The one denominator every caller reads. `ownRoot` must already be resolved through `ResolveReferenceRoot`. */
+  /** The one denominator every caller reads; `ownRoot` comes through `ResolveReferenceRoot`. */
   async execute(ownRoot: string): Promise<readonly string[]> {
     return (await this.userSourceReferences.listAllReferencingProjects()).filter(
       (root) => !samePathSegment(root, ownRoot, this.platform)

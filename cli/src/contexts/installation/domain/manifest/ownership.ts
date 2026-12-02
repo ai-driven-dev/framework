@@ -6,7 +6,7 @@ export type Ownership =
   | { readonly owner: "co-owned"; readonly keys: readonly string[] }
   | { readonly owner: "user" };
 
-/** Limit: the file a plugin's MCP servers or project hook entries merge into has no recorded path, so it is answered only through the tool file or merge file that also lists it. */
+/** Limit: the file MCP servers or project hooks merge into has no recorded path. */
 export function ownerOf(entries: readonly ToolEntry[], relativePath: string): Ownership {
   for (const entry of entries) {
     if (entry.files.some((f) => f.relativePath === relativePath)) return { owner: "aidd" };

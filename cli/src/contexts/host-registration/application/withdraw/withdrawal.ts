@@ -97,7 +97,7 @@ export interface ProjectCleanFacts {
   readonly projectRoot: string;
   /** The scope each marketplace is registered at, by this project's own alias. */
   readonly marketplaceScopes: ReadonlyMap<string, Scope>;
-  /** The shared machine-scope source this project references, and who else does; absent when none. */
+  /** The shared machine-scope source this project references, and who else does. */
   readonly sharedSource:
     | { readonly alias: string; readonly otherProjects: readonly string[] }
     | undefined;

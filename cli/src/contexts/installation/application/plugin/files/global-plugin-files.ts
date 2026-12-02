@@ -32,7 +32,7 @@ export async function readGlobalPluginFiles(
   return files.sort((a, b) => a.relativePath.localeCompare(b.relativePath));
 }
 
-/** Refuses before any byte lands: paths stay normalized and relative, the nearest existing parent resolves inside the user directory, and a file this plugin does not own is never overwritten. */
+/** Refuses before any byte lands: relative paths, a contained parent, no foreign overwrite. */
 export async function assertGlobalFilesWritable(write: {
   readonly fs: FileReader & FileWriter;
   readonly tool: PluginPlacement;

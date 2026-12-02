@@ -28,7 +28,7 @@ interface CheckMarketplaceSourceRequest {
   readonly driftContext?: MarketplaceSourceDriftContext;
 }
 
-/** Falls back to the path itself when unresolvable: a dead registration must not cost every other comparison. */
+/** Falls back to the path itself when unresolvable: a dead registration costs no comparison. */
 export async function resolvedOrSelf(fs: FileReader, path: string): Promise<string> {
   return (await fs.realpathIfResolvable(path)) ?? path;
 }
@@ -47,7 +47,7 @@ export async function resolvedLocalMarketplaceSource(
   return path === root ? path : undefined;
 }
 
-/** Every path goes through `fs.realpath` first: drift parsers compare spelling, so a symlinked `userConfigDir()` (`/var` to `/private/var`) would fail containment silently. */
+/** Paths go through `fs.realpath`: parsers compare spelling, and `/var` is `/private/var`. */
 export class CheckMarketplaceSource {
   constructor(
     private readonly fs: FileReader,

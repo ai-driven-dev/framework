@@ -51,7 +51,7 @@ export function withEnabledPlugins(
   return { ...shared, [enabledPluginsKey]: { ...existing, ...toAdd } };
 }
 
-/** A tool that enables only proven refs gets the ref the host proved, none if it never proved one; any other gets the plugin on the marketplace's own key. */
+/** A tool that enables only proven refs gets the host's ref or none; others get the key. */
 export function enabledEntryRef(
   settings: ProofAnswering,
   plugin: { readonly name: string; readonly marketplace: string },

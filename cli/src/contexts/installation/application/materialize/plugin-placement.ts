@@ -6,7 +6,7 @@ export function deliversHooksToProject(tool: PluginPlacement): boolean {
   return tool.plugins()?.deliversHooksToProject() ?? false;
 }
 
-/** A materializing tool copies the built tree so installed bytes match the build; any other plugin-capable tool registers a marketplace reference. */
+/** A materializing tool copies the built tree; any other plugin tool registers a reference. */
 export function placementModeOf(
   tool: { readonly kind: "ide" } | ({ readonly kind: "ai" } & PluginPlacement)
 ): PluginTranslationMode | null {
@@ -16,7 +16,7 @@ export function placementModeOf(
   return plugins.materializesFromBuiltTree() ? "built-tree" : "marketplace";
 }
 
-/** `null` when it is translated instead: installed from a marketplace, or the tool takes its hooks into the project and `takesHooks` allows it. */
+/** `null` when translated instead: from a marketplace, or the tool takes its hooks in-project. */
 export function builtTreeModeOf(
   tool: Parameters<typeof placementModeOf>[0] & PluginPlacement,
   marketplace: string | undefined,

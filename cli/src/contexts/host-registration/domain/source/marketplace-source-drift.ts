@@ -9,13 +9,13 @@ import type { MarketplaceSourceConflict } from "./marketplace-source-conflict.js
 
 export type MarketplaceSourceDrift =
   | {
-      /** Refusing to overwrite is the rollback refusal: a lower version must never make the host follow it backward. */
+      /** A lower version never makes the host follow it backward. */
       readonly kind: "version-behind";
       readonly registeredVersion: string;
       readonly requestedVersion: string;
     }
   | {
-      /** The host still follows an older build of aidd's own shared source than this run requests. */
+      /** The host follows an older build of aidd's shared source than this run requests. */
       readonly kind: "version-ahead";
       readonly registeredVersion: string;
       readonly requestedVersion: string;
@@ -24,7 +24,7 @@ export type MarketplaceSourceDrift =
       readonly kind: "unmigrated-project-source";
     }
   | {
-      /** Discovered from the registered path's segments alone; `projectRoot` lets a caller record that project's claim on the shared source. */
+      /** Found from the path's segments; `projectRoot` lets a caller record the claim. */
       readonly kind: "unmigrated-foreign-project-source";
       readonly projectRoot: string;
     };
@@ -38,7 +38,7 @@ export interface MarketplaceSourceDriftFound {
   readonly drift: MarketplaceSourceDrift;
 }
 
-/** Expected already `realpath`'d: this decides a migration story about aidd's own version, not a filesystem question. */
+/** Expected already `realpath`'d: this decides a migration about aidd's own version. */
 export interface MarketplaceSourceDriftContext {
   readonly userCacheRoot: string;
   readonly projectRoot: string;
@@ -48,7 +48,7 @@ export interface MarketplaceSourceDriftContext {
   readonly platform: string;
 }
 
-/** `undefined` when the path is neither shape, which `marketplaceSourceConflict` then decides. A non-semver version segment is never compared, so a corrupted path decides no drift. */
+/** `undefined` when the path is neither shape; a non-semver version segment decides no drift. */
 export function marketplaceSourceDrift(
   registeredSource: string,
   requestedSource: string,
@@ -111,7 +111,7 @@ export type DriftVerdict =
   | { readonly outcome: "proceed"; readonly evidence: MarketplaceSourceDrift }
   | { readonly outcome: "skip"; readonly reason: NewerBuildFollowed };
 
-/** A newer build is never written backward, so it is skipped; an older build or a pre-migration source is moved forward. */
+/** A newer build is skipped, never written backward; an older or pre-migration one is moved. */
 export function judgeDrift(drift: MarketplaceSourceDrift): DriftVerdict {
   if (drift.kind !== "version-behind") return { outcome: "proceed", evidence: drift };
   const { registeredVersion, requestedVersion } = drift;
@@ -123,7 +123,7 @@ export type HostMarketplaceSourceCheck =
   | MarketplaceSourceDriftFound
   | undefined;
 
-/** `drift` is the one field `MarketplaceSourceConflict` lacks, so its presence alone discriminates. */
+/** `drift` is the one field `MarketplaceSourceConflict` lacks, so its presence discriminates. */
 export function isDriftFound(
   check: HostMarketplaceSourceCheck
 ): check is MarketplaceSourceDriftFound {

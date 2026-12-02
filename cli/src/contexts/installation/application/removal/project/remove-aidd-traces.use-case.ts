@@ -16,7 +16,7 @@ export interface AiddTracesDeps {
   readonly updateGitignore: UpdateGitignore;
 }
 
-/** What AIDD itself left in a project: its own state, then the gitignore lines the install added. */
+/** What AIDD itself left in a project: its own state, then the gitignore lines it added. */
 export class RemoveAiddTraces {
   constructor(
     private readonly deps: AiddTracesDeps,

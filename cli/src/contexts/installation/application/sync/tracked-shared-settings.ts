@@ -24,7 +24,7 @@ export interface TrackedSharedSettingsDeps {
 
 export interface TrackedSharedSettings {
   read(projectRoot: string, path: string): Promise<Record<string, unknown>>;
-  /** For a caller that writes nothing when the file holds no entry of its own, so a malformed file is no rewrite worth a warning. */
+  /** For a caller that writes nothing when no entry of its own exists: malformed is no warning. */
   readQuietly(projectRoot: string, path: string): Promise<Record<string, unknown>>;
   write(file: TrackedSettingsFile, json: Record<string, unknown>): Promise<void>;
 }
@@ -41,7 +41,7 @@ async function parseSettings(
   return parsed.ok ? (asPlainObject(parsed.value) ?? {}) : null;
 }
 
-// Co-owned files, and the untracked machine-local one, are hand-edited: a trailing comma must not take the whole sync down.
+// Co-owned files and the machine-local one are hand-edited: a trailing comma must not stop sync.
 async function readSettings(
   { fs, logger }: TrackedSharedSettingsDeps,
   projectRoot: string,

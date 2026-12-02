@@ -21,7 +21,7 @@ export interface DeadRegistration {
   readonly builtDir: string;
 }
 
-// Only a dead registration whose source is recognisably AIDD-owned; `hostName`, never the alias, names every host call.
+// Only a dead registration with a recognisably AIDD-owned source; `hostName`, never the alias.
 export async function reclaimOrReport(
   run: RegistrationRun,
   registration: DeadRegistration,
@@ -40,7 +40,7 @@ export async function reclaimOrReport(
   return replaceRegistration(run, registration);
 }
 
-/** Forced out, re-added, then every ref listed from it put back: Copilot's forced remove uninstalls them, Codex keeps them on the old build (probed 1.0.114, 0.172.0). */
+/** Forced out, re-added, then its refs put back: Copilot's forced remove uninstalls them. */
 export function replaceRegistration(
   run: RegistrationRun,
   { marketplace, hostName, builtDir }: DeadRegistration

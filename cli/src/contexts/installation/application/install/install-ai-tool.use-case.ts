@@ -16,7 +16,7 @@ export interface NativeActivationReport {
   binaryMissing: readonly { toolId: ToolId; binary: string }[];
   /** What a recoverable, best-effort step logged. */
   warnings: readonly (string | HintedMessage)[];
-  /** A hard failure returned rather than thrown, so whether the command fails stays the caller's call. */
+  /** A hard failure is returned, not thrown, so the caller decides whether the command fails. */
   errors: readonly { scope: string; error: unknown }[];
   /** The verdict on `errors`, decided where they are produced. */
   failed: boolean;

@@ -28,7 +28,7 @@ export interface MachineStatePurge {
   purge(): Promise<void>;
 }
 
-/** The machine-scope half of a user clean: inspect, prove, then purge, under the manifest's lock. */
+/** The machine-scope half of a user clean: inspect, prove, purge, under the manifest lock. */
 export interface UserScopePurge {
   /** Runs `action` holding the user manifest's lock. */
   exclusive<T>(action: () => Promise<T>): Promise<T>;

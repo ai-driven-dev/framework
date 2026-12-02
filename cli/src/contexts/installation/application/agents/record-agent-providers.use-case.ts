@@ -9,7 +9,7 @@ export interface RecordAgentProvidersRequest {
   readonly hosts: readonly AiToolId[];
   /** Absent, every host saves the choice of no provider. */
   readonly provider?: string;
-  /** A host saved on no provider stays on the IDE's model, a host never set takes its tool's first; this wins over an absent `provider`, which would make every host forget its own. */
+  /** A host saved on no provider keeps the IDE's model; this wins over an absent `provider`. */
   readonly keepSaved?: boolean;
 }
 

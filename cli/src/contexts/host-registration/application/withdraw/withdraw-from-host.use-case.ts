@@ -32,7 +32,7 @@ import type {
   WithdrawPluginRequest,
 } from "./withdrawal.js";
 
-/** Best-effort once the proofs pass: an unreachable host warns by name, and an unconfirmed removal never purges the cache. */
+/** Best-effort once proofs pass: an unreachable host warns, an unconfirmed removal never purges. */
 export class WithdrawFromHost {
   private readonly deps: WithdrawalDeps;
 
@@ -140,7 +140,7 @@ export class WithdrawFromHost {
   }
 }
 
-/** A tool's record also holds claims on user plugins that name no host: only a record naming its binary registered anything. */
+/** Only a record naming its binary registered anything: others hold claims on user plugins. */
 function registeredOnAHost(
   withdrawals: readonly UserRegistrationWithdrawal[]
 ): readonly UserRegistrationWithdrawal[] {

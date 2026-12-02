@@ -21,14 +21,14 @@ export function judgeConfirmation(
     : keep(`${label} left in place, its own removal was not confirmed: ${candidate}`);
 }
 
-/** Emptiness proves no data would be lost, never that the caller emptied it: read only alongside a confirmed removal. */
+/** Emptiness proves no data is lost, not who emptied it: read with a confirmed removal. */
 export function judgeEmptiness(label: string, candidate: string, entryCount: number): PurgeVerdict {
   return entryCount > 0
     ? keep(`${label} left in place, it still holds ${entryCount} file(s): ${candidate}`)
     : PURGE;
 }
 
-/** Fail-closed: a purge happens only when the registry never existed or no longer names `hostName`; anything else keeps the cache. */
+/** Fail-closed: purge only when the registry never existed or no longer names `hostName`. */
 export function judgeRegistryClearance(
   target: { readonly binary: string; readonly hostName: string; readonly candidate: string },
   reading: HostMarketplaceRegistryReading

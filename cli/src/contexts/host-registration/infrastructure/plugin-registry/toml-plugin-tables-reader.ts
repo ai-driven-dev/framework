@@ -5,11 +5,11 @@ import type {
 import type { HostPluginRegistry } from "../../ports/host-plugin-registry.js";
 import { readPluginRegistryFile } from "./plugin-registry-file.js";
 
-/** Line-scanned, not parsed: the file holds nested tables and multi-line values this adapter must not understand, and `[projects."<absolute path>"]` tables a diagnostic must not pull into a terminal. */
+/** Line-scanned, not parsed: nested tables, multi-line values and project tables stay unread. */
 export class TomlPluginTablesReader implements HostPluginRegistry {
   constructor(private readonly path: string) {}
 
-  // These tables carry `enabled` and no path or scope, so the registry answers for the machine, not one project.
+  // These tables carry `enabled` and no path or scope: the registry answers for the machine.
   read(_projectRoot: string): Promise<HostPluginRegistryReading> {
     return readPluginRegistryFile(this.path, (content) => ({
       location: this.path,
@@ -23,7 +23,7 @@ const TOML_TABLE_HEADER = /^\[/u;
 const TOML_ENABLED_LINE = /^enabled\s*=\s*(true|false)\s*(?:#.*)?$/u;
 const TOML_MULTILINE_DELIMITER = /"""|'''/gu;
 
-/** Only outside multi-line strings: a header spelled inside one would be taken for the real table. An absent `enabled` reads as enabled, since the host writes the key on every table it creates. */
+/** Only outside multi-line strings; an absent `enabled` reads as enabled, as the host writes it. */
 function scanTomlPluginTables(content: string): ReadonlyMap<string, HostPluginRegistryEntry> {
   const refs = new Map<string, HostPluginRegistryEntry>();
   const lines = outsideMultilineStrings(content.split("\n"));
@@ -36,7 +36,7 @@ function scanTomlPluginTables(content: string): ReadonlyMap<string, HostPluginRe
   return refs;
 }
 
-/** Lines inside a multi-line string are `null`, positions preserved so a table body still starts after its header; the opening-delimiter line is outside, being the assignment. */
+/** Lines inside a multi-line string are `null`, positions kept; the opening line is outside. */
 function outsideMultilineStrings(lines: readonly string[]): readonly (string | null)[] {
   let inside = false;
   return lines.map((line) => {
@@ -47,7 +47,7 @@ function outsideMultilineStrings(lines: readonly string[]): readonly (string | n
   });
 }
 
-/** A `null` line neither ends the table nor answers for it; a table declaring no `enabled` defaults to enabled. */
+/** A `null` line neither ends the table nor answers for it; no `enabled` defaults to enabled. */
 function enabledInTableBody(lines: readonly (string | null)[], from: number): boolean {
   for (let at = from; at < lines.length; at += 1) {
     const answer = bodyLineAnswer(lines[at]);

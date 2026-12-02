@@ -82,7 +82,7 @@ export class LoadSyncContext {
     };
   }
 
-  /** Only called when `recreateFrameworkIfMissing` is set: any other empty registry is a deliberate choice. A project-scope framework entry is retired to the machine scope carrying its own `pluginSource`, else the register default would replace a GitHub or custom-path install with `{ kind: "local", path: "." }`. */
+  /** Only called with `recreateFrameworkIfMissing`: any other empty registry is deliberate. */
   private async ensureFrameworkRegistered(
     projectRoot: string,
     marketplaces: readonly DeclaredMarketplace[]

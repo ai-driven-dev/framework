@@ -14,7 +14,7 @@ export interface ExecutableLookup {
 
 const DEFAULT_WINDOWS_PATHEXT = ".COM;.EXE;.BAT;.CMD";
 
-/** On Windows a `claude` on `PATH` is `claude.cmd` (an npm shim) or `claude.exe`, never a file named `claude`. */
+/** On Windows a `claude` on `PATH` is `claude.cmd` or `claude.exe`, never `claude`. */
 export function candidateExecutableNames(
   binary: string,
   platform: NodeJS.Platform,
@@ -22,7 +22,7 @@ export function candidateExecutableNames(
 ): readonly string[] {
   if (platform !== "win32") return [binary];
   const exts = (pathExt ?? DEFAULT_WINDOWS_PATHEXT).split(";").filter((ext) => ext !== "");
-  // PATHEXT is upper-case while the shim on disk is `claude.cmd`; a lookup handed a case-sensitive answer must not care.
+  // PATHEXT is upper-case while the shim is `claude.cmd`: the lookup must not care.
   const spellings = [...new Set(exts.flatMap((ext) => [ext, ext.toLowerCase()]))];
   return [binary, ...spellings.map((ext) => `${binary}${ext}`)];
 }

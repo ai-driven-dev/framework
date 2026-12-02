@@ -26,7 +26,7 @@ export interface CatalogRequest {
   readonly marketplace: RegistrationSubject;
 }
 
-/** Claude re-adds over a different catalog under one name with no prompt or error, so this refuses it; a newer shared build returns `skip`, never written backward. */
+/** Claude re-adds over another catalog silently: refused; a newer shared build is skipped. */
 export async function guardAgainstConflict(
   run: RegistrationRun,
   request: CatalogRequest,
@@ -75,7 +75,7 @@ function driftContextOf(
 
 const isOlderBuild = (drift: MarketplaceSourceDrift): boolean => drift.kind === "version-ahead";
 
-/** Codex and Copilot refuse a re-add from another source (probed 0.172.0, 1.0.114), so an older build is moved. */
+/** Codex and Copilot refuse a re-add from another source, so an older build is moved. */
 async function decideWithoutRegistry(
   run: RegistrationRun,
   request: CatalogRequest,

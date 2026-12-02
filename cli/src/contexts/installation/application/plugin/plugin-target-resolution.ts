@@ -14,7 +14,7 @@ export function resolvePluginToolIds(
   return tools.idsInCanonicalOrder("ai").filter((id) => manifest.hasTool(id));
 }
 
-/** Nothing else calls this: every later command reads the scope the manifest recorded, which the profile can disagree with. */
+/** Nothing else calls this: later commands read the scope the manifest recorded. */
 export function resolveScopeForInstall(tool: PluginPlacement): Scope {
   return getToolSupportedScope(tool.plugins()?.requiresUserScope() === true);
 }

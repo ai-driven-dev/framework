@@ -8,7 +8,7 @@ export interface UninstallScopeRequest {
   readonly manifestScope: Scope;
 }
 
-/** A registry that answers is trusted outright; otherwise `manifestScope` then the other, since a plugin enabled before this CLI passed a scope sits at claude's implicit user default. */
+/** A registry that answers is trusted; otherwise `manifestScope` then the other scope. */
 export async function resolveUninstallScopeOrder(
   request: UninstallScopeRequest
 ): Promise<readonly Scope[]> {

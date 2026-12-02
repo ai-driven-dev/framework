@@ -33,7 +33,7 @@ export interface ProjectCleanRecords extends Pick<ScopeRecords, "loadRecords"> {
   ): RegistrationPreview;
 }
 
-/** An announcement, not a guarantee: whether a path is still there, and safe to purge, is known only once the host's CLI ran. */
+/** An announcement, not a guarantee: a path's safety is known only once the host's CLI ran. */
 export type CleanNativeRegistrationPreview = RegistrationPreview & { readonly toolId: ToolId };
 
 /** What a project clean would do, read before anything is touched. */

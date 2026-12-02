@@ -23,7 +23,7 @@ export class CredentialRecordFileAdapter implements CredentialRecordRepository {
     private readonly clock: () => Date
   ) {}
 
-  /** A file that cannot be read, parsed or accepted is refused with its path: answered as none, a logout would leave its token on disk. */
+  /** A file that cannot be read or accepted is refused, never answered as none. */
   async read(level: AuthLevel): Promise<CredentialRecord | null> {
     const path = this.pathOf(level);
     let content: string;
@@ -90,7 +90,7 @@ function failureDetail(err: unknown): string {
   return errorMessage(err);
 }
 
-/** Absent, the grant would name nobody and leave the file with inheritance stripped and no grant. */
+/** Absent, the grant names nobody and leaves the file with no grant. */
 function windowsAccount(): string {
   const account = process.env.USERNAME;
   if (account === undefined || account === "") {

@@ -18,7 +18,7 @@ import { entryFromRecordedPlugin, recordedPluginFromEntry } from "./plugin-entry
 export interface RecordedPluginParts {
   readonly plugin: InstalledPlugin;
   readonly provenance: FileProvenance;
-  /** The marketplace alias the plugin was installed from: a reference host registration resolves. */
+  /** The marketplace alias the plugin was installed from, which host registration resolves. */
   readonly marketplace?: string;
 }
 

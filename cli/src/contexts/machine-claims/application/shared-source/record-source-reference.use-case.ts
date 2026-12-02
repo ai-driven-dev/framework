@@ -19,9 +19,9 @@ export interface RecordSourceReferenceDeps {
 export class RecordSourceReference {
   constructor(private readonly deps: RecordSourceReferenceDeps) {}
 
-  // Written every time: another project may have registered the shared source first, leaving this project's reference missing.
+  // Written every time: another project may have registered the shared source first.
   async execute(command: RecordSourceReferenceRequest): Promise<void> {
-    // The predicate `sync` and `clean` apply before touching `references.json`: always true today, but must not silently start writing a reference for a registration that is no longer the shared one.
+    // The predicate `sync` and `clean` apply before touching `references.json`.
     const { name, scope } = command.marketplace;
     const { resolveReferenceRoot, currentVersion, frameworkMarketplaceName, userSourceReferences } =
       this.deps;

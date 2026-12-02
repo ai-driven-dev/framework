@@ -6,7 +6,7 @@ export interface MarketplaceCatalogIdentity {
   readonly pluginNames: readonly string[];
 }
 
-/** The case `claude plugin marketplace add` silently overwrites (exit 0, no prompt); a version or migration drift is decided elsewhere, from path segments. */
+/** The case `claude plugin marketplace add` silently overwrites (exit 0, no prompt). */
 export interface MarketplaceSourceConflict {
   readonly name: string;
   /** What the host's registry currently resolves this name to. */
@@ -19,7 +19,7 @@ export interface MarketplaceSourceConflict {
   readonly location: string;
 }
 
-/** An unanswering registry or an unreadable registered catalog is unknown, not a conflict: a dead entry is what a re-add repairs. The same identity reached by two resolved paths is one catalog, else every second `aidd sync` would be refused. */
+/** An unanswering registry or unreadable catalog is unknown, not a conflict. */
 export function marketplaceSourceConflict(
   reading: HostMarketplaceRegistryReading,
   expectedName: string,
@@ -61,7 +61,7 @@ export function judgeConflict(conflict: MarketplaceSourceConflict | undefined): 
     : { outcome: "refuse", reason: "different-catalog", conflict };
 }
 
-/** A version bump under the same name and plugins is the host following a newer build, so the version is left out. */
+/** A version bump under the same name and plugins is the host following a newer build. */
 function sameCatalog(a: MarketplaceCatalogIdentity, b: MarketplaceCatalogIdentity): boolean {
   return a.name === b.name && samePluginNames(a.pluginNames, b.pluginNames);
 }
@@ -74,7 +74,7 @@ function samePluginNames(a: readonly string[], b: readonly string[]): boolean {
   return sortedA.every((name, index) => name === sortedB[index]);
 }
 
-/** Two conflicting identities may differ in the declared name alone, so an empty diff is legitimate. */
+/** Two conflicting identities may differ in the declared name alone: an empty diff is fine. */
 export function pluginSetDifference(
   registered: MarketplaceCatalogIdentity,
   requested: MarketplaceCatalogIdentity

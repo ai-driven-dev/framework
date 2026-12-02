@@ -54,7 +54,7 @@ export class RestoreGlobal {
       version,
       projectRoot: command.projectRoot,
       files: command.files,
-      // Consent comes from the checkbox the interactive run already asked, or `--force` when there is no TTY; neither is a reason to ask a second time.
+      // Consent comes from the interactive checkbox, or `--force` with no TTY: never ask twice.
       force: command.force || command.interactive,
       interactive: command.interactive,
       manifest,

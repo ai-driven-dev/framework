@@ -10,7 +10,7 @@ export interface ScopeBaseQuery {
   readonly toolId: AiToolId;
 }
 
-/** A user scope the tool no longer explains throws: falling back to `projectRoot` would resolve a deletion or a drift check against the wrong directory. */
+/** A user scope the tool no longer explains throws: `projectRoot` would be the wrong directory. */
 export function resolveScopeBase({
   scope,
   projectRoot,

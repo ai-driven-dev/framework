@@ -15,7 +15,7 @@ export class UserScopePluginFiles implements UserScopePluginFileRemoval {
     private readonly prove: UserScopePluginFileRemoval["proven"]
   ) {}
 
-  /** Proven to sit inside the user scope and to be unedited since install, by relative path with their install digest. */
+  /** Proven inside the user scope and unedited since install: relative path to install digest. */
   proven(
     plugin: InstalledPlugin,
     tool: PluginPlacement,

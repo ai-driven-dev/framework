@@ -60,7 +60,7 @@ export async function firstToken(
   return null;
 }
 
-/** The first source holding a credential wins even tokenless, so a tokenless project record hides the user's. */
+/** The first source with a credential wins, even tokenless: it hides the user's. */
 export async function activeCredential(
   sources: AsyncIterable<CredentialSource>
 ): Promise<ActiveCredential | null> {

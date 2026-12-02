@@ -27,7 +27,7 @@ export interface MainModelRefusal {
 
 /** Both plans refuse a file holding no JSON object, so nothing is half-written. */
 export interface MainSessionSettings {
-  /** `content` is null when the file does not exist yet. A key the person changed since aidd wrote it is theirs again; `schema` heads a file this creates. */
+  /** `content` is null when the file does not exist yet; `schema` heads a file this creates. */
   planInstall(
     request: MainModelInstall
   ): { readonly content: string; readonly record: MainModelRecord } | MainModelRefusal;

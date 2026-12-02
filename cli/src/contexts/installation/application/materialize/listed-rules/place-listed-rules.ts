@@ -13,7 +13,7 @@ import type { AddPluginRequest } from "../add-plugin-request.js";
 import { registerMarketplacePlugin } from "../register-marketplace-plugin.js";
 import { syncRulesListing } from "./list-placed-rules.js";
 
-/** Refuses first a file whose block a person broke; a rule the plugin no longer ships goes, with its listing. */
+/** Refuses first a file whose block a person broke; a dropped rule goes, with its listing. */
 async function placeListedRules(
   placing: {
     readonly command: {

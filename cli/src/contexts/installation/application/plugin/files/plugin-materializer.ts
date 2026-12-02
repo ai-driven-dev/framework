@@ -51,7 +51,7 @@ export interface PluginMaterializerDeps {
   readonly rebuild: RebuildUserPluginFiles;
 }
 
-/** The containment rule a write must satisfy arrives with each call, from the scenario that owns it. */
+/** The containment rule a write must satisfy arrives with each call, from its scenario. */
 export class PluginMaterializer implements UserPluginMaterialization {
   constructor(private readonly deps: PluginMaterializerDeps) {}
 

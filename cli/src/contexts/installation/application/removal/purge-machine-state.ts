@@ -50,18 +50,18 @@ export class PurgeMachineState implements MachineStatePurge {
     await this.purgeWhitelistedPath("cache/built", (candidate) =>
       this.deps.fs.deleteDirectory(candidate)
     );
-    // Other user marketplaces keep their registered sources; plugin fetches belong to the machine manifest being removed, whose dependents were checked before any purge.
+    // Other user marketplaces keep their sources; plugin fetches go with the machine manifest.
     const frameworkSource = `cache/marketplaces/${this.deps.guards.frameworkMarketplaceName}`;
     for (const path of [frameworkSource, "cache/plugin-cache"]) {
       await this.purgeWhitelistedPath(path, (candidate) => this.deps.fs.deleteDirectory(candidate));
     }
     await this.purgeEmptyCacheShell("cache/marketplaces");
-    // The self-update check cache lives in the same `cache/` directory: left behind it would keep the shell non-empty, making "leaves nothing of aidd's on the machine" false.
+    // The self-update check cache sits in `cache/`: left behind, the shell is not empty.
     await this.purgeWhitelistedPath("cache/update-check.json", (candidate) =>
       this.deps.fs.deleteFile(candidate)
     );
     await this.purgeEmptyCacheShell();
-    // Where the cache was written before it moved under `cache/`; the reader still falls back to it and an older CLI may still write it.
+    // Where the cache was written before it moved under `cache/`; older CLIs may still write it.
     await this.purgeWhitelistedPath("update-check.json", (candidate) =>
       this.deps.fs.deleteFile(candidate)
     );
@@ -70,7 +70,7 @@ export class PurgeMachineState implements MachineStatePurge {
     );
   }
 
-  /** Removed only once proven empty, with the same containment as every whitelist candidate: another marketplace or a future cache writer may still use it. */
+  /** Removed only once proven empty, with the whitelist's containment: others may still use it. */
   private async purgeEmptyCacheShell(path = "cache"): Promise<void> {
     const candidate = await this.deps.guards.resolveCacheCandidate(
       this.deps.guards.userConfigDir(),
@@ -85,7 +85,7 @@ export class PurgeMachineState implements MachineStatePurge {
     this.deps.logger.info(`user scope: ${path} purged: ${candidate}`);
   }
 
-  /** Never `userConfigDir()` itself, and never on a manifest's word: every whitelist entry is resolved through the containment check, against one having become a symlink. */
+  /** Never `userConfigDir()` itself, nor on a manifest's word: every entry is contained. */
   private async purgeWhitelistedPath(
     path: string,
     remove: (candidate: string) => Promise<void>

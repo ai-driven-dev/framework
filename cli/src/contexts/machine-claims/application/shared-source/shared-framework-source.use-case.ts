@@ -55,7 +55,7 @@ export class SharedFrameworkSource {
       : this.purgeStaleProjectCache(request);
   }
 
-  /** Never before every tool's native activation: a host's CLI needs the tree it unregisters from to exist, and a binary off `PATH` or a failed build can leave a registration naming this project's pre-migration cache. `resolveCacheCandidate` refuses anything not strictly inside `projectRoot`. */
+  /** Never before every tool's native activation: a host's CLI needs the tree to unregister. */
   private async purgeStaleProjectCache({
     projectRoot,
     marketplaces,
@@ -94,9 +94,7 @@ export class SharedFrameworkSource {
     this.deps.logger.info(`This project's own pre-migration framework cache purged: ${candidate}`);
   }
 
-  /**
-   * Refreshed only after native activation proves that the host uses the shared source.
-   */
+  /** Refreshed only after native activation proves that the host uses the shared source. */
   private async recordSharedSourceReference({
     projectRoot,
     marketplaces,

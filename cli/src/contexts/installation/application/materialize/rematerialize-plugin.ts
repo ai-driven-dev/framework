@@ -28,7 +28,7 @@ export interface PluginRematerialization {
 /** What placing a plugin again reaches. */
 export type RematerializationDeps = BuiltPlacement & { readonly fs: PluginFilesystem };
 
-/** Drops the manifest entry and places the plugin again, so update and restore both end with the single entry an install would have produced. The marketplace route reports 0 files, rules included. */
+/** Drops the manifest entry and places the plugin again, so update and restore end alike. */
 export async function rematerializePlugin(
   rematerialization: PluginRematerialization,
   deps: RematerializationDeps

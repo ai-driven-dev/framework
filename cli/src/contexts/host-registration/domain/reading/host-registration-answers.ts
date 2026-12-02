@@ -22,7 +22,7 @@ export function registrationAnswer(answered: RegistryAnswer, ref: string): Regis
   return entry.enabled ? "registered" : "registered-disabled";
 }
 
-/** One value, so no branch can look up a registry that never opened; the three reasons send a person to different places. */
+/** One value, so no branch looks up a registry that never opened. */
 export function answeredRegistry(
   tool: AiToolId,
   reading: HostPluginRegistryReading | undefined,

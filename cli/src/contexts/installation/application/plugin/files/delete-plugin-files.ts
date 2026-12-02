@@ -10,7 +10,7 @@ export interface PluginBase {
   readonly scope: Scope;
 }
 
-/** Never enumerates the directory or deletes by pattern: only manifest-tracked keys. The tool's own folder is never pruned: a user may have filled it before. */
+/** Only manifest-tracked keys are deleted, never by pattern; the tool's folder is never pruned. */
 export async function deleteOldFiles(
   files: ReadonlyMap<string, string>,
   base: PluginBase,
@@ -24,7 +24,7 @@ export async function deleteOldFiles(
   }
 }
 
-/** A user-scope base already sits inside the tool's folder, so only the base is kept; a project base is the project root. */
+/** A user-scope base already sits inside the tool's folder; a project base is the project root. */
 function pruningFloor(relativePath: string, { dir, scope }: PluginBase): string | undefined {
   const [root = "", ...below] = relativePath.split("/");
   if (scope === "user") return below.length > 0 ? dir : undefined;
@@ -40,7 +40,7 @@ export interface PluginFilesRemoval {
   readonly homedir: () => string;
 }
 
-/** Every removal path must resolve the base dir this way, or a user-scope tool's files are never removed. */
+/** Every removal path resolves the base dir this way, or user-scope files are never removed. */
 export async function deletePluginFilesForTool(
   removal: PluginFilesRemoval,
   fs: FileWriter

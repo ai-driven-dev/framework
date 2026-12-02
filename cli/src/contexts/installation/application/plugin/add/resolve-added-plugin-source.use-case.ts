@@ -31,7 +31,7 @@ export interface LocalAddedPluginSource {
   readonly distribution: PluginDistribution;
 }
 
-/** The distribution is read once, and only when a flat tool or a missing catalog version asks for it. */
+/** The distribution is read once, only when a flat tool or a missing catalog version asks. */
 export interface GithubAddedPluginSource extends ToolsByTranslation {
   readonly isGithubMarketplace: true;
   readonly distribution: PluginDistribution | undefined;

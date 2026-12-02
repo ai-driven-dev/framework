@@ -1,4 +1,4 @@
-/** Release-please component tags are not install units: the manifest lives at the repository root. */
+/** Release-please component tags are not install units: the manifest sits at the root. */
 const ROOT_RELEASE_TAG_REGEX = /^v\d/;
 
 /** The root release tags among `tags`, in the order given (the forge lists newest first). */

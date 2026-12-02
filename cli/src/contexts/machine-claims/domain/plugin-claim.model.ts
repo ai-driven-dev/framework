@@ -27,7 +27,7 @@ const isPluginClaim = (claim: HeldClaim): claim is HeldPluginClaim => "plugin" i
 
 const isRefClaim = (claim: HeldClaim): claim is HeldRefClaim => "ref" in claim;
 
-/** Refuses a list, or a claim, that is not exactly a ref or a plugin with the paths of the projects holding it. */
+/** Refuses a list, or a claim, that is not exactly a ref or a plugin with its projects' paths. */
 export function readHeldClaims(value: unknown): HeldClaim[] {
   if (value === undefined) return [];
   if (!Array.isArray(value)) {

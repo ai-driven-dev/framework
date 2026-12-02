@@ -47,7 +47,7 @@ export class ApplyPluginFiles {
     return this.restoreViaTranslate(dist, options);
   }
 
-  // From the BUILT tree, not the raw source transform, so restored content and hashes match what install wrote.
+  // From the BUILT tree, not the raw source transform: restored hashes match what install wrote.
   private async restoreViaPlacement(
     mode: PluginTranslationMode,
     dist: PluginDistribution,

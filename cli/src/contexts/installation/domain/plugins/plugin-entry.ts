@@ -1,6 +1,6 @@
 import type { Scope } from "../../../../shared/domain/scope.js";
 
-// Branding keeps three `ReadonlyMap<string, string>` fields from being assigned to one another; the brand is a phantom property, so a plain map built elsewhere is still accepted at the factories.
+// Branding keeps three `ReadonlyMap<string, string>` fields apart; a plain map is still accepted.
 declare const mapBrand: unique symbol;
 type BrandedMap<Name extends string> = ReadonlyMap<string, string> & {
   readonly [mapBrand]: Name;

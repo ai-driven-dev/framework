@@ -22,7 +22,7 @@ export interface UserRulesReach<Files extends FileReader = FileReader> {
   readonly platform: string;
 }
 
-/** A file is told by its project path, the tool's directory below the project root, which is the user directory below the home; the glob names them from the home, where no project root is. */
+/** A file is told by its project path; the glob names it from the home, with no project root. */
 function listingOf({ tool, baseDir, home, plugin, files }: UserRules, platform: string) {
   const index = tool.rulesIndex();
   const glob = index?.globOf(plugin) ?? null;

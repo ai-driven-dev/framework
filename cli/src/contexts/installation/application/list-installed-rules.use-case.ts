@@ -14,12 +14,12 @@ export interface ListInstalledRulesResult {
   readonly rules: readonly InstalledRule[];
 }
 
-/** `/`-separated whatever the platform: a Windows checkout answering `.claude\rules\a.md` would make the same rules read differently on two machines. */
+/** `/`-separated on every platform, so rules read the same on two machines. */
 function projectRelative(projectRoot: string, absolutePath: string, platform: string): string {
   return posixRelative(projectRoot, absolutePath, platform);
 }
 
-/** Asking each tool where it installs makes a fifth tool, or a moved directory, impossible to miss. */
+/** Asking each tool where it installs makes a missed tool or moved directory impossible. */
 export class ListInstalledRules {
   constructor(
     private readonly files: FileReader,
@@ -37,7 +37,7 @@ export class ListInstalledRules {
     return { rules };
   }
 
-  /** `listFilesRecursive` answers an empty list for a directory it cannot read, so a project with one tool is the ordinary case. */
+  /** `listFilesRecursive` answers an empty list for a directory it cannot read. */
   private async rulesUnder(
     projectRoot: string,
     toolId: AiToolId,

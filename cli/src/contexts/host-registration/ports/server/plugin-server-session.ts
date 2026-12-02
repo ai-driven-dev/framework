@@ -1,6 +1,6 @@
 import type { ServerInstallation, ServerPlugin } from "../../domain/server/server-plugin.js";
 
-/** A refused listing or removal throws a `RegistrationRefusedError`; a refused install is returned. */
+/** A refused listing or removal throws `RegistrationRefusedError`; an install is returned. */
 export interface PluginServerSession {
   /** Every plugin the host holds, whoever installed it. */
   list(): Promise<readonly ServerPlugin[]>;

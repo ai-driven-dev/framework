@@ -1,6 +1,0 @@
-# `file N`: comment lines beyond the first; `file:refs N`: comments citing an issue, a date, a path or a decision.
-# Only shrinks: node scripts/check-comments.js refuses above and below, --write lowers.
-cli/src/contexts/update/domain/package-manager.ts 1
-cli/src/contexts/update/infrastructure/npm-registry-release-adapter.ts 2
-cli/src/contexts/update/infrastructure/package-manager-installer-adapter.ts 3
-cli/src/contexts/update/infrastructure/update-check-cache-adapter.ts 2

@@ -1,6 +1,6 @@
 import type { AiToolId, ToolId } from "../../../shared/domain/tool.js";
 
-/** The claims block is read by machine-claims alone; whatever else the record holds travels through a rewrite untouched. */
+/** The claims block is read by machine-claims alone; the rest of the record passes a rewrite. */
 export type MachineNativeRegistrations = Readonly<Record<string, unknown>>;
 
 /** Each tool's host registration on the machine. */
@@ -38,7 +38,7 @@ export interface OwnershipMachineManifest extends ClaimingMachineManifest {
   withPlugin(toolId: AiToolId, plugin: MachineUserPlugin): void;
 }
 
-/** A plugin a project hands to the machine: recorded there as it is, without its entry provenance. */
+/** A plugin a project hands to the machine: recorded as it is, without its entry provenance. */
 export interface UserPluginToClaim extends MachineUserPlugin {
   withMcpEntries(entries: ReadonlyMap<string, string>): MachineUserPlugin;
 }

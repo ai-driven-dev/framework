@@ -45,7 +45,7 @@ function refusal(spec: PluginServerSpec, reason: string): RegistrationRefusedErr
   return new RegistrationRefusedError(`${spec.binary} server ${reason}.`);
 }
 
-/** What it prints is kept nowhere, since the token is there; refused when the process ends or the wait runs out first. */
+/** What it prints is kept nowhere, the token being there; refused if the process ends first. */
 function endpointOf(child: ChildProcess, spec: PluginServerSpec): Promise<ServerEndpoint> {
   return new Promise((resolve, reject) => {
     let output = "";

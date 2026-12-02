@@ -11,7 +11,7 @@ const HOST_MATCHERS: readonly HostMatcher[] = [
   { host: "dev.azure.com", authPrefix: ":" },
 ];
 
-/** Matches the host a URL addresses, never its text: `notgithub.com/x` must get no GitHub credential. */
+/** Matches the host a URL addresses, not its text: `notgithub.com/x` gets no credential. */
 function hostnameOf(url: string): string | null {
   // biome-ignore lint/plugin: a string that is no URL has no host
   try {
@@ -34,7 +34,7 @@ export function injectTokenIntoUrl(url: string, token: string | undefined): stri
   return url.replace("https://", `https://${authPrefix}${token}@`);
 }
 
-/** A credential typed into a source URL would reach the clone error and the cache directory name. */
+/** A credential typed into a source URL would reach the clone error and cache name. */
 export function withoutCredentials(url: string): string {
   return url.replace(/^(https?:\/\/)[^/@]*@/, "$1");
 }

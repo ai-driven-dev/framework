@@ -16,7 +16,7 @@ interface ContentProfile {
   plugins(): object | null;
 }
 
-/** The content profile knows nothing of the tool's plugin CLI, so answers depending on it are given here. */
+/** The content profile knows nothing of the tool's plugin CLI, so those answers are given here. */
 export function withNativeRegistration<P extends ContentProfile>(
   profile: P,
   section: NativeRegistrationSection

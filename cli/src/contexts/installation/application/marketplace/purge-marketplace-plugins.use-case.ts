@@ -33,7 +33,7 @@ export interface MarketplaceHostTarget {
   readonly registration: NativeOf["registration"];
 }
 
-/** Every plan is made before any is applied, so a host that refuses stops the removal before anything is withdrawn. */
+/** Every plan is made before any is applied: a refusing host stops the removal first. */
 export interface MarketplaceHostRemoval<Plan> {
   plan(target: MarketplaceHostTarget): Promise<Plan>;
   apply(plan: Plan): void | Promise<void>;

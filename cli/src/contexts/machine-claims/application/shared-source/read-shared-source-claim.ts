@@ -12,11 +12,11 @@ export interface SharedSourceClaim {
 
 export interface ReadSharedSourceClaimRequest {
   readonly projectRoot: string;
-  /** The marketplaces registered for the project, listed only when a claim is actually looked up. */
+  /** The marketplaces registered for the project, listed only when a claim is looked up. */
   readonly list: () => Promise<readonly { name: string; scope: Scope }[]>;
 }
 
-/** `undefined` when the references port was never wired in or no shared marketplace is registered locally. Reads across every version key, so a dry-run and a `--force` run see the same fact. */
+/** `undefined` with no references port wired or no shared marketplace registered locally. */
 export function readSharedSourceClaim(parts: {
   frameworkMarketplaceName: string;
   resolveReferenceRoot: ResolveReferenceRoot;

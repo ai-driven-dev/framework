@@ -14,7 +14,7 @@ export interface CloneRequest {
   ref?: string;
 }
 
-/** Clones a git remote without ever prompting, and says a failure without the credential it ran with. */
+/** Clones a git remote without prompting, and reports a failure without the credential. */
 export class GitCloner {
   private gitWithNoPrompt(baseDir?: string): ReturnType<typeof simpleGit> {
     const git = simpleGit({ baseDir, allowEnvironment: ["GIT_TERMINAL_PROMPT"] });

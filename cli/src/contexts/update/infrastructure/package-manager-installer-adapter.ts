@@ -7,7 +7,7 @@ import {
 import { INSTALL_COMMANDS, packageManagerOf } from "../domain/package-manager.js";
 import type { CliInstaller } from "../ports/cli-installer.js";
 
-/** Everything it spawns resolves through `env`, which keeps a real manager out of a test's reach. */
+/** Everything it spawns resolves through `env`, keeping a real manager out of a test's reach. */
 export class PackageManagerInstallerAdapter implements CliInstaller {
   constructor(
     private readonly env: NodeJS.ProcessEnv,
@@ -18,7 +18,7 @@ export class PackageManagerInstallerAdapter implements CliInstaller {
     const binaryPath = this.locateBinary();
     const command = INSTALL_COMMANDS[packageManagerOf(binaryPath)];
     try {
-      // stderr is piped, not inherited, so EPERM/EACCES can be classified; it is echoed back before throwing.
+      // stderr is piped so EPERM/EACCES can be classified; it is echoed before throwing.
       execSync(command, { env: this.env, stdio: ["inherit", "inherit", "pipe"] });
     } catch (err) {
       const stderr = extractStderr(err);
@@ -39,7 +39,7 @@ export class PackageManagerInstallerAdapter implements CliInstaller {
   }
 }
 
-// Observed: a failed `execSync` carries `stderr` as a Buffer, the pipe being binary; a string, or none, was never seen.
+// Observed: a failed `execSync` carries `stderr` as a Buffer; a string or none was never seen.
 function extractStderr(err: unknown): string {
   const stderr =
     typeof err === "object" && err !== null ? (err as { stderr?: unknown }).stderr : null;

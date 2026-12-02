@@ -43,7 +43,7 @@ export interface ReportStatusRequest {
   manifest?: Manifest;
 }
 
-/** Callers that only ask depend on this, so a double is a real implementation rather than a cast. */
+/** Callers that only ask depend on this, so a double is a real implementation, not a cast. */
 export interface StatusQuery {
   execute(options: ReportStatusRequest): Promise<ReportStatusResult>;
 }

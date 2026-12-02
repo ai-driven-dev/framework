@@ -38,7 +38,7 @@ export function validatePluginMode(mode: PluginInstallMode, names: readonly stri
   }
 }
 
-/** `--scope user` writes nothing under the project, so what has nowhere to land is refused rather than silently dropped: an IDE tool, an AI tool with neither native activation nor a user-scope directory, an empty `--ai`, an interactive pick. */
+/** `--scope user` writes nothing in the project, so what has nowhere to land is refused. */
 export function validateUserScope({
   supportsUserScopeActivation,
   scope,

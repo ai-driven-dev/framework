@@ -4,7 +4,7 @@ import type { FileReader } from "../../../../shared/ports/file-reader.js";
 export class ResolveReferenceRoot {
   constructor(private readonly fs: FileReader) {}
 
-  /** Through every symlink, as `clean` does before deleting a user-scope file, or a reference under a syntactic path would never match. Falls back to the path as given only on `ENOENT`, so `clean` can still drop a reference to a removed project. */
+  /** Through every symlink, as `clean` does; falls back to the given path only on `ENOENT`. */
   async execute(projectRoot: string): Promise<string> {
     return whenAbsent(() => this.fs.realpath(projectRoot), projectRoot);
   }

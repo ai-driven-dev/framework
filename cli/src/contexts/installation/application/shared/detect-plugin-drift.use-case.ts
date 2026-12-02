@@ -24,7 +24,7 @@ export interface PluginDrift {
   toolId: AiToolId;
   pluginName: string;
   files: PluginFileDrift[];
-  /** A committed manifest describes a user-scope directory as it stood on the machine that wrote it, unpopulated elsewhere until `aidd sync` runs: not a deleted project file. `files` stays empty, nothing to enumerate. */
+  /** A user-scope directory in a committed manifest is unpopulated elsewhere until `aidd sync`. */
   notInstalledOnMachine: boolean;
 }
 
@@ -35,9 +35,7 @@ export interface DetectPluginDriftRequest {
   pluginName?: string;
 }
 
-/**
- * Single source of truth for "which of a plugin's installed files no longer match the manifest".
- */
+/** Single source of truth for which of a plugin's installed files no longer match the manifest. */
 export class DetectPluginDrift {
   constructor(
     private readonly fs: FileReader,

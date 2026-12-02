@@ -19,7 +19,7 @@ import {
   usesMarketplaceBeyondUser,
 } from "./plugin-list-parsers.js";
 
-/** A host that enables plugins through a file this CLI writes declares no verbs, yet still registers its marketplaces here. */
+/** A host enabling plugins through a file this CLI writes declares no verbs. */
 export class HostCliAdapter implements HostActions {
   constructor(
     private readonly binary: string,
@@ -31,7 +31,7 @@ export class HostCliAdapter implements HostActions {
     return resolveExecutableOnPath(this.binary, hostExecutableLookup()) !== undefined;
   }
 
-  /** A `.cmd`/`.bat` shim (what npm installs on Windows) cannot be spawned directly, so it goes through the command interpreter with quoted arguments. */
+  /** A `.cmd`/`.bat` shim cannot be spawned directly: it goes through the command interpreter. */
   private spawn(
     args: readonly string[],
     stdio: ["ignore", "ignore" | "pipe", "ignore" | "pipe"],
@@ -60,7 +60,7 @@ export class HostCliAdapter implements HostActions {
   removeMarketplace(name: string, scope: Scope, options?: { force?: boolean }): HostRefusal {
     const force = options?.force === true ? (this.shape.forceRemoveArgs ?? []) : [];
     const userArgs = scope === "user" ? this.shape.userRemoveArgs : undefined;
-    // Removing from every scope also uninstalls what a project installed from this marketplace, so only a marketplace no project uses goes that far.
+    // Removing from every scope also uninstalls project plugins: only for an unused marketplace.
     const everywhere = userArgs !== undefined && !this.usedAtAnotherScope(name);
     return this.run(
       [
@@ -134,7 +134,7 @@ export class HostCliAdapter implements HostActions {
     );
   }
 
-  /** `scope` must match what `enablePlugin` was called with, or the entry it wrote is silently missed. */
+  /** `scope` must match what `enablePlugin` was called with, or its entry is missed. */
   uninstallPlugin(pluginRef: string, scope: Scope = "project"): HostRefusal {
     return this.runPluginVerb(this.shape.disableVerb, pluginRef, scope);
   }

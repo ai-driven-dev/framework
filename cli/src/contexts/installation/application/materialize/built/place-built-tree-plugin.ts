@@ -25,7 +25,7 @@ export function builtTreePlacement(deps: PlacementDeps): PlaceBuiltTree {
   return (request) => placeBuiltTreePlugin(request, deps);
 }
 
-/** Copies the built tree verbatim, bypassing the per-file transform the build already applied; a raw local-path install falls back to flat materialization. */
+/** Copies the built tree verbatim; a raw local-path install falls back to flat materialization. */
 export async function placeBuiltTreePlugin(
   request: AddPluginRequest,
   deps: PlacementDeps

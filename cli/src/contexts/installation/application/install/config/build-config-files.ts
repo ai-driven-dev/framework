@@ -15,7 +15,7 @@ export interface ConfigFilesDeps {
   readonly assets: AssetProvider;
 }
 
-/** The tool's config files to write: each asset at its resolved path, except a file the user owns. */
+/** The tool's config files to write: each asset at its resolved path, except the user's own. */
 export async function buildConfigFiles(
   deps: ConfigFilesDeps,
   tools: ToolCatalog,

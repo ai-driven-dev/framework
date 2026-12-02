@@ -54,7 +54,7 @@ export class PluginNotInMarketplaceError extends AiddError {
   }
 }
 
-/** An unreadable registry is never read as empty: `save()` would write that back and delete the marketplaces. */
+/** An unreadable registry is never read as empty: `save()` would delete the marketplaces. */
 export class UnreadableMarketplaceRegistryError extends AiddError {
   readonly code = "unreadable-marketplace-registry";
   constructor(

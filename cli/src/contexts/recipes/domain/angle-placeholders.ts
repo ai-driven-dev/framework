@@ -69,7 +69,7 @@ export function findAnglePlaceholders(
   fencedLines: Set<number>
 ): RegExpExecArray[] {
   const matches: RegExpExecArray[] = [];
-  // Angle-wrapped link destinations are Markdown syntax: the use case checks their targets, prose and fenced examples still get placeholder checks.
+  // Angle-wrapped link destinations are Markdown syntax, checked as targets, not placeholders.
   const destinations = [...content.matchAll(LINK_PATTERN)].flatMap((link) => {
     const angle = link[2].match(/^\s*<[^<>\n]*>/u);
     if (!angle || fencedLines.has(lineNumberAt(content, link.index) - 1)) return [];

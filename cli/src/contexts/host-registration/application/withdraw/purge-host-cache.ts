@@ -47,7 +47,7 @@ async function deleteWhenJudged(
   deps.logger.info(`${label} purged: ${candidate}`);
 }
 
-/** Never gated on emptiness: this directory holds exactly what the host is asked to forget; `hostName` is the recorded one, never the alias. */
+/** Never gated on emptiness: this directory holds what the host forgets, by `hostName`. */
 export async function purgeCachedPlugin(
   deps: PurgeDeps,
   command: WithdrawFromHostRequest,
@@ -95,7 +95,7 @@ export async function purgeMarketplaceCaches(
   }
 }
 
-/** Containment proves the path cannot escape the root, not that this caller owns the content: claude needs a confirmed removal then a registry reread, codex (which leaves an empty shell) a confirmed removal. */
+/** Containment proves no escape, not ownership: a confirmed removal is needed first. */
 async function purgeMarketplaceCache(
   deps: PurgeDeps & { readonly reader: HostMarketplaceRegistry | undefined },
   { cacheRoot, binary, hostName, removed }: MarketplaceCache,

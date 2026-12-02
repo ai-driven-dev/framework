@@ -29,12 +29,12 @@ export class RegisterFrameworkMarketplace {
     const found = list.find((m) => m.name === FRAMEWORK_MARKETPLACE_NAME);
     const source = options.pluginSource ?? this.deriveSource(options.frameworkPath);
     if (found?.scope === "project") {
-      // A project-scope entry is retired even with `--force`: left in place it would hide the user-scope entry from every `list()`.
+      // A project-scope entry is retired even with `--force`: it would hide the user-scope one.
       await this.registry.delete(options.projectRoot, FRAMEWORK_MARKETPLACE_NAME, "project");
     } else if (found !== undefined && (!options.force || found.isSourcedFrom(source))) {
       return { registered: false, scope: found.scope };
     }
-    // Machine scope: codex and copilot refuse a second source under one name, and claude would repoint the machine at the last project's `setup`.
+    // Machine scope: codex and copilot refuse a second source under one name.
     const marketplace = Marketplace.create({
       name: FRAMEWORK_MARKETPLACE_NAME,
       source,

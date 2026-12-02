@@ -18,7 +18,7 @@ export interface PurgeUserScopeFilesDeps {
   readonly machinePurge: PurgeUserScopeMachine;
 }
 
-/** Undoing the host's registration comes before the purge, and unregistering the framework marketplace before the manifest delete, both the caller's. */
+/** Undoing the host's registration comes before the purge, both the caller's. */
 export class PurgeUserScopeFiles implements UserScopePurge {
   constructor(private readonly deps: PurgeUserScopeFilesDeps) {}
 

@@ -17,7 +17,7 @@ export interface ResolveBuiltMarketplacesRequest {
 export interface ResolveBuiltMarketplacesDeps {
   readonly fs: FileReader;
   readonly registry: MarketplaceRegistry;
-  /** No default: a caller with nothing real to pass would silently recompute a path this run never built. */
+  /** No default: a caller with nothing to pass would recompute a path this run never built. */
   readonly userCacheRoot: () => string;
   /** No default: an empty version collapses the path to its pre-version shape, silently wrong. */
   readonly currentVersion: string;
@@ -48,7 +48,7 @@ export class ResolveBuiltMarketplaces {
     };
   }
 
-  /** The reserved framework name always resolves to the shared machine-scope path, even where the registry still records project scope. */
+  /** The reserved framework name resolves to the machine-scope path, whatever scope is recorded. */
   private async resolvedBuiltDir(
     projectRoot: string,
     marketplace: Marketplace,

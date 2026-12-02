@@ -11,7 +11,7 @@ export interface PluginEnablementReach {
   pluginEnablementIsMachineGlobal(): boolean;
 }
 
-/** The tools as far as a run's machine claims read them, `null` for a tool that is not an AI tool. */
+/** The tools as a run's machine claims read them, `null` for a tool that is no AI tool. */
 export interface ClaimingTools {
   aiProfileIfAny(
     toolId: ToolId

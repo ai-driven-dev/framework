@@ -88,7 +88,7 @@ export class InspectDeclaredMarketplaces {
     const profile = this.tools.profile(command.toolId);
     const settings = this.untrackedSettingsOf(profile);
     if (settings === undefined) return undefined;
-    // A tool whose binary was out of reach cannot have registered: reporting absence would flag an uninstalled tool.
+    // A tool whose binary was out of reach cannot have registered: absence would be false.
     if (!this.canRegisterItself(profile)) return undefined;
     const read = await this.parsedSettings(command.projectRoot, settings.file);
     if (!read.ok) return { kind: "unparseable", file: settings.file, reason: read.reason };
@@ -111,7 +111,7 @@ export class InspectDeclaredMarketplaces {
     return registration === null || file === undefined ? undefined : { file, registration };
   }
 
-  /** A file that is absent declares nothing; one that exists but is not a JSON object is no answer. */
+  /** An absent file declares nothing; one that is no JSON object is no answer. */
   private async parsedSettings(
     projectRoot: string,
     file: string

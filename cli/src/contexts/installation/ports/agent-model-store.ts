@@ -1,6 +1,6 @@
 import type { MainModelRecord } from "./main-session-settings.js";
 
-/** `null` is a saved choice of no provider, the IDE's own model; a tool absent from the record has never been set. */
+/** `null` is a saved choice of no provider, the IDE's own model; absent was never set. */
 export type AgentProviders = Partial<Record<string, string | null>>;
 
 /** The main-session settings aidd wrote, by tool id, so unsetting restores them. */

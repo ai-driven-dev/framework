@@ -9,7 +9,7 @@ import type { CatalogIdentityReader } from "../../ports/catalog-identity-reader.
 import type { HostMarketplaceRegistry } from "../../ports/host-marketplace-registry.js";
 import type { CatalogProbeTool } from "../../ports/host-tool.js";
 
-/** `installLocation` decides what the name currently resolves to; `source.path` is only what the CLI was pointed at. */
+/** `installLocation` decides what the name resolves to; `source.path` is what the CLI was given. */
 export class InstallLocationsByNameReader implements HostMarketplaceRegistry {
   constructor(private readonly path: string) {}
 
@@ -47,7 +47,7 @@ function installLocationOf(value: unknown): string | undefined {
   return typeof installLocation === "string" ? installLocation : undefined;
 }
 
-/** Both sides go through `realpath` (`/var` to `/private/var`); an unresolvable path falls back to itself so a dead registration costs no other entry its answer. */
+/** Both sides go through `realpath`; an unresolvable path falls back to itself. */
 async function resolvedPath(path: string): Promise<string> {
   try {
     return await realpath(path);
@@ -56,7 +56,7 @@ async function resolvedPath(path: string): Promise<string> {
   }
 }
 
-/** `undefined` when no readable catalog sits there, so a dead registry entry or an unbuilt tree answers "no fact" rather than a false "different catalog". */
+/** `undefined` when no readable catalog sits there: a dead entry answers "no fact". */
 export function catalogIdentityReader(fs: FileReader): CatalogIdentityReader {
   return { read: (tool, dir) => readCatalogIdentity(fs, tool, dir) };
 }

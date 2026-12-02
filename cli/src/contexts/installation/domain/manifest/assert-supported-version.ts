@@ -5,7 +5,7 @@ import { MANIFEST_VERSION } from "../manifest-serialization.js";
 import { MANIFEST_FILENAME } from "../project-layout.js";
 import { V8_MANIFEST_VERSION } from "./v8-manifest.js";
 
-// Named in the refusal so a person can act without hunting for the path; a user-scope manifest passes its own context.
+// Named in the refusal so a person can act; a user-scope manifest passes its own context.
 const MANIFEST_PATH_HINT = `${AIDD_DIR}/${MANIFEST_FILENAME}`;
 export const DEFAULT_MANIFEST_CONTEXT: ManifestFileContext = {
   path: MANIFEST_PATH_HINT,
@@ -13,21 +13,21 @@ export const DEFAULT_MANIFEST_CONTEXT: ManifestFileContext = {
   scope: "project",
 };
 
-/** `UserManifestRepositoryAdapter` passes its own, so a `--scope user` refusal never names the project's path. */
+/** The user adapter passes its own, so a `--scope user` refusal never names the project's path. */
 export interface ManifestFileContext {
   readonly path: string;
   readonly location: string;
   readonly scope: Scope;
 }
 
-// Too new means this CLI is behind, so `aidd update` answers. Too old has none: no published CLI wrote v7's mandatory per-plugin `scope`, and every write path refuses an old document, so deleting it is the only correction.
+// Too new: this CLI is behind, `aidd update` answers. Too old: delete the document.
 export function assertSupportedManifestVersion(
   raw: Record<string, unknown>,
   context: ManifestFileContext
 ): void {
   const version = raw.version;
   if (version === MANIFEST_VERSION) return;
-  // 5.2.2's own reader accepts exactly version 6 (measured), so its `clean --force` can still run before the manifest naming what it registered is gone; it refuses v7, so naming it there would be a false remedy.
+  // 5.2.2's reader accepts exactly version 6, so naming a remedy for v7 there would be false.
   if (typeof version === "number" && version > MANIFEST_VERSION) {
     throw new UnsupportedManifestVersionError(
       `manifest version ${version} was written by a newer CLI than this one.`

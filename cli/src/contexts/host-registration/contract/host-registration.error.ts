@@ -23,7 +23,7 @@ export class NativePluginCliError extends AiddError {
   }
 }
 
-/** Registering nothing beats keying by the local alias: a guess would claim a `hostName` the host was never asked to hold. */
+/** Registering nothing beats keying by the alias: a guess would claim an unheld `hostName`. */
 export class UnreadableBuiltCatalogError extends AiddError {
   readonly code = "unreadable-built-catalog";
   constructor(readonly path: string) {

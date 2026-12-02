@@ -5,7 +5,7 @@ export interface InstalledRule {
   readonly tool: AiToolId;
   /** Project-relative, `/`-separated, exactly as the scan found it. */
   readonly path: string;
-  /** Never a frontmatter field: a rule's identity is where it sits, so two rules may state the same `name`. */
+  /** Never a frontmatter field: a rule's identity is where it sits, so two may share a `name`. */
   readonly name: string;
   /** Empty rather than absent: a missing description is a rule that stated none. */
   readonly description: string;

@@ -23,7 +23,7 @@ export function reachableUserActivator(
   return activator;
 }
 
-/** The purge comes afterwards: a host's CLI resolves what it unregisters against the built tree still on disk. A host refusal throws, so remaining claims are kept. */
+/** The purge comes after: a host's CLI resolves what it unregisters against the built tree. */
 export async function withdrawUserRegistrations(
   deps: WithdrawalDeps,
   withdrawals: readonly UserRegistrationWithdrawal[]

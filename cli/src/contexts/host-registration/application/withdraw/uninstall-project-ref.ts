@@ -22,7 +22,7 @@ export interface ProjectToolRun {
 
 type RegisteredMarketplace = RegistrationRecord["marketplaces"][number];
 
-/** Uninstalled at the scope it was registered at, tried in order since a real `claude` refuses a mismatched scope; a ref the host will not forget is named, not thrown. */
+/** Uninstalled at its registered scope, in order; a ref the host keeps is named, not thrown. */
 export async function uninstallProjectRef(run: ProjectToolRun, ref: string): Promise<void> {
   const { deps, activator, withdrawal, registrations, facts } = run;
   if (await leftEnabledForMachine(run, ref)) return;
@@ -47,7 +47,7 @@ export async function uninstallProjectRef(run: ProjectToolRun, ref: string): Pro
     deps.logger.warn(`${registrations.binary} plugin uninstall '${ref}' failed: ${refusal}`);
 }
 
-/** A ref a machine claim owns, or one a machine-global host cannot prove unused, stays enabled and is named. */
+/** A ref a machine claim owns, or a machine-global host cannot prove unused, stays enabled. */
 async function leftEnabledForMachine(run: ProjectToolRun, ref: string): Promise<boolean> {
   const { deps, withdrawal, registrations, facts } = run;
   const { tool } = withdrawal;

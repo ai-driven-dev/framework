@@ -8,7 +8,7 @@ export interface ConfigureMachineScopeRequest<T> {
   readonly whileHeld: (created: boolean) => Promise<T>;
 }
 
-/** Holds the machine lock for the whole of what runs after it, so two runs never interleave their writes. */
+/** Holds the machine lock for all that runs after it, so two runs never interleave writes. */
 export class ConfigureMachineScope {
   constructor(
     private readonly userManifestRepo: ManifestRepository & Lock,
@@ -31,7 +31,7 @@ export class ConfigureMachineScope {
     return true;
   }
 
-  /** A bare entry means registered at user scope, nothing installed under any project; a tool already present takes this run's version, which doctor words as the one that installed it. */
+  /** A bare entry means registered at user scope, installed under no project. */
   private async registerTools(toolIds: readonly AiToolId[]): Promise<void> {
     const manifest = await this.userManifestRepo.load();
     if (manifest === null) return;

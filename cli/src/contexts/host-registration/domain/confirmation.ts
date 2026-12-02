@@ -10,7 +10,7 @@ export type Confirmation =
 export const skippedWarning = (label: string) => (reason: string) =>
   nativeActivationWarning(`${label} skipped: ${reason}`);
 
-/** A refused removal must be told apart from a forgotten one, so a later cache purge never trusts it. */
+/** A refused removal is told apart from a forgotten one, so a purge never trusts it. */
 export function bestEffortNativeCall(
   action: () => HostRefusal,
   warningFor: (reason: string) => string,

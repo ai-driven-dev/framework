@@ -63,7 +63,7 @@ export function removePluginFromEntry(entry: ToolEntry, name: string): ToolEntry
   return { ...entry, plugins: entry.plugins.filter((p) => p.plugin.name !== name) };
 }
 
-/** An installed plugin replaces only what installation owns, keeping the recorded provenance, host reference and claim. */
+/** An installed plugin replaces only what installation owns, keeping provenance, ref and claim. */
 export function updatePluginInEntry(entry: ToolEntry, plugin: RecordedPlugin): ToolEntry {
   const { name } = plugin.plugin;
   if (!entry.plugins.some((p) => p.plugin.name === name)) throw new PluginNotFoundError(name);

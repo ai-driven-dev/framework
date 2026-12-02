@@ -4,7 +4,7 @@ import type { PluginPlacement } from "../../ports/tool-sections.js";
 import { resolveScopeForInstall } from "../plugin/plugin-target-resolution.js";
 import type { AddPluginRequest } from "./add-plugin-request.js";
 
-/** The plugin's own files are NOT materialized: the manifest gets a reference and only the `kept` files; `SyncSettings` drives the tool's CLI where `nativeActivation` is declared, else writes the enabled-plugins key. */
+/** The plugin's files are not materialized: the manifest gets a reference and `kept` files. */
 export function registerMarketplacePlugin(
   request: Omit<AddPluginRequest, "tool"> & {
     tool: PluginPlacement;

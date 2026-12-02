@@ -18,7 +18,7 @@ import type { RefSelection } from "../plugin/update-native-refs.js";
 import { requireManifest } from "../shared/require-manifest.js";
 import type { ClaimedRefWithdrawal } from "./project-plugin-withdrawal.js";
 
-/** How a machine-scope removal selects and drops a claimed native ref: the host registration's to answer. */
+/** How a machine-scope removal selects and drops a claimed native ref: host registration's. */
 export interface ClaimedRefRecords extends RefSelection, ScopeRecords {
   withoutClaimedRef(record: ToolRecord, ref: string): ToolRecord;
 }

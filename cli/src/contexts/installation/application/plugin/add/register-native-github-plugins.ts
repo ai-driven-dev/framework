@@ -5,7 +5,7 @@ import { resolveScopeForInstall } from "../plugin-target-resolution.js";
 import type { AddPluginRequest } from "./plugin-add.js";
 import type { GithubAddedPluginSource } from "./resolve-added-plugin-source.use-case.js";
 
-/** Records a github marketplace plugin for the tools that install it natively, with no files to place. */
+/** Records a github marketplace plugin for tools that install it natively, with no files. */
 export function registerNativeGithubPlugins(
   tools: ToolCatalog,
   request: { options: AddPluginRequest; added: GithubAddedPluginSource; manifest: Manifest }

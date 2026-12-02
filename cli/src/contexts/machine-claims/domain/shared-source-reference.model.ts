@@ -1,7 +1,7 @@
 import type { HintedMessage } from "../../../shared/domain/describe-error.js";
 import type { Scope } from "../../../shared/domain/scope.js";
 
-/** A single predicate, so a fourth site cannot drift onto a different spelling and skip the check. The distribution owns the name. */
+/** A single predicate, so no fourth site drifts onto another spelling of the name. */
 export function frameworkSourceIsShared(
   name: string,
   scope: Scope,
@@ -10,7 +10,7 @@ export function frameworkSourceIsShared(
   return name === frameworkMarketplaceName && scope === "user";
 }
 
-/** Applied before driving a host's CLI to uninstall, never after. The caller builds `ref` from the host's own name for the source, never the project's alias, which a host never learns. */
+/** Applied before driving a host's CLI to uninstall; `ref` is the host's name for the source. */
 export function refAnotherProjectStillNeeds(input: {
   enablementIsMachineGlobal: boolean;
   otherProjects: readonly string[];
@@ -20,7 +20,7 @@ export function refAnotherProjectStillNeeds(input: {
   return otherProjects.length > 0;
 }
 
-/** `clean` and `plugin remove` differ only in how they resolve the inputs, never in the sentence. */
+/** `clean` and `plugin remove` differ only in how they resolve the inputs, not the sentence. */
 export function describeGuardedPluginRefMessage(input: {
   binary: string;
   ref: string;

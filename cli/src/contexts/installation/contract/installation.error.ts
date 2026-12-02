@@ -23,7 +23,7 @@ export class AlreadyInitializedError extends AiddError {
   }
 }
 
-/** A hook entry or script is not what the install recorded, so removing or replacing it is refused. */
+/** A hook entry or script is not what the install recorded, so removing it is refused. */
 export class ProjectHooksEditedError extends AiddError {
   readonly code = "project-hooks-edited";
   constructor(readonly detail: string) {
@@ -39,7 +39,7 @@ export class SharedSourceUnregisteredError extends AiddError {
   }
 }
 
-/** `reinstall` is the scope to set up again once the file is deleted; absent, the CLI is behind and updating answers. */
+/** `reinstall` is the scope to set up again once the file is deleted; absent, the CLI is behind. */
 export class UnsupportedManifestVersionError extends AiddError {
   readonly code = "unsupported-manifest-version";
   constructor(
@@ -82,7 +82,7 @@ export class InvalidPluginScopeError extends AiddError {
   }
 }
 
-// Not `InvalidPluginScopeError`: this is a manifest integrity failure, the recorded `scope` missing or not one of the two values.
+// Not `InvalidPluginScopeError`: a manifest integrity failure, `scope` missing or invalid.
 export class MalformedPluginScopeError extends AiddError {
   readonly code = "malformed-plugin-scope";
   constructor(

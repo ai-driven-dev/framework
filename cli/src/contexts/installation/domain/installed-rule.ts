@@ -2,7 +2,7 @@ import { parseFrontmatter } from "../../../shared/domain/markdown.js";
 import type { AiToolId } from "../../../shared/domain/tool.js";
 import type { InstalledRule } from "../contract/installed-rule.js";
 
-/** Each tool names the scope field differently (`paths`, `globs`, `applyTo`): all three are read and merged, since a converted file carries whichever its source used. */
+/** Each tool names the scope field differently (`paths`, `globs`, `applyTo`): all are merged. */
 const SCOPE_FIELDS = ["paths", "globs", "applyTo"] as const;
 
 function globsIn(value: unknown): readonly string[] {

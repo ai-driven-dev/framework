@@ -12,5 +12,5 @@ export interface PluginClaims {
   readonly plugins: readonly RemovedPlugin[];
 }
 
-/** The claims belong to another context, so installation is handed this and never reaches them itself. */
+/** The claims belong to another context: installation is handed this, never reaches them. */
 export type DetachPluginClaims = (projectRoot: string, claims: PluginClaims) => Promise<void>;

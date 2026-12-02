@@ -23,7 +23,7 @@ export class LocateMainSession {
     private readonly tools: InstallationCatalog
   ) {}
 
-  /** Both absent for a host aidd does not drive; the path alone absent where aidd leaves the main session alone. */
+  /** Both absent for a host aidd does not drive; the path alone where it leaves it alone. */
   async execute(host: string): Promise<MainSessionLocation> {
     const id = this.tools.aiToolId(host);
     if (id === null) return { models: null, path: undefined };
@@ -31,7 +31,7 @@ export class LocateMainSession {
     return { models: profile.agentModels(), path: await this.settingsPath(profile) };
   }
 
-  /** A tool declaring no user settings file reads its main settings file: a JSONC file outranks its JSON twin, which is used only when it alone exists. */
+  /** A tool with no user settings file reads its main one; JSONC outranks its JSON twin. */
   private async settingsPath(profile: AgentModelSection): Promise<string | undefined> {
     const settings = profile.agentModels()?.mainSettings() ?? null;
     if (settings === null) return undefined;

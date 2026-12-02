@@ -14,7 +14,7 @@ export interface ListRegisteredPluginsRequest extends Pick<InstallationScope, "a
   readonly records: RegisteredRefRecords;
 }
 
-/** Falls back to the tracked plugins when no native registration was recorded, the state a `sync`-unaware installer produced. */
+/** Falls back to the tracked plugins when no native registration was recorded. */
 export class ListRegisteredPlugins {
   constructor(private readonly manifestRepo: Pick<ManifestRepository, "load">) {}
 
@@ -30,7 +30,7 @@ export class ListRegisteredPlugins {
           ? command.records.pluginRefsOf(recorded).map((ref) => ({ plugin: ref, ref }))
           : manifest.getRecordedPlugins(toolId).map(({ plugin, marketplace }) => ({
               plugin: plugin.name,
-              // Limit: with no recorded registration the fallback assumes the alias equals the host name.
+              // Limit: with no recorded registration, alias is assumed to equal host name.
               ref:
                 marketplace === undefined
                   ? undefined

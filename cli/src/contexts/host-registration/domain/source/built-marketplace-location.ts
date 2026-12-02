@@ -16,7 +16,7 @@ export interface UserBuiltMarketplaceLocation {
   readonly target: string;
 }
 
-/** Decided from the path's own segments, so a host's registered source is told apart from another version of the shared build without opening any catalog. */
+/** Decided from the path's segments alone, without opening any catalog. */
 export function parseUserBuiltMarketplaceDir(
   userConfigDir: string,
   path: string,
@@ -50,7 +50,7 @@ export interface AnyProjectBuiltMarketplaceLocation extends BuiltMarketplaceLoca
   readonly projectRoot: string;
 }
 
-/** Matched segment by segment, never by index arithmetic over a case-folded string: win32 folding need not preserve length. */
+/** Win32 case folding may change length: match by segment, never by index. */
 export function parseBuiltMarketplaceDirAtAnyRoot(
   path: string,
   platform: string

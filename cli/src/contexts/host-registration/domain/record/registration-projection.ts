@@ -23,7 +23,7 @@ export interface ActivationRun {
   readonly narrowed: boolean;
 }
 
-/** A narrowed run keeps every entry it did not touch; an unnarrowed run replaces outright, since what it does not report is dead. Refs are kept only for a host name no retained marketplace still owns. */
+/** A narrowed run keeps entries it did not touch; an unnarrowed run replaces outright. */
 export function afterActivation(
   existing: ClaimedRegistrationRecord | undefined,
   outcome: ActivationOutcome,

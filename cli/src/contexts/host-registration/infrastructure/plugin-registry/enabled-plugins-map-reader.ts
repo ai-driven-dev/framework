@@ -2,14 +2,14 @@ import type { HostPluginRegistryReading } from "../../domain/reading/plugin-regi
 import type { HostPluginRegistry } from "../../ports/host-plugin-registry.js";
 import { readPluginRegistryFile } from "./plugin-registry-file.js";
 
-/** No project binding, so like the TOML layout it answers for the machine and cannot answer for one project. */
+/** No project binding, so like the TOML layout it answers for the machine alone. */
 export class EnabledPluginsMapReader implements HostPluginRegistry {
   constructor(private readonly path: string) {}
 
   read(_projectRoot: string): Promise<HostPluginRegistryReading> {
     return readPluginRegistryFile(this.path, (content) => {
       const enabled: unknown = Object(JSON.parse(content)).enabledPlugins;
-      // Absent is a real answer here: the host writes the key on its first install, so a file without one carries no plugin.
+      // Absent is an answer: the host writes the key on first install.
       return {
         location: this.path,
         refs: new Map(

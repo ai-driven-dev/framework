@@ -15,7 +15,7 @@ import type {
   WithdrawalDeps,
 } from "./withdrawal.js";
 
-/** Never edits a host's registry file: that file is the host's to write. A tool whose binary is absent is named and left alone. */
+/** Never edits a host's registry file: it is the host's. A tool without its binary is named. */
 export async function withdrawProjectRegistrations(
   deps: WithdrawalDeps,
   withdrawals: readonly ProjectRegistrationWithdrawal[],
@@ -47,7 +47,7 @@ async function withdrawProjectTool(
     return undefined;
   }
   const run = { deps, activator, withdrawal, registrations, facts };
-  // Refs first: Copilot refuses a plain remove over installed plugins, Codex's leaves them enabled (probed 1.0.114, 0.172.0).
+  // Refs first: Copilot refuses a plain remove over installed plugins, Codex's leaves them enabled.
   for (const ref of registrations.pluginRefs) {
     await uninstallProjectRef(run, ref);
   }
@@ -58,7 +58,7 @@ async function withdrawProjectTool(
   return removedHostNames;
 }
 
-// `alias` resolves this project's registry entry; `hostName` is what reaches the host's CLI, since a host knows a registration only by its catalog's declared name.
+// `alias` resolves this project's registry entry; `hostName` is what reaches the host's CLI.
 async function removeProjectMarketplace(
   run: ProjectToolRun,
   alias: string,
@@ -74,7 +74,7 @@ async function removeProjectMarketplace(
     return false;
   }
   if (scope === "user") {
-    // Machine-scope: one project's `clean` must never unregister it, so the host registration, the `marketplaces.json` entry and the tool's plugin cache all survive.
+    // Machine-scope: one project's `clean` must never unregister it, nor drop its cache.
     const survival = describeSharedSourceSurvival(
       hostName,
       withdrawal.cacheRoot,
@@ -97,7 +97,7 @@ async function removeProjectMarketplace(
   });
 }
 
-/** A machine-global host's marketplace another project may still use is left registered and named. */
+/** A machine-global host's marketplace another project may still use stays registered, named. */
 async function heldByMachine(
   run: ProjectToolRun,
   alias: string,

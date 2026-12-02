@@ -9,7 +9,7 @@ import type {
   MainSessionSettings,
 } from "../ports/main-session-settings.js";
 
-/** A key the person changed since aidd wrote it is theirs again, so its current value becomes the one to restore. `schema` heads a file this creates. */
+/** A key the person changed since aidd wrote it is theirs again; `schema` heads a created file. */
 export function planMainModelInstall(request: MainModelInstall): {
   content: string;
   record: MainModelRecord;
@@ -56,7 +56,7 @@ function previousValues(
   return previous;
 }
 
-/** `null` content means the file is to be deleted. Throws on a file it cannot read, so the record survives for a later run. */
+/** `null` content means delete the file; an unreadable file throws, keeping the record. */
 export function planMainModelRemoval(
   content: string | null,
   record: MainModelRecord
@@ -102,7 +102,7 @@ function readSettings(content: string | null): Record<string, unknown> {
   return settings;
 }
 
-// Twin of the tools context's `JsoncWriter`, kept apart: sharing it would force a port into `shared` that neither context needs.
+// Twin of the tools context's `JsoncWriter`, kept apart so `shared` gains no port.
 /** Sets each key, or removes it when `undefined`, touching nothing else in the file. */
 function edit(content: string, changes: Record<string, string | undefined>): string {
   let text = content.trim() === "" ? "{}" : content;

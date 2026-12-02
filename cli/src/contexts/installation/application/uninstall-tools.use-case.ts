@@ -30,7 +30,7 @@ export interface UserPluginRef {
   name: string;
 }
 
-/** Releases this project's claim on machine-wide plugins and native registrations, after the project is saved. */
+/** Releases this project's claim on machine-wide plugins and native registrations, after save. */
 export type DetachProjectClaims = (
   projectRoot: string,
   userPlugins: readonly UserPluginRef[],

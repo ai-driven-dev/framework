@@ -8,7 +8,7 @@ export interface ListFrameworkPluginsRequest {
   readonly projectRoot: string;
 }
 
-/** Reads the user-scope registration alone: a project's own marketplace of the same name is not this source. */
+/** Reads the user-scope registration alone, not a project's same-named one. */
 export class ListFrameworkPlugins {
   constructor(
     private readonly registry: Pick<MarketplaceRegistry, "list">,

@@ -46,7 +46,7 @@ interface FlatContext {
   scope: Scope;
 }
 
-/** Writes a plugin's content directly into the tool's plugin directory: a tool without native marketplace support. */
+/** Writes a plugin's content into the tool's plugin directory, for a tool with no marketplace. */
 export async function placeFlatPlugin(
   request: AddPluginRequest,
   deps: FlatPlacementDeps
@@ -62,7 +62,7 @@ export async function placeFlatPlugin(
   });
   const hooks = await placeProjectHooks(request, { ctx, deps });
   const skipped: ReadonlySkipList = [...ctx.skipped, ...mcp.mcpSkips, ...hooks.skipped];
-  // Limit: a version with no files, MCP or hooks returns without removing what an older one placed; none has been observed to drop all three.
+  // Limit: a version with no files, MCP or hooks removes nothing an older one placed.
   if (ctx.files.length === 0 && mcp.mcpEntries.size === 0 && hooks.projectHooks === undefined)
     return { skipped };
   const taken = request.userScopeDirTaken === true;

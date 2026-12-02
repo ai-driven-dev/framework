@@ -12,7 +12,7 @@ export interface PrepareToolUpdateDeps {
   readonly manifestRepo: ManifestRepository;
 }
 
-/** A fault here belongs to no tool: the caller stops on it, not reports it beside the tools that did update. */
+/** A fault here belongs to no tool: the caller stops on it, not beside the tools that updated. */
 export class PrepareToolUpdate {
   constructor(private readonly deps: PrepareToolUpdateDeps) {}
 

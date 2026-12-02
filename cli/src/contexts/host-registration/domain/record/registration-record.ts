@@ -39,7 +39,7 @@ export function refSelectedBy(ref: string, selector: string): boolean {
     : ref.startsWith(`${selector}${CATALOGUE_SEPARATOR}`);
 }
 
-/** Limit: a hand-edited entry that is no registration is skipped; no manifest has been seen to hold one. */
+/** Limit: a hand-edited entry that is no registration is skipped; none has been seen. */
 export function readRegistrationRecord(data: unknown): RegistrationRecord | undefined {
   const record = asPlainObject(data);
   if (record === null || typeof record.binary !== "string") return undefined;
@@ -123,7 +123,7 @@ export const hostNameOrAlias = (
   alias: string
 ): string => hostNameOf(record, alias) ?? alias;
 
-/** Limit: a plugin without a marketplace has no alias to look up; no real manifest has been seen to lack one. */
+/** Limit: a plugin without a marketplace has no alias to look up; none has been seen. */
 export function refOf(
   record: RegistrationRecordData | undefined,
   plugin: string,

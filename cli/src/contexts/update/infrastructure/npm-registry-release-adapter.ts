@@ -5,7 +5,7 @@ import { FrameworkResolutionError } from "../contract/update.error.js";
 import { CLI_PACKAGE } from "../domain/package-manager.js";
 import type { CliRelease, CliReleaseSource } from "../ports/cli-release-source.js";
 
-// release-please tags this package per component, `cli-v<semver>`, never the root marketplace's bare `v<semver>`; a wrong tag costs the changelog silently, since `fetchChangelog` swallows a missing release.
+// release-please tags this package per component, `cli-v<semver>`, never a bare `v<semver>`.
 const CLI_REPO = "ai-driven-dev/framework";
 const CLI_TAG_PREFIX = "cli-v";
 const DEFAULT_NPM_REGISTRY_BASE = "https://registry.npmjs.org";

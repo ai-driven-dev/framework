@@ -14,7 +14,7 @@ import {
   userPluginsBoundary,
 } from "./user-scope-boundary.js";
 
-/** A recorded file is deletable only while its content still matches the digest recorded at install. */
+/** A recorded file is deletable only while its content still matches the install digest. */
 async function assertUnedited(
   { fs, tool }: { fs: FileReader; tool: UserScopeTool },
   plugin: UserScopePluginFiles<unknown>,
@@ -32,7 +32,7 @@ async function assertUnedited(
 export class ResolveSafeUserScopeFiles {
   constructor(private readonly reach: ReportingUserScopeReach) {}
 
-  /** Safe only once the `realpath`-resolved location sits strictly inside the tool's user-scope directory and its content still matches the install digest; a `..`, symlink escape, unreadable file or user edit refuses before claim detach. */
+  /** Safe only inside the tool's user-scope directory and unedited; else refused pre-detach. */
   async execute(
     plugin: UserScopePluginFiles<unknown>,
     tool: UserScopeTool

@@ -17,7 +17,7 @@ interface RegistryFile {
   marketplaces: MarketplaceData[];
 }
 
-/** An unreadable registry is never read as empty: `save()` would write it back and delete the marketplaces. */
+/** An unreadable registry is never read as empty: `save()` would delete the marketplaces. */
 function unreadable(path: string, reason: string): never {
   throw new UnreadableMarketplaceRegistryError(path, reason);
 }

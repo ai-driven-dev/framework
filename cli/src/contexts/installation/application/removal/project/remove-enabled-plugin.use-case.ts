@@ -3,14 +3,14 @@ import type { RecordedPlugin } from "../../../domain/plugins/recorded-plugin.js"
 import type { EnabledPluginsSection, PluginPlacement } from "../../../ports/tool-sections.js";
 import type { TrackedSharedSettings } from "../../sync/tracked-shared-settings.js";
 
-/** The new content of a parsed shared settings file without one enabled entry, null when it held none. */
+/** The new content of a parsed shared settings file without one enabled entry, null if none. */
 export type WithoutEnabledPlugin = (
   shared: Record<string, unknown>,
   enabledPluginsKey: string | null,
   entry: string
 ) => Record<string, unknown> | null;
 
-/** The entry that enabled a plugin, as its tool wrote it, given the ref the host recorded for it. */
+/** The entry that enabled a plugin, as its tool wrote it, given the host's recorded ref. */
 export type EnabledEntryOf = (
   settings: { requiresNativeProof(): boolean },
   plugin: { readonly name: string; readonly marketplace: string },

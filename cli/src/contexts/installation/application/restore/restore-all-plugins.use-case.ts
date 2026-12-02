@@ -15,7 +15,7 @@ interface RestoreAllPluginsRequest {
   manifest: Manifest;
   fileFilter: ((p: string) => boolean) | null;
   pluginName?: string;
-  /** Restrict which AI tools' plugins get touched. Undefined means every installed AI tool (unscoped). */
+  /** Restricts which AI tools' plugins are touched; undefined means every installed AI tool. */
   toolIds?: readonly string[];
   force?: boolean;
 }
@@ -34,7 +34,7 @@ export interface RestoreAllPluginsResult {
   totalFiles: number;
   /** Names of plugins that had >=1 file actually restored, deduped across tools. */
   pluginNames: string[];
-  /** Not a failure: the tool's own CLI owns the registration, so this CLI tracks zero files for it. */
+  /** Not a failure: the tool's own CLI owns the registration, so this CLI tracks no file. */
   nativeOnlyToolIds: AiToolId[];
 }
 
