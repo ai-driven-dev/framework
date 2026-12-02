@@ -164,7 +164,7 @@ describe("aidd-ui records and history", () => {
     });
 
     it("names an id two records hold", () => {
-      const screen = ["id: brand", "kind: screen", "status: proposed", "version: 1", "uses: []", "tokens: []", "states: [default]", "breakpoints: [mobile]", "route: /brand", "wireframe: search-flow"];
+      const screen = ["id: brand", "kind: screen", "status: proposed", "version: 1", "uses: [button]", "tokens: []", "states: [default]", "breakpoints: [mobile]", "route: /brand", "wireframe: search-flow"];
       put(tmp, `${UI}/screens/brand.md`, record(screen));
       assert.deepEqual(problems(), [`${UI}/screens/brand.md: id "brand" already belongs to ${BRAND}`]);
     });
@@ -410,6 +410,24 @@ describe("aidd-ui records and history", () => {
     it("names a wireframe that is a record of another kind", () => {
       change(HOME, "wireframe: search-flow", "wireframe: button");
       assert.deepEqual(found(), [["error", 'wireframe "button" is an atom, not a wireframe']]);
+    });
+  });
+
+  describe("R20 components of a screen", () => {
+    const found = () => ledger.note(records.check(load(tmp))).filter((problem) => problem.rule === "R20").map((problem) => [problem.severity, problem.message]);
+
+    it("holds no problem for a screen that uses components", () => {
+      assert.deepEqual(found(), []);
+    });
+
+    it("names a screen that uses no component", () => {
+      change(HOME, "uses: [search-field, dialog]", "uses: []");
+      assert.deepEqual(found(), [["error", "uses no component"]]);
+    });
+
+    it("names a screen with no uses", () => {
+      change(HOME, "uses: [search-field, dialog]\n", "");
+      assert.deepEqual(found(), [["error", "uses no component"]]);
     });
   });
 
@@ -872,6 +890,7 @@ const FIXES = [
   "R2 | unknown kind \"composition\" | \"composition\" | set kind to system, brand, atom, molecule, organism, screen, journey, wireframe, asset or review",
   "R2 | unknown kind \"toString\" | \"toString\" | set kind to system, brand, atom, molecule, organism, screen, journey, wireframe, asset or review",
   "R2 | unknown kind \"widget\" | \"widget\" | set kind to system, brand, atom, molecule, organism, screen, journey, wireframe, asset or review",
+  "R20 | uses no component | - | list in uses the components it shows, and draw its zones with them",
   "R3 | missing key \"alt\" | - | add the key \"alt\" to the front matter",
   "R3 | missing key \"status\" | - | add status: proposed",
   "R3 | missing key \"format\" | - | add the key \"format\" to the front matter",
