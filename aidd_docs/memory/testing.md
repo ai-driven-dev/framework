@@ -1,38 +1,22 @@
 # Testing
 
-CLI projects and gates: [`internal/cli/testing.md`](internal/cli/testing.md); mutation: [`internal/cli/mutation.md`](internal/cli/mutation.md).
+## Layers
 
-## Strategy
-
-| Surface | Validated by |
+| Change | Test |
 | --- | --- |
-| Skills, agents, hook configs, plugin manifests | the contract of each kind, run over the tree by `node scripts/check/run.cjs` (CI job `lefthook`, step "Check framework content"): only findings absent from the baseline in `scripts/check/baseline.json` fail. The pre-commit hook `framework-content` runs it on the staged files with `--fix`; `architecture-rules` keeps router coherence for a skill with no flowchart |
-| Plans, runs, rules, commands, stories | the contract beside the skill that writes them, run by its `validate-<kind>.cjs`; archived plans are not validated in CI. A new kind: [`docs/MAINTAINERS.md`](../../docs/MAINTAINERS.md#add-to-the-framework) |
-| `scripts/` and bundled hooks | `node --test`, wrapped |
-| `cli/`, `kanban/` | their own vitest suites; they share no code |
-| Per-tool distributions | goldens in `cli/tests/golden/`, the `build-per-tool` CI matrix, Claude Code's `plugin validate` in `cli-ci.yml` |
-| Browser journeys | `aidd-qa:01-acceptance-qa` |
-
-Baseline keys in `scripts/check/baseline.json` start with the file path. On a skill rename, rewrite that path prefix in its keys in the same commit, or `run.cjs` reports the old findings as fresh and the old keys as gone.
+| Skill, agent, hook config, plugin manifest | its contract, run by `node scripts/check/run.cjs`; only findings absent from `scripts/check/baseline.json` fail |
+| `scripts/` or a bundled hook | `node scripts/check-tests-leave-git-alone.js -- node --test 'scripts/__tests__/**/*.test.js'` |
+| `cli/` | `cd cli && pnpm test`; see [`internal/cli/testing.md`](internal/cli/testing.md) |
+| `kanban/` | `cd kanban && pnpm test`; it shares no code with `cli/` |
+| Browser journey | `aidd-qa:01-acceptance-qa` |
 
 ## Conventions
 
-- A plugin holds no tests: `hooks/` ships into user projects. A bundled script's tests go in `scripts/__tests__/`.
-- Run the scripts suite wrapped: bare, it can overwrite this repository's `.git/hooks`.
-- Delete each chat a CLI test of an AI tool creates, once the test is done.
-
-## Run
-
-| Command | Scope |
-| --- | --- |
-| `pnpm test:changed` | only the specs a change can break; run it while working |
-| `node scripts/check-tests-leave-git-alone.js -- node --test 'scripts/__tests__/**/*.test.js'` | repository scripts and hooks |
-| `cd kanban && pnpm test` | the board |
-
-- `validate.yml` reruns the whole pre-commit over the whole tree; `cli-ci.yml` adds jobs no hook has (`deployment.md`).
+- Write the test first and watch it fail for the reason it names; prove each guard by breaking what it names.
+- A plugin holds no tests, because `hooks/` ships into user projects: a bundled script's tests go in `scripts/__tests__/`.
+- Run the scripts suite through the wrapper, never bare: bare, it can overwrite this repository's `.git/hooks`.
+- Narrowest run: `pnpm test:changed`.
 
 ## Browser QA
 
-- Runner: `npx --yes @playwright/cli@0.1.17`, pinned; never `latest`.
-- Needs `ffmpeg` and `ffprobe`; each scenario yields WebM evidence.
-- This repository ships the capability; it has no browser journey of its own.
+- No application to start: this repository ships the capability and has no browser journey of its own.

@@ -17,11 +17,9 @@ flowchart LR
   Hosts["AI tool CLIs · internal/cli/host-registration.md"]
 
   Human -- web --> Discord
-  Human -- cli --> Hosts
   Agent -- cli --> GitHub
   Agent -- cli --> Board
   Agent -- cli --> Discussions
-  Agent -- cli --> Hosts
   App -- cli --> Gh
   App -- cli --> Hosts
   App -- http --> GitHub
@@ -32,3 +30,9 @@ flowchart LR
   GitHub -- "cli in released paths" --> Npm
   GitHub -- "npm package, best-effort" --> Packages
 ```
+
+## Access
+
+- Agent: the signed-in `gh` CLI reaches GitHub, the board and Discussions.
+- App: the token comes from the command line, `AIDD_TOKEN`, then a stored or `gh`-provided record: [`internal/cli/auth.md`](internal/cli/auth.md).
+- CI: the GitHub App secrets `AIDD_BOT_APP_ID` and `AIDD_BOT_PRIVATE_KEY`; npm publishes through OIDC.

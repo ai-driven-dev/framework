@@ -36,18 +36,15 @@ flowchart LR
 | Owned files are regenerated, co-owned files are merged | `MergeStrategy` in `cli/src/shared/domain/merge.ts` |
 | The manifest reads v9, and v8 as v9 until its first save | no migration chain: [`decisions/manifest-reads-v9-and-splits-v8.md`](decisions/manifest-reads-v9-and-splits-v8.md) |
 | A build leaves `{{TOOLS}}` unresolved on copilot, an install resolves it to `.github/` | a build is location-independent; only an install knows the tool directory it writes into |
-| An install writes the plugin manifest the build synthesizes | `synthesizeManifest` is a per-tool member of the build contract, shared by most tools through `synthesizeSharedManifest`; Codex builds its own and the others declare none, so a manifest never names a component or a field the files do not match |
-| A tool that reads guidance only from AGENTS.md lists a plugin's rules there | `agents-rules-index.ts` owns one marked block beside the team's text, written by the Kimi install, both Codex routes (a project install lists `.codex/instructions/`, a machine-scope install lists `~/.codex/instructions/` in `~/.codex/AGENTS.md`) and both flat builds, refusing a block whose markers do not pair |
-| One hooks descriptor per tool, one merge engine, one host adapter per tool that delivers hooks (OpenCode and Kilo share `host-bridge.cjs`) | adapters in `cli/assets/hooks-runtime/`; adding a tool: [`01-tool.md`](../../../../.claude/skills/working-on-cli/actions/01-tool.md) |
+| An install writes the plugin manifest the build synthesizes | `synthesizeManifest` is a per-tool member of the build contract, so a manifest never names a component or a field its files do not match |
+| A tool that reads guidance only from AGENTS.md lists a plugin's rules there | `agents-rules-index.ts` owns one marked block beside the team's text and refuses a block whose markers do not pair |
+| One hooks descriptor per tool, one merge engine, one host adapter per tool that delivers hooks | adapters in `cli/assets/hooks-runtime/`; adding a tool: [`01-tool.md`](../../../../.claude/skills/working-on-cli/actions/01-tool.md) |
 
 ## Machine claims lock
 
-- Machine claims change under an inter-process manifest lock covering load, mutation and save.
-- `plugin add` holds it while fetching, building and writing; a waiter fails after 30 seconds with a named busy-lock error.
-- The lock is never stolen for age alone, so contention cannot silently lose a claim.
+- Machine claims change under an inter-process manifest lock covering load, mutation and save; the lock is never stolen for age alone, so contention cannot silently lose a claim.
 
 ## Gotchas
 
-- `cli/tsup.config.ts` inlines configs at build time and copies schemas beside the binary.
 - The build empties its output; `AIDD_BUILD_OUT_DIR` accepts only `dist` or a folder under `.e2e-build/`.
 - `git` exports `GIT_*` into every child; strip them before reading a repository.
