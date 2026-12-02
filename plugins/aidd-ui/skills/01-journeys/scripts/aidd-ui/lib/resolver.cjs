@@ -1,4 +1,4 @@
-// `tokens` and `extract` write it through the same function; nobody writes it by hand.
+// The Resolver: `tokens` and `extract` write it through one function, never by hand.
 const fs = require("node:fs");
 const path = require("node:path");
 const { list } = require("./markdown.cjs");

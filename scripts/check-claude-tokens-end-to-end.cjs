@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 /** The fake API answers with known usage: expected totals come from it, not the transcript. */
+
+/** Exit 0 the report equals what was billed, 1 it does not, 2 the check is broken; POSIX only. */
 const { spawn } = require("node:child_process");
 const fs = require("node:fs");
 const http = require("node:http");

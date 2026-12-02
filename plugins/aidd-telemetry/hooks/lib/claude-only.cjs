@@ -1,4 +1,4 @@
-// Codex inside Claude inherits its session variable: the transcript path must also be Claude's.
+// Codex in Claude inherits its session variable: the id must match AND the transcript be Claude's.
 const { CODEX_ROLLOUT } = require("./codex-session-file.cjs");
 const CLAUDE_TRANSCRIPT = /(?:^|\/)projects\/.+\.jsonl$/u;
 

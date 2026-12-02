@@ -49,7 +49,7 @@ function isUnder(file, prefix) {
   return file === folder || file.startsWith(`${folder}${PATH_SEPARATOR}`);
 }
 
-/** A folder that cannot be listed goes to `unlisted`, never a crash. */
+/** Every file under `dir`, sorted; a folder that cannot be listed goes to `unlisted`, no crash. */
 function walk(dir, skip = () => false, unlisted = () => {}) {
   let entries;
   try {

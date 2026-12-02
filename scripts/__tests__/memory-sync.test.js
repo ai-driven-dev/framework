@@ -379,7 +379,7 @@ test("sync is silent about a read-only or missing target it has no block for", (
   }
 });
 
-// Copilot reads AGENTS.md, so its own file only points there: both would load memory twice.
+// Copilot reads AGENTS.md, so its own file only points there: a block in both loads memory twice.
 const POINTER = "Project memory: [AGENTS.md](../AGENTS.md).";
 const COPILOT = ".github/copilot-instructions.md";
 const exists = (root, name) => fs.existsSync(path.join(root, name));

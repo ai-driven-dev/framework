@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 /** Run by hand: aidd-ui-pilot.cjs --gouvernail <dir> --kairos <dir> [--only <name>] */
+
+/** Exit 0 clean, 1 an error, no wireframe, changed code or bad showcase, 2 a step could not run. */
 const { spawnSync } = require("node:child_process");
 const crypto = require("node:crypto");
 const fs = require("node:fs");
@@ -77,7 +79,7 @@ function stepBreaks(skill, before, after) {
   return [...outside.map((file) => `${skill} wrote ${file}`), ...(changed.some((file) => isIn(file, OWNED[skill])) ? [] : [`${skill} wrote none of its files`])];
 }
 
-/** The source is only read, by `git archive`. */
+/** Copies the tracked files of `source` with `git archive`: the source is only read. */
 function copyProject(source, dest) {
   const archive = spawnSync("git", ["-C", source, "archive", "HEAD"], { maxBuffer: 2 ** 32, env: cleanEnv() });
   if (archive.status !== 0) throw new Error(`git archive failed in the source: ${archive.stderr}`);

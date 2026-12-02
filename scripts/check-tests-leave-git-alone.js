@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 /** The command's own exit code passes through untouched, or test failures get lost. */
 
+/** Git exports GIT_DIR, so a suite's `git init` can write stubs into the real .git/hooks. */
+
 const { spawnSync, execFileSync } = require("node:child_process");
 const { createHash } = require("node:crypto");
 const fs = require("node:fs");

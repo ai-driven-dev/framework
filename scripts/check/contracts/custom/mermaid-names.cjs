@@ -1,5 +1,5 @@
 "use strict";
-// Such a collision fails the whole diagram and every one after it: GitHub shows raw text, no error.
+// A class named like a node or subgraph fails the diagram and those after it: raw text, no error.
 const fs = require("node:fs");
 const path = require("node:path");
 const { linkChecker, DEFAULT_IGNORES } = require("./markdown-links.cjs");

@@ -59,7 +59,7 @@ function cmdLine(shim, argv) {
   return `""${shim}" ${argv.join(" ")}"`;
 }
 
-/** Never inherits stdio: the hook's stdout is the protocol. */
+/** Never inherits stdio (stdout is the hook's protocol); a refusal or timeout: `status` null. */
 function runAidd(resolved, argv, { cwd, env = process.env, timeout }) {
   let run;
   if (resolved.shim !== undefined) {

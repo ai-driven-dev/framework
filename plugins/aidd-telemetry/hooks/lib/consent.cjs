@@ -117,6 +117,8 @@ function parseConsentLog(text) {
 }
 
 /** A clone consents only when its key names an interval opened for its own path and identity. */
+
+/** `close` lists this clone's open intervals its key no longer names; the CLI ends another's. */
 function decideConsent({ key, log, realpath, identity }) {
   if (log.damaged) return { granted: false, close: [] };
   const token = tokenOfKey(key);
@@ -166,7 +168,7 @@ function identityOf(realpath) {
   }
 }
 
-/** The environment is asked first, then the log; a committed file cannot opt a teammate in. */
+/** Whether the clone is measured; side effect: closes intervals its key no longer names. */
 function consentGranted(cwd, env = process.env, now = new Date()) {
   if (refusedByEnvironment(env)) return false;
   const file = consentLogFile(env);

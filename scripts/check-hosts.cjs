@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// Writes no setting. Listing agents opens a session killed on answer; a request may go unread.
+// Writes no setting. Listing agents opens a session killed on answer; Copilot's leaves state.
+
+// Exit 1 when an installed tool misses something, 2 when the checkout has no plugin to expect.
 const { spawn, spawnSync } = require("node:child_process");
 const { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } = require("node:fs");
 const { homedir, tmpdir } = require("node:os");

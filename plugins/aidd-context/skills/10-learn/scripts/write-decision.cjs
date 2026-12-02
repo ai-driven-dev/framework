@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 "use strict";
 // Usage: node write-decision.cjs --project <dir> --input <f> [--supersedes <record>] [--plan]
+
+// Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error; one JSON object on stdout.
 const fs = require("node:fs");
 const path = require("node:path");
 

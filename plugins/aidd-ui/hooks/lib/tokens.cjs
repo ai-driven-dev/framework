@@ -93,7 +93,7 @@ function read(project) {
 const rawCssOf = (token) => token.node.$extensions?.[RAW_CSS_EXTENSION];
 const isRaw = (token) => rawCssOf(token) !== undefined;
 
-/** A cycle stops at the token it comes back to. */
+/** A token's `$type`: own, else its alias target's, else its group's; a cycle stops there. */
 function typeOf(tree, token, seen = new Set()) {
   if (token.node.$type !== undefined) return token.node.$type;
   const target = tree.tokens.get(aliasOf(token.node.$value));
@@ -341,7 +341,7 @@ function resolverProblems(tree, project) {
   ];
 }
 
-/** A cycle of aliases alone has no raw value here: T5 names it. */
+/** A raw CSS value's `var()`s name tokens and never lead back; a cycle of aliases alone is T5's. */
 function rawCssProblems(tree, project) {
   const at = tokenProblem(project);
   const names = propertiesOf(tree);
@@ -401,7 +401,7 @@ const contextEntries = (files, typeFor = () => undefined) => files.flatMap(({ fi
 /** The tokens of tokens.json as the stylesheet sees them. */
 const baseEntries = (tree, project) => contextEntries([{ file: project.tokensFile, tree }]);
 
-/** The browser computes such a value as if the property were never set. */
+/** A declaration depending on itself: the browser computes it as if the property were never set. */
 function loopProblem(declarations, entry) {
   const cited = loopOf(declarations, entry);
   if (cited === undefined) return null;
@@ -465,7 +465,7 @@ const blockers = checkOf(BASE_RULES, run);
 
 const REGENERATE = "with the engine's tokens command";
 
-/** Not judged while the tokens have an error; a composite token without raw CSS is named. */
+/** tokens.css is judged only while tokens have no error; a composite without raw CSS is named. */
 function stylesheetProblems(tree, project) {
   if (blockers(project).length || awaitsElements(tree, project)) return [];
   const { css, problems } = generate(project);
@@ -496,7 +496,7 @@ const RULES = { ...BASE_RULES, T10: stylesheetProblems, T11: coverageProblems };
 /** Every broken token rule, in rule order. */
 const check = checkOf(RULES, run);
 
-/** Null when tokens.json cannot be read, so renders do not repeat T1. */
+/** Every token's CSS property; null when tokens.json is unreadable, so renders do not repeat T1. */
 function cssNames(project) {
   const tree = read(project);
   return tree.unusable ? null : propertiesOf(tree);

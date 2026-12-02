@@ -1,17 +1,16 @@
 #!/usr/bin/env node
 "use strict";
 // Usage: node scripts/check-comments.js [--write [--bootstrap]] [--root <dir>]
+
 // A comment is one line, says only what the code cannot, names no issue, path, date or decision.
-//   `<file> N`       comment lines beyond the first, plus one per started 100 columns past 100.
-//   `<file>:refs N`  comments citing an issue, ticket, date, document path or decision.
-// A count above its baseline is refused, as is a stale one; --write lowers it and follows a rename.
-// --bootstrap, with --write, rebuilds the baseline and may raise it: a first run or a new metric.
 
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 
+// A comment line past this width counts one extra line per started width.
 const LINE_WIDTH = 100;
+// One baseline per area: `<file> N` extra lines, `<file>:refs N` comments citing a ticket or date.
 const BASELINE_DIR = "scripts/comment-baseline";
 const SOURCE = /\.(?:[cm]?js|[cm]?ts|jsx|tsx)$/u;
 const MEASURED_ROOTS = ["cli/src/", "cli/tests/", "cli/scripts/", "scripts/", "kanban/src/"];
@@ -298,7 +297,7 @@ function carryRenames(baseline, moved) {
   return carried;
 }
 
-/** Runs the guard on a repository; returns `{ code, out, err }`. */
+/** Runs the guard; --write lowers or follows a rename, --bootstrap may raise: a first run. */
 function run(root, { write = false, bootstrap = false } = {}) {
   const measured = measureTree(root);
   const baseline = readBaseline(root);

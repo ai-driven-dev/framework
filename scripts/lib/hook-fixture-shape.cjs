@@ -1,4 +1,4 @@
-/** By shape: keys and types, never values. Pure, so the comparison is tested without a host. */
+/** Compares a host's hook payloads with the committed fixtures by shape: keys and types only. */
 
 const fs = require("node:fs");
 const path = require("node:path");

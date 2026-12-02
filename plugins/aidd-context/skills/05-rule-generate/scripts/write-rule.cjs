@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 "use strict";
 // Usage: write-rule.cjs --project <dir> (--input <f> --tools <ids> | --remove <slug> | --publish)
+
+// Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error; one JSON object on stdout.
 const fs = require("node:fs");
 const path = require("node:path");
 const { createHash } = require("node:crypto");
@@ -57,6 +59,8 @@ function expandBraces(glob) {
 }
 
 // Codex and Kimi read an AGENTS.md index line; Kilo and OpenCode load copies via `instructions`.
+
+// Kilo also reads the OpenCode config: a rule targeting both is published through OpenCode alone.
 const HOSTS = {
   claude: {
     path: (rule) => `.claude/rules/${rule.category}/${rule.slug}.md`,

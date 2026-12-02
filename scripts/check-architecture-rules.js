@@ -2,6 +2,8 @@
 
 /** A SKILL.md with no preamble Mermaid flowchart must cite every action file in "## Actions". */
 
+/** Checks the paths given, else the whole governed tree; `--root <dir>` moves both. */
+
 "use strict";
 
 const path = require("node:path");

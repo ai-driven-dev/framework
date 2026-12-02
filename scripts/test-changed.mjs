@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Plugin specs reach their subject by path, so their text is read; a spec naming none always runs.
 
+// A spec naming nothing recognisable always runs: silence is not evidence.
+
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";

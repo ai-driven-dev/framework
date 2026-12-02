@@ -835,7 +835,7 @@ function blockedOf(entries) {
   return entries.some((entry) => (entry.variants || entry.verdicts).some(bare));
 }
 
-/** A variant is a choice between options, never one of these. */
+/** The states an "all OK" marks; a variant is a choice between options, never one of these. */
 function remainingOf(model, choices, step) {
   return model.records.filter((each) => !step || each.step === step).flatMap((each) => each.states.filter((one) => !one.settled && !(choices[each.key] || {})[one.state]).map((one) => ({ key: each.key, state: one.state })));
 }
@@ -1284,7 +1284,7 @@ if (tabs.includes(asked)) openTab(asked);
 else if (tabs.length) marked(tabs.find((tab) => tab.getAttribute("aria-selected") === "true").dataset.tab);
 `;
 
-/** `outdated` is the version of the latest older verdict when only older ones exist. */
+/** A state's review: `current` is the deciding verdict ("none" if none), `outdated` an older one */
 function verdictOf(rows, record, state) {
   const now = stateVerdict(rows, record, state);
   if (now) return { current: now.Verdict, comment: now.Comment ?? "", outdated: null };
@@ -1430,7 +1430,7 @@ function navigationOf(project, records, labels, current, sets = [], rows = [], a
 /** The state a miniature shows: `default` when the record has it, else its first. */
 const shownState = (record) => (list(fm(record).states).includes("default") ? "default" : list(fm(record).states)[0]);
 
-/** Out of `.render`, so the frames script never dresses nor fits it. */
+/** A record's miniature, out of `.render`, so the frames script never dresses nor fits it. */
 function miniatureOf(project, record, tokens, labels) {
   if (!record || !hasRender(project, record)) return `<span class="mini empty">${labels.noRender}</span>`;
   const doc = stateDocument(text(project, renderOf(record)), tokens, shownState(record), fm(record).kind === "wireframe");

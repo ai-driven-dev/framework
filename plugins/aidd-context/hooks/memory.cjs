@@ -250,7 +250,7 @@ function pointedText(original, oldBlock, root) {
 
 const HELD = new Set(["EPERM", "EBUSY", "EACCES"]);
 
-/** Writes via a temp file and rename, so a failed write leaves `file` whole. */
+/** Temp file then rename: a failed write leaves `file` whole; retries a held rename for ~100 ms. */
 function replaceFile(file, text) {
   fs.accessSync(file, fs.constants.W_OK);
   const mode = fs.statSync(file).mode & 0o7777;
@@ -297,7 +297,7 @@ function tryWrite(file, text, shown, notSynced) {
   }
 }
 
-/** Stages nothing: a block it cannot fill is left as it is and named in the returned list. */
+/** Stages nothing: a block it cannot fill is left as it is and named in the list, never forced. */
 function sync(root, { onlyMissing = false } = {}) {
   const absolute = realish(path.resolve(root));
   const notSynced = [];

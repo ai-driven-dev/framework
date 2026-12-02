@@ -3,6 +3,8 @@
 // Usage: node scripts/check/run.cjs [--fix] [--update-baseline] [--root <dir>] [<file>...]
 
 // A finding above its baseline exits 1, as does a stale entry; --update-baseline only lowers.
+
+// Exit 2 is a usage or contract error.
 const fs = require("node:fs");
 const path = require("node:path");
 const { readOrNull } = require("./read-or-null.cjs");

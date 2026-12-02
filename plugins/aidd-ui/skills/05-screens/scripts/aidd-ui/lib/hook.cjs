@@ -122,7 +122,7 @@ function leaveBaseline(mark, problems, scope) {
 /** A text's lines, trimmed, the empty ones left out. */
 const linesOf = (text) => (text ?? "").split(/\r?\n/u).map((line) => line.trim()).filter(Boolean);
 
-/** Null when unknown: the host said nothing of the text, or the write only removed lines. */
+/** The lines a write added or changed; null when unknown: the host said nothing of the text. */
 function changedLines({ written, replaced }) {
   if (typeof written !== "string") return null;
   const left = new Map();

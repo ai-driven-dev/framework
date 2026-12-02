@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 /** Costs nothing: Claude Code mints the session id and opens the transcript before the API. */
+
+/** Exit 0 the join holds, 1 the tool changed, 2 the probe is broken. */
 const fs = require("node:fs");
 const path = require("node:path");
 const { isClaudePayload } = require("../plugins/aidd-telemetry/hooks/lib/claude-only.cjs");
@@ -15,7 +17,7 @@ const {
 const TOOL_CHANGED = 1;
 const PROBE_BROKEN = 2;
 
-/** The tool then retries against the dead address, so the timeout only bounds the run. */
+/** Everything read is written before the first API call; the tool then retries to the timeout. */
 const RUN_TIMEOUT_MS = 90_000;
 
 const changed = (message) => ({ code: TOOL_CHANGED, message });

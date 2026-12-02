@@ -22,7 +22,7 @@ const WIDENING_ANYWHERE = [
 /** A test that a shape does not compile has no other way to assert it; production has none. */
 const WIDENING_SRC_ONLY = [/@ts-expect-error\b/, /@ts-ignore\b/];
 
-/** Checked in `src/` and `tests/` alike, outside `TOOL_ID_MINTER`; a line break may follow `as`. */
+/** Every spelling casting text to a tool id, in `src/` and `tests/`, outside `TOOL_ID_MINTER`. */
 const TOOL_ID_CAST = new RegExp(
   [
     String.raw`\bas\s+[^;=\n]{0,80}?\b(?:Ai|Ide)?ToolId\b`,

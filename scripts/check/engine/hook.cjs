@@ -214,7 +214,7 @@ function withoutCheckoutCopies(files, since) {
   });
 }
 
-/** A `"shell": false` contract keeps only the files whose project path one of `commands` names. */
+/** Files in scope newer than `since`; `"shell": false` keeps files a command names. */
 function modifiedSince(cwd, entries, since, commands) {
   const text = commands.join("\n").replaceAll("\\", "/");
   const globs = new Set();
@@ -250,7 +250,7 @@ function start(event) {
   if (stat === undefined || Date.now() - stat.mtimeMs > STATE_MAX_AGE_MS) writeAtomic(ref, String(Date.now()));
 }
 
-/** PostToolUse: notes the model's files a contract could claim, or its shell command. */
+/** PostToolUse: notes files a contract could claim, or the shell command, in a mark of its own. */
 function mark(event) {
   const id = sessionOf(event);
   if (!id) return;
@@ -332,7 +332,7 @@ function judge(cwd, entries, written) {
   return [FIX_HINT, ...shown, ...(more > 0 ? [`+${more} more: run the skill's validate script`] : [])].join("\n");
 }
 
-/** Consumes the mark, never creates state, and renews the reference time. */
+/** Consumes the mark, never creates state, renews the reference time; a continued turn is mute. */
 function atStop(event) {
   const id = sessionOf(event);
   const folder = id && stateFolder(false);

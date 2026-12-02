@@ -14,6 +14,8 @@ const GUARD = path.resolve(__dirname, "..", "check-tests-leave-git-alone.js");
 
 /** Narrower than "strip GIT_*": a test may read the real repository, never change it. */
 
+/** A suite's `git init` under an exported GIT_DIR writes stubs into the real .git/hooks. */
+
 function withDir(run) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aidd-git-alone-"));
   try {

@@ -1,4 +1,4 @@
-// Anything else in an exported object is returned as such, never guessed.
+// Exported object literals of a script, read as far as a token file goes; else returned as such.
 const { LINE_BREAK, lineOf } = require("./markdown.cjs");
 
 const EXPORT = /export\s+const\s+([A-Za-z_$][\w$]*)\s*(?::[^=]+)?=\s*\{/g;

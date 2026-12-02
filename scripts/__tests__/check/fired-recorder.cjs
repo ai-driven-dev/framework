@@ -1,5 +1,5 @@
 "use strict";
-// Preloaded into every-rule-fires processes; counts only findings on scratch fixtures.
+// Preloaded into every-rule-fires: appends a finding's rule id to $FIRED_LOG, fixtures only.
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");

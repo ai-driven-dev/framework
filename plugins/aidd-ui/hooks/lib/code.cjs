@@ -1,4 +1,6 @@
 // C2 is retired; literals other than colours are a stated limit.
+
+// Literals other than colours are not checked: a stated limit.
 const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");

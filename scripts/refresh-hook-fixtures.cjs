@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+
+// Re-runs the payload captures by hand; usage, exit codes, limits: fixtures/hook-payloads/README.md
 const { spawnSync } = require("node:child_process");
 const crypto = require("node:crypto");
 const fs = require("node:fs");

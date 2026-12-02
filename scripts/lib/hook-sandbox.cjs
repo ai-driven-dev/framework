@@ -67,7 +67,7 @@ function runHeadless(bin, args, { cwd, env, timeout }) {
   return { ...run, error: failed ? (run.error.code ?? run.error.message) : null };
 }
 
-/** Asked from `cwd`, so a host is never asked from the repository running us. */
+/** First line of `bin --version`, null if absent; asked from `cwd`, not the running repository. */
 function versionOf(bin, cwd) {
   const run = spawnSync(bin, ["--version"], { encoding: "utf8", cwd });
   return run.error ? null : `${run.stdout}${run.stderr}`.trim().split("\n")[0];

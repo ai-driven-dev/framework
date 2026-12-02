@@ -130,6 +130,8 @@ function absentByDesign(base, top, segments) {
 }
 
 /** Anchored on a real top-level entry: anything wider reports MIME types and shell fragments. */
+
+/** Limit: a path never leaves its root: a `..` segment is not checked, nor is a link out. */
 function deadPaths(text, root, folder = root) {
   const heads = new Set(namesIn(root).filter((entry) => entry !== IGNORED_ENTRY).map((entry) => entry.toLowerCase()));
   const realRoot = fs.realpathSync(root);

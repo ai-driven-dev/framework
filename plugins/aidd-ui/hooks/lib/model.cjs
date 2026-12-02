@@ -62,7 +62,7 @@ function byId(project) {
   return index;
 }
 
-/** What a record's render may show, so what a token change reaches. */
+/** The tokens a record and the elements it uses declare: what its render may show. */
 function tokensUsedBy(index, record) {
   const seen = new Set();
   const visit = (each) => {

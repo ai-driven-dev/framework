@@ -79,7 +79,7 @@ const FAMILY = /\b(sans-serif|serif|monospace)\b/i;
 const PIXELS = /(\d+(?:\.\d+)?)\s*px\b/gi;
 const FAMILIES = { "sans-serif": "system-ui, sans-serif", serif: "Georgia, serif", monospace: "ui-monospace, monospace" };
 
-/** Found by its values, never by its axis name; null when it gives fewer than two colours. */
+/** A variant's look, found by its values, never its axis name; null under two colours. */
 function lookOf(variant) {
   const colours = variant.axes.filter(([axis]) => PALETTE_AXIS.test(axis)).flatMap(([, value]) => String(value ?? "").match(COLOUR) ?? []);
   if (colours.length < 2) return null;

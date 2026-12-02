@@ -77,7 +77,7 @@ function parseBranchConfig(output, branch) {
   return held;
 }
 
-/** Only the command declares, `aiddDeclaredAt` last: a key without it was set by hand. */
+/** Only the command declares, `aiddDeclaredAt` last: no stamp, a double key or copy is foreign. */
 function declaredByTheCommand(held, branch) {
   return !held.listed_twice && held.declared_at !== null && (held.declared_for ?? branch) === branch;
 }

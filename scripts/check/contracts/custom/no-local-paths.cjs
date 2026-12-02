@@ -1,5 +1,7 @@
 "use strict";
 // Patterns, not the current account: a check keyed to one username passes for everyone else.
+
+// Limit: line by line; multi-line structures are not parsed.
 const cp = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");

@@ -164,7 +164,7 @@ function fixture(home, plugins = ["aidd-dev"]) {
   return source;
 }
 
-/** PATH holds the stubs and the platform's utilities; on Windows the inherited PATH follows. */
+/** POSIX PATH holds only stubs and utilities, so no real `claude` answers; Windows its own. */
 const BASE_PATH =
   process.platform === "win32" ? (process.env.PATH ?? "") : ["/usr/bin", "/bin"].join(delimiter);
 

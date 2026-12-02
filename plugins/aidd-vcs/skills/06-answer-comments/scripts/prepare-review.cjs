@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 "use strict";
 // Usage: node prepare-review.cjs --input <review.json>; no network or writes, JSON on stdout.
+
+// Exit 0 prepared, 1 refused, 2 usage or read error.
 const fs = require("node:fs");
 const { createHash } = require("node:crypto");
 

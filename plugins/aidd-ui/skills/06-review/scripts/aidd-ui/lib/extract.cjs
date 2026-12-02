@@ -304,10 +304,10 @@ function sheetKey(platform, basePlatform, context) {
   return context.kind === "theme" ? `:root[data-theme="${context.name}"]` : `@media ${context.query}`;
 }
 
-/** So that `#FFF` and `#ffffff`, or `rgba()` and `color()`, read as one. */
+/** A code value as the stylesheet writes it, so `#FFF` and `#ffffff` read as one. */
 const asSheet = (node) => collapse(node.kind === "value" ? (valueOf(node.type, node.value) ?? node.css) : node.kind === "alias" ? `var(${node.alias})` : node.css);
 
-/** A token or a context the stylesheet lacks is extract's to list. */
+/** C10: values differing from the stylesheet's; what it lacks is extract's to list. */
 function driftProblems(project) {
   // A broken token is the token rules' to name first: its value is no design decision yet.
   if (!systemOf(project) || blockers(project).length) return [];

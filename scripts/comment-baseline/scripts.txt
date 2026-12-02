@@ -10,7 +10,6 @@ scripts/__tests__/check/engine.test.js 1
 scripts/__tests__/check/ops.test.js 1
 scripts/__tests__/check/validate-plan.test.js 2
 scripts/__tests__/memory-hook.test.js 5
-scripts/check-comments.js 5
 scripts/check/engine/engine.cjs 6
 scripts/check/engine/ops.cjs 20
 scripts/check/engine/sync.cjs 20
