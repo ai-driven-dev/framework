@@ -401,18 +401,7 @@ jobs:
         with:
           ref: ${{ needs.release-please.outputs.tag_name }}
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: "22"
-      - name: Build the CLI
-        run: |
-          corepack enable
-          pnpm --dir cli install --frozen-lockfile
-          pnpm --dir cli build
-      - name: Install the host clients
-        run: |
-          npm ci --prefix .github/marketplace-clients
-          echo "$GITHUB_WORKSPACE/.github/marketplace-clients/node_modules/.bin" >> "$GITHUB_PATH"
+      - uses: ./.github/actions/marketplace-tooling
       - uses: ./.github/actions/marketplace-token
         id: app-token
         with:

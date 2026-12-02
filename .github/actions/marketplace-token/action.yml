@@ -10,14 +10,6 @@ inputs:
     description: The GitHub App private key.
     required: false
     default: ""
-  owner:
-    description: The distribution repository owner.
-    required: false
-    default: ai-driven-dev
-  repo:
-    description: The distribution repository name.
-    required: false
-    default: marketplaces
 
 outputs:
   token:
@@ -25,10 +17,10 @@ outputs:
     value: ${{ steps.app-token.outputs.token }}
   owner:
     description: The distribution repository owner.
-    value: ${{ inputs.owner }}
+    value: ai-driven-dev
   repo:
     description: The distribution repository name.
-    value: ${{ inputs.repo }}
+    value: marketplaces
 
 runs:
   using: composite
@@ -39,6 +31,6 @@ runs:
       with:
         app-id: ${{ inputs.app-id }}
         private-key: ${{ inputs.private-key }}
-        owner: ${{ inputs.owner }}
-        repositories: ${{ inputs.repo }}
+        owner: ai-driven-dev
+        repositories: marketplaces
         permission-contents: write

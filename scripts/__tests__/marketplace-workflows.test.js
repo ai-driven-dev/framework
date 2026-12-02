@@ -63,3 +63,20 @@ test("the token action reads no repository file to name the distribution reposit
   const steps = load("actions", "marketplace-token", "action.yml").runs.steps;
   assert.ok(!steps.some((step) => step.run !== undefined), "no script runs there");
 });
+
+test("the release and its rehearsal build the CLI and install the host clients through one action", () => {
+  const jobs = [load("workflows", "ci.yml").jobs["publish-marketplace"], load("workflows", "marketplace-dry-run.yml").jobs.rehearsal];
+  for (const { steps } of jobs) {
+    assert.equal(steps.filter((step) => step.uses === "./.github/actions/marketplace-tooling").length, 1);
+    assert.ok(!steps.some((step) => /npm ci --prefix|pnpm --dir cli/.test(String(step.run ?? ""))), "no step repeats the action's work");
+  }
+  const { steps } = load("actions", "marketplace-tooling", "action.yml").runs;
+  assert.ok(steps.some((step) => /npm ci --prefix \.github\/marketplace-clients/.test(String(step.run ?? ""))));
+  assert.ok(steps.some((step) => /pnpm --dir cli build/.test(String(step.run ?? ""))));
+});
+
+test("the token action names the distribution repository itself, with no input to name another", () => {
+  const { inputs, outputs } = load("actions", "marketplace-token", "action.yml");
+  assert.deepEqual(Object.keys(inputs), ["app-id", "private-key"]);
+  assert.deepEqual([outputs.owner.value, outputs.repo.value], ["ai-driven-dev", "marketplaces"]);
+});
