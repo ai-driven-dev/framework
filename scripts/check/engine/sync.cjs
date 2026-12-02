@@ -144,7 +144,7 @@ function unwired(plugin) {
   const config = read(path.join(hooks, "hooks.json"));
   const relayed = fs.existsSync(hooks) && fs.readdirSync(hooks).some((file) => file.endsWith(".cjs") && file !== "artifacts.cjs" && read(path.join(hooks, file)).includes('require("./artifacts.cjs")'));
   // The path is quoted in the command, so in the JSON text its closing quote is `\"`.
-  const calls = (goal) => config.includes(`hooks/artifacts.cjs ${goal}`) || config.includes(`hooks/artifacts.cjs\\" ${goal}`);
+  const calls = (goal) => config.includes(`hooks/artifacts.cjs\\" ${goal}`);
   return Object.keys(GOAL_EVENTS).filter((goal) => !calls(goal) && !(goal === "check" && relayed));
 }
 
