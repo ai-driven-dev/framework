@@ -44,13 +44,16 @@ A browser left running slows the whole machine.
 Open each screenshot. Fix what reads badly, then capture again.
 
 - The layout holds at both widths.
-- No text wraps awkwardly: a badge or button stays on one line.
-- Cards line up in a grid, with the same height.
-- A missing image keeps its slot, with a neutral placeholder.
-- Never use an emoji as a placeholder.
+- Squint at it: the main element, then the second, then each group read in that order.
 - One primary action stands out.
-- Spacing comes from the tokens.
-- The text is easy to read.
+- Spacing groups: tight inside a group, wider between groups, more above a heading than below it.
+- No text wraps awkwardly: a badge or button stays on one line.
+- Lines of text stay under about 75 characters.
+- Cards line up in a grid, with the same height.
+- Never a card inside a card, nor a card where spacing alone would group.
+- The brand's accent marks the primary action and where the person is. A state colour shows only a state.
+- A missing image keeps its slot, with a neutral placeholder.
+- Never an emoji or a text symbol standing in for an icon or an image.
 - Each state shows.
 - A page that is blank or unstyled is a failure: fix it.
 
