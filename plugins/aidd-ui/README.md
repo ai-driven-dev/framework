@@ -33,3 +33,4 @@ Each skill writes under `aidd_docs/ui/`. The showcase is `aidd_docs/ui/showcase/
 
 - Designs and validates screens. It never writes your app's code.
 - Proven with Claude Code.
+- Draw with a medium model or larger. A small model writes valid screens, but bare ones that barely reuse your components.
