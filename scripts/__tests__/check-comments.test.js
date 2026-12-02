@@ -65,6 +65,25 @@ test("a block counts its lines beyond the first, a one-line block counts nothing
   assert.equal(measure("/** a */\nconst a = 1;\n").extra, 0);
 });
 
+test("a line wider than 100 counts one extra line per started hundred beyond the first", () => {
+  const line = (width, indent = "") => `${indent}// ${"x".repeat(width - indent.length - 3)}\nconst a = 1;\n`;
+  assert.equal(measure(line(100)).extra, 0);
+  assert.equal(measure(line(101)).extra, 1);
+  assert.equal(measure(line(200)).extra, 1);
+  assert.equal(measure(line(250)).extra, 2);
+  assert.equal(measure(line(100, "    ")).extra, 0);
+  assert.equal(measure(line(101, "    ")).extra, 1);
+});
+
+test("width adds to the line count, in a run and in a block", () => {
+  assert.equal(measure(`// a\n// ${"x".repeat(250)}\nconst a = 1;\n`).extra, 3);
+  assert.equal(measure(`/**\n * a\n * ${"x".repeat(150)}\n */\nconst a = 1;\n`).extra, 2);
+});
+
+test("a trailing comment is measured by its own text, not the code before it", () => {
+  assert.equal(measure(`const a = "${"x".repeat(150)}"; // short\n`).extra, 0);
+});
+
 test("a directive and a license header are not counted", () => {
   assert.equal(measure("// eslint-disable-next-line x\n// y\nconst a = 1;\n").extra, 0);
   assert.equal(measure("// @ts-expect-error\n// y\nconst a: number = '';\n").extra, 0);

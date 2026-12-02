@@ -10,4 +10,7 @@ cli/tests/presentation/controllers/telemetry/telemetry-ingest.integration.test.t
 cli/tests/presentation/controllers/telemetry/telemetry-report-declarations.integration.test.ts 1
 cli/tests/presentation/controllers/telemetry/telemetry-task.integration.test.ts 1
 cli/tests/presentation/controllers/translate.controller.help-targets.unit.test.ts 1
+cli/tests/presentation/errors/catalog-error-messages.presenter.unit.test.ts 1
+cli/tests/presentation/errors/core-error-messages.presenter.unit.test.ts 1
+cli/tests/presentation/errors/installation-error-messages.presenter.unit.test.ts 1
 cli/tests/presentation/testing/project-state.builder.ts 2

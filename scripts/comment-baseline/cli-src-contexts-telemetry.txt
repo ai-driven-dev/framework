@@ -10,7 +10,7 @@ cli/src/contexts/telemetry/application/forget/read-remembered-clones.use-case.ts
 cli/src/contexts/telemetry/application/identity/decide-identity.use-case.ts 2
 cli/src/contexts/telemetry/application/identity/parse-identity-flags.use-case.ts 1
 cli/src/contexts/telemetry/application/ingest-usage.use-case.ts 8
-cli/src/contexts/telemetry/application/ledger-upkeep.ts 6
+cli/src/contexts/telemetry/application/ledger-upkeep.ts 7
 cli/src/contexts/telemetry/application/read-usage.use-case.ts 5
 cli/src/contexts/telemetry/application/report/check-filter-value.use-case.ts 1
 cli/src/contexts/telemetry/application/report/parse-report-flags.use-case.ts 1
@@ -28,11 +28,11 @@ cli/src/contexts/telemetry/application/switch/withdraw-consent.use-case.ts 4
 cli/src/contexts/telemetry/application/usage-judgement.ts 7
 cli/src/contexts/telemetry/contract/claude-retention.ts 1
 cli/src/contexts/telemetry/contract/report-envelope.ts 7
-cli/src/contexts/telemetry/contract/report-filter.ts 3
+cli/src/contexts/telemetry/contract/report-filter.ts 4
 cli/src/contexts/telemetry/contract/repository-resolution.ts 5
 cli/src/contexts/telemetry/contract/usage-record.ts 1
 cli/src/contexts/telemetry/contract/usage-report.ts 2
-cli/src/contexts/telemetry/domain/branch-binding.ts 11
+cli/src/contexts/telemetry/domain/branch-binding.ts 12
 cli/src/contexts/telemetry/domain/consent/clone-identity.ts 22
 cli/src/contexts/telemetry/domain/consent/consent-history.ts 11
 cli/src/contexts/telemetry/domain/consent/consent-log.ts 1
@@ -80,7 +80,7 @@ cli/src/contexts/telemetry/infrastructure/storage/declarations/session-binding-s
 cli/src/contexts/telemetry/infrastructure/storage/ledger/binding-snapshot-store-adapter.ts 2
 cli/src/contexts/telemetry/infrastructure/storage/ledger/ledger-lock.ts 5
 cli/src/contexts/telemetry/infrastructure/storage/ledger/left-out-adapter.ts 2
-cli/src/contexts/telemetry/infrastructure/storage/ledger/usage-ledger-adapter.ts 14
+cli/src/contexts/telemetry/infrastructure/storage/ledger/usage-ledger-adapter.ts 15
 cli/src/contexts/telemetry/infrastructure/storage/measurement-erasure-adapter.ts 2
 cli/src/contexts/telemetry/infrastructure/storage/person-identity-adapter.ts 1
 cli/src/contexts/telemetry/ports/bindings/binding-snapshot-store.ts 1

@@ -1,0 +1,5 @@
+# `file N`: comment lines beyond the first; `file:refs N`: comments citing an issue, a date, a path or a decision.
+# Only shrinks: node scripts/check-comments.js refuses above and below, --write lowers.
+plugins/aidd-pm/hooks/spec-lock.cjs 1
+plugins/aidd-pm/skills/04-spec/scripts/custom/gap-form.cjs 1
+plugins/aidd-pm/skills/04-spec/scripts/validate-spec.cjs 1

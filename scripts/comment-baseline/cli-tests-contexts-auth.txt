@@ -8,4 +8,4 @@ cli/tests/contexts/auth/testing/credential-record-repository.contract.ts 2
 cli/tests/contexts/auth/testing/fake-identity-verifier.fake.ts 1
 cli/tests/contexts/auth/testing/identity-verifier.contract.ts 2
 cli/tests/contexts/auth/testing/in-memory-credential-record-repository.fake.ts 1
-cli/tests/contexts/auth/testing/stub-binary.builder.ts 4
+cli/tests/contexts/auth/testing/stub-binary.builder.ts 5

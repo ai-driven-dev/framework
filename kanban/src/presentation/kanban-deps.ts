@@ -1,4 +1,4 @@
-/** What the kanban commands need from their host CLI; the kanban source never imports a host module. */
+/** What the kanban commands need from their host CLI; kanban never imports a host module. */
 export interface KanbanOutput {
   print(message: string): void;
 }

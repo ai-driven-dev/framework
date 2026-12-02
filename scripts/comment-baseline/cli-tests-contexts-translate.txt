@@ -14,8 +14,11 @@ cli/tests/contexts/translate/domain/plugin-format.unit.test.ts 1
 cli/tests/contexts/translate/domain/rules/links.unit.test.ts 2
 cli/tests/contexts/translate/testing/build-native-tree-world.builder.ts 1
 cli/tests/contexts/translate/testing/build-only-folds.builder.ts 5
-cli/tests/contexts/translate/testing/declared-tool-catalog.builder.ts 1
+cli/tests/contexts/translate/testing/build-tree.builder.ts 1
+cli/tests/contexts/translate/testing/declared-tool-catalog.builder.ts 3
+cli/tests/contexts/translate/testing/engine-kit.builder.ts 1
 cli/tests/contexts/translate/testing/flat-plugins-stub.builder.ts 1
-cli/tests/contexts/translate/testing/flat-writer-world.builder.ts 1
+cli/tests/contexts/translate/testing/flat-writer-world.builder.ts 2
 cli/tests/contexts/translate/testing/registered-profiles.builder.ts 1
+cli/tests/contexts/translate/testing/schema-provider.builder.ts 1
 cli/tests/contexts/translate/testing/synthetic-tool-profile.builder.ts 1

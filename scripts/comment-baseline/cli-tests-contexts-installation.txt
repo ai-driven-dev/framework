@@ -6,7 +6,7 @@ cli/tests/contexts/installation/application/install/install-config.use-case.unit
 cli/tests/contexts/installation/application/install/run-post-install-pipeline.use-case.unit.test.ts 1
 cli/tests/contexts/installation/application/list-installed-rules.use-case.unit.test.ts 2
 cli/tests/contexts/installation/application/marketplace/cache-built-marketplace.use-case.integration.test.ts 3
-cli/tests/contexts/installation/application/marketplace/cache-built-marketplace.use-case.unit.test.ts 10
+cli/tests/contexts/installation/application/marketplace/cache-built-marketplace.use-case.unit.test.ts 11
 cli/tests/contexts/installation/application/materialize/built-tree-opencode-materialization.integration.test.ts 2
 cli/tests/contexts/installation/application/materialize/built-tree-vs-modeb-skills-agree.integration.test.ts 2
 cli/tests/contexts/installation/application/materialize/install-plugin-claude-mode-a.integration.test.ts 4
@@ -17,6 +17,7 @@ cli/tests/contexts/installation/application/materialize/install-plugin-cursor-ma
 cli/tests/contexts/installation/application/materialize/install-plugin-opencode-mode-b.integration.test.ts 1
 cli/tests/contexts/installation/application/materialize/register-marketplace-plugin.unit.test.ts 1
 cli/tests/contexts/installation/application/materialize/remove-plugin-cursor-hooks-mcp.integration.test.ts 2
+cli/tests/contexts/installation/application/materialize/replace-plugin-files.use-case.unit.test.ts 1
 cli/tests/contexts/installation/application/plugin/add-plugin-skip-warn.integration.test.ts 1
 cli/tests/contexts/installation/application/plugin/add-plugin.use-case.install-strategy.integration.test.ts 1
 cli/tests/contexts/installation/application/plugin/add-plugin.use-case.integration.test.ts 2
@@ -39,13 +40,16 @@ cli/tests/contexts/installation/domain/manifest-round-trip.integration.test.ts 1
 cli/tests/contexts/installation/domain/plugins/recorded-plugin.unit.test.ts 1
 cli/tests/contexts/installation/infrastructure/manifest-file-io.integration.test.ts 1
 cli/tests/contexts/installation/infrastructure/user-manifest-repository-adapter.integration.test.ts 1
+cli/tests/contexts/installation/testing/fake-build-sources.fake.ts 1
+cli/tests/contexts/installation/testing/fake-host-marketplace-sources.fake.ts 1
 cli/tests/contexts/installation/testing/fake-host-plugin-registry.fake.ts 1
 cli/tests/contexts/installation/testing/fake-marketplace-registry.fake.ts 1
 cli/tests/contexts/installation/testing/fake-user-plugin-materialization.fake.ts 1
-cli/tests/contexts/installation/testing/fake-user-source-references.fake.ts 1
+cli/tests/contexts/installation/testing/fake-user-source-references.fake.ts 2
 cli/tests/contexts/installation/testing/machine-owned-plugin-scenario.builder.ts 2
 cli/tests/contexts/installation/testing/manifest-file-deps.builder.ts 1
 cli/tests/contexts/installation/testing/manifest-repository.contract.ts 3
 cli/tests/contexts/installation/testing/native-user-plugin-removal.builder.ts 1
+cli/tests/contexts/installation/testing/plugin-selection-scenario.builder.ts 1
 cli/tests/contexts/installation/testing/spy-record-rules.fake.ts 3
-cli/tests/contexts/installation/testing/update-built-tree-scenario.builder.ts 1
+cli/tests/contexts/installation/testing/update-built-tree-scenario.builder.ts 2

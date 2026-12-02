@@ -1,0 +1,11 @@
+# `file N`: comment lines beyond the first; `file:refs N`: comments citing an issue, a date, a path or a decision.
+# Only shrinks: node scripts/check-comments.js refuses above and below, --write lowers.
+plugins/aidd-telemetry/hooks/lib/aidd.cjs 2
+plugins/aidd-telemetry/hooks/lib/claude-only.cjs 1
+plugins/aidd-telemetry/hooks/lib/consent.cjs 6
+plugins/aidd-telemetry/hooks/lib/context.cjs 1
+plugins/aidd-telemetry/hooks/lib/git.cjs 4
+plugins/aidd-telemetry/hooks/lib/jsonl.cjs 1
+plugins/aidd-telemetry/hooks/lib/telemetry-dir.cjs 1
+plugins/aidd-telemetry/hooks/lib/tool.cjs 1
+plugins/aidd-telemetry/hooks/task.cjs 1

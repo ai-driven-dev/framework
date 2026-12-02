@@ -8,14 +8,16 @@ cli/tests/contexts/host-registration/domain/source/marketplace-source-conflict.u
 cli/tests/contexts/host-registration/domain/source/marketplace-source-drift.unit.test.ts 1
 cli/tests/contexts/host-registration/infrastructure/host-cli-adapter.claude.integration.test.ts 1
 cli/tests/contexts/host-registration/infrastructure/marketplace/marketplace-registry-reader.integration.test.ts 4
+cli/tests/contexts/host-registration/infrastructure/plugin-list-parsers.integration.test.ts 1
 cli/tests/contexts/host-registration/infrastructure/plugin-registry/enabled-plugins-map-reader.integration.test.ts 3
-cli/tests/contexts/host-registration/infrastructure/plugin-registry/plugin-entries-by-scope-reader.integration.test.ts 2
+cli/tests/contexts/host-registration/infrastructure/plugin-registry/plugin-entries-by-scope-reader.integration.test.ts 3
 cli/tests/contexts/host-registration/infrastructure/plugin-registry/toml-plugin-tables-reader.integration.test.ts 2
 cli/tests/contexts/host-registration/infrastructure/server/plugin-server-adapter.contract.test.ts 2
 cli/tests/contexts/host-registration/ports/host-actions.contract.test.ts 4
 cli/tests/contexts/host-registration/ports/host-behavior.contract.test.ts 1
 cli/tests/contexts/host-registration/ports/host-marketplace-sources.contract.test.ts 2
 cli/tests/contexts/host-registration/testing/fake-host-marketplace-registry.fake.ts 1
+cli/tests/contexts/host-registration/testing/fake-host-marketplace-sources.fake.ts 1
 cli/tests/contexts/host-registration/testing/fake-host-plugin-registry.fake.ts 1
 cli/tests/contexts/host-registration/testing/host-actions.contract.ts 1
 cli/tests/contexts/host-registration/testing/host-marketplace-registry.contract.ts 2

@@ -1,15 +1,17 @@
 #!/usr/bin/env node
 "use strict";
 // Usage: node scripts/check-comments.js [--write] [--root <dir>]
-
 // A comment is one line, says only what the code cannot, and names no task, issue, document path, date or decision.
-
-// Counts per file against a baseline that only shrinks, one file per area in scripts/comment-baseline/: `<file> N` lines beyond the first of a comment, `<file>:refs N` comments citing an issue, ticket, date, document path or decision; above it is growth, below it is stale, `--write` lowers it and never raises.
+// Two counts per file, each held by a baseline that only shrinks (scripts/comment-baseline/, one file per area so two cleanups never touch the same line):
+//   `<file> N`       lines beyond the first of each comment (a `//` run or a block), plus one per started 100 columns of a line wider than 100
+//   `<file>:refs N`  comments citing an issue or PR number, a ticket id, a date, a document path or a decision
+// More than the baseline is growth and is refused; fewer is stale and is refused too: `--write` lowers it, and refuses to raise it.
 
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 
+const LINE_WIDTH = 100;
 const BASELINE_DIR = "scripts/comment-baseline";
 const SOURCE = /\.(?:[cm]?js|[cm]?ts)$/u;
 const MEASURED_ROOTS = ["cli/src/", "cli/tests/", "cli/scripts/", "scripts/", "kanban/src/"];
@@ -151,14 +153,17 @@ function commentsOf(text) {
     if (lines.length === 0) continue;
     if (DIRECTIVE.test(lines[0])) continue;
     if (one.start === 0 && one.block && (raw.startsWith("/*!") || LICENSE.test(raw))) continue;
+    const physical = (own ? text.slice(text.lastIndexOf("\n", one.start - 1) + 1, one.end) : raw).split("\n");
+    const wide = physical.reduce((total, line) => total + Math.max(0, Math.ceil(line.length / LINE_WIDTH) - 1), 0);
     if (continues) {
       last.lines.push(...lines);
+      last.wide += wide;
       continue;
     }
-    last = { lines, end: one.end, run: own && !one.block };
+    last = { lines, wide, end: one.end, run: own && !one.block };
     comments.push(last);
   }
-  return comments.map(({ lines }) => ({ lines, refs: REFERENCES.some((rule) => rule.test(lines.join(" "))) }));
+  return comments.map(({ lines, wide }) => ({ lines, wide, refs: REFERENCES.some((rule) => rule.test(lines.join(" "))) }));
 }
 
 /** The two counts of one source. */
@@ -166,7 +171,7 @@ function measure(text) {
   let extra = 0;
   let refs = 0;
   for (const one of commentsOf(text)) {
-    extra += one.lines.length - 1;
+    extra += one.lines.length - 1 + one.wide;
     if (one.refs) refs += 1;
   }
   return { extra, refs };
