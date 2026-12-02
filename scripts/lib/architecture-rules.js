@@ -5,9 +5,9 @@
  *
  * Orthogonality and the agent branch are gone: `scripts/check/run.cjs` enforces SKILL-22 (no
  * sibling-plugin address in a skill) and SKILL-06 (a router diagram is a `flowchart LR` whose boxes
- * are exactly the action files). This rule stays only for a SKILL.md with no such flowchart, which
- * SKILL-06 reports as a no-flowchart finding. Delete it once `scripts/check/baseline.json` holds no
- * such SKILL-06 entry (00-onboard and others still do).
+ * are exactly the action files). This rule keeps two jobs SKILL-06 does not: a SKILL.md with no such
+ * flowchart must name every action file in its "## Actions" table, and one with a flowchart must
+ * still name every action file by its `actions/<file>.md` path, since an alias opens nothing.
  */
 
 "use strict";
@@ -211,17 +211,14 @@ function matchesOf(pattern, text) {
 function citationsIn(cited, blankedLines, rawLines) {
   return new Set([
     ...cited,
-    ...matchesOf(ACTION_PATH, rawLines.join("\n")),
+    ...[...matchesOf(ACTION_PATH, rawLines.join("\n"))].map((name) => `${name}.md`),
     ...matchesOf(BACKTICKED_FILE_NAME, blankedLines.join("\n")),
   ]);
 }
 
-/** An action file is cited by its file name, with or without `.md`; its bare alias cites nothing. */
+/** An action file is cited by its file name, extension included; an alias or the name without `.md` cites nothing. */
 function isCited(actionFileName, citations) {
-  return (
-    citations.has(actionFileName.toLowerCase()) ||
-    citations.has(actionFileName.replace(/\.md$/i, "").toLowerCase())
-  );
+  return citations.has(actionFileName.toLowerCase());
 }
 
 /**

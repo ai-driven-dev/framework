@@ -241,7 +241,7 @@ test("a glossary with no separator under the router cites nothing", () => {
     "",
     "| Action | When |",
     "| --- | --- |",
-    "| 01-keep | a |",
+    "| `01-keep.md` | a |",
     "",
     "| role | the caller |",
     "| scope | the ask |",
@@ -267,7 +267,7 @@ test("a glossary under the router with its own separator leaves a deleted row un
     "",
     "| Action | When |",
     "| --- | --- |",
-    "| 01-keep | a |",
+    "| `01-keep.md` | a |",
     "",
     "| Term | Meaning |",
     "| --- | --- |",
@@ -391,7 +391,17 @@ test("two action files sharing a stem are not both covered by one citation", () 
   assert.match(violations[1].message, /never names action file "04-plan\.md"/);
 });
 
-test("two action files sharing a stem are each cited by their numbered name", () => {
+test("a numbered name without its .md extension does not cite the action file", () => {
+  const violations = checkArchitecture(
+    "plugins/aidd-fixture-a/skills/01-alias/SKILL.md",
+    routerWithCell("01-collect"),
+    ["01-collect.md"]
+  );
+  assert.equal(violations.length, 1);
+  assert.match(violations[0].message, /never names action file "01-collect\.md"/);
+});
+
+test("two action files sharing a stem are each cited by their file name", () => {
   const content = [
     "# Shared stem skill",
     "",
@@ -399,8 +409,8 @@ test("two action files sharing a stem are each cited by their numbered name", ()
     "",
     "| Action | Does |",
     "| --- | --- |",
-    "| 01-plan | draft it |",
-    "| 04-plan | revise it |",
+    "| `01-plan.md` | draft it |",
+    "| `04-plan.md` | revise it |",
     "",
     "## Transversal rules",
     "",
@@ -506,7 +516,7 @@ test("a backticked file name inside a fenced example does not cite", () => {
     "",
     "| Action | When |",
     "| --- | --- |",
-    "| 01-keep | a |",
+    "| `01-keep.md` | a |",
     "",
     "## Transversal rules",
     "",
@@ -554,4 +564,6 @@ test("a skill with a preamble flowchart is refused for a flowchart that names an
   const content = leanRouter.replaceAll("actions/01-first.md", "first").replaceAll("actions/02-second.md", "second");
   const violations = checkArchitecture(leanRouterPath, content, ["01-first.md", "02-second.md"]);
   assert.equal(violations.length, 2);
+  assert.match(violations[0].message, /never names action file "01-first\.md" by its actions\/ path/);
+  assert.match(violations[1].message, /never names action file "02-second\.md" by its actions\/ path/);
 });
