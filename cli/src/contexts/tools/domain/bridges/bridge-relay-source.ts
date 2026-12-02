@@ -113,7 +113,7 @@ async function addPromptContext(input, output, directory) {
 }`;
 }
 
-/** Limit: a SessionStart exit 2 lands in the system prompt; the map is module-level. */
+/** Limit: a SessionStart exit 2 lands in the system prompt; a session's entry is never cleared. */
 export const SESSION_START_SOURCE = `const sessions = new Map();
 const childSessions = new Set();
 

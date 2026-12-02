@@ -53,6 +53,7 @@ export function inclusionModesRule(fm: Record<string, unknown>): Record<string, 
     : { inclusion: "fileMatch", fileMatchPattern: paths };
 }
 
+/** Limit: `alwaysApply` is not read, so a rule that opts out of it is always on. */
 /** Limit: only the always-on trigger was seen reaching the model; a glob with a comma splits. */
 export function activationTriggersRule(fm: Record<string, unknown>): Record<string, unknown> {
   const paths = rulePatterns(fm);

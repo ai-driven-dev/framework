@@ -21,7 +21,7 @@ export async function storeCalls(
   return { added: merged.added, updated: merged.updated, skippedLines: held.skippedLines };
 }
 
-/** With no test, every partition is read; with one, only the days the ledger loads for it. */
+/** No test: every partition read, ledger byte-identical to one ingest; a test: only its days. */
 export async function settleLedger(
   ledger: UsageLedger,
   holds?: (day: string) => boolean

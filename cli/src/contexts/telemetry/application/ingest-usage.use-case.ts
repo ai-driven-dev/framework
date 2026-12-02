@@ -29,7 +29,7 @@ export interface IngestUsageResult {
   readonly consentLogDamaged: boolean;
   /** `null` when there is none, or nothing was read. */
   readonly oldestTranscriptAt: string | null;
-  /** The others were stored all the same; these transcripts keep their position and are re-read. */
+  /** Unreadable transcripts keep their position and are re-read; the rest were stored. */
   readonly unreadable: readonly string[];
 }
 

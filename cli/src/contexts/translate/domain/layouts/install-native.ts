@@ -146,7 +146,7 @@ function skillFrontmatterOf(
   return (skills?.supported ? skills.skillFrontmatter : undefined) ?? ((fm) => fm);
 }
 
-/** The machine-scope install reads the built tree, so both write the same bytes. */
+/** The machine-scope install reads the built tree, so build and install write the same bytes. */
 function stagedAgentPlan(file: PluginComponentFile, at: NativeAt): ComponentPlan | null {
   const agents = at.tool.buildContract("marketplace")?.artifacts.agents;
   if (!agents?.supported || agents.placement.kind !== "agentFiles" || !agents.placement.staged) {
@@ -155,7 +155,7 @@ function stagedAgentPlan(file: PluginComponentFile, at: NativeAt): ComponentPlan
   return marketplaceAgentPlan({ plugin: at.pluginName, root: at.pluginRoot }, agents, file);
 }
 
-/** Planned as the flat build plans it, so both write the same bytes. */
+/** Planned as the flat build plans it, so build and install write the same bytes. */
 function stagedRulePlan(file: PluginComponentFile, at: NativeAt): ComponentPlan | null {
   const rules = at.tool.buildContract("marketplace")?.artifacts.rules;
   if (!rules?.supported || rules.placement.kind !== "layout") return null;

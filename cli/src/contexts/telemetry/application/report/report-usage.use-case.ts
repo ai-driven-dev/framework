@@ -89,6 +89,7 @@ interface ReportUsageDeps {
 export class ReportUsage {
   constructor(private readonly deps: ReportUsageDeps) {}
 
+  /** Flags on one axis are refused before anything is read: no git is run either. */
   async execute(request: ReportUsageRequest): Promise<ReportUsageResult> {
     const { here, ...asked }: RequestedFilters = request.filters ?? NO_FILTERS;
     const [conflict] = conflictsOf(asked);

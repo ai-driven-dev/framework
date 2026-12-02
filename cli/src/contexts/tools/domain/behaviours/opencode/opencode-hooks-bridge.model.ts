@@ -1,4 +1,6 @@
 /** Limits: V2 has no toast or promptAsync, never calls V1 dispose; a throw has no reason. */
+/** Limit: a Code Mode call was not observed reaching a hook. */
+/** Limit: a child session's prompt reaches UserPromptSubmit. */
 
 import { type BridgeParts, generateBridge } from "../../bridges/event-bridge.js";
 import type { GeneratedBridge } from "../../formats/hooks/flat-routes.js";

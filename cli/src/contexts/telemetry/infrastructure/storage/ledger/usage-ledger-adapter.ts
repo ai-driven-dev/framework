@@ -38,6 +38,7 @@ interface Held {
 /** Never appended: a changed day is rewritten whole by rename, an unchanged one is untouched. */
 export class UsageLedgerAdapter implements UsageLedger {
   readonly leftOut: LeftOutStore;
+  /** `.lock` also serialises the writers of `offsets.json` and `left-out.txt`. */
   private readonly lock: DirectoryLock;
 
   /** `parts` are this directory's left-out store and the lock on its `.lock` file. */
@@ -57,6 +58,7 @@ export class UsageLedgerAdapter implements UsageLedger {
     return this.lock.exclusively(work);
   }
 
+  /** Every reader folds at read, so a call that sits in two days is still counted once. */
   async load(holds?: (day: string) => boolean): Promise<LoadedLedger> {
     const names = await this.partitions();
     const parts: DayPart[] = [];
@@ -68,6 +70,7 @@ export class UsageLedgerAdapter implements UsageLedger {
     return mergeDays(parts);
   }
 
+  /** Only what changed is written, so an ingest's cost does not grow with the ledger. */
   async save(records: readonly StoredUsage[], partitions?: ReadonlySet<string>): Promise<void> {
     await this.storage.ensureDirectory(this.dir);
     const named = (day: string): boolean => isNamed(partitions, day);

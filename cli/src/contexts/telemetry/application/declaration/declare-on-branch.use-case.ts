@@ -17,7 +17,7 @@ export type DeclareOnBranchResult =
       readonly branch: string | null;
     };
 
-/** Snapshots at once, while the branch's reflog still tells when it was created. */
+/** Snapshots at once, while the reflog still tells the creation time; skips the default branch. */
 export class DeclareOnBranch {
   constructor(
     private readonly store: BranchBindingStore,

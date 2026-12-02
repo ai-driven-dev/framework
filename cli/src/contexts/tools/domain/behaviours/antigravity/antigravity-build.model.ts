@@ -25,7 +25,7 @@ import {
 
 export type AntigravityAgentTools = ReadonlyMap<string, string>;
 
-/** A Claude tool with no agy name is dropped (narrows the grant); inline so empty stays `[]`. */
+/** A tool with no agy name is dropped (an unknown one may hang agy); inline so empty stays `[]`. */
 function agyTools(declared: string[] | undefined, byClaudeTool: AntigravityAgentTools): string {
   const claudeTools = declared ?? [...byClaudeTool.keys()];
   return JSON.stringify(hostToolNames(claudeTools, byClaudeTool));

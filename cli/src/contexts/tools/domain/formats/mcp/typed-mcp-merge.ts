@@ -12,7 +12,7 @@ interface TypedMcpFile {
 const MCP_COLLISION_REASON =
   "server already exists in opencode.json (user-owned); plugin entry skipped";
 
-/** A colliding incoming server is skipped and returned; both inputs are JSON, two-space indent. */
+/** A colliding server is skipped and returned; incoming and existing are two-space JSON. */
 export function mergeTypedMcp(
   existingContent: string | null,
   incomingTransformed: string,

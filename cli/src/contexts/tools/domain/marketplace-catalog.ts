@@ -17,7 +17,7 @@ type SrcEntry =
 export interface SynthesizeSharedManifestOpts {
   /** When true, list agents as `./agents/*` paths, in the tool's extension, if any exist. */
   readonly agentsField: boolean;
-  /** Declared per tool: Claude Code loads that path itself and rejects a manifest naming it. */
+  /** Per tool: Claude Code loads that path itself and rejects a manifest naming it (duplicate). */
   readonly hooksField: boolean;
   readonly mcpRelative?: string;
   /** The extension the tool reads an agent file by, when it is not the source's `.md`. */

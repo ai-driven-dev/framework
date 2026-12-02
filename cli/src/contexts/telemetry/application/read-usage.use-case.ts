@@ -28,7 +28,7 @@ export interface ReadUsageResult {
   readonly oldestTranscriptAt: string | null;
   /** The files not read because they were last written before `writtenFrom`. */
   readonly skipped: ReadonlySet<string>;
-  /** Such a transcript keeps its position and is read again; none of it is stored. */
+  /** An unreadable transcript keeps its position and is read again; none of it is stored. */
   readonly unreadable: readonly string[];
 }
 
