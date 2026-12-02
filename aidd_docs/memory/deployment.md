@@ -10,7 +10,7 @@
 
 ## Release
 
-- Weekly promotion, hotfix and failed steps: `RELEASE.md`.
+- Weekly: `promote.yml` opens the `next` to `main` pull request and auto-merges it; release-please tags `main`; `back-merge.yml` folds `main` back into `next`.
 - Tags: umbrella `v<semver>`, `cli-v<semver>`, `<plugin>-v<semver>`; `publish-cli` runs when `cli` is in `paths_released`, never on a tag.
 
 ## Monitoring
