@@ -5,7 +5,7 @@ Read before adding a cost, a price or a currency amount to telemetry.
 ## Decision
 
 - The framework carries no price table and computes no amount.
-- A usage record holds counters only, never a cost (`cli/src/contexts/telemetry/contract/usage-record.ts`).
+- A usage record carries no cost (`cli/src/contexts/telemetry/contract/usage-record.ts`).
 
 ## Why
 

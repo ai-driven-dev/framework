@@ -4,7 +4,7 @@ Read before sending measurement off the machine, or growing what the local repor
 
 ## Privacy stands
 
-- Measurement's opt-in, the person's refusal and its counters-only record stand unchanged.
+- Measurement's opt-in and the person's refusal stand unchanged.
 - A destination changes where measurement may go, never what it may contain.
 
 ## Transport

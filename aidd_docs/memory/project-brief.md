@@ -3,17 +3,17 @@
 ## Purpose
 
 - A marketplace of plugins carrying fixed SDLC workflows for AI coding tools: Claude Code, Cursor, GitHub Copilot, OpenCode, Kilo Code, Codex, Antigravity CLI, Kiro and Kimi Code CLI.
-- `aidd`, published as `@ai-driven-dev/cli`, installs them into each tool's own layout.
+- The `aidd` CLI installs them into each tool's own layout.
 - Without it, an assistant rediscovers the project every session; memory plus workflows written once as tool-agnostic markdown, translated per tool, make one request produce comparable work twice.
 
 ## Users
 
-- Engineering teams working daily with an AI assistant who want repeatable output.
+- Engineering teams working daily with an AI assistant, wanting repeatable output.
 - Contributors: Public files issues and pull requests; a Member, Core Team or Certified, votes and validates issues; a Maintainer approves, merges and blocks changes.
 
 ## Main journey
 
-1. `aidd setup --ide <ids>` installs the framework for those tools, `--global` machine-wide.
+1. `aidd setup --ide <ids>` installs the framework for those tools.
 2. `aidd marketplace add` registers a marketplace; `aidd plugin install` adds its plugins.
 3. `aidd doctor` reports drift; `aidd sync` repairs it; `aidd clean` removes what was installed.
 
@@ -40,7 +40,7 @@
 
 ## Business rules
 
-- Measurement is off until a project opts in; `AIDD_TELEMETRY=0` in a person's environment overrides the repository.
+- Measurement is off until turned on per clone with `aidd telemetry on`; `AIDD_TELEMETRY=0` refuses whatever a clone granted.
 - A usage record holds counters only: never code, a prompt or a diff.
 - `aidd` deletes only what it wrote; an existing config file it does not track is the user's, skipped with a warning.
 

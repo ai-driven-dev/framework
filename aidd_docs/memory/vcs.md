@@ -33,6 +33,7 @@ flowchart LR
 ## Commits
 
 - Conventional Commits, enforced by `commitlint.config.cjs`; read it first, it wins over this page.
+- Types: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`. Header at most 100 characters, type lowercase.
 - Scope is optional and kebab-case; an unlisted one only warns. release-please attributes a change by changed path, never by scope.
 - A breaking change goes in the footer: `BREAKING CHANGE: …`.
 
@@ -43,3 +44,7 @@ flowchart LR
 - After a squash merge of the base, replay only the dependent's commits: `git rebase --onto origin/next <base's last commit>`, then `--force-with-lease`.
 - A merge into `next` closes no issue, whatever the method, because `next` is not the default branch: close it by hand with the evidence.
 - Only a Maintainer merges: one Maintainer approval and green checks by default, two for a change across plugins, a contract, the license or the governance.
+
+## Agent may
+
+- Never push to `main` or `next`: both rulesets require a pull request and refuse force-pushes and deletion.
