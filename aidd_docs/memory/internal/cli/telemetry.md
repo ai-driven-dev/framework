@@ -1,6 +1,6 @@
 # Telemetry
 
-Code map. Formats, rules and stores: [usage contract](../../../product/usage-contract.md). Usage: [plugin README](../../../../plugins/aidd-telemetry/README.md).
+Stores sit under `AIDD_TELEMETRY_DIR`, else the user config dir's `telemetry/`: the ledger by UTC day, read offsets, seen roots, consent intervals and task bindings. Each is created private, and `ledger/` and `bindings/` each take a lock.
 
 ## Adding a tool
 
@@ -28,4 +28,4 @@ flowchart LR
 ```
 
 - Hooks and CLI meet only in files, pinned for both by `scripts/__tests__/fixtures/telemetry-bindings/`.
-- Another tool's calls are attributed by branch; `telemetry task` binds the session `CLAUDE_CODE_SESSION_ID` names, and a Codex started inside Claude Code binds the inherited parent session (limit in the usage contract).
+- Another tool's calls are attributed by branch; `telemetry task` binds the session `CLAUDE_CODE_SESSION_ID` names, and a Codex started inside Claude Code binds the inherited parent session.

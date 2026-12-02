@@ -9,7 +9,7 @@ One `aidd-framework` registration per machine, shared by every project, under th
 
 ## Where
 
-Files and paths: [`cli/README.md`](../../../../../cli/README.md#on-the-machine). Code and shape:
+Code and shape:
 
 - The registration is `scope: "user"`; the user manifest has a project's schema.
 - One build per CLI version: `userBuiltMarketplaceDir` in `cli/src/shared/domain/layout/aidd-layout.ts`.

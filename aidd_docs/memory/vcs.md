@@ -19,8 +19,16 @@
 | add or update tests | `test/…` | `test:` | `next` |
 | urgent production fix | `hotfix/…` | `fix:` | `main` |
 
-- Only `hotfix/*` targets `main`; everything else ships in the weekly release (`RELEASE.md`).
+- Only `hotfix/*` targets `main`; everything else ships in the weekly release.
 - Automation owns `promote/*` and `back-merge/*`, outside this table.
+
+```mermaid
+flowchart LR
+    Work["feat, fix, docs, refactor, chore, test"] -->|pull request| Next["next"]
+    Next -->|"weekly promote/*"| Main["main"]
+    Hotfix["hotfix/*"] -->|pull request| Main
+    Main -->|"back-merge/* after each release"| Next
+```
 
 ## Commits
 
@@ -34,3 +42,4 @@
 - Never delete a branch another open pull request targets: GitHub closes that pull request.
 - After a squash merge of the base, replay only the dependent's commits: `git rebase --onto origin/next <base's last commit>`, then `--force-with-lease`.
 - A merge into `next` closes no issue, whatever the method, because `next` is not the default branch: close it by hand with the evidence.
+- Only a Maintainer merges: one Maintainer approval and green checks by default, two for a change across plugins, a contract, the license or the governance.

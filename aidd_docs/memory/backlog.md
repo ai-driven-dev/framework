@@ -4,7 +4,7 @@
 - Authority: Issues for the item, its type and scope; the AIDD Roadmap board (`ai-driven-dev` org project 8) for order and status; milestones for themes.
 - Planning: one milestone per theme; none means backlog.
 - Relations: an `aidd_docs/tasks/` folder is grouped by its parent document, and a sub-document's status never moves its parent. Task documents never replace the issue.
-- Ordering: a milestone or a `Priority` (`Urgent`, `High`, `Medium`, `Low`), never both. A public reaction is a signal; only Members and Maintainers cast a counted vote (`GOVERNANCE.md`).
+- Ordering: a milestone or a `Priority` (`Urgent`, `High`, `Medium`, `Low`), never both. A public reaction is a signal; Members and Maintainers each cast one counted vote, and a Maintainer breaks ties.
 
 ## Representation
 

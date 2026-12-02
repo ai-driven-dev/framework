@@ -13,8 +13,8 @@ flowchart LR
   Discord["Discord · human only"]
   ReleasePlease["release-please · deployment.md"]
   Dependabot["Dependabot · deployment.md"]
-  Gh["gh · internal/cli/auth.md"]
-  Hosts["AI tool CLIs · internal/cli/host-registration.md"]
+  Gh["gh CLI"]
+  Hosts["AI tool CLIs"]
 
   Human -- web --> Discord
   Agent -- cli --> GitHub
@@ -34,5 +34,5 @@ flowchart LR
 ## Access
 
 - Agent: the signed-in `gh` CLI reaches GitHub, the board and Discussions.
-- App: the token comes from the command line, `AIDD_TOKEN`, then a stored or `gh`-provided record: [`internal/cli/auth.md`](internal/cli/auth.md).
+- App: one GitHub token, kept by `aidd auth login` or asked of `gh` at read time; only private sources need it.
 - CI: the GitHub App secrets `AIDD_BOT_APP_ID` and `AIDD_BOT_PRIVATE_KEY`; npm publishes through OIDC.

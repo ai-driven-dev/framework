@@ -5,7 +5,7 @@
 | Path | Holds |
 | --- | --- |
 | `plugins/` | the product: one folder per plugin, with `plugins/<plugin>/.claude-plugin/plugin.json` and `skills/`, optionally `agents/`, `commands/`, `hooks/`, `rules/` |
-| `cli/` | the `aidd` binary; its tree is in [`internal/cli/codebase-map.md`](internal/cli/codebase-map.md) |
+| `cli/` | the `aidd` binary: bounded contexts, the scenarios that chain them, the terminal layer and one composition root |
 | `kanban/` | the task board |
 | `scripts/` | repository checks and generators run by lefthook and CI |
 | `docs/` | the human docs |
