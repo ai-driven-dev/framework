@@ -19,15 +19,8 @@ function object(value: unknown): Record<string, unknown> | undefined {
 
 const isText = (value: unknown): value is string => typeof value === "string" && value !== "";
 
-/** A Win32 verbatim path (`\\?\C:\x`, `\\?\UNC\h\s`) as the plain path the CLI compares. */
-function withoutVerbatimPrefix(path: string): string {
-  if (path.startsWith("\\\\?\\UNC\\")) return `\\\\${path.slice(8)}`;
-  return path.startsWith("\\\\?\\") ? path.slice(4) : path;
-}
-
-/** One `{ name, root, marketplaceSource? }` row: its name and the source it proves. A row
- * without `marketplaceSource` (codex omits it for a verbatim path) reads as local at its root;
- * only a requested directory equal to that root proves it. */
+/** One `{ name, root, marketplaceSource? }` row. Codex drops `marketplaceSource` when its stored
+ * spelling differs from the root (seen: `x/../x`); such a row reads as local at its root. */
 function withSourceRow(
   hostLabel: string,
   item: unknown,
@@ -36,7 +29,7 @@ function withSourceRow(
   const row = object(item);
   if (!isText(row?.name) || !isText(row.root) || seen.has(row.name))
     throw new Error(`ambiguous ${hostLabel} marketplace JSON row`);
-  const root = withoutVerbatimPrefix(row.root);
+  const { root } = row;
   if (row.marketplaceSource === undefined)
     return [row.name, { kind: "effective-list", root, sourceType: "local", source: root }];
   const sourceRow = object(row.marketplaceSource);
@@ -48,7 +41,7 @@ function withSourceRow(
       kind: "effective-list",
       root,
       sourceType: sourceRow.sourceType,
-      source: withoutVerbatimPrefix(sourceRow.source),
+      source: sourceRow.source,
     },
   ];
 }

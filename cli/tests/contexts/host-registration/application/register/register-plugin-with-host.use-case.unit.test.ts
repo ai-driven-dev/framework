@@ -7,6 +7,7 @@ import type { ClaimsView } from "../../../../../src/contexts/host-registration/c
 import type { HostMarketplaceRegistryReading } from "../../../../../src/contexts/host-registration/domain/reading/marketplace-registry-reading.js";
 import type { HostPluginRegistryReading } from "../../../../../src/contexts/host-registration/domain/reading/plugin-registry-reading.js";
 import type { NativeMarketplaceSource } from "../../../../../src/contexts/host-registration/domain/record/native-marketplace-source.js";
+import { parseMarketplacesWithSource } from "../../../../../src/contexts/host-registration/infrastructure/marketplace/marketplace-list-parsers.js";
 import type { Scope } from "../../../../../src/shared/domain/scope.js";
 import type { AiToolId, ToolId } from "../../../../../src/shared/domain/tool.js";
 import { CapturingLogger } from "../../../../shared/testing/capturing-logger.fake.js";
@@ -274,6 +275,30 @@ describe("register plugin with host", () => {
     await run();
     expect(warnings).toEqual([]);
     expect(activator.enabledPlugins).toEqual(["hand@aidd", REF]);
+  });
+
+  it("records a claim and enables the refs for codex's row listed without a source at this build", async () => {
+    const build = codexBuild("2.0.0");
+    const listed = parseMarketplacesWithSource(
+      "codex",
+      JSON.stringify({ marketplaces: [{ name: "aidd", root: build }] })
+    );
+    const { activator, warnings, run } = setup({
+      tool: TOOL.codex,
+      sources: new Map(listed),
+      files: codexCatalogAt(build),
+      userCacheRoot: USER_CACHE_ROOT,
+      build,
+      refs: [REF],
+    });
+    expect(await run()).toMatchObject({
+      outcome: {
+        pluginRefs: [REF],
+        marketplaces: [{ hostName: "aidd", provenance: listedAt(build) }],
+      },
+    });
+    expect(activator.enabledPlugins).toEqual([REF]);
+    expect(warnings).toEqual([]);
   });
 
   describe("a ref the host already lists enabled", () => {

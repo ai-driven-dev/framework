@@ -4,6 +4,7 @@ import {
   registrationOf,
 } from "../../../../../../src/contexts/host-registration/application/register/marketplace/register-marketplace.js";
 import { UnreadableBuiltCatalogError } from "../../../../../../src/contexts/host-registration/contract/host-registration.error.js";
+import type { NativeMarketplaceSource } from "../../../../../../src/contexts/host-registration/domain/record/native-marketplace-source.js";
 import {
   builtMarketplaceDir,
   userBuiltMarketplaceDir,
@@ -164,6 +165,105 @@ describe("registering on a host that refuses a re-add from another source", () =
     const { run, activator } = codexHoldingRecorded(builtMarketplaceDir("/p", NAME, TOOL.codex));
     await registerMarketplace(run, codexTarget);
     expect(activator.removedMarketplaces).toEqual([]);
+  });
+});
+
+describe("registering on a host that lists a catalogue in this CLI's own built cache with no claim", () => {
+  const NAME = "aidd";
+  const thisBuild = codexBuild("2.0.0");
+  const codexTarget = {
+    marketplace: { name: NAME, scope: "user" as const },
+    builtDir: thisBuild,
+    catalogClaims: [],
+  };
+  const holding = (listed: string) =>
+    setup({
+      tool: TOOL.codex,
+      activator: new FakeHostActions({ available: true, conflictOnAdd: true }),
+      userCacheRoot: USER_CACHE_ROOT,
+      sources: new Map([[NAME, listedAt(listed)]]),
+      files: codexCatalogAt(thisBuild),
+    });
+
+  it("adopts the build this run would register, which only this CLI writes there", async () => {
+    const { run, activator, warnings } = holding(thisBuild);
+    expect(await registerMarketplace(run, codexTarget)).toEqual({
+      hostName: NAME,
+      provenance: listedAt(thisBuild),
+    });
+    expect(warnings).toEqual([]);
+    expect(activator.addedMarketplaces).toEqual([]);
+  });
+
+  it("leaves a catalogue listed outside that cache untouched", async () => {
+    const { run, warnings } = holding("/somewhere/else");
+    expect(await registerMarketplace(run, codexTarget)).toBeUndefined();
+    expect(warnings[0]).toContain("host source unproven");
+  });
+
+  const claudeBuild = userBuiltMarketplaceDir({
+    userConfigDir: USER_CACHE_ROOT,
+    cliVersion: "2.0.0",
+    marketplaceName: NAME,
+    target: TOOL.claude,
+  });
+  const ownBuild: NativeMarketplaceSource | null = listedAt(thisBuild);
+  it.each([
+    ["no user cache is known", { cache: "", listed: ownBuild }],
+    [
+      "the host lists it as another source type",
+      { cache: USER_CACHE_ROOT, listed: { ...listedAt(thisBuild), sourceType: "git" } },
+    ],
+    ["the host lists it with no source", { cache: USER_CACHE_ROOT, listed: null }],
+    ["it is another tool's build", { cache: USER_CACHE_ROOT, listed: listedAt(claudeBuild) }],
+  ])("leaves a catalogue untouched when %s", async (_case, { listed, cache }) => {
+    const { run, warnings } = setup({
+      tool: TOOL.codex,
+      activator: new FakeHostActions({ available: true, conflictOnAdd: true }),
+      userCacheRoot: cache,
+      sources: new Map([[NAME, listed]]),
+      files: codexCatalogAt(thisBuild),
+    });
+    expect(await registerMarketplace(run, codexTarget)).toBeUndefined();
+    expect(warnings[0]).toContain("host source unproven");
+  });
+
+  it("leaves it untouched when the host lists no sources", async () => {
+    const { run, warnings } = holding(thisBuild);
+    const blind = { ...run, hosts: { ...run.hosts, sources: undefined } };
+    expect(await registerMarketplace(blind, codexTarget)).toBeUndefined();
+    expect(warnings[0]).toContain("host source unproven");
+  });
+
+  it("leaves it untouched when a recorded claim names another source", async () => {
+    const { run, warnings } = setup({
+      tool: TOOL.codex,
+      activator: new FakeHostActions({ available: true, conflictOnAdd: true }),
+      userCacheRoot: USER_CACHE_ROOT,
+      sources: new Map([[NAME, listedAt(thisBuild)]]),
+      claims: {
+        machine: async () => ({
+          marketplaces: [{ alias: NAME, hostName: NAME, provenance: listedAt("/elsewhere") }],
+          claimedRefs: [],
+        }),
+      },
+      files: codexCatalogAt(thisBuild),
+    });
+    expect(await registerMarketplace(run, codexTarget)).toBeUndefined();
+    expect(warnings[0]).toContain("host source unproven");
+  });
+
+  it("leaves another marketplace's build in that cache untouched", async () => {
+    const other = userBuiltMarketplaceDir({
+      userConfigDir: USER_CACHE_ROOT,
+      cliVersion: "2.0.0",
+      marketplaceName: "other",
+      target: TOOL.codex,
+    });
+    const { run, warnings } = holding(other);
+    expect(await registerMarketplace(run, codexTarget)).toBeUndefined();
+    expect(warnings[0]).toContain("host source unproven");
+    expect(warnings[0]).toContain("host source unproven");
   });
 });
 
