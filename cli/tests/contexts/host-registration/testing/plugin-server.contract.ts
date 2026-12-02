@@ -12,7 +12,7 @@ export interface PluginServerSubject {
   dispose(): Promise<void>;
 }
 
-/** Installing again keeps one entry, and no server outlives the work. */
+/** Availability never throws; reinstall keeps one; removing the absent works; no server lingers */
 export function describePluginServerContract(
   subjectName: string,
   makeSubject: (scenario: PluginServerScenario) => Promise<PluginServerSubject>

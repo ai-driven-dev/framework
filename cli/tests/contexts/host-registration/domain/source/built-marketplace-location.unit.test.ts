@@ -209,7 +209,7 @@ describe("parsing a built marketplace dir at any root", () => {
     });
   });
 
-  // `samePathSegment` folds case but never separators.
+  // `realpath` results are backslashed on win32; `samePathSegment` folds case, never separators.
   it("keeps the platform's own separator in the returned project root on win32", () => {
     expect(
       parseBuiltMarketplaceDirAtAnyRoot(

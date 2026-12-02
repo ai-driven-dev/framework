@@ -345,7 +345,7 @@ describe("a report on a bounded period", () => {
   }, 60_000);
 });
 
-/** With a request id copies stay under half a day apart; with none, an older CLI wrote them. */
+/** Measured: copies of a call with a request id stay under half a day apart; none: an older CLI. */
 const storedCall = fc.record({
   anchor: fc.nat(ANCHORS.length - 1),
   requestless: fc.boolean(),

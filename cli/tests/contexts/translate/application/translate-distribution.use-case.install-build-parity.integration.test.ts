@@ -13,7 +13,7 @@ import {
   FRAMEWORK_SOURCE,
 } from "../testing/framework-real-distribution.builder.js";
 
-/** A stale entry fails, so a difference cannot outlive its cause. */
+/** Install and build write the same bytes per canon file bar these; a stale entry fails. */
 interface Difference {
   readonly cell: string;
   readonly component: string;

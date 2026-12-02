@@ -15,7 +15,7 @@ export interface MarketplaceRegistrySubject {
   dispose(): Promise<void>;
 }
 
-/** An empty map would prove a purge safe. */
+/** `entries` is unreachable from an unreadable registry: an empty map would prove a purge safe. */
 export function describeHostMarketplaceRegistryContract(
   subjectName: string,
   makeSubject: (scenario: MarketplaceRegistryScenario) => Promise<MarketplaceRegistrySubject>

@@ -8,7 +8,7 @@ import { describeMessage } from "../../../src/presentation/errors/describe-messa
 import { OutputAdapter } from "../../../src/presentation/terminal/output.adapter.js";
 import { sandboxedEnv } from "./cli-sandbox.builder.js";
 
-/** Main thread only: a worker's `os.homedir()` ignores substituted HOME; no `chdir`. */
+/** Main thread only: workers' `os.homedir()` ignores HOME; no `chdir`: give a child its `cwd`. */
 export interface InProcessResult {
   readonly exitCode: number;
   readonly stdout: string;

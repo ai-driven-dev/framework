@@ -1,4 +1,4 @@
-/** A comparison of two operands neither named for a hash nor digest is not seen. */
+/** Only `driftOf` judges a digest; limit: operands named for neither hash nor digest are unseen. */
 import {
   isAwaitExpression,
   isBinaryExpression,

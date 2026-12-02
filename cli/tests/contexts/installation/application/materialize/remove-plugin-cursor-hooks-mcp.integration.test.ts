@@ -1,4 +1,4 @@
-/** `hooksDestination: "project"` merges into .cursor/hooks.json: untracked in Plugin.files. */
+/** Project hooks merge into .cursor/hooks.json, untracked in Plugin.files: deletion misses it. */
 
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";

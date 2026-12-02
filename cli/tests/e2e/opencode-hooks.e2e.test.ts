@@ -1,4 +1,4 @@
-/** OpenCode imports `.opencode/plugin/` files in-process: `process.exit` kills the host. */
+/** Private fixture copy; OpenCode imports `.opencode/plugin/` in-process: `process.exit` kills. */
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { cp, mkdir, readdir, readFile, writeFile } from "node:fs/promises";

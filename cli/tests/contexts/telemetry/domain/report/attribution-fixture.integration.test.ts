@@ -13,7 +13,7 @@ import {
 import { attribute } from "../../../../../src/contexts/telemetry/domain/report/attribution.js";
 import { REPOSITORY_ROOT } from "../../../../shared/testing/repository-root.builder.js";
 
-/** They agree on every shared case but the two below. */
+/** Hook and report agree on every shared case but the two below. */
 const FIXTURE = join(REPOSITORY_ROOT, "scripts", "__tests__", "fixtures", "telemetry-bindings");
 const text = (name: string): string => readFileSync(join(FIXTURE, name), "utf8");
 const lines = (name: string): string[] => text(name).split("\n").filter(Boolean);

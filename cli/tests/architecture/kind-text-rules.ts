@@ -107,7 +107,7 @@ export function sizeViolations(files: Readonly<Record<string, string>>): Violati
     );
 }
 
-/** Not `Scope`, which carries the same two words. */
+/** The two homes of the project-or-user union: `Scope` for registrations, a credential level. */
 const SCOPE_HOMES: readonly string[] = [
   "src/shared/domain/scope.ts",
   "src/contexts/auth/contract/credential.ts",

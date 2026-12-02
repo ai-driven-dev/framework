@@ -3,7 +3,7 @@ import { isRefOnHost } from "../../../src/contexts/host-registration/domain/reco
 import type { HostActions } from "../../../src/contexts/host-registration/ports/host-actions.js";
 import type { Scope } from "../../../src/shared/domain/scope.js";
 
-/** Records calls instead of shelling out; two shapes: a scope-mismatch refusal, a plain `Error`. */
+/** Records calls instead of shelling out; measured: scope-mismatch refusal, plain `Error`. */
 export class FakeHostActions implements HostActions {
   available: boolean;
   readonly addedMarketplaces: string[] = [];

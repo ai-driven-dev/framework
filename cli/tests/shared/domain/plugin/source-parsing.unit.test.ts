@@ -254,7 +254,7 @@ describe("reading a plugin source", () => {
   });
 });
 
-/** A source silently accepted here is a fetch failing much later, naming the wrong thing. */
+/** A wrong-typed field is refused, not coerced: accepted here, a fetch fails much later. */
 describe("a manifest field of the wrong type", () => {
   it("refuses a non-string optional field", () => {
     expect(() => parsePluginSource({ kind: "github", repo: "owner/repo", ref: 3 })).toThrow(

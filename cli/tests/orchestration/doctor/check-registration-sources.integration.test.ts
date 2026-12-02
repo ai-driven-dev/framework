@@ -23,7 +23,7 @@ const NAME = "probe-mkt";
 const CATALOG_RELATIVE = ".claude-plugin/marketplace.json";
 const REGISTRY_LOCATION = resolveHomeTemplate(SYNTHETIC_NATIVE_MARKETPLACE_REGISTRY, "/home");
 
-/** Recomputed the same way `checkMarketplaceSources` does, never a value invented here. */
+/** The path `SyncSettings`' guard compares, recomputed as `checkMarketplaceSources` does. */
 function expectedBuiltDir(): string {
   return resolve(builtMarketplaceDir(PROJECT_ROOT, NAME, SYNTHETIC_NATIVE_TOOL));
 }

@@ -1,4 +1,4 @@
-/** The suffix names the level and must not lie. */
+/** The suffix names the level and must not lie: inline assertions are unit tests; no exception. */
 import { describe, expect, it } from "vitest";
 import { read, tsFilesUnder } from "./source-graph.js";
 

@@ -13,7 +13,7 @@ function rankOf(project: string): number {
   return rank === -1 ? PROJECT_ORDER.length : rank;
 }
 
-/** Stryker stops a mutant at its first failing test: file size stands in for duration. */
+/** Order: unit, contract, integration, smallest first; a mutant stops at its first failing test. */
 export function mutationOrder<T extends Ordered>(
   specs: readonly T[],
   sizeOf: (path: string) => number = (path) => statSync(path).size

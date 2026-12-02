@@ -60,7 +60,7 @@ describe("a marketplace no plugin points at", () => {
     expect(built).toContain("unused");
   });
   it("is registered anyway, without a plugin attached to it", async () => {
-    // Declaring a marketplace and installing a plugin are two acts; the real binary knew neither.
+    // Two acts, and a person often declares alone; measured, the real binary knew neither.
     const { activator } = await sync({
       marketplaceNames: ["aidd-framework", "unused"],
     });

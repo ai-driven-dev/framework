@@ -1,4 +1,4 @@
-/** Under `cli/`, never the OS temp dir: Node resolves the external dependencies by walking up. */
+/** Own binary per run, under `cli/` not the OS temp dir: Node resolves dependencies walking up. */
 import { execFile } from "node:child_process";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";

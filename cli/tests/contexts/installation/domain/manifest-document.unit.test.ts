@@ -180,7 +180,7 @@ describe("Manifest read from a document", () => {
       );
     });
 
-    // `scope` is mandatory since v7: a default would guess.
+    // `scope` is mandatory since v7: a default would guess; naming the plugin finds the entry.
     it("rejects a plugin entry carrying no scope, naming the plugin", () => {
       const data = {
         version: 9,

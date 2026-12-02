@@ -1,4 +1,4 @@
-/** A binary name built at run time is not seen. */
+/** Host binary = any profile `binary:`, no list to edit; a name built at run time is not seen. */
 import { describe, expect, it } from "vitest";
 import { read, sourceFiles } from "./source-graph.js";
 

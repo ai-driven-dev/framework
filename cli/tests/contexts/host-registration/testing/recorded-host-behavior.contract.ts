@@ -14,7 +14,7 @@ function stepOf(recording: HostRecording | undefined, id: string): RecordedStep 
 
 const outputOf = (step: RecordedStep): string => `${step.stdout}${step.stderr}`;
 
-/** A host that changes breaks the same case in both runs. */
+/** Measured on real binaries; run over recordings and a live host, so a host change breaks both. */
 export function describeHostBehaviorContract(
   subjectName: string,
   recordingOf: RecordingSource,
@@ -98,7 +98,7 @@ export function describeHostBehaviorContract(
   });
 }
 
-/** The drift a host version bump must not hide. */
+/** Two recordings must agree on every step's exit status: a version bump must not hide drift. */
 export function statusesOf(recording: HostRecording): [string, number | null][] {
   return recording.steps.map((step) => [step.id, step.status]);
 }

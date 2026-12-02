@@ -1,4 +1,4 @@
-/** Hooks and CI sit outside this package, so a renamed script fails only there. */
+/** A renamed script or a `node_modules` import fails in CI and hooks while local checks pass. */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";

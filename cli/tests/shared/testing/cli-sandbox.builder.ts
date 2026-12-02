@@ -101,7 +101,7 @@ function hasExecutable(dir: string, name: string): boolean {
   return existsSync(join(dir, exeName));
 }
 
-/** Skips a directory with both: `git` and a linked `aidd` can share one, readmitting the binary. */
+/** Skips, never stops at, a directory with `git` and a linked `aidd`: it readmits the binary. */
 function findGitDirWithoutAidd(): string | undefined {
   for (const dir of (process.env.PATH ?? "").split(delimiter)) {
     if (dir === "") continue;

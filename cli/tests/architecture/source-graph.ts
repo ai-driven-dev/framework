@@ -116,7 +116,7 @@ export function importersByFile(): Map<string, Set<string>> {
   return importers;
 }
 
-/** The glob subset this suite declares; a directory wildcard matches zero or more directories. */
+/** A directory wildcard matches zero or more directories, or a scope covers only subdirectories. */
 export function matchesGlob(glob: string, path: string): boolean {
   return scopeGlob(glob, path);
 }

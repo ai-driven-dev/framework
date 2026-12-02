@@ -4,7 +4,7 @@ import { PROJECT, registryHome } from "../../testing/registry-home.builder.js";
 
 const { write, readerFor } = registryHome();
 
-/** Fixtures carry the shape the real host file has, never its contents. */
+/** Driven live against Copilot CLI 1.0.82; fixtures carry that shape, never its contents. */
 describe("Copilot's own settings.json", () => {
   const PATH = ".copilot/settings.json";
 

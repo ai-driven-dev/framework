@@ -227,7 +227,7 @@ function ingestResultOf(facts: Run): IngestUsageResult {
   };
 }
 
-/** A worker thread (Stryker) keeps its zone, so zones go to the forked suite. */
+/** TZ moves the zone only on the main thread; Stryker workers keep theirs: forked suite. */
 async function inZone<T>(zone: Zone, work: () => Promise<T>): Promise<T> {
   if (!isMainThread) return work();
   const before = process.env.TZ;

@@ -1,4 +1,4 @@
-/** One caller means the module belongs to that caller. */
+/** Shared needs callers in two areas (contexts, under shared/); one caller owns the module. */
 import { describe, expect, it } from "vitest";
 import { present } from "../shared/testing/present.builder.js";
 import { contextOf, importersByFile, isContext, read, sourceFiles } from "./source-graph.js";

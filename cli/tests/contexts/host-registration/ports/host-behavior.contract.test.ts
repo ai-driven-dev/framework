@@ -16,7 +16,7 @@ const COMPARE_TIMEOUT_MS = 300000;
 
 describeHostBehaviorContract("the recorded outputs", newestRecording);
 
-/** Opt in with `AIDD_HOST_CONTRACT=1`; never part of pre-commit. */
+/** Opt in with `AIDD_HOST_CONTRACT=1`; real binaries, throwaway HOME; skipped if not installed. */
 const optedIn = process.env.AIDD_HOST_CONTRACT === "1";
 const installed = new Set<RecordedHost>(
   optedIn ? HOSTS.filter((host) => hostVersion(host) !== undefined) : []

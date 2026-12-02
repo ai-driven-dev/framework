@@ -1,4 +1,4 @@
-/** A hook refused a write to a locked spec in a real session of each host. */
+/** A hook refused a write to a locked spec in each host: file kept, model told the reason. */
 import { afterEach, describe, expect, it } from "vitest";
 import {
   at,

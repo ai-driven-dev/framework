@@ -33,7 +33,7 @@ function registrationGaps(ids: readonly string[], registered: readonly string[])
   ];
 }
 
-/** `USAGE_TOOLS` is the stored-data vocabulary of a user's ledger. */
+/** `USAGE_TOOLS` is the ledger's vocabulary; it names `codex` once and is held to that count. */
 const STORED_VOCABULARY = { path: "src/contexts/telemetry/contract/usage-record.ts", named: 1 };
 
 /** A folder named for one tool, a behaviour or a telemetry source, names that tool alone. */

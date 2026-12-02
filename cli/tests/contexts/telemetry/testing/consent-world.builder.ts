@@ -18,6 +18,8 @@ import { prompterAnswering } from "../../../shared/testing/partial-ports.builder
 import { REPOSITORY_ROOT } from "../../../shared/testing/repository-root.builder.js";
 import { createTelemetrySandbox, type TelemetrySandbox } from "./telemetry-sandbox.builder.js";
 
+/** A call is stored only if its clone had an open consent interval then; none before `on`. */
+
 /** Time is seconds from `base`, the real now: a clone's birth time is the file system's. */
 
 export const SHARED = "git@github.com:acme/shared.git";
