@@ -21,7 +21,7 @@ export interface EnableTelemetryRequest {
 export type EnableTelemetryResult =
   | {
       readonly status: "refused";
-      /** `unidentified-clone`: the file system gives the git dir no identity. `damaged-consent-log`: nothing is added to an untrustworthy log; `forget --yes` is the way out. */
+      /** `damaged-consent-log`: nothing is added to a damaged log; `forget --yes` is the exit. */
       readonly reason:
         | "outside-repository"
         | "unreadable-git-config"

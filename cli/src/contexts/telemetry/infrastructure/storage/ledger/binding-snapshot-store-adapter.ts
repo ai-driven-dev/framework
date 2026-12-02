@@ -6,7 +6,7 @@ import { linesIn } from "../../../domain/read-back.js";
 import type { BindingSnapshotStore } from "../../../ports/bindings/binding-snapshot-store.js";
 import { readTextIfPresent } from "../../reading/text-file.js";
 
-/** Appended to, never rewritten: a snapshot is a fact about a moment and no later one may change it. */
+/** Appended to, never rewritten: a snapshot is a fact about a moment. */
 export class BindingSnapshotStoreAdapter implements BindingSnapshotStore {
   private readonly path: string;
 

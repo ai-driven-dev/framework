@@ -33,7 +33,7 @@ export interface UsageLedger {
   exclusively<T>(work: () => Promise<T>): Promise<T>;
   /** What a load costs is the partitions on disk, never how many days the test holds. */
   load(holds?: (day: string) => boolean): Promise<LoadedLedger>;
-  /** No other partition is read: the caller vouches the rest is as it was. A line that is not a record is never removed. */
+  /** No other partition is read: the caller vouches for the rest. A non-record line is kept. */
   save(records: readonly StoredUsage[], partitions?: ReadonlySet<string>): Promise<void>;
   positions(): Promise<ReadonlyMap<string, TranscriptPosition>>;
   savePositions(positions: ReadonlyMap<string, TranscriptPosition>): Promise<void>;

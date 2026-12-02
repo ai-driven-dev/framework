@@ -21,7 +21,7 @@ function readingOf(run: GitRun): ConsentReading {
   return run.status === NOT_SET ? { kind: "value", value: null } : { kind: "unreadable" };
 }
 
-/** `--local` is the one file a repository and all its linked worktrees share, and no commit carries it. */
+/** `--local` is the one file all linked worktrees share, and no commit carries it. */
 export class GitConsentAdapter implements ConsentSource, ConsentWriter {
   /** `env` carries none of git's own variables, which would point it at another repository. */
   constructor(
@@ -35,7 +35,7 @@ export class GitConsentAdapter implements ConsentSource, ConsentWriter {
 
   async readClone(clone: CloneIdentity): Promise<CloneConsentReading> {
     const now = await this.identify(clone.path);
-    // A directory the platform cannot identify or look at is neither known to be this clone nor known not to be: it grants nothing and is not called gone.
+    // An unidentifiable or unreadable directory grants nothing and is not called gone.
     if (now === "unidentified") return { kind: "unreadable" };
     if (now === null) return { kind: "absent" };
     if (!sameClone(clone, now)) return { kind: "replaced" };

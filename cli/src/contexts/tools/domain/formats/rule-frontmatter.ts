@@ -4,7 +4,7 @@ function describedRule(fm: Record<string, unknown>): Record<string, unknown> {
   return fm.description === undefined ? {} : { description: fm.description };
 }
 
-/** A rule the tool applies by itself, so only an on-request rule keeps anything, its description. */
+/** A rule applied by the tool itself keeps nothing; an on-request rule keeps its description. */
 export function descriptionOnlyRule(fm: Record<string, unknown>): Record<string, unknown> {
   return fm.alwaysApply === false && fm.description !== undefined
     ? { description: fm.description }
@@ -53,7 +53,7 @@ export function inclusionModesRule(fm: Record<string, unknown>): Record<string, 
     : { inclusion: "fileMatch", fileMatchPattern: paths };
 }
 
-/** Limit: only the always-on trigger was observed reaching the model; a glob holding a comma splits once joined; `alwaysApply` is not read. */
+/** Limit: only the always-on trigger was seen reaching the model; a glob with a comma splits. */
 export function activationTriggersRule(fm: Record<string, unknown>): Record<string, unknown> {
   const paths = rulePatterns(fm);
   const described = describedRule(fm);

@@ -29,7 +29,7 @@ export interface IngestUsageResult {
   readonly consentLogDamaged: boolean;
   /** `null` when there is none, or nothing was read. */
   readonly oldestTranscriptAt: string | null;
-  /** The others were read and stored all the same; these transcripts keep their position and are read again. */
+  /** The others were stored all the same; these transcripts keep their position and are re-read. */
   readonly unreadable: readonly string[];
 }
 
@@ -148,7 +148,7 @@ export class IngestUsage {
     if (kept.movedPaths.length > 0) await this.deps.ledger.savePositions(positions);
   }
 
-  /** Each tool hands back its own files' positions only, laid over the ones held, so no tool undoes another's. */
+  /** Each tool returns only its own files' positions, laid over the held ones. */
   private async readAll(
     before: ReadonlyMap<string, TranscriptPosition>,
     coveredFrom: number

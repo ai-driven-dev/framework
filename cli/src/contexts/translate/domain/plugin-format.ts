@@ -8,7 +8,7 @@ export interface DistributionProbe {
   readonly relativePath: string;
 }
 
-/** Order is behaviour: the reader takes the first probe that resolves, and copilot's bare root `plugin.json` satisfies any directory. */
+/** Order is behaviour: the first probe that resolves wins, and copilot's bare root matches any. */
 export function distributionProbesOf(
   tools: TranslateToolCatalog,
   kind: "manifest" | "marketplace"

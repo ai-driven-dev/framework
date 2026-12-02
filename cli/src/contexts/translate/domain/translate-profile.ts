@@ -65,11 +65,11 @@ export interface TranslatedAiTool {
   flatInstallPath(section: FlatInstallSection, pluginName: string, fileName: string): string;
   readonly linkSyntax: LinkSyntax;
   plugins(): TranslatedPlugins | null;
-  /** Where the tool keeps a plugin's hooks in the project, or null when its plugins carry their own. */
+  /** Where the tool keeps a plugin's hooks in the project, or null when plugins carry their own. */
   projectHooksDelivery(): TranslatedProjectHooks | null;
   markdownSection(kind: "commands" | "agents" | "rules"): TranslatedMarkdownSection | null;
   declaresSkills(): boolean;
-  /** The config a flat install folds the plugin's servers into, or null when plugins carry their own. */
+  /** The config a flat install folds the plugin's servers into, or null when plugins carry own. */
   flatPluginMcp(): { transform(mcpJson: string): string } | null;
 }
 

@@ -6,7 +6,7 @@ const CONTENT_SIZE_BYTES = [0, 2, 4, 8] as const;
 /** magic 4, descriptor 1, window 1, dictionary id 4, size 8. */
 export const FRAME_HEADER_BYTES = 18;
 
-/** `null` when it declares none or the header is incomplete. zlib is not trusted to say a frame was cut: Node 22's ends one quietly, short. */
+/** `null` when none is declared or the header is cut; Node 22's zlib ends a cut frame quietly. */
 export function declaredContentSize(header: Buffer): number | null {
   if (header.length < 6 || header.readUInt32LE(0) !== MAGIC) return null;
   const descriptor = header.readUInt8(4);

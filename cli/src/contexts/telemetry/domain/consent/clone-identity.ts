@@ -1,7 +1,7 @@
 import { asPlainObject } from "../../../../shared/domain/reading/plain-object.js";
 import { isCount, isFilledText } from "../read-back.js";
 
-/** Limits: `birthtimeMs` is `0` where the platform keeps none, and where `statx` is refused libuv sets it to the change time, so the identity moves with each entry added and the clone stops being measured; where `birthtimeMs` is `0` a clone taking the inode and path of a deleted one is taken for it; `ino` `0` is no identity and nothing is stored. */
+/** Limit: `birthtimeMs` is `0` or the change time on some platforms; `ino` `0` is no identity. */
 export interface CloneIdentity {
   /** The real path of the git common dir. */
   readonly path: string;

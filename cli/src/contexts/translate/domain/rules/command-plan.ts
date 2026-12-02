@@ -7,7 +7,7 @@ import type { TranslatedAiTool } from "../translate-profile.js";
 import type { ComponentPlan } from "./component-pipeline.js";
 import { chainLinks, relativeLinks } from "./links.js";
 
-/** A command named `<prefix><plugin>:<name>`, the name its source carries stripped of its own prefix. */
+/** A command named `<prefix><plugin>:<name>`, its source name stripped of its own prefix. */
 export function prefixCommandName(
   content: string,
   at: { source: string; prefix: string; pluginName: string }
@@ -27,7 +27,7 @@ function stripCommandPrefix(name: string): string {
   return name.slice(name.lastIndexOf(":") + 1);
 }
 
-/** Limit: a command's file name is its place, so two commands of one plugin differing only by folder write one file. */
+/** Limit: a command's file name is its place, so same-named commands in two folders collide. */
 export function flatCommandPlan(
   { relativePath: source, content }: PluginComponentFile,
   at: {

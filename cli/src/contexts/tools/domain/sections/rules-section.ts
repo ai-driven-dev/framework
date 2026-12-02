@@ -25,10 +25,10 @@ export class RulesSection {
     this.#params = params;
   }
 
-  /** Long on purpose: it reaches no output and no disk, and a short one could collide with a real rule name. */
+  /** Long on purpose: it reaches no output or disk, and a short one could collide with a rule. */
   static readonly #PROBE_STEM = "aidd-installed-location-probe";
 
-  /** Asked of the installer because only `buildInstallPath` knows the installed shape; `null` when nothing is installed for the name or its stem was rewritten past recognition. */
+  /** Asked of the installer, which alone knows the installed shape; `null` if not installed. */
   installedLocation(): { readonly directory: string; readonly extension: string } | null {
     const suffix = this.#params.inputSuffix ?? this.#params.toolSuffix;
     const installed = this.buildInstallPath(`${RulesSection.#PROBE_STEM}${suffix}`);
@@ -42,7 +42,7 @@ export class RulesSection {
     };
   }
 
-  /** The file listing a plugin's rules, for a tool that reads no rules folder; null for any other. */
+  /** The file listing a plugin's rules, for a tool that reads no rules folder; else null. */
   agentsIndex(): RulesIndexAnswers | null {
     const layout = this.#params.listedInAgentsFile;
     if (layout === undefined) return null;

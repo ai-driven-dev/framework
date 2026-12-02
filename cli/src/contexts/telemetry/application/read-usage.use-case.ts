@@ -28,7 +28,7 @@ export interface ReadUsageResult {
   readonly oldestTranscriptAt: string | null;
   /** The files not read because they were last written before `writtenFrom`. */
   readonly skipped: ReadonlySet<string>;
-  /** Such a transcript keeps its position and is read again; none of it is stored or counted as zero. */
+  /** Such a transcript keeps its position and is read again; none of it is stored. */
   readonly unreadable: readonly string[];
 }
 
@@ -74,7 +74,7 @@ function take(gathered: Gathered, path: string, file: FileReading): void {
   if (modifiedAt !== null) gathered.oldest = Math.min(gathered.oldest ?? modifiedAt, modifiedAt);
   if (read.skipped) gathered.skipped.add(path);
   if (read.unreadable !== undefined) gathered.unreadable.push(read.unreadable);
-  // Changed under the read: it may be spliced from two versions, so none of it counts and the file keeps its position.
+  // Changed under the read: possibly spliced from two versions, so none of it counts.
   if (read.position === null) return;
   gathered.positions.set(path, read.position);
   gathered.candidates.push(...records.map((record) => ({ record, path })));

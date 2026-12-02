@@ -52,7 +52,7 @@ export function rewriteLinks(content: string, form: LinkForm): string {
   return rewriteRelativeLinks(content, form);
 }
 
-/** `@{{TOOLS}}/...` is left alone (a caller must halt on it); one-way, the shorthand cannot be recovered from the links. */
+/** `@{{TOOLS}}/...` is left alone (a caller must halt on it); one-way, the shorthand is lost. */
 function rewriteRelativeLinks(content: string, options: RewriteRelativeLinksOptions): string {
   const afterParent = content.replace(RELATIVE_PARENT_RE, "[$1](../$1)");
   const afterCurrent = afterParent.replace(RELATIVE_CURRENT_RE, "[$1](./$1)");
@@ -79,7 +79,7 @@ function rewriteClaudeRootRef(
   return `[${label}](${linkPath.startsWith(".") ? linkPath : `./${linkPath}`})`;
 }
 
-// Plugin-relative paths are posix, so the link is slash arithmetic: shared domain imports no Node builtin; `..` is not resolved.
+// Plugin-relative paths are posix, so links are slash arithmetic; `..` is not resolved.
 function slashSegments(path: string): string[] {
   return path.split("/").filter((segment) => segment !== "" && segment !== ".");
 }

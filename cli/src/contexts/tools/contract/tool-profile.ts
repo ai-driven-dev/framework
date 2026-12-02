@@ -16,10 +16,10 @@ export interface PluginDelivery {
   copiesFilesGlobally(): boolean;
   /** Where a machine-scope install puts a plugin's files under `homedir`, or null for none. */
   userPluginsBaseDir(homedir: string): string | null;
-  /** What a machine-scope install copies into the user's configuration directory, or null for none. */
+  /** What a machine-scope install copies into the user's configuration directory, or null. */
   globalFiles(): GlobalFiles | null;
   hooksAcceptance(): HooksAcceptance;
-  /** Whether its hooks are merged into the project's own hooks file rather than the plugin's directory. */
+  /** Whether its hooks merge into the project's own hooks file, not the plugin's directory. */
   deliversHooksToProject(): boolean;
 }
 
@@ -30,7 +30,7 @@ export type FrameworkBuildMode = (typeof FRAMEWORK_BUILD_MODES)[number];
 /** Whether a delivered hook runs on this tool, and why not when it does not. */
 export type HooksAcceptance = { accepts: true } | { accepts: false; reason: string };
 
-/** Flat skills go under `skills/<plugin>/`, or `skills/<plugin>-<skill>/` for a shallow-scan tool. */
+/** Flat skills go under `skills/<plugin>/`, or `skills/<plugin>-<skill>/` for a shallow scan. */
 export type FlatSkillLayout = FlatArtifactLayout["skills"];
 
 /** The sections a flat plugin's files are installed under. */
@@ -113,13 +113,13 @@ export interface McpConfigAnswers {
   consumes(configName: string): boolean;
   /** Every config artifact this file takes in, with where the canonical source keeps it. */
   consumedRefs(): readonly ConfigRef[];
-  /** The file holding `content`, merged the tool's way, at its own path unless `place` names one. */
+  /** The file holding `content`, merged the tool's way, at its own path unless `place` says. */
   fileOf(content: string, place?: ConfigFilePlace): InstallationFile;
   /** A plugin's mcp json rewritten to this tool's own shape. */
   transform(mcpJson: string): string;
   /** Undefined when the platform needs no rewrite. */
   launchTransformFor(platform: string): ((content: string) => string) | undefined;
-  /** What the plugin contributed before is replaced; a user-owned server is kept and reported as a collision. */
+  /** What the plugin contributed before is replaced; a user-owned server is a collision. */
   mergePluginServers(
     existing: string | null,
     incomingTransformed: string,
@@ -158,7 +158,7 @@ export interface SettingsFileAnswers {
   /** Whether this file is the one at `destination`. */
   writes(destination: string): boolean;
   outputPath(): string;
-  /** The file holding `content`, merged the tool's way, at its own path unless `place` names one. */
+  /** The file holding `content`, merged the tool's way, at its own path unless `place` says. */
   fileOf(content: string, place?: ConfigFilePlace): InstallationFile;
   /** The file's fixed content, loaded through `loadAsset` when it lives in an asset. */
   resolveStaticContent(loadAsset?: (fileName: string) => ConfigAsset): string | null;
@@ -168,11 +168,11 @@ export interface SettingsFileAnswers {
 export interface HooksFileAnswers {
   /** Whether the tool takes the framework config artifact named `configName` into this file. */
   consumes(configName: string): boolean;
-  /** The file holding `content`, merged the tool's way, at its own path unless `place` names one. */
+  /** The file holding `content`, merged the tool's way, at its own path unless `place` says. */
   fileOf(content: string, place?: ConfigFilePlace): InstallationFile;
 }
 
-/** `delivery` says who writes it: the tool's install (`install`), the runtime-module step (`runtime`), or the settings section that owns the path (`section`). */
+/** `delivery` says who writes it: the tool's `install`, the `runtime` step, or its `section`. */
 export interface ShippedConfig {
   readonly name: string;
   readonly content: ConfigAsset;
@@ -201,7 +201,7 @@ export interface RoleModels extends ModelChoice {
 export interface AgentModelAnswers {
   /** The providers it runs, in the framework's order. */
   providers(): readonly string[];
-  /** The provider, once the tool is known to run it; refused, naming the ones it runs, otherwise. */
+  /** The provider, once the tool is known to run it; else refused, naming the ones it runs. */
   supportedProvider(provider: string): string;
   /** The main session's model at the provider; its effort only where its settings take one. */
   mainModel(provider: string): { readonly model: string; readonly effort?: string };
@@ -228,7 +228,7 @@ export interface AiToolProfile {
   buildContract(mode: FrameworkBuildMode, provider?: string): ToolBuildContract | null;
   /** Where a flat plugin's file of `section` lands, relative to the project root. */
   flatInstallPath(section: FlatInstallSection, pluginName: string, fileName: string): string;
-  /** Limit: a flat skill or agent is matched by the `<plugin>-` prefix, so a plugin named as a prefix of a sibling would claim its files; no framework plugin does. */
+  /** Limit: a plugin named as a prefix of a sibling would claim its files; none is. */
   ownsFlatPath(relativePath: string, pluginName: string): boolean;
   flatRulesPlacement(pluginName: string): { readonly prefix: string; readonly glob: string } | null;
   /** How this tool writes the references of its documents. */

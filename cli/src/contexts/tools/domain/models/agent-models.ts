@@ -15,7 +15,7 @@ export interface AgentModels {
   readonly providers: Readonly<Record<string, Readonly<Record<ModelTier, ModelProfile>>>>;
 }
 
-/** When a provider ships or retires a model, update this table, the one in the agent guide, and the tests naming the ids. */
+/** When a provider changes a model, update this table, the agent guide, and the tests. */
 export const AGENT_MODELS: AgentModels = {
   tiers: {
     smart: "Judgment a fresh context must get right on its own: reviewing finished work.",

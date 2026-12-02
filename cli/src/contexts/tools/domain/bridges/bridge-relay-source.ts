@@ -7,7 +7,7 @@ export const MATCHES_TOOL_SOURCE = `function matchesTool(tools, tool) {
 const TOOL_INPUT_SOURCE =
   'const toolInput = typeof args.filePath === "string" ? { ...args, file_path: args.filePath } : args;';
 
-/** A PreToolUse script exiting 2 refuses the call and its stderr is the reason; any other failure is reported and refuses nothing. */
+/** A PreToolUse script exiting 2 refuses the call, stderr its reason; other failures do not. */
 export const TOOL_USE_SOURCE = `${MATCHES_TOOL_SOURCE}
 
 /** Pure: a tool call -> every hook of one event whose matcher allows its tool. */
@@ -113,7 +113,7 @@ async function addPromptContext(input, output, directory) {
 }`;
 }
 
-/** Limit: a SessionStart exit 2 lands in the system prompt; a session's entry is never cleared. The map is module-level because the host re-creates the plugin. */
+/** Limit: a SessionStart exit 2 lands in the system prompt; the map is module-level. */
 export const SESSION_START_SOURCE = `const sessions = new Map();
 const childSessions = new Set();
 
@@ -189,7 +189,7 @@ function runStop(sessionId, directory, { client, method, show }) {
   return sends;
 }`;
 
-/** Limit: a hook throws only on input no capture shows (a message with no part); every idle is a turn end. */
+/** Limit: a hook throws only on input no capture shows; every idle is a turn end. */
 export const BRIDGE_HOOKS_SOURCE = `function bridgeHooks({ directory, client, followUp, show, track }) {
   const folderOf = (sessionId) => sessionDirectory(sessionId, directory);
   return {

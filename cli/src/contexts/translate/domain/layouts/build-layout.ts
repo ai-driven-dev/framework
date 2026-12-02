@@ -23,7 +23,7 @@ import { buildFlatPlans } from "./build-flat.js";
 import { flatRules } from "./build-flat-rules.js";
 import { agentFiles, convertedHooksFile, hooksPath, isEntry } from "./build-shared.js";
 
-/** A flat layout leaves its MCP servers and hooks file to the sink, which merges them across plugins. */
+/** A flat layout leaves its MCP servers and hooks file to the sink, which merges them. */
 export function buildPlans(
   canon: PluginDistribution,
   contract: ToolBuildContract,

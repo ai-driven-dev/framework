@@ -24,7 +24,7 @@ interface SnapshotBindingsDeps {
 export class SnapshotBindings {
   constructor(private readonly deps: SnapshotBindingsDeps) {}
 
-  /** One step under the bindings lock: a declaration and an ingest both take snapshots, and a config read before the lock could be older than one taken while waiting. */
+  /** One step under the bindings lock, so a config read is never older than one taken waiting. */
   async execute({ repositoryId, root }: SnapshotBindingsRequest): Promise<number> {
     if ((await this.deps.source.bindings(root)).length === 0) return 0;
     return this.deps.lock.exclusively(async () =>

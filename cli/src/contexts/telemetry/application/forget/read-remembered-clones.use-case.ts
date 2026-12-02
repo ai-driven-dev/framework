@@ -11,7 +11,7 @@ export interface Remembered {
   readonly unlocated: number;
 }
 
-/** Includes a clone that ran `off` (it still holds its key) and one that consented without any session; a snapshot carries no path. */
+/** Includes a clone that ran `off` and one that consented without any session. */
 export class ReadRememberedClones {
   constructor(
     private readonly resolutions: ResolutionStore,

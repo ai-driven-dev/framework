@@ -23,7 +23,7 @@ interface GrantConsentDeps {
   readonly newInterval: NewInterval;
 }
 
-/** The key is written first: a crash between the two leaves a key with no interval, which measures nothing, not an interval its key does not name, which a hook would close. */
+/** Key first: a crash leaves a key with no interval (measures nothing), never the reverse. */
 export class GrantConsent {
   constructor(private readonly deps: GrantConsentDeps) {}
 
@@ -33,7 +33,7 @@ export class GrantConsent {
 
   private async grant(root: string, identity: CloneIdentity): Promise<boolean | "damaged"> {
     const log = new ConsentLog(await this.deps.history.read());
-    // A log that cannot be trusted is not added to: an interval opened over it could span a window the lost lines closed.
+    // Not added to a log that cannot be trusted: the interval could span lines the loss closed.
     if (log.damaged) return "damaged";
     const open = log.openFor(identity);
     if (await this.keyNamesOneOf(root, open)) return false;

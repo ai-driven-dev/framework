@@ -42,7 +42,7 @@ interface ResolutionMachine {
 export interface ResolutionRun {
   /** What this run learned about the directories it saw. */
   readonly learned: RememberedResolutions;
-  /** Everything when the log cannot be trusted, so each call is still counted under its reason; nothing when no clone ever opted in. */
+  /** Everything when the log cannot be trusted; nothing when no clone ever opted in. */
   readonly coveredFrom: number;
   /** This run's moment, for what has no time of its own. */
   readonly now: string;

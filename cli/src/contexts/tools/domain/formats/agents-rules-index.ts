@@ -1,6 +1,6 @@
 import type { ConfigArtifactFile } from "../../../../shared/domain/materialization/build-contract.js";
 
-/** Plugin `05-rule-generate` writes a like block to the same file; each owns its own markers and neither touches the other's. */
+/** `05-rule-generate` writes a like block to the same file; each owns its own markers. */
 export const AGENTS_FILE = "AGENTS.md";
 
 const START = "<!-- aidd_plugin_rules:start -->";
@@ -26,7 +26,7 @@ function markerLine(text: string, marker: string, from = 0): number {
   return -1;
 }
 
-/** Limit: the block is written with line feeds. A start with no end, or an end with no start, is not a block. */
+/** Limit: written with line feeds. A start with no end, or the reverse, is not a block. */
 function blockIn(text: string): Block | null | "unpaired" {
   const start = markerLine(text, START);
   const end = markerLine(text, END);
@@ -67,7 +67,7 @@ export function removeAgentsRulesGlob(existing: string, glob: string): string {
   return (before.endsWith("\n\n") ? before.slice(0, -1) : before) + after;
 }
 
-/** The AGENTS.md a build writes to list the rules its plugins placed: none when no plugin placed any. */
+/** The AGENTS.md a build writes to list the rules its plugins placed; none when none placed any. */
 export function agentsIndexFiles(
   existing: ReadonlyMap<string, string>,
   rulesGlobs: readonly string[]

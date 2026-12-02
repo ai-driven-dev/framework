@@ -15,7 +15,7 @@ export function ruleScope(content: string): readonly unknown[] {
   return rulePatterns(parseFrontmatter(content).frontmatter);
 }
 
-/** Limit: the install route also rewrites a path a rule mentions to the tool's link syntax and the build does not; no shipped rule carries one. */
+/** Limit: install also rewrites a path a rule mentions to link syntax; build does not. */
 export function ruleFilePlan(
   plan: ComponentPlan,
   content: string,

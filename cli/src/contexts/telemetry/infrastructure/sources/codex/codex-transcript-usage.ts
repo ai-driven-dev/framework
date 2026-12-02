@@ -18,7 +18,7 @@ export interface CodexUsageLine {
 const CALL = "token_usage_record";
 const NONE: CodexUsageLine = { records: [], unrecognised: [] };
 
-/** Only a `token_usage_record` is a call: the turn and thread totals beside it, and `token_count` events, are running totals that would count a call many times. */
+/** Only a `token_usage_record` is a call: the other totals are running and would count it often. */
 export function decodeCodexLine(line: string, before: unknown, tool: UsageTool): CodexUsageLine {
   const context = before instanceof CodexContext ? before : new CodexContext();
   let parsed: unknown;

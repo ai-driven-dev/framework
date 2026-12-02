@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 import { JsonSchemaValidationError } from "../contract/translate.error.js";
 import type { JsonSchemaValidator } from "../ports/json-schema-validator.js";
 
-// ajv and ajv-formats are CommonJS: NodeNext needs createRequire, and the constructor is at .default.
+// ajv and ajv-formats are CommonJS: NodeNext needs createRequire; the constructor is `.default`.
 const require = createRequire(import.meta.url);
 const ajvModule = require("ajv") as { default: new (opts?: unknown) => AjvInstance };
 const AjvClass = ajvModule.default;

@@ -21,7 +21,7 @@ export interface BridgeHookTable {
   readonly unrelayed: readonly string[];
 }
 
-/** Keeps `${CLAUDE_PLUGIN_ROOT}`: a generated bridge resolves its scripts from its own `import.meta.url`. */
+/** Keeps `${CLAUDE_PLUGIN_ROOT}`: a bridge resolves its scripts from its own `import.meta.url`. */
 export function parseHooksJsonForBridge(rawHooksJson: string): BridgeHookTable {
   const parsed = JSON.parse(rawHooksJson) as PluginHooksShape;
   const hooks = parsed.hooks ?? {};

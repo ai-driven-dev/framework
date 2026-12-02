@@ -60,7 +60,7 @@ export class GitRepositoryLocatorAdapter implements RepositoryLocator {
     };
   }
 
-  /** A directory holding a `.git` git cannot read is a repository it cannot read, not no repository. */
+  /** A `.git` git cannot read is a repository it cannot read, not no repository. */
   private refusedByGit(real: string): LocatedDirectory {
     const gitDir = runGit(this.env, real, ["rev-parse", "--git-common-dir"]);
     if (gitDir.status === 0) return { status: "outside-repository" };

@@ -89,7 +89,7 @@ export interface NoDelivery {
 
 export type HooksDelivery = PluginFileDelivery | ProjectMergeDelivery | BridgeDelivery | NoDelivery;
 
-/** No release writes it any more: an install and a removal take back out only what that release recorded. */
+/** No release writes it any more: removal takes back only what that release recorded. */
 export interface ReleasedProjectHooks {
   readonly relativePath: string;
   readonly format: ProjectHooksFormat;

@@ -31,7 +31,7 @@ import { readPluginCanon } from "./plugin-source-tree-reader.js";
 export class DiskSink implements PluginTreeSink {
   constructor(private readonly deps: DiskSinkDeps) {}
 
-  /** Marketplace never wipes outDir, so anything already there survives; a non-empty outDir is refused without --force. */
+  /** Marketplace never wipes outDir; a non-empty outDir is refused without --force. */
   async prepare(t: DiskTarget): Promise<void> {
     if (t.mode === "flat") {
       const exists = await this.deps.fs.fileExists(t.outDir);

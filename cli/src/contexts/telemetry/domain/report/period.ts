@@ -35,7 +35,7 @@ function shift(day: string, days: number): string | null {
   return DAY.test(text) ? text : null;
 }
 
-/** One day on each side: copies of one call were observed less than a day apart (widest spread 0.3 h over 262,631 real keys), so a call with a copy in the period has all of them in the window; outside it only an unbounded read folds every copy. */
+/** One day each side: copies of one call lie under a day apart, so none is missed in the window. */
 export function windowOf(period: Period): ((day: string) => boolean) | undefined {
   if (period.from === null && period.to === null) return undefined;
   const first = period.from === null ? null : shift(period.from, -1);

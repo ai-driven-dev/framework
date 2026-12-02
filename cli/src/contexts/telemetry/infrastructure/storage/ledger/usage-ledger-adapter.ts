@@ -35,7 +35,7 @@ interface Held {
   readonly kept: ReadonlyMap<string, ReadonlySet<string>>;
 }
 
-/** Never appended to: a better snapshot of a call can fall in another day, so a changed day is rewritten whole, by temporary file and rename, and an unchanged one is not touched, so no reader meets a torn line. A call whose snapshots fell outside an ingest's window may sit in two days; every reader folds at read, so it is still counted once. */
+/** Never appended: a changed day is rewritten whole by rename, an unchanged one is untouched. */
 export class UsageLedgerAdapter implements UsageLedger {
   readonly leftOut: LeftOutStore;
   private readonly lock: DirectoryLock;
@@ -80,7 +80,7 @@ export class UsageLedgerAdapter implements UsageLedger {
       const emptiedPath = await this.writeDay(day, content, held.get(day));
       if (emptiedPath !== null) emptied.push(emptiedPath);
     }
-    // After the writes: a record whose better snapshot moved to another day can leave its old day empty.
+    // After the writes: a record whose better snapshot moved can leave its old day empty.
     for (const path of emptied) await rm(path);
   }
 

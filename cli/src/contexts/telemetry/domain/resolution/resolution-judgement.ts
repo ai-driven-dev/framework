@@ -66,7 +66,7 @@ export function directoryFrom(
   if (located.status === "outside-repository") {
     return { directory: { skipped: "outside-repo" }, remembered };
   }
-  // A directory git or the file system would not answer for may be a clone: not known to be outside any.
+  // A directory git or the file system would not answer for may be a clone.
   if (located.status === "unreadable") {
     return { directory: { skipped: "unreadable-consent" }, remembered };
   }
@@ -91,7 +91,7 @@ export function directoryFrom(
   };
 }
 
-/** `closed`: the clone's own key names a closed interval, so the person is told to run `on` again, not that it never did. */
+/** `closed`: the clone's key names a closed interval, so run `on` again rather than "never did". */
 export interface Call {
   readonly cwd: string;
   readonly at: string;

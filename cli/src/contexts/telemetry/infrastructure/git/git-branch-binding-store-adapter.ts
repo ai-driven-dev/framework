@@ -17,7 +17,7 @@ export class GitBranchBindingStoreAdapter implements BranchBindingStore {
     };
   }
 
-  /** `aiddDeclaredAt` goes last, so a crash in between leaves the branch undeclared rather than half declared; `aiddDeclaredFor` names the branch so a copy or rename carries no declaration. */
+  /** `aiddDeclaredAt` goes last, so a crash leaves the branch undeclared, not half declared. */
   async declare(root: string, branch: string, declaration: TaskDeclaration): Promise<void> {
     const key = (variable: string): string => `branch.${branch}.${variable}`;
     this.setOrUnset(root, key("aiddTask"), declaration.task);
@@ -34,7 +34,7 @@ export class GitBranchBindingStoreAdapter implements BranchBindingStore {
   }
 
   private setOrUnset(root: string, key: string, value: string | null): void {
-    // After `--`, so a value starting with a dash is never an option. `-all`: a branch copied onto with `git branch -C` holds every key twice.
+    // After `--`, so a dash-leading value is no option. `-all`: `git branch -C` leaves keys twice.
     const args =
       value === null
         ? ["config", "--local", "--unset-all", "--", key]

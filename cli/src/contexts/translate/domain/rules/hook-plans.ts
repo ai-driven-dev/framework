@@ -18,7 +18,7 @@ export interface FlatHooksLayout {
   readonly needsManifest: boolean;
 }
 
-/** The manifest is no file here (a merge reads it); the events the bridge leaves out come back as warnings. */
+/** The manifest is no file here (a merge reads it); unmapped events come back as warnings. */
 export function flatHookPlans(
   dist: PluginDistribution,
   layout: FlatHooksLayout

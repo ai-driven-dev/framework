@@ -6,7 +6,7 @@ import { type LinkForm, rewriteLinks } from "./links.js";
 import { withRootToken } from "./root-token.js";
 import { namedAfterFolder } from "./skill-name.js";
 
-/** `applyPlan` is the only place a rule is run; a step left out is a rule the layout does not apply. */
+/** `applyPlan` is the only place a rule runs; a step left out is a rule not applied. */
 export interface ComponentPlan {
   /** The canon path the file comes from, empty for a file the layout generates. */
   readonly source: string;

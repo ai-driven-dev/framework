@@ -27,7 +27,7 @@ export interface Verdicts {
   readonly toStore: StoredUsage[];
   /** Kept only of a clone that consents, at the thing's own time or, with none, now. */
   readonly leftOut: LeftOutEntry[];
-  /** A hold that could never end (no clone known to consent, a consent log damaged until `forget`) is not taken. */
+  /** A hold that could never end (no consenting clone, a damaged log) is not taken. */
   readonly held: Set<string>;
   /** The root of each repository a call was stored for, alive now. */
   readonly live: Map<string, string>;

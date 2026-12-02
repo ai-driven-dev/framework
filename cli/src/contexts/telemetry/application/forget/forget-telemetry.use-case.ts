@@ -49,7 +49,7 @@ export class ForgetTelemetry {
     // Held for the whole removal, so no ingest writes into what is being erased.
     return this.deps.ledger.exclusively(async () => {
       const held = await this.plan();
-      // The declarations first: they are found through the files that follow, so a crash between the two leaves the way back.
+      // Declarations first: the files that follow lead to them, so a crash leaves the way back.
       for (const repository of held.repositories)
         await this.deps.declarations.clear(repository.clone);
       await this.deps.erasure.erase();

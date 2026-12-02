@@ -7,7 +7,7 @@ import { foldUsage } from "./usage-fold.js";
 
 const ADVISOR = /#advisor\d+$/;
 
-/** Keyed by message and session, as the reader keys it, or with its own time after. Never stored, at ingest or when found in the ledger: none was seen in real transcripts, so nothing bounds how far apart its copies lie. */
+/** Never stored: none was seen in real transcripts, so nothing bounds how far its copies lie. */
 export function isRequestless(call: Pick<UsageRecord, "tool" | "key" | "session_id">): boolean {
   if (call.tool !== "claude-code") return false;
   const base = call.key.replace(ADVISOR, "");
@@ -19,7 +19,7 @@ export function requestlessCallOf(call: Pick<UsageRecord, "tool" | "key" | "sess
   return `${call.tool}\u0000${call.key.slice(0, call.key.indexOf(":"))}:${call.session_id}`;
 }
 
-/** The repository is resolved at ingest and kept: the working directory may be gone by the time anyone reports. */
+/** Resolved at ingest and kept: the working directory may be gone by the time anyone reports. */
 export interface StoredUsage extends UsageRecord {
   readonly repository_id: string;
 }

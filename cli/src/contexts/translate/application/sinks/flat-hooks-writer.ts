@@ -11,7 +11,7 @@ import type { FlatHooksStep } from "../../ports/flat-plugin-writer.js";
 
 type FlatFiles = FileReader & FileWriter;
 
-/** Merged into the hooks file every plugin of the tool shares; a tool with none, or one per plugin, gets nothing here. */
+/** Merged into the hooks file the tool's plugins share; a tool with none gets nothing here. */
 export async function writeFlatHooks(
   fs: FlatFiles,
   logger: Logger,

@@ -17,7 +17,7 @@ import {
 } from "../formats/mcp/typed-mcp-merge.js";
 import type { TomlCodec } from "../formats/toml.js";
 
-/** Refusing several files in one tier is the one declared policy; taking the first is left unwritten until a tool needs it. */
+/** Refusing several files in one tier is the one declared policy; taking the first is unwritten. */
 export type McpOutputPathCandidates = {
   readonly tiers: readonly (readonly string[])[];
   readonly fallback: string;
@@ -47,7 +47,7 @@ export type McpConfigParams = ({ format: "json" } | { format: "toml"; toml: Toml
   transformContent?: (content: string) => string;
   outputPathCandidates?: McpOutputPathCandidates;
   consumes?: readonly ConfigRef[];
-  /** Rewrites the config in place, keeping what a person wrote around it; plain JSON when absent. */
+  /** Rewrites the config in place, keeping what a person wrote; plain JSON when absent. */
   writer?: JsonWriter;
 };
 

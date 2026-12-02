@@ -1,7 +1,7 @@
 import type { AiToolId } from "../../../shared/domain/tool.js";
 import type { ToolCatalog } from "./tool-catalog.js";
 
-/** A provider no tool knows, or one a tool does not run, is refused before anything is built: one provider per run. */
+/** A provider no tool knows, or one a tool does not run, is refused before anything is built. */
 export function agentModelsRequest(
   raw: string | undefined,
   aiTools: readonly string[],

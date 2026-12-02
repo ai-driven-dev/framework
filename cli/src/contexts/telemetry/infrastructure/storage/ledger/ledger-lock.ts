@@ -52,7 +52,7 @@ function holderIn(text: string | null): Holder | null {
   return isCount(pid) && isInstant(createdAt) ? { pid, createdAt: Date.parse(createdAt) } : null;
 }
 
-/** A lock that is dead (pid) or too old (a pid reused, a machine that slept) is not waited for. Two processes that both judge one stale can each take it in turn; what they write under it is idempotent. */
+/** A dead (pid) or too old lock is not waited for; two stealers write idempotent content. */
 export class LedgerLock {
   private readonly options: LockOptions;
 

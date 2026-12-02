@@ -1,4 +1,4 @@
-/** Flat: Kimi's own `instructions/` and agents folders, since `.agents/agents/` belongs to Antigravity. Plugin: user scope only. */
+/** Flat: Kimi's own `instructions/` and agents folders, as `.agents/agents/` is Antigravity's. */
 
 import {
   agentsIn,
@@ -30,7 +30,7 @@ export type KimiAgentTools = ReadonlyMap<string, string>;
 /** Kimi matches `tools` by exact name and an MCP tool by an `mcp__` glob, the form Claude uses. */
 const MCP_PREFIX = "mcp__";
 
-/** A declared Claude tool with no Kimi name is dropped, which narrows the grant and never widens it; written inline so an empty list stays `[]`. */
+/** A Claude tool with no Kimi name is dropped (narrows the grant); inline so empty stays `[]`. */
 function kimiTools(declared: string[], byClaudeTool: KimiAgentTools): string {
   return JSON.stringify(
     hostToolNames(declared, byClaudeTool, (tool) => tool.startsWith(MCP_PREFIX))
@@ -101,7 +101,7 @@ export function buildKimiFlatContract(spec: KimiFlatSpec): ToolBuildContract {
   };
 }
 
-/** Where Kimi reads a plugin's manifest: https://www.kimi.com/code/docs/en/kimi-code-cli/customization/plugins.html */
+/** Where Kimi reads a plugin's manifest: see the Kimi plugins docs. */
 const PLUGIN_MANIFEST_RELATIVE = ".kimi-plugin/plugin.json";
 
 const CATALOG_VERSION = "2";
@@ -112,7 +112,7 @@ export type KimiHooks = HooksRouting & { readonly eventMap: HookEventMap };
 export interface KimiPluginSpec {
   readonly agentTools: KimiAgentTools;
   readonly hooks: KimiHooks;
-  /** A catalog is any JSON path or URL a user names: https://www.kimi.com/code/docs/en/kimi-code-cli/customization/plugins.html */
+  /** A catalog is any JSON path or URL a user names; see the Kimi plugins docs. */
   readonly marketplaceRelative: string;
 }
 

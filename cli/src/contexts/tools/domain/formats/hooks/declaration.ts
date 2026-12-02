@@ -85,7 +85,7 @@ export interface HooksOwner {
   readonly adapter: string;
 }
 
-/** A route merges through a file's format, and a file's commands name the plugin root by a variable. */
+/** A route merges through a file's format; a file's commands name the plugin root by variable. */
 function refuseIncoherentRoutes(declaration: HooksDeclaration, refuse: Refuse): void {
   const { project, flat, file, rootToken } = declaration;
   if (project !== undefined && file === undefined) {

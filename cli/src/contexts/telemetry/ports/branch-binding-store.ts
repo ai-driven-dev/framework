@@ -11,6 +11,6 @@ export interface BranchHeads {
 /** It follows the branch through a rename and goes with it when the branch is deleted. */
 export interface BranchBindingStore {
   heads(root: string): Promise<BranchHeads>;
-  /** What the declaration does not name is removed, so a new declaration never keeps a stale ticket. */
+  /** What the declaration does not name is removed, so no stale ticket survives. */
   declare(root: string, branch: string, declaration: TaskDeclaration): Promise<void>;
 }

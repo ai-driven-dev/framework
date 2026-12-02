@@ -71,7 +71,7 @@ export interface HooksDescriptor {
   readonly events: ReadonlyMap<CanonicalHookEvent, HookEventRoute>;
   /** Derived from `events`. */
   readonly eventMap: HookEventMap;
-  /** `skipped` drops an event `eventMap` omits and reports it; `relayed` reaches the tool under the plugin's own name. */
+  /** `skipped` drops an event `eventMap` omits and reports it; `relayed` uses the plugin's name. */
   readonly undeclaredEvents: "relayed" | "skipped";
   /** How the tool's hooks file holds a plugin's entries; absent where none is written. */
   readonly file?: HooksFileFormat;
@@ -87,7 +87,7 @@ export type HooksFileMerge = NonNullable<
   Extract<ArtifactContract, { supported: true }>["hooksFile"]
 >["merge"];
 
-/** Phantom, never built: its private member makes the type nominal, so a literal object is refused. */
+/** Phantom, never built: its private member makes the type nominal. */
 export declare class HooksBrand {
   private readonly hooksBrand: true;
 }

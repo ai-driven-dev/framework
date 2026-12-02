@@ -1,4 +1,4 @@
-/** `consent-closed`: the clone's live key names a closed interval, so it opted in once; `no-consent`: it never did. */
+/** `consent-closed`: the live key names a closed interval; `no-consent`: it never opted in. */
 export type NotStoredReason =
   | "outside-repo"
   | "never-seen-alive"
@@ -8,5 +8,5 @@ export type NotStoredReason =
   | "no-cwd"
   | "undated";
 
-/** Only of a clone that consents: one that never opted in, or work after `off`, leaves nothing here. */
+/** Only of a consenting clone: one that never opted in, or work after `off`, leaves nothing. */
 export type LeftOutReason = "undated" | "unrecognised" | "requestless";

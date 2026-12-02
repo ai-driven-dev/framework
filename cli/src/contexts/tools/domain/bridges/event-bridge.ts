@@ -118,7 +118,7 @@ export type BridgeNativeEvents = readonly [
   userPromptSubmit: string,
 ];
 
-/** A record of `BridgeEvent`, so an event added to the one list and missing here does not compile. */
+/** A record of `BridgeEvent`, so an event missing here does not compile. */
 function bridgedEvents([
   sessionStart,
   postToolUse,

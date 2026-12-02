@@ -6,9 +6,9 @@ type Path = (string | number)[];
 
 const FORMAT = { formattingOptions: { tabSize: 2, insertSpaces: true } };
 
-// Twin of the installation context's settings editor, kept apart: sharing it would force a port into `shared` that neither context needs.
+// Twin of the installation settings editor: sharing it would force a port into `shared`.
 export class JsoncWriter implements JsonWriter {
-  // Limit: `current` is text the caller already parsed as a JSON object; blank or malformed text never arrives.
+  // Limit: `current` is already parsed as a JSON object; blank or malformed text never arrives.
   rewrite(current: string, next: Record<string, unknown>): string {
     const before = asPlainObject(parse(current, [], { allowTrailingComma: true })) ?? {};
     let text = current;

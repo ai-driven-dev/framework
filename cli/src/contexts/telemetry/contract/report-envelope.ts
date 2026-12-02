@@ -34,7 +34,7 @@ export interface EnvelopeRow extends EnvelopeTally {
   readonly reason: UnattributedReason | null;
 }
 
-/** A field is never renamed, retyped, moved or removed without a new `version`; under `AIDD_TELEMETRY=0` nothing is read: `REFUSED_ENVELOPE`. */
+/** A field is never renamed, retyped, moved or removed without a new `version`. */
 export interface ReportEnvelope {
   readonly version: 2;
   readonly period: Period;

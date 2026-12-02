@@ -1,4 +1,4 @@
-/** Kilo follows the OpenCode runtime's config and MCP format, with its own .kilo/ paths and base configuration. */
+/** Kilo follows OpenCode's config and MCP format, with its own `.kilo/` paths. */
 
 import {
   agentsIn,

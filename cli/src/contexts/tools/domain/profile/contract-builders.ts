@@ -46,7 +46,7 @@ export function tomlContract<A extends unknown[]>(
   return { args, build: (formats) => build(tomlOf(formats), ...args) };
 }
 
-/** A profile file declares the builder: `profiles-hold-data.arch.test.ts` refuses a function written there. */
+/** A profile file declares the builder: `profiles-hold-data.arch.test.ts` refuses a function. */
 export type DeclaredContract = ContractSpec | (() => ToolBuildContract);
 
 /** The declared contract, built on first ask. */

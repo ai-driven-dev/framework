@@ -1,14 +1,14 @@
 import type { AiToolId, IdeToolId, ToolCategory, ToolId } from "../../../shared/domain/tool.js";
 import type { AiToolProfile, IdeToolProfile } from "./tool-profile.js";
 
-/** What a recommendation reads of a project: its stack and whether the framework is already there. */
+/** What a recommendation reads of a project: its stack and whether the framework is there. */
 export interface RecommendationContext {
   readonly stack: "typescript" | "python" | "unknown";
   readonly isMonorepo: boolean;
   readonly hasFramework: boolean;
 }
 
-/** Three walk orders that must never be mixed; `A` is the assembled AI profile, which may answer more than the content profile. */
+/** Three walk orders never to mix; `A` is the assembled AI profile, wider than the content one. */
 export interface ToolCatalog<A extends AiToolProfile = AiToolProfile> {
   /** The profile of a registered id; an unregistered one is refused. */
   profile(id: string): A | IdeToolProfile;
@@ -31,7 +31,7 @@ export interface ToolCatalog<A extends AiToolProfile = AiToolProfile> {
   /** The ids of one category in registration order: the order a help text names the tools. */
   inHelpOrder(category: "ai"): readonly AiToolId[];
   inHelpOrder(category: ToolCategory): readonly ToolId[];
-  /** The order messages and manifest flows have always used: neither the help order nor the id order. */
+  /** The order messages and manifest flows have always used, neither help nor id order. */
   idsInCanonicalOrder(category: "ai"): readonly AiToolId[];
   idsInCanonicalOrder(category: "ide"): readonly IdeToolId[];
   idsInCanonicalOrder(category?: ToolCategory): readonly ToolId[];

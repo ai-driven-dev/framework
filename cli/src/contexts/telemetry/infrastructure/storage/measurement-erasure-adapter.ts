@@ -35,7 +35,7 @@ async function fileEntry(kind: "identity", path: string): Promise<ErasureEntry[]
   return (await isFile(path)) ? [{ kind, path, files: 1 }] : [];
 }
 
-/** The telemetry directory itself is never removed: it may be one a person named, holding more than this. */
+/** The telemetry directory itself stays: a person may have named one holding more. */
 export class MeasurementErasureAdapter implements MeasurementErasure {
   constructor(private readonly telemetryDir: string) {}
 

@@ -8,7 +8,7 @@ import {
 import type { PersonIdentityStore } from "../../ports/identity/person-identity-store.js";
 import { readTextIfPresent } from "../reading/text-file.js";
 
-/** Looked for nowhere else: the previous version kept its own beside the user configuration and none of it is read. */
+/** Looked for nowhere else: the previous version's own copy is never read. */
 export class PersonIdentityAdapter implements PersonIdentityStore {
   private readonly path: string;
 

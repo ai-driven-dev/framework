@@ -21,7 +21,7 @@ import type {
   TranslateProfile,
 } from "./translate-profile.js";
 
-/** `manifestPaths` is every place a host keeps a plugin manifest, built once by composition from the registered profiles. */
+/** `manifestPaths` is every place a host keeps a plugin manifest, built by composition. */
 export type TranslateLayout =
   | {
       readonly kind: "install";
@@ -35,7 +35,7 @@ export type TranslateLayout =
       readonly outDir: string;
     };
 
-/** `hooks` and `mcp` are what a flat build folds into shared files, handed over so the sink never rereads the source. */
+/** `hooks` and `mcp` are what a flat build folds into shared files, so the sink never rereads. */
 export interface Translation {
   readonly files: OutputFile[];
   /** A file the layout generates has no canon file. */

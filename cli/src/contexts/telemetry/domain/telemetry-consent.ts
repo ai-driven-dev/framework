@@ -1,6 +1,6 @@
 /** The key of the repository's own git config that holds a clone's consent. */
 export const CONSENT_KEY = "aidd.telemetry";
-/** The previous version asked for nothing of this kind, so nobody was opted in by what it left behind. */
+/** The previous version asked for nothing of this kind, so what it left opts nobody in. */
 const CONSENT_PREFIX = "2:";
 const GRANTING = /^2:(\S+)$/u;
 /** What `off` writes. */
@@ -23,13 +23,13 @@ export type ConsentReading =
   | { readonly kind: "value"; readonly value: string | null }
   | { readonly kind: "unreadable" };
 
-/** `absent`: nothing at the clone's path now, which says nothing of whether it is coming back. `replaced`: another directory is at the path, so the clone never will be. */
+/** `absent`: nothing at the path now, maybe back. `replaced`: another directory, never back. */
 export type CloneConsentReading =
   | ConsentReading
   | { readonly kind: "absent" }
   | { readonly kind: "replaced" };
 
-/** Only the key's word: the interval it names in the consent log is what measures. Nothing committed to the work tree is consulted, so a pulled file cannot opt a teammate in. */
+/** Only the key's word: the consent log's interval measures; no committed file opts anyone in. */
 export function consentOf(reading: ConsentReading): Consent {
   if (reading.kind === "unreadable") return "unreadable";
   return tokenOfKey(reading.value) === null ? "absent" : "granted";

@@ -14,7 +14,7 @@ export const OUTPUT_CODEX_AGENTS_DIR = "codex-agents";
 /** Where Codex's project directory keeps the rules AGENTS.md lists, below it. */
 export const CODEX_INSTRUCTIONS_DIR = "instructions/";
 
-/** Codex loads agents only from `~/.codex/agents/`, so a machine-scope install copies each staged TOML there, prefixed with its plugin. */
+/** Codex loads agents only from `~/.codex/agents/`: machine scope copies each TOML there. */
 export function codexGlobalFilePath(builtPath: string, plugin: GlobalPlugin): string | null {
   return stagedAgentPath(builtPath, plugin) ?? stagedRulePath(builtPath, plugin);
 }

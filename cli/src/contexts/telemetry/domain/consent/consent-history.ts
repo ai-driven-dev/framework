@@ -64,7 +64,7 @@ export function parseConsentEvent(line: string): ConsentEvent | null {
   return null;
 }
 
-/** An unterminated last line is a write a crash cut short or one still in flight: ignored whole, even when it would parse. */
+/** An unterminated last line is a cut or in-flight write: ignored whole, even if it parses. */
 export function parseConsentRecords(text: string | null): ConsentRecords {
   const events: ConsentEvent[] = [];
   let damaged = false;
@@ -78,7 +78,7 @@ export function parseConsentRecords(text: string | null): ConsentRecords {
   return { events, damaged };
 }
 
-/** A token closed more than once ends at the earliest: several processes append, so line order says nothing about event order. */
+/** A token closed more than once ends at the earliest: line order is not event order. */
 export function foldConsent(events: readonly ConsentEvent[]): ConsentInterval[] {
   const closes = earliestCloses(events);
   const intervals = new Map<string, ConsentInterval>();

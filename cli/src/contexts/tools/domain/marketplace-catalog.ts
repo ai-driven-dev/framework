@@ -1,4 +1,4 @@
-/** Shared because claude and cursor emit byte-identical manifests and entries, and one tool importing another's directory would break the boundary. */
+/** Shared: claude and cursor emit identical manifests; cross-tool imports break the boundary. */
 import { join } from "node:path";
 import type { BuildFileReader } from "../../../shared/domain/materialization/build-contract.js";
 import type { PluginPresence } from "../../../shared/domain/materialization/plugin-presence.js";
@@ -15,9 +15,9 @@ type SrcEntry =
   | undefined;
 
 export interface SynthesizeSharedManifestOpts {
-  /** When true, include `agents` as a list of `./agents/*` file paths, in the extension the tool reads, if agents are present. */
+  /** When true, list agents as `./agents/*` paths, in the tool's extension, if any exist. */
   readonly agentsField: boolean;
-  /** Declared per tool: Claude Code loads that path itself and rejects a manifest naming it ("Duplicate hooks file detected"). */
+  /** Declared per tool: Claude Code loads that path itself and rejects a manifest naming it. */
   readonly hooksField: boolean;
   readonly mcpRelative?: string;
   /** The extension the tool reads an agent file by, when it is not the source's `.md`. */
@@ -111,7 +111,7 @@ export function buildSharedCatalogEntry({
   return entry;
 }
 
-/** What a marketplace entry is resolved from: the source entry, else the plugin's built manifest. */
+/** What a marketplace entry is resolved from: the source entry, else the plugin's manifest. */
 export interface EntrySource {
   readonly fs: BuildFileReader;
   readonly name: string;

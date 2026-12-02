@@ -15,7 +15,7 @@ export interface Sighting {
   readonly at: string;
 }
 
-/** `changed` is whether any is new or differs from what was loaded, so only a run that learned something writes back. */
+/** `changed` is whether any is new or differs from what was loaded, so only learning writes. */
 export class RememberedResolutions {
   constructor(
     readonly sightings: ReadonlyMap<string, RepositoryResolution>,

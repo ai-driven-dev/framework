@@ -40,14 +40,14 @@ export interface ProjectHooksLocation {
   hookScript: HookScript;
 }
 
-/** For a host that loads these files from the user's directory rather than from a plugin it enables itself: OpenCode and Kilo skills and agents, Codex agents. */
+/** For hosts loading these from the user's directory, not a plugin: OpenCode, Kilo, Codex. */
 export interface GlobalFiles {
   /** The user configuration directory the files land in, given a homedir. */
   readonly dir: (homedir: string) => string;
   readonly map: (builtPath: string, plugin: GlobalPlugin) => string | null;
 }
 
-/** A flat build prefixes an agent with its plugin, so a prefix alone cannot tell `aidd-dev`'s agents from `aidd-dev-tools`'s. */
+/** A flat build prefixes an agent with its plugin, so `aidd-dev` and `aidd-dev-tools` need more. */
 export interface GlobalPlugin {
   readonly name: string;
   readonly agents: ReadonlySet<string>;

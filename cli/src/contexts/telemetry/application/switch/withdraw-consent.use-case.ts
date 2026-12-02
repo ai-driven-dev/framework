@@ -20,7 +20,7 @@ interface WithdrawConsentDeps {
   readonly now: () => Date;
 }
 
-/** Under the lock first: an ingest running now must see the key and the intervals change together. */
+/** Under the lock first: a running ingest must see the key and the intervals change together. */
 export class WithdrawConsent {
   constructor(private readonly deps: WithdrawConsentDeps) {}
 
@@ -40,7 +40,7 @@ export class WithdrawConsent {
   }
 }
 
-/** Where Linux refuses `statx`, the identity moves with each entry added to the git dir, `on`'s own write included. A copy elsewhere carries the token, not the path. */
+/** Where Linux refuses `statx`, the identity moves with each entry added, `on`'s write included. */
 function intervalsOf(log: ConsentLog, located: Located, token: string | null) {
   const here = located.clone;
   if (here === null) return [];

@@ -28,7 +28,7 @@ export function buildCodexManifest(
 ): Record<string, unknown> {
   const manifest: Record<string, unknown> = {};
   copyCodexManifestStringFields(source, manifest);
-  // The Codex plugin schema has no `agents` key, and `skills` must be a STRING directory: the array form fails `codex plugin add`.
+  // The Codex plugin schema has no `agents` key, and `skills` must be a STRING directory.
   if (presence.skillsList.length > 0) manifest.skills = "./skills";
   if (presence.hasHooksJson) manifest.hooks = "./hooks/hooks.json";
   if (presence.hasMcpJson) manifest.mcpServers = "./.mcp.json";

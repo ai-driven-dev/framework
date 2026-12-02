@@ -3,7 +3,7 @@ import type { ComponentPlan } from "../rules/component-pipeline.js";
 import { ruleFilePlan } from "../rules/rule-scope.js";
 import type { TranslatedAiTool } from "../translate-profile.js";
 
-/** A rule's plan as the tool's flat build places it: its markdown the one its build contract writes. */
+/** A rule's plan as the tool's flat build places it, in the markdown its build contract writes. */
 export function installedRulePlan(
   plan: ComponentPlan,
   content: string,

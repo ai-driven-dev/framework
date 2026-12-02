@@ -1,4 +1,4 @@
-/** What the builders read of a descriptor to deliver a tool's hooks: where each route writes them. */
+/** What builders read of a descriptor to deliver a tool's hooks: where each route writes. */
 
 import type {
   ConvertHooks,

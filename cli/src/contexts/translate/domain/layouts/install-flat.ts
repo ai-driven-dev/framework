@@ -113,7 +113,7 @@ function sectionPlan(
   };
 }
 
-/** A skill entry the tool finds by its folder name carries that name, as its flat build writes it. */
+/** A skill the tool finds by folder name carries that name, as its flat build writes it. */
 function folderNamed(
   tool: TranslatedAiTool,
   section: FlatSection,

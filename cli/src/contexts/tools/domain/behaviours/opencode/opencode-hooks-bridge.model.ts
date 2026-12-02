@@ -1,4 +1,4 @@
-/** Limits: V2 setup has no toast and no promptAsync, so a required finding is never queued; V2 never calls V1 dispose; a UserPromptSubmit throw carries no reason, so no script refuses. */
+/** Limits: V2 has no toast or promptAsync, never calls V1 dispose; a throw has no reason. */
 
 import { type BridgeParts, generateBridge } from "../../bridges/event-bridge.js";
 import type { GeneratedBridge } from "../../formats/hooks/flat-routes.js";

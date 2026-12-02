@@ -24,7 +24,7 @@ export type McpTomlDeclaration = Omit<
   readonly mergeWith?: (toml: TomlCodec) => (existing: string, incoming: string) => string;
 };
 
-/** An MCP file in JSON that keeps a person's comments: the writer is the one the composition wires. */
+/** An MCP file in JSON that keeps comments: the writer is the one composition wires. */
 export type McpJsonDeclaration = Omit<Extract<McpConfigParams, { format: "json" }>, "writer"> & {
   readonly keepsComments: true;
 };

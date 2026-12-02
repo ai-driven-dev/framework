@@ -7,7 +7,7 @@ export type Attribution =
   | { readonly state: "attributed"; readonly task: string; readonly ticket: string | null }
   | { readonly state: "unattributed"; readonly reason: UnattributedReason };
 
-/** Never narrowed to a period: a declaration made before one still attributes the calls inside it. */
+/** Never narrowed to a period: a declaration made before one still attributes calls inside it. */
 export interface AttributionFacts {
   readonly declarations: readonly SessionDeclaration[];
   readonly carries: readonly SessionCarry[];
@@ -30,7 +30,7 @@ function verdict(task: string | null, ticket: string | null): Attribution {
   return task === null ? DECLARED_NONE : { state: "attributed", task, ticket };
 }
 
-/** A carried session is bound provisionally from its start and its first declaration replaces that, so a call before it is asked as of it; an uncarried one is bound from its declaration onward. */
+/** A carried session is bound provisionally from its start; an uncarried one at its declaration. */
 function instantFor(at: number, facts: AttributionFacts, sessionId: string): number {
   const carried = facts.carries.filter((carry) => carry.session_id === sessionId);
   if (carried.length === 0) return at;
@@ -64,7 +64,7 @@ function declaredAt(snapshot: DeclaredSnapshot): number {
   return Date.parse(snapshot.declared_at);
 }
 
-/** The generation's first declaration covers it from its creation, so declaring late moves earlier work; each later one applies from its own time. Equal times are one declaration: the latest snapshot speaks. */
+/** The first declaration covers the generation from creation; at equal times the latest speaks. */
 function inForce(
   generation: readonly DeclaredSnapshot[],
   at: number
@@ -101,7 +101,7 @@ function createdAt(snapshot: BranchSnapshot): number | null {
   return snapshot.branch_created_at === null ? null : Date.parse(snapshot.branch_created_at);
 }
 
-/** A name used again has one generation per time it took the name (`branch_created_at`): a call belongs to the youngest created strictly before it; a snapshot with no creation time speaks only when no dated generation precedes the call. */
+/** A reused name has one generation per creation; a call belongs to the youngest created before. */
 function generationAt(
   snapshots: readonly BranchSnapshot[],
   at: number

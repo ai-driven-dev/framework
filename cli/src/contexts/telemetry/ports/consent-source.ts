@@ -5,6 +5,6 @@ import type { CloneConsentReading, ConsentReading } from "../domain/telemetry-co
 export interface ConsentSource {
   /** Shared by linked worktrees, committed nowhere. */
   read(root: string): Promise<ConsentReading>;
-  /** A value only when the common git dir at its path is still that very directory: a clone made at the same path since is not that clone. */
+  /** A value only when the git dir at its path is still that directory, not a later clone. */
   readClone(clone: CloneIdentity): Promise<CloneConsentReading>;
 }

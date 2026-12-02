@@ -71,7 +71,7 @@ export interface AiTool<C extends ProfileSections = ProfileSections> extends AiT
     readonly marketplace?: () => ToolBuildContract;
     readonly flat?: () => ToolBuildContract;
   };
-  /** Order is irrelevant: probes are sorted deepest-path-first, so a specific location wins over a bare root `plugin.json`. */
+  /** Order is irrelevant: probes sort deepest-path-first, so a specific one beats a bare root. */
   readonly distributionProbes?: {
     readonly manifest?: readonly string[];
     readonly marketplace?: readonly string[];

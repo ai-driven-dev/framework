@@ -35,7 +35,7 @@ type OpencodeHooks = HooksRouting & {
 /** The bundled base configuration, by its asset name. */
 const CONFIG_ASSET = "opencode.json";
 
-/** What the profile declares for a flat build: its agent and command markdown and its config candidates. */
+/** What the profile declares for a flat build: agent and command markdown, config candidates. */
 interface OpencodeFlatData {
   readonly agentMarkdown: AgentMarkdown;
   readonly commandMarkdown: CommandMarkdown;

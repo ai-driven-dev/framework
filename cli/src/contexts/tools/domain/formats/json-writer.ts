@@ -1,4 +1,4 @@
-/** A profile hands it the adapter that keeps a person's comments, so no domain file imports a JSONC library. */
+/** A profile hands in the adapter that keeps comments, so no domain file imports a JSONC lib. */
 export interface JsonWriter {
   rewrite(current: string, next: Record<string, unknown>): string;
 }

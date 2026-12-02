@@ -12,7 +12,7 @@ interface TypedMcpFile {
 const MCP_COLLISION_REASON =
   "server already exists in opencode.json (user-owned); plugin entry skipped";
 
-/** A colliding incoming server is skipped and returned as a collision; both inputs must be JSON with a two-space indent. */
+/** A colliding incoming server is skipped and returned; both inputs are JSON, two-space indent. */
 export function mergeTypedMcp(
   existingContent: string | null,
   incomingTransformed: string,
@@ -32,7 +32,7 @@ export function mergeTypedMcp(
   return { ...applyIncoming(full, cleaned, incoming), editedPreviousEntries };
 }
 
-/** Written even with zero MCP servers; framework keys come from `baseConfig` and win over a stale existing copy; malformed `existing` throws. */
+/** Written even with no servers; `baseConfig` keys beat a stale copy; bad `existing` throws. */
 export function buildTypedMcpFlatConfig({
   baseConfig,
   existing,

@@ -6,7 +6,7 @@ import type { UsageLedger } from "../../ports/usage-ledger.js";
 import type { ResolutionEnvironment } from "../resolution-run.js";
 import type { Located } from "./read-clone-consent.use-case.js";
 
-/** Under the ledger's lock, which every writer of `roots.json` holds; a repository with neither remote nor commit, or a clone the platform cannot identify, is not remembered. */
+/** Under the ledger's lock; a repository with no remote and no commit is not remembered. */
 export class RememberOwnRoot {
   constructor(
     private readonly ledger: UsageLedger,

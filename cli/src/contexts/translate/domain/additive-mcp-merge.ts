@@ -1,4 +1,4 @@
-/** Purely additive, no manifest and no strip step: a colliding key is skipped unless `force`, a user-owned server is kept. */
+/** Purely additive: a colliding key is skipped unless `force`; a user-owned server is kept. */
 export function mergeAdditiveMcp(
   existing: string | null,
   incoming: Record<string, unknown>,

@@ -16,7 +16,7 @@ export interface RepositoryResolution {
   readonly seen_at: string;
 }
 
-/** Case-insensitive file systems (macOS, Windows) answer one directory to two spellings, so the key folds them. */
+/** Case-insensitive file systems answer one directory to two spellings, so the key folds them. */
 export function cwdKey(cwd: string, caseInsensitive: boolean): string {
   return caseInsensitive ? cwd.toLowerCase() : cwd;
 }
@@ -40,7 +40,7 @@ function answeringFrom(resolution: RepositoryResolution): number {
     : Date.parse(resolution.seen_at);
 }
 
-/** A call older than all of them goes to the first: a clone with no birth time is known only from the day ingest first saw it. That is no consent on its own, the owner's interval must cover the call. */
+/** A call older than all goes to the first; a clone with no birth time still needs consent. */
 export function ownerAt(
   owners: readonly [RepositoryResolution, ...RepositoryResolution[]],
   at: number
@@ -69,7 +69,7 @@ function parseResolution(value: unknown): RepositoryResolution | null {
   return { dir, repository_id: repositoryId, root, clone, seen_at: seenAt };
 }
 
-/** A file of another format holds nothing: a directory seen alive is remembered again, one that is gone is counted. */
+/** A file of another format holds nothing: a live directory is remembered, a gone one counted. */
 const FORMAT = 2;
 
 /** A file that is missing or unreadable is no resolutions. */

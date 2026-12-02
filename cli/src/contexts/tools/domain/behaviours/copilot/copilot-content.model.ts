@@ -10,7 +10,7 @@ import { GITKEEP_FILE } from "../../../../../shared/domain/redundant-gitkeeps.js
 export const DIRECTORY = ".github/";
 export const TOOL_SUFFIX = ".copilot.md";
 
-// Copilot is the only tool that rewrites content between the canonical form and its own paths, so the tokens live here.
+// Copilot alone rewrites content between canonical form and its own paths.
 const TOOLS_PLACEHOLDER = "{{TOOLS}}/";
 const DOCS_PLACEHOLDER = "{{DOCS}}/";
 const AT_TOOLS_PLACEHOLDER = "@{{TOOLS}}/";
@@ -109,7 +109,7 @@ function resolveInstalledPath(path: string): string {
     if (subPath === "" || subPath.endsWith("/")) return `${DIRECTORY}${dir}${subPath}`;
     return handler.buildFilePath(subPath) ?? `${DIRECTORY}${path}`;
   }
-  // Skills keep their structure: an unknown section gets a directory-prefixed default rather than a dropped reference.
+  // Skills keep their structure: an unknown section gets a prefixed default, not a dropped link.
   return `${DIRECTORY}${path}`;
 }
 
@@ -129,7 +129,7 @@ export const COPILOT_LINK_SYNTAX: LinkSyntax = [
     from: reference(AT_DOCS_PLACEHOLDER),
     to: (_match, path) => `[${DOCS_DIR}/${path}](../../${DOCS_DIR}/${path})`,
   },
-  // `{{TOOLS}}/` replaces the directory prefix only; `@{{TOOLS}}/` resolves to a full installed path.
+  // `{{TOOLS}}/` replaces the directory prefix only; `@{{TOOLS}}/` resolves to a full path.
   { from: literal("{{TOOLS}}/agents/"), to: `${DIRECTORY}agents/` },
   {
     from: new RegExp(`${escapeRegExp("{{TOOLS}}/commands/")}(${REFERENCE_CHARS})`, "g"),

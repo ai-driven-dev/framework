@@ -2,7 +2,7 @@ import { join } from "node:path";
 import type { RetentionSettingsSource } from "../../../ports/switch/retention-settings-source.js";
 import { readTextIfPresent } from "../../reading/text-file.js";
 
-/** Read only. Limit: `host-registration` reads the same files; duplicated here because the context map gives `telemetry` no edge to it. */
+/** Read only. Limit: duplicated from `host-registration`, which `telemetry` has no edge to. */
 export class ClaudeSettingsAdapter implements RetentionSettingsSource {
   constructor(
     private readonly claudeConfigDir: string,

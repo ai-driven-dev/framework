@@ -33,7 +33,7 @@ export function flatHooksArtifact(
   /** The tool's own merge, for a hooks file no `HooksFileFormat` describes. */
   ownMerge?: HooksFileMerge
 ): ArtifactContract;
-/** A descriptor that declares a hooks file, or a route with no loader, cannot be handed a bridge. */
+/** A descriptor with a hooks file, or a route with no loader, cannot be handed a bridge. */
 export function flatHooksArtifact(
   descriptor: HooksRouting & {
     readonly file?: never;

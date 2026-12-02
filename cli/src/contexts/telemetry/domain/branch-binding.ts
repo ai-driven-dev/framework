@@ -42,7 +42,7 @@ interface DeclaredFields {
   listedTwice: boolean;
 }
 
-/** `aiddDeclaredAt` is written last, so a key without it was set by hand or cut short; a stamp naming another branch, or a key listed twice, came from `git branch -c/-m/-C/-M` and is not whole; no stamp predates stamping and still counts. */
+/** `aiddDeclaredAt` is written last: a key without it, or for another branch, is not whole. */
 function declaredByTheCommand(branch: string, fields: DeclaredFields): boolean {
   return (
     !fields.listedTwice && fields.declared_at !== null && (fields.declared_for ?? branch) === branch

@@ -41,7 +41,7 @@ function isPosition(value: unknown): value is TranscriptPosition {
   return isCount(offset) && isCount(size) && typeof identity === "string";
 }
 
-/** Text that cannot be read is no positions, which only means every transcript is read whole: the ledger takes a call once. */
+/** Unreadable text gives no positions: every transcript is read whole, a call is stored once. */
 export function parsePositions(text: string | null): Map<string, TranscriptPosition> {
   const positions = new Map<string, TranscriptPosition>();
   for (const [path, position] of Object.entries(plainObjectIn(text) ?? {})) {

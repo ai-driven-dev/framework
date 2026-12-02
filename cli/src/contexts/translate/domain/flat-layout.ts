@@ -12,7 +12,7 @@ import type {
 import { pluginRootFolders } from "../../../shared/domain/materialization/plugin-root-path-rewrite.js";
 import type { OutputFile } from "./output-file.js";
 
-/** `sourceShipsItsOwn`: the plugin's hooks already carry the file the bridge would replace; no file when no event maps to the bridge. */
+/** `sourceShipsItsOwn`: the hooks already carry the bridge's file; none when no event maps. */
 export function flatHooksBridge({
   bridge,
   rawHooksJson,
@@ -110,7 +110,7 @@ export function mergeFlatHooks(
   });
 }
 
-/** Where a markdown link's target lands in the flat layout: only agents, skills and commands move. */
+/** Where a markdown link's target lands in the flat layout: only agents, skills, commands move. */
 export function flatLinkTarget(
   contract: ToolBuildContract,
   pluginName: string,
@@ -121,7 +121,7 @@ export function flatLinkTarget(
     : flatPathOfPluginSuffix(contract, pluginRelPath, pluginName);
 }
 
-/** "/"-joined: embedded into written JSON, where a Windows backslash outDir is escaped and a plain-string reader never finds it. */
+/** "/"-joined: it is embedded in written JSON, where a Windows backslash is escaped. */
 export function flatPluginRootAbsolute(
   target: { readonly contract: ToolBuildContract; readonly outDir: string },
   suffix: string,

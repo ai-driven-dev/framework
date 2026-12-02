@@ -25,7 +25,7 @@ import {
 
 export type AntigravityAgentTools = ReadonlyMap<string, string>;
 
-/** A declared Claude tool with no agy name is dropped, which narrows the grant and never widens it; written inline so an empty list stays `[]`. */
+/** A Claude tool with no agy name is dropped (narrows the grant); inline so empty stays `[]`. */
 function agyTools(declared: string[] | undefined, byClaudeTool: AntigravityAgentTools): string {
   const claudeTools = declared ?? [...byClaudeTool.keys()];
   return JSON.stringify(hostToolNames(claudeTools, byClaudeTool));
@@ -88,7 +88,7 @@ export interface AntigravityPluginFiles {
   readonly marketplace: string;
 }
 
-/** Limit: the plugin's `hooks.json` belongs to aidd, so a later install or sync rewrites it and a group's `enabled` flag a person set there does not survive. */
+/** Limit: a later install or sync rewrites `hooks.json`, losing a person's `enabled` flags. */
 export function buildAntigravityPluginTreeContract(
   hooks: AntigravityHooks,
   files: AntigravityPluginFiles,

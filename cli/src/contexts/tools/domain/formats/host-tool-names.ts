@@ -12,7 +12,7 @@ export function hostToolNames(
   return [...new Set(names)];
 }
 
-/** Limit: no plugin ships a matcher that is not a `|` list, so a regular expression is read as names and selects nothing. */
+/** Limit: no matcher ships that is not a `|` list, so a regular expression selects nothing. */
 export function hostToolNamesMatching(
   matcher: string,
   renames: ReadonlyMap<string, string>

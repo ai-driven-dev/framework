@@ -16,11 +16,11 @@ interface DirectoryResolverDeps {
   readonly now: () => Date;
 }
 
-/** A clone is told from another made at the same path by its identity; the intervals are the truth, so the clone's own key is not asked at the call. */
+/** A clone is told from another at the same path by its identity, not its key. */
 export class DirectoryResolver {
   constructor(private readonly deps: DirectoryResolverDeps) {}
 
-  /** Every open interval is looked at first, so a clone that stopped consenting, or went, is closed whether or not a call of it is read. */
+  /** Every open interval is looked at first, so a clone that stopped consenting is closed. */
   async execute<T>(work: (run: ResolutionRun) => Promise<T>): Promise<T> {
     const remembered = new RememberedResolutions(await this.deps.store.load());
     const { consents, unreadable } = await this.observeOpenConsents();
@@ -30,7 +30,7 @@ export class DirectoryResolver {
     return done;
   }
 
-  /** A clone with nothing at its path is left open (it may only be out of reach); one whose git config could not be read is neither kept nor closed. */
+  /** A path with nothing stays open; an unreadable git config is neither kept nor closed. */
   private async observeOpenConsents(): Promise<{
     consents: ConsentLog;
     unreadable: ReadonlySet<string>;

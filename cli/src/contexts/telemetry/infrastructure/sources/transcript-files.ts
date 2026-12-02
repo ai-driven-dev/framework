@@ -159,7 +159,7 @@ export async function readTranscript(
     }
     const start = resumeOffset(since, now);
     const end = await reading.lines(handle, now, start);
-    // A transcript only grows: shorter now, it was rewritten under the read, so no position past it can be trusted. Another file at its path is no harm: the handle still reads the one it opened.
+    // A transcript only grows: shorter now, it was rewritten, so no position past it is trusted.
     if ((await handle.stat()).size < now.size) {
       return { position: null, restarted: start.restarted, skipped: false };
     }

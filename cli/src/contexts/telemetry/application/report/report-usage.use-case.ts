@@ -50,7 +50,7 @@ export interface ReportRun
     | "oldestTranscriptAt"
     | "unreadable"
   > {
-  /** Counted before the report settled them: a bounded report reads its period and the day on each side. */
+  /** Counted before settling: a bounded report reads its period and the day on each side. */
   readonly skippedLedgerLines: number;
 }
 
@@ -85,7 +85,7 @@ interface ReportUsageDeps {
   readonly environment: Environment;
 }
 
-/** The ledger holds facts only: attribution is worked out here every time, so a later declaration moves earlier work. A bounded period reads and settles only its partitions (see `windowOf`); flags on one axis are refused before anything is read, and no git is run either. */
+/** Attribution is worked out at every report, so a later declaration moves earlier work. */
 export class ReportUsage {
   constructor(private readonly deps: ReportUsageDeps) {}
 

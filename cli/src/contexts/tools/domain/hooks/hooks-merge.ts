@@ -115,7 +115,7 @@ function runsPluginScript(
   return new RegExp(`(?:^|[\\s"'])(?:${prefix})?${dir}`).test(command);
 }
 
-/** An event or matcher group left with none of its own is dropped; one that never had any is kept. */
+/** An event or matcher group left with none of its own is dropped; one never having any stays. */
 function stripPlugin(file: HooksFile, plugin: string, target: HooksMergeTarget): HooksFile {
   const ours = (item: Entry) => runsPluginScript(String(item.command), plugin, target);
   const hooks: Record<string, Entry[]> = {};

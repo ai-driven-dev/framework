@@ -46,7 +46,7 @@ function keyRefusal(reading: ConsentReading): RefusalReason | null {
   return consent === "absent" && !turnedOff(reading) ? "no-consent" : null;
 }
 
-/** A declaration is stored only for a clone that asked to be measured, never for one whose key was set by hand or came with a copy. */
+/** Stored only for a clone that asked to be measured, never one whose key was set by hand. */
 export class FindConsentedRepository {
   constructor(
     private readonly locator: RepositoryLocator,
@@ -71,7 +71,7 @@ export class FindConsentedRepository {
     const refusal = keyRefusal(reading);
     if (refusal !== null) return { reason: refusal };
     const log = await this.loadLog.execute();
-    // A log that cannot be read, or a clone the platform cannot identify, measures nothing; a clone turned off is told so only past this point.
+    // An unreadable log or an unidentifiable clone measures nothing; a clone turned off is told so.
     if (log.damaged || located.clone === null) return { reason: "unreadable-consent" };
     if (turnedOff(reading)) return { reason: "turned-off" };
     const token = tokenOf(reading);

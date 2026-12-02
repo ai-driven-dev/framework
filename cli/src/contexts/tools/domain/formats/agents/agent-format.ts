@@ -1,4 +1,4 @@
-/** Every path that installs an agent writes through it, so plugin install and built distributions cannot diverge. */
+/** Every path that installs an agent writes through it, so install and build cannot diverge. */
 export type AgentFrontmatter = (source: Record<string, unknown>) => Record<string, unknown>;
 
 /** A key whose value is undefined is omitted. */

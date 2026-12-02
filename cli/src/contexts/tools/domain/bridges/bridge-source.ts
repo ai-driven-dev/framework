@@ -1,4 +1,4 @@
-/** One string literal, so no line of this file opens with the keyword the import rule reads as this file's own. */
+/** One string literal, so no line opens with the keyword the import rule reads as its own. */
 export const NODE_IMPORTS_SOURCE =
   'import { spawn, spawnSync } from "node:child_process";\nimport { fileURLToPath } from "node:url";';
 
@@ -70,7 +70,7 @@ function runCaptureSync(script, args, payload, directory) {
   }
 }`;
 
-/** Exit 2 => stderr is the answer; exit 0 => stdout JSON (additionalContext, systemMessage, required); anything else is reported and answers nothing. */
+/** Exit 2 => stderr answers; exit 0 => stdout JSON; anything else is reported, answers nothing. */
 export const ANSWER_OF_SOURCE = `/** A script's run, or null once a script that failed to run, or exited other than 0 or 2, is
  * reported. */
 function settled(script, run) {
@@ -124,7 +124,7 @@ function answerOf(script, args, payload, directory) {
   );
 }`;
 
-/** Synchronous so the follow-up is requested before the hook first yields; blocks the host's whole process up to the script's 5 s timeout on every idle: a limit of OpenCode and Kilo alike. */
+/** Synchronous so the follow-up is asked before the first yield; blocks the host up to 5 s. */
 export const STOP_REASON_OF_SOURCE = `/** A Stop script's {"decision":"block","reason"} on stdout: the reason to keep working on. */
 function stopReasonOf(script, args, payload, directory) {
   const run = settled(script, runCaptureSync(script, args, payload, directory));
