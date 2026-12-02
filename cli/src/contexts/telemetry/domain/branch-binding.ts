@@ -11,12 +11,9 @@ export interface BranchConfigBinding {
   readonly none: boolean;
 }
 
-/** A branch's declaration at one moment, kept so a deleted or renamed branch still attributes
- * the work it carried. */
 export interface BranchSnapshot extends BranchConfigBinding {
   readonly repository_id: string;
-  /** When the branch took its name, from its reflog when first read (see `branchCreatedAt` in `branch-creation.ts`):
-   * the work before it was not on this branch. */
+  /** From its reflog when first read: the work before it was not on this branch. */
   readonly branch_created_at: string | null;
   readonly snapshot_at: string;
 }
@@ -45,11 +42,7 @@ interface DeclaredFields {
   listedTwice: boolean;
 }
 
-/** Only the command declares, and it writes `aiddDeclaredAt` last: a key without it was set by
- * hand or cut short. A stamp naming another branch was carried here by `git branch -c` or
- * `-m`. A key listed twice mixes the declaration copied by `-C` or `-M` with the branch's own:
- * neither is whole. A declaration with no stamp was written before stamping existed and still
- * counts. */
+/** `aiddDeclaredAt` is written last, so a key without it was set by hand or cut short; a stamp naming another branch, or a key listed twice, came from `git branch -c/-m/-C/-M` and is not whole; no stamp predates stamping and still counts. */
 function declaredByTheCommand(branch: string, fields: DeclaredFields): boolean {
   return (
     !fields.listedTwice && fields.declared_at !== null && (fields.declared_for ?? branch) === branch
@@ -71,8 +64,7 @@ function emptyFields(): DeclaredFields {
   };
 }
 
-/** A NUL-terminated entry split into its key and value: a key given with no value has no
- * newline at all. */
+/** A key given with no value has no newline at all. */
 function splitEntry(entry: string): { readonly key: string; readonly value: string } {
   const newline = entry.indexOf("\n");
   return newline === -1
@@ -100,9 +92,7 @@ function record(branches: Map<string, DeclaredFields>, entry: string): void {
   branches.set(named.branch, held);
 }
 
-/** Reads `git config --local -z --get-regexp` output into the branches the command declared:
- * entries end in NUL, a key and its value are split by a newline. A branch name can hold dots,
- * so the known suffix is cut off the end, never split on. */
+/** A branch name can hold dots, so the known suffix is cut off the end, never split on. */
 export function parseBranchConfig(output: string): BranchConfigBinding[] {
   const branches = new Map<string, DeclaredFields>();
   for (const entry of output.split("\0")) record(branches, entry);
@@ -118,8 +108,7 @@ export function parseBranchConfig(output: string): BranchConfigBinding[] {
     }));
 }
 
-/** Whether the reflog has to be read at all: not when this declaration was already snapshotted
- * with a creation time, which the reflog could only report later now that it expires. */
+/** Not when this declaration was already snapshotted with a creation time: the reflog expires. */
 export function needsReflog(
   latest: BranchSnapshot | undefined,
   observed: BranchConfigBinding
@@ -146,8 +135,7 @@ function same(a: BranchSnapshot, b: BranchSnapshot): boolean {
   );
 }
 
-/** The snapshot to append, or `null` when the latest one already says the same. Reflog entries
- * expire, so under one declaration an earlier known creation time is kept over a later reading. */
+/** Reflog entries expire, so under one declaration an earlier known creation time is kept. */
 export function nextSnapshot({
   repositoryId,
   latest,

@@ -18,12 +18,7 @@ export interface CodexUsageLine {
 const CALL = "token_usage_record";
 const NONE: CodexUsageLine = { records: [], unrecognised: [] };
 
-/** What one line of a Codex session file says, given the context before it. A call's model and
- * directory are written before it, in the latest `turn_context`, and its version and branch in
- * the file's first `session_meta` (a sub-agent's file carries its parent's after its own). Only
- * a `token_usage_record` is a call: the turn and thread totals beside it, and `token_count`
- * events, are running totals that would count a call many times. The result's `context` is what
- * the next line is read with. `tool` is the id the records carry. */
+/** Only a `token_usage_record` is a call: the turn and thread totals beside it, and `token_count` events, are running totals that would count a call many times. */
 export function decodeCodexLine(line: string, before: unknown, tool: UsageTool): CodexUsageLine {
   const context = before instanceof CodexContext ? before : new CodexContext();
   let parsed: unknown;

@@ -1,9 +1,4 @@
-/**
- * Kilo's event bridge for one plugin's hooks.json, on OpenCode's event shapes.
- *
- * Limit: a follow-up sent from `dispose` fails: `kilo run` drains and exits before it.
- * Limit: no person channel; a plugin's toast was never seen rendered.
- */
+/** Limit: a follow-up sent from `dispose` fails (`kilo run` drains and exits before it); no person channel, a plugin's toast was never seen rendered. */
 
 import { type BridgeParts, generateBridge } from "../../bridges/event-bridge.js";
 import type { GeneratedBridge } from "../../formats/hooks/flat-routes.js";
@@ -21,8 +16,6 @@ export default { id: ${parts.descriptorId}, server: ${parts.identifier} };
 `,
 };
 
-/** A plugin's raw hooks.json + its name -> its generated Kilo bridge module, and the events it
- * leaves out. */
 export function generateKiloHooksBridge(rawHooksJson: string, plugin: string): GeneratedBridge {
   return generateBridge(KILO_HOST, rawHooksJson, plugin);
 }

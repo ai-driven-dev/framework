@@ -47,8 +47,6 @@ export class ConfigSection {
     return (this.#params.consumes ?? []).map((ref) => ({ ...ref }));
   }
 
-  /** Whether this section's content applies, `installed` telling which tools are there: a
-   * section that requires no tool always does. */
   appliesWith(installed: (toolId: string) => boolean): boolean {
     const required = this.#params.requiresTool;
     return required === undefined || installed(required);
@@ -59,8 +57,6 @@ export class ConfigSection {
     return this.#params.requiresTool === toolId;
   }
 
-  /** The fixed content, inline or loaded through `loadAsset`; `null` when there is none, or when
-   * it lives in an asset file and no loader was given. */
   resolveStaticContent(loadAsset?: (fileName: string) => ConfigAsset): string | null {
     const { staticContent, staticContentAssetFile } = this.#params;
     if (staticContent !== undefined) return staticContent;

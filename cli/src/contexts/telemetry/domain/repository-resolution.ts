@@ -3,9 +3,7 @@ import { type CloneIdentity, cloneKey, parseCloneIdentity } from "./consent/clon
 import { isFilledText, isInstant } from "./read-back.js";
 import { compareText } from "./text-order.js";
 
-/** What a working directory was found to be, the first time it was seen alive in a clone. A
- * directory has one for each clone that has lived there: a clone deleted and made again at the
- * same path leaves two. */
+/** A clone deleted and made again at the same path leaves two. */
 export interface RepositoryResolution {
   /** The directory, as `cwdKey` spells it. */
   readonly dir: string;
@@ -18,8 +16,7 @@ export interface RepositoryResolution {
   readonly seen_at: string;
 }
 
-/** The key a directory is remembered under. File systems that ignore case (macOS, Windows)
- * answer the same directory to two spellings, so the key folds them into one. */
+/** Case-insensitive file systems (macOS, Windows) answer one directory to two spellings, so the key folds them. */
 export function cwdKey(cwd: string, caseInsensitive: boolean): string {
   return caseInsensitive ? cwd.toLowerCase() : cwd;
 }
@@ -37,19 +34,13 @@ export function sameResolution(
   return a !== undefined && a.repository_id === b.repository_id && a.root === b.root;
 }
 
-/** The instant from which a clone answered for a directory: its birth, else the time ingest
- * first saw it there. */
 function answeringFrom(resolution: RepositoryResolution): number {
   return resolution.clone.birthtimeMs > 0
     ? resolution.clone.birthtimeMs
     : Date.parse(resolution.seen_at);
 }
 
-/** The clone that answers for a call made at `at` in a directory several clones have lived in:
- * the latest to have started by then. A call older than all of them goes to the first, because
- * a clone with no birth time is known only from the day ingest first saw a directory in it, and
- * a call made before that day in a directory of its own is still its call. That is no consent
- * on its own: the owner's interval must cover the call, and none opens before the clone's `on`. */
+/** A call older than all of them goes to the first: a clone with no birth time is known only from the day ingest first saw it. That is no consent on its own, the owner's interval must cover the call. */
 export function ownerAt(
   owners: readonly [RepositoryResolution, ...RepositoryResolution[]],
   at: number
@@ -78,9 +69,7 @@ function parseResolution(value: unknown): RepositoryResolution | null {
   return { dir, repository_id: repositoryId, root, clone, seen_at: seenAt };
 }
 
-/** The format of `roots.json`. A file of another format, among them every file written before
- * a directory was remembered together with its clone's identity, holds nothing: a directory
- * seen alive is simply remembered again, and one that is gone is counted. */
+/** A file of another format holds nothing: a directory seen alive is remembered again, one that is gone is counted. */
 const FORMAT = 2;
 
 /** A file that is missing or unreadable is no resolutions. */

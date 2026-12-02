@@ -7,10 +7,7 @@ import { foldUsage } from "./usage-fold.js";
 
 const ADVISOR = /#advisor\d+$/;
 
-/** Whether a Claude Code call has no request id: keyed by message and session, as the reader
- * keys it, or with its own time after, as cli-v5.5.0 keyed it. Such a call is never stored, at
- * ingest or when found in the ledger, and is counted left out instead: none was seen in real
- * transcripts (see the usage contract), so nothing measured bounds how far apart its copies lie. */
+/** Keyed by message and session, as the reader keys it, or with its own time after. Never stored, at ingest or when found in the ledger: none was seen in real transcripts, so nothing bounds how far apart its copies lie. */
 export function isRequestless(call: Pick<UsageRecord, "tool" | "key" | "session_id">): boolean {
   if (call.tool !== "claude-code") return false;
   const base = call.key.replace(ADVISOR, "");
@@ -18,15 +15,11 @@ export function isRequestless(call: Pick<UsageRecord, "tool" | "key" | "session_
   return rest === call.session_id || rest.startsWith(`${call.session_id}:`);
 }
 
-/** A requestless call as it is left out: its message and session, the same for each of its
- * copies and iterations, whichever version keyed them. */
 export function requestlessCallOf(call: Pick<UsageRecord, "tool" | "key" | "session_id">): string {
   return `${call.tool}\u0000${call.key.slice(0, call.key.indexOf(":"))}:${call.session_id}`;
 }
 
-/** A usage record as the ledger keeps it: the call, and the repository it was made in. The
- * repository is resolved at ingest and kept, because the working directory it came from may
- * be gone by the time anyone reports. */
+/** The repository is resolved at ingest and kept: the working directory may be gone by the time anyone reports. */
 export interface StoredUsage extends UsageRecord {
   readonly repository_id: string;
 }
@@ -40,13 +33,10 @@ const COUNTERS = [
   "reasoning",
 ] as const;
 
-/** A time that names its own zone and a four-digit year: anything else would be read in the
- * machine's zone, or give a day no partition name can hold. The closing anchor states the
- * whole shape; V8 already rejects any text after an ISO time, so no test can observe it. */
+/** V8 already rejects any text after an ISO time, so no test can observe the closing anchor. */
 const ZONED = /^\d{4}-\d{2}-\d{2}T[^Z+-]*(Z|[+-]\d{2}:\d{2})$/;
 
-/** `YYYY-MM-DD` in UTC, so a ledger partition does not depend on the machine's time zone, or
- * `null` for a time with no zone, or whose UTC day falls outside four-digit years. */
+/** `null` for a time with no zone, or whose UTC day falls outside four-digit years. */
 export function dayOf(at: string): string | null {
   if (!ZONED.test(at)) return null;
   const instant = Date.parse(at);
@@ -56,8 +46,7 @@ export function dayOf(at: string): string | null {
   return day.startsWith("+") || day.startsWith("-") ? null : day;
 }
 
-/** The days an ingest of these records reads: each record's day and the day on each side. A
- * call's snapshots are written minutes apart, so a neighbour day holds any earlier one. */
+/** A call's snapshots are written minutes apart, so a neighbour day holds any earlier one. */
 export function daysAround(records: readonly UsageRecord[]): ReadonlySet<string> {
   const days = new Set<string>();
   for (const record of records) {
@@ -78,14 +67,10 @@ export interface Upserted {
   readonly records: readonly StoredUsage[];
   readonly added: number;
   readonly updated: number;
-  /** The days whose partition no longer says what it did: where each added or replaced
-   * record is now, and where a replaced one was. The rest are as they were. */
   readonly days: ReadonlySet<string>;
 }
 
-/** Folds incoming records into what is held, with the same fold that counts a call once. Held
- * records come first, so an incoming copy equal to one held changes nothing; a record that
- * beats the one held replaces it, repository included. */
+/** Held records come first, so an incoming copy equal to one held changes nothing. */
 export function upsertUsage(
   held: readonly StoredUsage[],
   incoming: readonly StoredUsage[]
@@ -160,9 +145,7 @@ function readStoredUsage(line: string): StoredUsage | null {
   return object !== null && isStoredUsage(object) ? object : null;
 }
 
-/** A ledger line read back, or `null` when it is not one this version accepts. A call with no
- * request id is not: one an older CLI wrote is kept as found, as any line that is not a
- * record. */
+/** A call with no request id is not accepted: one an older CLI wrote is kept as found. */
 export function parseStoredUsage(line: string): StoredUsage | null {
   const read = readStoredUsage(line);
   return read !== null && !isRequestless(read) ? read : null;

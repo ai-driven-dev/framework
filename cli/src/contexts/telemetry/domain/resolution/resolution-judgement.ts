@@ -19,9 +19,7 @@ export type DirectoryOutcome =
     }
   | {
       readonly skipped: "unreadable-consent";
-      /** A clone remembered at the directory consented at the call's time: what the directory
-       * could still turn out to be once it can be read. Never true while the consent log
-       * cannot be trusted. */
+      /** Never true while the consent log cannot be trusted. */
       readonly mayConsent: boolean;
     };
 
@@ -34,8 +32,6 @@ export type Directory =
       readonly current: RepositoryResolution | null;
     };
 
-/** What a run starts from: the sightings and consent intervals of the machine, and the clones
- * whose git config could not be read, whose intervals are neither kept nor closed. */
 export interface ResolutionState {
   readonly remembered: RememberedResolutions;
   readonly consents: ConsentLog;
@@ -44,9 +40,7 @@ export interface ResolutionState {
   readonly caseInsensitiveFileSystem: boolean;
 }
 
-/** A verdict no read can give yet. Whether a clone remembered at `cwd` consented at `at`
- * says what the directory could still turn out to be: never true for a directory no read saw
- * readable, nor while the consent log cannot be trusted. */
+/** Never true for a directory no read saw readable, nor while the consent log cannot be trusted. */
 export function unreadableAt(state: ResolutionState, cwd: string, at: string): DirectoryOutcome {
   const owners = state.remembered.ownersOf(cwdKey(cwd, state.caseInsensitiveFileSystem));
   const mayConsent =
@@ -55,8 +49,6 @@ export function unreadableAt(state: ResolutionState, cwd: string, at: string): D
   return { skipped: "unreadable-consent", mayConsent };
 }
 
-/** What a directory is, once looked at, and what is remembered of it after. `at` gives the
- * moment, and is asked only for a directory that is remembered. */
 export function directoryFrom(
   located: LocatedDirectory,
   seen: { readonly dir: string; readonly at: () => string },
@@ -74,8 +66,7 @@ export function directoryFrom(
   if (located.status === "outside-repository") {
     return { directory: { skipped: "outside-repo" }, remembered };
   }
-  // A directory git or the file system would not answer for may be a clone: not known to be
-  // outside any.
+  // A directory git or the file system would not answer for may be a clone: not known to be outside any.
   if (located.status === "unreadable") {
     return { directory: { skipped: "unreadable-consent" }, remembered };
   }
@@ -100,9 +91,7 @@ export function directoryFrom(
   };
 }
 
-/** A call made in `cwd` at `at`. `closed` says whether the clone's own key, as it stands, names
- * an interval of it that was closed: it opted in once, so the person is told to run `on` again,
- * not that it never did. */
+/** `closed`: the clone's own key names a closed interval, so the person is told to run `on` again, not that it never did. */
 export interface Call {
   readonly cwd: string;
   readonly at: string;

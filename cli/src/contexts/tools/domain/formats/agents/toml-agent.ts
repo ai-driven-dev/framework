@@ -19,8 +19,7 @@ export function tomlAgentToml(
   return (frontmatter, body) => toml.stringify({ ...frontmatter, developer_instructions: body });
 }
 
-/** Built distributions prefix the name with the plugin: Codex loads agents only from one
- * shared `agents/` directory, never from a plugin, so the prefix keeps two plugins apart. */
+/** Codex loads agents only from one shared `agents/` directory, so the plugin prefix keeps two plugins apart. */
 export function tomlAgentMarkdownToToml(
   toml: TomlCodec
 ): (content: string, pluginName: string, fileBaseName: string) => string {

@@ -63,15 +63,12 @@ function nativeFilePlan(file: PluginComponentFile, at: NativeAt): ComponentPlan 
   return top === "skills" ? skillPlan(file, at) : null;
 }
 
-// Prose is rewritten, an artefact is carried byte for byte: a tool's own rewrite leaving a script
-// intact is luck rather than a guarantee.
+// Prose is rewritten, an artefact is carried byte for byte.
 function linksOf(source: string, tool: TranslatedAiTool): ComponentPlan["links"] {
   return isProse(source) ? toolLinks(tool) : undefined;
 }
 
-// The plugin-root variable is a path, not prose: a hook manifest and an mcp manifest both name
-// one, in JSON. Gating it on prose left every tool but Claude installing a hook that points at a
-// variable its own runtime never expands.
+// The plugin-root variable is a path, not prose: hook and mcp manifests name one in JSON.
 function mcpPlan(
   file: PluginComponentFile,
   { plugins, pluginRoot }: NativeAt
@@ -122,8 +119,7 @@ function markdownPlan(
   };
 }
 
-// Only a skill's entry carries the frontmatter its tool reads. Anything else under `skills/` is an
-// action or an asset the skill carries, and its own frontmatter belongs to what it is.
+// Only a skill's entry carries the tool's frontmatter; anything else under `skills/` keeps its own.
 function skillPlan(file: PluginComponentFile, at: NativeAt): ComponentPlan | null {
   const { relativePath: source, content } = file;
   const { tool, plugins, pluginRoot } = at;
@@ -150,9 +146,7 @@ function skillFrontmatterOf(
   return (skills?.supported ? skills.skillFrontmatter : undefined) ?? ((fm) => fm);
 }
 
-/** An agent the tool's marketplace build stages outside the plugin's `agents/` (Codex's TOML) is
- * planned as that build plans it: the machine-scope install reads the built tree, so both write
- * the same bytes there. */
+/** The machine-scope install reads the built tree, so both write the same bytes. */
 function stagedAgentPlan(file: PluginComponentFile, at: NativeAt): ComponentPlan | null {
   const agents = at.tool.buildContract("marketplace")?.artifacts.agents;
   if (!agents?.supported || agents.placement.kind !== "agentFiles" || !agents.placement.staged) {
@@ -161,8 +155,7 @@ function stagedAgentPlan(file: PluginComponentFile, at: NativeAt): ComponentPlan
   return marketplaceAgentPlan({ plugin: at.pluginName, root: at.pluginRoot }, agents, file);
 }
 
-/** A rule the tool's marketplace build places where its flat build does, in the project rather
- * than in the plugin's directory: planned as that build plans it, so both write the same bytes. */
+/** Planned as the flat build plans it, so both write the same bytes. */
 function stagedRulePlan(file: PluginComponentFile, at: NativeAt): ComponentPlan | null {
   const rules = at.tool.buildContract("marketplace")?.artifacts.rules;
   if (!rules?.supported || rules.placement.kind !== "layout") return null;

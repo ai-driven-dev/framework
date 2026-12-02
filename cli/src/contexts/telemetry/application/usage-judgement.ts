@@ -25,12 +25,9 @@ export const NOT_STORED: Readonly<Record<NotStoredReason, number>> = {
 export interface Verdicts {
   readonly notStored: Record<NotStoredReason, number>;
   readonly toStore: StoredUsage[];
-  /** What was measured and cannot be stored is kept, so a later report says it, whoever ran
-   * this: only of a clone that consents, at the thing's own time or, with none, now. */
+  /** Kept only of a clone that consents, at the thing's own time or, with none, now. */
   readonly leftOut: LeftOutEntry[];
-  /** A transcript holding what a clone that consents could not be read for is read again next
-   * time; a hold that could never end (no clone known to consent there, a consent log that
-   * stays damaged until `forget`) is not taken. */
+  /** A hold that could never end (no clone known to consent, a consent log damaged until `forget`) is not taken. */
   readonly held: Set<string>;
   /** The root of each repository a call was stored for, alive now. */
   readonly live: Map<string, string>;
@@ -38,16 +35,12 @@ export interface Verdicts {
 
 type Skipped = Extract<DirectoryOutcome, { skipped: NotStoredReason }>;
 
-/** The call a verdict is given on: the record, the transcript it came from, and where it was
- * made. */
 interface JudgedCall {
   readonly record: UsageRecord;
   readonly path: string;
   readonly outcome: DirectoryOutcome;
 }
 
-/** Judges every call and every unrecognised line of a reading against the resolutions of a
- * run, and says what is stored, what is left out and what must be read again. */
 export async function judgeReading(
   resolver: ResolutionRun,
   reading: ReadUsageResult
@@ -67,8 +60,6 @@ export async function judgeReading(
   return verdicts;
 }
 
-/** A line no reader recognised is left out, once the clone it was written in is known to
- * consent. */
 async function judgeDropped(
   resolver: ResolutionRun,
   verdicts: Verdicts,
@@ -118,8 +109,7 @@ function holdIfUnreadable(verdicts: Verdicts, outcome: DirectoryOutcome, path: s
   if (outcome.mayConsent) verdicts.held.add(path);
 }
 
-/** A call with no time has no day to be kept in, and one with no directory has no repository to
- * be tied to. */
+/** A call with no time has no day to be kept in; one with no directory has no repository. */
 async function outcomeOf(resolver: ResolutionRun, record: UsageRecord): Promise<DirectoryOutcome> {
   if (dayOf(record.at) === null) return { skipped: "undated" };
   if (record.cwd === null) return { skipped: "no-cwd" };

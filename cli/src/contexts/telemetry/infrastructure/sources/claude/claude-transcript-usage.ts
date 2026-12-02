@@ -14,8 +14,7 @@ export interface ClaudeUsageLine {
 }
 
 const SYNTHETIC_MODEL = "<synthetic>";
-/** What an advisor iteration adds to its message's key. Anchored for clarity only: the format
- * writes it as a suffix alone, and message and session ids hold no `#`. */
+/** Anchored for clarity only: message and session ids hold no `#`. */
 const NONE: ClaudeUsageLine = { records: [], unrecognised: [] };
 
 function unrecognised(reason: string, root?: Json): ClaudeUsageLine {

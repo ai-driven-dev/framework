@@ -18,8 +18,7 @@ export interface LockOptions {
   readonly name: string;
 }
 
-/** `kill(pid, 0)` sends nothing: it only asks whether the process exists. A process of another
- * user answers EPERM, which is a yes. */
+/** A process of another user answers EPERM, which is a yes. */
 function processIsAlive(pid: number): boolean {
   try {
     process.kill(pid, 0);
@@ -53,10 +52,7 @@ function holderIn(text: string | null): Holder | null {
   return isCount(pid) && isInstant(createdAt) ? { pid, createdAt: Date.parse(createdAt) } : null;
 }
 
-/** A lock file holding the pid and creation time of its owner, created exclusively. The owner
- * of a lock that is gone (dead pid) or too old (a pid reused, a machine that slept) is not
- * waited for. Clearing a stale lock and taking it are two steps, so two processes that both
- * judge one lock stale can each take it in turn; what they write under it is idempotent. */
+/** A lock that is dead (pid) or too old (a pid reused, a machine that slept) is not waited for. Two processes that both judge one stale can each take it in turn; what they write under it is idempotent. */
 export class LedgerLock {
   private readonly options: LockOptions;
 
@@ -124,8 +120,7 @@ export class LedgerLock {
     }
   }
 
-  /** Who holds the lock, or `null` when it was released while looking. A lock whose content
-   * cannot be read is judged by its file's age. */
+  /** A lock whose content cannot be read is judged by its file's age. */
   private async holder(): Promise<Holder | null> {
     const written = holderIn(await readTextIfPresent(this.path));
     if (written !== null) return written;

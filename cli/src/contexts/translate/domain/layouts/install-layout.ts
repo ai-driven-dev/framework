@@ -6,8 +6,6 @@ import type { TranslatedAiTool } from "../translate-profile.js";
 import { flatInstallPlan } from "./install-flat.js";
 import { nativeInstallPlan } from "./install-native.js";
 
-/** What an install of one plugin into one tool plans: the files, as data for the engine's rules,
- * and the side results the installation reads. */
 export interface InstallPlan {
   readonly plans: ComponentPlan[];
   readonly componentPaths: ReadonlyMap<string, string>;
@@ -16,8 +14,7 @@ export interface InstallPlan {
   readonly notices: ReadonlyNoticeList;
 }
 
-/** Where an install puts a plugin and which rules each file goes through, from the tool's own
- * answers. A tool that takes no plugin plans nothing. */
+/** A tool that takes no plugin plans nothing. */
 export function installPlan(
   dist: PluginDistribution,
   target: { readonly tool: TranslatedAiTool; readonly manifestPaths: readonly string[] }

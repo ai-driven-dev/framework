@@ -11,8 +11,7 @@ import {
   type UsageReport,
 } from "./usage-report.js";
 
-/** A counter: the sum of the calls that reported it, and how many calls did not. A call that
- * did not report a counter is left out of the sum, never counted as zero. */
+/** A call that did not report a counter is left out of the sum, never counted as zero. */
 export interface EnvelopeCounter {
   readonly tokens: number;
   readonly unknown_records: number;
@@ -29,19 +28,13 @@ export interface EnvelopeTally {
 }
 
 export interface EnvelopeRow extends EnvelopeTally {
-  /** `value`: a value of the axis, named by `key`. `unattributed`: work with no task, named
-   * by `reason`. `absent`: calls the axis has no value for (no person chosen, no model, no
-   * ticket). */
+  /** `absent`: calls the axis has no value for (no person chosen, no model, no ticket). */
   readonly kind: "value" | "unattributed" | "absent";
   readonly key: string | null;
   readonly reason: UnattributedReason | null;
 }
 
-/** What `aidd telemetry report --json` prints, version 2: every field but `run` is a figure,
- * `run` is what the read that printed it found. What each field means, and what the figures
- * depend on, is defined once, in `plugins/aidd-telemetry/skills/01-usage/references/envelope.md`.
- * Under `AIDD_TELEMETRY=0` nothing is read: `REFUSED_ENVELOPE`. A field is never renamed,
- * retyped, moved or removed without a new `version`. */
+/** A field is never renamed, retyped, moved or removed without a new `version`; under `AIDD_TELEMETRY=0` nothing is read: `REFUSED_ENVELOPE`. */
 export interface ReportEnvelope {
   readonly version: 2;
   readonly period: Period;

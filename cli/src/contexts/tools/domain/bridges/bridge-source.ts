@@ -1,10 +1,4 @@
-/**
- * The pieces of module source every generated event bridge writes the same way: the text a host's
- * template composes into its module, never code this package runs.
- */
-
-/** The node modules every generated module spawns its scripts with. One string literal, so no
- * line of this file opens with the keyword the import rule reads as this file's own. */
+/** One string literal, so no line of this file opens with the keyword the import rule reads as this file's own. */
 export const NODE_IMPORTS_SOURCE =
   'import { spawn, spawnSync } from "node:child_process";\nimport { fileURLToPath } from "node:url";';
 
@@ -13,8 +7,6 @@ export function hooksDirDeclaration(plugin: string): string {
   return `const HOOKS_DIR = fileURLToPath(new URL("../hooks/${plugin}/", import.meta.url));`;
 }
 
-/** The one place a generated module tells a failed script: the host's name and the script, or
- * the event, it failed on; and how a script that did not exit cleanly is described. */
 export function reportHookFailureSource(host: string): string {
   return `function reportHookFailure(script, error) {
   console.warn("[aidd] ${host} hook " + script + " failed: " + String(error));
@@ -25,9 +17,7 @@ function exitDescription(code, signal) {
 }`;
 }
 
-/** The `runCapture` every awaited script of a bridge goes through: its exit code and signal, its
- * stdout and stderr, and the error it failed to run with, never rejecting. `runCaptureSync` is the
- * same run without yielding, for the one caller that must not: the turn end. */
+/** Never rejects; `runCaptureSync` is the same run without yielding, for the turn end. */
 export const RUN_CAPTURE_SOURCE = `/** What both runners spawn: a hook script under node from the plugin's scripts folder, in the
  * payload's directory, with its payload on stdin. Never process.execPath: a host's own path need
  * not be a Node runtime. */
@@ -134,10 +124,7 @@ function answerOf(script, args, payload, directory) {
   );
 }`;
 
-/** The `stopReasonOf` of a bridge: the reason a Stop script gave to keep working and its message
- * for the person. Synchronous, so the follow-up is requested before the event hook first yields: a
- * host's `run` drains the session as soon as nothing holds it. Blocks the host's whole process for
- * the script's run, up to its 5 s timeout, on every idle: a limit of OpenCode and Kilo alike. */
+/** Synchronous so the follow-up is requested before the hook first yields; blocks the host's whole process up to the script's 5 s timeout on every idle: a limit of OpenCode and Kilo alike. */
 export const STOP_REASON_OF_SOURCE = `/** A Stop script's {"decision":"block","reason"} on stdout: the reason to keep working on. */
 function stopReasonOf(script, args, payload, directory) {
   const run = settled(script, runCaptureSync(script, args, payload, directory));
@@ -147,10 +134,7 @@ function stopReasonOf(script, args, payload, directory) {
   return { reason, person: personOf(output) };
 }`;
 
-/** How a bridge sends a prompt of its own as the session's next turn: a Stop follow-up or a queued
- * finding, each marked, so a message hook never reads it as the person's. `method` is the host's
- * call; a refusal is reported under `failure`, never thrown into the host. One owner, so every
- * prompt a bridge sends goes the same way. */
+/** A refusal is reported under `failure`, never thrown into the host. */
 export const SEND_PROMPT_SOURCE = `const FOLLOW_UP = { aidd: "stop-follow-up" };
 const FINDING = { aidd: "finding" };
 

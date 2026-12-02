@@ -34,8 +34,6 @@ export function keptLines(text: string | null): ReadonlySet<string> {
   return new Set(linesIn(text).filter((line) => parseStoredUsage(line) === null));
 }
 
-/** What a day's file holds once rewritten: its records, then the lines kept. `null` when
- * nothing is left to hold. */
 export function dayContent(records: readonly StoredUsage[], kept: Iterable<string>): string | null {
   const lines = [
     ...records.map((record) => JSON.stringify(record)),

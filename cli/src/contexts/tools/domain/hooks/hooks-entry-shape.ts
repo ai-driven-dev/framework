@@ -9,20 +9,15 @@ export type FlatHookField = "type" | "command" | "matcher" | "timeout";
 export interface HooksFileFormat {
   /** Keys the file holds beside `hooks`, written where the file has none of its own. */
   readonly wrapper: Readonly<Record<string, number>>;
-  /** `matchers` keeps each item whole under its event and matcher group; `flat` lists one
-   * entry per item under the event, with the fields named, in that order. */
   readonly entries:
     | {
         readonly shape: "matchers";
-        /** `all` keeps every group and item as shipped; `commands` keeps only the items that
-         * run a command, each typed, under its group's matcher. */
         readonly itemsKept: "all" | "commands";
       }
     | { readonly shape: "flat"; readonly fieldsKept: readonly FlatHookField[] };
 }
 
-/** A group without a hooks list runs nothing: kept as shipped where items are kept whole,
- * skipped everywhere else. */
+/** Kept as shipped where items are kept whole, skipped everywhere else. */
 export function shapeEntries(
   groups: readonly PluginMatcherGroup[],
   format: HooksFileFormat

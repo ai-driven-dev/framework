@@ -1,11 +1,6 @@
 import type { ConfigArtifactFile } from "../../../../shared/domain/materialization/build-contract.js";
 
-/** The project file a tool reads markdown guidance from, which Codex and Kimi both document as
- * their only such file.
- *
- * The plugin `05-rule-generate` writes a like block to the same file with its own markers. A skill
- * never links outside itself, so the marked-block handling exists in both places; each owns its
- * own markers and neither touches the other's. */
+/** Plugin `05-rule-generate` writes a like block to the same file; each owns its own markers and neither touches the other's. */
 export const AGENTS_FILE = "AGENTS.md";
 
 const START = "<!-- aidd_plugin_rules:start -->";
@@ -21,8 +16,7 @@ interface Block {
   readonly globs: readonly string[];
 }
 
-/** Where `marker` stands alone on a line at or after `from`, or -1. A marker quoted inside a
- * person's sentence is not one. */
+/** A marker quoted inside a person's sentence is not one. */
 function markerLine(text: string, marker: string, from = 0): number {
   for (let at = text.indexOf(marker, from); at !== -1; at = text.indexOf(marker, at + 1)) {
     const lineStart = at === 0 || text[at - 1] === "\n";
@@ -32,10 +26,7 @@ function markerLine(text: string, marker: string, from = 0): number {
   return -1;
 }
 
-/** The block's place and globs, `null` when the text holds none. A start with no end after it, or
- * an end with no start, is not a block: the text around it is a person's to repair.
- *
- * Limit: the block is written with line feeds, as a person's own text is read. */
+/** Limit: the block is written with line feeds. A start with no end, or an end with no start, is not a block. */
 function blockIn(text: string): Block | null | "unpaired" {
   const start = markerLine(text, START);
   const end = markerLine(text, END);
@@ -57,8 +48,6 @@ function separatorBefore(text: string): string {
   return text.endsWith("\n") ? "\n" : "\n\n";
 }
 
-/** The file with `glob` listed in the plugin rules block, once, after what a person wrote.
- * Refuses a block whose markers do not pair, as the generator does. */
 export function addAgentsRulesGlob(existing: string | null, glob: string): string {
   const text = existing ?? "";
   const block = blockIn(text);
@@ -68,8 +57,6 @@ export function addAgentsRulesGlob(existing: string | null, glob: string): strin
   return text.slice(0, block.start) + render([...block.globs, glob]) + text.slice(block.end);
 }
 
-/** The file without `glob` in the plugin rules block, the block dropped once empty; the file as it
- * was when `glob` is not listed. */
 export function removeAgentsRulesGlob(existing: string, glob: string): string {
   const block = blockIn(existing);
   if (block === null || block === "unpaired" || !block.globs.includes(glob)) return existing;

@@ -8,8 +8,7 @@ export interface RecommendationContext {
   readonly hasFramework: boolean;
 }
 
-/** The registered tools, asked by id or walked in one of three orders that must never be mixed.
- * `A` is the AI profile the composition assembled, which may answer more than the content profile. */
+/** Three walk orders that must never be mixed; `A` is the assembled AI profile, which may answer more than the content profile. */
 export interface ToolCatalog<A extends AiToolProfile = AiToolProfile> {
   /** The profile of a registered id; an unregistered one is refused. */
   profile(id: string): A | IdeToolProfile;
@@ -32,22 +31,16 @@ export interface ToolCatalog<A extends AiToolProfile = AiToolProfile> {
   /** The ids of one category in registration order: the order a help text names the tools. */
   inHelpOrder(category: "ai"): readonly AiToolId[];
   inHelpOrder(category: ToolCategory): readonly ToolId[];
-  /** The ids of one category, or of every tool, in the order the messages naming them and the flows
-   * walking a manifest's tools have always used: neither the help order nor the id order. */
+  /** The order messages and manifest flows have always used: neither the help order nor the id order. */
   idsInCanonicalOrder(category: "ai"): readonly AiToolId[];
   idsInCanonicalOrder(category: "ide"): readonly IdeToolId[];
   idsInCanonicalOrder(category?: ToolCategory): readonly ToolId[];
   /** Every id sorted: the order the setup and doctor flows walk the tools. */
   sortedIds(): readonly ToolId[];
-  /** Every provider some registered tool runs the framework's agents on, in the order the
-   * framework's model table lists them. */
   agentProviders(): readonly string[];
-  /** The ids of one category setup recommends for a project, or for one it knows nothing of, in
-   * registration order: none for a project that already holds the framework. */
+  /** None for a project that already holds the framework. */
   recommended(category: "ai", project?: RecommendationContext): readonly AiToolId[];
   recommended(category: "ide", project?: RecommendationContext): readonly IdeToolId[];
 }
 
-/** A catalog whose AI profiles answer `X` beyond the content profile: what a context reading
- * the assembled answers names, without naming the whole profile. */
 export type CatalogAnswering<X> = ToolCatalog<AiToolProfile & X>;

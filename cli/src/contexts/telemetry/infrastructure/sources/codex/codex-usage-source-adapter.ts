@@ -38,10 +38,7 @@ function unread(since: TranscriptPosition | null, reason: string): LinesRead {
   return { position: since ?? NOWHERE, restarted: false, skipped: false, unrecognised: [reason] };
 }
 
-/** Reads the session files Codex keeps. A call's directory and model are written earlier in the
- * file than the call, so a file that moved is read from its start, the lines before the saved
- * offset handed on as not counted. Codex compresses a file it no longer writes to
- * `.jsonl.zst`: that one is read whole, once, as a stream. */
+/** A call's directory and model are written before it, so a file that moved is read from its start; Codex compresses a file it no longer writes to `.jsonl.zst`, read whole, once, as a stream. */
 export class CodexUsageSourceAdapter implements UsageSource {
   private readonly roots: readonly string[];
   private readonly decompress: (() => Duplex) | null;
@@ -117,8 +114,6 @@ function readCompressed(
   }).catch((error: unknown) => undecompressable(since, error));
 }
 
-/** Hands the lines of the whole frame on, and refuses a stream that decompressed to another
- * size than its frame declares. */
 async function splitDecompressed(
   handle: FileHandle,
   decompress: () => Duplex,

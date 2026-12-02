@@ -6,8 +6,6 @@ import { FlatTargetExistsError } from "../../contract/translate.error.js";
 import { mergeAdditiveMcp } from "../../domain/additive-mcp-merge.js";
 import type { FlatMcpStep } from "../../ports/flat-plugin-writer.js";
 
-/** One plugin's prefixed MCP servers, already pointed at the plugin's root, merged into the
- * tool's shared MCP file. */
 export async function writeFlatMcp(
   fs: FileReader & FileWriter,
   { target, mcp, pluginName, servers }: FlatMcpStep

@@ -3,13 +3,10 @@ const MAGIC = 0xfd2fb528;
 const DICTIONARY_ID_BYTES = [0, 1, 2, 4] as const;
 /** Bytes of the content size, by its two-bit flag; flag 0 means one byte on a single segment. */
 const CONTENT_SIZE_BYTES = [0, 2, 4, 8] as const;
-/** The longest header up to the end of its content size: magic 4, descriptor 1, window 1,
- * dictionary id 4, size 8. */
+/** magic 4, descriptor 1, window 1, dictionary id 4, size 8. */
 export const FRAME_HEADER_BYTES = 18;
 
-/** The decompressed size the first zstd frame of `header` declares (RFC 8878, 3.1.1.1), `null`
- * when it declares none or the bytes hold no complete header. zlib is not trusted to say a
- * frame was cut: Node 22's ends one quietly, short. */
+/** `null` when it declares none or the header is incomplete. zlib is not trusted to say a frame was cut: Node 22's ends one quietly, short. */
 export function declaredContentSize(header: Buffer): number | null {
   if (header.length < 6 || header.readUInt32LE(0) !== MAGIC) return null;
   const descriptor = header.readUInt8(4);

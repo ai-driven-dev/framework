@@ -5,9 +5,7 @@ export interface GitRun {
   readonly stdout: string;
 }
 
-/** One git call: an argument list, never a shell line, in `cwd`, under an environment the
- * caller has already cleared of git's own variables. A git that cannot be started is thrown;
- * one that answers with a failure is a result, for the caller to read. */
+/** A git that cannot be started is thrown; one that answers with a failure is a result. */
 export function runGit(env: NodeJS.ProcessEnv, cwd: string, args: readonly string[]): GitRun {
   const result = spawnSync("git", [...args], {
     cwd,

@@ -122,8 +122,7 @@ function ordered(axis: ReportAxis, rows: readonly ReportRow[]): ReportRow[] {
   ];
 }
 
-/** What the calls cost, split along one axis. Every axis is a partition of the same calls, so
- * every axis adds up to the same totals: a call lands on exactly one row. */
+/** Every axis is a partition of the same calls, so a call lands on exactly one row. */
 export function buildReport({
   records,
   facts,

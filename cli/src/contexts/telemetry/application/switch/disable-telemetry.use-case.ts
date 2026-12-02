@@ -13,8 +13,7 @@ export type DisableTelemetryResult =
     }
   | { readonly status: "off"; readonly changed: boolean };
 
-/** Stops measuring this clone: its interval ends now, and the calls it made while on stay
- * stored, whenever the next ingest runs. What was already measured stays until `forget`. */
+/** What was already measured stays until `forget`. */
 export class DisableTelemetry {
   constructor(
     private readonly cloneConsent: ReadCloneConsent,

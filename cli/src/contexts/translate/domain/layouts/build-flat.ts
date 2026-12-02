@@ -37,8 +37,7 @@ export function buildFlatPlans(canon: PluginDistribution, contract: ToolBuildCon
   };
 }
 
-/** The folders a plugin's hook and MCP commands name that the tool has no place for, copied whole
- * under the plugin's name: only those, never every extra folder. */
+/** Only the folders a command names, never every extra folder. */
 function flatCommandFiles(canon: PluginDistribution, contract: ToolBuildContract): ComponentPlan[] {
   const { hooks } = contract.artifacts;
   const plugin = canon.manifest.name;

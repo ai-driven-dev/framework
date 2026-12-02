@@ -6,13 +6,10 @@ import { asPlainObject } from "../../../../shared/domain/reading/plain-object.js
 import { parsedMcpDeclaration } from "../canon-format.js";
 import { flatPluginRootAbsolute } from "../flat-layout.js";
 
-/** A plugin's MCP declaration as a flat tool holds it, every plugin-root reference already
- * resolved into the output. */
 export interface PluginMcp {
   /** The plugin's servers, each key prefixed with the plugin's name so plugins never share one. */
   readonly servers: Readonly<Record<string, unknown>>;
-  /** The whole declaration with the same prefixed keys, for a config built from every plugin at
-   * once: the one place a key is prefixed, so a config never prefixes it again. */
+  /** The one place a key is prefixed, so a config never prefixes it again. */
   readonly declared: string;
 }
 

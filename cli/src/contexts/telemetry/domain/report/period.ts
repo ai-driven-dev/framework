@@ -2,8 +2,7 @@ import type { Period, PeriodOutcome } from "../../contract/period.js";
 
 const DAY_MS = 86_400_000;
 
-/** The UTC day `days` after a `YYYY-MM-DD` day, as `toISOString` writes its first ten
- * characters: a day past four-digit years comes out in a shape no `YYYY-MM-DD` test accepts. */
+/** A day past four-digit years comes out in a shape no `YYYY-MM-DD` test accepts. */
 export function shiftDay(day: string, days: number): string {
   return utcDay(shifted(day, days));
 }
@@ -29,8 +28,6 @@ export function inPeriod(at: string, period: Period): boolean {
   return (period.from === null || day >= period.from) && (period.to === null || day <= period.to);
 }
 
-/** The day `days` after a `YYYY-MM-DD` day, or `null` past what four digits can name, the
- * end of what a date can hold included. */
 function shift(day: string, days: number): string | null {
   const at = shifted(day, days);
   if (Number.isNaN(at.getTime())) return null;
@@ -38,16 +35,7 @@ function shift(day: string, days: number): string | null {
   return DAY.test(text) ? text : null;
 }
 
-/** The days whose partitions can hold a call of the period, as a test on a `YYYY-MM-DD` day:
- * from the day before `from` to the day after `to`, an open side, or one past four-digit
- * years, staying open. `undefined` when the period has no bound: every partition.
- *
- * One day on each side, because the copies of one call have been observed less than a day
- * apart (of 262,631 real keys, the widest spread is 0.3 h; measured again on 184,502 message
- * ids written more than once, 0.27 h). Under that bound they sit within a calendar day of each
- * other: a call with a copy in the period has all of them in the window, and folds to the same
- * one as a full read would. Outside it, only an unbounded read folds every copy. A call with
- * no request id is never stored (see `isRequestless`). */
+/** One day on each side: copies of one call were observed less than a day apart (widest spread 0.3 h over 262,631 real keys), so a call with a copy in the period has all of them in the window; outside it only an unbounded read folds every copy. */
 export function windowOf(period: Period): ((day: string) => boolean) | undefined {
   if (period.from === null && period.to === null) return undefined;
   const first = period.from === null ? null : shift(period.from, -1);
@@ -97,8 +85,6 @@ function calendarRange(asked: AskedPeriod): PeriodOutcome {
   return { ok: true, period: { from, to } };
 }
 
-/** The days a report covers, from what was asked: nothing is every day, `days` is the last
- * n UTC days ending today, and `from`/`to` are calendar days. */
 export function periodOf(asked: AskedPeriod, now: Date): PeriodOutcome {
   return asked.days === undefined
     ? calendarRange(asked)

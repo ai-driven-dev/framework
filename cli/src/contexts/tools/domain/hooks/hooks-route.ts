@@ -6,9 +6,7 @@ function toolEventsOf(event: string, eventMap: HookEventMap | undefined): readon
   return Object.hasOwn(eventMap, event) ? eventMap[event] : [];
 }
 
-/** A plugin's events sent to every event a tool fires for each, shaped by `shape` for the tool's
- * file; an event the tool never fires is left out and named. A tool without an event map fires
- * every event under its own name. */
+/** A tool without an event map fires every event under its own name. */
 export function routeEvents<T>(
   events: readonly (readonly [string, readonly PluginMatcherGroup[]])[],
   eventMap: HookEventMap | undefined,

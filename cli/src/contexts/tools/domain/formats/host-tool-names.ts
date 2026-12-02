@@ -1,8 +1,6 @@
 import { matcherNames } from "../hooks/plugin-hooks-shape.js";
 
-/** A host's names for the tools a plugin names, each once, in order. A tool the host has no name
- * for is dropped, which narrows a grant and never widens it. `passThrough` marks the names the
- * host reads as the plugin writes them. */
+/** A tool the host has no name for is dropped, which narrows a grant and never widens it. */
 export function hostToolNames(
   pluginTools: readonly string[],
   renames: ReadonlyMap<string, string>,
@@ -14,9 +12,7 @@ export function hostToolNames(
   return [...new Set(names)];
 }
 
-/** The host's names for the tools a plugin's matcher selects. A matcher is a list of names split on
- * `|`, each read whatever its case, as the bridges read one. Limit: no plugin ships a matcher that
- * is anything else, so a regular expression is read as a list of names and selects nothing. */
+/** Limit: no plugin ships a matcher that is not a `|` list, so a regular expression is read as names and selects nothing. */
 export function hostToolNamesMatching(
   matcher: string,
   renames: ReadonlyMap<string, string>

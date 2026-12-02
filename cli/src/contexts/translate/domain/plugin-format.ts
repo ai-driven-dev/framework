@@ -8,12 +8,7 @@ export interface DistributionProbe {
   readonly relativePath: string;
 }
 
-/**
- * Probes ordered most specific first: deepest path wins, ties broken by the order the tools
- * were registered. The order is behaviour, not presentation: the reader takes the first probe
- * that resolves, and copilot declares a bare `plugin.json` at the root that any directory can
- * satisfy. Takes the catalog explicitly so the rule can be probed with synthetic tools.
- */
+/** Order is behaviour: the reader takes the first probe that resolves, and copilot's bare root `plugin.json` satisfies any directory. */
 export function distributionProbesOf(
   tools: TranslateToolCatalog,
   kind: "manifest" | "marketplace"
@@ -36,8 +31,7 @@ export function pluginManifestProbes(tools: TranslateToolCatalog): readonly Dist
   return distributionProbesOf(tools, "manifest");
 }
 
-/** The tool the framework's source plugins are written for: the one whose manifest sits where the
- * source plugin's does. `null` when no registered tool reads that place. */
+/** `null` when no registered tool reads that place. */
 export function canonFormatOf(tools: TranslateToolCatalog): AiToolId | null {
   const probe = pluginManifestProbes(tools).find(
     (candidate) => candidate.relativePath === SOURCE_PLUGIN_MANIFEST_RELATIVE

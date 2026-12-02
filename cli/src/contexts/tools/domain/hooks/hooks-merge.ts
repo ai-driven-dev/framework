@@ -1,8 +1,4 @@
-/**
- * One engine merges a plugin's hooks into a tool's hooks file and takes them out again, for
- * every tool and route: what differs per tool is its descriptor. Pure text in, text out; the
- * caller reads and writes.
- */
+/** Pure text in, text out; the caller reads and writes. */
 
 import type { ShippedHooks } from "../../../../shared/domain/materialization/build-contract.js";
 import { genericFlatHooksScriptPath } from "../../../../shared/domain/materialization/flat-paths.js";
@@ -22,8 +18,7 @@ export interface HooksMergeTarget {
   readonly eventMap?: HookEventMap | undefined;
   /** Each plugin's scripts land in a folder of its own under this one. */
   readonly scriptsDir: string;
-  /** The variable the tool expands to a plugin's directory: a command may name the plugin's
-   * folder after it. Any other variable is a person's own, never the plugin's. */
+  /** Any other variable is a person's own, never the plugin's. */
   readonly rootToken?: string | undefined;
 }
 
@@ -32,8 +27,7 @@ export const SCRIPTS = `${PLUGIN_HOOKS_SOURCE.scriptDir}/`;
 
 type HooksFile = Record<string, unknown> & { hooks?: Record<string, Entry[]> };
 
-/** The folder a plugin's scripts land in. Every entry the plugin contributes names it, and no
- * other plugin's or person's does, so it is how the plugin's own entries are found again. */
+/** No other plugin's or person's entry names it, so it finds the plugin's own entries again. */
 export function pluginScriptDir(scriptsDir: string, plugin: string): string {
   return `${scriptsDir}${plugin}/`;
 }
@@ -44,9 +38,6 @@ export function pluginScriptPath(scriptsDir: string, plugin: string, pluginPath:
   return genericFlatHooksScriptPath(scriptsDir, plugin, rest);
 }
 
-/** Merges a plugin's hooks, as the plugin ships them, into the tool's file: its commands
- * pointed at where its scripts land, its earlier entries removed first, every other entry kept.
- * An event the tool does not fire is skipped and reported. */
 export function mergeHooks(
   existing: string | null,
   shipped: ShippedHooks,
@@ -72,8 +63,6 @@ export function unmergeHooks(existing: string, plugin: string, target: HooksMerg
   return serialize(file, file.hooks ?? {}, target.file);
 }
 
-/** The entries one plugin contributed, each under the event the file holds it in: a matcher
- * group's items one by one, a flat entry whole. */
 export function pluginEntries(
   content: string,
   plugin: string,
@@ -116,8 +105,6 @@ function rewriteRoot(
   ) as PluginHooksShape;
 }
 
-/** Whether a command runs one of the plugin's scripts: its folder starts a path, at the start
- * of the command or after a space or a quote, bare, after `./` or after the tool's root token. */
 function runsPluginScript(
   command: string,
   plugin: string,
@@ -128,8 +115,7 @@ function runsPluginScript(
   return new RegExp(`(?:^|[\\s"'])(?:${prefix})?${dir}`).test(command);
 }
 
-/** The file without the plugin's entries: an event, or a matcher group, left with none of its
- * own is dropped, one that never had any is kept. */
+/** An event or matcher group left with none of its own is dropped; one that never had any is kept. */
 function stripPlugin(file: HooksFile, plugin: string, target: HooksMergeTarget): HooksFile {
   const ours = (item: Entry) => runsPluginScript(String(item.command), plugin, target);
   const hooks: Record<string, Entry[]> = {};

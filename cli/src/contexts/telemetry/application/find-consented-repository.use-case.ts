@@ -46,10 +46,7 @@ function keyRefusal(reading: ConsentReading): RefusalReason | null {
   return consent === "absent" && !turnedOff(reading) ? "no-consent" : null;
 }
 
-/** The repository a directory is in, when its clone is measured: the environment does not turn
- * measurement off, and its key names an interval
- * that is open for it, the same test the hooks make. A declaration is stored only for a clone
- * that asked to be measured, never for one whose key was set by hand or came with a copy. */
+/** A declaration is stored only for a clone that asked to be measured, never for one whose key was set by hand or came with a copy. */
 export class FindConsentedRepository {
   constructor(
     private readonly locator: RepositoryLocator,
@@ -74,8 +71,7 @@ export class FindConsentedRepository {
     const refusal = keyRefusal(reading);
     if (refusal !== null) return { reason: refusal };
     const log = await this.loadLog.execute();
-    // A log that cannot be read, or a clone the platform cannot identify, measures nothing. A
-    // clone turned off is told so only past this point, where `on` would not refuse it.
+    // A log that cannot be read, or a clone the platform cannot identify, measures nothing; a clone turned off is told so only past this point.
     if (log.damaged || located.clone === null) return { reason: "unreadable-consent" };
     if (turnedOff(reading)) return { reason: "turned-off" };
     const token = tokenOf(reading);

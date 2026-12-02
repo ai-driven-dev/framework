@@ -6,11 +6,6 @@ export type HookScript = (pluginPath: string, content: string) => string;
 /** One entry a plugin contributed to a project hooks file, as that file holds it. */
 export type ProjectHookEntry = { command: string; [key: string]: unknown };
 
-/**
- * How a tool's project-scope hooks file takes one plugin's hooks and gives them back: the
- * merge rewrites the plugin's commands to where its scripts land and keeps the plugin's own
- * earlier entries from doubling; the unmerge removes this plugin's entries alone.
- */
 export interface ProjectHooksFormat {
   merge(
     existingJson: string | null,
@@ -45,29 +40,19 @@ export interface ProjectHooksLocation {
   hookScript: HookScript;
 }
 
-/**
- * What a machine-scope install (`setup --global`) copies out of this tool's built tree into
- * the user's own configuration directory, for a host that loads those files from there rather
- * than from a plugin it enables itself: OpenCode's and Kilo's skills and agents, Codex's agents.
- */
+/** For a host that loads these files from the user's directory rather than from a plugin it enables itself: OpenCode and Kilo skills and agents, Codex agents. */
 export interface GlobalFiles {
   /** The user configuration directory the files land in, given a homedir. */
   readonly dir: (homedir: string) => string;
-  /** A built-tree path (relative to the tool's built dir) to its path under `dir` for one
-   * plugin, or `null` when that file is not this plugin's or is not installed machine-wide. */
   readonly map: (builtPath: string, plugin: GlobalPlugin) => string | null;
 }
 
-/** The plugin a global file is read for: its name, and the agents its source ships, by base
- * name. A flat build prefixes an agent with its plugin, so a prefix alone cannot tell
- * `aidd-dev`'s agents from those of a plugin named `aidd-dev-tools`. */
+/** A flat build prefixes an agent with its plugin, so a prefix alone cannot tell `aidd-dev`'s agents from `aidd-dev-tools`'s. */
 export interface GlobalPlugin {
   readonly name: string;
   readonly agents: ReadonlySet<string>;
 }
 
-/** `"marketplace"`: register a plugin reference in the tool's native config, writing no plugin
- * files. `"built-tree"`: copy the plugin's built tree as files on disk. */
 export type PluginTranslationMode = "marketplace" | "built-tree";
 
 /** A marketplace as a tool's settings file keys it: its name and where it comes from. */

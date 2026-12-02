@@ -60,9 +60,7 @@ export class GitRepositoryLocatorAdapter implements RepositoryLocator {
     };
   }
 
-  /** Git would not say where the top is. A git directory itself has no work tree, and git reads
-   * it fine; a directory that holds a `.git` git cannot read at all is a repository it cannot
-   * read, which is not the same as no repository. */
+  /** A directory holding a `.git` git cannot read is a repository it cannot read, not no repository. */
   private refusedByGit(real: string): LocatedDirectory {
     const gitDir = runGit(this.env, real, ["rev-parse", "--git-common-dir"]);
     if (gitDir.status === 0) return { status: "outside-repository" };

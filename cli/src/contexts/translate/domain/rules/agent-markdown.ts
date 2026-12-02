@@ -12,15 +12,11 @@ export interface AgentPlace {
   readonly outName: string;
   readonly from: string;
   readonly resolveTarget?: (pluginRelPath: string) => string;
-  /** What an agent its tool shapes in no way becomes: `carry` keeps it as it is, `links` reads
-   * the links of its body. */
   readonly unshaped: "carry" | "links";
 }
 
 const KEEPS_FRONTMATTER: AgentMarkdown = { frontmatter: (frontmatter) => frontmatter };
 
-/** An agent's frontmatter named after its plugin when its tool's shape asks for it: the one
- * place that rule is decided. */
 export function namedByPlugin(
   frontmatter: Record<string, unknown>,
   shape: AgentMarkdown | undefined,
@@ -31,9 +27,6 @@ export function namedByPlugin(
     : frontmatter;
 }
 
-/** One agent, as every layout writes it: the tool's own frontmatter. A tool whose agent is no
- * markdown converts it whole. An agent a tool shapes in no way follows `unshaped`. Its links are
- * the plan's to read, by `agentLinks`. */
 export function agentContent(content: string, artifact: SupportedArtifact, at: AgentPlace): string {
   const shape = artifact.agentMarkdown;
   if (shape === undefined && artifact.transform) {
@@ -51,8 +44,6 @@ export function agentContent(content: string, artifact: SupportedArtifact, at: A
   });
 }
 
-/** How an agent's links are read from where the layout puts it: none for an agent a tool converts
- * whole or one carried as it is. */
 export function agentLinks(artifact: SupportedArtifact, at: AgentPlace): LinkForm | undefined {
   const shaped = artifact.agentMarkdown !== undefined;
   if (!shaped && (artifact.transform !== undefined || at.unshaped === "carry")) return undefined;

@@ -15,8 +15,7 @@ export interface ParseTaskFlagsResult {
   readonly request: DeclarationRequest;
 }
 
-/** What a person typed to declare a task, as the request to declare: a name and a ticket, or
- * that the work has no task. A name given with `--none`, or no name at all, is refused. */
+/** A name given with `--none`, or no name at all, is refused. */
 export class ParseTaskFlags {
   execute({ name, ticket, none }: ParseTaskFlagsRequest): ParseTaskFlagsResult {
     const request = none ? { kind: "none" as const } : requestOf(name, ticket);

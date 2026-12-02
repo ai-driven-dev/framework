@@ -1,10 +1,3 @@
-/**
- * The generated event bridges of the loaders that read no hooks file (Kilo, OpenCode): a plugin's
- * hooks read once into the call tables and the events no bridge carries, the shared runtime every
- * module is written with, how a plugin's name becomes its module's identifier, and the routes a
- * bridged tool declares.
- */
-
 import type { FlatHooksLoaderEntry } from "../../../../shared/domain/materialization/flat-paths.js";
 import { declareHooks } from "../formats/hooks/declaration.js";
 import type { HookEventRoute, HooksDescriptor } from "../formats/hooks/descriptor.js";
@@ -39,9 +32,7 @@ function bridgeIdentifier(plugin: string, suffix: string): string {
   return `${pascalCasePluginName(plugin)}${suffix}`;
 }
 
-/** The call tables a generated module replays, one constant per replayed event: `SessionStart`
- * is `SESSION_START`. A matcher is written as the tool names it lists, so the module only looks
- * a tool up. */
+/** One constant per replayed event: `SessionStart` is `SESSION_START`. */
 function callTableDeclarations(table: BridgeHookTable): string {
   return BRIDGE_EVENTS.map((event) => {
     const name = event.replace(/([a-z])([A-Z])/g, "$1_$2").toUpperCase();
@@ -127,8 +118,7 @@ export type BridgeNativeEvents = readonly [
   userPromptSubmit: string,
 ];
 
-/** Each replayed event on the loader's own: written as a record of `BridgeEvent`, so an event
- * added to the one list and missing here does not compile. */
+/** A record of `BridgeEvent`, so an event added to the one list and missing here does not compile. */
 function bridgedEvents([
   sessionStart,
   postToolUse,
@@ -146,8 +136,6 @@ function bridgedEvents([
   };
 }
 
-/** A loader that reads no hooks file: the events it fires reach the hook through a bridge
- * generated per plugin, and one adapter, handed in and stamped for the tool, serves them all. */
 export function declareBridgeHooks<
   const L extends {
     /** The loader's module for a plugin, beside which its generated bridge is written. */

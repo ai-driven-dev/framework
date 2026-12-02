@@ -56,8 +56,7 @@ export interface TranslatedProjectHooks {
   hookScript(pluginPath: string, content: string): string;
 }
 
-/** The part of an AI tool the engine reads. The tools context owns the profile, and composition
- * hands over the real one, which satisfies this by shape. */
+/** The tools context owns the profile; composition hands over the real one. */
 export interface TranslatedAiTool {
   readonly kind: "ai";
   readonly toolId: AiToolId;

@@ -7,8 +7,7 @@ export type Attribution =
   | { readonly state: "attributed"; readonly task: string; readonly ticket: string | null }
   | { readonly state: "unattributed"; readonly reason: UnattributedReason };
 
-/** What a person declared, wherever it was kept. Never narrowed to a period: a declaration
- * made before one still attributes the calls inside it. */
+/** Never narrowed to a period: a declaration made before one still attributes the calls inside it. */
 export interface AttributionFacts {
   readonly declarations: readonly SessionDeclaration[];
   readonly carries: readonly SessionCarry[];
@@ -31,10 +30,7 @@ function verdict(task: string | null, ticket: string | null): Attribution {
   return task === null ? DECLARED_NONE : { state: "attributed", task, ticket };
 }
 
-/** The instant to ask the session's binding at. A carried session is bound provisionally from
- * its start, and its first declaration replaces that for the whole session, so a call made
- * before the first declaration is asked as of that declaration. A session that was not
- * carried is bound from its declaration onward and no earlier. */
+/** A carried session is bound provisionally from its start and its first declaration replaces that, so a call before it is asked as of it; an uncarried one is bound from its declaration onward. */
 function instantFor(at: number, facts: AttributionFacts, sessionId: string): number {
   const carried = facts.carries.filter((carry) => carry.session_id === sessionId);
   if (carried.length === 0) return at;
@@ -68,10 +64,7 @@ function declaredAt(snapshot: DeclaredSnapshot): number {
   return Date.parse(snapshot.declared_at);
 }
 
-/** The declaration in force at an instant within one generation. The generation's first
- * declaration covers it from its creation, so declaring late still moves its earlier work;
- * each later one applies from its own time, so work already attributed stays where it was.
- * Equal declaration times are one declaration: the latest snapshot of it speaks. */
+/** The generation's first declaration covers it from its creation, so declaring late moves earlier work; each later one applies from its own time. Equal times are one declaration: the latest snapshot speaks. */
 function inForce(
   generation: readonly DeclaredSnapshot[],
   at: number
@@ -108,12 +101,7 @@ function createdAt(snapshot: BranchSnapshot): number | null {
   return snapshot.branch_created_at === null ? null : Date.parse(snapshot.branch_created_at);
 }
 
-/** The snapshot that speaks for a branch at an instant. A name used again, after its branch was
- * deleted or by a copy or a rename onto it, has one generation per time it took the name, told
- * apart by `branch_created_at`: a call belongs to
- * the youngest generation created strictly before it, and within that generation to the
- * declaration in force at the call (see `inForce`). A snapshot with no creation time speaks
- * only when no dated generation was created before the call. */
+/** A name used again has one generation per time it took the name (`branch_created_at`): a call belongs to the youngest created strictly before it; a snapshot with no creation time speaks only when no dated generation precedes the call. */
 function generationAt(
   snapshots: readonly BranchSnapshot[],
   at: number
@@ -129,8 +117,7 @@ function generationAt(
   return inForce(generation.filter(isDeclared), at);
 }
 
-/** A branch binds every call made on it after it was created, not only those after it was
- * declared: declaring late moves earlier work onto the task. */
+/** Declaring late moves earlier work onto the task. */
 function branchVerdict(
   record: AttributableUsage,
   at: number,
@@ -144,9 +131,7 @@ function branchVerdict(
   return verdict(branch.task, branch.ticket);
 }
 
-/** What one billed call belongs to, from what people declared and nothing else: the
- * session's declaration, else the session's carry, else the branch's declaration, else no
- * task. Sub-agent and advisor calls name their parent's session, so they follow it. */
+/** Sub-agent and advisor calls name their parent's session, so they follow it. */
 export function attribute(record: AttributableUsage, facts: AttributionFacts): Attribution {
   const at = Date.parse(record.at);
   return sessionVerdict(record, at, facts) ?? branchVerdict(record, at, facts) ?? NO_BINDING;

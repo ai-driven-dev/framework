@@ -19,8 +19,6 @@ import {
 } from "./descriptor.js";
 import { hookScript, mergeTarget, withHookScript } from "./routes.js";
 
-/** What a bridge makes of a plugin's raw hooks.json, read once: the module, `null` when no mapped
- * event names anything replayable, and the events it names that no bridge replays. */
 export interface GeneratedBridge {
   readonly content: string | null;
   readonly unrelayed: readonly string[];
@@ -29,17 +27,13 @@ export interface GeneratedBridge {
 /** A loader's bridge generator: a plugin's raw hooks.json and its name, to its bridge. */
 type BridgeGenerator = (rawHooksJson: string, plugin: string) => GeneratedBridge;
 
-/** A flat build's hooks: each plugin's scripts in a folder of its own, its entries merged into
- * the route's shared file or written to a file of the plugin's own, under the tool its warnings
- * are reported for. */
 export function flatHooksArtifact(
   descriptor: HooksRouting & { readonly flat: FlatHooksRoute },
   reader: { readonly tool: string },
   /** The tool's own merge, for a hooks file no `HooksFileFormat` describes. */
   ownMerge?: HooksFileMerge
 ): ArtifactContract;
-/** A loader's hooks: no hooks file, which a bridge it imports replaces; so a descriptor that
- * declares one, or a route with no loader, cannot be handed a bridge. */
+/** A descriptor that declares a hooks file, or a route with no loader, cannot be handed a bridge. */
 export function flatHooksArtifact(
   descriptor: HooksRouting & {
     readonly file?: never;
@@ -96,8 +90,7 @@ function hooksFileOf(
   };
 }
 
-/** Where the bridge generated for one plugin lands: beside the loader's own module, renamed
- * per plugin so two plugins each getting one cannot collide. */
+/** Renamed per plugin so two bridges beside one loader module cannot collide. */
 export function hooksBridgePath(loaderEntry: FlatHooksLoaderEntry, plugin: string): string {
   return `${loaderEntry.dir}${plugin}-hooks.js`;
 }

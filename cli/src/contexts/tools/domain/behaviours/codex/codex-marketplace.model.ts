@@ -28,27 +28,19 @@ export function buildCodexManifest(
 ): Record<string, unknown> {
   const manifest: Record<string, unknown> = {};
   copyCodexManifestStringFields(source, manifest);
-  // The agents field is omitted: the Codex plugin schema has no such key. `skills` must be a
-  // STRING directory: the array form makes `codex plugin add` fail with "missing or invalid
-  // plugin.json".
+  // The Codex plugin schema has no `agents` key, and `skills` must be a STRING directory: the array form fails `codex plugin add`.
   if (presence.skillsList.length > 0) manifest.skills = "./skills";
   if (presence.hasHooksJson) manifest.hooks = "./hooks/hooks.json";
   if (presence.hasMcpJson) manifest.mcpServers = "./.mcp.json";
   return manifest;
 }
 
-// Codex-native marketplace catalog, for `codex plugin marketplace add`. Shape verified against
-// OpenAI's own published plugins marketplace and its plugin-build documentation.
-
 /** Default category when the source marketplace entry does not specify one. */
 const CODEX_DEFAULT_CATEGORY = "Developer Tools";
-/** Default per-plugin auth policy. AIDD plugins bundle skills/agents/hooks with no external
- * OAuth, so auth is deferred to first use rather than forced at install. */
+/** AIDD plugins bundle no external OAuth, so auth is deferred to first use. */
 const CODEX_DEFAULT_AUTHENTICATION = "ON_USE";
 const CODEX_INSTALLATION_AVAILABLE = "AVAILABLE";
 
-/** Build a Codex marketplace catalog. `displayName` falls back to the marketplace name when
- * the source omits it. */
 export function buildCodexMarketplace(
   source: { name: string; displayName?: string },
   pluginEntries: readonly Record<string, unknown>[]
@@ -57,8 +49,7 @@ export function buildCodexMarketplace(
   return { name: source.name, interface: { displayName }, plugins: pluginEntries };
 }
 
-/** Build a single Codex marketplace entry. `installation`, `authentication` and `category` are
- * required by the plugin-creator spec; the last two accept a source-entry override. */
+/** `installation`, `authentication` and `category` are required by the plugin-creator spec. */
 export function buildCodexMarketplaceEntry(
   name: string,
   srcEntry: Record<string, unknown> | undefined

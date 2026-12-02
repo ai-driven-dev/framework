@@ -13,13 +13,9 @@ import {
   type HooksRuntime,
 } from "./descriptor.js";
 
-/** An event as its tool declares it: the native event or events it fires on, through the tool's
- * hooks file; or the whole route. */
 export type HookEventDeclaration = string | readonly string[] | HookEventRoute;
 
-/** A descriptor as its tool writes it. What it leaves out is what most tools share: every
- * canonical event fired under its own name, and an event it never names still reaching the hook.
- * A tool with a hooks file states the plugin-root variable its commands hold. */
+/** What it leaves out is what most tools share: every canonical event fired under its own name. */
 export interface HooksDeclaration
   extends Omit<
     HooksDescriptor,
@@ -83,16 +79,13 @@ type DeclaredHooks<D extends HooksDeclaration> = Omit<
   readonly runtime: HooksRuntime;
 } & HooksBrand;
 
-/** The tool declaring its hooks: its id, the directory every own path sits under, and the
- * adapter source stamped with the id. */
 export interface HooksOwner {
   readonly toolId: string;
   readonly directory: string;
   readonly adapter: string;
 }
 
-/** The routes and the hooks file must agree: a route merges through a file's format, and a file
- * has commands that name the plugin root by a variable. */
+/** A route merges through a file's format, and a file's commands name the plugin root by a variable. */
 function refuseIncoherentRoutes(declaration: HooksDeclaration, refuse: Refuse): void {
   const { project, flat, file, rootToken } = declaration;
   if (project !== undefined && file === undefined) {
@@ -117,8 +110,6 @@ function refusePathsOutside(directory: string, declaration: HooksDeclaration, re
   }
 }
 
-/** The one door to a descriptor: refuses what no tool could run, and derives what the readers
- * of a descriptor need from the events it declares. */
 export function declareHooks<const D extends HooksDeclaration>(
   { toolId, directory, adapter }: HooksOwner,
   declaration: D
@@ -146,8 +137,6 @@ export function declareHooks<const D extends HooksDeclaration>(
   return declared_ as typeof declared_ & HooksBrand;
 }
 
-/** The events a tool fires under their own names through its hooks file: every canonical event,
- * less those it never fires. */
 export function ownNameEvents(
   without: { readonly except?: readonly CanonicalHookEvent[] } = {}
 ): Record<string, HookEventRoute> {

@@ -17,8 +17,7 @@ import { readClaudeUsageLine } from "./claude-transcript-usage.js";
 
 const TRANSCRIPT_NAME = /\.jsonl(\.superseded-.+)?$/;
 
-/** Reads the transcripts Claude Code keeps under `<config dir>/projects`, each from where the
- * last read stopped: every Claude Code line carries its own directory. */
+/** Every Claude Code line carries its own directory. */
 export class ClaudeUsageSourceAdapter implements UsageSource {
   constructor(
     private readonly projectsRoot: string,

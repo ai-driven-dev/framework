@@ -7,8 +7,6 @@ type Path = (string | number)[];
 const FORMAT = { formattingOptions: { tabSize: 2, insertSpaces: true } };
 
 // Twin of the installation context's settings editor, kept apart: sharing it would force a port into `shared` that neither context needs.
-/** JSONC through jsonc-parser, the tools context's `JsonWriter`: it edits only
- * what differs, so the comments and layout a person wrote around it stay. */
 export class JsoncWriter implements JsonWriter {
   // Limit: `current` is text the caller already parsed as a JSON object; blank or malformed text never arrives.
   rewrite(current: string, next: Record<string, unknown>): string {
@@ -21,8 +19,6 @@ export class JsoncWriter implements JsonWriter {
   }
 }
 
-/** Each path whose value differs, `undefined` where `next` dropped it; objects are compared key by
- * key, anything else as a whole. */
 function differences(
   before: Record<string, unknown>,
   next: Record<string, unknown>,

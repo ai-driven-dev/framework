@@ -11,16 +11,12 @@ import { jsonOf, type ToolFormats, tomlOf } from "./contract-builders.js";
 type ParamsOf<T extends new (params: never) => unknown> = ConstructorParameters<T>[0];
 type Bound = "directory" | "toolSuffix";
 
-/** A section's parameters without the directory and suffix the profile states once, which it may
- * still override. */
 type DeclaredParams<P> = Omit<P, Bound> & Partial<Pick<P, Extract<keyof P, Bound>>>;
 
 type Declared<T extends new (params: never) => unknown> =
   | InstanceType<T>
   | DeclaredParams<ParamsOf<T>>;
 
-/** An MCP file in TOML: the codec is the one the composition wires, and its merge is named as a
- * conversion of that codec. */
 export type McpTomlDeclaration = Omit<
   Extract<McpConfigParams, { format: "toml" }>,
   "toml" | "mergeFn"

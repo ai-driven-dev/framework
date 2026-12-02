@@ -10,20 +10,12 @@ import {
 } from "../../../../shared/domain/materialization/flat-paths.js";
 import type { ComponentPlan } from "./component-pipeline.js";
 
-/** The globs a rule applies to, none for a rule that applies everywhere.
- *
- * Limit: `paths` is a list in every shipped rule; a bare string is read as no scope. */
+/** Limit: `paths` is a list in every shipped rule; a bare string is read as no scope. */
 export function ruleScope(content: string): readonly unknown[] {
   return rulePatterns(parseFrontmatter(content).frontmatter);
 }
 
-/** A rule's plan on every route that places it: for a tool that reads no frontmatter, the scope is
- * stated as the first line of the body; for one whose build contract writes rule frontmatter,
- * that states it; any other tool carries the rule as shipped.
- *
- * Limit: the install route also rewrites a path a rule mentions to the tool's link syntax and the
- * build does not, so a rule carrying such a path is written with other bytes. No shipped rule
- * carries one; a plugin that does must give the build the install's link form first. */
+/** Limit: the install route also rewrites a path a rule mentions to the tool's link syntax and the build does not; no shipped rule carries one. */
 export function ruleFilePlan(
   plan: ComponentPlan,
   content: string,
@@ -35,8 +27,6 @@ export function ruleFilePlan(
   return statesRuleScope(layout) ? scopeStated(plan, ruleScope(content)) : plan;
 }
 
-/** The plan with no frontmatter and the rule's scope as the first line of its body: the one place a
- * tool that reads no frontmatter can take it from. */
 function scopeStated(plan: ComponentPlan, paths: readonly unknown[]): ComponentPlan {
   const line =
     paths.length === 0

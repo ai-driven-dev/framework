@@ -27,20 +27,11 @@ import { writeMarketplaceCatalog } from "./marketplace-catalog-writer.js";
 import { writePluginHooks, writePluginMcp } from "./plugin-runtime-writer.js";
 import { readPluginCanon } from "./plugin-source-tree-reader.js";
 
-/**
- * Writes a built plugin tree to disk, in the marketplace layout or the flat one. It holds no
- * state: the layout, the force flag and both directories arrive with every call, so one sink
- * serves any build.
- */
+/** Stateless: the layout, the force flag and both directories arrive with every call. */
 export class DiskSink implements PluginTreeSink {
   constructor(private readonly deps: DiskSinkDeps) {}
 
-  /**
-   * Marketplace never wipes outDir: a build only ever writes the canonical paths it produces, so
-   * anything else already there survives. A non-empty outDir is refused unless --force, naming
-   * the directory so the message says exactly what to pass --force at. Flat only requires that
-   * outDir is a directory already.
-   */
+  /** Marketplace never wipes outDir, so anything already there survives; a non-empty outDir is refused without --force. */
   async prepare(t: DiskTarget): Promise<void> {
     if (t.mode === "flat") {
       const exists = await this.deps.fs.fileExists(t.outDir);
@@ -91,8 +82,6 @@ export class DiskSink implements PluginTreeSink {
     };
   }
 
-  /** Once every plugin is built: the marketplace catalog, or the flat config artefact. Returns
-   * the extra files written. */
   async finish(
     t: DiskTarget,
     sourceMarketplace: SourceMarketplaceRef,

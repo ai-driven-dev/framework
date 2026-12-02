@@ -1,7 +1,4 @@
-/** Kimi's two build contracts. Flat: rules sit in Kimi's own `instructions/` folder and AGENTS.md
- * lists them; skills sit in the shared `.agents/skills/`; agents sit in Kimi's own folder, because
- * `.agents/agents/` belongs to Antigravity. Plugin: a tree Kimi installs from a local directory,
- * at user scope only. */
+/** Flat: Kimi's own `instructions/` and agents folders, since `.agents/agents/` belongs to Antigravity. Plugin: user scope only. */
 
 import {
   agentsIn,
@@ -28,16 +25,12 @@ import { unmappedEventWarning } from "../../hooks/hooks-warnings.js";
 import { matcherGroupsByEvent } from "../../hooks/plugin-hooks-shape.js";
 import { identityFields } from "../../marketplace-catalog.js";
 
-/** The Kimi name of each Claude tool an agent may declare; a Claude tool absent from it has no
- * Kimi equivalent. */
 export type KimiAgentTools = ReadonlyMap<string, string>;
 
 /** Kimi matches `tools` by exact name and an MCP tool by an `mcp__` glob, the form Claude uses. */
 const MCP_PREFIX = "mcp__";
 
-/** Kimi gives every tool to an agent with no `tools`, as Claude does, so none is written then. A
- * declared Claude tool with no Kimi name is dropped, which narrows the grant and never widens it:
- * an unknown name matches nothing and only warns. Written inline so an empty list stays `[]`. */
+/** A declared Claude tool with no Kimi name is dropped, which narrows the grant and never widens it; written inline so an empty list stays `[]`. */
 function kimiTools(declared: string[], byClaudeTool: KimiAgentTools): string {
   return JSON.stringify(
     hostToolNames(declared, byClaudeTool, (tool) => tool.startsWith(MCP_PREFIX))
@@ -123,15 +116,12 @@ export interface KimiPluginSpec {
   readonly marketplaceRelative: string;
 }
 
-/** A hook as Kimi's manifest lists it: `event`, `matcher`, `command` and `timeout`
- * (https://www.kimi.com/code/docs/en/kimi-code-cli/customization/plugins.html). */
+/** Fields per https://www.kimi.com/code/docs/en/kimi-code-cli/customization/plugins.html */
 const MANIFEST_ENTRY = {
   wrapper: {},
   entries: { shape: "flat", fieldsKept: ["command", "matcher", "timeout"] },
 } as const;
 
-/** The hooks a manifest lists, from the plugin's events: commands run from the plugin root, an
- * event Kimi never fires left out and named. */
 function manifestHooks(shipped: Readonly<Record<string, unknown>>, { eventMap }: KimiHooks) {
   const { routed, skipped } = routeEvents(
     matcherGroupsByEvent(rewritePluginRootInJson(shipped)),
@@ -144,10 +134,7 @@ function manifestHooks(shipped: Readonly<Record<string, unknown>>, { eventMap }:
   };
 }
 
-/** The manifest Kimi installs, which also reports each event Kimi never fires. Every path starts
- * with `./`, and Kimi finds `agents/` by itself when the manifest names none. Its servers and
- * hooks are inline, not paths, with the plugin root its own directory. `repository` is left
- * out: Kimi lists no such field. */
+/** Every path starts with `./`; `repository` is left out because Kimi lists no such field. */
 function kimiPluginManifest(hooks: KimiHooks) {
   return (
     source: Record<string, unknown>,
@@ -168,9 +155,6 @@ function kimiPluginManifest(hooks: KimiHooks) {
   };
 }
 
-/** The tree `aidd translate --to kimi --as marketplace` builds and the user-scope install hands
- * to Kimi's own plugin server: skills and agents under the plugin, the servers and hooks in the
- * manifest. */
 export function buildKimiPluginContract({
   agentTools,
   hooks,

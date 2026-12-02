@@ -42,9 +42,7 @@ interface ResolutionMachine {
 export interface ResolutionRun {
   /** What this run learned about the directories it saw. */
   readonly learned: RememberedResolutions;
-  /** The earliest instant a call can be covered at, in milliseconds: a transcript last written
-   * before it holds nothing to store. Everything when the log cannot be trusted, so that each
-   * call is still counted under its reason; nothing when no clone ever opted in. */
+  /** Everything when the log cannot be trusted, so each call is still counted under its reason; nothing when no clone ever opted in. */
   readonly coveredFrom: number;
   /** This run's moment, for what has no time of its own. */
   readonly now: string;

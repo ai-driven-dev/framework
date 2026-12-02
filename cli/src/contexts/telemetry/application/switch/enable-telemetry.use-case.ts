@@ -21,9 +21,7 @@ export interface EnableTelemetryRequest {
 export type EnableTelemetryResult =
   | {
       readonly status: "refused";
-      /** `unidentified-clone`: the file system gives the clone's git dir no identity, so
-       * nothing measured could be told to be its own. `damaged-consent-log`: what the log says
-       * cannot be trusted, so nothing is added to it; `forget --yes` is the way out. */
+      /** `unidentified-clone`: the file system gives the git dir no identity. `damaged-consent-log`: nothing is added to an untrustworthy log; `forget --yes` is the way out. */
       readonly reason:
         | "outside-repository"
         | "unreadable-git-config"
@@ -48,8 +46,7 @@ interface EnableTelemetryDeps {
   readonly identities: PersonIdentityStore;
 }
 
-/** Opts a clone in, in its own git config. Measurement starts here: nothing made before is read
- * back. */
+/** Nothing made before is read back. */
 export class EnableTelemetry {
   constructor(private readonly deps: EnableTelemetryDeps) {}
 

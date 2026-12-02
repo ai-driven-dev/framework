@@ -8,9 +8,7 @@ export interface Stored {
   readonly skippedLines: number;
 }
 
-/** Folds incoming calls into the days around them, and rewrites only the days that changed,
- * plus any day read that was damaged or unsettled, so a line that is not a record is put after
- * the records, kept. Nothing outside the window is read. Runs under the caller's lock. */
+/** Rewrites only the days that changed plus any read that was damaged or unsettled; nothing outside the window is read. Runs under the caller's lock. */
 export async function storeCalls(
   ledger: UsageLedger,
   incoming: readonly StoredUsage[]
@@ -23,11 +21,7 @@ export async function storeCalls(
   return { added: merged.added, updated: merged.updated, skippedLines: held.skippedLines };
 }
 
-/** Reads the partitions and rewrites, folded, each one read that is damaged or unsettled (see
- * `LoadedLedger`). With no test, it reads every partition, and after it the ledger is byte-identical to a single ingest of the same
- * calls. With a test on the day, it reads and settles only what the ledger loads for it (see
- * `UsageLedger.load`), and leaves every other partition as it is. A settled day is not
- * touched. Runs under the caller's lock. */
+/** With no test it reads every partition and the ledger ends byte-identical to a single ingest of the same calls; with a test on the day it settles only what the ledger loads for it. */
 export async function settleLedger(
   ledger: UsageLedger,
   holds?: (day: string) => boolean

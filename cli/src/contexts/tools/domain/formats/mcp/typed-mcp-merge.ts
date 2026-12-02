@@ -12,13 +12,7 @@ interface TypedMcpFile {
 const MCP_COLLISION_REASON =
   "server already exists in opencode.json (user-owned); plugin entry skipped";
 
-/**
- * Merges incoming OpenCode-format MCP servers into the existing opencode.json.
- *
- * Keys this plugin contributed before are stripped first, so a re-install is idempotent; a
- * user-owned server is preserved, and an incoming server colliding with one is skipped and
- * returned as a collision. Both inputs must be JSON serialized with a two-space indent.
- */
+/** A colliding incoming server is skipped and returned as a collision; both inputs must be JSON with a two-space indent. */
 export function mergeTypedMcp(
   existingContent: string | null,
   incomingTransformed: string,
@@ -38,15 +32,7 @@ export function mergeTypedMcp(
   return { ...applyIncoming(full, cleaned, incoming), editedPreviousEntries };
 }
 
-/**
- * Builds the opencode.json the flat framework build emits: written even with zero MCP servers,
- * so the archive always ships a config, matching every sibling flat target.
- *
- * The framework-owned keys come from `baseConfig`, the same bundled asset the install path
- * writes, and win over a stale existing copy; any other top-level key is preserved. `mcp` is
- * omitted entirely when neither side contributes one, and malformed `existing` content throws
- * rather than being silently discarded.
- */
+/** Written even with zero MCP servers; framework keys come from `baseConfig` and win over a stale existing copy; malformed `existing` throws. */
 export function buildTypedMcpFlatConfig({
   baseConfig,
   existing,
@@ -83,8 +69,6 @@ function arrayEntries(value: unknown): readonly unknown[] {
   return Array.isArray(value) ? value : [];
 }
 
-/** Removes servers previously contributed by a plugin from opencode.json's mcp section. A key
- * absent from `entries` is left untouched. */
 export function unmergeTypedMcp(
   existingContent: string,
   entries: ReadonlyMap<string, string>

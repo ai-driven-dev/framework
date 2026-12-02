@@ -21,9 +21,7 @@ import { settleLedger } from "../ledger-upkeep.js";
 import type { ReadDeclaredBindings } from "./read-declared-bindings.use-case.js";
 import { type AmbiguousStart, resolvedFilters } from "./resolved-filters.js";
 
-/** The filters as typed: a session or repository may be the start of an id. A repository is
- * either typed, or `--repository .`, the directory `here` whose repository is asked for; never
- * both. */
+/** A repository is either typed or `--repository .`, never both. */
 export type RequestedFilters =
   | (ReportFilters & { readonly here?: undefined })
   | (ReportFilters & { readonly repository: null; readonly here: string });
@@ -35,18 +33,13 @@ export interface ReportUsageRequest {
   readonly filters?: RequestedFilters;
 }
 
-/** What the figures rest on, so a reader can tell a small number from a missing one. Like the
- * figures, a function of what is stored and asked alone. */
 export interface ReportCoverage {
   /** Billed calls in the report's period. */
   readonly records: number;
-  /** What every ingest so far, whoever ran it, measured and could not store, by reason: none of
-   * it has a day, so every report counts all of it. */
+  /** None of it has a day, so every report counts all of it. */
   readonly leftOut: Readonly<Record<LeftOutReason, number>>;
 }
 
-/** What the read that made the report found: two reports over the same stored calls can find
- * different things. */
 export interface ReportRun
   extends Pick<
     IngestUsageResult,
@@ -57,8 +50,7 @@ export interface ReportRun
     | "oldestTranscriptAt"
     | "unreadable"
   > {
-  /** Lines of the partitions read that were not records, counted before the report settled
-   * them: a bounded report reads its period and the day on each side. */
+  /** Counted before the report settled them: a bounded report reads its period and the day on each side. */
   readonly skippedLedgerLines: number;
 }
 
@@ -93,18 +85,7 @@ interface ReportUsageDeps {
   readonly environment: Environment;
 }
 
-/** Reads what is new, then answers what the stored calls consumed in a period, split along one
- * axis. The ledger holds facts only: what a call belongs to is worked out here, every time, from
- * what people declared, so a declaration made later moves earlier work. It also settles what it
- * read: one call in one partition, by day, whatever order the ingests ran in. A report with a
- * bounded period reads and settles only the partitions that can hold a call of it (see
- * `windowOf`), so its cost follows its period and not the history; one with no bound reads and
- * settles the whole ledger.
- *
- * Filters keep the calls of the period whose axes are what they name, after attribution, so
- * the report they give adds up to the row of the unfiltered one they select. Flags that select
- * on one axis are refused first, then the environment's refusal, then `.` is located, before
- * anything is read: refusal means no git is run either. */
+/** The ledger holds facts only: attribution is worked out here every time, so a later declaration moves earlier work. A bounded period reads and settles only its partitions (see `windowOf`); flags on one axis are refused before anything is read, and no git is run either. */
 export class ReportUsage {
   constructor(private readonly deps: ReportUsageDeps) {}
 

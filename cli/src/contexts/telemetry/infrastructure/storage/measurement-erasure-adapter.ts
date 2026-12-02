@@ -35,13 +35,11 @@ async function fileEntry(kind: "identity", path: string): Promise<ErasureEntry[]
   return (await isFile(path)) ? [{ kind, path, files: 1 }] : [];
 }
 
-/** This version's measurement, by the names it uses and no other. The telemetry directory
- * itself is never removed: it may be one a person named, holding more than this. */
+/** The telemetry directory itself is never removed: it may be one a person named, holding more than this. */
 export class MeasurementErasureAdapter implements MeasurementErasure {
   constructor(private readonly telemetryDir: string) {}
 
-  /** In the order they go: the ledger last, because its lock is inside it and holds until the
-   * rest has gone. */
+  /** The ledger last, because its lock is inside it and holds until the rest has gone. */
   async inventory(): Promise<readonly ErasureEntry[]> {
     return [
       ...(await directoryEntry("bindings", join(this.telemetryDir, "bindings"))),

@@ -10,9 +10,7 @@ import { GITKEEP_FILE } from "../../../../../shared/domain/redundant-gitkeeps.js
 export const DIRECTORY = ".github/";
 export const TOOL_SUFFIX = ".copilot.md";
 
-// Canon's framework-doc reference placeholders. Copilot is the only tool that rewrites
-// content between the canonical form and its own workspace-relative paths, so these
-// tokens live here rather than in a shared location nothing else reads.
+// Copilot is the only tool that rewrites content between the canonical form and its own paths, so the tokens live here.
 const TOOLS_PLACEHOLDER = "{{TOOLS}}/";
 const DOCS_PLACEHOLDER = "{{DOCS}}/";
 const AT_TOOLS_PLACEHOLDER = "@{{TOOLS}}/";
@@ -111,8 +109,7 @@ function resolveInstalledPath(path: string): string {
     if (subPath === "" || subPath.endsWith("/")) return `${DIRECTORY}${dir}${subPath}`;
     return handler.buildFilePath(subPath) ?? `${DIRECTORY}${path}`;
   }
-  // Skills keep their structure, so they take this default with every unknown section: a predictable directory-prefixed default rather than a silently dropped
-  // reference when a new section is added to the framework.
+  // Skills keep their structure: an unknown section gets a directory-prefixed default rather than a dropped reference.
   return `${DIRECTORY}${path}`;
 }
 
@@ -132,8 +129,7 @@ export const COPILOT_LINK_SYNTAX: LinkSyntax = [
     from: reference(AT_DOCS_PLACEHOLDER),
     to: (_match, path) => `[${DOCS_DIR}/${path}](../../${DOCS_DIR}/${path})`,
   },
-  // {{TOOLS}}/ (without @) replaces directory prefix only: used for path references in frontmatter or prose.
-  // @{{TOOLS}}/ (with @) resolves to a full installed path via resolveInstalledPath: used for @-include syntax.
+  // `{{TOOLS}}/` replaces the directory prefix only; `@{{TOOLS}}/` resolves to a full installed path.
   { from: literal("{{TOOLS}}/agents/"), to: `${DIRECTORY}agents/` },
   {
     from: new RegExp(`${escapeRegExp("{{TOOLS}}/commands/")}(${REFERENCE_CHARS})`, "g"),

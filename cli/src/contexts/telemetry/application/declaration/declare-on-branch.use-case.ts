@@ -17,8 +17,7 @@ export type DeclareOnBranchResult =
       readonly branch: string | null;
     };
 
-/** Declares on a working branch and snapshots at once, while the branch's reflog still
- * tells when it was created. The default branch and a detached head are left alone. */
+/** Snapshots at once, while the branch's reflog still tells when it was created. */
 export class DeclareOnBranch {
   constructor(
     private readonly store: BranchBindingStore,

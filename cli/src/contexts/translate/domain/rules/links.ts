@@ -19,13 +19,9 @@ const CLAUDE_ROOT_RE = new RegExp(
 
 export interface RewriteRelativeLinksOptions {
   readonly currentFilePluginRelative: string;
-  /** Where a plugin-relative target lands before the link is computed. Defaults to identity,
-   * which keeps the link relative to the current file. */
   readonly resolveTargetPath?: (pluginRelPath: string) => string;
 }
 
-/** How a layout reads the links of a document: the tool's own form, or markdown links relative to
- * where the file is written. `rewriteLinks` is the one place either runs. */
 export type LinkForm =
   | { readonly kind: "tool"; readonly syntax: LinkSyntax }
   | { readonly kind: "chain"; readonly forms: readonly LinkForm[] }
@@ -56,12 +52,7 @@ export function rewriteLinks(content: string, form: LinkForm): string {
   return rewriteRelativeLinks(content, form);
 }
 
-/**
- * `@{{TOOLS}}/...` is left alone: a caller has to detect that pattern and halt on it.
- *
- * One-way: the markdown links this produces are indistinguishable from ones a person wrote,
- * so the `@`-shorthand cannot be recovered from them.
- */
+/** `@{{TOOLS}}/...` is left alone (a caller must halt on it); one-way, the shorthand cannot be recovered from the links. */
 function rewriteRelativeLinks(content: string, options: RewriteRelativeLinksOptions): string {
   const afterParent = content.replace(RELATIVE_PARENT_RE, "[$1](../$1)");
   const afterCurrent = afterParent.replace(RELATIVE_CURRENT_RE, "[$1](./$1)");
@@ -88,9 +79,7 @@ function rewriteClaudeRootRef(
   return `[${label}](${linkPath.startsWith(".") ? linkPath : `./${linkPath}`})`;
 }
 
-// Plugin-relative paths are posix whatever the platform, so the link is slash arithmetic, not
-// `node:path`: shared domain imports no Node builtin for it. Paths are relative, never rooted,
-// and never climb above the plugin root; `..` is not resolved.
+// Plugin-relative paths are posix, so the link is slash arithmetic: shared domain imports no Node builtin; `..` is not resolved.
 function slashSegments(path: string): string[] {
   return path.split("/").filter((segment) => segment !== "" && segment !== ".");
 }

@@ -23,9 +23,7 @@ import { buildFlatPlans } from "./build-flat.js";
 import { flatRules } from "./build-flat-rules.js";
 import { agentFiles, convertedHooksFile, hooksPath, isEntry } from "./build-shared.js";
 
-/** Where a build puts one plugin for a tool and which rules each file goes through. The files
- * are named from the output directory; a flat layout leaves its MCP servers and hooks file to the
- * sink, which merges them across plugins. */
+/** A flat layout leaves its MCP servers and hooks file to the sink, which merges them across plugins. */
 export function buildPlans(
   canon: PluginDistribution,
   contract: ToolBuildContract,
@@ -65,8 +63,7 @@ function marketplaceAgents(
   );
 }
 
-/** One agent as the marketplace build places and shapes it, under `root`, the plugin's directory.
- * An install of a tool that stages its agents outside `agents/` reuses it. */
+/** An install of a tool that stages its agents outside `agents/` reuses it. */
 export function marketplaceAgentPlan(
   { plugin, root }: { plugin: string; root: string },
   artifact: SupportedArtifact,
@@ -84,8 +81,7 @@ export function marketplaceAgentPlan(
   };
 }
 
-/** The rules a tool lists in its own guidance file, placed inside the plugin's output where the
- * flat build places them in a project: a machine-scope install copies them out of the built tree. */
+/** A machine-scope install copies these out of the built tree. */
 function marketplaceRules(canon: PluginDistribution, artifact: SupportedArtifact): ComponentPlan[] {
   return flatRules(canon, artifact).map((plan) => ({
     ...plan,

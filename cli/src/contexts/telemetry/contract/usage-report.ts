@@ -1,6 +1,4 @@
-/** Why a billed call has no task. A call from outside any repository, or from a directory never
- * seen alive, is never stored, so it reaches a report only as a count in `run.not_stored`
- * and is not a reason here. */
+/** A call from outside any repository, or from a directory never seen alive, is never stored: it reaches a report only as a count in `run.not_stored`. */
 export const UNATTRIBUTED_REASONS = ["no-binding", "declared-none"] as const;
 export type UnattributedReason = (typeof UNATTRIBUTED_REASONS)[number];
 

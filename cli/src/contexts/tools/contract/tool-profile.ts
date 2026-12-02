@@ -11,8 +11,6 @@ import type { GlobalFiles, ProjectHooksLocation, SignalDirectory } from "./tool-
 export interface PluginDelivery {
   /** Whether a plugin installed fresh lands at user scope, the only scope this tool takes. */
   requiresUserScope(): boolean;
-  /** Whether an install copies the per-target built tree verbatim: a flat tool, or a native one
-   * that installs at user scope. */
   materializesFromBuiltTree(): boolean;
   /** Whether a machine-scope install writes the plugin's files itself. */
   copiesFilesGlobally(): boolean;
@@ -38,16 +36,13 @@ export type FlatSkillLayout = FlatArtifactLayout["skills"];
 /** The sections a flat plugin's files are installed under. */
 export type FlatInstallSection = "commands" | "agents" | "rules" | "skills";
 
-/** Where a flat-mode plugin lands and how its hooks are loaded; each part is `null` or
- * `"nested"` when the mode has none. */
+/** Each part is `null` or `"nested"` when the mode has none. */
 export interface FlatLayout {
   skillLayout: FlatSkillLayout;
   namespacePrefix: string;
   rules: FlatArtifactLayout["rules"];
 }
 
-/** The project file that lists a plugin's rules by glob, for a tool that reads guidance from no
- * rules folder. */
 export interface RulesIndexAnswers {
   readonly relativePath: string;
   /** The glob naming a plugin's rules when `paths` hold any of them, none to list otherwise. */
@@ -107,8 +102,6 @@ export interface McpPluginMerge {
   editedPreviousEntries: ReadonlyArray<string>;
 }
 
-/** Where a config file lands when its own path is not the answer: the path resolved for it, and
- * the canonical file its content came from. */
 export interface ConfigFilePlace {
   readonly relativePath?: string;
   readonly frameworkPath?: string;
@@ -124,11 +117,9 @@ export interface McpConfigAnswers {
   fileOf(content: string, place?: ConfigFilePlace): InstallationFile;
   /** A plugin's mcp json rewritten to this tool's own shape. */
   transform(mcpJson: string): string;
-  /** How a server launch is rewritten for `platform` in the canonical config, before the tool's
-   * own transform, or undefined when the platform needs none. */
+  /** Undefined when the platform needs no rewrite. */
   launchTransformFor(platform: string): ((content: string) => string) | undefined;
-  /** Adds the plugin's transformed servers to the existing file: what the plugin contributed
-   * before is replaced, a user-owned server is kept and reported as a collision. */
+  /** What the plugin contributed before is replaced; a user-owned server is kept and reported as a collision. */
   mergePluginServers(
     existing: string | null,
     incomingTransformed: string,
@@ -181,10 +172,7 @@ export interface HooksFileAnswers {
   fileOf(content: string, place?: ConfigFilePlace): InstallationFile;
 }
 
-/** One config file a tool ships bundled: its content and where it lands, declared together so a
- * name cannot exist without a destination. `delivery` says who writes it there: an install of the
- * tool (`install`), the plugins' runtime-module step (`runtime`), or the settings section that
- * reads this content and owns the path (`section`). */
+/** `delivery` says who writes it: the tool's install (`install`), the runtime-module step (`runtime`), or the settings section that owns the path (`section`). */
 export interface ShippedConfig {
   readonly name: string;
   readonly content: ConfigAsset;
@@ -192,8 +180,7 @@ export interface ShippedConfig {
   readonly delivery: "install" | "runtime" | "section";
 }
 
-/** One config file a tool writes. The list a tool answers is in the order they claim a config
- * artifact: the first that consumes it writes it. */
+/** In claiming order: the first that consumes a config artifact writes it. */
 export type ConfigWrite =
   | { readonly kind: "mcp"; readonly capability: McpConfigAnswers }
   | { readonly kind: "hooks"; readonly capability: HooksFileAnswers }
@@ -220,9 +207,7 @@ export interface AgentModelAnswers {
   mainModel(provider: string): { readonly model: string; readonly effort?: string };
   /** The agent roles of each tier and their model at the provider, highest tier first. */
   roleModels(provider: string): readonly RoleModels[];
-  /** The main session's settings file, read from the machine-wide directory where the tool names
-   * no user settings file of its own, and the schema heading one aidd creates; null when the main
-   * session's model stays the tool's choice. */
+  /** Null when the main session's model stays the tool's choice. */
   mainSettings(): { readonly file: string; readonly schema?: string } | null;
   /** The keys and values the main session's settings take for the provider. */
   mainSettingsValues(provider: string): Readonly<Record<string, string>>;
@@ -236,23 +221,15 @@ export interface AiToolProfile {
   readonly toolSuffix: string;
   /** Where a built file lands, relative to the project root, ending in a slash. */
   readonly directory: string;
-  /** Where its plugin manifest or marketplace catalog may sit inside a distribution it produced,
-   * relative to the distribution root, none when it declares none. Order is irrelevant: the
-   * collected probes are sorted deepest first. */
+  /** Order is irrelevant: the collected probes are sorted deepest first. */
   distributionPaths(kind: "manifest" | "marketplace"): readonly string[];
   /** Flat when its plugins are injected into the project tree, a marketplace otherwise. */
   frameworkBuildMode(): FrameworkBuildMode;
-  /** The framework-build contract for `mode`, or null when the tool declares none for it. With a
-   * provider, every agent of a role the framework tiers runs on that tier's model there. */
   buildContract(mode: FrameworkBuildMode, provider?: string): ToolBuildContract | null;
   /** Where a flat plugin's file of `section` lands, relative to the project root. */
   flatInstallPath(section: FlatInstallSection, pluginName: string, fileName: string): string;
-  /** Whether a built, project-relative path is one of `pluginName`'s files in this tool's tree.
-   * Limit: a flat skill or agent is matched by the `<plugin>-` prefix, so a plugin whose name
-   * prefixes a sibling's would claim its files; no framework plugin name does. */
+  /** Limit: a flat skill or agent is matched by the `<plugin>-` prefix, so a plugin named as a prefix of a sibling would claim its files; no framework plugin does. */
   ownsFlatPath(relativePath: string, pluginName: string): boolean;
-  /** Where `pluginName` places its rules at the top of the tool's rules folder: their path prefix
-   * and the glob naming them, or null when they sit under the plugin's own folder. */
   flatRulesPlacement(pluginName: string): { readonly prefix: string; readonly glob: string } | null;
   /** How this tool writes the references of its documents. */
   readonly linkSyntax: LinkSyntax;
@@ -266,8 +243,6 @@ export interface AiToolProfile {
   declaresSkills(): boolean;
   /** The providers its main session and agents can run on, or null when it runs none. */
   agentModels(): AgentModelAnswers | null;
-  /** The config files an install writes, by asset name: the tool's own, then the runtime
-   * modules its plugins need. */
   configFiles(): Readonly<Record<string, string>>;
   /** The runtime modules its plugins need, by asset name. */
   runtimeFiles(): Readonly<Record<string, string>>;
@@ -275,15 +250,12 @@ export interface AiToolProfile {
   configAsset(name: string): ShippedConfig | undefined;
   /** The mcp file the tool declares, or null. */
   mcpConfig(): McpConfigAnswers | null;
-  /** The mcp file of a tool that merges plugin MCP entries into one shared file it owns the
-   * framework half of, or null when the tool is not one. */
   flatPluginMcp(): McpConfigAnswers | null;
   /** The settings files the tool declares, none when it declares none. */
   settingsFiles(): readonly SettingsFileAnswers[];
   /** The config files an install writes: mcp, then hooks, then each settings file. */
   configWrites(): readonly ConfigWrite[];
-  /** The files this tool keeps machine-local that an install must ignore and `status` must skip;
-   * none when it keeps none. */
+  /** Machine-local files an install must ignore and `status` must skip. */
   machineLocalFiles(): readonly string[];
   /** Where it takes a plugin's hooks inside the project, or null when it takes none there. */
   projectHooksDelivery(): ProjectHooksLocation | null;
@@ -311,8 +283,7 @@ export interface IdeToolProfile {
   configWrites(): readonly ConfigWrite[];
   /** Where its own commands sit in the project at `projectRoot`, or null when it declares none. */
   signalDirectoryIn(projectRoot: string): SignalDirectory | null;
-  /** The files this tool keeps machine-local that an install must ignore and `status` must skip;
-   * none when it keeps none. */
+  /** Machine-local files an install must ignore and `status` must skip. */
   machineLocalFiles(): readonly string[];
 }
 

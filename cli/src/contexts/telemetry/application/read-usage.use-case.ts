@@ -23,16 +23,12 @@ export interface ReadUsageResult {
   readonly positions: ReadonlyMap<string, TranscriptPosition>;
   /** Shapes seen and not recognised, each prefixed with its file. */
   readonly unrecognised: readonly string[];
-  /** The lines that gave no call and name a directory: what a reading drops and can tie to a
-   * clone. */
   readonly dropped: readonly DroppedLine[];
   /** When the oldest transcript on disk was last written, `null` when there is none. */
   readonly oldestTranscriptAt: string | null;
   /** The files not read because they were last written before `writtenFrom`. */
   readonly skipped: ReadonlySet<string>;
-  /** What could not be read, one sentence each naming the transcript or directory. Such a
-   * transcript keeps its position and is read again next time; none of it is stored, and none of
-   * it is counted as zero. */
+  /** Such a transcript keeps its position and is read again; none of it is stored or counted as zero. */
   readonly unreadable: readonly string[];
 }
 
@@ -42,8 +38,6 @@ export interface ReadUsageRequest {
   readonly writtenFrom?: number;
 }
 
-/** What one transcript gave: its counted calls, the lines that name a directory without a
- * call, and the shapes it did not recognise. */
 interface FileReading {
   readonly records: readonly UsageRecord[];
   readonly lines: readonly DroppedLine[];
@@ -80,8 +74,7 @@ function take(gathered: Gathered, path: string, file: FileReading): void {
   if (modifiedAt !== null) gathered.oldest = Math.min(gathered.oldest ?? modifiedAt, modifiedAt);
   if (read.skipped) gathered.skipped.add(path);
   if (read.unreadable !== undefined) gathered.unreadable.push(read.unreadable);
-  // Changed under the read: what it handed over may be spliced from two versions, so none
-  // of it counts and the file keeps its position, to be read again.
+  // Changed under the read: it may be spliced from two versions, so none of it counts and the file keeps its position.
   if (read.position === null) return;
   gathered.positions.set(path, read.position);
   gathered.candidates.push(...records.map((record) => ({ record, path })));
