@@ -169,6 +169,8 @@ describe("engine", () => {
     assert.equal(validate("a.md").status, 1);
     contract({ "DEMO-01": { op: "template", in: "*.md", template: "t.md", extraKeys: "source parent", fix: "f" } });
     assert.match(validate("a.md").err, /DEMO-01: extraKeys must be a list of names/u);
+    contract({ "DEMO-01": { op: "template", in: "*.md", template: "t.md", extraKeys: [1], fix: "f" } });
+    assert.match(validate("a.md").err, /DEMO-01: extraKeys must be a list of names/u);
     contract({ "DEMO-01": { op: "template", in: "*.md", template: "t.md", extraKeys: ["status"], fix: "f" } });
     assert.match(validate("a.md").err, /DEMO-01: extraKeys status is already in t\.md/u);
   });

@@ -23,7 +23,7 @@ describe("story contract", () => {
   it("accepts the relation fields the skill stores", () => {
     const related = FILLED.replace(
       "status: proposed\n",
-      "status: proposed\nsource: aidd_docs/product/brief.md\nparent: aidd_docs/backlog/epics/example.md\ndepends_on: []\nrelated_to: [a.md, b.md]\nsupersedes: []\norder: 10\nestimate: 3\n",
+      "status: proposed\nsource: aidd_docs/product/brief.md\nparent: aidd_docs/backlog/epics/example.md\ndepends_on: [a.md]\nrelated_to: [a.md, b.md]\nsupersedes: [c.md]\norder: 10\nestimate: 3\n",
     );
     assert.notEqual(related, FILLED);
     assert.deepEqual(validate(SCRIPT, "story.md", related), { code: 0, out: "", err: "" });

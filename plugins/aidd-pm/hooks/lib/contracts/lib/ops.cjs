@@ -116,7 +116,8 @@ const ops = {
   /**
    * The file follows a template: front matter, one title, then the heading tree (levels 2-6) read outside fences and comments.
    * Under each heading matched to a template heading, its child headings are checked: unknown, out of order (unless the template heading holds a {{slot}} and repeats), missing.
-   * `optional` lists bare heading and front matter names that may be omitted at any level; `extraKeys` lists front matter keys the file may carry beyond the template; their values are checked for a left `{{slot}}` only, so an empty value passes (the parser reads one line per key, and a block list must pass); a name shared by two parents is ambiguous and omits both.
+   * `optional` lists bare heading and front matter names that may be omitted at any level; a name shared by two parents is ambiguous and omits both.
+   * `extraKeys` lists front matter keys the file may carry beyond the template; their values are not checked (the parser reads one line per key, and a block list must pass).
    * A second level-1 heading is flagged, one title only. Table headers are checked on every instance of a matched heading.
    */
   template(ctx, rule) {
@@ -206,11 +207,7 @@ function frontMatterIssues(ctx, model, rule, say) {
     else if (value !== "" && !SLOT.test(value) && unquote(ctx.fm.fields[key]) !== value) say(line, ctx.fm.fields[key], `front matter "${key}" must be "${value}"`);
     else if (SLOT.test(value) && !unquote(ctx.fm.fields[key]).trim()) say(line, undefined, `front matter "${key}" empty`);
   }
-  for (const key of Object.keys(ctx.fm.fields)) {
-    if (key in model.fm) continue;
-    if (!(rule.extraKeys ?? []).includes(key)) say(ctx.fm.fieldLine[key], key, `front matter key "${key}" is not in the template`);
-    else if (SLOT.test(ctx.fm.fields[key])) say(ctx.fm.fieldLine[key], ctx.fm.fields[key], `front matter "${key}": placeholder left, fill it`);
-  }
+  for (const key of Object.keys(ctx.fm.fields)) if (!(key in model.fm) && !(rule.extraKeys ?? []).includes(key)) say(ctx.fm.fieldLine[key], key, `front matter key "${key}" is not in the template`);
 }
 
 const JSON_ANNOTATIONS = ["$schema", "$id", "$comment", "title", "description", "default", "examples", "allowTrailingCommas"];
