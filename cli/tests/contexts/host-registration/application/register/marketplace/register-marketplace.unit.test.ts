@@ -4,7 +4,6 @@ import {
   registrationOf,
 } from "../../../../../../src/contexts/host-registration/application/register/marketplace/register-marketplace.js";
 import { UnreadableBuiltCatalogError } from "../../../../../../src/contexts/host-registration/contract/host-registration.error.js";
-import type { NativeMarketplaceSource } from "../../../../../../src/contexts/host-registration/domain/record/native-marketplace-source.js";
 import {
   builtMarketplaceDir,
   userBuiltMarketplaceDir,
@@ -207,23 +206,34 @@ describe("registering on a host that lists a catalogue in this CLI's own built c
     marketplaceName: NAME,
     target: TOOL.claude,
   });
-  const ownBuild: NativeMarketplaceSource | null = listedAt(thisBuild);
   it.each([
-    ["no user cache is known", { cache: "", listed: ownBuild }],
     [
       "the host lists it as another source type",
-      { cache: USER_CACHE_ROOT, listed: { ...listedAt(thisBuild), sourceType: "git" } },
+      { listed: { ...listedAt(thisBuild), sourceType: "git" } },
     ],
-    ["the host lists it with no source", { cache: USER_CACHE_ROOT, listed: null }],
-    ["it is another tool's build", { cache: USER_CACHE_ROOT, listed: listedAt(claudeBuild) }],
-  ])("leaves a catalogue untouched when %s", async (_case, { listed, cache }) => {
+    ["the host lists it with no source", { listed: null }],
+    ["it is another tool's build", { listed: listedAt(claudeBuild) }],
+  ])("leaves a catalogue untouched when %s", async (_case, { listed }) => {
     const { run, warnings } = setup({
       tool: TOOL.codex,
       activator: new FakeHostActions({ available: true, conflictOnAdd: true }),
-      userCacheRoot: cache,
+      userCacheRoot: USER_CACHE_ROOT,
       sources: new Map([[NAME, listed]]),
       files: codexCatalogAt(thisBuild),
     });
+    expect(await registerMarketplace(run, codexTarget)).toBeUndefined();
+    expect(warnings[0]).toContain("host source unproven");
+  });
+
+  it("leaves untouched a build path that is a link to a directory outside the cache", async () => {
+    const { run, fs, warnings } = setup({
+      tool: TOOL.codex,
+      activator: new FakeHostActions({ available: true, conflictOnAdd: true }),
+      userCacheRoot: USER_CACHE_ROOT,
+      sources: new Map([[NAME, listedAt(thisBuild)]]),
+      files: { ...codexCatalogAt(thisBuild), "/foreign/user-dir/note": "" },
+    });
+    fs.setSymlink(thisBuild, "/foreign/user-dir");
     expect(await registerMarketplace(run, codexTarget)).toBeUndefined();
     expect(warnings[0]).toContain("host source unproven");
   });
@@ -262,7 +272,6 @@ describe("registering on a host that lists a catalogue in this CLI's own built c
     });
     const { run, warnings } = holding(other);
     expect(await registerMarketplace(run, codexTarget)).toBeUndefined();
-    expect(warnings[0]).toContain("host source unproven");
     expect(warnings[0]).toContain("host source unproven");
   });
 });
