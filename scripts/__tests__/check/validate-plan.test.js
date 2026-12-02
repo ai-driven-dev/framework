@@ -159,6 +159,13 @@ describe("validate-plan", () => {
     assert.deepEqual(run(files), OK);
   });
 
+  it("accepts every plan status the onboard hedge names", () => {
+    const hedge = fs.readFileSync(path.resolve(__dirname, "../../../plugins/aidd-context/skills/00-onboard/references/state/hedge.md"), "utf8");
+    const statuses = [...hedge.matchAll(/^\| `([a-z-]+)` +\|/gm)].map((m) => m[1]);
+    const refusals = statuses.map((status) => run(mutate("plan.md", (s) => s.replace("status: pending", `status: ${status}`))).out.trim()).filter(Boolean);
+    assert.equal(refusals.length, 0, `onboard expects a plan status the plan check refuses: ${refusals.join("; ")}`);
+  });
+
   it("accepts an omitted optional section and a placeholder inside code", () => {
     const files = mutate("plan.md", (s) => s.replace(/## Rules[\s\S]*?(?=## Decisions)/, "").replace("Source: x", "Source: `{{kept}}`"));
     assert.deepEqual(run(files), OK);
