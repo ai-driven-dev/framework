@@ -57,7 +57,7 @@ const menuOfProject = (projectRoot: string) =>
 
 const program = registerProgram(new Command(), (code) => process.exit(code));
 
-// A reader that stops reading (`aidd ... | head -1`) closes stdout: the run goes on without output and exits on its own outcome.
+// A reader that closes stdout (`| head -1`) must not change the run's own exit.
 process.stdout.on("error", (error: NodeJS.ErrnoException) => {
   if (error.code !== "EPIPE") throw error;
 });

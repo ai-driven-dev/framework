@@ -1,0 +1,18 @@
+# `file N`: comment lines beyond the first; `file:refs N`: comments citing an issue, a date, a path or a decision.
+# Only shrinks: node scripts/check-comments.js refuses above and below, --write lowers.
+cli/src/composition/container.ts 1
+cli/src/composition/contexts/installation.ts 2
+cli/src/composition/contexts/machine-claims.ts 1
+cli/src/composition/contexts/telemetry.ts 2
+cli/src/composition/shared.ts 1
+cli/src/composition/tool-profiles/antigravity.ts 4
+cli/src/composition/tool-profiles/claude.ts 8
+cli/src/composition/tool-profiles/codex.ts 10
+cli/src/composition/tool-profiles/copilot.ts 7
+cli/src/composition/tool-profiles/cursor.ts 1
+cli/src/composition/tool-profiles/index.ts 1
+cli/src/composition/tool-profiles/kilo.ts 2
+cli/src/composition/tool-profiles/kimi.ts 2
+cli/src/composition/tool-profiles/kiro.ts 4
+cli/src/composition/tool-profiles/opencode.ts 5
+cli/src/composition/user-config-dir.ts 2
