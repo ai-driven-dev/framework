@@ -5,3 +5,4 @@ cli/tests/contexts/machine-claims/domain/shared-source-reference.model.unit.test
 cli/tests/contexts/machine-claims/infrastructure/user-source-references-adapter.integration.test.ts 8
 cli/tests/contexts/machine-claims/testing/in-memory-machine-manifest.fake.ts 1
 cli/tests/contexts/machine-claims/testing/machine-plugin.fake.ts 1
+cli/tests/contexts/machine-claims/testing/user-source-references.contract.ts 1

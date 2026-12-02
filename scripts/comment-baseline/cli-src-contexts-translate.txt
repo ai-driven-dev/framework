@@ -1,0 +1,22 @@
+# `file N`: comment lines beyond the first; `file:refs N`: comments citing an issue, a date, a path or a decision.
+# Only shrinks: node scripts/check-comments.js refuses above and below, --write lowers.
+cli/src/contexts/translate/application/sinks/disk-sink.ts 1
+cli/src/contexts/translate/application/sinks/flat-hooks-writer.ts 1
+cli/src/contexts/translate/application/sinks/flat-writer.ts 1
+cli/src/contexts/translate/domain/additive-mcp-merge.ts 1
+cli/src/contexts/translate/domain/engine.ts 2
+cli/src/contexts/translate/domain/flat-layout.ts 3
+cli/src/contexts/translate/domain/layouts/build-flat.ts 3
+cli/src/contexts/translate/domain/layouts/build-layout.ts 1
+cli/src/contexts/translate/domain/layouts/install-flat-rules.ts 1
+cli/src/contexts/translate/domain/layouts/install-flat.ts 1
+cli/src/contexts/translate/domain/layouts/install-native-hooks.ts 1
+cli/src/contexts/translate/domain/plugin-format.ts 1
+cli/src/contexts/translate/domain/rules/command-plan.ts 2
+cli/src/contexts/translate/domain/rules/component-pipeline.ts 1
+cli/src/contexts/translate/domain/rules/hook-plans.ts 1
+cli/src/contexts/translate/domain/rules/links.ts 2
+cli/src/contexts/translate/domain/rules/rule-scope.ts 1
+cli/src/contexts/translate/domain/translate-profile.ts 2
+cli/src/contexts/translate/infrastructure/schema-validator.ts 1
+cli/src/contexts/translate/ports/flat-plugin-writer.ts 2
