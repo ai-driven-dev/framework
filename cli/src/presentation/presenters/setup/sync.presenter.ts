@@ -90,7 +90,7 @@ export function printScopedFailures(output: Output, failures: readonly ScopedErr
   for (const failure of failures) output.warn(`[${failure.scope}] ${render(failure.error)}`);
 }
 
-/** A result thrown away would turn a refusal into exit 0 with nothing printed and a plugin that never loads. */
+/** A dropped result would turn a refusal into exit 0 with nothing printed. */
 export function reportNativeActivation(output: Output, activation: SyncActivationOutcome): void {
   printScopedFailures(output, activation.errors);
   if (activation.failed) throw new SyncFailedError(activation.errors);

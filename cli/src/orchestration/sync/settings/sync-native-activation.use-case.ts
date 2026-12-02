@@ -19,7 +19,7 @@ const NOTHING_SERVED: SyncSettingsResult = {
   failed: false,
 };
 
-/** The shared marketplace is never recreated here: only `sync` itself repopulates an empty registry. */
+/** The shared marketplace is never recreated here: only `sync` repopulates an empty registry. */
 export class SyncNativeActivation {
   constructor(
     private readonly syncSettings: Pick<SyncSettings, "execute">,

@@ -21,7 +21,7 @@ export interface RunSyncReport {
   activated(activation: SyncSettingsResult): void;
 }
 
-/** A run that errored synced nothing for that scope, so it throws and the translator turns that into the non-zero exit. */
+/** A scope that errored synced nothing: it throws and the translator maps it to a non-zero exit. */
 export class RunSync {
   constructor(
     private readonly restoreAll: Pick<RestoreAll, "execute">,
@@ -35,7 +35,7 @@ export class RunSync {
     const result = await this.restoreAll.execute(projectRoot, force, !force && interactive);
     report.restored(result);
 
-    // After restoration: activation drives the host CLI that writes into the settings file restoration regenerates.
+    // After restoration: activation drives the host CLI that writes what restoration regenerates.
     const activation = await this.syncSettings.execute({
       projectRoot,
       recreateFrameworkIfMissing: true,

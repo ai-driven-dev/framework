@@ -48,7 +48,7 @@ const PLUGIN_MCP = acceptedPluginMcp();
 const DIRECTORY = ".codex/";
 const TOOL_SUFFIX = ".codex.md";
 
-// Codex scans `.agents/skills/` for workspace skills (verified live); `.codex/skills/` also resolves but is undocumented.
+// Codex scans `.agents/skills/` (verified live); `.codex/skills/` also resolves, undocumented.
 const CODEX_FLAT: { readonly layout: FlatArtifactLayout; readonly configPath: string } = {
   layout: flatArtifactLayout(".codex/", {
     skillsDir: ".agents/skills/",
@@ -65,12 +65,12 @@ const LINK_SYNTAX: LinkSyntax = [{ from: /\.codex\/skills\//g, to: ".agents/skil
 const hooks = declareHooks(
   { toolId: "codex", directory: DIRECTORY, adapter },
   {
-    // A hook with no `trusted_hash` under `[hooks.state]` is skipped in silence, and nothing prompts outside a terminal (measured).
+    // A hook with no `trusted_hash` under `[hooks.state]` is skipped silently (measured).
     trustNotice:
       "Codex will not run this plugin's hooks until each one is trusted — approve the prompt " +
       "once in an interactive session, or pass --dangerously-bypass-hook-trust to codex exec " +
       "for a headless run. Until then, none of its hooks run and nothing says why.",
-    // Codex trusts a hook by its whole entry, and an entry stripped of `async` runs in the way of its session.
+    // Codex trusts a hook by its whole entry; one stripped of `async` blocks its session.
     file: { wrapper: {}, entries: { shape: "matchers", itemsKept: "commands" } },
     // The variable Codex expands to an installed plugin's directory in a hooks file.
     rootToken: PLUGIN_ROOT_TOKEN,
@@ -94,19 +94,19 @@ const CODEX_CONFIG_ASSETS: readonly ShippedConfig[] = [
   },
 ];
 
-// Codex enables plugins only from its user-global config and plugin cache; a project-local settings file is inert.
+// Codex enables plugins only from its user-global config and cache; a project file is inert.
 const CODEX_ACTIVATION: NativeActivationSpec = {
   binary: "codex",
-  // No upgrade verb: `marketplace upgrade` refreshes Git marketplaces only, and codex reads a local one live.
+  // No upgrade verb: `marketplace upgrade` refreshes Git marketplaces only; local ones read live.
   enableVerb: "add",
   disableVerb: "remove",
-  // `plugin add` over an installed plugin installs the catalogue's current version: codex has no `plugin update`.
+  // `plugin add` over an installed plugin installs the current version: no `plugin update`.
   updateVerb: "add",
   pluginListLayout: "installed-plugin-ids",
   catalogManifestPath: OUTPUT_CODEX_MANIFEST_RELATIVE,
-  // `plugin remove` leaves the empty `cache/<hostName>/` shell and codex refuses a re-add itself, so there is no `marketplaceRegistry`: `clean` proves the leftover safe by its emptiness.
+  // `plugin remove` leaves an empty `cache/<hostName>/` and refuses re-add: `clean` checks it.
   pluginCacheDir: "{home}/.codex/plugins/cache",
-  // Read from `~/.codex/config.toml` whatever `CODEX_HOME` says, unlike `userSettingsPath`: measured, not an oversight.
+  // Read from `~/.codex/config.toml` whatever `CODEX_HOME` says (measured, not an oversight).
   pluginRegistry: {
     location: "{home}/.codex/config.toml",
     layout: "toml-plugin-tables",
@@ -119,7 +119,7 @@ const CODEX_ACTIVATION: NativeActivationSpec = {
     unavailableMessage: "Codex marketplace list --json unavailable; inspect the host CLI and retry",
     unverifiedMessage: "Codex marketplace list --json output shape is not verified",
   },
-  // `$CODEX_HOME/config.toml` when set, else `~/.codex/config.toml`; never written by aidd, named for a diagnostic alone.
+  // `$CODEX_HOME/config.toml` else `~/.codex/config.toml`; aidd never writes it.
   userSettingsPath: { env: "CODEX_HOME", fallback: "{home}/.codex", fileName: "config.toml" },
 };
 
@@ -135,7 +135,7 @@ const MCP_CONFIG: McpTomlDeclaration = {
   consumes: [MCP_CONFIG_REF],
 };
 
-// Codex reads markdown guidance only from AGENTS.md and `.codex/rules/` takes Starlark: rules go in `.codex/instructions/`, listed in AGENTS.md.
+// Guidance is read only from AGENTS.md; `.codex/rules/` is Starlark: use `.codex/instructions/`.
 const CODEX_CAPABILITIES = {
   agents: { format: "toml", frontmatter: tomlAgentFrontmatter },
   skills: { agentsSkillsDirectory: true },

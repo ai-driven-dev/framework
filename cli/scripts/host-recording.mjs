@@ -1,4 +1,4 @@
-/* Runs a real host binary in a throwaway HOME with a minimal environment: no model call, no login, POSIX only. */
+/* Runs a real host binary in a throwaway HOME: no model call, no login, POSIX only. */
 import { spawnSync } from "node:child_process";
 import {
   existsSync,
@@ -56,7 +56,7 @@ export function hostVersion(host) {
   }
 }
 
-/** The environment names nothing of the caller's but PATH, so no credential of theirs reaches a host. */
+/** Nothing of the caller's but PATH, so no credential reaches a host. */
 export function createSandbox() {
   const work = realpathSync(mkdtempSync(join(tmpdir(), "aidd-host-recording-")));
   const home = join(work, "home");

@@ -27,7 +27,7 @@ type ReportCommandOptions = {
   json: boolean;
 } & Partial<ReportFilters>;
 
-/** Commander keeps the last of a repeated flag silently and its `choices` replaces any parser, so a repeat is refused by the flag's name here. */
+/** Commander silently keeps the last repeat and `choices` replaces any parser: refuse it here. */
 function filterOptionOf(command: Command, requests: TelemetryRequests) {
   return (flags: string, kept: string, choices?: readonly string[]): Option => {
     const option = new Option(flags, `Only the ${kept}`);

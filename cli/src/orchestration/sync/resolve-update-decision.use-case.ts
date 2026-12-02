@@ -9,7 +9,7 @@ export interface ResolveUpdateDecisionRequest {
   bulkState: BulkConflictState;
 }
 
-/** Throws `InputRequiredError` for a non-interactive run without `--force`; consulted only for a modified file. */
+/** Throws `InputRequiredError` for a non-interactive run without `--force`; modified files only. */
 export class ResolveUpdateDecision {
   constructor(private readonly prompter: Prompter) {}
 

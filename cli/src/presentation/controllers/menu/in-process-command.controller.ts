@@ -16,7 +16,7 @@ function endsTheRun(error: unknown): error is RunEnded | CommanderError {
   return error instanceof RunEnded || error instanceof CommanderError;
 }
 
-/** Every run parses the same program, built on the first run: commander restores its option values before each parse and a run never sets `process.exitCode`, so nothing of one run reaches the next. */
+/** One program is built on first run: commander resets options per parse; none sets `exitCode`. */
 export function inProcessCommand(register: (program: Command, end: typeof endRun) => void) {
   let built: Command | undefined;
   const programOf = (): Command => {

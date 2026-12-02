@@ -21,7 +21,7 @@ type Served = Omit<ActivationRun, "outcomes">;
 
 const NOTHING: Served = { served: new Map(), binaryMissing: [], warnings: [], errors: [] };
 
-/** The server is the user's, so a project run leaves it alone; a tool's failure is returned as an error and the rest go on. */
+/** The server is the user's: a project run leaves it; a tool's failure returns as an error. */
 export class ActivateHostTools {
   constructor(private readonly deps: ActivateHostToolsDeps) {}
 

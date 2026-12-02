@@ -21,7 +21,7 @@ export function sourceFiles() {
 
 const SILENT = { debug() {}, info() {}, warn() {}, error() {}, isDebugEnabled: () => false };
 
-/** A line count says nothing of it: a long comment has no mutant and a declaration table has one per literal. */
+/** A line count misleads: a long comment has no mutant, a declaration table has one per literal. */
 export async function mutantCountOf(content, name = "file.ts") {
   const { mutants } = await new Instrumenter(SILENT).instrument([{ name, mutate: true, content }], {
     plugins: null,
@@ -65,7 +65,7 @@ export function scopeFiles(mutate, files) {
   return files.filter((path) => inScope(mutate, path)).sort();
 }
 
-/** Ties break by path and by shard number, so the same files at the same weights give the same shards on every machine. */
+/** Ties break by path and shard number: the same shards on every machine. */
 export function partition(mutate, files, of, weightOf) {
   const weighted = scopeFiles(mutate, files)
     .map((path) => ({ path, weight: weightOf(path) }))

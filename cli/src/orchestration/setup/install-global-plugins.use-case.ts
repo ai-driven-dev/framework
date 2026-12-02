@@ -16,7 +16,7 @@ export interface InstallGlobalPluginsResult {
   readonly copied: ReadonlyMap<ToolId, readonly string[]>;
 }
 
-/** A tool that enables plugins through its own CLI is handed the chosen names by the caller instead. */
+/** A tool enabling plugins through its own CLI is handed the chosen names by the caller. */
 export class InstallGlobalPlugins {
   constructor(
     private readonly listFrameworkPlugins: Pick<ListFrameworkPlugins, "execute">,

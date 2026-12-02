@@ -39,7 +39,7 @@ interface Inventory {
   statusTools: readonly { toolId: string; version: string }[];
 }
 
-/** Independent of health and drift, which are reported separately; versions come from the status report already fetched for drift. */
+/** Independent of health and drift; versions come from the status report already fetched. */
 export function printInventory(
   output: Output,
   { label, doctorReport, statusTools }: Inventory

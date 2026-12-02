@@ -9,14 +9,14 @@ export function pluginAgentName(plugin: string, agentFile: string): string {
   return `${plugin}-${agentStem(agentFile)}`;
 }
 
-/** A skill is nested under its plugin (every name below it survives, so a script's `require()` still resolves) or prefixed by it on a single-level scan; flat mode carries no `<plugin>/` segment on an agent. */
+/** A skill nests under its plugin (names survive for `require()`) or gets a prefix when flat. */
 export interface FlatArtifactLayout {
   readonly directory: string;
   readonly skillsDir: string;
   readonly agentsDir: string;
   readonly skills: "nested" | "single-level";
   readonly rulesDir: string;
-  /** For a tool reading no frontmatter, or one whose `ruleMarkdown` writes the frontmatter it reads. */
+  /** For a tool reading no frontmatter, or whose `ruleMarkdown` writes the frontmatter it reads. */
   readonly rules: "nested" | "top-level-no-frontmatter" | "top-level";
   readonly agent: { readonly ext: string } | { readonly folderFile: string };
 }
@@ -79,7 +79,7 @@ export function flatSectionPath(
   return `${layout.directory}${section}/${plugin}/${file}`;
 }
 
-/** Limit: a tool whose rules carry their own frontmatter (`top-level`) gets a glob too, which a config lists only if the tool declares a config artifact; neither does. */
+/** Limit: a tool with its own rule frontmatter gets a glob too; none declares a config artifact. */
 export function flatRulesPlacement(
   layout: FlatArtifactLayout,
   plugin: string
@@ -98,7 +98,7 @@ export function rulesGlobOf(
   return null;
 }
 
-/** Limit: a flat single-level artifact is owned by the `<plugin>-` prefix, so plugin "aidd" also claims a sibling "aidd-x"'s artifacts; no framework plugin name is a prefix of another. */
+/** Limit: the `<plugin>-` prefix owns flat artifacts; no framework plugin name prefixes another. */
 export function ownsFlatArtifact(
   layout: FlatArtifactLayout,
   relativePath: string,
@@ -131,13 +131,13 @@ export function flatMcpKeyPrefix(plugin: string): string {
   return `${plugin}-`;
 }
 
-/** Kept apart from the per-plugin hooks tree, so renaming it to the plugin's name never collides with another plugin's. */
+/** Apart from the per-plugin hooks tree, so renaming it never collides with another plugin's. */
 export interface FlatHooksLoaderEntry {
   readonly dir: string;
   readonly baseName: string;
 }
 
-/** A script named `loaderEntry.baseName` lands flat in `loaderEntry.dir` under the plugin's own name; every other script is namespaced under `perPluginHooksDir`; `null` means no such convention. */
+/** `loaderEntry.baseName` lands flat in `loaderEntry.dir`; others go under `perPluginHooksDir`. */
 export function flatHooksPathWithLoaderEntry({
   perPluginHooksDir,
   loaderEntry,
@@ -170,7 +170,7 @@ export function flatHooksRoutePath(
       hooksRelativePath: relPath,
     });
   }
-  // Limit: a flat tool without a loader entry places `hooks/<plugin>.hooks.json` at `<dir><plugin>.hooks.json`; real plugins ship only `hooks/hooks.json`.
+  // Limit: a flat tool without a loader entry puts `hooks/<plugin>.hooks.json` in `<dir>`.
   if (relPath === `hooks/${plugin}.hooks.json`) return genericFlatHooksFile(scriptsDir, plugin);
   return genericFlatHooksScriptPath(scriptsDir, plugin, relPath.replace(/^hooks\//, ""));
 }

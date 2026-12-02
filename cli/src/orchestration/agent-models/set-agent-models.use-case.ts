@@ -13,7 +13,7 @@ export interface SetAgentModelsRequest {
   readonly hosts: readonly AiToolId[];
   /** Absent, the hosts go back to the IDE's model. */
   readonly provider?: string;
-  /** `"user"` also refreshes what `setup --global` installed; the provider and the main session's model hold machine-wide either way. */
+  /** `"user"` also refreshes `setup --global`'s install; provider and main model are global. */
   readonly scope: Scope;
   /** The main session's model and the record of what it replaced are left as they are. */
   readonly agentsOnly?: boolean;
@@ -32,7 +32,7 @@ export interface SetAgentModelsDeps {
   readonly refresh: Pick<RefreshAgentPlugins, "execute">;
 }
 
-/** The provider is recorded before the re-install so every later build of that host applies it; the main session follows unless the request is for the agents alone. */
+/** The provider is recorded before the re-install so every later build applies it. */
 export class SetAgentModels {
   constructor(private readonly deps: SetAgentModelsDeps) {}
 

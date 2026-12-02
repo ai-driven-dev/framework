@@ -20,7 +20,7 @@ export interface RunDoctorDeps {
   readonly authentication: Pick<CheckAuthentication, "execute">;
 }
 
-/** The issues come in the order of the checks; a category-scoped run leaves out the project layout and the authentication, and plugin drift is reported apart. */
+/** Issues follow the check order; a category run skips layout and auth; plugin drift is apart. */
 export class RunDoctor {
   constructor(
     private readonly deps: RunDoctorDeps,

@@ -22,7 +22,7 @@ export interface CleanUserScopeDeps {
   readonly remove: RemoveUserScope;
 }
 
-/** A project-scope `clean` refuses to purge a source every project shares; an absent user manifest leaves the host steps nothing to undo and the purge runs regardless. */
+/** A project-scope `clean` refuses to purge a source every project shares. */
 export class CleanUserScope {
   constructor(private readonly deps: CleanUserScopeDeps) {}
 

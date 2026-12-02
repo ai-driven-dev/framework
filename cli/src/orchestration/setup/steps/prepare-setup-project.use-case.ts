@@ -24,7 +24,7 @@ export class PrepareSetupProject {
       this.detectContext === undefined
         ? undefined
         : await this.detectContext.execute({ projectRoot: flow.projectRoot });
-    // Resolved before the manifest is initialized: a non-interactive run with no --source must reject before it writes anything.
+    // Resolved before the manifest exists: a non-interactive run with no --source rejects first.
     const source = await this.resolveSource.execute(flow);
     const { created: isNew } = await this.initProject.execute({
       projectRoot: flow.projectRoot,

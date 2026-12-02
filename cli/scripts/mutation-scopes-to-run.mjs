@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const CLI_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-/** A dependency, the workflow or a test kit file is not one: it moves only the scopes whose source it modifies. */
+/** A dependency, the workflow or a test kit file moves only the scopes whose source it modifies. */
 export const HARNESS = [
   "cli/mutation-scopes.json",
   "cli/stryker.conf.json",

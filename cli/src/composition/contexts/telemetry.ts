@@ -87,7 +87,7 @@ export function wireTelemetryRequests() {
   };
 }
 
-/** `AIDD_TELEMETRY_DIR` moves it outright; otherwise it is a subdirectory of the user configuration. */
+/** `AIDD_TELEMETRY_DIR` moves it outright; else a subdirectory of the user configuration. */
 export function telemetryDirOf(
   env: NodeJS.ProcessEnv,
   home: string,
@@ -113,7 +113,7 @@ export function caseInsensitiveFileSystem(platform: NodeJS.Platform): boolean {
   return platform === "darwin" || platform === "win32";
 }
 
-/** Names what it guards in the error of a lock that stays held, the ledger when it names nothing. */
+/** Names what it guards in the error of a held lock; the ledger when it names nothing. */
 function directoryLock(dir: string, storage: PrivateStorage, name?: string): DirectoryLock {
   return new DirectoryLock({
     dir,

@@ -1,4 +1,4 @@
-/** The one spelling every reader of a reference shares: it ends at a space, a quote, a backtick, a comma or a closing bracket. */
+/** The one spelling every reader of a reference shares: ends at space, quote, comma or bracket. */
 export const REFERENCE_CHARS = "[^\\s`'\">,]+";
 
 export interface LinkRule {

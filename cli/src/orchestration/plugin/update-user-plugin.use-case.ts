@@ -25,7 +25,7 @@ export class UpdateUserPlugin {
     private readonly held?: Pick<HeldServerPlugins, "execute">
   ) {}
 
-  /** A name only a host's own server holds updates nothing here: the server's refresh is its own step. */
+  /** A name only a host's server holds updates nothing here: the server refreshes it. */
   async execute(command: UpdateUserPluginRequest): Promise<string[]> {
     try {
       return await this.updateFiles(command);

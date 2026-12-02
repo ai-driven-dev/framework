@@ -1,7 +1,7 @@
 import { join } from "node:path";
 
 export const AIDD_DIR = ".aidd";
-/** Named once: a second spelling is how the adapter that writes it and the clean that removes it drift apart. */
+/** Named once: a second spelling lets the writer and the cleaner drift apart. */
 export const AIDD_MARKETPLACES_FILENAME = "marketplaces.json";
 /** Named once for the same reason: one adapter writes it and a machine-scope `clean` purges it. */
 export const USER_SOURCE_REFERENCES_FILENAME = "references.json";
@@ -19,12 +19,12 @@ export function builtMarketplaceDir(
   return join(builtMarketplaceRoot(projectRoot, marketplaceName), target);
 }
 
-/** `clean --scope user`'s whole-source purge target, named once so the version-scoped path and the root holding every version cannot drift apart. */
+/** `clean --scope user`'s whole-source purge target, named once beside the version-scoped path. */
 export function userBuiltCacheRoot(userConfigDir: string): string {
   return join(userConfigDir, "cache", "built");
 }
 
-/** The CLI version sits before the marketplace name, so purging one version is a single `rm -rf` and two projects on two CLI versions never share a directory. */
+/** The CLI version precedes the marketplace name: one `rm -rf` purges a version, none is shared. */
 export function userBuiltMarketplaceDir({
   userConfigDir,
   cliVersion,

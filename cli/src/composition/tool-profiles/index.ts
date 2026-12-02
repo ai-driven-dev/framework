@@ -18,7 +18,7 @@ import { vscode } from "./vscode.js";
 export type RegisteredAiProfile = AiTool & AssembledNativeRegistration & ProfileBrand;
 export type RegisteredProfile = RegisteredAiProfile | (IdeToolConfig & ProfileBrand);
 
-/** The canonical order: messages that list tools name them in it and a manifest's tools are walked in it; a new tool adds its line here. */
+/** The canonical order: messages list tools in it, manifests walk it; a new tool adds a line. */
 export const REGISTERED_PROFILES = [
   withNativeRegistration(claude, claudeNativeRegistration),
   withNativeRegistration(cursor, {}),

@@ -1,4 +1,4 @@
-// An adapter is its template with each `// @part <name>` line replaced by that part; the bundle joins the same parts at load.
+// An adapter is its template with each `// @part <name>` line replaced by that part.
 import fs from "node:fs";
 import path from "node:path";
 

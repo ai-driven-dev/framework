@@ -12,7 +12,7 @@ export interface ToolKeyedJsonFileDeps {
   readonly resolveToolId: ToolIdResolver;
 }
 
-/** A key no tool resolves to, or a value `readValue` refuses, makes the whole file unreadable: a rewrite would otherwise drop what it could not read. */
+/** An unresolvable key or refused value makes the file unreadable: a rewrite would drop it. */
 export class ToolKeyedJsonFile<V> {
   constructor(
     private readonly path: () => string,

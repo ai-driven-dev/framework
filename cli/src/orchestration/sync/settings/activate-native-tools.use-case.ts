@@ -39,7 +39,7 @@ export interface ActivateNativeToolsRequest {
 }
 
 export interface ActivationMarketplace {
-  /** The version a drift is decided against comes from `builtDir` itself, never from a path recomputed without one. */
+  /** Drift is decided against the version of `builtDir`, never a path recomputed without one. */
   readonly userCacheRoot: () => string;
 }
 
@@ -54,7 +54,7 @@ export interface ActivateNativeToolsDeps {
 export class ActivateNativeTools {
   constructor(private readonly deps: ActivateNativeToolsDeps) {}
 
-  /** Neither wrote anything, so a settings file that differs for it differs because a person changed it. */
+  /** Neither wrote anything: a differing settings file differs because a person changed it. */
   async execute(request: ActivateNativeToolsRequest): Promise<ActivationRun> {
     const run: ActivationAccumulator = {
       outcomes: new Map(),

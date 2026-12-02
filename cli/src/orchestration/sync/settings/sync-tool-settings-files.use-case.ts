@@ -19,7 +19,7 @@ interface ToolSettings extends SyncRun {
   readonly settings: MarketplaceRegistrationAnswers;
 }
 
-/** `proven-plugins` is only the refs the host itself proved; `project-tools` never needs the host's proof. */
+/** `proven-plugins` is only refs the host proved; `project-tools` never needs host proof. */
 export type SyncToolSettingsFilesRequest =
   | (SyncRun & { readonly kind: "project-tools"; readonly toolIds: readonly ToolId[] })
   | (SyncRun & {
@@ -111,15 +111,15 @@ export class SyncToolSettingsFiles {
     return marketplaceChanged || pluginsChanged;
   }
 
-  // That file is written but never hashed: an absolute path in the manifest would read as drift on every other machine.
+  // Written but never hashed: an absolute path in the manifest reads as drift elsewhere.
   private async syncMarketplaces(target: ToolSettings): Promise<boolean> {
-    // Building the tree is this CLI's job whoever registers it: a tool not installed today may be tomorrow.
+    // Building the tree is this CLI's job whoever registers it: an absent tool may appear later.
     for (const m of target.marketplaces)
       await this.deps.buildMarketplace.execute(target.toolId, m, target.projectRoot);
     return this.evictMarketplaces(target);
   }
 
-  // The key kept an absolute path in the shared, committed file: take it out and re-hash so the move reaches existing projects.
+  // The key kept an absolute path in a committed file: remove it and re-hash so projects follow.
   private async evictMarketplaces(target: ToolSettings): Promise<boolean> {
     const without = this.deps.declaration.withoutMarketplaces(
       await this.read(target),

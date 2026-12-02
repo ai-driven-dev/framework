@@ -4,7 +4,7 @@ export function parseFrontmatter(content: string): {
   frontmatter: Record<string, unknown>;
   body: string;
 } {
-  // A Windows checkout hands this CRLF and the `$`-anchored key-only pattern would miss a trailing `\r`: split on either ending, since a `\r` inside a value is content.
+  // A Windows checkout hands CRLF: split on either ending; a `\r` inside a value is content.
   const lines = content.split(/\r?\n/);
 
   if (lines[0].trim() !== FRONTMATTER_DELIMITER) {
@@ -75,7 +75,7 @@ export function serializeFrontmatter(
   return `${lines.join("\n")}\n${body}`;
 }
 
-// `[^\n]` rather than `.`: `.` excludes a carriage return and a value pattern would silently miss a line carrying one; the split already removed a CRLF's `\r`.
+// `[^\n]` not `.`, which excludes `\r`: a value pattern would miss a line carrying one.
 function parseYamlLike(lines: string[]): Record<string, unknown> {
   const result: Record<string, unknown> = {};
   let i = 0;
@@ -158,7 +158,7 @@ function parseScalar(value: string): unknown {
   return unquote(value) ?? value;
 }
 
-/** Every rule that touches a document's header goes through this one shape, whichever layout asks. */
+/** Every rule touching a document's header goes through this one shape. */
 export interface FrontmatterShape {
   readonly frontmatter: (frontmatter: Record<string, unknown>) => Record<string, unknown>;
   readonly serialize?: (frontmatter: Record<string, unknown>, body: string) => string;

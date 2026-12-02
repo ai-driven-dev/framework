@@ -31,7 +31,7 @@ function compareOrdered<T extends number | string>(a: T, b: T): -1 | 0 | 1 {
 }
 
 export function compareSemver(a: string, b: string): -1 | 0 | 1 {
-  // Two unparseable strings compare equal rather than throwing: a caller gating on `<= 0` must see "no drift decided here", never a crash.
+  // Two unparseable strings compare equal, not throw: a `<= 0` gate must see "no drift".
   const zero: ParsedSemver = { major: 0, minor: 0, patch: 0, prerelease: [] };
   const pa = parseSemver(a) ?? zero;
   const pb = parseSemver(b) ?? zero;
@@ -42,7 +42,7 @@ export function compareSemver(a: string, b: string): -1 | 0 | 1 {
   return comparePrerelease(pa.prerelease, pb.prerelease);
 }
 
-/** No pre-release outranks any pre-release; identifiers compare numerically when both are digits-only, lexically otherwise, and the shorter list loses a tie. */
+/** No pre-release outranks any; digit identifiers compare numerically; a shorter list loses. */
 function comparePrerelease(a: readonly string[], b: readonly string[]): -1 | 0 | 1 {
   const releaseOrder = compareOrdered(Number(a.length === 0), Number(b.length === 0));
   if (releaseOrder !== 0) return releaseOrder;

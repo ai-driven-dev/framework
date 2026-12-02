@@ -8,13 +8,13 @@ export function homeDirOf(env: NodeJS.ProcessEnv, osHome: string): string {
   return env.HOME || osHome;
 }
 
-/** Read once when a graph is built, so every site naming a tool's session files sees the same directory. */
+/** Read once per graph, so every site naming a tool's session files sees one directory. */
 export function homeDirResolver(): () => string {
   const home = homeDirOf(process.env, osHomedir());
   return () => home;
 }
 
-/** `AIDD_USER_CONFIG_DIR` overrides outright, which keeps the suites out of a real home; `XDG_CONFIG_HOME` is honored before the `~/.config` default, and an empty variable is unset. */
+/** `AIDD_USER_CONFIG_DIR` wins (suites avoid a real home), then `XDG_CONFIG_HOME`; empty: unset. */
 export function userConfigDirOf(
   env: NodeJS.ProcessEnv,
   home: string,

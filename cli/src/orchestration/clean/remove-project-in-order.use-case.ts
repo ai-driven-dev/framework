@@ -17,7 +17,7 @@ export interface RemoveProjectInOrderDeps {
   readonly release: ReleaseProjectClaims;
 }
 
-/** Host registrations go first, while the built tree they resolve against exists; the claim on the machine record is released last, so a failed local cleanup never frees the shared source. */
+/** Hosts go first, while the built tree exists; the machine claim is released last. */
 export class RemoveProjectInOrder {
   constructor(private readonly deps: RemoveProjectInOrderDeps) {}
 
@@ -34,7 +34,7 @@ export class RemoveProjectInOrder {
       projectRoot,
       list: async () => [...facts.marketplaceScopes].map(([name, scope]) => ({ name, scope })),
     });
-    // The tool's CLI resolves the marketplace name against the built tree under `.aidd/cache/`, which removing AIDD's state deletes next, and a host may refuse a source that is gone.
+    // The host resolves the marketplace name against `.aidd/cache/`, which state removal deletes.
     await this.deps.withdrawFromHost.execute({
       kind: "withdraw-project-registrations",
       withdrawals: plan.withdrawals,

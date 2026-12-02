@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* A locale cannot change once the process started, so this runs the telemetry tests with the clock far from UTC and the locale far from English. */
+/* The locale is fixed at process start: run with the clock far from UTC and a foreign locale. */
 import { spawnSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";

@@ -32,7 +32,7 @@ import {
   flatArtifactLayout,
 } from "../../shared/domain/materialization/flat-paths.js";
 
-/** `mode: subagent` keeps it out of the primary agents; V2 reads the effort as the model's `#variant`. */
+/** `mode: subagent` keeps it from the primary agents; V2 reads effort as the model's `#variant`. */
 const AGENT_FRONTMATTER = agentFrontmatterOf({
   keep: ["description", "model"],
   effortInModel: { open: "#" },
@@ -77,13 +77,13 @@ const FLAT_PLACEMENT = flatPlacement({
   },
 });
 
-// No family OpenCode's loader scans is named "hooks": a plugin's scripts land under `hooks/`, namespaced per plugin, and nothing there is imported.
+// OpenCode scans no "hooks" family: scripts land under `hooks/` per plugin and are never imported.
 const hooks = declareBridgeHooks(
   { toolId: "opencode", directory: DIRECTORY, adapter },
   // SessionStart runs on the first event naming a session; `session.created` marks a new one.
   ["session.created", "tool.execute.after", "session.idle", "tool.execute.before", "chat.message"],
   {
-    // The loader scans `{plugin,plugins}/*.{ts,js}` one level: only a plugin's own module or its generated bridge belongs there.
+    // The loader scans `{plugin,plugins}/*.{ts,js}` one level: only a plugin module or bridge fits.
     loaderEntry: {
       dir: `${DIRECTORY}plugin/`,
       // The one hook filename that is, by convention, a plugin's own OpenCode plugin module.
@@ -137,7 +137,7 @@ export const opencode = defineAiTool(
     buildContracts: {
       flat: contract(buildOpencodeFlatContract, hooks, OPENCODE_FLAT_LAYOUT, {
         agentMarkdown: { frontmatter: AGENT_FRONTMATTER },
-        // Limit: no plugin ships a command, so no command link to a `.opencode/commands/` path is observed.
+        // Limit: no plugin ships a command, so no `.opencode/commands/` link is observed.
         commandMarkdown: { namePrefix: FLAT_PLACEMENT.namespacePrefix, linkSyntax: [] },
         config: FLAT_CONFIG_CANDIDATES,
       }),
@@ -158,7 +158,7 @@ export const opencode = defineAiTool(
         convertFrontmatter: descriptionOnlyRule,
       },
       mcp: { config: MCP_CONFIG },
-      // Flat mode has no `marketplaceSettings` field, and `plugin[]` accepts only npm package names.
+      // Flat mode has no `marketplaceSettings`, and `plugin[]` takes only npm package names.
       hooks: { delivery: hooksDelivery },
       layout: FLAT_PLACEMENT,
       // OpenCode loads opencode.json, then opencode.jsonc over it: the model goes in the .jsonc.

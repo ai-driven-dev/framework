@@ -24,7 +24,7 @@ export interface AddMarketplaceDeps {
   readonly prompter: Prompter;
 }
 
-/** With `overwrite`, the registered one is removed only once the new one is fetched and trusted, so a failure keeps it: removing deletes installed plugin files. */
+/** With `overwrite`, the old one goes only once the new is trusted: removal deletes files. */
 export class AddMarketplace {
   constructor(private readonly deps: AddMarketplaceDeps) {}
 

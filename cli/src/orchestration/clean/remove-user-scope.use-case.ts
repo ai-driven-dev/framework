@@ -37,7 +37,7 @@ export class RemoveUserScope {
       withdrawals,
       projectRoot,
     });
-    // Undo host registrations before any purge: a host's CLI resolves what it unregisters against the built tree the purge removes; absent a manifest nothing is recorded to undo.
+    // Undo host registrations before any purge: a host resolves them against the tree it removes.
     await this.deps.withdrawFromHost.execute({
       kind: "withdraw-user-registrations",
       withdrawals,

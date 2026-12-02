@@ -28,12 +28,12 @@ import {
   flatArtifactLayout,
 } from "../../shared/domain/materialization/flat-paths.js";
 
-/** Reads the effort as the model's `variant` and passes any unknown key to the provider, so only its own keys are carried. */
+/** The effort is the model's `variant` and unknown keys reach the provider: carry only its own. */
 const KILO_DIRECTORY = ".kilo/";
 const KILO_PROJECT_CONFIG_JSON = `${KILO_DIRECTORY}kilo.json`;
 const KILO_PROJECT_CONFIG_JSONC = `${KILO_DIRECTORY}kilo.jsonc`;
 
-/** Existing root-level configuration stays user-owned and is reused rather than creating a second variant. */
+/** Root-level configuration stays user-owned and is reused, not duplicated as a variant. */
 export const KILO_OUTPUT_PATH_CANDIDATES: McpOutputPathCandidates = {
   tiers: [
     [KILO_PROJECT_CONFIG_JSON, KILO_PROJECT_CONFIG_JSONC],

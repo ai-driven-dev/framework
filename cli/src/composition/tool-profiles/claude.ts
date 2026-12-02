@@ -65,7 +65,7 @@ const hooks = declareHooks(
     // Claude subscribes every event under its own name, SubagentStop included.
     events: ownNameEvents(),
     rootToken: SOURCE_PLUGIN_ROOT_TOKEN,
-    // Claude Code loads ./hooks/hooks.json itself and rejects a manifest that names it too ("Duplicate hooks file detected").
+    // Claude loads ./hooks/hooks.json itself and rejects a manifest naming it too.
     manifestNamesHooks: false,
     // Claude runs prompt, agent and http hooks too, so every group and item is kept as shipped.
     file: { wrapper: {}, entries: { shape: "matchers", itemsKept: "all" } },
@@ -75,7 +75,7 @@ const hooks = declareHooks(
 
 const hooksSupport = nativeHooksSupport(hooks);
 
-// At project scope the command rewrites `.claude/settings.json` after this CLI hashed it; `--scope local` writes a file this CLI neither writes nor tracks.
+// The command rewrites `.claude/settings.json` after hashing; `--scope local` is untracked.
 const CLAUDE_ACTIVATION: NativeActivationSpec = {
   binary: "claude",
   scopeArgs: { project: ["--scope", "local"], user: ["--scope", "user"] },
@@ -83,12 +83,12 @@ const CLAUDE_ACTIVATION: NativeActivationSpec = {
   enableVerb: "install",
   disableVerb: "uninstall",
   upgradeVerb: "update",
-  // `plugin update` moves an installed copy to its catalogue's version; `marketplace update` leaves installed copies alone.
+  // `plugin update` moves an installed copy to the catalogue version; `marketplace update` not.
   updateVerb: "update",
-  // `--yes` gates a prune confirmation never requested, but a headless stdin answers no prompt at all.
+  // `--yes` gates a prune prompt never asked, but a headless stdin answers no prompt at all.
   pluginArgs: ["--yes"],
   pluginListLayout: "id-scope-rows",
-  // Read by the sync guard that refuses a name-stealing re-add, and declared here alone so that guard stays claude-only.
+  // Declared here alone so the name-stealing re-add guard stays claude-only.
   marketplaceRegistry: {
     location: "{home}/.claude/plugins/known_marketplaces.json",
     layout: "install-locations-by-name",
@@ -99,9 +99,9 @@ const CLAUDE_ACTIVATION: NativeActivationSpec = {
     location: "{home}/.claude/plugins/installed_plugins.json",
     layout: "plugin-entries-by-scope",
   },
-  // `clean` purges only once a fresh read of `marketplaceRegistry` no longer names it: claude marks an orphaned tree `.orphaned_at` but never deletes it.
+  // `clean` purges once `marketplaceRegistry` stops naming it: claude marks orphans, never deletes.
   pluginCacheDir: "{home}/.claude/plugins/cache",
-  // Measured against the real binary, under `CLAUDE_CONFIG_DIR` when set; aidd writes the main session's model there, nothing else.
+  // Measured: under `CLAUDE_CONFIG_DIR` when set; aidd writes only the main session's model there.
   userSettingsPath: {
     env: "CLAUDE_CONFIG_DIR",
     fallback: "{home}/.claude",
@@ -112,7 +112,7 @@ const CLAUDE_ACTIVATION: NativeActivationSpec = {
 const CLAUDE_MARKETPLACE_SETTINGS: MarketplaceSettings = {
   settingsPath: ".claude/settings.json",
   settingsKey: "extraKnownMarketplaces",
-  // Named by absolute path under `.aidd/cache/`, so the entry describes one machine and must not be committed.
+  // Absolute path under `.aidd/cache/`: one machine only, never committed.
   marketplacesSettingsPath: ".claude/settings.local.json",
   enabledPluginsKey: "enabledPlugins",
   toEntryKey: sharedMarketplaceKey,

@@ -22,7 +22,7 @@ const MCP_PATH = `${DIRECTORY}mcp.json`;
 /** Kimi documents guidance only in AGENTS.md, which lists the rules placed here. */
 const INSTRUCTIONS = "instructions/";
 
-/** The agent folder is Kimi's own: `.agents/agents/` is Antigravity's, whose tool names Kimi does not know. */
+/** The agent folder is Kimi's own: `.agents/agents/` is Antigravity's, with unknown tool names. */
 const KIMI_FLAT_LAYOUT: FlatArtifactLayout = flatArtifactLayout(DIRECTORY, {
   skillsDir: ".agents/skills/",
   skills: "single-level",
@@ -104,7 +104,7 @@ export const kimi = defineAiTool({
   linkSyntax: [],
 });
 
-/** Kimi has no plugin verbs: its `kimi web` server installs a local plugin directory, behind the token its banner prints. */
+/** No plugin verbs: `kimi web` installs a local plugin directory behind its banner's token. */
 export const kimiNativeRegistration: NativeRegistrationSection = {
   pluginServer: {
     binary: "kimi",

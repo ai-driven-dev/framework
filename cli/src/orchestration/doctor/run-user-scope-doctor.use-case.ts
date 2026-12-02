@@ -16,7 +16,7 @@ export interface RunUserScopeDoctorReport {
   registered(machine: MachineInstallationView): void;
 }
 
-/** The one check that is not project-file-shaped: registrations against the user manifest. Nothing registered answers `null`. */
+/** Registrations against the user manifest; nothing registered answers `null`. */
 export class RunUserScopeDoctor {
   constructor(
     private readonly machine: Pick<ReadMachineInstallation, "execute">,
@@ -27,7 +27,7 @@ export class RunUserScopeDoctor {
     { projectRoot, tool, plugin }: RunUserScopeDoctorRequest,
     report: RunUserScopeDoctorReport
   ): Promise<RegistrationIssue[] | null> {
-    // `--plugin` has nothing to narrow at user scope: it is refused rather than silently read and discarded.
+    // `--plugin` has nothing to narrow at user scope: refused, not silently discarded.
     if (plugin !== undefined) {
       throw new UserScopeFilterUnsupportedError("--plugin", "doctor --plugin <name>");
     }

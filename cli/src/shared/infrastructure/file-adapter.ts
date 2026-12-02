@@ -40,7 +40,7 @@ export class FileAdapter implements FileReader, FileWriter {
     try {
       await rm(path);
     } catch {
-      // Absence and a refusal to delete something present are both swallowed: neither may fail an uninstall midway.
+      // Absence and a refused delete are both swallowed: neither may fail an uninstall midway.
     }
   }
 

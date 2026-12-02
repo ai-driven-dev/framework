@@ -8,7 +8,7 @@ import { PluginNotFoundError } from "../../contexts/installation/contract/instal
 import type { ScopeRecords } from "../../contexts/installation/contract/records/scope-records.js";
 import type { RecordClaimRules } from "../../contexts/machine-claims/contract/record-claim-rules.js";
 
-/** A host server is the only place aidd holds some plugins, so a plugin the files never knew is not found only when no server held it either. */
+/** A host server may be the only holder: not found only when no server held it either. */
 export class RemoveMachinePlugin {
   constructor(
     private readonly removeUserPlugin: Pick<RemoveUserPlugin<unknown>, "execute">,

@@ -24,7 +24,7 @@ function withdrawnOf(reach: PluginHostReach) {
   return marketplace === undefined ? undefined : { name, marketplace, scope };
 }
 
-/** The host lets it go first, checked against the machine's claims; then installation deletes its files and the claims are let go. */
+/** The host lets it go first, checked against machine claims; then files and claims are dropped. */
 export class RemovePlugin {
   constructor(private readonly deps: RemovePluginDeps) {}
 

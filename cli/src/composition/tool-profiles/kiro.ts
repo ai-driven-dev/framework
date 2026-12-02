@@ -24,7 +24,7 @@ const TOOL_SUFFIX = ".kiro.md";
 const STEERING = "steering/";
 const MCP_PATH = `${DIRECTORY}settings/mcp.json`;
 
-/** `set: { tools: ["*"] }` also replaces a list a plugin agent declares, which widens it; `model` is left out as Kiro's ids are not Claude's. */
+/** `set: { tools: ["*"] }` widens a plugin agent's list; `model` is left out: Kiro's ids differ. */
 const AGENT_FRONTMATTER = agentFrontmatterOf({
   keep: ["name", "description"],
   set: { tools: ["*"] },
@@ -43,7 +43,7 @@ const KIRO_FLAT_LAYOUT: FlatArtifactLayout = flatArtifactLayout(DIRECTORY, {
   agent: { ext: ".md" },
 });
 
-/** `Delete` and `PowerShell` rest on the vendor docs alone, no capture; a name with no entry selects nothing, and each tag gets its own hook, never a regular expression. */
+/** `Delete` and `PowerShell` rest on vendor docs alone; each tag gets its own hook, no regex. */
 const MATCHER_TOOLS: ReadonlyMap<string, string> = new Map([
   ["Write", "write"],
   ["Edit", "write"],
@@ -56,7 +56,7 @@ const MATCHER_TOOLS: ReadonlyMap<string, string> = new Map([
 const hooks = declareHooks(
   { toolId: "kiro", directory: DIRECTORY, adapter },
   {
-    // Only events with a captured payload are delivered; SessionEnd fired in one of six headless runs, so it is skipped with a warning.
+    // Only events with a captured payload ship; SessionEnd fired in one of six runs: skipped.
     undeclaredEvents: "skipped",
     events: {
       SessionStart: "SessionStart",
@@ -67,7 +67,7 @@ const hooks = declareHooks(
       SubagentStop: "SubagentStop",
     },
     toolNames: MATCHER_TOOLS,
-    // Kiro loads every `.kiro/hooks/*.json` of a project (CLI V3 also `~/.kiro/hooks/`): every plugin's entries share one file of AIDD's own.
+    // Kiro loads every `.kiro/hooks/*.json`: all plugins' entries share AIDD's one file.
     flat: { scriptsDir: `${DIRECTORY}hooks/`, sharedFile: `${DIRECTORY}hooks/aidd.json` },
   }
 );

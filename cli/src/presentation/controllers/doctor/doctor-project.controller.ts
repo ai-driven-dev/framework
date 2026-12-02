@@ -56,7 +56,7 @@ export async function runScopedDoctor({
   pluginName: string | undefined;
 }): Promise<void> {
   const category: ToolCategory = tools.isAiTool(toolId) ? "ai" : "ide";
-  // DoctorUseCase scopes by category, never by tool: the inventory narrows to the exact tool, the issue list stays category-wide.
+  // DoctorUseCase scopes by category, not tool: inventory narrows to the tool, issues stay wide.
   const doctorReport = await container.doctor.runDoctor.execute({
     projectRoot,
     category,

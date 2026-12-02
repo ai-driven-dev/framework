@@ -28,7 +28,7 @@ function loadScopes(root = CLI_ROOT) {
   return JSON.parse(readFileSync(join(root, "mutation-scopes.json"), "utf8")).scopes;
 }
 
-/** Static mutants run only while a file loads, so `--ignoreStatic` leaves them out of the score; one incremental file per scope, never shared. */
+/** Static mutants run only at load: `--ignoreStatic` drops them; one incremental file per scope. */
 export function strykerArgs(scope, scopes, { force = false } = {}) {
   const declared = scopes[scope];
   if (declared === undefined) {
@@ -47,7 +47,7 @@ export function strykerArgs(scope, scopes, { force = false } = {}) {
   return args;
 }
 
-/** Two shards never share a file, and each measures exactly what one run would have measured of its files. */
+/** Two shards never share a file, and each measures what one run would have of its files. */
 export function shardConfig(base, { files, dir, tempDirName }) {
   return {
     ...base,
@@ -86,7 +86,7 @@ export function scoreOf(report) {
   return total === 0 ? 0 : (100 * detected) / total;
 }
 
-/** Stryker reuses an incremental result unless the file or a covering test changed, so survived, uncovered and static mutants rerun and only a kill is carried forward. */
+/** Stryker reruns survived, uncovered and static mutants; only a kill is carried forward. */
 export function pruneIncremental(report) {
   const files = {};
   for (const [name, file] of Object.entries(report.files ?? {})) {

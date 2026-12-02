@@ -31,7 +31,7 @@ export interface UpdateToolsDeps {
   readonly version: string;
 }
 
-/** A tool that fails is reported and the rest go on; a manifest that cannot be read stops the run. */
+/** A failing tool is reported and the rest go on; an unreadable manifest stops the run. */
 export class UpdateTools {
   constructor(private readonly deps: UpdateToolsDeps) {}
 
@@ -59,7 +59,7 @@ export class UpdateTools {
   ): Promise<UpdateToolsResult> {
     const { projectRoot, userForce, interactive } = command;
     const version = this.deps.version;
-    // Scoped to this run, never a field, so an "overwrite all" choice cannot leak into a later update run.
+    // Scoped to this run, never a field: an "overwrite all" choice must not leak into a later run.
     const bulkState = new BulkConflictState();
     const updatedTools: UpdateToolsResult["updatedTools"] = [];
     const errors: GlobalExecutionError[] = [];

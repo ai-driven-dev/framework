@@ -8,7 +8,7 @@ export function printUnrestorable(output: Output, unrestorable: readonly string[
   );
 }
 
-/** A binary off PATH is a fact, not a failure: the settings written for that tool will not load until its own CLI has run. */
+/** A binary off PATH is a fact, not a failure: the tool's settings load once its CLI has run. */
 export function printNativeActivation(
   output: Output,
   binaryMissing: readonly { toolId: ToolId; binary: string }[]

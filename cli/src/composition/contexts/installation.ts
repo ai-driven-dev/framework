@@ -237,7 +237,7 @@ function wireConfigInstallation(base: Base, assetProvider: BundledAssetProviderA
 
 function wireBuiltMarketplace(base: Base, assetProvider: BundledAssetProviderAdapter) {
   const { tools, fs, logger, currentVersion, resolveMarketplaceUseCase } = base;
-  // `force: true` is safe: `outDir` is an aidd-owned disposable cache, and its diagnostics drop to debug because this build runs behind almost every command.
+  // `force: true` is safe on an aidd-owned disposable cache; diagnostics are debug: it runs often.
   const frameworkBuildFor = cacheBuildFor(tools, {
     fs,
     assetProvider,
@@ -265,7 +265,7 @@ export function wireInstallation(base: Base) {
     base,
     assetProvider
   );
-  // Restore re-materializes through the build pipeline: rewriting raw content would itself be drift.
+  // Restore re-materializes through the build: rewriting raw content would be drift.
   const builtMaterializationDeps: BuiltMaterializationDeps = {
     ensureBuilt: ensureBuiltMarketplaceUseCase,
     marketplaceRegistry,

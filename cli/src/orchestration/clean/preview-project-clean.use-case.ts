@@ -16,7 +16,7 @@ export interface CleanPreview {
   tools: Array<{ toolId: ToolId; fileCount: number }>;
   totalFileCount: number;
   nativeRegistrations: CleanNativeRegistrationPreview[];
-  /** Read before `--force` drops this project's own claim, never after; `undefined` when the port was never wired in or no shared machine-scope marketplace is registered. */
+  /** Read before `--force` drops this claim; `undefined` when unwired or nothing is registered. */
   sharedSourceOtherProjects?: readonly string[];
 }
 

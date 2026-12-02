@@ -68,7 +68,7 @@ export class CheckRegistration {
     return issues;
   }
 
-  /** Also catches a host's marketplace registry holding this project's marketplace name at another source: the doctor-side half of the sync-time guard. */
+  /** Also catches a host registry holding this marketplace name at another source: sync's twin. */
   private async hostRegistrations({
     command,
     registered,

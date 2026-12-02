@@ -143,7 +143,7 @@ export function wireBase(options: BaseOptions) {
   const remote = wireRemote(options, { logger, fs: storage.fs });
   const homedir = homeDirResolver();
   const host = wireHost({ tools, fs: storage.fs, logger, home: homedir() });
-  // Built ahead of every use case that reads a shared-source claim: it depends only on `fs` and `userConfigDir`.
+  // Built before every use case reading a shared-source claim: it needs only `fs`, `userConfigDir`.
   const { userSourceReferences } = wireMachineClaims(storage.fs);
   const serverPlugins = { hosts: host.pluginServerHosts, ledger: storage.serverPluginLedger };
   return {

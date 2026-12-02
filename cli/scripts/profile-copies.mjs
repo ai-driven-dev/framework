@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** The profiles' build and profile files are look-alike object literals, so they are left out and the rest is read with identifiers and literals ignored. */
+/** Profile and build files are look-alike literals: left out, with identifiers ignored. */
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -10,7 +10,7 @@ const CLI_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PROFILES = join(CLI_ROOT, "src/contexts/tools/domain/behaviours");
 const JSCPD = join(CLI_ROOT, "node_modules/jscpd/run-jscpd.js");
 
-// jscpd splits --ignore-pattern on commas and matches without multiline anchors: the pattern holds no comma and no `^`.
+// jscpd splits --ignore-pattern on commas and has no multiline anchors: no comma, no `^`.
 const IMPORT_DECLARATION = "import [^;]*;";
 
 export const JSCPD_ARGS = [

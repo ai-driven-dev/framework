@@ -25,7 +25,7 @@ export interface SetupMachineScopeDeps {
   readonly installPlugins: Pick<InstallGlobalPlugins, "execute">;
 }
 
-/** Records no shared-source reference: a `--scope user` run has no project manifest for a later `clean` to read the claim back from, so one recorded here could never be decremented. */
+/** Records no shared-source reference: a `--scope user` run has no manifest for `clean`. */
 export class SetupMachineScope {
   constructor(private readonly deps: SetupMachineScopeDeps) {}
 
@@ -72,7 +72,7 @@ export class SetupMachineScope {
   }
 }
 
-/** A tool a host drives holds what the host confirmed, and nothing when its registration was refused or left untouched; a tool no host drives holds the files copied for it. */
+/** A host-driven tool holds what the host confirmed; any other holds the files copied for it. */
 function installedBy(
   toolIds: readonly ToolId[],
   run: {
@@ -92,7 +92,7 @@ function installedBy(
   return installed;
 }
 
-/** `ran` those whose CLI ran or refused the run, `driven` those and the ones whose CLI is missing. */
+/** `ran`: CLI ran or refused; `driven`: those plus tools whose CLI is missing. */
 function hostsOf(activation: SyncSettingsResult) {
   const ran = new Set<string>([...activation.activated, ...activation.errors.map((e) => e.scope)]);
   const driven = new Set<string>([...ran, ...activation.binaryMissing.map((m) => m.toolId)]);

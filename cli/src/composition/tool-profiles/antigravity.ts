@@ -35,7 +35,7 @@ const ANTIGRAVITY_FLAT_LAYOUT: FlatArtifactLayout = flatArtifactLayout(".agents/
 const TOOL_SUFFIX = ".antigravity.md";
 const MCP_PATH = `${DIRECTORY}mcp_config.json`;
 
-/** A tool with no name cited in the subagents docs (Glob, WebFetch, Task) is left out: an unknown name may hang the subagent. */
+/** A tool the subagents docs do not cite (Glob, WebFetch, Task) is left out: it may hang. */
 const AGENT_TOOLS: ReadonlyMap<string, string> = new Map([
   ["Read", "view_file"],
   ["Grep", "grep_search"],
@@ -61,11 +61,11 @@ const hooks = declareHooks(
       PostToolUse: "PostToolUse",
       Stop: "Stop",
     },
-    // A level 2 PostToolUse answer reaches the model at PreInvocation, a PreToolUse deny reaches it, and a silent handler answers `allow`.
+    // A level 2 PostToolUse answer reaches the model at PreInvocation; a silent handler is `allow`.
     toolNames: MATCHER_TOOLS,
     // `agy` reads a plugin's hooks from the `hooks.json` at its root.
     pluginFile: "hooks.json",
-    // A flat build writes the project's `.agents/hooks.json` keyed by hook name; an install writes each plugin's own `hooks.json` (`PLUGIN_FILES`).
+    // A flat build writes `.agents/hooks.json` by hook name; an install writes each plugin's file.
     flat: {
       scriptsDir: `${DIRECTORY}hooks/`,
       sharedFile: `${DIRECTORY}hooks.json`,
@@ -79,7 +79,7 @@ const PLUGIN_FILES = {
   manifest: "plugin.json",
   mcp: "mcp_config.json",
   pluginsDir: PLUGINS_DIR,
-  // Split literal to avoid biome's noTemplateCurlyInString warning; expanded in an MCP server's definition to the plugin's directory.
+  // Split literal: biome's noTemplateCurlyInString; expands to the plugin's directory.
   rootVariable: "$" + "{PLUGIN_ROOT}",
   marketplace: ".antigravity-plugin/marketplace.json",
 };

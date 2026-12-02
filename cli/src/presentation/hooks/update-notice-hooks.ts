@@ -12,7 +12,7 @@ export interface UpdateNoticeContainer {
   };
 }
 
-// Commands already paying for network I/O carry the update-check refresh: `marketplace remove` is offline and `update` already resolves the latest version itself.
+// Commands already paying for network I/O carry the refresh; `marketplace remove` is offline.
 const ONLINE_COMMAND_PATHS = new Set([
   "marketplace refresh",
   "marketplace check",
@@ -50,7 +50,7 @@ export function registerUpdateNoticeHooks(
     if (resolveCommandPath(actionCommand).startsWith("telemetry")) return;
     const container = await containerBuilt(program, containerOf);
     if (!container) return;
-    // A bare verb with no subject means "the CLI itself": `update` resolves the latest version on its own, so the generic check is redundant.
+    // A bare verb means "the CLI itself": `update` resolves the latest version, so no check.
     if (actionCommand.name() === "update") return;
     await container.update.printUpdateNotice
       .execute()
@@ -64,7 +64,7 @@ export function registerUpdateNoticeHooks(
   });
 
   program.hook("postAction", async (_thisCommand, actionCommand) => {
-    // The refresh asks GitHub for the latest release, so output captured by a test suite would change with every release; same switch shape as AIDD_SKIP_MARKETPLACE_REFRESH.
+    // The refresh asks GitHub for the latest release: captured test output would change by release.
     if (process.env.AIDD_SKIP_UPDATE_CHECK === "1") return;
     if (!ONLINE_COMMAND_PATHS.has(resolveCommandPath(actionCommand))) return;
     const container = await containerBuilt(program, containerOf);

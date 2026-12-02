@@ -1,6 +1,6 @@
 type BulkDecision = "overwrite-all" | "skip-all";
 
-/** Created once per update run and passed to every per-tool call, so "overwrite all" / "skip all" persists. */
+/** One per update run, shared by every per-tool call, so "overwrite all" / "skip all" persists. */
 export class BulkConflictState {
   private decision: BulkDecision | null = null;
 

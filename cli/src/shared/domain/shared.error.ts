@@ -156,7 +156,7 @@ export class ToolNotInManifestError extends AiddError {
   }
 }
 
-/** `references.json` is written by appending, so a silent empty read on a corrupted file would delete every other project's reference on the next write. */
+/** `references.json` is appended to: a silent empty read of a corrupt file would drop them. */
 export class UnreadableUserSourceReferencesError extends AiddError {
   readonly code = "unreadable-user-source-references";
   constructor(

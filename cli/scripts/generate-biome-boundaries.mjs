@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Biome keeps only the LAST matching override's `options`, so each file carries exactly one `noRestrictedImports` override per context layer. */
+/** Biome keeps only the last matching override's `options`: one `noRestrictedImports` per layer. */
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -10,7 +10,7 @@ const CLI_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const LAYERS = ["domain", "application"];
 const OPTIONAL_LAYERS = ["infrastructure", "ports", "contract"];
 const INTERIOR_FOLDERS = ["domain", "ports", "infrastructure"];
-/** `tools` keeps its `application/` open to the composition root too: the one application file builds the catalog the root hands out. */
+/** `tools` keeps `application/` open to the composition root, which hands out its catalog. */
 const APPLICATION_CLOSED = new Set(["tools"]);
 const COMPOSITION = ["**/composition/**"];
 const PUBLISHED_FOLDERS = ["application", "contract"];
@@ -107,7 +107,7 @@ function regeneratePatterns(patterns, { context, layer, input, known }) {
     if (role === "composition") out.push(pattern);
     else if (role === "layer") out.push({ ...pattern, group: layerGroups });
     else if (role === "edge") {
-      // A `.js` group inside the one pattern per file is a file, not an edge: the table does not own it.
+      // A `.js` group inside the one pattern per file is a file, not an edge.
       if (seen.edge > 1) continue;
       const files = (pattern.group ?? []).filter((group) => group.endsWith(".js"));
       out.push({ ...pattern, group: [...edgeGroups, ...files] });

@@ -13,7 +13,7 @@ export interface RunOptions {
   token?: string;
 }
 
-/** A command names the contexts it reads in `C`; the real container carries every context and fits any of them. */
+/** A command names the contexts it reads in `C`; the real container carries them all. */
 export type ContainerFactory<C> = (
   projectRoot: string,
   options: RunOptions,

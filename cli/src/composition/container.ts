@@ -75,7 +75,7 @@ function scenariosOf({ shared, installation, marketplace, plugin }: Foundation) 
   return { global, setup, agentModels, doctor, clean, recipes, telemetry };
 }
 
-/** Every context is a getter built on first read, so a command pays only for the contexts it reads. */
+/** Each context is a getter built on first read: a command pays only for what it reads. */
 export class Container {
   private readonly foundation: Foundation;
   private readonly scenarios: ReturnType<typeof scenariosOf>;

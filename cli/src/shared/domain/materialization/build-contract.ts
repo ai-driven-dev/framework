@@ -9,16 +9,16 @@ export interface BuildFileReader {
   readFile(path: string): Promise<string>;
 }
 
-/** For a flat loader that scans no "hooks" family and reads no hooks.json of its own; both flat-materialization routes read it, so one plugin looks the same whichever route installed it. */
+/** For a flat loader scanning no "hooks" family and no hooks.json; both flat routes read it. */
 export interface FlatHooksBridge {
-  /** Read once, both told together: the bridge text and what it leaves out of the hooks, one reason each. */
+  /** Read once, told together: the bridge text and what it leaves out of the hooks. */
   readonly generate: (
     rawHooksJson: string,
     plugin: string
   ) => { readonly content: string | null; readonly warnings: readonly string[] };
   readonly warning: (reason: string) => string;
   readonly dir: string;
-  /** A hooks/ file in a plugin's own source means it ships its own bridge already: generate nothing for it. */
+  /** A hooks/ file in a plugin's source means it ships its own bridge: generate nothing. */
   readonly skipIfSourceHas: string;
 }
 
@@ -53,7 +53,7 @@ export type ArtifactPlacement =
       readonly kind: "agentFiles";
       readonly dir: string;
       readonly ext: string;
-      /** The host loads these from `dir`, outside the plugin's `agents/`, so an install stages them as the build does. */
+      /** The host loads these from `dir`, outside `agents/`: an install stages them as a build. */
       readonly staged?: true;
     }
   | {
@@ -84,17 +84,17 @@ export type ArtifactContract =
       readonly skillFrontmatter?: (frontmatter: Record<string, unknown>) => Record<string, unknown>;
       /** Absent, the rule is carried as shipped. */
       readonly ruleMarkdown?: RuleMarkdown;
-      /** Defaults to identity, a byte-copy; for an agent whose file is no markdown (Codex's TOML), the whole conversion. */
+      /** Defaults to identity, a byte-copy; a non-markdown agent file (TOML) converts it. */
       readonly transform?: (content: string, plugin: string, basename: string) => string;
       /** Its content is what `transform` gives. */
       readonly convertHooks?: ConvertHooks;
-      /** VS Code Copilot discovers a skill by its parent folder name, so flat mode rewrites SKILL.md's `name` to match. */
+      /** VS Code Copilot finds a skill by folder name: flat mode rewrites `name` in SKILL.md. */
       readonly rewriteSkillName?: boolean;
       /** `servers` for VS Code, `mcpServers` for Claude and Cursor. */
       readonly mcpServersKey?: string;
       /** Warnings are surfaced to the user. */
       readonly hooksFile?: {
-        /** Relative to the output root: `shared`, the one file every plugin merges into, or `own`, `<plugin>.hooks.json`. */
+        /** Relative to the output root: `shared` (merged by every plugin) or `own`. */
         readonly at: { readonly shared: string } | { readonly own: string };
         /** `locate` names, in a command, a path the plugin ships outside `hooks/`. */
         readonly merge: (
@@ -102,9 +102,9 @@ export type ArtifactContract =
           shipped: ShippedHooks
         ) => { content: string; warnings: readonly string[] };
       };
-      /** The tool's own host adapter replaces the one the plugin ships; absent, every script is written as shipped. */
+      /** The tool's host adapter replaces the plugin's; absent, scripts are written as shipped. */
       readonly script?: (pluginPath: string, content: string) => string;
-      /** For a tool whose own side reads none: OpenCode, whose trigger is `hooksBridge`, and Kimi, whose manifest lists them. */
+      /** For a tool whose side reads none: OpenCode (`hooksBridge`), Kimi (manifest lists them). */
       readonly skipHooksJson?: boolean;
       /** Read only when `skipHooksJson` is also true. */
       readonly hooksBridge?: FlatHooksBridge;
@@ -167,7 +167,7 @@ export interface MarketplaceEntryInput {
   readonly fs: BuildFileReader;
 }
 
-/** `locate` names, in a command, a path the plugin ships outside `hooks/`; left out, such a path stays as written. */
+/** `locate` names a path the plugin ships outside `hooks/` in a command; unset, it stays. */
 export interface ShippedHooks {
   readonly json: string;
   readonly plugin: string;
@@ -175,7 +175,7 @@ export interface ShippedHooks {
   readonly carriesRelease?: boolean;
 }
 
-/** The build reads what it names and writes what `emit` returns, so the decision itself touches no disk. */
+/** The build reads what it names and writes what `emit` returns: the decision touches no disk. */
 export interface ConfigArtifact {
   readonly reads: (builtPlugins: readonly string[]) => readonly string[];
   /** Never read. */

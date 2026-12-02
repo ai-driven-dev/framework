@@ -76,7 +76,7 @@ export function lenientSourceReferences(
   return references && new LenientUserSourceReferences(references, logger);
 }
 
-/** `undefined` when `references.json` cannot be read: unknown, never read as held by no other project. */
+/** `undefined` when `references.json` is unreadable: unknown, never "held by no other project". */
 export function readSharedSourceClaimLeniently(
   parts: Parameters<typeof readSharedSourceClaim>[0],
   logger: Logger

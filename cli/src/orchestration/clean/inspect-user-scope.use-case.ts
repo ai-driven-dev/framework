@@ -41,7 +41,7 @@ export class InspectUserScope {
     return { inspection, manifestFound, preview, question: this.confirmationMessage(preview) };
   }
 
-  /** Other projects still listed in `references.json` must run their own `aidd clean` first: their hosts still resolve the shared source about to be purged. */
+  /** Projects still in `references.json` must `aidd clean` first: their hosts use the source. */
   private describeNoUserRegistration(preview: CleanUserScopePreview): string | HintedMessage {
     const base = "No host registration was undone: nothing was registered at user scope.";
     if (preview.referencingProjects.length === 0) return base;

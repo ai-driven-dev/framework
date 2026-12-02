@@ -26,7 +26,7 @@ export interface RunUserScopeSyncDeps {
   readonly syncSettings: Pick<SyncSettings, "execute">;
 }
 
-/** Skips the project restore: rebuilds the global files from the shared source, then drives native activation through the machine's installation, never this project's manifest. */
+/** Skips the project restore: rebuilds global files from the shared source, then activates. */
 export class RunUserScopeSync {
   constructor(
     private readonly deps: RunUserScopeSyncDeps,
@@ -42,7 +42,7 @@ export class RunUserScopeSync {
     if (files.length > 0) {
       throw new UserScopeFilterUnsupportedError("a file argument", "sync <files...>");
     }
-    // An editor or an unknown name owns no user-scope file and no native activation: it narrows the run to nothing.
+    // An editor or unknown name owns no user-scope file or activation: the run narrows to nothing.
     const aiToolIds = (names: readonly string[]) =>
       names.flatMap((name) => this.tools.aiToolId(name) ?? []);
     const toolIds = tool === undefined ? undefined : aiToolIds([tool]);

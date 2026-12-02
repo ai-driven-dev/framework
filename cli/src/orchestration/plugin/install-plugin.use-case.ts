@@ -59,7 +59,7 @@ export class InstallPlugin {
   }
 
   private isSourceArg(arg: string): boolean {
-    // `isAbsolute` also catches a Windows-rooted path (`C:\...`, `\\server\share`) that `startsWith("/")` misses, which would be looked up as a package name.
+    // `isAbsolute` also catches Windows-rooted paths (`C:\...`) that `startsWith("/")` misses.
     return arg.includes("://") || arg.startsWith("./") || isAbsolute(arg);
   }
 

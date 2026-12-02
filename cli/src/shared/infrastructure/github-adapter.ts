@@ -51,7 +51,7 @@ export class GitHubAdapter {
   }
 
   async listReleaseTags(repo: string): Promise<string[]> {
-    // `per_page=100`, GitHub's maximum, so root tags are not buried under release-please's per-component tags.
+    // `per_page=100`, GitHub's maximum: root tags are not buried under per-component tags.
     const url = `${this.apiBase}/repos/${repo}/releases?per_page=100`;
     const token = (await this.tokenProvider?.resolve()) ?? undefined;
     try {
@@ -82,7 +82,7 @@ export class GitHubAdapter {
   }
 
   async isRepoPublic(repo: string): Promise<boolean> {
-    // Deliberately tokenless: only a 404 means "auth required", so any other error resolves true and a rate-limited or offline public user is not sent to login.
+    // Tokenless on purpose: only a 404 means "auth required"; other errors resolve true.
     const url = `${this.apiBase}/repos/${repo}`;
     try {
       await this.http.get(url);

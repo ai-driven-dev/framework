@@ -2,7 +2,7 @@ import type { IngestUsageResult } from "../../../contexts/telemetry/application/
 import type { NotStoredReason } from "../../../contexts/telemetry/contract/repository-resolution.js";
 import type { Output } from "../../terminal/output.model.js";
 
-/** A call lacking a counter is stored with it unknown, never zero; a line that is no usage line is no call. */
+/** A call lacking a counter is stored unknown, never zero; a non-usage line is no call. */
 export const UNRECOGNISED_WORDS =
   "not recognised by this read: a call missing a counter is kept with that counter unknown; a line that is no usage line is never a call.";
 
@@ -21,7 +21,7 @@ export const NOT_STORED_WORDS: Readonly<Record<NotStoredReason, string>> = {
   undated: "with no usable time",
 };
 
-/** Recovery is `forget`, not a hand edit: a line removed by hand can reopen a window that was closed. */
+/** Recovery is `forget`, not a hand edit: a hand-removed line can reopen a closed window. */
 export const DAMAGED_CONSENT_LOG =
   "ledger/consents.jsonl holds a line that is not a consent event, so the log cannot be trusted and";
 export const FORGET_THEN_ON = "Run `aidd telemetry forget --yes`, then `aidd telemetry on`";

@@ -22,7 +22,7 @@ export interface SetupFlowParams {
   interactive?: boolean;
   force?: boolean;
   registerDefaultMarketplace?: boolean;
-  /** `"user"` registers the shared source and native activation machine-wide and writes nothing under `projectRoot`. */
+  /** `"user"` registers source and activation machine-wide; writes nothing under `projectRoot`. */
   scope?: Scope;
 }
 

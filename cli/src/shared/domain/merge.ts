@@ -65,7 +65,7 @@ export function removeEntriesFromJson(
   }
   const section = parsed[sectionKey] ?? {};
   deleteKeys(asPlainObject(section), keysToRemove);
-  // An emptied section must vanish, not linger as `{}`: a shared settings file comes back byte-identical once every key we own is gone.
+  // An emptied section vanishes, not `{}`: a shared settings file comes back byte-identical.
   if (Object.keys(section).length === 0) delete parsed[sectionKey];
   return JSON.stringify(parsed, null, 2);
 }
@@ -79,7 +79,7 @@ export function isMergeContentEmpty(content: string, sectionKey: string | null):
   // biome-ignore lint/plugin: content that does not parse is not empty, so the file is kept
   try {
     const parsed = asPlainObject(JSON.parse(content));
-    // Limit: a root that is not an object is never empty here, not even `[]`; no such merge file has been seen.
+    // Limit: a root that is not an object is never empty, not even `[]`; none is seen.
     if (parsed === null) return false;
     if (sectionKey === null) return Object.keys(parsed).length === 0;
     const otherKeys = Object.keys(parsed).filter((k) => k !== sectionKey);

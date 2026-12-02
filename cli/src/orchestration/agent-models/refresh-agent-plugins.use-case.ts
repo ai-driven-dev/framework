@@ -23,7 +23,7 @@ export interface RefreshAgentPluginsDeps {
   readonly syncSettings: Pick<SyncSettings, "execute">;
 }
 
-/** This project is always refreshed, and plugins in the user's home too (Cursor's always are); `--global` adds the machine-scope registrations. */
+/** This project and home plugins refresh; `--global` adds machine-scope registrations. */
 export class RefreshAgentPlugins {
   constructor(private readonly deps: RefreshAgentPluginsDeps) {}
 

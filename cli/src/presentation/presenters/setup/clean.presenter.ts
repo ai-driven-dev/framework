@@ -105,7 +105,7 @@ export function printUserScopeCleanOutcome(
   }
 
   if (!result.manifestFound) {
-    // The use case already logged that no user-scope manifest existed, so this names the whitelist purge alone.
+    // The use case already logged the missing user-scope manifest: this names the whitelist purge.
     output.success(`Purged the shared ${FRAMEWORK_MARKETPLACE_NAME} source's machine-local state`);
     return;
   }

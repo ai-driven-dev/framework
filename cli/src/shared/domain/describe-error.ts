@@ -12,7 +12,7 @@ export interface HintedMessage {
   readonly hint?: MessageHint;
 }
 
-/** A filesystem failure's `code` says what happened where `.message` only restates the path; it lives in the domain because a use case describes an error too and may not import infrastructure. */
+/** A filesystem error's `code` says what happened; `.message` only repeats the path. */
 export function describeError(error: unknown): string {
   if (error instanceof Error && "code" in error && typeof error.code === "string") {
     return error.code;

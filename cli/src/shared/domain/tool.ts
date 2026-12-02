@@ -1,4 +1,4 @@
-// A tool id is a name only a registered profile can bear: the brand carries no list, and `defineAiTool` and `defineIdeTool` are the only places a written name becomes an id.
+// A tool id is a name only a registered profile bears: `defineAiTool` and `defineIdeTool` mint it.
 declare const aiToolBrand: unique symbol;
 declare const ideToolBrand: unique symbol;
 

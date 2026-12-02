@@ -7,7 +7,7 @@ export type ResolveFrameworkSource = (options: {
   interactive: boolean;
 }) => Promise<FrameworkSource>;
 
-/** Called before a caller's own manifest is initialized: a non-interactive run with no `--source` must reject before writing anything. */
+/** Runs before the manifest exists: a non-interactive run with no `--source` rejects first. */
 export class ResolveSetupSource {
   constructor(private readonly resolveSource: ResolveFrameworkSource) {}
 

@@ -49,7 +49,7 @@ import {
   flatArtifactLayout,
 } from "../../shared/domain/materialization/flat-paths.js";
 
-/** `include-custom-instructions` defaults to false, so a subagent gets the repository instructions only when it is set. */
+/** `include-custom-instructions` defaults to false: a subagent sees repo instructions if set. */
 const AGENT_FRONTMATTER = agentFrontmatterOf({
   keep: ["name", "description", "model", "reasoningEffort", "include-custom-instructions"],
   rename: { reasoningEffort: "effort" },
@@ -79,7 +79,7 @@ const hooks = declareHooks(
   { toolId: "copilot", directory: DIRECTORY, adapter },
   {
     manifestNamesHooks: true,
-    // Copilot CLI honours the matcher (measured): a `Write|Edit` PostToolUse entry stays silent on Read.
+    // Copilot CLI honours the matcher (measured): `Write|Edit` PostToolUse stays silent on Read.
     file: {
       wrapper: { version: 1 },
       entries: { shape: "flat", fieldsKept: ["type", "command", "matcher", "timeout"] },
@@ -93,7 +93,7 @@ const hooks = declareHooks(
 
 const hooksSupport = nativeHooksSupport(hooks);
 
-// A foreign catalogue at the same name must never get a declarative true entry before native source proof; the registry is global and keyed by name, and `--force` reclaims only a name whose local path is gone.
+// The registry is global, keyed by name: no true entry for a foreign catalogue before proof.
 const COPILOT_ACTIVATION: NativeActivationSpec = {
   binary: "copilot",
   upgradeVerb: "update",
@@ -107,7 +107,7 @@ const COPILOT_ACTIVATION: NativeActivationSpec = {
   uninstallLeavesRefDisabled: true,
   // Never written by aidd; named here for a diagnostic alone.
   userSettingsPath: "{home}/.copilot/settings.json",
-  // The registry is `settings.json`, never `config.json`, whose `installedPlugins` reads empty on a machine that has run installs.
+  // The registry is `settings.json`; `config.json`'s `installedPlugins` reads empty after installs.
   pluginRegistry: {
     location: "{home}/.copilot/settings.json",
     layout: "enabled-plugins-map",
@@ -125,7 +125,7 @@ const COPILOT_ACTIVATION: NativeActivationSpec = {
   },
 };
 
-// Copilot auto-installs repo-level enabledPlugins: keep machine-local marketplace paths out and project only proven native refs.
+// Copilot auto-installs repo-level enabledPlugins: keep machine paths out, project proven refs.
 const COPILOT_MARKETPLACE_SETTINGS: MarketplaceSettings = {
   settingsPath: ".github/copilot/settings.json",
   settingsKey: "extraKnownMarketplaces",
@@ -169,7 +169,7 @@ export const copilot = defineAiTool({
   toolId: "copilot",
   distributionProbes: {
     manifest: [".plugin/plugin.json", ".github/plugin/plugin.json", "plugin.json"],
-    // `.github/plugin/plugin.json` is never a marketplace catalog: a real build leaves one at `.plugin/marketplace.json`.
+    // `.github/plugin/plugin.json` is never a catalog: a real build has `.plugin/marketplace.json`.
     marketplace: [".plugin/marketplace.json"],
   },
   directory: DIRECTORY,

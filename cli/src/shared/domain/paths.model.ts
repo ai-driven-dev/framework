@@ -1,6 +1,6 @@
 import { isAbsolute, posix, relative, sep, win32 } from "node:path";
 
-/** Compares spelling, folded by `platform` for the containment test only, so the segments returned keep their casing; resolves neither side. */
+/** Compares spelling, folded by `platform` for containment only; resolves neither side. */
 export function segmentsUnder(base: string, path: string, platform: string): string[] | undefined {
   const normalizedBase = stripTrailingSeparator(base.replace(/\\/g, "/"));
   const normalizedPath = stripTrailingSeparator(path.replace(/\\/g, "/"));
@@ -28,7 +28,7 @@ export function samePathSegment(a: string, b: string, platform: string): boolean
   return platform === "win32" ? a.toLowerCase() === b.toLowerCase() : a === b;
 }
 
-/** A plain `Set` compares by exact string, so on win32 two entries differing only in case would survive as two. */
+/** A plain `Set` compares exact strings: on win32 two entries differing in case would survive. */
 export function dedupePathSegments(roots: readonly string[], platform: string): string[] {
   const deduped: string[] = [];
   for (const root of roots) {
@@ -37,14 +37,14 @@ export function dedupePathSegments(roots: readonly string[], platform: string): 
   return deduped;
 }
 
-// Both sides are expected already resolved: this compares spelling and separators, so nesting is recognised on Windows too.
+// Both sides must be resolved: only spelling and separators compare, so Windows nesting shows.
 export function pathContainsOrEquals(outer: string, inner: string): boolean {
   const normalizedOuter = outer.replace(/\\/g, "/");
   const normalizedInner = inner.replace(/\\/g, "/");
   return normalizedOuter === normalizedInner || normalizedInner.startsWith(`${normalizedOuter}/`);
 }
 
-/** A `realpath` answer and a path a host stored name one directory in two spellings on Windows, and `===` calls them different. */
+/** A `realpath` answer and a host-stored path name one directory in two spellings on Windows. */
 export function samePath(a: string, b: string, platform: string): boolean {
   if (platform !== "win32") return a === b;
   const folded = (p: string): string => p.replace(/\\/g, "/").toLowerCase();
@@ -55,7 +55,7 @@ export function pathsOverlap(a: string, b: string): boolean {
   return pathContainsOrEquals(a, b) || pathContainsOrEquals(b, a);
 }
 
-/** Forward slashes whatever the platform, so a tree written on Windows and read on Linux names the same file. */
+/** Forward slashes on any platform: a tree written on Windows and read on Linux agrees. */
 export function posixRelative(base: string, target: string, platform: string): string {
   const impl = pathRulesOf(platform);
   return impl.relative(base, target).split(impl.sep).join("/");
@@ -71,7 +71,7 @@ export function pathRulesOf(platform: string): typeof posix {
 
 export type PathContainment = (candidate: string, boundary: string) => boolean;
 
-/** Both arguments must be resolved: unresolved strings catch neither a `..` segment, which `path.join` erases, nor a directory that turned into a symlink. */
+/** Both must be resolved: strings catch neither a `..` `path.join` erases nor a new symlink. */
 export const isWithin: PathContainment = (candidate, boundary) => {
   const rel = relative(boundary, candidate);
   return rel === "" || (rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));

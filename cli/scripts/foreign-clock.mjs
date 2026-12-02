@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 
-/** A path prefix: a filter that names no file selects nothing and the guard would pass over zero tests. */
+/** A path prefix: a filter naming no file would pass over zero tests. */
 export const TELEMETRY_TESTS = [
   "tests/contexts/telemetry/",
   "tests/presentation/controllers/telemetry/",
@@ -17,7 +17,7 @@ export function unmatchedTestFilters(root, filters) {
   return filters.filter((filter) => !files.some((file) => file.startsWith(filter)));
 }
 
-/* A locale ICU has no data for formats as English whatever its name, so foreign means writing the instant and number otherwise. */
+/* An ICU locale without data formats as English: foreign means other instant and number formats. */
 const PROBE = `
 const at = new Date("2026-10-01T12:00:00Z");
 const n = 1234567.5;

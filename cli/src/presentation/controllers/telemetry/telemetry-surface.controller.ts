@@ -51,7 +51,7 @@ export interface TelemetrySurface {
   readonly requests: TelemetryRequests;
 }
 
-/** `runChecked` first checks what the request alone can answer before the container is built; a failure of either reaches the program's one exit. */
+/** `runChecked` checks what the request alone can answer before the container is built. */
 export function commandOf(program: Command, containerOf: ContainerFactory<TelemetryContainer>) {
   const { verbose, output, projectRoot } = parseGlobalOptions(program);
   const wire = () => containerOf(projectRoot, { verbose }, output);

@@ -28,7 +28,7 @@ export class AgentPluginActivationError extends AiddError {
   }
 }
 
-/** Each failure already reached the user through its own `output.warn` line, so the words name only the scopes. */
+/** Each failure reached the user through its own `output.warn`: the words name scopes only. */
 export class SyncFailedError extends AiddError {
   readonly code = "sync-failed";
   constructor(readonly errors: readonly { scope: string; error: unknown }[]) {

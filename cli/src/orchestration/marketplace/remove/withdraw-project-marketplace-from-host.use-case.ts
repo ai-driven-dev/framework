@@ -45,7 +45,7 @@ export interface WithdrawProjectMarketplaceFromHostDeps {
     Pick<RecordClaimRules, "withoutMarketplace">;
 }
 
-/** The proof refuses before any change; acting on it then forgets the marketplace from the project's records. */
+/** The proof refuses before any change; acting on it then forgets the marketplace. */
 export class WithdrawProjectMarketplaceFromHost {
   constructor(private readonly deps: WithdrawProjectMarketplaceFromHostDeps) {}
 

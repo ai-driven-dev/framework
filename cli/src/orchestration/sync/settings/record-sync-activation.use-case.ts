@@ -30,7 +30,7 @@ export class RecordSyncActivation {
     const { options, scope, context, activation } = run;
     const { projectRoot } = options;
     const { manifest, marketplaces } = context;
-    // A refused or unproven host registration cannot establish a shared-source claim, and a user-scope run has no project manifest for `clean` to decrement it.
+    // A refused or unproven registration makes no claim; user scope has no manifest to decrement.
     if (scope !== "user") {
       await this.deps.sharedSource.execute({
         kind: "record-reference",

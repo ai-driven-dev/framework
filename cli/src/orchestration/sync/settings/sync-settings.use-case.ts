@@ -2,7 +2,7 @@ import type { Lock } from "../../../shared/ports/lock.js";
 import type { RunSettingsSync } from "./run-settings-sync.use-case.js";
 import type { SyncSettingsRequest, SyncSettingsResult } from "./sync-settings.js";
 
-/** A project-scope run holds the machine manifest's lock; a user-scope one already works on that manifest, and no lock is held when none is kept. */
+/** A project-scope run holds the machine manifest lock; a user-scope run already works on it. */
 export class SyncSettings {
   constructor(
     private readonly run: Pick<RunSettingsSync, "execute">,

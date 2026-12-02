@@ -66,7 +66,7 @@ async function runUserScopeClean({
 
   printUserScopeCleanOutcome(output, result, interactive);
 
-  // The agents' provider and the main sessions' models are machine-wide too, undone exactly when the clean ran: --force or a confirmed prompt.
+  // Agent provider and main models are machine-wide too, undone exactly when the clean ran.
   const models = await container.agentModels.resetAgentModels.execute({ dryRun: result.dryRun });
   const verb = result.dryRun ? "would be restored" : "restored";
   for (const { host, path } of models.changed)
