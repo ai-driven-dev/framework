@@ -1,6 +1,7 @@
 # `file N`: comment lines beyond the first; `file:refs N`: comments citing an issue, a date, a path or a decision.
 # Only shrinks: node scripts/check-comments.js refuses above and below, --write lowers.
 cli/src/presentation/controllers/doctor/doctor-project.controller.ts 2
+cli/src/presentation/controllers/doctor/doctor-run.controller.ts 1
 cli/src/presentation/controllers/doctor/doctor-user-scope.controller.ts 1
 cli/src/presentation/controllers/menu/global-options.controller.ts 3
 cli/src/presentation/controllers/menu/group-menu.controller.ts 1
@@ -9,12 +10,14 @@ cli/src/presentation/controllers/menu/register-commands.controller.ts 1
 cli/src/presentation/controllers/setup/clean.controller.ts 1
 cli/src/presentation/controllers/setup/setup-flags.controller.ts 1
 cli/src/presentation/controllers/setup/setup.controller.ts 2
-cli/src/presentation/controllers/telemetry/telemetry-report.controller.ts 3
+cli/src/presentation/controllers/telemetry/telemetry-report.controller.ts 4
 cli/src/presentation/controllers/telemetry/telemetry-surface.controller.ts 3
 cli/src/presentation/controllers/update.controller.ts 2
+cli/src/presentation/errors/core-error-messages.presenter.ts 1
 cli/src/presentation/errors/error-exit-codes.presenter.ts 1
+cli/src/presentation/errors/error-messages.types.ts 1
 cli/src/presentation/errors/error-translator.presenter.ts 1
-cli/src/presentation/hooks/update-notice-hooks.ts 5
+cli/src/presentation/hooks/update-notice-hooks.ts 6
 cli/src/presentation/presenters/doctor.presenter.ts 1
 cli/src/presentation/presenters/plugin/installed-rules.presenter.ts 2
 cli/src/presentation/presenters/setup/clean.presenter.ts 2

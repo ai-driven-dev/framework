@@ -1,0 +1,4 @@
+# `file N`: comment lines beyond the first; `file:refs N`: comments citing an issue, a date, a path or a decision.
+# Only shrinks: node scripts/check-comments.js refuses above and below, --write lowers.
+cli/src/contexts/auth/domain/credential-sources.ts 1
+cli/src/contexts/auth/infrastructure/credential-record-file-adapter.ts 2

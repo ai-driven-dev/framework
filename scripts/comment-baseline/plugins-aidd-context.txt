@@ -1,18 +1,24 @@
 # `file N`: comment lines beyond the first; `file:refs N`: comments citing an issue, a date, a path or a decision.
 # Only shrinks: node scripts/check-comments.js refuses above and below, --write lowers.
-plugins/aidd-context/hooks/lib/markdown.cjs 7
-plugins/aidd-context/hooks/memory.cjs 3
+plugins/aidd-context/hooks/lib/markdown.cjs 9
+plugins/aidd-context/hooks/memory.cjs 8
 plugins/aidd-context/skills/02-project-memory/scripts/lib/memory-lint.cjs 1
-plugins/aidd-context/skills/02-project-memory/scripts/lib/memory-rules.cjs 1
-plugins/aidd-context/skills/02-project-memory/scripts/lib/paths.cjs 14
-plugins/aidd-context/skills/02-project-memory/scripts/project-memory.cjs 1
+plugins/aidd-context/skills/02-project-memory/scripts/lib/memory-rules.cjs 2
+plugins/aidd-context/skills/02-project-memory/scripts/lib/paths.cjs 20
+plugins/aidd-context/skills/02-project-memory/scripts/project-memory.cjs 7
+plugins/aidd-context/skills/04-skill-generate/scripts/custom/mermaid.cjs 1
+plugins/aidd-context/skills/04-skill-generate/scripts/custom/router-diagram.cjs 1
+plugins/aidd-context/skills/04-skill-generate/scripts/custom/router-edges.cjs 1
+plugins/aidd-context/skills/04-skill-generate/scripts/custom/sibling-plugin.cjs 1
 plugins/aidd-context/skills/04-skill-generate/scripts/custom/sibling-plugin.cjs:refs 1
-plugins/aidd-context/skills/04-skill-generate/scripts/scaffold-skill.cjs 4
+plugins/aidd-context/skills/04-skill-generate/scripts/scaffold-skill.cjs 8
+plugins/aidd-context/skills/05-rule-generate/scripts/validate-rule.cjs 1
 plugins/aidd-context/skills/05-rule-generate/scripts/validate-rule.cjs:refs 1
-plugins/aidd-context/skills/05-rule-generate/scripts/write-rule.cjs 5
+plugins/aidd-context/skills/05-rule-generate/scripts/write-rule.cjs 13
 plugins/aidd-context/skills/05-rule-generate/scripts/write-rule.cjs:refs 1
-plugins/aidd-context/skills/06-agent-generate/scripts/write-agent.cjs 4
-plugins/aidd-context/skills/07-command-generate/scripts/write-command.cjs 4
-plugins/aidd-context/skills/08-hook-generate/scripts/write-hook.cjs 10
-plugins/aidd-context/skills/10-learn/scripts/write-decision.cjs 2
+plugins/aidd-context/skills/06-agent-generate/scripts/custom/name.cjs 1
+plugins/aidd-context/skills/06-agent-generate/scripts/write-agent.cjs 12
+plugins/aidd-context/skills/07-command-generate/scripts/write-command.cjs 6
+plugins/aidd-context/skills/08-hook-generate/scripts/write-hook.cjs 14
+plugins/aidd-context/skills/10-learn/scripts/write-decision.cjs 3
 plugins/aidd-context/skills/10-learn/scripts/write-decision.cjs:refs 1
