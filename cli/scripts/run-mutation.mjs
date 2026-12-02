@@ -86,7 +86,7 @@ export function scoreOf(report) {
   return total === 0 ? 0 : (100 * detected) / total;
 }
 
-/** Stryker reruns survived, uncovered and static mutants; only a kill is carried forward. */
+/** Keeps only kills: Stryker would reuse a survived result a later test never reaches. */
 export function pruneIncremental(report) {
   const files = {};
   for (const [name, file] of Object.entries(report.files ?? {})) {
