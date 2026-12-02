@@ -26,7 +26,7 @@ ALL_COMMANDS=(
   "framework install" "framework update" "framework remove" "framework rules"
   "framework validate-recipes"
   "plugin remove" "plugin list" "plugin install" "plugin search" "plugin update"
-  "marketplace add" "marketplace list" "marketplace remove" "marketplace refresh" "marketplace check"
+  "marketplace add" "marketplace list" "marketplace remove" "marketplace refresh" "marketplace check" "marketplace publish"
   "auth login" "auth logout" "auth status"
   "telemetry on" "telemetry off" "telemetry forget" "telemetry ingest"
   "telemetry task" "telemetry status" "telemetry report" "telemetry identity"
@@ -261,6 +261,7 @@ run "marketplace add (local)" 0 "" "$P_MKT" -- marketplace add local "$MKT_SRC" 
 run "marketplace list" 0 "" "$P_MKT" -- marketplace list
 run "marketplace check" 0 "" "$P_MKT" -- marketplace check
 run "marketplace refresh" 0 "" "$P_MKT" -- marketplace refresh
+run "marketplace publish (no remote)" 1 "required option '--remote <url>'" "$P_MKT" -- marketplace publish --release v0.0.1
 # `--overwrite` replaces a name already registered; without it the second add must refuse.
 run "marketplace add (duplicate, no --overwrite)" 1 "" "$P_MKT" -- marketplace add local "$MKT_SRC" --yes
 run "marketplace add --overwrite" 0 "" "$P_MKT" -- marketplace add local "$MKT_SRC" --yes --overwrite
