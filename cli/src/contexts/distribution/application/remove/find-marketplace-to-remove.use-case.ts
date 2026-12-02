@@ -18,9 +18,7 @@ export class FindMarketplaceToRemove {
   constructor(private readonly registry: MarketplaceRegistry) {}
 
   async execute(command: FindMarketplaceToRemoveRequest): Promise<RemovableMarketplace> {
-    // Machine-scope, shared by every project on this machine: removing it here would orphan the
-    // host's own registration for every other project, with no confirmation and no way back short
-    // of `aidd setup` running again. It is removed with the framework itself, by `aidd clean`.
+    // Machine-scope and shared by every project: removed only with the framework itself, by `aidd clean`.
     if (command.name === FRAMEWORK_MARKETPLACE_NAME) {
       throw new SharedMarketplaceRemovalError(FRAMEWORK_MARKETPLACE_NAME, "project");
     }

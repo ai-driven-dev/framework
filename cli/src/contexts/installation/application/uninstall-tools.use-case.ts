@@ -8,8 +8,6 @@ import type { ManifestRepository } from "../ports/manifest-repository.js";
 import type { RemoveToolFiles, ToolRemoval } from "./removal/project/remove-tool-files.use-case.js";
 import { requireManifest } from "./shared/require-manifest.js";
 
-/** How a removal reads the refs a tool's host registration recorded, the host registration's to
- * answer, and the scope's records, kept by whoever owns them. */
 export interface RecordedRefs extends ScopeRecords {
   pluginRefsOf(record: ToolRecord | undefined): readonly string[];
 }

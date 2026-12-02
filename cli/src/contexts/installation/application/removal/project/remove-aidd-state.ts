@@ -16,9 +16,7 @@ export interface AiddStateRemoval {
   readonly logger: Logger;
 }
 
-// `config.json` is a committed file clean did not write, so clean never
-// removes it. Everything AIDD did write must go before the emptiness check, or its own presence
-// blocks a removal that should happen, the registry `marketplace add` writes included.
+// `config.json` is committed and clean did not write it, so clean never removes it. Everything AIDD wrote goes before the emptiness check, the registry `marketplace add` writes included.
 export async function removeAiddState(
   { fs, manifestRepo, logger }: AiddStateRemoval,
   projectRoot: string

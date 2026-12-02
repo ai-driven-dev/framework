@@ -20,12 +20,7 @@ export interface FlatBuildSelection {
   extraPaths: ReadonlySet<string>;
 }
 
-// Flat build emits the whole marketplace into one workspace. Agents are namespaced by
-// `<plugin>-<name>`, commands sit under `commands/<plugin>/`; skills keep their subtree intact,
-// since a skill's script can `require()` a sibling by relative path, under `skills/<plugin>/` or,
-// `single-level`, `skills/<plugin>-<skill>/`.
-// Hooks land under `flatHooksDir/<plugin>/`, except the loader's own runtime module, renamed to
-// the plugin's name in the loader's directory: so hook paths are matched by path, not by name.
+// A flat build emits the whole marketplace into one workspace: agents are namespaced `<plugin>-<name>`, commands sit under `commands/<plugin>/`, skills keep their subtree since a script can `require()` a sibling. Hook paths are matched by path, not name: the loader's runtime module is renamed to the plugin's name.
 export async function readBuiltFlatFiles(
   fs: FileReader,
   built: BuiltTreeLocation,
@@ -43,8 +38,7 @@ export async function readBuiltFlatFiles(
   return files;
 }
 
-/** The directory a tool keeps one plugin in, relative to the base its install resolves. A built
- * plugin tree is read for a native tool alone, the only kind that names such a directory. */
+/** A built plugin tree is read for a native tool alone, the only kind that names such a directory. */
 export function pluginRootIn(tool: AiToolProfile, name: string): string {
   const plugins = tool.plugins();
   if (plugins?.kind !== "native") throw new Error(`${tool.toolId} keeps no plugin directory`);

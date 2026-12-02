@@ -44,10 +44,7 @@ export type RegisterPluginWithHostResult =
   | { readonly status: "binary-missing"; readonly binary: string }
   | { readonly status: "activated"; readonly outcome: HostRegistrationOutcome };
 
-/** What the use case holds: the file reader, the answer to which native plugin CLI drives a
- * tool, and the platform whose path rules compare what a host stored with what this run
- * resolved. Only a tool whose profile declares a registry is ever looked up in its host's
- * registries, so a tool with none wired still registers. */
+/** Only a tool whose profile declares a registry is looked up, so a tool with none wired still registers. */
 export interface RegisterPluginWithHostDeps {
   readonly fs: FileReader;
   readonly catalogs: CatalogReaders;
@@ -58,9 +55,7 @@ export interface RegisterPluginWithHostDeps {
 export class RegisterPluginWithHost {
   constructor(private readonly deps: RegisterPluginWithHostDeps) {}
 
-  /** Registers every marketplace with the tool's own CLI and enables the refs this run asks
-   * for. Each step is independently best-effort: one failing plugin or marketplace warns and
-   * lets the others through. A host refusal is reported; anything else propagates. */
+  /** Each step is best-effort: one failing plugin or marketplace warns and lets the others through. */
   async execute<M extends RegistrationSubject>(
     command: RegisterPluginWithHostRequest<M>
   ): Promise<RegisterPluginWithHostResult> {
@@ -101,8 +96,6 @@ export class RegisterPluginWithHost {
   }
 }
 
-/** The registrations still proven after this run, each one a marketplace the host held before
- * asked to upgrade. */
 async function upgradeProven(
   run: RegistrationRun,
   settled: SettledMarketplaces
@@ -124,8 +117,7 @@ async function upgradeProven(
   return stillProven;
 }
 
-/** A host enables a ref once and keeps its installed copy through a catalogue move: the host's own
- * list names the copies now differing from the catalogue, and its own update verb brings them up. */
+/** A host keeps its installed copy through a catalogue move; its own update verb brings the differing copies up. */
 async function updateRefsDifferingFromCatalog(
   run: RegistrationRun,
   scope: Scope,

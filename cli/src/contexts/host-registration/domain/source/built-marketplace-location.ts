@@ -16,12 +16,7 @@ export interface UserBuiltMarketplaceLocation {
   readonly target: string;
 }
 
-/**
- * The inverse of `userBuiltMarketplaceDir`: the version/name/target `path` carries when it
- * has exactly that shape under `userConfigDir`, `undefined` otherwise. Decided from the
- * path's own segments, so a host's registered source is told apart from another version of
- * the shared build without opening any catalog.
- */
+/** Decided from the path's own segments, so a host's registered source is told apart from another version of the shared build without opening any catalog. */
 export function parseUserBuiltMarketplaceDir(
   userConfigDir: string,
   path: string,
@@ -39,8 +34,6 @@ export interface BuiltMarketplaceLocation {
   readonly target: string;
 }
 
-/** The inverse of `builtMarketplaceDir`, decided from the path's own segments the way
- * `parseUserBuiltMarketplaceDir` decides the user-scope shape. */
 export function parseBuiltMarketplaceDir(
   projectRoot: string,
   path: string,
@@ -52,16 +45,12 @@ export function parseBuiltMarketplaceDir(
   return { marketplaceName, target };
 }
 
-/** `builtMarketplaceDir`'s own shape plus the project root that produced it, the root
- * `parseBuiltMarketplaceDir` has to be handed and this one exists to discover. */
+/** The project root `parseBuiltMarketplaceDir` has to be handed and this one exists to discover. */
 export interface AnyProjectBuiltMarketplaceLocation extends BuiltMarketplaceLocation {
   readonly projectRoot: string;
 }
 
-/** Matched segment by segment, never by index arithmetic over a case-folded string: win32
- * folding need not preserve length. `projectRoot` is rejoined with `platform`'s own separator,
- * since every other writer of `references.json` records a backslash `realpath` on win32 and
- * `samePathSegment` compares spelling. */
+/** Matched segment by segment, never by index arithmetic over a case-folded string: win32 folding need not preserve length. */
 export function parseBuiltMarketplaceDirAtAnyRoot(
   path: string,
   platform: string

@@ -39,16 +39,7 @@ interface Read {
   readonly v8Records?: ToolRecords;
 }
 
-/**
- * The one place a manifest file's bytes are read, parsed and written, with the records kept beside
- * it. The project and user-scope adapters differ only in which path they read and what a
- * version-refusal message should name to fix it (`ManifestFileContext`).
- *
- * A v8 document is read as v9 in memory, its inline records as the scope's records, and reading it
- * writes nothing. Its first save writes the v9 form: the records, then the manifest, each atomically.
- * The v8 document stays until that last write and stays the records' source until then, so a save
- * cut short leaves the scope as it was.
- */
+/** A v8 document is read as v9 in memory and reading writes nothing; its first save writes the records, then the manifest, each atomically. The v8 document stays until that last write, so a save cut short leaves the scope as it was. */
 export abstract class ManifestFile implements ScopeRecords {
   constructor(protected readonly deps: ManifestFileDeps) {}
 
@@ -139,8 +130,6 @@ export abstract class ManifestFile implements ScopeRecords {
   }
 }
 
-/** What a failed read means to the person: the file is corrupted, the system refused to read it, or
- * something else this CLI refuses by its own name (a version) or has no name for. */
 function failNamed(error: unknown, path: string): never {
   if (error instanceof InvalidManifestDataError) {
     throw new ManifestUnavailableError("manifest-corrupted", {

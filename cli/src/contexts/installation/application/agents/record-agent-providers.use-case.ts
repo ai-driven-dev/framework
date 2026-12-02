@@ -9,9 +9,7 @@ export interface RecordAgentProvidersRequest {
   readonly hosts: readonly AiToolId[];
   /** Absent, every host saves the choice of no provider. */
   readonly provider?: string;
-  /** Each host keeps the provider saved for it, a host saved on no provider stays on the IDE's
-   * model, and a host never set takes its tool's first.
-   * Wins over an absent `provider`, which would make every host forget its own. */
+  /** A host saved on no provider stays on the IDE's model, a host never set takes its tool's first; this wins over an absent `provider`, which would make every host forget its own. */
   readonly keepSaved?: boolean;
 }
 
@@ -22,8 +20,7 @@ export interface RecordAgentProvidersResult {
   readonly before: Providers;
 }
 
-/** The provider each tool's agents run on, recorded machine-wide, which every later build of
- * that tool applies. A provider a host cannot run is refused before anything is written. */
+/** A provider a host cannot run is refused before anything is written. */
 export class RecordAgentProviders {
   constructor(
     private readonly store: Pick<AgentModelStore, "loadProviders" | "saveProviders">,
@@ -43,8 +40,6 @@ export class RecordAgentProviders {
     return { chosen, before };
   }
 
-  /** Each host's provider, refused where the host does not run it: the one provider named, or,
-   * given the saved ones, each host's own, no provider included, else its tool's first. */
   private chosenProviders(
     hosts: readonly AiToolId[],
     named: string | Providers | undefined

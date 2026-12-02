@@ -3,9 +3,7 @@ import { type FrameworkSource, remoteFrameworkSource } from "../contract/framewo
 import { isComponentReleaseTag } from "../domain/root-release.js";
 import type { ListMarketplaceReleases } from "./list-marketplace-releases.use-case.js";
 
-/** Settles which release a framework source names. A repository source naming none takes the newest
- * release, or its tip when none exists; one naming a component tag is refused, as no framework
- * release; any other source is already settled. */
+/** A component tag is refused as no framework release; a repository naming no ref takes the newest release, else its tip. */
 export class PinNewestFrameworkSource {
   constructor(private readonly releases: Pick<ListMarketplaceReleases, "execute">) {}
 

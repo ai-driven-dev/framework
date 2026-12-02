@@ -27,8 +27,7 @@ const isPluginClaim = (claim: HeldClaim): claim is HeldPluginClaim => "plugin" i
 
 const isRefClaim = (claim: HeldClaim): claim is HeldRefClaim => "ref" in claim;
 
-/** The claims a record keeps, each copied; none when it keeps none. Refuses a list, or a claim,
- * that is not exactly a ref or a plugin with the paths of the projects holding it. */
+/** Refuses a list, or a claim, that is not exactly a ref or a plugin with the paths of the projects holding it. */
 export function readHeldClaims(value: unknown): HeldClaim[] {
   if (value === undefined) return [];
   if (!Array.isArray(value)) {
@@ -67,8 +66,7 @@ export function pluginClaimsNamed(
   return claims.filter(isPluginClaim).filter((claim) => names.includes(claim.plugin));
 }
 
-/** The claims with the dependent holding the plugin's claim, opened after the others when the
- * plugin had none. Every claim is copied, never the ones it was given. */
+/** Every claim is copied, never the ones it was given. */
 export function withPluginDependent(
   claims: readonly HeldClaim[],
   plugin: string,
@@ -83,8 +81,6 @@ export function withPluginDependent(
   return held ? copied : [...copied, { plugin, dependents: [dependent] }];
 }
 
-/** The claims once the dependent no longer holds the plugin, its claim closed when none does,
- * and whether that changed anything. */
 export function withoutPluginDependent(
   claims: readonly HeldClaim[],
   plugin: string,
@@ -109,9 +105,7 @@ interface MergedRefClaims {
   readonly changed: boolean;
 }
 
-/** The claims with the dependent holding each ref's claim, a claim opened for a ref nobody
- * claimed yet. The claims on plugins stay as they are. Every claim is copied, never the ones it
- * was given. */
+/** The claims on plugins stay as they are; every claim is copied. */
 export function mergeRefClaims(
   recorded: readonly HeldClaim[],
   refs: readonly string[],
@@ -126,8 +120,6 @@ export function mergeRefClaims(
   return { entries, changed };
 }
 
-/** Records the dependent as a holder of the ref's claim, adding the claim when it is new. Says
- * whether anything changed. */
 function holdRef(entries: OpenClaim[], ref: string, dependent: string | undefined): boolean {
   const claim = entries.find((candidate) => "ref" in candidate && candidate.ref === ref);
   if (claim === undefined) {
@@ -149,8 +141,7 @@ export function claimsKeeping(
 
 type RecordData = Readonly<Record<string, unknown>>;
 
-/** Each tool's record in two: its host data, whole but for the claims block, and the claims block
- * of a tool holding one. A tool left with neither keeps no entry. */
+/** A tool left with neither keeps no entry. */
 export function splitPluginClaims(records: ReadonlyMap<ToolId, RecordData>): {
   readonly host: Map<ToolId, RecordData>;
   readonly claims: Map<ToolId, unknown>;
@@ -168,8 +159,6 @@ function isEmptyList(value: unknown): boolean {
   return Array.isArray(value) && value.length === 0;
 }
 
-/** The two halves joined back: each tool's claims beside its host data, a tool holding only claims
- * recorded with them alone. */
 export function joinPluginClaims(
   host: ReadonlyMap<ToolId, RecordData>,
   claims: ReadonlyMap<ToolId, unknown>

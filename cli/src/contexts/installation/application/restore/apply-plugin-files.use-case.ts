@@ -47,8 +47,7 @@ export class ApplyPluginFiles {
     return this.restoreViaTranslate(dist, options);
   }
 
-  // Re-materialize from the BUILT tree, not the raw source transform, so restored content and
-  // hashes match what install wrote; a marketplace tool re-registers.
+  // From the BUILT tree, not the raw source transform, so restored content and hashes match what install wrote.
   private async restoreViaPlacement(
     mode: PluginTranslationMode,
     dist: PluginDistribution,

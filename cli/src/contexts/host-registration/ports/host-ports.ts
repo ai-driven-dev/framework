@@ -4,9 +4,7 @@ import type { HostMarketplaceRegistry } from "./host-marketplace-registry.js";
 import type { HostMarketplaceSources } from "./host-marketplace-sources.js";
 import type { HostPluginRegistry } from "./host-plugin-registry.js";
 
-/** Everything the host registration reaches a host through, assembled once by composition so a
- * use case takes one dependency where it would take four maps. Each answer is `undefined` when
- * nothing is wired for that binary or tool. */
+/** Each answer is `undefined` when nothing is wired for that binary or tool. */
 export interface HostPorts {
   /** The native plugin CLI activator serving `NativeActivation.hostBinary()`. */
   activator(binary: string): HostActions | undefined;

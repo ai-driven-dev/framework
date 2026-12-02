@@ -71,9 +71,7 @@ export async function readTranslatedBuiltTree(request: AddPluginRequest, read: B
   return { files, hooks, mcp };
 }
 
-// The built tree still carries a plugin's hooks for a capability declaring `hooksDestination:
-// "project"`: dropped from the plugin's files, recorded once, by the project-hooks side channel
-// the local-source route uses, so both land where the tool's own declaration says.
+// A capability declaring `hooksDestination: "project"` has its hooks dropped from the plugin's files and recorded by the project-hooks side channel, so both routes land where the tool's declaration says.
 async function readBuiltContent(
   request: AddPluginRequest,
   translated: PluginTranslationResult,

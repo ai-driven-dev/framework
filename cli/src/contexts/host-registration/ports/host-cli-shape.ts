@@ -10,11 +10,9 @@ export interface HostCliShape {
   readonly upgradeVerb?: string;
   readonly updateVerb?: string;
   readonly enableVerb?: string;
-  /** How the tool spells removing a plugin it installed: `remove` for codex, `uninstall` for
-   * claude and copilot. Absent where this CLI enables plugins through a file it writes. */
+  /** Absent where this CLI enables plugins through a file it writes. */
   readonly disableVerb?: string;
-  /** Arguments every `plugin <verb> <ref>` call carries, after the reference. Claude needs
-   * `--yes`: a headless stdin cannot answer its prune confirmation. */
+  /** Claude needs `--yes`: a headless stdin cannot answer its prune confirmation. */
   readonly pluginArgs?: readonly string[];
   readonly pluginListLayout?: PluginListLayout;
   readonly catalogManifestPath?: string;

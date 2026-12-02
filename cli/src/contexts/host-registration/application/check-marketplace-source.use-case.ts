@@ -28,8 +28,7 @@ interface CheckMarketplaceSourceRequest {
   readonly driftContext?: MarketplaceSourceDriftContext;
 }
 
-/** `fs.realpath`, falling back to the path itself when it cannot resolve: a dead registration must
- * not cost every other comparison its answer. */
+/** Falls back to the path itself when unresolvable: a dead registration must not cost every other comparison. */
 export async function resolvedOrSelf(fs: FileReader, path: string): Promise<string> {
   return (await fs.realpathIfResolvable(path)) ?? path;
 }
@@ -48,17 +47,7 @@ export async function resolvedLocalMarketplaceSource(
   return path === root ? path : undefined;
 }
 
-/**
- * Inspects the source held by a host for the catalog this run requests. An effective listing
- * establishes drift between shared build versions. A registry also supports migration and
- * different-catalog checks. Both read by the catalog's own name, because its local alias was never
- * registered with the host.
- *
- * Reads the registry fresh on every call, so a caller iterating several marketplaces asks once per
- * marketplace. Every path is resolved through `fs.realpath` before the drift decision compares
- * them: the drift parsers compare spelling, not identity, so a `userConfigDir()` reached through a
- * symlink (`/var` → `/private/var` on macOS) would fail every containment check silently.
- */
+/** Every path goes through `fs.realpath` first: drift parsers compare spelling, so a symlinked `userConfigDir()` (`/var` to `/private/var`) would fail containment silently. */
 export class CheckMarketplaceSource {
   constructor(
     private readonly fs: FileReader,

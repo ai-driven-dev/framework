@@ -15,13 +15,7 @@ import type {
   WithdrawalDeps,
 } from "./withdrawal.js";
 
-/**
- * Asks each tool's own CLI to forget what this project registered, never by a direct edit of the
- * host's own registry file: that file is the host's to write. Returns the tools it withdrew from,
- * for the caller to purge their caches once every tool is undone.
- *
- * A tool whose binary is absent is named and left alone, so it is never returned.
- */
+/** Never edits a host's registry file: that file is the host's to write. A tool whose binary is absent is named and left alone. */
 export async function withdrawProjectRegistrations(
   deps: WithdrawalDeps,
   withdrawals: readonly ProjectRegistrationWithdrawal[],
@@ -64,11 +58,7 @@ async function withdrawProjectTool(
   return removedHostNames;
 }
 
-// `alias` resolves this project's own registry entry, the only place its `scope` is recorded;
-// `hostName` is what reaches the host's own CLI, since a host knows a registration only by its
-// catalog's own declared name. The two differ whenever a project registers under an alias its
-// catalog does not declare, a supported capability: passing `alias` to a host-facing call
-// would ask it to remove a name it never held.
+// `alias` resolves this project's registry entry; `hostName` is what reaches the host's CLI, since a host knows a registration only by its catalog's declared name.
 async function removeProjectMarketplace(
   run: ProjectToolRun,
   alias: string,
@@ -84,10 +74,7 @@ async function removeProjectMarketplace(
     return false;
   }
   if (scope === "user") {
-    // Machine-scope: every project on this machine shares this one registration, so a single
-    // project's `clean` must never unregister it. Three things survive, not one: the host's
-    // own registration, the `userConfigDir()/marketplaces.json` entry, and this tool's own
-    // plugin cache, named by its absolute path when the profile declares one.
+    // Machine-scope: one project's `clean` must never unregister it, so the host registration, the `marketplaces.json` entry and the tool's plugin cache all survive.
     const survival = describeSharedSourceSurvival(
       hostName,
       withdrawal.cacheRoot,
@@ -110,8 +97,7 @@ async function removeProjectMarketplace(
   });
 }
 
-/** A machine-global host's marketplace another project may still use is left registered and
- * named; `true` when it was left. */
+/** A machine-global host's marketplace another project may still use is left registered and named. */
 async function heldByMachine(
   run: ProjectToolRun,
   alias: string,

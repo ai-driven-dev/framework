@@ -12,8 +12,7 @@ export interface PrepareToolUpdateDeps {
   readonly manifestRepo: ManifestRepository;
 }
 
-/** Reads what one tool's update runs against. A fault here belongs to no tool: it is the caller's
- * to stop on, not to report beside the tools that did update. */
+/** A fault here belongs to no tool: the caller stops on it, not reports it beside the tools that did update. */
 export class PrepareToolUpdate {
   constructor(private readonly deps: PrepareToolUpdateDeps) {}
 

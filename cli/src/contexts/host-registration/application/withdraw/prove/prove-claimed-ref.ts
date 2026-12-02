@@ -14,8 +14,6 @@ export interface ClaimedRefRequest {
   readonly projectRoot: string;
 }
 
-/** Proves an AIDD-owned ref is still enabled on a reachable host and sits under a catalogue this
- * project owns, so a batch can be refused before the first host change. */
 export async function proveClaimedRef(
   deps: WithdrawalDeps,
   request: ClaimedRefRequest

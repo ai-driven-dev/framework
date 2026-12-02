@@ -22,15 +22,7 @@ export function registrationAnswer(answered: RegistryAnswer, ref: string): Regis
   return entry.enabled ? "registered" : "registered-disabled";
 }
 
-/**
- * Either the refs a registry actually produced, or the reason nothing did: one value, so no
- * branch can reach a lookup against a registry that never opened.
- *
- * Three reasons, not one, because they send a person somewhere different: a tool that drives its
- * own CLI keeps a registry somebody could go and measure, a tool that declares no native
- * activation has none to look for, and a registry found but unreadable names the file and the
- * failure.
- */
+/** One value, so no branch can look up a registry that never opened; the three reasons send a person to different places. */
 export function answeredRegistry(
   tool: AiToolId,
   reading: HostPluginRegistryReading | undefined,

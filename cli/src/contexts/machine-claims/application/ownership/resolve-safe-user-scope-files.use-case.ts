@@ -32,12 +32,7 @@ async function assertUnedited(
 export class ResolveSafeUserScopeFiles {
   constructor(private readonly reach: ReportingUserScopeReach) {}
 
-  /**
-   * The files of a user-scope plugin that are actually safe to delete: safe only once the real,
-   * `realpath`-resolved location still sits strictly inside the tool's own declared user-scope
-   * directory and its current content still matches the recorded install digest. A `..` segment,
-   * symlink escape, unreadable file, or user edit refuses a destructive operation before claim detach.
-   */
+  /** Safe only once the `realpath`-resolved location sits strictly inside the tool's user-scope directory and its content still matches the install digest; a `..`, symlink escape, unreadable file or user edit refuses before claim detach. */
   async execute(
     plugin: UserScopePluginFiles<unknown>,
     tool: UserScopeTool

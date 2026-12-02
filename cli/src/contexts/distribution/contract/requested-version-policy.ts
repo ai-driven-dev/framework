@@ -8,8 +8,6 @@ export interface CatalogVersionRequirement {
   readonly overridden: boolean;
 }
 
-/** Holds a requested version against the catalog entry's: `strict` refuses a difference,
- * `prefer-catalog` drops the request and keeps the catalog's version. */
 export function catalogVersionRequirement(
   entry: { readonly name: string; readonly version?: string },
   requested: string | undefined,

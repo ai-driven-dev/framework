@@ -4,11 +4,7 @@ import type { FileReader } from "../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../shared/ports/file-writer.js";
 import type { FileMerger } from "../ports/file-merger.js";
 
-/**
- * The files the install and restore flows touch, plus the one write only they make: a merge.
- * It hands every read and write to the file port it is given and adds the merge on top, so a
- * flow holds one object for both without the context reaching `shared/infrastructure`.
- */
+/** Delegates every read and write to the file port so a flow holds one object for both without the context reaching `shared/infrastructure`. */
 export class JsonFileMergerAdapter implements FileReader, FileWriter, FileMerger {
   constructor(private readonly files: FileReader & FileWriter) {}
 

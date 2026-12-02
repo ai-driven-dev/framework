@@ -20,8 +20,6 @@ interface MachineClaim {
   root: string | undefined;
 }
 
-/** What RecordMachineClaims is built from. The installation owns the record and hands over the
- * real repository, and an empty record for a machine that has none yet. */
 export interface RecordMachineClaimsDeps {
   readonly fs: Pick<FileReader, "realpath">;
   readonly userManifestRepo?: MachineManifestRepository<ClaimingMachineManifest>;

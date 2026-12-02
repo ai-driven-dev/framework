@@ -120,8 +120,7 @@ export class NativeActivation implements NativeActivationAnswers {
     return path === undefined ? undefined : resolveHomePath(path, home, env);
   }
 
-  /** Whether a plugin ref stays in use. A host that keeps an uninstalled ref, disabled, makes a
-   * disabled ref indistinguishable from one the person disabled, so only an enabled one counts. */
+  /** A disabled ref cannot be told from one the person disabled, so only an enabled one counts. */
   takesRefForInUse(enabled: boolean): boolean {
     return enabled || this.#spec.uninstallLeavesRefDisabled !== true;
   }

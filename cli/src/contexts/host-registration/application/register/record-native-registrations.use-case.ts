@@ -17,8 +17,7 @@ export interface RecordNativeRegistrationsRequest {
   readonly narrowed: boolean;
 }
 
-/** Writes what each activated tool's host registered into the records, and answers whether any
- * record changed. Only for a tool this run activated through a native plugin CLI. */
+/** Only for a tool this run activated through a native plugin CLI. */
 export class RecordNativeRegistrations {
   constructor(private readonly tools: NativeHostCatalog) {}
 

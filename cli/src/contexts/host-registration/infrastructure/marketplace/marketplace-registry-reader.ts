@@ -9,12 +9,7 @@ import type { CatalogIdentityReader } from "../../ports/catalog-identity-reader.
 import type { HostMarketplaceRegistry } from "../../ports/host-marketplace-registry.js";
 import type { CatalogProbeTool } from "../../ports/host-tool.js";
 
-/**
- * Reads a host's own marketplace registry: a JSON object keyed by marketplace name. Of the
- * entry a host's own `marketplace add` writes, `installLocation` is the field that
- * decides what the name currently resolves to: `source.path` is only what the CLI was
- * pointed at. The file is the declaration's, never repeated as a literal here.
- */
+/** `installLocation` decides what the name currently resolves to; `source.path` is only what the CLI was pointed at. */
 export class InstallLocationsByNameReader implements HostMarketplaceRegistry {
   constructor(private readonly path: string) {}
 
@@ -52,12 +47,7 @@ function installLocationOf(value: unknown): string | undefined {
   return typeof installLocation === "string" ? installLocation : undefined;
 }
 
-/**
- * Both sides of a source comparison go through `realpath` before they are compared, the same
- * `/var` → `/private/var` lesson the plugin-registry reader already paid for. A path that
- * cannot be resolved falls back to itself rather than throwing: a dead registration should not
- * cost every other entry its answer.
- */
+/** Both sides go through `realpath` (`/var` to `/private/var`); an unresolvable path falls back to itself so a dead registration costs no other entry its answer. */
 async function resolvedPath(path: string): Promise<string> {
   try {
     return await realpath(path);
@@ -66,13 +56,7 @@ async function resolvedPath(path: string): Promise<string> {
   }
 }
 
-/**
- * Reads a catalog's `name` and its plugin names, never `version`, from the file the tool's own
- * profile names, so this agrees with whatever that tool would actually read there. `undefined`
- * when the directory carries no readable catalog at that path, or the JSON found there names
- * nothing: which is what lets a dead registry entry or an unbuilt tree answer "no fact" instead
- * of a false "different catalog".
- */
+/** `undefined` when no readable catalog sits there, so a dead registry entry or an unbuilt tree answers "no fact" rather than a false "different catalog". */
 export function catalogIdentityReader(fs: FileReader): CatalogIdentityReader {
   return { read: (tool, dir) => readCatalogIdentity(fs, tool, dir) };
 }

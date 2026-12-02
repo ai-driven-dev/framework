@@ -1,8 +1,7 @@
 import { FileHash } from "../../../../shared/domain/file-hash.js";
 import type { MergeFileEntry } from "../../../../shared/domain/merge.js";
 
-// A merge file is co-owned: framework and user each hold entries inside the same file (e.g.
-// `mcpServers` in `.claude/settings.json`), tracked per-key rather than per-file.
+// Tracked per-key rather than per-file: framework and user each hold entries inside the same file (e.g. `mcpServers` in `.claude/settings.json`).
 
 export interface MergeFileEntryData {
   relativePath: string;

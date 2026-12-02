@@ -10,11 +10,7 @@ export interface ScopeBaseQuery {
   readonly toolId: AiToolId;
 }
 
-/**
- * The directory a plugin's recorded files are relative to, from the scope the manifest recorded,
- * never from the tool's current profile. A user scope the tool no longer explains throws: falling
- * back to `projectRoot` would resolve a deletion or a drift check against the wrong directory.
- */
+/** A user scope the tool no longer explains throws: falling back to `projectRoot` would resolve a deletion or a drift check against the wrong directory. */
 export function resolveScopeBase({
   scope,
   projectRoot,

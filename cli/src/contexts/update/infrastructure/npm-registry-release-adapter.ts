@@ -5,9 +5,7 @@ import { FrameworkResolutionError } from "../contract/update.error.js";
 import { CLI_PACKAGE } from "../domain/package-manager.js";
 import type { CliRelease, CliReleaseSource } from "../ports/cli-release-source.js";
 
-// release-please tags this package per component: `cli-v<semver>`, never a bare `v<semver>`,
-// which is the root marketplace's. `fetchChangelog` swallows a missing release, so a wrong tag
-// here costs the changelog silently.
+// release-please tags this package per component, `cli-v<semver>`, never the root marketplace's bare `v<semver>`; a wrong tag costs the changelog silently, since `fetchChangelog` swallows a missing release.
 const CLI_REPO = "ai-driven-dev/framework";
 const CLI_TAG_PREFIX = "cli-v";
 const DEFAULT_NPM_REGISTRY_BASE = "https://registry.npmjs.org";
@@ -40,8 +38,7 @@ export class NpmRegistryReleaseAdapter implements CliReleaseSource {
     return { version, changelog: await this.fetchChangelog(version) };
   }
 
-  // npm, not GitHub: it is the registry `npm install -g` pulls from, and it is reachable
-  // without a token whether the GitHub repo is public or private.
+  // npm, not GitHub: it is what `npm install -g` pulls from, and is reachable without a token.
   private async resolveLatestVersion(): Promise<string> {
     const url = `${this.npmRegistryBase}/-/package/${CLI_PACKAGE}/dist-tags`;
     try {
@@ -61,8 +58,7 @@ export class NpmRegistryReleaseAdapter implements CliReleaseSource {
     }
   }
 
-  // Changelog is best-effort: the GitHub release body enriches the update notice
-  // but is optional. A private repo without a token reads as no release: swallow it.
+  // Best-effort: a private repo without a token reads as no release, swallowed.
   private async fetchChangelog(version: string): Promise<string | null> {
     // biome-ignore lint/plugin: the changelog is optional and the failure is logged
     try {

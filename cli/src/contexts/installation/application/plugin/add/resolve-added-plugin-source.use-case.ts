@@ -31,8 +31,7 @@ export interface LocalAddedPluginSource {
   readonly distribution: PluginDistribution;
 }
 
-/** A plugin added from a github marketplace, whose native tools register without a fetch. The
- * distribution is read once, and only when a flat tool or a missing catalog version asks for it. */
+/** The distribution is read once, and only when a flat tool or a missing catalog version asks for it. */
 export interface GithubAddedPluginSource extends ToolsByTranslation {
   readonly isGithubMarketplace: true;
   readonly distribution: PluginDistribution | undefined;
@@ -47,8 +46,6 @@ export interface ResolveAddedPluginSourceDeps {
   readonly loadDistribution: LoadDistribution;
 }
 
-/** Answers where an added plugin comes from: its marketplace, which tools take its files flat,
- * and, when the add needs them, its distribution and version. */
 export class ResolveAddedPluginSource {
   constructor(
     private readonly deps: ResolveAddedPluginSourceDeps,

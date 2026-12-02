@@ -40,8 +40,7 @@ export interface PluginToPropagate {
 
 export interface InstallAiToolResult {
   runtimeResult: InstallRuntimeConfigResult;
-  /** What the caller may carry onto the new tool; empty when the install was skipped, plugins
-   * were not asked for, or no manifest remained to read them from. */
+  /** Empty when the install was skipped, plugins were not asked for, or no manifest remained. */
   pluginsToPropagate: readonly PluginToPropagate[];
 }
 

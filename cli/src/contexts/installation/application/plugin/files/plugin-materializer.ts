@@ -31,8 +31,7 @@ export type FetchLatestDistribution = (
   projectRoot: string
 ) => Promise<PluginDistribution>;
 
-/** The latest-distribution fetch; a global install passes its own cache, so it writes nothing
- * in the project. */
+/** A global install passes its own cache, so it writes nothing in the project. */
 export function latestDistributionOf(
   load: LoadDistribution,
   globalCacheDir?: () => string
@@ -52,10 +51,7 @@ export interface PluginMaterializerDeps {
   readonly rebuild: RebuildUserPluginFiles;
 }
 
-/**
- * Plans and applies the file half of a machine-scope plugin update. The containment rule a
- * write must satisfy arrives with each call, from the scenario that owns it.
- */
+/** The containment rule a write must satisfy arrives with each call, from the scenario that owns it. */
 export class PluginMaterializer implements UserPluginMaterialization {
   constructor(private readonly deps: PluginMaterializerDeps) {}
 
@@ -153,8 +149,7 @@ export class PluginMaterializer implements UserPluginMaterialization {
     return { present, oldSafe };
   }
 
-  /** The plugin without the recorded files nothing stands at any more, which an update writes back.
-   * A dangling symlink counts as gone: the atomic write replaces the link, and never follows it. */
+  /** A dangling symlink counts as gone: the atomic write replaces the link, never follows it. */
   private async withoutMissingFiles(
     plugin: InstalledPlugin,
     baseDir: string

@@ -10,12 +10,7 @@ export type Confirmation =
 export const skippedWarning = (label: string) => (reason: string) =>
   nativeActivationWarning(`${label} skipped: ${reason}`);
 
-/**
- * Confirms whether `action`, a call into a tool's own native plugin CLI, ran to completion rather
- * than being refused: a marketplace or plugin ref the host refused to drop must be told apart from
- * one it actually forgot, so a later cache purge never trusts a removal that never happened. A
- * refusal carries the caller's own warning, which `warn` receives before it returns.
- */
+/** A refused removal must be told apart from a forgotten one, so a later cache purge never trusts it. */
 export function bestEffortNativeCall(
   action: () => HostRefusal,
   warningFor: (reason: string) => string,

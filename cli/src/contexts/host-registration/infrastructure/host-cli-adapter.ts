@@ -19,27 +19,19 @@ import {
   usesMarketplaceBeyondUser,
 } from "./plugin-list-parsers.js";
 
-/**
- * Drives a host's own plugin CLI. Everything that differs between hosts comes from the shape its
- * declaration gives, so supporting one more is a declaration and no other subclass, and no host
- * name is written here. A host that enables plugins through a file this CLI writes declares no
- * verbs; it still registers its marketplaces here, because that it does better.
- */
+/** A host that enables plugins through a file this CLI writes declares no verbs, yet still registers its marketplaces here. */
 export class HostCliAdapter implements HostActions {
   constructor(
     private readonly binary: string,
     private readonly shape: HostCliShape
   ) {}
 
-  /** Resolves the binary on PATH by filesystem check, with no process spawn: a `--version`
-   * probe just to test presence is flake-prone under load. */
+  /** Resolved by filesystem check, not a `--version` probe, which is flake-prone under load. */
   isAvailable(): boolean {
     return resolveExecutableOnPath(this.binary, hostExecutableLookup()) !== undefined;
   }
 
-  /** The binary as the OS will run it. A `.cmd`/`.bat` shim: what npm installs on Windows -
-   * cannot be spawned directly, so it goes through the command interpreter with its arguments
-   * quoted; anything else is spawned by its bare name. */
+  /** A `.cmd`/`.bat` shim (what npm installs on Windows) cannot be spawned directly, so it goes through the command interpreter with quoted arguments. */
   private spawn(
     args: readonly string[],
     stdio: ["ignore", "ignore" | "pipe", "ignore" | "pipe"],
@@ -68,8 +60,7 @@ export class HostCliAdapter implements HostActions {
   removeMarketplace(name: string, scope: Scope, options?: { force?: boolean }): HostRefusal {
     const force = options?.force === true ? (this.shape.forceRemoveArgs ?? []) : [];
     const userArgs = scope === "user" ? this.shape.userRemoveArgs : undefined;
-    // Removing from every scope also uninstalls what a project installed from this marketplace,
-    // with its saved options: only a marketplace no project uses goes that far.
+    // Removing from every scope also uninstalls what a project installed from this marketplace, so only a marketplace no project uses goes that far.
     const everywhere = userArgs !== undefined && !this.usedAtAnotherScope(name);
     return this.run(
       [
@@ -85,8 +76,7 @@ export class HostCliAdapter implements HostActions {
     );
   }
 
-  /** Whether a plugin of this marketplace is installed at a scope other than the user's, in any
-   * project. A list it cannot read counts as yes, since that keeps the narrower removal. */
+  /** A list it cannot read counts as yes, since that keeps the narrower removal. */
   private usedAtAnotherScope(name: string): boolean {
     const listed = this.listedPlugins();
     return listed === undefined || usesMarketplaceBeyondUser(listed, name);
@@ -116,8 +106,7 @@ export class HostCliAdapter implements HostActions {
     return parsePluginList(layout, result.stdout, this.shape.catalogManifestPath);
   }
 
-  /** A tool that cannot tell a dead registration from a live one answers `"unknown"`, which
-   * keeps callers from taking over a name that may belong to a live project. */
+  /** `"unknown"` keeps callers from taking over a name that may belong to a live project. */
   registrationState(name: string): "live" | "dead" | "unknown" {
     const verb = this.shape.sourceCheckVerb;
     if (verb === undefined) return "unknown";
@@ -145,9 +134,7 @@ export class HostCliAdapter implements HostActions {
     );
   }
 
-  /** Undoes what `enablePlugin` did. `scope` must match what `enablePlugin` was called with: a
-   * tool that installed at one scope and uninstalls at its default would silently miss the
-   * entry it wrote. */
+  /** `scope` must match what `enablePlugin` was called with, or the entry it wrote is silently missed. */
   uninstallPlugin(pluginRef: string, scope: Scope = "project"): HostRefusal {
     return this.runPluginVerb(this.shape.disableVerb, pluginRef, scope);
   }

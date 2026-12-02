@@ -47,13 +47,7 @@ async function deleteWhenJudged(
   deps.logger.info(`${label} purged: ${candidate}`);
 }
 
-/**
- * `cache/<hostName>/<plugin>/` under the same declared-root-plus-`realpath` containment
- * whitelist `clean`'s own marketplace-level purge shares, but never gated on emptiness the way
- * that one is: this directory holds exactly the content the host is being asked to forget, not a
- * leftover shell another project's install could still hold. `hostName` comes from this tool's
- * own registration record, never the alias, which a host never learns.
- */
+/** Never gated on emptiness: this directory holds exactly what the host is asked to forget; `hostName` is the recorded one, never the alias. */
 export async function purgeCachedPlugin(
   deps: PurgeDeps,
   command: WithdrawFromHostRequest,
@@ -77,9 +71,7 @@ export async function purgeCachedPlugin(
   });
 }
 
-/** Never a tool whose binary was absent: `removed` holds only the tools a pass ran for. A tool
- * whose profile declares no plugin cache is not looked at: no path is invented for a tool that
- * never named one. */
+/** A tool whose profile declares no plugin cache is not looked at: no path is invented. */
 export async function purgeMarketplaceCaches(
   deps: WithdrawalDeps,
   removed: readonly RemovedFromHost[],
@@ -103,20 +95,7 @@ export async function purgeMarketplaceCaches(
   }
 }
 
-/**
- * A host's cache directory is indexed by a name global to the machine, not to whichever caller
- * is running, so containment alone proves the path cannot escape the declared root, never that
- * the caller still owns what sits inside it. Two proofs, one per declaration:
- *
- * - a tool whose host keeps a marketplace registry (claude) also requires a confirmed host
- *   removal, then rereads the registry: a name gone says nothing there resolves any more;
- * - a tool with a cache directory alone (codex) drives a host that deletes the cached content
- *   itself and leaves only an empty shell, measured. Emptiness proves no data would be lost,
- *   never that this caller emptied it, so the host's own confirmation is required alongside it.
- *
- * A path failing containment, a registry still naming the tenant, or a removal never confirmed
- * is left in place and named.
- */
+/** Containment proves the path cannot escape the root, not that this caller owns the content: claude needs a confirmed removal then a registry reread, codex (which leaves an empty shell) a confirmed removal. */
 async function purgeMarketplaceCache(
   deps: PurgeDeps & { readonly reader: HostMarketplaceRegistry | undefined },
   { cacheRoot, binary, hostName, removed }: MarketplaceCache,

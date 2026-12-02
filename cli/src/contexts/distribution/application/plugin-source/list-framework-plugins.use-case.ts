@@ -8,9 +8,7 @@ export interface ListFrameworkPluginsRequest {
   readonly projectRoot: string;
 }
 
-/** Every plugin the machine's shared framework source catalogues, with the source an installer can
- * fetch it from. Reads the user-scope registration alone: a project's own marketplace of the same
- * name is not this source. */
+/** Reads the user-scope registration alone: a project's own marketplace of the same name is not this source. */
 export class ListFrameworkPlugins {
   constructor(
     private readonly registry: Pick<MarketplaceRegistry, "list">,

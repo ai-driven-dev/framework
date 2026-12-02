@@ -27,8 +27,6 @@ export interface ReplacePluginFilesDeps extends BuiltPlacement {
   readonly fs: FileReader & FileWriter;
 }
 
-/** Replaces an installed plugin's files with the ones a newer distribution brings: the old files
- * go first, then the plugin is written the way install would have written it for that tool. */
 export class ReplacePluginFiles {
   constructor(
     private readonly deps: ReplacePluginFilesDeps,

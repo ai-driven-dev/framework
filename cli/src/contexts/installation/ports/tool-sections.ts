@@ -13,11 +13,8 @@ import type {
   SignalDirectory,
 } from "../../tools/contract/tool-vocabulary.js";
 
-// Each shape is the part of a tool one reader asks for. The tools context owns the profile, and
-// the caller hands over the real one, which satisfies every shape here.
-/** A host's own plugin CLI, as the installation reads it and hands it on to a host withdrawal.
- * The host-registration context owns the declaration; the composition hands over the assembled
- * profile, which satisfies this shape. */
+// The tools context owns the profile; the real one satisfies every shape here.
+/** The host-registration context owns the declaration; the composition hands over the assembled profile. */
 export interface NativeActivationAnswers {
   hostBinary(): string;
   refreshesOnePlugin(): boolean;

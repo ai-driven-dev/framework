@@ -4,9 +4,7 @@ import type { FileWriter } from "../../../shared/ports/file-writer.js";
 import type { CheckEntry } from "../domain/update-notice.js";
 import type { UpdateCheckCache } from "../ports/update-check-cache.js";
 
-/** Under `cache/`, beside every other disposable thing: nothing here is a choice a person
- * made. The directory is `userConfigDir()`'s, so the file a machine-scope `clean` purges is
- * the file this writes, whatever the machine's own configuration says. */
+/** Under `cache/` beside every disposable thing; the directory is `userConfigDir()`'s, so a machine-scope `clean` purges the file this writes. */
 export class UpdateCheckCacheAdapter implements UpdateCheckCache {
   constructor(
     private readonly fs: FileReader & FileWriter,
@@ -14,8 +12,7 @@ export class UpdateCheckCacheAdapter implements UpdateCheckCache {
   ) {}
 
   async read(): Promise<CheckEntry | null> {
-    // The legacy path is read when the current one holds nothing, never written to, so an
-    // existing install is not made to refetch.
+    // The legacy path is read when the current one holds nothing, never written to, so an existing install is not made to refetch.
     return (
       (await this.readAt(this.currentPath())) ??
       (await this.readAt(join(this.userConfigDir(), "update-check.json")))

@@ -67,14 +67,11 @@ export interface AddedFileScan {
   directory: string;
   isTracked: (relativePath: string) => boolean;
   projectRoot: string;
-  // Written by this CLI on purpose and never tracked: reporting one as something the user added
-  // would be a lie. The `.backup` skip below is not the same thing: nothing here writes such a
-  // file, so it only spares one an older version left behind.
+  // Written by this CLI on purpose and never tracked: reporting one as user-added would be a lie. The `.backup` skip below only spares one an older version left behind.
   machineLocal: readonly string[];
 }
 
-// User-scope plugin dirs (e.g. ~/.cursor/plugins/local/) are not scanned for added files;
-// only tracked-file drift is detected for user-scope plugins.
+// User-scope plugin dirs are not scanned for added files; only tracked-file drift is detected there.
 export async function addedFileDrift(fs: FileReader, scan: AddedFileScan): Promise<FileDrift[]> {
   const { directory, isTracked, projectRoot, machineLocal } = scan;
   const toolDir = join(projectRoot, directory);

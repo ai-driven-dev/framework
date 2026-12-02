@@ -10,8 +10,6 @@ export interface PluginRefGuardQuery {
   readonly projectRoot: string;
 }
 
-/** What a plugin removal asks the machine scope: who owns a ref, what guards it, and the claims it
- * lets go of. */
 export interface PluginRemovalClaims {
   readonly home: string;
   isMachineOwned(toolId: ToolId, ref: string): Promise<boolean>;

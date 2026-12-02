@@ -22,12 +22,7 @@ export interface ProjectToolRun {
 
 type RegisteredMarketplace = RegistrationRecord["marketplaces"][number];
 
-/**
- * Uninstalls one plugin ref at the scope it was actually registered at, never a default:
- * `resolveUninstallScopeOrder` asks the host's own registry first. A real `claude` binary
- * refuses a mismatched-scope uninstall outright, so the resolved list is tried in order until
- * one succeeds; best-effort throughout, a ref the host will not forget is named, not thrown.
- */
+/** Uninstalled at the scope it was registered at, tried in order since a real `claude` refuses a mismatched scope; a ref the host will not forget is named, not thrown. */
 export async function uninstallProjectRef(run: ProjectToolRun, ref: string): Promise<void> {
   const { deps, activator, withdrawal, registrations, facts } = run;
   if (await leftEnabledForMachine(run, ref)) return;
@@ -52,8 +47,7 @@ export async function uninstallProjectRef(run: ProjectToolRun, ref: string): Pro
     deps.logger.warn(`${registrations.binary} plugin uninstall '${ref}' failed: ${refusal}`);
 }
 
-/** A ref a machine claim owns, or one a machine-global host cannot prove unused, stays enabled and
- * is named; `true` when it was left. */
+/** A ref a machine claim owns, or one a machine-global host cannot prove unused, stays enabled and is named. */
 async function leftEnabledForMachine(run: ProjectToolRun, ref: string): Promise<boolean> {
   const { deps, withdrawal, registrations, facts } = run;
   const { tool } = withdrawal;
@@ -79,8 +73,6 @@ async function leftEnabledForMachine(run: ProjectToolRun, ref: string): Promise<
   return true;
 }
 
-/** The catalogue `ref` came from once the host's source for it is proven owned; otherwise the
- * ref is named as left enabled and nothing is returned. */
 async function provenCatalogue(
   run: ProjectToolRun,
   ref: string

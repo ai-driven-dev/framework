@@ -34,9 +34,7 @@ export interface RestoreAllPluginsResult {
   totalFiles: number;
   /** Names of plugins that had >=1 file actually restored, deduped across tools. */
   pluginNames: string[];
-  /** AI tools with an installed plugin this pass could not restore anything for,
-   * because that tool's own CLI owns the registration and this CLI tracks zero
-   * files for it: not a failure, a fact about who owns the file tree. */
+  /** Not a failure: the tool's own CLI owns the registration, so this CLI tracks zero files for it. */
   nativeOnlyToolIds: AiToolId[];
 }
 

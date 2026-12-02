@@ -9,8 +9,7 @@ export interface ClaimedHostRef {
   readonly ref: string;
 }
 
-/** What a machine-scope removal asks the host, the caller's. `Proof` is the host's own proof that
- * a claimed ref is removable: installation only hands back what `proveClaimedRef` gave it. */
+/** `Proof` is the host's own proof that a claimed ref is removable: installation only hands back what `proveClaimedRef` gave it. */
 export interface ClaimedRefWithdrawal<Proof> {
   readonly proveClaimedRef: (
     registrations: ToolRecord,
@@ -36,8 +35,6 @@ export interface PluginHostReach {
   readonly registrations: ToolRecord | undefined;
 }
 
-/** What a project removal asks the host and the machine claims, the caller's: whether the host
- * lets the plugin go, whether its ref may then leave the record, and the claims it lets go of. */
 export interface ProjectPluginWithdrawalSteps extends RecordedPluginRef {
   /** Refuses, before anything is deleted, a plugin the host cannot let go. */
   assertSource(source: PluginHostReach & { readonly toolId: AiToolId }): Promise<void>;
@@ -52,8 +49,7 @@ export interface ProjectPluginWithdrawalSteps extends RecordedPluginRef {
   detachUserPlugin(toolId: AiToolId, name: string, projectRoot: string): Promise<void>;
 }
 
-/** A ref leaves the record once the host confirmed, or, for a tool that enables plugins
- * machine-wide, once a machine claim owns it: only that claim could have let it go. */
+/** A ref leaves the record once the host confirmed, or, for a machine-wide tool, once a machine claim owns it: only that claim could have let it go. */
 export async function mayLetRefGo(
   asked: {
     readonly toolId: AiToolId;

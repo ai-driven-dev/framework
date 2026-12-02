@@ -10,11 +10,6 @@ import { assertSourceOwned, judgeCatalogueWithdrawal } from "../../../domain/sou
 import { assertNoForeignNativeRefs, inspectHostSource } from "../../read-host.js";
 import type { UserRegistrationWithdrawal, WithdrawalDeps } from "../withdrawal.js";
 
-/**
- * Refuses, before the first host change, a user clean whose canonical claims the host does not
- * prove: an unclaimed or ambiguous catalogue, a source this machine does not own, a foreign ref
- * under an owned catalogue, or an owned ref that is no longer enabled.
- */
 export async function proveUserRegistrations(
   deps: WithdrawalDeps,
   withdrawals: readonly UserRegistrationWithdrawal[],
@@ -52,8 +47,7 @@ const refuseClean = (toolId: AiToolId, reason: string): never => {
   throw new RegistrationRefusedError(`${toolId}: ${reason}; user clean refused.`);
 };
 
-/** Every ref filed under the one catalogue that owns it, refusing a record that names none, or
- * several, or the same claim twice. */
+/** A record naming no catalogue, several, or the same claim twice is refused. */
 function canonicalRefsByHost(
   toolId: AiToolId,
   registrations: RegistrationRecord,
@@ -85,8 +79,7 @@ function uniqueHostNames(toolId: AiToolId, registrations: RegistrationRecord): S
   return new Set(names);
 }
 
-/** Refuses a catalogue whose claimed ref the host does not enable. Its source was proven owned
- * just before, so `unenabledClaim` is the only proof left to fail. */
+/** Its source was proven owned just before, so `unenabledClaim` is the only proof left to fail. */
 function assertClaimsEnabled(
   source: SourceProof,
   unenabledClaim: string | undefined,

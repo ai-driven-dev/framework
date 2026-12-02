@@ -17,8 +17,6 @@ export interface ProveUserScopeWithdrawalsDeps {
   readonly userScopePluginFiles: UserScopePluginFileRemoval;
 }
 
-/** Refuses while a user-scope file escapes its boundary, then answers the host registrations this
- * machine recorded. */
 export class ProveUserScopeWithdrawals {
   constructor(
     private readonly deps: ProveUserScopeWithdrawalsDeps,
@@ -48,9 +46,7 @@ export class ProveUserScopeWithdrawals {
     }
   }
 
-  /** The host registrations this machine recorded, one per tool, each with the refs a canonical
-   * machine claim owns. A tool that is not an AI tool never records one, so a manifest naming one
-   * is corrupt, not something to guess a host for. */
+  /** A non-AI tool never records one, so a manifest naming one is corrupt, not something to guess a host for. */
   private withdrawalsOf(manifest: Manifest, records: ToolRecords): UserRegistrationWithdrawal[] {
     const home = this.deps.homeDir();
     return manifest.getInstalledToolIds().flatMap((toolId) => {

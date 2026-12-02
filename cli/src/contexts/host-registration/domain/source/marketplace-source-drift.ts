@@ -9,9 +9,7 @@ import type { MarketplaceSourceConflict } from "./marketplace-source-conflict.js
 
 export type MarketplaceSourceDrift =
   | {
-      /** The host already follows a newer build of aidd's own shared source than
-       * this run would request: refusing to overwrite it is the rollback refusal:
-       * a lower version must never make the host follow it backward. */
+      /** Refusing to overwrite is the rollback refusal: a lower version must never make the host follow it backward. */
       readonly kind: "version-behind";
       readonly registeredVersion: string;
       readonly requestedVersion: string;
@@ -23,22 +21,15 @@ export type MarketplaceSourceDrift =
       readonly requestedVersion: string;
     }
   | {
-      /** The host still points at this project's own pre-migration, per-project
-       * cache rather than the shared, machine-scope one `requestedSource` names. */
       readonly kind: "unmigrated-project-source";
     }
   | {
-      /** The host still points at *another* project's own pre-migration cache, discovered from the
-       * registered path's own segments alone. A caller that can write `references.json` uses
-       * `projectRoot` to record that project's own claim on the shared source. */
+      /** Discovered from the registered path's segments alone; `projectRoot` lets a caller record that project's claim on the shared source. */
       readonly kind: "unmigrated-foreign-project-source";
       readonly projectRoot: string;
     };
 
-/**
- * A version or migration drift decided from the path's own segments: never a different-catalog
- * conflict, so it carries no identity at all.
- */
+/** Never a different-catalog conflict, so it carries no identity. */
 export interface MarketplaceSourceDriftFound {
   readonly name: string;
   readonly registeredSource: string;
@@ -47,29 +38,17 @@ export interface MarketplaceSourceDriftFound {
   readonly drift: MarketplaceSourceDrift;
 }
 
-/** Every path a caller hands `marketplaceSourceDrift`: `userCacheRoot`, `projectRoot` and the two
- * sources compared against them: is expected already `realpath`'d: this decides a migration story
- * about aidd's own version, not a filesystem question. */
+/** Expected already `realpath`'d: this decides a migration story about aidd's own version, not a filesystem question. */
 export interface MarketplaceSourceDriftContext {
   readonly userCacheRoot: string;
   readonly projectRoot: string;
   readonly marketplaceName: string;
   readonly target: string;
-  /** The platform whose path rules fold case and separators, passed in because a domain reads no
-   * process state. */
+  /** Passed in because a domain reads no process state. */
   readonly platform: string;
 }
 
-/**
- * Whether a host's registered source names a path this project recognises as its own: one CLI
- * version behind the shared source, or still the pre-migration per-project cache: decided purely
- * from each path's own segments, never from a catalog's declared name or plugin set. `undefined`
- * when the registered path is neither shape: `marketplaceSourceConflict` decides that case by
- * reading each side's own `marketplace.json`.
- *
- * A version segment that is not valid semver is never compared, so a hand-edited or corrupted path
- * degrades to "no drift decided here" rather than to a silently wrong comparison.
- */
+/** `undefined` when the path is neither shape, which `marketplaceSourceConflict` then decides. A non-semver version segment is never compared, so a corrupted path decides no drift. */
 export function marketplaceSourceDrift(
   registeredSource: string,
   requestedSource: string,
@@ -122,8 +101,6 @@ function versionDrift(
   return { kind, registeredVersion, requestedVersion };
 }
 
-/** The versions a skipped registration names: the host already follows `registeredVersion`, newer
- * than the `requestedVersion` this run would write. */
 export interface NewerBuildFollowed {
   readonly registeredVersion: string;
   readonly requestedVersion: string;
@@ -134,23 +111,19 @@ export type DriftVerdict =
   | { readonly outcome: "proceed"; readonly evidence: MarketplaceSourceDrift }
   | { readonly outcome: "skip"; readonly reason: NewerBuildFollowed };
 
-/** A host already following a newer build is never written backward, so the registration is
- * skipped; an older build or a pre-migration source is moved forward, so it proceeds. */
+/** A newer build is never written backward, so it is skipped; an older build or a pre-migration source is moved forward. */
 export function judgeDrift(drift: MarketplaceSourceDrift): DriftVerdict {
   if (drift.kind !== "version-behind") return { outcome: "proceed", evidence: drift };
   const { registeredVersion, requestedVersion } = drift;
   return { outcome: "skip", reason: { registeredVersion, requestedVersion } };
 }
 
-/** What a host's marketplace registry says about a source about to be registered: a different
- * catalog under the name, a version or migration drift, or nothing. */
 export type HostMarketplaceSourceCheck =
   | MarketplaceSourceConflict
   | MarketplaceSourceDriftFound
   | undefined;
 
-/** `drift` is the one field `MarketplaceSourceConflict` does not have, so its presence alone
- * discriminates. */
+/** `drift` is the one field `MarketplaceSourceConflict` lacks, so its presence alone discriminates. */
 export function isDriftFound(
   check: HostMarketplaceSourceCheck
 ): check is MarketplaceSourceDriftFound {

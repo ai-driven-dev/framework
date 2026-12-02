@@ -16,12 +16,7 @@ export interface ReadSharedSourceClaimRequest {
   readonly list: () => Promise<readonly { name: string; scope: Scope }[]>;
 }
 
-/**
- * This project's claim on the shared source and who else holds one, read before the host is
- * touched; `undefined` when the references port was never wired in, or when no shared,
- * machine-scope marketplace is registered locally. Reads across every version
- * key, so a dry-run and a `--force` run see the same fact.
- */
+/** `undefined` when the references port was never wired in or no shared marketplace is registered locally. Reads across every version key, so a dry-run and a `--force` run see the same fact. */
 export function readSharedSourceClaim(parts: {
   frameworkMarketplaceName: string;
   resolveReferenceRoot: ResolveReferenceRoot;

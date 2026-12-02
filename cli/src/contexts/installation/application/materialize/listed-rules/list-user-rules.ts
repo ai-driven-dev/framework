@@ -17,17 +17,12 @@ export interface UserRules {
   readonly files: readonly { readonly relativePath: string }[];
 }
 
-/** The files a user guidance file is read from and written to, and the platform whose path rules
- * spell the home and the user directory. */
 export interface UserRulesReach<Files extends FileReader = FileReader> {
   readonly fs: Files;
   readonly platform: string;
 }
 
-/** The listing the plugin's rules take in the user's own guidance file, `null` for a tool that
- * keeps none or a plugin with no rule. A file is told by the path it has in a project, the tool's
- * directory below the project root, which is the user directory below the home; the glob names
- * them from the home, where no project root is. */
+/** A file is told by its project path, the tool's directory below the project root, which is the user directory below the home; the glob names them from the home, where no project root is. */
 function listingOf({ tool, baseDir, home, plugin, files }: UserRules, platform: string) {
   const index = tool.rulesIndex();
   const glob = index?.globOf(plugin) ?? null;
@@ -49,8 +44,6 @@ export async function assertUserRulesListable(
   listing.index.withGlob(content, listing.glob);
 }
 
-/** Lists the plugin's rules in the user's guidance file when it holds any, and takes the listing
- * out when it holds none. */
 export async function syncUserRules(
   reach: UserRulesReach<FileReader & FileWriter>,
   rules: UserRules

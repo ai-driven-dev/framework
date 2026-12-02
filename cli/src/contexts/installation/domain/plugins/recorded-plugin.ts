@@ -22,8 +22,6 @@ export interface RecordedPluginParts {
   readonly marketplace?: string;
 }
 
-/** One plugin as a manifest records it. What installation owns of it stays apart from the
- * provenance of what translation wrote and the host reference. */
 export class RecordedPlugin implements RecordedPluginParts {
   readonly plugin: InstalledPlugin;
   readonly provenance: FileProvenance;
@@ -95,8 +93,7 @@ export class RecordedPlugin implements RecordedPluginParts {
     return entryFromRecordedPlugin(this);
   }
 
-  /** A reloaded distribution with the strictness the catalog gave this plugin when it was
-   * recorded: a plugin's own manifest never carries it. */
+  /** A plugin's own manifest never carries the strictness the catalog gave it. */
   asRecorded(dist: PluginDistribution): PluginDistribution {
     return dist.withStrict(this.plugin.strict);
   }

@@ -5,11 +5,7 @@ import { isErrnoException } from "../../../shared/domain/reading/json-file.js";
 import type { Lock } from "../../../shared/ports/lock.js";
 import { UserManifestBusyError } from "../contract/machine-claims.error.js";
 
-/**
- * The machine-wide lock: a directory only one process can create, waited on up to a deadline and
- * never stolen. It is not re-entrant: an action that asks for it again waits on itself until the
- * deadline.
- */
+/** A directory only one process can create, waited on up to a deadline and never stolen. Not re-entrant: asking again waits on itself until the deadline. */
 export class UserScopeLockAdapter implements Lock {
   constructor(private readonly lockPath: () => string) {}
 

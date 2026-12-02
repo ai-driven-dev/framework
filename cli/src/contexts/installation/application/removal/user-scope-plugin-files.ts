@@ -8,16 +8,14 @@ import type { UserScopePluginFileRemoval } from "../../ports/user-scope/user-sco
 import { syncUserRules, type UserRulesReach } from "../materialize/listed-rules/list-user-rules.js";
 import { deletePluginFilesForTool } from "../plugin/files/delete-plugin-files.js";
 
-/** The files a user-scope plugin keeps under the OS home: which of them are safe to delete, and
- * their deletion. Nothing is deleted that `proven` did not first return. */
+/** Nothing is deleted that `proven` did not first return. */
 export class UserScopePluginFiles implements UserScopePluginFileRemoval {
   constructor(
     private readonly reach: UserRulesReach<FileReader & FileWriter>,
     private readonly prove: UserScopePluginFileRemoval["proven"]
   ) {}
 
-  /** The plugin's tracked files proven to sit inside the user scope and to be unedited since
-   * install, by relative path with their install digest. */
+  /** Proven to sit inside the user scope and to be unedited since install, by relative path with their install digest. */
   proven(
     plugin: InstalledPlugin,
     tool: PluginPlacement,

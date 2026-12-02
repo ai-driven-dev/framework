@@ -5,8 +5,6 @@ import type { ManifestRepository } from "../../ports/manifest-repository.js";
 import { requireManifest } from "../shared/require-manifest.js";
 import type { InstallationScope } from "./installation-scope.js";
 
-/** How the expected plugins read a host registration, the host registration's to answer, and
- * the scope's records, read through whoever keeps them. */
 export interface RegisteredRefRecords extends Pick<ScopeRecords, "loadRecords"> {
   pluginRefsOf(record: ToolRecord | undefined): readonly string[];
   refOnHostName(plugin: string, hostName: string): string;
@@ -16,12 +14,7 @@ export interface ListRegisteredPluginsRequest extends Pick<InstallationScope, "a
   readonly records: RegisteredRefRecords;
 }
 
-/**
- * The plugins each installed tool's host is expected to carry: the native registrations the
- * manifest recorded, falling back to the plugins it tracks, the state a `sync`-unaware installer
- * produced. Native registrations are already `<plugin>@<marketplace>` strings; the fallback
- * assembles the same shape.
- */
+/** Falls back to the tracked plugins when no native registration was recorded, the state a `sync`-unaware installer produced. */
 export class ListRegisteredPlugins {
   constructor(private readonly manifestRepo: Pick<ManifestRepository, "load">) {}
 

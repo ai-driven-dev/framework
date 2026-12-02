@@ -109,8 +109,7 @@ function authenticated(url: string, token: string | undefined): string {
   return url.startsWith("git@") ? url : injectTokenIntoUrl(url, token);
 }
 
-// Truncation to 64 chars avoids filesystem path-length limits.
-// URLs that differ only beyond position 64 will collide: acceptable for typical plugin URLs.
+// Truncated to 64 chars for path-length limits; URLs differing only beyond it collide.
 function encodeKey(url: string): string {
   return url.replace(/[^a-zA-Z0-9-]/g, "_").slice(0, 64);
 }

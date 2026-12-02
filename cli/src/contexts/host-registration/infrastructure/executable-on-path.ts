@@ -1,12 +1,10 @@
 import { accessSync, constants } from "node:fs";
 import { pathRulesOf } from "../../../shared/domain/paths.model.js";
 
-/** How long a host's own CLI or server may take to answer: `plugin add` and `install` may fetch and
- * cache a marketplace snapshot from a git remote. */
+/** `plugin add` and `install` may fetch and cache a marketplace snapshot from a git remote. */
 export const HOST_COMMAND_TIMEOUT_MS = 120000;
 
-/** What resolving a tool's binary on `PATH` needs to know about the machine. Injected so
- * a test can describe a Windows machine from anywhere. */
+/** Injected so a test can describe a Windows machine from anywhere. */
 export interface ExecutableLookup {
   readonly pathEnv: string | undefined;
   readonly pathExt: string | undefined;
@@ -16,9 +14,7 @@ export interface ExecutableLookup {
 
 const DEFAULT_WINDOWS_PATHEXT = ".COM;.EXE;.BAT;.CMD";
 
-/** The file names a bare command can stand for. On Windows a `claude` on `PATH` is
- * `claude.cmd` (an npm shim) or `claude.exe`, never a file named `claude`; every other
- * platform means the bare name. */
+/** On Windows a `claude` on `PATH` is `claude.cmd` (an npm shim) or `claude.exe`, never a file named `claude`. */
 export function candidateExecutableNames(
   binary: string,
   platform: NodeJS.Platform,
@@ -26,8 +22,7 @@ export function candidateExecutableNames(
 ): readonly string[] {
   if (platform !== "win32") return [binary];
   const exts = (pathExt ?? DEFAULT_WINDOWS_PATHEXT).split(";").filter((ext) => ext !== "");
-  // PATHEXT is conventionally upper-case while the shim on disk is `claude.cmd`; the file
-  // system there does not care, but a lookup handed a case-sensitive answer must not.
+  // PATHEXT is upper-case while the shim on disk is `claude.cmd`; a lookup handed a case-sensitive answer must not care.
   const spellings = [...new Set(exts.flatMap((ext) => [ext, ext.toLowerCase()]))];
   return [binary, ...spellings.map((ext) => `${binary}${ext}`)];
 }
@@ -49,14 +44,12 @@ export function resolveExecutableOnPath(
   return undefined;
 }
 
-/** A batch file cannot be spawned directly; Windows runs it through its command
- * interpreter, and node refuses the direct spawn outright. */
+/** Node refuses to spawn a batch file directly; Windows runs it through its command interpreter. */
 export function runsThroughShell(executable: string): boolean {
   return /\.(cmd|bat)$/i.test(executable);
 }
 
-/** One command line for `cmd.exe`, each argument quoted when it holds a character the
- * interpreter would otherwise read as its own. */
+/** Each argument is quoted when it holds a character `cmd.exe` would read as its own. */
 export function windowsCommandLine(executable: string, args: readonly string[]): string {
   return [executable, ...args].map(quoteForCmd).join(" ");
 }

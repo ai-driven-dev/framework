@@ -1,6 +1,4 @@
 import type { HintedMessage } from "../../../shared/domain/describe-error.js";
-/** A registration record as the machine keeps it: opaque here, narrowed by the one reader that
- * owns its shape. */
 export type RegistrationRecordView = Readonly<Record<string, unknown>>;
 
 /** What the machine-wide record holds for a tool. Read when needed, never ahead of it. */
@@ -8,8 +6,7 @@ export type MachineRegistrationsView = RegistrationRecordView & {
   readonly claimedRefs: readonly string[];
 };
 
-/** What other records say about a tool's registrations, handed over by the caller that owns
- * them. A value, not a port: the context never reaches the records itself. */
+/** A value, not a port: the context never reaches the records itself. */
 export interface ClaimsView {
   /** The registrations this run's own record already holds for the tool. */
   readonly recorded: RegistrationRecordView | undefined;
@@ -21,8 +18,7 @@ export interface ClaimsView {
   readonly persistedProject: () => Promise<RegistrationRecordView | undefined>;
 }
 
-/** The facts about machine-wide ownership a withdrawal depends on, none of which this context
- * may read itself: the caller answers them from where claims live. */
+/** None of which this context may read itself: the caller answers from where claims live. */
 export interface WithdrawalClaimsView {
   /** Whether a canonical machine claim owns `ref`. */
   readonly isMachineOwned: (ref: string) => Promise<boolean>;

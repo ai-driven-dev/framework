@@ -8,10 +8,7 @@ export type CatalogProbing =
       distributionPaths(kind: "marketplace"): readonly string[];
     };
 
-/** The file a directory's own catalog is read from, the one a tool's own
- * `distributionPaths("marketplace")` names, so a caller whose read came back `undefined` can
- * report *which file* it found nothing readable at. `undefined` for a tool that is not an AI tool
- * or whose profile declares no such path. */
+/** Lets a caller whose read came back `undefined` report which file it found nothing readable at. */
 export function marketplaceCatalogProbePath(tool: CatalogProbing, dir: string): string | undefined {
   if (tool.kind !== "ai") return undefined;
   const catalogRelative = tool.distributionPaths("marketplace")[0];

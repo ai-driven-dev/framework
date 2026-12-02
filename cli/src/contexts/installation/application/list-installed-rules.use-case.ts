@@ -14,17 +14,12 @@ export interface ListInstalledRulesResult {
   readonly rules: readonly InstalledRule[];
 }
 
-/** `/`-separated whatever the platform hands back, because the path is data a caller reads
- * and compares, not a path it opens. A Windows checkout answering `.claude\rules\a.md`
- * would make the same project's rules read differently on two machines. */
+/** `/`-separated whatever the platform: a Windows checkout answering `.claude\rules\a.md` would make the same rules read differently on two machines. */
 function projectRelative(projectRoot: string, absolutePath: string, platform: string): string {
   return posixRelative(projectRoot, absolutePath, platform);
 }
 
-/**
- * Every rule installed in a project, across every tool that installs any. Asking each tool where it
- * installs is what makes a fifth tool, or a moved directory, impossible to miss.
- */
+/** Asking each tool where it installs makes a fifth tool, or a moved directory, impossible to miss. */
 export class ListInstalledRules {
   constructor(
     private readonly files: FileReader,
@@ -42,9 +37,7 @@ export class ListInstalledRules {
     return { rules };
   }
 
-  /** A directory that is not there yields nothing: `listFilesRecursive` answers an empty
-   * list for one it cannot read, so a project with a single tool installed is the ordinary
-   * case here and not a branch. */
+  /** `listFilesRecursive` answers an empty list for a directory it cannot read, so a project with one tool is the ordinary case. */
   private async rulesUnder(
     projectRoot: string,
     toolId: AiToolId,

@@ -25,8 +25,7 @@ export interface ManifestProbe {
 }
 
 export class PluginDistributionReaderAdapter implements PluginDistributionReader {
-  /** `manifestProbes` is the ordered list of places a manifest can sit, deepest first, built
-   * once by the composition from the registered profiles. */
+  /** Ordered deepest first. */
   constructor(
     private readonly fs: FileReader,
     private readonly manifestProbes: readonly ManifestProbe[]

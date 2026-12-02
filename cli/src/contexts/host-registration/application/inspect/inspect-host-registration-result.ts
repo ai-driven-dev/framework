@@ -1,10 +1,6 @@
 import type { AiToolId } from "../../../../shared/domain/tool.js";
 import type { MarketplaceSourceDriftFound } from "../../domain/source/marketplace-source-drift.js";
 
-/**
- * One thing a host's own registries say about what aidd asked it to register, in the host's own
- * terms: the caller decides how to word it and how serious it is.
- */
 export type HostRegistrationFinding =
   /** The host's plugin registry gave no answer, so nothing about its plugins is known. */
   | { readonly kind: "registry-unanswerable"; readonly tool: AiToolId; readonly detail: string }

@@ -40,12 +40,7 @@ export interface ProjectHooksMaterializerResult {
   readonly projectHooks?: ProjectHooksProvenance;
 }
 
-/**
- * Delivers a plugin's hooks to the destination a `hooksDestination: "project"` capability names -
- * merged into the project's own hooks file, scripts copied beside it: rather than into the
- * plugin's own directory. Both materialization routes call it, so where a tool's hooks land is
- * decided by its own declaration, never by which translator happened to run.
- */
+/** Both materialization routes call it, so where a tool's hooks land is decided by its declaration, never by which translator ran. */
 export class ProjectHooksMaterializer {
   constructor(
     private readonly fs: FileWriter & FileReader,

@@ -22,18 +22,14 @@ export interface TrackedSharedSettingsDeps {
   readonly logger: Logger;
 }
 
-/** The project settings files a tool shares with its host, read and written with the manifest's
- * hash of each kept in step with what was written. */
 export interface TrackedSharedSettings {
   read(projectRoot: string, path: string): Promise<Record<string, unknown>>;
-  /** Like `read`, for a caller that writes nothing when the file holds no entry of its own, so a
-   * malformed file is no rewrite worth a warning. */
+  /** For a caller that writes nothing when the file holds no entry of its own, so a malformed file is no rewrite worth a warning. */
   readQuietly(projectRoot: string, path: string): Promise<Record<string, unknown>>;
   write(file: TrackedSettingsFile, json: Record<string, unknown>): Promise<void>;
 }
 
-/** The parsed object, `{}` when the file is absent or holds no object, `null` when it is not
- * valid JSON. */
+/** `{}` when the file is absent or holds no object, `null` when it is not valid JSON. */
 async function parseSettings(
   fs: FileReader,
   projectRoot: string,
@@ -45,9 +41,7 @@ async function parseSettings(
   return parsed.ok ? (asPlainObject(parsed.value) ?? {}) : null;
 }
 
-// These files are co-owned and the machine-local one is untracked and gitignored, which is
-// exactly the kind of file people hand-edit: a trailing comma must not take the whole sync
-// down with it.
+// Co-owned files, and the untracked machine-local one, are hand-edited: a trailing comma must not take the whole sync down.
 async function readSettings(
   { fs, logger }: TrackedSharedSettingsDeps,
   projectRoot: string,

@@ -14,8 +14,6 @@ import {
 } from "../../domain/plugin-claim.model.js";
 import type { HostRecordRules } from "../../ports/host-record.js";
 
-/** Whether a ref stays once the alias's marketplace goes: every ref stays for an alias that was
- * never registered. */
 function offMarketplace(
   host: HostRecordRules,
   record: Readonly<Record<string, unknown>>,
@@ -47,8 +45,7 @@ function mergeCatalogue(
   };
 }
 
-/** The claim rules over a record, each one following the host registration's own part of it. The
- * claims list always goes last, after the host data. */
+/** The claims list always goes last, after the host data. */
 export function recordClaimRules(host: HostRecordRules): RecordClaimRules {
   return {
     claimsOf: (record) => readHeldRefClaims(record?.pluginClaims),

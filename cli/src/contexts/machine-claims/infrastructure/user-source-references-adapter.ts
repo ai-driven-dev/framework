@@ -26,9 +26,7 @@ const holdsRoot = (roots: readonly string[], at: RootAt): boolean =>
 const withoutRoot = (roots: readonly string[], at: RootAt): string[] =>
   roots.filter((root) => !samePathSegment(root, at.projectRoot, at.platform));
 
-/** The version key the root is recorded under, and that key's full roots list: `undefined` when it
- * is recorded nowhere. Path equality goes through `samePathSegment`, never `===`, so a
- * case-insensitive platform still matches a root a real `realpath` returns with different casing. */
+/** Path equality goes through `samePathSegment`, never `===`, so a case-insensitive platform matches a root a real `realpath` returns with different casing. */
 function findVersionFor(
   references: ReferencesFile,
   at: RootAt
@@ -47,8 +45,6 @@ function isRecordedOnlyAt(references: ReferencesFile, record: RootRecord): boole
   );
 }
 
-/** The references with the root recorded under `version` alone, and every other version keeping
- * only the roots it still has. */
 function recordedAt(references: ReferencesFile, record: RootRecord): ReferencesFile {
   const { version, projectRoot } = record;
   const next: Record<string, string[]> = {};
@@ -72,9 +68,7 @@ export class UserSourceReferencesAdapter implements UserSourceReferences {
     const record = { version, projectRoot, platform: this.platform };
     if (isRecordedOnlyAt(references, record)) return;
     const next = recordedAt(references, record);
-    // `projectRoot` is protected from the prune below: a project vanishing between being recorded
-    // and this very write finishing would otherwise drop the claim `addReference` was just asked
-    // to add.
+    // `projectRoot` is protected from the prune: a project vanishing between being recorded and this write would otherwise drop the claim `addReference` was asked to add.
     await this.write(next, projectRoot);
   }
 
@@ -114,10 +108,7 @@ export class UserSourceReferencesAdapter implements UserSourceReferences {
     return parseReferencesFile(raw, path);
   }
 
-  /** Every write is the one place a `projectRoot` that has stopped existing is purged from the file
-   * entirely, not merely ignored at read time: until this the file only ever grew, and every read
-   * kept `stat`-ing dead paths. `protectedRoot` is never pruned regardless of its own existence, so
-   * a write can never drop the very claim it exists to record. */
+  /** Every write purges a dead `projectRoot` from the file, since reads kept `stat`-ing dead paths; `protectedRoot` is never pruned, so a write cannot drop the claim it records. */
   private async write(references: ReferencesFile, protectedRoot?: string): Promise<void> {
     const pruned = await this.pruneVanishedRoots(references, protectedRoot);
     await this.fs.createDirectory(dirname(this.path));
@@ -150,10 +141,7 @@ export class UserSourceReferencesAdapter implements UserSourceReferences {
   }
 }
 
-/** Validates the file's shape into a typed value at the adapter boundary. A version key whose value
- * is not a list of strings is exactly as unreadable as JSON that fails to parse at all:
- * half-trusting a corrupted shape is how a later write would silently drop what it could not
- * validate. */
+/** A version key whose value is not a list of strings is as unreadable as unparseable JSON: half-trusting it would let a later write drop what it could not validate. */
 function parseReferencesFile(raw: string, path: string): ReferencesFile {
   const parsed = tryParseJson(raw);
   if (!parsed.ok) throw new UnreadableUserSourceReferencesError(path, errorMessage(parsed.error));

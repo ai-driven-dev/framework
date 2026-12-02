@@ -2,8 +2,7 @@ import type { AiToolId } from "../../../../shared/domain/tool.js";
 import type { Manifest } from "../../domain/manifest.js";
 import type { RecordedPlugin } from "../../domain/plugins/recorded-plugin.js";
 
-/** Records the project as a holder of a user-scope plugin on the machine manifest. The machine
- * claims write it; an add decides which plugins move and calls it inside its lock. */
+/** An add decides which plugins move and calls it inside the machine claims' lock. */
 export interface UserScopeOwnership {
   execute(claim: {
     machine: Manifest;
@@ -23,8 +22,6 @@ export function pluginsHeld(manifest: Manifest, toolIds: readonly AiToolId[]): R
 
 const keyOf = (toolId: AiToolId, pluginName: string) => `${toolId}/${pluginName}`;
 
-/** A user-scope plugin moves when the machine already holds it, or when this add installed it
- * with files. */
 function isClaimable(
   recorded: RecordedPlugin,
   toolId: AiToolId,
@@ -37,8 +34,7 @@ function isClaimable(
   return !add.heldBefore.has(keyOf(toolId, plugin.name)) && plugin.files.size > 0;
 }
 
-/** Hands to the machine each plugin the add leaves user-scoped, and drops its files from the
- * project record. True when one moved. */
+/** True when one moved. */
 export async function claimUserScopePlugins(
   ownership: UserScopeOwnership,
   add: {

@@ -33,8 +33,7 @@ export interface MarketplaceHostTarget {
   readonly registration: NativeOf["registration"];
 }
 
-/** The host's side of a catalogue removal, the caller's: every plan is made before any is
- * applied, so a host that refuses stops the removal before anything is withdrawn. */
+/** Every plan is made before any is applied, so a host that refuses stops the removal before anything is withdrawn. */
 export interface MarketplaceHostRemoval<Plan> {
   plan(target: MarketplaceHostTarget): Promise<Plan>;
   apply(plan: Plan): void | Promise<void>;
@@ -67,8 +66,6 @@ export interface PurgeMarketplacePluginsDeps {
   readonly userScopePluginFiles: UserScopePluginFileRemoval;
 }
 
-/** Removes everything the machine holds on behalf of one user-scope marketplace: the plugins
- * installed from it, and the host's catalogue and plugin claims, once none is still in use. */
 export class PurgeMarketplacePlugins {
   constructor(
     private readonly deps: PurgeMarketplacePluginsDeps,

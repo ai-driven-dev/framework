@@ -46,8 +46,7 @@ export interface UserPluginUpdateRequest {
   readonly isWithinUserScope: PathContainment;
 }
 
-/** The file half of a machine-scope plugin update: planned and proven first, applied after. The
- * containment rule a write must satisfy arrives with each call, from the scenario that owns it. */
+/** Planned and proven first, applied after. */
 export interface UserPluginMaterialization {
   update(request: UserPluginUpdateRequest): Promise<RecordedPlugin | null>;
   planUpdate(

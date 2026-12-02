@@ -4,10 +4,7 @@ import type { FileReader } from "../../../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../../../shared/ports/file-writer.js";
 import { isPluginFileAtDesiredState } from "./check-plugin-file-state.js";
 
-/**
- * Writes the files under `baseDir` and returns how many it wrote. Skips a file already matching
- * its content on disk, so a no-op restore reports (and performs) zero writes.
- */
+/** Skips a file already matching its content, so a no-op restore performs zero writes. */
 export async function writeChangedPluginFiles(
   fs: FileReader & FileWriter,
   files: readonly InstallationFile[],

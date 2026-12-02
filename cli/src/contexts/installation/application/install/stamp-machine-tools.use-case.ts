@@ -2,9 +2,7 @@ import type { AiToolId } from "../../../../shared/domain/tool.js";
 import type { Lock } from "../../../../shared/ports/lock.js";
 import type { ManifestRepository } from "../../ports/manifest-repository.js";
 
-/** Records the running version on the tools the machine manifest already holds, the version doctor
- * words as the one that installed them. A tool it does not hold is left out, and a machine with no
- * manifest has none to stamp. */
+/** A tool it does not hold is left out, and a machine with no manifest has none to stamp. */
 export class StampMachineTools {
   constructor(
     private readonly userManifestRepo: ManifestRepository & Lock,

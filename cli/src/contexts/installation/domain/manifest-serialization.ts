@@ -46,9 +46,7 @@ export function parseManifestTools(
   return tools;
 }
 
-/** Narrows one `tools.<id>` entry before it reaches `parseToolEntry`, which otherwise throws a raw
- * `TypeError` from deep inside `parseTrackedFiles`. Every failure names the JSON path, so the
- * message is actionable. */
+/** Every failure names the JSON path, so the message is actionable. */
 function parseToolEntryData(toolId: string, value: unknown): ToolEntryData {
   const entry = asPlainObject(value);
   if (entry === null) {

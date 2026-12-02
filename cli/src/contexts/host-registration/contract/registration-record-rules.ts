@@ -24,8 +24,6 @@ export interface RegistrationPreviewView {
   readonly cachePaths: readonly string[];
 }
 
-/** What the host registration answers over a record another context keeps for it, without that
- * context reading the record's shape. */
 export interface RegistrationRecordRules {
   /** The refs recorded on the host, none when nothing was recorded. */
   readonly pluginRefsOf: (record: RegistrationRecordView | undefined) => readonly string[];
@@ -45,8 +43,7 @@ export interface RegistrationRecordRules {
     record: RegistrationRecordView,
     alias: string | undefined
   ) => RegisteredMarketplaceView | undefined;
-  /** The name the host knows an alias by: the recorded host name, the alias itself when nothing
-   * was recorded. */
+  /** The alias itself when nothing was recorded. */
   readonly hostNameOrAlias: (record: RegistrationRecordView | undefined, alias: string) => string;
   /** The record an activation leaves, `undefined` when it equals the one recorded. */
   readonly afterActivation: (

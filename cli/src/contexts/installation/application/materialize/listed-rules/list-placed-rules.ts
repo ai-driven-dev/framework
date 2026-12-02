@@ -5,8 +5,7 @@ import type { FileWriter } from "../../../../../shared/ports/file-writer.js";
 import type { RulesIndexAnswers } from "../../../../tools/contract/tool-profile.js";
 import type { AddPluginRequest } from "../add-plugin-request.js";
 
-/** Lists `glob` in the guidance file at `path`, after what a person wrote there. Refuses a file
- * whose block a person broke, and leaves it as it was. */
+/** Refuses a file whose block a person broke, and leaves it as it was. */
 export async function listRulesIn(
   fs: FileReader & FileWriter,
   path: string,
@@ -31,8 +30,6 @@ export async function unlistRulesIn(
   else await fs.writeFile(path, content);
 }
 
-/** Brings the guidance file of a tool listing its rules there in line with what the plugin placed;
- * nothing for a tool that lists them elsewhere. */
 export async function syncPlacedRules(
   fs: FileReader & FileWriter,
   { dist, tool, projectRoot }: Pick<AddPluginRequest, "dist" | "tool" | "projectRoot">,
@@ -43,9 +40,7 @@ export async function syncPlacedRules(
   await syncRulesListing(fs, { index, projectRoot }, { plugin: dist.manifest.name, files });
 }
 
-/** Brings the guidance file in line with the plugin's placed `files`: the rules glob is listed
- * when they hold a rule, taken out when they hold none. Refuses a broken block before any file is
- * written. Returns the rules among `files`. */
+/** Refuses a broken block before any file is written. */
 export async function syncRulesListing<F extends { readonly relativePath: string }>(
   fs: FileReader & FileWriter,
   at: { readonly index: RulesIndexAnswers; readonly projectRoot: string },

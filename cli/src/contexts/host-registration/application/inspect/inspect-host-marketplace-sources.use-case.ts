@@ -57,10 +57,7 @@ export class InspectHostMarketplaceSources {
     return { tool: profile, effective: await sources.read(projectRoot) };
   }
 
-  // Keyed by the catalog's own declared name, never `marketplace.name` (aidd's local alias): a
-  // host's registry only ever holds an entry under the name its own catalog declares. The
-  // drift context goes to every entry whatever its recorded `scope`, since an unmigrated
-  // project-scope registration is exactly the case it decides.
+  // Keyed by the catalog's declared name, never aidd's alias; drift context goes to every entry whatever its recorded `scope`.
   private async checkSource(
     scene: {
       readonly command: InspectHostRegistrationRequest;

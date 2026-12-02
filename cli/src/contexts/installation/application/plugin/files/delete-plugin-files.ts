@@ -10,10 +10,7 @@ export interface PluginBase {
   readonly scope: Scope;
 }
 
-/** Deletes exactly the paths a plugin's own manifest entry lists, joined to its base dir, and the
- * directories they leave empty. Never enumerates the directory or deletes by pattern: only
- * manifest-tracked keys. The tool's own folder is never pruned: a user may have filled it before
- * and expects to find it. */
+/** Never enumerates the directory or deletes by pattern: only manifest-tracked keys. The tool's own folder is never pruned: a user may have filled it before. */
 export async function deleteOldFiles(
   files: ReadonlyMap<string, string>,
   base: PluginBase,
@@ -27,9 +24,7 @@ export async function deleteOldFiles(
   }
 }
 
-/** A user-scope base already sits inside the tool's folder, so only the base is kept. A project
- * base is the project root, whose first path segment is the tool's folder. `undefined` when the
- * file sits directly in the kept directory. */
+/** A user-scope base already sits inside the tool's folder, so only the base is kept; a project base is the project root. */
 function pruningFloor(relativePath: string, { dir, scope }: PluginBase): string | undefined {
   const [root = "", ...below] = relativePath.split("/");
   if (scope === "user") return below.length > 0 ? dir : undefined;
@@ -45,12 +40,7 @@ export interface PluginFilesRemoval {
   readonly homedir: () => string;
 }
 
-/**
- * Deletes a plugin's tracked files from the base directory its manifest entry actually recorded -
- * `projectRoot` for a project-scope entry, the resolved user-scope plugins dir otherwise. Every
- * plugin-file removal path must resolve the base dir this way, or a user-scope tool's files are
- * never removed and a path under `projectRoot` that was never written is asked to delete nothing.
- */
+/** Every removal path must resolve the base dir this way, or a user-scope tool's files are never removed. */
 export async function deletePluginFilesForTool(
   removal: PluginFilesRemoval,
   fs: FileWriter

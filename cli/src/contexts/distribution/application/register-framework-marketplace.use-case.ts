@@ -14,9 +14,7 @@ export interface RegisterFrameworkMarketplaceRequest {
 
 export interface RegisterFrameworkMarketplaceResult {
   registered: boolean;
-  /** The scope this registration actually lives at once `execute` returns: always `"user"`
-   * today, since a pre-existing project-scope entry is migrated unconditionally. Carried back
-   * rather than hardcoded again by a caller that needs to know. */
+  /** Always "user" today, since a project-scope entry is migrated unconditionally. */
   scope: Scope;
 }
 
@@ -31,20 +29,12 @@ export class RegisterFrameworkMarketplace {
     const found = list.find((m) => m.name === FRAMEWORK_MARKETPLACE_NAME);
     const source = options.pluginSource ?? this.deriveSource(options.frameworkPath);
     if (found?.scope === "project") {
-      // A project-scope entry from before the machine-scope move is retired unconditionally,
-      // `--force` or not: this is the migration itself completing, never an option a caller
-      // opts out of. `list()` puts a project entry first and filters a same-named user one out,
-      // so leaving this one in place would make the user-scope entry written below invisible to
-      // every future `list()` call.
+      // A project-scope entry is retired even with `--force`: left in place it would hide the user-scope entry from every `list()`.
       await this.registry.delete(options.projectRoot, FRAMEWORK_MARKETPLACE_NAME, "project");
     } else if (found !== undefined && (!options.force || found.isSourcedFrom(source))) {
       return { registered: false, scope: found.scope };
     }
-    // Machine scope, not project: every project on this machine registers the same framework
-    // marketplace, so a second project must find the first project's entry rather than write
-    // its own: codex and copilot refuse a second source under the same name outright, and
-    // claude would otherwise silently repoint the whole machine at whichever project last ran
-    // `setup`.
+    // Machine scope: codex and copilot refuse a second source under one name, and claude would repoint the machine at the last project's `setup`.
     const marketplace = Marketplace.create({
       name: FRAMEWORK_MARKETPLACE_NAME,
       source,

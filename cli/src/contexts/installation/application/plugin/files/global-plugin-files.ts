@@ -9,10 +9,7 @@ import type { FileWriter } from "../../../../../shared/ports/file-writer.js";
 import type { InstalledPlugin } from "../../../domain/plugins/installed-plugin.js";
 import type { PluginPlacement } from "../../../ports/tool-sections.js";
 
-/**
- * A plugin's machine-scope files, read from the tool's built tree and keyed by their path under
- * the tool's user configuration directory. Empty for a tool that copies none.
- */
+/** Empty for a tool that copies none. */
 export async function readGlobalPluginFiles(
   fs: FileReader,
   built: { builtDir: string; tool: PluginPlacement; dist: PluginDistribution; platform: string }
@@ -35,12 +32,7 @@ export async function readGlobalPluginFiles(
   return files.sort((a, b) => a.relativePath.localeCompare(b.relativePath));
 }
 
-/**
- * Refuses a machine-scope write before any byte lands: every path must stay a normalized relative
- * path, its nearest existing parent must resolve strictly inside the tool's user directory, and a
- * file already there that this plugin does not own is never overwritten. Creates the user
- * directory itself when the host has not yet.
- */
+/** Refuses before any byte lands: paths stay normalized and relative, the nearest existing parent resolves inside the user directory, and a file this plugin does not own is never overwritten. */
 export async function assertGlobalFilesWritable(write: {
   readonly fs: FileReader & FileWriter;
   readonly tool: PluginPlacement;
@@ -70,8 +62,7 @@ async function realpathWhenPresent(fs: FileReader, path: string): Promise<string
   return whenAbsent(() => fs.realpath(path), null);
 }
 
-/** The nearest existing parent of the file must resolve inside the boundary; nothing to check
- * above a parent that does not exist yet. */
+/** Nothing to check above a parent that does not exist yet. */
 async function assertParentWithin(
   write: {
     fs: FileReader;

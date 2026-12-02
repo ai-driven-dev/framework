@@ -8,8 +8,6 @@ export interface EnsureFrameworkMarketplaceRequest {
   source: FrameworkSource;
 }
 
-/** Registers the framework marketplace from a chosen source, once a remote one is known to be
- * reachable with the credentials at hand. */
 export class EnsureFrameworkMarketplace {
   constructor(
     private readonly register: Pick<RegisterFrameworkMarketplace, "execute">,

@@ -73,8 +73,7 @@ async function collectMergeDrift(
   const { distMap } = options;
   const { recorded, entries } = await recordMergeVerdicts(fs, options);
 
-  // A file the current distribution no longer merge-tracks (dropped, or its
-  // strategy became "none") has nothing left to restore drift from.
+  // A file no longer merge-tracked (dropped, or its strategy became "none") has nothing left to restore drift from.
   const distributed = new Set(
     [...distMap.values()].filter((f) => f.mergeStrategy !== "none").map((f) => f.relativePath)
   );

@@ -33,20 +33,15 @@ export interface ProjectCleanRecords extends Pick<ScopeRecords, "loadRecords"> {
   ): RegistrationPreview;
 }
 
-/** `cachePaths` are the absolute paths a `--force` run will attempt to purge: empty for a tool
- * whose profile declares no `NativeActivation.pluginCacheDir`. An announcement, not a guarantee:
- * whether a path is still there, and safe to purge, is known only once the host's CLI ran. */
+/** An announcement, not a guarantee: whether a path is still there, and safe to purge, is known only once the host's CLI ran. */
 export type CleanNativeRegistrationPreview = RegistrationPreview & { readonly toolId: ToolId };
 
 /** What a project clean would do, read before anything is touched. */
 export interface ProjectCleanPlan {
   tools: Array<{ toolId: ToolId; fileCount: number }>;
   totalFileCount: number;
-  /** What a `--force` run will ask each tool's own CLI to undo: that step drives an external
-   * binary, the one part of `clean` a file count cannot express. */
   nativeRegistrations: CleanNativeRegistrationPreview[];
-  /** The AI tools whose host holds registrations this project made. A non-AI tool never does;
-   * were one recorded, it is left out rather than guessed at. */
+  /** A non-AI tool never holds registrations; one recorded is left out rather than guessed at. */
   withdrawals: ProjectRegistrationWithdrawal[];
   /** The native plugin refs this project recorded, by tool. */
   nativeRefs: ReadonlyMap<ToolId, readonly string[]>;

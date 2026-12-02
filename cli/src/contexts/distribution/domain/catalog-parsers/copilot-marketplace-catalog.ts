@@ -1,8 +1,4 @@
-/**
- * Copilot-native multi-plugin marketplace catalog parser: pure, no I/O. An entry's `source` is
- * a bare subdirectory name, combined with `metadata.pluginRoot` into a relative local source so
- * the adapter's own `resolveLocalPaths` lifts it to an absolute path.
- */
+/** An entry's `source` is a bare subdirectory name, joined with `metadata.pluginRoot` into a relative local source. */
 
 import { asPlainObject } from "../../../../shared/domain/reading/plain-object.js";
 import { InvalidPluginManifestError } from "../../../../shared/domain/shared.error.js";

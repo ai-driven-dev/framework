@@ -56,8 +56,6 @@ interface HeldRecords {
   readonly persisted: Awaited<ReturnType<RegistrationRun["claims"]["persistedProject"]>>;
 }
 
-/** The registration a host name stands for, and whether this CLI holds a claim on it: a fresh
- * one, one the machine record keeps, or one this project's own record keeps. */
 function registrationOf(
   run: RegistrationRun,
   hostName: string,
@@ -73,8 +71,7 @@ function registrationOf(
   };
 }
 
-/** Every plugin ref a claim of this CLI covers: the machine's, and this project's when the host
- * enables plugins per project. */
+/** The machine's refs, plus this project's when the host enables plugins per project. */
 function claimedRefs(run: RegistrationRun, { machine, persisted }: HeldRecords): Set<string> {
   return new Set([
     ...(machine?.claimedRefs ?? []),

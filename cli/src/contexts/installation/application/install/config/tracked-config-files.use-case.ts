@@ -35,18 +35,13 @@ export type AnyTrackedConfigFilesRequest =
   | WriteAndTrackRequest
   | MergeAndTrackRequest;
 
-/** Writes and merges the config files of a tool while keeping what the manifest must record
- * about each: the hash of a written file, the hash of what a skipped file holds on disk, and the
- * entries a merged file contributes. */
 export class TrackedConfigFiles {
   constructor(
     private readonly fs: FileReader & FileWriter & FileMerger,
     private readonly logger: Logger
   ) {}
 
-  /** `is-user-owned` answers whether the file exists without the manifest tracking it, which marks
-   * it as the user's: it is left alone and a warning says so. `write-and-track` answers the files
-   * to record, `merge-and-track` the entries the merged files now hold. */
+  /** `is-user-owned` marks a file the manifest does not track as the user's: left alone with a warning. */
   async execute(command: TrackedConfigFilesRequest): Promise<boolean>;
   async execute(command: WriteAndTrackRequest): Promise<InstallationFile[]>;
   async execute(command: MergeAndTrackRequest): Promise<MergeFileEntry[]>;
@@ -74,8 +69,7 @@ export class TrackedConfigFiles {
     return true;
   }
 
-  /** Writes each file the gate lets through. A file the gate skips stays as it is on disk and is
-   * tracked by the hash it holds there. */
+  /** A file the gate skips is tracked by the hash it holds on disk. */
   private async writeAndTrack({
     files,
     projectRoot,

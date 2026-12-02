@@ -77,17 +77,7 @@ function pluginRefGuardMessage(deps: PluginRefGuardDeps) {
   };
 }
 
-/**
- * Everything a plugin removal asks the machine scope, bound to the machine manifest and registry.
- *
- * A ref enabled through the shared, machine-scope source at a host that enables a plugin
- * machine-wide (no `scopeArgs`: codex, copilot) must survive a `plugin remove` in one project while
- * another project on this machine still references that source: uninstalling it here would disable
- * it there too. `plugin remove` never decrements `references.json` the way `clean` does, so this
- * project's own root is subtracted by hand, otherwise a project holding the only reference would
- * read itself back as "another project". `ref` carries the host's own name for the marketplace,
- * `marketplaceAlias` stays the key this project's registry is read by; both must move together.
- */
+/** A ref enabled through the shared source at a machine-wide host (no `scopeArgs`: codex, copilot) must survive a `plugin remove` while another project still references it. `plugin remove` never decrements `references.json` as `clean` does, so this project's root is subtracted by hand. `ref` is the host's own name for the marketplace and `marketplaceAlias` the registry key; both must move together. */
 export function pluginRemovalClaims(
   deps: PluginRemovalClaimsDeps,
   guard: PluginRefGuardDeps
