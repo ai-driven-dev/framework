@@ -19,7 +19,15 @@ function object(value: unknown): Record<string, unknown> | undefined {
 
 const isText = (value: unknown): value is string => typeof value === "string" && value !== "";
 
-/** One `{ name, root, marketplaceSource? }` row: its name and the source it proves, if any. */
+/** A Win32 verbatim path (`\\?\C:\x`, `\\?\UNC\h\s`) as the plain path the CLI compares. */
+function withoutVerbatimPrefix(path: string): string {
+  if (path.startsWith("\\\\?\\UNC\\")) return `\\\\${path.slice(8)}`;
+  return path.startsWith("\\\\?\\") ? path.slice(4) : path;
+}
+
+/** One `{ name, root, marketplaceSource? }` row: its name and the source it proves. A row
+ * without `marketplaceSource` (codex omits it for a verbatim path) reads as local at its root;
+ * only a requested directory equal to that root proves it. */
 function withSourceRow(
   hostLabel: string,
   item: unknown,
@@ -28,7 +36,9 @@ function withSourceRow(
   const row = object(item);
   if (!isText(row?.name) || !isText(row.root) || seen.has(row.name))
     throw new Error(`ambiguous ${hostLabel} marketplace JSON row`);
-  if (row.marketplaceSource === undefined) return [row.name, null];
+  const root = withoutVerbatimPrefix(row.root);
+  if (row.marketplaceSource === undefined)
+    return [row.name, { kind: "effective-list", root, sourceType: "local", source: root }];
   const sourceRow = object(row.marketplaceSource);
   if (!isText(sourceRow?.sourceType) || !isText(sourceRow.source))
     throw new Error(`unproven ${hostLabel} marketplace source shape`);
@@ -36,15 +46,14 @@ function withSourceRow(
     row.name,
     {
       kind: "effective-list",
-      root: row.root,
+      root,
       sourceType: sourceRow.sourceType,
-      source: sourceRow.source,
+      source: withoutVerbatimPrefix(sourceRow.source),
     },
   ];
 }
 
-/** `{ marketplaces: [{ name, root, marketplaceSource?: { sourceType, source } }] }`. A row
- * without `marketplaceSource` is named but unproven. */
+/** `{ marketplaces: [{ name, root, marketplaceSource?: { sourceType, source } }] }`. */
 export const parseMarketplacesWithSource: MarketplaceListParser = (hostLabel, output) => {
   const parsed = object(JSON.parse(output));
   if (!Array.isArray(parsed?.marketplaces)) throw new Error(`unexpected ${hostLabel} JSON shape`);

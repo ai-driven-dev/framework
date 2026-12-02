@@ -163,7 +163,7 @@ describe("the marketplace source list contracts", () => {
     expect(entries).toStrictEqual(
       new Map([
         ["m", { kind: "effective-list", root: "/r", sourceType: "local", source: "/s" }],
-        ["n", null],
+        ["n", { kind: "effective-list", root: "/r", sourceType: "local", source: "/r" }],
       ])
     );
   });

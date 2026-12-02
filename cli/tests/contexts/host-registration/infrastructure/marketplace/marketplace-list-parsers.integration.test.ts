@@ -34,13 +34,41 @@ describe("reading a host's marketplace list by its declared layout", () => {
       });
     });
 
-    it("names a row without a source but leaves it unproven", () => {
+    it("reads a row without a source as local, rooted where the host lists it", () => {
       const sources = parse(
         "marketplaces-with-source",
-        JSON.stringify({ marketplaces: [{ name: "m", root: "/r" }] })
+        JSON.stringify({ marketplaces: [{ name: "m", root: "C:\\aidd\\codex" }] })
       );
 
-      expect(sources.get("m")).toBeNull();
+      expect(sources.get("m")).toEqual({
+        kind: "effective-list",
+        root: "C:\\aidd\\codex",
+        sourceType: "local",
+        source: "C:\\aidd\\codex",
+      });
+    });
+
+    it.each([
+      ["a Win32 verbatim drive path", "\\\\?\\C:\\aidd\\codex", "C:\\aidd\\codex"],
+      ["a Win32 verbatim UNC path", "\\\\?\\UNC\\srv\\share\\codex", "\\\\srv\\share\\codex"],
+    ])("drops the prefix of %s from the root and the source", (_case, verbatim, plain) => {
+      const sources = parse(
+        "marketplaces-with-source",
+        JSON.stringify({
+          marketplaces: [
+            { name: "bare", root: verbatim },
+            {
+              name: "named",
+              root: verbatim,
+              marketplaceSource: { sourceType: "local", source: verbatim },
+            },
+          ],
+        })
+      );
+
+      const proven = { kind: "effective-list", root: plain, sourceType: "local", source: plain };
+      expect(sources.get("bare")).toEqual(proven);
+      expect(sources.get("named")).toEqual(proven);
     });
 
     it.each([
