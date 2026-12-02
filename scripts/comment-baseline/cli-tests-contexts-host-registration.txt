@@ -1,0 +1,27 @@
+# `file N`: comment lines beyond the first; `file:refs N`: comments citing an issue, a date, a path or a decision.
+# Only shrinks: node scripts/check-comments.js refuses above and below, --write lowers.
+cli/tests/contexts/host-registration/application/check-marketplace-source.use-case.unit.test.ts 1
+cli/tests/contexts/host-registration/application/read-host.unit.test.ts 2
+cli/tests/contexts/host-registration/domain/native-registration/native-host-profile.unit.test.ts 1
+cli/tests/contexts/host-registration/domain/source/built-marketplace-location.unit.test.ts 3
+cli/tests/contexts/host-registration/domain/source/marketplace-source-conflict.unit.test.ts 1
+cli/tests/contexts/host-registration/domain/source/marketplace-source-drift.unit.test.ts 1
+cli/tests/contexts/host-registration/infrastructure/host-cli-adapter.claude.integration.test.ts 1
+cli/tests/contexts/host-registration/infrastructure/marketplace/marketplace-registry-reader.integration.test.ts 4
+cli/tests/contexts/host-registration/infrastructure/plugin-registry/enabled-plugins-map-reader.integration.test.ts 3
+cli/tests/contexts/host-registration/infrastructure/plugin-registry/plugin-entries-by-scope-reader.integration.test.ts 2
+cli/tests/contexts/host-registration/infrastructure/plugin-registry/toml-plugin-tables-reader.integration.test.ts 2
+cli/tests/contexts/host-registration/infrastructure/server/plugin-server-adapter.contract.test.ts 2
+cli/tests/contexts/host-registration/ports/host-actions.contract.test.ts 4
+cli/tests/contexts/host-registration/ports/host-behavior.contract.test.ts 1
+cli/tests/contexts/host-registration/ports/host-marketplace-sources.contract.test.ts 2
+cli/tests/contexts/host-registration/testing/fake-host-marketplace-registry.fake.ts 1
+cli/tests/contexts/host-registration/testing/fake-host-plugin-registry.fake.ts 1
+cli/tests/contexts/host-registration/testing/host-actions.contract.ts 1
+cli/tests/contexts/host-registration/testing/host-marketplace-registry.contract.ts 2
+cli/tests/contexts/host-registration/testing/host-marketplace-sources.contract.ts 2
+cli/tests/contexts/host-registration/testing/host-plugin-registry.contract.ts 3
+cli/tests/contexts/host-registration/testing/plugin-server.contract.ts 2
+cli/tests/contexts/host-registration/testing/recorded-host-behavior.contract.ts 3
+cli/tests/contexts/host-registration/testing/registry-home.builder.ts 1
+cli/tests/contexts/host-registration/testing/replay-plugin-server.builder.ts 4

@@ -1,0 +1,35 @@
+# `file N`: comment lines beyond the first; `file:refs N`: comments citing an issue, a date, a path or a decision.
+# Only shrinks: node scripts/check-comments.js refuses above and below, --write lowers.
+cli/src/contexts/translate/application/sinks/disk-sink.ts 6
+cli/src/contexts/translate/application/sinks/flat-hooks-writer.ts 2
+cli/src/contexts/translate/application/sinks/flat-mcp-writer.ts 1
+cli/src/contexts/translate/application/sinks/plugin-runtime-writer.ts 2
+cli/src/contexts/translate/application/sinks/plugin-source-tree-reader.ts 1
+cli/src/contexts/translate/contract/build-targets.ts 3
+cli/src/contexts/translate/domain/additive-mcp-merge.ts 5
+cli/src/contexts/translate/domain/canon-format.ts 1
+cli/src/contexts/translate/domain/engine.ts 10
+cli/src/contexts/translate/domain/flat-layout.ts 14
+cli/src/contexts/translate/domain/layouts/build-flat-hooks.ts 1
+cli/src/contexts/translate/domain/layouts/build-flat.ts 1
+cli/src/contexts/translate/domain/layouts/build-layout.ts 4
+cli/src/contexts/translate/domain/layouts/build-shared.ts 1
+cli/src/contexts/translate/domain/layouts/install-flat.ts 1
+cli/src/contexts/translate/domain/layouts/install-layout.ts 2
+cli/src/contexts/translate/domain/layouts/install-native-hooks.ts 5
+cli/src/contexts/translate/domain/layouts/install-native.ts 7
+cli/src/contexts/translate/domain/plugin-format.ts 4
+cli/src/contexts/translate/domain/plugin-paths.ts 2
+cli/src/contexts/translate/domain/rules/agent-markdown.ts 5
+cli/src/contexts/translate/domain/rules/command-plan.ts 4
+cli/src/contexts/translate/domain/rules/component-pipeline.ts 4
+cli/src/contexts/translate/domain/rules/flat-mcp.ts 2
+cli/src/contexts/translate/domain/rules/hook-plans.ts 3
+cli/src/contexts/translate/domain/rules/hook-scripts.ts 4
+cli/src/contexts/translate/domain/rules/links.ts 6
+cli/src/contexts/translate/domain/rules/root-token.ts 1
+cli/src/contexts/translate/domain/rules/rule-scope.ts 7
+cli/src/contexts/translate/domain/translate-profile.ts 1
+cli/src/contexts/translate/infrastructure/schema-validator.ts 1
+cli/src/contexts/translate/ports/disk-sink-deps.ts 1
+cli/src/contexts/translate/ports/plugin-tree-sink.ts 1

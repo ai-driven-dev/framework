@@ -49,6 +49,18 @@ pre-commit:
         # assertion and destroys an install nothing can restore — `.git` is in no history.
         node scripts/check-tests-leave-git-alone.js -- \
           node --test 'scripts/__tests__/**/*.test.js'
+    comments:
+      # Whole tree: a baseline below the measure is refused too, so a cleanup lowers it with --write in the same commit.
+      glob:
+        - "{cli/src,cli/tests,cli/scripts,scripts,kanban/src}/**/*.{js,cjs,mjs,ts,cts,mts}"
+        - "plugins/**/{hooks,scripts}/**/*.{js,cjs,mjs,ts,cts,mts}"
+        - "scripts/comment-baseline/*"
+      run: |
+        if ! command -v node >/dev/null 2>&1; then
+          echo 'ℹ️  node not available; skipping comments'
+          exit 0
+        fi
+        node scripts/check-comments.js
     architecture-rules:
       # Router coherence for a skill with no flowchart, until no SKILL-06 no-flowchart finding is baselined.
       glob: "plugins/*/skills/*/SKILL.md"

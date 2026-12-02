@@ -1,0 +1,32 @@
+# `file N`: comment lines beyond the first; `file:refs N`: comments citing an issue, a date, a path or a decision.
+# Only shrinks: node scripts/check-comments.js refuses above and below, --write lowers.
+plugins/aidd-ui/hooks/aidd-ui.cjs 9
+plugins/aidd-ui/hooks/lib/bump.cjs 14
+plugins/aidd-ui/hooks/lib/charte-page.cjs 6
+plugins/aidd-ui/hooks/lib/charte.cjs 7
+plugins/aidd-ui/hooks/lib/code.cjs 20
+plugins/aidd-ui/hooks/lib/colour.cjs 1
+plugins/aidd-ui/hooks/lib/common-rules.cjs 13
+plugins/aidd-ui/hooks/lib/css.cjs 19
+plugins/aidd-ui/hooks/lib/drafts.cjs 2
+plugins/aidd-ui/hooks/lib/drafts.cjs:refs 1
+plugins/aidd-ui/hooks/lib/extract.cjs 24
+plugins/aidd-ui/hooks/lib/extract.cjs:refs 1
+plugins/aidd-ui/hooks/lib/graph.cjs 5
+plugins/aidd-ui/hooks/lib/history.cjs 11
+plugins/aidd-ui/hooks/lib/hook.cjs 25
+plugins/aidd-ui/hooks/lib/html.cjs 2
+plugins/aidd-ui/hooks/lib/literals.cjs 6
+plugins/aidd-ui/hooks/lib/markdown.cjs 1
+plugins/aidd-ui/hooks/lib/model.cjs 2
+plugins/aidd-ui/hooks/lib/project.cjs 3
+plugins/aidd-ui/hooks/lib/project.cjs:refs 1
+plugins/aidd-ui/hooks/lib/records.cjs 4
+plugins/aidd-ui/hooks/lib/renders.cjs 13
+plugins/aidd-ui/hooks/lib/resolver.cjs 9
+plugins/aidd-ui/hooks/lib/script.cjs 4
+plugins/aidd-ui/hooks/lib/showcase.cjs 66
+plugins/aidd-ui/hooks/lib/steps.cjs 2
+plugins/aidd-ui/hooks/lib/tokens.cjs 34
+plugins/aidd-ui/hooks/lib/values.cjs 7
+plugins/aidd-ui/hooks/lib/variants.cjs 13

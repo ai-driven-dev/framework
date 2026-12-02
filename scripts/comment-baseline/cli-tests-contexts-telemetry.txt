@@ -1,0 +1,26 @@
+# `file N`: comment lines beyond the first; `file:refs N`: comments citing an issue, a date, a path or a decision.
+# Only shrinks: node scripts/check-comments.js refuses above and below, --write lowers.
+cli/tests/contexts/telemetry/application/declaration/declare-task.use-case.unit.test.ts 1
+cli/tests/contexts/telemetry/application/forget/forget-telemetry.use-case.unit.test.ts 1
+cli/tests/contexts/telemetry/application/ingest-usage-opt-in.unit.test.ts 1
+cli/tests/contexts/telemetry/application/read-usage.use-case.unit.test.ts 1
+cli/tests/contexts/telemetry/application/report/left-out.property.integration.test.ts 8
+cli/tests/contexts/telemetry/application/report/report-figures.property.integration.test.ts 10
+cli/tests/contexts/telemetry/application/report/report-window.property.integration.test.ts 3
+cli/tests/contexts/telemetry/application/transcript-stream-ingest.property.integration.test.ts 2
+cli/tests/contexts/telemetry/domain/report/attribution-fixture.integration.test.ts 4
+cli/tests/contexts/telemetry/domain/stored-usage.unit.test.ts 1
+cli/tests/contexts/telemetry/infrastructure/sources/claude/transcript-stream.property.integration.test.ts 1
+cli/tests/contexts/telemetry/infrastructure/sources/codex/codex-journal-versions.integration.test.ts 4
+cli/tests/contexts/telemetry/telemetry-bindings-fixture.integration.test.ts 1
+cli/tests/contexts/telemetry/testing/claude-usage-transcripts.builder.ts 1
+cli/tests/contexts/telemetry/testing/clone.builder.ts 1
+cli/tests/contexts/telemetry/testing/consent-world.builder.ts 16
+cli/tests/contexts/telemetry/testing/fake-consents.fake.ts 1
+cli/tests/contexts/telemetry/testing/in-memory-left-out.fake.ts 1
+cli/tests/contexts/telemetry/testing/telemetry-report-in-process.builder.ts 1
+cli/tests/contexts/telemetry/testing/telemetry-report-sandbox.builder.ts 2
+cli/tests/contexts/telemetry/testing/telemetry-report-seed.builder.ts 4
+cli/tests/contexts/telemetry/testing/telemetry-sandbox.builder.ts 2
+cli/tests/contexts/telemetry/testing/usage-source.contract.ts 2
+cli/tests/contexts/telemetry/testing/whole-transcript-reader.fake.ts 3

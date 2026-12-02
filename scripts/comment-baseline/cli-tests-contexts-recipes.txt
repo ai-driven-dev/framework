@@ -1,0 +1,3 @@
+# `file N`: comment lines beyond the first; `file:refs N`: comments citing an issue, a date, a path or a decision.
+# Only shrinks: node scripts/check-comments.js refuses above and below, --write lowers.
+cli/tests/contexts/recipes/domain/markdown-scan.unit.test.ts 1
