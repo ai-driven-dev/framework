@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   CatalogInstallMismatchError,
-  GitCatalogUnsupportedError,
   HostBinaryMissingError,
   MarketplaceSourceConflictError,
   NativePluginCliError,
@@ -66,10 +65,6 @@ const cases: [() => Error, string][] = [
   [
     () => new HostBinaryMissingError("claude"),
     "claude: the claude CLI is not on the PATH, so an install from its catalog cannot be proven. Install claude or put it on the PATH, then run the command again.",
-  ],
-  [
-    () => new GitCatalogUnsupportedError("cursor"),
-    "cursor takes no Git catalog without a login, so an install from one cannot be proven. Choose a tool whose host does.",
   ],
   [
     () =>

@@ -19,7 +19,7 @@ const promptInput = vi.fn();
 const menuSelect = vi.fn();
 const spawn = vi.fn();
 const publishExecute = vi.fn();
-const publishMarketplaces = vi.fn(() => ({ execute: publishExecute }));
+const publishMarketplaces = { execute: publishExecute };
 
 const containerOf = vi.fn(async () => ({
   marketplace: {

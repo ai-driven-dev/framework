@@ -3,10 +3,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { wireDistribution } from "../../src/composition/contexts/distribution.js";
-import { GitCatalogRemoteAdapter } from "../../src/contexts/distribution/infrastructure/publish/git-catalog-remote-adapter.js";
 import type { PushMode } from "../../src/contexts/distribution/ports/publish/catalog-session.js";
 import { FileAdapter } from "../../src/shared/infrastructure/file-adapter.js";
+import { GitAdapter } from "../../src/shared/infrastructure/git-adapter.js";
 import { HttpClient } from "../../src/shared/infrastructure/http-client.js";
+import { aGitCatalogRemote } from "../contexts/distribution/testing/git-catalog-remote.builder.js";
 import {
   aBareRemote,
   type GitRemote,
@@ -44,6 +45,7 @@ describe("the publication a run of the release is wired with", () => {
       fs: new FileAdapter(),
       http: new HttpClient(),
       tokenProvider: { resolve: async () => null },
+      git: new GitAdapter(process.env),
       logger: new CapturingLogger(),
       projectRoot: "/unused",
       manifestProbes: [],
@@ -54,13 +56,10 @@ describe("the publication a run of the release is wired with", () => {
   async function remoteHolding(ref: string, mode: PushMode): Promise<GitRemote> {
     const bare = await aBareRemote();
     cleanups.push(bare.dispose);
-    await new GitCatalogRemoteAdapter(sandboxGitRunner(bare.env)).session(
-      bare.path,
-      async (session) => {
-        const staged = await session.stageTree({ dir: bare.path, message: "seed" });
-        await session.pushRef({ commit: staged.commit, ref, mode });
-      }
-    );
+    await aGitCatalogRemote(sandboxGitRunner(bare.env)).session(bare.path, async (session) => {
+      const staged = await session.stageTree({ dir: bare.path, message: "seed" });
+      await session.pushRef({ commit: staged.commit, ref, mode });
+    });
     return bare;
   }
 
@@ -68,12 +67,13 @@ describe("the publication a run of the release is wired with", () => {
     const bare = await remoteHolding("refs/tags/claude-v1.0.0", "create");
     const named = join(bare.path, "..", "never-created.git");
 
-    const { advanceStableCatalog } = distribution().publication({
-      redirect: { from: named, to: bare.path },
-    });
-
     await expect(
-      advanceStableCatalog.execute({ remote: named, tool: "claude", version: "v1.0.0" })
+      distribution().advanceStableCatalog.execute({
+        remote: named,
+        redirect: { from: named, to: bare.path },
+        tool: "claude",
+        version: "v1.0.0",
+      })
     ).resolves.toEqual({ outcome: "advanced" });
     expect(bare.refNames()).toContain("refs/heads/claude");
   });
@@ -87,7 +87,6 @@ describe("the publication a run of the release is wired with", () => {
     vi.stubEnv("GIT_DIR", join(other, ".git"));
 
     await distribution()
-      .publication({})
       .advanceStableCatalog.execute({ remote: bare.path, tool: "claude", version: "v1.0.0" })
       .catch(() => undefined);
 

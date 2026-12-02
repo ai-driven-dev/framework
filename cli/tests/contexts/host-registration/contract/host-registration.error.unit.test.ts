@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   CatalogInstallMismatchError,
-  GitCatalogUnsupportedError,
   HostBinaryMissingError,
   MarketplaceSourceConflictError,
   NativePluginCliError,
@@ -80,18 +79,12 @@ describe("when a catalog install cannot be proven", () => {
 
     expect([
       shown(new HostBinaryMissingError("claude")),
-      shown(new GitCatalogUnsupportedError("cursor")),
       shown(new CatalogInstallMismatchError(["q@m"], mismatched)),
     ]).toStrictEqual([
       {
         name: "HostBinaryMissingError",
         message: "",
         data: { tool: "claude", code: expect.any(String) },
-      },
-      {
-        name: "GitCatalogUnsupportedError",
-        message: "",
-        data: { tool: "cursor", code: expect.any(String) },
       },
       {
         name: "CatalogInstallMismatchError",
@@ -104,12 +97,7 @@ describe("when a catalog install cannot be proven", () => {
   it("carries a stable code for each failure", () => {
     expect([
       new HostBinaryMissingError("claude").code,
-      new GitCatalogUnsupportedError("cursor").code,
       new CatalogInstallMismatchError([], []).code,
-    ]).toStrictEqual([
-      "host-binary-missing",
-      "git-catalog-unsupported",
-      "catalog-install-mismatch",
-    ]);
+    ]).toStrictEqual(["host-binary-missing", "catalog-install-mismatch"]);
   });
 });

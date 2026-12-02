@@ -6,6 +6,7 @@ import type {
   MarketplaceRegistryLayout,
   PluginRegistryLayout,
 } from "../../contexts/host-registration/contract/native-registration-spec.js";
+import { gitCatalogShapeOf } from "../../contexts/host-registration/contract/verify/git-catalog-shape.js";
 import type { NativeActivation } from "../../contexts/host-registration/domain/native-registration/native-activation.js";
 import {
   declaredSettingsRefs,
@@ -45,6 +46,7 @@ import type { SettingsDeclarationRules } from "../../orchestration/sync/settings
 import { asPlainObject } from "../../shared/domain/reading/plain-object.js";
 import { UnregisteredToolError } from "../../shared/domain/shared.error.js";
 import type { AiToolId, ToolId } from "../../shared/domain/tool.js";
+import { makeTemporaryDirectory } from "../../shared/infrastructure/file-adapter.js";
 import {
   ToolKeyedJsonFile,
   type ToolKeyedJsonFileDeps,
@@ -145,7 +147,8 @@ export function wireHostRegistration(
   const { isolatedHosts, ...wired } = wiring;
   const profiles = new IsolatedHostProfileAdapter(
     isolatedHosts,
-    (spec, context) => new HostCliAdapter(spec.binary, spec.shape, context)
+    (spec, env) => new HostCliAdapter(spec.binary, spec.shape, env),
+    makeTemporaryDirectory
   );
   return { ...wired, verifyCatalogInstall: new VerifyCatalogInstall(profiles) };
 }
@@ -153,10 +156,8 @@ export function wireHostRegistration(
 /** The host a tool's activation drives when it adds a Git catalog with no login, none for a
  * tool that does not. */
 function isolatedHostOf(activation: NativeActivation): IsolatedHostSpec | undefined {
-  const shape = activation.cliShape();
-  const { unattendedGitCatalog } = shape;
-  if (unattendedGitCatalog === undefined) return undefined;
-  return { binary: activation.hostBinary(), shape: { ...shape, unattendedGitCatalog } };
+  const shape = gitCatalogShapeOf(activation.cliShape());
+  return shape === undefined ? undefined : { binary: activation.hostBinary(), shape };
 }
 
 interface HostToWire {

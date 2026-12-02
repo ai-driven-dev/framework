@@ -1,22 +1,21 @@
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { mkdir } from "node:fs/promises";
+import { UnregisteredToolError } from "../../../shared/domain/shared.error.js";
 import type { AiToolId } from "../../../shared/domain/tool.js";
-import { GitCatalogUnsupportedError } from "../contract/host-registration.error.js";
+import type { MakeTemporaryDirectory } from "../../../shared/ports/file-writer.js";
 import { isolatedEnvironment } from "../domain/verify/isolated-environment.js";
-import type { HostCliShape } from "../ports/host-cli-shape.js";
+import type { GitCatalogShape } from "../ports/host-cli-shape.js";
 import type { CatalogInstallHost } from "../ports/verify/catalog-install-host.js";
 import type {
   IsolatedHostProfile,
   IsolatedHostProfiles,
 } from "../ports/verify/isolated-host-profiles.js";
-import type { HostRunContext } from "./host-process.js";
+import type { HostProcess } from "./host-process.js";
 
 /** What it takes to run a tool's host: its binary, and how it is driven, which includes how it
  * takes a Git catalog. */
 export interface IsolatedHostSpec {
   readonly binary: string;
-  readonly shape: HostCliShape & Required<Pick<HostCliShape, "unattendedGitCatalog">>;
+  readonly shape: GitCatalogShape;
 }
 
 /** Runs a tool's host in a directory of its own, so nothing it reads or writes is the machine's. */
@@ -25,8 +24,9 @@ export class IsolatedHostProfileAdapter implements IsolatedHostProfiles {
     private readonly hosts: ReadonlyMap<AiToolId, IsolatedHostSpec>,
     private readonly hostOver: (
       spec: IsolatedHostSpec,
-      context: HostRunContext
-    ) => CatalogInstallHost
+      env: NonNullable<HostProcess["env"]>
+    ) => CatalogInstallHost,
+    private readonly makeTemporaryDirectory: MakeTemporaryDirectory
   ) {}
 
   async open(
@@ -34,9 +34,8 @@ export class IsolatedHostProfileAdapter implements IsolatedHostProfiles {
     options: Parameters<IsolatedHostProfiles["open"]>[1]
   ): Promise<IsolatedHostProfile> {
     const spec = this.hosts.get(tool);
-    if (spec === undefined) throw new GitCatalogUnsupportedError(tool);
-    const profile = await mkdtemp(join(tmpdir(), "aidd-host-profile-"));
-    const dispose = () => rm(profile, { recursive: true });
+    if (spec === undefined) throw new UnregisteredToolError(tool);
+    const { path: profile, dispose } = await this.makeTemporaryDirectory("aidd-host-profile-");
     try {
       const { variables, directories } = isolatedEnvironment({
         ambient: process.env,
@@ -46,7 +45,7 @@ export class IsolatedHostProfileAdapter implements IsolatedHostProfiles {
         redirect: options.redirect,
       });
       await Promise.all(directories.map((directory) => mkdir(directory, { recursive: true })));
-      return { host: this.hostOver(spec, { env: variables }), dispose };
+      return { host: this.hostOver(spec, variables), dispose };
     } catch (error) {
       await dispose();
       throw error;

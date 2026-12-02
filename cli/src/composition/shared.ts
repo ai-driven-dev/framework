@@ -19,6 +19,7 @@ import { AIDD_DIR } from "../shared/domain/layout/aidd-layout.js";
 import { atomicWriteFile } from "../shared/infrastructure/atomic-write.js";
 import { EnvironmentAdapter } from "../shared/infrastructure/environment-adapter.js";
 import { FileAdapter } from "../shared/infrastructure/file-adapter.js";
+import { GitAdapter } from "../shared/infrastructure/git-adapter.js";
 import { HttpClient } from "../shared/infrastructure/http-client.js";
 import { wireAuth } from "./contexts/auth.js";
 import { wireDistribution } from "./contexts/distribution.js";
@@ -34,6 +35,9 @@ import {
 } from "./contexts/machine-claims.js";
 import type { RegisteredCatalog } from "./contexts/tools.js";
 import { homeDirResolver, userConfigDir } from "./user-config-dir.js";
+
+/** The one runner of every git call of the CLI, under the environment of the process. */
+export const gitRunner = new GitAdapter(process.env);
 
 const plainText = (message: string | HintedMessage): string =>
   typeof message === "string" ? message : message.text;
@@ -137,6 +141,7 @@ function wireRemote(
     fs,
     http,
     tokenProvider: auth.tokenProvider,
+    git: gitRunner,
     logger,
     projectRoot,
     manifestProbes: pluginManifestProbes(tools),

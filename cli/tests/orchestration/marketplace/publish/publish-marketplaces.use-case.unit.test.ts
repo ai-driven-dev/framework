@@ -3,10 +3,8 @@ import { InvalidReleaseVersionError } from "../../../../src/contexts/distributio
 import type { UnattendedGitCatalog } from "../../../../src/contexts/host-registration/contract/native-registration-spec.js";
 import { PublishMarketplaces } from "../../../../src/orchestration/marketplace/publish/publish-marketplaces.use-case.js";
 import type { PublishToolCatalogRequest } from "../../../../src/orchestration/marketplace/publish/publish-tool-catalog.use-case.js";
-import {
-  NoHostedCatalogToolError,
-  ToolPublicationError,
-} from "../../../../src/orchestration/orchestration.error.js";
+import { ToolPublicationFailure } from "../../../../src/orchestration/marketplace/publish/tool-publication.error.js";
+import { NoHostedCatalogToolError } from "../../../../src/orchestration/orchestration.error.js";
 import { catalogOf } from "../../../shared/testing/catalog-of.builder.js";
 import { syntheticNativeTool } from "../../../shared/testing/synthetic-tool-id.builder.js";
 
@@ -78,7 +76,7 @@ describe("publishing the marketplace of every hosted tool", () => {
   it("leaves the others published when one tool fails, and says how far it got", async () => {
     const cause = new Error("verify failed");
     const { useCase } = publishing({
-      [HOSTED_A.toolId]: new ToolPublicationError("tagged", cause),
+      [HOSTED_A.toolId]: new ToolPublicationFailure("tagged", cause),
     });
 
     const result = await useCase.execute(REQUEST);

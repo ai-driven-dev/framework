@@ -71,9 +71,9 @@ import type { UsageSource } from "../../contexts/telemetry/ports/usage-source.js
 import type { Prompter } from "../../orchestration/ports/prompter.js";
 import { ChooseIdentity } from "../../orchestration/telemetry/choose-identity.use-case.js";
 import { EnvironmentAdapter } from "../../shared/infrastructure/environment-adapter.js";
-import { GitAdapter } from "../../shared/infrastructure/git-adapter.js";
 import { PrivateStorageAdapter } from "../../shared/infrastructure/private-storage-adapter.js";
 import type { PrivateStorage } from "../../shared/ports/private-storage.js";
+import { gitRunner } from "../shared.js";
 import { MACHINE_PRIVATE_STORAGE_HOST, userConfigDirOf } from "../user-config-dir.js";
 
 /** The requests a command checks before anything is wired: no file, no process, only the clock. */
@@ -147,7 +147,6 @@ function wireStores(root: string) {
 type Stores = ReturnType<typeof wireStores>;
 
 const processEnvironment = new EnvironmentAdapter(process.env);
-const gitRunner = new GitAdapter(process.env);
 
 /** What git answers: the repositories, their consents and the branch a task is declared on. */
 function wireGit(stores: Stores) {

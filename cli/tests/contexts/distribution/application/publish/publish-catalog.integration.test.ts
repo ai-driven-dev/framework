@@ -49,10 +49,10 @@ describe("when a catalog is published to a real git remote", () => {
     await advance("v1.0.0");
     const before = refs();
 
-    const replay = await tag("v1.0.0");
+    await tag("v1.0.0");
     const again = await advance("v1.0.0");
 
-    expect([replay.outcome, again.outcome, refs()]).toEqual(["already-tagged", "current", before]);
+    expect([again.outcome, refs()]).toEqual(["current", before]);
   });
 
   it("refuses a release replayed with another tree, and pushes nothing", async () => {

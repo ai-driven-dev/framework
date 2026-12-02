@@ -1,14 +1,29 @@
 import { join } from "node:path";
-import type { GitRunner } from "../../../../shared/ports/git-runner.js";
+import { errorMessage } from "../../../../shared/domain/describe-error.js";
+import {
+  type GitRedirect,
+  gitRedirectEnvironment,
+} from "../../../../shared/domain/git/git-redirect.js";
+import type { GitOptions, GitRunner } from "../../../../shared/ports/git-runner.js";
 import { CatalogRefRaceError, CatalogRemoteError } from "../../contract/distribution.error.js";
+import { withoutCredentials } from "../../domain/inject-token.model.js";
 import type { CatalogRefs, ReleaseTagState } from "../../domain/publish/catalog-refs.js";
 import type { CatalogSession, PushMode, StagedTree } from "../../ports/publish/catalog-session.js";
-import { type GitCall, runCatalogGit } from "./catalog-git.js";
 
-/** What every git call of a session runs with: the runner and the `-c` of a redirect. */
-export interface GitInvocation {
-  readonly git: GitRunner;
-  readonly redirect: readonly string[];
+/** One git call: where, with what, and under which options. */
+interface GitCall extends GitOptions {
+  readonly cwd: string;
+  readonly args: readonly string[];
+}
+
+/** Runs `git`, and says a failure as a `CatalogRemoteError` without the credential it ran with. */
+export async function runCatalogGit(git: GitRunner, call: GitCall): Promise<string> {
+  const { cwd, args, ...options } = call;
+  try {
+    return await git.run(cwd, args, options);
+  } catch (error) {
+    throw new CatalogRemoteError(withoutCredentials(errorMessage(error)));
+  }
 }
 
 /** The identity a release commit carries, set here so no machine configuration is needed. */
@@ -23,12 +38,13 @@ class GitCatalogSession implements CatalogSession {
   constructor(
     private readonly remote: string,
     private readonly scratch: string,
-    private readonly invocation: GitInvocation
+    private readonly git: GitRunner,
+    private readonly redirect: NodeJS.ProcessEnv
   ) {}
 
   async readRefs(request: { branch: string; tag: string }): Promise<CatalogRefs> {
     const family = `refs/tags/${request.branch}-v*`;
-    await this.git({ cwd: this.scratch, userConfig: true }, [
+    await this.run({ cwd: this.scratch, userConfig: true }, [
       "fetch",
       "--quiet",
       "--no-tags",
@@ -46,17 +62,17 @@ class GitCatalogSession implements CatalogSession {
 
   async stageTree(request: { dir: string; parent?: string; message: string }): Promise<StagedTree> {
     const index = join(this.scratch, "stage-index");
-    await this.git({ cwd: request.dir, env: { GIT_INDEX_FILE: index } }, [
+    await this.run({ cwd: request.dir, env: { GIT_INDEX_FILE: index } }, [
       `--git-dir=${join(this.scratch, ".git")}`,
       `--work-tree=${request.dir}`,
       "add",
       "--all",
       "--force",
     ]);
-    const tree = await this.git({ cwd: this.scratch, env: { GIT_INDEX_FILE: index } }, [
+    const tree = await this.run({ cwd: this.scratch, env: { GIT_INDEX_FILE: index } }, [
       "write-tree",
     ]);
-    const commit = await this.git({ cwd: this.scratch }, [
+    const commit = await this.run({ cwd: this.scratch }, [
       ...IDENTITY,
       "commit-tree",
       tree,
@@ -72,7 +88,7 @@ class GitCatalogSession implements CatalogSession {
     // branch that exists and builds on its own tip for a fast-forward.
     const lease = request.mode === "create" ? [`--force-with-lease=${request.ref}:`] : [];
     try {
-      await this.git({ cwd: this.scratch, userConfig: true }, [
+      await this.run({ cwd: this.scratch, userConfig: true }, [
         "push",
         "--quiet",
         ...lease,
@@ -88,7 +104,7 @@ class GitCatalogSession implements CatalogSession {
   }
 
   private async commitOf(ref: string): Promise<string | undefined> {
-    const found = await this.git({ cwd: this.scratch }, [
+    const found = await this.run({ cwd: this.scratch }, [
       "for-each-ref",
       "--format=%(objectname)",
       ref,
@@ -97,30 +113,31 @@ class GitCatalogSession implements CatalogSession {
   }
 
   private async releaseOf(commit: string): Promise<ReleaseTagState> {
-    const tree = await this.git({ cwd: this.scratch }, ["rev-parse", `${commit}^{tree}`]);
+    const tree = await this.run({ cwd: this.scratch }, ["rev-parse", `${commit}^{tree}`]);
     // A release commit has one parent or none: this flow makes no merge.
-    const parent = await this.git({ cwd: this.scratch }, ["log", "-1", "--format=%P", commit]);
+    const parent = await this.run({ cwd: this.scratch }, ["log", "-1", "--format=%P", commit]);
     return { commit, tree, ...(parent !== "" && { parent }) };
   }
 
   private async tagsOn(tip: string): Promise<string[]> {
-    const listed = await this.git({ cwd: this.scratch }, ["tag", "--points-at", tip]);
+    const listed = await this.run({ cwd: this.scratch }, ["tag", "--points-at", tip]);
     return listed.split("\n").filter(Boolean);
   }
 
-  private git(run: Omit<GitCall, "args">, args: readonly string[]): Promise<string> {
-    return runCatalogGit(this.invocation.git, {
-      ...run,
-      args: [...this.invocation.redirect, ...args],
-    });
+  private run(call: Omit<GitCall, "args">, args: readonly string[]): Promise<string> {
+    return runCatalogGit(this.git, { ...call, env: { ...this.redirect, ...call.env }, args });
   }
 }
 
-/** The session of one run over `remote`, staging in `scratch`. */
-export function catalogSessionOver(
-  remote: string,
-  scratch: string,
-  invocation: GitInvocation
-): CatalogSession {
-  return new GitCatalogSession(remote, scratch, invocation);
+/** The session of one run over `remote`, staging in `scratch`, and reading `redirect.from` as
+ * `redirect.to` when given. */
+export function catalogSessionOver(over: {
+  readonly remote: string;
+  readonly scratch: string;
+  readonly git: GitRunner;
+  readonly redirect?: GitRedirect;
+}): CatalogSession {
+  const { remote, scratch, git, redirect } = over;
+  const environment = redirect === undefined ? {} : gitRedirectEnvironment(redirect);
+  return new GitCatalogSession(remote, scratch, git, environment);
 }

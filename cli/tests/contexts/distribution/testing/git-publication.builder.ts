@@ -1,11 +1,11 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { GitCatalogRemoteAdapter } from "../../../../src/contexts/distribution/infrastructure/publish/git-catalog-remote-adapter.js";
 import type { CatalogRemote } from "../../../../src/contexts/distribution/ports/publish/catalog-remote.js";
 import { FileAdapter } from "../../../../src/shared/infrastructure/file-adapter.js";
 import { sandboxGitRunner } from "../../../shared/testing/git-sandbox.builder.js";
 import { aBuiltCatalog, type BuiltCatalogOptions } from "./built-catalog.builder.js";
+import { aGitCatalogRemote } from "./git-catalog-remote.builder.js";
 import { aBareRemote } from "./git-remote.builder.js";
 import { aPublicationRun } from "./publication-run.builder.js";
 
@@ -33,7 +33,7 @@ export async function aGitPublication(catalog: BuiltCatalogOptions = {}) {
   const root = await mkdtemp(join(tmpdir(), "aidd-publish-tree-"));
   const dir = join(root, "claude");
   await aBuiltCatalog(fs, dir, catalog);
-  const git = () => new GitCatalogRemoteAdapter(sandboxGitRunner(bare.env));
+  const git = () => aGitCatalogRemote(sandboxGitRunner(bare.env));
   const run = aPublicationRun(fs, git(), bare.path, dir);
   return {
     bare,

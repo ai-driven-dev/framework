@@ -1,14 +1,9 @@
+import type { GitRedirect } from "../../../../shared/domain/git/git-redirect.js";
 import type { AiToolId } from "../../../../shared/domain/tool.js";
 
 /** A plugin a catalog declares, and the version a host must list once it installed it. */
 export interface ExpectedPlugin {
   readonly name: string;
-  readonly version: string;
-}
-
-/** A ref the host lists, at the version it holds. */
-export interface InstalledPlugin {
-  readonly ref: string;
   readonly version: string;
 }
 
@@ -22,10 +17,5 @@ export interface VerifyCatalogInstallRequest {
   readonly marketplace: string;
   readonly plugins: readonly ExpectedPlugin[];
   /** A remote the host reads as another one, so a rehearsal never reaches the real one. */
-  readonly redirect?: { readonly from: string; readonly to: string };
-}
-
-/** The refs the host listed at the version the catalog declares. */
-export interface CatalogInstallProof {
-  readonly installed: readonly InstalledPlugin[];
+  readonly redirect?: GitRedirect;
 }

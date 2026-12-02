@@ -12,7 +12,7 @@ function aProgram() {
     tools: [{ tool: SYNTHETIC_TOOL, status: "advanced" as const }],
     failedCount: 0,
   }));
-  const publishMarketplaces = vi.fn(() => ({ execute }));
+  const publishMarketplaces = { execute };
   const program = new Command();
   program.option("--verbose").exitOverride();
   bindOutput(program, () => output);
@@ -21,16 +21,15 @@ function aProgram() {
   }));
   const run = (...args: string[]) =>
     parseToExit(program, ["node", "aidd", "marketplace", "publish", ...args]);
-  return { run, execute, publishMarketplaces, output };
+  return { run, execute, output };
 }
 
 describe("aidd marketplace publish", () => {
   it("publishes the release of the project's sources to the remote it is given", async () => {
-    const { run, execute, publishMarketplaces, output } = aProgram();
+    const { run, execute, output } = aProgram();
 
     await run("--release", "v1.0.0", "--remote", "https://example.test/c.git");
 
-    expect(publishMarketplaces).toHaveBeenCalledWith({ redirect: undefined });
     expect(execute).toHaveBeenCalledWith({
       release: "v1.0.0",
       remote: "https://example.test/c.git",
@@ -40,8 +39,8 @@ describe("aidd marketplace publish", () => {
     expect(output.at("success")).toEqual(["Release v1.0.0: 1 published."]);
   });
 
-  it("reads the redirect as the path the remote is reached at, for the run and for the request", async () => {
-    const { run, execute, publishMarketplaces } = aProgram();
+  it("reads the redirect as the path the remote is reached at", async () => {
+    const { run, execute } = aProgram();
     const redirect = { from: "https://example.test/c.git", to: "/tmp/bare.git" };
 
     await run(
@@ -55,7 +54,6 @@ describe("aidd marketplace publish", () => {
       "/src"
     );
 
-    expect(publishMarketplaces).toHaveBeenCalledWith({ redirect });
     expect(execute).toHaveBeenCalledWith(expect.objectContaining({ redirect, sourceDir: "/src" }));
   });
 

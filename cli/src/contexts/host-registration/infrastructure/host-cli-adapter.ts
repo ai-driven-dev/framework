@@ -5,10 +5,9 @@ import {
   gitCatalogAddArguments,
 } from "../domain/verify/git-catalog-source.js";
 import type { HostActions } from "../ports/host-actions.js";
-import type { HostCliShape } from "../ports/host-cli-shape.js";
+import type { GitCatalogShape, HostCliShape } from "../ports/host-cli-shape.js";
 import {
   type HostProcess,
-  type HostRunContext,
   hostHome,
   hostSucceeds,
   isHostAvailable,
@@ -30,15 +29,15 @@ import {
  * name is written here. A host that enables plugins through a file this CLI writes declares no
  * verbs; it still registers its marketplaces here, because that it does better.
  */
-export class HostCliAdapter implements HostActions {
+export class HostCliAdapter<Shape extends HostCliShape = HostCliShape> implements HostActions {
   private readonly host: HostProcess;
 
   constructor(
     private readonly binary: string,
-    private readonly shape: HostCliShape,
-    context?: HostRunContext
+    private readonly shape: Shape,
+    env?: HostProcess["env"]
   ) {
-    this.host = { binary, context };
+    this.host = { binary, env };
   }
 
   isAvailable(): boolean {
@@ -57,10 +56,12 @@ export class HostCliAdapter implements HostActions {
   }
 
   /** Adds a Git catalog pinned at its ref, the way the tool declares it reads one. */
-  addGitMarketplace(source: GitCatalogSource, scope: Scope): HostRefusal {
+  addGitMarketplace(
+    this: HostCliAdapter<GitCatalogShape>,
+    source: GitCatalogSource,
+    scope: Scope
+  ): HostRefusal {
     const git = this.shape.unattendedGitCatalog;
-    if (git === undefined)
-      throw new Error(`${this.binary} does not declare an unattended Git catalog.`);
     return this.run(
       [
         "plugin",

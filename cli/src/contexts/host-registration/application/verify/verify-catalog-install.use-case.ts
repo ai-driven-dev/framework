@@ -3,10 +3,7 @@ import {
   HostBinaryMissingError,
   NativePluginCliError,
 } from "../../contract/host-registration.error.js";
-import type {
-  CatalogInstallProof,
-  VerifyCatalogInstallRequest,
-} from "../../contract/verify/catalog-install.js";
+import type { VerifyCatalogInstallRequest } from "../../contract/verify/catalog-install.js";
 import { refOnHostName } from "../../domain/record/host-ref.js";
 import { proveInstall } from "../../domain/verify/install-proof.js";
 import type { IsolatedHostProfiles } from "../../ports/verify/isolated-host-profiles.js";
@@ -18,7 +15,7 @@ import { throwRefusal } from "../throw-refusal.js";
 export class VerifyCatalogInstall {
   constructor(private readonly profiles: IsolatedHostProfiles) {}
 
-  async execute(request: VerifyCatalogInstallRequest): Promise<CatalogInstallProof> {
+  async execute(request: VerifyCatalogInstallRequest): Promise<void> {
     const profile = await this.profiles.open(request.tool, { redirect: request.redirect });
     try {
       const { host } = profile;
@@ -32,7 +29,6 @@ export class VerifyCatalogInstall {
       const proof = proveInstall(request.marketplace, request.plugins, listed);
       if (proof.kind === "unproven")
         throw new CatalogInstallMismatchError(proof.missing, proof.mismatched);
-      return { installed: proof.installed };
     } finally {
       await profile.dispose();
     }

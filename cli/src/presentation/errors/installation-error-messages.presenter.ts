@@ -71,8 +71,6 @@ export const INSTALLATION: MessagesOf<InstallationOwners> = {
   "host-binary-missing": (error) =>
     `${error.tool}: ${binaryAbsentReason(error.tool)}, so an install from its catalog cannot be proven. ` +
     `Install ${error.tool} or put it on the PATH, then run the command again.`,
-  "git-catalog-unsupported": (error) =>
-    `${error.tool} takes no Git catalog without a login, so an install from one cannot be proven. Choose a tool whose host does.`,
   "catalog-install-mismatch": (error) =>
     [
       "The host did not install what the catalog declares.",
@@ -99,7 +97,6 @@ export const INSTALLATION: MessagesOf<InstallationOwners> = {
     `Invalid tool ID: "${error.id}". Valid IDs: ${error.validIds.join(", ")}`,
   "no-hosted-catalog-tool": () =>
     "No tool adds a Git catalog without a login, so there is nothing to publish. Declare it in a tool profile first.",
-  "tool-publication": (error, words) => words(error.cause),
   "no-marketplaces-registered": () =>
     "No marketplaces registered. Use `aidd marketplace add <name> <source>` first.",
   "agent-plugin-activation": (error, words) =>

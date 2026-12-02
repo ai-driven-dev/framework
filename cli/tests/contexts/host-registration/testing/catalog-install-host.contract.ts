@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { InstalledPlugin } from "../../../../src/contexts/host-registration/contract/verify/catalog-install.js";
 import type { CatalogInstallHost } from "../../../../src/contexts/host-registration/ports/verify/catalog-install-host.js";
 
 /** How the host's CLI behaves: not installed, installed and accepting, installed and refusing. */
@@ -9,7 +8,7 @@ export interface CatalogInstallSubject {
   readonly host: CatalogInstallHost;
   readonly marketplace: string;
   /** The one plugin an accepting host installs from its catalog, and the version it lists for it. */
-  readonly installed: InstalledPlugin;
+  readonly installed: { readonly ref: string; readonly version: string };
   dispose(): Promise<void>;
 }
 

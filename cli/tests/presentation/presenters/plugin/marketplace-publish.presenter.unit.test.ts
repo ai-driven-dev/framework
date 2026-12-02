@@ -46,7 +46,6 @@ describe("printing what a release published", () => {
 
   it.each([
     ["started", "failed"],
-    ["built", "failed"],
     ["tagged", "tagged, not verified"],
     ["verified", "verified, not served"],
   ] as const)(

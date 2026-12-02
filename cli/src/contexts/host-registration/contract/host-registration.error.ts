@@ -57,14 +57,6 @@ export class HostBinaryMissingError extends AiddError {
   }
 }
 
-/** The tool's host takes no Git catalog without a login, so no install from one can be proven. */
-export class GitCatalogUnsupportedError extends AiddError {
-  readonly code = "git-catalog-unsupported";
-  constructor(readonly tool: string) {
-    super();
-  }
-}
-
 /** A plugin the host lists at another version than the catalog declares. */
 export interface InstalledVersionMismatch {
   readonly ref: string;

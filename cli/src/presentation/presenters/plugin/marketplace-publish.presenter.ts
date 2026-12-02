@@ -4,7 +4,6 @@ import type { Output } from "../../terminal/output.model.js";
 
 const FAILED_AT = {
   started: "failed",
-  built: "failed",
   tagged: "tagged, not verified",
   verified: "verified, not served",
 } as const;

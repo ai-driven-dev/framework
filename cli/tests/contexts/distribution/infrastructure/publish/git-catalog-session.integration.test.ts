@@ -1,8 +1,8 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { GitCatalogRemoteAdapter } from "../../../../../src/contexts/distribution/infrastructure/publish/git-catalog-remote-adapter.js";
 import { sandboxGitRunner } from "../../../../shared/testing/git-sandbox.builder.js";
+import { aGitCatalogRemote } from "../../testing/git-catalog-remote.builder.js";
 import { aPublishSandbox, inGitConfig } from "../../testing/publish-sandbox.builder.js";
 
 const TAG_REF = "refs/tags/claude-v1.0.0";
@@ -16,7 +16,7 @@ describe("when a git session works on a bare repository", () => {
 
   it("leaves the refs of the remote as they were when a push is refused", async () => {
     const bare = await remote();
-    const adapter = new GitCatalogRemoteAdapter(sandboxGitRunner(bare.env));
+    const adapter = aGitCatalogRemote(sandboxGitRunner(bare.env));
     const dir = await catalogDir();
 
     const first = await adapter.session(bare.path, async (session) => {
@@ -34,7 +34,7 @@ describe("when a git session works on a bare repository", () => {
 
   it("names a remote it cannot reach by its code", async () => {
     const bare = await remote();
-    const adapter = new GitCatalogRemoteAdapter(sandboxGitRunner(bare.env));
+    const adapter = aGitCatalogRemote(sandboxGitRunner(bare.env));
 
     await expect(
       adapter.session(join(bare.path, "missing.git"), (session) => session.readRefs(REQUEST))
@@ -43,7 +43,7 @@ describe("when a git session works on a bare repository", () => {
 
   it("says a push to a remote that is gone is a failure of the remote, not a lost race", async () => {
     const bare = await remote();
-    const adapter = new GitCatalogRemoteAdapter(sandboxGitRunner(bare.env));
+    const adapter = aGitCatalogRemote(sandboxGitRunner(bare.env));
     const dir = await catalogDir();
 
     await expect(
@@ -64,9 +64,7 @@ describe("when a git session works on a bare repository", () => {
     await writeFile(join(dir, "run.log"), "kept");
     await writeFile(join(dir, ".gitignore"), "ignored.txt\n");
     await writeFile(join(dir, "ignored.txt"), "kept");
-    const adapter = new GitCatalogRemoteAdapter(
-      sandboxGitRunner({ ...bare.env, GIT_CONFIG_GLOBAL: config })
-    );
+    const adapter = aGitCatalogRemote(sandboxGitRunner({ ...bare.env, GIT_CONFIG_GLOBAL: config }));
 
     const staged = await adapter.session(bare.path, async (session) => {
       const created = await session.stageTree({ dir, message: "publish" });

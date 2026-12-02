@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { PublishToolCatalogRequest } from "../../../../src/orchestration/marketplace/publish/publish-tool-catalog.use-case.js";
-import { PublishToolCatalog } from "../../../../src/orchestration/marketplace/publish/publish-tool-catalog.use-case.js";
-import { ToolPublicationError } from "../../../../src/orchestration/orchestration.error.js";
+import {
+  PublishToolCatalog,
+  type PublishToolCatalogRequest,
+} from "../../../../src/orchestration/marketplace/publish/publish-tool-catalog.use-case.js";
+import { ToolPublicationFailure } from "../../../../src/orchestration/marketplace/publish/tool-publication.error.js";
 import { SYNTHETIC_TOOL } from "../../../shared/testing/synthetic-tool-id.builder.js";
 
 const REQUEST: PublishToolCatalogRequest = {
@@ -32,18 +34,17 @@ function aRun(failing?: Step) {
     {
       execute: step("tag", {
         tag: "synthetic-v1.2.0",
-        outcome: "tagged",
         plugins: [{ plugin: "p", version: "3.0.0" }],
       }),
     },
-    { execute: step("verify", { installed: [] }) },
+    { execute: step("verify", undefined) },
     { execute: step("advance", { outcome: "advanced" as const }) }
   );
   return { useCase, journal, calls };
 }
 
 describe("publishing the release of one tool", () => {
-  it("builds, tags, verifies, then advances, and clears its staging directory", async () => {
+  it("builds, tags, verifies, then advances, and clears its scratch directory", async () => {
     const { useCase, journal } = aRun();
 
     await expect(useCase.execute(REQUEST)).resolves.toEqual({ outcome: "advanced" });
@@ -64,18 +65,21 @@ describe("publishing the release of one tool", () => {
     });
   });
 
-  it("hands the redirect to the verification, so a rehearsal never reaches the real remote", async () => {
-    const { useCase, calls } = aRun();
-    const redirect = { from: REQUEST.remote, to: "/bare.git" };
+  it.each(["tag", "verify", "advance"])(
+    "hands the redirect to the %s step, so a rehearsal never reaches the real remote",
+    async (step) => {
+      const { useCase, calls } = aRun();
+      const redirect = { from: REQUEST.remote, to: "/bare.git" };
 
-    await useCase.execute({ ...REQUEST, redirect });
+      await useCase.execute({ ...REQUEST, redirect });
 
-    expect(calls.verify).toMatchObject({ redirect });
-  });
+      expect(calls[step]).toMatchObject({ redirect });
+    }
+  );
 
   it.each([
     ["build", "started", ["build", "dispose"]],
-    ["tag", "built", ["build", "tag", "dispose"]],
+    ["tag", "started", ["build", "tag", "dispose"]],
     ["verify", "tagged", ["build", "tag", "verify", "dispose"]],
     ["advance", "verified", ["build", "tag", "verify", "advance", "dispose"]],
   ] as const)(
@@ -85,7 +89,7 @@ describe("publishing the release of one tool", () => {
 
       const error = await run.useCase.execute(REQUEST).catch((e: unknown) => e);
 
-      expect(error).toBeInstanceOf(ToolPublicationError);
+      expect(error).toBeInstanceOf(ToolPublicationFailure);
       expect(error).toMatchObject({ reached, cause: new Error(`${failing} failed`) });
       expect(run.journal).toEqual(journal);
     }

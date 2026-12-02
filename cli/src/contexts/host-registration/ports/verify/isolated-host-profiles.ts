@@ -1,3 +1,4 @@
+import type { GitRedirect } from "../../../../shared/domain/git/git-redirect.js";
 import type { AiToolId } from "../../../../shared/domain/tool.js";
 import type { CatalogInstallHost } from "./catalog-install-host.js";
 
@@ -11,8 +12,5 @@ export interface IsolatedHostProfile {
 /** Where a tool's host is run to prove an install without touching what the machine holds. */
 export interface IsolatedHostProfiles {
   /** A fresh profile; `redirect` makes the host's Git read one remote as another. */
-  open(
-    tool: AiToolId,
-    options: { readonly redirect?: { readonly from: string; readonly to: string } }
-  ): Promise<IsolatedHostProfile>;
+  open(tool: AiToolId, options: { readonly redirect?: GitRedirect }): Promise<IsolatedHostProfile>;
 }

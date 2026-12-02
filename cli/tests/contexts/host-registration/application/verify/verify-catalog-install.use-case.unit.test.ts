@@ -32,15 +32,10 @@ function given(host = new FakeCatalogInstallHost({ listed: LISTED })) {
 }
 
 describe("proving an install from a Git catalog", () => {
-  it("adds the catalog at its ref and installs each plugin at user scope, then reports what the host holds", async () => {
+  it("adds the catalog at its ref and installs each plugin at user scope, and accepts what the host holds at the declared versions", async () => {
     const { host, verify } = given();
 
-    await expect(verify.execute(REQUEST)).resolves.toStrictEqual({
-      installed: [
-        { ref: "a@cat", version: "1.0.0" },
-        { ref: "b@cat", version: "2.0.0" },
-      ],
-    });
+    await expect(verify.execute(REQUEST)).resolves.toBeUndefined();
     expect(host.added).toStrictEqual([
       { source: { url: REQUEST.url, ref: REQUEST.ref }, scope: "user" },
     ]);

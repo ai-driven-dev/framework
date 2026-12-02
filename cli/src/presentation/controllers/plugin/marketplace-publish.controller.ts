@@ -6,9 +6,7 @@ import { type ContainerFactory, parseGlobalOptions } from "../menu/global-option
 /** What this command reads of the container. */
 export interface MarketplacePublishContainer {
   publish: {
-    publishMarketplaces(options: {
-      redirect?: { from: string; to: string };
-    }): Pick<PublishMarketplaces, "execute">;
+    publishMarketplaces: Pick<PublishMarketplaces, "execute">;
   };
 }
 
@@ -36,7 +34,7 @@ export function registerPublish(
       const container = await containerOf(projectRoot, { verbose }, output);
       const redirect =
         options.redirect === undefined ? undefined : { from: options.remote, to: options.redirect };
-      const result = await container.publish.publishMarketplaces({ redirect }).execute({
+      const result = await container.publish.publishMarketplaces.execute({
         release: options.release,
         remote: options.remote,
         sourceDir: options.source ?? projectRoot,

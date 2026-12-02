@@ -15,7 +15,7 @@ vi.mock("node:child_process", () => ({
 }));
 
 const mockSpawnSync = vi.mocked(spawnSync);
-const OWN = { binary: "probe-tool", context: { env: { PATH: "/own/bin", HOME: "/own/home" } } };
+const OWN = { binary: "probe-tool", env: { PATH: "/own/bin", HOME: "/own/home" } };
 const CALL: HostCall = { args: ["plugin", "list"], stdio: ["ignore", "pipe", "pipe"] };
 
 describe("a host binary run in an environment of its own", () => {
@@ -35,7 +35,7 @@ describe("a host binary run in an environment of its own", () => {
     expect(mockSpawnSync).toHaveBeenCalledWith(
       "probe-tool",
       ["plugin", "list"],
-      expect.objectContaining({ env: OWN.context.env })
+      expect.objectContaining({ env: OWN.env })
     );
   });
 
@@ -50,7 +50,7 @@ describe("a host binary run in an environment of its own", () => {
     writeFileSync(join(dir, "probe-tool"), "#!/bin/sh\n", { mode: 0o755 });
     process.env.PATH = "/nowhere";
 
-    expect(isHostAvailable({ binary: "probe-tool", context: { env: { PATH: dir } } })).toBe(true);
+    expect(isHostAvailable({ binary: "probe-tool", env: { PATH: dir } })).toBe(true);
     expect(isHostAvailable({ binary: "probe-tool" })).toBe(false);
   });
 

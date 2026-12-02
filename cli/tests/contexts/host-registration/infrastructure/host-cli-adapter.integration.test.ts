@@ -5,7 +5,10 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { windowsCommandLine } from "../../../../src/contexts/host-registration/infrastructure/executable-on-path.js";
 import { HostCliAdapter } from "../../../../src/contexts/host-registration/infrastructure/host-cli-adapter.js";
-import type { HostCliShape } from "../../../../src/contexts/host-registration/ports/host-cli-shape.js";
+import type {
+  GitCatalogShape,
+  HostCliShape,
+} from "../../../../src/contexts/host-registration/ports/host-cli-shape.js";
 import { newestRecording } from "../testing/recorded-host.builder.js";
 
 vi.mock("node:child_process", () => ({
@@ -92,14 +95,15 @@ describe("adding a Git catalog at a ref", () => {
   it("spells the ref the way the tool declares it, then the scope", () => {
     mockSpawnSync.mockReturnValue(makeResult({}));
 
-    const pinned = adapter({
+    const shape: GitCatalogShape = {
       ...FULL_SHAPE,
       unattendedGitCatalog: {
         ref: { form: "flag", flag: "--pin" },
         catalogFormat: "local-source",
         stateVariables: [],
       },
-    });
+    };
+    const pinned = new HostCliAdapter("probe-tool", shape);
 
     expect(pinned.addGitMarketplace(SOURCE, "user")).toBeUndefined();
     expect(mockSpawnSync).toHaveBeenCalledWith(
@@ -117,24 +121,17 @@ describe("adding a Git catalog at a ref", () => {
       RUN_OPTIONS
     );
   });
-
-  it("refuses, running nothing, for a tool that declares no way to pin a ref", () => {
-    expect(() => adapter().addGitMarketplace(SOURCE, "user")).toThrow(
-      "probe-tool does not declare an unattended Git catalog."
-    );
-    expect(mockSpawnSync).not.toHaveBeenCalled();
-  });
 });
 
 describe("running in a home of its own", () => {
-  const CONTEXT = { env: { PATH: "/own/bin", HOME: "/own/home" } };
+  const ENV = { PATH: "/own/bin", HOME: "/own/home" };
 
   it("lists, and removes everywhere, from that home rather than the machine's", () => {
     mockSpawnSync.mockReturnValue(makeResult({ stdout: "[]" }));
     const shaped = new HostCliAdapter(
       "probe-tool",
       { ...FULL_SHAPE, userRemoveArgs: [], pluginListLayout: "id-scope-rows" },
-      CONTEXT
+      ENV
     );
 
     shaped.refsInstalledFrom("m");

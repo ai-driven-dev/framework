@@ -7,15 +7,13 @@ import type {
   TagCatalogReleaseRequest,
   TagCatalogReleaseResult,
 } from "../../../contexts/distribution/contract/publish/tag-catalog-release.js";
-import type {
-  CatalogInstallProof,
-  VerifyCatalogInstallRequest,
-} from "../../../contexts/host-registration/contract/verify/catalog-install.js";
+import type { VerifyCatalogInstallRequest } from "../../../contexts/host-registration/contract/verify/catalog-install.js";
+import type { GitRedirect } from "../../../shared/domain/git/git-redirect.js";
 import type { AiToolId } from "../../../shared/domain/tool.js";
-import { type PublicationProgress, ToolPublicationError } from "../../orchestration.error.js";
+import type { TemporaryDirectory } from "../../../shared/ports/file-writer.js";
 import type { MarketplaceBuild } from "../../ports/marketplace-build.js";
-import type { CreateStagingDirectory } from "../../ports/staging-directory.js";
 import type { HostedCatalog } from "./hosted-catalog.js";
+import { type PublicationProgress, ToolPublicationFailure } from "./tool-publication.error.js";
 
 export interface PublishToolCatalogRequest {
   readonly tool: AiToolId;
@@ -23,12 +21,8 @@ export interface PublishToolCatalogRequest {
   readonly sourceDir: string;
   readonly remote: string;
   /** A remote read as another one, by the hosts' git as by the CLI's. */
-  readonly redirect?: { readonly from: string; readonly to: string };
+  readonly redirect?: GitRedirect;
   readonly catalog: HostedCatalog;
-}
-
-export interface PublishToolCatalogResult {
-  readonly outcome: "advanced" | "current" | "stale";
 }
 
 /** One tool's release, in the one order that keeps the stable branch proven: build, tag, install
@@ -37,27 +31,27 @@ export interface PublishToolCatalogResult {
 export class PublishToolCatalog {
   constructor(
     private readonly build: MarketplaceBuild,
-    private readonly createStagingDirectory: CreateStagingDirectory,
+    private readonly createWorkDirectory: () => Promise<TemporaryDirectory>,
     private readonly tagRelease: {
       execute(request: TagCatalogReleaseRequest): Promise<TagCatalogReleaseResult>;
     },
     private readonly verifyInstall: {
-      execute(request: VerifyCatalogInstallRequest): Promise<CatalogInstallProof>;
+      execute(request: VerifyCatalogInstallRequest): Promise<void>;
     },
     private readonly advanceStable: {
       execute(request: AdvanceStableCatalogRequest): Promise<AdvanceStableCatalogResult>;
     }
   ) {}
 
-  async execute(request: PublishToolCatalogRequest): Promise<PublishToolCatalogResult> {
+  async execute(request: PublishToolCatalogRequest): Promise<AdvanceStableCatalogResult> {
     const progress: { reached: PublicationProgress } = { reached: "started" };
-    const staging = await this.createStagingDirectory();
+    const work = await this.createWorkDirectory();
     try {
-      return await this.publish(request, staging.path, progress);
+      return await this.publish(request, work.path, progress);
     } catch (error) {
-      throw new ToolPublicationError(progress.reached, error);
+      throw new ToolPublicationFailure(progress.reached, error);
     } finally {
-      await staging.dispose();
+      await work.dispose();
     }
   }
 
@@ -65,12 +59,12 @@ export class PublishToolCatalog {
     request: PublishToolCatalogRequest,
     catalogDir: string,
     progress: { reached: PublicationProgress }
-  ): Promise<PublishToolCatalogResult> {
+  ): Promise<AdvanceStableCatalogResult> {
     const { tool, release, remote, redirect, catalog } = request;
     await this.build.build({ tool, sourceDir: request.sourceDir, outDir: catalogDir });
-    progress.reached = "built";
     const tagged = await this.tagRelease.execute({
       remote,
+      redirect,
       tool,
       version: release,
       catalogDir,
@@ -88,6 +82,6 @@ export class PublishToolCatalog {
       redirect,
     });
     progress.reached = "verified";
-    return this.advanceStable.execute({ remote, tool, version: release });
+    return this.advanceStable.execute({ remote, redirect, tool, version: release });
   }
 }

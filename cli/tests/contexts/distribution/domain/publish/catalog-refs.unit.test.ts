@@ -2,16 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   isNewerRelease,
   releaseTagName,
-  stableBranchName,
   stableVersionOf,
 } from "../../../../../src/contexts/distribution/domain/publish/catalog-refs.js";
 
 describe("when a release is named", () => {
-  it("tags it with the tool and the version, and serves it on the tool's own branch", () => {
-    expect([releaseTagName("claude", "v1.1.0"), stableBranchName("claude")]).toEqual([
-      "claude-v1.1.0",
-      "claude",
-    ]);
+  it("tags it with the tool and the version", () => {
+    expect(releaseTagName("claude", "v1.1.0")).toBe("claude-v1.1.0");
   });
 
   it("refuses to name a tag for a version that is not a release", () => {

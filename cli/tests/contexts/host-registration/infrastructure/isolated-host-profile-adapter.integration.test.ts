@@ -2,10 +2,11 @@ import { existsSync } from "node:fs";
 import { chmod, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { GitCatalogUnsupportedError } from "../../../../src/contexts/host-registration/contract/host-registration.error.js";
 import { isolatedEnvironment } from "../../../../src/contexts/host-registration/domain/verify/isolated-environment.js";
 import { HostCliAdapter } from "../../../../src/contexts/host-registration/infrastructure/host-cli-adapter.js";
 import { IsolatedHostProfileAdapter } from "../../../../src/contexts/host-registration/infrastructure/isolated-host-profile-adapter.js";
+import { UnregisteredToolError } from "../../../../src/shared/domain/shared.error.js";
+import { makeTemporaryDirectory } from "../../../../src/shared/infrastructure/file-adapter.js";
 import { TOOL } from "../../../shared/testing/registered-tools.builder.js";
 import { STUB_HOST_BINARY } from "../testing/catalog-install-stub-host.builder.js";
 import { type ScratchDirectory, scratchDirectory } from "../testing/scratch-directory.builder.js";
@@ -69,7 +70,8 @@ describe.skipIf(process.platform === "win32")("an isolated host profile", () => 
   const profiles = () =>
     new IsolatedHostProfileAdapter(
       hostsOf(),
-      (spec, context) => new HostCliAdapter(spec.binary, spec.shape, context)
+      (spec, env) => new HostCliAdapter(spec.binary, spec.shape, env),
+      makeTemporaryDirectory
     );
 
   async function seenEnv(): Promise<Record<string, string>> {
@@ -110,10 +112,14 @@ describe.skipIf(process.platform === "win32")("an isolated host profile", () => 
 
   it("leaves no profile behind when the host cannot be set up in it", async () => {
     let home = "";
-    const failing = new IsolatedHostProfileAdapter(hostsOf(), (_spec, context) => {
-      home = context.env.HOME ?? "";
-      throw new Error("no host");
-    });
+    const failing = new IsolatedHostProfileAdapter(
+      hostsOf(),
+      (_spec, env) => {
+        home = env.HOME ?? "";
+        throw new Error("no host");
+      },
+      makeTemporaryDirectory
+    );
 
     await expect(failing.open(TOOL.claude, {})).rejects.toThrow("no host");
 
@@ -123,7 +129,7 @@ describe.skipIf(process.platform === "win32")("an isolated host profile", () => 
 
   it("opens no profile for a tool that takes no Git catalog", async () => {
     await expect(profiles().open(TOOL.cursor, {})).rejects.toStrictEqual(
-      new GitCatalogUnsupportedError(TOOL.cursor)
+      new UnregisteredToolError(TOOL.cursor)
     );
   });
 });

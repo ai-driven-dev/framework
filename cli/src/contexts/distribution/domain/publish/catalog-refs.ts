@@ -25,11 +25,6 @@ export function releaseTagName(tool: string, version: string): string {
   return `${tool}-${version}`;
 }
 
-/** The branch a tool's stable release is served on carries the tool's own name. */
-export function stableBranchName(tool: string): string {
-  return tool;
-}
-
 export function isNewerRelease(version: string, than: string): boolean {
   return compareSemver(version, than) > 0;
 }

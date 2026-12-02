@@ -18,13 +18,7 @@ describe("proving what a host installed from a catalog", () => {
           ["extra@cat", "9.9.9"],
         ])
       )
-    ).toStrictEqual({
-      kind: "verified",
-      installed: [
-        { ref: "a@cat", version: "1.0.0" },
-        { ref: "b@cat", version: "2.0.0" },
-      ],
-    });
+    ).toStrictEqual({ kind: "verified" });
   });
 
   it("names a plugin listed at another version, with both versions", () => {

@@ -1,11 +1,8 @@
 import { assertReleaseVersion } from "../../../contexts/distribution/contract/publish/release-version.js";
 import type { CatalogAnswering } from "../../../contexts/tools/contract/tool-catalog.js";
+import type { GitRedirect } from "../../../shared/domain/git/git-redirect.js";
 import type { AiToolId } from "../../../shared/domain/tool.js";
-import {
-  NoHostedCatalogToolError,
-  type PublicationProgress,
-  ToolPublicationError,
-} from "../../orchestration.error.js";
+import { NoHostedCatalogToolError } from "../../orchestration.error.js";
 import {
   type HostedCatalog,
   type HostedCatalogProfile,
@@ -15,6 +12,7 @@ import type {
   PublishToolCatalog,
   PublishToolCatalogRequest,
 } from "./publish-tool-catalog.use-case.js";
+import { type PublicationProgress, ToolPublicationFailure } from "./tool-publication.error.js";
 
 /** The tools, each answering which catalog its host adds from Git. */
 type HostedCatalogTools = CatalogAnswering<HostedCatalogProfile>;
@@ -23,7 +21,7 @@ export interface PublishMarketplacesRequest {
   readonly release: string;
   readonly sourceDir: string;
   readonly remote: string;
-  readonly redirect?: PublishToolCatalogRequest["redirect"];
+  readonly redirect?: GitRedirect;
 }
 
 export type ToolPublication =
@@ -73,8 +71,8 @@ export class PublishMarketplaces {
       const { outcome } = await this.publishTool.execute(request);
       return { tool: request.tool, status: outcome };
     } catch (error) {
-      const reached = error instanceof ToolPublicationError ? error.reached : "started";
-      const cause = error instanceof ToolPublicationError ? error.cause : error;
+      const reached = error instanceof ToolPublicationFailure ? error.reached : "started";
+      const cause = error instanceof ToolPublicationFailure ? error.cause : error;
       return { tool: request.tool, status: "failed", reached, error: cause };
     }
   }

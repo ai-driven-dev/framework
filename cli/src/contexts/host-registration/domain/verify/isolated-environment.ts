@@ -1,3 +1,7 @@
+import {
+  type GitRedirect,
+  gitRedirectEnvironment,
+} from "../../../../shared/domain/git/git-redirect.js";
 import { pathRulesOf } from "../../../../shared/domain/paths.model.js";
 
 /** What reaches a host from the machine, by name: how it finds its binary, how it reaches the
@@ -42,7 +46,7 @@ export interface IsolatedEnvironmentInput {
   /** The variables that hold the files this host writes, each given a directory of its own. */
   readonly stateVariables: readonly string[];
   /** A remote to read as another one: Git rewrites its URL, whoever asks. */
-  readonly redirect?: { readonly from: string; readonly to: string };
+  readonly redirect?: GitRedirect;
 }
 
 export interface IsolatedEnvironment {
@@ -66,7 +70,7 @@ export function isolatedEnvironment(input: IsolatedEnvironmentInput): IsolatedEn
   const variables = {
     ...Object.fromEntries(allowed.flatMap((name) => passed(name, ambient))),
     ...Object.fromEntries(relocated),
-    ...(redirect === undefined ? {} : redirected(redirect)),
+    ...(redirect === undefined ? {} : gitRedirectEnvironment(redirect)),
   };
   return {
     variables,
@@ -80,12 +84,4 @@ function passed(
 ): readonly (readonly [string, string])[] {
   const value = ambient[name];
   return value === undefined ? [] : [[name, value]];
-}
-
-function redirected(redirect: { from: string; to: string }): Record<string, string> {
-  return {
-    GIT_CONFIG_COUNT: "1",
-    GIT_CONFIG_KEY_0: `url.${redirect.to}.insteadOf`,
-    GIT_CONFIG_VALUE_0: redirect.from,
-  };
 }

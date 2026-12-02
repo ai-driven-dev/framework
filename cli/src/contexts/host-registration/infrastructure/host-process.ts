@@ -9,16 +9,11 @@ import {
   windowsCommandLine,
 } from "./executable-on-path.js";
 
-/** Where a host process runs when it is not the machine's own: its whole environment, whose
+/** One host binary, and the whole environment it runs in when that is not the machine's own: its
  * `HOME` is the home directory it reads and writes. */
-export interface HostRunContext {
-  readonly env: Readonly<Record<string, string>>;
-}
-
-/** One host binary, and the environment it runs in. */
 export interface HostProcess {
   readonly binary: string;
-  readonly context?: HostRunContext;
+  readonly env?: Readonly<Record<string, string>>;
 }
 
 /** One command to a host, and what is kept of its streams. */
@@ -29,7 +24,7 @@ export interface HostCall {
 }
 
 function lookupOf(host: HostProcess) {
-  return hostExecutableLookup(host.context?.env);
+  return hostExecutableLookup(host.env);
 }
 
 /** Resolves the binary on PATH by filesystem check, with no process spawn: a `--version` probe
@@ -40,7 +35,7 @@ export function isHostAvailable(host: HostProcess): boolean {
 
 /** The home directory the host reads and writes. */
 export function hostHome(host: HostProcess): string {
-  return host.context?.env.HOME ?? homedir();
+  return host.env?.HOME ?? homedir();
 }
 
 /** The binary as the OS will run it. A `.cmd`/`.bat` shim: what npm installs on Windows - cannot
@@ -52,7 +47,7 @@ export function spawnHost(host: HostProcess, call: HostCall): SpawnSyncReturns<s
     stdio: call.stdio,
     encoding: "utf-8" as const,
     cwd: call.cwd,
-    ...(host.context === undefined ? {} : { env: host.context.env }),
+    ...(host.env === undefined ? {} : { env: host.env }),
   };
   const executable = resolveExecutableOnPath(host.binary, lookupOf(host));
   if (executable !== undefined && runsThroughShell(executable)) {

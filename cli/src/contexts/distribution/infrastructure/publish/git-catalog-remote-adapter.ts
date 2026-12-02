@@ -1,51 +1,31 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import type { GitRedirect } from "../../../../shared/domain/git/git-redirect.js";
+import type { MakeTemporaryDirectory } from "../../../../shared/ports/file-writer.js";
 import type { GitRunner } from "../../../../shared/ports/git-runner.js";
 import type { CatalogRemote } from "../../ports/publish/catalog-remote.js";
 import type { CatalogSession } from "../../ports/publish/catalog-session.js";
-import { runCatalogGit } from "./catalog-git.js";
-import { catalogSessionOver, type GitInvocation } from "./git-catalog-session.js";
-
-/** A remote address a run reaches at another one: every git call reads `from` as `to`. */
-export interface CatalogRedirect {
-  readonly from: string;
-  readonly to: string;
-}
-
-export interface GitCatalogRemoteOptions {
-  readonly redirect?: CatalogRedirect;
-  /** Where the scratch repositories are made. */
-  readonly scratchRoot?: string;
-}
+import { catalogSessionOver, runCatalogGit } from "./git-catalog-session.js";
 
 /** Serves hosted catalogs over real git, each session in a scratch repository of its own that
  * is removed when the session ends. A scratch outlives a hard kill of the process. */
 export class GitCatalogRemoteAdapter implements CatalogRemote {
-  private readonly invocation: GitInvocation;
-  private readonly scratchRoot: string;
-
-  constructor(git: GitRunner, options: GitCatalogRemoteOptions = {}) {
-    this.invocation = {
-      git,
-      redirect:
-        options.redirect === undefined
-          ? []
-          : ["-c", `url.${options.redirect.to}.insteadOf=${options.redirect.from}`],
-    };
-    this.scratchRoot = options.scratchRoot ?? tmpdir();
-  }
+  constructor(
+    private readonly git: GitRunner,
+    private readonly makeTemporaryDirectory: MakeTemporaryDirectory
+  ) {}
 
   async session<Result>(
     remote: string,
-    work: (session: CatalogSession) => Promise<Result>
+    work: (session: CatalogSession) => Promise<Result>,
+    redirect?: GitRedirect
   ): Promise<Result> {
-    const scratch = await mkdtemp(join(this.scratchRoot, "aidd-catalog-"));
+    const scratch = await this.makeTemporaryDirectory("aidd-catalog-");
     try {
-      await runCatalogGit(this.invocation.git, { cwd: scratch, args: ["init", "--quiet"] });
-      return await work(catalogSessionOver(remote, scratch, this.invocation));
+      await runCatalogGit(this.git, { cwd: scratch.path, args: ["init", "--quiet"] });
+      return await work(
+        catalogSessionOver({ remote, scratch: scratch.path, git: this.git, redirect })
+      );
     } finally {
-      await rm(scratch, { recursive: true });
+      await scratch.dispose();
     }
   }
 }

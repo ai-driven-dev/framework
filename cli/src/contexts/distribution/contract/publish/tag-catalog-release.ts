@@ -1,7 +1,10 @@
+import type { GitRedirect } from "../../../../shared/domain/git/git-redirect.js";
 import type { CatalogFormat } from "../../../../shared/domain/plugin/catalog-format.js";
 
 export interface TagCatalogReleaseRequest {
   readonly remote: string;
+  /** A remote read as another one, so a rehearsal never reaches the real one. */
+  readonly redirect?: GitRedirect;
   /** The id of the tool: it names the tag family and the stable branch of its catalog. */
   readonly tool: string;
   readonly version: string;
@@ -23,6 +26,5 @@ export interface PublishedPlugin {
 export interface TagCatalogReleaseResult {
   /** The tag the release is served on: what a host is asked to install from. */
   readonly tag: string;
-  readonly outcome: "tagged" | "already-tagged";
   readonly plugins: readonly PublishedPlugin[];
 }

@@ -9,3 +9,13 @@ export interface FileWriter {
 
 /** Replaces the file at `path` with `content` so a reader never sees it half written. */
 export type AtomicWrite = (path: string, content: string) => Promise<void>;
+
+/** A directory of its own under the machine's temporary one, which exists until it is disposed. */
+export interface TemporaryDirectory {
+  readonly path: string;
+  /** Removes the directory and all it holds. */
+  dispose(): Promise<void>;
+}
+
+/** Makes a temporary directory whose name starts with `prefix`. */
+export type MakeTemporaryDirectory = (prefix: string) => Promise<TemporaryDirectory>;

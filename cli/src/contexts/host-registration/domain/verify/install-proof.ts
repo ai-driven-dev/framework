@@ -1,11 +1,11 @@
 import type { InstalledVersionMismatch } from "../../contract/host-registration.error.js";
-import type { ExpectedPlugin, InstalledPlugin } from "../../contract/verify/catalog-install.js";
+import type { ExpectedPlugin } from "../../contract/verify/catalog-install.js";
 import { refOnHostName } from "../record/host-ref.js";
 
 /** Whether the host installed every plugin at the version the catalog declares, else which refs it
  * listed at another version and which it did not list at all. */
 export type InstallProof =
-  | { readonly kind: "verified"; readonly installed: readonly InstalledPlugin[] }
+  | { readonly kind: "verified" }
   | {
       readonly kind: "unproven";
       readonly missing: readonly string[];
@@ -30,6 +30,6 @@ export function proveInstall(
       : [{ ref, expected: version, listed: found }];
   });
   return missing.length === 0 && mismatched.length === 0
-    ? { kind: "verified", installed: wanted }
+    ? { kind: "verified" }
     : { kind: "unproven", missing, mismatched };
 }

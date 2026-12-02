@@ -41,7 +41,7 @@ describe("the proof of an install from a Git catalog", () => {
       [TOOL.claude, TOOL.codex, TOOL.copilot].sort()
     );
     expect(new Set(refused.map(([, code]) => code))).toStrictEqual(
-      new Set(["host-binary-missing", "git-catalog-unsupported"])
+      new Set(["host-binary-missing", "unregistered-tool"])
     );
   });
 });
