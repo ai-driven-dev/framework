@@ -42,13 +42,3 @@ src/
     ├── infrastructure/    # adapters of the shared ports, wired by composition only
     └── ports/    # technology ports two or more contexts need
 ```
-
-## Where to add
-
-| What | Where |
-| --- | --- |
-| a command | `presentation/controllers/`; its logic in the context owning the concept |
-| a tool | one profile in `composition/tool-profiles/` plus its line in `tool-profiles/index.ts` |
-| a port used by one context | its `ports/`, adapter in its `infrastructure/` |
-| a port used by two | `shared/ports/`, adapter in `shared/infrastructure/` |
-| a context | its folders and test mirror, then every file listing contexts: `ALLOWED` and `HELD_BY_BIOME` in `cli/tests/architecture/allowed-edges.ts`, `cli/mutation-scopes.json`, the coverage excludes in `cli/vitest.config.ts`, this tree |

@@ -25,7 +25,7 @@ A test that failed first for the reason its name gives, at one level.
    | arch | `tests/architecture/` | a ratchet over source text |
 
 3. **Name.** `describe` a situation, `it` an observable result. One file, one subject; "and" in a `describe` means two.
-4. **Red first.** Write the test first and see it fail ([testing.md](../../../../aidd_docs/memory/testing.md), Conventions).
+4. **Red first.** Write the test first and see it fail for the reason its name gives.
 5. **Plant.** Ship each guard with its plant: break the named behaviour and see this test red and no other. `biome-guards-bite.arch.test.ts` is the model; no gate enforces it for other tests.
 6. **Assert.** Assert a value, a write or a message, never an internal call. A double stubs answers and never re-implements the logic it replaces. No clock, network, current directory or test order.
 7. **Kit.** A context's tests import its own `tests/contexts/<ctx>/testing/` kit only, and another context through its `application/` and `contract/` (Biome `noRestrictedImports`, `no-laundered-test-interior.grit`). A kit holds one subject per file: builders, one fake per port, contract suites.

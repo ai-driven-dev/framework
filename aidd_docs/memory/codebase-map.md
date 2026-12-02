@@ -2,27 +2,20 @@
 
 ## Areas
 
-| Path | Holds |
-| --- | --- |
-| `plugins/` | the product: one folder per plugin, with `plugins/<plugin>/.claude-plugin/plugin.json` and `skills/`, optionally `agents/`, `commands/`, `hooks/`, `rules/` |
-| `cli/` | the `aidd` binary: bounded contexts, the scenarios that chain them, the terminal layer and one composition root |
-| `kanban/` | the task board |
-| `scripts/` | repository checks and generators run by lefthook and CI |
-| `docs/` | the human docs |
-| `aidd_docs/` | this memory bank, plus tasks, specs and product documents |
-| `.claude-plugin/` | `marketplace.json`, the marketplace catalogue |
-| `.claude/` | registers this checkout as a local marketplace; holds the `working-on-cli` and `release-video` skills |
-| `.github/` | workflows, issue templates, rulesets |
+- `plugins/`: the product, one folder per plugin, with `plugins/<plugin>/.claude-plugin/plugin.json` and `skills/`.
+- `cli/`: the `aidd` binary.
+- `kanban/`: the task board, unwired from the CLI.
+- `scripts/`: the repository checks and generators lefthook and CI run.
+- `aidd_docs/`: this memory, the rule sources under `rules/`, tasks, specs and product documents.
+- `.claude/`: registers this checkout as a local marketplace; holds the `working-on-cli` and `release-video` skills.
 
 ## Entry points
 
-| Entry | Path |
-| --- | --- |
-| Binary | `cli/src/cli.ts`, built to `dist/cli.js`, bin `aidd` |
-| Workflow | `plugins/<plugin>/skills/<NN>-<name>/SKILL.md` |
-| Memory hook | `plugins/aidd-context/hooks/memory.cjs`: `load` on `SessionStart`, `sync` on `Stop` |
+- Binary: `cli/src/cli.ts`, built to `dist/cli.js`; run `cd cli && pnpm build`.
+- Workflow: each plugin's `skills/<NN>-<name>/SKILL.md`.
+- Memory hook: `plugins/aidd-context/hooks/memory.cjs`, `load` on `SessionStart`, `sync` on `Stop`.
 
 ## Packages
 
-- `cli` (`@ai-driven-dev/cli`): published to npm, the only published package.
+- `cli` (`@ai-driven-dev/cli`): the only published package.
 - `kanban` (`@ai-driven-dev/kanban-source`): private; depends on npm packages only.

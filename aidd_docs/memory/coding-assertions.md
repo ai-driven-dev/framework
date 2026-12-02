@@ -4,16 +4,12 @@
 
 | Command | When | Proves |
 | --- | --- | --- |
-| `pnpm exec lefthook run pre-commit --all-files` | before commit | the framework content contracts and generated files, the `scripts/` tests, YAML validity; when `cli/` changed, its Biome lint, typecheck, architecture suite and type honesty |
+| `pnpm exec lefthook run pre-commit --all-files` | before commit | content contracts, generated files, rule copies, `scripts/` tests, YAML; with `cli/` changed, its lint, typecheck, architecture and type honesty |
 | `pnpm exec commitlint --edit` | before commit | the message against `commitlint.config.cjs` |
-| `pnpm exec lefthook run pre-push` | before push | when `cli/` changed: knip, both duplication checks, and the vitest suite without its `tooling` and `architecture` projects |
-| `cli-ci.yml`, `validate.yml` | in CI | every `cli` job fanned into `cli / gate`; the whole pre-commit replayed over the whole tree |
-
-- The `main` and `next` rulesets require `lefthook (framework-local checks)`, `Commitlint` and `cli / gate`.
+| `pnpm exec lefthook run pre-push` | before push | with `cli/` changed: knip, duplication and the vitest suite |
+| `cli-ci.yml`, `validate.yml` | in CI | every `cli` and `kanban` job behind `cli / gate`; the pre-commit over the whole tree |
 
 ## Prerequisites
 
-- `make setup` installs dependencies and the git hooks, then, after a confirmation, registers this checkout's marketplace and installs its plugins into the global Claude and Codex config.
-- `scripts/gate-witness.js` skips a pre-push gate this exact tree already passed.
-- `--no-verify` skips the local gates only: every pull request runs `cli-ci.yml`, and one targeting `main` or `next` also runs `validate.yml`.
-- On failure, one agent per failing gate, never one for all.
+- `make setup` installs dependencies and the git hooks, then, once confirmed, this checkout's plugins into the global Claude and Codex config.
+- lefthook runs pre-commit, commit-msg and pre-push; a change under `kanban/` alone fires no local job.

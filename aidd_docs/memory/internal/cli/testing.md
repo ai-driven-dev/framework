@@ -1,17 +1,6 @@
 # CLI Testing
 
-## Tiers
-
-`cli/tests/` mirrors `cli/src/`. A source file owes a test at its mirror path, at the tier its kind names; `cli/tests/architecture/kind-table.ts` is the kind table.
-
-| Source | Owes | Proves |
-| --- | --- | --- |
-| use case, model, profile, error, controller, presenter | `*.unit.test.ts` | the decision, on fakes |
-| adapter | `*.integration.test.ts` or `*.contract.test.ts` | the real medium: files, bytes, modes, a process |
-| port | nothing of its own; a contract suite under the context's `testing/`, where one exists, runs on the fake and the real adapter | the fake behaves like the adapter |
-| the built binary | `*.e2e.test.ts` | a command's side effects |
-| the whole build, per tool | `cli/tests/golden/**/*.golden.test.ts` | the bytes each tool receives |
-| the architecture | `cli/tests/architecture/**/*.arch.test.ts` | imports, kinds, folder sizes, the docs that name paths |
+## Projects
 
 - `tooling` tests the test tooling itself: the mutation runner, the throwaway profile, Windows realpath; the CI `windows` job runs it.
 - Unit and integration tests prove output shape; only `pnpm smoke` proves a tool consumes it.

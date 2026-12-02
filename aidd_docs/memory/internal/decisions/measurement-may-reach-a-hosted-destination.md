@@ -12,7 +12,6 @@ Read before sending measurement off the machine, or growing what the local repor
 - No single standard transport: the shipped route reads the files each AI tool already wrote.
 - OpenTelemetry is one shape a destination may speak, not the framework's own.
 - The sink is local: JSON Lines under the person's profile.
-- Nothing ships that opens a port or sends a record.
 
 ## Boundary
 

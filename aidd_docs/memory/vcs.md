@@ -2,11 +2,11 @@
 
 ## Platform
 
-- Platform: GitHub, `ai-driven-dev/framework`, driven through `gh`; tickets are GitHub Issues.
+- Platform: GitHub, `ai-driven-dev/framework`, driven through `gh`.
 
 ## Branches
 
-- `main` is production and GitHub's default; `next` is integration, the target of day-to-day work. `gh pr create` needs `--base next`.
+- `main` is production and GitHub's default; `next` receives day-to-day work, so `gh pr create` needs `--base next`.
 - Format: `type/short-description`. The prefix alone decides the pull request target; `aidd-vcs:02-pull-request` reads this table.
 
 | I want to… | Branch | Commit | PR targets |
@@ -19,32 +19,15 @@
 | add or update tests | `test/…` | `test:` | `next` |
 | urgent production fix | `hotfix/…` | `fix:` | `main` |
 
-- Only `hotfix/*` targets `main`; everything else ships in the weekly release.
 - Automation owns `promote/*` and `back-merge/*`, outside this table.
-
-```mermaid
-flowchart LR
-    Work["feat, fix, docs, refactor, chore, test"] -->|pull request| Next["next"]
-    Next -->|"weekly promote/*"| Main["main"]
-    Hotfix["hotfix/*"] -->|pull request| Main
-    Main -->|"back-merge/* after each release"| Next
-```
 
 ## Commits
 
-- Conventional Commits, enforced by `commitlint.config.cjs`; read it first, it wins over this page.
-- Types: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`. Header at most 100 characters, type lowercase.
-- Scope is optional and kebab-case; an unlisted one only warns. release-please attributes a change by changed path, never by scope.
+- Conventional Commits, per `commitlint.config.cjs`; release-please attributes a change by changed path, never by scope.
 - A breaking change goes in the footer: `BREAKING CHANGE: …`.
 
 ## Pull requests
 
-- A stacked pull request targets its base branch. Retarget it with `gh pr edit <n> --base next` before merging the base.
-- Never delete a branch another open pull request targets: GitHub closes that pull request.
-- After a squash merge of the base, replay only the dependent's commits: `git rebase --onto origin/next <base's last commit>`, then `--force-with-lease`.
-- A merge into `next` closes no issue, whatever the method, because `next` is not the default branch: close it by hand with the evidence.
-- Only a Maintainer merges: one Maintainer approval and green checks by default, two for a change across plugins, a contract, the license or the governance.
-
-## Agent may
-
-- Never push to `main` or `next`: both rulesets require a pull request and refuse force-pushes and deletion.
+- A stacked pull request targets its base; retarget it to `next` before the base merges, or GitHub closes it.
+- A merge into `next` closes no issue, `next` not being the default branch: close it by hand with the evidence.
+- Who approves and merges: `GOVERNANCE.md`.

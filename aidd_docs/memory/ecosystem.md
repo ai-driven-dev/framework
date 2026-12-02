@@ -35,11 +35,10 @@ flowchart LR
 ## Access
 
 - Agent: the signed-in `gh` CLI reaches GitHub, the board and Discussions.
-- App: one GitHub token, kept by `aidd auth login` or asked of `gh` at read time; only private sources need it.
-- CI: the GitHub App secrets `AIDD_BOT_APP_ID` and `AIDD_BOT_PRIVATE_KEY`, `OPENCODE_API_KEY` for the OpenCode agent workflow; npm publishes through OIDC.
+- App: one GitHub token, kept by `aidd auth login` or asked of `gh`; only private sources need it.
+- CI: GitHub App secrets `AIDD_BOT_APP_ID` and `AIDD_BOT_PRIVATE_KEY`, and `OPENCODE_API_KEY`; npm publishes through OIDC.
 
 ## Services
 
-- GitHub API: catalogues, releases and private sources, sending the token when one resolves.
-- npm registry: the latest CLI version for `aidd update`, read without a token.
-- `gh`: asked for a token at read time; missing or past its 3 second timeout, it answers no token, and a non-zero exit aborts the command.
+- GitHub API: catalogues, releases and private sources; npm registry: the latest CLI version, read without a token.
+- `gh` missing or past its timeout answers no token.
