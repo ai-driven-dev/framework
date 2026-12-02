@@ -11,5 +11,5 @@ cli/scripts/mutation-scopes-to-run.mjs 6
 cli/scripts/mutation-shards.mjs 7
 cli/scripts/profile-copies.mjs 14
 cli/scripts/record-host-fixtures.mjs 2
-cli/scripts/run-mutation.mjs 7
+cli/scripts/run-mutation.mjs 10
 cli/scripts/test-foreign-clock.mjs 3
