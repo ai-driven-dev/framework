@@ -7,7 +7,7 @@ const yaml = require("js-yaml");
 const root = path.resolve(__dirname, "../..");
 const workflowsDir = path.join(root, ".github/workflows");
 
-// A comment on the workflow line cannot carry the exception: a plain scalar `run:` loses its `# …` tail to the YAML parser before this suite sees the script.
+// A comment on the workflow line cannot carry the exception: the YAML parser drops it.
 const ALLOWLIST = [
   {
     file: ".github/workflows/cli-ci.yml",
@@ -27,7 +27,7 @@ const ALLOWLIST = [
   },
 ];
 
-/** Comments in the YAML never reach here, `js-yaml` dropped them, so a prose mention of `npm install -g` cannot false-positive. */
+/** YAML comments never reach here (`js-yaml` drops them), so prose cannot false-positive. */
 function collectRunScripts(file) {
   const doc = yaml.load(fs.readFileSync(file, "utf8"));
   const scripts = [];
@@ -39,11 +39,11 @@ function collectRunScripts(file) {
   return scripts;
 }
 
-/** A local tarball or path is not a registry spec: it is always pinned to whatever this run just built. */
+/** A local tarball or path is no registry spec: it is pinned to whatever this run built. */
 function isUnpinnedSpec(spec) {
   if (spec.startsWith(".") || spec.startsWith("/") || spec.endsWith(".tgz")) return false;
 
-  // "@scope/name@version" has its pin after the second "@", "name@version" after the first, and a bare name has none.
+  // "@scope/name@v" pins after the second "@", "name@v" after the first, a bare name has none.
   const scoped = spec.startsWith("@");
   const rest = scoped ? spec.slice(1) : spec;
   const versionSplit = rest.indexOf("@");
@@ -52,7 +52,7 @@ function isUnpinnedSpec(spec) {
   return version === undefined || version === "latest";
 }
 
-/** A global install always hits the registry, so a bare name tracks it as much as `@latest` does; a bare `npx <pkg>` normally resolves a project dependency or is meant to float, so only an explicit `@latest` on an `npx` line is a violation. */
+/** Only an explicit `@latest` on `npx` is a violation; a global install hits the registry. */
 function findUnpinnedGlobalInstalls(script) {
   const findings = [];
 
@@ -81,7 +81,7 @@ test("no workflow installs a global npm package unpinned (bare or @latest)", () 
 
   const violations = [];
   for (const name of files) {
-    // A Windows checkout would otherwise spell the same file with backslashes and match no allowlist entry.
+    // A Windows checkout would spell the file with backslashes and match no allowlist entry.
     const relPath = path.posix.join(".github/workflows", name);
     const absPath = path.join(workflowsDir, name);
     const scripts = collectRunScripts(absPath);

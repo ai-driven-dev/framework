@@ -6,7 +6,7 @@ const { pathToFileURL } = require("node:url");
 
 const cli = path.resolve(__dirname, "../../cli");
 
-// A change to the shared test kit moves no mutated source: it must not run the gated `shared` scope.
+// A change to the shared test kit moves no mutated source: it must not run the `shared` scope.
 test("a change to the shared test kit alone selects no mutation scope", async () => {
   const { scopesToRun } = await import(
     pathToFileURL(path.join(cli, "scripts/mutation-scopes-to-run.mjs")).href

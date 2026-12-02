@@ -7,7 +7,7 @@ const ROOT = path.resolve(__dirname, "../..");
 const SKILLS = path.join(ROOT, "plugins", "aidd-telemetry", "skills");
 const SURFACE = path.join(ROOT, "cli", "tests", "golden", "snapshots", "help", "surface.json");
 
-/** A command renamed in the CLI turns the skill red instead of sending a person to one that does not exist; only code spans and fenced blocks are read, prose may name the group. */
+/** A command renamed in the CLI turns the skill red: only code spans and fenced blocks are read. */
 
 const FLAG = /(?<![\w-])--[a-z][a-z-]*/gu;
 const COMMAND = /aidd telemetry\b([^;&|\n]*)/gu;

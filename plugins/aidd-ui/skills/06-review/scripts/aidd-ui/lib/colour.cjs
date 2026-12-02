@@ -1,4 +1,4 @@
-// Any value outside the three notations tokens are written in reads as null, so the pair holding it goes unchecked.
+// Any value outside the three notations tokens use reads as null: its pair goes unchecked.
 const BYTE = 255;
 const NUMBER = "(\\d*\\.?\\d+)";
 const HEX = /^#([0-9a-f]{6}|[0-9a-f]{3})$/;

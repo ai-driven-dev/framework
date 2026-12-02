@@ -1,5 +1,5 @@
 "use strict";
-// Such a collision makes the whole diagram fail to parse, and every diagram after it on the page: GitHub shows raw text, with no error in the repository.
+// Such a collision fails the whole diagram and every one after it: GitHub shows raw text, no error.
 const fs = require("node:fs");
 const path = require("node:path");
 const { linkChecker, DEFAULT_IGNORES } = require("./markdown-links.cjs");

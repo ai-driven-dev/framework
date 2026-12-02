@@ -1,5 +1,5 @@
 "use strict";
-// A NUL makes `file` report `data` and every grep over the file return nothing, indistinguishable from an absence.
+// A NUL makes `file` report `data` and every grep return nothing, like an absence.
 const fs = require("node:fs");
 const path = require("node:path");
 const { trackedFiles } = require("./no-local-paths.cjs");

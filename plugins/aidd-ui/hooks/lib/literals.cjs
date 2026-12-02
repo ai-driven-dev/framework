@@ -3,13 +3,16 @@ const { list, blank, LINE_BREAK } = require("./markdown.cjs");
 const { systemOf } = require("./model.cjs");
 const { ERROR, WARNING } = require("./project.cjs");
 
-const RIGHT_TO_LEFT_LANGUAGES = ["ar", "he", "fa", "ur"]; // the languages of a locale written right to left
+const RIGHT_TO_LEFT_LANGUAGES = ["ar", "he", "fa", "ur"];
 const LOCALE_SEPARATOR = /[-_]/;
 const VAR_CALL = /var\([^()]*\)/g; // a fallback inside var() is the token's, not a literal
-const QUERY_PRELUDE = /@(?:media|container)\b[^{]*/g; // a query's lengths are breakpoints, not styles
+// A query's lengths are breakpoints, not styles.
+const QUERY_PRELUDE = /@(?:media|container)\b[^{]*/g;
 const HAIRLINE_PX = 2; // up to 2px: a border or outline width code keeps literal
-const STYLE = /<style\b[^>]*>([\s\S]*?)<\/style>|\sstyle\s*=\s*"([^"]*)"|\sstyle\s*=\s*'([^']*)'/gid; // a style block, or a style attribute's value
-const PAINT = /\s(?:fill|stroke|color|bgcolor)\s*=\s*(?:"([^"]*)"|'([^']*)')/gid; // an attribute's value that may hold a colour
+// A style block, or a style attribute's value.
+const STYLE = /<style\b[^>]*>([\s\S]*?)<\/style>|\sstyle\s*=\s*"([^"]*)"|\sstyle\s*=\s*'([^']*)'/gid;
+// An attribute's value that may hold a colour.
+const PAINT = /\s(?:fill|stroke|color|bgcolor)\s*=\s*(?:"([^"]*)"|'([^']*)')/gid;
 const TOKEN_VALUE = /^\s*var\(/;
 
 /** Literals a render or UI code must not hold, each with the message and the fix it earns. */
@@ -33,11 +36,11 @@ const PATTERNS = {
   },
 };
 
-// A type, not a variable: `color.slice(0` is a string's method; a palette constant (`Colors.blue`) is a name, like a token.
+// A type, not a variable: `color.slice(0` is a method; `Colors.blue` is a name.
 const NUMERIC_COLOUR = /(?:\b(?:[A-Z]\w*)?Colou?r\b(?:\.\w+)?|#colorLiteral)\s*\(\s*(?:\.\w+\s*,\s*)?(?:\w+\s*[:=]\s*)?(?:0[xX][0-9a-fA-F]+|\d+(?:\.\d+)?|\.\d+)|\b\w*[cC]olou?r\w*\s*[:=]\s*0[xX](?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6})\b/g;
 const SPACES = /\s+/g;
 
-/** The literal is the call's head without its spaces, so a call spread over lines counts as its one-line form. */
+/** The literal is the call's head without spaces: a multi-line call equals its one-line form. */
 function findNumericColours(code) {
   return [...code.matchAll(NUMERIC_COLOUR)].map((match) => {
     const literal = match[0].replace(SPACES, "");
@@ -46,7 +49,7 @@ function findNumericColours(code) {
   });
 }
 
-/** `source` with what `regex` captures passed through `own` and the rest through `other`; lines are kept. */
+/** `source` with `regex` captures passed through `own`, the rest through `other`; lines kept. */
 function split(source, regex, other, own = (kept) => kept) {
   let kept = "";
   let at = 0;
@@ -62,7 +65,7 @@ const styled = (source, other = blank) => split(source, STYLE, other);
 
 const painted = (source) => styled(source, (rest) => split(rest, PAINT, blank, (value) => (TOKEN_VALUE.test(value) ? blank(value) : value)));
 
-/** Each match of `pattern` in `text`, as `{severity, message, fix, excerpt, literal}`, lines numbered from 1. */
+/** Each match of `pattern` in `text`: `{severity, message, fix, excerpt, literal}`, from line 1. */
 function findLiterals(text, pattern) {
   return text.split(LINE_BREAK).flatMap((line, index) => {
     const searched = (pattern.strip ?? []).reduce((kept, regex) => kept.replace(regex, ""), line);

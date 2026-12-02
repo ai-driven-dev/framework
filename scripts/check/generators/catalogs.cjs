@@ -1,5 +1,5 @@
 "use strict";
-// plugins/<name>/CATALOG.md: the index of what each plugin ships, rendered by scripts/summarize-markdown.js.
+// plugins/<name>/CATALOG.md: what each plugin ships, rendered by scripts/summarize-markdown.js.
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -8,7 +8,7 @@ const { readOrNull } = require("../read-or-null.cjs");
 
 const SUMMARIZE = path.resolve(__dirname, "..", "..", "summarize-markdown.js");
 
-/** The catalog of one plugin as it should be. Rendered in the OS temp dir, never in the repository; links are then rebased so they read as if written beside the real file. */
+/** The catalog of one plugin as it should be, rendered in the temp dir, links rebased. */
 function render(plugin, name) {
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "catalog-"));
   try {

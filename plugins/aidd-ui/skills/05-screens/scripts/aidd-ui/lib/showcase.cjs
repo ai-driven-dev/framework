@@ -22,10 +22,11 @@ const BASE_CONTEXT = ""; // the key of `resolvedValues` for the base
 const FEW_ITEMS = 3; // a drawer holding this many records or fewer opens every group
 const SET_CURRENT = "set:"; // what a page of a set passes the navigation as its current page
 const AGREE_MARK = "\u25CF"; // the mark of a step that only awaits the agreement of the assistant
-const JOURNEY_PREFIX = "_journey-"; // so a journey named like another record never takes that record's page name
+// A journey named like a record never takes that record's page name.
+const JOURNEY_PREFIX = "_journey-";
 const HOME = "index"; // the overview's page name, which a record named like it would otherwise take
 const HOME_PREFIX = "_record-"; // what a record named like the overview's page takes instead
-/** Ids are unique per kind, so a journey is told apart by its prefix, and a record named like the overview by its own. */
+/** Ids are unique per kind, so a journey is told apart by its prefix. */
 const pageName = (kind, id) => `${kind === "journey" ? JOURNEY_PREFIX : id === HOME ? HOME_PREFIX : ""}${id}.html`;
 
 /** The words of the page chrome, one table per language: the same keys in each. */
@@ -293,7 +294,7 @@ const filled = (label, values) => label.replace(/\{(\w+)\}/g, (_, key) => values
 const byCode = (a, b) => (a < b ? -1 : a > b ? 1 : 0); // the same order on every machine
 const byRecordId = (a, b) => byCode(fm(a).id, fm(b).id);
 
-/** A container query cannot read a variable, so the width a count of steps needs is written out for each count; longer or narrower, a journey reads as a list. */
+/** A container query cannot read a variable: each step count's width is written out. */
 const CARD_MIN = 240;
 const CARD_MAX = 320;
 const CARD_GAP = 48;
@@ -307,8 +308,8 @@ const rowBoards = () => Array.from({ length: ROW_MAX_STEPS - 1 }, (_, at) => {
   return `@container (min-width: ${n * CARD_MIN + (n - 1) * CARD_GAP}px) { ${board} { display: grid; grid-template-columns: repeat(var(--steps), minmax(0, ${CARD_MAX}px)); column-gap: ${CARD_GAP}px; } ${board} .card { display: flex; flex-direction: column; gap: var(--s2); } ${board} .screen { align-self: stretch; } ${board} .card:not(:first-child)::before { left: auto; right: 100%; top: 0; inline-size: ${CARD_GAP}px; padding-top: 62.5%; background: var(--control); mask: ${ARROW_RIGHT} center / 20px 12px no-repeat; } }`;
 }).join("\n");
 
-/** The stage behind a render is a mid neutral so a dark shell does not glare against light renders; a render keeps its own paper in both schemes. */
-/** The dark chrome, a soft grey: written once, applied under the system preference and under the dark theme chosen. */
+/** The stage behind a render is a mid neutral: a dark shell does not glare against light ones. */
+/** The dark chrome, a soft grey: written once, used by the system preference and the dark theme. */
 const DARK_CHROME = `
     color-scheme: dark;
     --bg: #262624; --surface: #2f2f2c; --sunken: #383835; --stage: #3b3b37; --stage-dot: #4c4c47; --line: #40403c; --line-strong: #52524d; --control: #88887f;
@@ -648,7 +649,7 @@ ${rowBoards()}
   .review[data-width="phone"] .state .render iframe[data-platform="web"] { flex: 0 1 390px; min-inline-size: 0; }
 }
 `;
-/** The delivery of a copy, shared by the pages that hand a review back: the clipboard, else a text area to copy from. */
+/** The delivery of a copy, shared by pages handing a review back: clipboard, else a text area. */
 const DELIVER = `
 function shown(button, content) {
   const area = document.querySelector("textarea.out") || button.insertAdjacentElement("afterend", document.createElement("textarea"));
@@ -667,7 +668,7 @@ function deliver(button, content) {
 }
 `;
 
-/** The script of the width switch of a review: the choice pressed, and set on the review for the style to size its web frames. */
+/** The script of the review's width switch: the pressed choice sizes the review's web frames. */
 const WIDTH = `
 const widthSwitch = document.getElementById("width");
 if (widthSwitch) widthSwitch.addEventListener("click", (event) => {
@@ -678,13 +679,13 @@ if (widthSwitch) widthSwitch.addEventListener("click", (event) => {
 });
 `;
 
-/** The switch between a web render at the width of a desktop and at a phone's, shown only for a system whose first platform is web. */
+/** The desktop/phone width switch of a web render, shown only when the first platform is web. */
 function widthOf(system, labels) {
   if (!system || list(fm(system).platforms)[0] !== "web") return "";
   return `<div class="twin" id="width" role="group" aria-label="${escaped(labels.width)}"><button type="button" data-width="desktop" aria-pressed="true">${escaped(labels.desktop)}</button><button type="button" data-width="phone" aria-pressed="false">${escaped(labels.phone)}</button></div>`;
 }
 
-/** The script of a page that shows frames: the theme and platform dressing, the twin beside, the height of the content. */
+/** The script of a page showing frames: theme and platform dressing, the twin, content height. */
 const FRAMES = `
 const frames = () => [...document.querySelectorAll(".render iframe")];
 const combination = (name) => {
@@ -743,7 +744,7 @@ if (sides) sides.addEventListener("click", () => {
 });
 `;
 
-/** Always a list, even of one entry, so what reads it never tells an object from a list; embedded in the pages as its own source, so the test and the page run the same function. */
+/** Always a list, even of one; embedded as the pages' source so test and page share a function. */
 function copiedOf(entries) {
   const body = entries.flatMap((entry) => {
     if (entry.variants) {
@@ -800,7 +801,7 @@ function decisionsOf(model, choices) {
   return records.concat(sets);
 }
 
-/** Picks are by axis name, kept in the set's choices under `@picks`, which no variant is named; the last pick of an axis stands and the same pick again takes it back. */
+/** Picks are by axis under `@picks`; the last pick of an axis stands, repeating it undoes it. */
 function pickedOf(picks, axis, variant) {
   const next = Object.assign({}, picks);
   if (next[axis] === variant) delete next[axis];
@@ -808,7 +809,7 @@ function pickedOf(picks, axis, variant) {
   return next;
 }
 
-/** The first record after `id`, wrapping at the end and never `id` itself; a page the order does not hold starts from its head. */
+/** The first record after `id`, wrapping; a page the order lacks starts from the head. */
 function nextToReviewOf(order, known, choices, id) {
   const at = order.indexOf(id);
   const after = order.slice(at + 1).concat(order.slice(0, Math.max(at, 0)));
@@ -828,7 +829,7 @@ function nextOpenOf(states, decided, shown) {
   return open ? open.state : null;
 }
 
-/** Whether a verdict to revise has no comment, in a state or in a variant: the copy waits for it. */
+/** Whether a verdict to revise lacks a comment, in a state or a variant: the copy waits. */
 function blockedOf(entries) {
   const bare = (each) => each.verdict === "revise" && !String(each.comment || "").trim();
   return entries.some((entry) => (entry.variants || entry.verdicts).some(bare));
@@ -839,7 +840,7 @@ function remainingOf(model, choices, step) {
   return model.records.filter((each) => !step || each.step === step).flatMap((each) => each.states.filter((one) => !one.settled && !(choices[each.key] || {})[one.state]).map((one) => ({ key: each.key, state: one.state })));
 }
 
-/** A raised version, or a record gone, leaves its verdicts behind; anything unreadable keeps nothing. */
+/** A raised version or a gone record leaves its verdicts behind; anything unreadable keeps none. */
 function keptOf(store, keys) {
   const kept = {};
   if (!store || typeof store !== "object") return kept;
@@ -1294,10 +1295,10 @@ function verdictOf(rows, record, state) {
 /** Whether the record has a render to show state by state. */
 const hasRender = (project, record) => list(fm(record).states).length > 0 && project.renders.includes(renderOf(record)) && text(project, renderOf(record)) !== null;
 
-/** Whether the drawer reviews the record: one with a render, or a brand or a system, which has a version and no render. */
+/** Whether the drawer reviews the record: a render, or a brand or system with a version. */
 const reviewable = (project, record) => hasRender(project, record) || (["brand", SYSTEM_ID].includes(fm(record).kind) && fm(record).version !== undefined);
 
-/** One the drawer cannot review (an asset, a journey) is validated elsewhere, so the step holding it is not done. */
+/** One the drawer cannot review (asset, journey) is validated elsewhere: its step is not done. */
 const unvalidated = (record) => fm(record).status === "proposed";
 
 /** Whether a screen's code is at its version: its states then each need a capture. */
@@ -1313,14 +1314,14 @@ const statusLabel = (labels, status) => (Object.hasOwn(labels.statuses, status) 
 /** Elements by the order of the categories, every record by its id. */
 const byCategory = (a, b) => CATEGORIES.indexOf(categoryOf(a)) - CATEGORIES.indexOf(categoryOf(b)) || byRecordId(a, b);
 
-/** The step a page stands on: that of its record or set, on the overview the first step with work. */
+/** The step a page stands on: its record's or set's; on the overview, the first step with work. */
 function hereOf(held, records, sets, current) {
   if (current === null) return held.find((each) => each.count)?.step;
   if (current.startsWith(SET_CURRENT)) return setStepOf(sets.find((set) => `${SET_CURRENT}${set.id}` === current) ?? {});
   return stepOf(records.find((record) => pageNameOf(record) === current) ?? {});
 }
 
-/** The count of what awaits review, as the button and the drawer write it: the page script rewrites it as verdicts are given. */
+/** The count of what awaits review, as the button and drawer write it; the script rewrites it. */
 const pendingOf = (labels, count) => `<span class="tally pending" data-template="${escaped(labels.toReview)}">${escaped(filled(labels.toReview, { count }))}</span>`;
 
 /** A record as a line: its title linking its page, then whatever follows it on the line. */
@@ -1332,7 +1333,7 @@ const leftWordOf = (labels, each) => (each.todo ? filled(labels.toReview, { coun
 /** The page script writes the same words when verdicts bring a step to nothing. */
 const restOf = (labels, each) => (each.records.length || each.sets.length ? { state: "done", word: labels.stepDone, mark: "\u2713" } : { state: "empty", word: labels.stepEmpty, mark: "\u2014" });
 
-/** `todo` counts records and open sets, never states, a wireframe awaiting beside the awaiting screen that dresses it once, and leaves the proposed ones out: the drawer cannot clear them. A wireframe leaves the review once one screen that dresses it has nothing left awaiting. */
+/** `todo` counts records and open sets, never states; proposed ones are left out. */
 function stepsOf({ project, records, rows, sets }) {
   const settledWireframes = new Set(records.filter((record) => fm(record).kind === "screen" && fm(record).wireframe && reviewable(project, record) && !awaitingOf(rows, record).length).map((record) => fm(record).wireframe));
   return STEPS.map((step) => {
@@ -1348,7 +1349,7 @@ function stepsOf({ project, records, rows, sets }) {
   });
 }
 
-/** A step that names a wireframe is held by the screens that dress it, the wireframe a `sketches` record the navigation leaves out, so a step reads once. */
+/** A step naming a wireframe is held by the screens dressing it, so a step reads once. */
 function screenGroupsOf(records, journeys) {
   const byId = new Map(records.map((record) => [fm(record).id, record]));
   const placedIds = new Set();
@@ -1375,7 +1376,7 @@ function screenGroupsOf(records, journeys) {
   return groups;
 }
 
-/** Only what a step counts is in it: a wireframe a screen dresses is reviewed through that screen. */
+/** Only what a step counts is in it: a dressed wireframe is reviewed through its screen. */
 function reviewOrderOf(held, journeys) {
   const counted = new Set(held.flatMap((each) => each.counted));
   const ordered = ({ step, records: own }) => {
@@ -1385,7 +1386,7 @@ function reviewOrderOf(held, journeys) {
   return held.flatMap(ordered).filter((record) => counted.has(record)).map((record) => fm(record).id);
 }
 
-/** The navigation, the same on every page: the five steps in order, each folded, the Review button at its foot. */
+/** The navigation, the same on every page: five steps in order, each folded, Review at the foot. */
 function navigationOf(project, records, labels, current, sets = [], rows = [], anchors = new Map()) {
   const journeys = records.filter((record) => fm(record).kind === "journey");
   const item = (record) => `<li data-id="${escaped(fm(record).id)}">${link(record, pageNameOf(record) === current || (fm(record).wireframe !== undefined && pageName("wireframe", fm(record).wireframe) === current), titleOf(project, record, labels))}</li>`;
@@ -1446,7 +1447,7 @@ function personaOf(record, labels) {
   return `<p class="persona">${escaped(line)}</p>`;
 }
 
-/** The journey and the step are in the query since a screen can come twice in one journey; the hash stays the tabs'. */
+/** Journey and step are in the query because a screen can recur in a journey. */
 const stepAddress = (journey, screen, step) => `${pageNameOf(screen)}?journey=${encodeURIComponent(journey)}&step=${step}`;
 
 function journeyOf({ project, record, recordsById, tokens, labels }) {
@@ -1480,7 +1481,7 @@ function barsOf({ project, record, journeys, recordsById, labels }) {
   return bars;
 }
 
-/** The script of the journey bars: shows the one the query of the address names, else the first of the page. The hash is the tabs'. */
+/** The script of the journey bars: shows the one the address query names, else the first. */
 const JOURNEY_BARS = `
 const query = new URLSearchParams(location.search);
 const journeyBars = [...document.querySelectorAll(".journey-bar")];
@@ -1497,7 +1498,7 @@ function stampOf(record, labels) {
   return parts ? `<div class="stamp">${parts}</div>` : "";
 }
 
-/** The two-way switch between a screen and the wireframe it dresses, on the page of either; empty for any other record. */
+/** The two-way switch between a screen and its wireframe, on either page; empty otherwise. */
 function twinOf(record, records, labels) {
   const { id, kind } = fm(record);
   const pair = kind === "screen" ? [record, records.find((other) => fm(other).kind === "wireframe" && fm(other).id === fm(record).wireframe)] : kind === "wireframe" ? [records.filter((other) => fm(other).kind === "screen" && fm(other).wireframe === id).sort(byRecordId)[0], record] : [];
@@ -1508,14 +1509,14 @@ function twinOf(record, records, labels) {
 
 const linksOf = (kind, label, targets, shown = (target) => fm(target).id) => (targets.length ? `<section class="links" data-links="${kind}"><h2>${label}</h2><ul>${targets.map((target) => `<li>${link(target, false, shown(target))}</li>`).join("")}</ul></section>` : "");
 
-/** Where a record appears, at the bottom of its page: a small card per record that cites it, its title and status. */
+/** Where a record appears, at the foot of its page: a small card per record citing it. */
 function appearsOf({ project, ids, recordsById, labels }) {
   if (!ids.length) return "";
   const card = (id) => `<li><a class="mini-card" href="${escaped(pageNameOf(recordsById.get(id)))}"><b>${escaped(titleOf(project, recordsById.get(id), labels))}</b>${statusOf(recordsById.get(id), labels)}</a></li>`;
   return `<section class="appears"><h2>${labels.appearsIn}</h2><ul>${ids.map(card).join("")}</ul></section>`;
 }
 
-/** Fixed colours, so the paper stays light whatever the reader's scheme; the record stays unstyled. */
+/** Fixed colours, so the paper stays light in any scheme; the record stays unstyled. */
 const GREY_BOX = `
 :root { color-scheme: light; background: #fbfbfa; }
 body { margin: 0; padding: 24px 28px 28px; font: 14px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #45453f; background: #fbfbfa; }
@@ -1548,10 +1549,10 @@ hr { border: 0; border-top: 1px solid #e7e7e2; margin: 12px 0; }
 small { color: #8a8a83; }
 code { font: 12px ui-monospace, Menlo, monospace; background: #f0f0ec; border-radius: 4px; padding: 1px 4px; }`;
 
-/** Each zone of a sketch carries the name it shows: the label its element declares, else its slug as words. */
+/** Each zone of a sketch carries the name it shows: its element's label, else its slug as words. */
 const labelled = (doc, sketch) => (sketch ? doc.replace(/<[a-z][^<>]*? data-zone="([^"]*)"[^<>]*>/gi, (tag, zone) => tag.replace(/>$/, ` data-zone-label="${tag.match(/ data-label="([^"]*)"/)?.[1] ?? escaped(variants.titleOf(zone))}">`)) : doc);
 
-/** The document of one state of a render: the tokens inline, every other state hidden with the caption standing right before it. A render without `</head>` keeps every state visible in each frame: a known limit. */
+/** One state's document: tokens inline, others hidden; without `</head>` all states show. */
 function stateDocument(render, tokens, state, sketch) {
   const other = `[data-state]:not([data-state=${JSON.stringify(state)}])`;
   const hide = `<style>${other} { display: none !important; }:not([data-state]):not(:has([data-state])):has(+ ${other}) { display: none !important; }${sketch ? GREY_BOX : ""}</style>`;
@@ -1559,7 +1560,7 @@ function stateDocument(render, tokens, state, sketch) {
   return doc.replace(/<\/head>/i, () => `${hide}</head>`);
 }
 
-/** The options of a picker: each value kept as written for the script, shown by its name in the language when it has one. */
+/** The options of a picker: each value kept as written, shown by name when it has one. */
 const optionsOf = (values, second, names = {}) => values.map((value, at) => `<option value="${escaped(value)}"${second && at === 1 ? " selected" : ""}>${escaped(Object.hasOwn(names, value) ? names[value] : value)}</option>`).join("");
 
 /** The theme and platform pickers: a combination A, a combination B shown beside it on request. */
@@ -1591,16 +1592,16 @@ function stateOf({ record, title, state, verdict, render, tokens, captures, labe
   ].filter(Boolean).join("\n");
 }
 
-/** The tabs of the states, in the order of their panels, each marked with the verdict that decides it. */
+/** The tabs of the states, in panel order, each marked with the verdict that decides it. */
 function tabsOf(states, labels) {
   const tab = ({ state, verdict }, at) => `<button type="button" role="tab" class="tab" id="${escaped(tabId(state))}" aria-controls="${escaped(panelId(state))}" aria-selected="${at === 0}" tabindex="${at === 0 ? 0 : -1}" data-tab="${escaped(state)}" data-current="${escaped(verdict.current)}"><i class="dot" aria-hidden="true"></i>${escaped(stateNameOf(labels, state))}</button>`;
   return `<div class="tabs" role="tablist" aria-label="${escaped(labels.states)}">${states.map(tab).join("")}</div>`;
 }
 
-/** The `data-platform` attribute of a frame: the first platform the system declares, none without one. */
+/** A frame's `data-platform`: the first platform the system declares, none without. */
 const platformOf = (system) => (system && list(fm(system).platforms).length ? ` data-platform="${escaped(list(fm(system).platforms)[0])}"` : "");
 
-/** The states of a record with what the review says of each: the ones still to review first, the others in the record's order. */
+/** The states of a record with what the review says of each: those to review first. */
 function orderedStates(rows, record) {
   const states = reviewStatesOf(record).map((state) => ({ state, verdict: verdictOf(rows, record, state) }));
   return [...states.filter(({ verdict }) => UNRESOLVED.includes(verdict.current)), ...states.filter(({ verdict }) => !UNRESOLVED.includes(verdict.current))];
@@ -1618,7 +1619,8 @@ function reviewOf({ project, system, record, rows, tokens, captures, labels }) {
   return [
     `<section class="review" data-record="${escaped(fm(record).id)}" data-version="${escaped(String(fm(record).version))}">`,
     `<div class="bar-top"><h2>${labels.states}</h2></div>`,
-    fm(record).kind === "wireframe" ? "" : toolbarOf(system, labels), // a wireframe holds no style for a theme to change
+    // A wireframe holds no style for a theme to change.
+    fm(record).kind === "wireframe" ? "" : toolbarOf(system, labels),
     widthOf(system, labels),
     tabsOf(ordered, labels),
     ...ordered.map(({ state, verdict }, at) => stateOf({ record, title: titleOf(project, record, labels), state, verdict, render, tokens, captures, labels, platform: platformOf(system), first: at === 0 })),
@@ -1721,14 +1723,14 @@ function specLines(project, record) {
   });
 }
 
-/** The record as html under its title: its `specLines`, their headings and table columns named in the language. */
+/** The record as html under its title: its `specLines`, headings and columns in the language. */
 function specOf(project, record, labels) {
   const kept = specLines(project, record);
   const named = columnsNamed(kept, labels).map((line) => line.replace(SECTION_LINE, (whole, name) => (Object.hasOwn(labels.sections, name) ? `## ${labels.sections[name]}` : whole)));
   return documentOf(named.join(LINE_BREAK));
 }
 
-/** Nothing for another kind, for an asset without a `file`, or one whose file lies outside the design system folder. */
+/** Nothing for another kind, an asset without a `file`, or a file outside the design system. */
 function assetImageOf({ project, record, labels }) {
   const file = fm(record).file;
   if (fm(record).kind !== "asset" || typeof file !== "string" || !file.trim()) return "";
@@ -1743,7 +1745,7 @@ const headOf = ({ record, title, description, persona, labels }) => `<header cla
 
 const PALETTE_SHOWN = 10;
 
-/** The colours of the charter's palette, as the stylesheet resolves them, for the card that stands for it. None without a system or a stylesheet. */
+/** The palette colours as the stylesheet resolves them, for its card; none without a stylesheet. */
 function paletteOf(project, system, tokens) {
   if (!system || tokens === null) return [];
   const values = resolvedValues(project).get(BASE_CONTEXT) ?? new Map();
@@ -1751,7 +1753,7 @@ function paletteOf(project, system, tokens) {
   return (palette.length ? palette : roles).map((entry) => values.get(entry.name)).filter(Boolean).slice(0, PALETTE_SHOWN);
 }
 
-/** The first thing to open of a step: the first record the step counts in the review order, else the first still proposed, else its first record, else its first set. */
+/** What a step opens first: first counted record, else first proposed, any record, else a set. */
 const firstOf = (each, order) => each.counted.filter((record) => order.includes(fm(record).id)).sort((a, b) => order.indexOf(fm(a).id) - order.indexOf(fm(b).id))[0] ?? each.counted[0] ?? each.proposed[0] ?? [...each.records].sort(byRecordId)[0] ?? null;
 const hrefOf = (each, order) => {
   const record = firstOf(each, order);
@@ -1759,7 +1761,7 @@ const hrefOf = (each, order) => {
   return each.sets.length ? variants.setFileOf(each.sets[0].id) : null;
 };
 
-/** Every step with something to open is drawn, hidden while nothing is left in it, so the page script shows or hides it as verdicts are given. */
+/** Every step with something to open is drawn, hidden while empty, shown by the page script. */
 function waitingOf(held, labels, order) {
   const item = (each) => {
     const href = hrefOf(each, order);
@@ -1769,7 +1771,7 @@ function waitingOf(held, labels, order) {
   return `<ul class="waiting">${held.map(item).join("")}</ul>`;
 }
 
-/** The lede carries its words as templates, so the page script words and aims it again as verdicts are given. */
+/** The lede carries its words as templates, so the page script rewords it as verdicts are given. */
 function reviewLineOf(held, labels, order) {
   const waiting = held.filter((each) => each.todo);
   const proposed = held.filter((each) => each.proposed.length);
@@ -1791,7 +1793,7 @@ function thumbOf(project, record, tokens, labels, size) {
   return `<span class="thumb ${size}" aria-hidden="true"><iframe tabindex="-1" loading="lazy" sandbox title="${escaped(titleOf(project, record, labels))}" srcdoc="${escaped(doc)}"></iframe></span>`;
 }
 
-/** Every number is the drawer's: `counted` marks what the step counts, `orderedStates` the progress. */
+/** Every number is the drawer's: `counted` marks what a step counts, `orderedStates` progress. */
 function overviewOf({ project, held, records, rows, labels, tokens, palette, order }) {
   const recordOf = (id) => records.find((record) => fm(record).id === id);
   const dresserOf = (id) => records.filter((record) => fm(record).kind === "screen" && fm(record).wireframe === id).sort(byRecordId)[0];
@@ -1846,8 +1848,8 @@ function overviewOf({ project, held, records, rows, labels, tokens, palette, ord
   return [waitingOf(held, labels, order), `<div class="overview">${held.filter((each) => each.records.length || each.open.length).map(section).join("")}</div>`].join("\n");
 }
 
-/** The script of the navigation sheet a narrow page opens from its top bar: Escape closes it and gives the focus back to the button. */
-/** The theme of the chrome: system, light or dark, cycled by one button and kept in the browser's storage when it has one. */
+/** The script of the narrow page's navigation sheet: Escape closes it and refocuses the button. */
+/** The chrome theme: system, light or dark, cycled by one button, kept in browser storage. */
 const THEME_KEY = "aidd-ui-theme";
 const THEME_INIT = `try { var chosen = localStorage.getItem("${THEME_KEY}"); if (chosen === "light" || chosen === "dark") document.documentElement.dataset.theme = chosen; } catch (error) {}`;
 const THEME = `
@@ -1929,7 +1931,8 @@ function showcaseOf({ project, tokens, captures, lang, sets: found = [] }) {
   for (const record of records) {
     const id = fm(record).id;
     const uses = [...new Set(cited(record))].filter((each) => each !== id && recordsById.has(each)).sort(byCode);
-    const element = isElement(record) && fm(record).kind !== "screen"; // a component's page names only what builds on it, not what replaces it or what a journey cites
+    // A component's page names only what builds on it, not what replaces it or a journey cites.
+    const element = isElement(record) && fm(record).kind !== "screen";
     const usedBy = [...new Set(records.filter((other) => fm(other).id !== id && (element ? list(fm(other).uses) : cited(other)).includes(id)).map((other) => fm(other).id))].filter((each, _, all) => !(element && fm(recordsById.get(each)).kind === "wireframe" && all.some((other) => fm(recordsById.get(other)).wireframe === each))).sort(byCode);
     const reviewed = hasRender(project, record);
     const title = titleOf(project, record, labels);

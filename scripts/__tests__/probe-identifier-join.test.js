@@ -10,7 +10,7 @@ const ID = "00000000-0000-4000-8000-000000000001";
 const CONFIG = path.join(os.tmpdir(), "probe-config");
 const TRANSCRIPT = path.join(CONFIG, "projects", "-w-project", `${ID}.jsonl`);
 
-/** Observed in a real headless run: the hook handed the session's id, the same in its payload, its environment and every transcript line. */
+/** Observed in a real headless run: the session id matches in payload, environment, transcript. */
 function held(overrides = {}) {
   return {
     configDir: CONFIG,

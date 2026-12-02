@@ -277,7 +277,7 @@ test("the music stays under the picture: the fade peaks at the music level, not 
   assert.ok(!audio.includes("&quot;v&quot;:1}"), "a point at full volume");
 });
 
-// A silent start, a loud hook, a quiet bed, a loud finale that fades out; one value per half second.
+// A silent start, a loud hook, a quiet bed, a loud finale fading out; one value per half second.
 const rms = [
   -37, ...Array(11).fill(-10), ...Array(61).fill(-26), ...Array(5).fill(-8), -23, -61,
 ];

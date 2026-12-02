@@ -1,5 +1,5 @@
 "use strict";
-// Every /aidd-x:NN-name the README, the guides and the demo animation cite is a skill of this repository. Anchor: .claude-plugin/marketplace.json.
+// Every /aidd-x:NN-name the README, guides and demo animation cite is a skill of this repository.
 const fs = require("node:fs");
 const path = require("node:path");
 

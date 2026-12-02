@@ -17,10 +17,10 @@ const latestOf = (variants) => {
 /** The file a set's page is written to. */
 const setFileOf = (id) => `${SET_PREFIX}${id}.html`;
 
-// Limit: only a lone `d` or `l` before a vowel is elided; slugs carry no apostrophe, so no other contraction is recovered.
+// Limit: only a lone `d` or `l` before a vowel is elided; slugs carry no apostrophe.
 const ELISION = /\b([dl]) (?=[aeiouyh\u00e0\u00e2\u00e9\u00e8\u00ea\u00ee\u00f4\u00fb])/gi;
 
-/** A slug as a title a person reads: its hyphens as spaces, a lone `d` or `l` before a vowel elided, its first letter capital. */
+/** A slug as a title: hyphens as spaces, a lone `d` or `l` before a vowel elided, capitalised. */
 const titleOf = (name) => {
   const words = String(name).replaceAll("-", " ").replace(ELISION, "$1'");
   return words.charAt(0).toUpperCase() + words.slice(1);
@@ -34,7 +34,7 @@ function fileTitleOf(variant, file) {
   return (record && HEADING.exec(record.text)?.[1]) || titleOf(stem.split("/").pop());
 }
 
-/** The title of a set: the heading of the record the first variant writes under the set's own name, else its id as words. */
+/** A set's title: the heading its first variant's record writes under the set's name, else id. */
 function setTitleOf(set) {
   const stem = (file) => file.path.replace(/\.[^./]+$/, "").split("/").pop();
   const written = set.variants?.[0]?.files.find((file) => MARKDOWN_FILE.test(file.path) && stem(file) === set.id);
@@ -54,7 +54,7 @@ function sectionsOf(text) {
   return sections.map(({ heading, lines }) => ({ heading, text: lines.join(LINE_BREAK).trim() })).filter((section) => section.text);
 }
 
-/** The sections that differ between variants, since one that reads the same in all leaves nothing to compare. */
+/** The sections that differ between variants: one identical in all leaves nothing to compare. */
 function sharedOf(variants) {
   const shared = new Map();
   if (variants.length < 2) return shared;
@@ -150,7 +150,7 @@ function cellOf(value, { variant, labels, sampled }) {
   return tones + sample + specimen;
 }
 
-/** A wireframe dressed in a look by element styles alone: its structure stays as written, only its first state shown. */
+/** A wireframe dressed by element styles alone: structure as written, first state shown. */
 function dressedOf(html, { background, text, accent, font, sizes }) {
   const [body, heading, button] = sizes ?? [];
   const bodySize = body ? ` font-size: ${body}px;` : "";
@@ -214,7 +214,7 @@ function compareOf({ variants, labels }) {
   return `<div class="compare tabs" data-state="${escaped(named.length > 1 ? named[0] : "")}" data-width="${MOBILE[1]}">${states}${sizes}</div>`;
 }
 
-/** The dialog that shows the screen of a variant at desktop width, one script for all the columns. */
+/** The dialog showing a variant's screen at desktop width, one script for all the columns. */
 const largeOf = (labels) => {
   const [, width, height] = DESKTOP;
   return `<dialog id="large" aria-label="${escaped(labels.large)}" data-width="${width}" data-height="${height}"><div class="large-head"><button type="button" data-step="-1">${escaped(labels.previousVariant)}</button><strong id="large-title"></strong><button type="button" data-step="1">${escaped(labels.nextVariant)}</button><button type="button" class="close" id="large-close" aria-label="${escaped(labels.close)}">&times;</button></div><div class="large-fit"><iframe title="${escaped(labels.large)}"></iframe></div></dialog>`;
@@ -311,7 +311,7 @@ const STYLE = `
 @media (max-width: 768px) { .column-head { top: var(--bar); } }
 `;
 
-/** The script of a set's page: each frame scaled to the width of its column, again when the page resizes. */
+/** The script of a set's page: each frame scaled to its column's width, again on resize. */
 const SCRIPT = `
 function fitFrames() {
   for (const box of document.querySelectorAll(".fit")) {

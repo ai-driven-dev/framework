@@ -19,7 +19,7 @@ beforeEach(() => {
 
 afterEach(() => removeTmp(tmp));
 
-/** Writes `system.md` for these settings and each token file of `files`; `tokens` are the ones it names. */
+/** Writes `system.md` for these settings and each file of `files`; `tokens` are those it names. */
 function setup({ platforms = ["web"], themes = ["light", "dark"], breakpoints = ["mobile", "desktop"], widths = { desktop: "(min-width: 48rem)" }, roots = ["src"], tokens = ["src/tokens.css"], files = { "src/tokens.css": WEB_CSS } } = {}) {
   const rows = breakpoints.map((name, at) => `| ${name} | ${widths[name] ?? (at === 0 ? "below the next" : "")} |`);
   put(
@@ -258,7 +258,7 @@ describe("aidd-ui extract", () => {
     });
   });
 
-  // C10 names each code token value that is no longer the design system's, so neither side drifts unseen.
+  // C10 names each code token value no longer the design system's, so neither side drifts unseen.
   describe("C10 the code's token files against the design system", () => {
     beforeEach(() => setup({ platforms: ["web", "mobile"], roots: ["web=src/web", "mobile=src/mobile"], tokens: ["src/web/tokens.css", "src/mobile/tokens.ts"], files: { "src/web/tokens.css": WEB_CSS, "src/mobile/tokens.ts": MOBILE_TS } }));
     const drift = () => validate(tmp).out.filter((line) => / C10 /.test(line));

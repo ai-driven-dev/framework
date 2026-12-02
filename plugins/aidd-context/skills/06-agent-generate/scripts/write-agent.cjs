@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 "use strict";
-// Usage: node write-agent.cjs --project <abs dir> --tools <ids> --input <agent.json> [--plan] [--force]
+// Usage: node write-agent.cjs --project <dir> --tools <ids> --input <agent.json> [--plan] [--force]
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -12,7 +12,7 @@ const LINE_BREAK = /[\r\n]/;
 const CRLF = /\r\n/g;
 const BODY = "body";
 const TOML_DELIMITER = "'''";
-// A YAML plain scalar that reads back as the same string; anything else is double-quoted, since Cursor keeps single quotes as text.
+// A plain YAML scalar when it reads back unchanged, else double-quoted: Cursor keeps single quotes.
 const PLAIN_SCALAR = /^[A-Za-z0-9][A-Za-z0-9 ._/,'()-]*$/;
 const YAML_KEYWORD = /^(true|false|null|yes|no|on|off)$/i;
 const MISSING = ["ENOENT", "ENOTDIR"];
@@ -21,7 +21,7 @@ const MISSING = ["ENOENT", "ENOTDIR"];
 const withEffort = (open, close = "") => (agent) =>
   agent.model && agent.effort ? `${agent.model}${open}${agent.effort}${close}` : agent.model;
 
-// Claude also keeps the keys only it reads, which the CLI drops, so an existing agent survives a rewrite.
+// Claude keeps the keys only it reads, so an existing agent survives a rewrite.
 const HOSTS = {
   claude: {
     path: (name) => `.claude/agents/${name}.md`,
@@ -76,7 +76,7 @@ const HOSTS = {
     fields: (a) => ({ description: a.description, model: a.model, variant: a.effort, mode: "subagent" }),
     uses: ["model", "effort"],
   },
-  // Kiro's model ids and tool names are not Claude's, so neither is written; `tools` is always `*`, as in the CLI's Kiro profile.
+  // Kiro's model ids and tool names are not Claude's, so neither is written; `tools` is always `*`.
   kiro: {
     path: (name) => `.kiro/agents/${name}.md`,
     fields: (a) => ({ name: a.name, description: a.description, tools: ["*"] }),
@@ -160,14 +160,14 @@ function toolList(tools) {
   return list.length ? list : undefined;
 }
 
-// Kimi's own name for each Claude tool, per https://www.kimi.com/code/docs/en/kimi-code-cli/reference/tools.html.
+// Kimi's own name for each Claude tool.
 const KIMI_TOOLS = new Map([
   ["Read", "Read"], ["Write", "Write"], ["Edit", "Edit"], ["Grep", "Grep"], ["Glob", "Glob"], ["Bash", "Bash"],
   ["WebFetch", "FetchURL"], ["WebSearch", "WebSearch"], ["Task", "Agent"], ["Agent", "Agent"], ["TodoWrite", "TodoList"],
   ["AskUserQuestion", "AskUserQuestion"], ["Skill", "Skill"], ["ExitPlanMode", "ExitPlanMode"], ["TaskOutput", "TaskOutput"], ["TaskStop", "TaskStop"],
 ]);
 
-// Kimi gives every tool to an agent with no `tools`, so none is written then; a declared list that maps to nothing stays `[]`, which narrows and never widens. An MCP tool keeps its name.
+// With no `tools` Kimi gives every tool, so none is written; a list mapping to nothing stays `[]`.
 const MCP_PREFIX = "mcp__";
 
 function kimiTools(tools) {
@@ -177,7 +177,7 @@ function kimiTools(tools) {
   return [...new Set(named)];
 }
 
-// agy's own name for each Claude tool, as in the CLI's Antigravity profile. An agent holds only the tools it names, so none declared lists every mapped tool, and a tool with no agy name (an MCP tool included) is left out.
+// agy's name for each Claude tool: an agent holds only the tools it names; unmapped ones go.
 const ANTIGRAVITY_TOOLS = new Map([
   ["Read", "view_file"], ["Grep", "grep_search"], ["Edit", "replace_file_content"], ["Write", "write_file"], ["Bash", "run_command"],
 ]);

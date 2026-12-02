@@ -1,5 +1,5 @@
 "use strict";
-// A memory template put in a bank under another name raises what its kind allows: the README template none, a memory template only its questions (M3 on a `{{` line).
+// A memory template put in a bank raises only what its kind allows: README none, else questions.
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");

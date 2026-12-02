@@ -5,7 +5,7 @@ function text(value) {
   return typeof value === "string" && value !== "" ? value : null;
 }
 
-/** A Codex started inside Claude Code inherits Claude's session variable, so the path decides, never the variable. */
+/** Codex started inside Claude Code inherits its session variable, so the path decides. */
 function isCodexPayload(payload) {
   if (payload === null || typeof payload !== "object" || text(payload.session_id) === null) return false;
   const transcript = text(payload.transcript_path);

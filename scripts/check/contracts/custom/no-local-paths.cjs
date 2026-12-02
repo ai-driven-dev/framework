@@ -1,10 +1,10 @@
 "use strict";
-// Patterns, not the current account: a check keyed to one username passes for everyone else. Line by line: multi-line structures are not parsed.
+// Patterns, not the current account: a check keyed to one username passes for everyone else.
 const cp = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 
-/** Placeholder account names in tests and examples, never a person: generic stand-ins, `aidd`, `jane` and `first` (homes with a space), and the CI accounts `runner` and `runneradmin`, the former also as `RUNNER~1`. */
+/** Placeholder accounts in tests and examples: `aidd`, `jane`, `first`, CI's `runner`. */
 const PLACEHOLDER_NAMES = new Set([
   "user",
   "u",
@@ -42,7 +42,7 @@ const PATTERNS = [
     re: new RegExp(String.raw`${ROOTED}[A-Za-z]:\\+Users\\+${NAME}${NAME_END}`, "giu"),
     named: true,
   },
-  // A home folded into one directory name, as Claude Code names its projects (`C--Users-…` on Windows): no dash in the name, the dash is where the next folder starts.
+  // A home folded into one directory name, as Claude Code names projects (`C--Users-…`).
   {
     label: "-Users-<name>-",
     re: /(?<![\w.-])(?:[A-Za-z]-)?-(?:Users|home)-([A-Za-z0-9][A-Za-z0-9.]*)-/gu,
@@ -57,7 +57,7 @@ const PATTERNS = [
     re: new RegExp(String.raw`(?:session-state/|${SESSION_KEY}\\?")(${UUID})`, "giu"),
     session: true,
   },
-  // A UUID naming a transcript: Claude's `<project>/<id>.jsonl`, Codex's `rollout-<time>-<id>.jsonl`.
+  // A UUID naming a transcript: Claude's `<id>.jsonl`, Codex's `rollout-<time>-<id>.jsonl`.
   {
     label: "session file",
     re: new RegExp(String.raw`(?:rollout-[\dT:-]+-|[/\\])(${UUID})\.jsonl`, "giu"),

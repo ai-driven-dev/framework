@@ -12,7 +12,7 @@ const {
 
 const GUARD = path.resolve(__dirname, "..", "check-tests-leave-git-alone.js");
 
-/** Deliberately narrower than "tests must strip GIT_*": some tests query the real repository on purpose; reading it is fine, changing it is never fine. */
+/** Narrower than "strip GIT_*": a test may read the real repository, never change it. */
 
 function withDir(run) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aidd-git-alone-"));
@@ -109,7 +109,7 @@ test("a file that disappeared is reported as removed, never ignored", () => {
   });
 });
 
-// Compared on two snapshots built by hand, never by `chmod`: Windows records no execute bit, so a filesystem round trip there produces no mode change to notice.
+// Snapshots built by hand, never `chmod`: Windows records no execute bit, so no mode change shows.
 test("a mode change alone is reported", () => {
   const same = { size: 10, hash: "deadbeefdeadbeef" };
 
@@ -165,10 +165,10 @@ test("a command that writes into the watched directory fails the guard, naming t
   });
 });
 
-// The guard reports the command's own failure, never replaces it, or it becomes a way to lose test failures.
+// The guard reports the command's own failure, never replaces it: else test failures get lost.
 test("a failing command keeps its own exit code when nothing was touched", () => {
   withDir((dir) => {
-    // Exit 3, not 1: the guard's own failure code is 1, so asserting on 1 would hold whether the code was passed through or invented.
+    // Exit 3, not 1: 1 is the guard's own failure code, so asserting it proves nothing.
     const run = spawnSync(
       process.execPath,
       [GUARD, "--watch", dir, "--", process.execPath, "-e", "process.exit(3)"],

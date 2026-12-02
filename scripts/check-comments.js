@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 "use strict";
 // Usage: node scripts/check-comments.js [--write] [--root <dir>]
-// A comment is one line, says only what the code cannot, and names no task, issue, document path, date or decision.
-// Two counts per file, each held by a baseline that only shrinks (scripts/comment-baseline/, one file per area so two cleanups never touch the same line):
-//   `<file> N`       lines beyond the first of each comment (a `//` run or a block), plus one per started 100 columns of a line wider than 100
-//   `<file>:refs N`  comments citing an issue or PR number, a ticket id, a date, a document path or a decision
-// More than the baseline is growth and is refused; fewer is stale and is refused too: `--write` lowers it, and refuses to raise it.
+// A comment is one line, says only what the code cannot, names no issue, path, date or decision.
+// Two counts per file, held by a baseline in scripts/comment-baseline/ that only shrinks.
+//   `<file> N`       comment lines beyond the first, plus one per started 100 columns past 100.
+//   `<file>:refs N`  comments citing an issue, ticket, date, document path or decision.
+// Above the baseline is growth, refused; below it is stale, refused too: `--write` only lowers it.
 
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
@@ -43,7 +43,7 @@ const REFERENCES = [
 const REGEX_PRECEDERS = new Set(["return", "typeof", "instanceof", "in", "of", "new", "delete", "void", "throw", "case", "do", "else", "yield", "await"]);
 const isIdentChar = (char) => /[\w$]/u.test(char);
 
-/** Comments of a JS or TS source as `{ start, end, block }`; a string, a template or a regex literal holds none. */
+/** Comments of a JS or TS source as `{ start, end, block }`; strings and regexes hold none. */
 function scanComments(text) {
   const found = [];
   const braces = [];
@@ -137,7 +137,7 @@ function scanComments(text) {
   return found;
 }
 
-/** Comments as `{ lines, refs }`: a run of own-line `//` is one comment, blank lines count for nothing, directives and the license header are dropped. */
+/** Comments as `{ lines, refs }`: a run of own-line `//` is one; directives and license dropped. */
 function commentsOf(text) {
   const comments = [];
   let last = null;
@@ -183,7 +183,7 @@ function isMeasured(file) {
   return MEASURED_ROOTS.some((root) => file.startsWith(root)) || MEASURED_PLUGIN.test(file);
 }
 
-/** The area whose baseline file holds a source: its root, then the plugin or the first folder, one level deeper under a context. */
+/** The area whose baseline holds a source: its root, then plugin or folder, deeper per context. */
 function areaOf(file) {
   const parts = file.split("/");
   if (parts[0] === "plugins") return `plugins-${parts[1]}`;
@@ -194,7 +194,7 @@ function areaOf(file) {
   return parts[2] === "contexts" && parts.length > 4 ? `${root}-contexts-${parts[3]}` : `${root}-${parts[2]}`;
 }
 
-/** Measured file to counts, for every tracked source the guard reads and that holds something to count. */
+/** Measured file to counts, for each tracked source the guard reads that has any. */
 function measureTree(root) {
   const listed = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 });
   const result = new Map();

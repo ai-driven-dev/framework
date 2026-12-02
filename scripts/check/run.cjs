@@ -2,7 +2,7 @@
 "use strict";
 // Usage: node scripts/check/run.cjs [--fix] [--update-baseline] [--root <dir>] [<file>...]
 
-// A finding above its baseline count exits 1, and so does an entry that fires less; --update-baseline only lowers counts, never adds a finding.
+// A finding above its baseline exits 1, as does a stale entry; --update-baseline only lowers.
 const fs = require("node:fs");
 const path = require("node:path");
 const { readOrNull } = require("./read-or-null.cjs");

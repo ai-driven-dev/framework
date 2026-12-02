@@ -9,7 +9,7 @@ const SKILL = path.resolve(__dirname, "../../plugins/aidd-context/skills/04-skil
 const ENGINE = path.join(SKILL, "scripts/scaffold-skill.cjs");
 const CHECK = path.join(SKILL, "scripts/validate-skill.cjs");
 
-/** It leaves every content slot to the model, refuses a plan it cannot draw, and never overwrites a file. */
+/** Leaves every content slot to the model, refuses a plan it cannot draw, never overwrites. */
 
 const PLAN = {
   name: "brainstorm",

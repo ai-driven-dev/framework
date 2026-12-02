@@ -146,7 +146,7 @@ function cubicBezierProblem(value) {
 function fontFamilyProblem(value) {
   const valid = typeof value === "string" || (Array.isArray(value) && value.length > 0 && value.every((name) => typeof name === "string"));
   if (!valid) return bad("fontFamily is a name or a list of names", "write a name, or a list of names");
-  // The stylesheet quotes a name itself: a name already quoted comes out doubled, and CSS drops the stack.
+  // The stylesheet quotes a name itself: a quoted one comes out doubled and CSS drops the stack.
   const quoted = [value].flat().find((name) => /["']/.test(name));
   if (quoted !== undefined) return bad(`fontFamily ${JSON.stringify(quoted)} carries its own quotes, which CSS doubles`, `write it bare, as ${JSON.stringify(quoted.replace(/["']/g, ""))}`);
   // A name holding commas is a stack written as one string: CSS quotes it and finds no such family.
@@ -166,7 +166,7 @@ const SHAPES = {
   number: (value) => (isNumber(value) ? null : bad("a number token holds a number", "give it a number")),
 };
 
-/** What is wrong with a value of `type` as `{message, fix}`, or null. Aliases and composites are not shapes. */
+/** What is wrong with a `type` value, `{message, fix}` or null; aliases and composites pass. */
 const shapeProblem = (type, value) => (aliasOf(value) !== undefined || !SHAPES[type] ? null : SHAPES[type](value));
 
 const tokenProblem = (project, file = project.tokensFile) => (path, message, fix, excerpt = path) => ({ file, message: `${path}: ${message}`, fix, excerpt });
@@ -192,7 +192,8 @@ function typeProblems(tree, project) {
   return [...tree.tokens].flatMap(([name, token]) => {
     if (isRaw(token)) return typeof rawCssOf(token) === "string" && rawCssOf(token).trim() ? [] : [at(name, `${RAW_CSS_EXTENSION} must be a CSS value`, `give ${RAW_CSS_EXTENSION} a CSS value`)];
     if (!("$value" in token.node)) return [at(name, "no $value", "add a $value")];
-    if (aliasProblem(tree, token.node.$value, undefined, name)) return []; // T5 names the broken alias
+    // T5 names the broken alias.
+    if (aliasProblem(tree, token.node.$value, undefined, name)) return [];
     const type = typeOf(tree, token);
     if (type === undefined) return [at(name, "no $type on it, its alias or a parent group", "add a $type to it, or to a parent group")];
     return TYPES.includes(type) ? [] : [at(name, `$type "${type}" is not a DTCG type`, "set $type to a DTCG type")];
@@ -249,7 +250,7 @@ const themeKind = (project) => {
 };
 const platformKind = (project) => ({ modifier: PLATFORM_MODIFIER, names: list(systemOf(project)?.frontMatter.platforms), required: false, region: "platform" });
 
-/** This plugin reads one profile of the module: a modifier whose contexts are the names system.md declares, each a list of `$ref` files, the base the `default`. */
+/** A modifier whose contexts are the names system.md declares, each a `$ref` list. */
 function namedContexts(resolver, { modifier: key, names, required }, file) {
   const at = (message, excerpt) => ({ file, message, fix: RUN_TOKENS, ...(excerpt === undefined ? {} : { excerpt }) });
   const problems = [];
@@ -268,7 +269,7 @@ function namedContexts(resolver, { modifier: key, names, required }, file) {
   return { problems, contexts };
 }
 
-/** The default is the context tokens.json holds, so it lists no source and has no query: the module needs it to resolve without an input. Every other query sits in the modifier's extension, a context being an array that has no place for one. */
+/** The default is tokens.json's context: no source, no query; others sit in the extension. */
 function breakpointContexts(resolver, breakpoints, file) {
   const at = (message, excerpt, fix = RUN_TOKENS) => ({ file, message, fix, ...(excerpt === undefined ? {} : { excerpt }) });
   const modifier = resolver.modifiers?.[BREAKPOINT_MODIFIER];
@@ -280,7 +281,8 @@ function breakpointContexts(resolver, breakpoints, file) {
   const extension = modifier.$extensions?.[MEDIA_EXTENSION];
   const queries = isObject(extension) ? extension : {};
   for (const name of Object.keys(queries)) if (name === modifier.default || !Object.hasOwn(modifier.contexts, name)) problems.push(at(`${MEDIA_EXTENSION} "${name}" names no context outside the default`, name));
-  const listed = Object.keys(modifier.contexts).filter((name) => name !== modifier.default && breakpoints.includes(name)); // the default writes no block, so it has no place in the order
+  // The default writes no block, so it has no place in the order.
+  const listed = Object.keys(modifier.contexts).filter((name) => name !== modifier.default && breakpoints.includes(name));
   const expected = breakpoints.filter((name) => listed.includes(name));
   if (listed.join() !== expected.join()) problems.push(at(`breakpoint contexts ${listed.join(", ")} must follow system.md, ${expected.join(", ")}: the order of the @media blocks decides which value wins`));
   const contexts = [];
@@ -297,7 +299,7 @@ function breakpointContexts(resolver, breakpoints, file) {
   return { problems, contexts };
 }
 
-/** What keeps a raw CSS value from reaching the stylesheet, as `{message, fix}`: it is empty, or a `var()` in it names no token. */
+/** What keeps raw CSS from the stylesheet: empty, or a `var()` naming no token. */
 function rawValueProblems(token, names) {
   const raw = rawCssOf(token);
   if (typeof raw !== "string" || !raw.trim()) return [bad(`${RAW_CSS_EXTENSION} must be a CSS value`, `give ${RAW_CSS_EXTENSION} a CSS value`)];
@@ -371,7 +373,7 @@ function primitiveProblems(tree, project) {
   );
 }
 
-/** A token as the stylesheet sees it: its raw CSS, else the token its alias names, else its value. */
+/** A token as the stylesheet sees it: its raw CSS, else its alias's token, else its value. */
 function entryOf(name, token, type, file) {
   const alias = aliasOf(token.node.$value);
   if (isRaw(token)) return { name, type, file, raw: rawCssOf(token) };
@@ -386,7 +388,7 @@ function regionTrees(project, kind) {
 const themeTrees = (project) => regionTrees(project, themeKind(project));
 const platformTrees = (project) => regionTrees(project, platformKind(project));
 
-/** What each breakpoint context redefines, in the Resolver's order: `{breakpoint, media, files: [{file, tree}]}`. */
+/** What each breakpoint context redefines, in Resolver order, with its media and files. */
 function breakpointTrees(project) {
   const resolver = readJson(project, resolverFileOf(project));
   const { contexts } = resolver.value ? breakpointContexts(resolver.value, breakpointsOf(systemOf(project)), resolverFileOf(project)) : { contexts: [] };
@@ -437,7 +439,8 @@ function generate(project) {
   return render({
     base,
     themes: themeTrees(project).map(({ name, files }) => ({ theme: name, tokens: contextEntries(files, typeFor) })),
-    platforms: platformTrees(project).map(({ name, files }) => ({ platform: name, tokens: contextEntries(files, typeFor) })).filter(({ tokens }) => tokens.length), // a platform that changes no value needs no block
+    // A platform that changes no value needs no block.
+    platforms: platformTrees(project).map(({ name, files }) => ({ platform: name, tokens: contextEntries(files, typeFor) })).filter(({ tokens }) => tokens.length),
     breakpoints: breakpointTrees(project).map(({ media, files }) => ({ media, tokens: contextEntries(files, typeFor) })),
     order: modifierOrder(project),
   });
@@ -462,7 +465,7 @@ const blockers = checkOf(BASE_RULES, run);
 
 const REGENERATE = "with the engine's tokens command";
 
-/** Not judged while the tokens have an error; a composite token without raw CSS is named, since no stylesheet can carry it. */
+/** Not judged while the tokens have an error; a composite token without raw CSS is named. */
 function stylesheetProblems(tree, project) {
   if (blockers(project).length || awaitsElements(tree, project)) return [];
   const { css, problems } = generate(project);
@@ -473,7 +476,7 @@ function stylesheetProblems(tree, project) {
   return current === null || current === css ? [] : [{ file, message: `out of date with the tokens, regenerate it ${REGENERATE}`, fix: RUN_TOKENS }];
 }
 
-/** A primitive group whose type of token no semantic token cites: no record may cite a primitive, so none can use it. */
+/** A primitive group whose token type no semantic token cites: no record may cite a primitive. */
 function coverageProblems(tree, project) {
   const system = systemOf(project);
   const groups = list(system?.frontMatter.primitives);

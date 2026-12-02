@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Run by hand after a change to the plugin; nothing calls it. Usage: node scripts/aidd-ui-pilot.cjs --gouvernail <checkout> --kairos <checkout> [--only blank|gouvernail|kairos] */
+/** Run by hand: aidd-ui-pilot.cjs --gouvernail <dir> --kairos <dir> [--only <name>] */
 const { spawnSync } = require("node:child_process");
 const crypto = require("node:crypto");
 const fs = require("node:fs");
@@ -59,7 +59,7 @@ const OWNED = {
   "05-screens": ["screens/"],
   "06-review": ["reviews/"],
 };
-// What the engine writes per step (a folder ends with `/`); the snapshot cannot tell an engine-written history from a hand-written one.
+// Engine writes per step (a folder ends with `/`); a snapshot cannot tell hand-written history.
 const ENGINE_FILES = {
   "01-journeys": ["history.md", "showcase/"],
   "02-brand": ["history.md", "choices.md", "drafts/.gitignore", "showcase/"],
@@ -105,7 +105,7 @@ function verdict(root) {
   return { errors: [...found.errors].sort(), warnings: [...found.warnings].sort() };
 }
 
-/** Each journey step whose screen is no wireframe record, or null when nothing loads or no step exists. */
+/** Each journey step whose screen is no wireframe record, or null when nothing loads. */
 function stepsWithoutWireframe(root) {
   const project = load(root);
   if (project === null) return null;
@@ -117,7 +117,7 @@ function stepsWithoutWireframe(root) {
   return steps.length ? steps.filter((step) => !wireframes.has(step.screen)) : null;
 }
 
-/** Each wireframe no screen names by its `wireframe` key, or null when nothing loads or no wireframe exists. */
+/** Each wireframe no screen names by its `wireframe` key, or null when nothing loads. */
 function wireframesWithoutScreen(root) {
   const project = load(root);
   if (project === null) return null;
@@ -131,21 +131,21 @@ const kindsOf = (project, kind) => project.records.filter((record) => record.fro
 const SHOWCASE_PATH = path.join(UI_DIR, "showcase");
 const DATED = /\d{4}-\d{2}-\d{2}|\d{8}/;
 
-/** How many of the reviewable records that hold states are validated, `{ validated, total }`; zero when nothing loads. */
+/** How many reviewable records with states are validated, `{ validated, total }`; zeros if none. */
 function publishedOf(root) {
   const project = load(root);
   const held = project === null ? [] : project.records.filter((record) => isReviewed(record) && (record.frontMatter.states ?? []).length);
   return { validated: held.filter((record) => record.frontMatter.status === "validated").length, total: held.length };
 }
 
-/** How many screens with a route hold a `code` link, `{ coded, total }`; zero when nothing loads. */
+/** How many screens with a route hold a `code` link, `{ coded, total }`; zeros if none load. */
 function codedOf(root) {
   const project = load(root);
   const routed = project === null ? [] : kindsOf(project, "screen").filter((record) => record.frontMatter.route);
   return { coded: routed.filter((record) => (record.frontMatter.code ?? []).length).length, total: routed.length };
 }
 
-/** How many screens with a render cite a `fontFamily` and a `dimension` token, `{ dressed, total }`; zero when nothing loads. */
+/** How many screens with a render cite a `fontFamily` and a `dimension`, `{ dressed, total }`. */
 function dressedOf(root) {
   const project = load(root);
   const screens = project === null ? [] : kindsOf(project, "screen").filter((record) => project.renders.includes(record.file.replace(/\.md$/, ".html")));
@@ -160,7 +160,7 @@ function datedReviews(root) {
   return project === null ? [] : kindsOf(project, "review").map((record) => record.frontMatter.id).filter((id) => DATED.test(id));
 }
 
-/** The pages under `showcase/` the index does not link, sorted; the index itself when there is no showcase. */
+/** The pages under `showcase/` the index does not link, sorted; the index with no showcase. */
 function unreachedOf(root) {
   const dir = path.join(root, SHOWCASE_PATH);
   if (!fs.existsSync(dir)) return ["index.html"];
@@ -176,7 +176,7 @@ function regenerate(root, lang = "en") {
   if (run.status !== 0) throw new Error(`showcase failed in the copy: ${run.stdout}${run.stderr}`);
 }
 
-/** Whether two generations, in the language of the index already written, leave the same pages. `run` is how one is made. */
+/** Whether two generations, in the language of the index already written, leave the same pages. */
 function stableOf(root, run = regenerate) {
   const index = path.join(root, SHOWCASE_PATH, "index.html");
   const lang = (fs.existsSync(index) && fs.readFileSync(index, "utf8").match(/<html lang="([^"]*)"/)?.[1]) || "en";
@@ -202,7 +202,7 @@ function reportLine(pilot, { errors, warnings, missing, unscreened, changed, bro
 const NON_INTERACTIVE = (part) =>
   `You run non-interactively: whenever the skill would ask the user, take the answer given, or the most reasonable one, state each choice in your final reply, and go on; write no file the skill does not name; the user agrees with what you propose. Never install anything, never run the project's own scripts or package manager; read its files only, and run only node with the aidd-ui engine. Task folder: aidd_docs/tasks/${part}.`;
 
-// The pilot cannot answer the person's paste; a coded screen without a capture is refused, as expected.
+// The pilot cannot answer the person's paste; a coded screen without a capture is refused.
 const REVIEW = "Review the proposed records. My verdicts, pasted from the home page: All OK for every record listed, no comment, no capture. Language: the one in memory, else en.";
 
 const REQUESTS = {
@@ -240,23 +240,23 @@ const CHAIN = [
 /** The request of one step: its part, then the non-interactive suffix. */
 const requestOf = (pilot, skill, part) => `/aidd-ui:${skill} ${REQUESTS[pilot][part]} ${NON_INTERACTIVE(part)}`;
 
-/** Claude names a folder after the path it ran in, so it ends with the copy's two last folder names. */
+/** Claude names a folder after the path it ran in: it ends with the copy's last two names. */
 const chatsOf = (names, dir) => names.filter((name) => name.endsWith(`-${path.basename(path.dirname(dir))}-${path.basename(dir)}`));
 
-/** Deletes the chats a run in `dir` left, `--no-session-persistence` keeping only its tool results. */
+/** Deletes the chats a run in `dir` left; `--no-session-persistence` keeps its tool results. */
 function forgetChats(dir) {
   const projects = path.join(os.homedir(), ".claude", "projects");
   if (!fs.existsSync(projects)) return;
   for (const name of chatsOf(fs.readdirSync(projects), dir)) fs.rmSync(path.join(projects, name), { recursive: true, force: true });
 }
 
-/** The arguments of one step: a stream of events, so the commands, the tool results and the hook messages stay readable. */
+/** One step's arguments: an event stream keeps commands, results and hook messages readable. */
 const stepArgs = ["-p", "--model", "haiku", "--no-session-persistence", "--plugin-dir", PLUGIN, "--setting-sources", "local", "--allowedTools", ALLOWED_TOOLS, "--output-format", "stream-json", "--verbose", "--include-hook-events"];
 
 /** The text of a tool result, which Claude gives as a string or as blocks. */
 const textOf = (content) => (typeof content === "string" ? content : (content ?? []).map((block) => block.text ?? "").join("\n"));
 
-/** Reads a stream of events: `trace` holds one line per hook message, text, command and tool result; `reply` is the final reply. */
+/** Reads an event stream: `trace` has a line per message, command and result; `reply` the last. */
 function traceOf(stream) {
   const entries = [];
   let reply = "";
@@ -278,7 +278,7 @@ function traceOf(stream) {
   return { trace: entries.map((entry) => `${JSON.stringify(entry)}\n`).join(""), reply };
 }
 
-/** Runs one step in `cwd`; its reply goes to `outFile` and its trace beside it, in `<name>.trace.jsonl`. Returns whether claude exited 0. */
+/** Runs one step in `cwd`; reply to `outFile`, trace to `<name>.trace.jsonl`; true if exit 0. */
 function runStep(cwd, request, outFile, [command, ...prefix] = ["claude"]) {
   const run = spawnSync(command, [...prefix, ...stepArgs], { cwd, input: request, encoding: "utf8", timeout: STEP_TIMEOUT_MS, maxBuffer: 2 ** 28 });
   const { trace, reply } = traceOf(run.stdout ?? "");
@@ -288,7 +288,7 @@ function runStep(cwd, request, outFile, [command, ...prefix] = ["claude"]) {
   return run.status === 0;
 }
 
-/** The pilots to run as `[name, checkout]` (null for blank) from the command line, or null when a checkout is missing or `--only` names no pilot. */
+/** The pilots as `[name, checkout]`, or null when a checkout is missing or `--only` is unknown. */
 function pilotsOf(argv) {
   const argumentOf = (flag) => (argv.includes(flag) ? argv[argv.indexOf(flag) + 1] : undefined);
   const [gouvernail, kairos, only] = [argumentOf("--gouvernail"), argumentOf("--kairos"), argumentOf("--only")];
@@ -297,7 +297,7 @@ function pilotsOf(argv) {
   return pilots.length ? pilots : null;
 }
 
-/** Runs the pilots and returns the exit code; any step that throws gives 2 with its message. `steps` lets a test replace the copy and the model run. */
+/** Runs the pilots, returns the exit code (2 if a step throws); `steps` replaces the run. */
 function main(argv = process.argv.slice(2), steps = { copyProject, runStep }) {
   const pilots = pilotsOf(argv);
   if (!pilots) {

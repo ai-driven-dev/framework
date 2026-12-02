@@ -13,7 +13,7 @@ function typeOf(value) {
   return value === null ? "null" : typeof value;
 }
 
-/** An array is the sorted set of its elements' shapes, so its length and the order of its elements do not count. */
+/** An array is the sorted set of its elements' shapes: its length and order do not count. */
 function shapeOf(value) {
   if (Array.isArray(value)) {
     const shapes = new Set(value.map((item) => JSON.stringify(shapeOf(item))));
@@ -54,7 +54,7 @@ function diffShapes(was, now, path = "") {
   return lines;
 }
 
-/** Each fresh shape must equal the shape of some committed sample; otherwise it is judged against the closest one. */
+/** Each fresh shape must equal some committed sample's, else it is judged against the closest. */
 function compareMoment(fixture, freshPayloads) {
   if (freshPayloads.length === 0) return { status: "not-fired", differences: [] };
   const known = fixture.samples.map((sample) => shapeOf(sample.payload));
@@ -102,7 +102,7 @@ function readHostFixtures(dir, host) {
     .map((name) => ({ file: name, ...JSON.parse(fs.readFileSync(path.join(dir, name), "utf8")) }));
 }
 
-/** Nothing committed is removed: the samples that carry an answer or a refusal were captured by hand and no run reproduces them. */
+/** Nothing committed is removed: hand-captured answer and refusal samples no run reproduces. */
 function withFreshSamples(fixture, payloads) {
   const seen = new Set(fixture.samples.map((sample) => JSON.stringify(shapeOf(sample.payload))));
   const added = [];

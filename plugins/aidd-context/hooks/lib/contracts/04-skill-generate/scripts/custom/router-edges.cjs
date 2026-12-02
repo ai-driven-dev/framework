@@ -1,5 +1,5 @@
 "use strict";
-// Each edge between two actions is a link in the source action or a transversal rule naming the target; a node with several exits labels all but the default.
+// Each edge is a link in the action or a transversal rule; all exits but the default are labelled.
 const { LINK } = require("../../../lib/ops.cjs");
 const { flowOf, lineOf, edges, actionBoxes } = require("./mermaid.cjs");
 

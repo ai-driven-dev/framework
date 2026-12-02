@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Writes no setting. Listing agents opens a session killed as soon as it answers: Claude's may have started one model request nobody reads, Copilot's leaves an entry in its session state.
+// Writes no setting. Listing agents opens a session killed on answer; a request may go unread.
 const { spawn, spawnSync } = require("node:child_process");
 const { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } = require("node:fs");
 const { homedir, tmpdir } = require("node:os");
@@ -152,7 +152,7 @@ async function claude() {
   const enabled = listed
     .filter((p) => p.enabled && p.scope === "user" && p.id?.endsWith(`@${MARKETPLACE}`))
     .map((p) => p.id.split("@")[0]);
-  // `plugin details` prints Agents (0) for a manifest listing its agents by file; the session's own init event names what it really loaded.
+  // `plugin details` shows Agents (0) for agents listed by file; the init event names them.
   const init = await firstLine(
     "claude",
     [
@@ -260,7 +260,7 @@ async function opencode() {
     const silent = { status: "missing", text: "no config directory answered" };
     return { plugins: silent, instructions: silent, skills: silent, agents: silent };
   }
-  // Not --standalone: its private server answers an empty list before it has loaded, and the service does too when cold, so the list is read again until it holds every skill or the reads run out.
+  // Not --standalone: its private server answers an empty list when cold, so reread until full.
   const expected = skills.map(skillId);
   let found = new Set();
   for (let read = 0; read < READS; read += 1) {

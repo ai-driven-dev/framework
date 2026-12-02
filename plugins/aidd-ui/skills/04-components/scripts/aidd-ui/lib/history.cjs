@@ -16,11 +16,11 @@ const FINGERPRINT_LENGTH = 12;
 const WIREFRAME = "wireframe";
 const REMOVED = "removed"; // the Change of the row that takes an id out of the design system
 
-/** What a review judges, and a history rule holds once validated: an element, a wireframe, the brand or the system. */
+/** What a review judges and a history rule holds: an element, wireframe, brand or system. */
 const isReviewed = (record) => isElement(record) || [WIREFRAME, "brand", SYSTEM_ID].includes(fm(record).kind);
 const rowsOf = (project, id) => project.history.filter((row) => row.Id === id);
 const inHistory = (message, fix, excerpt) => problem({ file: HISTORY_FILE }, message, fix, excerpt);
-/** The rows of an id that say its content changed: all of them, but for the system's semver ones, which are publications. */
+/** Rows of an id that say its content changed: all but the system's semver rows (publications). */
 const contentRows = (project, id) => rowsOf(project, id).filter((row) => id !== SYSTEM_ID || !SEMVER.test(row.Version));
 /** A system row's Task cell: the tasks one publication lists, comma-separated. */
 const taskList = (cell) => list(cell?.split(",").map((task) => task.trim()).filter(Boolean));
@@ -143,7 +143,7 @@ function sheetOf(project) {
   return project.fingerprintSheet;
 }
 
-/** A wireframe holds no tokens: bump raises it only when named, so a token changed under it would break H8 with no raise to clear it. Each part is its label, a NUL, its content and a NUL; the first 12 hex characters of the sha256. */
+/** A wireframe holds no tokens: bump raises it only when named, else H8 breaks with no raise. */
 function fingerprint(project, record) {
   const hash = crypto.createHash("sha256");
   const part = (label, content) => hash.update(`${label}\0`).update(content).update("\0");
@@ -166,7 +166,7 @@ function fingerprint(project, record) {
 /** The row of a record's current version, or undefined. */
 const currentRow = (project, record) => project.history.find((row) => row.Id === fm(record).id && row.Version === fm(record).version);
 
-/** A deprecated element is held only when its row carries a fingerprint; a proposed or draft one is still being designed. */
+/** A deprecated element is held only with a fingerprint; a proposed or draft one is not. */
 function fingerprintProblems(project) {
   return placed(project)
     .filter((record) => isReviewed(record) && HELD_STATUSES.includes(fm(record).status))
@@ -191,11 +191,13 @@ const removedIds = (project) => new Set(lastRows(project).filter((row) => row.Ch
 /** A removed id keeps no record, and an id with history keeps its record until a row removes it. */
 function removalProblems(project) {
   const index = byId(project);
-  const blind = unreadable(project).length > 0; // a record in a folder it cannot list is not missing
+  // A record in a folder it cannot list is not missing.
+  const blind = unreadable(project).length > 0;
   return lastRows(project).flatMap((row) => {
     const record = index.get(row.Id);
     if (row.Change === REMOVED) return record ? [problem(record, "removed in history.md, delete its record and render", "delete its record and render")] : [];
-    const kept = record || blind || project.records.some((each) => each.name === row.Id); // a record R1 or R4 already names
+    // A record R1 or R4 already names.
+    const kept = record || blind || project.records.some((each) => each.name === row.Id);
     return kept ? [] : [inHistory(`${row.Id} has history but no record: restore it or run bump --removed`, `restore its record, or run bump --task <folder> --removed ${row.Id}`, row.Id)];
   });
 }

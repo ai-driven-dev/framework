@@ -5,9 +5,9 @@ const { describe, it } = require("node:test");
 
 const ROOT = path.resolve(__dirname, "../..");
 
-/** `smoke-real.sh` names the tools with machine-wide activation as a bash literal, as it cannot ask the built CLI: a drift is quiet both ways, a tool missed or an unexpected exit 1 in every `--scope user` phase. */
+/** `smoke-real.sh` names the machine-wide tools as a bash literal: a drift is quiet both ways. */
 
-// A script test cannot read the registration without building the CLI, so file name = registered id.
+// A script test cannot read the registration without building the CLI: file name is the id.
 const PROFILES = path.join(ROOT, "cli/src/composition/tool-profiles");
 
 function profileFile(toolId) {

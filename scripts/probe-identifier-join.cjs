@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Costs nothing because Claude Code mints the session id, fires `SessionStart` and opens the transcript before it reaches the API: pointed at a dead address with a fake key and an empty home, it does all three and then retries in vain until the probe stops it. */
+/** Costs nothing: Claude Code mints the session id and opens the transcript before the API. */
 const fs = require("node:fs");
 const path = require("node:path");
 const { isClaudePayload } = require("../plugins/aidd-telemetry/hooks/lib/claude-only.cjs");

@@ -1,5 +1,5 @@
 "use strict";
-// The skill's memory-rules.md table lists every rule of the memory engine with its severity and its limit, and no other. Anchor: the skill's references/memory-rules.md.
+// The skill's memory-rules.md table lists every rule of the memory engine, severity and limit.
 const path = require("node:path");
 
 const NONE = "none";

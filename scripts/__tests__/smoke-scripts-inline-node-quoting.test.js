@@ -24,7 +24,7 @@ function inlineNodeBlocks(script) {
   return blocks;
 }
 
-// `bash -n` accepts an apostrophe in a comment inside a `node -e '...'` block and the run then fails, so such a block carries no single quote at all.
+// `bash -n` accepts an apostrophe in a `node -e '...'` comment, then the run fails: use none.
 test("no single quote survives inside an inline node block of a smoke script", () => {
   for (const rel of SCRIPTS) {
     const script = fs.readFileSync(path.join(root, rel), "utf8");

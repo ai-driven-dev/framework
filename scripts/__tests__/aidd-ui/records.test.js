@@ -25,7 +25,7 @@ beforeEach(() => {
 
 afterEach(() => removeTmp(tmp));
 
-/** H8 aside: a mutation of a validated element breaks its fingerprint too, and H8's own cases read it alone. */
+/** H8 aside: mutating a validated element breaks its fingerprint too; H8's cases read it alone. */
 function problems() {
   const project = load(tmp);
   return ledger.note([...records.check(project), ...historyRules.check(project)]).filter((problem) => problem.rule !== "H8").map((problem) => `${problem.file}: ${problem.message}`);

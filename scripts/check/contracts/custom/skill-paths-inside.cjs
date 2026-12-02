@@ -1,5 +1,5 @@
 "use strict";
-// A skill installs both flat and as a marketplace, so only a path inside it holds in every copy; only a word starting with `../` is read.
+// A skill installs flat and as a marketplace, so only a path inside it holds; `../` words are read.
 const fs = require("node:fs");
 const path = require("node:path");
 const { trackedFiles } = require("./no-local-paths.cjs");

@@ -1,10 +1,10 @@
-// Pure, so the page and its navigation read one answer; a token is judged by its type and the words of its name, in the order of SECTIONS, and `points-de-rupture` claims none: the page fills it from system.md's breakpoints.
+// Pure, so page and navigation agree: a token is judged by type and name, in SECTIONS order.
 const { parse, over, contrast } = require("./colour.cjs");
 
 const PATH_SEPARATOR = ".";
 const WORD_SEPARATOR = /[.-]/;
 
-/** The sections a token can land in, in the order a page shows them and the order they claim a token. */
+/** The sections a token can land in, in the order a page shows them and they claim a token. */
 const SECTIONS = ["roles", "palette", "typographie", "espacements", "arrondis", "tailles", "points-de-rupture", "autres"];
 
 const TYPE_WORDS = ["font", "type", "text"];
@@ -50,13 +50,13 @@ const NON_TEXT_RATIO = 3;
 
 const keyOf = (name) => name.replace(COLOUR_GROUP, "");
 
-/** What a ratio earns: "aa", "large" (AA for large text only) or "fail"; a non-text colour has no large-text step. */
+/** What a ratio earns: "aa", "large" (AA, large text only) or "fail"; non-text has no large. */
 const verdictOf = (ratio, nonText) => {
   if (ratio >= (nonText ? NON_TEXT_RATIO : TEXT_RATIO)) return "aa";
   return !nonText && ratio >= LARGE_TEXT_RATIO ? "large" : "fail";
 };
 
-/** A `text-on-X` role is read on the role `X`, any other `text` role and any `border` or `focus` role on the background and the surface; null where the pair is not one or a colour cannot be read. */
+/** `text-on-X` is read on role `X`; other text, border, focus roles on background and surface. */
 function contrastOf(roles, values) {
   const byKey = new Map(roles.map(({ name }) => [keyOf(name), name]));
   const pairs = roles.flatMap(({ name }) => {

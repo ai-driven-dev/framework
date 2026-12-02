@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 "use strict";
-// Manual only: never from a hook or CI. Review the diff, then run scripts/check/run.cjs: the new schemas may fail the contracts or use a keyword the json op does not read.
+// Manual only: never from a hook or CI. Review the diff, then run scripts/check/run.cjs.
 const fs = require("node:fs");
 const path = require("node:path");
 

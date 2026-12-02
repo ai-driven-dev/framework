@@ -1,5 +1,5 @@
 "use strict";
-// Each skill runs its own byte-identical copy of the design system engine, so no skill names a path outside its folder; the hook manifest and hooks/lib/contracts/, which sync.cjs owns, are left out.
+// Each skill runs its own byte-identical copy of the engine: none names a path outside its folder.
 const fs = require("node:fs");
 const path = require("node:path");
 

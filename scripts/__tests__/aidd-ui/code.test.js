@@ -134,7 +134,7 @@ describe("aidd-ui code link", () => {
 
   describe("C3 coverage", () => {
     it("reads, in a repository, only the files git does not ignore, untracked ones included", () => {
-      // A hook runs with no git variable of its own; one a caller sets must not point git elsewhere.
+      // A hook runs with no git variable of its own; a caller's must not point git elsewhere.
       const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")));
       assert.equal(spawnSync("git", ["-C", tmp, "init", "-q"], { env }).status, 0);
       put(tmp, ".gitignore", "node_modules/\n");
@@ -413,7 +413,7 @@ describe("aidd-ui code link", () => {
       } finally {
         [fs.openSync, fs.readFileSync] = [openSync, readFileSync];
       }
-      // A record's code link is read for its export, whatever the scope: only a file nothing links is left unopened.
+      // A record's code link is read whatever the scope: only an unlinked file stays unopened.
       assert.equal(opened.includes(path.join(tmp, "src/ui/Other.tsx")), false);
       assert.equal(opened.includes(path.join(tmp, "src/ui/Button.tsx")), true);
     });
@@ -445,7 +445,7 @@ describe("aidd-ui code link", () => {
     const MOBILE_LINK = `${MOBILE}#Button@1`;
     const PACKAGE = "package:@radix-ui/react-dialog#Root@1";
 
-    /** Web and mobile, one root each; the button is linked on both, the dialog's package link names its platform. */
+    /** Web and mobile, one root each; the button is linked on both, the dialog on one platform. */
     function twoPlatforms() {
       edit(tmp, SYSTEM, "platforms: [web]", "platforms: [web, mobile]");
       edit(tmp, SYSTEM, "code-roots: [src/ui]", "code-roots: [web=src/ui, mobile=src/mobile]");

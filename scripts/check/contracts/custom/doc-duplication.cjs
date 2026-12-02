@@ -1,5 +1,5 @@
 "use strict";
-// A sentence, not a paragraph or a file hash: a paragraph moves a word and stops matching; only cross-file carriers count, repetition inside one page being deliberate as often as not.
+// A sentence, not a paragraph or a file hash: a paragraph moves a word and stops matching.
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -18,7 +18,7 @@ const INLINE_CODE = /`([^`]*)`/gu;
 const LIST_OR_QUOTE_MARKER = /^\s*(?:[>*+-]\s+|\d+[.)]\s+)/u;
 const SENTENCE_END = /(?<=[.!?])\s+/u;
 
-/** A line break ends a sentence as surely as a period does: the prose is mostly bullets and pointers that carry no terminator, and joining them would hide every duplicate inside a blob. */
+/** A line break ends a sentence as surely as a period: bullets and pointers carry no terminator. */
 function sentenceLines(markdown) {
   const skipped = markdown.length - markdown.replace(FRONTMATTER, "").length;
   const offset = markdown.slice(0, skipped).split("\n").length - 1;

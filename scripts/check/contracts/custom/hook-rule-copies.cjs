@@ -1,5 +1,5 @@
 "use strict";
-// Each plugin ships its own copy under its hooks folder, because a plugin never reaches outside itself; sync.cjs writes the host adapter, so it is not checked here.
+// Each plugin ships its own copy under its hooks folder, as a plugin never reaches outside itself.
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -31,7 +31,7 @@ function scriptsUnder(dir) {
   });
 }
 
-/** Whether a script under the plugin's hooks folder requires the library, from `hooks/` or `hooks/lib/`. */
+/** Whether a hooks script requires the library, from `hooks/` or `hooks/lib/`. */
 function requiresLibrary(pluginDir, library) {
   const name = path.basename(library).replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
   const pattern = new RegExp(`require\\(\\s*["']\\./(?:lib/)?${name}["']\\s*\\)`, "u");

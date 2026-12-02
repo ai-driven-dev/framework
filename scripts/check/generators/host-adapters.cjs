@@ -8,7 +8,7 @@ const RUNTIME = path.join("cli", "assets", "hooks-runtime");
 
 const rel = (file) => file.split(path.sep).join("/");
 
-/** The adapter the template `name` generates, or `{ problem }` naming the first part it names that no file holds. */
+/** The adapter template `name` generates, or `{ problem }` naming the first part no file holds. */
 function generate(root, name) {
   const template = path.join(RUNTIME, partFile(name));
   const pieces = splitTemplate(fs.readFileSync(path.join(root, template), "utf8"));

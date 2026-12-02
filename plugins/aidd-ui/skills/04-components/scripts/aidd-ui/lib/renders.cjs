@@ -1,4 +1,4 @@
-// A wireframe's render shows every state and zone, and no style at all; a screen's also keeps its text readable (V11) and its controls large enough to touch (V12).
+// A wireframe render shows every state and zone, no style; a screen's adds V11 and V12.
 const path = require("node:path");
 const { list, blank, lineOf, escapeRegex, LINE_BREAK } = require("./markdown.cjs");
 const { placed, byId, tokensUsedBy, variantOf, systemOf, fm, TOKENED_KINDS } = require("./model.cjs");
@@ -14,14 +14,16 @@ const STYLESHEET_LINK = `<link rel="stylesheet" href="${STYLESHEET_HREF}">`;
 const LINK_TAG = /<link\b[^>]*>/g;
 const STYLE_BLOCK = /<style\b[^>]*>[\s\S]*?<\/style>/gi;
 
-const NOT_MARKUP = /<!--[\s\S]*?-->|<(style|script)\b[\s\S]*?<\/\1\s*>/gi; // copy and code, not tags
+// Copy and code, not tags.
+const NOT_MARKUP = /<!--[\s\S]*?-->|<(style|script)\b[\s\S]*?<\/\1\s*>/gi;
 const TAG = /<([a-z][\w:-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/gi;
 const TAG_OR_END = /<(\/?)([a-z][\w:-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/gi;
 const VOID_TAGS = ["meta", "link", "input", "img"]; // the ones renders use: they close nothing
 const PSEUDO_ELEMENT = "::";
 const STATE = /[[:]/; // a selector that holds only in a state
 const QUOTED_VALUE = /"[^"]*"|'[^']*'/g;
-const SWITCH_ATTRIBUTE = /\sdata-(theme|platform)(?![\w-])/gi; // what shows another theme or platform
+// What shows another theme or platform.
+const SWITCH_ATTRIBUTE = /\sdata-(theme|platform)(?![\w-])/gi;
 const SWITCHED_ELEMENT = "html";
 
 const DECLARED_PROPERTY = /(--[\w-]+)\s*:/g; // a property the render sets itself, not a token
@@ -75,7 +77,8 @@ function coverageProblems(project) {
   return shown(project)
     .filter((record) => project.renders.includes(renderOf(record)))
     .flatMap((record) => {
-      const html = text(project, renderOf(record))?.split(STYLE_BLOCK).join(""); // a selector in a style block shows nothing
+      // A selector in a style block shows nothing.
+      const html = text(project, renderOf(record))?.split(STYLE_BLOCK).join("");
       if (html === undefined) return [];
       const wanted = [...list(record.frontMatter.variants).map(variantAttribute), ...list(record.frontMatter.states).map((value) => `data-state="${value}"`), ...list(record.frontMatter.zones).map((value) => `data-zone="${value}"`)];
       return wanted.filter((attribute) => !html.includes(attribute)).map((attribute) => ({ file: renderOf(record), message: `no ${attribute}`, fix: "add an element carrying it to the render", excerpt: attribute }));
@@ -116,7 +119,7 @@ function declaredProblems(project) {
     });
 }
 
-/** A theme or a platform is shown by the document's own attribute, so it is set on `<html>` alone. */
+/** A theme or platform is shown by the document's own attribute, so it is set on `<html>` alone. */
 function switchProblems(project) {
   return project.renders.flatMap((file) => {
     const markup = readRender(project, file).replace(NOT_MARKUP, blank);
@@ -170,7 +173,7 @@ function rulesIn(html) {
     .map(({ selector, body }) => ({ selector, declarations: new Map([...body.matchAll(DECLARATION)].map(([, name, value]) => [name.toLowerCase(), value.trim()])) }));
 }
 
-/** Every token's resolved values; none while the tokens cannot generate a stylesheet, which T1 to T10 already name. */
+/** Every token's resolved values; none while tokens cannot generate a stylesheet (T1 to T10). */
 const resolvedOf = (project) => (blockers(project).length ? new Map() : resolvedValues(project));
 
 /** The values of the tokens in force in `context`, by custom property. */
@@ -227,13 +230,13 @@ function backdropOf(rules, properties) {
   return colour?.a === 1 ? colour : null;
 }
 
-/** The background is composed over the body's when translucent; null when it has nothing to lie on. */
+/** The background composed over the body's when translucent; null when nothing lies beneath. */
 function ratioOf(top, below, backdrop) {
   const back = below.a === 1 ? below : backdrop && over(below, backdrop);
   return back ? contrast(over(top, back), back) : null;
 }
 
-/** A state's background is read and the walk goes on; a transparent one is passed over; one in another notation ends the walk unread. */
+/** A state's background is read, a transparent one passed over, another notation ends the walk. */
 function backgroundsBehind(element, rules, properties) {
   const found = [];
   for (let each = element; each; each = each.parent) {
@@ -253,7 +256,7 @@ function backgroundsBehind(element, rules, properties) {
   return found;
 }
 
-/** A text with a colour alone is read on each background behind the elements its rule targets, one finding per background rule, except one a pair targets: that pair reads it alone, but for a state's colour. */
+/** A text with a colour alone is read on each background its rule's targets sit on. */
 function contrastProblems(project) {
   const resolved = resolvedOf(project);
   const themes = list(systemOf(project)?.frontMatter.themes);
@@ -332,9 +335,10 @@ function targetProblems(project) {
   });
 }
 
-const STATE_SECTION = /<section\b[^>]*\bdata-state="([^"]*)"[^>]*>([\s\S]*?)<\/section>/gi; // a state's markup: a stated limit, sections do not nest in a wireframe
+// A state's markup; sections do not nest in a wireframe, a stated limit.
+const STATE_SECTION = /<section\b[^>]*\bdata-state="([^"]*)"[^>]*>([\s\S]*?)<\/section>/gi;
 
-/** A wireframe state whose markup is the one of an earlier state shows nothing different: a warning. */
+/** A wireframe state with the markup of an earlier one shows nothing different: a warning. */
 function sameStateProblems(project) {
   return wireframeRenders(project).flatMap((file) => {
     const first = new Map();

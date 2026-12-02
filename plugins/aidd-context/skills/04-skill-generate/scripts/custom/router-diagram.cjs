@@ -1,5 +1,5 @@
 "use strict";
-// The router diagram is a flowchart LR whose boxes are exactly the action files, named by plain ids.
+// The router diagram is a flowchart LR whose boxes are exactly the action files.
 const { flowOf, lineOf, splitArrows, nodeIds, actionBoxes, BOX } = require("./mermaid.cjs");
 
 module.exports = function routerDiagram(ctx) {

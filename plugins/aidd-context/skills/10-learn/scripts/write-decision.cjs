@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 "use strict";
-// Usage: node write-decision.cjs --project <abs dir> --input <decision.json> [--supersedes <record>] [--plan]
+// Usage: node write-decision.cjs --project <dir> --input <f> [--supersedes <record>] [--plan]
 const fs = require("node:fs");
 const path = require("node:path");
 

@@ -13,7 +13,7 @@ let root;
 
 const FINDING = / IMPLEMENT-\d+ /;
 
-/** A git hook runs with GIT_DIR and GIT_INDEX_FILE set: a command that inherits them acts on the repository being committed, not on the scratch one a test made for itself. */
+/** A git hook sets GIT_DIR and GIT_INDEX_FILE: inherited, a command acts on the real repository. */
 const cleanEnv = () => Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
 
 const planMd = (status, phases) =>

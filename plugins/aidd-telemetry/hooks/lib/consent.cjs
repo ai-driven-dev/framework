@@ -19,7 +19,7 @@ function refusedByEnvironment(env = process.env) {
   return env.AIDD_TELEMETRY === "0";
 }
 
-/** `--local` is the repository's own config: shared by every linked worktree, carried by no commit. */
+/** `--local` is the repository's own config: shared by linked worktrees, carried by no commit. */
 function readConsent(cwd, env = process.env) {
   const run = git(cwd, ["config", "--local", "--get", "aidd.telemetry"], env);
   return run.status === 0 ? run.stdout.replace(/\r?\n$/u, "") : null;
@@ -51,7 +51,7 @@ function parseClone(value) {
   return { path: clonePath, identity: { dev, ino, birthtimeMs } };
 }
 
-/** Normalised exactly as the CLI's `clone-identity.ts`: inode and device as text so a Windows file index is not rounded, a missing birth time as `0`. */
+/** As in the CLI's `clone-identity.ts`: inode and device as text, a missing birth time as `0`. */
 function identityFromStat(stat) {
   if (stat.ino === 0n) return null;
   const born = stat.birthtimeMs <= 0n ? 0n : stat.birthtimeMs;
@@ -85,11 +85,11 @@ function parseLine(line) {
   return null;
 }
 
-/** Same rules as the CLI: a blank line is not damage, a token opened twice is its first opening, closed twice ends at the earliest close. */
+/** Same rules as the CLI: a blank line is no damage, a token opened twice is its first opening. */
 function parseConsentLog(text) {
   const events = [];
   let damaged = false;
-  // The text after the last newline is a write cut short or still in flight: ignored whole, even when it would parse.
+  // The text after the last newline is a write cut short or in flight: ignored whole.
   const terminated = (text ?? "").split("\n");
   terminated.pop();
   for (const line of terminated) {
@@ -116,7 +116,7 @@ function parseConsentLog(text) {
   return { damaged, intervals: [...intervals.values()] };
 }
 
-/** A clone consents only when its key names an interval opened for this very clone, path and identity both: a key set by hand, carried by a copy, or left in a moved clone names none. */
+/** A clone consents only when its key names an interval opened for its own path and identity. */
 function decideConsent({ key, log, realpath, identity }) {
   if (log.damaged) return { granted: false, close: [] };
   const token = tokenOfKey(key);
@@ -166,7 +166,7 @@ function identityOf(realpath) {
   }
 }
 
-/** The environment is asked first, then the log, so a refusal and a machine where nobody opted in spawn nothing; a committed file cannot opt a teammate in. */
+/** The environment is asked first, then the log; a committed file cannot opt a teammate in. */
 function consentGranted(cwd, env = process.env, now = new Date()) {
   if (refusedByEnvironment(env)) return false;
   const file = consentLogFile(env);

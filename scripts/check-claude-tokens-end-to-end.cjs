@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** The fake API answers each call with known usage, so the expected totals come from the server, never from the transcript the CLI reads. `--attended` is POSIX only: it needs Python's `pty`. */
+/** The fake API answers with known usage: expected totals come from it, not the transcript. */
 const { spawn } = require("node:child_process");
 const fs = require("node:fs");
 const http = require("node:http");
@@ -286,7 +286,7 @@ async function checkIn({ root, cli, api, log, attended }) {
   const bin = path.join(root, "bin");
   fs.mkdirSync(bin);
   fs.writeFileSync(path.join(bin, "aidd"), `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(cli)} "$@"\n`, { mode: 0o755 });
-  // Nothing of the session running this check may leak in: no git hook dir, no outer Claude or aidd.
+  // Nothing of the running session may leak in: no git hook dir, no outer Claude or aidd.
   const inherited = Object.fromEntries(
     Object.entries(process.env).filter(([name]) => !/^(GIT_|CLAUDE|AIDD_|ANTHROPIC_)/u.test(name))
   );

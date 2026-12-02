@@ -6,8 +6,10 @@ const { systemOf, fm, breakpointRows, breakpointsOf } = require("./model.cjs");
 const { TOKENS_FILE, RESOLVER_FILE, besideTokens } = require("./project.cjs");
 
 const RESOLVER_VERSION = "2025.10";
-const MEDIA_EXTENSION = "dev.ai-driven.media"; // a breakpoint's media query, verbatim: DTCG has no place for one
-const MODIFIERS = ["theme", "platform", "breakpoint"]; // the modifiers a Resolver can hold, weakest first: a context's kind, its modifier's name
+// A breakpoint's media query verbatim: DTCG has no place for one.
+const MEDIA_EXTENSION = "dev.ai-driven.media";
+// The modifiers a Resolver can hold, weakest first.
+const MODIFIERS = ["theme", "platform", "breakpoint"];
 const FOLDERS = { theme: "themes", platform: "platforms", breakpoint: "breakpoints" };
 const MIN_THEMES_FOR_MODIFIER = 2;
 const QUERY_COLUMN = "Query";
@@ -17,7 +19,7 @@ const fileOf = (kind, name) => `${FOLDERS[kind]}/${name}.json`;
 /** The `resolutionOrder` step that applies a modifier. */
 const orderRef = (modifier) => `#/modifiers/${modifier}`;
 
-/** The theme modifier is there from two themes on; the platform and breakpoint modifiers once a context other than the first has a file. A context lists a file only when `exists(file)` says it is there. */
+/** The theme modifier appears from two themes on; others once a later context has a file. */
 function resolverOf({ themes, platforms, breakpoints, queries, exists }) {
   const modifiers = {};
   const order = [{ $ref: "#/sets/base" }];

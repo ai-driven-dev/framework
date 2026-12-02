@@ -1,5 +1,5 @@
 "use strict";
-// A declared skills[] equals the skill folders on disk (absent: the host reads ./skills itself), a declared agents[] names files that exist, and the marketplace entry carries the same description.
+// A declared skills[] equals the skill folders, agents[] names existing files, descriptions match.
 const fs = require("node:fs");
 const path = require("node:path");
 

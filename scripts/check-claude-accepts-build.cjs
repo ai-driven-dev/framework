@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** `claude plugin validate` exits 0 whether validation passed or failed, so the verdict is read from its text, never from its exit code. */
+/** `claude plugin validate` exits 0 pass or fail: read the verdict from its text. */
 const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");

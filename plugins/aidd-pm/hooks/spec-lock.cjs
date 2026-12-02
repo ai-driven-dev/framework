@@ -1,5 +1,5 @@
 "use strict";
-// Refuses a write to a spec whose file on disk declares `status: locked`; a shell command is let through, its writes being unknown before it runs.
+// Refuses a write to a spec declaring `status: locked`; a shell command passes, its writes unknown.
 const fs = require("node:fs");
 const path = require("node:path");
 const host = require("./lib/host.cjs");

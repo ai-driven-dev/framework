@@ -34,7 +34,7 @@ function readJsonLines(file) {
   }
 }
 
-/** `GIT_*` always, since a `GIT_DIR` inherited from a git hook would point `git init` at the repository running it. */
+/** `GIT_*` always: a `GIT_DIR` from a git hook would point `git init` at the running repository. */
 function cleanEnv(alsoStripped = []) {
   const stripped = ["GIT_", ...alsoStripped];
   return Object.fromEntries(
@@ -53,7 +53,7 @@ function createSandbox(prefix, env) {
   return { root, project, witness };
 }
 
-/** `error` is set only when it could not be run: hitting `timeout` is how a host that retries in vain is stopped, not a failure. */
+/** `error` is set only when it could not run: `timeout` is how a host retrying in vain stops. */
 function runHeadless(bin, args, { cwd, env, timeout }) {
   const run = spawnSync(bin, args, {
     cwd,
@@ -73,7 +73,7 @@ function versionOf(bin, cwd) {
   return run.error ? null : `${run.stdout}${run.stderr}`.trim().split("\n")[0];
 }
 
-/** Blocks this process for `ms`, for the callers that wait on a host's files and are synchronous. */
+/** Blocks this process for `ms`, for synchronous callers waiting on a host's files. */
 function pause(ms) {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }

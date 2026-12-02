@@ -29,7 +29,8 @@ const PX = /^-?\d*\.?\d+px$/;
 /** A script key as the CSS name part it stands for: `colorAccent` is `color-accent`. */
 const kebab = (key) => key.replace(CAPITAL, (letter) => `${NAME_SEPARATOR}${letter.toLowerCase()}`);
 const collapse = (value) => value.trim().replace(WHITESPACE, " ");
-const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0); // by code unit, the same order on every machine
+// By code unit, the same order on every machine.
+const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const unique = (items, keyOf) => items.filter((item, at) => items.findIndex((other) => keyOf(other) === keyOf(item)) === at);
 
 /** What a node is, whatever file or context it came from: two nodes with one key hold one value. */
@@ -50,7 +51,7 @@ function readStyles(source, baseTheme, leave) {
     const declarations = declarationsIn(rule.body, rule.bodyLine);
     const contexts = unique(rule.selector.split(",").map((selector) => contextOf(selector.trim())), JSON.stringify);
     const shown = collapse(rule.selector);
-    // A theme's selector beside :root's, as the stylesheet writes the base, names the context twice.
+    // A theme's selector beside :root's, as the base is written, names the context twice.
     const kept = contexts.filter((context) => context === null || context.kind !== "theme" || context.name !== baseTheme);
     let placed = [];
     if (contexts.includes(null)) leaveAll(declarations, `selector "${shown}" is no :root, html or [data-theme] block`);
@@ -72,7 +73,7 @@ function readStyles(source, baseTheme, leave) {
   return found;
 }
 
-/** A key is a CSS name part joined to its parent's with a dash; the export's own name is no part of it unless several exports hold the key, so none overwrites another. A bare number is a px length when its export's name or its own holds a size word. */
+/** A key joins CSS name parts with dashes; an export's name joins only if exports share a key. */
 function readScript(source, leave) {
   const found = [];
   const add = (entry, name, nested, owner) => {
@@ -94,7 +95,7 @@ function readScript(source, leave) {
 
 const mentions = (words, length) => new RegExp(`(?<![\\d.])${escapeRegex(length)}(?!\\w)`).test(words);
 
-/** The first breakpoint is the default; a query matches the row holding every length it names and no other query's, else the next free one. */
+/** The first breakpoint is the default; a query takes the row with its lengths, else the next. */
 function placeQueries(queries, project, breakpoints) {
   const rows = breakpointRows(systemOf(project));
   const widthOf = (name) => rows.find((row) => row.Name === name)?.Query ?? "";
@@ -118,7 +119,7 @@ function placeQueries(queries, project, breakpoints) {
   return placed;
 }
 
-/** `--a-b` and `--a-b-c` are `a.b` and `a.b-c` when a shorter name is already a token, so a path gives its CSS name back; shorter names go first, so the result never depends on read order. */
+/** `--a-b-c` is `a.b-c` when `a.b` is a token; shorter names go first, so read order is moot. */
 function pathsOf(names) {
   const paths = new Map();
   const bare = names.map((name) => name.slice(DASHES.length));
@@ -139,7 +140,8 @@ function gather(project, sources, leave) {
   const [themes, platforms] = ["themes", "platforms"].map((key) => list(system[key]));
   const breakpoints = breakpointsOf(systemOf(project));
   const basePlatform = platforms[0] ?? null;
-  const [held, themed, queried] = [new Map(), new Map(), new Map()]; // by platform, by theme, by media query
+  // By platform, by theme, by media query.
+  const [held, themed, queried] = [new Map(), new Map(), new Map()];
   const put = (map, key, entry) => map.set(key, (map.get(key) ?? new Map()).set(entry.name, entry));
   for (const { file, platform, source } of sources) {
     const at = (line, name, why) => leave(file, line, name, why);
@@ -178,7 +180,7 @@ function gather(project, sources, leave) {
 // An alias node already names a CSS property; `citedBy` reads a raw one.
 const cites = (node) => (node.kind === "alias" ? [node.alias] : citedBy(node));
 
-/** A context entry equal to the base's, setting a token the base lacks, or citing a custom property that is no token is dropped, and listed. */
+/** A context entry equal to the base's, absent from it or citing a non-token is dropped, listed. */
 function prune({ base, contexts }, leave) {
   for (const context of contexts) {
     for (const [name, entry] of [...context.entries]) {
@@ -214,7 +216,7 @@ function typeOf(base, name, seen = new Set()) {
 
 const rawNode = (css) => ({ $extensions: { [RAW_CSS_EXTENSION]: css } });
 
-/** A context entry carries no type, the base's applies, so a value the base's type cannot hold stays CSS, as does an alias to another type or to a token of no type. */
+/** With no type of its own the base's applies: a value that type cannot hold stays CSS. */
 function nodeOf({ base, paths }, name, node, inContext) {
   const baseType = typeOf(base, name);
   const target = node.kind === "alias" ? typeOf(base, node.alias) : undefined;
@@ -302,7 +304,7 @@ function sheetKey(platform, basePlatform, context) {
   return context.kind === "theme" ? `:root[data-theme="${context.name}"]` : `@media ${context.query}`;
 }
 
-/** So that `#FFF` and `#ffffff`, or `rgba()` and the `color()` the tokens command writes, read as one. */
+/** So that `#FFF` and `#ffffff`, or `rgba()` and `color()`, read as one. */
 const asSheet = (node) => collapse(node.kind === "value" ? (valueOf(node.type, node.value) ?? node.css) : node.kind === "alias" ? `var(${node.alias})` : node.css);
 
 /** A token or a context the stylesheet lacks is extract's to list. */

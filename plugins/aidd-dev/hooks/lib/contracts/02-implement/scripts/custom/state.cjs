@@ -1,5 +1,5 @@
 "use strict";
-// Mirrors the phase-table parsing of 01-plan's plan-model.cjs on purpose: skills stay self-contained.
+// Mirrors 01-plan's plan-model.cjs phase parsing on purpose: skills stay self-contained.
 const fs = require("node:fs");
 const path = require("node:path");
 const { readText, frontmatter, proseLines } = require("../../../lib/markdown.cjs");

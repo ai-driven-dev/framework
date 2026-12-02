@@ -31,7 +31,7 @@ const CAPTURE_OUT_VARIABLE = "AIDD_CAPTURE_OUT";
 const PROMPT =
   "Create a file named notes.md containing the word hello, then run the shell command `echo done`, then reply with the single word OK.";
 
-/** OpenCode and Kilo are handed arguments, not stdin: this plugin records them under the names the fixtures carry. */
+/** OpenCode and Kilo get arguments, not stdin: recorded under the names the fixtures carry. */
 const CAPTURE_PLUGIN = `import { appendFileSync } from "node:fs";
 const record = (event, payload) =>
   appendFileSync(process.env.${CAPTURE_OUT_VARIABLE}, JSON.stringify({ event, payload }) + "\\n");
@@ -83,7 +83,7 @@ const pluginHost = ({ bin, directory, model, flags }) => ({
   argv: ({ model: id }) => ["run", "-m", id, ...flags, PROMPT],
 });
 
-/** `neverFires` names the moments the host does not deliver headless: reported, not counted as a change. Codex and Copilot are absent on purpose: their capture was never run against a live host. */
+/** `neverFires` names moments the host does not deliver headless: reported, not a change. */
 const HOSTS = {
   claude: {
     bin: "claude",
@@ -143,7 +143,7 @@ const HOSTS = {
         ),
       }),
     argv: ({ model }) => ["--model", model, "--output-format", "stream-json", "--dangerously-skip-permissions", `-p=${PROMPT}`],
-    // `cache/last_conversations.json` points at the throwaway project but is shared with every other run, so it is left.
+    // `cache/last_conversations.json` names the throwaway project but is shared across runs: left.
     forget: ({ output }) =>
       removeAll(
         conversationIds(output).flatMap((id) => [
@@ -210,7 +210,7 @@ function capture(name, fixtures, model) {
     const hooks = fixtures.map(({ event }) => ({ event, command: nodeCommand(witness, out, event) }));
     const tools = spec.toolName ? toolMatcher(fixtures, spec.toolName) : "";
     spec.configure({ project, hooks, tools });
-    // `PWD` is what a Bun-based host reads for its directory: left as ours, it would work in the repository running this tool, not the throwaway project.
+    // A Bun host reads `PWD` for its directory: left as ours it would use this repository.
     const runEnv = { ...env, PWD: project, ...spec.env?.({ root, out }) };
     const run = runHeadless(spec.bin, spec.argv({ model, project }), {
       cwd: project,
@@ -224,7 +224,7 @@ function capture(name, fixtures, model) {
       payload: scrub(payload, { home: runEnv.HOME ?? os.homedir(), project: real }),
     }));
     const output = `${run.stdout}\n${run.stderr}`;
-    // A host keeps the session it ran under the user's home, some of it written after it exits; none of it is worth keeping.
+    // A host keeps its session under the user's home, some after it exits; none is worth keeping.
     if (spec.forget) {
       pause(SETTLE_MS);
       spec.forget({ project: real, given: project, output, env: runEnv });
@@ -238,13 +238,13 @@ function capture(name, fixtures, model) {
 const ANSI = /\u001b\[[0-9;]*m/g;
 const REFUSAL = /usage limit/i;
 
-/** What a host printed: its last line that says something, and the line where it refuses the run. */
+/** What a host printed: its last line that says something, and the line refusing the run. */
 function readHostOutput(text) {
   const lines = text.replace(ANSI, "").split("\n").map((line) => line.trim()).filter((line) => line !== "");
   return { last: lines.at(-1) ?? "", refusal: lines.find((line) => REFUSAL.test(line)) ?? null };
 }
 
-/** Not judged at all (`unjudged`, the reason) when the host refused the run or delivered no hook. */
+/** Not judged (`unjudged`, the reason) when the host refused the run or delivered no hook. */
 function judgeRun(spec, fixtures, { lines, output }) {
   const said = readHostOutput(output);
   if (said.refusal !== null) return { unjudged: `the host refused the run: ${said.refusal.slice(0, 200)}`, moments: [] };

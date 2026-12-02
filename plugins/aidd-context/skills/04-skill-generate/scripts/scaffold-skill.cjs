@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 "use strict";
-// Usage: node scaffold-skill.cjs <plan.json|-> <skill-folder> (- reads JSON from stdin); creates only missing files.
+// Usage: node scaffold-skill.cjs <plan.json|-> <skill-folder>; creates only missing files.
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -49,7 +49,7 @@ function diagram(plan, files) {
   return [...boxes, ...entries, ...edges].join("\n").trimStart();
 }
 
-/** The last step: a link per next action, the default one last, or nothing when the action only ends. */
+/** The last step: a link per next action, the default last, or nothing when the action ends. */
 function readNext(action, files) {
   const targets = action.next.filter((edge) => edge.to !== undefined && edge.to !== action.slug);
   if (targets.length === 0) return null;
@@ -79,7 +79,7 @@ function render(plan, skillText, actionText) {
   return out;
 }
 
-/** Writes the file only when none exists, in one call so nothing can appear between the check and the write; false when it was kept. */
+/** Writes only when no file exists, in one call so nothing slips between check and write. */
 function createOnly(file, text) {
   try {
     fs.writeFileSync(file, text, { flag: "wx" });

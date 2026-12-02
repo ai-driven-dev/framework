@@ -9,7 +9,7 @@ const errors = [];
 
 for (const file of files) {
   try {
-    // `loadAll`, not `load`: pnpm 12 writes a multi-document lockfile, and `load` rejects one as "expected a single document".
+    // `loadAll`, not `load`: pnpm 12 writes a multi-document lockfile and `load` rejects one.
     loadAll(await readFile(file, "utf8"), null, { filename: file });
   } catch (error) {
     errors.push(`${file}: ${error.message}`);

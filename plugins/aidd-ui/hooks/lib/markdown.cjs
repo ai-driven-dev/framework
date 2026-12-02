@@ -1,4 +1,4 @@
-// Reads a UI record: flat front matter, `## ` sections, and a section's first table; the text helpers its readers share.
+// Reads a UI record: flat front matter, `## ` sections, a section's first table; text helpers.
 
 const LINE_BREAK = "\n";
 const NOT_LINE_BREAK = /[^\n]/g;
@@ -103,7 +103,7 @@ function parseRecord(text) {
   };
 }
 
-/** A front matter value as a list: a lone value is a list of one, an absent or empty one is empty. */
+/** A front matter value as a list: a lone value is one, an absent or empty one is none. */
 function list(value) {
   if (value === undefined || value === "") return [];
   return Array.isArray(value) ? value : [value];

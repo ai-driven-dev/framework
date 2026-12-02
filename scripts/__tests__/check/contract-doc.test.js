@@ -6,7 +6,7 @@ const { describe, it } = require("node:test");
 const { TOP_KEYS, RULE_KEYS } = require("../../check/engine/engine.cjs");
 const { OPTIONS } = require("../../check/engine/ops.cjs");
 
-/** The Contracts section of the architecture page names every key and op the engine accepts, and nothing else. */
+/** The architecture page's Contracts section names every key and op the engine accepts. */
 
 const page = fs.readFileSync(path.join(__dirname, "../../../docs/ARCHITECTURE.md"), "utf8");
 const section = page.split(/^## /mu).find((part) => part.startsWith("Contracts\n")) ?? "";

@@ -6,14 +6,14 @@ const { proseLines } = require("./markdown.cjs");
 const BACKTICKED = /`([^`\n]+)`/gu;
 const IGNORED_ENTRY = ".git";
 
-// A line, range, anchor or query after a path points inside the file (`a.md:42`, `a.md#part`); the file is what must exist.
+// A line, range, anchor or query after a path points inside the file: the file must exist.
 const LOCATION_SUFFIX = /(?::L?\d+(?:[-:]L?\d+)?|#.*|\?.*)$/u;
 
 function isUnder(realRoot, real) {
   return real === realRoot || real.startsWith(realRoot + path.sep);
 }
 
-/** Segments are walked from the root without following a link, stopping at the first one that resolves outside, before anything is read through it. */
+/** Walks segments from the root without following a link; stops at the first that leaves it. */
 function staysUnder(root, realRoot, segments) {
   let current = root;
   for (const segment of segments) {
@@ -34,7 +34,7 @@ function staysUnder(root, realRoot, segments) {
   return true;
 }
 
-/** Whether a folder holds a `.git` that is a folder or a worktree's file; a link, dangling or not, is none. */
+/** Whether a folder holds a `.git` folder or worktree file; a link is none. */
 function holdsRepository(dir) {
   try {
     return !fs.lstatSync(path.join(dir, IGNORED_ENTRY)).isSymbolicLink();
@@ -67,7 +67,7 @@ function textOrEmpty(file) {
   }
 }
 
-/** Each segment is matched by its exact name, so a case-insensitive disk answers as a case-sensitive one. */
+/** Segments match by exact name, so a case-insensitive disk answers as a case-sensitive one. */
 function existsExact(base, segments) {
   let dir = base;
   for (const segment of segments) {
@@ -82,7 +82,7 @@ function existsUnder(base, segments) {
   return staysUnder(base, fs.realpathSync(base), segments) && existsExact(base, segments);
 }
 
-/** Null for a form this reader leaves out (negation, inner slash, `**`, `?`, `[...]`): a path it would ignore is still checked. */
+/** Null for a form this reader leaves out (negation, inner slash, `**`, `?`, `[...]`). */
 function ignoreRule(line) {
   const pattern = line.trim();
   if (pattern === "" || pattern.startsWith("#")) return null;
@@ -103,7 +103,7 @@ function ignores(rule, segments) {
   return false;
 }
 
-/** Whether a `.gitignore` in `top` or in a folder below it, down to the file's own, ignores the file. */
+/** Whether a `.gitignore` from `top` down to the file's folder ignores the file. */
 function ignoredFrom(top, file) {
   const parts = path.relative(top, file).split(path.sep);
   let dir = top;
@@ -115,7 +115,7 @@ function ignoredFrom(top, file) {
   return false;
 }
 
-/** Whether a path sits in a submodule `.gitmodules` declares under `base` and the checkout left empty. */
+/** Whether a path sits in an empty submodule that `.gitmodules` declares under `base`. */
 function inEmptySubmodule(base, segments) {
   const declared = [...textOrEmpty(path.join(base, ".gitmodules")).matchAll(/^\s*path\s*=\s*(\S+)\s*$/gmu)].map((match) => match[1]);
   return declared.some((module) => {
@@ -124,12 +124,12 @@ function inEmptySubmodule(base, segments) {
   });
 }
 
-/** Whether a path is absent by design: under an ignored folder, or inside an uninitialised submodule. */
+/** Whether a path is absent by design: under an ignored folder or an uninitialised submodule. */
 function absentByDesign(base, top, segments) {
   return inEmptySubmodule(base, segments) || ignoredFrom(top, path.resolve(base, ...segments));
 }
 
-/** Anchored on a real top-level entry, not on "looks like a path": anything wider reports MIME types and shell fragments. */
+/** Anchored on a real top-level entry: anything wider reports MIME types and shell fragments. */
 function deadPaths(text, root, folder = root) {
   const heads = new Set(namesIn(root).filter((entry) => entry !== IGNORED_ENTRY).map((entry) => entry.toLowerCase()));
   const realRoot = fs.realpathSync(root);

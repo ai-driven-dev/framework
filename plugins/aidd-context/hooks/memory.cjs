@@ -65,7 +65,7 @@ function realish(file) {
   }
 }
 
-/** The turn's one Stop answer: the written artifacts' findings, then what memory could not sync. This plugin has a single Stop entry, so both ride it. */
+/** The turn's one Stop answer: artifact findings, then what memory could not sync. */
 function atTurnEnd(host, event) {
   let artifacts = "";
   try {
@@ -250,7 +250,7 @@ function pointedText(original, oldBlock, root) {
 
 const HELD = new Set(["EPERM", "EBUSY", "EACCES"]);
 
-/** Temp file beside `file`, then rename over it: a failed write leaves `file` whole; a read-only file stays unwritten. Sweeps `.<name>.*.tmp` older than 60 s and retries a held rename for ~100 ms. */
+/** Writes via a temp file and rename, so a failed write leaves `file` whole. */
 function replaceFile(file, text) {
   fs.accessSync(file, fs.constants.W_OK);
   const mode = fs.statSync(file).mode & 0o7777;
@@ -288,7 +288,7 @@ function replaceFile(file, text) {
   }
 }
 
-// Atomic per file only: with several destinations, files already renamed stay updated and the failing one is unchanged.
+// Atomic per file only: with several destinations, a failure leaves earlier ones updated.
 function tryWrite(file, text, shown, notSynced) {
   try {
     replaceFile(file, text);
@@ -319,7 +319,7 @@ function sync(root, { onlyMissing = false } = {}) {
     settle(target.path, original, filledBlock(original, buildBlockLines(lists, target.syntax, target.prefix), absolute), target.file);
   }
 
-  // Copilot reads AGENTS.md: an old block in its own file becomes the pointer, unless it is AGENTS.md itself.
+  // Copilot reads AGENTS.md: its own file's old block becomes the pointer, unless it is AGENTS.md.
   const copilot = path.join(absolute, COPILOT_FILE);
   const original = readTextOrNull(copilot);
   const sharesTarget = ["CLAUDE.md", "AGENTS.md"].some((name) => realish(path.join(absolute, name)) === realish(copilot));

@@ -1,17 +1,17 @@
 "use strict";
-// Whole tree, never the staged files: a path dies when the file it names is deleted, in a commit that touches no page; anchored on a real top-level entry rather than on "looks like a path", which would report MIME types and shell fragments.
+// Whole tree, not staged files: a path dies when its file is deleted in a commit touching no page.
 const fs = require("node:fs");
 const path = require("node:path");
 
 /** Prose this repository owns and can keep true, besides its root markdown. */
 const SCANNED = ["docs", "aidd_docs/memory"];
 
-/** Paths the prose names as something the reader creates, never as its own content: `.aidd/config.json` (the telemetry opt-in a repository commits) and `.agents/hooks.json` (written by an Antigravity install). */
+/** Paths the prose names as created by the reader: `.aidd/config.json`, `.agents/hooks.json`. */
 const READER_CREATED = new Set([".aidd/config.json", ".agents/hooks.json"]);
 
 const BACKTICKED = /`([^`\n]+)`/gu;
 
-/** `cli/` prose cites paths relative to the package, so it has its own anchors; a finished task plan is a record, and holding it true would forbid ever moving a file. */
+/** `cli/` prose cites paths relative to the package, so it has its own anchors. */
 const CLI_SCANNED = [
   "../.claude/skills/working-on-cli",
   "../aidd_docs/memory/internal/cli",
@@ -25,10 +25,10 @@ const CLI_SCANNED = [
 
 const FENCED_BLOCK = /```[\s\S]*?```/gu;
 
-/** A bare `application/` or `domain/` is not matched: `application/json` is a media type; neither is a hyphenated folder (`extra-contexts/`) or a folder of a skill (`references/contexts/`). */
+/** A bare `application/` or `domain/` is not matched: `application/json` is a media type. */
 const CLI_CITED_PATH = /\b(?:src|tests)\/[A-Za-z0-9_./-]+|(?<![-/])\b(?:kernel|contexts|presentation|runtime)\/[A-Za-z0-9_./-]+|(?<!\/)\bshared\/[A-Za-z0-9_./-]+/gu;
 
-/** Read from disk: a new directory joins the check by existing, a deleted one stops being an anchor. */
+/** Read from disk: a new directory joins the check, a deleted one stops being an anchor. */
 const topLevelEntries = (root) => new Set(fs.readdirSync(root).filter((entry) => entry !== ".git"));
 
 function referencedPaths(content, entries) {

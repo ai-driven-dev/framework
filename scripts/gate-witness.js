@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** The witness is taken before the run and saved only when the run is green and the tree is still the one it was taken on. What follows `--` is one shell command line run by the platform's shell: on Windows only a shell can start `pnpm`, so the caller quotes once. */
+/** The witness is taken before the run and saved only if it is green and the tree unchanged. */
 const { execFileSync, spawnSync } = require("node:child_process");
 const { createHash } = require("node:crypto");
 const fs = require("node:fs");

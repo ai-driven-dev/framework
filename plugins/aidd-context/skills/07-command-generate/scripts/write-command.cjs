@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 "use strict";
-// Usage: node write-command.cjs --project <abs dir> --tools <ids> --input <command.json> [--plan] [--force]
+// Usage: node write-command.cjs --project <dir> --tools <ids> --input <f> [--plan] [--force]
 const fs = require("node:fs");
 const path = require("node:path");
 

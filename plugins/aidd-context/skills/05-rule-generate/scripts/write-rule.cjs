@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 "use strict";
-// Usage: node write-rule.cjs --project <abs dir> (--input <request.json> --tools <ids> | --remove <category>/<slug> | --publish [--tools <ids>]) [--plan] [--force]
+// Usage: write-rule.cjs --project <dir> (--input <f> --tools <ids> | --remove <slug> | --publish)
 const fs = require("node:fs");
 const path = require("node:path");
 const { createHash } = require("node:crypto");
@@ -47,7 +47,7 @@ const yamlList = (globs) => globs.map((glob) => `  - ${quote(glob)}\n`).join("")
 const joinedGlobs = (rule) => quote(rule.paths.join(","));
 const codeList = (globs) => globs.map((glob) => `\`${glob}\``).join(", ");
 
-// A host reads a glob list with no brace syntax, so each `{a,b}` becomes one glob per alternative, innermost first.
+// A host reads globs with no brace syntax: each `{a,b}` becomes one glob per alternative.
 function expandBraces(glob) {
   const group = BRACE_GROUP.exec(glob);
   if (!group) return [glob];
@@ -56,7 +56,7 @@ function expandBraces(glob) {
   return group[1].split(",").flatMap((alternative) => expandBraces(`${before}${alternative}${after}`));
 }
 
-// Codex and Kimi have no rule files and read a line of the root AGENTS.md index; Kilo and OpenCode load copies only through a config's `instructions` glob.
+// Codex and Kimi read an AGENTS.md index line; Kilo and OpenCode load copies via `instructions`.
 const HOSTS = {
   claude: {
     path: (rule) => `.claude/rules/${rule.category}/${rule.slug}.md`,
@@ -380,13 +380,13 @@ function planRuleFiles(plan, project, items, sources) {
   return finalSources;
 }
 
-// A Kilo copy the writer produced before OpenCode was targeted would load a second time, so it goes.
+// A Kilo copy written before OpenCode was targeted would load twice, so it goes.
 function planSupersededKiloCopy(plan, project, rule, prior) {
   const superseded = rule.targets.includes("kilo") && !copyTools(rule).includes("kilo");
   if (superseded && prior?.targets.includes("kilo")) planCopy(plan, project, HOSTS.kilo.path(rule), null, renderCopy(prior, "kilo"));
 }
 
-// A copy is the writer's when absent, legacy-signed or what the prior source rendered; any other differing copy conflicts.
+// A copy is the writer's when absent, legacy-signed or the prior render; any other conflicts.
 function planCopy(plan, project, relativePath, wanted, previous) {
   const current = project.read(relativePath);
   if (current === wanted) return;
@@ -446,7 +446,7 @@ function nearestExisting(file) {
   return candidate;
 }
 
-// Only the parent directory must be writable; a delete needs its own parent, a write the nearest one that exists.
+// Only the parent directory must be writable: a delete needs its own parent, a write the nearest.
 function assertParentWritable(operation) {
   const parent = path.dirname(operation.file);
   const directory = operation.operation === "delete" ? parent : nearestExisting(parent);

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Identical star data yields identical bytes, so a scheduled run finding no new star produces no commit: nothing renders the current date, and no <style> or <script> is emitted, as GitHub strips both when it serves an SVG into a README.
+// Identical stars yield identical bytes, so a run with no new star commits nothing.
 
 const REPO = process.env.GITHUB_REPOSITORY ?? "ai-driven-dev/framework";
 const TOKEN = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN;

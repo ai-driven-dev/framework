@@ -1,5 +1,5 @@
 "use strict";
-// Knows no kind: each contract names where its artifacts live in a user's project (`scope`); one that sets `"shell": false` is scanned after a shell turn only for the files a command of the turn names, since an install writes them too and names none. Node built-ins only.
+// Knows no kind: each contract names where its artifacts live (`scope`). Node built-ins only.
 const { execFileSync } = require("node:child_process");
 const crypto = require("node:crypto");
 const fs = require("node:fs");
@@ -16,18 +16,18 @@ const MARK_SUFFIX = ".mark";
 const MAX_LINES = 20;
 
 const posix = (file) => file.split(path.sep).join("/");
-/** One state folder per installed copy: the real path of this hooks folder, since neither its name nor its parent's tells two plugins or two versions apart. */
+/** One state folder per installed copy: the real path of this hooks folder tells copies apart. */
 const copy = () => crypto.createHash("sha256").update(fs.realpathSync(__dirname)).digest("hex").slice(0, 16);
 const sessionOf = (event) => (typeof event.sessionId === "string" && SAFE_SESSION_ID.test(event.sessionId) ? event.sessionId : null);
 
-// ---- state: one folder per user and installed copy in the system temp folder ---------------------------------
+// ---- state: one folder per user and installed copy in the system temp folder ----
 
-/** `<tmpdir>/aidd-hooks-<uid>/<copy>`, or null when it is not this user's alone; created only when `create`. */
+/** `<tmpdir>/aidd-hooks-<uid>/<copy>`, or null unless this user's alone; made only on `create`. */
 function stateFolder(create) {
   return host.hooksFolder(copy(), create);
 }
 
-/** Writes beside the file then renames over it: a link planted at the path is replaced, never written through. */
+/** Writes beside the file, then renames over it: a planted link is replaced, not followed. */
 function writeAtomic(file, text) {
   const next = `${file}.${process.pid}.${Date.now()}`;
   fs.writeFileSync(next, text, { flag: "wx", mode: 0o600 });
@@ -54,9 +54,9 @@ function sweepState(folder) {
   }
 }
 
-// ---- contracts: the copies under ./lib/contracts, all judged by the one engine in ./lib/contracts/lib -----------------------------
+// ---- contracts: the copies under ./lib/contracts, judged by the one engine ----
 
-/** Every carried contract, loaded and validated by the shared engine. One that cannot be loaded is `broken` with its `error`: it claims every file, so it is reported. */
+/** Every carried contract, validated by the shared engine; an unloadable one is `broken`. */
 function contracts() {
   if (!fs.existsSync(CONTRACTS)) return [];
   return fs
@@ -87,7 +87,7 @@ function ancestors(rel) {
 }
 
 const matches = (entry, rel) => entry.globs.some((glob) => glob.test(rel));
-/** Whether the contract could judge the file: it matches a scope glob, or sits in a folder that does. */
+/** Whether the contract could judge the file: a scope glob matches it or its folder. */
 const claims = (entry, rel) => entry.broken === true || matches(entry, rel) || ancestors(rel).some((dir) => matches(entry, dir));
 
 /** A written file as a project-relative slash path, or null outside the project. */
@@ -96,9 +96,9 @@ function relative(cwd, file) {
   return rel === "" || rel.startsWith("..") || path.isAbsolute(rel) ? null : rel;
 }
 
-// ---- glob expansion for the shell scan ---------------------------------------------------------------
+// ---- glob expansion for the shell scan ----
 
-/** What `fn` returns, or `fallback` when it throws: an entry that cannot be read is skipped, never fatal. */
+/** What `fn` returns, or `fallback` when it throws: an unreadable entry is skipped, never fatal. */
 function attempt(fn, fallback) {
   try {
     return fn();
@@ -129,7 +129,7 @@ function foldersBelow(dir) {
   return found;
 }
 
-/** The files a scope glob names or holds, expanded segment by segment from its static prefix: `*` reads one folder, `**` walks below its prefix. */
+/** The files a scope glob names, from its static prefix: `*` reads one folder, `**` walks below. */
 function expand(root, glob, globRegex) {
   let found = [root];
   const segments = glob.split("/");
@@ -154,7 +154,7 @@ function expand(root, glob, globRegex) {
     if (stat?.isDirectory()) dirs.push(entry);
     else if (stat) files.push(entry);
   }
-  // `**` yields a folder and all its subfolders: walk only the outermost ones, so each file is listed once.
+  // `**` yields a folder and its subfolders: walk only the outermost, so each file is listed once.
   const outer = [];
   for (const dir of dirs.sort()) if (!outer.some((top) => dir.startsWith(top + path.sep))) outer.push(dir);
   return [...files, ...outer.flatMap(filesBelow)];
@@ -167,7 +167,7 @@ function isNewWorktree(marker, stat, since) {
   return gitdir !== undefined && statOf(path.resolve(path.dirname(marker), gitdir.trim(), "commondir"))?.isFile();
 }
 
-/** Share one Git time budget across the scan. A failed read leaves the existing mtime behavior in place. */
+/** Shares one Git time budget across the scan; a failed read keeps the existing mtime behavior. */
 function checkoutReader() {
   const deadline = Date.now() + 1000;
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
@@ -221,7 +221,7 @@ function modifiedSince(cwd, entries, since, commands) {
   const seen = new Set();
   const found = [];
   const named = (entry) => entry.contract.shell === false;
-  // the contracts every shell turn scans walk first: a file they share with a named-only one is never dropped
+  // The contracts every shell turn scans go first: a file shared with a named-only one stays.
   const usable = entries.filter((entry) => !entry.broken);
   for (const entry of [...usable.filter((e) => !named(e)), ...usable.filter(named)]) {
     if (named(entry) && text === "") continue;
@@ -238,9 +238,9 @@ function modifiedSince(cwd, entries, since, commands) {
   return withoutCheckoutCopies(found, since);
 }
 
-// ---- goals --------------------------------------------------------------------------------------------
+// ---- goals ----
 
-/** SessionStart: the reference time shell writes are told apart by. One already there stays: the session goes on (compaction, resume) and Stop renews it. */
+/** SessionStart: the reference time shell writes are told apart by; an existing one stays. */
 function start(event) {
   const id = sessionOf(event);
   const folder = id && stateFolder(true);
@@ -250,7 +250,7 @@ function start(event) {
   if (stat === undefined || Date.now() - stat.mtimeMs > STATE_MAX_AGE_MS) writeAtomic(ref, String(Date.now()));
 }
 
-/** PostToolUse: notes the files the model wrote that some contract could claim, or the shell command it ran, in a mark of its own: calls running in parallel never share a file. */
+/** PostToolUse: notes the model's files a contract could claim, or its shell command. */
 function mark(event) {
   const id = sessionOf(event);
   if (!id) return;
@@ -287,20 +287,20 @@ function takeMarks(folder, id) {
   return found ? turn : null;
 }
 
-/** Heads every non-empty answer: the model fixes the findings without rewriting what they do not name. */
+/** Heads every non-empty answer: fix the findings without rewriting what they do not name. */
 const FIX_HINT = "These files break their AIDD contract. Fix each line below with a minimal edit; keep everything else as it is.";
 
 /** The line of a failure that stops a contract from judging, never silenced. */
 const brokenLine = (entry, error) => `${entry.name}: ${String(error?.message ?? error).split("\n")[0]}`;
 
-/** The units of one written file that the contract claims: the file, or the nearest folder of a scope glob holding the marker. */
+/** The units of a written file the contract claims: the file, or the nearest folder with marker. */
 function unitsOf(contract, globs, cwd, rel) {
   if (contract.unit === "file") return globs.some((glob) => glob.test(rel)) ? [path.join(cwd, rel)] : [];
   const folder = ancestors(rel).find((dir) => globs.some((glob) => glob.test(dir)) && fs.existsSync(path.join(cwd, dir, contract.marker)));
   return folder === undefined ? [] : [path.join(cwd, folder)];
 }
 
-/** Judges the written files by their contracts; one line per finding on a written file, one per broken contract. */
+/** Judges the written files by their contracts; one line per finding, one per broken contract. */
 function judge(cwd, entries, written) {
   const lines = new Set();
   const done = new Set();
@@ -332,7 +332,7 @@ function judge(cwd, entries, written) {
   return [FIX_HINT, ...shown, ...(more > 0 ? [`+${more} more: run the skill's validate script`] : [])].join("\n");
 }
 
-/** Consumes the mark, never creates state, and renews the reference time; a turn that already continued is silenced by host.continueTurn. */
+/** Consumes the mark, never creates state, and renews the reference time. */
 function atStop(event) {
   const id = sessionOf(event);
   const folder = id && stateFolder(false);

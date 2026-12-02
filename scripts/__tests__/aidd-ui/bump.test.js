@@ -49,7 +49,7 @@ describe("aidd-ui bump", () => {
     describe("with several reviews that name the raised screen", () => {
       const SECOND = `${UI}/reviews/second-pass.md`;
       const PENDING = "| home | default | 2 | pending | |";
-      /** Adds a second review of `home` and its history row, placed after or before the row of first-pass. */
+      /** Adds a second review of `home` and its history row, after or before first-pass's. */
       const addSecond = (order) => {
         put(tmp, SECOND, record(["id: second-pass", "kind: review", "status: proposed", "version: 1", "scope: system", "screens: [home]"], "# Second", "## Verdicts\n\n| Screen | State | Version | Verdict | Comment |\n| --- | --- | --- | --- | --- |\n"));
         const row = "| second-pass | 1 | created | no | aidd_docs/tasks/ds-init | |";

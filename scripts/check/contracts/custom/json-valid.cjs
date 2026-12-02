@@ -1,5 +1,5 @@
 "use strict";
-// The project's own requirements only; types and shapes are the official schemas', so no field is checked twice.
+// The project's own requirements only; types and shapes are the official schemas'.
 const fs = require("node:fs");
 const path = require("node:path");
 const { trackedFiles } = require("./no-local-paths.cjs");

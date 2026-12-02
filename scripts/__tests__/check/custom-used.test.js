@@ -5,7 +5,7 @@ const { it } = require("node:test");
 
 const ROOT = path.resolve(__dirname, "../../..");
 
-/** Each contract folder: its rules and its custom/ scripts. Data files beside them are not scripts and are not checked. */
+/** Each contract folder: its rules and custom/ scripts; data files beside them are no scripts. */
 function contracts() {
   const out = [{ file: path.join(ROOT, "scripts/check/contracts"), rules: fs.readdirSync(path.join(ROOT, "scripts/check/contracts")).filter((f) => f.endsWith(".json")).flatMap((f) => Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, "scripts/check/contracts", f), "utf8")).rules)) }];
   for (const plugin of fs.readdirSync(path.join(ROOT, "plugins"))) {

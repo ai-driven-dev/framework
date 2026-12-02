@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** The command's own exit code is passed through untouched, or this becomes a way to lose test failures. Usage: node scripts/check-tests-leave-git-alone.js [--watch <dir>]... -- <command...> */
+/** The command's own exit code passes through untouched, or test failures get lost. */
 
 const { spawnSync, execFileSync } = require("node:child_process");
 const { createHash } = require("node:crypto");
@@ -11,7 +11,7 @@ const ROOT = path.resolve(__dirname, "..");
 const USAGE_EXIT = 2;
 const CHANGED_EXIT = 1;
 
-/** A worktree's `.git` is a file and `core.hooksPath` moves the directory outright, so neither is `<root>/.git/hooks`. */
+/** A worktree's `.git` is a file and `core.hooksPath` moves the directory: not `.git/hooks`. */
 function repositoryHooksDir() {
   try {
     return execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-path", "hooks"], {
@@ -23,7 +23,7 @@ function repositoryHooksDir() {
   }
 }
 
-/** `null`, never an empty object, when the directory does not exist: an absent-reads-as-empty snapshot would call a directory that appears a non-change. */
+/** `null`, not an empty object, for an absent directory: else one appearing would be no change. */
 function snapshotDirectory(dir) {
   let entries;
   try {
@@ -43,7 +43,7 @@ function snapshotDirectory(dir) {
       shot[entry.name] = { directory: true };
       continue;
     }
-    // One open, then size, mode and bytes through that same descriptor: asking the path twice leaves a window in which the entry can change.
+    // One open, then size, mode and bytes through that descriptor: two path reads leave a window.
     let stat;
     let bytes;
     let fd;

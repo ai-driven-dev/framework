@@ -19,14 +19,14 @@ const ROLES = {
 /** The step that holds a record, by its kind. */
 const stepOf = (record) => STEP_OF_KIND[fm(record).kind] ?? FALLBACK_STEP;
 
-/** The category an element shows under: an asset by its kind, any other by its ARIA role, `group` for a role no table names or none. */
+/** The category an element shows under: an asset's kind, else its ARIA role, `group` for none. */
 function categoryOf(record) {
   if (fm(record).kind === "asset") return "asset";
   const role = String(fm(record).role ?? "").trim().toLowerCase();
   return Object.keys(ROLES).find((category) => ROLES[category].includes(role)) ?? FALLBACK_CATEGORY;
 }
 
-/** The step a set of variants belongs to: that of its first variant's first file path, `identity` when it has none. */
+/** The step of a set of variants: that of its first variant's first file path, else `identity`. */
 function setStepOf(set) {
   const first = set.variants?.[0]?.files?.[0]?.path ?? "";
   if (/^(wireframes|screens)\//.test(first)) return "screens";
@@ -35,7 +35,7 @@ function setStepOf(set) {
   return FALLBACK_STEP;
 }
 
-/** The states of a record with no ok or revise at its current version, in the record's order. The status is not read. */
+/** The states of a record with no ok or revise at its current version, in record order. */
 const awaitingOf = (rows, record) => reviewStatesOf(record).filter((state) => {
   const now = stateVerdict(rows, record, state);
   return !now || (now.Verdict !== "ok" && now.Verdict !== "revise");

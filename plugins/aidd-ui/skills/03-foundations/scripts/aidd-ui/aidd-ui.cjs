@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The design system engine every skill and the hook call, one command per job; `node aidd-ui.cjs help` says what each does.
+// The design system engine every skill and the hook call; `node aidd-ui.cjs help` lists commands.
 const fs = require("node:fs");
 const path = require("node:path");
 const { Refusal, load, required, unreadable, walk, relative, UI_DIR, SHOWCASE_DIR, DRAFTS_DIR, WARNING, ERROR, ENGINE_REF } = require("./lib/project.cjs");
@@ -29,7 +29,7 @@ const TOKENS_RULE = "T10";
 // A message that opens with the line it is about; the line moves to the file.
 const LINE_PREFIX = /^line (\d+): /;
 
-/** A check that throws is one problem naming it, so the others still speak; a design system written for another format is that one problem alone. */
+/** A check that throws is one problem naming it, so the others still speak. */
 function problemsOf(project, checks = CHECKS) {
   const otherFormat = records.formatProblem(project);
   if (otherFormat) return [otherFormat];
@@ -70,14 +70,14 @@ function validate([root = process.cwd()]) {
   });
 }
 
-/** A token with an error, or a composite token with no raw CSS, leaves the stylesheet untouched: the problems are printed instead. */
+/** A token error, or a composite token with no raw CSS, leaves the stylesheet untouched. */
 function generateTokens([root = process.cwd()]) {
   return refusing(() => {
     writeResolver(required(root));
     const project = load(root); // read again: the checks below read the Resolver just written
     const blocked = tokens.blockers(project);
     const { css, problems } = blocked.length ? { css: null, problems: blocked } : tokens.generate(project);
-    const ruled = problems.map((problem) => ({ rule: TOKENS_RULE, ...problem })); // a composite without raw CSS is T10's
+    const ruled = problems.map((problem) => ({ rule: TOKENS_RULE, ...problem }));
     if (css === null) {
       console.log(formatAll(ruled));
       return EXIT_INVALID;
@@ -190,7 +190,7 @@ function keepVariant(args) {
   });
 }
 
-/** The png files under the design system folder, relative to it: the captures beside the records. */
+/** The design system folder's png captures, relative to it. */
 function capturesOf(root) {
   const base = path.join(root, UI_DIR);
   const skipped = [SHOWCASE_DIR, DRAFTS_DIR].map((name) => path.join(base, name));

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 "use strict";
-// Usage: node validate-implement.cjs <feature-folder>; the NEXT line it prints is navigation, not validation.
+// Usage: node validate-implement.cjs <feature-folder>; its NEXT line is navigation, not validation.
 const path = require("node:path");
 const { run } = require("./lib/engine.cjs");
 const { readState, nextStep } = require("./custom/state.cjs");

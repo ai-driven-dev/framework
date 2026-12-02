@@ -175,7 +175,7 @@ test("each area owns its own baseline file", () => {
   assert.equal(areaOf("plugins/aidd-dev/hooks/a.cjs"), "plugins-aidd-dev");
 });
 
-/** A hook runs with GIT_DIR set: left in, a fixture's git would act on the repository being committed. */
+/** A hook runs with GIT_DIR set: left in, a fixture's git would act on the committed repository. */
 const withoutGitEnv = () => Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
 
 function repository(files) {

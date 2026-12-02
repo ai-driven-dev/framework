@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-/** With `dropTornTail` the unterminated tail is cut off instead of closed: its reader ignores such a tail but refuses a terminated line that is not a record. */
+/** With `dropTornTail` the unterminated tail is cut, not closed: its reader ignores such a tail. */
 function appendRecord(file, record, { dropTornTail = false } = {}) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   let prefix = "";

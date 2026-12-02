@@ -1,5 +1,5 @@
 "use strict";
-// A skill never names a skill of a sibling plugin as `aidd-<plugin>:<skill>`; it names the concept the plugin owns.
+// A skill never names a sibling plugin's skill as `aidd-<plugin>:<skill>`; it names the concept.
 const path = require("node:path");
 
 const ADDRESS = /(?<![\w/@-])(?:[@/])?(aidd-[a-z0-9]+(?:-[a-z0-9]+)*):([A-Za-z0-9][\w.-]*)/gu;

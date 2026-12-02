@@ -164,7 +164,7 @@ function fixture(home, plugins = ["aidd-dev"]) {
   return source;
 }
 
-/** On POSIX, nothing but the stubs and the platform's own utilities, so a real `opencode` or `claude` on the machine can never answer in their place; on Windows the inherited `PATH` is kept with the stubs first. */
+/** PATH holds the stubs and the platform's utilities; on Windows the inherited PATH follows. */
 const BASE_PATH =
   process.platform === "win32" ? (process.env.PATH ?? "") : ["/usr/bin", "/bin"].join(delimiter);
 
@@ -265,7 +265,7 @@ test("reload delivers global instructions to all three hosts while preserving pe
   }
 });
 
-/** A checkout CLI that records each call, answers `setup` and `doctor` with the given shell-free bodies. */
+/** A checkout CLI that records each call and answers `setup` and `doctor` with the given bodies. */
 function recordingCli(source, setupBody = "", doctorBody = "") {
   const binary = join(source, "cli/dist/cli.js");
   mkdirSync(dirname(binary), { recursive: true });

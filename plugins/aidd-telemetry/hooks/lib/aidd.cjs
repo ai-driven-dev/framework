@@ -25,7 +25,7 @@ function pathEntries(env, platform) {
   return value.split(delimiter).filter((entry) => entry !== "" && flavour.isAbsolute(entry));
 }
 
-/** A Windows .cmd cannot be spawned without a shell (Node refuses it) and a shell re-reads arguments: the shim's own CLI runs with this node, cmd.exe last, with `CMD_SAFE` arguments only. */
+/** A Windows .cmd needs a shell that re-reads arguments: run the shim's CLI with this node. */
 function resolveAidd({ env = process.env, platform = process.platform } = {}) {
   const flavour = platform === "win32" ? path.win32 : path.posix;
   const extensions =
@@ -54,7 +54,7 @@ function resolveAidd({ env = process.env, platform = process.platform } = {}) {
   return null;
 }
 
-/** `/s` strips the first and last quote of the line, so the shim's quoted path gets one more pair, as Node does for `shell: true`. */
+/** `/s` strips the first and last quote, so the shim's quoted path gets one more pair. */
 function cmdLine(shim, argv) {
   return `""${shim}" ${argv.join(" ")}"`;
 }

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 "use strict";
-// Usage: node write-hook.cjs --describe [--hosts a,b] | --project <abs dir> (--input <hook.json> | --remove <name>) [--plan] [--force]
+// Usage: write-hook.cjs --describe [--hosts a,b] | --project <dir> (--input <f> | --remove <name>)
 
-// Limits: owns a config entry only when its command names the script under that host's hooks/ folder; reads a config as UTF-8 JSON and refuses JSONC comments.
+// Limits: a config is UTF-8 JSON, no JSONC comments; an entry is owned by its script's command.
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -115,7 +115,7 @@ const NOT_DOCUMENTED = "not documented";
 const NO_TRUST = "none documented";
 const NAMES = "<name>";
 
-// Every fact carries `source`: a vendor URL, or a capture cited only when it was recorded through the route written here.
+// Every fact carries `source`: a vendor URL, or a capture recorded through the route written here.
 const moment = (event, matcher, source, payload) => ({ event, matcher, ...(payload ? { payload } : {}), source });
 const effect = (answer, at, source, pin) => ({ answer, at, source, ...pin });
 const NO_EFFECT = null;
@@ -301,7 +301,7 @@ const HOSTS = {
 };
 const TOOLS = Object.keys(HOSTS);
 
-// `locate` turns the script's path from the project root into what the host's command line resolves.
+// `locate` turns the script's project-relative path into what the host's command line resolves.
 const WRITERS = {
   claude: { format: GROUPED, locate: (script) => `"$CLAUDE_PROJECT_DIR"/${script}` },
   codex: { format: GROUPED, locate: (script) => `"$(git rev-parse --show-toplevel)/${script}"` },

@@ -30,7 +30,7 @@ const read = (name) => fs.readFileSync(path.join(tmp, name), "utf8");
 const systemRows = () => read(HISTORY).split("\n").filter((line) => line.startsWith("| system |"));
 const JOURNEY = `${UI}/journeys/onboarding.md`;
 const GATE = `${UI}/reviews/gate.md`;
-/** Writes a review holding an ok verdict for each state of each id at its current version, and its history row. */
+/** Writes a review with an ok verdict per state of each id at its version, and its history row. */
 const reviewed = (dir, ...ids) => {
   const index = byId(load(dir));
   const rows = ids.flatMap((id) => {
@@ -124,7 +124,8 @@ describe("aidd-ui publish", () => {
       assert.deepEqual(report.validated.map(({ id, version }) => [id, version]), [["brand", "1"], ["system", "1"]]);
       assert.ok(read(`${UI}/brand.md`).includes("\nstatus: validated\n"));
       assert.equal(rowOf("system", 1), `| system | 1 | created | no | aidd_docs/tasks/ds-init | ${report.validated[1].fingerprint} |`);
-      assert.equal(validate(tmp).out.some((line) => /(brand|system)\.md/.test(line)), false); // the elements left unsealed are the others'
+      // The elements left unsealed are the others'.
+      assert.equal(validate(tmp).out.some((line) => /(brand|system)\.md/.test(line)), false);
       edit(tmp, `${UI}/brand.md`, "## Project\n\nA search tool.", "## Project\n\nA search tool, for analysts.");
       assert.ok(validate(tmp).out.some((line) => line.includes("brand.md H8")));
     });
@@ -248,7 +249,7 @@ describe("aidd-ui publish", () => {
     const CODE_LINE = "code: src/ui/HomePage.tsx#HomePage@1";
     beforeEach(() => {
       fs.writeFileSync(path.join(tmp, HISTORY), read(HISTORY).replace(/^(\| home \| 1 \|.*) [0-9a-f]{12} \|$/m, "$1  |"));
-      // the fixture's own review holds a revise on home: a revise blocks the publication, so these cases start without it
+      // The fixture's review revises home, which blocks publication: these cases start without it.
       edit(tmp, `${UI}/reviews/first-pass.md`, "| home | loading | 1 | revise | spinner too small |", "| home | loading | 1 | pending | |");
     });
 

@@ -1,5 +1,5 @@
 "use strict";
-// Preloaded into the every-rule-fires test's processes; counts only findings whose path is a scratch fixture under the OS temp dir, so the real tree's findings never count as proof.
+// Preloaded into every-rule-fires processes; counts only findings on scratch fixtures.
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");

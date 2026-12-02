@@ -24,7 +24,7 @@ const ALREADY_RAISED = "already raised for this task";
 const CARRIAGE_RETURN = "\r";
 const CELL_BREAKERS = /[|\r\n]/;
 
-/** `lines` with the front matter line `key: value` set, ending as `end` says; its absence is a refusal. */
+/** `lines` with front matter `key: value` set, ending as `end` says; an absent key is a refusal. */
 function setFront(lines, key, value, end, file) {
   const close = frontMatterEnd(lines);
   const at = lines.findIndex((line, index) => index > 0 && index < close && line.startsWith(`${key}:`));
@@ -32,7 +32,7 @@ function setFront(lines, key, value, end, file) {
   lines[at] = `${key}: ${value}${end}`;
 }
 
-/** The index of the last row of the first table under `heading` in `lines`, or of the first table when there is no heading. */
+/** Index of the last row of the first table under `heading`, or of the first table without one. */
 function lastRowOf(lines, heading, file) {
   const section = heading === null ? -1 : lines.findIndex((line) => line.trim() === heading);
   const start = heading !== null && section < 0 ? -1 : lines.findIndex((line, at) => at > section && line.trim().startsWith(ROW_START));
@@ -42,7 +42,7 @@ function lastRowOf(lines, heading, file) {
   return last;
 }
 
-/** `lines` with `row` added, ending as `end` says, after the last row of the first table under `heading`. */
+/** `lines` with `row` added after the last row of the first table under `heading`. */
 const addRow = (lines, heading, row, end, file) => lines.splice(lastRowOf(lines, heading, file) + 1, 0, `${row}${end}`);
 
 function rowOf(...cells) {
@@ -55,7 +55,8 @@ function editing(root) {
     editOf(file, fallback = null) {
       if (!edited.has(file)) {
         const full = path.join(root, file);
-        const content = fallback !== null && !fs.existsSync(full) ? fallback : fs.readFileSync(full, "utf8"); // as written, so a line end or a byte order mark survives
+        // Read as written: a line end or byte order mark survives.
+        const content = fallback !== null && !fs.existsSync(full) ? fallback : fs.readFileSync(full, "utf8");
         edited.set(file, { lines: content.split(LINE_BREAK), end: content.includes(`${CARRIAGE_RETURN}${LINE_BREAK}`) ? CARRIAGE_RETURN : "" });
       }
       return edited.get(file);
@@ -73,7 +74,7 @@ const rowAt = (lines, id, version) => lines.findIndex((line) => {
   return rowId === id && rowVersion === String(version);
 });
 
-/** The system has two kinds of row: the integer ones (its content, written here as 1) and the semver ones (its publications), of which this writes 1.0.0 only when it has none. */
+/** Integer rows are content (written as 1), semver rows publications; 1.0.0 only when none. */
 function create(root, folder, ids) {
   const project = required(root);
   const index = byId(project);
@@ -93,11 +94,11 @@ function create(root, folder, ids) {
   }
   const changed = files.save();
   if (!fresh) return { changed };
-  fs.writeFileSync(path.join(root, CODE_DEBT_FILE), jsonText(colourDebt(project))); // the debt C4 holds the code to from now on
+  fs.writeFileSync(path.join(root, CODE_DEBT_FILE), jsonText(colourDebt(project)));
   return { changed: [...changed, CODE_DEBT_FILE].sort() };
 }
 
-/** The row is one version above the last and breaking: the record and its render are deleted next. */
+/** The row is one version above the last, breaking: the record and its render go next. */
 function remove(root, folder, ids) {
   const project = required(root);
   const files = editing(root);
@@ -114,7 +115,7 @@ function remove(root, folder, ids) {
 /** history.md as `files` edits it, written from its header when absent. */
 const historyIn = (files) => files.editOf(HISTORY_FILE, HISTORY_HEADER);
 
-/** `left` lists the elements reached and not raised, with why: deprecated, or already raised for this task. A refusal is a `Refusal`, thrown before any file is written. */
+/** `left` lists elements reached and not raised, with why. A refusal is thrown before any write. */
 function bump(root, { task, change, breaking, created, removed, refs }) {
   const folder = withoutTrailingSeparators(path.posix.normalize(task));
   if (!folder.startsWith(TASKS_DIR)) throw new Refusal(`the task "${task}" must be a folder under ${TASKS_DIR}`);
@@ -138,14 +139,14 @@ function bump(root, { task, change, breaking, created, removed, refs }) {
   const files = editing(root);
   const historyOf = () => historyIn(files);
   const verdicts = verdictRows(records);
-  // A version a review has judged is never edited in place: its verdicts would be read on the rework.
+  // A judged version is never edited in place: its verdicts would be read on the rework.
   const judged = (record) => ["ok", "revise"].includes(stateVerdict(verdicts, record)?.Verdict);
   for (const record of records.filter((each) => reached.has(fm(each).id))) {
     const { id } = fm(record);
     const held = fm(record).status === STATUS_DEPRECATED;
     const current = project.history.find((row) => row.Id === id && row.Version === fm(record).version);
     if (held && !followed.has(id)) left.push({ id, why: STATUS_DEPRECATED });
-    else if (current?.Task === folder && !current.Fingerprint && !judged(record)) { // a sealed version is never edited, even in its own task
+    else if (current?.Task === folder && !current.Fingerprint && !judged(record)) {
       if (!breaking || current.Breaking === BREAKING) left.push({ id, why: ALREADY_RAISED });
       else {
         const { lines, end } = historyOf();
@@ -164,7 +165,7 @@ function bump(root, { task, change, breaking, created, removed, refs }) {
     }
   }
 
-  // Only the newest review naming a screen holds its pending rows: older ones are rounds already closed.
+  // Only the newest review naming a screen holds its pending rows: older rounds are closed.
   const reviews = records.filter((each) => fm(each).kind === REVIEW_KIND);
   const newest = (id) => newestOf(project, reviews.filter((review) => list(fm(review).screens).includes(id)));
   for (const [id, version] of raised) {
@@ -184,12 +185,13 @@ function newestOf(project, reviews) {
   return reviews.reduce((best, review) => (best === undefined || rank(review) >= rank(best) ? review : best), undefined);
 }
 
-/** The version raises the major when a listed task broke an element or `breaking` says the tokens alone did, else the minor; a refusal is thrown before the file is written. */
+/** Raises the major when a task broke an element or `breaking` says so, else the minor. */
 function publish(root, { breaking }) {
   const project = required(root);
   const last = byVersion(rowsOf(project, SYSTEM_ID), true).at(-1);
   if (!last) throw new Refusal(`${HISTORY_FILE} has no system row, write the first with bump --created system`);
-  const publications = rowsOf(project, SYSTEM_ID).filter((row) => SEMVER.test(row.Version)); // the integer rows are the system's content, not publications
+  // Integer rows are the system's content, not publications.
+  const publications = rowsOf(project, SYSTEM_ID).filter((row) => SEMVER.test(row.Version));
   const published = new Set(publications.flatMap((row) => taskList(row.Task)));
   const tasks = [...new Set(project.history.filter((row) => row.Id !== SYSTEM_ID || !SEMVER.test(row.Version)).map((row) => row.Task))].filter((task) => !published.has(task)).sort();
   if (!tasks.length) throw new Refusal("no unpublished task, nothing to publish");
@@ -204,7 +206,7 @@ function publish(root, { breaking }) {
   return { version, tasks };
 }
 
-/** The first state of `record` no review holds an ok verdict for at its current version, as `{state, verdict}` (`state` undefined for a record without states, `verdict` undefined when no row decides it), or null. A revise at that version blocks it. */
+/** First state of `record` with no ok verdict at its version, as `{state, verdict}`, or null. */
 function unreviewedState(project, record) {
   const rows = verdictRows(placed(project));
   const states = reviewStatesOf(record);
@@ -213,7 +215,7 @@ function unreviewedState(project, record) {
   return blocked.length ? { state: blocked[0], verdict: decided(blocked[0]) } : null;
 }
 
-/** The first state of a screen whose code is at its version and that has no capture beside it, as `{state, file}` with `file` relative to the design system folder; null for any other record. */
+/** First screen state whose code is at its version and has no capture: `{state, file}`, or null. */
 function uncapturedState(project, record) {
   const { kind, id, version, states, code } = fm(record);
   if (kind !== SCREEN || !list(code).some((link) => parseLink(link)?.version === version)) return null;
@@ -221,10 +223,10 @@ function uncapturedState(project, record) {
   return missing === undefined ? null : { state: missing, file: `${record.folder}/${id}.${missing}@${version}.png` };
 }
 
-/** A journey is agreed in the conversation: no review judges it, so no verdict and no state stand in its way. */
+/** A journey is agreed in the conversation: no review judges it, so no verdict blocks it. */
 const isAgreed = (record) => fm(record).kind === "journey";
 
-/** Each element but a journey needs an ok verdict at its current version for every state; a refusal is thrown before any file is written. */
+/** Each element but a journey needs an ok verdict per state at its version, else a refusal. */
 function validate(root, ids) {
   const project = required(root);
   const index = byId(project);

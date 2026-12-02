@@ -1,4 +1,4 @@
-/** Progress lines are shown to the person and dropped, then what is left is the answer; other hosts print none, so it is the whole output. */
+/** Progress lines are shown and dropped, what is left is the answer; other hosts print none. */
 function readHookOutput(stdout) {
   const progress = [];
   const kept = [];

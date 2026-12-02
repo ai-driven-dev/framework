@@ -91,7 +91,7 @@ test("deadPaths: a folder linked outside the root is never followed", () => {
   }
 });
 
-// A path in a subproject's bank exists under the nearest ancestor holding a `.git` entry, a folder or a worktree's file alike.
+// A path in a subproject's bank exists under the nearest ancestor with a `.git` entry.
 test("deadPaths: a path missing under the root but present under the repository's root exists", () => {
   for (const gitEntry of [".git/HEAD", ".git"]) {
     inProject({ [gitEntry]: "", "tools/x.cfg": "", "pkg/tools/own.cfg": "" }, (repo) => {
@@ -119,7 +119,7 @@ test("deadPaths: the repository's root keeps the containment rules: a link out o
   }
 });
 
-// A worktree's `.git` is a regular file and counts; a `.git` that is a link, dangling or not, is no repository.
+// A worktree's `.git` file counts; a `.git` link, dangling or not, is no repository.
 test("deadPaths: a .git that is a link is not the repository's root", () => {
   const elsewhere = fs.mkdtempSync(path.join(os.tmpdir(), "markdown-git-"));
   try {

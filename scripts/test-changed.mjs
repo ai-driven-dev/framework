@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The plugin specs reach their subject by path rather than by import, so the same question is asked of their text; a spec naming nothing recognisable always runs, since silence is not evidence.
+// Plugin specs reach their subject by path, so their text is read; a spec naming none always runs.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -46,7 +46,7 @@ function pluginSpecsReaching(files) {
     const path = `${PLUGIN_SUITE_DIR}/${spec}`;
     if (files.includes(path)) return true;
     const text = readFileSync(join(ROOT, path), "utf8");
-    // An ancestor counts as naming the file: matching only the exact path would let a spec that walks a folder miss the file it just read.
+    // An ancestor counts as naming the file: the exact path would miss a spec walking a folder.
     if (files.some((file) => ancestorsOf(file).some((part) => text.includes(part)))) return true;
     return !/(plugins|scripts)\//u.test(text);
   });
@@ -62,7 +62,7 @@ const pluginSpecs = pluginSpecsReaching(
 try {
   if (cliFiles.length > 0) run("npx", ["vitest", "related", "--run", ...cliFiles], CLI);
   for (const spec of pluginSpecs) {
-    // Wrapped like lefthook and CI: the specs run `git init`, which can land in this repository's own hooks.
+    // Wrapped like lefthook and CI: specs run `git init`, which can land in this repo's hooks.
     run(
       "node",
       ["scripts/check-tests-leave-git-alone.js", "--", "node", "--test", `${PLUGIN_SUITE_DIR}/${spec}`],

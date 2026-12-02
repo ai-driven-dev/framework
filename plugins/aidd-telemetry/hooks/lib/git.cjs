@@ -39,7 +39,7 @@ function currentBranchOf(headRef) {
   return after(HEADS, headRef);
 }
 
-/** The default is where the remote's head points, else main or master; only a working branch is ever bound. */
+/** The default is the remote's head, else main or master; only a working branch is bound. */
 function branchRoleOf(headRef, originHeadRef) {
   const branch = currentBranchOf(headRef);
   if (branch === null) return "detached";
@@ -55,7 +55,7 @@ const FIELDS = {
   declared_at: ".aidddeclaredat",
 };
 
-/** git lists the variable part of a key in lower case while the branch name keeps its case and may hold dots, so the known suffix is cut off the end. */
+/** git lowercases a key's variable part, a branch keeps case and dots: cut the known suffix. */
 function parseBranchConfig(output, branch) {
   const held = { task: null, ticket: null, declared_for: null, declared_at: null, listed_twice: false };
   const seen = new Set();
@@ -77,7 +77,7 @@ function parseBranchConfig(output, branch) {
   return held;
 }
 
-/** Only the command declares, and it writes `aiddDeclaredAt` last: a key without it was set by hand or cut short, a stamp naming another branch was carried by `git branch -c`/`-m`, a key listed twice mixes a `-C`/`-M` copy with the branch's own. */
+/** Only the command declares, `aiddDeclaredAt` last: a key without it was set by hand. */
 function declaredByTheCommand(held, branch) {
   return !held.listed_twice && held.declared_at !== null && (held.declared_for ?? branch) === branch;
 }

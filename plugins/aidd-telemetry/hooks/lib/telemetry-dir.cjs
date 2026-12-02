@@ -5,7 +5,7 @@ function set(value) {
   return typeof value === "string" && value !== "" ? value : null;
 }
 
-/** The home is the OS's, as the CLI's `userConfigDir()` takes it: `HOME` is not read, because on Windows `os.homedir()` ignores it. */
+/** The OS's home, as the CLI's `userConfigDir()` takes it: `HOME` is not read. */
 function telemetryDir({ env = process.env, platform = process.platform, home } = {}) {
   const flavour = platform === "win32" ? path.win32 : path.posix;
   const explicit = set(env.AIDD_TELEMETRY_DIR);

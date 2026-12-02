@@ -1,3 +1,3 @@
 "use strict";
-// `watch` lists the globs of the files a generator reads or writes: a scoped run runs it only when a given file matches.
+// `watch` lists the globs a generator reads or writes: a scoped run needs a matching file.
 module.exports = [require("./catalogs.cjs"), require("./catalog-extras.cjs"), require("./readme.cjs"), require("./aidd-ui-engine.cjs"), require("./host-adapters.cjs")];

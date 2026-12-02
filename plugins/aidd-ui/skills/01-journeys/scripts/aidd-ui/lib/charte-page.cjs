@@ -1,4 +1,4 @@
-// Pure: values, names and labels come in, markup goes out; one list that the page draws and the navigation links, so a link never names a section the page lacks.
+// Pure: values, names and labels in, markup out; one list feeds the page and its navigation.
 const { escaped, documentOf, inlined, STYLESHEET_LINK } = require("./html.cjs");
 const { charteOf, contrastOf } = require("./charte.cjs");
 const { LINE_BREAK } = require("./markdown.cjs");
@@ -15,7 +15,7 @@ const SECTION_LINE = /^## +(.+?)\s*$/;
 const lastOf = (name) => name.slice(name.lastIndexOf(PATH_SEPARATOR) + 1);
 const groupOf = (name) => name.slice(0, Math.max(name.lastIndexOf(PATH_SEPARATOR), 0));
 
-/** A value as a person reads it: a colour with alpha as its hex and its opacity, anything else as is. */
+/** A value as a person reads it: a colour with alpha as hex plus opacity, anything else as is. */
 function shownValue(value) {
   const match = ALPHA_COLOUR.exec(value);
   if (!match) return value;
@@ -38,14 +38,14 @@ const list = (kind, items) => (items.length ? `<ul class="${kind}">${items.join(
 
 const swatchesOf = (entries, values) => list("swatches", entries.map((entry) => item(entry, swatchOf(values.get(entry.name) ?? ""), nameOf(entry), valueOf(shownValue(values.get(entry.name) ?? "")))));
 
-/** The raw palette, folded away: the roles are what a screen uses, the palette is where they come from. */
+/** The raw palette is folded away: screens use the roles, the palette is their source. */
 const paletteOf = (entries, values, labels) => (entries.length ? `<details class="raw-palette"><summary>${escaped(labels.charte.showPalette.replace("{n}", entries.length))}</summary>${swatchesOf(entries, values)}</details>` : "");
 
 const ratioText = (ratio, labels) => `${ratio.toFixed(2).replace(".", labels.charte.decimal)}:1`;
 const WORDS = { aa: "aa", large: "aaLarge", fail: "fail" };
 
 const FOCUS_ROLE = /^color\.focus([.-]|$)/;
-/** A pair as its colours draw it: the text sample for a text colour, a line for a border and a ring for a focus colour, on the ground. */
+/** A pair as its colours draw it: text sample, border line or focus ring, on the ground. */
 function sampleOf(fg, bg, values, nonText) {
   const [front, back] = [escaped(values.get(fg)), escaped(values.get(bg))];
   if (!nonText) return `<span class="pair-sample" style="color: ${front}; background: ${back}">${SAMPLE}</span>`;
@@ -53,7 +53,7 @@ function sampleOf(fg, bg, values, nonText) {
   return `<span class="pair-line" style="background: ${back}"><i style="background: ${front}"></i></span>`;
 }
 
-/** The grid of contrast under the roles: a row per text colour, a column per ground, each cell the pair in its own colours with its ratio and its verdict in words. */
+/** The contrast grid under the roles: a row per text colour, a column per ground. */
 function contrastGridOf(entries, values, labels) {
   const { columns, rows } = contrastOf(entries, values);
   if (!rows.length) return "";
@@ -72,7 +72,7 @@ const rolesOf = (entries, values, labels) => list("swatches roles", entries.map(
 })) + contrastGridOf(entries, values, labels);
 
 const ACCENT_WORDS = ["accent", "primary"];
-/** The colour a project calls its accent: the shortest colour name holding an accent word, null when it has none. */
+/** The project's accent: the shortest colour name holding an accent word, null when none. */
 function accentOf(entries, values) {
   const named = entries.filter(({ name }) => name.split(/[.-]/).some((word) => ACCENT_WORDS.includes(word)) && values.get(name));
   const [first] = named.sort((one, other) => one.name.length - other.name.length || (one.name < other.name ? -1 : 1));
@@ -100,13 +100,13 @@ const sizeOf = (entries, values, labels) => list("sizes", entries.map((entry) =>
 const plainOf = (entries, values) => list("plain", entries.map((entry) => item(entry, nameOf(entry), valueOf(shownValue(values.get(entry.name) ?? "")))));
 
 const titled = (family) => family.split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
-/** The family of a token: the second word of its path, the first when the path has two, none for a lone word. */
+/** A token's family: the second word of its path, the first when the path has two, else none. */
 const familyOf = (name) => {
   const words = name.split(PATH_SEPARATOR);
   return words.length > 2 ? words[1] : words.length === 2 ? words[0] : "";
 };
 
-/** What no section claims, under one sub-heading per family: the durations apart, a family of one token joined to the last group. */
+/** What no section claims, under one sub-heading per family; a one-token family joins the last. */
 function othersOf(entries, values, labels) {
   const durations = entries.filter((entry) => entry.type === "duration");
   const rest = entries.filter((entry) => entry.type !== "duration");
@@ -118,7 +118,7 @@ function othersOf(entries, values, labels) {
   return groups.filter(([, own]) => own.length).map(([title, own]) => `<h3>${escaped(title)}</h3>${plainOf(own, values)}`).join("");
 }
 
-/** The groups of typography tokens that set a whole text role: `type.body` holding a family and a size, say. */
+/** Typography tokens that set a whole text role: `type.body` holding a family and a size, say. */
 function roleGroupsOf(entries) {
   const found = new Map();
   for (const entry of entries) {
@@ -141,7 +141,7 @@ code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: #6b6b64
 h3 { margin: 16px 0 0; font: 600 12px/16px system-ui, sans-serif; color: #5c5c55; }
 `;
 
-/** The typography of the charte as the document of one frame: roles first, then the size scale, weights, families and line heights. */
+/** The charte's typography as one frame: roles, size scale, weights, families, line heights. */
 function typographyFrame(entries, labels, language, tokens) {
   const roles = roleGroupsOf(entries);
   const grouped = new Set([...roles.values()].flat().map((entry) => entry.name));
@@ -162,7 +162,7 @@ function typographyFrame(entries, labels, language, tokens) {
 const MIN_WIDTH = /min-width:\s*([\d.]+(?:rem|em|px))/;
 const minOf = (query) => MIN_WIDTH.exec(query)?.[1] ?? null;
 
-/** The breakpoints as a ruler, narrowest first: a stop per breakpoint with its name and where it starts. An empty query is the default, up to the next width. */
+/** The breakpoints as a ruler, narrowest first, each from its start; no query is the default. */
 function breakpointsOf(rows, labels) {
   const stops = rows.map((row) => ({ name: row.Name, query: row.Query, min: minOf(row.Query) }));
   const width = (stop) => (stop.min === null ? 0 : pixelsOf(stop.min));
@@ -197,7 +197,7 @@ const slugOf = (name) => name.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCa
 
 const TABLE_RULE = /^\|(?:\s*:?-+:?\s*\|)+\s*$/;
 
-/** The lines with the header cells of their tables named in the language of `labels`, a cell it does not know as written. */
+/** The lines with table header cells named in `labels`' language, an unknown cell as written. */
 function columnsNamed(lines, labels) {
   const column = (cell) => { const name = cell.trim(); return Object.hasOwn(labels.columns, name) ? ` ${labels.columns[name]} ` : cell; };
   return lines.map((line, at) => (line.startsWith("|") && TABLE_RULE.test(lines[at + 1] ?? "") ? line.split("|").map(column).join("|") : line));
@@ -206,7 +206,7 @@ function columnsNamed(lines, labels) {
 const cellsOf = (line) => line.replace(/^\s*\|/, "").replace(/\|\s*$/, "").split("|").map((cell) => cell.trim());
 const inline = (text) => escaped(text).replace(/`([^`]+)`/g, "<code>$1</code>");
 
-/** The glossary table as rows, the word we say beside the word we never say, or "" when the table lacks either column. */
+/** The glossary table as rows, words we say beside words we never say; "" without a column. */
 function glossaryOf(own, labels) {
   const rows = own.filter((line) => line.trim().startsWith("|") && !TABLE_RULE.test(line.trim())).map(cellsOf);
   const [head, ...entries] = rows;
@@ -217,7 +217,7 @@ function glossaryOf(own, labels) {
   return `<ul class="glossary">${row([head[concept], labels.glossary.say, labels.glossary.never], false)}${entries.map((cells) => row(cells, true)).join("")}</ul>`;
 }
 
-/** The personality leads, the references stand side by side, the rest follow in the order written. */
+/** The personality leads, the references sit side by side, the rest follow in written order. */
 const IDENTITY_LAYOUT = {
   "Personality and tone": { cls: "personality", rank: 0 },
   References: { group: "sides", rank: 1 },
@@ -252,7 +252,7 @@ function identitySectionsOf(lines, labels) {
 /** One section as a native `section`, labelled by its heading. */
 const sectionHtml = ({ id, title, lead, body, cls }) => `<section id="${escaped(id)}"${cls ? ` class="${escaped(cls)}"` : ""} aria-labelledby="${escaped(id)}-title"><h2 id="${escaped(id)}-title">${escaped(title)}</h2>${lead ? `<p class="lead">${escaped(lead)}</p>` : ""}${body}</section>`;
 
-/** The sections as markup, those that share a `group` next to each other in one wrapper of that name. */
+/** The sections as markup; those sharing a `group` sit together in one wrapper of that name. */
 function sectionsHtml(sections) {
   const out = [];
   for (let at = 0; at < sections.length; ) {

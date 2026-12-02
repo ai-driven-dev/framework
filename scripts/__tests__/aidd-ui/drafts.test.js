@@ -49,7 +49,7 @@ const keep = (id, variant) => {
 };
 const snapshot = () => filesUnder(tmp).map((file) => [file, fs.readFileSync(file, "utf8")]);
 
-/** `showcase` printed the problems of the set for each of `rules`, exited 1, and showed them on the set's page. */
+/** `showcase` printed the set's problems for each of `rules`, exited 1, and showed them. */
 function assertFlags(rules, id = "brand") {
   const run = showcase();
   assert.equal(run.code, 1, run.out + run.err);

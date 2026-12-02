@@ -445,7 +445,7 @@ describe("aidd-ui tokens and renders", () => {
     const MOBILE = `${UI}/platforms/mobile.json`;
     const modifier = (resolver) => resolver.modifiers.platform;
 
-    /** Web and mobile, mobile redefining the hairline border, in a platform context of the resolver. */
+    /** Web and mobile, mobile redefining the hairline border, in a platform context. */
     function withMobile() {
       edit(tmp, SYSTEM, "platforms: [web]", "platforms: [web, mobile]");
       editJson(RESOLVER, (r) => {

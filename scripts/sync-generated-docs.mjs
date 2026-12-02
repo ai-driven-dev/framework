@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Reads the CLI's stored tool-support record, so it stays outside scripts/check/run.cjs: the framework runs without the CLI. `--root <dir>` points it at another tree, which is how its test runs it.
+// Reads the CLI's tool-support record, so it stays outside check/run.cjs (no CLI there).
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -35,13 +35,13 @@ function table(header, rows) {
   return [line(header), line(header.map(() => "---")), ...rows.map(line)].join("\n");
 }
 
-/** A tool that loads the plugin tree `aidd` writes into a project directory has a native plugin install and no marketplace to register. */
+/** A tool that loads the plugin tree `aidd` writes into a project has a native install. */
 function marketplaceCell(tool, { mark, withPath }) {
   if (tool.pluginTree === null) return mark(tool.builds.marketplace);
   return withPath ? `Plugin directory \`${tool.pluginTree}\`` : "Plugin directory";
 }
 
-/** One row per tool: how it installs, then what each surface becomes. A surface no tool carries gets no column. */
+/** One row per tool: how it installs, then what each surface becomes; no unused columns. */
 function supportTables() {
   const record = JSON.parse(readFileSync(SUPPORT_RECORD, "utf8"));
   const icon = (support) => (support === "no" ? "❌" : support === "bridge" ? "Some events" : "✅");
@@ -71,7 +71,7 @@ function supportTables() {
   );
 }
 
-/** GitHub sizes every table to its content and ignores a width on the table itself, but honors one on the header cells; the numbers are proportions, not pixels. */
+/** GitHub ignores a table's width but honors header cells': the numbers are proportions. */
 function wideTable(header, rows, widths) {
   const cell = (tag, width) => (text, index) =>
     `<${tag}${width ? ` width="${width[index]}"` : ""}${index > 0 ? ' align="center"' : ""}>${text}</${tag}>`;

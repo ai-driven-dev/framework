@@ -338,7 +338,7 @@ describe("the verdicts beside the state tabs", () => {
         text: unescapedText(html.match(/<p class="lede"[^>]* data-next=[^>]*>([^<]*)<\/p>/)[1]),
         start: html.match(/<p class="start-row"><a class="start" href="([^"]*)"/)?.[1] ?? null,
       });
-      // Only the screens step, which the stand-in page holds, has work: the elements step is left out.
+      // Only the screens step, held by the stand-in page, has work; the elements step is left out.
       const homeOnly = (lang) => {
         const project = load(tmp);
         return showcaseOf({ project: { ...project, records: project.records.filter((each) => ["brand", "system", "screen", "wireframe", "journey", "review"].includes(each.frontMatter.kind)) }, tokens: null, captures: new Set(), lang })["index.html"];

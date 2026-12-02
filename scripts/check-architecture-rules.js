@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-/** A SKILL.md with no preamble Mermaid flowchart must cite every action file in a "## Actions" section; `--root <dir>` moves the checked tree so the refusal can be exercised. */
+/** A SKILL.md with no preamble Mermaid flowchart must cite every action file in "## Actions". */
 
 "use strict";
 

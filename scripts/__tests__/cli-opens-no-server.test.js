@@ -7,11 +7,11 @@ const { describe, it } = require("node:test");
 const ROOT = path.resolve(__dirname, "../..");
 const CLI_SRC_PREFIX = "cli/src/";
 
-/** The constraint has to stay true of the code rather than of a document: a future listener must be a deliberate decision, never an accident. Narrow to server construction: outbound calls are fine. */
+/** Holds of the code, not a document: a listener is a decision; outbound calls are fine. */
 const FORBIDDEN_PATTERNS = [
-  // No leading `.`: `createServer` imported by name and called bare is the same listener, and the dotted-only pattern missed it.
+  // No leading `.`: a bare `createServer` imported by name is a listener too.
   { pattern: /\bcreateServer\s*\(/u, label: "createServer(" },
-  // No constraint on the argument: `.listen(process.env.PORT)` and `.listen(PORT)` bind a server too.
+  // No constraint on the argument: `.listen(process.env.PORT)` and `.listen(PORT)` both bind.
   { pattern: /\.listen\s*\(/u, label: ".listen(" },
   { pattern: /from ["']node:net["']/u, label: 'import from "node:net"' },
   { pattern: /require\(["']node:net["']\)/u, label: 'require("node:net")' },
