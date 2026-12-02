@@ -15,6 +15,7 @@
 
 - Cadence, safety rules and failure handling: [`RELEASE.md`](../../RELEASE.md). Branch model: `vcs.md`.
 - The release PR merges with `--merge --admin`, the only method `.github/rulesets/main.json` allows.
+- Config: `release-please-config.json`; versions: `.release-please-manifest.json`.
 - Tags: umbrella `v<semver>`, `cli-v<semver>`, `<plugin>-v<semver>`. The umbrella release stays a draft until every asset is attached; publishing it fires the announcements.
 
 ## Monitoring

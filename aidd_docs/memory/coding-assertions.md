@@ -6,12 +6,20 @@
 | --- | --- | --- |
 | `pnpm exec lefthook run pre-commit --all-files` | before commit | the framework content contracts, and the `cli` lint, typecheck and architecture jobs when `cli/` changed |
 | `pnpm exec commitlint --edit` | before commit | the message against `commitlint.config.cjs` |
-| `pnpm exec lefthook run pre-push` | before push | the full `cli` suite, when `cli/` changed |
-| `cd kanban && pnpm test` | by hand | the board: no local job fires for `kanban/` alone |
+| `pnpm exec lefthook run pre-push` | before push | `cli` knip, duplication and the vitest suite without its `tooling` and `architecture` projects, when `cli/` changed |
 
 ## Prerequisites
 
 - `make setup` installs dependencies and the git hooks.
-- `--no-verify` skips the local gates only; every pull request still runs CI.
+- `scripts/gate-witness.js` skips a gate this exact tree already passed.
+- `--no-verify` skips the local gates only: every pull request runs `cli-ci.yml`, and one targeting `main` or `next` also runs `validate.yml`.
 - On failure, one agent per failing gate, never one for all.
 - `cli` gate detail: [`internal/cli/testing.md`](internal/cli/testing.md).
+- Write the test first and watch it fail for the reason it names; a guard ships with the mutation that proves it.
+- No dates or ticket or run ids in code, comments, tests, CI or docs.
+- Delete each chat a CLI test of an AI tool creates, once the test is done.
+- State a host limit only after trying to refute it.
+- Between two fixes, take the one that deletes.
+- After a scripted edit, read the file back before running anything.
+- Report or commit only what output just showed.
+- Duplicated logic or user-facing text is a blocking review finding.

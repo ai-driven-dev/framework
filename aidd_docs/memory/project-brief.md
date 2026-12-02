@@ -2,14 +2,14 @@
 
 ## Purpose
 
-- A plugin marketplace of SDLC workflows for AI coding tools, listed in `.claude-plugin/marketplace.json`; supported tools: [`docs/COMPATIBILITY.md`](../../docs/COMPATIBILITY.md).
+- A plugin marketplace of SDLC workflows for AI coding tools, listed in the marketplace catalogue; supported tools: [`docs/COMPATIBILITY.md`](../../docs/COMPATIBILITY.md).
 - `aidd`, published as `@ai-driven-dev/cli`, installs them once per tool.
 - Without it, an assistant rediscovers the project every session; memory plus fixed workflows, written once as tool-agnostic markdown and translated per tool, make one request produce comparable work twice.
 
 ## Users
 
 - Engineering teams that work with an AI assistant daily and want repeatable output.
-- Contributors, Members and Maintainers, as `GOVERNANCE.md` names them.
+- Public, Member and Maintainer, the roles `GOVERNANCE.md` names.
 
 ## Main journey
 
@@ -25,7 +25,7 @@
 | Concern | what a plugin owns; decides where a capability lives |
 | Skill | a router: `SKILL.md` dispatching a request to its actions |
 | Memory | the bank under `aidd_docs/memory/`, loaded every session |
-| Manifest | `.aidd/manifest.json`: what is installed in a project |
+| Manifest | `.aidd/manifest.json`, the record of what is installed in a project |
 | Usage record | one billed model call, attributed to the declared task |
 | Promote | sending `next` to `main`, which opens the release |
 
@@ -40,8 +40,7 @@
 
 ## Business rules
 
-- A plugin owns one concern; every other plugin delegates to it ([`docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md)).
-- Measurement is off until a project opts in, and never stores code, a prompt or a diff: [`internal/decisions/`](internal/decisions/).
+- Measurement is off until a project opts in: `architecture.md`, Decisions.
 
 ## Out of scope
 

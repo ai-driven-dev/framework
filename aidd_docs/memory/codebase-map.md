@@ -10,7 +10,7 @@
 | `scripts/` | repository checks and generators run by lefthook and CI |
 | `docs/` | the human docs |
 | `aidd_docs/` | this memory bank, plus tasks, specs and product documents |
-| `.claude-plugin/` | `marketplace.json`, the plugin manifest |
+| `.claude-plugin/` | `marketplace.json`, the marketplace catalogue |
 | `.claude/` | registers this checkout as a local marketplace; holds the `working-on-cli` and `release-video` skills |
 | `.github/` | workflows, issue templates, rulesets |
 
@@ -25,4 +25,4 @@
 ## Packages
 
 - `cli` (`@ai-driven-dev/cli`): published to npm, the only published package.
-- `kanban` (`@ai-driven-dev/kanban-source`): private, with its own lockfile; depends on npm packages only.
+- `kanban` (`@ai-driven-dev/kanban-source`): private; depends on npm packages only.

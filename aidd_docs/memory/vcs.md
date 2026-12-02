@@ -25,7 +25,7 @@
 ## Commits
 
 - Conventional Commits, enforced by `commitlint.config.cjs`; read it first, it wins over this page.
-- Scope is optional and kebab-case; an unlisted one only warns.
+- Scope is optional and kebab-case; an unlisted one only warns. release-please attributes a change by changed path, never by scope.
 - A breaking change goes in the footer: `BREAKING CHANGE: …`.
 
 ## Pull requests
@@ -33,5 +33,4 @@
 - A stacked pull request targets its base branch. Retarget it with `gh pr edit <n> --base next` before merging the base.
 - Never delete a branch another open pull request targets: GitHub closes that pull request.
 - After a squash merge of the base, replay only the dependent's commits: `git rebase --onto origin/next <base's last commit>`, then `--force-with-lease`.
-- A squash merge into `next` closes no issue: close it by hand with the evidence.
-- `main` takes merge commits only (`.github/rulesets/main.json`); the release PR and `promote.yml` merge that way.
+- A merge into `next` closes no issue, whatever the method, because `next` is not the default branch: close it by hand with the evidence.
