@@ -71,7 +71,7 @@ scripts/check-architecture-rules.js:refs 1
 scripts/check-claude-accepts-build.cjs 7
 scripts/check-claude-tokens-end-to-end.cjs 18
 scripts/check-cli-type-honesty.mjs 26
-scripts/check-comments.js 14
+scripts/check-comments.js 17
 scripts/check-hosts.cjs 18
 scripts/check-tests-leave-git-alone.js 12
 scripts/check/contracts/custom/architecture-plugins.cjs 3

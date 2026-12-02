@@ -40,7 +40,7 @@ export interface ProjectHooksMaterializerResult {
   readonly projectHooks?: ProjectHooksProvenance;
 }
 
-/** Both routes call it, so a tool's hooks land where its declaration says. */
+/** Both materialization routes call it: a tool's hooks land where its declaration says. */
 export class ProjectHooksMaterializer {
   constructor(
     private readonly fs: FileWriter & FileReader,

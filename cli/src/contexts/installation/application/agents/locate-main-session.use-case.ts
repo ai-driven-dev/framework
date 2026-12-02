@@ -23,7 +23,7 @@ export class LocateMainSession {
     private readonly tools: InstallationCatalog
   ) {}
 
-  /** Both absent for a host aidd does not drive; the path alone where it leaves it alone. */
+  /** `models` and `path` are absent for a host aidd does not drive; `path` alone if left alone. */
   async execute(host: string): Promise<MainSessionLocation> {
     const id = this.tools.aiToolId(host);
     if (id === null) return { models: null, path: undefined };

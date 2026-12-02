@@ -8,7 +8,7 @@ export interface UninstallScopeRequest {
   readonly manifestScope: Scope;
 }
 
-/** A registry that answers is trusted; otherwise `manifestScope` then the other scope. */
+/** A registry that answers wins; else `manifestScope`, then the other: claude's implicit `user`. */
 export async function resolveUninstallScopeOrder(
   request: UninstallScopeRequest
 ): Promise<readonly Scope[]> {

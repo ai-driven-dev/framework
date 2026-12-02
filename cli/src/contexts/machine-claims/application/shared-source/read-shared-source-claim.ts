@@ -16,7 +16,7 @@ export interface ReadSharedSourceClaimRequest {
   readonly list: () => Promise<readonly { name: string; scope: Scope }[]>;
 }
 
-/** `undefined` with no references port wired or no shared marketplace registered locally. */
+/** `undefined` with no references port or shared marketplace; reads every version key. */
 export function readSharedSourceClaim(parts: {
   frameworkMarketplaceName: string;
   resolveReferenceRoot: ResolveReferenceRoot;

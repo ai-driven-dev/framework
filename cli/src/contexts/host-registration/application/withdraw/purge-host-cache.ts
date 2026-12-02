@@ -71,7 +71,7 @@ export async function purgeCachedPlugin(
   });
 }
 
-/** A tool whose profile declares no plugin cache is not looked at: no path is invented. */
+/** Only tools a pass ran for (`removed`), and declaring a plugin cache: no path is invented. */
 export async function purgeMarketplaceCaches(
   deps: WithdrawalDeps,
   removed: readonly RemovedFromHost[],
@@ -95,7 +95,7 @@ export async function purgeMarketplaceCaches(
   }
 }
 
-/** Containment proves no escape, not ownership: a confirmed removal is needed first. */
+/** Containment is not ownership: codex leaves an empty shell (measured); claude is reread. */
 async function purgeMarketplaceCache(
   deps: PurgeDeps & { readonly reader: HostMarketplaceRegistry | undefined },
   { cacheRoot, binary, hostName, removed }: MarketplaceCache,

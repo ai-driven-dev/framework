@@ -90,7 +90,7 @@ function failureDetail(err: unknown): string {
   return errorMessage(err);
 }
 
-/** Absent, the grant names nobody and leaves the file with no grant. */
+/** Throws when unset: a grant naming nobody would leave the file with no grant. */
 function windowsAccount(): string {
   const account = process.env.USERNAME;
   if (account === undefined || account === "") {

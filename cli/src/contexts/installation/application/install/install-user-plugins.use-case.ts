@@ -24,7 +24,7 @@ export interface InstallUserPluginsDeps {
   readonly logger: Logger;
 }
 
-/** A first install is a rebuild of a plugin owning no file yet: both go through one writer. */
+/** A first install is a rebuild of a plugin owning no file yet: one writer serves both. */
 export class InstallUserPlugins {
   constructor(
     private readonly deps: InstallUserPluginsDeps,
