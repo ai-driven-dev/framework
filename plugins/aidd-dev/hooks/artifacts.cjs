@@ -250,7 +250,7 @@ function start(event) {
   if (stat === undefined || Date.now() - stat.mtimeMs > STATE_MAX_AGE_MS) writeAtomic(ref, String(Date.now()));
 }
 
-/** PostToolUse: notes files a contract could claim, or the shell command, in a mark of its own. */
+/** PostToolUse: notes files or the command in a mark of its own: parallel calls never share one. */
 function mark(event) {
   const id = sessionOf(event);
   if (!id) return;
