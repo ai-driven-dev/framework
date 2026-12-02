@@ -55,7 +55,7 @@ export class InspectHostMarketplaceSources {
     return { tool: profile, effective: await sources.read(projectRoot) };
   }
 
-  // Keyed by the catalog's declared name, never aidd's alias; drift context goes to every entry.
+  // By declared name, never aidd's alias; every scope gets drift: an unmigrated entry is its case.
   private async checkSource(
     scene: {
       readonly command: InspectHostRegistrationRequest;

@@ -1,7 +1,7 @@
 import type { Manifest } from "../domain/manifest.js";
 
 export interface ManifestRepository {
-  /** So a diagnostic can name the file it failed to read. */
+  /** Kept so a diagnostic can name the file it failed to read. */
   readonly path: string;
   /** Null when there is no manifest; one that cannot be had is refused by name. */
   load(): Promise<Manifest | null>;

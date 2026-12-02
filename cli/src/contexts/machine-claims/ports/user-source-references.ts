@@ -6,6 +6,6 @@ export interface UserSourceReferences {
   /** Never asks which version: the running CLI's is not the one this project registered under. */
   removeReference(projectRoot: string): Promise<void>;
 
-  /** The one read with no single `projectRoot` to key off. */
+  /** Across versions, deduplicated, existing paths only: no single `projectRoot` to key off. */
   listAllReferencingProjects(): Promise<readonly string[]>;
 }

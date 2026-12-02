@@ -1,6 +1,6 @@
 import { InputRequiredError } from "../../../../shared/domain/shared.error.js";
 
-/** Whoever owns the conversation with the person answers. */
+/** Keep or restore one drifted file: whoever owns the conversation with the person answers. */
 export interface ConflictResolver {
   resolveConflict(
     relativePath: string,

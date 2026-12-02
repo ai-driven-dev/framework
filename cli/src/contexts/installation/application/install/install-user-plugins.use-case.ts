@@ -24,7 +24,7 @@ export interface InstallUserPluginsDeps {
   readonly logger: Logger;
 }
 
-/** A first install is a rebuild of a plugin owning no file yet: one writer serves both. */
+/** The caller holds the machine lock; a first install is a rebuild of a plugin owning no file. */
 export class InstallUserPlugins {
   constructor(
     private readonly deps: InstallUserPluginsDeps,
@@ -47,6 +47,7 @@ export class InstallUserPlugins {
     for (const plan of plans) {
       const next = await this.deps.materializer.applyUpdate(plan, this.deps.logger);
       manifest.withPlugin(plan.tool.toolId, next);
+      // Saved per plugin: a run cut short still owns what it wrote, so a later update replaces it.
       await this.deps.repo.save(manifest);
       copied.set(plan.tool.toolId, [...(copied.get(plan.tool.toolId) ?? []), next.plugin.name]);
     }

@@ -40,15 +40,15 @@ export type MarketplaceSourcesDeclaration =
 export interface NativeActivationSpec {
   /** Names the host's executable and keys the matching `HostActions`. Refused when empty. */
   binary: string;
-  /** One mapping serves add and remove: omitting the add's scope drops Claude's declaration. */
+  /** Project maps to Claude's local scope: an absolute path is wrong in shared settings. */
   scopeArgs?: Readonly<Record<Scope, readonly string[]>>;
-  /** Scope arguments for removal when no project uses it: no scope also uninstalls plugins. */
+  /** Removal args when no project uses it; no scope also uninstalls plugins (measured, Claude). */
   userRemoveArgs?: readonly string[];
   /** The host keeps an uninstalled ref, disabled: it cannot be told from a disabled one. */
   uninstallLeavesRefDisabled?: boolean;
   /** Permits reclaiming a name, so declare it only alongside `sourceCheckVerb`. */
   forceRemoveArgs?: readonly string[];
-  /** Proven on copilot only; Claude reports success on a missing path. */
+  /** Exit code tells a gone source. Limit: copilot only; Claude succeeds on a missing path. */
   sourceCheckVerb?: string;
   /** Omit when plugins are not enabled through the CLI. */
   upgradeVerb?: string;
@@ -83,7 +83,7 @@ export interface MarketplaceSettings {
   enabledPluginsKey?: string;
   /** Only project native refs proven during this run may be projected into this file. */
   declarativePluginActivationRequiresNativeProof?: boolean;
-  /** A path names an uncommitted file of its own, holding absolute paths; `null` means none. */
+  /** Its own uncommitted file of absolute paths; `null` rather than a file teammates share. */
   marketplacesSettingsPath: string | null;
   /** `null` when the tool cannot express its source, so no key is written. */
   toEntryKey(input: MarketplaceSettingsInput): string | null;

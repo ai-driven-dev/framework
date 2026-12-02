@@ -4,7 +4,7 @@ import type { FileReader } from "../../../../shared/ports/file-reader.js";
 export class ResolveReferenceRoot {
   constructor(private readonly fs: FileReader) {}
 
-  /** Through every symlink, as `clean` does; falls back to the given path only on `ENOENT`. */
+  /** Resolved as `clean` does; `ENOENT` keeps the path, so a deleted project's claim can drop. */
   async execute(projectRoot: string): Promise<string> {
     return whenAbsent(() => this.fs.realpath(projectRoot), projectRoot);
   }

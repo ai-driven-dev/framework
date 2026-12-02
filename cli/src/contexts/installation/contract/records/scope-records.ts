@@ -1,6 +1,6 @@
 import type { ToolId } from "../../../../shared/domain/tool.js";
 
-/** Opaque here: installation reads, checks and reorders nothing. */
+/** Limit: a pass-through rewrite keeps a hand-edited record's unknown keys; none seen. */
 export type ToolRecord = Readonly<Record<string, unknown>>;
 
 /** Each tool's record in one scope. A tool without one is absent. */

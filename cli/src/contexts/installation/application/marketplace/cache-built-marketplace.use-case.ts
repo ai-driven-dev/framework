@@ -109,7 +109,7 @@ export class CacheBuiltMarketplace {
     return variant === undefined ? base : `${base}:${variant}`;
   }
 
-  /** A local directory can change under one version, so an explicit refresh re-reads it. */
+  /** A local directory changes under one version; a framework rebuild costs about 0.2s anyway. */
   private versionIsTrustworthy(options: EnsureBuiltMarketplaceRequest): boolean {
     if (options.forceRefresh === true) return false;
     return options.marketplace.source.kind !== "local";

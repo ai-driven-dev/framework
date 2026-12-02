@@ -48,7 +48,7 @@ export class ResolveBuiltMarketplaces {
     };
   }
 
-  /** The reserved framework name resolves to the machine-scope path, whatever scope is recorded. */
+  /** The framework name ignores its recorded scope, so doctor still names an unmigrated host. */
   private async resolvedBuiltDir(
     projectRoot: string,
     marketplace: Marketplace,

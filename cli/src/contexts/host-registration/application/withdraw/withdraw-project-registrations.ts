@@ -47,7 +47,7 @@ async function withdrawProjectTool(
     return undefined;
   }
   const run = { deps, activator, withdrawal, registrations, facts };
-  // Refs first: Copilot refuses a plain remove over installed plugins, Codex's leaves them enabled.
+  // Refs first (measured): Copilot refuses removing over installed plugins, Codex leaves them on.
   for (const ref of registrations.pluginRefs) {
     await uninstallProjectRef(run, ref);
   }

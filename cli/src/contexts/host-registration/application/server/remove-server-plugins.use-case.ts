@@ -16,7 +16,7 @@ export interface RemoveServerPluginRequest {
 
 type Owned = ReadonlyMap<ToolId, readonly string[]>;
 
-/** A tool whose binary is gone leaves its plugins and the run is refused, ledger kept. */
+/** Refusal or gone binary stops the run, ledger kept; removal is idempotent, so a retry resumes. */
 export class RemoveServerPlugins {
   constructor(private readonly deps: RemoveServerPluginsDeps) {}
 

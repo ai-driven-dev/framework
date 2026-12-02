@@ -79,7 +79,7 @@ function uniqueHostNames(toolId: AiToolId, registrations: RegistrationRecord): S
   return new Set(names);
 }
 
-/** Its source was proven owned just before, so `unenabledClaim` is the only proof left to fail. */
+/** The catalogue's source was proven owned just before: `unenabledClaim` is the only proof left. */
 function assertClaimsEnabled(
   source: SourceProof,
   unenabledClaim: string | undefined,

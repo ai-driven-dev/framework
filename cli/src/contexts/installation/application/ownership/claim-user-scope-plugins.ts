@@ -34,7 +34,7 @@ function isClaimable(
   return !add.heldBefore.has(keyOf(toolId, plugin.name)) && plugin.files.size > 0;
 }
 
-/** True when one moved. */
+/** Hands the machine each plugin the add leaves user-scoped; true when one moved. */
 export async function claimUserScopePlugins(
   ownership: UserScopeOwnership,
   add: {

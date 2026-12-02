@@ -17,7 +17,7 @@ export interface RestoreGlobalResult {
   totalKept: number;
   restoredPluginNames: string[];
   unrestorable: string[];
-  /** Their registration is native: the tool's own CLI owns it, not a file tree. */
+  /** Tools whose registration is native: the tool's own CLI owns it, not a file tree. */
   nativeOnlyToolIds: AiToolId[];
 }
 

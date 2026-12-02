@@ -52,7 +52,7 @@ export async function assertUserPluginWritable(
     return;
   }
   const baseDir = scopeBaseOf(tool, { scope: "user", projectRoot: "", homedir: () => home });
-  // A first install owns no file yet and a restore may have lost the directory: it is created.
+  // A first install owns no file, a restore may lose the dir: created so containment has a path.
   if (isPluginName(plugin.name)) {
     await proof.fs.createDirectory(join(baseDir, plugin.name));
   }

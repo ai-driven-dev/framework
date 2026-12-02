@@ -18,7 +18,7 @@ export interface ClaimsView {
   readonly persistedProject: () => Promise<RegistrationRecordView | undefined>;
 }
 
-/** None of which this context may read itself: the caller answers from where claims live. */
+/** Machine-wide ownership facts this context may not read: the caller answers from the claims. */
 export interface WithdrawalClaimsView {
   /** Whether a canonical machine claim owns `ref`. */
   readonly isMachineOwned: (ref: string) => Promise<boolean>;

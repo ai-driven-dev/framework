@@ -62,7 +62,7 @@ export async function placeFlatPlugin(
   });
   const hooks = await placeProjectHooks(request, { ctx, deps });
   const skipped: ReadonlySkipList = [...ctx.skipped, ...mcp.mcpSkips, ...hooks.skipped];
-  // Limit: a version with no files, MCP or hooks removes nothing an older one placed.
+  // Limit: a version with no files, MCP or hooks removes nothing an older one placed; none seen.
   if (ctx.files.length === 0 && mcp.mcpEntries.size === 0 && hooks.projectHooks === undefined)
     return { skipped };
   const taken = request.userScopeDirTaken === true;

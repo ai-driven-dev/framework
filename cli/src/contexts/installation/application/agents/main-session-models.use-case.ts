@@ -55,7 +55,7 @@ export interface MainSessionModelsDeps {
 export class MainSessionModels {
   constructor(private readonly deps: MainSessionModelsDeps) {}
 
-  /** A settings file it cannot safely rewrite is skipped. Limit: an unreadable one stops. */
+  /** A file it cannot safely rewrite is skipped. Limit: an unreadable one stops; none seen. */
   async execute({
     hosts,
     chosen,

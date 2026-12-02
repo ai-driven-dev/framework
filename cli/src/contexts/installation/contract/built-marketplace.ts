@@ -29,7 +29,7 @@ export interface ResolvedMarketplace {
   readonly catalog: { readonly version?: string } | null;
 }
 
-/** So install consumers read the same transformed content a build produces. */
+/** Caches a per-target built tree, so install consumers read what a build produces. */
 export interface BuiltMarketplaceEnsurer {
   readonly execute: (
     options: EnsureBuiltMarketplaceRequest

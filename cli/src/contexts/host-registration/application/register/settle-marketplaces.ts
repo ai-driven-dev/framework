@@ -37,7 +37,7 @@ interface Scene<M extends RegistrationSubject> {
   readonly settling: Settling;
 }
 
-// Every known marketplace, not only those a plugin points at: declaring is not installing.
+// Every marketplace, not only those a plugin points at: declaring is not installing (measured).
 export async function settleMarketplaces<M extends RegistrationSubject>(
   run: RegistrationRun,
   request: SettleRequest<M>

@@ -23,7 +23,7 @@ export class CredentialRecordFileAdapter implements CredentialRecordRepository {
     private readonly clock: () => Date
   ) {}
 
-  /** A file that cannot be read or accepted is refused, never answered as none. */
+  /** Missing is no record; an unreadable one is refused, or a logout would leave its token. */
   async read(level: AuthLevel): Promise<CredentialRecord | null> {
     const path = this.pathOf(level);
     let content: string;
@@ -74,7 +74,7 @@ async function restrictToOwner(path: string): Promise<void> {
     return;
   }
   try {
-    // An argument list, never a command line: `path` could close the quoting and append a command.
+    // No shell: `path` could close the quoting and add a command; `%USERNAME%` stays literal.
     execFileSync("icacls", [path, "/inheritance:r", "/grant:r", `${windowsAccount()}:(R,W)`], {
       stdio: ["ignore", "ignore", "pipe"],
     });

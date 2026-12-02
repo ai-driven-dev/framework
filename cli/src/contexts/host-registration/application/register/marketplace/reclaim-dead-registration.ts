@@ -40,7 +40,7 @@ export async function reclaimOrReport(
   return replaceRegistration(run, registration);
 }
 
-/** Forced out, re-added, then its refs put back: Copilot's forced remove uninstalls them. */
+/** Removed, re-added, refs restored: Copilot's forced remove uninstalls them (measured). */
 export function replaceRegistration(
   run: RegistrationRun,
   { marketplace, hostName, builtDir }: DeadRegistration

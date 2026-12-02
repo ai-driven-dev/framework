@@ -23,7 +23,7 @@ export class AlreadyInitializedError extends AiddError {
   }
 }
 
-/** A hook entry or script is not what the install recorded, so removing it is refused. */
+/** A hook entry or script is not what the install recorded: removing or replacing it is refused. */
 export class ProjectHooksEditedError extends AiddError {
   readonly code = "project-hooks-edited";
   constructor(readonly detail: string) {
@@ -93,7 +93,7 @@ export class MalformedPluginScopeError extends AiddError {
   }
 }
 
-/** The v8 document stays until that save completes. */
+/** A v8 manifest's first v9 save failed; the v8 document stays until such a save completes. */
 export class ManifestMigrationError extends AiddError {
   readonly code = "manifest-migration-failed";
   constructor(

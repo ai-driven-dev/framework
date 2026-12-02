@@ -50,7 +50,7 @@ export interface AnyProjectBuiltMarketplaceLocation extends BuiltMarketplaceLoca
   readonly projectRoot: string;
 }
 
-/** Win32 case folding may change length: match by segment, never by index. */
+/** Win32 folding may change length: match by segment; the root rejoins with win32's `\`. */
 export function parseBuiltMarketplaceDirAtAnyRoot(
   path: string,
   platform: string

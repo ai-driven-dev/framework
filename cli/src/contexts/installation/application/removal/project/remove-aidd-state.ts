@@ -16,7 +16,7 @@ export interface AiddStateRemoval {
   readonly logger: Logger;
 }
 
-// `config.json` is committed and clean never removes it; all else AIDD wrote goes first.
+// `config.json` is committed, never removed; all else AIDD wrote goes before the emptiness check.
 export async function removeAiddState(
   { fs, manifestRepo, logger }: AiddStateRemoval,
   projectRoot: string

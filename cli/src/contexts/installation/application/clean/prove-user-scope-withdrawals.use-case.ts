@@ -46,7 +46,7 @@ export class ProveUserScopeWithdrawals {
     }
   }
 
-  /** A non-AI tool never records one, so a manifest naming one is corrupt. */
+  /** A non-AI tool never records a host registration, so a manifest naming one is corrupt. */
   private withdrawalsOf(manifest: Manifest, records: ToolRecords): UserRegistrationWithdrawal[] {
     const home = this.deps.homeDir();
     return manifest.getInstalledToolIds().flatMap((toolId) => {

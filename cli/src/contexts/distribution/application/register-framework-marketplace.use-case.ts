@@ -34,7 +34,7 @@ export class RegisterFrameworkMarketplace {
     } else if (found !== undefined && (!options.force || found.isSourcedFrom(source))) {
       return { registered: false, scope: found.scope };
     }
-    // Machine scope: codex and copilot refuse a second source under one name.
+    // Machine scope: codex/copilot refuse a second same-named source; claude repoints the machine.
     const marketplace = Marketplace.create({
       name: FRAMEWORK_MARKETPLACE_NAME,
       source,

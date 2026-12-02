@@ -27,7 +27,7 @@ export function assertSupportedManifestVersion(
 ): void {
   const version = raw.version;
   if (version === MANIFEST_VERSION) return;
-  // 5.2.2's reader accepts exactly version 6, so naming a remedy for v7 there would be false.
+  // 5.2.2's reader accepts exactly version 6 (measured): a v7 remedy naming it would be false.
   if (typeof version === "number" && version > MANIFEST_VERSION) {
     throw new UnsupportedManifestVersionError(
       `manifest version ${version} was written by a newer CLI than this one.`

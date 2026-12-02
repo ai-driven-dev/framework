@@ -41,7 +41,7 @@ export class MarketplaceRegistration implements MarketplaceRegistrationAnswers {
     return new Set();
   }
 
-  /** A list or an entry with no path names none. */
+  /** Each declared marketplace's source directory; a list or an entry with no path names none. */
   declaredMarketplaceSources(parsed: unknown): Map<string, string> {
     const declared = asPlainObject(asPlainObject(parsed)?.[this.#settings.settingsKey]);
     const sources = new Map<string, string>();
@@ -61,7 +61,7 @@ export class MarketplaceRegistration implements MarketplaceRegistrationAnswers {
     return this.#settings.declarativePluginActivationRequiresNativeProof === true;
   }
 
-  /** `null` means nowhere machine-local to write. */
+  /** Kept out of `status` and the gitignore; empty when nowhere machine-local is written. */
   machineLocalFiles(): readonly string[] {
     const file = this.#settings.marketplacesSettingsPath;
     return file === null ? [] : [file];

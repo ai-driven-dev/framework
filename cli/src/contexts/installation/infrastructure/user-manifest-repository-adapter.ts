@@ -3,7 +3,7 @@ import { userManifestPath } from "../domain/project-layout.js";
 import type { ManifestRepository } from "../ports/manifest-repository.js";
 import { ManifestFile, type ManifestFileDeps } from "./manifest-file-io.js";
 
-/** `delete()` removes `manifest.json` and its records, never `userConfigDir()` itself. */
+/** `delete()` removes the manifest and its records, never `userConfigDir()`, which others share. */
 export class UserManifestRepositoryAdapter extends ManifestFile implements ManifestRepository {
   constructor(
     private readonly userConfigDir: () => string,

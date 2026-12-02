@@ -1,4 +1,4 @@
-/** Claude silently overwrites `installLocation` on a re-add; Codex and Copilot refuse it. */
+/** Claude silently overwrites `installLocation` on re-add (measured); Codex and Copilot refuse. */
 export interface HostMarketplaceRegistryReading {
   /** The file consulted, named whatever it answered, so a person can open the same one. */
   readonly location: string;

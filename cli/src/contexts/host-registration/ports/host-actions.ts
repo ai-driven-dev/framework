@@ -14,7 +14,7 @@ export interface HostActions {
   upgradeMarketplaces(name: string): HostRefusal;
   /** The enabled refs the host lists from this marketplace; `undefined` when unreadable. */
   refsInstalledFrom(name: string): readonly string[] | undefined;
-  /** `scope` is where this plugin is enabled; omitted, a real `claude` goes machine-wide. */
+  /** Idempotent. `scope` is where it is enabled; omitted, a real `claude` goes machine-wide. */
   enablePlugin(pluginRef: string, scope?: Scope): HostRefusal;
   updatePlugin(pluginRef: string, scope: Scope): HostRefusal;
   /** A host whose list carries no catalogue version names none. */
@@ -22,6 +22,6 @@ export interface HostActions {
     scope: Scope,
     projectRoot: string
   ): Promise<readonly string[] | undefined>;
-  /** `scope` must match the one it was enabled at: a real `claude` refuses a mismatch. */
+  /** Refuses when absent; `scope` must match the enabling one: a real `claude` refuses others. */
   uninstallPlugin(pluginRef: string, scope?: Scope): HostRefusal;
 }

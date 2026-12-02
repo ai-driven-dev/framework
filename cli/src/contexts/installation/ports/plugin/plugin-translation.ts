@@ -27,7 +27,7 @@ export interface PluginTranslationResult {
     readonly manifest: string | null;
     readonly scripts: readonly TranslatedFile[];
   };
-  /** By its path from the plugin's root. */
+  /** Whether an install leaves out a built file, by its path from the plugin's root. */
   readonly dropsBuiltFile: (relativePath: string) => boolean;
 }
 

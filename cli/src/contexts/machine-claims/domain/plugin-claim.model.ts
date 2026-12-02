@@ -141,7 +141,7 @@ export function claimsKeeping(
 
 type RecordData = Readonly<Record<string, unknown>>;
 
-/** A tool left with neither keeps no entry. */
+/** Splits each record into host data and claims block; a tool left with neither keeps no entry. */
 export function splitPluginClaims(records: ReadonlyMap<ToolId, RecordData>): {
   readonly host: Map<ToolId, RecordData>;
   readonly claims: Map<ToolId, unknown>;

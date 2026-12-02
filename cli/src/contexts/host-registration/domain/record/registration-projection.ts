@@ -23,7 +23,7 @@ export interface ActivationRun {
   readonly narrowed: boolean;
 }
 
-/** A narrowed run keeps entries it did not touch; an unnarrowed run replaces outright. */
+/** Narrowed keeps untouched entries; a ref stays only on a host name no kept alias owns. */
 export function afterActivation(
   existing: ClaimedRegistrationRecord | undefined,
   outcome: ActivationOutcome,

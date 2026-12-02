@@ -2,7 +2,7 @@ import { FileHash } from "../../../../../shared/domain/file-hash.js";
 import type { FileReader } from "../../../../../shared/ports/file-reader.js";
 import { driftOf } from "../../../domain/drift.js";
 
-/** So a caller can skip the write and not count it as restored. */
+/** A match lets a caller skip the write and not count it as restored. */
 export async function isPluginFileAtDesiredState(
   fs: FileReader,
   outputPath: string,

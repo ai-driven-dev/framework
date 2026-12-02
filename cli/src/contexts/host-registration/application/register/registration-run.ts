@@ -38,7 +38,7 @@ export interface CatalogReaders {
   readonly checkSource: Pick<CheckMarketplaceSource, "execute">;
 }
 
-/** Each absent when nothing is wired for that tool. */
+/** Each registry is absent when nothing is wired for that tool. */
 export interface ToolHosts {
   readonly marketplaceRegistry?: HostMarketplaceRegistry;
   readonly pluginRegistry?: HostPluginRegistry;

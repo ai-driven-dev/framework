@@ -11,7 +11,7 @@ export interface UserScopePluginFileRemoval {
     tool: PluginPlacement,
     home: string
   ): Promise<ReadonlyMap<string, string>>;
-  /** Also takes the plugin's rules out of the user guidance file the tool lists them in. */
+  /** Deletes the files, and takes the plugin's rules out of the user guidance file listing them. */
   remove(
     files: ReadonlyMap<string, string>,
     tool: AiToolProfile,

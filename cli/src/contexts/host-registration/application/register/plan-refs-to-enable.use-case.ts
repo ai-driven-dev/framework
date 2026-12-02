@@ -29,7 +29,7 @@ export interface PlanRefsToEnableDeps {
   readonly claimedRefs: (record: RegistrationRecordData) => readonly string[];
 }
 
-/** Refs are keyed by the host name a catalogue declares, not aidd's alias. */
+/** Keyed by the catalogue's host name, not aidd's alias; user-scope claims recover dropped refs. */
 export class PlanRefsToEnable {
   constructor(private readonly deps: PlanRefsToEnableDeps) {}
 

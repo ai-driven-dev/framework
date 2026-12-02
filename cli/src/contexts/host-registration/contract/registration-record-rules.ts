@@ -43,7 +43,7 @@ export interface RegistrationRecordRules {
     record: RegistrationRecordView,
     alias: string | undefined
   ) => RegisteredMarketplaceView | undefined;
-  /** The alias itself when nothing was recorded. */
+  /** The recorded host name, or the alias itself when nothing was recorded. */
   readonly hostNameOrAlias: (record: RegistrationRecordView | undefined, alias: string) => string;
   /** The record an activation leaves, `undefined` when it equals the one recorded. */
   readonly afterActivation: (

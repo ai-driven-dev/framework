@@ -53,6 +53,7 @@ async function marketplaceIsSharedSource(
   );
 }
 
+/** `plugin remove` never decrements `references.json`, so this project's own root is left out. */
 async function otherProjectsOf(
   deps: PluginRefGuardDeps,
   otherProjectsReferencing: OtherProjectsReferencing,

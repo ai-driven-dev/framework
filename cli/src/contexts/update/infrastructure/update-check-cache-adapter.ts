@@ -12,7 +12,7 @@ export class UpdateCheckCacheAdapter implements UpdateCheckCache {
   ) {}
 
   async read(): Promise<CheckEntry | null> {
-    // The legacy path is read when the current one holds nothing, never written to.
+    // Legacy path read when the current one is empty, so no install refetches; never written.
     return (
       (await this.readAt(this.currentPath())) ??
       (await this.readAt(join(this.userConfigDir(), "update-check.json")))

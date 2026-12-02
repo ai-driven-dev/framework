@@ -82,7 +82,7 @@ export class LoadSyncContext {
     };
   }
 
-  /** Only called with `recreateFrameworkIfMissing`: any other empty registry is deliberate. */
+  /** Only on `recreateFrameworkIfMissing`; keeps a project entry's own source, never `.`. */
   private async ensureFrameworkRegistered(
     projectRoot: string,
     marketplaces: readonly DeclaredMarketplace[]
