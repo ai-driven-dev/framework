@@ -6,7 +6,7 @@ import type { BuiltToolConfig } from "../../../../shared/testing/catalog-of.buil
 import { REPOSITORY_ROOT } from "../../../../shared/testing/repository-root.builder.js";
 import { describeProfileFileConformance } from "../../testing/profile-file-conformance.contract.js";
 
-/** This reads the disk; the checks themselves are pure. */
+/** The suite reads the disk; the checks themselves are pure. */
 
 // A profile loaded from another copy of the package registers into that copy's registry.
 const PROFILES = join(

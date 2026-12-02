@@ -1,4 +1,4 @@
-/** A `/` after postfix `++` or `--` reads as a regex start. */
+/** Limit: a `/` after postfix ++/-- reads as a regex, missing a comment after it; none seen. */
 
 export interface CommentRange {
   readonly start: number;

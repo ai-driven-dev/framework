@@ -94,7 +94,7 @@ export const SYNTHETIC_IDE_CONFIG = defineIdeTool({
 /** An IDE tool id no registry lists, for a test that tells the two categories apart. */
 export const SYNTHETIC_IDE_TOOL = SYNTHETIC_IDE_CONFIG.toolId;
 
-/** The first runs agents on anthropic, the second on openai; `extra` follows. */
+/** The mixed catalog: one AI tool runs agents on anthropic, one on openai; `extra` follows. */
 export function syntheticMixedCatalog(extra: readonly BuiltToolConfig[] = []): RegisteredCatalog {
   return catalogOf([...syntheticMixedConfigs(), ...extra]);
 }
@@ -161,7 +161,7 @@ function listedHost(id: string): Partial<NativeActivationSpec> {
   };
 }
 
-/** The one shape every registry host shares. */
+/** A host keeping its catalogue sources in a registry file: the one shape registry hosts share. */
 export function registryHost(id: string): Partial<NativeActivationSpec> {
   return {
     ...scopedHost(id),

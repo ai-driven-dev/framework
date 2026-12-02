@@ -1,4 +1,4 @@
-/** One adapter source and bridge body: held once on Kilo; the host each names, per host. */
+/** The hosts share an adapter and bridge body: held once on Kilo; the host each names, per host. */
 
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";

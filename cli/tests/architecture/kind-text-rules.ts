@@ -113,7 +113,7 @@ const SCOPE_HOMES: readonly string[] = [
   "src/contexts/auth/contract/credential.ts",
 ];
 
-/** One with another member between them goes unseen. */
+/** The two literals with another union member between them go unseen. */
 const INLINE_UNION = /"project"\s*\|\s*"user"|"user"\s*\|\s*"project"/;
 
 export function scopeViolations(files: Readonly<Record<string, string>>): Violation[] {

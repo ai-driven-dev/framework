@@ -18,7 +18,7 @@ export interface FixedHostRegistry {
   read(projectRoot: string): Promise<FixedRegistryReading>;
 }
 
-/** Its answer is fixed at construction, never a real file or binary. */
+/** A registry whose answer is fixed at construction, never a real file or binary. */
 export class FakeHostPluginRegistry {
   constructor(private readonly reading: FixedRegistryReading) {}
 

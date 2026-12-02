@@ -1,4 +1,4 @@
-/** One body held once in Kilo's module; each host's own template is held apart. */
+/** The body every host's bridge shares is held once, in Kilo's module; each template apart. */
 
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";

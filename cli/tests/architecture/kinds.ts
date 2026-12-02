@@ -1,4 +1,4 @@
-/** The suffix rollout is no violation of its own. */
+/** Every file of `src/` and `tests/` is one kind: by suffix, else by the folder that owns it. */
 import { posix } from "node:path";
 import { KINDS, type Kind, type KindId, OUTSIDE } from "./kind-table.js";
 import { matchesGlob } from "./source-graph.js";

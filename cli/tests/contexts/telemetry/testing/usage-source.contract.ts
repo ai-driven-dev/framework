@@ -12,7 +12,7 @@ const APPENDED_LINES = ["line three", "line four"];
 
 export interface UsageSourceSubject extends ContractSubject {
   readonly source: UsageSource;
-  /** In the place its tool keeps it; returns its path. */
+  /** Keeps a transcript in the place its tool keeps it; returns its path. */
   write(session: string, lines: readonly string[]): Promise<string>;
   append(path: string, lines: readonly string[]): Promise<void>;
   /** Makes `path` last written at `epochMs`. */

@@ -46,7 +46,7 @@ function makeRestoreUseCase(deps: Deps, registry: FakeMarketplaceRegistry): Rest
   });
 }
 
-/** Its manifest entry carries `marketplace` and a non-local `source.kind`. */
+/** The plugin's manifest entry carries `marketplace` and a non-local `source.kind`. */
 async function installGithubPlugin(deps: Deps, registry: FakeMarketplaceRegistry): Promise<void> {
   await seedFromDirectory(deps.fs, PLUGIN_FIXTURE, { useAbsolutePaths: true });
   deps.pluginFetcher.register(GIT_SUBDIR_SOURCE, PLUGIN_FIXTURE);

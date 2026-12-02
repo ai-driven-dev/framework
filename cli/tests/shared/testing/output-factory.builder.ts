@@ -2,7 +2,7 @@ import type { OutputFactory } from "../../../src/presentation/controllers/menu/g
 import { describeMessage } from "../../../src/presentation/errors/describe-message.presenter.js";
 import { OutputAdapter } from "../../../src/presentation/terminal/output.adapter.js";
 
-/** It ends the run through `process.exit`, which a test spies. */
+/** The output factory ends the run through `process.exit`, which a test spies. */
 export function processOutputFactory(): OutputFactory {
   return (verbose) =>
     new OutputAdapter(verbose, (code) => process.exit(code), String, describeMessage);

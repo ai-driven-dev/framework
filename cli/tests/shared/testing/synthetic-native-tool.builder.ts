@@ -92,9 +92,9 @@ const PROVEN_CONFIG = syntheticSourcedTool("syntheticproven", "list-command-with
   catalogue: SYNTHETIC_PROVEN_CATALOGUE,
 });
 
-/** Its host lists catalogue sources by command and keeps no shared settings file. */
+/** The tool whose host lists catalogue sources by command and keeps no shared settings file. */
 export const SYNTHETIC_LISTED_TOOL = LISTED_CONFIG.toolId;
-/** Its settings file takes a plugin only once the host proved it. */
+/** The tool whose settings file takes a plugin only once the host proved it. */
 export const SYNTHETIC_PROVEN_TOOL = PROVEN_CONFIG.toolId;
 /** The shared settings file the proof-requiring synthetic tool declares its catalogues in. */
 export const SYNTHETIC_PROVEN_SETTINGS = settingsFile(SYNTHETIC_PROVEN_TOOL);

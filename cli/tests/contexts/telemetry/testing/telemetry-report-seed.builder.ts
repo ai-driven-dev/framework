@@ -304,7 +304,7 @@ export async function held(paths: ReportPaths): Promise<Record<string, string>> 
 
 export const WINDOW = ["--from", "2026-10-07", "--to", "2026-10-08"];
 
-/** The reflog still tells when the branch was created. */
+/** Declares through the command, so the reflog still tells when the branch was created. */
 export async function declareBranch(aidd: Aidd): Promise<void> {
   const run = await aidd(["task", "checkout", "--ticket", "PROJ-1"]);
   if (run.exitCode !== 0) throw new Error(`task checkout failed: ${run.stderr}`);

@@ -319,7 +319,7 @@ export function constructionViolations(files: Readonly<Record<string, string>>):
     );
 }
 
-/** This half needs types, so the compiler reads the project at `cwd`. */
+/** The whole-profile half Biome cannot hold needs types, so the compiler reads `cwd`'s project. */
 export function profileViolations(
   texts: Readonly<Record<string, string>>,
   cwd: string

@@ -292,7 +292,7 @@ export async function backdateConsent(
   await writeFile(file, `${moved.join("\n")}\n`);
 }
 
-/** Its output, and its exit code when it has one. */
+/** The output of a failed run, and its exit code when it has one. */
 export function failedRunOf(error: unknown): {
   stdout: string;
   stderr: string;
