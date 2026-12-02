@@ -34,4 +34,10 @@ describe("story contract", () => {
     assert.notEqual(listed, FILLED);
     assert.deepEqual(validate(SCRIPT, "story.md", listed), { code: 0, out: "", err: "" });
   });
+
+  it("refuses blocked_by, an inverse link the skill never stores", () => {
+    const { code, out } = validate(SCRIPT, "story.md", FILLED.replace("status: proposed\n", "status: proposed\nblocked_by: []\n"));
+    assert.equal(code, 1);
+    assert.match(out, /STORY-01 front matter key "blocked_by" is not in the template/u);
+  });
 });

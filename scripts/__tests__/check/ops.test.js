@@ -114,6 +114,13 @@ describe("ops", () => {
     assert.match(findings({ op: "template", template: "t.md" }, "---\ntype: story\nparent: a.md\n---\n\n# T\n")[0].message, /key "parent" is not in the template/u);
   });
 
+  it("template flags a placeholder left in the value of an extraKeys key", () => {
+    fs.writeFileSync(path.join(dir, "t.md"), "---\ntype: story\n---\n\n# T\n");
+    const rule = { op: "template", template: "t.md", extraKeys: ["parent"] };
+    assert.match(findings(rule, "---\ntype: story\nparent: {{owning epic}}\n---\n\n# T\n")[0].message, /front matter "parent": placeholder left/u);
+    assert.deepEqual(findings(rule, "---\ntype: story\nparent:\n  - a.md\n---\n\n# T\n"), []);
+  });
+
   it("template reads a front matter value the same bare, single- or double-quoted", () => {
     fs.writeFileSync(path.join(dir, "t.md"), "---\ntype: story\nstatus: proposed\n---\n\n# T\n");
     const rule = { op: "template", template: "t.md", values: { status: ["proposed", "done"] } };

@@ -100,7 +100,7 @@ A contract states the shape of the files a skill writes, so a script judges it, 
 
 | Op | Fails when |
 | --- | --- |
-| `template` | the file breaks its template; `optional` names the fields and sections it may omit, `extraKeys` the front matter keys it may carry beyond the template, `values` a field's allowed values |
+| `template` | the file breaks its template; `optional` names the fields and sections it may omit, `extraKeys` the front matter keys it may carry beyond the template (values otherwise unchecked: only a left `{{slot}}` fails, an empty value passes), `values` a field's allowed values |
 | `pattern` | `regex` misses a `field`, a `line` or a prose line, or every one with `any` |
 | `forbidden` | `regex` matches one |
 | `max` | a value is over `max` chars, or the file over `max` lines |
@@ -114,7 +114,7 @@ A contract states the shape of the files a skill writes, so a script judges it, 
 
 - A shared op covers a check two contracts need; one contract's own judgment is `custom`.
 - A custom check gets the file's `lines`, `prose` and front matter, may call `shape` from `lib/ops.cjs`, and returns `{ line, offending, fix }` per hit.
-- A contract loads only when each template, custom check and schema it names exists, each `optional` name is in its template, and each `regex` compiles.
+- A contract loads only when each template, custom check and schema it names exists, each `optional` name is in its template, each `extraKeys` a list of names the template does not hold, and each `regex` compiles.
 - A test fails on a rule no fixture makes fire, and on a custom script no rule reaches.
 - A contract stays in the skill that writes the kind. Add one: copy `plugins/aidd-pm/skills/02-user-stories/scripts/`, then run `node scripts/check/engine/sync.cjs`.
 
