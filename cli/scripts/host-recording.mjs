@@ -39,7 +39,7 @@ const HOSTS = {
 
 export const RECORDED_HOSTS = Object.keys(HOSTS);
 
-/** Absent when the binary is not on PATH. */
+/** `undefined` when the host binary is not on PATH. */
 export function hostVersion(host) {
   const sandbox = createSandbox();
   try {

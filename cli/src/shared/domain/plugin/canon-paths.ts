@@ -8,7 +8,7 @@ export const HOST_ADAPTER_PATH = "hooks/lib/host.cjs";
 export const shipsHostAdapter = (hooks: readonly { readonly relativePath: string }[]): boolean =>
   hooks.some(({ relativePath }) => relativePath === HOST_ADAPTER_PATH);
 
-/** A source without it, such as a third-party marketplace, holds answers nothing releases. */
+/** A source without this plugin, such as a third-party marketplace, holds no release answers. */
 export const RELEASE_OWNER_PLUGIN = "aidd-context";
 
 export const carriesRelease = (

@@ -17,7 +17,7 @@ export interface RemoveProjectInOrderDeps {
   readonly release: ReleaseProjectClaims;
 }
 
-/** Hosts go first, while the built tree exists; the machine claim is released last. */
+/** Hosts go first, while the built tree exists; the claim goes last: a failed cleanup keeps it. */
 export class RemoveProjectInOrder {
   constructor(private readonly deps: RemoveProjectInOrderDeps) {}
 

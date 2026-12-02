@@ -71,7 +71,7 @@ export class InstallAiToolWithPlugins {
     };
   }
 
-  // @policy report-and-continue: a plugin that cannot be propagated is warned about and the others still go.
+  // @policy report-and-continue: an unpropagated plugin is warned about, the others still go.
   private async propagatePlugin(
     plugin: PluginToPropagate,
     toolId: AiToolId,

@@ -35,7 +35,7 @@ export class RunUserScopeSync {
 
   async execute(command: RunUserScopeSyncRequest, report: RunUserScopeSyncReport): Promise<void> {
     const { projectRoot, tool, plugin, files } = command;
-    // Neither has a user-scope counterpart: both are refused rather than silently discarded.
+    // `plugin` and `files` have no user-scope counterpart: both are refused, not silently dropped.
     if (plugin !== undefined) {
       throw new UserScopeFilterUnsupportedError("--plugin", "sync --plugin <name>");
     }

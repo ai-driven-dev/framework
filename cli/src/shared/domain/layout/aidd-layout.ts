@@ -3,7 +3,7 @@ import { join } from "node:path";
 export const AIDD_DIR = ".aidd";
 /** Named once: a second spelling lets the writer and the cleaner drift apart. */
 export const AIDD_MARKETPLACES_FILENAME = "marketplaces.json";
-/** Named once for the same reason: one adapter writes it and a machine-scope `clean` purges it. */
+/** Named once: the adapter that writes it and the machine-scope `clean` must agree on the file. */
 export const USER_SOURCE_REFERENCES_FILENAME = "references.json";
 export const BUILT_CACHE_SUBDIR = join(AIDD_DIR, "cache", "built");
 

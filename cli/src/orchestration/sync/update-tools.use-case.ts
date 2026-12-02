@@ -86,7 +86,7 @@ export class UpdateTools {
     return { updatedTools, errors };
   }
 
-  // @policy report-and-continue: one tool failing must not abort a batch update, except InputRequiredError, which propagates.
+  // @policy report-and-continue: a failing tool goes on; InputRequiredError needs a prompt: stops.
   private async updateOne(
     prepared: PreparedUpdate
   ): Promise<UpdateToolResult | { kind: "failed"; error: unknown }> {

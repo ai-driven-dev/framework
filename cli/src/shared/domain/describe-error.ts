@@ -1,4 +1,4 @@
-/** Named so presentation words it: the layers below it name no command. */
+/** Hints are named so presentation words them: the layers below name no command. */
 export type MessageHint =
   | "full-removal"
   | "purge-user-scope"

@@ -54,7 +54,7 @@ export interface ActivateNativeToolsDeps {
 export class ActivateNativeTools {
   constructor(private readonly deps: ActivateNativeToolsDeps) {}
 
-  /** Neither wrote anything: a differing settings file differs because a person changed it. */
+  /** A tool with no native activation or no binary wrote nothing: a settings diff is a person's. */
   async execute(request: ActivateNativeToolsRequest): Promise<ActivationRun> {
     const run: ActivationAccumulator = {
       outcomes: new Map(),

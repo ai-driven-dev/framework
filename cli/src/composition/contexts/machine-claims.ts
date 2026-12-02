@@ -93,7 +93,7 @@ export function readSharedSourceClaimLeniently(
   };
 }
 
-/** The other-projects read is absent without the references. */
+/** Without `references`, the other-projects read is left undefined. */
 export function sharedSourceReads(parts: {
   fs: FileReader;
   platform: string;

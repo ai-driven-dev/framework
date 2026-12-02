@@ -93,7 +93,7 @@ const hooks = declareHooks(
 
 const hooksSupport = nativeHooksSupport(hooks);
 
-// The registry is global, keyed by name: no true entry for a foreign catalogue before proof.
+// Global registry by name; `update` exits 1 on a gone local path, else 0: `--force` reclaims it.
 const COPILOT_ACTIVATION: NativeActivationSpec = {
   binary: "copilot",
   upgradeVerb: "update",

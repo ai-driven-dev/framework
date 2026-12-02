@@ -71,7 +71,7 @@ export function pathRulesOf(platform: string): typeof posix {
 
 export type PathContainment = (candidate: string, boundary: string) => boolean;
 
-/** Both must be resolved: strings catch neither a `..` `path.join` erases nor a new symlink. */
+/** Both must be resolved: strings catch neither a `..` `path.join` erases nor a symlink. */
 export const isWithin: PathContainment = (candidate, boundary) => {
   const rel = relative(boundary, candidate);
   return rel === "" || (rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
