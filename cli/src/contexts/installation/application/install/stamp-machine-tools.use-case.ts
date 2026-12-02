@@ -14,12 +14,10 @@ export class StampMachineTools {
   execute({ toolIds }: { readonly toolIds: readonly AiToolId[] }): Promise<void> {
     return this.userManifestRepo.withExclusiveAccess(async () => {
       const manifest = await this.userManifestRepo.load();
-      const stale = toolIds.filter(
-        (id) => manifest?.hasTool(id) && manifest.getToolVersion(id) !== this.currentVersion
-      );
-      if (manifest === null || stale.length === 0) return;
-      for (const id of stale) manifest.restampTool(id, this.currentVersion);
-      await this.userManifestRepo.save(manifest);
+      if (manifest === null) return;
+      if (manifest.restampHeldTools(toolIds, this.currentVersion)) {
+        await this.userManifestRepo.save(manifest);
+      }
     });
   }
 }

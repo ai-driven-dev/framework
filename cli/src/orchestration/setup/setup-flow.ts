@@ -28,7 +28,6 @@ export interface SetupResult {
    * was refused or left untouched is absent. */
   readonly globalPluginsByTool?: ReadonlyMap<ToolId, readonly string[]>;
   /** Set by a global run: whether any tool holds the shared source's registration. A tool a host
-   * drives does not count when that host refused or left it untouched. The check reads any
-   * catalogue the host claimed, not the framework's alone. */
+   * drives does not count when that host refused or left it untouched. */
   readonly globalRegistered?: boolean;
 }
