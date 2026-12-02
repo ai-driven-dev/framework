@@ -7,7 +7,7 @@ Check each render yourself before the person judges it.
 | tool | Chrome, Chromium or Edge, headless, found on the machine |
 | address | `file://` and the absolute path of the render. `tokens.css` is linked relatively, so it loads |
 | server | Never start one. The host may block it |
-| output | One PNG per state and width, in a temp folder. Only you open them |
+| output | One PNG per state and width, in a folder under the system's temp folder, never inside the project. Only you open them |
 | widths | 390 and 1280 |
 | command | `"<browser>" --headless=new --hide-scrollbars --screenshot=<png> --window-size=<w>,<h> file://<path>` |
 | order | One capture at a time. Wait for it to end. Never start two together, never use `&` or a parallel loop |

@@ -7,7 +7,7 @@ See a page the way the person will, before you give it.
 | tool | Chrome, Chromium or Edge, headless, found on the machine |
 | address | `file://` and the absolute path of the page |
 | server | Never start one: no `http.server`, no `serve`. The host may block it |
-| output | One PNG per width, in a temp folder, never under `aidd_docs/` |
+| output | One PNG per width, in a folder under the system's temp folder, never inside the project |
 | widths | 390 and 1280 |
 | command | `"<browser>" --headless=new --hide-scrollbars --screenshot=<png> --window-size=<w>,<h> file://<path>` |
 | order | Capture in turn: wait for each to end. No `&`, no parallel batch |
