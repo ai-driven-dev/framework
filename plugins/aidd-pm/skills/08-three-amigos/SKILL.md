@@ -18,8 +18,8 @@ Run the flow above. Read only the next action file.
 
 | Action    | Does                                             |
 | --------- | ------------------------------------------------ |
-| assess    | apply one requested lens to an Epic or Story     |
-| reconcile | reconcile three independent, caller-supplied reports |
+| [01-assess.md](actions/01-assess.md) | apply one requested lens to an Epic or Story     |
+| [02-reconcile.md](actions/02-reconcile.md) | reconcile three independent, caller-supplied reports |
 
 ## Transversal rules
 
