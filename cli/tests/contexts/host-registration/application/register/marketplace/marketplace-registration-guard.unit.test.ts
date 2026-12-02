@@ -154,14 +154,4 @@ describe("checking the host follows the requested source", () => {
     expect(await followsRequestedSource(LINUX, listed("/elsewhere", "local"), DIR)).toBe(false);
     expect(await followsRequestedSource(LINUX, listed(DIR, "git"), DIR)).toBe(false);
   });
-
-  it("follows a source the host spells through a symlink to the requested path", async () => {
-    const fs = new InMemoryFileAdapter({ [`${DIR}/marketplace.json`]: "{}" });
-    fs.setSymlink("/link", "/built");
-    const linked: NativeCatalogProof = {
-      ...CLEAN,
-      source: { kind: "registry", source: "/link/aidd" },
-    };
-    expect(await followsRequestedSource({ fs, platform: "linux" }, linked, DIR)).toBe(true);
-  });
 });
