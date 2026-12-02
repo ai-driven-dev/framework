@@ -33,5 +33,5 @@ test("fails and names the copy when a copy drifted from its source", (t) => {
   fs.appendFileSync(path.join(project, copy), "- a hand edit\n");
   const result = runCheck(project);
   assert.equal(result.status, 1);
-  assert.match(result.stderr, new RegExp(copy.replace(/\./g, "\\.")));
+  assert.ok(result.stderr.includes(copy), result.stderr);
 });
