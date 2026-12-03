@@ -264,5 +264,6 @@ test("removing a real router's citation is caught, for every action in the tree"
   }
 
   assert.deepEqual(missed, [], `a deleted citation went unnoticed:\n${missed.join("\n")}`);
-  assert.ok(checked > 50, `expected the tree to offer more than 50 citations to remove, got ${checked}`);
+  // Shrinks as routers move to a flowchart (SKILL-06), which this rule no longer covers.
+  assert.ok(checked > 45, `expected the tree to offer more than 45 citations to remove, got ${checked}`);
 });
