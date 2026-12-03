@@ -40,7 +40,7 @@ export function restoreToolFilesOf(parts: RestoreToolFilesParts): RestoreToolFil
     {
       generateToolDistribution: new GenerateToolDistribution(
         new InstallConfig(fs),
-        parts.platform ?? new FakePlatform("linux"),
+        parts.platform ?? new FakePlatform(),
         parts.assetProvider
       ),
       restoreRegularFiles: new RestoreRegularFiles(fs, drift),
