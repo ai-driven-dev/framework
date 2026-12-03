@@ -76,7 +76,7 @@ export function flatPathOfPluginSuffix(
   return placedPluginSuffix(contract, suffix, pluginName) ?? suffix;
 }
 
-/** Else in a folder of the plugin's own name, so two plugins never share one. */
+/** Where the tool places it, else a folder named for the plugin, so two plugins never share one. */
 function flatCommandPath(contract: ToolBuildContract, suffix: string, pluginName: string): string {
   const placed = placedPluginSuffix(contract, suffix, pluginName);
   return placed ?? (suffix.includes("/") ? `${pluginName}/${suffix}` : suffix);

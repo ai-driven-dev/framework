@@ -5,6 +5,7 @@ import { shiftDay, dayOf as utcDayOf } from "./report/period.js";
 import { compareText } from "./text-order.js";
 import { foldUsage } from "./usage-fold.js";
 
+/** What an advisor iteration adds to its message's key; anchored for clarity, ids hold no `#`. */
 const ADVISOR = /#advisor\d+$/;
 
 /** Never stored: none was seen in real transcripts, so nothing bounds how far its copies lie. */
@@ -36,6 +37,7 @@ const COUNTERS = [
 /** V8 already rejects any text after an ISO time, so no test can observe the closing anchor. */
 const ZONED = /^\d{4}-\d{2}-\d{2}T[^Z+-]*(Z|[+-]\d{2}:\d{2})$/;
 
+/** UTC, so a partition never depends on the machine's zone, which would read an unzoned time. */
 /** `null` for a time with no zone, or whose UTC day falls outside four-digit years. */
 export function dayOf(at: string): string | null {
   if (!ZONED.test(at)) return null;

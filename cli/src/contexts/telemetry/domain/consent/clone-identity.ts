@@ -1,7 +1,8 @@
 import { asPlainObject } from "../../../../shared/domain/reading/plain-object.js";
 import { isCount, isFilledText } from "../read-back.js";
 
-/** Seen on macOS and Linux (Docker); Windows read from libuv, never run. */
+/** Not by path alone (a new clone takes it), nor inode alone (a file system reuses it). */
+/** `fs.stat` seen on macOS and Linux (Docker); Windows read from libuv, never run. */
 /** Limit: where `birthtimeMs` is `0`, a deleted clone's inode and path reused is taken for it. */
 export interface CloneIdentity {
   /** The real path of the git common dir. */

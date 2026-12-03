@@ -16,7 +16,8 @@ interface DirectoryResolverDeps {
   readonly now: () => Date;
 }
 
-/** A clone is told from another at the same path by its identity, not its key. */
+/** A clone is told from another at the same path by its identity, never its path or remote. */
+/** Its key is not asked at the call: the intervals decide, closed once the key stops naming one. */
 export class DirectoryResolver {
   constructor(private readonly deps: DirectoryResolverDeps) {}
 

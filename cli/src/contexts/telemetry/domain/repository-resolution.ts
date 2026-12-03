@@ -40,7 +40,8 @@ function answeringFrom(resolution: RepositoryResolution): number {
     : Date.parse(resolution.seen_at);
 }
 
-/** A call older than all goes to the first; a clone with no birth time still needs consent. */
+/** A call older than all goes to the first: a clone with no birth time dates from its sighting. */
+/** That is no consent: the owner's interval must still cover the call. */
 export function ownerAt(
   owners: readonly [RepositoryResolution, ...RepositoryResolution[]],
   at: number

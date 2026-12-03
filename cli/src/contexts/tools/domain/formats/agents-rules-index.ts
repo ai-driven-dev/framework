@@ -1,6 +1,7 @@
 import type { ConfigArtifactFile } from "../../../../shared/domain/materialization/build-contract.js";
 
 /** `05-rule-generate` writes a like block to the same file; each owns its own markers. */
+/** A skill never links outside itself, so that block handling is duplicated, never shared. */
 export const AGENTS_FILE = "AGENTS.md";
 
 const START = "<!-- aidd_plugin_rules:start -->";

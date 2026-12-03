@@ -113,6 +113,7 @@ async function addPromptContext(input, output, directory) {
 }`;
 }
 
+/** `sessions` is module-level, as the host re-creates the plugin: SessionStart runs once each. */
 /** Limit: a SessionStart exit 2 lands in the system prompt; a session's entry is never cleared. */
 export const SESSION_START_SOURCE = `const sessions = new Map();
 const childSessions = new Set();
@@ -154,6 +155,7 @@ async function addSessionContext(input, output, show) {
   show?.(person);
 }`;
 
+/** Follow-ups are marked, never cleared: two plugins' follow-ups idle the host between turns. */
 /** Limit: one Stop hook per plugin blocks; the ones after it are told the turn continues. */
 export const TURN_END_SOURCE = `const continuedTurns = new Set();
 

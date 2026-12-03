@@ -16,6 +16,7 @@ export function ruleScope(content: string): readonly unknown[] {
 }
 
 /** Limit: install also rewrites a path a rule mentions to link syntax; build does not. */
+/** No shipped rule carries such a path; one that does must give the build the install's form. */
 export function ruleFilePlan(
   plan: ComponentPlan,
   content: string,

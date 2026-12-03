@@ -79,7 +79,8 @@ function rewriteClaudeRootRef(
   return `[${label}](${linkPath.startsWith(".") ? linkPath : `./${linkPath}`})`;
 }
 
-// Plugin-relative paths are posix, so links are slash arithmetic; `..` is not resolved.
+/** Plugin-relative paths are posix, so links are slash arithmetic; `..` is not resolved. */
+/** Paths are relative, never rooted, and never climb above the plugin root. */
 function slashSegments(path: string): string[] {
   return path.split("/").filter((segment) => segment !== "" && segment !== ".");
 }

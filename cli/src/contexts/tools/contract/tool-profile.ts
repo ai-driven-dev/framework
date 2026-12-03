@@ -11,6 +11,7 @@ import type { GlobalFiles, ProjectHooksLocation, SignalDirectory } from "./tool-
 export interface PluginDelivery {
   /** Whether a plugin installed fresh lands at user scope, the only scope this tool takes. */
   requiresUserScope(): boolean;
+  /** Whether an install copies the built tree verbatim: a flat tool, or native at user scope. */
   materializesFromBuiltTree(): boolean;
   /** Whether a machine-scope install writes the plugin's files itself. */
   copiesFilesGlobally(): boolean;
@@ -207,6 +208,7 @@ export interface AgentModelAnswers {
   mainModel(provider: string): { readonly model: string; readonly effort?: string };
   /** The agent roles of each tier and their model at the provider, highest tier first. */
   roleModels(provider: string): readonly RoleModels[];
+  /** `file` is read from the machine-wide dir where the tool names no user settings file. */
   /** Null when the main session's model stays the tool's choice. */
   mainSettings(): { readonly file: string; readonly schema?: string } | null;
   /** The keys and values the main session's settings take for the provider. */
@@ -225,10 +227,11 @@ export interface AiToolProfile {
   distributionPaths(kind: "manifest" | "marketplace"): readonly string[];
   /** Flat when its plugins are injected into the project tree, a marketplace otherwise. */
   frameworkBuildMode(): FrameworkBuildMode;
+  /** With a provider, each agent of a tiered role runs on that tier's model there. */
   buildContract(mode: FrameworkBuildMode, provider?: string): ToolBuildContract | null;
   /** Where a flat plugin's file of `section` lands, relative to the project root. */
   flatInstallPath(section: FlatInstallSection, pluginName: string, fileName: string): string;
-  /** Limit: a plugin named as a prefix of a sibling would claim its files; none is. */
+  /** Limit: matched by `<plugin>-`, so a name prefixing a sibling's claims its files; none does. */
   ownsFlatPath(relativePath: string, pluginName: string): boolean;
   flatRulesPlacement(pluginName: string): { readonly prefix: string; readonly glob: string } | null;
   /** How this tool writes the references of its documents. */

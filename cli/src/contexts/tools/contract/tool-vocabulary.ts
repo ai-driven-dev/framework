@@ -44,6 +44,7 @@ export interface ProjectHooksLocation {
 export interface GlobalFiles {
   /** The user configuration directory the files land in, given a homedir. */
   readonly dir: (homedir: string) => string;
+  /** `null` when the built file is not this plugin's or is not installed machine-wide. */
   readonly map: (builtPath: string, plugin: GlobalPlugin) => string | null;
 }
 
@@ -53,6 +54,7 @@ export interface GlobalPlugin {
   readonly agents: ReadonlySet<string>;
 }
 
+/** `marketplace` registers a reference in the tool's native config, writing no plugin files. */
 export type PluginTranslationMode = "marketplace" | "built-tree";
 
 /** A marketplace as a tool's settings file keys it: its name and where it comes from. */

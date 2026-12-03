@@ -30,6 +30,7 @@ export type KimiAgentTools = ReadonlyMap<string, string>;
 /** Kimi matches `tools` by exact name and an MCP tool by an `mcp__` glob, the form Claude uses. */
 const MCP_PREFIX = "mcp__";
 
+/** Kimi gives every tool to an agent with no `tools`, as Claude does, so none is written then. */
 /** A Claude tool with no Kimi name is dropped (narrows the grant); inline so empty stays `[]`. */
 function kimiTools(declared: string[], byClaudeTool: KimiAgentTools): string {
   return JSON.stringify(
@@ -135,6 +136,7 @@ function manifestHooks(shipped: Readonly<Record<string, unknown>>, { eventMap }:
 }
 
 /** Every path starts with `./`; `repository` is left out because Kimi lists no such field. */
+/** No `agents` key: Kimi finds `agents/` itself; servers and hooks are inline, not paths. */
 function kimiPluginManifest(hooks: KimiHooks) {
   return (
     source: Record<string, unknown>,

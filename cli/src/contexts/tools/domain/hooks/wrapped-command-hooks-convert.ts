@@ -10,7 +10,8 @@ import { routeEvents } from "./hooks-route.js";
 import { unmappedEventWarning } from "./hooks-warnings.js";
 import type { PluginHookItem, PluginHooksShape, PluginMatcherGroup } from "./plugin-hooks-shape.js";
 
-// The host needs JSON stdout even when silent, and `{}` before a tool is a deny.
+/** The host needs JSON stdout even when silent, and `{}` before a tool is a deny. */
+/** `silent` is a JS expression: the program sits inside a double-quoted shell argument. */
 const jsonResponse = (silent: string, projectRoot: string) =>
   `const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'${projectRoot}',stdio:['inherit','pipe','inherit']});` +
   "let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});" +
@@ -27,7 +28,8 @@ export interface WrappedCommandHooksTarget {
     readonly projectRoot: string;
     readonly pluginDir: (plugin: string) => string;
   };
-  /** For a host with no PostToolUse answer: the releasing plugin's handler releases all held. */
+  /** The host event where a PostToolUse answer can reach the model, when PostToolUse takes none. */
+  /** There, the plugin carrying the release gets a handler releasing all plugins' held answers. */
   readonly releasesPostToolAnswersAt?: string;
   readonly descriptor: {
     readonly flat: { readonly scriptsDir: string };

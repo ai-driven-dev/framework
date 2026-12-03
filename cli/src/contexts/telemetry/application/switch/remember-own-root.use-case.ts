@@ -6,6 +6,7 @@ import type { UsageLedger } from "../../ports/usage-ledger.js";
 import type { ResolutionEnvironment } from "../resolution-run.js";
 import type { Located } from "./read-clone-consent.use-case.js";
 
+/** So `forget` finds the repository a declaration was made in, though no session ran there. */
 /** Under the ledger's lock; a repository with no remote and no commit is not remembered. */
 export class RememberOwnRoot {
   constructor(

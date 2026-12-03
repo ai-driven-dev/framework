@@ -10,6 +10,7 @@ export interface LoadedLedger {
   readonly skippedLines: number;
   /** The partitions read that held one: saving them puts them in canonical order. */
   readonly damaged: ReadonlySet<string>;
+  /** Partitions holding a call twice, or one another partition read holds: saving settles them. */
   readonly unsettled: ReadonlySet<string>;
 }
 
@@ -33,6 +34,7 @@ export interface UsageLedger {
   exclusively<T>(work: () => Promise<T>): Promise<T>;
   /** What a load costs is the partitions on disk, never how many days the test holds. */
   load(holds?: (day: string) => boolean): Promise<LoadedLedger>;
+  /** Without `partitions`, the ledger holds exactly `records`: every other partition goes. */
   /** No other partition is read: the caller vouches for the rest. A non-record line is kept. */
   save(records: readonly StoredUsage[], partitions?: ReadonlySet<string>): Promise<void>;
   positions(): Promise<ReadonlyMap<string, TranscriptPosition>>;

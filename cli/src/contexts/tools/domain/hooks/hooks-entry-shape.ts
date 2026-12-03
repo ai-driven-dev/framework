@@ -17,7 +17,7 @@ export interface HooksFileFormat {
     | { readonly shape: "flat"; readonly fieldsKept: readonly FlatHookField[] };
 }
 
-/** Kept as shipped where items are kept whole, skipped everywhere else. */
+/** A group with no hooks list runs nothing: kept as shipped if items stay whole, else skipped. */
 export function shapeEntries(
   groups: readonly PluginMatcherGroup[],
   format: HooksFileFormat

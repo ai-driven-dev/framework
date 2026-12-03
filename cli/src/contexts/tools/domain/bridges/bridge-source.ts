@@ -125,6 +125,7 @@ function answerOf(script, args, payload, directory) {
 }`;
 
 /** Synchronous so the follow-up is asked before the first yield; blocks the host up to 5 s. */
+/** A host's `run` drains the session as soon as nothing holds it. */
 export const STOP_REASON_OF_SOURCE = `/** A Stop script's {"decision":"block","reason"} on stdout: the reason to keep working on. */
 function stopReasonOf(script, args, payload, directory) {
   const run = settled(script, runCaptureSync(script, args, payload, directory));

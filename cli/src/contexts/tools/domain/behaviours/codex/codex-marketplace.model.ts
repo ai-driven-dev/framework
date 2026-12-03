@@ -22,6 +22,7 @@ function copyCodexManifestStringFields(
   if (Array.isArray(source.keywords)) manifest.keywords = source.keywords;
 }
 
+/** An array `skills` makes `codex plugin add` fail: "missing or invalid plugin.json". */
 export function buildCodexManifest(
   source: Record<string, unknown>,
   presence: PluginPresence

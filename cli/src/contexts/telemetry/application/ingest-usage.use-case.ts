@@ -33,7 +33,7 @@ export interface IngestUsageResult {
   readonly unreadable: readonly string[];
 }
 
-/** Coarse kernel ticks, 2 s on FAT, a network file system's own clock. */
+/** How far a file's mtime may lag the call clock: coarse ticks, 2 s on FAT, a network FS clock. */
 const FILE_CLOCK_MARGIN_MS = 24 * 60 * 60 * 1000;
 
 export interface IngestOptions {

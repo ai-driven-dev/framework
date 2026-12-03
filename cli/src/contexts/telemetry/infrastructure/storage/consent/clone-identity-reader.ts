@@ -5,7 +5,8 @@ import { isAbsent } from "../../reading/text-file.js";
 /** What the directory at a path is now: see `readCloneIdentity`. */
 export type CloneIdentityReader = (path: string) => Promise<CloneIdentity | "unidentified" | null>;
 
-/** `unidentified` for any directory without identity; `bigint` so a Windows file index is exact. */
+/** `unidentified`: no identity, or not looked at; not known gone, so it never fails a run. */
+/** In `bigint`, so a Windows file index is exact. */
 export const readCloneIdentity: CloneIdentityReader = async (path) => {
   try {
     return identityFromStat(path, await stat(path, { bigint: true }));

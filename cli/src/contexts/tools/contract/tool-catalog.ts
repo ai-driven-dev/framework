@@ -28,7 +28,7 @@ export interface ToolCatalog<A extends AiToolProfile = AiToolProfile> {
   /** Whether the id is a registered editor: false for an AI tool and for an unregistered id. */
   isIdeTool(id: ToolId): id is IdeToolId;
   isIdeTool(raw: string): boolean;
-  /** The ids of one category in registration order: the order a help text names the tools. */
+  /** Registration order, native-plugin tools first: the order a help text names the tools. */
   inHelpOrder(category: "ai"): readonly AiToolId[];
   inHelpOrder(category: ToolCategory): readonly ToolId[];
   /** The order messages and manifest flows have always used, neither help nor id order. */

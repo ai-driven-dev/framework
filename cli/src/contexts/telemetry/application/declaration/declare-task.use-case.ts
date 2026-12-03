@@ -44,7 +44,8 @@ interface DeclareTaskDeps {
   readonly now: () => Date;
 }
 
-/** The snapshot takes the bindings lock, never the ledger's, which an ingest holds to read. */
+/** The snapshot takes the bindings lock, never the ledger's: a person is waiting on this. */
+/** An ingest holds the ledger's lock for as long as it reads transcripts. */
 export class DeclareTask {
   constructor(private readonly deps: DeclareTaskDeps) {}
 

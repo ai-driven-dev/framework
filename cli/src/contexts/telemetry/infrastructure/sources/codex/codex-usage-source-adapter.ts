@@ -38,7 +38,8 @@ function unread(since: TranscriptPosition | null, reason: string): LinesRead {
   return { position: since ?? NOWHERE, restarted: false, skipped: false, unrecognised: [reason] };
 }
 
-/** A file that moved is read from its start; a `.jsonl.zst` is read whole, once, as a stream. */
+/** A moved file is read from its start: a call's directory and model are written before it. */
+/** A `.jsonl.zst` is read whole, once, as a stream. */
 export class CodexUsageSourceAdapter implements UsageSource {
   private readonly roots: readonly string[];
   private readonly decompress: (() => Duplex) | null;

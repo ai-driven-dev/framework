@@ -8,7 +8,7 @@ export interface BranchHeads {
   readonly originHead: string | null;
 }
 
-/** It follows the branch through a rename and goes with it when the branch is deleted. */
+/** In the repository's git config: follows the branch through a rename, goes when it is deleted. */
 export interface BranchBindingStore {
   heads(root: string): Promise<BranchHeads>;
   /** What the declaration does not name is removed, so no stale ticket survives. */

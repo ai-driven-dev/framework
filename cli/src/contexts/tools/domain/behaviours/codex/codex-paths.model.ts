@@ -5,6 +5,7 @@ import type { GlobalPlugin } from "../../../contract/tool-vocabulary.js";
 /** Relative path for the Codex-native plugin manifest inside each plugin output directory. */
 export const OUTPUT_CODEX_MANIFEST_RELATIVE = ".codex-plugin/plugin.json";
 
+/** The repo-scoped path `codex plugin marketplace add owner/repo` discovers. */
 /** The legacy `.claude-plugin/marketplace.json` fallback is intentionally not emitted. */
 export const OUTPUT_CODEX_MARKETPLACE_RELATIVE = ".agents/plugins/marketplace.json";
 

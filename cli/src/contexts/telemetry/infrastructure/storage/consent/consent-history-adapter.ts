@@ -9,6 +9,7 @@ import {
 import type { ConsentHistory } from "../../../ports/consent-history.js";
 import { readTextIfPresent } from "../../reading/text-file.js";
 
+/** Appended to by the CLI and, to close an interval, by the plugin's hooks. */
 /** Outside the clone so it outlives it, and goes with the ledger on `forget`. */
 export class ConsentHistoryAdapter implements ConsentHistory {
   private readonly path: string;

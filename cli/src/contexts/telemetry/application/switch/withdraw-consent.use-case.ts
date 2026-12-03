@@ -40,6 +40,7 @@ export class WithdrawConsent {
   }
 }
 
+/** The interval the key names at this path is this clone's too, whatever identity is read now. */
 /** Where Linux refuses `statx`, the identity moves with each entry added, `on`'s write included. */
 function intervalsOf(log: ConsentLog, located: Located, token: string | null) {
   const here = located.clone;

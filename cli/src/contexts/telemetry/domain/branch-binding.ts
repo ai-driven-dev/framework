@@ -43,6 +43,7 @@ interface DeclaredFields {
 }
 
 /** `aiddDeclaredAt` is written last: a key without it, or for another branch, is not whole. */
+/** A declaration with no `aiddDeclaredFor` predates that stamp and still counts. */
 function declaredByTheCommand(branch: string, fields: DeclaredFields): boolean {
   return (
     !fields.listedTwice && fields.declared_at !== null && (fields.declared_for ?? branch) === branch

@@ -13,6 +13,7 @@ export type DisableTelemetryResult =
     }
   | { readonly status: "off"; readonly changed: boolean };
 
+/** Its interval ends now; calls made while on stay stored, whenever the next ingest runs. */
 /** What was already measured stays until `forget`. */
 export class DisableTelemetry {
   constructor(

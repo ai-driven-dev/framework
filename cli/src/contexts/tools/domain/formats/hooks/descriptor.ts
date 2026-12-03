@@ -60,10 +60,11 @@ type DerivedKeys = "events" | "eventMap" | "undeclaredEvents";
 export interface HooksDescriptor {
   /** The variable the tool expands to an installed plugin's directory. */
   readonly rootToken?: string;
-  /** The plugin's scripts stay below `hooks/`. */
+  /** The hooks file from the plugin root, if not `hooks/hooks.json`; scripts stay in `hooks/`. */
   readonly pluginFile?: string;
   /** Whether the synthesized plugin manifest names the hooks file. */
   readonly manifestNamesHooks?: boolean;
+  /** Whether the manifest lists the hooks itself, so the plugin's hooks file is not shipped. */
   readonly manifestListsHooks?: boolean;
   /** What a person must still do before a delivered hook runs. */
   readonly trustNotice?: string;

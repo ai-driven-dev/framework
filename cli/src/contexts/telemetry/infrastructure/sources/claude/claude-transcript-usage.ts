@@ -14,7 +14,6 @@ export interface ClaudeUsageLine {
 }
 
 const SYNTHETIC_MODEL = "<synthetic>";
-/** Anchored for clarity only: message and session ids hold no `#`. */
 const NONE: ClaudeUsageLine = { records: [], unrecognised: [] };
 
 function unrecognised(reason: string, root?: Json): ClaudeUsageLine {

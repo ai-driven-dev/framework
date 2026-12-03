@@ -10,6 +10,7 @@ export interface ForgetPlan {
   readonly entries: readonly ErasureEntry[];
   /** Clones still on disk, named by their common git dir, with what their git config holds. */
   readonly repositories: readonly ({ readonly clone: string } & RepositoryKeys)[];
+  /** Gone clones that consented: they may have left a key nobody can reach. */
   /** A gone clone that never consented left nothing, and is not named. */
   readonly missing: readonly string[];
   /** Repositories that declared a task and whose location was never recorded. */

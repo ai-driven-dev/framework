@@ -32,6 +32,7 @@ export class DiskSink implements PluginTreeSink {
   constructor(private readonly deps: DiskSinkDeps) {}
 
   /** Marketplace never wipes outDir; a non-empty outDir is refused without --force. */
+  /** A build writes only the paths it produces, so anything else already in outDir survives. */
   async prepare(t: DiskTarget): Promise<void> {
     if (t.mode === "flat") {
       const exists = await this.deps.fs.fileExists(t.outDir);

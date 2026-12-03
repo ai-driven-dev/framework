@@ -62,7 +62,7 @@ function manifestConversion(file: PluginComponentFile, at: HooksAt) {
     : { content: file.content, shape: undefined, warnings: [] };
 }
 
-// A manifest at the plugin root keeps its directory, else `hooks/` points at nothing.
+// A script goes beside the manifest, under `hooks/` when that sits at the root: commands name it.
 function scriptPlan(
   file: PluginComponentFile,
   { tool, plugins, pluginRoot }: HooksAt

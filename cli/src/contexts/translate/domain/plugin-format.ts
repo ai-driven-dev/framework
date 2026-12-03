@@ -31,7 +31,7 @@ export function pluginManifestProbes(tools: TranslateToolCatalog): readonly Dist
   return distributionProbesOf(tools, "manifest");
 }
 
-/** `null` when no registered tool reads that place. */
+/** The tool whose manifest sits where the source plugin's does; `null` when none reads there. */
 export function canonFormatOf(tools: TranslateToolCatalog): AiToolId | null {
   const probe = pluginManifestProbes(tools).find(
     (candidate) => candidate.relativePath === SOURCE_PLUGIN_MANIFEST_RELATIVE

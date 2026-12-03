@@ -35,6 +35,7 @@ export function decodeCodexLine(line: string, before: unknown, tool: UsageTool):
 function decodeObject(root: Json | null, context: CodexContext, tool: UsageTool): CodexUsageLine {
   const payload = asPlainObject(root?.payload);
   if (root?.type === "session_meta") {
+    // The first is the file's own: a sub-agent's file carries its parent's after it.
     if (context.session !== null) return NONE;
     return { ...NONE, context: new CodexContext(payload ?? {}, context.turn) };
   }

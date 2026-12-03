@@ -1,4 +1,5 @@
 /** Limits: V2 has no toast or promptAsync, never calls V1 dispose; a throw has no reason. */
+/** So no message reaches the person, a required finding is never queued, and no script refuses. */
 /** Limit: a Code Mode call was not observed reaching a hook. */
 /** Limit: a child session's prompt reaches UserPromptSubmit. */
 

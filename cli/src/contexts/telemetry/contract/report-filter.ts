@@ -1,6 +1,6 @@
 import { type AxisValue, UNATTRIBUTED_REASONS } from "./usage-report.js";
 
-/** These always have a value; work with no task is unattributed, not absent. */
+/** `session`, `agent`, `tool` and `repository` always have one; no task is unattributed. */
 export const ABSENT_AXES = ["person", "model", "ticket"] as const;
 export type AbsentAxis = (typeof ABSENT_AXES)[number];
 

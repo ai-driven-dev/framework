@@ -1,4 +1,5 @@
 /** Purely additive: a colliding key is skipped unless `force`; a user-owned server is kept. */
+/** No strip step and no inverse, unlike the OpenCode merge: flat mode is fire-and-forget. */
 export function mergeAdditiveMcp(
   existing: string | null,
   incoming: Record<string, unknown>,

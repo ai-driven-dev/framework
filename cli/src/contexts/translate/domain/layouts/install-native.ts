@@ -63,12 +63,14 @@ function nativeFilePlan(file: PluginComponentFile, at: NativeAt): ComponentPlan 
   return top === "skills" ? skillPlan(file, at) : null;
 }
 
-// Prose is rewritten, an artefact is carried byte for byte.
+/** Prose is rewritten, an artefact is carried byte for byte. */
+/** A tool's own rewrite leaving a script intact would be luck, not a guarantee. */
 function linksOf(source: string, tool: TranslatedAiTool): ComponentPlan["links"] {
   return isProse(source) ? toolLinks(tool) : undefined;
 }
 
-// The plugin-root variable is a path, not prose: hook and mcp manifests name one in JSON.
+/** The plugin-root variable is a path, not prose: hook and mcp manifests name one in JSON. */
+/** Gated on prose, every tool but Claude got a hook naming a variable it never expands. */
 function mcpPlan(
   file: PluginComponentFile,
   { plugins, pluginRoot }: NativeAt
