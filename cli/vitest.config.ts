@@ -8,7 +8,6 @@ const TEXT_EXTENSIONS = [".md", ".toml", ".txt", ".cjs"] as const;
 // fixtures). They run in the `tooling` project, which CI runs and the default run skips.
 const TOOLING_TESTS = [
   "tests/mutation/stryker-filter.integration.test.ts",
-  "tests/shared/testing/realpath-windows.unit.test.ts",
   "tests/mutation/mutation-sequencer.integration.test.ts",
   "tests/shared/testing/throwaway-profile.integration.test.ts",
   "tests/mutation/unloadable-file-as-failed-test.integration.test.ts",
