@@ -101,6 +101,7 @@ Project docs, memory, specs, and plans live in `aidd_docs/`.
 <!-- aidd_rules:start -->
 Before editing a file, read each rule whose scope matches it.
 
+- `**/*.js`, `**/*.cjs`, `**/*.mjs`, `**/*.jsx`, `**/*.ts`, `**/*.cts`, `**/*.mts`, `**/*.tsx`: [Comments](aidd_docs/rules/01-standards/1-comments.md)
 - all files: [No tracker ids](aidd_docs/rules/01-standards/1-no-tracker-ids.md)
 - `plugins/**`: [No tests in plugins](aidd_docs/rules/05-testing/5-no-tests-in-plugins.md)
 - all files: [Test first](aidd_docs/rules/05-testing/5-test-first.md)
