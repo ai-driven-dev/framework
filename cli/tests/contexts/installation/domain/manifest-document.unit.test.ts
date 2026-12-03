@@ -86,7 +86,7 @@ describe("Manifest read from a document", () => {
       expect(restored.toJSON().version).toBe(9);
     });
 
-    // No CLI ever wrote v7, so no command migrates it: deleting the document is the exit.
+    // No published CLI ever wrote v7, so no command migrates it: deleting the document is the exit.
     const RECOVERY_INVOCATION = /delete \.aidd\/manifest\.json.*aidd setup/;
 
     it("rejects a version below 8 and names the file to delete, not a command to migrate it", () => {
@@ -103,7 +103,7 @@ describe("Manifest read from a document", () => {
       );
     });
 
-    // 5.2.2 re-saved v5 as v6, so v6 is the one version it must not name.
+    // 5.2.2 re-saved v5 as v6: "no published CLI wrote it" is false for v6 alone.
     it("names 5.2.2 for a version 6 manifest, since that published CLI actually wrote it", () => {
       const v6 = { version: 6, tools: {} };
       expect(() => Manifest.fromJSON(v6, resolveRegisteredToolId)).toThrow(

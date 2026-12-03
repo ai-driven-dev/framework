@@ -13,7 +13,7 @@ const read = (roots: string[]) =>
     since: new Map(),
   });
 
-/** A group with no `token_usage_record` holds no call, pinned as observed. */
+/** Each fixture is a version group; one with no `token_usage_record` holds no call, as observed. */
 const COMPRESSED = "0.149.0-alpha.4.1";
 const GROUPS = [
   ["0.124.0", "", 0, 0, 0, 0, 0],

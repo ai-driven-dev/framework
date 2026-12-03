@@ -216,7 +216,7 @@ export function sandboxedEnv(
   // Host session variables must not leak into the child, or a Claude fixture reads as Codex.
   delete base.CODEX_THREAD_ID;
   delete base.CLAUDE_CODE_SESSION_ID;
-  // Claude reads user settings here and `setup --provider` writes there: never the runner's own.
+  // Claude reads user settings here, `setup --provider` writes there: kept, it edits the runner's.
   delete base.CLAUDE_CONFIG_DIR;
   if (options?.realHome) {
     return { ...base, ...extra, AIDD_USER_CONFIG_DIR: join(fakeHome, ".config", "aidd") };

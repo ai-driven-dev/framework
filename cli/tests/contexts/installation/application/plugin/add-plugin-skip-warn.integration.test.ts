@@ -1,4 +1,4 @@
-/** Every tool runs a plugin's `hooks/`: no live fixture reaches a hooks skip, so it is pinned. */
+/** Every tool runs a plugin's `hooks/`: no fixture reaches a skip, so the warn format is pinned. */
 
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
