@@ -65,7 +65,7 @@ const hooks = declareHooks(
     // Claude subscribes every event under its own name, SubagentStop included.
     events: ownNameEvents(),
     rootToken: SOURCE_PLUGIN_ROOT_TOKEN,
-    // Claude loads ./hooks/hooks.json itself and rejects a manifest naming it too.
+    // Claude loads ./hooks/hooks.json; naming it: "Duplicate hooks file detected", yet hooks fire.
     manifestNamesHooks: false,
     // Claude runs prompt, agent and http hooks too, so every group and item is kept as shipped.
     file: { wrapper: {}, entries: { shape: "matchers", itemsKept: "all" } },
