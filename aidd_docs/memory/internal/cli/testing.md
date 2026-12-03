@@ -8,6 +8,7 @@ Levels, guards, review grid: [`actions/05-test.md`](../../../../.claude/skills/w
 | --- | --- | --- |
 | `unit`, `contract`, `integration`, `e2e` | `cli/tests/**/*.<name>.test.ts` | e2e builds once, into `.e2e-build/` |
 | `golden` | `cli/tests/golden/**/*.golden.test.ts` | same build |
+| `unit-windows` | the `unit` files again, under Windows path rules; not registered on Windows | `cli/tests/setup/windows-emulation.ts` |
 | `architecture` | `cli/tests/architecture/**/*.arch.test.ts` | |
 | `tooling` | CI only: needs a real tool config | none |
 
