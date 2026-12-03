@@ -71,7 +71,7 @@ export function parsePluginsFlag(
   return { mode: "named", names };
 }
 
-/** `--ai`, its former spelling, still takes AI tools alone. */
+/** `--ai`, the former spelling of `--ide`, still takes AI tools alone. */
 export function parseToolIds(
   cmdOptions: SetupCmdOptions,
   tools: ToolCatalog

@@ -58,7 +58,7 @@ export function escapeRegExp(literal: string): string {
   return literal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** Only that literal path token is rewritten, every other `${...}` variable is left untouched. */
+/** Only the literal `${CLAUDE_PLUGIN_ROOT}` is rewritten; any other `${...}` is left untouched. */
 export function rewritePluginRootToken(content: string, targetToken: string): string {
   return content.replaceAll(SOURCE_PLUGIN_ROOT_TOKEN, targetToken);
 }

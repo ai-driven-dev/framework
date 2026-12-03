@@ -11,7 +11,7 @@ export interface BuildFileReader {
 
 /** For a flat loader scanning no "hooks" family and no hooks.json; both flat routes read it. */
 export interface FlatHooksBridge {
-  /** Read once, told together: the bridge text and what it leaves out of the hooks. */
+  /** `content` is null when no event maps; what the bridge leaves out comes with it, read once. */
   readonly generate: (
     rawHooksJson: string,
     plugin: string
@@ -94,9 +94,9 @@ export type ArtifactContract =
       readonly mcpServersKey?: string;
       /** Warnings are surfaced to the user. */
       readonly hooksFile?: {
-        /** Relative to the output root: `shared` (merged by every plugin) or `own`. */
+        /** Under the output root: `shared`, merged by all, or `own`, for `<plugin>.hooks.json`. */
         readonly at: { readonly shared: string } | { readonly own: string };
-        /** `locate` names, in a command, a path the plugin ships outside `hooks/`. */
+        /** `existing` is null for an own file; `locate` names a path shipped outside `hooks/`. */
         readonly merge: (
           existing: string | null,
           shipped: ShippedHooks
@@ -113,7 +113,7 @@ export type ArtifactContract =
 export type SupportedArtifact = Extract<ArtifactContract, { supported: true }>;
 
 export interface ToolBuildContract {
-  /** E.g. `${CURSOR_PLUGIN_ROOT}`; absent for a flat-only contract, which substitutes nothing. */
+  /** Replaces the source's `${CLAUDE_PLUGIN_ROOT}`; absent for a flat-only contract. */
   readonly pluginRootToken?: string;
   /** Relative to the plugin tree root; null if no manifest. */
   readonly manifestFileRelative: string | null;
@@ -172,6 +172,7 @@ export interface ShippedHooks {
   readonly json: string;
   readonly plugin: string;
   readonly locate?: (pluginPath: string) => string;
+  /** Whether this plugin runs the one release of held PostToolUse answers for every plugin. */
   readonly carriesRelease?: boolean;
 }
 

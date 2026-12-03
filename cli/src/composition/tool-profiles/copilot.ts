@@ -93,7 +93,7 @@ const hooks = declareHooks(
 
 const hooksSupport = nativeHooksSupport(hooks);
 
-// Global registry by name; `update` exits 1 on a gone local path, else 0: `--force` reclaims it.
+// Measured: registry global by name; `update` exits 1 on a gone path, else 0: `--force` reclaims.
 const COPILOT_ACTIVATION: NativeActivationSpec = {
   binary: "copilot",
   upgradeVerb: "update",
@@ -103,16 +103,16 @@ const COPILOT_ACTIVATION: NativeActivationSpec = {
   sourceCheckVerb: "update",
   forceRemoveArgs: ["--force"],
   pluginListLayout: "name-marketplace-rows",
-  // `plugin uninstall` sets the ref to `false` in enabledPlugins rather than deleting it.
+  // Measured on 1.0.98: `plugin uninstall` sets the ref to `false` in enabledPlugins, not deleted.
   uninstallLeavesRefDisabled: true,
-  // Never written by aidd; named here for a diagnostic alone.
+  // Measured: where `marketplace add` and `install` land; never written by aidd, a diagnostic only.
   userSettingsPath: "{home}/.copilot/settings.json",
   // The registry is `settings.json`; `config.json`'s `installedPlugins` reads empty after installs.
   pluginRegistry: {
     location: "{home}/.copilot/settings.json",
     layout: "enabled-plugins-map",
   },
-  // An older copilot rejects `--json` and stays unreadable.
+  // 1.0.98 answers `--json`; 1.0.83 rejects it and stays unreadable.
   marketplaceSources: {
     from: "list-command",
     args: ["plugin", "marketplace", "list", "--json"],

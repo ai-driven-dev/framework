@@ -20,7 +20,7 @@ import type { Global } from "./global.js";
 import type { Marketplace } from "./marketplace.js";
 import type { Plugin } from "./plugin.js";
 
-/** `setup --provider` sets them and `clean --global` forgets them. */
+/** The agents' provider and main model: `setup --provider` sets, `clean --global` forgets. */
 export function wireAgentModels({
   base,
   installation: inst,

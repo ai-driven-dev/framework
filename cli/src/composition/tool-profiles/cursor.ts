@@ -84,7 +84,7 @@ const hooks = declareHooks(
       entries: { shape: "flat", fieldsKept: ["command", "matcher", "timeout"] },
     },
     flat: { scriptsDir: ".cursor/hooks/", sharedFile: ".cursor/hooks.json" },
-    // Cursor never fires a plugin-scope hooks.json: `plugin install` merges into the project's.
+    // Measured: a plugin-scope hooks.json never fired; `plugin install` merges into the project's.
     project: {
       pluginFile: "hooks.json",
       sharedFile: ".cursor/hooks.json",

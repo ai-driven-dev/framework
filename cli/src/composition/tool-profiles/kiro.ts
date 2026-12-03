@@ -24,7 +24,7 @@ const TOOL_SUFFIX = ".kiro.md";
 const STEERING = "steering/";
 const MCP_PATH = `${DIRECTORY}settings/mcp.json`;
 
-/** `set: { tools: ["*"] }` widens a plugin agent's list; `model` is left out: Kiro's ids differ. */
+/** `tools: ["*"]` would widen a plugin agent's list, yet none declares one; model ids differ. */
 const AGENT_FRONTMATTER = agentFrontmatterOf({
   keep: ["name", "description"],
   set: { tools: ["*"] },
@@ -45,10 +45,10 @@ const KIRO_FLAT_LAYOUT: FlatArtifactLayout = flatArtifactLayout(DIRECTORY, {
 
 /** `Delete` and `PowerShell` rest on vendor docs alone; each tag gets its own hook, no regex. */
 const MATCHER_TOOLS: ReadonlyMap<string, string> = new Map([
-  ["Write", "write"],
+  ["Write", "write"], // seen matching fs_write and str_replace
   ["Edit", "write"],
   ["Delete", "write"],
-  ["Bash", "shell"],
+  ["Bash", "shell"], // seen matching execute_bash
   ["Shell", "shell"],
   ["PowerShell", "shell"],
 ]);

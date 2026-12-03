@@ -48,6 +48,7 @@ export class CheckRegistration {
     ];
   }
 
+  /** A machine-local settings file is untracked (absolute paths): only this check sees edits. */
   private async undeclaredMarketplaces(
     command: CheckRegistrationRequest,
     declaredNames: ReadonlyMap<string, readonly string[]>

@@ -40,11 +40,11 @@ const AGENT_TOOLS: ReadonlyMap<string, string> = new Map([
   ["Read", "view_file"],
   ["Grep", "grep_search"],
   ["Edit", "replace_file_content"],
-  ["Write", "write_file"],
+  ["Write", "write_file"], // measured: `agy` calls write_file, not its docs' write_to_file
   ["Bash", "run_command"],
 ]);
 
-/** `agy` matches a whole name as a regex and drops an unmapped one; differs from AGENT_TOOLS. */
+/** Names captured from `agy`, not AGENT_TOOLS' documented ones; matched whole, unmapped dropped. */
 const MATCHER_TOOLS: ReadonlyMap<string, string> = new Map([
   ["Write", "write_file"],
   ["Edit", "edit_file"],

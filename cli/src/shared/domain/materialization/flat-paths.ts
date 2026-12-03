@@ -98,7 +98,7 @@ export function rulesGlobOf(
   return null;
 }
 
-/** Limit: the `<plugin>-` prefix owns flat artifacts; no framework plugin name prefixes another. */
+/** Limit: by `<plugin>-` prefix, "aidd" would own "aidd-x"'s flat artifacts; no such pair ships. */
 export function ownsFlatArtifact(
   layout: FlatArtifactLayout,
   relativePath: string,
@@ -170,7 +170,7 @@ export function flatHooksRoutePath(
       hooksRelativePath: relPath,
     });
   }
-  // Limit: a flat tool without a loader entry puts `hooks/<plugin>.hooks.json` in `<dir>`.
+  // Limit: without a loader entry `hooks/<plugin>.hooks.json` lands in `<dir>`; none ships one.
   if (relPath === `hooks/${plugin}.hooks.json`) return genericFlatHooksFile(scriptsDir, plugin);
   return genericFlatHooksScriptPath(scriptsDir, plugin, relPath.replace(/^hooks\//, ""));
 }

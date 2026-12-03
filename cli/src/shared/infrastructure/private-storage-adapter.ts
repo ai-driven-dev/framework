@@ -22,7 +22,7 @@ function windowsAccount(env: NodeJS.ProcessEnv): string {
   return account;
 }
 
-/** On Windows the directory drops inherited access and is granted to the account alone. */
+/** On Windows the directory loses inherited access, granted to the account alone; files inherit. */
 export class PrivateStorageAdapter implements PrivateStorage {
   constructor(private readonly host: PrivateStorageHost) {}
 

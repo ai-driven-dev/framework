@@ -6,6 +6,7 @@ export interface SyncNativeActivationRequest {
   readonly projectRoot: string;
   /** Omitted, every registered marketplace is re-driven. */
   readonly marketplaceNames?: readonly string[];
+  /** Brings only what a host's own server holds up to the build; other tools are left alone. */
   readonly served?: readonly AiToolId[] | "all";
 }
 

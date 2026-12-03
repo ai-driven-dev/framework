@@ -44,7 +44,6 @@ export function parseGlobalOptions(program: Command): GlobalOptions {
   };
 }
 
-/** Each caller applies its own default rather than this validation guessing one for all. */
 /** `--global` is the spelling a person types; `--scope user` stays for scripts. */
 export const GLOBAL_FLAG_HELP = "act on the machine-wide install `setup --global` wrote";
 
@@ -57,6 +56,7 @@ export function resolveScopeFlags(
   return options.global === true ? "user" : parseScopeFlag(options.scope, output);
 }
 
+/** Returns the flag as given, `undefined` included: each caller applies its own default. */
 export function parseScopeFlag(raw: string | undefined, output: Output): Scope | undefined {
   if (raw === undefined || raw === "project" || raw === "user") return raw;
   output.error(`Invalid --scope "${raw}" — expected "project" or "user".`);

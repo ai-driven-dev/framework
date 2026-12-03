@@ -21,7 +21,7 @@ export interface RemoveProjectMarketplaceDeps {
   readonly detachClaims: DetachPluginClaims;
 }
 
-/** Hosts are asked while the built tree and registry entry exist: a host resolves it there. */
+/** Hosts are asked while the built tree (the name) and the registry entry (the scope) exist. */
 export class RemoveProjectMarketplace {
   constructor(private readonly deps: RemoveProjectMarketplaceDeps) {}
 

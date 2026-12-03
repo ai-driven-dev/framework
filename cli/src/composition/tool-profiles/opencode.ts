@@ -32,7 +32,7 @@ import {
   flatArtifactLayout,
 } from "../../shared/domain/materialization/flat-paths.js";
 
-/** `mode: subagent` keeps it from the primary agents; V2 reads effort as the model's `#variant`. */
+/** No `name`, the file names it; `mode: subagent` keeps it out of primary agents; V2 `#variant`. */
 const AGENT_FRONTMATTER = agentFrontmatterOf({
   keep: ["description", "model"],
   effortInModel: { open: "#" },

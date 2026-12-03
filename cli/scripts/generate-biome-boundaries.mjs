@@ -84,6 +84,7 @@ function roleOf(groups, known) {
   return "layer";
 }
 
+/** Rewritten in place, so a hand-written message stays; a missing pattern is written by hand. */
 function regeneratePatterns(patterns, { context, layer, input, known }) {
   const where = overrideIncludes(context, layer);
   const layerGroups = LAYER_GROUPS[layer];
@@ -107,7 +108,7 @@ function regeneratePatterns(patterns, { context, layer, input, known }) {
     if (role === "composition") out.push(pattern);
     else if (role === "layer") out.push({ ...pattern, group: layerGroups });
     else if (role === "edge") {
-      // A `.js` group inside the one pattern per file is a file, not an edge.
+      // One pattern carries every edge, so a second is dropped; a `.js` group in it is a file.
       if (seen.edge > 1) continue;
       const files = (pattern.group ?? []).filter((group) => group.endsWith(".js"));
       out.push({ ...pattern, group: [...edgeGroups, ...files] });

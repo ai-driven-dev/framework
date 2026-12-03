@@ -97,14 +97,14 @@ const CODEX_CONFIG_ASSETS: readonly ShippedConfig[] = [
 // Codex enables plugins only from its user-global config and cache; a project file is inert.
 const CODEX_ACTIVATION: NativeActivationSpec = {
   binary: "codex",
-  // No upgrade verb: `marketplace upgrade` refreshes Git marketplaces only; local ones read live.
+  // No upgrade verb: `marketplace upgrade` skips a local one, read live (probed 0.172.0).
   enableVerb: "add",
   disableVerb: "remove",
-  // `plugin add` over an installed plugin installs the current version: no `plugin update`.
+  // `plugin add` reinstalls at the current version; no `plugin update` (probed 0.172.0).
   updateVerb: "add",
   pluginListLayout: "installed-plugin-ids",
   catalogManifestPath: OUTPUT_CODEX_MANIFEST_RELATIVE,
-  // `plugin remove` leaves an empty `cache/<hostName>/` and refuses re-add: `clean` checks it.
+  // `plugin remove` leaves `cache/<hostName>/` empty; with no registry, `clean` checks emptiness.
   pluginCacheDir: "{home}/.codex/plugins/cache",
   // Read from `~/.codex/config.toml` whatever `CODEX_HOME` says (measured, not an oversight).
   pluginRegistry: {

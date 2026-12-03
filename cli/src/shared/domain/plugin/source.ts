@@ -1,6 +1,6 @@
 export const GITHUB_REPO_REGEX = /^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/;
 
-// npm package name grammar, unscoped or scoped; a leading `-` or `.` is forbidden.
+// npm package name grammar, unscoped or scoped; a leading `-` or `.` reads as a flag or a path.
 export const NPM_PACKAGE_NAME_REGEX = /^(?:@[a-z0-9][a-z0-9-._]*\/)?[a-z0-9][a-z0-9-._]*$/;
 export const SHA_REGEX = /^[a-f0-9]{40}$/;
 

@@ -96,6 +96,7 @@ interface MutableWiring {
 }
 
 export interface HostRegistrationDeps {
+  /** Keyed by the binary each activation declares. */
   hostActions: ReadonlyMap<string, HostActions>;
   pluginRegistries: ReadonlyMap<AiToolId, HostPluginRegistry>;
   marketplaceRegistries: ReadonlyMap<AiToolId, HostMarketplaceRegistry>;

@@ -21,6 +21,6 @@ export interface SetupResult {
   readonly globalPlugins?: readonly string[];
   /** A tool whose registration was refused or left untouched is absent. */
   readonly globalPluginsByTool?: ReadonlyMap<ToolId, readonly string[]>;
-  /** A host-driven tool does not count when the host refused or left it untouched. */
+  /** Any tool holds the source unless its host refused or left it; counts any claimed catalogue. */
   readonly globalRegistered?: boolean;
 }

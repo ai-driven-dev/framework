@@ -39,6 +39,7 @@ export function strykerArgs(scope, scopes, { force = false } = {}) {
     "--mutate",
     [declared.mutate].flat().join(","),
     "--incremental",
+    // Per scope: a shared file would let one scope's result skip another's mutants.
     "--incrementalFile",
     `reports/mutation/${scope}/incremental.json`,
   ];

@@ -31,7 +31,7 @@ export async function mutantCountOf(content, name = "file.ts") {
   return mutants.length;
 }
 
-/** A lookup, so partition stays synchronous. */
+/** The weight a shard run and its scoring both cut by; a lookup keeps partition synchronous. */
 export async function scopeWeights(mutate, files) {
   const counts = new Map();
   for (const path of scopeFiles(mutate, files)) {

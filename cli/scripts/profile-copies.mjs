@@ -21,7 +21,9 @@ export const JSCPD_ARGS = [
   "--ignore-identifiers",
   "--ignore-literals",
   "--ignore",
+  // Measured: no block size separates profile literals from real copies (47 to 60 tokens).
   "**/*-build.model.ts,**/*.profile.ts",
+  // With names erased, every profile's imports and `declareHooks(` call read the same.
   "--ignore-pattern",
   IMPORT_DECLARATION,
 ];

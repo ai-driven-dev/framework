@@ -39,7 +39,7 @@ type CommandsContainer = CleanContainer &
   UpdateContainer &
   TranslateContainer;
 
-/** The binary and the in-process test runner both call it, so a command added here is in both. */
+/** In `aidd --help` order; the binary and the in-process test runner both call it. */
 export interface CommandWiring {
   readonly tools: SetupCatalog;
   readonly containerOf: ContainerFactory<CommandsContainer>;
