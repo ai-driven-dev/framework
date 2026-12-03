@@ -60,6 +60,8 @@ function expandBraces(glob) {
 
 // Codex and Kimi read an AGENTS.md index line; Kilo and OpenCode load copies via `instructions`.
 
+// Kilo and OpenCode ignore copy frontmatter, so their copies carry none.
+
 // Kilo also reads the OpenCode config: a rule targeting both is published through OpenCode alone.
 const HOSTS = {
   claude: {

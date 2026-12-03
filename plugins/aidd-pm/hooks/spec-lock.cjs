@@ -1,6 +1,8 @@
 "use strict";
 // Refuses, before a tool, a write to a spec whose file declares `status: locked`.
 
+// Only the person who approves a spec unlocks it, by hand.
+
 // A shell command passes: refusing it refuses reading; every rewrite observed used a file tool.
 
 // Reads the disk file, never the content written; inert without that moment; Node built-ins only.

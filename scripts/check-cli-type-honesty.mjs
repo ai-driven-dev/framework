@@ -58,7 +58,7 @@ const CASTS_ALLOWED = new Map([
   ],
 ]);
 
-/** Counts each cast but `as const`, and a variable typed T (not any) whose initializer is `any`. */
+/** Counts casts but `as const`, not `satisfies`, and a var not typed any/unknown set to `any`. */
 /** Limit: an `any` passed as an argument, returned or set on a property is not counted. */
 const ANY_FLAG = 1; // TypeFlags.Any, which the package exposes only as a type-level enum
 const ANY_OR_UNKNOWN_FLAGS = 3; // TypeFlags.AnyOrUnknown

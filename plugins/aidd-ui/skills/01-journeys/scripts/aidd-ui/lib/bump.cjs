@@ -147,6 +147,7 @@ function bump(root, { task, change, breaking, created, removed, refs }) {
     const current = project.history.find((row) => row.Id === id && row.Version === fm(record).version);
     if (held && !followed.has(id)) left.push({ id, why: STATUS_DEPRECATED });
     else if (current?.Task === folder && !current.Fingerprint && !judged(record)) {
+      // A sealed version is never edited, even in its own task.
       if (!breaking || current.Breaking === BREAKING) left.push({ id, why: ALREADY_RAISED });
       else {
         const { lines, end } = historyOf();
