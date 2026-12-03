@@ -37,6 +37,7 @@ flowchart TD
 
 ## Transversal rules
 
+- Run every phase and step in order and invoke each capability it names, Assert and Review included, however small the fix.
 - Check that a required capability is available before invoking it.
 - Keep ticket state unchanged and change remote Git state only in Publish.
 - Return the draft URL, branch, commit and reports available at the terminal outcome.
