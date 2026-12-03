@@ -19,7 +19,7 @@ export function distributionProbesOf(
       probes.push({ format, relativePath });
     }
   }
-  // `sort` is stable: equally deep paths keep the order the tools were registered in.
+  // `sort` is stable: equally deep paths keep help order, native-plugin tools first.
   return probes
     .map((probe) => ({ probe, depth: probe.relativePath.split("/").length }))
     .sort((a, b) => b.depth - a.depth)

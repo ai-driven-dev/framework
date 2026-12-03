@@ -1,5 +1,4 @@
-/** Install and build both read a tool's token here, never a literal, so they cannot drift. */
-/** The Claude spelling is also the source spelling: plugins are authored against it. */
+/** The plugin-root variable the Codex and Copilot profiles declare as their hooks' `rootToken`. */
 
 // Split literal to avoid biome's noTemplateCurlyInString warning.
 export const PLUGIN_ROOT_TOKEN = "$" + "{PLUGIN_ROOT}";

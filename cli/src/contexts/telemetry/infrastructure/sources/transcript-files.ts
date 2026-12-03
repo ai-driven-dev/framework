@@ -159,7 +159,7 @@ export async function readTranscript(
     }
     const start = resumeOffset(since, now);
     const end = await reading.lines(handle, now, start);
-    // Shorter now: rewritten, so no position past it is trusted (the handle still reads its file).
+    // A transcript only grows: if shorter, trust no position past it; the handle keeps its file.
     if ((await handle.stat()).size < now.size) {
       return { position: null, restarted: start.restarted, skipped: false };
     }

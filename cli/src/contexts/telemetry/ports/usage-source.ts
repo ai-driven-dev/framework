@@ -41,6 +41,7 @@ export interface UsageSource {
   /** Every transcript the tool keeps, set-asides and sub-agents included. */
   list(): Promise<TranscriptListing>;
   /** One at a time, so a transcript is never held whole; earlier lines may be `counted: false`. */
+  /** An unterminated last line is never handed on; a plain file keeps it for next time. */
   read(request: TranscriptRequest, each: EachTranscriptLine): Promise<TranscriptRead>;
   decode(line: string, context?: unknown): LineUsage;
 }
