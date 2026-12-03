@@ -2,7 +2,7 @@ import { UnreadableUserSourceReferencesError } from "../../../shared/domain/shar
 import type { Logger } from "../../../shared/ports/logger.js";
 import type { UserSourceReferences } from "../ports/user-source-references.js";
 
-/** An unreadable `references.json` is warned about and read as absent; refusing callers wrap it. */
+/** An unreadable `references.json` warns and reads as absent; a refusing caller skips this. */
 export class LenientUserSourceReferences implements UserSourceReferences {
   constructor(
     private readonly references: UserSourceReferences,

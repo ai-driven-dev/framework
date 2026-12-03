@@ -74,7 +74,7 @@ async function restrictToOwner(path: string): Promise<void> {
     return;
   }
   try {
-    // No shell: `path` could close the quoting and add a command; `%USERNAME%` stays literal.
+    // No shell: `path` (env or project root) could add a command; none expands `%USERNAME%`.
     execFileSync("icacls", [path, "/inheritance:r", "/grant:r", `${windowsAccount()}:(R,W)`], {
       stdio: ["ignore", "ignore", "pipe"],
     });
