@@ -27,7 +27,7 @@ pre-commit:
           echo '❌ node not available; cannot validate YAML'
           exit 1
         fi
-        node scripts/validate-yaml.mjs {files}
+        node scripts/validate-yaml.mjs {staged_files}
     scripts-tests:
       glob:
         - "scripts/**/*.{js,cjs,mjs}"
@@ -57,7 +57,7 @@ pre-commit:
           echo 'ℹ️  node not available; skipping architecture-rules'
           exit 0
         fi
-        node scripts/check-architecture-rules.js {files}
+        node scripts/check-architecture-rules.js {staged_files}
     sync-generated-docs:
       # Reads the CLI's tool-support record, so it stays outside run.cjs.
       run: |
