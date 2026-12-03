@@ -289,6 +289,13 @@ function wireframeProblems(project) {
     });
 }
 
+/** A screen draws its zones with the design system's components: one that names none drew them its own way. */
+function screenComponentProblems(project) {
+  return placed(project)
+    .filter((record) => fm(record).kind === "screen" && !list(fm(record).uses).length)
+    .map((record) => problem(record, "uses no component", "list in uses the components it shows, and draw its zones with them"));
+}
+
 /** The one problem a system.md written for another format earns, since every rule would misread
  * it; null when the format is this one or not stated, which R3 names. */
 function formatProblem(project) {
@@ -317,6 +324,7 @@ const RULES = {
   R17: usageProblems,
   R18: expectedProblems,
   R19: wireframeProblems,
+  R20: screenComponentProblems,
 };
 
 /** Every broken record rule, in rule order. */

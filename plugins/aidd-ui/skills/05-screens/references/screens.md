@@ -5,7 +5,7 @@
 | place | records and renders in `aidd_docs/ui/screens/` |
 | `id` | its own, never the wireframe's: ids are unique among all records |
 | `wireframe` | the id of the wireframe it dresses |
-| `uses` | the components it shows, each already in `components/` |
+| `uses` | the components it shows, each already in `components/`. A zone one of them fits is drawn with it |
 | `states` | those of its wireframe |
 | `tokens` | the semantic tokens its render uses, never a primitive |
 | `breakpoints` | each one `system.md` declares that the screen adapts to |
@@ -19,8 +19,10 @@
 | render | one `<section data-state>` per state, each holding the wireframe's zones |
 | render style | `var()` of tokens only. No colour literal. No length literal but a hairline |
 | render text | font family, size and line height from tokens, set on `body` |
+| content | the product's own words and plausible data: names, values with their units, statuses. Never a zone's name as its text |
 | colour | state `color` and `background` together in one rule, each a token |
 | contrast | each text reaches 4.5:1 on what lies behind it, in every theme |
 | control size | give each button, link, field and select a `min-height` from a token |
 | touch target | at least 24px, and the platform's floor when `system.md` raises it |
+| component look | each component in `uses` drawn as its render in `components/` draws it: same markup, same style. Never a look of the screen's own |
 | missing component | stop and name it. Never create it |
