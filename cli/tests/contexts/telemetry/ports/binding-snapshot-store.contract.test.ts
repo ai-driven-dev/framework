@@ -1,8 +1,9 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { BindingSnapshotStoreAdapter } from "../../../../src/contexts/telemetry/infrastructure/storage/ledger/binding-snapshot-store-adapter.js";
 import { machinePrivateStorage } from "../../../shared/testing/machine-private-storage.builder.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import {
   describeBindingSnapshotStoreContract,
   type SnapshotStoreSubject,
@@ -23,7 +24,7 @@ describeBindingSnapshotStoreContract(
     const root = await mkdtemp(join(tmpdir(), "aidd-snapshots-contract-"));
     return {
       store: new BindingSnapshotStoreAdapter(join(root, "bindings"), machinePrivateStorage()),
-      dispose: () => rm(root, { recursive: true, force: true }),
+      dispose: () => removeTree(root),
     };
   }
 );

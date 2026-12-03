@@ -1,8 +1,9 @@
-import { copyFile, link, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, link, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { vi } from "vitest";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 
 /** What the stub does when it is run. Without a field it prints nothing and exits 0. */
 export interface StubBehaviour {
@@ -81,7 +82,7 @@ export async function aMachineWith(
     dispose: async () => {
       vi.unstubAllEnvs();
       // Windows keeps the copied node locked for a moment after the process it ran exits.
-      await rm(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
+      await removeTree(dir);
     },
   };
 }

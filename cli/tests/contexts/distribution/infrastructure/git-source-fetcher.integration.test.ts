@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { GitCloner } from "../../../../src/contexts/distribution/infrastructure/git-cloner-adapter.js";
 import { GitSourceFetcher } from "../../../../src/contexts/distribution/infrastructure/git-source-fetcher.js";
 import { FileAdapter } from "../../../../src/shared/infrastructure/file-adapter.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -65,7 +66,7 @@ describe("fetching a git source", () => {
         expect(existsSync(join(localPath, ".claude-plugin/plugin.json"))).toBe(true);
         expect(existsSync(join(localPath, "commands/cmd.md"))).toBe(true);
       } finally {
-        await rm(sandbox, { recursive: true, force: true });
+        await removeTree(sandbox);
       }
     });
   });

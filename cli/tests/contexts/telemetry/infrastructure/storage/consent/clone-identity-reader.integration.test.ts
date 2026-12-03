@@ -1,16 +1,17 @@
-import { chmod, mkdir, mkdtemp, realpath, rename, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, realpath, rename, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { sameClone } from "../../../../../../src/contexts/telemetry/domain/consent/clone-identity.js";
 import { readCloneIdentity } from "../../../../../../src/contexts/telemetry/infrastructure/storage/consent/clone-identity-reader.js";
+import { removeTree } from "../../../../../shared/testing/remove-tree.builder.js";
 
 let base: string;
 beforeEach(async () => {
   base = await realpath(await mkdtemp(join(tmpdir(), "aidd-identity-")));
 });
 afterEach(async () => {
-  await rm(base, { recursive: true, force: true });
+  await removeTree(base);
 });
 
 describe("reading what a directory is", () => {

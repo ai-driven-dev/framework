@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -8,6 +8,7 @@ import { FileAdapter } from "../../../src/shared/infrastructure/file-adapter.js"
 import { aManifest } from "../../contexts/installation/testing/manifest.builder.js";
 import { CapturingLogger } from "../../shared/testing/capturing-logger.fake.js";
 import { InMemoryManifestRepository } from "../../shared/testing/in-memory-manifest-repository.fake.js";
+import { removeTree } from "../../shared/testing/remove-tree.builder.js";
 import {
   SYNTHETIC_IDE_TOOL,
   SYNTHETIC_TOOL,
@@ -22,7 +23,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await rm(projectRoot, { recursive: true, force: true });
+  await removeTree(projectRoot);
 });
 
 function buildUseCase(logger: CapturingLogger): CleanProject {

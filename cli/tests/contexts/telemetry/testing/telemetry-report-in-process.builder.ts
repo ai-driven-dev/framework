@@ -1,6 +1,6 @@
-import { rm } from "node:fs/promises";
 import { afterEach, beforeEach } from "vitest";
 import { runInProcess } from "../../../shared/testing/in-process-cli.builder.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import {
   type Aidd,
   addCall as addCallTo,
@@ -49,7 +49,7 @@ export function useInProcessReportWorld(): () => InProcessReportWorld {
     };
   });
   afterEach(async () => {
-    if (current) await rm(current.box.root, { recursive: true, force: true });
+    if (current) await removeTree(current.box.root);
     current = undefined;
   });
   return () => {

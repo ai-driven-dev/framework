@@ -1,8 +1,9 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { git, initRepository } from "../../shared/testing/git-sandbox.builder.js";
+import { removeTreeSync } from "../../shared/testing/remove-tree.builder.js";
 import {
   BEFORE,
   checkRow,
@@ -80,7 +81,7 @@ const ROWS: readonly Row[] = [
       w.call(worktree, "w0", HOUR + 100);
       w.call(a, "a1", HOUR + 100);
       await w.ingest(HOUR + 200);
-      rmSync(worktree, { recursive: true, force: true });
+      removeTreeSync(worktree);
       w.call(worktree, "w1", HOUR + 300);
       await w.ingest(HOUR + 400);
     },
@@ -97,7 +98,7 @@ const ROWS: readonly Row[] = [
       w.call(worktree, "pw", BEFORE);
       await w.ingest(0);
       w.removeClone(old);
-      rmSync(worktree, { recursive: true, force: true });
+      removeTreeSync(worktree);
       const again = w.repository("p", SHARED);
       await w.on(again, HOUR);
       w.call(again, "p2", 2 * HOUR);
@@ -116,7 +117,7 @@ const ROWS: readonly Row[] = [
       w.call(worktree, "pw", BEFORE);
       await w.ingest(0);
       w.removeClone(old);
-      rmSync(worktree, { recursive: true, force: true });
+      removeTreeSync(worktree);
       const unrelated = w.repository("p", OTHER);
       await w.on(unrelated, HOUR);
       w.call(unrelated, "p2", 2 * HOUR);

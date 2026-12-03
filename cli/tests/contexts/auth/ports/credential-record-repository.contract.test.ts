@@ -1,7 +1,8 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CredentialRecordFileAdapter } from "../../../../src/contexts/auth/infrastructure/credential-record-file-adapter.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import {
   describeCredentialRecordRepositoryContract,
   type RepositorySubject,
@@ -26,7 +27,7 @@ describeCredentialRecordRepositoryContract(
         () => join(root, "user"),
         () => new Date(0)
       ),
-      dispose: () => rm(root, { recursive: true, force: true }),
+      dispose: () => removeTree(root),
     };
   }
 );

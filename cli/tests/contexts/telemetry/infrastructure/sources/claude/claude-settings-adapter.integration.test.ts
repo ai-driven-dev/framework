@@ -1,15 +1,16 @@
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ClaudeSettingsAdapter } from "../../../../../../src/contexts/telemetry/infrastructure/sources/claude/claude-settings-adapter.js";
+import { removeTreeSync } from "../../../../../shared/testing/remove-tree.builder.js";
 
 let root: string;
 beforeEach(() => {
   root = realpathSync(mkdtempSync(join(tmpdir(), "aidd-claude-settings-")));
 });
 afterEach(() => {
-  rmSync(root, { recursive: true, force: true });
+  removeTreeSync(root);
 });
 
 describe("Claude Code's settings", () => {

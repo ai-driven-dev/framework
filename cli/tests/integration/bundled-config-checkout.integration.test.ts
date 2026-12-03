@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { environmentWithoutGitVariables } from "../../src/contexts/telemetry/domain/resolution/git-environment.js";
+import { removeTreeSync } from "../shared/testing/remove-tree.builder.js";
 
 const CLI_ROOT = resolve(import.meta.dirname, "..", "..");
 const read = (path: string): string => readFileSync(join(CLI_ROOT, path), "utf8");
@@ -35,7 +36,7 @@ function changedByWindowsCheckout(attributes: string): string[] {
     git("checkout-index", "--", ...ASSETS);
     return ASSETS.filter((path) => readFileSync(join(root, path), "utf8") !== expected.get(path));
   } finally {
-    rmSync(root, { recursive: true, force: true });
+    removeTreeSync(root);
   }
 }
 

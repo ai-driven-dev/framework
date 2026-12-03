@@ -1,8 +1,9 @@
-import { mkdtemp, realpath, rm } from "node:fs/promises";
+import { mkdtemp, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { GitBranchBindingSourceAdapter } from "../../../../src/contexts/telemetry/infrastructure/git/git-branch-binding-source-adapter.js";
 import { git, initRepository, sandboxGitEnv } from "../../../shared/testing/git-sandbox.builder.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import {
   type BranchBindingSourceSubject,
   describeBranchBindingSourceContract,
@@ -50,7 +51,7 @@ describeBranchBindingSourceContract(
       createBranch: async (branch, at) => {
         git(root, { ...env, GIT_COMMITTER_DATE: at, GIT_AUTHOR_DATE: at }, "branch", branch);
       },
-      dispose: () => rm(base, { recursive: true, force: true }),
+      dispose: () => removeTree(base),
     };
   }
 );

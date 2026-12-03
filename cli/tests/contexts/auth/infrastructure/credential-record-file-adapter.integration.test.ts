@@ -1,8 +1,9 @@
-import { chmod, mkdtemp, readFile, rm, stat } from "node:fs/promises";
+import { chmod, mkdtemp, readFile, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { CredentialRecordFileAdapter } from "../../../../src/contexts/auth/infrastructure/credential-record-file-adapter.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import { aMachineWith, type StubBinary } from "../testing/stub-binary.builder.js";
 
 /**
@@ -46,7 +47,7 @@ describe("storing a credential record in a file", () => {
 
   afterEach(async () => {
     for (const machine of machines.splice(0)) await machine.dispose();
-    await rm(root, { recursive: true, force: true });
+    await removeTree(root);
   });
 
   describe("where the records live", () => {

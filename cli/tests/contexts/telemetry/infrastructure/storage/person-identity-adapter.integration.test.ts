@@ -1,9 +1,10 @@
-import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { PersonIdentityAdapter } from "../../../../../src/contexts/telemetry/infrastructure/storage/person-identity-adapter.js";
 import { machinePrivateStorage } from "../../../../shared/testing/machine-private-storage.builder.js";
+import { removeTree } from "../../../../shared/testing/remove-tree.builder.js";
 
 let root: string;
 let dir: string;
@@ -15,7 +16,7 @@ beforeEach(async () => {
   store = new PersonIdentityAdapter(dir, machinePrivateStorage());
 });
 afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
+  await removeTree(root);
 });
 
 describe("the person's identity file", () => {

@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { isMainThread } from "node:worker_threads";
@@ -27,6 +27,7 @@ import { conflictsOf } from "../../../../../src/contexts/telemetry/domain/report
 import type { StoredUsage } from "../../../../../src/contexts/telemetry/domain/stored-usage.js";
 import type { UsageLedgerAdapter } from "../../../../../src/contexts/telemetry/infrastructure/storage/ledger/usage-ledger-adapter.js";
 import { machinePrivateStorage } from "../../../../shared/testing/machine-private-storage.builder.js";
+import { removeTree } from "../../../../shared/testing/remove-tree.builder.js";
 import { FakeLocator } from "../../testing/fake-locator.fake.js";
 import { InMemoryIdentity } from "../../testing/in-memory-identity.fake.js";
 import { InMemorySessions } from "../../testing/in-memory-sessions.fake.js";
@@ -44,7 +45,7 @@ beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), "aidd-report-figures-"));
 });
 afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
+  await removeTree(root);
 });
 
 /** UTC, and two zones 25 hours apart: whatever reads the local day reads another one. */
