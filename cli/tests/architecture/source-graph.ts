@@ -1,4 +1,4 @@
-/** These tests read source as text and never import the code under test. */
+/** These tests read source as text, never importing the code: fast enough for a pre-commit hook. */
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { join, posix, resolve } from "node:path";
@@ -86,6 +86,7 @@ export function pluginReadmes(): string[] {
   return found.sort();
 }
 
+/** `@/` resolves to `src/` and is read though nothing uses it, so using it hides no file. */
 /** A second extractor in this directory would disagree with this one and hide a real dependency. */
 export const INTERNAL_IMPORT = /(?:from|import)\s*\(?\s*["'](\.[^"']+|@\/[^"']+)["']/g;
 

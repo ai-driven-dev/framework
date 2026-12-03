@@ -1,4 +1,4 @@
-/** An error thrown through a variable is not seen. */
+/** Limits: any `.method(` spelling is a call; an error thrown through a variable is unseen. */
 import {
   isCallExpression,
   isClassDeclaration,
@@ -200,7 +200,7 @@ export function compositionViolations(
 
 // A port declares nothing nobody calls.
 
-/** A substring also matches `supports/` and `reports/`. */
+/** `ports` and `contract` are whole segments: a substring also matches `supports/`, `reports/`. */
 export const isPortFile = (path: string): boolean => /(^|\/)(ports|contract)\//.test(path);
 
 const isOptional = (method: MethodSignatureDeclaration): boolean =>
@@ -248,7 +248,7 @@ function methodViolations(
   ];
 }
 
-/** An optional one hides a second port behind a `!== undefined` branch. */
+/** A port method nobody calls, or an optional one hiding a second port behind `!== undefined`. */
 export function portViolations(bodies: ReadonlyMap<string, string>): Violation[] {
   const ports = Object.fromEntries([...bodies].filter(([path]) => isPortFile(path)));
   return readEach(ports, (path, root) =>
@@ -296,7 +296,7 @@ export function contractReaderViolations(files: Readonly<Record<string, string>>
 const CLASS_DECLARATION = /^export (?:abstract )?class (\w+)/gm;
 const BUILT_KINDS: readonly KindId[] = ["adapter", "use-case"];
 
-/** The kind is decided by suffix or folder. */
+/** A class built with `new` outside `composition/`; its kind is decided by suffix or folder. */
 export function constructionViolations(files: Readonly<Record<string, string>>): Violation[] {
   const composed = Object.entries(files)
     .filter(([path]) => kindsOf(path).some((kind) => BUILT_KINDS.includes(kind)))
@@ -338,7 +338,7 @@ export function profileViolations(
 
 const ERROR_IMPORT = /import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+"[^"]*\.error\.js"/g;
 
-/** Building one is a decision the scenario owns. */
+/** An error class a controller builds with `new`: building one is a decision the scenario owns. */
 export function controllerBuildsErrorViolations(
   files: Readonly<Record<string, string>>
 ): Violation[] {

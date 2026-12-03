@@ -93,7 +93,7 @@ describe("Claude Code's own installed_plugins.json", () => {
     expect(reading.unreadable).toBeUndefined();
   });
 
-  /** The file opens with two `//` lines, so a JSONC registry is a real case. */
+  /** Copilot's `~/.copilot/config.json` opens with two `//` lines: a JSONC registry is real. */
   it("reads a JSONC registry as unreadable, never as carrying no plugins", async () => {
     await write(PATH, '// managed automatically\n{ "version": 1, "plugins": {} }\n');
 

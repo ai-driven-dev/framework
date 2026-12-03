@@ -33,7 +33,7 @@ describe("Codex's own config.toml", () => {
     expect(reading.refs?.size).toBe(2);
   });
 
-  // Asserted against the next table, so it cannot pass by conflating "no key" with "no input".
+  // Codex writes no table without `enabled`; a next table keeps "no key" apart from "no input".
   it("treats a table with no enabled line as enabled", async () => {
     await write(
       PATH,

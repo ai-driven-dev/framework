@@ -1,4 +1,4 @@
-/** A file that declares no class owes no shape. */
+/** Limits: a class a method builds inline is no dependency; a classless file owes no shape. */
 import {
   type ClassDeclaration,
   isClassDeclaration,

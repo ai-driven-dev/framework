@@ -14,6 +14,7 @@ function rankOf(project: string): number {
 }
 
 /** Order: unit, contract, integration, smallest first; a mutant stops at its first failing test. */
+/** File size stands in for duration: the same everywhere, and no sandbox has a duration cache. */
 export function mutationOrder<T extends Ordered>(
   specs: readonly T[],
   sizeOf: (path: string) => number = (path) => statSync(path).size

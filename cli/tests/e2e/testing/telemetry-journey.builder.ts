@@ -49,7 +49,7 @@ interface Call {
   write: number;
 }
 
-/** So a session's calls come after what its person declared. */
+/** Minutes from a base after the declaration: a session's calls follow what its person declared. */
 export const CALLS: Call[] = [
   {
     id: "1",

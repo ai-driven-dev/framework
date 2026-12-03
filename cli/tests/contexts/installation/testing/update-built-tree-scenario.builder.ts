@@ -82,7 +82,7 @@ export function makeUpdateUseCase(
   );
 }
 
-/** Then lowers its recorded version so update re-materializes. */
+/** Installs a cursor marketplace plugin, then lowers its version so update re-materializes. */
 export async function installStalePlugin(
   deps: Deps,
   registry: FakeMarketplaceRegistry

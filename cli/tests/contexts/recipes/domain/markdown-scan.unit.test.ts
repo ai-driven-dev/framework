@@ -83,4 +83,4 @@ test("local links retain line, target, and image identity; external schemes are 
   ]);
 });
 
-// CommonMark permits attributes, uppercase names and self-closing tags.
+// Raw HTML is publishable, not scaffold: CommonMark permits attributes, uppercase, self-closing.

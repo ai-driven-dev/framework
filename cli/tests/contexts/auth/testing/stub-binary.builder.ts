@@ -11,7 +11,7 @@ export interface StubBehaviour {
   readonly stdoutByCommand?: Readonly<Record<string, string>>;
   readonly stderr?: string;
   readonly status?: number;
-  /** POSIX only: Windows has no signals. */
+  /** Ends by a signal, leaving no exit code. POSIX only: Windows has no signals. */
   readonly killed?: boolean;
   /** Never answers, so only the caller's timeout ends it. */
   readonly hangs?: boolean;
@@ -23,7 +23,7 @@ export interface StubBinary {
   dispose(): Promise<void>;
 }
 
-/** Node resolves the first argument against the working directory. */
+/** Node resolves the first argument against the cwd: a relative one is handed back as written. */
 const STUB_MODULE = `
 import { appendFileSync, writeSync } from "node:fs";
 import { isAbsolute, relative } from "node:path";

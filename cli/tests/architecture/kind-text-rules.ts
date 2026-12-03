@@ -1,4 +1,4 @@
-/** A cache is a module-level `let`, or a `Map`/`Set` a method call mutates. */
+/** Limit: a cache is a module-level `let` or a `Map`/`Set` a method mutates, no object literal. */
 import {
   isCallExpression,
   isIdentifier,
@@ -23,7 +23,7 @@ const REPOSITORY_ROOT_BUILDER = "tests/shared/testing/repository-root.builder.ts
 /** The gate's own tests plant climbing literals on purpose; test data is never copied. */
 const NEVER_COPIED = /^tests\/(?:architecture|fixtures|golden\/snapshots)\//;
 
-/** A climbing test reads the wrong tree the day the package is copied. */
+/** A climbing test reads the wrong tree the day the package is copied, as a mutation run does. */
 export function repositoryViolations(files: Readonly<Record<string, string>>): Violation[] {
   const out: Violation[] = [];
   for (const [file, text] of Object.entries(files)) {

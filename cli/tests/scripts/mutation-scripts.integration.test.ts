@@ -1,4 +1,4 @@
-/** Held against the source by `tests/architecture/mutation-covers-source`. */
+/** `mutation-scopes.json` is held against the source by `architecture/mutation-covers-source`. */
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";

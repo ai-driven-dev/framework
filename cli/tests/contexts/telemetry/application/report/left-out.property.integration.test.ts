@@ -47,7 +47,7 @@ const PLACES = [
   "/work/locked",
 ] as const;
 const CONSENTING = ["/work/in", "/work/locked"];
-/** No call has both a dated and an undated copy. */
+/** The contract assumes no call has both a dated and an undated copy. */
 const TIMES = [
   ["2026-10-07T23:59:59.000Z", "2026-10-08T00:00:01.000Z"],
   ["2026-10-08T12:00:00.000Z"],
@@ -74,7 +74,7 @@ const transcriptLine = fc.oneof(
     weight: 4,
     arbitrary: fc
       .record({ id: fc.nat(CALLS * 2 - 1), output: fc.nat(3), time: fc.nat(1) })
-      // Only its snapshots differ.
+      // One place, one kind of time, a request id or none: only its snapshots differ.
       .map(({ id, output, time }) => {
         const times = TIMES[Math.floor((id % CALLS) / PLACES.length)] ?? [];
         const place = PLACES[id % PLACES.length];

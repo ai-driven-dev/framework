@@ -10,7 +10,7 @@ vi.mock("node:fs/promises", async (importOriginal) => {
 
 import { CredentialRecordFileAdapter } from "../../../../src/contexts/auth/infrastructure/credential-record-file-adapter.js";
 
-/** A worker thread keeps the inherited mask: `undefined` then. */
+/** A worker thread, where a mutation run tests, keeps the inherited mask: `undefined` then. */
 function setMask(mask: number): number | undefined {
   try {
     return process.umask(mask);

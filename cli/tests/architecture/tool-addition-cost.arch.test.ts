@@ -1,4 +1,4 @@
-/** Elsewhere behaviour is read from the profile. */
+/** A tool id lives only in its profile and behaviour folder; elsewhere the profile is read. */
 import { describe, expect, it } from "vitest";
 import { REGISTERED_PROFILES } from "../../src/composition/tool-profiles/index.js";
 import { present } from "../shared/testing/present.builder.js";

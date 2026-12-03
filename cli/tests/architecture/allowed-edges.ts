@@ -13,7 +13,7 @@ export const ALLOWED = new Set([
   "host-registration->tools",
 ]);
 
-/** The list is data for `generate-biome-boundaries.mjs`. */
+/** Contexts Biome holds to `contract/` and `application/`: data for `generate-biome-boundaries`. */
 export const HELD_BY_BIOME: readonly string[] = [
   "auth",
   "distribution",

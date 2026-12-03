@@ -89,7 +89,7 @@ const DIVERGES = {
     task: "own-after-carry",
     ticket: null,
   },
-  // A call cannot predate its session's carry.
+  // A call cannot predate its session's carry; the hook is asked at a moment, the report a session.
   "carried-before-the-carry-falls-to-branch": {
     state: "attributed",
     task: "checkout-fix",

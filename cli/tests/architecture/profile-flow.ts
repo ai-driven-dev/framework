@@ -1,4 +1,4 @@
-/** An optional or `| undefined` profile is not followed; a file left out is not seen. */
+/** Limits: only arguments are read; a maybe-absent profile and a file left out are not seen. */
 import {
   type CallExpression,
   type Identifier,
@@ -133,7 +133,7 @@ function flowsIn(
   });
 }
 
-/** Paths are relative to `cwd`; a callee declared in one of `exemptCallees` is not a hit. */
+/** Paths relative to `cwd`; an `exemptCallees` callee is no hit, even one its file adds later. */
 export function wholeProfileFlows(
   cwd: string,
   profileModule: string,

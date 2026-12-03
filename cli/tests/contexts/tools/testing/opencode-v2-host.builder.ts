@@ -1,4 +1,4 @@
-/** What OpenCode 2.4.1 really sent; answers the session calls as that host did. */
+/** A fake OpenCode 2 host: hooks get what 2.4.1 really sent, session calls answer as it did. */
 
 import { setTimeout as delay } from "node:timers/promises";
 import { descriptorOf } from "./bridged-hosts.builder.js";

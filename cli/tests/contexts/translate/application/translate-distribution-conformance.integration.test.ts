@@ -177,7 +177,7 @@ describe("path B (install) writes what path A (disk) writes, but for what DIVERG
     expect(result.agreed).toBeGreaterThan(100);
   });
 
-  // aidd-dev ships agents and an MCP file, aidd-vcs neither; MCP paths are checked elsewhere.
+  // aidd-dev ships agents and MCP, aidd-vcs neither. Limit: no source manifest lists an MCP file.
   const manifestCases = registeredTools()
     .idsInCanonicalOrder("ai")
     .flatMap((id) =>

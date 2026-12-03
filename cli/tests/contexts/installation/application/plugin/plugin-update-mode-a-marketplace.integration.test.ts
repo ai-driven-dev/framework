@@ -63,7 +63,7 @@ function makeUpdateUseCase(deps: Deps, registry: FakeMarketplaceRegistry): Updat
   );
 }
 
-/** Then lowers its recorded version so update sees it as stale. */
+/** Installs a github-sourced plugin, then lowers its recorded version so update sees it stale. */
 async function installStaleGithubPlugin(
   deps: Deps,
   registry: FakeMarketplaceRegistry,

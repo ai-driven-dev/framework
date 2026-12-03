@@ -1,4 +1,4 @@
-/** No live fixture reaches the non-empty branch, so the warn format is pinned here. */
+/** Every tool runs a plugin's `hooks/`: no live fixture reaches a hooks skip, so it is pinned. */
 
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";

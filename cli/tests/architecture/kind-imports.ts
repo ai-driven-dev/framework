@@ -5,7 +5,7 @@ import { KINDS, KIT_FOLDER, type Kind, SETUP_FOLDER } from "./kind-table.js";
 import { anyOf, article, contextOfSource, isInCatalog, soleKind, type Violation } from "./kinds.js";
 import { INTERNAL_IMPORT, matchesGlob, resolveImportTarget } from "./source-graph.js";
 
-/** So `Array.from(", ")` and a quoted sentence do not count. */
+/** The other specifiers, from import and export statements only: not `Array.from(", ")`. */
 const EXTERNAL_IMPORT =
   /^\s*(?:import|export)\b[^"';]*?\bfrom\s*["']([^"']+)["']|^\s*import\s*["']([^"']+)["']|\bimport\(\s*["']([^"']+)["']\s*\)/gm;
 const TOOL_FILE =
@@ -18,7 +18,7 @@ const kitOwner = (path: string): string | undefined => {
   return at < 0 ? undefined : path.slice(0, at);
 };
 
-/** They compose contexts and may import any kit. */
+/** Context tests and the shared kit import their own kit and the shared one; others any kit. */
 const KIT_BOUND = /^tests\/(?:contexts\/[^/]+|shared)\//;
 
 const CONTEXT_KIT = /^tests\/contexts\/[^/]+\/testing\//;

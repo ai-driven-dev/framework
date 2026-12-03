@@ -17,7 +17,7 @@ const baseData = (overrides: Partial<MarketplaceData> = {}): MarketplaceData => 
   ...overrides,
 });
 
-// What stays here is what only a real file can show.
+// The port's cases run in `marketplace-registry.contract`; here, what only a real file can show.
 describe("storing the marketplace registry in files", () => {
   let projectRoot: string;
   let configDir: string;

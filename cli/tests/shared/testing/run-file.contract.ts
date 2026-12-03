@@ -55,7 +55,7 @@ const WRITTEN_CONTENTS: readonly [string, string][] = [
   ["a leading byte order mark", "﻿content"],
 ];
 
-/** Paths as sets, errors by `code`: C15 and C20 fail only on the real adapter. */
+/** Paths as sets, errors by `code`; C15 and C20 need a symlink and file modes the double lacks. */
 export function describeFileContract(
   subjectName: string,
   makeSubject: () => Promise<FileSubject>,

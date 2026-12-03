@@ -1,4 +1,4 @@
-/** The way a host does, with real hook scripts recording what reached them. */
+/** A fake host loading a bridge the way a host does, with real hook scripts recording calls. */
 
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";

@@ -8,7 +8,7 @@ import { git } from "../../../shared/testing/git-sandbox.builder.js";
 
 const world = useInProcessReportWorld();
 
-/* Call 3 is the only call on feat/b with no declaration; calls 1 and 2 are on feat/a. */
+/* Call 3, alone on feat/b with no declaration, and calls 1 and 2 on feat/a: the branch decides. */
 const gitHere = (...args: string[]) => git(world().paths.repo, world().box.gitEnv, ...args);
 /** git dated, so the reflog says when a branch was made or took its name. */
 const gitAt = (iso: string, ...args: string[]) =>

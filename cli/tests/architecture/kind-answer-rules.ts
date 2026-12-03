@@ -1,9 +1,9 @@
-/** A plugin answer held in a variable is out of sight. */
+/** Limits: any `.method(` spelling is a call; a plugin answer held in a variable is unseen. */
 import { present } from "../shared/testing/present.builder.js";
 import { violation } from "./kind-rule-support.js";
 import type { Violation } from "./kinds.js";
 
-// `knip` cannot hold this: its entries include the tests.
+// A section declares nothing nobody calls; `knip` cannot hold it, its entries include the tests.
 
 const SECTION_FILE = /^src\/contexts\/[^/]+\/domain\/sections\/[^/]+\.ts$/;
 const SECTION_CLASS = /^export class (\w+)Section\b[^{]*\{([\s\S]*?)\n\}/gm;
@@ -107,7 +107,7 @@ export const isPluginAnswerFile = (path: string): boolean =>
 const ANSWER_FILE = "src/contexts/tools/domain";
 const NATIVE_FILE = "src/contexts/host-registration/domain/native-registration";
 
-/** Each entry names its caller and why no method can answer. */
+/** A permanent list, never debt: each entry names its caller and why no method can answer. */
 export const STORED_ANSWERS: readonly {
   readonly file: string;
   readonly member: string;

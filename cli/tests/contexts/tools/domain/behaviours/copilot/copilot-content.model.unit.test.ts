@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { COPILOT_LINK_SYNTAX } from "../../../../../../src/contexts/tools/domain/behaviours/copilot/copilot-content.model.js";
 import { applyLinkSyntax } from "../../../../../../src/shared/domain/materialization/link-syntax.js";
 
-/** The golden cell is claude, whose rewrite is the identity: assert the whole string. */
+/** No other gate sees it: the golden cell is claude, whose rewrite is identity. Assert it whole. */
 describe("a reference to another framework file, installed for Copilot", () => {
   const rewrite = (text: string) => applyLinkSyntax(text, COPILOT_LINK_SYNTAX);
 

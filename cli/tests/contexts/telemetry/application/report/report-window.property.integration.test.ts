@@ -84,7 +84,7 @@ const copy = fc.record({
 const call = fc.record({
   anchor: fc.nat(ANCHORS.length - 1),
   tool: fc.constantFrom("claude-code" as const, "codex" as const),
-  // An older CLI stored it: this version does not accept it.
+  // A Claude Code call with no request id, as an older CLI stored it: this version refuses it.
   keyed: fc.constantFrom("request", "session", "timestamped"),
   copies: fc.array(copy, { minLength: 1, maxLength: 3 }),
 });

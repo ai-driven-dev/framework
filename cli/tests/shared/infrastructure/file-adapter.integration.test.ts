@@ -69,7 +69,7 @@ describe("FileAdapter, at the edges", () => {
   });
 
   describe("listing a tree with a directory it cannot read", () => {
-    // Only an absent directory lists empty; a refused one must fail the walk.
+    // Only an absent directory lists empty; a refused one must fail, or a partial copy exits 0.
     it.runIf(process.platform !== "win32" && process.getuid?.() !== 0)(
       "fails instead of skipping a directory it is denied",
       async () => {

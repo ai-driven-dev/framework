@@ -18,7 +18,7 @@ describe("the smoke harness never runs against the real user home", () => {
     expect(harness).toMatch(/export CODEX_HOME="\$TMPROOT\/[^"]+"/u);
   });
 
-  // `find` order is stable on no filesystem: `head -1` would run a different case per machine.
+  // `find` order is unsorted and varies by filesystem: `head -1` runs another case per machine.
   it("picks the file a case damages in a fixed order, never whatever find returns first", () => {
     const unsorted = [...harness.matchAll(/find [^\n|]*\|[ \t]*head\b/gu)].map((m) => m[0]);
 

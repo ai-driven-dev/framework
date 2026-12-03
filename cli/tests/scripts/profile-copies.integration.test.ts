@@ -1,4 +1,4 @@
-/** Runs before push, not here: this plants copies it must see and look-alikes it must not. */
+/** The profile copy check runs before push; this plants copies it must see, look-alikes not. */
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";

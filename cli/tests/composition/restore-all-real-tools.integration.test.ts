@@ -107,7 +107,7 @@ function countingReader(fs: Deps["fs"]): {
 }
 
 describe("RestoreAll - the --force flag", () => {
-  /** Folded into `interactive`, a non-TTY run reported every file unmodified. */
+  /** `--force` folded into `interactive` made a non-TTY run report every file unmodified. */
   async function setupWithModifiedTrackedFile(): Promise<{
     deps: Deps;
     reader: PluginDistributionReaderAdapter;

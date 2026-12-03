@@ -20,7 +20,11 @@ import { createTelemetrySandbox, type TelemetrySandbox } from "./telemetry-sandb
 
 /** A call is stored only if its clone had an open consent interval then; none before `on`. */
 
+/** A row expecting a call left out holds a control call that must be stored. */
+
 /** Time is seconds from `base`, the real now: a clone's birth time is the file system's. */
+
+/** A call predating a clone born in the row sits before `base`; one following it, well after. */
 
 export const SHARED = "git@github.com:acme/shared.git";
 export const OTHER = "git@github.com:acme/other.git";

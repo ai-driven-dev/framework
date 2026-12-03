@@ -5,7 +5,7 @@ import { biomeConfig, type Override } from "./biome-config.js";
 const PLUGIN = "biome-plugins/no-process-exit.grit";
 const GITHUB_PLUGIN = "biome-plugins/one-github-api-url.grit";
 
-/** Declaration files are the one kind `noDefaultExport` spares. */
+/** An ambient module declaration needs `export default`: the one kind `noDefaultExport` spares. */
 const DEFAULT_EXPORT_EXEMPT_DECLARATIONS = ["**/*.d.ts"];
 
 type Carrier = (o: Override) => boolean | undefined;

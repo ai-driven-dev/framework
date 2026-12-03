@@ -22,7 +22,7 @@ describe("Copilot's own settings.json", () => {
     ).toEqual({ enabled: true });
   });
 
-  // `copilot plugin uninstall` writes `false` and keeps the key.
+  // Measured: `copilot plugin uninstall` writes `false` and keeps the key.
   it("reads an uninstalled plugin as registered and disabled, not as absent", async () => {
     await write(
       PATH,
@@ -34,7 +34,7 @@ describe("Copilot's own settings.json", () => {
     ).toEqual({ enabled: false });
   });
 
-  // Absence of `enabledPlugins` means "carries none", not a failed read.
+  // The file exists from the first `copilot` run; `enabledPlugins` appears at the first install.
   it("reads a settings file with no enabledPlugins as carrying none", async () => {
     await write(PATH, JSON.stringify({ extraKnownMarketplaces: {} }));
 

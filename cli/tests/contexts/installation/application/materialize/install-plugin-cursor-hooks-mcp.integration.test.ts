@@ -1,4 +1,4 @@
-// Plugin-scope Cursor hooks never fired, so they route into the project's .cursor/hooks.json.
+// Plugin-scope Cursor hooks were measured never to fire: they go to .cursor/hooks.json.
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { placeFlatPlugin } from "../../../../../src/contexts/installation/application/materialize/place-flat-plugin.js";

@@ -67,7 +67,7 @@ describe("installing an AI tool", () => {
     expect(pluginsToPropagate.map((p) => p.name)).toEqual(["shared", "orphan"]);
   });
 
-  // The record lives beside the manifest, so re-adding the tool keeps it.
+  // The record lives beside the manifest, so re-adding the tool keeps it; uninstall forgets it.
   it("keeps the tool's registration record on a forced reinstall", async () => {
     const { deps, run } = await setup(true, true);
     deps.manifestRepo.records.set(TOOL.opencode, { binary: "opencode", pluginRefs: ["own@aidd"] });

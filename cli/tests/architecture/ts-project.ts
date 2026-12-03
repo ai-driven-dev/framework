@@ -1,4 +1,4 @@
-/** A caller reads everything it needs inside `run`. */
+/** Each call starts and closes a compiler process: a caller reads all it needs inside `run`. */
 import { tmpdir } from "node:os";
 import type { Node } from "typescript/unstable/ast";
 import { createVirtualFileSystem } from "typescript/unstable/fs";

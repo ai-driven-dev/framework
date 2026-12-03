@@ -33,6 +33,7 @@ afterEach(async () => {
 });
 
 const NOW = new Date("2026-10-09T00:00:00.000Z");
+/** `/work/locked` consents, and git refuses to read it until the last ingest: its lines wait. */
 const PLACES = ["/work/in", "/work/out", "/work/none", undefined, "/work/locked"] as const;
 const CONSENTING = ["/work/in", "/work/locked"];
 
@@ -94,7 +95,7 @@ const transcript = fc
     const bytes = Buffer.concat(lines.flatMap(({ line, end }) => [line, Buffer.from(end)]));
     return fc.record({
       bytes: fc.constant(bytes),
-      // Anywhere, mid-line and mid-character included.
+      // How far it is written at each ingest before the last: anywhere, mid-line, mid-character.
       cuts: fc
         .array(fc.nat(bytes.length), { maxLength: 3 })
         .map((cuts) => cuts.sort((a, b) => a - b)),

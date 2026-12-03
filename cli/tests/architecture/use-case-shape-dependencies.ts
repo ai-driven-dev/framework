@@ -1,3 +1,4 @@
+/** Limit: a field typed by a port, model or contract type counts once, never by its fields. */
 /** An object with a method is a collaborator wherever declared. */
 import {
   isObjectBindingPattern,

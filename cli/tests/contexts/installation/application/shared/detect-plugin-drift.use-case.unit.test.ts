@@ -156,7 +156,7 @@ describe("DetectPluginDrift - the manifest's recorded scope wins over the profil
     expect(checkedPaths.some((p) => p.includes(".cursor"))).toBe(false);
   });
 
-  // It measures the manifest's recorded scope, not the profile's.
+  // The `notInstalledOnMachine` collapse reads the manifest's recorded scope, not the profile's.
   it("reports real per-file drift, not a collapsed not-installed entry, for a cursor plugin recorded scope: project", async () => {
     const manifest = aManifest()
       .withTool(TOOL.cursor, [])

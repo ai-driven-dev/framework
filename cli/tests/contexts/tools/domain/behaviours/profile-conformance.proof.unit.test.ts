@@ -50,6 +50,7 @@ function aiTool(toolId: string): AiTool {
   return found;
 }
 
+/** Between these tools every check has a subject it does not skip. */
 const NATIVE = aiTool("claude");
 const FLAT = aiTool("opencode");
 const HOOKED = aiTool("cursor");

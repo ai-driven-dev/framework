@@ -113,7 +113,7 @@ export async function jsonLines<T>(path: string): Promise<T[]> {
     .map((line): T => JSON.parse(line));
 }
 
-/** Beside the events adapter OpenCode's module imports (`eventsAdapter`). */
+/** Writes the bridge where a build puts it, beside the events adapter OpenCode's module imports. */
 export async function placeBridge({
   prefix,
   plugin,

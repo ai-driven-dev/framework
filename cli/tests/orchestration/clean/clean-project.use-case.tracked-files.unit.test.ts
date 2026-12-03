@@ -143,7 +143,7 @@ describe("clean: tracked project files", () => {
     const deps = await buildInstallationDeps({ tools: hostCatalog() });
     await initAndInstall(deps, PROJECT_ROOT, HOST.claude);
 
-    // Written by `marketplace add`: it survived a clean that kept `.aidd/` alive.
+    // Written by `marketplace add`: it survived clean and kept `.aidd/` alive with it.
     const registry = join(PROJECT_ROOT, ".aidd", "marketplaces.json");
     await deps.fs.writeFile(registry, JSON.stringify({ version: 1, marketplaces: [] }));
 

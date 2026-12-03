@@ -217,7 +217,7 @@ export const PLANTS: readonly Plant[] = [
     1,
   ],
   ["src/composition/reaches-composition.ts", reaches("../composition/shared.js"), IMPORT, 0],
-  // A context nothing admits does not reach auth; distribution may.
+  // A context nothing admits does not reach auth, auth reaches no context; distribution may.
   [
     "src/contexts/tools/domain/reaches-auth.ts",
     reaches("../../auth/contract/token-provider.js"),

@@ -51,7 +51,7 @@ describe("not reading what no consent can cover", () => {
   });
 
   it("stores exactly what reading every transcript stores", async () => {
-    // As Claude writes them: long before, just before, at and after the interval opened.
+    // Each file last written at its last call, as Claude does: long before, just before, at, after.
     const files: [string, string[]][] = [
       ["/t/old.jsonl", ["2025-11-01T00:00:00.000Z", "2025-11-02T00:00:00.000Z"]],
       ["/t/eve.jsonl", ["2025-12-31T22:00:00.000Z", OPTED_IN]],
