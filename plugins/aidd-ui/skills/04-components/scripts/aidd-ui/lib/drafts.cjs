@@ -114,10 +114,15 @@ function withVersionOf(variantText, existingText) {
 }
 
 /** Adds to choices.md a row for each variant of the set but `kept`, every round included: what was set aside, and what it aimed at.
- * A cell read from variants.md holds no "|" nor line break, so it is written as read. */
+ * A row the file already holds is not written again. A cell read from variants.md holds no "|" nor line break, so it is written as read. */
 function recordChoice(root, { id, rows }, kept) {
   const file = path.join(root, CHOICES_FILE);
-  const rowsOf = rows.filter((row) => row[VARIANT_COLUMN] !== kept).map((row) => `| ${id} | ${kept} | ${row[VARIANT_COLUMN]} | ${row[INTENT_COLUMN]} |${LINE_BREAK}`);
+  const held = new Set((contentOf(file) || "").split(LINE_BREAK).map((line) => line.replace(/\r$/, "")));
+  const rowsOf = rows
+    .filter((row) => row[VARIANT_COLUMN] !== kept)
+    .map((row) => `| ${id} | ${kept} | ${row[VARIANT_COLUMN]} | ${row[INTENT_COLUMN]} |`)
+    .filter((row) => !held.has(row))
+    .map((row) => `${row}${LINE_BREAK}`);
   const fd = fs.openSync(file, "a");
   try {
     fs.writeSync(fd, `${fs.fstatSync(fd).size ? "" : CHOICES_HEADER}${rowsOf.join("")}`);

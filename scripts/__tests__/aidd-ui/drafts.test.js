@@ -167,6 +167,14 @@ describe("aidd-ui drafts", () => {
       assert.equal(read(CHOICES), `${CHOICES_HEADER}| brand | b | a | Calm and plain for analysts |\n| brand | b | c | Dense and quiet for experts |\n| button | a | b | Bold and direct for newcomers |\n`);
     });
 
+    it("writes no row choices.md already holds, when the same set is kept the same way again", () => {
+      writeSet("brand");
+      keep("brand", "b");
+      writeSet("brand");
+      keep("brand", "b");
+      assert.equal(read(CHOICES), `${CHOICES_HEADER}| brand | b | a | Calm and plain for analysts |\n| brand | b | c | Dense and quiet for experts |\n`);
+    });
+
     it("keeps the version of the record it replaces, never the variant's", () => {
       writeSet("brand");
       fs.writeFileSync(path.join(tmp, PATHS.BRAND), read(PATHS.BRAND).replace("version: 1", "version: 3"));
