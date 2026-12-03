@@ -14,7 +14,7 @@ import {
 } from "../executable-on-path.js";
 import type { NativeMarketplaceSourceListContract } from "./native-marketplace-source-list-contract.js";
 
-/** Uses only a host's structured, effective listing with the requesting project's CWD. */
+/** Reads the host's structured marketplace list from the requesting project's CWD. */
 export class NativeMarketplaceSourceReaderAdapter implements HostMarketplaceSources {
   constructor(private readonly contract: NativeMarketplaceSourceListContract) {}
 

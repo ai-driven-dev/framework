@@ -5,11 +5,17 @@ import type {
 } from "../../contract/native-registration-spec.js";
 import type { NativeMarketplaceSource } from "../../domain/record/native-marketplace-source.js";
 import type { NativeMarketplaceSourceListContract } from "./native-marketplace-source-list-contract.js";
+import { windowsVerbatimSourceFallback } from "./windows-verbatim-source-fallback.js";
 
 type Sources = ReadonlyMap<string, NativeMarketplaceSource | null>;
+type MissingSource = (name: string, root: string) => NativeMarketplaceSource | null;
 
 /** Reads a host's marketplace list; `hostLabel` names the host in what a parse refuses. */
-export type MarketplaceListParser = (hostLabel: string, output: string) => Sources;
+export type MarketplaceListParser = (
+  hostLabel: string,
+  output: string,
+  missingSource?: MissingSource
+) => Sources;
 
 const LOCAL_SOURCE_PREFIX = "Local: ";
 
@@ -23,12 +29,13 @@ const isText = (value: unknown): value is string => typeof value === "string" &&
 function withSourceRow(
   hostLabel: string,
   item: unknown,
-  seen: Sources
+  { seen, missingSource }: { seen: Sources; missingSource: MissingSource | undefined }
 ): [string, NativeMarketplaceSource | null] {
   const row = object(item);
   if (!isText(row?.name) || !isText(row.root) || seen.has(row.name))
     throw new Error(`ambiguous ${hostLabel} marketplace JSON row`);
-  if (row.marketplaceSource === undefined) return [row.name, null];
+  if (row.marketplaceSource === undefined)
+    return [row.name, missingSource?.(row.name, row.root) ?? null];
   const sourceRow = object(row.marketplaceSource);
   if (!isText(sourceRow?.sourceType) || !isText(sourceRow.source))
     throw new Error(`unproven ${hostLabel} marketplace source shape`);
@@ -44,13 +51,17 @@ function withSourceRow(
 }
 
 /** `{ marketplaces: [{ name, root, marketplaceSource?: { sourceType, source } }] }`. A row
- * without `marketplaceSource` is named but unproven. */
-export const parseMarketplacesWithSource: MarketplaceListParser = (hostLabel, output) => {
+ * without `marketplaceSource` needs independent source evidence. */
+export const parseMarketplacesWithSource: MarketplaceListParser = (
+  hostLabel,
+  output,
+  missingSource
+) => {
   const parsed = object(JSON.parse(output));
   if (!Array.isArray(parsed?.marketplaces)) throw new Error(`unexpected ${hostLabel} JSON shape`);
   const entries = new Map<string, NativeMarketplaceSource | null>();
   for (const item of parsed.marketplaces) {
-    const [name, source] = withSourceRow(hostLabel, item, entries);
+    const [name, source] = withSourceRow(hostLabel, item, { seen: entries, missingSource });
     entries.set(name, source);
   }
   return entries;
@@ -98,13 +109,15 @@ const LIST_PARSERS = {
 /** The list-command contract one host's declaration describes, its parser chosen by layout. */
 export function marketplaceListContract(
   binary: string,
-  sources: Extract<MarketplaceSourcesDeclaration, { from: "list-command" }>
+  sources: Extract<MarketplaceSourcesDeclaration, { from: "list-command" }>,
+  settingsFile?: string
 ): NativeMarketplaceSourceListContract {
   const parse = LIST_PARSERS[sources.layout];
   return {
     binary,
     args: sources.args,
-    parse: (output) => parse(sources.hostLabel, output),
+    parse: (output) =>
+      parse(sources.hostLabel, output, windowsVerbatimSourceFallback(settingsFile)),
     unavailableMessage: sources.unavailableMessage,
     unverifiedMessage: sources.unverifiedMessage,
   };

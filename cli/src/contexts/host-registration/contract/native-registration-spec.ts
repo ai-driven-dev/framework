@@ -33,6 +33,7 @@ export type MarketplaceSourcesDeclaration =
       readonly from: "list-command";
       readonly args: readonly string[];
       readonly layout: MarketplaceListLayout;
+      readonly windowsVerbatimSourceFromUserSettings?: true;
       /** How the host is named in what a parse refuses. */
       readonly hostLabel: string;
       readonly unavailableMessage: string;
@@ -105,8 +106,7 @@ export interface NativeActivationSpec {
    * shell. `clean` reads this declaration alone and invents no path for a tool that omits
    * it, and never removes without `realpath` containment against this root. */
   pluginCacheDir?: HomeTemplate;
-  /** This tool's own user-scope settings file, never written by aidd and read by a
-   * diagnostic alone. Declared only for a tool that also declares `NativeActivation`. */
+  /** This tool's own user-scope settings file, declared only for a native activation. */
   userSettingsPath?: HomePath;
 }
 

@@ -128,12 +128,13 @@ const CODEX_ACTIVATION: NativeActivationSpec = {
     from: "list-command",
     args: ["plugin", "marketplace", "list", "--json"],
     layout: "marketplaces-with-source",
+    windowsVerbatimSourceFromUserSettings: true,
     hostLabel: "Codex",
     unavailableMessage: "Codex marketplace list --json unavailable; inspect the host CLI and retry",
     unverifiedMessage: "Codex marketplace list --json output shape is not verified",
   },
   // `$CODEX_HOME/config.toml` when set: a real codex binary reads there whatever `HOME`
-  // says: else `~/.codex/config.toml`. Never written by aidd; named for a diagnostic alone.
+  // says: else `~/.codex/config.toml`.
   userSettingsPath: { env: "CODEX_HOME", fallback: "{home}/.codex", fileName: "config.toml" },
 };
 

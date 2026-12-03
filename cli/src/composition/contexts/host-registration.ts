@@ -153,11 +153,17 @@ function wireHost({ aiId, activation, home }: HostToWire, wiring: MutableWiring)
   const sources = activation.marketplaceSourcesDeclaration();
   if (sources?.from === "marketplace-registry" && registry !== undefined)
     wiring.marketplaceSources.set(aiId, new HostRegistryMarketplaceSourceReaderAdapter(registry));
-  if (sources?.from === "list-command")
+  if (sources?.from === "list-command") {
+    const settingsFile = sources.windowsVerbatimSourceFromUserSettings
+      ? activation.userSettingsFile(home, (name) => process.env[name])
+      : undefined;
     wiring.marketplaceSources.set(
       aiId,
-      new NativeMarketplaceSourceReaderAdapter(marketplaceListContract(binary, sources))
+      new NativeMarketplaceSourceReaderAdapter(
+        marketplaceListContract(binary, sources, settingsFile)
+      )
     );
+  }
 }
 
 function marketplaceRegistryOf(
