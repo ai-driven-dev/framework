@@ -298,6 +298,7 @@ function tryWrite(file, text, shown, notSynced) {
 }
 
 /** Stages nothing: a block it cannot fill is left as it is and named in the list, never forced. */
+/** `onlyMissing` names it only while it misses a bank file: one naming them all lost nothing. */
 function sync(root, { onlyMissing = false } = {}) {
   const absolute = realish(path.resolve(root));
   const notSynced = [];

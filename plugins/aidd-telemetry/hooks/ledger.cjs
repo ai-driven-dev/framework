@@ -1,3 +1,5 @@
+// Runs at SessionStart, before the host deletes its transcripts.
+
 // Returns at once: `run` does the ingest, detached, on every host.
 const { spawn } = require("node:child_process");
 const { resolveAidd, runAidd } = require("./lib/aidd.cjs");

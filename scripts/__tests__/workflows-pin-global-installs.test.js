@@ -52,7 +52,7 @@ function isUnpinnedSpec(spec) {
   return version === undefined || version === "latest";
 }
 
-/** Only an explicit `@latest` on `npx` is a violation; a global install hits the registry. */
+/** A global install's bare name or `@latest` floats; on `npx` only an explicit `@latest` does. */
 function findUnpinnedGlobalInstalls(script) {
   const findings = [];
 

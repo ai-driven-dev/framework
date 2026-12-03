@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// The stargazers API answers only the repository's collaborators, so the chart is rendered here.
+
 // Identical stars yield identical bytes, so a run with no new star commits nothing.
 
 // Nothing renders the current date; no <style> or <script>, which GitHub strips from a README SVG.

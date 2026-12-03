@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Plugin specs reach their subject by path, so their text is read; a spec naming none always runs.
+// Vitest picks the specs importing a change; plugin specs reach theirs by path, so text is read.
 
 // A spec naming nothing recognisable always runs: silence is not evidence.
 

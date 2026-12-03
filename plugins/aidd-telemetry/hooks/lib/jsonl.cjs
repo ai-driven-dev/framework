@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-/** With `dropTornTail` the unterminated tail is cut, not closed: its reader ignores such a tail. */
+/** With `dropTornTail` a torn tail is cut, not closed: its reader takes a closed one for damage. */
 function appendRecord(file, record, { dropTornTail = false } = {}) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   let prefix = "";

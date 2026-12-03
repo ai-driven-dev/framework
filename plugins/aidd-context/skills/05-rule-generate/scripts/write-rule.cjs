@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 "use strict";
-// Usage: write-rule.cjs --project <dir> (--input <f> --tools <ids> | --remove <slug> | --publish)
+// Usage: --project <dir> (--input <f> --tools <ids> | --remove <category>/<slug> | --publish)
 
 // Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error; one JSON object on stdout.
 const fs = require("node:fs");

@@ -287,6 +287,7 @@ function wireframeProblems(project) {
     });
 }
 
+/** The one problem a system.md of another format earns: every rule would misread it. */
 /** Null when the format is this one or not stated, which R3 names. */
 function formatProblem(project) {
   const system = systemOf(project);

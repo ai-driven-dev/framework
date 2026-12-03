@@ -1,5 +1,7 @@
 "use strict";
-// Refuses a write to a spec whose file declares `status: locked`; a shell command passes, unknown.
+// Refuses, before a tool, a write to a spec whose file declares `status: locked`.
+
+// A shell command passes: refusing it refuses reading; every rewrite observed used a file tool.
 
 // Reads the disk file, never the content written; inert without that moment; Node built-ins only.
 const fs = require("node:fs");

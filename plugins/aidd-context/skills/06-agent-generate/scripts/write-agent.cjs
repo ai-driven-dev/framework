@@ -169,7 +169,7 @@ const KIMI_TOOLS = new Map([
   ["AskUserQuestion", "AskUserQuestion"], ["Skill", "Skill"], ["ExitPlanMode", "ExitPlanMode"], ["TaskOutput", "TaskOutput"], ["TaskStop", "TaskStop"],
 ]);
 
-// With no `tools` Kimi gives every tool, so none is written; a list mapping to nothing stays `[]`.
+// No `tools` gives Kimi every tool, so none is written; `[]` narrows, never widens; MCP names stay.
 const MCP_PREFIX = "mcp__";
 
 function kimiTools(tools) {

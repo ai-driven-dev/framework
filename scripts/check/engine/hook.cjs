@@ -215,6 +215,7 @@ function withoutCheckoutCopies(files, since) {
 }
 
 /** Files in scope newer than `since`; `"shell": false` keeps files a command names. */
+/** Such a contract's files are also written by an install, which names none. */
 function modifiedSince(cwd, entries, since, commands) {
   const text = commands.join("\n").replaceAll("\\", "/");
   const globs = new Set();

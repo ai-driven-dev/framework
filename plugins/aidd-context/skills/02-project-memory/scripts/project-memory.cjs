@@ -74,7 +74,7 @@ function changes(root) {
   if (base === null) lines.push("bank commit: none, read the whole project");
   else {
     lines.push(`bank commit: ${base}`);
-    // Plumbing: porcelain `diff` refreshes the index, so a touched file may list unchanged.
+    // Plumbing: porcelain `diff` refreshes the index despite no optional locks: may list unchanged.
     const changed = git(root, ["diff-index", "--name-only", "--no-renames", "--relative", base]) ?? "";
     const added = git(root, ["ls-files", "--others", "--exclude-standard"]) ?? "";
     const files = `${changed}\n${added}`.split("\n").filter(Boolean);

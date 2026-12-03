@@ -2,6 +2,8 @@
 /** Run by hand: aidd-ui-pilot.cjs --gouvernail <dir> --kairos <dir> [--only <name>] */
 
 /** Exit 0 clean, 1 an error, no wireframe, changed code or bad showcase, 2 a step could not run. */
+/** Warnings follow the model's choices (code roots, platforms) and do not count. */
+/** Copies are kept in the system temp folder (`TMPDIR`), named aidd-ui-pilot-*: remove them. */
 const { spawnSync } = require("node:child_process");
 const crypto = require("node:crypto");
 const fs = require("node:fs");
@@ -22,6 +24,7 @@ const GIT_DIR = ".git";
 const VALID = "VALID";
 const RULE_ID = /^[A-Z]\d+$/;
 const STEP_TIMEOUT_MS = 40 * 60_000;
+// Limit: the rm rule is a text match, so `..` escapes it; the step file check still catches that.
 const ALLOWED_TOOLS = "Read,Write,Edit,Glob,Grep,Skill,Bash(node:*),Bash(ls:*),Bash(git ls-files:*),Bash(rm aidd_docs/ui/*)";
 const GIT = ["-c", "user.name=aidd-ui-pilot", "-c", "user.email=pilot@localhost", "-c", "core.hooksPath=/dev/null"];
 

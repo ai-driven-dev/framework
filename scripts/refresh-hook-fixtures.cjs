@@ -86,6 +86,7 @@ const pluginHost = ({ bin, directory, model, flags }) => ({
 });
 
 /** `neverFires` names moments the host does not deliver headless: reported, not a change. */
+/** Codex and Copilot are absent on purpose: their capture was never run against a live host. */
 const HOSTS = {
   claude: {
     bin: "claude",

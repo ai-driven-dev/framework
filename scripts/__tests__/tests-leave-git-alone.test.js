@@ -111,7 +111,7 @@ test("a file that disappeared is reported as removed, never ignored", () => {
   });
 });
 
-// Snapshots built by hand, never `chmod`: Windows records no execute bit, so no mode change shows.
+// Git skips a hook it cannot run; snapshots by hand, not `chmod`: Windows records no execute bit.
 test("a mode change alone is reported", () => {
   const same = { size: 10, hash: "deadbeefdeadbeef" };
 

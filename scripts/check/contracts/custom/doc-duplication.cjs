@@ -1,5 +1,7 @@
 "use strict";
 // A sentence, not a paragraph or a file hash: a paragraph moves a word and stops matching.
+
+// Repetition inside one page is often deliberate, so only a sentence two files carry counts.
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -81,7 +83,7 @@ function markdownUnder(root, directory) {
     .map((entry) => path.relative(root, path.join(entry.parentPath ?? entry.path, entry.name)));
 }
 
-/** One shape only: a glob engine would be a dependency for a single pattern. */
+/** One shape, a named file one folder down: a glob engine would be a dependency for one pattern. */
 function matchingGlob(root, glob) {
   const [parent, , name] = glob.split("/");
   const absolute = path.resolve(root, parent);

@@ -12,7 +12,7 @@ const STOP = "Stop";
 const EXIT_SILENT = 0;
 // A session id is a file-name part, so only these characters reach the state's paths.
 const SAFE_SESSION_ID = /^[A-Za-z0-9_-]{1,128}$/;
-// Any other command only reads: `validate`, `impact`, and `publish` given ids.
+// Only ENGINE_WRITES and an id-less `publish` write, flat or plugin install alike; the rest reads.
 const ENGINE_RUN = /aidd-ui\.cjs["']?\s+(\w+)([^;&|\n]*)/g;
 const ENGINE_WRITES = new Set(["tokens", "extract", "bump", "keep"]);
 const PUBLISH_OPTIONS = /\s--breaking\b|\s--root\s+\S+/g;
@@ -122,7 +122,7 @@ function leaveBaseline(mark, problems, scope) {
 /** A text's lines, trimmed, the empty ones left out. */
 const linesOf = (text) => (text ?? "").split(/\r?\n/u).map((line) => line.trim()).filter(Boolean);
 
-/** The lines a write added or changed; null when unknown: the host said nothing of the text. */
+/** The lines a write added or changed; null when unknown: no text, or it only removed lines. */
 function changedLines({ written, replaced }) {
   if (typeof written !== "string") return null;
   const left = new Map();

@@ -97,7 +97,7 @@ test("a mutation leg without a floor cannot fail the run, and the weekly run can
   );
 });
 
-// Each Windows part owns a step, every serial check still runs, architecture stays on Linux.
+// Parallel parts so none sets a PR's wall clock; architecture is static analysis: Linux alone.
 test("Windows runs every check in parallel parts, none of them the architecture suite", () => {
   const windows = cliCiWorkflow().jobs.windows;
   const parts = windows.strategy.matrix.part;
@@ -131,7 +131,7 @@ test("Windows runs every check in parallel parts, none of them the architecture 
   assert.ok(!/test:arch|--project=architecture/.test(commands), "the architecture suite runs on Windows");
 });
 
-// Runs the filter's own `case` under bash: what the workflow decides, not a reading of its text.
+// Off Linux only these jobs run plugin scripts, where paths and line ends differ; bash runs `case`.
 test("the changes filter runs the suite for a plugin's bundled script or hook, not its prose", () => {
   const script = cliCiWorkflow().jobs.changes.steps.map((step) => step.run ?? "").join("\n");
   const filter = script.match(/^\s*case "\$f" in\n[\s\S]*?^\s*esac$/m);

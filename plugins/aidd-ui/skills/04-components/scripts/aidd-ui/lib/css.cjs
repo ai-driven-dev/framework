@@ -1,4 +1,6 @@
 // One custom property per token, all on the root; a value DTCG has no CSS for is raw CSS.
+
+// The same tokens always give the same bytes.
 const { LINE_BREAK, blank, lineOf } = require("./markdown.cjs");
 const { MODIFIERS } = require("./resolver.cjs");
 

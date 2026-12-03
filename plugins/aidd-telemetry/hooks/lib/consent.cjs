@@ -51,7 +51,7 @@ function parseClone(value) {
   return { path: clonePath, identity: { dev, ino, birthtimeMs } };
 }
 
-/** As in the CLI's `clone-identity.ts`: inode and device as text, a missing birth time as `0`. */
+/** As the CLI's `clone-identity.ts`: inode, device as text, so a Windows file index stays whole. */
 function identityFromStat(stat) {
   if (stat.ino === 0n) return null;
   const born = stat.birthtimeMs <= 0n ? 0n : stat.birthtimeMs;

@@ -46,6 +46,7 @@ function documentOf(text) {
 const inlined = (doc, tokens) => doc.replaceAll(STYLESHEET_LINK, () => `<style>\n${FONT_FLOOR}\n${tokens ?? ""}</style>`);
 
 /** What the page shows, hashed: each variant's name, each file's path and text, in order. */
+/** A review is kept only for the same fingerprint. */
 const fingerprintOf = (variants) => createHash("sha256").update(JSON.stringify(variants.map(({ name, files }) => [name, files.map(({ path, text }) => [path, text])]))).digest("hex");
 
 module.exports = { escaped, documentOf, inlined, fingerprintOf, STYLESHEET_LINK, FONT_FLOOR };

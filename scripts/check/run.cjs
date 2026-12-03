@@ -2,7 +2,9 @@
 "use strict";
 // Usage: node scripts/check/run.cjs [--fix] [--update-baseline] [--root <dir>] [<file>...]
 
-// A finding above its baseline exits 1, as does a stale entry; --update-baseline only lowers.
+// A finding above its baseline exits 1, as does a stale entry.
+
+// --update-baseline records a missing baseline, else only lowers counts and drops entries.
 
 // Exit 2 is a usage or contract error.
 const fs = require("node:fs");

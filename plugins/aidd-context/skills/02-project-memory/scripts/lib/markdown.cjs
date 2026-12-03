@@ -1,4 +1,4 @@
-/** The hook and the skill ship apart: each holds this file byte for byte the same. */
+/** The memory hook and the project-memory skill ship apart: each holds this file byte for byte. */
 
 const QUOTE_PREFIX = /^(?:\s{0,3}>)+\s?/u;
 const FENCE_OPENER = /^(`{3,}|~{3,})(.*)$/u;

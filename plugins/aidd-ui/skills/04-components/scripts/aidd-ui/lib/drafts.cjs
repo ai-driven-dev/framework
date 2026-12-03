@@ -103,7 +103,7 @@ const versionLineOf = (lines) => {
   return close < 0 ? -1 : lines.findIndex((line, index) => index > 0 && index < close && line.startsWith("version:"));
 };
 
-/** A variant's record as text, keeping the `version:` of the record it replaces. */
+/** Keeps the replaced record's `version:`: a version is the design system's, not a variant's. */
 function withVersionOf(variantText, existingText) {
   const lines = variantText.split(LINE_BREAK);
   const [at, kept] = [versionLineOf(lines), versionLineOf(existingText.split(LINE_BREAK))];

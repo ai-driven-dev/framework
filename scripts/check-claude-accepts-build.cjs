@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** `claude plugin validate` exits 0 pass or fail (measured): read the verdict from its text. */
+/** `claude plugin validate` exits 0 pass or fail (measured on 2.1.x): read the verdict's text. */
 
 /** Exit 0 the host accepts the build, 1 it refuses, 2 no verdict (unbuilt, translation failed). */
 const { spawnSync } = require("node:child_process");

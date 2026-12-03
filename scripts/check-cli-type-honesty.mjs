@@ -58,7 +58,8 @@ const CASTS_ALLOWED = new Map([
   ],
 ]);
 
-/** `satisfies` and `as const` assert nothing wider. Limit: only variables typed `any` count. */
+/** Counts each cast but `as const`, and a variable typed T (not any) whose initializer is `any`. */
+/** Limit: an `any` passed as an argument, returned or set on a property is not counted. */
 const ANY_FLAG = 1; // TypeFlags.Any, which the package exposes only as a type-level enum
 const ANY_OR_UNKNOWN_FLAGS = 3; // TypeFlags.AnyOrUnknown
 const cliRequire = createRequire(new URL("../cli/package.json", import.meta.url));
@@ -161,7 +162,7 @@ function readBaseBaseline(breaches) {
 
 const sum = (counts) => Object.values(counts).reduce((total, count) => total + count, 0);
 
-/** The total may not rise, so a split moves counts without growing them; a new path is bound. */
+/** Neither the total nor a counted file (renames followed) may rise; the total binds a new path. */
 function baselineRises(baseline, { base, renames }) {
   const followed = {};
   for (const [cliPath, count] of Object.entries(base)) {

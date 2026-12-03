@@ -101,6 +101,7 @@ function referenceProblems(project) {
   });
 }
 
+/** A render uses only tokens its record or its elements declare, so impact misses none. */
 function declaredProblems(project) {
   const tokens = cssNames(project);
   if (tokens === null) return [];

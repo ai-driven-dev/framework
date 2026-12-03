@@ -1,9 +1,12 @@
 "use strict";
 // Whole tree, not staged files: a path dies when its file is deleted in a commit touching no page.
+
+// Anchored on a real top-level entry: any `a/b` token would report MIME types and shell fragments.
 const fs = require("node:fs");
 const path = require("node:path");
 
 /** Prose this repository owns and can keep true, besides its root markdown. */
+/** A finished task plan is a record: holding it true would forbid ever moving a file. */
 const SCANNED = ["docs", "aidd_docs/memory"];
 
 /** Paths the prose names as created by the reader: `.aidd/config.json`, `.agents/hooks.json`. */

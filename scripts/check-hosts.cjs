@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// Writes no setting. Listing agents opens a session killed on answer; Copilot's leaves state.
+// Writes no setting; compares names, not contents. Listing agents opens a session killed on answer.
+
+// Claude's may start one model request nobody reads; Copilot's leaves an entry in its state.
 
 // Exit 1 when an installed tool misses something, 2 when the checkout has no plugin to expect.
 const { spawn, spawnSync } = require("node:child_process");

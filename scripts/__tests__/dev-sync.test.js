@@ -164,7 +164,8 @@ function fixture(home, plugins = ["aidd-dev"]) {
   return source;
 }
 
-/** POSIX PATH holds only stubs and utilities, so no real `claude` answers; Windows its own. */
+/** On POSIX only stubs and utilities, so no real `claude` or `opencode` answers in their place. */
+/** Windows keeps its PATH, stubs first: Git for Windows puts dev-sync's utilities anywhere. */
 const BASE_PATH =
   process.platform === "win32" ? (process.env.PATH ?? "") : ["/usr/bin", "/bin"].join(delimiter);
 

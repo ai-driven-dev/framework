@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /** Saved only if the run is green and the tree unchanged; the exit code passes through. */
 
-/** What follows `--` is one shell line: on Windows only a shell can start `pnpm`. */
+/** After `--`, one shell line the caller quotes once: on Windows only a shell can start `pnpm`. */
 const { execFileSync, spawnSync } = require("node:child_process");
 const { createHash } = require("node:crypto");
 const fs = require("node:fs");

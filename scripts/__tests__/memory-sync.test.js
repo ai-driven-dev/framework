@@ -255,7 +255,7 @@ test("a line the generator would not write in the block leaves the file as it is
   }
 });
 
-// A line shaped like a generated one is a team's unless it is what the generator writes now.
+// A generated-looking line is a team's unless the generator writes it now or it is a dead path.
 test("a team line shaped like a generated one is held and reported, never erased", () => {
   const lines = [
     "- aidd_docs/ui/ is owned by the design team, ask Ana before editing",

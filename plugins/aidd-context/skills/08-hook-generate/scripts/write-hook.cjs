@@ -4,6 +4,8 @@
 
 // Limits: a config is UTF-8 JSON, no JSONC comments; an entry is owned by its script's command.
 
+// Limit: it writes no Windows-only command.
+
 // Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error; one JSON object on stdout.
 const fs = require("node:fs");
 const path = require("node:path");

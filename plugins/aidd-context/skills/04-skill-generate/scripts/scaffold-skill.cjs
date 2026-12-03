@@ -2,6 +2,8 @@
 "use strict";
 // Usage: node scaffold-skill.cjs <plan.json|-> <skill-folder>; creates only missing files.
 
+// Plan: {name, description, entries?, actions: [{slug, title, next}]}; an edge is {to|end, label?}.
+
 // Exit 0 written, 1 refused plan or template, 2 usage.
 
 const fs = require("node:fs");

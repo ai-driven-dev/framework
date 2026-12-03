@@ -1,5 +1,5 @@
 "use strict";
-// A block opens on a line starting with `<` and runs to the next blank: stricter than CommonMark.
+// A block opens on a `<` line, runs to the next blank: stricter, not every loader is CommonMark.
 const fs = require("node:fs");
 const path = require("node:path");
 

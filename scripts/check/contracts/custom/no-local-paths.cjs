@@ -44,7 +44,7 @@ const PATTERNS = [
     re: new RegExp(String.raw`${ROOTED}[A-Za-z]:\\+Users\\+${NAME}${NAME_END}`, "giu"),
     named: true,
   },
-  // A home folded into one directory name, as Claude Code names projects (`C--Users-…`).
+  // A home folded into one directory name, as Claude Code names projects; a dash ends the name.
   {
     label: "-Users-<name>-",
     re: /(?<![\w.-])(?:[A-Za-z]-)?-(?:Users|home)-([A-Za-z0-9][A-Za-z0-9.]*)-/gu,
