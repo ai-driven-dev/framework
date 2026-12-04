@@ -35,6 +35,7 @@ flowchart TD
 ## Rules
 
 - Check the branch tip against both reports before resolving the request.
+- Skip the draft approval only when the request explicitly approves draft creation, never for a plain fix request.
 - Push with `git push <remote> <sha>:<destination-ref>` and verify the remote SHA.
 - Pass the pinned head and base SHAs to the pull request skill.
 - Give the draft the issue reference and reproduction, regression and gate evidence.

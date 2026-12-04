@@ -40,7 +40,7 @@ flowchart TD
 - Read each phase on the route taken before acting in it, and invoke each capability it names, however small the change.
 - Check that a named capability is available before invoking it.
 - Delegate an agent call to the installed agent of that role, otherwise give the same brief to the host's default subagent.
-- Pass every candidate through Assert and Review before Publish.
+- Pass every candidate through Assert and Review before Publish, and commit nothing after Review approves.
 - Keep ticket state unchanged and change remote Git state only in Publish.
 - Return the draft URL, branch, commit and reports available at the terminal outcome.
 - Repeat a failed check only after a relevant change or a restored prerequisite.
