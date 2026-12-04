@@ -6,7 +6,7 @@ flowchart TD
   brief["Set the expected behavior, scope and proof in a brief"]
   reproduce["Capture the failing regression check"]
   fix["Apply the smallest correction and repeat the check"]
-  commit["Commit scoped paths locally with aidd-vcs:01-commit auto"]
+  commit[["/aidd-vcs:01-commit auto with the scoped paths"]]
   candidate-ready([Commit SHA and regression proof])
   diagnosis-invalidated([Evidence contradicts the cause])
   needs-plan([Correction exceeds the brief])

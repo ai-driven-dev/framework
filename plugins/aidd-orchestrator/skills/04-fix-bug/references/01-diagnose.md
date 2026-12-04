@@ -5,7 +5,7 @@ flowchart TD
   entry(["Report or issue, prior evidence and any review finding."])
   resolve["Resolve the issue reference if present"]
   prepare["Reuse or create the task folder and capture the review base"]
-  debug["Invoke aidd-dev:08-debug with the symptom and evidence"]
+  debug[["/aidd-dev:08-debug with the symptom and evidence"]]
   cause-confirmed([Cause confirmed and fix fits the brief])
   needs-plan([Fix needs a design decision or coordinated work])
   blocked([Diagnostic prerequisite or evidence missing])

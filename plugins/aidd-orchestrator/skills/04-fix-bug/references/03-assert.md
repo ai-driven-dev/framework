@@ -4,7 +4,7 @@
 flowchart TD
   entry(["Task folder, candidate commit and regression proof."])
   prepare["Select a checkout at the candidate SHA"]
-  assert["Invoke aidd-dev:03-assert on the committed SHA"]
+  assert[["/aidd-dev:03-assert on the committed SHA"]]
   match["Verify the SHA, unchanged files and exact required commands in assert.md"]
   passed([All required gates pass on that SHA])
   correction-needed([Gate failed or candidate files changed])

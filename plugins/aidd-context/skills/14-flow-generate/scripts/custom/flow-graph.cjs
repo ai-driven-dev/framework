@@ -4,6 +4,13 @@ const ID = "([a-z][a-z0-9]*(?:-[a-z0-9]+)*)";
 const PHASE_PATH = "references/[0-9]{2}-[a-z0-9-]+\\.md";
 const PHASE = new RegExp(`^${ID}\\("(${PHASE_PATH})"\\)$`, "u");
 const STEP = new RegExp(`^${ID}\\["([^"]+)"\\]$`, "u");
+const CALL = new RegExp(`^${ID}\\[\\["([^"]+)"\\]\\]$`, "u");
+const WAIT = new RegExp(`^${ID}\\(\\("([^"]+)"\\)\\)$`, "u");
+// A capability is a skill addressed as /plugin:NN-skill, or an agent addressed by its role.
+const CAPABILITY = /(?<![\w/@-])(\/?)([a-z0-9]+(?:-[a-z0-9]+)*:\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*)/gu;
+const TARGET = /^(?:\/[a-z0-9-]+:\d{2}-[a-z0-9-]+|(?:executor|explorer|reviewer|validator) agent)(?:\s|$)/u;
+const FLOWS = "aidd-orchestrator";
+const ROLE = /\b(executor|explorer|reviewer|validator)\b/u;
 const ENDPOINT = new RegExp(`^${ID}\\(\\[([^\\]]+)\\]\\)$`, "u");
 const EDGE = new RegExp(`^${ID} -->(?:\\|${ID}\\|)? ${ID}$`, "u");
 const PHASE_FILE = new RegExp(`^${PHASE_PATH}$`, "u");
@@ -17,7 +24,7 @@ function reachable(start, routes) {
   return reached;
 }
 
-function readGraph(text, declaration, hit) {
+function readGraph(text, kinds, hit) {
   const lines = text.split("\n");
   const start = lines.indexOf("```mermaid");
   const end = lines.indexOf("```", start + 1);
@@ -38,15 +45,15 @@ function readGraph(text, declaration, hit) {
       edges.push({ from, outcome, to, line: index + 1 });
       continue;
     }
-    const step = declaration.exec(row);
-    const node = step ?? ENDPOINT.exec(row);
+    const kind = Object.keys(kinds).find((name) => kinds[name].test(row));
+    const node = kind ? kinds[kind].exec(row) : ENDPOINT.exec(row);
     if (!node) {
       hit(index + 1, "use a node or edge from the template");
       continue;
     }
     const [, id, value] = node;
     if (nodes.has(id)) hit(index + 1, `declare ${id} only once`);
-    else nodes.set(id, { value: step ? value : undefined, line: index + 1, routes: new Map() });
+    else nodes.set(id, { kind, value: kind ? value : undefined, line: index + 1, routes: new Map() });
   }
   return { nodes, edges, start, end, lines };
 }
@@ -86,10 +93,27 @@ function checkRoutes(graph, root, hit) {
   return terminals;
 }
 
+function checkSteps(graph, hit) {
+  for (const [id, { kind, value, line, routes }] of graph.nodes) {
+    const named = [...(value ?? "").matchAll(CAPABILITY)];
+    if (kind === "step") for (const [, , ref] of named) hit(line, `draw the call to ${ref} as a call node`);
+    const role = kind === "step" && ROLE.exec(value);
+    if (role) hit(line, `draw the delegation to the ${role[1]} as a call node`);
+    if (kind === "call") {
+      if (!TARGET.test(value)) hit(line, "start the call with /plugin:NN-skill or an agent role");
+      for (const [, slash, ref] of named) {
+        if (!slash) hit(line, `address ${ref} as /${ref}`);
+        if (ref.startsWith(`${FLOWS}:`)) hit(line, "call a skill or an agent, never another flow");
+      }
+    }
+    if (kind === "wait" && (routes.size < 2 || routes.has(undefined))) hit(line, `give ${id} one labeled route per answer, at least two`);
+  }
+}
+
 module.exports = (ctx) => {
   const hits = [];
   const hit = (line, fix) => hits.push({ line, fix });
-  const root = readGraph(ctx.text, PHASE, hit);
+  const root = readGraph(ctx.text, { phase: PHASE }, hit);
   if (!root) return hits;
   checkRoutes(root, true, hit);
 
@@ -103,7 +127,7 @@ module.exports = (ctx) => {
       continue;
     }
     const phaseHit = (phaseLine, fix) => hit(line, `${file}:${phaseLine}: ${fix}`);
-    const phase = readGraph(ctx.view(file).text, STEP, phaseHit);
+    const phase = readGraph(ctx.view(file).text, { step: STEP, call: CALL, wait: WAIT }, phaseHit);
     if (!phase) continue;
     const title = phase.lines.slice(0, phase.start).join("\n").trimEnd();
     const rules = phase.lines.slice(phase.end + 1).join("\n").trim();
@@ -111,6 +135,7 @@ module.exports = (ctx) => {
       phaseHit(1, "use a title, the phase Mermaid and optional Rules bullets");
     }
     const outcomes = checkRoutes(phase, false, phaseHit);
+    checkSteps(phase, phaseHit);
     if (outcomes.length !== routes.size || outcomes.some((name) => !routes.has(name))) {
       hit(line, `make the terminal IDs in ${file} match its named root routes`);
     }

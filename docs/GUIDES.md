@@ -48,7 +48,7 @@
 | Create | Run |
 | --- | --- |
 | A skill | `/aidd-context:04-skill-generate` |
-| An orchestration flow | `/aidd-orchestrator:03-flow-generate` |
+| An orchestration flow | `/aidd-context:14-flow-generate` |
 | A rule | `/aidd-context:05-rule-generate` |
 | An agent | `/aidd-context:06-agent-generate` |
 | A command | `/aidd-context:07-command-generate` |

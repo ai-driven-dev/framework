@@ -13,7 +13,7 @@ The written orchestration skill and its flow contract.
 3. Compare each phase and completion outcome with the defined contract.
    - Revision: compare decisions, handoffs, side effects and failure paths with the source.
    - Scope decision needed: go to step 5.
-4. Report which validators ran and name two paths to exercise.
+4. Report which validators ran and propose a trial per [runtime-validation.md](../references/runtime-validation.md).
 5. Read [write](03-write.md) for a finding or [decide](02-decide.md) for a scope decision.
 
 ## Output

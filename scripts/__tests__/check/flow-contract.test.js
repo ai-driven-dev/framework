@@ -5,9 +5,9 @@ const path = require("node:path");
 const { it } = require("node:test");
 const { scratchRoot } = require("./helpers.js");
 
-const SKILL = path.resolve(__dirname, "../../../plugins/aidd-orchestrator/skills/03-flow-generate");
+const SKILL = path.resolve(__dirname, "../../../plugins/aidd-context/skills/14-flow-generate");
 const VALIDATOR = path.join(SKILL, "scripts/validate-flow.cjs");
-const SKILL_VALIDATOR = path.resolve(SKILL, "../../../aidd-context/skills/04-skill-generate/scripts/validate-skill.cjs");
+const SKILL_VALIDATOR = path.resolve(SKILL, "../04-skill-generate/scripts/validate-skill.cjs");
 const template = (name) => fs.readFileSync(path.join(SKILL, "assets", name), "utf8");
 const fill = (source, values) =>
   source.replace(/\{\{([^}]+)\}\}/gu, (_, slot) => values[slot]).replace(/^> Fill .*\n/mu, "");
@@ -47,7 +47,7 @@ function trial(graph, protocol, validator = VALIDATOR) {
 }
 
 it("validates the shipped bug flow", () => {
-  assert.deepEqual(validateFlow(path.resolve(SKILL, "../04-fix-bug")), { status: 0, out: "", err: "" });
+  assert.deepEqual(validateFlow(path.resolve(SKILL, "../../../aidd-orchestrator/skills/04-fix-bug")), { status: 0, out: "", err: "" });
 });
 
 it("accepts a phase with a repair loop and a terminal outcome", () => {
@@ -95,4 +95,57 @@ it("reports a phase whose retry loop cannot reach an outcome", () => {
   const result = trial(flow.replace("inspect -->|ready| done", "inspect -->|ready| inspect"), phase);
   assert.equal(result.status, 1);
   assert.match(result.out, /FLOW-01 .*give inspect a path to a terminal outcome/u);
+});
+
+const withStep = (node) => phase.replace('check["Ask for a read-only report"]', node);
+
+it("accepts a skill call and an agent call by role", () => {
+  assert.deepEqual(trial(flow, withStep('check[["/aidd-dev:03-assert on the project"]]')), { status: 0, out: "", err: "" });
+  assert.deepEqual(trial(flow, withStep('check[["reviewer agent runs /aidd-dev:05-review"]]')), { status: 0, out: "", err: "" });
+});
+
+it("rejects a capability named inside a plain step", () => {
+  const result = trial(flow, withStep('check["Invoke aidd-dev:03-assert on the project"]'));
+  assert.equal(result.status, 1);
+  assert.match(result.out, /FLOW-01 .*draw the call to aidd-dev:03-assert as a call node/u);
+});
+
+it("rejects a call that names neither a skill nor a known agent role", () => {
+  const result = trial(flow, withStep('check[["auditor agent checks the project"]]'));
+  assert.equal(result.status, 1);
+  assert.match(result.out, /FLOW-01 .*start the call with \/plugin:NN-skill or an agent role/u);
+});
+
+it("rejects a call to another flow", () => {
+  const result = trial(flow, withStep('check[["/aidd-orchestrator:01-sdlc"]]'));
+  assert.equal(result.status, 1);
+  assert.match(result.out, /FLOW-01 .*call a skill or an agent, never another flow/u);
+});
+
+const waiting = (refused) =>
+  phase
+    .replace('check["Ask for a read-only report"]', 'check["Ask for a read-only report"]\n  approve(("Wait for approval"))')
+    .replace("check -->|pass| ready", "check -->|pass| approve\n  approve -->|approved| ready")
+    .replace("check -->|new-input| retry", `check -->|new-input| retry\n  approve -->|refused| ${refused}`);
+
+it("accepts a human wait with labeled answers", () => {
+  assert.deepEqual(trial(flow, waiting("retry")), { status: 0, out: "", err: "" });
+});
+
+it("rejects a human wait with a single answer", () => {
+  const result = trial(flow, waiting("retry").replace("  approve -->|refused| retry\n", ""));
+  assert.equal(result.status, 1);
+  assert.match(result.out, /FLOW-01 .*give approve one labeled route per answer, at least two/u);
+});
+
+it("requires the standard route rule in every flow", () => {
+  const result = trial(flow.replace(/^- Read each phase on the route taken.*\n/mu, ""), phase);
+  assert.equal(result.status, 1);
+  assert.match(result.out, /FLOW-03 .*Read each phase on the route taken/u);
+});
+
+it("rejects an agent role delegated inside a plain step", () => {
+  const result = trial(flow, withStep('check["Ask the validator to verify the setup"]'));
+  assert.equal(result.status, 1);
+  assert.match(result.out, /FLOW-01 .*draw the delegation to the validator as a call node/u);
 });

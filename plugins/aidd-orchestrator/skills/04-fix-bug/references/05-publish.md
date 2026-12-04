@@ -6,8 +6,8 @@ flowchart TD
   resolve["Resolve remote refs and compare request diff with reviewed diff"]
   lookup["Look for an existing request on the remote head"]
   push["Push the approved SHA to the resolved branch"]
-  draft["Prepare the draft with aidd-vcs:02-pull-request"]
-  approve["Wait for draft approval"]
+  draft[["/aidd-vcs:02-pull-request prepares the draft"]]
+  approve(("Wait for draft approval"))
   create["Create after the VCS head and base SHA checks"]
   verify["Verify draft URL and expected remote refs"]
   published([Draft for approved head and base verified])

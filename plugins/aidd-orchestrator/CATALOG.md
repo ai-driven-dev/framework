@@ -12,7 +12,6 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
   - [`skills/00-async-dev`](#skills00-async-dev)
   - [`skills/01-sdlc`](#skills01-sdlc)
   - [`skills/02-backlog`](#skills02-backlog)
-  - [`skills/03-flow-generate`](#skills03-flow-generate)
   - [`skills/04-fix-bug`](#skills04-fix-bug)
 
 ---
@@ -70,22 +69,6 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [review.md](skills/02-backlog/references/review.md) | - |
 | `references` | [supports.md](skills/02-backlog/references/supports.md) | - |
 | `-` | [SKILL.md](skills/02-backlog/SKILL.md) | `Orchestrates a product backlog end to end. Use when the user wants to ask what it holds, or to run intake, triage, refinement, review, lifecycle events, ordering, health checks, or repair. Not for one known artifact step.` |
-
-#### `skills/03-flow-generate`
-
-| Group | File | Description |
-|-------|------|---|
-| `actions` | [01-define.md](skills/03-flow-generate/actions/01-define.md) | - |
-| `actions` | [02-decide.md](skills/03-flow-generate/actions/02-decide.md) | - |
-| `actions` | [03-write.md](skills/03-flow-generate/actions/03-write.md) | - |
-| `actions` | [04-verify.md](skills/03-flow-generate/actions/04-verify.md) | - |
-| `assets` | [flow-template.md](skills/03-flow-generate/assets/flow-template.md) | `{{description}}` |
-| `assets` | [phase-template.md](skills/03-flow-generate/assets/phase-template.md) | - |
-| `references` | [flow-authoring.md](skills/03-flow-generate/references/flow-authoring.md) | - |
-| `references` | [mermaid-format.md](skills/03-flow-generate/references/mermaid-format.md) | - |
-| `scripts` | [contract.json](skills/03-flow-generate/scripts/contract.json) | - |
-| `scripts` | [validate-flow.cjs](skills/03-flow-generate/scripts/validate-flow.cjs) | - |
-| `-` | [SKILL.md](skills/03-flow-generate/SKILL.md) | `Creates or revises flows when the user wants to orchestrate skills or agents.` |
 
 #### `skills/04-fix-bug`
 

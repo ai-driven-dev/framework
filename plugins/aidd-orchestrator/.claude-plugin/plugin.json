@@ -11,7 +11,6 @@
     "./skills/00-async-dev",
     "./skills/01-sdlc",
     "./skills/02-backlog",
-    "./skills/03-flow-generate",
     "./skills/04-fix-bug"
   ],
   "agents": [

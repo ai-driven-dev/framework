@@ -4,8 +4,8 @@
 flowchart TD
   entry(["Brief, task folder, original base, candidate, regression proof and passing Assert round."])
   match["Match the latest Assert round to the candidate"]
-  review["Delegate aidd-dev:05-review to a fresh reviewer"]
-  validate["Ask the validator to verify the remaining criterion"]
+  review[["reviewer agent runs /aidd-dev:05-review"]]
+  validate[["validator agent verifies the remaining criterion"]]
   match-review["Match the approval in review.md to the current Assert-passing SHA"]
   approved([Review approves the Assert-passing SHA])
   correction-needed([Review finds a defect or the SHA changed])
@@ -31,6 +31,7 @@ flowchart TD
 
 ## Rules
 
+- Start a fresh reviewer for each review round.
 - Review from the original base to the candidate SHA.
 - Pass debug.md and assert.md with the brief.
 - Pass the shared task folder to the reviewer.

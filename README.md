@@ -135,7 +135,7 @@ flowchart TD
 <a href="plugins/aidd-context/README.md">
 <img align="right" alt="stable" src="https://img.shields.io/badge/stable-2da44e?style=flat-square" />
 <h3>🧭 aidd-context</h3>
-14 skills · 3 hooks<br />
+15 skills · 3 hooks<br />
 Project memory, context generation, learning
 </a>
 </td>
@@ -177,7 +177,7 @@ Brainstorm, challenge, fact-check
 <a href="plugins/aidd-orchestrator/README.md">
 <img align="right" alt="stable" src="https://img.shields.io/badge/stable-2da44e?style=flat-square" />
 <h3>🎼 aidd-orchestrator</h3>
-5 skills · 4 agents<br />
+4 skills · 4 agents<br />
 Feature flow, issue-to-PR automation, backlog
 </a>
 </td>

@@ -1,6 +1,7 @@
 {
   "kind": "flow",
   "unit": "folder",
+  "targets": "plugins/aidd-orchestrator/skills/*",
   "marker": "SKILL.md",
   "rules": {
     "FLOW-01": {
@@ -12,9 +13,18 @@
     "FLOW-02": {
       "op": "oneSentence",
       "in": "references/*.md",
-      "sections": ["Rules"],
+      "sections": [
+        "Rules"
+      ],
       "why": "one rule carries one instruction",
       "fix": "write one instruction per rule"
+    },
+    "FLOW-03": {
+      "op": "custom",
+      "in": "SKILL.md",
+      "check": "standard-rules",
+      "why": "every flow runs its route and its capabilities the same way",
+      "fix": "copy the standard rules of flow-template.md"
     }
   }
 }
