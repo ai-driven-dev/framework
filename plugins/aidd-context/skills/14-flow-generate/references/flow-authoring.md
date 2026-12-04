@@ -26,6 +26,7 @@
 | Implement assigned work and verify it | `executor` |
 | Confirm the outcome meets its acceptance criteria | `validator` |
 | Review quality, coherence and needless complexity | `reviewer` |
+| Challenge an outcome whose aim itself may be wrong | `reviewer`, briefed with the challenge skill |
 
 - Delegate each of these responsibilities to its agent, whatever the size of the change.
 - Replace a role with a project agent only when that agent owns the concern.
