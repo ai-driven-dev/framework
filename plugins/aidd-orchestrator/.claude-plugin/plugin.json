@@ -11,7 +11,7 @@
     "./skills/00-async-dev",
     "./skills/01-sdlc",
     "./skills/02-backlog",
-    "./skills/04-fix-bug"
+    "./skills/03-fix-bug"
   ],
   "agents": [
     "./agents/explorer.md",

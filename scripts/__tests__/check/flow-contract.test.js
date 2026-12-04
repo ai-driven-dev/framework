@@ -47,7 +47,7 @@ function trial(graph, protocol, validator = VALIDATOR) {
 }
 
 it("validates the shipped bug flow", () => {
-  assert.deepEqual(validateFlow(path.resolve(SKILL, "../../../aidd-orchestrator/skills/04-fix-bug")), { status: 0, out: "", err: "" });
+  assert.deepEqual(validateFlow(path.resolve(SKILL, "../../../aidd-orchestrator/skills/03-fix-bug")), { status: 0, out: "", err: "" });
 });
 
 it("accepts a phase with a repair loop and a terminal outcome", () => {
@@ -110,10 +110,15 @@ it("rejects a capability named inside a plain step", () => {
   assert.match(result.out, /FLOW-01 .*draw the call to aidd-dev:03-assert as a call node/u);
 });
 
-it("rejects a call that names neither a skill nor a known agent role", () => {
-  const result = trial(flow, withStep('check[["auditor agent checks the project"]]'));
+it("accepts a skill and an agent of the user's own ecosystem", () => {
+  assert.deepEqual(trial(flow, withStep('check[["/my-deploy with the release tag"]]')), { status: 0, out: "", err: "" });
+  assert.deepEqual(trial(flow, withStep('check[["security-auditor agent checks the project"]]')), { status: 0, out: "", err: "" });
+});
+
+it("rejects a call that names neither a skill nor an agent", () => {
+  const result = trial(flow, withStep('check[["Check the project"]]'));
   assert.equal(result.status, 1);
-  assert.match(result.out, /FLOW-01 .*start the call with \/plugin:NN-skill or an agent role/u);
+  assert.match(result.out, /FLOW-01 .*start the call with a \/skill or a named agent/u);
 });
 
 it("rejects a call to another flow", () => {
@@ -148,4 +153,30 @@ it("rejects an agent role delegated inside a plain step", () => {
   const result = trial(flow, withStep('check["Ask the validator to verify the setup"]'));
   assert.equal(result.status, 1);
   assert.match(result.out, /FLOW-01 .*draw the delegation to the validator as a call node/u);
+});
+
+const twoPhaseFlow = flow
+  .replace('inspect("references/01-inspect.md")', 'inspect("references/01-inspect.md")\n  ship("references/02-ship.md")\n  stopped([Stopped by the user])')
+  .replace("inspect -->|ready| done", "inspect -->|ready| ship\n  ship -->|shipped| done\n  ship -->|refused| stopped\n  ship -->|rework| inspect");
+
+const shipPhase = fill(template("phase-template.md"), {
+  "phase title": "Ship",
+  input: "The verified project.",
+  "step and outcome declarations":
+    'scan[["explorer agent per module, in parallel, maps its risks"]]\n  merge["Merge the risk maps"]\n  approve(("Wait for release approval"))\n  deploy[["/my-deploy with the release tag"]]\n  shipped([Release deployed])\n  refused([Release refused])\n  rework([Risk needs a fix])',
+  edges:
+    "entry --> scan\n  scan -->|mapped| merge\n  merge -->|clear| approve\n  merge -->|risky| rework\n  approve -->|approved| deploy\n  approve -->|refused| refused\n  deploy -->|deployed| shipped\n  deploy -->|failed| rework",
+  "phase rule if needed": "Deploy only the approved tag.",
+});
+
+it("accepts a multi-phase flow with parallel delegation, a human wait and a loop back", () => {
+  const fixture = scratchRoot("flow-contract-");
+  try {
+    fixture.write("check-project/SKILL.md", twoPhaseFlow);
+    fixture.write("check-project/references/01-inspect.md", phase);
+    fixture.write("check-project/references/02-ship.md", shipPhase);
+    assert.deepEqual(validateFlow(fixture.at("check-project")), { status: 0, out: "", err: "" });
+  } finally {
+    fs.rmSync(fixture.root, { recursive: true, force: true });
+  }
 });

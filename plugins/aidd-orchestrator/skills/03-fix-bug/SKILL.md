@@ -1,5 +1,5 @@
 ---
-name: 04-fix-bug
+name: 03-fix-bug
 description: Delivers a verified bug fix in a draft pull request when asked to fix a bug or regression.
 ---
 

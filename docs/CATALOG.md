@@ -154,7 +154,7 @@ Runs synchronous feature delivery, optional async issue automation, and the prod
 | `00-async-dev`   | Single entry point for the async-dev pipeline           | `setup`, `run`, `review`    |
 | `01-sdlc`        | Drive the full development flow end to end, autonomous or supervised | `frame`, `deliver`, `check` |
 | `02-backlog`     | Route backlog intake, refinement, lifecycle, and repair | `01-inspect` to `08-verify` |
-| `04-fix-bug` | Diagnose, correct and deliver a checked bug fix as a draft pull request | `diagnose`, `repair`, `assert`, `review`, `publish` |
+| `03-fix-bug` | Diagnose, correct and deliver a checked bug fix as a draft pull request | `diagnose`, `repair`, `assert`, `review`, `publish` |
 
 <!--extras-aidd-orchestrator:start-->
 

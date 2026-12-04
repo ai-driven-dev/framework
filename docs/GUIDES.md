@@ -150,7 +150,7 @@ flowchart TD
 | Goal | Run |
 | --- | --- |
 | Explain why a symptom occurs | `/aidd-dev:08-debug` |
-| Deliver a bug fix in a draft pull request after project gates and independent review | `/aidd-orchestrator:04-fix-bug` |
+| Deliver a bug fix in a draft pull request after project gates and independent review | `/aidd-orchestrator:03-fix-bug` |
 
 The fix flow accepts a symptom or an existing issue. It keeps `debug.md`, `assert.md` and `review.md` in one task folder as the work advances. It stops with the missing evidence when diagnosis is blocked, or with the confirmed cause and scope when the correction needs a plan.
 
