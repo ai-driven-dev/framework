@@ -31,6 +31,7 @@ import type { PluginSource } from "../../../../src/shared/domain/plugin/source.j
 import { InMemoryFileAdapter } from "../../../shared/testing/in-memory-file-adapter.fake.js";
 
 const CACHE = "/tmp/cache";
+const LONG_PATHS = ["--config", "core.longpaths=true"];
 
 function reset(): void {
   mockCloneFn.mockClear().mockResolvedValue(undefined);
@@ -77,6 +78,7 @@ describe("where a fetched source lands in the cache", () => {
     it("is handed back from the cache instead of cloned a second time", async () => {
       const fetcher = adapter(undefined, {
         [`${CACHE}/github-acme-widgets-HEAD/plugin.json`]: "{}",
+        [`${CACHE}/github-acme-widgets-HEAD/.git/index`]: "",
       });
 
       const result = await fetcher.fetch({ kind: "github", repo: "acme/widgets" }, CACHE);
@@ -187,10 +189,16 @@ describe("the token the CLI adds for the user", () => {
 describe("how each kind of clone is asked for", () => {
   it("clones shallow, and asks for the branch only when one is pinned", async () => {
     await adapter().fetch({ kind: "github", repo: "acme/widgets", ref: "v2" }, CACHE);
-    expect(mockCloneFn.mock.calls[0]?.[2]).toEqual(["--depth", "1", "--branch", "v2"]);
+    expect(mockCloneFn.mock.calls[0]?.[2]).toEqual([
+      ...LONG_PATHS,
+      "--depth",
+      "1",
+      "--branch",
+      "v2",
+    ]);
 
     await adapter().fetch({ kind: "github", repo: "acme/widgets" }, CACHE);
-    expect(mockCloneFn.mock.calls[0]?.[2]).toEqual(["--depth", "1"]);
+    expect(mockCloneFn.mock.calls[0]?.[2]).toEqual([...LONG_PATHS, "--depth", "1"]);
   });
 
   it("fetches a subdirectory without blobs, then narrows, then checks out", async () => {
@@ -201,7 +209,11 @@ describe("how each kind of clone is asked for", () => {
       CACHE
     );
 
-    expect(mockCloneFn.mock.calls[0]?.[2]).toEqual(["--filter=blob:none", "--no-checkout"]);
+    expect(mockCloneFn.mock.calls[0]?.[2]).toEqual([
+      ...LONG_PATHS,
+      "--filter=blob:none",
+      "--no-checkout",
+    ]);
     expect(mockRawFn).toHaveBeenCalledWith(["sparse-checkout", "set", "packages/one"]);
     expect(mockCheckoutFn, "no ref pinned means HEAD").toHaveBeenCalledWith("HEAD");
   });
@@ -298,6 +310,7 @@ describe("a tree already in the cache", () => {
     url: "https://example.com/mono.git",
     path: "packages/one",
   };
+  const cached = { [`${dir}/packages/one/plugin.json`]: "{}", [`${dir}/.git/index`]: "" };
 
   it("surfaces a failure of the narrowing clone rather than swallowing it", async () => {
     const fetcher = adapter();
@@ -307,7 +320,7 @@ describe("a tree already in the cache", () => {
   });
 
   it("is handed back without cloning again", async () => {
-    const fetcher = adapter(undefined, { [`${dir}/packages/one/plugin.json`]: "{}" });
+    const fetcher = adapter(undefined, cached);
 
     const result = await fetcher.fetch(source, CACHE);
 
@@ -316,7 +329,7 @@ describe("a tree already in the cache", () => {
   });
 
   it("is kept when the caller passes no options at all", async () => {
-    const fetcher = adapter(undefined, { [`${dir}/packages/one/plugin.json`]: "{}" });
+    const fetcher = adapter(undefined, cached);
 
     await fetcher.fetch(source, CACHE);
 
@@ -324,7 +337,7 @@ describe("a tree already in the cache", () => {
   });
 
   it("is thrown away and re-cloned when the caller forces a refresh", async () => {
-    const fetcher = adapter(undefined, { [`${dir}/packages/one/plugin.json`]: "{}" });
+    const fetcher = adapter(undefined, cached);
 
     await fetcher.fetch(source, CACHE, { forceRefresh: true });
 

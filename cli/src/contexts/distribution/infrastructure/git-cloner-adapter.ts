@@ -3,8 +3,7 @@ import { errorMessage } from "../../../shared/domain/describe-error.js";
 import { PluginFetchError } from "../contract/distribution.error.js";
 import { withoutCredentials } from "../domain/inject-token.model.js";
 
-// Git for Windows refuses a path over 260 characters unless the clone itself allows longer ones,
-// and the framework holds paths that, under a user profile's cache, pass it.
+// Git for Windows stops at 260 characters without it, and the framework's deepest path passes that in a user's cache.
 const ALLOW_LONG_PATHS = ["--config", "core.longpaths=true"];
 
 const AUTH_ERROR_PATTERN =
