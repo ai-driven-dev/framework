@@ -30,14 +30,14 @@ Run the flow above. Read only the next action file.
 
 | Action  | Does                                        |
 | ------- | ------------------------------------------- |
-| inspect | resolve the scope, event, and authority   |
-| triage  | classify intake and detect existing work    |
-| review  | find actionable backlog health improvements |
-| route   | delegate proposed artifact changes          |
-| assess  | challenge refinement from three viewpoints  |
-| decide  | reconcile proposals and confirm authority   |
-| apply   | delegate authorized writes                  |
-| verify  | prove the resulting graph is coherent       |
+| [01-inspect.md](actions/01-inspect.md) | resolve the scope, event, and authority   |
+| [02-triage.md](actions/02-triage.md) | classify intake and detect existing work    |
+| [03-review.md](actions/03-review.md) | find actionable backlog health improvements |
+| [04-route.md](actions/04-route.md) | delegate proposed artifact changes          |
+| [05-assess.md](actions/05-assess.md) | challenge refinement from three viewpoints  |
+| [06-decide.md](actions/06-decide.md) | reconcile proposals and confirm authority   |
+| [07-apply.md](actions/07-apply.md) | delegate authorized writes                  |
+| [08-verify.md](actions/08-verify.md) | prove the resulting graph is coherent       |
 
 ## Transversal rules
 

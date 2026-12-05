@@ -50,7 +50,7 @@ pre-commit:
         node scripts/check-tests-leave-git-alone.js -- \
           node --test 'scripts/__tests__/**/*.test.js'
     architecture-rules:
-      # Router coherence for a skill with no flowchart, until no SKILL-06 no-flowchart finding is baselined.
+      # Router coherence: every action file is named in the Actions table, or by its actions/ path in a flowchart.
       glob: "plugins/*/skills/*/SKILL.md"
       run: |
         if ! command -v node >/dev/null 2>&1; then

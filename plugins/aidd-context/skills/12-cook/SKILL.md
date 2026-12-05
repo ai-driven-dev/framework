@@ -41,11 +41,11 @@ Run the flow above. Read only the next action file.
 
 | Action | Does |
 | --- | --- |
-| list | list project and bundled recipes |
-| research | research one recipe or topic |
-| upsert | create or update one recipe |
-| apply | apply one existing recipe |
-| validate | validate one or all recipes |
+| [01-list.md](actions/01-list.md) | list project and bundled recipes |
+| [03-research.md](actions/03-research.md) | research one recipe or topic |
+| [02-upsert.md](actions/02-upsert.md) | create or update one recipe |
+| [04-apply.md](actions/04-apply.md) | apply one existing recipe |
+| [05-validate.md](actions/05-validate.md) | validate one or all recipes |
 
 ## Transversal rules
 

@@ -5,9 +5,9 @@
  *
  * Orthogonality and the agent branch are gone: `scripts/check/run.cjs` enforces SKILL-22 (no
  * sibling-plugin address in a skill) and SKILL-06 (a router diagram is a `flowchart LR` whose boxes
- * are exactly the action files). This rule stays only for a SKILL.md with no such flowchart, which
- * SKILL-06 reports as a no-flowchart finding. Delete it once `scripts/check/baseline.json` holds no
- * such SKILL-06 entry (00-onboard and others still do).
+ * are exactly the action files). This rule keeps two jobs SKILL-06 does not: a SKILL.md with no such
+ * flowchart must name every action file in its "## Actions" table, and one with a flowchart must
+ * still name every action file by its `actions/<file>.md` path, since an alias opens nothing.
  */
 
 "use strict";
@@ -31,10 +31,6 @@ function stripBackticks(text) {
   const trimmed = text.trim();
   const quoted = /^`(.*)`$/.exec(trimmed);
   return quoted ? quoted[1].trim() : trimmed;
-}
-
-function stemOf(fileName) {
-  return fileName.replace(/\.md$/i, "").replace(/^[0-9]+-/, "");
 }
 
 function violation(rule, filePath, line, plugin, message) {
@@ -215,30 +211,33 @@ function matchesOf(pattern, text) {
 function citationsIn(cited, blankedLines, rawLines) {
   return new Set([
     ...cited,
-    ...matchesOf(ACTION_PATH, rawLines.join("\n")),
+    ...[...matchesOf(ACTION_PATH, rawLines.join("\n"))].map((name) => `${name}.md`),
     ...matchesOf(BACKTICKED_FILE_NAME, blankedLines.join("\n")),
   ]);
 }
 
-/** A stem two action files share cites neither: one row would otherwise cover both. */
-function ambiguousStems(actionFileNames) {
-  const seen = new Set();
-  const shared = new Set();
-  for (const name of actionFileNames) {
-    const stem = stemOf(name).toLowerCase();
-    if (seen.has(stem)) shared.add(stem);
-    seen.add(stem);
-  }
-  return shared;
+/** An action file is cited by its file name, extension included; an alias or the name without `.md` cites nothing. */
+function isCited(actionFileName, citations) {
+  return citations.has(actionFileName.toLowerCase());
 }
 
-function isCited(actionFileName, citations, sharedStems) {
-  const stem = stemOf(actionFileName).toLowerCase();
-  return (
-    citations.has(actionFileName.toLowerCase()) ||
-    citations.has(actionFileName.replace(/\.md$/i, "").toLowerCase()) ||
-    (!sharedStems.has(stem) && citations.has(stem))
-  );
+/**
+ * A skill whose flowchart opens the file has no "## Actions" section to demand (SKILL-06 judges its
+ * shape), but it still names each action file by its `actions/<file>.md` path: an alias opens nothing.
+ */
+function unnamedByPath(filePath, surface, content, names) {
+  const paths = matchesOf(ACTION_PATH, content);
+  return names
+    .filter((name) => !paths.has(name.replace(/\.md$/i, "").toLowerCase()))
+    .map((name) =>
+      violation(
+        "router-coherence",
+        filePath,
+        1,
+        surface.owner,
+        `${filePath} never names action file "${name}" by its actions/ path`
+      )
+    );
 }
 
 function checkRouterCoherence(filePath, content, actionFileNames) {
@@ -249,7 +248,7 @@ function checkRouterCoherence(filePath, content, actionFileNames) {
   if (names.length === 0) return [];
 
   const rawLines = toLines(content);
-  if (hasPreambleFlowchart(rawLines)) return [];
+  if (hasPreambleFlowchart(rawLines)) return unnamedByPath(filePath, surface, content, names);
 
   const lines = withoutFences(rawLines);
   const section = actionsSection(lines);
@@ -271,10 +270,9 @@ function checkRouterCoherence(filePath, content, actionFileNames) {
   }
 
   const citations = citationsIn(cited, sectionLines, rawLines.slice(startIndex, endIndex));
-  const sharedStems = ambiguousStems(names);
 
   return names
-    .filter((name) => !isCited(name, citations, sharedStems))
+    .filter((name) => !isCited(name, citations))
     .map((name) =>
       violation(
         "router-coherence",
