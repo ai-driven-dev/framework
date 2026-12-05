@@ -14,7 +14,7 @@ node "$validator" "$project_root/.claude/agents/$name.md"
 - `$agent_json`: a temporary file outside the project holding `name`, `description` and `body`, plus each other frontmatter field the agent keeps, such as `model`, `effort` or `tools`. Claude Code also keeps `color`, `permissionMode` and `disallowedTools`; Copilot keeps `include-custom-instructions`.
 
 - Use the host docs in `hosts.md` for `nativeOptions`, e.g. `{"nativeOptions":{"kilo":{"temperature":0.25,"permission":{"edit":"deny"}}}}`.
-- A field listed above goes at the top level; any other host field goes in `nativeOptions.<host>`.
+- A field listed above goes at the top level; any other host field goes in `nativeOptions.<host>`, e.g. `{"nativeOptions":{"claude":{"maxTurns":3}}}`.
 
 The agent contract validates the Claude Code rendering and the plugin source only; other hosts' files are not checked.
 

@@ -180,7 +180,7 @@ function validate(agent, tools) {
   if (!isFilled(agent.body)) refuse("Body must be non-empty.");
   if (agent.body.includes(TOML_DELIMITER)) refuse(`Body must not contain ${TOML_DELIMITER} (the Codex delimiter).`);
   for (const [key, value] of Object.entries(agent)) {
-    if (key !== "nativeOptions" && !valueAccepted(key, value)) refuse(`Field ${key} has an unsupported value.`);
+    if (key !== "nativeOptions" && !valueAccepted(key, value)) refuse(`Field ${key} has an unsupported value; put any other host field in nativeOptions.<host>.`);
   }
   validateNativeOptions(agent, tools);
 }

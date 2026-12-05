@@ -118,7 +118,7 @@ function validate(command, tools) {
   if (!isFilled(command.description) || !isSingleLine(command.description)) refuse("Description must be a non-empty single line.");
   if (!isFilled(command.body)) refuse("Body must be non-empty.");
   for (const [key, value] of Object.entries(command)) {
-    if (key !== "nativeOptions" && !valueAccepted(key, value)) refuse(`Field ${key} has an unsupported value.`);
+    if (key !== "nativeOptions" && !valueAccepted(key, value)) refuse(`Field ${key} has an unsupported value; put any other host field in nativeOptions.<host>.`);
   }
   validateNativeOptions(command, tools);
 }

@@ -36,6 +36,14 @@ function fixture(t) {
 }
 
 const json = (r) => JSON.parse(r.stdout);
+test("points a host field placed at the top level to nativeOptions", (t) => {
+  const { run, project } = fixture(t);
+  const result = run({ ...command, context: 1 }, "claude");
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(json(result).error.message, /context.*nativeOptions\.<host>/u);
+  assert.deepEqual(fs.readdirSync(project), []);
+});
+
 
 test("writes documented native options only to their selected command target", (t) => {
   const { run, read, project } = fixture(t);
