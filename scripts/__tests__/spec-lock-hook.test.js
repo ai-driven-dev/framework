@@ -11,8 +11,7 @@ const ENTRY = "spec-lock.cjs";
 const SPEC = "aidd_docs/tasks/2026_01/2026_01_02_export/spec.md";
 const ENV = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
 
-// The neutral interface every adapter speaks: `readEvent()` gives the event, `refuse()` denies the
-// pending tool call. This stand-in reads the neutral event on stdin and denies with exit 2 and a reason.
+// A stand-in for the neutral interface: reads the event on stdin, denies with exit 2 and a reason.
 const NEUTRAL_HOST = `"use strict";
 const fs = require("node:fs");
 let current;
@@ -120,8 +119,7 @@ function rebase(value, root) {
   return value;
 }
 
-// Every host that reports the moment before a tool, with the run captured from it: its first sample
-// is a write to the locked spec the hook refused, its second a file created beside it.
+// Each host's run is captured: a write to the locked spec the hook refused, then a file beside it.
 const HOSTS = [
   ["claude", "claude-PreToolUse.json"],
   ["codex", "codex-PreToolUse.json"],

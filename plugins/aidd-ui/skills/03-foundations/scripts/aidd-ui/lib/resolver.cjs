@@ -1,7 +1,4 @@
-// The Resolver, tokens.resolver.json, derived from system.md and the context files beside tokens.json.
-// `tokens` and `extract` write it through the same function; nobody writes it by hand. A theme,
-// platform or breakpoint context holds `<folder>/<name>.json`, the first of each list being the
-// default, which tokens.json itself holds.
+// The Resolver: `tokens` and `extract` write it through one function, never by hand.
 const fs = require("node:fs");
 const path = require("node:path");
 const { list } = require("./markdown.cjs");
@@ -9,8 +6,10 @@ const { systemOf, fm, breakpointRows, breakpointsOf } = require("./model.cjs");
 const { TOKENS_FILE, RESOLVER_FILE, besideTokens } = require("./project.cjs");
 
 const RESOLVER_VERSION = "2025.10";
-const MEDIA_EXTENSION = "dev.ai-driven.media"; // a breakpoint's media query, verbatim: DTCG has no place for one
-const MODIFIERS = ["theme", "platform", "breakpoint"]; // the modifiers a Resolver can hold, weakest first: a context's kind, its modifier's name
+// A breakpoint's media query verbatim: DTCG has no place for one.
+const MEDIA_EXTENSION = "dev.ai-driven.media";
+// The modifiers a Resolver can hold, weakest first.
+const MODIFIERS = ["theme", "platform", "breakpoint"];
 const FOLDERS = { theme: "themes", platform: "platforms", breakpoint: "breakpoints" };
 const MIN_THEMES_FOR_MODIFIER = 2;
 const QUERY_COLUMN = "Query";
@@ -20,12 +19,7 @@ const fileOf = (kind, name) => `${FOLDERS[kind]}/${name}.json`;
 /** The `resolutionOrder` step that applies a modifier. */
 const orderRef = (modifier) => `#/modifiers/${modifier}`;
 
-/** The Resolver for these declarations as an object, or null when nothing asks for one.
- * `exists(file)` says whether a context file, relative to the folder of tokens.json, is there; a
- * context lists a file only then. The theme modifier is there from two themes on. The platform
- * and breakpoint modifiers are there once a context other than the first has a file; a breakpoint
- * context is written for the first and those, the query of each in the modifier's extension.
- * Contexts follow the declared order, which the `@media` blocks take. */
+/** The theme modifier appears from two themes on; others once a later context has a file. */
 function resolverOf({ themes, platforms, breakpoints, queries, exists }) {
   const modifiers = {};
   const order = [{ $ref: "#/sets/base" }];
@@ -46,8 +40,7 @@ function resolverOf({ themes, platforms, breakpoints, queries, exists }) {
   return order.length > 1 ? { version: RESOLVER_VERSION, sets: { base: { sources: [{ $ref: TOKENS_FILE }] } }, modifiers, resolutionOrder: order } : null;
 }
 
-/** The Resolver of a loaded project, from its `system.md` and the files on disk; null when it has
- * no `system.md` or nothing asks for one. A breakpoint's query is its `## Breakpoints` row's `Query`. */
+/** A breakpoint's query is its `## Breakpoints` row's `Query`. */
 function resolverOfProject(project) {
   const system = systemOf(project);
   if (!system) return null;

@@ -6,7 +6,7 @@ const ARROWS = ["-->", "-.->", "==>"];
 const flowOf = (text) => /```mermaid\n([\s\S]*?)```/u.exec(text)?.[1];
 const lineOf = (text, needle) => text.split("\n").findIndex((line) => line.includes(needle)) + 1 || 1;
 
-/** A diagram line split into node segments and the arrows between them, each arrow with its `<` and `|label|`. */
+/** A diagram line as node segments and the arrows between them, with `<` and `|label|`. */
 function splitArrows(line) {
   const segments = [];
   const arrows = [];

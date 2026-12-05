@@ -96,7 +96,8 @@ describe("aidd-ui engine help", () => {
     const named = engine("help", "validate").stdout.match(/((?:C\d+(?:, | and )?)+) are about the code/)[1].match(/C\d+/g);
     assert.deepEqual(named, ["C4", "C6", "C10"]);
     const outside = validate(tmp).out.filter((line) => !line.startsWith(UI) && !line.includes(" warning ") && / C\d+ /.test(line)).map((line) => line.match(/ (C\d+) /)[1]);
-    assert.deepEqual(outside, ["C4", "C6"]); // C10 is pinned on a drifting token file in extract.test.js
+    // C10 is pinned on a drifting token file in extract.test.js.
+    assert.deepEqual(outside, ["C4", "C6"]);
   });
 
   it("says what bump leaves as it prints it: a record with the reason it was not raised", () => {

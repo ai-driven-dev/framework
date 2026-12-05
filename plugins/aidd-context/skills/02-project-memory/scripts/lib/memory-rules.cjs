@@ -1,7 +1,4 @@
-/**
- * The format rules of a memory file. Each takes `{ file, text, root, others }` and returns
- * `{ file, line, rule, severity, message, fix }` problems, `excerpt` and `endLine` when known.
- */
+/** Each rule takes `{ file, text, root, others }` and returns problems. */
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -207,7 +204,7 @@ function normalise(piece) {
     .replace(/[.!?]+$/u, "");
 }
 
-/** Copied from `scripts/check/contracts/custom/doc-duplication.cjs`: a line break ends a sentence too. */
+/** Copied from doc-duplication.cjs: a line break ends a sentence too. */
 function sentencesOf(text) {
   const found = new Map();
   for (const { number, text: line } of proseLines(text)) {

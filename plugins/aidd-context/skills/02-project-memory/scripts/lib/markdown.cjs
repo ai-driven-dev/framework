@@ -1,8 +1,4 @@
-/**
- * aidd-context's reader of markdown structure: `markdownLines` and `proseLines` are the one reader
- * of fences, comments, front matter and code. The hook and the project-memory skill ship apart, so
- * each holds this file, byte for byte the same.
- */
+/** The memory hook and the project-memory skill ship apart: each holds this file byte for byte. */
 
 const QUOTE_PREFIX = /^(?:\s{0,3}>)+\s?/u;
 const FENCE_OPENER = /^(`{3,}|~{3,})(.*)$/u;
@@ -12,7 +8,7 @@ const LIST_ITEM_START = /^\s*(?:[-*+]|\d+[.)])\s/u;
 const FRONT_MATTER_FENCE = /^---\s*$/u;
 const HARD_BREAK = /(?: {2,}|\\)$/u;
 
-/** Whether a line opens a fence: its marker, or null. A backtick fence's info string holds no backtick. */
+/** A line's fence marker, or null; a backtick fence's info string holds no backtick. */
 function fenceOpener(line) {
   const match = FENCE_OPENER.exec(line);
   if (match === null || (match[1][0] === "`" && match[2].includes("`"))) return null;
@@ -39,14 +35,7 @@ function frontMatterEnd(lines) {
   return lines.findIndex((line, index) => index > 0 && FRONT_MATTER_FENCE.test(line));
 }
 
-/**
- * The one reader of markdown structure: every line with the place it stands in, so each rule and
- * the sync read fences, comments and code the same way. `kind` is `front` (front matter), `fence`
- * (a code or diagram fence, backtick or tilde, nested, quoted or indented, delimiters included),
- * `comment` (a line holding only HTML comment), `code` (a four-space indented block outside a
- * list) or `text`. `text` is the trimmed line without its comments, `source` the line as written,
- * and `hardBreak` tells a line ending in two spaces or a backslash.
- */
+/** Each line with its kind; `text` drops comments, `hardBreak` marks a trailing break. */
 function markdownLines(content) {
   const lines = content.split("\n").map((line) => line.replace(/\r$/u, ""));
   const frontEnd = frontMatterEnd(lines);
@@ -103,7 +92,7 @@ function markdownLines(content) {
   return result;
 }
 
-/** Each line that is prose or a list, table, heading or quote: not front matter, a fence, a comment or code. */
+/** Each prose, list, table, heading or quote line; not front matter, fence, comment or code. */
 function proseLines(source) {
   return markdownLines(source).filter(({ kind, text }) => kind === "text" && text !== "");
 }

@@ -5,8 +5,7 @@ const path = require("node:path");
 const { describe, it, beforeEach, afterEach } = require("node:test");
 const { fixLedger, UI, HISTORY, PATHS, LIB, makeTmp, removeTmp, addHistory, writeProject, edit, editTokens, put, record, engine } = require("../fixtures/aidd-ui/project.js");
 
-// Each rule has one mutation of the valid project, and the test asserts the whole problem
-// list: dropping the rule turns its own test red and leaves every other one green.
+// Dropping a rule turns its own test red and leaves every other one green.
 const { load } = require(path.join(LIB, "project.cjs"));
 const records = require(path.join(LIB, "records.cjs"));
 const historyRules = require(path.join(LIB, "history.cjs"));
@@ -26,8 +25,7 @@ beforeEach(() => {
 
 afterEach(() => removeTmp(tmp));
 
-/** Every problem both checks find, as `file: message`, H8 aside: a mutation of a validated element
- * breaks its fingerprint too, and H8's own cases read it alone. */
+/** H8 aside: mutating a validated element breaks its fingerprint too; H8's cases read it alone. */
 function problems() {
   const project = load(tmp);
   return ledger.note([...records.check(project), ...historyRules.check(project)]).filter((problem) => problem.rule !== "H8").map((problem) => `${problem.file}: ${problem.message}`);
@@ -812,8 +810,7 @@ describe("aidd-ui records and history", () => {
   });
 });
 
-// Every rule case above notes the problems it saw; each carries a fix, and this table pins the rule, message, excerpt
-// and fix of all of them (`-` for no excerpt). It reads what the cases before it saw, so it runs with the whole file.
+// Reads what the cases before it saw, so it runs with the whole file.
 const FIXES = [
   "H1 | no row in history.md | - | run bump --task <folder> --created brand",
   "H1 | no row in history.md | - | run bump --task <folder> --created onboarding",

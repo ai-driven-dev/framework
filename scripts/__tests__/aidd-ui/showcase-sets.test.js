@@ -782,7 +782,7 @@ describe("aidd-ui showcase sets", () => {
         node.querySelector = (selector) => (node.below[selector] ?? [])[0] ?? null;
         return node;
       };
-      // The page as the script sees it: a drawer row per variant, a header per column, one copy button.
+      // The page as the script sees it: a drawer row per variant, a header per column, one button.
       const open = ({ past = false, progress = [] } = {}) => {
         const html = pagesOf([SET()])["_set-layout.html"];
         const script = scriptOf(html);
@@ -799,7 +799,7 @@ describe("aidd-ui showcase sets", () => {
         });
         const takes = ["a", "b"].map((name) => element({ axis: "Tone", variant: name }));
         const holder = element({ set: "layout", fingerprint: "f1" }, { below: { ".variant": columns, ".colvote": columns.flatMap((column) => column.votes), ".take": takes } });
-        // A folded earlier round holds columns with no verdict and no comment box, under the same set.
+        // A folded earlier round holds columns with no verdict or comment box, under the same set.
         const folded = element({ set: "layout", fingerprint: "f1" }, { below: { ".variant": [element({ variant: "old" })], ".colvote": [] } });
         const holders = past ? [folded, holder] : [holder];
         const list = element({}, { children: [], replaceChildren: (...nodes) => { list.children = nodes; } });

@@ -1,6 +1,5 @@
 "use strict";
-// Preloaded (node --require) into the processes of the every-rule-fires test. Appends "<rule id>" to $FIRED_LOG for each finding printed or returned
-// whose path is a scratch fixture: under the OS temp dir, outside the repository, so the real tree's findings never count as proof.
+// Preloaded into every-rule-fires: appends a finding's rule id to $FIRED_LOG, fixtures only.
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");

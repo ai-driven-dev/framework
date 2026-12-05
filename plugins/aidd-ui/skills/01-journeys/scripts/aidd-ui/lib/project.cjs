@@ -8,16 +8,20 @@ const SYSTEM_FILE = "system.md";
 const TOKENS_FILE = "tokens.json";
 const RESOLVER_FILE = "tokens.resolver.json";
 const CSS_FILE = "tokens.css";
-const HISTORY_FILE = `${UI_DIR}/history.md`; // the engine's: one row per version of each record, no record itself
-const CHOICES_FILE = `${UI_DIR}/choices.md`; // the engine's: the variants each kept choice set aside, no record itself
-const CODE_DEBT_FILE = `${UI_DIR}/code-debt.json`; // the colour literals the code held when the system started, by file
+// The engine's: one row per record version.
+const HISTORY_FILE = `${UI_DIR}/history.md`;
+// The engine's: the variants each kept choice set aside.
+const CHOICES_FILE = `${UI_DIR}/choices.md`;
+// The colour literals the code held when the system started, by file.
+const CODE_DEBT_FILE = `${UI_DIR}/code-debt.json`;
 const SHOWCASE_DIR = "showcase";
 const DRAFTS_DIR = "drafts"; // the sets of variants being compared: not the design system yet
 const RECORD_EXTENSION = ".md";
 const RENDER_EXTENSION = ".html";
 const PATH_SEPARATOR = "/";
 const UNREADABLE = "unreadable";
-const ENGINE_REF = "<engine>"; // where a fix names the engine: the reader knows the path from the skill that points here
+// Where a fix names the engine; the reader knows the path from the skill.
+const ENGINE_REF = "<engine>";
 const ERROR = "error"; // blocks the end of a turn
 const WARNING = "warning"; // informs, never blocks
 
@@ -45,8 +49,7 @@ function isUnder(file, prefix) {
   return file === folder || file.startsWith(`${folder}${PATH_SEPARATOR}`);
 }
 
-/** Every file under `dir`, sorted, minus the folders `skip` names; [] when it is no directory.
- * A folder that cannot be listed goes to `unlisted`, never a crash. */
+/** Every file under `dir`, sorted; a folder that cannot be listed goes to `unlisted`, no crash. */
 function walk(dir, skip = () => false, unlisted = () => {}) {
   let entries;
   try {
@@ -64,11 +67,10 @@ function walk(dir, skip = () => false, unlisted = () => {}) {
     });
 }
 
-/** A text without a byte order mark and with `\n` line ends, as Windows editors may write otherwise. */
+/** A text without a byte order mark, with `\n` line ends, whatever a Windows editor wrote. */
 const clean = (content) => content.replace(BYTE_ORDER_MARK, "").replace(WINDOWS_LINE_ENDING, LINE_BREAK);
 
-/** A file's text, read once per run, cleaned; null when it cannot be read, which `unreadable`
- * reports. */
+/** Read once per run; null when it cannot be read, which `unreadable` reports. */
 function text(project, file) {
   if (!project.texts.has(file)) {
     let content = null;
@@ -82,8 +84,6 @@ function text(project, file) {
   return project.texts.get(file);
 }
 
-/** A check that runs each rule of `rules`, an object keyed by rule id, through `run`: every
- * problem carries its rule, and is an error unless the rule says it is a warning. */
 const checkOf = (rules, run = (find, project) => find(project)) => (project) =>
   Object.entries(rules).flatMap(([rule, find]) => run(find, project).map((problem) => ({ rule, severity: ERROR, ...problem })));
 
@@ -91,7 +91,6 @@ const checkOf = (rules, run = (find, project) => find(project)) => (project) =>
 const unreadable = (project) =>
   [...project.texts].filter(([, content]) => content === null).map(([file]) => ({ rule: "U1", severity: ERROR, file, message: UNREADABLE, fix: "make it readable, or remove it" }));
 
-/** A record with its file, folder under `aidd_docs/ui/`, name, front matter and sections; none when unreadable. */
 function readRecord(project, file) {
   const content = text(project, file);
   if (content === null) return [];

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 "use strict";
-// Usage, from the project root: node validate-shadow-areas.cjs <name>-shadow-report.md  Applies ./contract.json; see ./lib/engine.cjs.
+// Usage, from the project root: node validate-shadow-areas.cjs <file.md>; applies ./contract.json.
 const path = require("node:path");
 const { run } = require("./lib/engine.cjs");
 

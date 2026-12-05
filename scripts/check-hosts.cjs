@@ -1,21 +1,9 @@
 #!/usr/bin/env node
-// What each installed AI tool really loads of this checkout's plugins, as a table: asked of the
-// tool itself where it can answer, read from the files its documentation says it loads where it
-// cannot. Compares names, not contents. Exits 1 when an installed tool misses something, 2 when
-// the checkout has no plugin to expect.
-//
-// Writes no setting. Listing agents opens a session that is killed as soon as it answers: Claude's
-// (no hooks, no saved transcript) may have started one model request, whose answer nobody reads;
-// Copilot's sends no prompt and leaves an entry in its session state.
-//
-// Sources for each proof:
-// https://code.claude.com/docs/en/plugins/cli-reference
-// https://code.claude.com/docs/en/headless
-// https://developers.openai.com/codex/cli/reference
-// https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference
-// https://opencode.ai/v2/docs/skills
-// https://kilo.ai/docs/customize/skills
-// https://cursor.com/docs/plugins#test-plugins-locally
+// Writes no setting; compares names, not contents. Listing agents opens a session killed on answer.
+
+// Claude's may start one model request nobody reads; Copilot's leaves an entry in its state.
+
+// Exit 1 when an installed tool misses something, 2 when the checkout has no plugin to expect.
 const { spawn, spawnSync } = require("node:child_process");
 const { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } = require("node:fs");
 const { homedir, tmpdir } = require("node:os");
@@ -148,8 +136,7 @@ function skillIdOf(path) {
   return `${parent === "skills" ? parts.pop() : parent}/${skill}`;
 }
 
-/** The skills a tool lists that are really there, under the directory it was installed in: a
- * stale list or a same-named skill elsewhere proves nothing. */
+/** A stale list or a same-named skill elsewhere proves nothing. */
 function skillsUnder(paths, dir) {
   return new Set(
     paths
@@ -169,8 +156,7 @@ async function claude() {
   const enabled = listed
     .filter((p) => p.enabled && p.scope === "user" && p.id?.endsWith(`@${MARKETPLACE}`))
     .map((p) => p.id.split("@")[0]);
-  // `plugin details` prints Agents (0) for a manifest listing its agents by file; the session's
-  // own init event names what it really loaded.
+  // `plugin details` shows Agents (0) for agents listed by file; the init event names them.
   const init = await firstLine(
     "claude",
     [
@@ -278,9 +264,7 @@ async function opencode() {
     const silent = { status: "missing", text: "no config directory answered" };
     return { plugins: silent, instructions: silent, skills: silent, agents: silent };
   }
-  // Not --standalone: its private server answers an empty list before it has loaded. The service
-  // does too while it starts cold, so the list is read again until it holds every skill or the
-  // reads run out: a late answer costs a pause, never a wrong cell.
+  // Not --standalone: its private server answers an empty list when cold, so reread until full.
   const expected = skills.map(skillId);
   let found = new Set();
   for (let read = 0; read < READS; read += 1) {

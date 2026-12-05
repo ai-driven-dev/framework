@@ -1,10 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-/** Appends one line, first closing a last line a crash left unterminated. With `dropTornTail`
- * the unterminated text is cut off instead of closed: for a log whose reader ignores such a
- * tail but refuses a terminated line that is not a record, closing it would turn a write not
- * yet made into damage. */
+/** With `dropTornTail` a torn tail is cut, not closed: its reader takes a closed one for damage. */
 function appendRecord(file, record, { dropTornTail = false } = {}) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   let prefix = "";

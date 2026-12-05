@@ -8,7 +8,7 @@ const colour = require(path.join(LIB, "colour.cjs"));
 const { charteSectionsOf } = require(path.join(LIB, "charte-page.cjs"));
 const { showcaseOf, copiedOf, keptOf, WIDTH, LABELS } = require(path.join(LIB, "showcase.cjs"));
 
-const pageFile = (id) => (id === "onboarding" ? "_journey-onboarding.html" : `${id}.html`); // the one journey of the project
+const pageFile = (id) => (id === "onboarding" ? "_journey-onboarding.html" : `${id}.html`);
 const PAGE_IDS = ["brand", "button", "dialog", "home", "icon-search", "old-button", "onboarding", "search-flow", "search-field", "system"];
 const SHOWCASE = `${UI}/showcase`;
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -32,8 +32,6 @@ const written = (...args) => {
   const run = engine("showcase", "--root", tmp, ...args);
   return { code: run.status, out: run.stdout, err: run.stderr };
 };
-/** Rewrites the review of the fixture with these rows, `[screen, state, version, verdict, comment]`, after the
- * brand and the system reviewed at their version. */
 const verdicts = (...all) => {
   const rows = [["brand", "default", "1", "ok", ""], ["system", "default", "1", "ok", ""], ...all];
   const table = ["## Verdicts", "", "| Screen | State | Version | Verdict | Comment |", "| --- | --- | --- | --- | --- |", ...rows.map((cells) => `| ${cells.join(" | ")} |`)].join("\n");
@@ -185,7 +183,8 @@ describe("aidd-ui showcase", () => {
       const pages = pagesOf();
       assert.deepEqual(linksOf(pages["home.html"], "uses"), ["dialog", "search-field"]);
       assert.deepEqual(appearsOf(pages["home.html"]), [["onboarding", "Onboarding", "validated"]]);
-      assert.deepEqual(appearsOf(pages["search-field.html"]).map(([id]) => id), ["home"]); // search-flow is the wireframe home dresses
+      // search-flow is the wireframe home dresses.
+      assert.deepEqual(appearsOf(pages["search-field.html"]).map(([id]) => id), ["home"]);
       assert.ok(!pages["home.html"].includes('href="first-pass.html"'));
       assert.doesNotMatch(pages["home.html"], /data-links="used-by"/);
     });
@@ -1548,7 +1547,7 @@ describe("aidd-ui showcase", () => {
 
   describe("the brand and the system on a page of a language", () => {
     const PLAIN = ["## Verdicts", "", "| Screen | State | Version | Verdict | Comment |", "| --- | --- | --- | --- | --- |"];
-    /** Reviews these `[record, state]` pairs at their version, and neither the brand nor the system. */
+    /** Reviews these `[record, state]` pairs at their version; neither the brand nor the system. */
     const settling = (pairs) => put(tmp, REVIEW_FILE, record(["id: first-pass", "kind: review", "status: proposed", "version: 1", "scope: system", "screens: [home]"], "# First pass", [...PLAIN, ...pairs.map(([id, state, version]) => `| ${id} | ${state} | ${version} | ok | |`)].join("\n")));
     const awaitingPairs = () => itemsOf(pagesOf()["index.html"]).flatMap((item) => [...item.html.matchAll(/<li class="pstate" data-state="([^"]+)"/g)].map((match) => [item.record, match[1], item.version]));
     const groupsOf = (html) => [...drawerOf(html).matchAll(/<details class="step-group" data-step="(\w+)"( open)?>/g)].map((match) => [match[1], Boolean(match[2])]);

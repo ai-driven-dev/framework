@@ -1,26 +1,20 @@
 "use strict";
-// A path the prose names in backticks, anchored on a real top-level entry, exists. Anchor: README.md.
-// Whole tree, never the staged files: a path dies when the file it names is deleted, in a commit that touches no page.
-// A reference is anchored on a real top-level entry rather than on "looks like a path": widening it to any `a/b` token reports MIME types and shell fragments.
+// Whole tree, not staged files: a path dies when its file is deleted in a commit touching no page.
+
+// Anchored on a real top-level entry: any `a/b` token would report MIME types and shell fragments.
 const fs = require("node:fs");
 const path = require("node:path");
 
 /** Prose this repository owns and can keep true, besides its root markdown. */
+/** A finished task plan is a record: holding it true would forbid ever moving a file. */
 const SCANNED = ["docs", "aidd_docs/memory"];
 
-/**
- * Paths the prose names as something the reader creates, never as its own content.
- * `.aidd/config.json` is the telemetry opt-in switch a repository commits to turn measurement on; this one has not.
- * `.agents/hooks.json` is the hooks file an Antigravity install writes into the reader's project.
- */
+/** Paths the prose names as created by the reader: `.aidd/config.json`, `.agents/hooks.json`. */
 const READER_CREATED = new Set([".aidd/config.json", ".agents/hooks.json"]);
 
 const BACKTICKED = /`([^`\n]+)`/gu;
 
-/**
- * Where `cli/` prose instructs a reader, relative to the package: it cites paths from there, so it has its own anchors.
- * A finished plan under `aidd_docs/tasks/` is a record, and holding it true would forbid ever moving a file.
- */
+/** `cli/` prose cites paths relative to the package, so it has its own anchors. */
 const CLI_SCANNED = [
   "../.claude/skills/working-on-cli",
   "../aidd_docs/memory/internal/cli",
@@ -34,14 +28,10 @@ const CLI_SCANNED = [
 
 const FENCED_BLOCK = /```[\s\S]*?```/gu;
 
-/**
- * A `cli/` citation is rooted at the package (`src/…`, `tests/…`) or written relative to `src/`, naming a top-level area (`shared/…`, `contexts/…`).
- * A bare `application/` or `domain/` is not matched: `application/json` is a media type.
- * A name continuing a longer path (an `application/` prefix before `shared/`), a hyphenated folder (`extra-contexts/`) or a folder of a skill (`references/contexts/`) is not an area.
- */
+/** A bare `application/` or `domain/` is not matched: `application/json` is a media type. */
 const CLI_CITED_PATH = /\b(?:src|tests)\/[A-Za-z0-9_./-]+|(?<![-/])\b(?:kernel|contexts|presentation|runtime)\/[A-Za-z0-9_./-]+|(?<!\/)\bshared\/[A-Za-z0-9_./-]+/gu;
 
-/** Read from disk: a new directory joins the check by existing, a deleted one stops being an anchor. */
+/** Read from disk: a new directory joins the check, a deleted one stops being an anchor. */
 const topLevelEntries = (root) => new Set(fs.readdirSync(root).filter((entry) => entry !== ".git"));
 
 function referencedPaths(content, entries) {

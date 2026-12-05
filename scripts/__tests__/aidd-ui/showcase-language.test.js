@@ -25,7 +25,7 @@ const SET = {
 const PROBLEM = { rule: "V6", severity: "warning", file: `${UI}/screens/home.md`, message: "a literal pixel value", fix: "replace it with a token" };
 const pagesOf = (lang) => showcaseOf({ project: load(tmp), problems: [PROBLEM], tokens: ":root { --accent: #123456; }\n", captures: new Set(), lang, sets: [SET] });
 
-/** What a person reads or hears on a page: its text and the attributes a screen reader speaks, outside scripts and styles. */
+/** What a person reads or hears on a page: its text and screen-reader attributes. */
 function readOf(html) {
   const body = withoutCode(html);
   const texts = [...body.matchAll(/>([^<]+)</g)].map((match) => match[1].trim()).filter(Boolean);

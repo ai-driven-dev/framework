@@ -20,9 +20,7 @@ describe("the verdict is read from the host's text, never its exit code", () => 
   });
 });
 
-/** A `claude` stand-in that prints `answer` whatever it is asked, plus a CLI stand-in that
- * writes one file under `--out` so the translation step has something to hand over. Both are
- * node scripts, so the same fakes run on Windows. */
+/** The `claude` and CLI stand-ins are node scripts, so the same fakes run on Windows. */
 function fakes(answer) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "claude-accepts-"));
   const claude = path.join(dir, "claude.js");
