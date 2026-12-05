@@ -1,9 +1,5 @@
 # Write targets
 
-Where a skill tree is written, per host.
-
-## Targets
-
 | Host | Root | Official source |
 | --- | --- | --- |
 | Claude Code / `claude` | `.claude/skills/<name>/` | [Skills](https://code.claude.com/docs/en/skills) |
@@ -17,20 +13,32 @@ Where a skill tree is written, per host.
 | Kimi Code CLI / `kimi` | `.agents/skills/<name>/` | [Skills](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills.html) |
 | Plugin source | where the target host's plugin format puts skills | the target host's plugin docs |
 
-## Frontmatter
+## Requests
 
-Emit `name` and `description`, the two fields of the [Agent Skills](https://agentskills.io/specification) standard every host reads.
-
-## Native fields
-
-Send a host's other frontmatter fields as `{"name":"deploy","targets":["claude"],"nativeOptions":{"claude":{"disable-model-invocation":true}}}`, taken from its official source above.
+- Portable frontmatter holds `name` and `description`.
+- Use the preview's `SKILL.md` paths as project targets and list action files separately.
+- Native request: `{"name":"deploy","targets":["claude"],"nativeOptions":{"claude":{"disable-model-invocation":true}}}`. Take its fields from the host's official source above.
+- Explicit paths: `codexDedicated: true` for `.codex/skills/`, `kiloShared: true` for `.agents/skills/`.
+- Codex `agents/openai.yaml`: pass `codexConfig.content` as YAML text and `codexConfig.previous` as the verbatim current file on update.
 
 - `$scaffold`: the absolute path of `scripts/scaffold-skill.cjs`, next to the loaded `SKILL.md`.
 - `$project_root`: the absolute path of the working directory.
+- `$skill_folder`: the absolute path of the skill's folder at a target.
 
-Pass the request on stdin with `printf '%s\n'`.
+Pass JSON on stdin with `printf '%s\n'`.
 
-| Step | Command |
-| --- | --- |
-| Preview | `node "$scaffold" --native - "$project_root" --plan` |
-| Apply, after the tree is written | `node "$scaffold" --native - "$project_root"` |
+| Step | Command | Stdin |
+| --- | --- | --- |
+| Preview | `node "$scaffold" --native - "$project_root" --plan` | Native request |
+| Scaffold | `node "$scaffold" - "$skill_folder"` | Approved action graph |
+| Apply | `node "$scaffold" --native - "$project_root"` | Approved native request |
+
+Action graph: `{"name":"deploy","description":"Deploys the project on request.","actions":[{"slug":"deploy","title":"Deploy","next":[{"end":"done"}]}]}`.
+
+## Resolve a preview refusal
+
+- Planned duplicate: offer a supported shared path or distinct names.
+- Existing duplicate: compare both copies, propose what to keep, and confirm any move or removal.
+- Incompatible options: offer common fields, a supported host config, or distinct names.
+
+Show the conflict, ask which option to use, and preview again before writing.

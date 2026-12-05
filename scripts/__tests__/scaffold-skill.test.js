@@ -147,7 +147,7 @@ describe("skill scaffold", () => {
     fs.cpSync(SKILL, installed, { recursive: true });
     const engine = path.join(installed, "scripts/scaffold-skill.cjs");
     const targets = ["claude", "cursor", "opencode", "copilot", "codex", "kilo", "antigravity", "kiro", "kimi"];
-    const payload = { name: PLAN.name, targets, nativeOptions: Object.fromEntries(targets.map((host) => [host, { license: "MIT" }])) };
+    const payload = { name: PLAN.name, targets, kiloShared: true, nativeOptions: Object.fromEntries(targets.map((host) => [host, { license: "MIT" }])) };
     const invoke = (...flags) => spawnSync(process.execPath, [engine, "--native", "-", root, ...flags], {
       input: JSON.stringify(payload), encoding: "utf8", cwd: installed, env: { PATH: "" },
     });
@@ -155,7 +155,7 @@ describe("skill scaffold", () => {
     assert.equal(preview.status, 0, preview.stderr);
     const { changes } = JSON.parse(preview.stdout);
     assert.deepEqual(changes.flatMap(({ hosts }) => hosts).sort(), [...targets].sort());
-    assert.deepEqual(changes.map((change) => change.path.split("/")[0]), [".claude", ".cursor", ".opencode", ".github", ".agents", ".kilo", ".kiro"]);
+    assert.deepEqual(changes.map((change) => change.path.split("/")[0]), [".claude", ".cursor", ".opencode", ".github", ".agents", ".kiro"]);
     assert.deepEqual(fs.readdirSync(root), []);
     for (const change of changes) assert.equal(run(PLAN, path.dirname(path.join(root, change.path))).code, 0);
     const apply = invoke();
@@ -168,6 +168,86 @@ describe("skill scaffold", () => {
     assert.equal(result.status, 1);
     assert.match(result.error, /claude.*name.*managed/u);
     assert.deepEqual(fs.readdirSync(root), []);
+  });
+
+  it("updates existing skills in alternate roots and rejects duplicate copies", () => {
+    for (const [host, directory] of Object.entries({ codex: ".codex", kimi: ".kimi-code", antigravity: ".agent" })) {
+      const relative = `${directory}/skills/brainstorm`;
+      const folder = path.join(root, relative);
+      assert.equal(run(PLAN, folder).code, 0);
+      const payload = { targets: [host], nativeOptions: { [host]: { license: "MIT" } } };
+      const preview = native(root, payload, "--plan");
+      assert.equal(preview.status, 0, preview.error);
+      assert.deepEqual(JSON.parse(preview.output).changes.map(({ path, operation }) => [path, operation]), [
+        [`${relative}/SKILL.md`, "update"],
+      ]);
+      assert.equal(native(root, payload).status, 0);
+      assert.match(fs.readFileSync(path.join(folder, "SKILL.md"), "utf8"), /\nlicense: "MIT"\n---/u);
+      assert.equal(fs.existsSync(path.join(root, ".agents")), false);
+    }
+
+    const shared = path.join(root, ".agents/skills/brainstorm");
+    assert.equal(run(PLAN, shared).code, 0);
+    const before = fs.readFileSync(path.join(shared, "SKILL.md"), "utf8");
+    const conflict = native(root, { targets: ["codex"], nativeOptions: { codex: { license: "Apache-2.0" } } });
+    assert.equal(conflict.status, 1);
+    assert.match(conflict.error, /both \.codex\/skills\/brainstorm\/SKILL\.md and \.agents\/skills/u);
+    assert.equal(fs.readFileSync(path.join(shared, "SKILL.md"), "utf8"), before);
+  });
+
+  it("refuses a plan that would register two copies in Codex", () => {
+    const preview = native(root, { targets: ["codex", "antigravity"], codexDedicated: true }, "--plan");
+    assert.equal(preview.status, 1);
+    assert.match(preview.error, /both \.codex\/skills\/brainstorm\/SKILL\.md and \.agents\/skills/u);
+    assert.deepEqual(fs.readdirSync(root), []);
+  });
+
+  it("uses a single shared path when Kilo is explicitly shared with Codex", () => {
+    const collision = native(root, { targets: ["kilo", "codex"] }, "--plan");
+    assert.equal(collision.status, 1);
+    assert.match(collision.error, /both \.kilo\/skills\/brainstorm\/SKILL\.md and \.agents\/skills/u);
+    const preview = native(root, { targets: ["kilo", "codex"], kiloShared: true }, "--plan");
+    assert.equal(preview.status, 0, preview.error);
+    assert.deepEqual(JSON.parse(preview.output).changes, [{
+      path: ".agents/skills/brainstorm/SKILL.md", hosts: ["kilo", "codex"], operation: "create", options: {},
+    }]);
+    assert.equal(run(PLAN, path.join(root, ".agents/skills/brainstorm")).code, 0);
+    const update = native(root, { targets: ["kilo"], nativeOptions: { kilo: { license: "MIT" } } });
+    assert.equal(update.status, 0, update.error);
+    assert.equal(JSON.parse(update.output).changes[0].path, ".agents/skills/brainstorm/SKILL.md");
+    assert.equal(fs.existsSync(path.join(root, ".kilo")), false);
+  });
+
+  it("plans and writes the Codex metadata beside a dedicated skill", () => {
+    const skill = path.join(root, ".codex/skills/brainstorm");
+    const config = path.join(skill, "agents/openai.yaml");
+    const content = "policy:\n  allow_implicit_invocation: false\n";
+    const payload = { targets: ["codex"], codexDedicated: true, codexConfig: { content } };
+    const preview = native(root, payload, "--plan");
+    assert.equal(preview.status, 0, preview.error);
+    assert.deepEqual(JSON.parse(preview.output).changes.map(({ path, operation }) => [path, operation]), [
+      [".codex/skills/brainstorm/SKILL.md", "create"],
+      [".codex/skills/brainstorm/agents/openai.yaml", "create"],
+    ]);
+    assert.deepEqual(fs.readdirSync(root), []);
+    assert.equal(native(root, payload).status, 1);
+    assert.equal(run(PLAN, skill).code, 0);
+    const skillBefore = fs.readFileSync(path.join(skill, "SKILL.md"), "utf8");
+    assert.equal(native(root, payload).status, 0);
+    assert.equal(fs.readFileSync(config, "utf8"), content);
+    const newContent = `${content}interface:\n  display_name: Brainstorm\n`;
+    const conflict = native(root, {
+      ...payload, nativeOptions: { codex: { license: "MIT" } }, codexConfig: { content: newContent },
+    });
+    assert.equal(conflict.status, 1);
+    assert.match(conflict.error, /existing content differs/u);
+    assert.equal(fs.readFileSync(config, "utf8"), content);
+    assert.equal(fs.readFileSync(path.join(skill, "SKILL.md"), "utf8"), skillBefore);
+    const updated = { ...payload, codexConfig: { content: newContent, previous: content } };
+    assert.equal(native(root, updated).status, 0);
+    assert.equal(fs.readFileSync(config, "utf8"), newContent);
+    assert.equal(JSON.parse(native(root, updated).output).changes.at(-1).operation, "unchanged");
+    assert.equal(fs.readFileSync(path.join(skill, "SKILL.md"), "utf8"), skillBefore);
   });
 
   it("refuses a read-only native target before changing any selected skill", { skip: process.platform === "win32" || process.geteuid?.() === 0 }, () => {
