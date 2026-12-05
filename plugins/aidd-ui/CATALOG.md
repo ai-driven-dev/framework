@@ -16,6 +16,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
   - [`skills/04-components`](#skills04-components)
   - [`skills/05-screens`](#skills05-screens)
   - [`skills/06-review`](#skills06-review)
+  - [`skills/07-handoff`](#skills07-handoff)
 
 ---
 
@@ -162,4 +163,14 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [look.md](skills/06-review/references/look.md) | - |
 | `references` | [review.md](skills/06-review/references/review.md) | - |
 | `-` | [SKILL.md](skills/06-review/SKILL.md) | `Reviews a project's wireframes, screens and components in the showcase, then publishes the OK ones, when the user wants to review or publish them.` |
+
+#### `skills/07-handoff`
+
+| Group | File | Description |
+|-------|------|---|
+| `actions` | [01-prepare.md](skills/07-handoff/actions/01-prepare.md) | - |
+| `actions` | [02-propose.md](skills/07-handoff/actions/02-propose.md) | - |
+| `actions` | [03-conclude.md](skills/07-handoff/actions/03-conclude.md) | - |
+| `references` | [engine.md](skills/07-handoff/references/engine.md) | - |
+| `-` | [SKILL.md](skills/07-handoff/SKILL.md) | `Writes the UI a task's code builds from its validated screens, when the user wants to hand screens to the implementation, not design or review them.` |
 
