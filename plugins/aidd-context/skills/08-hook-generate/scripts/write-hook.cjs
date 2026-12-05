@@ -29,8 +29,9 @@ const NOTHING_OWNED = JSON.stringify([]);
 const COMMAND_FIELDS = ["event", "matcher", "runner", "extension", "script", "timeout"];
 const MANAGED_FIELDS = new Set([
   ...COMMAND_FIELDS, "name", "trigger", "action", "type", "command", "args", "shell",
-  "bash", "cwd", "timeoutSec", "hooks", "version", "plugin", "__proto__", "constructor", "prototype",
+  "bash", "cwd", "timeoutSec", "hooks", "version", "plugin",
 ]);
+const NATIVE_KEY = /^[A-Za-z][A-Za-z0-9_-]*$/u;
 
 class Refusal extends Error {}
 class UsageError extends Error {}
@@ -425,7 +426,7 @@ function validateNativeOptions(hook) {
     if (entries.length && HOSTS[tool].plugin) refuse(`${tool}: write native options in the plugin module.`);
     for (const [field, value] of entries) {
       if (MANAGED_FIELDS.has(field)) refuse(`${tool}: native hook option ${field} is managed by the writer.`);
-      if (!/^[a-z][a-z0-9_-]*$/iu.test(field) || !serializable(value)) refuse(`${tool}: invalid native hook option ${JSON.stringify(field)}.`);
+      if (!NATIVE_KEY.test(field) || !serializable(value)) refuse(`${tool}: invalid native hook option ${JSON.stringify(field)}.`);
     }
   }
 }

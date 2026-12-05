@@ -26,6 +26,7 @@ const MISSING = ["ENOENT", "ENOTDIR"];
 const SOURCE_DIR = "aidd_docs/rules";
 const SOURCE_EXTENSION = ".md";
 const FRONTMATTER_SOURCE = /^---\n([\s\S]*?)\n---\n\n([\s\S]*)$/;
+const NATIVE_KEY = /^[A-Za-z][A-Za-z0-9_-]*$/u;
 const SOURCE_LINE = { description: /^description: (.*)$/, glob: /^ {2}- (.*)$/, targets: /^targets: \[(.*)\]$/, paths: /^paths:$/, nativeOptions: /^nativeOptions: (.*)$/ };
 
 const AGENTS = "AGENTS.md";
@@ -143,11 +144,10 @@ const isSingleLine = (value) => typeof value === "string" && value.trim() !== ""
 const isGlob = (value) => typeof value === "string" && value !== "" && !GLOB_FORBIDDEN.test(value);
 const isGlobRequest = (value) => typeof value === "string" && expandBraces(value).every(isGlob);
 const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
-const isNativeKey = (key) => /^[a-z][a-z0-9_-]*$/iu.test(key);
 
-function isFiniteJson(value) {
+function serializable(value) {
   if (typeof value === "number") return Number.isFinite(value);
-  return !value || typeof value !== "object" || Object.values(value).every(isFiniteJson);
+  return !value || typeof value !== "object" || Object.values(value).every(serializable);
 }
 
 function validateNativeOptions(options, targets) {
@@ -158,7 +158,7 @@ function validateNativeOptions(options, targets) {
     if (!Object.keys(fields).length) continue;
     if (!HOSTS[tool].frontmatter) refuse(`${tool} has no per-rule native fields.`);
     for (const [field, value] of Object.entries(fields)) {
-      if (!isNativeKey(field) || !isFiniteJson(value)) refuse(`Invalid native rule field ${tool}.${field}.`);
+      if (!NATIVE_KEY.test(field) || !serializable(value)) refuse(`Invalid native rule field ${tool}.${field}.`);
       if (HOSTS[tool].managedFields.includes(field)) refuse(`${tool}.${field} is managed by the rule writer.`);
     }
   }

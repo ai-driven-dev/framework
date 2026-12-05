@@ -147,7 +147,7 @@ function serializable(value, toml) {
   if (value === null) return !toml;
   if (typeof value === "number") return Number.isFinite(value);
   if (Array.isArray(value)) return value.every((item) => serializable(item, toml));
-  if (isObject(value)) return Object.entries(value).every(([key, item]) => key !== "__proto__" && serializable(item, toml));
+  if (isObject(value)) return Object.values(value).every((item) => serializable(item, toml));
   return true;
 }
 
@@ -160,7 +160,7 @@ function validateNativeOptions(agent, tools) {
     const host = HOSTS[tool];
     const reserved = [...IDENTITY_KEYS, ...Object.keys(host.fields(agent))];
     for (const [key, value] of Object.entries(options)) {
-      if (!NATIVE_KEY.test(key) || key === "constructor" || key === "prototype") refuse(`${tool}: invalid native field ${JSON.stringify(key)}.`);
+      if (!NATIVE_KEY.test(key)) refuse(`${tool}: invalid native field ${JSON.stringify(key)}.`);
       if (reserved.includes(key)) refuse(`${tool}: native field ${key} is managed by the writer.`);
       if (!serializable(value, host.toml)) refuse(`${tool}: native field ${key} has an unsupported value.`);
     }
@@ -230,18 +230,13 @@ function yamlLine([key, value]) {
   return `${key}:\n${value.map((item) => `  - ${yamlScalar(item)}`).join("\n")}`;
 }
 
-function nativeValue(value) {
-  return JSON.stringify(value).replace(/[\u007f\u0085\u2028\u2029]/gu, (character) =>
-    `\\u${character.charCodeAt(0).toString(16).padStart(4, "0")}`);
-}
-
 function tomlValue(value) {
   if (Array.isArray(value)) return `[${value.map(tomlValue).join(", ")}]`;
   if (isObject(value)) {
-    const fields = Object.entries(value).map(([key, item]) => `${nativeValue(key)} = ${tomlValue(item)}`);
+    const fields = Object.entries(value).map(([key, item]) => `${JSON.stringify(key)} = ${tomlValue(item)}`);
     return fields.length ? `{ ${fields.join(", ")} }` : "{}";
   }
-  return nativeValue(value);
+  return JSON.stringify(value);
 }
 
 function render(tool, agent) {
@@ -254,7 +249,7 @@ function render(tool, agent) {
     return `${keys.join("\n")}\ndeveloper_instructions = ${TOML_DELIMITER}\n${agent.body}${TOML_DELIMITER}\n`;
   }
   const body = agent.body.endsWith("\n") ? agent.body : `${agent.body}\n`;
-  const lines = [...fields.map(yamlLine), ...native.map(([key, value]) => `${key}: ${nativeValue(value)}`)];
+  const lines = [...fields.map(yamlLine), ...native.map(([key, value]) => `${key}: ${JSON.stringify(value)}`)];
   return `---\n${lines.join("\n")}\n---\n\n${body}`;
 }
 

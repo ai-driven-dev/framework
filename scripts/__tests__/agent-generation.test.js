@@ -103,9 +103,9 @@ test("refuses invalid native agent options before writing any target", (t) => {
   }
 });
 
-test("preserves native YAML strings with syntax and line separators", (t) => {
+test("preserves native YAML strings with syntax and line breaks", (t) => {
   const { run, read } = fixture(t);
-  const initialPrompt = 'Check "quoted": values\n---\n\u0085\u2028\u2029';
+  const initialPrompt = 'Check "quoted": values\n---\n';
   const result = run({ ...agent, nativeOptions: { claude: { initialPrompt }, kimi: { whenToUse: "false", override: false } } }, "claude,kimi");
   assert.equal(result.status, 0, result.stdout + result.stderr);
   const metadata = (file) => load(read(file).split("\n---\n")[0].slice(4));

@@ -85,9 +85,7 @@ const isFilled = (value) => typeof value === "string" && value.trim() !== "";
 const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 function serializable(value) {
   if (typeof value === "number") return Number.isFinite(value);
-  if (Array.isArray(value)) return value.every(serializable);
-  if (isObject(value)) return Object.entries(value).every(([key, item]) => key !== "__proto__" && serializable(item));
-  return true;
+  return !value || typeof value !== "object" || Object.values(value).every(serializable);
 }
 
 function validateNativeOptions(command, tools) {
@@ -99,7 +97,7 @@ function validateNativeOptions(command, tools) {
     const { keys } = HOSTS[tool];
     if (!keys.length && Object.keys(options).length) refuse(`${tool}: commands have no native option surface.`);
     for (const [key, value] of Object.entries(options)) {
-      if (!NATIVE_KEY.test(key) || key === "constructor" || key === "prototype") refuse(`${tool}: invalid native field ${JSON.stringify(key)}.`);
+      if (!NATIVE_KEY.test(key)) refuse(`${tool}: invalid native field ${JSON.stringify(key)}.`);
       if (IDENTITY_KEYS.includes(key) || keys.includes(key)) refuse(`${tool}: native field ${key} is managed by the writer.`);
       if (!serializable(value)) refuse(`${tool}: native field ${key} has an unsupported value.`);
     }
@@ -129,15 +127,10 @@ function yamlScalar(value) {
   return plain ? value : JSON.stringify(value);
 }
 
-function nativeValue(value) {
-  return JSON.stringify(value).replace(/[\u007f\u0085\u2028\u2029]/gu, (character) =>
-    `\\u${character.charCodeAt(0).toString(16).padStart(4, "0")}`);
-}
-
 function render(tool, command) {
   const body = command.body.endsWith("\n") ? command.body : `${command.body}\n`;
   const lines = HOSTS[tool].keys.filter((key) => command[key] !== undefined).map((key) => `${key}: ${yamlScalar(command[key])}`);
-  for (const [key, value] of Object.entries(command.nativeOptions?.[tool] ?? {})) lines.push(`${key}: ${nativeValue(value)}`);
+  for (const [key, value] of Object.entries(command.nativeOptions?.[tool] ?? {})) lines.push(`${key}: ${JSON.stringify(value)}`);
   return lines.length ? `---\n${lines.join("\n")}\n---\n\n${body}` : body;
 }
 
