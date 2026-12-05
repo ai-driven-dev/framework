@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -9,6 +9,7 @@ import { CapturingLogger } from "../shared/testing/capturing-logger.fake.js";
 import { catalogOf } from "../shared/testing/catalog-of.builder.js";
 import { InMemoryFileAdapter } from "../shared/testing/in-memory-file-adapter.fake.js";
 import { TOOL } from "../shared/testing/registered-tools.builder.js";
+import { removeTree } from "../shared/testing/remove-tree.builder.js";
 import { REPOSITORY_ROOT } from "../shared/testing/repository-root.builder.js";
 import { seedFromDirectory } from "../shared/testing/seed-from-directory.builder.js";
 
@@ -26,7 +27,7 @@ describe("createFrameworkBuildUseCase, by mode", () => {
   });
 
   afterEach(async () => {
-    await rm(outDir, { recursive: true, force: true });
+    await removeTree(outDir);
   });
 
   function useCaseFor(target: "claude" | "copilot", mode: "marketplace" | "flat") {

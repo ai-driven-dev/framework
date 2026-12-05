@@ -8,7 +8,9 @@ export const AIDD_MARKETPLACES_FILENAME = "marketplaces.json";
  * same reason as `AIDD_MARKETPLACES_FILENAME`: one adapter writes it, a machine-scope
  * `clean` purges it, and a second spelling is how one of them forgets the other. */
 export const USER_SOURCE_REFERENCES_FILENAME = "references.json";
-export const BUILT_CACHE_SUBDIR = join(AIDD_DIR, "cache", "built");
+/** The built cache as segments, for a reader that must not depend on the host separator. */
+export const BUILT_CACHE_SEGMENTS = [AIDD_DIR, "cache", "built"] as const;
+export const BUILT_CACHE_SUBDIR = join(...BUILT_CACHE_SEGMENTS);
 
 /** Every target's built tree of one project-scope marketplace. */
 export function builtMarketplaceRoot(projectRoot: string, marketplaceName: string): string {

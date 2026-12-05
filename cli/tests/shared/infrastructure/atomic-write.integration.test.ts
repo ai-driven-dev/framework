@@ -1,9 +1,10 @@
-import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PlatformAdapter } from "../../../src/contexts/installation/infrastructure/platform-adapter.js";
 import { atomicWriteFile } from "../../../src/shared/infrastructure/atomic-write.js";
+import { removeTree } from "../testing/remove-tree.builder.js";
 
 vi.mock("node:crypto", async (importOriginal) => ({
   ...(await importOriginal<typeof import("node:crypto")>()),
@@ -18,7 +19,7 @@ describe("writing a file atomically", () => {
   });
 
   afterEach(async () => {
-    await rm(tempDir, { recursive: true, force: true });
+    await removeTree(tempDir);
   });
 
   it("leaves exactly the file, holding the content as UTF-8", async () => {

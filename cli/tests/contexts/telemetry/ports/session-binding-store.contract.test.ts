@@ -1,8 +1,9 @@
-import { appendFile, mkdir, mkdtemp, rm } from "node:fs/promises";
+import { appendFile, mkdir, mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { SessionBindingStoreAdapter } from "../../../../src/contexts/telemetry/infrastructure/storage/declarations/session-binding-store-adapter.js";
 import { machinePrivateStorage } from "../../../shared/testing/machine-private-storage.builder.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import { InMemorySessions } from "../testing/in-memory-sessions.fake.js";
 import {
   describeSessionBindingStoreContract,
@@ -34,7 +35,7 @@ describeSessionBindingStoreContract(
         await mkdir(dir, { recursive: true });
         await appendFile(join(dir, "carries.jsonl"), `${JSON.stringify(carry)}\n`);
       },
-      dispose: () => rm(root, { recursive: true, force: true }),
+      dispose: () => removeTree(root),
     };
   }
 );

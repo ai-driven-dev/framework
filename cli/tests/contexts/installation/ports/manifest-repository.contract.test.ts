@@ -1,10 +1,11 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ManifestRepositoryAdapter } from "../../../../src/contexts/installation/infrastructure/manifest-repository-adapter.js";
 import { UserManifestRepositoryAdapter } from "../../../../src/contexts/installation/infrastructure/user-manifest-repository-adapter.js";
 import { atomicWriteFile } from "../../../../src/shared/infrastructure/atomic-write.js";
 import { InMemoryManifestRepository } from "../../../shared/testing/in-memory-manifest-repository.fake.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import { manifestFileDeps } from "../testing/manifest-file-deps.builder.js";
 import {
   describeManifestFileContract,
@@ -33,7 +34,7 @@ async function projectFile(): Promise<ManifestFileSubject> {
     manifestPath: join(root, ".aidd", "manifest.json"),
     refusal: { location: "in this project", reinstall: "aidd setup" },
     reopen: open,
-    dispose: () => rm(root, { recursive: true, force: true }),
+    dispose: () => removeTree(root),
   };
 }
 
@@ -50,7 +51,7 @@ async function userFile(): Promise<ManifestFileSubject> {
     manifestPath: join(dir, "manifest.json"),
     refusal: { location: "for this machine", reinstall: "aidd setup --global" },
     reopen: open,
-    dispose: () => rm(dir, { recursive: true, force: true }),
+    dispose: () => removeTree(dir),
   };
 }
 

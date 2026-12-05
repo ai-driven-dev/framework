@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -34,6 +34,7 @@ import { CapturingOutput } from "../shared/testing/capturing-output.fake.js";
 import { catalogOf, registeredAiProfile } from "../shared/testing/catalog-of.builder.js";
 import { InMemoryFileAdapter } from "../shared/testing/in-memory-file-adapter.fake.js";
 import { registeredTools, TOOL } from "../shared/testing/registered-tools.builder.js";
+import { removeTree } from "../shared/testing/remove-tree.builder.js";
 import { seedFromDirectory } from "../shared/testing/seed-from-directory.builder.js";
 
 describe("asking whether a host binary is available", () => {
@@ -114,7 +115,7 @@ describe("the user marketplace removal the composition binds", () => {
 
   afterEach(async () => {
     vi.unstubAllEnvs();
-    await rm(home, { recursive: true, force: true });
+    await removeTree(home);
   });
 
   it("refuses a plugin file outside the user-scope directory without logging why", async () => {
@@ -221,7 +222,7 @@ describe("building into the cache", () => {
   });
 
   afterEach(async () => {
-    await rm(outDir, { recursive: true, force: true });
+    await removeTree(outDir);
   });
 
   it("overwrites what a previous build left in the cache", async () => {

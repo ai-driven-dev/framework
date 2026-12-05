@@ -13,6 +13,7 @@ import { SnapshotBindings } from "../../../../src/contexts/telemetry/application
 import { ClaudeUsageSourceAdapter } from "../../../../src/contexts/telemetry/infrastructure/sources/claude/claude-usage-source-adapter.js";
 import { CodexUsageSourceAdapter } from "../../../../src/contexts/telemetry/infrastructure/sources/codex/codex-usage-source-adapter.js";
 import { machinePrivateStorage } from "../../../shared/testing/machine-private-storage.builder.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import { cloneOf, grantedBy } from "../testing/clone.builder.js";
 import { directoryResolverOf } from "../testing/directory-resolver.builder.js";
 import { FakeBindings } from "../testing/fake-bindings.fake.js";
@@ -31,7 +32,7 @@ beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), "aidd-codex-ingest-"));
 });
 afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
+  await removeTree(root);
 });
 
 const NOW = new Date("2026-10-09T00:00:00.000Z");

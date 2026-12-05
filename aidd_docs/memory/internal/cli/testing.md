@@ -3,6 +3,7 @@
 ## Projects
 
 - `tooling` tests the test tooling itself: the mutation runner, the throwaway profile, Windows realpath; the CI `windows` job runs it.
+- `unit-windows` reruns the `unit` files under Windows path rules, through `cli/tests/setup/windows-emulation.ts`; Windows itself does not register it.
 - Unit and integration tests prove output shape; only `pnpm smoke` proves a tool consumes it.
 - `test:host-contract` replays the host contract suites against the latest real `claude`, `codex` and `copilot`, weekly or by hand, and opens an issue per host on a mismatch.
 

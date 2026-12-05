@@ -1,6 +1,7 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 
 export interface StubPnpm {
   /** The environment to run with: the stub directory comes first on `PATH`, so it wins over any real pnpm. */
@@ -28,6 +29,6 @@ export async function aStubPnpm(servedPackage: string): Promise<StubPnpm> {
   await writeFile(join(dir, "pnpm"), pnpmScript(servedPackage), { mode: 0o755 });
   return {
     env: { PATH: `${dir}:/usr/bin:/bin` },
-    dispose: () => rm(dir, { recursive: true, force: true }),
+    dispose: () => removeTree(dir),
   };
 }

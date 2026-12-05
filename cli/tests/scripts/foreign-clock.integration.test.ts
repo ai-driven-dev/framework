@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,6 +8,7 @@ import {
   TELEMETRY_TESTS,
   unmatchedTestFilters,
 } from "../../scripts/foreign-clock.mjs";
+import { removeTreeSync } from "../shared/testing/remove-tree.builder.js";
 
 const CLI_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -59,7 +60,7 @@ describe("the telemetry test filters the foreign clock guard runs", () => {
         "tests/e2e/telemetry/",
       ]);
     } finally {
-      rmSync(root, { recursive: true, force: true });
+      removeTreeSync(root);
     }
   });
 });

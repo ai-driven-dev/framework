@@ -1,6 +1,7 @@
-import { cp, mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, realpath, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { removeTree } from "./remove-tree.builder.js";
 import { REPOSITORY_ROOT } from "./repository-root.builder.js";
 
 /** A marketplace over real plugins of this repository, copied once per suite: no route a
@@ -33,6 +34,6 @@ export async function pluginMarketplaceSource(
   );
   return {
     linkAt: (path) => symlink(root, path, "dir"),
-    remove: () => rm(root, { recursive: true, force: true }),
+    remove: () => removeTree(root),
   };
 }
