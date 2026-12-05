@@ -1,0 +1,111 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { describe, it, beforeEach, afterEach } = require("node:test");
+const { UI, PATHS, makeTmp, removeTmp, filesUnder, engine, edit, propose, writeProject } = require("../fixtures/aidd-ui/project.js");
+
+const TASK = "aidd_docs/tasks/search";
+const UI_FILE = `${TASK}/ui.md`;
+
+let tmp;
+
+beforeEach(() => {
+  tmp = makeTmp("aidd-ui-handoff-");
+  writeProject(tmp);
+});
+
+afterEach(() => removeTmp(tmp));
+
+const handoff = (...args) => {
+  const run = engine("handoff", ...args, "--root", tmp);
+  return { code: run.status, out: run.stdout, err: run.stderr };
+};
+const read = (name) => fs.readFileSync(path.join(tmp, name), "utf8");
+const exists = (name) => fs.existsSync(path.join(tmp, name));
+const snapshot = () => filesUnder(tmp).map((file) => [file, fs.readFileSync(file, "utf8")]);
+
+describe("handoff", () => {
+  it("writes the task's ui.md: each screen, what its code must do, the components it uses and a capture per state", () => {
+    edit(tmp, PATHS.HOME, "version: 1", "version: 2");
+    const { code, out, err } = handoff(TASK, "home");
+    assert.equal(code, 0, out + err);
+    assert.deepEqual(JSON.parse(out), { written: UI_FILE, screens: ["home"] });
+    assert.equal(
+      read(UI_FILE),
+      [
+        "# UI",
+        "",
+        "Build each screen as its record and render show, reusing the components' code. Save each capture once the screen is built: with the project's test tools, else by the person.",
+        "",
+        "| Screen | Version | Route | Code | Record |",
+        "| --- | --- | --- | --- | --- |",
+        `| home | 2 | / | update from 1: src/ui/HomePage.tsx#HomePage | ${UI}/screens/home.md |`,
+        "",
+        "| Component | Code |",
+        "| --- | --- |",
+        "| search-field | none, to build |",
+        "| dialog | package:@radix-ui/react-dialog#Root |",
+        "",
+        "| Screen | State | Capture |",
+        "| --- | --- | --- |",
+        `| home | default | ${UI}/screens/home.default@2.png |`,
+        `| home | empty | ${UI}/screens/home.empty@2.png |`,
+        `| home | loading | ${UI}/screens/home.loading@2.png |`,
+        `| home | error | ${UI}/screens/home.error@2.png |`,
+        "",
+      ].join("\n")
+    );
+  });
+
+  it("says a screen without code is to create", () => {
+    edit(tmp, PATHS.HOME, "code: src/ui/HomePage.tsx#HomePage@1\n", "");
+    assert.equal(handoff(TASK, "home").code, 0);
+    assert.match(read(UI_FILE), /^\| home \| 1 \| \/ \| create \|/m);
+  });
+
+  it("says a screen whose code is at its version is current, with no capture to save", () => {
+    assert.equal(handoff(TASK, "home").code, 0);
+    assert.match(read(UI_FILE), /^\| home \| 1 \| \/ \| current: src\/ui\/HomePage\.tsx#HomePage \|/m);
+    assert.doesNotMatch(read(UI_FILE), /\.png/);
+  });
+
+  it("refuses a screen not validated, naming it, and writes nothing", () => {
+    propose(tmp, PATHS.HOME);
+    const before = snapshot();
+    const { code, err } = handoff(TASK, "home");
+    assert.equal(code, 2);
+    assert.match(err, /"home" is not validated/);
+    assert.deepEqual(snapshot(), before);
+  });
+
+  it("refuses an id that is no screen, and writes nothing", () => {
+    const before = snapshot();
+    const { code, err } = handoff(TASK, "button");
+    assert.equal(code, 2);
+    assert.match(err, /no screen "button"/);
+    assert.deepEqual(snapshot(), before);
+  });
+
+  it("writes in any folder of the project, a task folder or not", () => {
+    assert.equal(handoff("docs/features/search", "home").code, 0);
+    assert.ok(exists("docs/features/search/ui.md"));
+  });
+
+  for (const folder of ["../elsewhere", "/tmp/elsewhere", "."]) {
+    it(`refuses ${folder}, no folder inside the project, and writes nothing`, () => {
+      const before = snapshot();
+      const { code, err } = handoff(folder, "home");
+      assert.equal(code, 2);
+      assert.match(err, /no folder inside the project/);
+      assert.deepEqual(snapshot(), before);
+    });
+  }
+
+  it("writes the same bytes when run twice on the same records", () => {
+    handoff(TASK, "home");
+    const first = read(UI_FILE);
+    handoff(TASK, "home");
+    assert.equal(read(UI_FILE), first);
+    assert.ok(exists(UI_FILE));
+  });
+});

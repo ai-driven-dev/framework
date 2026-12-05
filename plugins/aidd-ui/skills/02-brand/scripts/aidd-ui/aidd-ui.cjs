@@ -16,7 +16,8 @@ const drafts = require("./lib/drafts.cjs");
 const { showcaseOf, languageOf } = require("./lib/showcase.cjs");
 const { bump, publish, validate: validateElements } = require("./lib/bump.cjs");
 const { HELP, commandList, helpText } = require("./lib/help.cjs");
-const { ROOT_FLAG, FORCE_FLAG, TASK_FLAG, CHANGE_FLAG, BREAKING_FLAG, CREATED_FLAG, REMOVED_FLAG, LANG_FLAG, IMPACT_USAGE, EXTRACT_USAGE, BUMP_USAGE, PUBLISH_USAGE, KEEP_USAGE, SHOWCASE_USAGE, HELP_USAGE } = require("./lib/cli.cjs");
+const { ROOT_FLAG, FORCE_FLAG, TASK_FLAG, CHANGE_FLAG, BREAKING_FLAG, CREATED_FLAG, REMOVED_FLAG, LANG_FLAG, IMPACT_USAGE, EXTRACT_USAGE, BUMP_USAGE, PUBLISH_USAGE, KEEP_USAGE, HANDOFF_USAGE, SHOWCASE_USAGE, HELP_USAGE } = require("./lib/cli.cjs");
+const { handoff } = require("./lib/handoff.cjs");
 
 const CHECKS = { records, history, tokens, renders, code, extraction };
 const VERDICT_VALID = "VALID";
@@ -200,6 +201,20 @@ function keepVariant(args) {
   });
 }
 
+/** Writes a task's ui.md from the validated screens named. */
+function handoffScreens(args) {
+  const { values, rest, error } = parse(args, { options: [ROOT_FLAG] });
+  if (error || rest.length < 2) {
+    console.error(`usage: ${HANDOFF_USAGE}`);
+    return EXIT_USAGE;
+  }
+  return refusing(() => {
+    const [task, ...ids] = rest;
+    console.log(JSON.stringify(handoff(values[ROOT_FLAG] ?? process.cwd(), task, ids), null, 2));
+    return EXIT_VALID;
+  });
+}
+
 /** The png files under the design system folder, relative to it: the captures beside the records. */
 function capturesOf(root) {
   const base = path.join(root, UI_DIR);
@@ -258,7 +273,7 @@ function help([name]) {
   return EXIT_VALID;
 }
 
-const COMMANDS = { validate, tokens: generateTokens, hook: runHook, impact, extract: extractTokens, bump: bumpVersions, publish: publishSystem, keep: keepVariant, showcase: writeShowcase, help };
+const COMMANDS = { validate, tokens: generateTokens, hook: runHook, impact, extract: extractTokens, bump: bumpVersions, publish: publishSystem, keep: keepVariant, handoff: handoffScreens, showcase: writeShowcase, help };
 
 function main([command, ...args]) {
   return Object.hasOwn(COMMANDS, command) ? COMMANDS[command](args) : unknownCommand();

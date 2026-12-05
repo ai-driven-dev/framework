@@ -16,6 +16,7 @@ const EXTRACT_USAGE = `node aidd-ui.cjs extract [${FORCE_FLAG}] [${ROOT_FLAG} <d
 const BUMP_USAGE = `node aidd-ui.cjs bump ${TASK_FLAG} <aidd_docs/tasks/…> (${CHANGE_FLAG} "<text>" [${BREAKING_FLAG}] | ${CREATED_FLAG} | ${REMOVED_FLAG}) <token or id>… [${ROOT_FLAG} <dir>]`;
 const PUBLISH_USAGE = `node aidd-ui.cjs publish ([${BREAKING_FLAG}] | <id>…) [${ROOT_FLAG} <dir>]`;
 const KEEP_USAGE = `node aidd-ui.cjs keep <set> <variant> [${ROOT_FLAG} <dir>]`;
+const HANDOFF_USAGE = `node aidd-ui.cjs handoff <folder> <screen>… [${ROOT_FLAG} <dir>]`;
 const SHOWCASE_USAGE = `node aidd-ui.cjs showcase [${LANG_FLAG} <code>] [${ROOT_FLAG} <dir>]`;
 const HELP_USAGE = "node aidd-ui.cjs help [<command>]";
 
@@ -36,6 +37,7 @@ module.exports = {
   BUMP_USAGE,
   PUBLISH_USAGE,
   KEEP_USAGE,
+  HANDOFF_USAGE,
   SHOWCASE_USAGE,
   HELP_USAGE,
 };

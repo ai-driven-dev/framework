@@ -10,3 +10,4 @@
 | Contributor checks | always | the commands the contributing guide, Makefile, or package scripts require before a pull request, each with its source, or none |
 | Docs consulted | an assumption the code cannot settle | official URL, what it settled |
 | Project rules | they govern the feature | one-line reason each |
+| UI to build | the source's folder holds a `ui.md` | its screens, components and captures, as requirements |
