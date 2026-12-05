@@ -15,8 +15,7 @@ export async function gitStatusPorcelain(cwd: string): Promise<string> {
   return stdout;
 }
 
-/** Every file under `dir`, relative to it, recursively: `[]` for a directory that no longer
- * exists, the honest "nothing left" answer rather than a thrown ENOENT. */
+/** `[]` for a vanished directory: the honest "nothing left", not an ENOENT. */
 export async function listFilesUnder(dir: string): Promise<string[]> {
   const found = await Promise.all(
     (await entriesOf(dir)).map(async (entry) =>
@@ -37,8 +36,7 @@ async function entriesOf(dir: string): Promise<Array<{ name: string; isDirectory
   }
 }
 
-/** Whether a directory is still there at all: `listFilesUnder` answers `[]` for an empty one
- * and a removed one alike, so proving a shell was removed needs its own question. */
+/** `listFilesUnder` answers `[]` for empty and removed alike: removal needs its own question. */
 export async function directoryExists(dir: string): Promise<boolean> {
   try {
     await readdir(dir);

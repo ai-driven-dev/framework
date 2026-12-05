@@ -13,14 +13,7 @@ import {
   FRAMEWORK_SOURCE,
 } from "../testing/framework-real-distribution.builder.js";
 
-/**
- * An install and a build of the same plugin write the same bytes for the same canon file, bar
- * the differences below. Links, frontmatter, the skill name, the root token and the hook scripts
- * each have one implementation; a difference here is what a layout or a tool's profile hands
- * that implementation as data: the link form, which files are shaped, whether a skill is renamed,
- * what a tool keeps of a header. Each is written down with the reason it exists, and an entry that
- * no longer differs fails the test, so a difference cannot outlive its cause.
- */
+/** Install and build write the same bytes per canon file bar these; a stale entry fails. */
 interface Difference {
   readonly cell: string;
   readonly component: string;
@@ -34,8 +27,7 @@ const markdown = (source: string): boolean => source.endsWith(".md");
 
 const withoutName = (content: string): string => content.replace(/^name\s*[:=].*$/m, "");
 
-/** The content as the file means it: its frontmatter read as data, without the keys a layout
- * owns, so a quoting or a folding of a value is no difference. */
+/** Read as data, minus layout-owned keys: quoting or folding is no difference. */
 const meaning =
   (keep: (key: string) => boolean = () => true) =>
   (content: string): string => {
@@ -69,9 +61,7 @@ const DIFFERENCES: readonly Difference[] = [
   },
 ];
 
-/** A file only one side writes through the engine, and why: the other side writes it elsewhere or
- * not at all. Each entry names a side, so a file one side starts writing alone is a failure, and an
- * entry whose file no side writes any more fails too. */
+/** A file one side starts writing alone fails, and so does an entry no side writes. */
 interface OneSided {
   readonly cell: string;
   readonly side: "install" | "build";
@@ -113,9 +103,7 @@ const CELLS = tools.idsInCanonicalOrder("ai").flatMap((id) => {
   return contract === null ? [] : [{ id, tool, mode, contract, cell: `${id}:${mode}` }];
 });
 
-/** What the engine writes for a plugin, by the canon file each comes from, and by its own path for
- * a file the layout generates, a script a tool keeps in the project included: nothing the engine
- * writes is left out of the comparison. */
+/** Nothing the engine writes is left out of the comparison. */
 function written(
   dist: PluginDistribution,
   layout: Parameters<typeof translate>[1]
@@ -130,8 +118,7 @@ function written(
   ]);
 }
 
-/** Where the engine puts each canon file, a script a tool keeps in the project included. A file
- * the layout generates has no canon file and is left out. */
+/** A file the layout generates has no canon file and is left out. */
 function placed(
   dist: PluginDistribution,
   layout: Parameters<typeof translate>[1]

@@ -12,11 +12,7 @@ export interface MarketplaceSourcesSubject {
   dispose(): Promise<void>;
 }
 
-/**
- * What the sources a host reports promise: a held name answers its source, a host holding none
- * answers an empty map, and a host that could not be asked says why and answers no map, since
- * a missing name in a readable map is what proves absence.
- */
+/** A missing name in a readable map is what proves absence. */
 export function describeHostMarketplaceSourcesContract(
   subjectName: string,
   makeSubject: (scenario: MarketplaceSourcesScenario) => Promise<MarketplaceSourcesSubject>

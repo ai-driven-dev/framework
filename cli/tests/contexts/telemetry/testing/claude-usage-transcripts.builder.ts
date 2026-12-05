@@ -36,8 +36,7 @@ async function pointAtRepositories(
   );
 }
 
-/** The fixture transcripts copied under `claudeConfig/projects`, their machine paths pointed at
- * the given repositories. `only` keeps the files whose path ends with one of the names. */
+/** `only` keeps the files whose path ends with one of the names. */
 export async function writeUsageTranscripts(
   claudeConfig: string,
   repositories: { readonly a: string; readonly b: string },

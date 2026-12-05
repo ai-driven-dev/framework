@@ -105,8 +105,7 @@ describe("the plugin manifest a marketplace layout synthesizes", () => {
       [`${PLUGIN_SRC}/.claude-plugin/plugin.json`]: sourceManifest,
     });
     const loaded: SchemaName[] = [];
-    // The source manifest is validated first and must pass: only what the layout synthesized
-    // (it alone carries `skills`) is refused.
+    // The source manifest must pass first: only what the layout synthesized is refused.
     const refusing: JsonSchemaValidator = {
       validate(_schema: object, data: unknown): void {
         if (typeof data === "object" && data !== null && "skills" in data) {

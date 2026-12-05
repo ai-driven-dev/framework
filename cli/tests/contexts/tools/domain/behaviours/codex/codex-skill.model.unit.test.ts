@@ -2,10 +2,7 @@ import { describe, expect, it } from "vitest";
 import { stripCodexSkillFrontmatter } from "../../../../../../src/contexts/tools/domain/behaviours/codex/codex-skill.model.js";
 import { serializeFrontmatter } from "../../../../../../src/shared/domain/markdown.js";
 
-/**
- * Codex is the only target that re-serialises skill frontmatter instead of passing the file
- * through, so these pin the transform itself rather than the golden that recorded its output.
- */
+/** Codex re-serialises frontmatter: these pin the transform, not the golden. */
 describe("a skill's frontmatter, rewritten for Codex", () => {
   const rebuild = (fm: Record<string, unknown>) =>
     serializeFrontmatter(stripCodexSkillFrontmatter(fm), "body\n");
@@ -37,8 +34,7 @@ describe("a skill's frontmatter, rewritten for Codex", () => {
   });
 
   it("quotes a value whose colon would otherwise make the frontmatter unreadable", () => {
-    // Not cosmetic: a description containing ": " makes `js-yaml` refuse the source with "bad
-    // indentation of a mapping entry". Re-serialising with quotes is what makes it parse.
+    // Not cosmetic: ": " in a description makes `js-yaml` refuse the source; quotes fix it.
     expect(rebuild({ name: "aidd-context:03:context-generate", description: "Do a: thing" })).toBe(
       "---\nname: 'aidd-context:03:context-generate'\ndescription: 'Do a: thing'\n---\nbody\n"
     );

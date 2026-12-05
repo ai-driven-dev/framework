@@ -26,10 +26,6 @@ function isSupported(target: FrameworkBuildTarget, mode: FrameworkBuildMode): bo
   return buildTargetModesOf(catalogOf()).some((e) => e.target === target && e.mode === mode);
 }
 
-/**
- * Both the wiring and the domain read the pairs off the profiles and cannot disagree on which
- * exist; what is worth running is that each resolves to a use case the wiring can construct.
- */
 describe("every announced build target/mode resolves to a wired use case", () => {
   for (const target of ALL_TARGETS) {
     for (const mode of ALL_MODES) {

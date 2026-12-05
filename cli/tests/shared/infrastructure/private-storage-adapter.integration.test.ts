@@ -196,8 +196,7 @@ describe("reading a file", () => {
     expect(await storage.read(join(dir, "missing.json"))).toBeUndefined();
   });
 
-  // Only absence reads as nothing: a caller reading, changing and replacing would otherwise
-  // overwrite what it could not read.
+  // Only absence reads as nothing: read-modify-replace would overwrite what it could not read.
   it("fails for a path it cannot read rather than reading nothing", async () => {
     await expect(storage.read(dir)).rejects.toThrow(/EISDIR/);
   });

@@ -16,8 +16,6 @@ import type { SyncSettings } from "../../../src/orchestration/sync/settings/sync
 import type { FileReader } from "../../../src/shared/ports/file-reader.js";
 import type { FileWriter } from "../../../src/shared/ports/file-writer.js";
 
-/** The setup scenario as composition wires it: prepare the project, install the tools, ask about
- * plugins, sync settings. */
 export function runSetupOf(parts: {
   tools: RegisteredCatalog;
   fs: FileReader & FileWriter;

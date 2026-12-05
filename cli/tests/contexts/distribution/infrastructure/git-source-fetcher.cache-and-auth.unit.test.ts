@@ -1,7 +1,4 @@
-/**
- * A cache key that changes between two runs re-clones every time, and one two sources share
- * hands one plugin's tree to the other; a failure message must not carry the user's token.
- */
+/** A key that drifts re-clones every time; a shared one crosses plugin trees. */
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 

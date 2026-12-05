@@ -15,8 +15,7 @@ import { biomeConfig } from "./biome-config.js";
 import { PLANTS } from "./biome-plants.js";
 import { biomeFindings, CLI_ROOT, read, reportedFile } from "./source-graph.js";
 
-/** The folders that import nothing from the platform or a package but the two modules that
- * hold no I/O. */
+/** The folders that import no platform module or package but the two that hold no I/O. */
 const PURE_FOLDERS = [
   "src/contexts/auth/domain/**/*.ts",
   "src/contexts/auth/ports/**/*.ts",

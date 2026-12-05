@@ -118,8 +118,7 @@ export function seedReferences(fs: InMemoryFileAdapter, roots: readonly string[]
     `${USER_CONFIG_DIR}/references.json`,
     JSON.stringify({ "1.0.0": [PROJECT_ROOT, ...roots] })
   );
-  // `listAllReferencingProjects` filters by `fs.fileExists(root)`, so every root seeded here
-  // needs a marker of its own or it reads back as no project at all.
+  // `listAllReferencingProjects` checks `fs.fileExists(root)`: every seeded root needs a marker.
   fs.setFile(`${PROJECT_ROOT}/marker`, "");
   for (const root of roots) fs.setFile(`${root}/marker`, OTHER_PROJECT_BYTES);
 }

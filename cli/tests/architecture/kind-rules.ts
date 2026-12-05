@@ -1,13 +1,4 @@
-/**
- * The rules of the kind gate that read a file's content rather than its name: an error class is
- * thrown, a message names a command that exists, a port method has a caller, a test reaches the
- * repository through the repository-root builder. Each takes the files as text and returns violations;
- * `kinds.rules.arch.test.ts` holds the tree to them, with no violation tolerated. The rules about
- * plugin sections and answers are in `kind-answer-rules.ts`.
- *
- * Written limits: a call is spelled as `.method(` in another file and nothing proves a real path
- * reaches it; an error thrown through a variable (`throw error`) is not seen.
- */
+/** Limits: any `.method(` spelling is a call; an error thrown through a variable is unseen. */
 import {
   isCallExpression,
   isClassDeclaration,
@@ -69,9 +60,7 @@ function declaredErrors(root: SourceFile): string[] {
     .flatMap((declaration) => (declaration.name ? [declaration.name.text] : []));
 }
 
-/** An error class no file throws: `knip` reads an error imported by its own test as used. The
- * declaring files are left out of the search, so a class cannot outlive its throwers by naming
- * itself once. */
+/** An error class no file throws: `knip` reads an error imported by its own test as used. */
 export function errorViolations(
   files: Readonly<Record<string, string>>,
   declaring: readonly string[]
@@ -107,8 +96,7 @@ export function errorViolations(
 
 // An error carries no text.
 
-/** A `super(` call of an error class that hands the base a string or a template: the words live in
- * the presentation table. The empty string the base itself passes to `Error` is no text. */
+/** The empty string the base passes to `Error` is no text. */
 export function errorTextViolations(files: Readonly<Record<string, string>>): Violation[] {
   const declaring = Object.fromEntries(
     Object.entries(files).filter(([path]) => path.endsWith(".error.ts"))
@@ -170,8 +158,6 @@ const FIXED_MODULES = ["container", "shared", "user-config-dir"];
 const CONTEXT_FOLDER = "contexts";
 const ALLOWED_SUBFOLDERS = [CONTEXT_FOLDER, "orchestration", "tool-profiles"];
 
-/** The root, the shared module, one module per context in `contexts/`, and only `contexts/` and
- * `orchestration/` as folders. */
 export function compositionViolations(
   files: readonly string[],
   contexts: readonly string[],
@@ -214,8 +200,7 @@ export function compositionViolations(
 
 // A port declares nothing nobody calls.
 
-/** "ports" and "contract" must be their own path segment: a substring check also matches
- * `supports/` and `reports/`. A `contract/` file is a port the context offers others. */
+/** `ports` and `contract` are whole segments: a substring also matches `supports/`, `reports/`. */
 export const isPortFile = (path: string): boolean => /(^|\/)(ports|contract)\//.test(path);
 
 const isOptional = (method: MethodSignatureDeclaration): boolean =>
@@ -263,8 +248,7 @@ function methodViolations(
   ];
 }
 
-/** A method of a port nobody spells as a call, and an optional method, which hides a second port
- * behind a `!== undefined` branch. An adapter implementing a method is not a caller. */
+/** A port method nobody calls, or an optional one hiding a second port behind `!== undefined`. */
 export function portViolations(bodies: ReadonlyMap<string, string>): Violation[] {
   const ports = Object.fromEntries([...bodies].filter(([path]) => isPortFile(path)));
   return readEach(ports, (path, root) =>
@@ -281,8 +265,6 @@ export function portViolations(bodies: ReadonlyMap<string, string>): Violation[]
 const contextOfFile = (path: string): string | undefined =>
   /^src\/contexts\/([^/]+)\//.exec(path)?.[1];
 
-/** The files another context reads: the composition root wires everything, so it reads nothing in
- * particular. */
 const readFromOutside = (files: Readonly<Record<string, string>>): Set<string> =>
   new Set(
     Object.entries(files)
@@ -294,9 +276,7 @@ const readFromOutside = (files: Readonly<Record<string, string>>): Set<string> =
       )
   );
 
-/** A `contract/` file nobody outside its context reads. The composition root does not count: it wires
- * everything. Such a file is an interior file in the wrong folder, or a
- * surface nobody asked for. */
+/** The composition root does not count: it wires everything. */
 export function contractReaderViolations(files: Readonly<Record<string, string>>): Violation[] {
   const read = readFromOutside(files);
   return Object.keys(files)
@@ -316,12 +296,7 @@ export function contractReaderViolations(files: Readonly<Record<string, string>>
 const CLASS_DECLARATION = /^export (?:abstract )?class (\w+)/gm;
 const BUILT_KINDS: readonly KindId[] = ["adapter", "use-case"];
 
-/** A class of an adapter, a use case or an orchestration file that any file outside
- * `composition/` builds with `new`. Presentation parses arguments and displays results, a use case
- * runs one operation, an adapter talks to one system: `composition/` builds the command or the
- * adapter and hands it in, so nothing decides which collaborator backs it. The kind of a file
- * decides, by suffix or by its folder, so a class named otherwise than `*.adapter.ts` is held too.
- * A class declared in a file of another kind (error, model, controller) is not built by composition. */
+/** A class built with `new` outside `composition/`; its kind is decided by suffix or folder. */
 export function constructionViolations(files: Readonly<Record<string, string>>): Violation[] {
   const composed = Object.entries(files)
     .filter(([path]) => kindsOf(path).some((kind) => BUILT_KINDS.includes(kind)))
@@ -344,10 +319,7 @@ export function constructionViolations(files: Readonly<Record<string, string>>):
     );
 }
 
-/** A file outside the tools context that asks the catalog for a profile and passes it into a
- * parameter typed as the whole profile. Biome holds the half that names the whole profile in an
- * import; this half needs types, so the compiler reads the project at `cwd`. A reader names the
- * sections of a tool it reads, in its own ports. */
+/** The whole-profile half Biome cannot hold needs types, so the compiler reads `cwd`'s project. */
 export function profileViolations(
   texts: Readonly<Record<string, string>>,
   cwd: string
@@ -366,8 +338,7 @@ export function profileViolations(
 
 const ERROR_IMPORT = /import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+"[^"]*\.error\.js"/g;
 
-/** The error classes a controller builds with `new`. Importing one to test it is no violation;
- * building one is a decision the scenario owns. A name is read from an import of an `*.error.ts`. */
+/** An error class a controller builds with `new`: building one is a decision the scenario owns. */
 export function controllerBuildsErrorViolations(
   files: Readonly<Record<string, string>>
 ): Violation[] {

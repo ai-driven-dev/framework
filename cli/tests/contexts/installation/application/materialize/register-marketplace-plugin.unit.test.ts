@@ -1,5 +1,4 @@
-// Idempotency and the empty-marketplace-list case live on SyncSettings; this
-// registration only adds the plugin reference in the manifest, with empty files.
+// Idempotency and the empty-marketplace-list case live on SyncSettings.
 import { describe, expect, it } from "vitest";
 import { registerMarketplacePlugin } from "../../../../../src/contexts/installation/application/materialize/register-marketplace-plugin.js";
 import { Manifest } from "../../../../../src/contexts/installation/domain/manifest.js";

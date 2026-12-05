@@ -10,9 +10,7 @@ function refuse(what: string): () => never {
   };
 }
 
-/** A full `Prompter` that answers the questions a test scripts and fails on any other, so a
- * command that starts asking something new turns the test red instead of hanging on a stub.
- * An answer left `undefined` is no answer: it stays refused rather than erasing the refusal. */
+/** Fails on any unscripted question, not a hang; an `undefined` answer stays refused. */
 export function prompterAnswering(answers: Partial<Prompter>): Prompter {
   return {
     resolveConflict: refuse("prompter.resolveConflict"),
@@ -25,7 +23,7 @@ export function prompterAnswering(answers: Partial<Prompter>): Prompter {
   };
 }
 
-/** A full `ManifestRepository` and `Lock` that serves `load` and fails on a write the test did not expect. */
+/** Serves `load` and fails on an unexpected write. */
 export function manifestRepositoryLoading(
   load: () => Promise<Manifest | null>
 ): ManifestRepository & ScopeRecords & Lock {

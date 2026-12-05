@@ -29,10 +29,7 @@ async function exists(path: string): Promise<boolean> {
     .catch(() => false);
 }
 
-/**
- * The pre-migration shape, which no code path still writes: a project-scope registry entry,
- * its build under `.aidd/cache/built/`, and a shared registry that knows nothing of it.
- */
+/** The pre-migration shape no code writes: a project entry, its build, an unaware registry. */
 async function seedPreMigrationState(projectDir: string, home: string): Promise<void> {
   const userConfigDir = join(home, ".config", "aidd");
   const builtRoot = join(userConfigDir, "cache", "built");
@@ -76,10 +73,7 @@ async function seedPreMigrationState(projectDir: string, home: string): Promise<
   );
 }
 
-/**
- * A clone never carries what its own `.gitignore` excludes, `.aidd/cache/` chief among them,
- * so stripping it is what makes the copy a faithful stand-in for a fresh `git clone`.
- */
+/** A clone lacks `.aidd/cache/`: stripping it makes the copy a faithful fresh `git clone`. */
 async function cloneProjectWithoutCache(sourceDir: string, destDir: string): Promise<void> {
   await cp(sourceDir, destDir, { recursive: true });
   await removeTree(join(destDir, ".aidd", "cache"));
@@ -119,8 +113,7 @@ describe("sync in a project installed before the shared source", () => {
         (m) => m.name === "aidd-framework"
       )
     ).toBe(false);
-    // claude's binary never ran in this sandbox, so a host registration still naming this cache
-    // never moved off it: purging it would leave nothing to resolve.
+    // claude's binary never ran here, so its registration never left this cache.
     expect(await exists(projectCacheDir)).toBe(true);
     expect(syncResult.stderr).toContain("pre-migration framework cache kept");
     const doctorResult = await aidd(["doctor"], env.projectDir, env.fakeHome);
@@ -139,15 +132,13 @@ describe("sync on a machine that never ran setup", () => {
       origin.fakeHome
     );
     expect(setupResult.exitCode, setupResult.stderr).toBe(0);
-    // A second machine checking out the same project for the first time: its own user config
-    // dir has never run `setup`, so `marketplaces.json` does not exist there.
+    // A second machine's first checkout: its user config dir has never run `setup`.
     await cloneProjectWithoutCache(origin.projectDir, clone.projectDir);
 
     const syncResult = await aidd(["sync"], clone.projectDir, clone.fakeHome);
 
     expect(syncResult.exitCode).toBe(0);
-    // Native activation genuinely could not run in this sandbox (no drivable tool binary on
-    // PATH), so the marketplace is registered but the plugin will not load yet.
+    // No drivable tool binary on PATH: the marketplace registers but the plugin will not load yet.
     expect(syncResult.stderr).toContain(
       "claude: the plugin will not load until the claude CLI has run."
     );
@@ -166,8 +157,7 @@ describe("a second project's setup on a machine that already registered the sour
   it("adds its own reference, never replacing the first", async () => {
     const first = await machine("machine-scope-shared-home-first");
     const second = await machine("machine-scope-shared-home-second");
-    // Both projects share one machine, the first one's home, so the second `setup` finds the
-    // source registered and must count two claims, not replace one.
+    // Both projects share the first one's home: the second `setup` must count two claims.
     const firstSetup = await aidd(
       setupFromFixture("claude", "none"),
       first.projectDir,

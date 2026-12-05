@@ -4,13 +4,12 @@ import { join } from "node:path";
 import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 
 export interface StubPnpm {
-  /** The environment to run with: the stub directory comes first on `PATH`, so it wins over any real pnpm. */
+  /** The stub directory comes first on `PATH`, so it wins over any real pnpm. */
   readonly env: NodeJS.ProcessEnv;
   dispose(): Promise<void>;
 }
 
-/** Answers `add --prefix P -- SPEC`
- * for the one package it serves and nothing else: any other argv shape or package fails. */
+/** Any other argv shape or package fails. */
 function pnpmScript(served: string): string {
   return `#!/bin/sh
 [ "$1" = add ] && [ "$2" = --prefix ] && [ "$4" = -- ] && [ "$#" = 5 ] || { echo "unexpected argv: $*" >&2; exit 2; }

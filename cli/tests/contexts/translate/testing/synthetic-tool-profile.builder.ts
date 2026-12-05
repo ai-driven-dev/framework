@@ -10,8 +10,7 @@ import { flatPluginsStub } from "./flat-plugins-stub.builder.js";
 
 const BASE = new RegisteredToolCatalog([syntheticConfig("synthetic")]).aiProfile(SYNTHETIC_TOOL);
 
-/** A tool of its own: no section, a flat plugin refusing hooks, an empty flat contract, its files
- * under `.fake/`, nothing a registered tool declares but what the answers give it. */
+/** Nothing a registered tool declares but what the answers give it. */
 export function syntheticToolProfile(answers: ProfileAnswers = {}): AiToolProfile {
   const directory = answers.directory ?? ".fake/";
   return contractToolProfile(BASE, {

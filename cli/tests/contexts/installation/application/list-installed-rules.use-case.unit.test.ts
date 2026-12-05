@@ -6,8 +6,7 @@ import { registeredTools } from "../../../shared/testing/registered-tools.builde
 
 const ROOT = "/project";
 
-/** The four members this use case never calls reject rather than answer a placeholder, which
- * would let it start reading through the wrong member and still look green. */
+/** Unused members reject, so the use case cannot read through the wrong one. */
 function readerOf(files: Readonly<Record<string, string>>): FileReader {
   const unused = (member: string) => (): never => {
     throw new Error(`this use case does not call ${member}`);
@@ -66,8 +65,7 @@ describe("ListInstalledRules - every tool's installed rules, in one answer", () 
     expect(rules[0]?.path).toBe(".claude/rules/deep/nested/1-naming.md");
   });
 
-  // The extension is the only thing separating a rule from a stray file beside it, and it
-  // comes from the installer, never from a list written here.
+  // The extension, from the installer, separates a rule from a stray file.
   it("passes over a file whose extension is not the one that tool installs", async () => {
     const useCase = new ListInstalledRules(
       readerOf({

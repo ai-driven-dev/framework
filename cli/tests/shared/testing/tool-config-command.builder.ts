@@ -35,7 +35,7 @@ export interface ToolConfigHarnessOptions {
   readonly aiTool: AiToolId;
 }
 
-/** Wires the framework command to succeeding doubles before each case and restores the process after. */
+/** Succeeding doubles before each case; the process is restored after. */
 export function toolConfigHarness({
   tools,
   ideTool,

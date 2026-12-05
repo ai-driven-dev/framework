@@ -42,8 +42,7 @@ export async function seedWhitelist(
   fs.setFile(join(root, "references.json"), "{}");
 }
 
-/** Records every delete in order, so an ordering constraint can be proved without reading
- * the use case's own private state. A shared array correlates with another recorder. */
+/** Records deletes in order to prove an ordering; a shared array correlates recorders. */
 export class RecordingFileAdapter extends InMemoryFileAdapter {
   readonly order: string[];
 
@@ -63,8 +62,7 @@ export class RecordingFileAdapter extends InMemoryFileAdapter {
   }
 }
 
-/** Pushes into the same shared `order` log the file adapter above writes to, so "the host was
- * asked to forget this marketplace" and "its cache was deleted" sit on one timeline. */
+/** Pushes into the shared `order` log: forget-then-delete sit on one timeline. */
 export class RecordingActivator implements HostActions {
   readonly order: string[];
   readonly removedMarketplaces: string[] = [];
@@ -188,8 +186,7 @@ export function provenHostPlugins(
   return readers;
 }
 
-/** Seeds the cache path claude's own profile declares with a marker file: an empty or absent
- * directory is silently skipped rather than purged. */
+/** An empty or absent directory is silently skipped rather than purged, hence the marker file. */
 export function seedClaudeCache(fs: InMemoryFileAdapter, hostName = "aidd-framework"): string {
   const cachePath = join(hostCacheRoot("claude", HOME), hostName);
   fs.setFile(join(cachePath, "marker.json"), "{}");

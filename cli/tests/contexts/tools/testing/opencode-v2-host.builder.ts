@@ -1,8 +1,4 @@
-/**
- * A fake OpenCode 2 host for the bridge's `setup` entrypoint: it records the hooks the plugin
- * registers, calls them with what OpenCode 2.4.1 really sent, and answers the session calls the
- * bridge makes as that host did.
- */
+/** A fake OpenCode 2 host: hooks get what 2.4.1 really sent, session calls answer as it did. */
 
 import { setTimeout as delay } from "node:timers/promises";
 import { descriptorOf } from "./bridged-hosts.builder.js";
@@ -20,9 +16,7 @@ export interface Synthetic {
 
 type Hook = (input: unknown) => Promise<void>;
 
-/** Loads the bridge as OpenCode 2 does, through its descriptor's `setup`, in the workspace's
- * project. A synthetic message is admitted `admitAfter` ms after the bridge sends it, as a real
- * host's call takes a while, or refused with `refusal`. */
+/** Admitted `admitAfter` ms after sending, as a real host's call takes a while; or refused. */
 export async function setupV2(
   ws: Workspace,
   { admitAfter = 0, refusal }: { readonly admitAfter?: number; readonly refusal?: Error } = {}
@@ -50,8 +44,7 @@ export async function setupV2(
   };
   const { setup } = await descriptorOf<{ setup: (ctx: unknown) => Promise<unknown> }>(ws.module);
   await setup(ctx);
-  /** Calls the hook the plugin registered under `name` (`tool.execute.before`,
-   * `session.prompt`, ...) with `payload`, and hands the payload back as the hook left it. */
+  /** Hands the payload back as the hook left it. */
   const call = async <T>(name: string, payload: T): Promise<T> => {
     const hook = hooks.get(name);
     if (hook === undefined) throw new Error(`the plugin registered no ${name} hook`);

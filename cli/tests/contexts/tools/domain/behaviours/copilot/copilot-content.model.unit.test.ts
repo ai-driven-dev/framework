@@ -2,9 +2,7 @@ import { describe, expect, it } from "vitest";
 import { COPILOT_LINK_SYNTAX } from "../../../../../../src/contexts/tools/domain/behaviours/copilot/copilot-content.model.js";
 import { applyLinkSyntax } from "../../../../../../src/shared/domain/materialization/link-syntax.js";
 
-/** What a reference to another framework file becomes once installed for Copilot. No other gate
- * sees it: the engine reads it only through a tool whose layout installs, and the byte-frozen golden cell is claude,
- * whose rewrite is the identity. The whole rewritten string is asserted, never a fragment. */
+/** No other gate sees it: the golden cell is claude, whose rewrite is identity. Assert it whole. */
 describe("a reference to another framework file, installed for Copilot", () => {
   const rewrite = (text: string) => applyLinkSyntax(text, COPILOT_LINK_SYNTAX);
 
@@ -101,8 +99,7 @@ describe("a reference to another framework file, installed for Copilot", () => {
   });
 
   describe("a plain path reference, which stays plain text", () => {
-    // Frontmatter cannot hold a markdown link, so the form without the @ replaces the
-    // directory prefix and nothing else.
+    // Frontmatter cannot hold a markdown link: the form without @ replaces the prefix only.
     it("replaces the agents prefix and leaves the filename alone", () => {
       expect(rewrite("Path: {{TOOLS}}/agents/executor.md")).toBe(
         "Path: .github/agents/executor.md"

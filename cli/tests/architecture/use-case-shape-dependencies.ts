@@ -1,17 +1,5 @@
-/**
- * How many dependencies a constructor takes, read through the type checker so a bag counts by its
- * fields wherever its type is declared, through `extends` and intersections.
- *
- * A parameter counts as one dependency, unless its type is a plain object: no method, no call or
- * construct signature, not a class. Then each of its fields counts, and a field whose type is
- * itself such an object declared by a use-case file (a nested bag) counts by its own fields. A set
- * of functions is a collaborator, unless an application folder declares it: then it is a bag. A
- * destructured parameter counts each name it binds the same way.
- *
- * Written limit: a field typed by a port, model or contract type is one collaborator or one value,
- * whatever its fields, so a value object such as a build layout is never expanded. An object with a
- * method is a collaborator wherever it is declared.
- */
+/** Limit: a field typed by a port, model or contract type counts once, never by its fields. */
+/** An object with a method is a collaborator wherever declared. */
 import {
   isObjectBindingPattern,
   type Node,
@@ -42,8 +30,6 @@ const fieldTypes = (checker: Checker, type: Type): Type[] =>
     return found;
   });
 
-/** A type that answers questions itself: a function, a class, an object with a method, or a
- * function-only object that no application folder declares. */
 function isCollaborator(reader: DependencyReader, type: Type): boolean {
   const { checker } = reader;
   if (callable(checker, type)) return true;

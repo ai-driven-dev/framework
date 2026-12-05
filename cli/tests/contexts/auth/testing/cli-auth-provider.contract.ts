@@ -16,10 +16,7 @@ export interface CliSubject {
   dispose(): Promise<void>;
 }
 
-/**
- * What a command-line credential provider promises, in the three situations a machine can be
- * in. The wording of what the tool printed is the adapter's translation, tested there.
- */
+/** The wording of what the tool printed is the adapter's translation, tested there. */
 export function describeCliAuthProviderContract(
   subjectName: string,
   makeSubject: (scenario: CliScenario) => Promise<CliSubject>

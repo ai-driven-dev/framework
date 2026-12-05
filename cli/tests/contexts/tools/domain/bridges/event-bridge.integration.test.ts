@@ -1,10 +1,4 @@
-/**
- * A generated bridge is a module a host loads and drives with its own events, so it is held to its
- * behaviour by loading the module in Node under a fake host that emits those events, with real hook
- * scripts that record what reached them. Every host's module shares one body, and the hosts'
- * captures share the shape it reads, so that body is held once, in Kilo's module, whose template
- * adds nothing to it; each host's own template is held apart.
- */
+/** The body every host's bridge shares is held once, in Kilo's module; each template apart. */
 
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -90,8 +84,7 @@ describe("the bridge body every host shares, in Kilo's module", () => {
 
   it("lets a script that never reads its payload exit without breaking the host", async () => {
     const { tool } = await open(host);
-    // A write to a script that has gone is an uncaught error in this process, which the runner
-    // would report apart from the case: take its handlers while the case runs, to attribute it.
+    // A write to a gone script is an uncaught error here: take its handlers to attribute it.
     const raised: unknown[] = [];
     const runnerHandlers = process.listeners("uncaughtException");
     process.removeAllListeners("uncaughtException");
@@ -145,8 +138,7 @@ describe("the bridge body every host shares, in Kilo's module", () => {
     expect(await of("trap.cjs")).toEqual([]);
   });
 
-  // What only this holds: two live plugins on one session each reach the model. Shared module state
-  // can silence one plugin or make one read the other's continuation; other tests open a single plugin.
+  // Shared module state could silence one plugin or make it read the other's continuation.
   it("sends every plugin's answer at the same Stop, none reading another's as its own continuation", async () => {
     const first = await open(host);
     const second = await open(host);
@@ -176,8 +168,7 @@ describe("the bridge body every host shares, in Kilo's module", () => {
     await idling;
   });
 
-  // Observed on Kilo 7.7.5 and 7.8.32: the host idles between the two follow-up turns, and each
-  // plugin's Stop script blocked again at the second, forever.
+  // Observed on Kilo 7.7.5 and 7.8.32: the host idles between follow-ups, Stop blocked forever.
   it("continues a turn once when two plugins each send a follow-up, never again at the second one's turn", async () => {
     const plugins = [await open(host), await open(host)];
     const idle = { type: "session.idle", properties: { sessionID: "shared" } };
@@ -264,8 +255,7 @@ describe("the bridge body every host shares, in Kilo's module", () => {
     ).toEqual([0, 1, 1]);
   });
 
-  // How a failed script is reported is held once, at a tool's output above; here, only what each
-  // event does once a script failed.
+  // How a failed script is reported is held above; here, what each event does after.
   it("refuses nothing when a PreToolUse script fails", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const hooksJson = JSON.stringify({ hooks: { PreToolUse: [command("exit7.cjs")] } });

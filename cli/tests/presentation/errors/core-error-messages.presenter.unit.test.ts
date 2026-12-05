@@ -45,7 +45,7 @@ import {
   VersionMismatchError,
 } from "../../../src/shared/domain/shared.error.js";
 
-/** Every error of transport, authentication, update and telemetry, built with fixed arguments, and the exact words it shows. */
+/** Transport, authentication, update and telemetry errors, with fixed arguments. */
 const cases: [() => Error, string][] = [
   [() => new AssetNotFoundError("a.md"), "Bundled asset not found: 'a.md'"],
   [

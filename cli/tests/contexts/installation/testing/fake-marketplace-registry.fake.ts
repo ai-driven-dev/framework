@@ -4,8 +4,6 @@ import type {
 } from "../../../../src/contexts/installation/ports/marketplace-sources.js";
 import type { Scope } from "../../../../src/shared/domain/scope.js";
 
-/** The marketplaces an installation reads, as each test declares them: a project's own, and the
- * machine's, named alone. */
 export class FakeMarketplaceRegistry implements InstallationMarketplaceRegistry {
   private readonly project = new Map<string, DeclaredMarketplace>();
   private readonly user = new Map<string, DeclaredMarketplace>();

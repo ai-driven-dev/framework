@@ -5,8 +5,6 @@ import { parsePluginName } from "../../../src/shared/domain/plugin/plugin-name.j
 import { translateBuildLayout } from "./build-files.builder.js";
 import { SYNTHETIC_TOOL } from "./synthetic-tool-id.builder.js";
 
-/** An agent as the engine builds it for the contract in the given mode: its file, its place
- * inside the plugin when the mode keeps one. */
 export function builtAgentFile(
   contract: ToolBuildContract,
   mode: FrameworkBuildMode,

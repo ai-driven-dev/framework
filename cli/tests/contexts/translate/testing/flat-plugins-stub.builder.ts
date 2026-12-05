@@ -11,8 +11,7 @@ export interface FlatPluginsStub {
   readonly layout?: Partial<FlatLayout>;
 }
 
-/** A tool injecting a plugin into the project tree, placing no hook unless its layout names a
- * directory for them. */
+/** Places no hook unless its layout names a directory for them. */
 export function flatPluginsStub(stub: FlatPluginsStub = {}): FlatPluginAnswers {
   const { namespacePrefix = "fake-", hooks = { accepts: false, reason: "synthetic" } } = stub;
   const layout: FlatLayout = {

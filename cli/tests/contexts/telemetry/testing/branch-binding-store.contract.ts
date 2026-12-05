@@ -12,7 +12,7 @@ export interface BranchBindingStoreSubject extends ContractSubject {
 
 const AT = new Date("2026-10-09T10:00:00.000Z");
 
-/** What the branch binding store promises, stated once and run against every implementation of it. */
+/** Run against every implementation. */
 export function describeBranchBindingStoreContract(
   subjectName: string,
   makeSubject: () => Promise<BranchBindingStoreSubject>

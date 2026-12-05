@@ -14,10 +14,7 @@ import { FakeHostMarketplaceRegistry } from "../testing/fake-host-marketplace-re
 const NAME = "aidd-framework";
 const LOCATION = "/home/.claude/plugins/known_marketplaces.json";
 
-/**
- * `userConfigDir()` can sit behind a symlink the OS resolves on its own (macOS's `/var` →
- * `/private/var`), so an unresolved `userCacheRoot` never matches the realpath'd sources.
- */
+/** An unresolved `userCacheRoot` never matches a symlinked `/var` source. */
 describe("CheckMarketplaceSource - resolving every path through the same realpath", () => {
   it("still decides a version-behind drift when userCacheRoot is reached through a symlink", async () => {
     const fs = new InMemoryFileAdapter({}, ["/private/var-home/.config/aidd"]);

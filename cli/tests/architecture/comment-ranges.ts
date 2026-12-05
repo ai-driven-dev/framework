@@ -1,10 +1,4 @@
-/**
- * Where the comments of a TypeScript source are, found by walking its tokens: a `//` or a `/*`
- * inside a string, a template literal or a regular expression is text, never a comment.
- *
- * Limit: a `/` after a postfix `++` or `--` reads as a regex start, so a comment after it is missed;
- * no source file has that pattern.
- */
+/** Limit: a `/` after postfix ++/-- reads as a regex, missing a comment after it; none seen. */
 
 export interface CommentRange {
   readonly start: number;

@@ -1,7 +1,3 @@
-/**
- * The files `biome-guards-bite.arch.test.ts` plants in a throwaway tree: one row per file, naming
- * the rule that must fire on it and how many times. `times` 0 is a file the rule must spare.
- */
 import { ERROR_PLANTS } from "./error-plants.js";
 import { PLUGIN_PLANTS } from "./plugin-plants.js";
 
@@ -39,7 +35,7 @@ const AUTH_PUBLIC: ReadonlySet<string> = new Set(["contract", "application"]);
 const DISTRIBUTION_LAYERS = ["contract", "domain", "ports", "application", "infrastructure"];
 const ASKS_FOR_THE_PROMPTER = ["application", "infrastructure"];
 
-/** `times` is how many diagnostics of `rule` the planted file must draw; 0 is a file the rule spares. */
+/** 0 is a file the rule spares. */
 export const PLANTS: readonly Plant[] = [
   ...PLUGIN_PLANTS,
   ...ERROR_PLANTS,
@@ -221,7 +217,7 @@ export const PLANTS: readonly Plant[] = [
     1,
   ],
   ["src/composition/reaches-composition.ts", reaches("../composition/shared.js"), IMPORT, 0],
-  // A context nothing admits does not reach auth, auth reaches no context, distribution may reach auth.
+  // A context nothing admits does not reach auth, auth reaches no context; distribution may.
   [
     "src/contexts/tools/domain/reaches-auth.ts",
     reaches("../../auth/contract/token-provider.js"),
@@ -316,7 +312,7 @@ export const PLANTS: readonly Plant[] = [
       1,
     ]
   ),
-  // auth publishes its contract and application; presentation and the admitted contexts reach no more.
+  // auth publishes its contract and application; no more.
   ...AUTH_FOLDERS.flatMap((folder) =>
     (
       [
@@ -339,7 +335,7 @@ export const PLANTS: readonly Plant[] = [
       ]
     )
   ),
-  // orchestration reaches the contract and application of a context, nothing below, above or on disk.
+  // orchestration reaches a context's contract and application, nothing else.
   ...(
     [
       ["fs", "node:fs", 1],

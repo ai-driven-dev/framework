@@ -6,7 +6,7 @@ import {
 } from "../../../../../src/contexts/tools/domain/bridges/bridge-relay-source.js";
 import { SEND_PROMPT_SOURCE } from "../../../../../src/contexts/tools/domain/bridges/bridge-source.js";
 
-/** Evaluates a piece of generated module source with the names it reads, and hands back what it declares. */
+/** Evaluates generated module source with the names it reads; returns what it declares. */
 function evaluated<T>(source: string, declared: string, scope: Record<string, unknown>): T {
   return new Function(...Object.keys(scope), `${source}\nreturn ${declared};`)(
     ...Object.values(scope)

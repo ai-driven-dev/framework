@@ -183,8 +183,7 @@ const mcp = defineAiTool({
 
 const HOST_TOOLS = { claude, codex, copilot, cursor, mcp };
 
-/** Four distinct synthetic tools standing where a clean test names a host: each keeps the role
- * its key states, none is a registered tool. */
+/** Each keeps the role its key states; none is a registered tool. */
 export const HOST: HostIds & { readonly mcp: HostIds["claude"] } = {
   claude: claude.toolId,
   codex: codex.toolId,

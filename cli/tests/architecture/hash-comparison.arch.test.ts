@@ -1,15 +1,4 @@
-/**
- * A recorded digest is judged by `driftOf` and nowhere else: one verdict ("ok", "missing",
- * "modified") for every site that compares a hash read from disk with a recorded one. Reading the
- * syntax tree, no file but `drift.ts` may compare with `===` or `!==` an operand whose text names
- * a hash or a digest, a variable (`digest`), a property (`file.hash.value`) or a call
- * (`readFileHash(path).value`). A comparison between two `FileHash` values goes through
- * `FileHash.equals`, a method call, not read here.
- *
- * Written limit: a comparison of two operands neither of which is named for a hash or a digest is
- * not seen. `driftOf` lives in `installation`, which `tools` does not import, so a tools file
- * compares through `FileHash.equals`.
- */
+/** Only `driftOf` judges a digest; limit: operands named for neither hash nor digest are unseen. */
 import {
   isAwaitExpression,
   isBinaryExpression,
@@ -28,7 +17,7 @@ import { walk } from "./ts-project.js";
 const THE_ONE_COMPARISON = "src/contexts/installation/domain/drift.ts";
 const NAMED_FOR_A_HASH = /(hash|digest)$/i;
 
-/** The name an operand ends in: `digest`, `file.hash.value` => `hash`, `(await readFileHash(p)).value` => `readFileHash`. */
+/** `file.hash.value` => `hash`, `(await readFileHash(p)).value` => `readFileHash`. */
 function endsIn(node: Node): string {
   if (isIdentifier(node)) return node.text;
   if (isPropertyAccessExpression(node)) {

@@ -12,7 +12,7 @@ export interface StubBehaviour {
   readonly stdoutByCommand?: Readonly<Record<string, string>>;
   readonly stderr?: string;
   readonly status?: number;
-  /** Ends the process with a signal, so it leaves no exit code. POSIX only: Windows has no signals. */
+  /** Ends by a signal, leaving no exit code. POSIX only: Windows has no signals. */
   readonly killed?: boolean;
   /** Never answers, so only the caller's timeout ends it. */
   readonly hangs?: boolean;
@@ -24,10 +24,7 @@ export interface StubBinary {
   dispose(): Promise<void>;
 }
 
-/**
- * Runs inside the stub before node reads its arguments. Node resolves the first argument against
- * the working directory, so a relative one is handed back as it was written.
- */
+/** Node resolves the first argument against the cwd: a relative one is handed back as written. */
 const STUB_MODULE = `
 import { appendFileSync, writeSync } from "node:fs";
 import { isAbsolute, relative } from "node:path";
@@ -53,12 +50,7 @@ async function cloneNode(target: string): Promise<void> {
   await link(process.execPath, target).catch(() => copyFile(process.execPath, target));
 }
 
-/**
- * A machine whose `PATH` is one temp directory. It holds an executable named `name`, a copy of the
- * running node preloaded with a stub that behaves as told, or nothing at all when `behaviour` is
- * null, so the command is absent. It resolves without a shell on POSIX and on Windows. No real
- * binary is reachable, and the environment is restored on `dispose`.
- */
+/** `PATH` is one temp directory holding `name`, or nothing when `behaviour` is null. */
 export async function aMachineWith(
   name: string,
   behaviour: StubBehaviour | null

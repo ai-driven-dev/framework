@@ -1,25 +1,15 @@
-/**
- * The rules of the kind gate about what a tool's plugin sections and answers expose: a section
- * method has a caller, a plugin answer is asked and never read. Each takes the files as text and
- * returns violations; `kinds.rules.arch.test.ts` holds the tree to them, with no violation tolerated.
- *
- * Written limits: a call is spelled as `.method(` in another file and nothing proves a real path
- * reaches it; a plugin answer held in a variable and read from there is out of sight, which a `#`
- * field prevents.
- */
+/** Limits: any `.method(` spelling is a call; a plugin answer held in a variable is unseen. */
 import { present } from "../shared/testing/present.builder.js";
 import { violation } from "./kind-rule-support.js";
 import type { Violation } from "./kinds.js";
 
-// A section declares nothing nobody calls. `knip` cannot hold this: its entries include the tests,
-// so a method only a test calls reads as used.
+// A section declares nothing nobody calls; `knip` cannot hold it, its entries include the tests.
 
 const SECTION_FILE = /^src\/contexts\/[^/]+\/domain\/sections\/[^/]+\.ts$/;
 const SECTION_CLASS = /^export class (\w+)Section\b[^{]*\{([\s\S]*?)\n\}/gm;
 const CLASS_METHOD = /^ {2}(?:(static) )?(?:async )?(?:(get) )?(\w+)\s*(?:<[^>]*>)?\(/gm;
 
-/** The receivers a section is reached through: its key, the key with `Cap` or `Section`, or the
- * generic `cap`, `section` and `capability`, as whole identifiers. */
+/** The key, the key with `Cap` or `Section`, or `cap`, `section`, `capability`. */
 const namesSection = (receiver: string, key: string): boolean =>
   [key, `${key}cap`, `${key}section`, "cap", "section", "capability"].includes(
     receiver.toLowerCase()
@@ -72,9 +62,7 @@ function isCalled(method: SectionMethod, bodies: ReadonlyMap<string, string>): b
   );
 }
 
-/** A method is called through `this.m(` in its own file, `<receiver>.m(` elsewhere where the
- * receiver names the section or is a call to a `...Section` resolver, a static on the class, a
- * getter without parentheses. */
+/** Through `this.m(`, `<receiver>.m(`, a static on the class or a getter. */
 export function sectionViolations(bodies: ReadonlyMap<string, string>): Violation[] {
   return [...bodies]
     .flatMap(sectionMethods)
@@ -97,8 +85,7 @@ const PUBLIC_FIELD =
   /^ {2}(?!static |constructor|abstract |override |async |get |set )(?:(?:public|private|protected) )?(?:readonly )?(\w+)[?!]?\s*[:=]/gm;
 /** A parameter property cannot be a `#` field, so it is refused outright. */
 const PARAMETER_PROPERTY = /constructor\([^)]*\b(?:public|private|protected|readonly)\s+(\w+)/g;
-/** What a stored-value answer hands back: a stored field, an optional read of one, a `?? literal`
- * default over it, or a spread copy of it. A call in the expression makes it a computation. */
+/** A stored field, an optional read, a `?? literal` default or a spread copy. */
 const STORED = String.raw`(?:this\.#?\w+(?:\??\.\w+)*(?: \?\? [^;()]+)?|\{\s*\.\.\.this\.#?\w+(?:\.\w+)*\s*\})`;
 const STORED_VALUE_GETTER = new RegExp(
   String.raw`^ {2}(?:override )?get (\w+)\(\)[^{]*\{\s*return ${STORED};\s*\}`,
@@ -108,8 +95,6 @@ const STORED_VALUE_METHOD = new RegExp(
   String.raw`^ {2}(?!get |set )(?:override )?(?:public )?(\w+)(?:<[^>]*>)?\([^)]*\)[^{]*\{\s*return ${STORED};\s*\}`,
   "gm"
 );
-/** A method that returns an object literal built only of stored fields: the declaration handed
- * out whole, field by field. */
 const STORED_OBJECT_COPY =
   /^ {2}(?!get |set )(?:override )?(?:public )?(\w+)\([^)]*\)[^{]*\{\s*(?:const (\w+) = this\.#?\w+;\s*)?return \{\s*(?:(?:\.\.\.this\.#?\w+|\w+: (?:this\.#?\w+|\w+)\.\w+),\s*)+\};\s*\}/gm;
 
@@ -122,10 +107,7 @@ export const isPluginAnswerFile = (path: string): boolean =>
 const ANSWER_FILE = "src/contexts/tools/domain";
 const NATIVE_FILE = "src/contexts/host-registration/domain/native-registration";
 
-/** The stored values a caller needs as they are, because the raw value crosses a file boundary
- * unchanged: a path read, written and hashed, a binary looked up by name, a declaration handed to
- * an adapter. A permanent list, never debt: each entry names its caller and why no method can
- * answer in its place. A question a method can answer is asked, not listed. */
+/** A permanent list, never debt: each entry names its caller and why no method can answer. */
 export const STORED_ANSWERS: readonly {
   readonly file: string;
   readonly member: string;
@@ -180,8 +162,6 @@ export const STORED_ANSWERS: readonly {
   },
 ];
 
-/** A class of a plugin answer that leaves a stored value readable instead of answering, minus
- * the stored values a caller needs as they are. */
 export function answerViolations(files: Readonly<Record<string, string>>): Violation[] {
   const kept = new Set(STORED_ANSWERS.map((a) => `${a.file} :: ${a.member}`));
   return storedValueViolations(files).filter((v) => !kept.has(v.entry));

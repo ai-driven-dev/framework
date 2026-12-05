@@ -119,13 +119,12 @@ async function issuesFor(
 }
 
 describe("checking registrations", () => {
-  // The framework marketplace and a user-scope one are registered once for the machine, in the
-  // host's own registry, so a project's settings never declare them.
+  // Registered once per machine in the host's registry: project settings never declare them.
   it("says nothing once the project declares its own marketplace, whatever the machine holds", async () => {
     expect(await issuesFor(settingsDeclaring(["mine"]))).toStrictEqual([]);
   });
 
-  // The file names a marketplace by the host's own name, which the alias aidd knows it by may not be.
+  // The file names a marketplace by the host's name, which the aidd alias may not be.
   it("compares the declaration with the host name the alias was registered under", async () => {
     const records: ToolRecords = new Map([
       [
@@ -202,8 +201,7 @@ describe("checking registrations", () => {
     expect(issues[0]?.message).toContain("the root is not an object");
   });
 
-  // The registration is written by the tool itself, so it cannot exist while the tool does not:
-  // reporting it missing would be reporting that something uninstalled is unconfigured.
+  // The tool writes the registration: reporting it missing would call uninstalled unconfigured.
   it("says nothing about a tool whose binary is out of reach", async () => {
     expect(await issuesFor(null, { toolInstalled: false })).toStrictEqual([]);
   });
@@ -212,8 +210,7 @@ describe("checking registrations", () => {
     expect(await issuesFor(null, { toolId: SYNTHETIC_USER_TOOL })).toStrictEqual([]);
   });
 
-  // Copilot declares no place at all rather than a path, and a guard rejecting only `undefined`
-  // lets `null` reach `join(root, null)`, which throws and takes `plugin doctor` down.
+  // Copilot declares no place: rejecting only `undefined` lets `null` reach `join` and throw.
   it("stays silent, and does not throw, for a tool that declares no place at all", async () => {
     await expect(
       issuesFor(null, { toolId: SYNTHETIC_UPDATING_NATIVE_TOOL })
@@ -370,8 +367,7 @@ describe("CheckRegistration - native registrations against the host's own regist
     expect(issues[0].message).toContain("ENOENT");
   });
 
-  // `nativeRegistrations.marketplaces` names a marketplace the host registered with no plugin
-  // behind it, and nothing here can be asked about one alone, so this stays silent.
+  // A marketplace with no plugin behind it cannot be asked about alone: stay silent.
   it("says nothing for a registered marketplace with no plugin ref to check", async () => {
     const issues = await nativeIssuesFor(
       manifestWithNativeRegistrations(
