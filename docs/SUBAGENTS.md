@@ -55,7 +55,7 @@ For every project on the machine at once:
 
 ```bash
 aidd setup --global --ide claude,codex,copilot,cursor,kilo,opencode --plugins all
-aidd sync --global   # after a framework update
+aidd sync --global   # re-applies the release installed; a newer one needs `aidd setup --global` again
 ```
 
 ## 🧠 Models

@@ -197,7 +197,8 @@ cp -R aidd-framework-<tool>-flat-<version>/. .
 | Installed with | Run |
 | --- | --- |
 | CLI | `npx @ai-driven-dev/cli@latest plugin update` |
-| CLI, every project | `npx @ai-driven-dev/cli@latest sync --global` |
+| CLI, every project, to the newest release | `npx @ai-driven-dev/cli@latest setup --global --source remote --ide <tools> --plugins <plugins> --yes` |
+| CLI, every project, same release | `npx @ai-driven-dev/cli@latest sync --global` |
 | Claude Code marketplace | `claude plugin marketplace update aidd-framework`, then `claude plugin update <plugin>@aidd-framework` |
 | Flat files | The same `translate` command, with `--force` |
 
