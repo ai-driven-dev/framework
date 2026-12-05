@@ -1,0 +1,31 @@
+# Check the candidate independently
+
+```mermaid
+flowchart TD
+  entry(["Task folder, review base, candidate SHA, regression proof and assert.md."])
+  validate[["validator agent confirms assert.md matches the candidate SHA, reruns the mandatory checks and the regression"]]
+  review[["reviewer agent runs /aidd-dev:05-review from the review base to the candidate SHA"]]
+  match["Match the approval in review.md to the validated SHA"]
+  approved([Review approves the validated SHA])
+  correction-needed([A check finds a defect or the SHA changed])
+  diagnosis-invalidated([Independent evidence contradicts the cause])
+  blocked([Agent or required evidence unavailable])
+  entry --> validate
+  validate -->|validated| review
+  validate -->|fix-needed| correction-needed
+  validate -->|cause-refuted| diagnosis-invalidated
+  validate -->|unverified| blocked
+  review -->|review-approves| match
+  review -->|fix-needed| correction-needed
+  review -->|cause-refuted| diagnosis-invalidated
+  review -->|cannot-review| blocked
+  match -->|current-approval| approved
+  match -->|candidate-changed| correction-needed
+  match -->|no-matching-report| blocked
+```
+
+## Rules
+
+- Start fresh agents for each round.
+- Pass debug.md, assert.md and the task folder to each agent.
+- Record red and green regression evidence in review.md.
