@@ -16,3 +16,7 @@ The screens to propose.
 ## Output
 
 The screens agreed.
+
+## Rules
+
+- Write nothing, and run no engine command, before the person agrees.
