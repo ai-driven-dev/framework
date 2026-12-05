@@ -49,6 +49,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | [drafts.cjs](hooks/lib/drafts.cjs) |
 | [extract.cjs](hooks/lib/extract.cjs) |
 | [graph.cjs](hooks/lib/graph.cjs) |
+| [handoff.cjs](hooks/lib/handoff.cjs) |
 | [help.cjs](hooks/lib/help.cjs) |
 | [history.cjs](hooks/lib/history.cjs) |
 | [hook-state.cjs](hooks/lib/hook-state.cjs) |
