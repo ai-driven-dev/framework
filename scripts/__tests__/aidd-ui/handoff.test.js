@@ -4,7 +4,7 @@ const path = require("node:path");
 const { describe, it, beforeEach, afterEach } = require("node:test");
 const { UI, PATHS, makeTmp, removeTmp, filesUnder, engine, edit, propose, writeProject } = require("../fixtures/aidd-ui/project.js");
 
-const TASK = "aidd_docs/tasks/2026_01/2026_01_01_search";
+const TASK = "aidd_docs/tasks/search";
 const UI_FILE = `${TASK}/ui.md`;
 
 let tmp;
@@ -86,13 +86,20 @@ describe("handoff", () => {
     assert.deepEqual(snapshot(), before);
   });
 
-  it("refuses a folder outside the tasks, and writes nothing", () => {
-    const before = snapshot();
-    const { code, err } = handoff(`${UI}/screens`, "home");
-    assert.equal(code, 2);
-    assert.match(err, /aidd_docs\/tasks\//);
-    assert.deepEqual(snapshot(), before);
+  it("writes in any folder of the project, a task folder or not", () => {
+    assert.equal(handoff("docs/features/search", "home").code, 0);
+    assert.ok(exists("docs/features/search/ui.md"));
   });
+
+  for (const folder of ["../elsewhere", "/tmp/elsewhere", "."]) {
+    it(`refuses ${folder}, no folder inside the project, and writes nothing`, () => {
+      const before = snapshot();
+      const { code, err } = handoff(folder, "home");
+      assert.equal(code, 2);
+      assert.match(err, /no folder inside the project/);
+      assert.deepEqual(snapshot(), before);
+    });
+  }
 
   it("writes the same bytes when run twice on the same records", () => {
     handoff(TASK, "home");

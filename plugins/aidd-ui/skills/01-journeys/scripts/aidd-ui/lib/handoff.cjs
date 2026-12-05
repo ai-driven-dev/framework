@@ -1,11 +1,11 @@
 // A task's ui.md: the validated screens it builds, what their code must do, the components they reuse and the captures to save.
 const fs = require("node:fs");
 const path = require("node:path");
-const { Refusal, required, isUnder, UI_DIR } = require("./project.cjs");
+const { Refusal, required, UI_DIR } = require("./project.cjs");
 const { list } = require("./markdown.cjs");
 const { fm, byId } = require("./model.cjs");
 const { parseLink } = require("./code.cjs");
-const { TASKS_DIR, VALIDATED } = require("./history.cjs");
+const { VALIDATED } = require("./history.cjs");
 
 const UI_FILE = "ui.md";
 const SCREEN_KIND = "screen";
@@ -32,10 +32,13 @@ function stateOf(record) {
   return { current: false, cell: `update from ${version}: ${where}` };
 }
 
-/** Writes `<task>/ui.md` for the screens named, in the order named. Refuses a folder outside the tasks, an id that is no screen and a screen not validated, writing nothing. */
+/** Whether a normalised path names a folder inside the project, never the project itself. */
+const isInside = (folder) => folder !== "." && !folder.startsWith("..") && !path.posix.isAbsolute(folder);
+
+/** Writes `<folder>/ui.md` for the screens named, in the order named. Refuses a folder not inside the project, an id that is no screen and a screen not validated, writing nothing. */
 function handoff(root, task, ids) {
-  const folder = path.posix.normalize(task);
-  if (!isUnder(folder, TASKS_DIR) || folder === path.posix.normalize(TASKS_DIR)) throw new Refusal(`"${task}" is no task folder, name one under ${TASKS_DIR}`);
+  const folder = path.posix.normalize(task).replace(/\/$/, "");
+  if (!isInside(folder)) throw new Refusal(`"${task}" is no folder inside the project`);
   const index = byId(required(root));
   const screens = ids.map((id) => {
     const record = index.get(id);
