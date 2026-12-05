@@ -41,10 +41,10 @@ describe("handoff", () => {
         "| --- | --- | --- | --- | --- |",
         `| home | 2 | / | update from 1: src/ui/HomePage.tsx#HomePage | ${UI}/screens/home.md |`,
         "",
-        "| Component | Code |",
-        "| --- | --- |",
-        "| search-field | none, to build |",
-        "| dialog | package:@radix-ui/react-dialog#Root |",
+        "| Component | Version | Code | Record |",
+        "| --- | --- | --- | --- |",
+        `| search-field | 1 | create | ${UI}/components/search-field.md |`,
+        `| dialog | 1 | current: package:@radix-ui/react-dialog#Root | ${UI}/components/dialog.md |`,
         "",
         "| Screen | State | Capture |",
         "| --- | --- | --- |",
@@ -67,6 +67,18 @@ describe("handoff", () => {
     assert.equal(handoff(TASK, "home").code, 0);
     assert.match(read(UI_FILE), /^\| home \| 1 \| \/ \| current: src\/ui\/HomePage\.tsx#HomePage \|/m);
     assert.doesNotMatch(read(UI_FILE), /\.png/);
+  });
+
+  it("says a component whose design moved past its code is to update", () => {
+    edit(tmp, PATHS.DIALOG, "version: 1", "version: 2");
+    assert.equal(handoff(TASK, "home").code, 0);
+    assert.match(read(UI_FILE), /^\| dialog \| 2 \| update from 1: package:@radix-ui\/react-dialog#Root \|/m);
+  });
+
+  it("says a component with no record is to create", () => {
+    fs.rmSync(path.join(tmp, PATHS.DIALOG));
+    assert.equal(handoff(TASK, "home").code, 0);
+    assert.match(read(UI_FILE), /^\| dialog \|  \| create \|  \|$/m);
   });
 
   it("refuses a screen not validated, naming it, and writes nothing", () => {
