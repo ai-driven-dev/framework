@@ -44,7 +44,8 @@ ${script}
   }
 }
 
-describe.concurrent("persona journeys", () => {
+// expect(1) and a POSIX terminal have no Windows counterpart.
+describe.skipIf(process.platform === "win32")("persona journeys", { concurrent: true }, () => {
   it("Persona 1 - fresh user: aidd alone shows banner and setup prompt", async () => {
     const { projectDir, fakeHome, cleanup } = await createTestEnv("persona-fresh");
     try {
