@@ -20,3 +20,5 @@ Where a skill tree is written, per host.
 ## Frontmatter
 
 Emit `name` and `description`, the two fields of the [Agent Skills](https://agentskills.io/specification) standard every host reads.
+
+- Add each other field the plan confirms to that host's copy only, as its official source writes it.
