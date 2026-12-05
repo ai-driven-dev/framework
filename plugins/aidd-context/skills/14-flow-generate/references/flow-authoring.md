@@ -24,3 +24,9 @@
 - Keep in the main thread any work whose brief would cost more than doing it.
 - Pick among the agents the host lists the one whose description owns the responsibility.
 - Justify each agent call by the fresh context it needs, else make it a skill call or a plain step.
+
+## Deliver a change
+
+- End a flow that changes the repository with a commit skill call, then a draft pull request skill call.
+- Publish the commit the checks approved, and nothing committed after it.
+- Wait for the user before a remote effect the request did not approve.
