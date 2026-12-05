@@ -70,6 +70,40 @@ test("scoped native copies are pure and byte exact", (t) => {
   assert.deepEqual(f.snapshot(), before);
 });
 
+test("native rule metadata belongs to its selected target and survives edits and republishing", (t) => {
+  const f = fixture(t);
+  const request = { ...rule, nativeOptions: { copilot: { excludeAgent: "code-review" } } };
+  const result = f.run(request, "copilot,cursor");
+  assert.equal(result.status, 0, result.stdout);
+  assert.match(f.read(COPILOT), /^excludeAgent: "code-review"$/m);
+  assert.doesNotMatch(f.read(CURSOR), /excludeAgent/);
+  assert.match(f.read(SRC), /^nativeOptions: \{"copilot":\{"excludeAgent":"code-review"\}\}$/m);
+  assert.equal(f.run({ ...rule, description: "Updated naming" }, "cursor").status, 0);
+  const copy = f.read(COPILOT);
+  fs.unlinkSync(path.join(f.project, COPILOT));
+  assert.equal(f.run(null, null, ["--publish"]).status, 0);
+  assert.equal(f.read(COPILOT), copy);
+  assert.deepEqual(json(f.run(null, null, ["--publish"])).files, []);
+});
+
+test("protected rule fields and targets without metadata refuse before writing", (t) => {
+  const f = fixture(t);
+  for (const [targets, options] of [
+    ["copilot", { copilot: { applyTo: "**" } }],
+    ["copilot", { copilot: [] }],
+    ["cursor", { copilot: { excludeAgent: "code-review" } }],
+    ["codex", { codex: { description: "Scope" } }],
+    ["kimi", { kimi: { description: "Scope" } }],
+    ["kilo,opencode", { kilo: { description: "Scope" } }],
+  ]) {
+    const result = f.run({ ...rule, nativeOptions: options }, targets);
+    assert.equal(result.status, 1, result.stdout);
+    assert.equal(json(result).error.code, "REFUSED");
+    for (const host of Object.keys(options)) assert.match(result.stdout, new RegExp(host));
+    assert.deepEqual(f.snapshot(), {});
+  }
+});
+
 test("all-files native copies are pure and byte exact", (t) => {
   const f = fixture(t);
   assert.equal(f.run({ ...rule, paths: undefined }).status, 0);

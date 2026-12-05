@@ -12,7 +12,7 @@ const EXIT = { OK: 0, REFUSED: 1, USAGE: 2, FILESYSTEM: 3 };
 const FLAGS = ["--publish", "--plan", "--force"];
 const VALUES = ["--project", "--tools", "--input", "--remove"];
 const ACTIONS = ["--input", "--remove", "--publish"];
-const REQUEST_KEYS = ["category", "slug", "description", "body", "paths"];
+const REQUEST_KEYS = ["category", "slug", "description", "body", "paths", "nativeOptions"];
 const CATEGORY_NAMES = ["architecture", "standards", "programming-languages", "frameworks-and-libraries", "tooling", "testing", "design-patterns", "quality", "domain", "other"];
 const CATEGORIES = CATEGORY_NAMES.map((name, index) => `0${index}-${name}`);
 const SLUG = /^\d-[a-z0-9]+(?:[-.@][a-z0-9]+)*$/;
@@ -26,7 +26,7 @@ const MISSING = ["ENOENT", "ENOTDIR"];
 const SOURCE_DIR = "aidd_docs/rules";
 const SOURCE_EXTENSION = ".md";
 const FRONTMATTER_SOURCE = /^---\n([\s\S]*?)\n---\n\n([\s\S]*)$/;
-const SOURCE_LINE = { description: /^description: (.*)$/, glob: /^ {2}- (.*)$/, targets: /^targets: \[(.*)\]$/, paths: /^paths:$/ };
+const SOURCE_LINE = { description: /^description: (.*)$/, glob: /^ {2}- (.*)$/, targets: /^targets: \[(.*)\]$/, paths: /^paths:$/, nativeOptions: /^nativeOptions: (.*)$/ };
 
 const AGENTS = "AGENTS.md";
 const INDEX_START = "<!-- aidd_rules:start -->";
@@ -66,18 +66,22 @@ const HOSTS = {
   claude: {
     path: (rule) => `.claude/rules/${rule.category}/${rule.slug}.md`,
     frontmatter: (rule) => (isScoped(rule) ? `paths:\n${yamlList(rule.paths)}` : ""),
+    managedFields: ["paths"],
   },
   cursor: {
     path: (rule) => `.cursor/rules/${rule.category}/${rule.slug}.mdc`,
     frontmatter: (rule) => `description: ${quote(rule.description)}\n${isScoped(rule) ? `globs: ${rule.paths.join(", ")}\n` : ""}alwaysApply: ${!isScoped(rule)}\n`,
+    managedFields: ["description", "globs", "alwaysApply"],
   },
   copilot: {
     path: (rule) => `.github/instructions/${rule.category.split("-")[0]}-${rule.slug.replace(SLUG_PREFIX, "")}.instructions.md`,
     frontmatter: (rule) => `applyTo: ${isScoped(rule) ? joinedGlobs(rule) : '"**"'}\n`,
+    managedFields: ["applyTo"],
   },
   antigravity: {
     path: (rule) => `.agents/rules/${rule.slug}.md`,
     frontmatter: (rule) => `description: ${quote(rule.description)}\n${isScoped(rule) ? `trigger: glob\nglobs: ${joinedGlobs(rule)}\n` : "trigger: always_on\n"}`,
+    managedFields: ["description", "trigger", "globs"],
     maxBytes: 24000,
   },
   codex: { indexed: true },
@@ -93,6 +97,7 @@ const HOSTS = {
   kiro: {
     path: (rule) => `.kiro/steering/${rule.category}-${rule.slug}.md`,
     frontmatter: (rule) => `inclusion: ${isScoped(rule) ? `fileMatch\nfileMatchPattern: [${rule.paths.map(quote).join(", ")}]` : "always"}\n`,
+    managedFields: ["inclusion", "fileMatchPattern"],
   },
 };
 const TOOLS = Object.keys(HOSTS);
@@ -137,6 +142,27 @@ function parseTools(list) {
 const isSingleLine = (value) => typeof value === "string" && value.trim() !== "" && !LINE_BREAK.test(value);
 const isGlob = (value) => typeof value === "string" && value !== "" && !GLOB_FORBIDDEN.test(value);
 const isGlobRequest = (value) => typeof value === "string" && expandBraces(value).every(isGlob);
+const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+const isNativeKey = (key) => /^[a-z][a-z0-9_-]*$/iu.test(key);
+
+function isFiniteJson(value) {
+  if (typeof value === "number") return Number.isFinite(value);
+  return !value || typeof value !== "object" || Object.values(value).every(isFiniteJson);
+}
+
+function validateNativeOptions(options, targets) {
+  if (!isObject(options)) refuse("nativeOptions must be an object keyed by selected tool.");
+  for (const [tool, fields] of Object.entries(options)) {
+    if (!targets.includes(tool)) refuse(`Native rule options supplied for unselected tool ${tool}.`);
+    if (!isObject(fields)) refuse(`${tool} native rule options must be an object.`);
+    if (!Object.keys(fields).length) continue;
+    if (!HOSTS[tool].frontmatter) refuse(`${tool} has no per-rule native fields.`);
+    for (const [field, value] of Object.entries(fields)) {
+      if (!isNativeKey(field) || !isFiniteJson(value)) refuse(`Invalid native rule field ${tool}.${field}.`);
+      if (HOSTS[tool].managedFields.includes(field)) refuse(`${tool}.${field} is managed by the rule writer.`);
+    }
+  }
+}
 
 function validateRule(rule) {
   const categoryIndex = CATEGORIES.indexOf(rule.category);
@@ -145,7 +171,10 @@ function validateRule(rule) {
   if (!isSingleLine(rule.description)) refuse("Description must be a non-empty single line.");
   if (typeof rule.body !== "string" || !rule.body.trim()) refuse("Body must be non-empty.");
   if (!Array.isArray(rule.paths) || !rule.paths.every(isGlobRequest)) refuse("Paths must be non-empty globs without a comma outside a brace group, or a newline.");
-  return { ...rule, paths: [...new Set(rule.paths.flatMap(expandBraces))], targets: parseTools(rule.targets) };
+  const targets = parseTools(rule.targets);
+  const nativeOptions = rule.nativeOptions === undefined ? {} : rule.nativeOptions;
+  validateNativeOptions(nativeOptions, targets);
+  return { ...rule, paths: [...new Set(rule.paths.flatMap(expandBraces))], targets, nativeOptions };
 }
 
 function parseJson(text, message) {
@@ -164,8 +193,7 @@ function readRequest(file) {
     refuse("Input must be a readable JSON file.");
   }
   const request = parseJson(text, "Input must be a readable JSON file.");
-  const isObject = request && typeof request === "object" && !Array.isArray(request);
-  if (!isObject || Object.keys(request).some((key) => !REQUEST_KEYS.includes(key))) refuse(`Request must be an object with ${REQUEST_KEYS.join(", ")}.`);
+  if (!isObject(request) || Object.keys(request).some((key) => !REQUEST_KEYS.includes(key))) refuse(`Request must be an object with ${REQUEST_KEYS.join(", ")}.`);
   return request;
 }
 
@@ -173,7 +201,9 @@ const sourcePath = (rule) => `${SOURCE_DIR}/${rule.category}/${rule.slug}${SOURC
 
 function renderSource(rule) {
   const paths = isScoped(rule) ? `paths:\n${yamlList(rule.paths)}` : "";
-  return `---\ndescription: ${quote(rule.description)}\n${paths}targets: [${rule.targets.join(", ")}]\n---\n\n${rule.body}`;
+  const configured = Object.fromEntries(Object.entries(rule.nativeOptions).filter(([, fields]) => Object.keys(fields).length));
+  const native = Object.keys(configured).length ? `nativeOptions: ${quote(configured)}\n` : "";
+  return `---\ndescription: ${quote(rule.description)}\n${paths}targets: [${rule.targets.join(", ")}]\n${native}---\n\n${rule.body}`;
 }
 
 function parseLegacySource(match, text, relativePath) {
@@ -187,9 +217,11 @@ function parseFrontmatterSource(match, relativePath) {
     const description = SOURCE_LINE.description.exec(line);
     const glob = SOURCE_LINE.glob.exec(line);
     const targets = SOURCE_LINE.targets.exec(line);
+    const nativeOptions = SOURCE_LINE.nativeOptions.exec(line);
     if (description) rule.description = parseJson(description[1], unparseable);
     else if (glob) rule.paths.push(parseJson(glob[1], unparseable));
     else if (targets) rule.targets = targets[1] ? targets[1].split(", ") : [];
+    else if (nativeOptions && rule.nativeOptions === undefined) rule.nativeOptions = parseJson(nativeOptions[1], unparseable);
     else if (!SOURCE_LINE.paths.test(line)) refuse(unparseable);
   }
   [rule.category, rule.slug] = relativePath.slice(SOURCE_DIR.length + 1, -SOURCE_EXTENSION.length).split("/");
@@ -210,7 +242,8 @@ function parseSource(text, relativePath) {
 
 function renderCopy(rule, tool) {
   const host = HOSTS[tool];
-  const frontmatter = host.frontmatter ? host.frontmatter(rule) : "";
+  const native = Object.entries(rule.nativeOptions[tool] ?? {}).map(([key, value]) => `${key}: ${quote(value)}\n`).join("");
+  const frontmatter = (host.frontmatter?.(rule) ?? "") + native;
   const scopeLine = host.config && isScoped(rule) ? `Applies to files matching ${codeList(rule.paths)}.\n\n` : "";
   const text = (frontmatter ? `---\n${frontmatter}---\n` : "") + scopeLine + rule.body;
   if (host.maxBytes && Buffer.byteLength(text) > host.maxBytes) refuse(`The ${tool} rule exceeds ${host.maxBytes} bytes.`);
@@ -340,7 +373,7 @@ function itemFromRequest(file, tools, sources) {
   if (!rule.body.startsWith(TITLE_PREFIX)) refuse("Body must start with a `# <title>` line.");
   const prior = sources.get(sourcePath(rule));
   const targets = parseTools([...(prior ? prior.targets : []), ...tools]);
-  return { rule: { ...rule, body: withFinalNewline(rule.body), targets }, prior };
+  return { rule: { ...rule, body: withFinalNewline(rule.body), targets, nativeOptions: { ...prior?.nativeOptions, ...rule.nativeOptions } }, prior };
 }
 
 function itemFromRemoval(identity, sources) {
