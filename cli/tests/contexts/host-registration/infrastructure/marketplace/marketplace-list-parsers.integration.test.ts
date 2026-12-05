@@ -34,13 +34,18 @@ describe("reading a host's marketplace list by its declared layout", () => {
       });
     });
 
-    it("names a row without a source but leaves it unproven", () => {
+    it("reads a row without a source as local, rooted where the host lists it", () => {
       const sources = parse(
         "marketplaces-with-source",
-        JSON.stringify({ marketplaces: [{ name: "m", root: "/r" }] })
+        JSON.stringify({ marketplaces: [{ name: "m", root: "C:\\aidd\\codex" }] })
       );
 
-      expect(sources.get("m")).toBeNull();
+      expect(sources.get("m")).toEqual({
+        kind: "effective-list",
+        root: "C:\\aidd\\codex",
+        sourceType: "local",
+        source: "C:\\aidd\\codex",
+      });
     });
 
     it.each([

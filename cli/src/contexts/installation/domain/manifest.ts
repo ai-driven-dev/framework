@@ -57,6 +57,18 @@ export class Manifest {
     this.changeEntry(toolId, (entry) => ({ ...entry, version }));
   }
 
+  /** Restamps every listed tool this manifest holds under another version. A tool it does not hold
+   * is left out. True when any entry changed. */
+  restampHeldTools(toolIds: readonly ToolId[], version: string): boolean {
+    let changed = false;
+    for (const toolId of toolIds) {
+      if (!this.hasTool(toolId) || this.getToolVersion(toolId) === version) continue;
+      this.restampTool(toolId, version);
+      changed = true;
+    }
+    return changed;
+  }
+
   getInstalledToolIds(): ToolId[] {
     return [...this._tools.values()].map((entry) => entry.toolId);
   }

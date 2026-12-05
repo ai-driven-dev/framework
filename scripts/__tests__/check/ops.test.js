@@ -105,6 +105,15 @@ describe("ops", () => {
     assert.match(findings({ op: "template", template: "t.md" }, '---\ntitle: "demo"\n---\n\n# T\n')[0].message, /key "note" missing/u);
   });
 
+  it("template lets a front matter key named in extraKeys be present or absent, and still names any other", () => {
+    fs.writeFileSync(path.join(dir, "t.md"), "---\ntype: story\n---\n\n# T\n");
+    const rule = { op: "template", template: "t.md", extraKeys: ["parent"] };
+    assert.deepEqual(findings(rule, "---\ntype: story\nparent: a.md\n---\n\n# T\n"), []);
+    assert.deepEqual(findings(rule, "---\ntype: story\n---\n\n# T\n"), []);
+    assert.match(findings(rule, "---\ntype: story\nparent: a.md\nother: b\n---\n\n# T\n")[0].message, /key "other" is not in the template/u);
+    assert.match(findings({ op: "template", template: "t.md" }, "---\ntype: story\nparent: a.md\n---\n\n# T\n")[0].message, /key "parent" is not in the template/u);
+  });
+
   it("template reads a front matter value the same bare, single- or double-quoted", () => {
     fs.writeFileSync(path.join(dir, "t.md"), "---\ntype: story\nstatus: proposed\n---\n\n# T\n");
     const rule = { op: "template", template: "t.md", values: { status: ["proposed", "done"] } };

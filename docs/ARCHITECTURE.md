@@ -100,7 +100,7 @@ A contract states the shape of the files a skill writes, so a script judges it, 
 
 | Op | Fails when |
 | --- | --- |
-| `template` | the file breaks its template; `optional` names the fields and sections it may omit, `values` a field's allowed values |
+| `template` | the file breaks its template; `optional` names the fields and sections it may omit, `extraKeys` the front matter keys it may carry beyond the template (their values are not checked), `values` a field's allowed values |
 | `pattern` | `regex` misses a `field`, a `line` or a prose line, or every one with `any` |
 | `forbidden` | `regex` matches one |
 | `max` | a value is over `max` chars, or the file over `max` lines |
@@ -114,7 +114,7 @@ A contract states the shape of the files a skill writes, so a script judges it, 
 
 - A shared op covers a check two contracts need; one contract's own judgment is `custom`.
 - A custom check gets the file's `lines`, `prose` and front matter, may call `shape` from `lib/ops.cjs`, and returns `{ line, offending, fix }` per hit.
-- A contract loads only when each template, custom check and schema it names exists, each `optional` name is in its template, and each `regex` compiles.
+- A contract loads only when each template, custom check and schema it names exists, each `optional` name is in its template, each `extraKeys` a list of names the template does not hold, and each `regex` compiles.
 - A test fails on a rule no fixture makes fire, and on a custom script no rule reaches.
 - A contract stays in the skill that writes the kind. Add one: copy `plugins/aidd-pm/skills/02-user-stories/scripts/`, then run `node scripts/check/engine/sync.cjs`.
 
@@ -151,7 +151,7 @@ A check that needs judgment gets no hook: the skill's check and CI hold it.
 | Findings only | report the errors on the lines of `written` not in `replaced`, as a multiset, then warnings, capped at 10 | report a standing error, a missing file, or anything when clean | |
 | Unknown lines | group errors by file or `<folder>/*` and inform: a shell write, an edit without `written`, a removal, a whole-file write without `replaced` | require | |
 | Message format | open with `<plugin>: <n> errors, <m> warnings`, then one `<file>[:<line>] <rule> ["<excerpt>"] => <fix>` per finding | | |
-| One entry per concern | run as `node ${CLAUDE_PLUGIN_ROOT}/hooks/<concern>.cjs <goal>` | add a second Stop entry: the OpenCode and Kilo bridge silences it | `memory.cjs` (`load`, `sync`, carrying the `artifacts.cjs` findings at Stop); `artifacts.cjs` (`start`, `mark`, `check`), generated from `scripts/check/engine/hook.cjs`; `aidd-telemetry`: `task.cjs remind`, `ledger.cjs ingest` |
+| One entry per concern | run as `node "${CLAUDE_PLUGIN_ROOT}/hooks/<concern>.cjs" <goal>`, the path quoted so a root holding a space stays one word | add a second Stop entry: the OpenCode and Kilo bridge silences it | `memory.cjs` (`load`, `sync`, carrying the `artifacts.cjs` findings at Stop); `artifacts.cjs` (`start`, `mark`, `check`), generated from `scripts/check/engine/hook.cjs`; `aidd-telemetry`: `task.cjs remind`, `ledger.cjs ingest` |
 | Node built-ins | use CommonJS and built-ins; a child process (git included) or a network call only when no built-in can, read-only, scoped, measured under the timeout on a large repository; detached when its work outlasts the bound | add a dependency | `aidd-telemetry`: the reminder spawns git, which no built-in reads (0.05 s on 4 000 commits); the ingest runs `aidd telemetry ingest` detached and writes the ledger, since transcripts must be read before the host deletes them |
 | Bounded | declare a 5 s timeout and return within it; exit 0 on garbage, empty stdin or an unknown event | answer after an internal failure, or let a detached child hold the answer | |
 | Turn state | keep its own per-session state; tell an error new in another file once per turn | keep state in the shared library | `artifacts.cjs`: a mark of this turn's artifacts and a reference time finding shell writes by mtime, in the temp folder; a `"shell": false` contract keeps only files a command names. `aidd-context`: a bank snapshot, checked at Stop for lines written, lines lost and sync |

@@ -1,47 +1,46 @@
 # Project Brief
 
-## What it is
+## Purpose
 
-- A plugin marketplace of SDLC workflows for AI coding tools; the supported tools are in [`docs/COMPATIBILITY.md`](../../docs/COMPATIBILITY.md).
-- `aidd`, published as `@ai-driven-dev/cli`, installs them once per tool and records every file it writes.
-- For developers who work with an AI assistant daily and want repeatable output.
+- Plugins of fixed SDLC workflows for AI coding tools (`docs/COMPATIBILITY.md`), and the `aidd` CLI installing them in each tool's layout.
+- Without it, an assistant rediscovers the project every session; markdown workflows, written once and translated per tool, make its work repeatable.
 
-## Why it exists
+## Users
 
-- An assistant rediscovers the project every session; memory plus fixed workflows make one request produce comparable work twice.
-- Workflows are tool-agnostic markdown, written once and translated per tool.
+- Engineering teams working daily with an AI assistant.
+- Contributors, in the roles `GOVERNANCE.md` defines.
 
 ## Main journey
 
-1. `aidd setup --ide <ids>` installs the framework for those tools; `--global` for the whole machine.
-2. `aidd marketplace add` registers a marketplace; `aidd plugin install` adds its plugins.
-3. `aidd doctor` reports drift; `aidd sync` repairs it.
-4. `aidd clean` removes what was installed.
+1. `aidd setup --ide <ids>` installs the framework for those tools.
+2. `aidd marketplace add`, then `aidd plugin install`, adds a marketplace's plugins.
+3. `aidd doctor` reports drift; `aidd sync` repairs it; `aidd clean` removes what was installed.
 
 ## Domain language
 
 | Term | Meaning |
 | --- | --- |
-| Plugin | installable package of skills around one concern, listed in `.claude-plugin/marketplace.json` |
-| Marketplace | where plugins come from; registered per project or per machine |
-| Concern | what a plugin owns; decides where a capability lives |
-| Skill | a router: `SKILL.md` dispatching a request to its actions |
-| Action | one atomic step of a skill |
-| Agent | isolated executor; returns only a result |
-| Rule | coding standard the tool injects into its context |
-| Memory | the bank under `aidd_docs/memory/`, loaded every session |
-| Manifest | `.aidd/manifest.json`: every installed file with its hash and scope |
-| Context | a bounded area of the CLI code, the unit that owns a concern |
-| Capability | configuration a tool profile hosts: mcp, hooks or settings |
-| Usage record | one billed model call, attributed to the declared task |
-| Promote | sending `next` to `main`, which opens the release |
+| Plugin | skills, agents, commands, hooks and rules around one concern |
+| Marketplace | a plugin catalogue |
+| Host | an AI tool whose CLI registers plugins |
+| Manifest | `.aidd/manifest.json`, what a project has installed |
+| Usage record | one billed model call, attributed to a declared task |
+| Promote | merging `next` into `main` |
 
 ## Key features
 
-| Capability | Entry |
+| Feature | Entry |
 | --- | --- |
-| Build a target-native plugin tree | `aidd translate <source> --to <tool> --out <dir>` |
-| Count token consumption locally | `aidd telemetry`, `aidd-telemetry:00-init`, `aidd-telemetry:01-usage` |
+| Count tokens locally | `aidd-telemetry:00-init` |
 | Project memory | `aidd-context:02-project-memory` |
 
-The plugins and their skills are listed in `.claude-plugin/marketplace.json`.
+## Business rules
+
+- Measurement is off until `aidd telemetry on` per clone; `AIDD_TELEMETRY=0` overrides any grant.
+- A usage record holds counters only: never code, a prompt or a diff.
+- `aidd` deletes only what it wrote; an untracked config file is the user's, skipped with a warning.
+
+## Out of scope
+
+- No user accounts: one GitHub token gates private marketplaces and sources.
+- No price table and no analytics product: a destination owns analysis.

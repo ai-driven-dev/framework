@@ -4,16 +4,14 @@ Read before sending measurement off the machine, or growing what the local repor
 
 ## Privacy stands
 
-- Measurement is off until a project opts in; `AIDD_TELEMETRY=0` in a person's environment refuses whatever the repository says.
-- No code, prompt or diff is ever stored.
+- Measurement's opt-in and the person's refusal stand unchanged.
 - A destination changes where measurement may go, never what it may contain.
 
 ## Transport
 
 - No single standard transport: the shipped route reads the files each AI tool already wrote.
 - OpenTelemetry is one shape a destination may speak, not the framework's own.
-- The sink is local: JSON Lines under the person's profile ([usage contract](../../../product/usage-contract.md)).
-- Nothing ships that opens a port or sends a record.
+- The sink is local: JSON Lines under the person's profile.
 
 ## Boundary
 

@@ -7,7 +7,6 @@ import {
   hostVersion,
   writeMarketplace,
 } from "../../../../scripts/host-recording.mjs";
-import { NativePluginCliError } from "../../../../src/contexts/host-registration/contract/host-registration.error.js";
 import { HostCliAdapter } from "../../../../src/contexts/host-registration/infrastructure/host-cli-adapter.js";
 import type { HostCliShape } from "../../../../src/contexts/host-registration/ports/host-cli-shape.js";
 import { FakeHostActions } from "../../../shared/testing/fake-host-actions.fake.js";
@@ -147,23 +146,23 @@ describe.skipIf(process.platform === "win32" || process.env.AIDD_HOST_CONTRACT !
             const actions = new HostCliAdapter(host, shape);
 
             expect(actions.isAvailable()).toBe(true);
-            expect(() => {
-              actions.addMarketplace(source, "user");
-              actions.enablePlugin(ref, "user");
-              actions.uninstallPlugin(ref, "user");
-              actions.upgradeMarketplaces(marketplace);
-              actions.removeMarketplace(marketplace, "user");
-            }).not.toThrow();
+            expect([
+              actions.addMarketplace(source, "user"),
+              actions.enablePlugin(ref, "user"),
+              actions.uninstallPlugin(ref, "user"),
+              actions.upgradeMarketplaces(marketplace),
+              actions.removeMarketplace(marketplace, "user"),
+            ]).toEqual([undefined, undefined, undefined, undefined, undefined]);
           },
           timeout
         );
 
         it(
-          "fails with the typed error when asked to remove a marketplace it does not hold",
+          "returns the refusal naming the failed command when asked to remove a marketplace it does not hold",
           () => {
-            expect(() =>
-              new HostCliAdapter(host, shape).removeMarketplace("nosuch", "user")
-            ).toThrow(NativePluginCliError);
+            const refusal = new HostCliAdapter(host, shape).removeMarketplace("nosuch", "user");
+
+            expect(refusal?.detail).toContain(`${host} marketplace remove nosuch failed`);
           },
           timeout
         );
