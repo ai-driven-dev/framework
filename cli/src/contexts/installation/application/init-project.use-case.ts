@@ -13,8 +13,7 @@ import type { ManifestRepository } from "../ports/manifest-repository.js";
 import type { ToolFootprint } from "../ports/tool-sections.js";
 import type { UpdateGitignore } from "./update-gitignore.use-case.js";
 
-/** The files of a tool's own signal directory the framework put there: markdown files whose
- * frontmatter names a framework command. Empty when the tool declares no signal directory. */
+/** Empty when the tool declares no signal directory. */
 export async function detectToolSignals(
   fs: FileReader,
   tool: ToolFootprint,
@@ -43,8 +42,6 @@ interface InitProjectRequest {
 
 interface InitProjectResult {
   manifest: Manifest;
-  /** Whether this call created the manifest, which a caller reports as a fresh start or an
-   * already-set-up project. */
   created: boolean;
 }
 

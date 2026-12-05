@@ -8,8 +8,7 @@ export function isReportHealthy(
   return issues.every((issue) => issue.severity === "info") && pluginIssues.length === 0;
 }
 
-/** Both scopes are healthy. A scope that errored has no report: "could not be checked", never
- * "checked and fine", so it cannot count as healthy. */
+/** A scope that errored has no report: "could not be checked", never "checked and fine". */
 export function areScopesHealthy(
   ai: { readonly healthy: boolean } | null,
   ide: { readonly healthy: boolean } | null
@@ -17,9 +16,7 @@ export function areScopesHealthy(
   return ai?.healthy === true && ide?.healthy === true;
 }
 
-/** Drift is informational and never gates the exit code; only structural health issues do.
- * A named plugin narrows that gate to its own issues, so a warning the narrowed view never
- * prints cannot flip the exit code. */
+/** Drift never gates the exit code; only structural issues do, narrowed to a named plugin's. */
 export function isDoctorHealthy(
   report: { readonly pluginIssues: readonly unknown[]; readonly healthy: boolean },
   pluginName: string | undefined

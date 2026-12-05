@@ -22,8 +22,6 @@ export interface ActivationEvidence {
   readonly errors: readonly unknown[];
 }
 
-/** What the shared source is asked after native activation: to be recorded as referenced by this
- * project, or to have this project's own pre-migration copy of it purged. */
 export type SharedFrameworkSourceRequest =
   | {
       readonly kind: "record-reference";
@@ -41,12 +39,9 @@ export type SharedFrameworkSourceRequest =
 export interface SharedFrameworkSourceDeps {
   readonly fs: FileReader & FileWriter;
   readonly logger: Logger;
-  /** Records this project against the running version's shared source, when the machine keeps
-   * that record. */
   readonly recordReference: Pick<RecordSourceReference, "execute">;
   readonly purgeCache: Pick<ResolvePurgeCandidate, "execute">;
-  /** The name the framework marketplace is registered under; the distribution owns it and
-   * composition hands it over. */
+  /** The distribution owns the name; composition hands it over. */
   readonly frameworkMarketplaceName: string;
 }
 
@@ -60,12 +55,7 @@ export class SharedFrameworkSource {
       : this.purgeStaleProjectCache(request);
   }
 
-  /**
-   * Never run before every tool's own native activation: a host's CLI needs the tree it is
-   * unregistering from to still exist, and a binary off `PATH` or a failed build can leave a
-   * registration still naming this project's own pre-migration cache. `resolveCacheCandidate`
-   * refuses anything that does not `realpath` strictly inside `projectRoot`.
-   */
+  /** Never before every tool's native activation: a host's CLI needs the tree to unregister. */
   private async purgeStaleProjectCache({
     projectRoot,
     marketplaces,
@@ -104,9 +94,7 @@ export class SharedFrameworkSource {
     this.deps.logger.info(`This project's own pre-migration framework cache purged: ${candidate}`);
   }
 
-  /**
-   * Refreshed only after native activation proves that the host uses the shared source.
-   */
+  /** Refreshed only after native activation proves that the host uses the shared source. */
   private async recordSharedSourceReference({
     projectRoot,
     marketplaces,

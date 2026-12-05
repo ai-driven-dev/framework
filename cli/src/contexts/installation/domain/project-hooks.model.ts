@@ -37,8 +37,7 @@ export function projectHookEntriesEdited(
   return keyed(recorded) !== keyed(current);
 }
 
-/** The project hooks file a plugin's recorded entries are read back from: the one the tool
- * delivers to, else the one an earlier release delivered to. */
+/** The one the tool delivers to, else the one an earlier release delivered to. */
 export function recordedHooksLocation(tool: {
   projectHooksDelivery(): ProjectHooksLocation | null;
   releasedProjectHooks(): ProjectHooksLocation | null;

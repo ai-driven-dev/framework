@@ -37,8 +37,6 @@ export interface UpdateProjectPluginsDeps {
   readonly pluginRuntime?: Pick<EnsurePluginRuntimeFiles, "execute">;
 }
 
-/** Brings the project-scope plugins of each tool asked for to their latest version, records
- * them in the project's manifest, and names the ones it changed. */
 export class UpdateProjectPlugins {
   constructor(
     private readonly deps: UpdateProjectPluginsDeps,

@@ -44,8 +44,6 @@ export function userPluginRebuildOf(deps: UserPluginRebuild): RebuildUserPluginF
   return (source) => rebuildUserPluginFiles(deps, source);
 }
 
-/** The files a machine-scope plugin holds after an update, from its built tree when its
- * marketplace is registered, from a fresh translation otherwise. */
 export async function rebuildUserPluginFiles(
   deps: UserPluginRebuild,
   source: UserPluginSource

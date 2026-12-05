@@ -116,7 +116,7 @@ function splitLinkTarget(target: string): { rawPath: string; rawAnchor: string }
   return { rawPath: target.slice(0, hashIndex), rawAnchor: target.slice(hashIndex + 1) };
 }
 
-/** What to tell the author when the anchor a link names is absent, undefined when it resolves or none is named. */
+/** What to tell the author when a link's anchor is absent; undefined when it resolves. */
 function anchorFix(anchors: Set<string> | null, rawAnchor: string): string | undefined {
   if (!rawAnchor) return undefined;
   if (anchors === null) return `Remove the anchor or target a Markdown heading: #${rawAnchor}`;

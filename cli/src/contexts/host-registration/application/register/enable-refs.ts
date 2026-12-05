@@ -5,8 +5,6 @@ import { pluginRefsOf } from "../../domain/record/registration-record.js";
 import type { RegisteredMarketplace } from "./registration-outcome.js";
 import { type RegistrationRun, warnRegistration } from "./registration-run.js";
 
-/** The plugins to enable: the refs this run asks for, given the host name each proven
- * marketplace answers to. */
 export interface EnableRequest {
   readonly scope: Scope;
   readonly refsToEnable: (hostNameByAlias: ReadonlyMap<string, string>) => string[];

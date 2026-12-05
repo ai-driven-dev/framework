@@ -7,8 +7,7 @@ import type { ServerPluginLedger } from "../../ports/server/server-plugin-ledger
 
 export interface SyncServerPluginsRequest {
   readonly toolId: ToolId;
-  /** The built marketplace tree, whose `plugins/<name>` hold what the host installs, `null` when
-   * it could not be built. Asked for only once a host is there to take it. */
+  /** `null` when it could not be built; asked for only once a host is there to take it. */
   readonly builtDir: () => Promise<string | null>;
   /** The plugins this run asks for. Those aidd already installed are installed again with them. */
   readonly names: readonly string[];
@@ -30,12 +29,7 @@ export interface SyncServerPluginsDeps {
   readonly ledger: ServerPluginLedger;
 }
 
-/**
- * Has a host that takes plugins through its own server install them from the built tree, and
- * records which ones are aidd's. A plugin the server holds from another source and aidd never
- * installed is left as it is: the server keys plugins by id alone, and installing over it would
- * replace a person's own. Each plugin is best-effort, so one refusal never stops the others.
- */
+/** The server keys plugins by id alone: one held from another source is left, never replaced. */
 export class SyncServerPlugins {
   constructor(private readonly deps: SyncServerPluginsDeps) {}
 

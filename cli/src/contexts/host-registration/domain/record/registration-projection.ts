@@ -23,13 +23,7 @@ export interface ActivationRun {
   readonly narrowed: boolean;
 }
 
-/**
- * The record a tool's activation leaves, `undefined` when it equals the one recorded. A narrowed
- * run reports only the marketplaces it touched, so every other entry survives; an unnarrowed run
- * replaces outright, since anything it does not report is a dead registration. Refs are kept by
- * the host name they sit on, and only for a host name no retained marketplace still owns: two
- * aliases may share one. Order counts, both sides being built in the same order each run.
- */
+/** Narrowed keeps untouched entries; a ref stays only on a host name no kept alias owns. */
 export function afterActivation(
   existing: ClaimedRegistrationRecord | undefined,
   outcome: ActivationOutcome,

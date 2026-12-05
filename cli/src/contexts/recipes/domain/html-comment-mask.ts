@@ -53,8 +53,7 @@ function maskLine(line: string, state: MaskState): string {
   return masked.text;
 }
 
-/** The content with every HTML comment blanked to spaces, line and column positions kept. A
- * comment-like text inside a fenced block is an example, not a comment, and stays as written. */
+/** A comment-like text inside a fenced block is an example, not a comment, and stays as written. */
 export function maskHtmlComments(content: string): string {
   const state: MaskState = { fence: null, commentOpen: false };
   return content

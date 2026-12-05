@@ -47,17 +47,10 @@ export interface CleanProjectFilesDeps {
   readonly planProjectClean: PlanProjectClean;
 }
 
-/**
- * The project-local half of `aidd clean`: reads what this project installed, proves each part
- * removable, then deletes the files, the merged keys and AIDD's own state. Undoing the host's
- * registration and releasing the machine claims sit around those and are the caller's.
- */
+/** Undoing the host's registration and releasing the machine claims are the caller's. */
 export class CleanProjectFiles {
   constructor(private readonly deps: CleanProjectFilesDeps) {}
 
-  /** `plan` answers `null` when this project installed nothing. `assert-removable` refuses while a
-   * hook or an MCP entry of a tracked plugin could not be removed cleanly. `remove` answers how
-   * many files it deleted. */
   async execute(command: CleanProjectFilesRequest): Promise<ProjectCleanPlan | null>;
   async execute(command: AssertProjectRemovableRequest): Promise<void>;
   async execute(command: RemoveProjectFilesRequest): Promise<number>;

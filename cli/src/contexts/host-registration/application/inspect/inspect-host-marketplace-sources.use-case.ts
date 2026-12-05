@@ -12,9 +12,7 @@ import type { CheckMarketplaceSource } from "../check-marketplace-source.use-cas
 import { sourceFinding } from "./host-registration-findings.js";
 import type { HostRegistrationFinding } from "./inspect-host-registration-result.js";
 
-/**
- * Inspects the registry of hosts that keep one, or the effective source of hosts that list it.
- */
+/** Inspects the registry of hosts that keep one, or the effective source of those that list it. */
 export class InspectHostMarketplaceSources {
   constructor(
     private readonly identities: CatalogIdentityReader,
@@ -57,10 +55,7 @@ export class InspectHostMarketplaceSources {
     return { tool: profile, effective: await sources.read(projectRoot) };
   }
 
-  // Keyed by the catalog's own declared name, never `marketplace.name` (aidd's local alias): a
-  // host's registry only ever holds an entry under the name its own catalog declares. The
-  // drift context goes to every entry whatever its recorded `scope`, since an unmigrated
-  // project-scope registration is exactly the case it decides.
+  // By declared name, never aidd's alias; every scope gets drift: an unmigrated entry is its case.
   private async checkSource(
     scene: {
       readonly command: InspectHostRegistrationRequest;

@@ -1,7 +1,6 @@
 import type { ToolId } from "../../../shared/domain/tool.js";
 
-/** A plugin the installation asked a tool's host to carry. `ref` is the `<plugin>@<marketplace>`
- * a registry is looked up by, absent exactly when no marketplace was recorded for the plugin. */
+/** `ref` is absent exactly when no marketplace was recorded for the plugin. */
 export interface RegisteredPlugin {
   readonly plugin: string;
   readonly ref?: string;

@@ -5,8 +5,6 @@ import type { ManifestRepository } from "../../ports/manifest-repository.js";
 import { requireManifest } from "../shared/require-manifest.js";
 import type { InstallationScope } from "./installation-scope.js";
 
-/** How the expected plugins read a host registration, the host registration's to answer, and
- * the scope's records, read through whoever keeps them. */
 export interface RegisteredRefRecords extends Pick<ScopeRecords, "loadRecords"> {
   pluginRefsOf(record: ToolRecord | undefined): readonly string[];
   refOnHostName(plugin: string, hostName: string): string;
@@ -41,7 +39,7 @@ export class ListRegisteredPlugins {
           ? recordedRefs.map((ref) => ({ plugin: ref, ref }))
           : manifest.getRecordedPlugins(toolId).map(({ plugin, marketplace }) => ({
               plugin: plugin.name,
-              // Limit: with no recorded registration the fallback assumes the alias equals the host name.
+              // Limit: with no recorded registration, alias is assumed to equal host name.
               ref:
                 marketplace === undefined
                   ? undefined

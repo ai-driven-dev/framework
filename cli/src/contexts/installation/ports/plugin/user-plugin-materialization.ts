@@ -23,7 +23,7 @@ export interface UserHome {
   readonly platform: string;
 }
 
-/** The machine-scope file safety checks, supplied by the composition root so installation never reaches machine claims. */
+/** The machine-scope file safety checks, supplied by the composition root. */
 export interface UserScopeFileGuard {
   safeToDelete(
     reach: { readonly fs: FileReader; readonly logger: Logger; readonly home: string },
@@ -46,8 +46,7 @@ export interface UserPluginUpdateRequest {
   readonly isWithinUserScope: PathContainment;
 }
 
-/** The file half of a machine-scope plugin update: planned and proven first, applied after. The
- * containment rule a write must satisfy arrives with each call, from the scenario that owns it. */
+/** Planned and proven first, applied after. */
 export interface UserPluginMaterialization {
   update(request: UserPluginUpdateRequest): Promise<RecordedPlugin | null>;
   planUpdate(
@@ -59,7 +58,7 @@ export interface UserPluginMaterialization {
   ): Promise<RecordedPlugin>;
 }
 
-/** The same two steps with the containment rule already bound, for a caller that is not a scenario. */
+/** The same two steps with the containment rule bound, for a caller that is no scenario. */
 export interface BoundPluginMaterializer {
   planUpdate(
     request: Omit<UserPluginUpdateRequest, "isWithinUserScope" | "rebuild"> & {

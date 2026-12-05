@@ -31,8 +31,7 @@ export interface UserPluginWrite {
   readonly isWithinUserScope: PathContainment;
 }
 
-/** A tool's global files spread across its user directory; a user-scope plugin directory
- * holds one plugin per subdirectory. Each layout has its own containment proof. */
+/** Each layout has its own containment proof. */
 export async function assertUserPluginWritable(
   proof: UserWriteProof,
   write: UserPluginWrite
@@ -53,8 +52,7 @@ export async function assertUserPluginWritable(
     return;
   }
   const baseDir = scopeBaseOf(tool, { scope: "user", projectRoot: "", homedir: () => home });
-  // A first install owns no file yet, and a restore may have lost the directory: it is created
-  // so the containment proof has a real path to resolve. The name is one safe path segment.
+  // A first install owns no file, a restore may lose the dir: created so containment has a path.
   if (isPluginName(plugin.name)) {
     await proof.fs.createDirectory(join(baseDir, plugin.name));
   }

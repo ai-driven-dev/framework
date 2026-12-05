@@ -4,10 +4,6 @@ import type { InspectHostMarketplaceSources } from "./inspect-host-marketplace-s
 import type { InspectHostPlugins } from "./inspect-host-plugins.use-case.js";
 import type { InspectHostRegistrationResult } from "./inspect-host-registration-result.js";
 
-/**
- * Asks each host's own registries whether they carry what aidd asked them to register, and
- * whether a marketplace they already hold points somewhere other than this project's build.
- */
 export class InspectHostRegistration {
   constructor(
     private readonly plugins: Pick<InspectHostPlugins, "execute">,

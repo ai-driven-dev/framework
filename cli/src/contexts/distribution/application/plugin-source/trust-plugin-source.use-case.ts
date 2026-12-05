@@ -10,8 +10,6 @@ export interface TrustPluginSourceRequest {
 
 export type TrustPluginSourceResult = "trusted" | "needs-confirmation";
 
-/** Trusts a plugin source for a project when it is already, or when told to skip the question;
- * otherwise reports that a person must confirm it. */
 export class TrustPluginSource {
   constructor(private readonly trustStore: MarketplaceTrustStore) {}
 

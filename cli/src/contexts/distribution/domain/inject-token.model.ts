@@ -11,8 +11,7 @@ const HOST_MATCHERS: readonly HostMatcher[] = [
   { host: "dev.azure.com", authPrefix: ":" },
 ];
 
-/** The host a URL addresses, never its text: `evil.example/github.com/x` and
- * `notgithub.com/x` both contain `github.com` and must get no GitHub credential. */
+/** Matches the host a URL addresses, not its text: `notgithub.com/x` gets no credential. */
 function hostnameOf(url: string): string | null {
   // biome-ignore lint/plugin: a string that is no URL has no host
   try {

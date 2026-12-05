@@ -1,8 +1,6 @@
 import type { IssueSeverity } from "../../../shared/domain/issue/issue-severity.js";
 import type { AiToolId, ToolId } from "../../../shared/domain/tool.js";
 
-/** What a person does about an issue: a sentence naming no command, or a code and its facts that
- * presentation words. */
 export type DoctorFix =
   | { readonly code: "remove-or-track-directory" }
   | { readonly code: "restore-or-sync" }
@@ -29,7 +27,6 @@ export interface PluginIssueEntry {
   toolId: AiToolId;
   pluginName: string;
   issue: PluginIssueKind;
-  /** Absent for `not-installed-on-machine`: the fact is one line for the whole
-   * plugin, not one path per tracked file. */
+  /** Absent for `not-installed-on-machine`: one line for the plugin, not one per tracked file. */
   filePath?: string;
 }

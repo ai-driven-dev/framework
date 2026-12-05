@@ -21,8 +21,6 @@ export interface PropagateAiSettingsToIdeDeps {
   readonly assetProvider?: AssetProvider;
 }
 
-/** Writes the static settings that the installed AI tools require an IDE to hold, once that IDE is
- * installed. */
 export class PropagateAiSettingsToIde {
   constructor(
     private readonly deps: PropagateAiSettingsToIdeDeps,

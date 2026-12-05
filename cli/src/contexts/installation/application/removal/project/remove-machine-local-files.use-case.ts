@@ -7,9 +7,7 @@ import type { Manifest } from "../../../domain/manifest.js";
 import type { ProjectHooksGuard } from "../../shared/assert-project-hooks-unchanged.use-case.js";
 import type { RemoveProjectHooks } from "../remove-project-hooks.use-case.js";
 
-/** The files a tool writes that `plugins[].files` never tracks: a machine-local settings file
- * (`.claude/settings.local.json`) and, for a tool merging a plugin's hooks into its own project
- * file (`.cursor/hooks.json`), the same unmerge `plugin remove` drives one plugin at a time. */
+/** Files `plugins[].files` never tracks: `.claude/settings.local.json` and merged project hooks. */
 export class RemoveMachineLocalFiles {
   constructor(
     private readonly fs: FileReader & FileWriter,

@@ -18,8 +18,6 @@ export interface RegistrationSubject {
   readonly scope: Scope;
 }
 
-/** One tool's registration as it runs: what the host was asked, what this project holds, and the
- * warnings kept for the caller. */
 export interface RegistrationRun {
   readonly toolId: ToolId;
   readonly profile: NativeHostTool & CatalogProbeTool;
@@ -35,15 +33,12 @@ export interface RegistrationRun {
   readonly warnings: (string | HintedMessage)[];
 }
 
-/** What reads a catalogue: its own declared identity, and whether a host already holds another
- * one under its name. */
 export interface CatalogReaders {
   readonly identities: CatalogIdentityReader;
   readonly checkSource: Pick<CheckMarketplaceSource, "execute">;
 }
 
-/** The registries one tool's native state is read and written through; each absent when
- * nothing is wired for that tool. */
+/** Each registry is absent when nothing is wired for that tool. */
 export interface ToolHosts {
   readonly marketplaceRegistry?: HostMarketplaceRegistry;
   readonly pluginRegistry?: HostPluginRegistry;
@@ -56,8 +51,7 @@ export function warnRegistration(run: RegistrationRun, message: string | HintedM
   run.warnings.push(message);
 }
 
-/** The host's marketplace registry, for a tool whose profile declares one: a reader a test or a
- * caller hands for any other tool is never consulted. */
+/** A reader handed for a tool whose profile declares none is never consulted. */
 export function marketplaceRegistryOf(
   run: Pick<RegistrationRun, "hosts" | "profile">
 ): HostMarketplaceRegistry | undefined {

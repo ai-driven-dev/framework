@@ -11,10 +11,6 @@ export interface RemoveProjectFilesDeps {
   readonly aiddTraces: RemoveAiddTraces;
 }
 
-/**
- * What `aidd clean` deletes from a project: the files each tool installed, the merged keys, the
- * machine-local settings, then AIDD's own traces.
- */
 export class RemoveProjectFiles {
   constructor(private readonly deps: RemoveProjectFilesDeps) {}
 

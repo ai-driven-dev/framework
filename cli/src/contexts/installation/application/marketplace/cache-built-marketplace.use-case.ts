@@ -28,8 +28,7 @@ export interface FrameworkBuild {
 
 /** The framework builds of every target, and what one target's build differs by. */
 export interface FrameworkBuilds {
-  /** What a target's built tree carries beyond its source, such as the provider its agents run
-   * on, or `undefined` when nothing. A changed variant makes a cached tree stale. */
+  /** A changed variant makes a cached tree stale. */
   variant(target: AiToolId): Promise<string | undefined>;
   /** `undefined` when the target/mode pair has no build. */
   buildFor(request: {
@@ -61,21 +60,12 @@ export interface CacheBuiltMarketplaceDeps {
   readonly fs: FileReader & FileWriter;
   readonly builds: FrameworkBuilds;
   readonly version: string;
-  /**
-   * Where a user-scope marketplace's built tree belongs. Building it under the project that
-   * happened to register it would tie a declaration meant for every project to the life of one
-   * of them: delete that project and the global registration points at nothing.
-   */
+  /** Building under the registering project would tie a global declaration to it. */
   readonly userCacheRoot: () => string;
-  /** A new empty directory only this process can use, where a build is staged before it replaces
-   * the cache. A predictable shared path would let another local user pre-create or link it. */
+  /** A predictable shared path would let another local user pre-create or link it. */
   readonly createStagingDirectory: () => Promise<string>;
 }
 
-/**
- * The disk half of the ensurer: staleness, the build and the guard-safe outDir (build to temp then
- * copy when the cache nests under the source), for a source already resolved.
- */
 export class CacheBuiltMarketplace {
   private readonly memo = new Map<string, EnsureBuiltMarketplaceResult>();
 
@@ -85,9 +75,7 @@ export class CacheBuiltMarketplace {
     options: CacheBuiltMarketplaceRequest,
     resolved: ResolvedMarketplace
   ): Promise<EnsureBuiltMarketplaceResult> {
-    // `resolve()`, matching `sourceDir` below: on Windows a drive-less `projectRoot` yields a
-    // drive-less `builtDir` here while the build resolves its own outDir copy for validation only,
-    // leaving the write target diverging from the path that gets checked. Both scopes need it.
+    // `resolve()` like `sourceDir`: a drive-less Windows `projectRoot` would diverge from outDir.
     const builtDir = resolve(
       options.marketplace.scope === "user"
         ? userBuiltMarketplaceDir({
@@ -121,15 +109,7 @@ export class CacheBuiltMarketplace {
     return variant === undefined ? base : `${base}:${variant}`;
   }
 
-  /**
-   * Whether the catalog version can be believed when it says nothing changed. For a published
-   * source it can: different content carries a different version. For a directory on this machine
-   * it cannot: someone edits a file and the version stays put, which is the whole of framework
-   * development, and an explicit refresh asks for the source to be re-read.
-   *
-   * Rebuilding the real framework costs about two tenths of a second, so the safe answer is also
-   * the cheap one.
-   */
+  /** A local directory changes under one version; a framework rebuild costs about 0.2s anyway. */
   private versionIsTrustworthy(options: EnsureBuiltMarketplaceRequest): boolean {
     if (options.forceRefresh === true) return false;
     return options.marketplace.source.kind !== "local";
@@ -176,9 +156,7 @@ export class CacheBuiltMarketplace {
     await this.deps.fs.deleteDirectory(temp);
   }
 
-  // Every outDir reaching this method is either `builtMarketplaceDir()` or a fresh staging dir:
-  // an aidd-owned cache, never a user directory, so a collision here is stale-cache reuse, not
-  // data loss.
+  // An aidd-owned cache: a collision is stale-cache reuse, not data loss.
   private async runBuild(job: BuildJob & { outDir: string }): Promise<void> {
     const { target, mode, sourceDir, outDir, variant } = job;
     await this.deps.fs.createDirectory(outDir);

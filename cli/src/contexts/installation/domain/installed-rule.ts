@@ -2,10 +2,7 @@ import { parseFrontmatter } from "../../../shared/domain/markdown.js";
 import type { AiToolId } from "../../../shared/domain/tool.js";
 import type { InstalledRule } from "../contract/installed-rule.js";
 
-/** Each tool names the scope field differently: `paths` for Claude Code, `globs`
- * for Cursor, `applyTo` for Copilot. Read all three and merge, rather than branch on the
- * tool: a file converted from one tool to another carries whichever its source used, and a
- * reader asking one question should not have to know which tool answered. */
+/** Each tool names the scope field differently (`paths`, `globs`, `applyTo`): all are merged. */
 const SCOPE_FIELDS = ["paths", "globs", "applyTo"] as const;
 
 function globsIn(value: unknown): readonly string[] {
@@ -21,8 +18,7 @@ function scopeOf(frontmatter: Record<string, unknown>): readonly string[] {
   return [...new Set(SCOPE_FIELDS.flatMap((field) => globsIn(frontmatter[field])))];
 }
 
-/** The installed extension, whole. Trimming at the last dot would leave `.instructions`
- * glued to every Copilot rule's name, since what it installs is `<name>.instructions.md`. */
+/** Trimming at the last dot would leave `.instructions` glued to every Copilot rule's name. */
 function nameOf(path: string, extension: string): string {
   const basename = path.split("/").at(-1) ?? path;
   return basename.endsWith(extension) ? basename.slice(0, -extension.length) : basename;

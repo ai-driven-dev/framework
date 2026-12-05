@@ -20,9 +20,7 @@ export class InstalledPlugin implements InstalledPluginFields {
   readonly version: string;
   readonly strict: boolean;
   readonly files: PathHashMap;
-  /** What `files` keys are relative to: the project root, or the tool's user-scope plugins
-   * directory. Recorded once, at install, and never re-derived from a tool's current profile,
-   * which can disagree with what was true when the entry was written. */
+  /** Recorded once at install, never re-derived from a profile that may since disagree. */
   readonly scope: Scope;
 
   constructor(fields: InstalledPluginFields) {

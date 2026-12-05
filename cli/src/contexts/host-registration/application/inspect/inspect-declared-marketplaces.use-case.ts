@@ -54,11 +54,7 @@ function staleIn(
     .map(([name]) => ({ tool: command.toolId, name, file: declared.file }));
 }
 
-/**
- * Asks each tool's machine-local settings file whether it still declares the marketplaces the
- * project registers. That file is deliberately untracked (absolute paths), so nothing else would
- * notice it emptied, edited or deleted.
- */
+/** That file is untracked (absolute paths), so nothing else would notice it emptied or deleted. */
 export class InspectDeclaredMarketplaces {
   constructor(
     private readonly fs: FileReader,
@@ -92,8 +88,7 @@ export class InspectDeclaredMarketplaces {
     const profile = this.tools.profile(command.toolId);
     const settings = this.untrackedSettingsOf(profile);
     if (settings === undefined) return undefined;
-    // A tool that writes its own registration cannot have written one while its binary was out
-    // of reach: reporting the absence would report that an uninstalled tool is unconfigured.
+    // A tool whose binary was out of reach cannot have registered: absence would be false.
     if (!this.canRegisterItself(profile)) return undefined;
     const read = await this.parsedSettings(command.projectRoot, settings.file);
     if (!read.ok) return { kind: "unparseable", file: settings.file, reason: read.reason };
@@ -111,14 +106,12 @@ export class InspectDeclaredMarketplaces {
     tool: SettingsDeclaringTool
   ): { file: string; registration: MarketplaceRegistrationAnswers } | undefined {
     if (tool.kind !== "ai") return undefined;
-    // No machine-local file means the tool writes no machine-local registration at all, so
-    // there is nothing here to check.
     const registration = tool.marketplaceRegistration();
     const file = tool.machineLocalFiles()[0];
     return registration === null || file === undefined ? undefined : { file, registration };
   }
 
-  /** A file that is absent declares nothing; one that exists but is not a JSON object is no answer. */
+  /** An absent file declares nothing; one that is no JSON object is no answer. */
   private async parsedSettings(
     projectRoot: string,
     file: string

@@ -1,8 +1,6 @@
 import type { Scope } from "../../../../shared/domain/scope.js";
 
-// Branding closes a hole the compiler could not see: three `ReadonlyMap<string, string>` fields
-// told apart only by name meant a value meant for one could be assigned to another. The brand is a
-// phantom property, so a plain map built anywhere else is still accepted at the factories below.
+// Branding keeps three `ReadonlyMap<string, string>` fields apart; a plain map is still accepted.
 declare const mapBrand: unique symbol;
 type BrandedMap<Name extends string> = ReadonlyMap<string, string> & {
   readonly [mapBrand]: Name;
@@ -44,8 +42,7 @@ export interface PluginEntryData {
   version: string;
   strict: boolean;
   files: Record<string, string>;
-  /** What `files` is relative to. Mandatory: a default here would guess exactly what
-   * this field exists to stop guessing. */
+  /** Mandatory: a default would guess exactly what this field exists to stop guessing. */
   scope: Scope;
   componentPaths?: Record<string, string>;
   mcpEntries?: Record<string, string>;

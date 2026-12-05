@@ -1,7 +1,7 @@
 import type { PluginSource } from "../../../shared/domain/plugin/source.js";
 import type { Scope } from "../../../shared/domain/scope.js";
 
-/** A registered marketplace as distribution hands it out: what a caller reads, nothing it can change. */
+/** A registered marketplace as distribution hands it out: read-only. */
 export interface MarketplaceView {
   readonly name: string;
   readonly source: PluginSource;

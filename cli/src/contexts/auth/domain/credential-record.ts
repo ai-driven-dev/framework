@@ -12,8 +12,7 @@ export interface CredentialRecord {
   createdAt: string;
 }
 
-/** What a person still has to do once a record is removed: an external provider keeps its
- * own session, which only its own logout ends. */
+/** An external provider keeps its own session, which only its own logout ends. */
 export type RemovalHint = "external-provider-cleanup";
 
 /** The one place the order of levels is written: the project's record before the user's. */
@@ -22,8 +21,7 @@ export const LEVELS_BY_PRECEDENCE: readonly AuthLevel[] = ["project", "user"];
 /** The provider of a record written before records named one. */
 const DEFAULT_PROVIDER = "gh";
 
-/** A value is a record only with every invariant held; anything else is null, so a
- * hand-written or foreign file authenticates nobody. */
+/** Anything but a fully valid value is null, so a foreign file authenticates nobody. */
 export function parseCredentialRecord(value: unknown): CredentialRecord | null {
   return holdsTheInvariants(value) ? value : null;
 }
@@ -64,8 +62,7 @@ export function providerOf(record: Pick<CredentialRecord, "provider">): string {
   return record.provider ?? DEFAULT_PROVIDER;
 }
 
-/** The provider a credential names, among those registered; one nobody registered is
- * refused by name, so the spelling can be fixed. */
+/** An unregistered provider is refused by name so the spelling can be fixed. */
 export function providerNamed<Provider>(
   providers: ReadonlyMap<string, Provider>,
   name: string

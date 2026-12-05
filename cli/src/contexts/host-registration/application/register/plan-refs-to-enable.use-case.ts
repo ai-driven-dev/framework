@@ -29,12 +29,7 @@ export interface PlanRefsToEnableDeps {
   readonly claimedRefs: (record: RegistrationRecordData) => readonly string[];
 }
 
-/**
- * The refs a sync has a host enable: the manifest's own, keyed by the host name a catalogue
- * declares and not by aidd's alias (the host resolves the marketplace half of a ref against its
- * own registry), then at user scope the refs a native-only install recorded or the machine claims,
- * which recover a selection an older sync dropped, then the framework plugins asked for.
- */
+/** Keyed by the catalogue's host name, not aidd's alias; user-scope claims recover dropped refs. */
 export class PlanRefsToEnable {
   constructor(private readonly deps: PlanRefsToEnableDeps) {}
 

@@ -12,7 +12,7 @@ export interface ListedPlugin {
   readonly scope?: string;
   /** The project a project-scope row was installed in, where the host says. */
   readonly projectPath?: string;
-  /** What the host installed, and the version its catalogue offers now: only where the list says both. */
+  /** What the host installed and the version its catalogue offers, where the list says both. */
   readonly version?: string;
   readonly catalogVersion?: string;
 }
@@ -51,10 +51,7 @@ const parseIdScopeRows: PluginListParser = (output) =>
     ...(typeof row.folderVersion === "string" ? { catalogVersion: row.folderVersion } : {}),
   }));
 
-/** The version in the manifest of a local catalogue's plugin directory, which codex names in
- * `source.path` and never versions itself; absent when the source is no directory or its manifest
- * does not read. Limit: a marketplace sourced from git names no local directory, so its plugins are
- * never flagged. */
+/** Limit: a git-sourced marketplace names no local directory, so its plugins are never flagged. */
 function catalogVersionOf(source: unknown, manifestPath: string | undefined): string | undefined {
   const { source: kind, path } = asPlainObject(source) ?? {};
   if (manifestPath === undefined || kind !== "local" || typeof path !== "string") return undefined;
@@ -67,7 +64,7 @@ function catalogVersionOf(source: unknown, manifestPath: string | undefined): st
   }
 }
 
-/** `{ installed: [{ pluginId, enabled, version, source }] }`; `source` is the catalogue's own copy. */
+/** `{ installed: [{ pluginId, enabled, version, source }] }`; `source` is the catalogue's copy. */
 const parseInstalledPluginIds: PluginListParser = (output, manifestPath) =>
   rowsOf(asPlainObject(JSON.parse(output))?.installed).map((row) => {
     const catalogVersion = catalogVersionOf(row.source, manifestPath);
@@ -111,8 +108,7 @@ export const usesMarketplaceBeyondUser = (
   name: string
 ): boolean => plugins.some((p) => isRefOnHost(p.ref, name) && p.scope !== "user");
 
-/** The rows that count for the project at `projectRoot`: a row naming the project it was installed
- * in is that project's alone, resolved as the plugin registry's reader resolves it. */
+/** A row naming the project it was installed in is that project's alone. */
 async function rowsOfProject(
   plugins: readonly ListedPlugin[],
   projectRoot: string
@@ -127,8 +123,7 @@ async function rowsOfProject(
   return plugins.filter((_, index) => own[index]);
 }
 
-/** The enabled refs whose installed copy differs from the version their catalogue offers, among
- * those at a scope `scopeArgs` names; a host with no scopes lists none, so every row counts. */
+/** A host with no scopes lists none, so every row counts. */
 export async function refsDifferingFromCatalog(
   plugins: readonly ListedPlugin[] | undefined,
   scopeArgs: readonly string[],
@@ -152,7 +147,7 @@ const PLUGIN_LIST_PARSERS = {
   "name-marketplace-rows": parseNameMarketplaceRows,
 } satisfies Record<PluginListLayout, PluginListParser>;
 
-/** What a host's list says, or nothing when it does not parse: like a list that could not be read. */
+/** What a host's list says, or nothing when it does not parse. */
 export function parsePluginList(
   layout: PluginListLayout,
   output: string,

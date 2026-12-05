@@ -4,8 +4,7 @@ import type { FileWriter } from "../../../../../shared/ports/file-writer.js";
 import { isPluginFileAtDesiredState } from "./check-plugin-file-state.js";
 import { deleteOldFiles, type PluginBase } from "./delete-plugin-files.js";
 
-/** Deletes the files an earlier install of a plugin recorded and this one no longer ships, so a
- * file the user edited since is kept. */
+/** A file the user edited since is kept. */
 export async function removeObsoletePluginFiles(
   fs: FileReader & FileWriter,
   previous: ReadonlyMap<string, string>,

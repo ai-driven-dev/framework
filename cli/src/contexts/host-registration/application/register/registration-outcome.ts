@@ -15,7 +15,6 @@ export interface HostRegistrationOutcome {
   readonly preservedMarketplaces: readonly RegisteredMarketplace[];
   readonly catalogClaims: readonly RegisteredMarketplace[];
   readonly pluginRefs: readonly string[];
-  /** A marketplace whose build failed was warned about and left unregistered this run: the
-   * host's own registration for it is wherever it was before. */
+  /** A marketplace whose build failed was warned about and left as the host had it. */
   readonly buildFailed: boolean;
 }

@@ -13,11 +13,7 @@ export interface RestoreStep {
   readonly reason: RestoreReason;
 }
 
-/**
- * What a restore must do for each recorded file, in recorded order. A file that drifted and that the
- * current distribution still provides is rewritten. One the distribution no longer provides has
- * nothing to restore from, so it is only reported. Asking the user is the caller's concern.
- */
+/** A file the distribution no longer provides is only reported; asking the user is the caller's. */
 export function planRestore(
   recorded: readonly RecordedVerdict[],
   distributed: ReadonlySet<string>

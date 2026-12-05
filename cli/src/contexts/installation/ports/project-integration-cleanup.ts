@@ -3,8 +3,6 @@ import type { InstalledPlugin } from "../domain/plugins/installed-plugin.js";
 import type { RecordedPlugin } from "../domain/plugins/recorded-plugin.js";
 import type { EnabledPluginsSection, ProjectPluginIntegration } from "./tool-sections.js";
 
-/** The recorded plugin whose project-local integration a removal lets go of, in the manifest the
- * caller saves once it is done. */
 export interface LocalIntegrationRemoval {
   readonly plugin: RecordedPlugin;
   readonly tool: ProjectPluginIntegration & EnabledPluginsSection;
@@ -14,8 +12,6 @@ export interface LocalIntegrationRemoval {
   readonly hostRef?: string;
 }
 
-/** Takes a plugin's project-scope integration out of a project: hooks, MCP entries, its enabled
- * entry and files. */
 export interface ProjectIntegrationCleanup {
   assertLocalIntegrationRemovable(
     tool: ProjectPluginIntegration,

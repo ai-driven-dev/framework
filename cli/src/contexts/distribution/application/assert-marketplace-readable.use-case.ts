@@ -4,7 +4,7 @@ import type { FrameworkSource } from "../contract/framework-source.js";
 import { MarketplaceAccess } from "../domain/marketplace-access.js";
 import type { RepositoryVisibility } from "../ports/repository-visibility.js";
 
-/** Refuses a remote framework source the credentials at hand cannot read; a local one needs none. */
+/** Refuses a remote framework source the credentials cannot read; a local one needs none. */
 export class AssertMarketplaceReadable {
   constructor(
     private readonly tokenProvider: TokenProvider,

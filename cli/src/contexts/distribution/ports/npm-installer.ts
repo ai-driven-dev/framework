@@ -1,4 +1,4 @@
-/** Installs an npm package, spec `name@version`, under a prefix directory. Rejects when it cannot. */
+/** Installs `name@version` under a prefix directory; rejects when it cannot. */
 export interface NpmInstaller {
   install(spec: string, prefix: string): Promise<void>;
 }

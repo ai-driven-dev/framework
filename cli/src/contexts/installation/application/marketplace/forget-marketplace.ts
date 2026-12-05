@@ -13,10 +13,7 @@ export interface MarketplaceForgetting {
   withoutMarketplace(registrations: ToolRecord, alias: string): ToolRecord;
 }
 
-/** Takes the marketplace out of each tool's record that registered it, leaving the others as
- * they are.
- * Limit: a hand-edited manifest holding a record for a tool that registers no marketplace is
- * walked like any other; never observed. */
+/** Limit: a hand-edited record of a tool with no marketplace is walked as any other; none seen. */
 export function forgetMarketplaceIn(
   records: ToolRecords,
   alias: string,
