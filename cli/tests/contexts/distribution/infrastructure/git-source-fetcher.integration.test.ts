@@ -9,6 +9,7 @@ import { PluginFetchError } from "../../../../src/contexts/distribution/contract
 import { GitCloner } from "../../../../src/contexts/distribution/infrastructure/git-cloner-adapter.js";
 import { GitSourceFetcher } from "../../../../src/contexts/distribution/infrastructure/git-source-fetcher.js";
 import { FileAdapter } from "../../../../src/shared/infrastructure/file-adapter.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -72,7 +73,7 @@ describe("a clone whose checkout fails", () => {
       await expect(fetching).rejects.toBeInstanceOf(PluginFetchError);
       expect(existsSync(cacheDir) ? await readdir(cacheDir) : []).toEqual([]);
     } finally {
-      await rm(sandbox, { recursive: true, force: true });
+      await removeTree(sandbox);
     }
   });
 
@@ -85,13 +86,13 @@ describe("a clone whose checkout fails", () => {
       const source = { kind: "url", url: `file://${repoPath}` } as const;
       const cached = await fetcher.fetch(source, cacheDir);
       await rm(join(cached, ".git", "index"));
-      await rm(join(cached, "plugins"), { recursive: true });
+      await removeTree(join(cached, "plugins"));
 
       const refetched = await fetcher.fetch(source, cacheDir);
 
       expect(existsSync(join(refetched, "plugins/p.json"))).toBe(true);
     } finally {
-      await rm(sandbox, { recursive: true, force: true });
+      await removeTree(sandbox);
     }
   });
 });
@@ -132,7 +133,7 @@ describe("fetching a git source", () => {
         expect(existsSync(join(localPath, ".claude-plugin/plugin.json"))).toBe(true);
         expect(existsSync(join(localPath, "commands/cmd.md"))).toBe(true);
       } finally {
-        await rm(sandbox, { recursive: true, force: true });
+        await removeTree(sandbox);
       }
     });
   });

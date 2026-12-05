@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import {
+  BUILT_CACHE_SEGMENTS,
   BUILT_CACHE_SUBDIR,
   userBuiltCacheRoot,
 } from "../../../../shared/domain/layout/aidd-layout.js";
@@ -67,7 +68,7 @@ export function parseBuiltMarketplaceDirAtAnyRoot(
   platform: string
 ): AnyProjectBuiltMarketplaceLocation | undefined {
   const segments = stripTrailingSeparator(path.replace(/\\/g, "/")).split("/");
-  const marker = BUILT_CACHE_SUBDIR.replace(/\\/g, "/").split("/");
+  const marker = BUILT_CACHE_SEGMENTS;
   const markerStart = segments.length - marker.length - 2;
   if (markerStart < 1) return undefined;
   const candidateMarker = segments.slice(markerStart, markerStart + marker.length);

@@ -1,7 +1,8 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { machinePrivateStorage } from "../../../shared/testing/machine-private-storage.builder.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import {
   type BindingsLockSubject,
   describeBindingsLockContract,
@@ -21,6 +22,6 @@ describeBindingsLockContract("the lock on a temp dir", async (): Promise<Binding
   const root = await mkdtemp(join(tmpdir(), "aidd-bindings-lock-contract-"));
   return {
     lock: bindingsLockOver(join(root, "bindings"), machinePrivateStorage()),
-    dispose: () => rm(root, { recursive: true, force: true }),
+    dispose: () => removeTree(root),
   };
 });

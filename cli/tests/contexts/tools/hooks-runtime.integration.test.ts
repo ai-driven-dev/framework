@@ -14,6 +14,7 @@ import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { removeTreeSync } from "../../shared/testing/remove-tree.builder.js";
 import { SESSION } from "./testing/hook-payload-captures.builder.js";
 import {
   at,
@@ -132,7 +133,7 @@ describe("Antigravity CLI", () => {
 
       afterEach(() => {
         restoreTemp();
-        fs.rmSync(temp, { recursive: true, force: true });
+        removeTreeSync(temp);
       });
 
       const hooksFolder = () =>

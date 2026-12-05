@@ -440,6 +440,16 @@ if true; then
     # An absent host permits local removal with a warning; an available host must first
     # prove its native source. Exercise the matching contract, never infer native absence.
     if [[ "$t" == copilot ]] && command -v copilot >/dev/null 2>&1; then
+      # A project holding no claim on the catalogue is the unproven source. The install above
+      # recorded one, so drop it: the host still lists the catalogue, this project proves nothing.
+      node -e '
+        const fs = require("fs");
+        const f = process.argv[1] + "/.aidd/host-registrations.json";
+        const record = JSON.parse(fs.readFileSync(f, "utf-8"));
+        record.copilot.marketplaces = [];
+        record.copilot.pluginRefs = [];
+        fs.writeFileSync(f, JSON.stringify(record, null, 2));
+      ' "$P_PLUG"
       copilot_project_before=$(project_tree_hash "$P_PLUG")
       copilot_home_before=$(project_tree_hash "$HOME")
       run "plugin remove → copilot (unproven source refusal)" 1 \

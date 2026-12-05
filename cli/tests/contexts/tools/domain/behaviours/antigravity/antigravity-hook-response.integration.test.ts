@@ -1,10 +1,11 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { antigravity } from "../../../../../../src/composition/tool-profiles/antigravity.js";
 import { present } from "../../../../../shared/testing/present.builder.js";
+import { removeTreeSync } from "../../../../../shared/testing/remove-tree.builder.js";
 import { supported } from "../../../testing/build-artifacts.builder.js";
 
 const PLUGIN_DIR = join(".agents", "plugins", "fixture");
@@ -26,7 +27,7 @@ describe("Antigravity hook response", () => {
     mkdirSync(join(root, PLUGIN_DIR, "hooks"), { recursive: true });
   });
 
-  afterEach(() => rmSync(root, { recursive: true, force: true }));
+  afterEach(() => removeTreeSync(root));
 
   function run(script: string, args = "", input = "", event = "SessionStart") {
     writeFileSync(join(root, PLUGIN_DIR, "hooks", "hook.cjs"), script);

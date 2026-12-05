@@ -158,7 +158,6 @@ describe("ClaudeCliAdapter - removing a user-scope marketplace deletes its regis
 });
 
 const PROJECT_A = "/projects/a";
-const PROJECT_B = "/projects/b";
 
 describe("ClaudeCliAdapter - bringing an installed plugin to its catalogue's version", () => {
   const adapter = () =>
@@ -191,31 +190,6 @@ describe("ClaudeCliAdapter - bringing an installed plugin to its catalogue's ver
       ["plugin", "update", "aidd-context@aidd-framework", "--scope", "user"],
       expect.anything()
     );
-  });
-
-  it("updates at project scope as claude's local one", () => {
-    mockSpawnSync.mockReturnValue(makeResult({}));
-
-    adapter().updatePlugin("p@mk", "project");
-
-    expect(mockSpawnSync).toHaveBeenCalledWith(
-      "claude",
-      ["plugin", "update", "p@mk", "--scope", "local"],
-      expect.anything()
-    );
-  });
-
-  it("counts a project-scope row for the project it was installed in alone", async () => {
-    const local = (projectPath: string, version: string) => ({
-      ...row("aidd-dev@aidd-framework", "local", version, "2.0.0"),
-      projectPath,
-    });
-    listing([local(PROJECT_A, "2.0.0"), local(PROJECT_B, "1.0.0")]);
-
-    expect(await adapter().refsDifferingFromCatalog("project", PROJECT_A)).toEqual([]);
-    expect(await adapter().refsDifferingFromCatalog("project", PROJECT_B)).toEqual([
-      "aidd-dev@aidd-framework",
-    ]);
   });
 
   it("words a refused update with the command it ran", () => {

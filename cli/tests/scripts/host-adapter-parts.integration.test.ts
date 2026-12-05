@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -6,6 +6,7 @@ import { build } from "tsup";
 import { describe, expect, it } from "vitest";
 import { joinedHostAdapters, templateOf } from "../../scripts/host-adapter-parts.mjs";
 import { asPlainObject } from "../../src/shared/domain/reading/plain-object.js";
+import { removeTreeSync } from "../shared/testing/remove-tree.builder.js";
 
 const RUNTIME = resolve(import.meta.dirname, "..", "..", "assets", "hooks-runtime");
 
@@ -34,7 +35,7 @@ async function joinedAdapters(adapters: readonly string[]): Promise<Record<strin
     const built = asPlainObject(await import(pathToFileURL(join(dir, "adapters.js")).href));
     return Object.fromEntries(adapters.map((adapter, index) => [adapter, built?.[`a${index}`]]));
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    removeTreeSync(dir);
   }
 }
 

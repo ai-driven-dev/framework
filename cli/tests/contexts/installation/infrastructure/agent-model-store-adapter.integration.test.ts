@@ -1,9 +1,10 @@
-import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { AgentModelStoreAdapter } from "../../../../src/contexts/installation/infrastructure/agent-model-store-adapter.js";
 import { FileAdapter } from "../../../../src/shared/infrastructure/file-adapter.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 
 const exists = (path: string) =>
   stat(path).then(
@@ -21,7 +22,7 @@ describe("storing the agent models on disk", () => {
   });
 
   afterEach(async () => {
-    await rm(dir, { recursive: true, force: true });
+    await removeTree(dir);
   });
 
   it("reads a missing file as empty", async () => {

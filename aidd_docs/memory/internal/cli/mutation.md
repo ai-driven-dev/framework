@@ -1,6 +1,3 @@
 # CLI Mutation
 
-Scopes, floors and when each runs: the `$comment` of `cli/mutation-scopes.json`.
-
-- Run `pnpm test:mutation:<scope>`, or `node scripts/run-mutation.mjs --changed [<base>]` before a push.
-- Raise a floor to the measured score; lower it only with a reason in the scopes file.
+Stryker, one scope per context plus `shared` and `shared-infrastructure`. `cli/mutation-scopes.json` declares the scopes, and its `$comment` holds the floor and scheduling rules. Run one scope with `pnpm test:mutation:<scope>`.

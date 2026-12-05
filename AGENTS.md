@@ -69,14 +69,12 @@ Project docs, memory, specs, and plans live in `aidd_docs/`.
 - aidd_docs/memory/internal/cli/architecture.md
 - aidd_docs/memory/internal/cli/auth.md
 - aidd_docs/memory/internal/cli/codebase-map.md
-- aidd_docs/memory/internal/cli/commands.md
 - aidd_docs/memory/internal/cli/decisions/clean-drives-the-host-cli.md
 - aidd_docs/memory/internal/cli/decisions/framework-source-is-machine-scope.md
 - aidd_docs/memory/internal/cli/decisions/manifest-reads-v9-and-splits-v8.md
 - aidd_docs/memory/internal/cli/decisions/marketplace-identity-is-name-plus-plugins.md
 - aidd_docs/memory/internal/cli/decisions/plugin-enablement-carries-its-scope.md
 - aidd_docs/memory/internal/cli/decisions/self-update-version-source-npm.md
-- aidd_docs/memory/internal/cli/deployment.md
 - aidd_docs/memory/internal/cli/distribution.md
 - aidd_docs/memory/internal/cli/host-registration.md
 - aidd_docs/memory/internal/cli/mutation.md
@@ -99,3 +97,14 @@ Project docs, memory, specs, and plans live in `aidd_docs/`.
 - If the block above is empty, run `ls -1tr aidd_docs/memory/` and read each file.
 - Load `aidd_docs/memory/external/*` when the user asks.
 - Load `aidd_docs/memory/internal/*` when the task needs it.
+
+<!-- aidd_rules:start -->
+Before editing a file, read each rule whose scope matches it.
+
+- `**/*.js`, `**/*.cjs`, `**/*.mjs`, `**/*.jsx`, `**/*.ts`, `**/*.cts`, `**/*.mts`, `**/*.tsx`: [Comments](aidd_docs/rules/01-standards/1-comments.md)
+- all files: [No tracker ids](aidd_docs/rules/01-standards/1-no-tracker-ids.md)
+- `plugins/**`: [No tests in plugins](aidd_docs/rules/05-testing/5-no-tests-in-plugins.md)
+- all files: [Test first](aidd_docs/rules/05-testing/5-test-first.md)
+- all files: [Minimal change](aidd_docs/rules/07-quality/7-minimal-change.md)
+- all files: [Read back scripted edits](aidd_docs/rules/09-other/9-read-back-scripted-edits.md)
+<!-- aidd_rules:end -->

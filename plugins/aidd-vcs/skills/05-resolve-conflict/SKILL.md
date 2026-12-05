@@ -21,7 +21,7 @@ Read only the next action file.
 
 | Action | Does |
 | ------ | ---- |
-| resolve | resolve conflicts or propose choices |
+| [01-resolve.md](actions/01-resolve.md) | resolve conflicts or propose choices |
 
 ## Transversal rules
 

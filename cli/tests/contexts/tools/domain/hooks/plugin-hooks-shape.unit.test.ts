@@ -30,3 +30,20 @@ describe("a bridged matcher", () => {
     expect(matcherFor("Edit|apply_patch")).toBe("Edit|apply_patch");
   });
 });
+
+describe("a bridged command", () => {
+  function callFor(command: string) {
+    return bridgeHookCalls([{ hooks: [{ type: "command", command }] }]);
+  }
+
+  it.each([
+    ["quoted, as plugins ship it", `node "${ROOT}/hooks/check.cjs" load now`],
+    ["unquoted, as an older plugin wrote it", `node ${ROOT}/hooks/check.cjs load now`],
+  ])("names its script and arguments when %s", (_label, command) => {
+    expect(callFor(command)).toEqual([{ script: "check.cjs", args: ["load", "now"] }]);
+  });
+
+  it("is dropped when the quote is left open", () => {
+    expect(callFor(`node "${ROOT}/hooks/check.cjs load`)).toEqual([]);
+  });
+});

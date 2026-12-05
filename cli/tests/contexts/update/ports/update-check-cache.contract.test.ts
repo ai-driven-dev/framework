@@ -1,8 +1,9 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { UpdateCheckCacheAdapter } from "../../../../src/contexts/update/infrastructure/update-check-cache-adapter.js";
 import { FileAdapter } from "../../../../src/shared/infrastructure/file-adapter.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import { InMemoryUpdateCheckCache } from "../testing/in-memory-update-check-cache.fake.js";
 import { describeUpdateCheckCacheContract } from "../testing/update-check-cache.contract.js";
 
@@ -32,6 +33,6 @@ describeUpdateCheckCacheContract("UpdateCheckCacheAdapter over a directory", asy
       await mkdir(join(dir, "cache"));
       await writeFile(join(dir, "cache", "update-check.json"), "{ not json");
     },
-    dispose: () => rm(dir, { recursive: true, force: true }),
+    dispose: () => removeTree(dir),
   };
 });

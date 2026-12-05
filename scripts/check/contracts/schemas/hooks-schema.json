@@ -41,7 +41,7 @@
                   },
                   "command": {
                     "type": "string",
-                    "pattern": "^node \\$\\{CLAUDE_PLUGIN_ROOT\\}/hooks/[\\w-]+\\.cjs"
+                    "pattern": "^node \"\\$\\{CLAUDE_PLUGIN_ROOT\\}/hooks/[\\w-]+\\.cjs\""
                   },
                   "timeout": {
                     "type": "integer"

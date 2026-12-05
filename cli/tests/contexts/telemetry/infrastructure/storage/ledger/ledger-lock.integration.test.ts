@@ -16,6 +16,7 @@ vi.mock("node:fs/promises", async (importOriginal) => {
 });
 
 import { LedgerLock } from "../../../../../../src/contexts/telemetry/infrastructure/storage/ledger/ledger-lock.js";
+import { removeTree } from "../../../../../shared/testing/remove-tree.builder.js";
 
 let dir: string;
 let path: string;
@@ -28,7 +29,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   for (const sleeper of sleepers.splice(0)) sleeper.kill();
-  await rm(dir, { recursive: true, force: true });
+  await removeTree(dir);
 });
 
 function livingProcess(): number {

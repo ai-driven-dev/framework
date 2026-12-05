@@ -1,8 +1,9 @@
-import { mkdtemp, realpath, rm, symlink } from "node:fs/promises";
+import { mkdtemp, realpath, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, sep } from "node:path";
 import { FileAdapter } from "../../../src/shared/infrastructure/file-adapter.js";
 import { InMemoryFileAdapter } from "../testing/in-memory-file-adapter.fake.js";
+import { removeTree } from "../testing/remove-tree.builder.js";
 import { describeFileContract, type FileSubject } from "../testing/run-file.contract.js";
 
 describeFileContract("the in-memory double", async (): Promise<FileSubject> => {
@@ -22,6 +23,6 @@ describeFileContract("the real adapter on a temp dir", async (): Promise<FileSub
     files: new FileAdapter(),
     root,
     link: (target, path) => symlink(target, path, "dir"),
-    dispose: () => rm(root, { recursive: true, force: true }),
+    dispose: () => removeTree(root),
   };
 });

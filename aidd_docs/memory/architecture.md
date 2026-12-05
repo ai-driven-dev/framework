@@ -1,43 +1,41 @@
 # Architecture
 
-CLI internals: [`internal/cli/architecture.md`](internal/cli/architecture.md). Plugin taxonomy: [`docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md).
-
 ## Stack
 
-| Part | What |
-| --- | --- |
-| Product | markdown skills, agents, rules and templates; an LLM interprets them, no runtime |
-| Delivery | Node and pnpm; `cli/` is the `aidd` binary, `kanban/` a private package |
-| Manifest | `.claude-plugin/marketplace.json`; plugin versions are release-please's (`deployment.md`) |
+- Product: markdown skills, agents, rules and templates under `plugins/`, interpreted by an LLM, with no runtime.
+- `cli/`: Node, TypeScript, ESM, Commander, pnpm. `kanban/` is a private package.
 
-## How it fits together
+## Config
 
-```mermaid
-flowchart LR
-    Manifest[".claude-plugin/marketplace.json"] -->|lists| Plugins["plugins/"]
-    Plugins -->|ship| Surfaces["skills · agents · commands · hooks · rules"]
-    CLI["cli/ · aidd"] -->|reads| Manifest
-    CLI -->|installs into| Target["a project's AI tool directory"]
-    Tool["AI coding tool"] -->|invokes| Surfaces
-```
+- No `.env` and no secret in the repository: the CLI reads `AIDD_*` variables, CI reads GitHub secrets.
 
-- `cli/` and `kanban/` each have their own lockfile and install alone.
-- `pnpm-workspace.yaml` lists no `packages:` on purpose: membership would change how their dependencies resolve.
-- CI type-checks, lints and tests both; only `cli/` is published.
+## Decisions
 
-## Key decisions
+- Knowledge plugins produce artifacts to read; they never write or run application source.
+- `cli/` and `kanban/` each own a lockfile; `pnpm-workspace.yaml` lists no `packages:`, since membership would change how their dependencies resolve.
+- A launcher runs an external binary, never embeds it: `kanban` broke that, so it was unwired.
+- Measurement stays on the machine: nothing shipped sends a record anywhere.
+- release-please owns every version; `.claude-plugin/marketplace.json` lists the plugins without one.
 
-| Decision | Why |
-| --- | --- |
-| Knowledge and execution separated | a knowledge plugin produces artifacts to read; it never writes or runs application source |
-| Concern decides placement | a missing capability goes to the plugin owning the concern; the caller delegates |
-| A skill is a router | `SKILL.md` dispatches to actions; the only place a capability is named |
-| Recipe skills discover providers at runtime | by description; only agent permission lists and orchestration references name a provider |
-| Observation is its own layer | `aidd-telemetry` counts what a session consumed; it never touches application source |
-| A launcher runs an external binary, never embeds it | `kanban` broke that and was unwired |
+## Placement
+
+- A capability lives in the plugin owning its concern, per `docs/ARCHITECTURE.md`; the others delegate.
+
+## Dependencies
+
+- `cli/src/` names `kanban` nowhere, and `kanban/` imports nothing from `cli/`.
 
 ## Gotchas
 
-- Off the curated install path: `aidd-ui` (beta), `aidd-telemetry` (beta, opt-in), `aidd-qa` (unproven outside this repository).
-- A skill never links outside itself: the tree ships flat and as a marketplace, and no relative path survives both.
-- Bundled hooks run Node: without `node` on `PATH`, no memory refresh and no task question.
+- Bundled hooks run `node`: without it on `PATH`, no memory refresh and no task question.
+
+## Flow
+
+```mermaid
+flowchart LR
+    Manifest["marketplace catalogue"] -->|lists| Plugins["plugins/"]
+    Plugins -->|ship| Surfaces["skills, agents, commands, hooks, rules"]
+    CLI["cli/ aidd"] -->|reads| Manifest
+    CLI -->|installs into| Target["a project's AI tool directory"]
+    Tool["AI coding tool"] -->|invokes| Surfaces
+```

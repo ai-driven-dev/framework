@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -9,6 +9,7 @@ import { CredentialRecordUnreadableError } from "../../../../src/contexts/auth/c
 import { CredentialRecordFileAdapter } from "../../../../src/contexts/auth/infrastructure/credential-record-file-adapter.js";
 import { CapturingLogger } from "../../../shared/testing/capturing-logger.fake.js";
 import { InMemoryEnvironment } from "../../../shared/testing/in-memory-environment.fake.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import { FakeCliAuthProvider } from "../testing/fake-cli-auth-provider.fake.js";
 import { FakeIdentityVerifier } from "../testing/fake-identity-verifier.fake.js";
 
@@ -30,7 +31,7 @@ describe("a credential record that cannot be read", () => {
   });
 
   afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await removeTree(root);
   });
 
   async function plant(content: string): Promise<void> {
