@@ -45,11 +45,10 @@ export class ConfigureMachineScope {
     const manifest = await this.userManifestRepo.load();
     if (manifest === null) return;
     const version = this.currentVersion;
-    let changed = false;
+    let changed = manifest.restampHeldTools(toolIds, version);
     for (const toolId of toolIds) {
-      if (manifest.getToolVersion(toolId) === version) continue;
-      if (manifest.hasTool(toolId)) manifest.restampTool(toolId, version);
-      else manifest.addTool(toolId, version, []);
+      if (manifest.hasTool(toolId)) continue;
+      manifest.addTool(toolId, version, []);
       changed = true;
     }
     if (changed) await this.userManifestRepo.save(manifest);

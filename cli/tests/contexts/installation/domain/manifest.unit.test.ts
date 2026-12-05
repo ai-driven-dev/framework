@@ -72,6 +72,28 @@ describe("holding the tools an install recorded", () => {
     });
   });
 
+  describe("restamping the tools it holds", () => {
+    it("restamps only a held tool under another version, keeping its files, and says it changed", () => {
+      const manifest = Manifest.create();
+      manifest.addTool(TOOL.claude, "1.0.0", claudeFiles);
+      manifest.addTool(TOOL.opencode, "2.0.0", []);
+
+      const changed = manifest.restampHeldTools([TOOL.claude, TOOL.opencode, TOOL.codex], "2.0.0");
+
+      expect(changed).toBe(true);
+      expect(manifest.getToolVersion(TOOL.claude)).toBe("2.0.0");
+      expect(manifest.getToolFiles(TOOL.claude)).toHaveLength(claudeFiles.length);
+      expect(manifest.hasTool(TOOL.codex)).toBe(false);
+    });
+
+    it("says nothing changed when every listed tool already carries the version", () => {
+      const manifest = Manifest.create();
+      manifest.addTool(TOOL.claude, "2.0.0", []);
+
+      expect(manifest.restampHeldTools([TOOL.claude, TOOL.codex], "2.0.0")).toBe(false);
+    });
+  });
+
   describe("asking whether a file is tracked", () => {
     it("returns true for a file tracked by a tool", () => {
       const manifest = Manifest.create();
