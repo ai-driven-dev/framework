@@ -45,6 +45,30 @@ describe("registering a marketplace on a host", () => {
   });
 });
 
+describe("registering again on a host that lists the catalogue by a symlinked spelling", () => {
+  it("recognises its own build and neither re-adds nor warns", async () => {
+    const LINKED = "/link/aidd";
+    const listed = listedAt(LINKED);
+    const { run, activator, warnings, fs } = setup({
+      sources: new Map([["aidd", listed]]),
+      claims: {
+        machine: async () => ({
+          marketplaces: [{ alias: "aidd", hostName: "aidd", provenance: listed }],
+          claimedRefs: [],
+        }),
+      },
+      files: catalogAt(DIR, []),
+    });
+    fs.setSymlink("/link", "/built");
+    expect(await registerMarketplace(run, target)).toEqual({
+      hostName: "aidd",
+      provenance: listed,
+    });
+    expect(activator.addedMarketplaces).toEqual([]);
+    expect(warnings).toEqual([]);
+  });
+});
+
 describe("registering on a host that refuses a re-add from another source", () => {
   const NAME = "aidd";
   const thisBuild = codexBuild("2.0.0");
