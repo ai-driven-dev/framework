@@ -27,6 +27,6 @@
 
 ## Deliver a change
 
-- Propose ending a flow that changes the repository with a commit, then a draft pull request, and let the user decide.
-- Commit before the checks, then publish the commit they approved and nothing committed after it.
+- Propose ending a flow that changes the repository with a draft pull request, and let the user decide.
+- Commit in the phase that makes the change, so the checks judge that commit and the pull request publishes it.
 - Wait for the user before a remote effect the request did not approve.
