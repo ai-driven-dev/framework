@@ -174,11 +174,11 @@ const WINDOWS_LAUNCHERS = ["", ".exe", ".cmd", ".bat", ".ps1"];
  * Windows has neither directory, and the utilities `dev-sync.sh` calls live wherever Git for
  * Windows put them, so there the inherited `PATH` is kept without a directory holding a host
  * command. */
-function basePath() {
-  if (process.platform !== "win32") return ["/usr/bin", "/bin"].join(delimiter);
+function basePath(platform = process.platform, inherited = process.env.PATH ?? "") {
+  if (platform !== "win32") return ["/usr/bin", "/bin"].join(delimiter);
   const holdsHost = (dir) =>
     HOST_COMMANDS.some((name) => WINDOWS_LAUNCHERS.some((ext) => existsSync(join(dir, name + ext))));
-  return (process.env.PATH ?? "").split(delimiter).filter((dir) => dir !== "" && !holdsHost(dir)).join(delimiter);
+  return inherited.split(delimiter).filter((dir) => dir !== "" && !holdsHost(dir)).join(delimiter);
 }
 
 function runSync(fakeBin, home, args = ["all"], overrides = {}, cwd = home) {
@@ -224,6 +224,20 @@ test("a host installed on the machine never answers in place of the stubs", () =
     assert.equal(existsSync(reached) ? readFileSync(reached, "utf8") : "", "");
   } finally {
     process.env.PATH = inherited;
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// CI runs this suite on Linux only, where the end-to-end case above never takes the Windows path.
+test("the Windows PATH loses every directory holding a host command, checked on any machine", () => {
+  const root = mkdtempSync(join(tmpdir(), "aidd-dev-sync-windows-path-"));
+  try {
+    const installed = join(root, "installed"), tools = join(root, "tools");
+    mkdirSync(installed);
+    mkdirSync(tools);
+    writeFileSync(join(installed, "claude.cmd"), "");
+    assert.equal(basePath("win32", [installed, tools].join(delimiter)), tools);
+  } finally {
     rmSync(root, { recursive: true, force: true });
   }
 });
