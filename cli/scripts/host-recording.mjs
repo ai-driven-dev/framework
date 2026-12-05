@@ -44,7 +44,6 @@ const GIT_CATALOG_STEPS = {
   },
 };
 
-/** What each host exposes: the registry files and cache tree read after every step. */
 const HOSTS = {
   claude: {
     binary: "claude",
@@ -65,8 +64,7 @@ const HOSTS = {
 
 export const RECORDED_HOSTS = Object.keys(HOSTS);
 
-/** The host's own `--version`, as `x.y.z`, asked inside a throwaway HOME; absent when the binary
- * is not on PATH. */
+/** `undefined` when the host binary is not on PATH. */
 export function hostVersion(host) {
   const sandbox = createSandbox();
   try {
@@ -83,8 +81,7 @@ export function hostVersion(host) {
   }
 }
 
-/** A throwaway HOME, project and marketplace root. The environment names nothing of the caller's
- * but PATH, so no credential of theirs reaches a host. */
+/** Nothing of the caller's but PATH, so no credential reaches a host. */
 export function createSandbox() {
   const work = realpathSync(mkdtempSync(join(tmpdir(), "aidd-host-recording-")));
   const home = join(work, "home");
@@ -139,7 +136,7 @@ export function writeMarketplace(host, dir, plugin = "p", version = "1.0.0") {
   writeFileSync(join(catalogDir, "marketplace.json"), JSON.stringify(catalog));
 }
 
-/** Moves the catalogue's copy of plugin `p` to `version`, leaving what a host installed from it behind. */
+/** Leaves what a host already installed from the catalogue behind. */
 function bumpPlugin(host, dir, version) {
   const manifestDir = host === "codex" ? ".codex-plugin" : ".claude-plugin";
   const file = join(dir, "plugins", "p", manifestDir, "plugin.json");
@@ -180,8 +177,6 @@ function listTree(root) {
   return paths.sort();
 }
 
-/** Runs the host's scenarios in a fresh sandbox. Each step keeps its arguments, exit status,
- * output, the registry files after it, and the cache tree for a host that has one. */
 export function recordHost(host) {
   const spec = HOSTS[host];
   const version = hostVersion(host);

@@ -8,7 +8,6 @@ import type { RefreshMarketplaces } from "./refresh-marketplaces.use-case.js";
 export interface RegisterMarketplaceRequest {
   projectRoot: string;
   scope?: Scope;
-  /** The source a setup resolved, or `null` when it asked for none. */
   source: FrameworkSource | null;
 }
 
@@ -19,9 +18,7 @@ export interface RegisterMarketplaceDeps {
   readonly environment: Environment;
 }
 
-/** The one sequence project-scope and machine-scope setup both run: register, then refresh the
- * catalog. The project's claim on the shared source comes back unrecorded, for the setup to record
- * once nothing it places refused. */
+/** The claim on the shared source comes back unrecorded: setup records it once nothing refused. */
 export class RegisterMarketplace {
   constructor(private readonly deps: RegisterMarketplaceDeps) {}
 
@@ -31,8 +28,7 @@ export class RegisterMarketplace {
     const marketplace = await this.deps.ensure.execute({ projectRoot, source });
     if (this.deps.environment.get("AIDD_SKIP_MARKETPLACE_REFRESH") !== "1")
       await this.deps.refresh.execute({ projectRoot });
-    // `--scope user` has no project-scope manifest for a later `clean` to ever decrement this
-    // claim from, so absence, not a recorded reference, is the honest state there.
+    // `--scope user` leaves no project manifest for `clean` to decrement this claim from.
     if (command.scope === "user") return undefined;
     return () => this.deps.recordReference.execute({ projectRoot, marketplace });
   }

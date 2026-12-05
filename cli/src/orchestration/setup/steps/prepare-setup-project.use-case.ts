@@ -7,12 +7,10 @@ import type { SetupFlow } from "../setup-flow.model.js";
 
 export interface PreparedSetupProject {
   readonly context: ProjectContext | undefined;
-  /** Whether this run created the manifest the setup works on. */
   readonly isNew: boolean;
   readonly claimSource: ClaimFrameworkSource | undefined;
 }
 
-/** Gets a project ready for a setup: what it holds, which source it follows, its manifest. */
 export class PrepareSetupProject {
   constructor(
     private readonly detectContext: Pick<DetectProjectContext, "execute"> | undefined,
@@ -26,8 +24,7 @@ export class PrepareSetupProject {
       this.detectContext === undefined
         ? undefined
         : await this.detectContext.execute({ projectRoot: flow.projectRoot });
-    // Resolved before the manifest is initialized: a non-interactive run with no --source must
-    // reject before it ever writes .aidd/manifest.json or touches .gitignore, not after.
+    // Resolved before the manifest exists: a non-interactive run with no --source rejects first.
     const source = await this.resolveSource.execute(flow);
     const { created: isNew } = await this.initProject.execute({
       projectRoot: flow.projectRoot,

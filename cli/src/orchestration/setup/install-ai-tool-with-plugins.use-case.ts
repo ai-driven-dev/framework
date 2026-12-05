@@ -8,7 +8,6 @@ import type {
 import type { AiToolId } from "../../shared/domain/tool.js";
 import type { Logger } from "../../shared/ports/logger.js";
 
-/** A warning's words, with the failure it tails when one caused it: the presentation words that. */
 export interface PropagationWarning {
   text: string;
   cause?: unknown;
@@ -18,18 +17,14 @@ export interface InstallAiToolWithPluginsResult {
   runtimeResult: InstallRuntimeConfigResult;
   propagatedPlugins: string[];
   propagationWarnings: PropagationWarning[];
-  /** What native activation did while re-registering the plugins this run propagated -
-   * `undefined` when nothing was propagated, so activation never ran. */
+  /** `undefined` when nothing was propagated, so activation never ran. */
   activation?: NativeActivationReport;
 }
 
-/** Re-registers the native settings of what a run propagated. Supplied by the composition root. */
 export interface ActivatePropagatedPlugins {
   execute(options: { projectRoot: string }): Promise<NativeActivationReport>;
 }
 
-/** The one thing propagation asks of the plugin installer: put a named marketplace plugin on a
- * tool, quietly. Supplied by the composition root. */
 export interface MarketplacePluginInstaller {
   execute(options: {
     pluginName: string;
@@ -51,8 +46,6 @@ export interface InstallAiToolWithPluginsDeps {
   readonly logger: Logger;
 }
 
-/** Installs an AI tool, carries the plugins of the other tools onto it, then re-registers what
- * it carried. */
 export class InstallAiToolWithPlugins {
   constructor(private readonly deps: InstallAiToolWithPluginsDeps) {}
 
@@ -78,8 +71,7 @@ export class InstallAiToolWithPlugins {
     };
   }
 
-  // @policy report-and-continue: a plugin that cannot be propagated is warned about and the
-  // others still go.
+  // @policy report-and-continue: an unpropagated plugin is warned about, the others still go.
   private async propagatePlugin(
     plugin: PluginToPropagate,
     toolId: AiToolId,

@@ -16,15 +16,12 @@ import type { SyncedMarketplaces } from "./plugin-refs-run.js";
 
 export interface ActivationRun {
   outcomes: ReadonlyMap<ToolId, HostRegistrationOutcome>;
-  /** The tools whose host took plugins through its own server, which no registration records,
-   * with the plugins that server installed. */
   served: ReadonlyMap<ToolId, readonly string[]>;
   binaryMissing: readonly { toolId: ToolId; binary: string }[];
   warnings: readonly (string | HintedMessage)[];
   errors: readonly { scope: string; error: unknown }[];
 }
 
-/** The run while it is being collected: the same four answers, still open to writing. */
 interface ActivationAccumulator {
   outcomes: Map<ToolId, HostRegistrationOutcome>;
   served: Map<ToolId, readonly string[]>;
@@ -36,17 +33,13 @@ interface ActivationAccumulator {
 export interface ActivateNativeToolsRequest {
   projectRoot: string;
   context: SyncContext;
-  /** What a host registration is checked against for one tool. */
   claims: (toolId: ToolId) => ClaimsView;
   scope: Scope;
   enablePlugins: readonly string[];
 }
 
-/** The marketplace the requested plugins are enabled from. */
 export interface ActivationMarketplace {
-  /** Root of a user-scope marketplace's built tree, mirroring `CacheBuiltMarketplace`'s
-   * own `userCacheRoot`: the version a drift is decided against comes from `builtDir` itself,
-   * already built before this runs, never from a path recomputed without one. */
+  /** Drift is decided against the version of `builtDir`, never a path recomputed without one. */
   readonly userCacheRoot: () => string;
 }
 
@@ -61,8 +54,7 @@ export interface ActivateNativeToolsDeps {
 export class ActivateNativeTools {
   constructor(private readonly deps: ActivateNativeToolsDeps) {}
 
-  /** Never a tool with no native activation, and never one whose binary is absent: neither wrote
-   * anything, so a settings file that differs for it differs because a person changed it. */
+  /** A tool with no native activation or no binary wrote nothing: a settings diff is a person's. */
   async execute(request: ActivateNativeToolsRequest): Promise<ActivationRun> {
     const run: ActivationAccumulator = {
       outcomes: new Map(),
@@ -127,14 +119,12 @@ export class ActivateNativeTools {
     }
   }
 
-  /** Each catalogue's tree, built for one tool the moment its registration asks for it. */
   private builtFor(toolId: ToolId, projectRoot: string): BuiltCatalogs<SyncedMarketplaces[number]> {
     return (marketplace) => this.deps.buildMarketplace.execute(toolId, marketplace, projectRoot);
   }
 }
 
-/** Says a host's CLI is not on the PATH, so its plugins were not activated: with where to rerun
- * once it is, when the run asked for plugins. */
+/** Says a host's CLI is not on the PATH, so its plugins were not activated. */
 export function warnBinaryMissing(logger: Logger, binary: string, pluginsAsked: boolean): void {
   logger.warn({
     text: `${binary} CLI not found on PATH — skipping native plugin activation.`,

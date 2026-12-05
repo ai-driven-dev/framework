@@ -13,8 +13,7 @@ export interface ListMarketplaceCatalogsResult {
   catalogs: Map<string, PluginCatalog>;
 }
 
-/** Lists the registered marketplaces with the catalog each one fetches today. A marketplace whose
- * catalog cannot be fetched is warned about and left out. */
+/** A marketplace whose catalog cannot be fetched is warned about and left out. */
 export class ListMarketplaceCatalogs {
   constructor(
     private readonly marketplaces: Pick<ListMarketplaces, "execute">,

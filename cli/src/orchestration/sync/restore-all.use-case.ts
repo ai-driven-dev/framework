@@ -13,11 +13,9 @@ export interface RestoreAllResult {
   totalKept: number;
   pluginNamesRestored: string[];
   errors: GlobalExecutionError[];
-  /** The verdict on `errors`: one error fails the run. */
   failed: boolean;
   unrestorable: string[];
-  /** AI tools this run could not restore any plugin file for because their
-   * registration is native: the tool's own CLI owns it, not a file tree. */
+  /** The tool's own CLI owns a native registration, not a file tree. */
   nativeOnlyToolIds: AiToolId[];
 }
 

@@ -22,13 +22,7 @@ export interface CleanUserScopeDeps {
   readonly remove: RemoveUserScope;
 }
 
-/**
- * `aidd clean --scope user`: undoes the machine-scope registration and purges the shared source
- * itself, which a project-scope `clean` refuses to do for a registration every project shares.
- *
- * A user manifest is optional: an absent one leaves the host-registration steps nothing to undo, and
- * the whitelist purge, reading nothing from the manifest, runs regardless.
- */
+/** A project-scope `clean` refuses to purge a source every project shares. */
 export class CleanUserScope {
   constructor(private readonly deps: CleanUserScopeDeps) {}
 

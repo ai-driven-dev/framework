@@ -20,7 +20,6 @@ export interface SetupRequest {
   plugins: { mode: PluginInstallMode; names: string[] };
 }
 
-/** Whether the run may ask questions: on a terminal, and with no flag that scripts it. */
 export function isInteractiveRun(isTty: boolean, scriptingFlags: readonly unknown[]): boolean {
   return isTty && !scriptingFlags.some(Boolean);
 }

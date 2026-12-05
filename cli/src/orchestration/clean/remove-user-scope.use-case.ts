@@ -7,9 +7,7 @@ import type { UserScopeInspected } from "./inspect-user-scope.use-case.js";
 
 export interface RemoveUserScopeRequest {
   inspection: UserScopeInspected;
-  /** Threaded only to `RemoveMarketplace`, whose signature takes one for the
-   * project-scope caller it usually serves: discarded by the adapter for scope `"user"`, since
-   * this operation has no one project of its own. */
+  /** Discarded by the adapter for scope `"user"`: this operation has no one project of its own. */
   projectRoot: string;
 }
 
@@ -25,11 +23,6 @@ export interface RemoveUserScopeDeps {
   readonly claims: Pick<CleanClaims, "purgeCache" | "frameworkMarketplaceName">;
 }
 
-/**
- * Undoes the machine-scope registration and purges the shared source. Order is a hard constraint:
- * every plugin ref uninstalled, then every marketplace unregistered, both through the host's own
- * CLI at scope `"user"`, before any cache is purged.
- */
 export class RemoveUserScope {
   constructor(private readonly deps: RemoveUserScopeDeps) {}
 
@@ -44,10 +37,7 @@ export class RemoveUserScope {
       withdrawals,
       projectRoot,
     });
-    // Undoing a host's own registration must happen before any purge: a host's own CLI resolves
-    // what it is unregistering against the built tree still on disk, and the purge removes
-    // exactly that tree. Absent a manifest there is nothing recorded to undo, so there are no
-    // withdrawals and each step below does nothing.
+    // Undo host registrations before any purge: a host resolves them against the tree it removes.
     await this.deps.withdrawFromHost.execute({
       kind: "withdraw-user-registrations",
       withdrawals,

@@ -110,12 +110,10 @@ function parseStringPluginSource(raw: string): PluginSource {
 }
 
 function localSourceOf(raw: string): PluginSourceLocal | null {
-  // `isAbsolute` also catches a Windows-rooted path (`C:\...`, `\\server\share`), which
-  // starts with neither `/` nor `./`.
+  // `isAbsolute` also catches Windows-rooted paths (`C:\...`), starting with neither `/` nor `./`.
   return raw.startsWith("./") || isAbsolute(raw) ? { kind: "local", path: raw } : null;
 }
 
-/** A source as typed: URL, path, `owner/repo[@ref]`, `gitlab:owner/repo[@ref]` or source JSON. */
 export function parsePluginSourceShorthand(raw: string): PluginSource {
   if (/^(?:https?:\/\/|git@)/.test(raw)) return { kind: "url", url: raw };
   if (raw.startsWith("gitlab:")) return gitLabSourceOf(raw.slice("gitlab:".length));

@@ -6,12 +6,10 @@ const MD5_PATTERN = /^[0-9a-f]{32}$/;
 export class FileHash {
   readonly value: string;
 
-  /** The md5 of `content`, the hash every recorded content digest is compared against. */
   static of(content: string): FileHash {
     return new FileHash(createHash("md5").update(content).digest("hex"));
   }
 
-  /** Whether `value` is shaped like an md5 digest, without building one. */
   static isDigest(value: string): boolean {
     return MD5_PATTERN.test(value);
   }

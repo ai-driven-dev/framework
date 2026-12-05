@@ -17,7 +17,6 @@ import type { ReadTranscriptRetention } from "../../../contexts/telemetry/applic
 import type { ChooseIdentity } from "../../../orchestration/telemetry/choose-identity.use-case.js";
 import { type ContainerFactory, parseGlobalOptions } from "../menu/global-options.controller.js";
 
-/** The commands a telemetry subcommand runs once the container is built. */
 export interface TelemetryCommands {
   declareTask: Pick<DeclareTask, "execute">;
   readTelemetryStatus: Pick<ReadTelemetryStatus, "execute">;
@@ -32,14 +31,12 @@ export interface TelemetryCommands {
   forgetTelemetry: Pick<ForgetTelemetry, "execute">;
 }
 
-/** What every telemetry subcommand reads of the container. */
 export interface TelemetryContainer {
   shared: { prompter: { confirm(message: string, defaultValue?: boolean): Promise<boolean> } };
   telemetry: TelemetryCommands;
 }
 
-/** What a telemetry command's request alone can answer, built with no I/O so a refusal comes
- * before the container is built. */
+/** Built with no I/O so a refusal comes before the container is built. */
 export interface TelemetryRequests {
   parseTaskFlags: Pick<ParseTaskFlags, "execute">;
   parseReportFlags: Pick<ParseReportFlags, "execute">;
@@ -48,16 +45,13 @@ export interface TelemetryRequests {
   parseIdentityFlags: Pick<ParseIdentityFlags, "execute">;
 }
 
-/** What every subcommand registrar needs to configure its command. */
 export interface TelemetrySurface {
   readonly program: Command;
   readonly containerOf: ContainerFactory<TelemetryContainer>;
   readonly requests: TelemetryRequests;
 }
 
-/** A command's output and directory, and how it runs: `run` builds the container for some
- * work, `runChecked` first checks what the request alone can answer, before it is built. A
- * failure of either reaches the program's one exit. */
+/** `runChecked` checks what the request alone can answer before the container is built. */
 export function commandOf(program: Command, containerOf: ContainerFactory<TelemetryContainer>) {
   const { verbose, output, projectRoot } = parseGlobalOptions(program);
   const wire = () => containerOf(projectRoot, { verbose }, output);

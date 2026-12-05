@@ -14,12 +14,10 @@ export interface ResolveRegisteredBuildsRequest {
 
 export interface RegisteredBuilds extends MarketplaceBuilds {
   readonly registered: readonly RegisteredPluginsOfTool[];
-  /** What each AI tool's settings file names the project's own marketplaces by: the host name
-   * recorded for the alias, the alias itself when nothing was recorded. */
+  /** The host name recorded for the alias, the alias itself when nothing was recorded. */
   readonly declaredNames: ReadonlyMap<AiToolId, readonly string[]>;
 }
 
-/** What the manifest registers per tool, and the marketplaces built for the AI tools among them. */
 export class ResolveRegisteredBuilds {
   constructor(
     private readonly listPlugins: ListRegisteredPlugins,

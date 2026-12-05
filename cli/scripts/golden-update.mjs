@@ -1,13 +1,10 @@
 #!/usr/bin/env node
-/* Regenerates the stored goldens: `pnpm golden:update [name]`. The name narrows the run to the
- * golden files under tests/golden whose name starts with it. */
 import { spawnSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const CLI_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-/** The vitest arguments and environment that rewrite the goldens a name selects. */
 export function goldenUpdateRun(name, env) {
   if (env.CI) {
     throw new Error("golden:update refuses to run in CI: a golden changes by a reviewed commit");

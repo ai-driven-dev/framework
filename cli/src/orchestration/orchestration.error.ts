@@ -21,7 +21,6 @@ export class NoMarketplacesRegisteredError extends AiddError {
   readonly code = "no-marketplaces-registered";
 }
 
-/** What a failed native activation refreshed no agent plugin for: each scope's own failure. */
 export class AgentPluginActivationError extends AiddError {
   readonly code = "agent-plugin-activation";
   constructor(readonly errors: readonly { scope: string; error: unknown }[]) {
@@ -29,8 +28,7 @@ export class AgentPluginActivationError extends AiddError {
   }
 }
 
-/** Each failure already reached the user through its own `output.warn` line, so the words name
- * only the scopes and let the CLI's one exit turn a partly failed sync into a non-zero exit. */
+/** Each failure reached the user through its own `output.warn`: the words name scopes only. */
 export class SyncFailedError extends AiddError {
   readonly code = "sync-failed";
   constructor(readonly errors: readonly { scope: string; error: unknown }[]) {

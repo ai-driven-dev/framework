@@ -6,11 +6,9 @@ export interface WhichMatchQuestion {
   readonly pluginName: string;
   readonly matches: readonly PluginSourceMatch[];
   readonly interactive: boolean;
-  /** Takes the first match without asking. */
   readonly autoSelect: boolean;
 }
 
-/** Which marketplace a plugin is taken from when several catalogue it. */
 export async function askWhichMatch(
   prompter: Prompter,
   question: WhichMatchQuestion

@@ -1,7 +1,6 @@
 export const GITHUB_REPO_REGEX = /^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/;
 
-// npm package name grammar: unscoped my-pkg or scoped @scope/name.
-// Leading `-` or `.` is forbidden (would be parsed as a pnpm flag or relative path).
+// npm package name grammar, unscoped or scoped; a leading `-` or `.` reads as a flag or a path.
 export const NPM_PACKAGE_NAME_REGEX = /^(?:@[a-z0-9][a-z0-9-._]*\/)?[a-z0-9][a-z0-9-._]*$/;
 export const SHA_REGEX = /^[a-f0-9]{40}$/;
 
@@ -61,7 +60,6 @@ export function describePluginSource(src: PluginSource): string {
   }
 }
 
-/** The fields that are set, in the order given. */
 function definedFields(fields: Record<string, string | undefined>): Record<string, string> {
   return Object.fromEntries(
     Object.entries(fields).filter((entry): entry is [string, string] => entry[1] !== undefined)
@@ -93,7 +91,6 @@ export function serializePluginSource(src: PluginSource): Record<string, unknown
   }
 }
 
-/** One identity per source, whatever order its fields were written in. */
 export function pluginSourceIdentity(src: PluginSource): string {
   const serialized = serializePluginSource(src);
   return JSON.stringify(serialized, Object.keys(serialized).sort());

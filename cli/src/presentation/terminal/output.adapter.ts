@@ -3,9 +3,7 @@ import type { Output } from "./output.model.js";
 export class OutputAdapter implements Output {
   private readonly verbose: boolean;
 
-  /** `end` is how this process stops: the composition hands it in, so no presentation file exits.
-   * `words` says a caught value, which only the entry point knows how to word; `describeMessage`
-   * words a message and its hint. */
+  /** `end` stops the process: the composition hands it in, so no presentation file exits. */
   constructor(
     verbose: boolean,
     private readonly end: (code: number) => never,

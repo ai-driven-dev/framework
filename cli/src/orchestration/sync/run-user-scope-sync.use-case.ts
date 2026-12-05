@@ -20,17 +20,13 @@ export interface RunUserScopeSyncReport {
 }
 
 export interface RunUserScopeSyncDeps {
-  /** Records the running version on the machine's tools, once the sync went through. */
   readonly stamp: Pick<StampMachineTools, "execute">;
   readonly machine: Pick<ReadMachineInstallation, "execute">;
   readonly userPlugins: Pick<UpdateUserPlugin, "execute">;
   readonly syncSettings: Pick<SyncSettings, "execute">;
 }
 
-/** A user-scope install writes nothing under any project, so this skips the project restore: it
- * rebuilds the global files aidd copied into each tool's user directory from the shared source,
- * then drives native activation, through the machine's installation and never this project's own
- * manifest. */
+/** Skips the project restore: rebuilds global files from the shared source, then activates. */
 export class RunUserScopeSync {
   constructor(
     private readonly deps: RunUserScopeSyncDeps,
@@ -39,16 +35,14 @@ export class RunUserScopeSync {
 
   async execute(command: RunUserScopeSyncRequest, report: RunUserScopeSyncReport): Promise<void> {
     const { projectRoot, tool, plugin, files } = command;
-    // Neither has a user-scope counterpart, so both are refused rather than read and
-    // silently discarded.
+    // `plugin` and `files` have no user-scope counterpart: both are refused, not silently dropped.
     if (plugin !== undefined) {
       throw new UserScopeFilterUnsupportedError("--plugin", "sync --plugin <name>");
     }
     if (files.length > 0) {
       throw new UserScopeFilterUnsupportedError("a file argument", "sync <files...>");
     }
-    // An editor or an unknown name owns no user-scope file and no native activation, so it
-    // narrows the run to nothing instead of failing it.
+    // An editor or unknown name owns no user-scope file or activation: the run narrows to nothing.
     const aiToolIds = (names: readonly string[]) =>
       names.flatMap((name) => this.tools.aiToolId(name) ?? []);
     const toolIds = tool === undefined ? undefined : aiToolIds([tool]);
@@ -77,7 +71,7 @@ export class RunUserScopeSync {
     await this.stampHeldTools(machine, toolIds);
   }
 
-  /** Only tools the machine already holds: a named tool it never installed is no tool to stamp. */
+  /** A named tool the machine never installed is no tool to stamp. */
   private async stampHeldTools(
     machine: Awaited<ReturnType<ReadMachineInstallation["execute"]>>,
     wanted: readonly AiToolId[] | undefined

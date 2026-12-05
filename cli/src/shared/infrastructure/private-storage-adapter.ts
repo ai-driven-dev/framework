@@ -6,16 +6,14 @@ import type { PrivateStorage } from "../ports/private-storage.js";
 
 const NEWLINE = 0x0a;
 
-/** What the adapter asks of the machine, apart from the files: the composition root supplies the
- * machine's, tests substitute theirs so the Windows path runs on every runner. */
+/** The composition root supplies the machine's; tests substitute theirs to run Windows anywhere. */
 export interface PrivateStorageHost {
   readonly platform: NodeJS.Platform;
   readonly env: NodeJS.ProcessEnv;
   readonly run: (command: string, args: readonly string[]) => void;
 }
 
-/** The account icacls grants to. With no shell to expand `%USERNAME%`, it is read here, and
- * absent it would grant nobody, leaving a directory with its inheritance stripped. */
+/** No shell expands `%USERNAME%` here: read it; absent, nobody is granted access. */
 function windowsAccount(env: NodeJS.ProcessEnv): string {
   const account = env.USERNAME;
   if (account === undefined || account === "") {
@@ -24,9 +22,7 @@ function windowsAccount(env: NodeJS.ProcessEnv): string {
   return account;
 }
 
-/** Owner-only storage: directories 0700 and files 0600 on POSIX; on Windows the directory is
- * cut off from inherited access and granted to the account alone, and the files created in it
- * inherit that. */
+/** On Windows the directory loses inherited access, granted to the account alone; files inherit. */
 export class PrivateStorageAdapter implements PrivateStorage {
   constructor(private readonly host: PrivateStorageHost) {}
 
@@ -51,8 +47,7 @@ export class PrivateStorageAdapter implements PrivateStorage {
     }
   }
 
-  /** A temporary sibling then `rename`: a reader never sees half a file, and a crash orphans
-   * the temporary rather than truncating the real one. */
+  /** Readers never see half a file; a crash orphans only the temporary. */
   async replace(path: string, content: string): Promise<void> {
     const temporary = `${path}.${randomBytes(6).toString("hex")}.tmp`;
     try {

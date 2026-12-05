@@ -15,7 +15,6 @@ export interface RefreshMarketplacesResult {
   failedCount: number;
 }
 
-/** Refreshing every registered marketplace, or the one named. */
 export class RefreshMarketplaces {
   constructor(
     private readonly marketplaces: Pick<ListMarketplacesToRefresh, "execute">,
@@ -31,8 +30,7 @@ export class RefreshMarketplaces {
     return { results, failedCount };
   }
 
-  // @policy report-and-continue: a single failed marketplace must not abort the batch refresh;
-  // each failure is reported through the result, never thrown.
+  // @policy report-and-continue: a single failed marketplace must not abort the batch refresh.
   private async refreshOne(
     projectRoot: string,
     m: Parameters<RefreshMarketplace["execute"]>[1]
