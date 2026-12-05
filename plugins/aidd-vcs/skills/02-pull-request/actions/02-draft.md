@@ -4,11 +4,11 @@ Write the request title and body from the change.
 
 ## Input
 
-The collected base, commits, and changed files from `01-collect`, and optional title or body overrides.
+The collected head, base, commits, changed files, any SHA constraints and optional title or body overrides.
 
 ## Output
 
-The proposed title, body, and base, approved by the user.
+The approved title, body, head and base, with any supplied SHA constraints.
 
 ## Process
 

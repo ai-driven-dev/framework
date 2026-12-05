@@ -1,30 +1,19 @@
-# 01 - Reproduce
-
-Fix a bug with a test-driven workflow that goes from issue creation to pull request, one bug per branch.
+# 01 - Reproduce the symptom
 
 ## Input
 
-The bug, a free-form description or issue number, from the arguments.
-
-## Output
-
-The opened pull request (its URL), the fix branch, the failing test added before the fix, and the tracker issue id it links.
+The report, including any known trigger, expected behavior and affected environment.
 
 ## Process
 
-1. **Ticket.** Create a ticket in the configured ticketing tool with a short, descriptive title.
-2. **Branch.** Create a fix branch dedicated to this bug.
-3. **Reproduce.** Confirm the symptom, capture the minimal trigger, and pin down the root-cause hypothesis.
-4. **Test.** Write a test that demonstrates the bug.
-5. **Commit.** Commit the failing test, linking the issue id.
-6. **Fix.** Implement the minimal fix, scoped to the bug.
-7. **Verify.** Confirm the new test passes, then run the full suite.
-8. **Commit.** Commit the fix, linking the issue id.
-9. **Scope.** Review for scope creep. When the diff drifted, split or revert and commit again.
-10. **Open.** Push the branch and open a PR linking the issue with `Fixes #<issue-number>`.
+1. Identify the difference between expected and observed behavior.
+2. Run the smallest available scenario that can show the difference.
+3. Capture the exact trigger, environment, result and relevant traces.
+   - Intermittent symptom: record the conditions under which it appears.
+   - Reproduction unavailable: use existing observations if they can distinguish plausible causes.
+   - No usable evidence: record the missing input, access or observation that blocks diagnosis.
+4. Read [debug](02-debug.md) for usable evidence or [report](04-report.md) for a blocker.
 
-## Test
+## Output
 
-- A PR exists at the reported URL, its diff carrying the failing test and the minimal fix.
-- The PR description references the ticket with `Fixes #<issue-id>`.
-- The full test suite passes on the head of the fix branch.
+The reproduction or usable observations, or a diagnosis blocked on a named prerequisite.

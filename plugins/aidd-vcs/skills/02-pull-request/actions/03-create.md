@@ -4,7 +4,7 @@ Open the approved draft request and label it.
 
 ## Input
 
-The approved title, body, and base from `02-draft`.
+The approved title, body, head and base, plus any expected remote refs and SHAs from `02-draft`.
 
 ## Output
 
@@ -12,9 +12,11 @@ The draft request's URL and number, with its head and base.
 
 ## Process
 
-1. **Open.** Create the request as a draft via the configured tool, passing the base, title, and body.
-2. **Label.** When the head prefix maps to a triage label that exists, apply it; skip silently otherwise.
-3. **Return.** Surface the URL, number, head, and base.
+1. If the caller supplied expected refs and SHAs, check the approved head and base against those refs and their current remote SHAs immediately before creation.
+   - Mismatch: stop and return the changed ref to the caller.
+2. Create the draft via the configured tool, passing the title, body, head and base.
+3. When the head prefix maps to a triage label that exists, apply it; skip silently otherwise.
+4. Surface the URL, number, head, and base.
 
 ## Test
 

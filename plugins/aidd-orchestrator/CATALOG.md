@@ -12,6 +12,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
   - [`skills/00-async-dev`](#skills00-async-dev)
   - [`skills/01-sdlc`](#skills01-sdlc)
   - [`skills/02-backlog`](#skills02-backlog)
+  - [`skills/03-fix-bug`](#skills03-fix-bug)
 
 ---
 
@@ -68,4 +69,15 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [review.md](skills/02-backlog/references/review.md) | - |
 | `references` | [supports.md](skills/02-backlog/references/supports.md) | - |
 | `-` | [SKILL.md](skills/02-backlog/SKILL.md) | `Orchestrates a product backlog end to end. Use when the user wants to ask what it holds, or to run intake, triage, refinement, review, lifecycle events, ordering, health checks, or repair. Not for one known artifact step.` |
+
+#### `skills/03-fix-bug`
+
+| Group | File | Description |
+|-------|------|---|
+| `references` | [01-diagnose.md](skills/03-fix-bug/references/01-diagnose.md) | - |
+| `references` | [02-repair.md](skills/03-fix-bug/references/02-repair.md) | - |
+| `references` | [03-assert.md](skills/03-fix-bug/references/03-assert.md) | - |
+| `references` | [04-review.md](skills/03-fix-bug/references/04-review.md) | - |
+| `references` | [05-publish.md](skills/03-fix-bug/references/05-publish.md) | - |
+| `-` | [SKILL.md](skills/03-fix-bug/SKILL.md) | `Delivers a verified bug fix in a draft pull request when asked to fix a bug or regression.` |
 

@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "aidd-orchestrator",
   "version": "2.5.1",
-  "description": "Orchestrates the synchronous SDLC pipeline, async issue-to-PR automation, and the product backlog. Hosts the generic agents.",
+  "description": "Coordinates skills and agents in flows.",
   "author": {
     "name": "AI-Driven Dev",
     "url": "https://github.com/ai-driven-dev"
@@ -10,7 +10,8 @@
   "skills": [
     "./skills/00-async-dev",
     "./skills/01-sdlc",
-    "./skills/02-backlog"
+    "./skills/02-backlog",
+    "./skills/03-fix-bug"
   ],
   "agents": [
     "./agents/explorer.md",

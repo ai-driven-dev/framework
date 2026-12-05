@@ -48,6 +48,7 @@
 | Create | Run |
 | --- | --- |
 | A skill | `/aidd-context:04-skill-generate` |
+| An orchestration flow | `/aidd-context:14-flow-generate` |
 | A rule | `/aidd-context:05-rule-generate` |
 | An agent | `/aidd-context:06-agent-generate` |
 | A command | `/aidd-context:07-command-generate` |
@@ -146,37 +147,12 @@ flowchart TD
 
 ### Fix a bug
 
-```mermaid
-flowchart TD
-  subgraph z0["Specify"]
-    direction LR
-    n0["/aidd-pm:09-defect<br/><i>if no issue exists</i>"]
-  end
-  subgraph z1["Code"]
-    direction LR
-    n1["/aidd-dev:08-debug<br/><i>reproduces with a test, then fixes</i>"] --> n2["/aidd-dev:03-assert"]
-    n2 -. "until checks pass" .-> n1
-  end
-  subgraph z2["Review"]
-    direction LR
-    n3["/aidd-dev:05-review"]
-  end
-  z0 --> z1 --> z2
-  classDef spec fill:#cff4fc,stroke:#0b7285,color:#0b4a57
-  classDef specOpt fill:#ffffff,stroke:#0b7285,stroke-dasharray:4 3,color:#0b4a57
-  classDef code fill:#e9ddff,stroke:#8250df,color:#3b1d78
-  classDef codeOpt fill:#ffffff,stroke:#6f42c1,stroke-dasharray:4 3,color:#3b1d78
-  classDef ship fill:#ffe1d1,stroke:#c2410c,color:#7a2606
-  classDef shipOpt fill:#ffffff,stroke:#c2410c,stroke-dasharray:4 3,color:#7a2606
-  classDef plain fill:#ddf4ff,stroke:#0969da,color:#0a3069
-  classDef plainOpt fill:#ffffff,stroke:#0969da,stroke-dasharray:4 3,color:#0a3069
-  class n0 specOpt
-  class n1,n2 code
-  class n3 ship
-  style z0 fill:none,stroke:#8c959f
-  style z1 fill:none,stroke:#8c959f
-  style z2 fill:none,stroke:#8c959f
-```
+| Goal | Run |
+| --- | --- |
+| Explain why a symptom occurs | `/aidd-dev:08-debug` |
+| Deliver a bug fix in a draft pull request after project gates and independent review | `/aidd-orchestrator:03-fix-bug` |
+
+The fix flow accepts a symptom or an existing issue. It keeps `debug.md`, `assert.md` and `review.md` in one task folder as the work advances. It stops with the missing evidence when diagnosis is blocked, or with the confirmed cause and scope when the correction needs a plan.
 
 ### Refactor or harden code
 

@@ -1,0 +1,30 @@
+{
+  "kind": "flow",
+  "unit": "folder",
+  "targets": "plugins/aidd-orchestrator/skills/*",
+  "marker": "SKILL.md",
+  "rules": {
+    "FLOW-01": {
+      "op": "custom",
+      "in": "SKILL.md",
+      "check": "flow-graph",
+      "why": "a flow can only follow declared routes with matching phase outcomes"
+    },
+    "FLOW-02": {
+      "op": "oneSentence",
+      "in": "references/*.md",
+      "sections": [
+        "Rules"
+      ],
+      "why": "one rule carries one instruction",
+      "fix": "write one instruction per rule"
+    },
+    "FLOW-03": {
+      "op": "custom",
+      "in": "SKILL.md",
+      "check": "standard-rules",
+      "why": "every flow runs its route and its capabilities the same way",
+      "fix": "copy the standard rules of flow-template.md"
+    }
+  }
+}
