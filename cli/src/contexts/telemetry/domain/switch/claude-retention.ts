@@ -8,8 +8,7 @@ function daysIn(text: string | null): number | null {
   return counter(plainObjectIn(stripJsonComments(text))?.cleanupPeriodDays);
 }
 
-/** The first settings text that sets `cleanupPeriodDays` wins, so they are given the way
- * Claude Code ranks them: the project's local file, the project's shared file, then the user's. */
+/** The first settings text that sets `cleanupPeriodDays` wins, in Claude Code's own rank. */
 export function effectiveRetentionDays(texts: readonly (string | null)[]): number {
   for (const text of texts) {
     const days = daysIn(text);

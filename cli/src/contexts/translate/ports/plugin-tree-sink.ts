@@ -19,8 +19,6 @@ export interface DiskTarget extends DiskLayout {
 /** What writing one plugin leaves for the sink's close. */
 export interface PluginWritten {
   readonly files: number;
-  /** The plugin's MCP declaration, plugin-root references resolved into the output, when a flat
-   * build needs it for the tool's config. */
   readonly declaredMcp: string | null;
   /** The glob listing the plugin's rules, when a flat build placed any, for the tool's config. */
   readonly rulesGlob: string | null;

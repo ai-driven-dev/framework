@@ -6,9 +6,7 @@ import { type LinkForm, rewriteLinks } from "./links.js";
 import { withRootToken } from "./root-token.js";
 import { namedAfterFolder } from "./skill-name.js";
 
-/** One file a layout writes, and the rules it goes through. A layout decides the path and which
- * rules apply, as data; `applyPlan` is the only place a rule is run, whichever layout planned it.
- * A step left out is a rule the layout does not apply to this file. */
+/** `applyPlan` is the only place a rule runs; a step left out is a rule not applied. */
 export interface ComponentPlan {
   /** The canon path the file comes from, empty for a file the layout generates. */
   readonly source: string;
@@ -34,8 +32,7 @@ export interface PlannedComponents {
   readonly warnings: readonly string[];
 }
 
-/** Runs a plan's rules in the one order every layout shares: guard, links, shape, name, root
- * token, script. */
+/** One order every layout shares: guard, links, shape, name, root token, script. */
 export function applyPlan(plan: ComponentPlan): OutputFile {
   const { guard, path } = plan;
   if (guard) assertNoToolsPlaceholder(plan.content, guard.plugin, guard.name);
@@ -46,8 +43,6 @@ export function applyPlan(plan: ComponentPlan): OutputFile {
   return { relativePath: path, content: plan.script ? plan.script(rooted) : rooted };
 }
 
-/** An agent shaped as its tool keeps it, wherever the layout writes it: the one rule both layouts
- * bind to the place they give the file. */
 export function agentShape(
   artifact: SupportedArtifact,
   at: AgentPlace

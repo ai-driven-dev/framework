@@ -10,8 +10,8 @@ export interface ForgetPlan {
   readonly entries: readonly ErasureEntry[];
   /** Clones still on disk, named by their common git dir, with what their git config holds. */
   readonly repositories: readonly ({ readonly clone: string } & RepositoryKeys)[];
-  /** Clones that are gone and had consented: they may have left a key nobody can reach. A gone
-   * clone that never consented left nothing, and is not named. */
+  /** Gone clones that consented: they may have left a key nobody can reach. */
+  /** A gone clone that never consented left nothing, and is not named. */
   readonly missing: readonly string[];
   /** Repositories that declared a task and whose location was never recorded. */
   readonly unlocated: number;
@@ -47,12 +47,10 @@ export class ForgetTelemetry {
     const plan = await this.plan();
     if (!confirmed) return { status: "preview", plan };
     if (nothingToForget(plan)) return { status: "forgotten", plan };
-    // Held for the whole removal, so no ingest writes into what is being erased. What goes is
-    // read again under the lock, and that is what is reported.
+    // Held for the whole removal, so no ingest writes into what is being erased.
     return this.deps.ledger.exclusively(async () => {
       const held = await this.plan();
-      // The declarations first: they are found through the files that follow, so a crash
-      // between the two leaves the way back to them.
+      // Declarations first: the files that follow lead to them, so a crash leaves the way back.
       for (const repository of held.repositories)
         await this.deps.declarations.clear(repository.clone);
       await this.deps.erasure.erase();

@@ -7,8 +7,6 @@ const NOT_SYMBOLIC = 1;
 /** `git config --unset-all` of a key that is not there: only an unset answers it. */
 const KEY_ABSENT = 5;
 
-/** Keeps a branch's declaration in the repository's own git config: `branch.<name>.aiddTask`,
- * `aiddTicket`, `aiddDeclaredFor` (the branch it was made on) and `aiddDeclaredAt`. */
 export class GitBranchBindingStoreAdapter implements BranchBindingStore {
   constructor(private readonly git: GitRunner) {}
 
@@ -19,10 +17,7 @@ export class GitBranchBindingStoreAdapter implements BranchBindingStore {
     };
   }
 
-  /** `aiddDeclaredAt` goes last: a branch counts as declared only once the rest is in place,
-   * so a crash in between leaves it undeclared rather than half declared. `aiddDeclaredFor`
-   * names the branch, so a copy or a rename, which carries the keys away, carries no
-   * declaration. */
+  /** `aiddDeclaredAt` goes last, so a crash leaves the branch undeclared, not half declared. */
   async declare(root: string, branch: string, declaration: TaskDeclaration): Promise<void> {
     const key = (variable: string): string => `branch.${branch}.${variable}`;
     this.setOrUnset(root, key("aiddTask"), declaration.task);
@@ -39,8 +34,7 @@ export class GitBranchBindingStoreAdapter implements BranchBindingStore {
   }
 
   private setOrUnset(root: string, key: string, value: string | null): void {
-    // After `--`, so a value that starts with a dash is never read as an option. `-all`: a
-    // branch copied onto with `git branch -C` holds every key twice, and a plain set refuses.
+    // After `--`, so a dash-leading value is no option. `-all`: `git branch -C` leaves keys twice.
     const args =
       value === null
         ? ["config", "--local", "--unset-all", "--", key]

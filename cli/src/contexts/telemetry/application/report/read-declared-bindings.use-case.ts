@@ -3,9 +3,7 @@ import type { BindingSnapshotStore } from "../../ports/bindings/binding-snapshot
 import type { SessionBindingStore } from "../../ports/bindings/session-binding-store.js";
 import type { PersonIdentityStore } from "../../ports/identity/person-identity-store.js";
 
-/** Everything people declared about what their work belongs to, wherever each kind is kept:
- * session declarations, the carries across a `/clear`, the snapshots of branch declarations, and
- * who the person chose to be measured as. Read whole, never narrowed to a period. */
+/** Read whole, never narrowed to a period. */
 export class ReadDeclaredBindings {
   constructor(
     private readonly sessions: SessionBindingStore,

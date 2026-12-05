@@ -16,8 +16,6 @@ interface FoldedMcp {
   readonly mcp: PluginMcp | null;
 }
 
-/** One plugin's hooks file merged into the flat tool's own; its scripts, its bridge and the
- * marketplace layout are built by the engine. Returns the files written. */
 export async function writePluginHooks(
   deps: RuntimeDeps,
   t: DiskTarget,
@@ -38,8 +36,6 @@ export async function writePluginHooks(
   });
 }
 
-/** One plugin's MCP servers merged into the flat file; the marketplace layout is built by the
- * engine. */
 export async function writePluginMcp(
   deps: RuntimeDeps,
   t: DiskTarget,

@@ -5,14 +5,12 @@ export function parentDirOf(path: string): string {
   return path.split("/").slice(0, -1).join("/");
 }
 
-// A hook script requires its siblings relative to itself, so the tree below hooks/ has to
-// survive translation intact; flattening it breaks every such require.
+// A hook script requires its siblings, so the tree below hooks/ must survive translation intact.
 export function pathBelowHooks(path: string): string {
   return path.slice(PLUGIN_HOOKS_DIR.length + 1);
 }
 
-/** Prose is translated; anything else a plugin ships is an artefact, carried byte for byte. The
- * extension is the whole test: a plugin's components are markdown by definition. */
+/** The extension is the whole test: a plugin's components are markdown by definition. */
 export function isProse(relativePath: string): boolean {
   return relativePath.endsWith(MARKDOWN_EXTENSION);
 }

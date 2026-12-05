@@ -33,8 +33,6 @@ export function mergeAntigravityHooks(
   return mergeWrappedCommandHooks(targetOf(hooks), existingJson, shipped);
 }
 
-/** A plugin's hooks as the `hooks.json` of its own directory, which `agy` runs each handler from:
- * the named group `agy` reads, its scripts named from the project root they run in. */
 export function antigravityPluginHooks(hooks: AntigravityHooks, pluginsDir: string): ConvertHooks {
   const depth = [...pluginsDir.split("/").filter(Boolean), "plugin"].map(() => "..");
   const target: WrappedCommandHooksTarget = {
@@ -54,8 +52,7 @@ export function antigravityPluginHooks(hooks: AntigravityHooks, pluginsDir: stri
   };
 }
 
-/** How the project's `.agents/hooks.json` holds a plugin's entries, where an earlier release merged
- * them: read only to take back out what that release recorded. */
+/** Read only to take back out what an earlier release merged there. */
 function releasedHooksFormat(hooks: AntigravityHooks): ProjectHooksFormat {
   const target = targetOf(hooks);
   return {

@@ -1,8 +1,3 @@
-/**
- * Codex's flat build contract: direct workspace materialization; what it merges lives in the
- * sibling models.
- */
-
 import {
   agentsIn,
   rulesArtifact,

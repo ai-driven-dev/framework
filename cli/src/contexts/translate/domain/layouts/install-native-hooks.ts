@@ -30,8 +30,6 @@ type HooksAt = HooksTarget & {
   readonly carriesRelease: boolean;
 };
 
-/** The files below `hooks/` as a native install keeps them, and what converting the manifest left
- * out, as the skips the install reports. */
 export function nativeHooksPlans(
   files: readonly PluginComponentFile[],
   at: HooksAt
@@ -56,8 +54,7 @@ export function nativeHooksPlans(
   return { plans: [manifestFile, ...scripts], skipped };
 }
 
-// The manifest as the tool's marketplace build writes it, so both route the same bytes and the
-// same warnings to a tool that reads it in a form of its own.
+// Same bytes and warnings as the tool's marketplace build.
 function manifestConversion(file: PluginComponentFile, at: HooksAt) {
   const hooks = at.tool.buildContract("marketplace")?.artifacts.hooks;
   return hooks?.supported
@@ -65,8 +62,7 @@ function manifestConversion(file: PluginComponentFile, at: HooksAt) {
     : { content: file.content, shape: undefined, warnings: [] };
 }
 
-// A script goes beside the manifest, and where the manifest sits at the plugin root it keeps its
-// own directory: a script at the root would leave the command naming `hooks/` pointing at nothing.
+// A script goes beside the manifest, under `hooks/` when that sits at the root: commands name it.
 function scriptPlan(
   file: PluginComponentFile,
   { tool, plugins, pluginRoot }: HooksAt
@@ -82,8 +78,6 @@ function scriptPlan(
   };
 }
 
-/** The plugin's own manifest, at the place the tool reads one, synthesized as the tool's
- * marketplace build synthesizes it. */
 export function manifestPlan(
   dist: PluginDistribution,
   at: {
@@ -106,8 +100,7 @@ export function manifestPlan(
   return null;
 }
 
-// A delivered hook is not a skip: `hooksTrustNotice` names what a person still has to do before
-// it runs, and only applies when this plugin actually ships one.
+// A delivered hook is not a skip: `hooksTrustNotice` names what a person still has to do.
 export function hooksTrustNotices(
   dist: PluginDistribution,
   { tool, plugins }: HooksTarget

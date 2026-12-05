@@ -1,4 +1,4 @@
-/** What the builders read of a descriptor to deliver a tool's hooks: where each route writes them. */
+/** What builders read of a descriptor to deliver a tool's hooks: where each route writes. */
 
 import type {
   ConvertHooks,
@@ -36,8 +36,6 @@ export function withHookScript(descriptor: HooksRouting): { readonly hookScript?
   return swap === undefined ? {} : { hookScript: swap };
 }
 
-/** A native plugin tree keeps the hooks where, and as, the plugin authored them, the tool's
- * adapter aside: at the file the tool reads them from, in the form `convertHooks` gives them. */
 export function pluginTreeHooksArtifact(
   descriptor: HooksRouting,
   convertHooks?: ConvertHooks
