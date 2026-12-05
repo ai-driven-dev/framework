@@ -12,15 +12,15 @@
 | Step | When | Brief |
 | --- | --- | --- |
 | Skill call | an installed skill already owns the procedure | the input the skill needs |
-| Agent call | a responsibility below, or work that needs a fresh context: an independent judgement, a heavy read kept out of the main thread, parallel work or restricted tools | the goal, the evidence and the skill to run |
+| Agent call | work that needs a fresh context: an independent judgement, a heavy read kept out of the main thread, parallel work or restricted tools | the goal, the evidence and the skill to run |
 | Human wait | only the user can give the decision | what is decided, with one route per answer |
 | Plain step | glue between calls: read a result, choose a route | none |
 
 - An agent starts without the conversation: give it everything it needs in the brief.
 
-## Give each responsibility its own agent
+## Delegate only where it pays
 
-- Delegate each responsibility, whether exploring, implementing, verifying, reviewing or challenging the outcome, to its own agent call, whatever the size of the change.
-- Pick among the agents the host lists the one whose description owns that responsibility.
 - Never judge work in the context that produced it.
-- Keep in the main thread only the glue between calls and the steps that need the user.
+- Keep in the main thread any work whose brief would cost more than doing it.
+- Pick among the agents the host lists the one whose description owns the responsibility.
+- Justify each agent call by the fresh context it needs, else make it a skill call or a plain step.
