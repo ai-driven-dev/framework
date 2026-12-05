@@ -62,7 +62,7 @@ describe("native marketplace source reader", () => {
     expect(reading.unreadable).toBeUndefined();
   });
 
-  it("marks a named Codex row without configured source unproven", async () => {
+  it("reads a named Codex row without configured source as local at its root", async () => {
     spawn.mockReturnValue(result('{"marketplaces":[{"name":"foreign","root":"/foreign/cache"}]}'));
 
     const reading = await new NativeMarketplaceSourceReaderAdapter(listContractOf(TOOL.codex)).read(
@@ -70,7 +70,12 @@ describe("native marketplace source reader", () => {
     );
 
     expect(reading.entries?.has("foreign")).toBe(true);
-    expect(reading.entries?.get("foreign")).toBeNull();
+    expect(reading.entries?.get("foreign")).toEqual({
+      kind: "effective-list",
+      root: "/foreign/cache",
+      sourceType: "local",
+      source: "/foreign/cache",
+    });
   });
 
   it("rejects unknown JSON shapes and duplicate host names without inferring absence", async () => {
