@@ -20,6 +20,8 @@ const ROOTS = {
   claude: ".claude", cursor: ".cursor", opencode: ".opencode", copilot: ".github",
   codex: ".agents", kilo: ".kilo", antigravity: ".agents", kiro: ".kiro", kimi: ".agents",
 };
+const ALTERNATE_ROOTS = { codex: ".codex", kimi: ".kimi-code", antigravity: ".agent", kilo: ".agents" };
+const ROOT_OPTIONS = { codex: "codexDedicated", kilo: "kiloShared" };
 const MANAGED_FIELDS = new Set(["name", "description"]);
 const FIELD = /^(?:([A-Za-z0-9_.-]+)|"([A-Za-z0-9_.-]+)"|'([A-Za-z0-9_.-]+)'):(?:[ \t]|$)/u;
 const OPTION = /^[a-z][a-zA-Z0-9_.-]*$/u;
@@ -34,9 +36,14 @@ function hasOnlyFiniteNumbers(value) {
   return Object.values(value).every(hasOnlyFiniteNumbers);
 }
 
-function nativeTargets(input) {
+function nativeTargets(input, project) {
   if (!isObject(input) || typeof input.name !== "string" || !KEBAB.test(input.name)) throw new Error("name must be kebab-case");
   if (!Array.isArray(input.targets) || !input.targets.length) throw new Error("targets must list at least one host");
+  for (const [host, option] of Object.entries(ROOT_OPTIONS)) {
+    if (input[option] !== undefined && (typeof input[option] !== "boolean" || !input.targets.includes(host))) {
+      throw new Error(`${option} requires a boolean and a selected ${host} target`);
+    }
+  }
   const optionsByHost = input.nativeOptions === undefined ? {} : input.nativeOptions;
   if (!isObject(optionsByHost)) throw new Error("nativeOptions must be an object keyed by selected host");
   for (const [host, options] of Object.entries(optionsByHost)) {
@@ -48,9 +55,20 @@ function nativeTargets(input) {
     }
   }
   const grouped = new Map();
+  const alternatePaths = [];
+  const skillPath = (root) => `${root}/skills/${input.name}/SKILL.md`;
   for (const host of new Set(input.targets)) {
     if (typeof host !== "string" || !Object.hasOwn(ROOTS, host)) throw new Error(`unknown skill target ${host}`);
-    const relative = `${ROOTS[host]}/skills/${input.name}/SKILL.md`;
+    const defaultPath = skillPath(ROOTS[host]);
+    const alternateRoot = ALTERNATE_ROOTS[host];
+    let relative = defaultPath;
+    if (alternateRoot) {
+      const alternatePath = skillPath(alternateRoot);
+      const option = ROOT_OPTIONS[host];
+      const useAlternate = (option && input[option]) ?? fs.existsSync(path.join(project, alternatePath));
+      relative = useAlternate ? alternatePath : defaultPath;
+      alternatePaths.push([relative, useAlternate ? defaultPath : alternatePath]);
+    }
     const options = optionsByHost[host] ?? {};
     const existing = grouped.get(relative);
     if (!existing) grouped.set(relative, { path: relative, hosts: [host], options });
@@ -59,6 +77,11 @@ function nativeTargets(input) {
         throw new Error(`${relative}: different native options for ${[...existing.hosts, host].join(", ")}`);
       }
       existing.hosts.push(host);
+    }
+  }
+  for (const [selected, other] of alternatePaths) {
+    if (grouped.has(other) || fs.existsSync(path.join(project, other))) {
+      throw new Error(`skill resolves to both ${selected} and ${other}; keep one path before applying`);
     }
   }
   return [...grouped.values()];
@@ -113,10 +136,26 @@ function editNativeFields(text, options, relative) {
   return opening + lines.join(eol) + eol + closing + text.slice(frontmatter.length);
 }
 
+function planCodexConfig(project, targets, config, preview) {
+  const skill = targets.find((target) => target.hosts.includes("codex"));
+  if (!skill || !isObject(config) || typeof config.content !== "string" || !config.content.trim() ||
+      (config.previous !== undefined && typeof config.previous !== "string")) {
+    throw new Error("codexConfig requires a selected codex target, YAML content and optional previous content");
+  }
+  const relative = `${path.posix.dirname(skill.path)}/agents/openai.yaml`;
+  const current = readTarget(project, relative);
+  const target = { path: relative, hosts: ["codex"], options: { content: config.content } };
+  if (current === config.content) return { ...target, operation: "unchanged" };
+  if (current !== (config.previous ?? null)) throw new Error(`${relative}: existing content differs from the plan`);
+  if (!preview && readTarget(project, skill.path) === null) throw new Error(`${skill.path}: scaffold the skill before applying native options`);
+  if (current !== null) fs.accessSync(path.join(project, relative), fs.constants.W_OK);
+  return { ...target, operation: current === null ? "create" : "update", content: config.content };
+}
+
 function writeNative(file, project, preview) {
   if (!path.isAbsolute(project) || !fs.statSync(project).isDirectory()) throw new Error("project must be an absolute directory");
   const input = readInput(file);
-  const targets = nativeTargets(input);
+  const targets = nativeTargets(input, project);
   const changes = targets.map((target) => {
     const current = readTarget(project, target.path);
     if (preview && current === null) return { ...target, operation: "create" };
@@ -127,7 +166,16 @@ function writeNative(file, project, preview) {
     fs.accessSync(path.join(project, target.path), fs.constants.W_OK);
     return { ...target, operation: "update", content };
   });
-  if (!preview) for (const change of changes) if (change.operation === "update") fs.writeFileSync(path.join(project, change.path), change.content);
+  if (input.codexConfig !== undefined) changes.push(planCodexConfig(project, targets, input.codexConfig, preview));
+  if (!preview) {
+    for (const change of changes) {
+      const destination = path.join(project, change.path);
+      if (change.operation === "create") {
+        fs.mkdirSync(path.dirname(destination), { recursive: true });
+        fs.writeFileSync(destination, change.content, { flag: "wx" });
+      } else if (change.operation === "update") fs.writeFileSync(destination, change.content);
+    }
+  }
   process.stdout.write(`${JSON.stringify({ changes: changes.map(({ path, hosts, operation, options }) => ({ path, hosts, operation, options })) })}\n`);
 }
 

@@ -1,16 +1,18 @@
 #!/usr/bin/env node
 "use strict";
-// Usage: node write-rule.cjs --project <abs dir> (--input <request.json> --tools <ids> | --remove <category>/<slug> | --publish [--tools <ids>]) [--plan] [--force]
+// Usage: node write-rule.cjs --project <abs dir> (--input <request.json> --tools <ids> | --remove <category>/<slug> | --publish [--tools <ids>]) [--plan] [--force] [--kilo-config <file>] [--opencode-config <file>]
 // Tool ids: claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi.
 // Writes a rule source under aidd_docs/rules and publishes it to each host it targets.
 // Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error. Prints one JSON object on stdout.
 const fs = require("node:fs");
 const path = require("node:path");
 const { createHash } = require("node:crypto");
+const { createScanner, parseTree, SyntaxKind } = require("./lib/jsonc-parser.cjs");
 
 const EXIT = { OK: 0, REFUSED: 1, USAGE: 2, FILESYSTEM: 3 };
 const FLAGS = ["--publish", "--plan", "--force"];
-const VALUES = ["--project", "--tools", "--input", "--remove"];
+const CONFIG_SELECTION = { kilo: "--kilo-config", opencode: "--opencode-config" };
+const VALUES = ["--project", "--tools", "--input", "--remove", ...Object.values(CONFIG_SELECTION)];
 const ACTIONS = ["--input", "--remove", "--publish"];
 const REQUEST_KEYS = ["category", "slug", "description", "body", "paths", "nativeOptions"];
 const CATEGORY_NAMES = ["architecture", "standards", "programming-languages", "frameworks-and-libraries", "tooling", "testing", "design-patterns", "quality", "domain", "other"];
@@ -60,8 +62,9 @@ function expandBraces(glob) {
 }
 
 // Each host's copy path and frontmatter, in `targets` order. Codex and Kimi have no rule files: they read a line of the root AGENTS.md index.
-// Kilo also reads the OpenCode config, so a rule targeting both is published through OpenCode alone.
-// Kilo and OpenCode ignore copy frontmatter and load copies only through a glob in a config's `instructions`; the first config is created when none exists.
+// A copy sits under its category folder where the host loads subfolders, else flat as `<category>-<slug>`; `legacyPath` is a former location the writer moves from.
+// Kilo and OpenCode ignore copy frontmatter and load copies through a glob in a config's `instructions`, created when none exists.
+// Kilo also reads the OpenCode config, so it may load a rule targeting both twice.
 const HOSTS = {
   claude: {
     path: (rule) => `.claude/rules/${rule.category}/${rule.slug}.md`,
@@ -74,12 +77,14 @@ const HOSTS = {
     managedFields: ["description", "globs", "alwaysApply"],
   },
   copilot: {
-    path: (rule) => `.github/instructions/${rule.category.split("-")[0]}-${rule.slug.replace(SLUG_PREFIX, "")}.instructions.md`,
+    path: (rule) => `.github/instructions/${rule.category}/${rule.slug}.instructions.md`,
+    legacyPath: (rule) => `.github/instructions/${rule.category.split("-")[0]}-${rule.slug.replace(SLUG_PREFIX, "")}.instructions.md`,
     frontmatter: (rule) => `applyTo: ${isScoped(rule) ? joinedGlobs(rule) : '"**"'}\n`,
     managedFields: ["applyTo"],
   },
   antigravity: {
-    path: (rule) => `.agents/rules/${rule.slug}.md`,
+    path: (rule) => `.agents/rules/${rule.category}-${rule.slug}.md`,
+    legacyPath: (rule) => `.agents/rules/${rule.slug}.md`,
     frontmatter: (rule) => `description: ${quote(rule.description)}\n${isScoped(rule) ? `trigger: glob\nglobs: ${joinedGlobs(rule)}\n` : "trigger: always_on\n"}`,
     managedFields: ["description", "trigger", "globs"],
     maxBytes: 24000,
@@ -87,12 +92,18 @@ const HOSTS = {
   codex: { indexed: true },
   kimi: { indexed: true },
   opencode: {
-    path: (rule) => `.opencode/rules/${rule.category}-${rule.slug}.md`,
-    config: { glob: ".opencode/rules/*.md", files: ["opencode.json", "opencode.jsonc"] },
+    path: (rule) => `.opencode/rules/${rule.category}/${rule.slug}.md`,
+    legacyPath: (rule) => `.opencode/rules/${rule.category}-${rule.slug}.md`,
+    config: { glob: ".opencode/rules/**/*.md", files: ["opencode.json", "opencode.jsonc"] },
   },
   kilo: {
-    path: (rule) => `.kilo/rules/${rule.category}-${rule.slug}.md`,
-    config: { glob: ".kilo/rules/*.md", files: ["kilo.jsonc", "kilo.json", ".kilo/kilo.jsonc", ".kilo/kilo.json"] },
+    path: (rule) => `.kilo/rules/${rule.category}/${rule.slug}.md`,
+    legacyPath: (rule) => `.kilo/rules/${rule.category}-${rule.slug}.md`,
+    config: {
+      glob: ".kilo/rules/**/*.md",
+      files: [".kilo/kilo.json", ".kilo/kilo.jsonc", "kilo.jsonc", "kilo.json"],
+      create: ".kilo/kilo.jsonc",
+    },
   },
   kiro: {
     path: (rule) => `.kiro/steering/${rule.category}-${rule.slug}.md`,
@@ -244,13 +255,13 @@ function renderCopy(rule, tool) {
   const host = HOSTS[tool];
   const native = Object.entries(rule.nativeOptions[tool] ?? {}).map(([key, value]) => `${key}: ${quote(value)}\n`).join("");
   const frontmatter = (host.frontmatter?.(rule) ?? "") + native;
-  const scopeLine = host.config && isScoped(rule) ? `Applies to files matching ${codeList(rule.paths)}.\n\n` : "";
+  const scopeLine = !host.frontmatter && isScoped(rule) ? `Applies to files matching ${codeList(rule.paths)}.\n\n` : "";
   const text = (frontmatter ? `---\n${frontmatter}---\n` : "") + scopeLine + rule.body;
   if (host.maxBytes && Buffer.byteLength(text) > host.maxBytes) refuse(`The ${tool} rule exceeds ${host.maxBytes} bytes.`);
   return text;
 }
 
-const copyTools = (rule) => rule.targets.filter((tool) => HOSTS[tool].path && !(tool === "kilo" && rule.targets.includes("opencode")));
+const copyTools = (rule) => rule.targets.filter((tool) => HOSTS[tool].path);
 const isIndexed = (rule) => rule.targets.some((tool) => HOSTS[tool].indexed);
 const sha256 = (text) => createHash("sha256").update(text).digest("hex");
 
@@ -328,9 +339,10 @@ function openProject(value) {
   }
 
   // A Windows checkout may turn every line ending into CRLF; the writer reads and writes LF.
-  const read = (relativePath) => orWhenMissing(() => fs.readFileSync(resolve(relativePath), "utf8").replace(CRLF, "\n"), null);
+  const readRaw = (relativePath) => orWhenMissing(() => fs.readFileSync(resolve(relativePath), "utf8"), null);
+  const read = (relativePath) => readRaw(relativePath)?.replace(CRLF, "\n") ?? null;
   const list = (relativePath) => orWhenMissing(() => fs.readdirSync(resolve(relativePath)).sort(), []);
-  return { resolve, read, list };
+  return { resolve, read, readRaw, list };
 }
 
 function orWhenMissing(action, fallback) {
@@ -387,9 +399,12 @@ function planChanges(project, options) {
   const items = collectItems(options, sources);
   const plan = { writes: new Map(), conflicts: [] };
   const finalSources = planRuleFiles(plan, project, items, sources);
-  for (const host of Object.values(HOSTS).filter((candidate) => candidate.config)) {
-    const targeted = items.some((item) => !item.deleting && copyTools(item.rule).some((tool) => HOSTS[tool] === host));
-    if (targeted) planConfig(plan, project, host.config);
+  for (const [tool, selection] of Object.entries(CONFIG_SELECTION)) {
+    const config = HOSTS[tool].config;
+    const targeted = items.some(({ rule, deleting }) => !deleting && rule.targets.includes(tool));
+    const selected = options[selection];
+    if (selected && !targeted) refuse(`${selection} requires a published ${tool} rule.`);
+    if (targeted) planConfig(plan, project, config, selection, selected);
   }
   // An existing block is rebuilt too, so lines for hosts that now take copies disappear.
   const indexed = items.some((item) => isIndexed(item.rule));
@@ -412,16 +427,10 @@ function planRuleFiles(plan, project, items, sources) {
       const wanted = deleting ? null : renderCopy(rule, tool);
       const previous = prior && renderCopy(prior, tool);
       planCopy(plan, project, HOSTS[tool].path(rule), wanted, previous);
+      if (HOSTS[tool].legacyPath) planCopy(plan, project, HOSTS[tool].legacyPath(rule), null, previous);
     }
-    if (!deleting) planSupersededKiloCopy(plan, project, rule, prior);
   }
   return finalSources;
-}
-
-// A Kilo copy the writer produced before OpenCode was targeted would load a second time, so it goes.
-function planSupersededKiloCopy(plan, project, rule, prior) {
-  const superseded = rule.targets.includes("kilo") && !copyTools(rule).includes("kilo");
-  if (superseded && prior?.targets.includes("kilo")) planCopy(plan, project, HOSTS.kilo.path(rule), null, renderCopy(prior, "kilo"));
 }
 
 // A copy is the writer's when absent, legacy-signed or what the prior source rendered; any other differing copy conflicts.
@@ -441,30 +450,63 @@ function planIndex(plan, project, finalSources, required) {
   if (next !== null) planChange(plan, AGENTS, current, next || null);
 }
 
-function parseJsonObject(text) {
-  try {
-    const value = JSON.parse(text);
-    return value && typeof value === "object" && !Array.isArray(value) ? value : null;
-  } catch {
-    return null;
+function readConfig(file, text, glob) {
+  const errors = [];
+  const root = parseTree(text, errors, { allowTrailingComma: true });
+  if (errors.length || root?.type !== "object") refuse(`${file} must be a valid JSON or JSONC object.`);
+  const fields = root.children.filter((property) => property.children[0].value === "instructions");
+  const instructions = fields[0]?.children[1];
+  if (fields.length > 1 || (instructions && (instructions.type !== "array" || instructions.children.some((item) => item.type !== "string")))) {
+    refuse(`${file} must have at most one "instructions" field, an array of strings, before adding ${quote(glob)}.`);
   }
+  return { file, text, root, instructions };
 }
 
-const acceptsInstructions = (config) => Boolean(config) && (config.instructions === undefined || Array.isArray(config.instructions));
+const hasGlob = (config, glob) => config.instructions?.children.some((item) => item.value === glob);
+const lineStart = (text, offset) => text.lastIndexOf("\n", offset - 1) + 1;
+const whitespace = /^[ \t]*$/;
+
+// Insert around the AST offsets so comments, line endings and all existing entries remain in place.
+function appendConfigEntry(text, container, entry) {
+  const last = container.children.at(-1);
+  const from = last ? last.offset + last.length : container.offset + 1;
+  const close = container.offset + container.length - 1;
+  const tail = text.slice(from, close);
+  const trailing = createScanner(tail, true).scan() === SyntaxKind.CommaToken;
+  const separator = last && !trailing ? "," : "";
+  const closingLine = lineStart(text, close);
+  const closingIndent = text.slice(closingLine, close);
+  if (closingLine >= from && whitespace.test(closingIndent)) {
+    const lastIndent = last ? text.slice(lineStart(text, last.offset), last.offset) : null;
+    const indent = lastIndent !== null && whitespace.test(lastIndent) ? lastIndent : closingIndent + (closingIndent.includes("\t") ? "\t" : "  ");
+    const eol = text[closingLine - 2] === "\r" ? "\r\n" : "\n";
+    return text.slice(0, from) + separator + text.slice(from, closingLine) + indent + entry + (trailing ? "," : "") + eol + text.slice(closingLine);
+  }
+  const space = (last || tail) && !/\s$/.test(tail) ? " " : "";
+  return text.slice(0, from) + separator + tail + space + entry + (trailing ? "," : "") + text.slice(close);
+}
 
 // The config is never a conflict and never cleaned up: a glob matching no rule is harmless.
-function planConfig(plan, project, config) {
-  const entry = quote(config.glob);
-  const found = config.files.map((file) => [file, project.read(file)]).filter(([, text]) => text !== null);
-  if (found.some(([, text]) => text.includes(entry))) return;
-  if (!found.length) {
-    planChange(plan, config.files[0], null, `{\n  "instructions": [${entry}]\n}\n`);
+function planConfig(plan, project, config, selection, selected) {
+  const { glob } = config;
+  const found = config.files.map((file) => [file, project.readRaw(file)])
+    .filter(([, text]) => text !== null)
+    .map(([file, text]) => readConfig(file, text, glob));
+  const chosen = selected && found.find(({ file }) => file === selected);
+  if (selected && !chosen) refuse(`${selection} must name an existing config: ${config.files.join(", ")}.`);
+  const existing = found.find((candidate) => hasGlob(candidate, glob));
+  if (existing) {
+    if (chosen && chosen !== existing) refuse(`${quote(glob)} is already in ${existing.file}.`);
     return;
   }
-  const parsed = found.length === 1 ? parseJsonObject(found[0][1]) : null;
-  if (!acceptsInstructions(parsed)) refuse(`Add ${entry} to "instructions" in ${found.map(([file]) => file).join(" and ")} by hand, then rerun.`);
-  parsed.instructions = [...(parsed.instructions ?? []), config.glob];
-  planChange(plan, found[0][0], found[0][1], `${JSON.stringify(parsed, null, 2)}\n`);
+  if (!found.length) {
+    planChange(plan, config.create ?? config.files[0], null, `{\n  "instructions": [${quote(glob)}]\n}\n`);
+    return;
+  }
+  if (found.length > 1 && !chosen) refuse(`Choose a config with ${selection}: ${found.map(({ file }) => file).join(" and ")}.`);
+  const { file, text, root, instructions } = chosen || found[0];
+  const entry = quote(glob);
+  planChange(plan, file, text, appendConfigEntry(text, instructions ?? root, instructions ? entry : `"instructions": [${entry}]`));
 }
 
 // ---------- effects ----------
@@ -498,6 +540,7 @@ function assertWritable(operations) {
   for (const operation of operations) {
     try {
       assertParentWritable(operation);
+      if (operation.operation === "update") fs.accessSync(operation.file, fs.constants.W_OK);
     } catch (error) {
       blocked.push({ path: operation.path, code: error.code });
     }
@@ -514,7 +557,7 @@ function perform(operation) {
       return;
     }
     fs.mkdirSync(path.dirname(operation.file), { recursive: true });
-    fs.writeFileSync(operation.file, operation.text);
+    fs.writeFileSync(operation.file, operation.text, { flag: operation.operation === "create" ? "wx" : "w" });
   } catch (error) {
     throw Object.assign(new Error(`${operation.operation} failed on ${operation.path}: ${error.message}`), { code: error.code });
   }

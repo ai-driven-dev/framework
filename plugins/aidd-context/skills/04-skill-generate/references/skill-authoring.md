@@ -7,7 +7,7 @@ The constraints every generated skill satisfies, this generator included. `scaff
 | Id | Rule | Why |
 | --- | --- | --- |
 | R1 | One domain per skill, named per `naming.md`. | A skill with two domains triggers on the wrong request. |
-| R2 | `description` is one third-person sentence, what then when. | It is the only always-on text. |
+| R2 | `description` is one third-person sentence without colons, what then when. | It is the only always-on text. |
 | R3 | Write in English unless the user asks for another language. | The tree is maintained in one language. |
 | R4 | Emit a frontmatter field beyond those `tool-write.md` lists only when the plan needs it and the target's official source supports it. | Each host reads a different set. |
 | R5 | Draw every path: an entry per case, a back-edge per loop, a terminal per outcome, a stop or confirm branch no transversal rule states. An action may run alone, from its own entry. | A path missing from the diagram is invisible. |
