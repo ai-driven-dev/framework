@@ -17,6 +17,9 @@ Where a skill tree is written, per host.
 | Kimi Code CLI | `.agents/skills/<name>/` | [Skills](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills.html) |
 | Plugin source | where the target host's plugin format puts skills | the target host's plugin docs |
 
+- An existing skill stays at the root that holds it: Codex also loads `.codex/skills/`, Antigravity `.agent/skills/` and Kimi `.kimi-code/skills/`.
+- Kilo also loads `.agents/skills/`: never write one skill name at two roots the same host loads.
+
 ## Frontmatter
 
 Emit `name` and `description`, the two fields of the [Agent Skills](https://agentskills.io/specification) standard every host reads.
