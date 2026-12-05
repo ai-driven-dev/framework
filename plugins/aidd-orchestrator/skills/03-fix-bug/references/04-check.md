@@ -3,7 +3,7 @@
 ```mermaid
 flowchart TD
   entry(["Task folder, review base, candidate SHA, regression proof and assert.md."])
-  validate[["validator agent confirms assert.md matches the candidate SHA, reruns the mandatory checks and the regression"]]
+  validate[["validator agent confirms assert.md holds a /aidd-dev:03-assert round for the candidate SHA, reruns the mandatory checks and the regression"]]
   review[["reviewer agent runs /aidd-dev:05-review from the review base to the candidate SHA"]]
   match["Match the approval in review.md to the validated SHA"]
   approved([Review approves the validated SHA])
@@ -28,4 +28,4 @@ flowchart TD
 
 - Start fresh agents for each round.
 - Pass debug.md, assert.md and the task folder to each agent.
-- Record red and green regression evidence in review.md.
+- Have the reviewer record red and green regression evidence in review.md.
