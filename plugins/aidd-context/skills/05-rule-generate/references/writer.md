@@ -13,6 +13,10 @@ node "$validator" "$project_root/aidd_docs/rules/$category/$slug.md"
 - `$host_ids`: the confirmed IDs from `hosts.md`, comma-separated.
 - `$request_json`: a temporary file outside the project holding `category`, `slug`, a one-line `description`, a `body` starting with `# <title>`, and optional `paths`, an array of globs.
 
+- Use the host docs for per-rule `nativeOptions`, e.g. `{"nativeOptions":{"copilot":{"excludeAgent":"code-review"}}}`. [Copilot instructions](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions)
+- Omit a host to keep its options. Pass `{}` for that host to clear them.
+- The writer refuses a field it writes itself, such as Copilot `applyTo`.
+
 | Option | Effect |
 | --- | --- |
 | `--input <file>` | Add or update: writes the source, then its copies; `--tools` required. |

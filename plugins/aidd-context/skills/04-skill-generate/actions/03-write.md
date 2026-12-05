@@ -13,7 +13,8 @@ The confirmed plan and target.
 2. Write each file the plan lists at its place in [skill-tree.md](../references/skill-tree.md), per [skill-authoring.md](../references/skill-authoring.md).
    - Existing file: edit it in place.
 3. Copy the tree to each other distinct target root of [tool-write.md](../references/tool-write.md).
-4. Read [validate](04-validate.md).
+4. Apply the approved native fields per [tool-write.md](../references/tool-write.md).
+5. Read [validate](04-validate.md).
 
 ## Output
 
