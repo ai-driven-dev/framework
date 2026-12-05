@@ -66,11 +66,12 @@ function supportTables() {
   };
 
   return table(
-    ["Tool", "Directory", "Marketplace", "Flat files", ...carried.map(([, label]) => label)],
+    ["Tool", "Directory", "Marketplace", "Hosted catalog", "Flat files", ...carried.map(([, label]) => label)],
     record.map((tool) => [
       tool.name,
       `\`${tool.directory}\``,
       marketplaceCell(tool, { mark: (present) => (present ? "✅" : "❌"), withPath: true }),
+      tool.hostedCatalog ? "✅" : "❌",
       tool.builds.flat ? "✅" : "❌",
       ...carried.map(([key]) => cell(tool, key)),
     ])

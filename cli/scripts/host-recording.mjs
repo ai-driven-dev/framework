@@ -4,7 +4,8 @@
  * host with that recording.
  *
  * No command here calls a model or needs a login: only subcommands over local marketplaces the
- * recording writes itself. The host sees a minimal environment, never the caller's. POSIX only. */
+ * recording writes itself, and a Git catalog it serves itself on 127.0.0.1. The host sees a minimal
+ * environment, never the caller's. POSIX only. */
 import { spawnSync } from "node:child_process";
 import {
   existsSync,
@@ -19,11 +20,29 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
+import { serveGitCatalog } from "./host-git-catalog.mjs";
 
 const COMMAND_TIMEOUT_MS = 120000;
 const MARKETPLACE_NAME = { claude: "mk-one", codex: "cx-one", copilot: "mk-one" };
 const TERMINAL_CODES = new RegExp(`${String.fromCharCode(27)}\\[[0-9;?]*[A-Za-z]`, "g");
 const PLUGIN_REF = (host) => `p@${MARKETPLACE_NAME[host]}`;
+const GIT_CATALOG_REF = "v1.0.0";
+
+/** How each host adds the served Git catalog pinned to its first release, and installs from it. */
+const GIT_CATALOG_STEPS = {
+  claude: {
+    add: (url) => ["plugin", "marketplace", "add", `${url}#${GIT_CATALOG_REF}`, "--scope", "user"],
+    install: (ref) => ["plugin", "install", ref, "--scope", "user", "--yes"],
+  },
+  codex: {
+    add: (url) => ["plugin", "marketplace", "add", url, "--ref", GIT_CATALOG_REF],
+    install: (ref) => ["plugin", "add", ref],
+  },
+  copilot: {
+    add: (url) => ["plugin", "marketplace", "add", `${url}#${GIT_CATALOG_REF}`],
+    install: (ref) => ["plugin", "install", ref],
+  },
+};
 
 /** What each host exposes: the registry files and cache tree read after every step. */
 const HOSTS = {
@@ -76,25 +95,27 @@ export function createSandbox() {
   const env = {
     PATH: process.env.PATH ?? "",
     HOME: home,
+    CLAUDE_CONFIG_DIR: join(home, ".claude"),
     CODEX_HOME: join(home, ".codex"),
     COPILOT_HOME: join(home, ".copilot"),
+    COPILOT_CACHE_HOME: join(home, ".cache", "copilot"),
     XDG_CONFIG_HOME: join(home, ".config"),
   };
   return { work, home, proj, markets, env, dispose: () => rmSync(work, { recursive: true }) };
 }
 
-const PLUGIN_MANIFEST = { name: "p", version: "1.0.0", description: "d" };
-
-/** A local marketplace named for the host, holding one plugin `p`, in the format the host reads. */
-export function writeMarketplace(host, dir, plugin = "p") {
+/** A local marketplace named for the host, holding one plugin `p` at `version`, in the format the
+ * host reads. */
+export function writeMarketplace(host, dir, plugin = "p", version = "1.0.0") {
   const name = MARKETPLACE_NAME[host];
   const manifestDir = host === "codex" ? ".codex-plugin" : ".claude-plugin";
   const pluginDir = join(dir, "plugins", plugin);
+  const manifest = { name: "p", version, description: "d" };
   mkdirSync(join(pluginDir, manifestDir), { recursive: true });
   mkdirSync(join(pluginDir, "skills", "s"), { recursive: true });
   writeFileSync(
     join(pluginDir, manifestDir, "plugin.json"),
-    JSON.stringify(host === "codex" ? { ...PLUGIN_MANIFEST, skills: "./skills" } : PLUGIN_MANIFEST)
+    JSON.stringify(host === "codex" ? { ...manifest, skills: "./skills" } : manifest)
   );
   writeFileSync(
     join(pluginDir, "skills", "s", "SKILL.md"),
@@ -135,6 +156,8 @@ function scrubberFor(sandbox) {
   return (text) => {
     let scrubbed = text
       .replace(TERMINAL_CODES, "")
+      .replace(/127\.0\.0\.1:\d+/g, "127.0.0.1:<port>")
+      .replace(/\b[0-9a-f]{40}\b/g, "<sha>")
       .replace(/\b\d+ms\b/g, "<duration>")
       .replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z/g, "<timestamp>");
     for (const [path, placeholder] of replacements)
@@ -241,8 +264,26 @@ export function recordHost(host) {
       step("plugin-list-after-uninstall", ["plugin", "list", "--json"]);
       step("remove-marketplace", ["plugin", "marketplace", "remove", name]);
     }
+    recordGitCatalog({ host, sandbox, step });
     return { host, version, steps };
   } finally {
     sandbox.dispose();
+  }
+}
+
+/** Adds a Git catalog pinned to its first release while its second is the branch's tip, installs
+ * from it and lists what the host holds: the version listed says which release the ref pinned. */
+function recordGitCatalog({ host, sandbox, step }) {
+  const { add, install } = GIT_CATALOG_STEPS[host];
+  const catalog = serveGitCatalog({
+    work: sandbox.work,
+    writeRelease: (dir, version) => writeMarketplace(host, dir, "p", version),
+  });
+  try {
+    step("add-git-at-ref", add(catalog.url));
+    step("install-from-git", install(PLUGIN_REF(host)));
+    step("plugin-list-from-git", ["plugin", "list", "--json"]);
+  } finally {
+    catalog.stop();
   }
 }

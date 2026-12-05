@@ -111,6 +111,14 @@ const COPILOT_ACTIVATION: NativeActivationSpec = {
   sourceCheckVerb: "update",
   forceRemoveArgs: ["--force"],
   pluginListLayout: "name-marketplace-rows",
+  // Measured on 1.0.114: `marketplace add <url>#<ref>` pins a ref with no login, though its help
+  // documents no syntax for it. `COPILOT_HOME` holds its state and `COPILOT_CACHE_HOME` its
+  // cache, which lives outside it on macOS.
+  unattendedGitCatalog: {
+    ref: { form: "url-fragment" },
+    catalogFormat: "plugin-root",
+    stateVariables: ["COPILOT_HOME", "COPILOT_CACHE_HOME"],
+  },
   // Measured on 1.0.98: `plugin uninstall` sets the ref to `false` in enabledPlugins
   // rather than deleting it.
   uninstallLeavesRefDisabled: true,

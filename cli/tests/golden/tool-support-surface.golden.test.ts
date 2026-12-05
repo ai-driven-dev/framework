@@ -4,6 +4,7 @@ import { join, posix } from "node:path";
 import { describe, it } from "vitest";
 import type { AiToolProfile } from "../../src/contexts/tools/contract/tool-profile.js";
 import { foldsFlatMcp } from "../../src/contexts/translate/domain/rules/flat-mcp.js";
+import { hostedCatalogOf } from "../../src/orchestration/marketplace/publish/hosted-catalog.js";
 import type {
   ArtifactContract,
   ToolBuildContract,
@@ -33,6 +34,8 @@ interface ToolSupport {
   /** The directory of the project where the tool loads each plugin's tree that `aidd` writes there
    * itself, a native plugin install and no marketplace the tool could register; or null. */
   pluginTree: string | null;
+  /** Whether a host takes the tool's marketplace as a Git catalog with no login. */
+  hostedCatalog: boolean;
   /** What a user gets per output layout the tool supports: build output, plus the rules and commands the install
    * profile ships. */
   builds: Record<string, Record<Surface, Support>>;
@@ -87,33 +90,35 @@ function pluginTreeOf(plugins: ReturnType<AiToolProfile["plugins"]>): string | n
     : null;
 }
 
+function buildsOf(tool: AiToolProfile): ToolSupport["builds"] {
+  const builds: ToolSupport["builds"] = {};
+  for (const mode of ["marketplace", "flat"] as const) {
+    const contract = tool.buildContract(mode);
+    if (contract === null) continue;
+    builds[mode] = Object.fromEntries(
+      SURFACES.map((surface) => [surface, supportOf(surface, contract, installedSurfaces(tool))])
+    ) as Record<Surface, Support>;
+  }
+  return builds;
+}
+
 function capture(): ToolSupport[] {
-  return catalogOf()
-    .idsInCanonicalOrder("ai")
-    .map((id) => {
-      const tool = registeredAiConfig(id);
-      const plugins = tool.plugins();
-      const builds: ToolSupport["builds"] = {};
-      for (const mode of ["marketplace", "flat"] as const) {
-        const contract = tool.buildContract(mode);
-        if (contract === null) continue;
-        builds[mode] = Object.fromEntries(
-          SURFACES.map((surface) => [
-            surface,
-            supportOf(surface, contract, installedSurfaces(tool)),
-          ])
-        ) as Record<Surface, Support>;
-      }
-      return {
-        id,
-        name: tool.displayName,
-        directory: tool.directory,
-        pluginMode: plugins === null ? null : pluginModeOf(plugins),
-        nativeCli: tool.nativeActivation()?.hostBinary() ?? null,
-        pluginTree: pluginTreeOf(plugins),
-        builds,
-      };
+  const support: ToolSupport[] = [];
+  for (const id of catalogOf().idsInCanonicalOrder("ai")) {
+    const tool = registeredAiConfig(id);
+    const plugins = tool.plugins();
+    support.push({
+      id,
+      name: tool.displayName,
+      directory: tool.directory,
+      pluginMode: plugins === null ? null : pluginModeOf(plugins),
+      nativeCli: tool.nativeActivation()?.hostBinary() ?? null,
+      pluginTree: pluginTreeOf(plugins),
+      hostedCatalog: hostedCatalogOf(tool) !== undefined,
+      builds: buildsOf(tool),
     });
+  }
+  return support;
 }
 
 describe("tool support surface", () => {

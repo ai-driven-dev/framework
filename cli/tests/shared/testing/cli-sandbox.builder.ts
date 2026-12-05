@@ -5,7 +5,7 @@ import { homedir, tmpdir } from "node:os";
 import { delimiter, dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { afterAll, inject } from "vitest";
-import { environmentWithoutGitVariables as withoutGitEnv } from "../../../src/contexts/telemetry/domain/resolution/git-environment.js";
+import { gitEnvironment } from "../../../src/shared/infrastructure/git-adapter.js";
 import { removeTree, removeTreeSync } from "./remove-tree.builder.js";
 
 export const execFileAsync = promisify(execFile);
@@ -227,7 +227,7 @@ export function sandboxedEnv(
   // binary and waits up to 10s for it, so a machine carrying the tool pays a cost one
   // without it does not.
   const base: NodeJS.ProcessEnv = {
-    ...withoutGitEnv(process.env),
+    ...gitEnvironment(process.env, { userConfig: true }),
     PATH: pathWithoutAidd(),
     Path: pathWithoutAidd(),
   };

@@ -48,3 +48,30 @@ export class RegistrationRefusedError extends AiddError {
     this.message = detail;
   }
 }
+
+/** The host's CLI is not on the PATH, so no install from its catalog can be proven with it. */
+export class HostBinaryMissingError extends AiddError {
+  readonly code = "host-binary-missing";
+  constructor(readonly tool: string) {
+    super();
+  }
+}
+
+/** A plugin the host lists at another version than the catalog declares. */
+export interface InstalledVersionMismatch {
+  readonly ref: string;
+  readonly expected: string;
+  readonly listed: string;
+}
+
+/** The host installed from the catalog, but not what the catalog declares: refs it lists no
+ * version of, and refs it lists at another one. */
+export class CatalogInstallMismatchError extends AiddError {
+  readonly code = "catalog-install-mismatch";
+  constructor(
+    readonly missing: readonly string[],
+    readonly mismatched: readonly InstalledVersionMismatch[]
+  ) {
+    super();
+  }
+}

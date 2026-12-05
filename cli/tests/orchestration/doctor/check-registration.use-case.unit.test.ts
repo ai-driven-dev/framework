@@ -397,6 +397,20 @@ describe("CheckRegistration - native registrations against the host's own regist
     expect(issues[0].message).toContain(REF);
   });
 
+  it("reports a tracked plugin the host enabled none of, behind a registration that recorded no ref", async () => {
+    const { manifest } = manifestWithPlugin("aidd-framework");
+    const { records } = manifestWithNativeRegistrations([]);
+
+    const issues = await nativeIssuesFor(
+      { manifest, records },
+      { location: REGISTRY_LOCATION, refs: new Map() }
+    );
+
+    expect(issues).toHaveLength(1);
+    expect(issues[0].severity).toBe("error");
+    expect(issues[0].message).toContain(REF);
+  });
+
   it("names the plugin whose marketplace was never recorded, as unanswerable rather than an error", async () => {
     const issues = await nativeIssuesFor(manifestWithPlugin(undefined), {
       location: REGISTRY_LOCATION,

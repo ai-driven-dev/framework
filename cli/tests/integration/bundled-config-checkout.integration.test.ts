@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { environmentWithoutGitVariables } from "../../src/contexts/telemetry/domain/resolution/git-environment.js";
+import { gitEnvironment } from "../../src/shared/infrastructure/git-adapter.js";
 import { removeTreeSync } from "../shared/testing/remove-tree.builder.js";
 
 const CLI_ROOT = resolve(import.meta.dirname, "..", "..");
@@ -16,7 +16,11 @@ const ASSETS = [
 
 function changedByWindowsCheckout(attributes: string): string[] {
   const root = mkdtempSync(join(tmpdir(), "aidd-config-checkout-"));
-  const env = { ...environmentWithoutGitVariables(process.env), HOME: root, USERPROFILE: root };
+  const env = {
+    ...gitEnvironment(process.env, { userConfig: true }),
+    HOME: root,
+    USERPROFILE: root,
+  };
   const git = (...args: string[]) =>
     execFileSync("git", ["-c", "core.autocrlf=true", ...args], {
       cwd: root,

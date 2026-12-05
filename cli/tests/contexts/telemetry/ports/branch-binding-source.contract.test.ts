@@ -2,7 +2,12 @@ import { mkdtemp, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { GitBranchBindingSourceAdapter } from "../../../../src/contexts/telemetry/infrastructure/git/git-branch-binding-source-adapter.js";
-import { git, initRepository, sandboxGitEnv } from "../../../shared/testing/git-sandbox.builder.js";
+import {
+  git,
+  initRepository,
+  sandboxGitEnv,
+  sandboxGitRunner,
+} from "../../../shared/testing/git-sandbox.builder.js";
 import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import {
   type BranchBindingSourceSubject,
@@ -38,7 +43,7 @@ describeBranchBindingSourceContract(
     const root = join(base, "repo");
     initRepository(root, env);
     return {
-      source: new GitBranchBindingSourceAdapter(env),
+      source: new GitBranchBindingSourceAdapter(sandboxGitRunner(env)),
       root,
       declare: async ({ branch, task, ticket, declaredAt }) => {
         const set = (key: string, value: string): string =>

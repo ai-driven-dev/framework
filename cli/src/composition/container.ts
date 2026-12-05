@@ -12,6 +12,7 @@ import { wireClean } from "./orchestration/clean.js";
 import { wireDoctor } from "./orchestration/doctor.js";
 import { wireGlobal } from "./orchestration/global.js";
 import { wireMarketplace } from "./orchestration/marketplace.js";
+import { wireMarketplacePublish } from "./orchestration/marketplace-publish.js";
 import { wirePlugin } from "./orchestration/plugin.js";
 import { wireAgentModels, wireSetup } from "./orchestration/setup.js";
 import { type BaseOptions, wireBase } from "./shared.js";
@@ -104,6 +105,10 @@ export class Container {
   }
   get plugin() {
     return this.foundation.plugin();
+  }
+  /** Publishing each tool's marketplace, a maintainer's command. */
+  get publish() {
+    return wireMarketplacePublish(this.shared, this.installation.assetProvider);
   }
   get global() {
     return this.scenarios.global();

@@ -17,6 +17,7 @@ import {
   git,
   initRepository,
   sandboxGitEnv,
+  sandboxGitRunner,
 } from "../../../../shared/testing/git-sandbox.builder.js";
 import { removeTree } from "../../../../shared/testing/remove-tree.builder.js";
 
@@ -27,7 +28,7 @@ let locator: GitRepositoryLocatorAdapter;
 beforeEach(async () => {
   base = await realpath(await mkdtemp(join(tmpdir(), "aidd-locator-")));
   env = sandboxGitEnv(base);
-  locator = new GitRepositoryLocatorAdapter(env);
+  locator = new GitRepositoryLocatorAdapter(sandboxGitRunner(env));
 });
 afterEach(async () => {
   await removeTree(base);
@@ -130,14 +131,19 @@ describe("locating a working directory", () => {
   it("has no clone, rather than a guess, when the file system gives the git dir no identity", async () => {
     const repo = join(base, "repo");
     initRepository(repo, env);
-    const blind = new GitRepositoryLocatorAdapter(env, async () => "unidentified");
+    const blind = new GitRepositoryLocatorAdapter(
+      sandboxGitRunner(env),
+      async () => "unidentified"
+    );
     expect(await blind.locate(repo)).toMatchObject({ status: "repository", clone: null });
   });
 
   it("cannot read a repository whose git dir cannot be identified at all", async () => {
     const repo = join(base, "repo");
     initRepository(repo, env);
-    const failing = new GitRepositoryLocatorAdapter(env, () => Promise.reject(new Error("EIO")));
+    const failing = new GitRepositoryLocatorAdapter(sandboxGitRunner(env), () =>
+      Promise.reject(new Error("EIO"))
+    );
     expect(await failing.locate(repo)).toEqual({ status: "unreadable" });
   });
 

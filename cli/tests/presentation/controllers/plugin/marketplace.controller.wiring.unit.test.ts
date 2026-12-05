@@ -18,6 +18,8 @@ const activation = vi.fn();
 const promptInput = vi.fn();
 const menuSelect = vi.fn();
 const spawn = vi.fn();
+const publishExecute = vi.fn();
+const publishMarketplaces = { execute: publishExecute };
 
 const containerOf = vi.fn(async () => ({
   marketplace: {
@@ -29,6 +31,7 @@ const containerOf = vi.fn(async () => ({
     checkMarketplaceUpstream: { execute: marketplaceCheck },
     syncNativeActivation: { execute: activation },
   },
+  publish: { publishMarketplaces },
   shared: {
     listMarketplaces: { execute: marketplaceList },
     prompter: prompterAnswering({ input: promptInput, select: menuSelect }),
@@ -426,6 +429,7 @@ describe("aidd marketplace - the help surface", () => {
         "Refresh registered marketplaces — re-fetches catalogs; see `framework update`, which moves installed tools to a new version instead",
       ],
       ["check", "[options]", "Report stale marketplaces and upstream-removed plugins"],
+      ["publish", "[options]", "Publish each tool's marketplace for a release to a Git remote"],
     ]);
   });
 

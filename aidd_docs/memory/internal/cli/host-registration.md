@@ -15,3 +15,4 @@ The hosts it drives: Claude Code, Codex, Copilot and Kimi. aidd records only wha
 - A reading is the refs or the reason there are none; `answeredRegistry` keeps an unknown from reading as zero.
 - A host with no plugin verbs declares a `pluginServer`. The server token is read from its startup banner and never stored or logged.
 - A host keeps an installed copy through a catalogue move: `RegisterPluginWithHost` updates each owned one with the declared `updateVerb`, and doctor reports the rest as `plugin-differs`.
+- `VerifyCatalogInstall` proves an install from a Git catalog in a throwaway profile (`IsolatedHostProfiles`) that holds the host's whole state; only an allow-list of the machine's variables reaches it.
