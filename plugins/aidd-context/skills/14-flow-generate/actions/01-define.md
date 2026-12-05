@@ -10,8 +10,9 @@ An intended outcome or an existing flow.
 2. Match the outcome against the skills and agents the host lists.
    - One capability already covers a new request: return its invocation and stop.
 3. Choose each step and group the steps into phases per [flow-authoring.md](../references/flow-authoring.md).
-4. Read [decide](02-decide.md) if a decision blocks the contract or [write](03-write.md) when it is ready.
+4. Present the contract, each proposed step with its reason, then end the turn and wait for the user's own answer.
+5. Read [decide](02-decide.md) if a decision blocks the contract or [write](03-write.md) once it is confirmed.
 
 ## Output
 
-The flow contract with the reason for each agent call, and the target folder.
+The confirmed flow contract with the reason for each agent call, and the target folder.

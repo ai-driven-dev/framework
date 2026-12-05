@@ -8,9 +8,10 @@ description: Creates or revises flows when the user wants to orchestrate skills 
 ```mermaid
 flowchart TD
   entry([request]) --> define["actions/01-define.md"]
-  define -->|"contract ready"| write["actions/03-write.md"]
+  define <-->|"contract to confirm"| user((user decision))
+  define -->|"contract confirmed"| write["actions/03-write.md"]
   define -->|"decision needed"| decide["actions/02-decide.md"]
-  decide <-->|"await answer"| user((user decision))
+  decide <-->|"await answer"| user
   decide --> define
   define -->|"no orchestration needed"| stopped([stopped])
   write -->|"files written"| verify["actions/04-verify.md"]
