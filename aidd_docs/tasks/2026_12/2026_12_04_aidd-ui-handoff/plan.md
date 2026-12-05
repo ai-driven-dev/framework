@@ -48,5 +48,6 @@ Source: PR5 of `aidd_docs/tasks/2026_11/2026_11_06_aidd-ui-journeys/brainstorm.m
 | -------- | --- |
 | The engine writes ui.md, the skill only picks the screens | two runs on the same records give the same contract; a model never retypes ids, versions or paths |
 | The implementation saves the captures, the person as fallback | aidd-ui never runs the app; the project's own test tools reach native apps no browser tool does |
+| ui.md points to each record, copies none of its tokens | one fact, one home: the record and its render already hold them |
 | ui.md has no contract beside the skill | the engine writes it, as `history.md`, and its tests pin its shape; a model never edits it |
 | `handoff` is not an engine write for the hook (`ENGINE_WRITES`, `hook.cjs:22`) | it writes outside the design system, so Stop has nothing of its to check |
