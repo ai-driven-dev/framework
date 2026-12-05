@@ -1,10 +1,11 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Vitest } from "vitest/node";
 import ordinary from "../../vitest.config.js";
 import mutation from "../../vitest.mutation.config.js";
+import { removeTreeSync } from "../shared/testing/remove-tree.builder.js";
 import { CheapestKillerFirst, mutationOrder } from "./mutation-sequencer.js";
 
 const spec = (project: string, moduleId: string) => ({ project: { name: project }, moduleId });
@@ -74,7 +75,7 @@ describe("the order a mutant runs its test files in", () => {
       const sorted = await new CheapestKillerFirst({} as Vitest).sort(specs);
       expect(ids(sorted)).toStrictEqual([small, big]);
     } finally {
-      rmSync(dir, { recursive: true, force: true });
+      removeTreeSync(dir);
     }
   });
 });

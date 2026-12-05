@@ -1,8 +1,9 @@
 import { execFileSync } from "node:child_process";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, sep } from "node:path";
 import { expect, vi } from "vitest";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 
 const MANAGERS = ["npm", "pnpm", "yarn", "bun"];
 
@@ -62,7 +63,7 @@ export async function aStubMachine(options: StubMachineOptions): Promise<StubMac
     stderrEchoed: () => echo.mock.calls.map(([chunk]) => String(chunk)),
     dispose: async () => {
       echo.mockRestore();
-      await rm(dir, { recursive: true, force: true });
+      await removeTree(dir);
     },
   };
 }

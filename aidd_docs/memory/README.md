@@ -13,8 +13,5 @@ What an AI assistant reads at session start, so it does not rediscover the proje
 ## Maintaining
 
 - Format and reader rules: the `02-project-memory` skill's `references/memory-rules.md`.
-- One file per concern; each fact in one file.
-- Point to the code, never copy it.
-- Current state only: no plan, no personal note.
 - A safeguard stays whole in its file, never a bare link.
 - Change a file in the same pull request as the code it describes.

@@ -6,4 +6,4 @@ Run `step-one` to begin.
 
 | Action | Does |
 | --- | --- |
-| step-one | begins |
+| `01-step-one.md` | begins |

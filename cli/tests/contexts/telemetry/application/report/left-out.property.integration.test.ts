@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as fc from "fast-check";
@@ -12,6 +12,7 @@ import type { Period } from "../../../../../src/contexts/telemetry/contract/peri
 import { reportEnvelopeOf } from "../../../../../src/contexts/telemetry/contract/report-envelope.js";
 import { cloneKey } from "../../../../../src/contexts/telemetry/domain/consent/clone-identity.js";
 import { machinePrivateStorage } from "../../../../shared/testing/machine-private-storage.builder.js";
+import { removeTree } from "../../../../shared/testing/remove-tree.builder.js";
 import { cloneOf, grantedBy } from "../../testing/clone.builder.js";
 import { directoryResolverOf } from "../../testing/directory-resolver.builder.js";
 import { FakeBindings } from "../../testing/fake-bindings.fake.js";
@@ -33,7 +34,7 @@ beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), "aidd-left-out-"));
 });
 afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
+  await removeTree(root);
 });
 
 const NOW = new Date("2026-10-09T00:00:00.000Z");

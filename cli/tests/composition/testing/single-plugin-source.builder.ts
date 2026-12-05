@@ -1,7 +1,8 @@
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { isRecord, parseJsonRecord } from "../../shared/testing/json-value.builder.js";
+import { removeTree } from "../../shared/testing/remove-tree.builder.js";
 import { REPOSITORY_ROOT } from "../../shared/testing/repository-root.builder.js";
 
 /**
@@ -27,5 +28,5 @@ export async function singlePluginSource(
       plugins: entries.filter((entry) => isRecord(entry) && entry.name === plugin),
     })
   );
-  return { source, remove: () => rm(source, { recursive: true, force: true }) };
+  return { source, remove: () => removeTree(source) };
 }

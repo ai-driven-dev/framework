@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -7,6 +7,7 @@ import {
   type MarketplaceData,
 } from "../../../../src/contexts/distribution/domain/marketplace.js";
 import type { MarketplaceRegistryAdapter } from "../../../../src/contexts/distribution/infrastructure/marketplace-registry-adapter.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import { makeRegistryAdapter } from "../testing/registry-adapter.builder.js";
 
 const baseData = (overrides: Partial<MarketplaceData> = {}): MarketplaceData => ({
@@ -33,8 +34,8 @@ describe("storing the marketplace registry in files", () => {
   });
 
   afterEach(async () => {
-    await rm(projectRoot, { recursive: true, force: true });
-    await rm(configDir, { recursive: true, force: true });
+    await removeTree(projectRoot);
+    await removeTree(configDir);
   });
 
   // A registry file that exists but holds no list is not an empty registry: `save()` reads

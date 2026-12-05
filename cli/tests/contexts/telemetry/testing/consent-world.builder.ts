@@ -6,7 +6,6 @@ import {
   readdirSync,
   readFileSync,
   renameSync,
-  rmSync,
   utimesSync,
   writeFileSync,
 } from "node:fs";
@@ -15,6 +14,7 @@ import { expect, vi } from "vitest";
 import { wireTelemetry } from "../../../../src/composition/contexts/telemetry.js";
 import { git, initRepository } from "../../../shared/testing/git-sandbox.builder.js";
 import { prompterAnswering } from "../../../shared/testing/partial-ports.builder.js";
+import { removeTreeSync } from "../../../shared/testing/remove-tree.builder.js";
 import { REPOSITORY_ROOT } from "../../../shared/testing/repository-root.builder.js";
 import { createTelemetrySandbox, type TelemetrySandbox } from "./telemetry-sandbox.builder.js";
 
@@ -236,7 +236,7 @@ export function startWorld(): void {
 export function stopWorld(): void {
   vi.useRealTimers();
   vi.unstubAllEnvs();
-  rmSync(box.root, { recursive: true, force: true });
+  removeTreeSync(box.root);
 }
 
 /** The world a row runs in, and the check every row shares. */

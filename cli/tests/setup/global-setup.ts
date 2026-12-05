@@ -3,10 +3,11 @@
  * Under `cli/`, never the OS temp dir: Node resolves the external dependencies by walking up.
  */
 import { execFile } from "node:child_process";
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import type { TestProject } from "vitest/node";
+import { removeTree } from "../shared/testing/remove-tree.builder.js";
 
 declare module "vitest" {
   export interface ProvidedContext {
@@ -38,5 +39,5 @@ export async function setup(project: TestProject): Promise<void> {
 export async function teardown(): Promise<void> {
   const built = outDir;
   if (built === undefined) return;
-  await rm(built, { recursive: true, force: true });
+  await removeTree(built);
 }

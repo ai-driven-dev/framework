@@ -21,9 +21,9 @@ Run the flow above. Read only the next action file.
 
 | Action | Does |
 | --- | --- |
-| frame | define one bounded delivery Task |
-| review | challenge its type and readiness |
-| finalize | persist or transition the Task |
+| [01-frame.md](actions/01-frame.md) | define one bounded delivery Task |
+| [02-review.md](actions/02-review.md) | challenge its type and readiness |
+| [03-finalize.md](actions/03-finalize.md) | persist or transition the Task |
 
 ## Transversal rules
 

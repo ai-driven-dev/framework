@@ -1,9 +1,10 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HostCliAdapter } from "../../../../src/contexts/host-registration/infrastructure/host-cli-adapter.js";
+import { removeTreeSync } from "../../../shared/testing/remove-tree.builder.js";
 
 function pathWithExecutable(name: string): { dir: string; restore: () => void } {
   const dir = mkdtempSync(join(tmpdir(), "aidd-bin-"));
@@ -14,7 +15,7 @@ function pathWithExecutable(name: string): { dir: string; restore: () => void } 
     dir,
     restore: () => {
       process.env.PATH = prev;
-      rmSync(dir, { recursive: true, force: true });
+      removeTreeSync(dir);
     },
   };
 }
@@ -59,7 +60,7 @@ describe("HostCliAdapter (codex)", () => {
     process.env.PATH = emptyDir;
     restorePath = () => {
       process.env.PATH = prev;
-      rmSync(emptyDir, { recursive: true, force: true });
+      removeTreeSync(emptyDir);
     };
 
     expect(new HostCliAdapter("codex", { enableVerb: "add" }).isAvailable()).toBe(false);

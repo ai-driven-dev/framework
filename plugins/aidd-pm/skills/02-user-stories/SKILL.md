@@ -23,13 +23,13 @@ Run the flow above. Read only the next action file.
 
 | Action     | Does                                      |
 | ---------- | ----------------------------------------- |
-| frame      | resolve the source and Story scope        |
-| slice      | find vertical deliverable slices          |
-| write      | write Stories and acceptance              |
-| assess     | determine readiness and blockers          |
-| estimation | estimate only when applicable             |
-| order      | order only when useful                    |
-| finalize   | approve, persist, or transition           |
+| [01-frame.md](actions/01-frame.md) | resolve the source and Story scope        |
+| [02-slice.md](actions/02-slice.md) | find vertical deliverable slices          |
+| [03-write.md](actions/03-write.md) | write Stories and acceptance              |
+| [04-assess.md](actions/04-assess.md) | determine readiness and blockers          |
+| [05-estimation.md](actions/05-estimation.md) | estimate only when applicable             |
+| [06-order.md](actions/06-order.md) | order only when useful                    |
+| [07-finalize.md](actions/07-finalize.md) | approve, persist, or transition           |
 
 ## Transversal rules
 

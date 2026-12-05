@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { runInProcess } from "../shared/testing/in-process-cli.builder.js";
+import { removeTree } from "../shared/testing/remove-tree.builder.js";
 
 const CORRUPTED = '{"version": 9, "tools": "x"}';
 
@@ -19,7 +20,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
+  await removeTree(root);
 });
 
 describe("the recovery a corrupted manifest message names", () => {

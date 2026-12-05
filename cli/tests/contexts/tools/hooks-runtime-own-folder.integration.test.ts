@@ -1,15 +1,8 @@
-import {
-  chmodSync,
-  mkdirSync,
-  mkdtempSync,
-  rmSync,
-  statSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import os, { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { removeTreeSync } from "../../shared/testing/remove-tree.builder.js";
 import { HOSTS, load } from "./testing/hooks-runtime-host.builder.js";
 
 const posix = process.platform !== "win32";
@@ -20,7 +13,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.restoreAllMocks();
-  rmSync(root, { recursive: true, force: true });
+  removeTreeSync(root);
 });
 
 const ownFolder = (host: string) => load(host).ownFolder;

@@ -16,6 +16,8 @@ const REQUEST = {
   targetDir: "/cache/repo",
 };
 
+const LONG_PATHS = ["--config", "core.longpaths=true"];
+
 describe("cloning a repository", () => {
   beforeEach(() => {
     clone.mockReset().mockResolvedValue(undefined);
@@ -27,6 +29,7 @@ describe("cloning a repository", () => {
     await new GitCloner().cloneShallow({ ...REQUEST, ref: "v1" });
 
     expect(clone).toHaveBeenCalledWith(REQUEST.authUrl, REQUEST.targetDir, [
+      ...LONG_PATHS,
       "--depth",
       "1",
       "--branch",
@@ -38,6 +41,7 @@ describe("cloning a repository", () => {
     await new GitCloner().cloneSparse(REQUEST, "packages/one");
 
     expect(clone).toHaveBeenCalledWith(REQUEST.authUrl, REQUEST.targetDir, [
+      ...LONG_PATHS,
       "--filter=blob:none",
       "--no-checkout",
     ]);

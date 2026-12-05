@@ -18,6 +18,7 @@ import type { TranscriptPosition } from "../../../../../../src/contexts/telemetr
 import { ClaudeUsageSourceAdapter } from "../../../../../../src/contexts/telemetry/infrastructure/sources/claude/claude-usage-source-adapter.js";
 import type { UsageSource } from "../../../../../../src/contexts/telemetry/ports/usage-source.js";
 import { posixRelative } from "../../../../../../src/shared/domain/paths.model.js";
+import { removeTree } from "../../../../../shared/testing/remove-tree.builder.js";
 
 /** Read every file, whatever its age. */
 const EVERYTHING = Number.NEGATIVE_INFINITY;
@@ -36,7 +37,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await rm(root, { recursive: true, force: true });
+  await removeTree(root);
 });
 
 /** A read, with the lines it handed over. */

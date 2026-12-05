@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createTestEnv } from "../../../shared/testing/cli-sandbox.builder.js";
 import { runInProcess } from "../../../shared/testing/in-process-cli.builder.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import { FRAMEWORK_REAL, setupFromFixture } from "../../testing/fixture-setup.builder.js";
 import { readJson } from "../../testing/project-state.builder.js";
 
@@ -81,7 +82,7 @@ async function seedPreMigrationState(projectDir: string, home: string): Promise<
  */
 async function cloneProjectWithoutCache(sourceDir: string, destDir: string): Promise<void> {
   await cp(sourceDir, destDir, { recursive: true });
-  await rm(join(destDir, ".aidd", "cache"), { recursive: true, force: true });
+  await removeTree(join(destDir, ".aidd", "cache"));
 }
 
 describe("sync in a project installed before the shared source", () => {

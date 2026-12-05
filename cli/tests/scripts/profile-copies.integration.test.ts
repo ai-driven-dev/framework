@@ -2,11 +2,12 @@
  * The profile copy check runs before push (`pnpm jscpd:profiles`), not here: this file plants
  * the copies it must see and the look-alikes it must not, through the same functions.
  */
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { BASELINE, compare, copiesBetweenProfiles, scan } from "../../scripts/profile-copies.mjs";
+import { removeTreeSync } from "../shared/testing/remove-tree.builder.js";
 import { REPOSITORY_ROOT } from "../shared/testing/repository-root.builder.js";
 
 const CLI_ROOT = resolve(import.meta.dirname, "..", "..");
@@ -79,7 +80,7 @@ describe("the guard itself", () => {
   });
 
   afterAll(() => {
-    rmSync(planted, { recursive: true, force: true });
+    removeTreeSync(planted);
   });
 
   it("names a block copied between two profiles, renamed, and not their build, profile or import header and declare call", () => {

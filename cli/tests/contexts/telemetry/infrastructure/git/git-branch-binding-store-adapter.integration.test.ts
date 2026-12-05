@@ -1,4 +1,4 @@
-import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, realpath, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -10,6 +10,7 @@ import {
   initRepository,
   sandboxGitEnv,
 } from "../../../../shared/testing/git-sandbox.builder.js";
+import { removeTree } from "../../../../shared/testing/remove-tree.builder.js";
 
 let base: string;
 let repo: string;
@@ -25,7 +26,7 @@ beforeEach(async () => {
   store = new GitBranchBindingStoreAdapter(env);
 });
 afterEach(async () => {
-  await rm(base, { recursive: true, force: true });
+  await removeTree(base);
 });
 
 const at = new Date("2026-10-09T10:00:00.000Z");

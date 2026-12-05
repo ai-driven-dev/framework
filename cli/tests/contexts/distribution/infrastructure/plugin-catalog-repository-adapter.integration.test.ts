@@ -1,10 +1,11 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { MalformedMarketplaceCatalogError } from "../../../../src/contexts/distribution/contract/distribution.error.js";
 import { PluginCatalogRepositoryAdapter } from "../../../../src/contexts/distribution/infrastructure/plugin-catalog-repository-adapter.js";
 import { FileAdapter } from "../../../../src/shared/infrastructure/file-adapter.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 
 const FIXTURE_DIR = join(process.cwd(), "tests/fixtures/framework");
 const COPILOT_FIXTURE_DIR = join(process.cwd(), "tests/fixtures/plugins/copilot-format");
@@ -114,7 +115,7 @@ describe("PluginCatalogRepositoryAdapter.load - malformed catalog recovery", () 
         expect.objectContaining({ cached: true })
       );
     } finally {
-      await rm(tmp, { recursive: true, force: true });
+      await removeTree(tmp);
     }
   });
 
@@ -128,7 +129,7 @@ describe("PluginCatalogRepositoryAdapter.load - malformed catalog recovery", () 
         expect.objectContaining({ cached: true })
       );
     } finally {
-      await rm(tmp, { recursive: true, force: true });
+      await removeTree(tmp);
     }
   });
 
@@ -140,7 +141,7 @@ describe("PluginCatalogRepositoryAdapter.load - malformed catalog recovery", () 
       await expect(adapter.load(tmp)).rejects.toThrow(MalformedMarketplaceCatalogError);
       await expect(adapter.load(tmp)).rejects.toThrow(expect.objectContaining({ cached: false }));
     } finally {
-      await rm(tmp, { recursive: true, force: true });
+      await removeTree(tmp);
     }
   });
 });
@@ -165,7 +166,7 @@ describe("PluginCatalogRepositoryAdapter.load - a framework carrying both catalo
 
       expect(catalog?.plugins.map((p) => p.name)).toEqual(["from-copilot"]);
     } finally {
-      await rm(tmp, { recursive: true, force: true });
+      await removeTree(tmp);
     }
   });
 });

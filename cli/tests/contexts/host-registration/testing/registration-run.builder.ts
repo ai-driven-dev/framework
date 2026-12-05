@@ -95,7 +95,7 @@ export function setup(
     projectRoot: "/p",
     claims: { ...NONE, ...options.claims },
     userCacheRoot: () => options.userCacheRoot ?? "",
-    platform: "linux",
+    platform: process.platform,
     logger,
     warnings,
   };

@@ -1,7 +1,8 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { removeTree } from "../shared/testing/remove-tree.builder.js";
 import { expectGolden } from "./testing/expect-golden.builder.js";
 
 describe("comparing against a golden", () => {
@@ -13,7 +14,7 @@ describe("comparing against a golden", () => {
     file = join(dir, "nested", "golden.json");
   });
 
-  afterEach(() => rm(dir, { recursive: true, force: true }));
+  afterEach(() => removeTree(dir));
 
   it("compares the actual value to the stored file when the update variable is unset", async () => {
     await writeFile(join(dir, "stored.json"), `${JSON.stringify({ a: 1 }, null, 2)}\n`);

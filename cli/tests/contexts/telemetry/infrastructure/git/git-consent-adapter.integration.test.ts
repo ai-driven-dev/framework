@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -10,6 +10,7 @@ import {
   initRepository,
   sandboxGitEnv,
 } from "../../../../shared/testing/git-sandbox.builder.js";
+import { removeTree } from "../../../../shared/testing/remove-tree.builder.js";
 
 let root: string;
 let repo: string;
@@ -24,7 +25,7 @@ beforeEach(async () => {
   consent = new GitConsentAdapter(env);
 });
 afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
+  await removeTree(root);
 });
 
 describe("a clone's consent in its git config", () => {
@@ -86,7 +87,7 @@ describe("a clone's consent in its git config", () => {
       await consent.set(repo, "2");
       const linked = join(root, "linked");
       git(repo, env, "worktree", "add", "-q", "-b", "feat/y", linked);
-      await rm(linked, { recursive: true });
+      await removeTree(linked);
       expect(await consent.readClone(clone)).toEqual({ kind: "value", value: "2" });
       await consent.set(repo, "off");
       expect(await consent.readClone(clone)).toEqual({ kind: "value", value: "off" });

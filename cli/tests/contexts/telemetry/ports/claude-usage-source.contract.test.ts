@@ -1,7 +1,8 @@
-import { appendFile, mkdir, mkdtemp, rm, utimes, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, mkdtemp, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { ClaudeUsageSourceAdapter } from "../../../../src/contexts/telemetry/infrastructure/sources/claude/claude-usage-source-adapter.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import { InMemoryTranscripts } from "../testing/in-memory-transcripts.fake.js";
 import {
   describeUsageSourceContract,
@@ -45,7 +46,7 @@ describeUsageSourceContract(
       },
       append: (path, lines) => appendFile(path, lines.map((line) => `${line}\n`).join("")),
       touch: (path, epochMs) => utimes(path, epochMs / SECONDS, epochMs / SECONDS),
-      dispose: () => rm(root, { recursive: true, force: true }),
+      dispose: () => removeTree(root),
     };
   }
 );

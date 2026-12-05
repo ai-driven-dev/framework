@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,6 +7,7 @@ import { containerFactory, createContainer } from "../../src/composition/contain
 import { wireInstallation } from "../../src/composition/contexts/installation.js";
 import { createOutput } from "../../src/composition/shared.js";
 import { catalogOf } from "../shared/testing/catalog-of.builder.js";
+import { removeTree } from "../shared/testing/remove-tree.builder.js";
 
 vi.mock("../../src/composition/contexts/installation.js", async (importOriginal) => {
   const actual =
@@ -24,7 +25,7 @@ describe("creating a container", () => {
   });
 
   afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await removeTree(root);
   });
 
   it("hands the same instance each time a context is read", () => {

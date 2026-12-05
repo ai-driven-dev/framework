@@ -7,38 +7,38 @@ hook files unchanged by the second run: true
   "hooks": {
     "sessionStart": [
       {
-        "command": "node ./.cursor/hooks/aidd-context/memory.cjs load",
+        "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" load",
         "timeout": 5
       },
       {
-        "command": "node ./.cursor/hooks/aidd-context/artifacts.cjs start",
+        "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" start",
         "timeout": 5
       },
       {
-        "command": "node ./.cursor/hooks/aidd-telemetry/task.cjs remind",
+        "command": "node \"./.cursor/hooks/aidd-telemetry/task.cjs\" remind",
         "timeout": 5
       },
       {
-        "command": "node ./.cursor/hooks/aidd-telemetry/ledger.cjs ingest",
+        "command": "node \"./.cursor/hooks/aidd-telemetry/ledger.cjs\" ingest",
         "timeout": 5
       }
     ],
     "postToolUse": [
       {
-        "command": "node ./.cursor/hooks/aidd-context/artifacts.cjs mark",
+        "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" mark",
         "matcher": "Write|Edit|Bash|Shell|bash|PowerShell",
         "timeout": 5
       }
     ],
     "stop": [
       {
-        "command": "node ./.cursor/hooks/aidd-context/memory.cjs sync",
+        "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" sync",
         "timeout": 5
       }
     ],
     "sessionEnd": [
       {
-        "command": "node ./.cursor/hooks/aidd-context/memory.cjs sync",
+        "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" sync",
         "timeout": 5
       }
     ]
@@ -346,28 +346,28 @@ project cursor aidd-context scope=user: 0 hook files
   "entries": [
     {
       "event": "sessionStart",
-      "command": "node ./.cursor/hooks/aidd-context/memory.cjs load",
-      "digest": "fa58cef07bb127e2fdf83bf433462395"
+      "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" load",
+      "digest": "c1fb5750ee1255101c7dd0e9c95ea08d"
     },
     {
       "event": "sessionStart",
-      "command": "node ./.cursor/hooks/aidd-context/artifacts.cjs start",
-      "digest": "1b999af9224ec26d8cf4c296645be0df"
+      "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" start",
+      "digest": "8c0cbde6554d09c26b023c0b87cebbbb"
     },
     {
       "event": "postToolUse",
-      "command": "node ./.cursor/hooks/aidd-context/artifacts.cjs mark",
-      "digest": "b059998b151a539de7cce87d4cb6214d"
+      "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" mark",
+      "digest": "438c727541ef3460568301d189c8596e"
     },
     {
       "event": "stop",
-      "command": "node ./.cursor/hooks/aidd-context/memory.cjs sync",
-      "digest": "8854ed7708a15016cb1713219a3d1101"
+      "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" sync",
+      "digest": "9c472286ef27e03481f87cffe0c4e149"
     },
     {
       "event": "sessionEnd",
-      "command": "node ./.cursor/hooks/aidd-context/memory.cjs sync",
-      "digest": "8854ed7708a15016cb1713219a3d1101"
+      "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" sync",
+      "digest": "9c472286ef27e03481f87cffe0c4e149"
     }
   ],
   "scripts": {}
@@ -378,13 +378,13 @@ project cursor aidd-telemetry scope=user: 0 hook files
   "entries": [
     {
       "event": "sessionStart",
-      "command": "node ./.cursor/hooks/aidd-telemetry/task.cjs remind",
-      "digest": "f1c0a86807eb8cdaa3de9549d09bbe55"
+      "command": "node \"./.cursor/hooks/aidd-telemetry/task.cjs\" remind",
+      "digest": "05b7cd2a74fcb14f4db1c313666be4f6"
     },
     {
       "event": "sessionStart",
-      "command": "node ./.cursor/hooks/aidd-telemetry/ledger.cjs ingest",
-      "digest": "9ec011cee1ddcae2141c2c362da0bdb0"
+      "command": "node \"./.cursor/hooks/aidd-telemetry/ledger.cjs\" ingest",
+      "digest": "e46f4c9a55bda33ceb7c9d12f46bf6e1"
     }
   ],
   "scripts": {}
@@ -396,28 +396,28 @@ machine cursor aidd-context scope=user: 0 hook files
   "entries": [
     {
       "event": "sessionStart",
-      "command": "node ./.cursor/hooks/aidd-context/memory.cjs load",
-      "digest": "fa58cef07bb127e2fdf83bf433462395"
+      "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" load",
+      "digest": "c1fb5750ee1255101c7dd0e9c95ea08d"
     },
     {
       "event": "sessionStart",
-      "command": "node ./.cursor/hooks/aidd-context/artifacts.cjs start",
-      "digest": "1b999af9224ec26d8cf4c296645be0df"
+      "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" start",
+      "digest": "8c0cbde6554d09c26b023c0b87cebbbb"
     },
     {
       "event": "postToolUse",
-      "command": "node ./.cursor/hooks/aidd-context/artifacts.cjs mark",
-      "digest": "b059998b151a539de7cce87d4cb6214d"
+      "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" mark",
+      "digest": "438c727541ef3460568301d189c8596e"
     },
     {
       "event": "stop",
-      "command": "node ./.cursor/hooks/aidd-context/memory.cjs sync",
-      "digest": "8854ed7708a15016cb1713219a3d1101"
+      "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" sync",
+      "digest": "9c472286ef27e03481f87cffe0c4e149"
     },
     {
       "event": "sessionEnd",
-      "command": "node ./.cursor/hooks/aidd-context/memory.cjs sync",
-      "digest": "8854ed7708a15016cb1713219a3d1101"
+      "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" sync",
+      "digest": "9c472286ef27e03481f87cffe0c4e149"
     }
   ],
   "scripts": {}
@@ -428,13 +428,13 @@ machine cursor aidd-telemetry scope=user: 0 hook files
   "entries": [
     {
       "event": "sessionStart",
-      "command": "node ./.cursor/hooks/aidd-telemetry/task.cjs remind",
-      "digest": "f1c0a86807eb8cdaa3de9549d09bbe55"
+      "command": "node \"./.cursor/hooks/aidd-telemetry/task.cjs\" remind",
+      "digest": "05b7cd2a74fcb14f4db1c313666be4f6"
     },
     {
       "event": "sessionStart",
-      "command": "node ./.cursor/hooks/aidd-telemetry/ledger.cjs ingest",
-      "digest": "9ec011cee1ddcae2141c2c362da0bdb0"
+      "command": "node \"./.cursor/hooks/aidd-telemetry/ledger.cjs\" ingest",
+      "digest": "e46f4c9a55bda33ceb7c9d12f46bf6e1"
     }
   ],
   "scripts": {}

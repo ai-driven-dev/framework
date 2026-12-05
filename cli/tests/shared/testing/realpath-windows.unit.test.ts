@@ -1,15 +1,7 @@
 import { resolve } from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { errnoError, FaultingFileAdapter } from "./faulting-file-adapter.fake.js";
 import { InMemoryFileAdapter } from "./in-memory-file-adapter.fake.js";
-
-vi.mock("node:path", async (importOriginal) => {
-  const path = await importOriginal<typeof import("node:path")>();
-  return {
-    ...path,
-    resolve: (...segments: string[]) => path.win32.resolve("C:\\workspace", ...segments),
-  };
-});
 
 describe("Windows realpath fixtures", () => {
   it("resolves a rooted fixture's symlink after the caller adds the current drive", async () => {
