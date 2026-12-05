@@ -1,4 +1,4 @@
-import { appendFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as fc from "fast-check";
@@ -31,6 +31,7 @@ import type { StoredUsage } from "../../../../../src/contexts/telemetry/domain/s
 import type { UsageLedgerAdapter } from "../../../../../src/contexts/telemetry/infrastructure/storage/ledger/usage-ledger-adapter.js";
 import type { UsageLedger } from "../../../../../src/contexts/telemetry/ports/usage-ledger.js";
 import { machinePrivateStorage } from "../../../../shared/testing/machine-private-storage.builder.js";
+import { removeTree } from "../../../../shared/testing/remove-tree.builder.js";
 import { directoryResolverOf } from "../../testing/directory-resolver.builder.js";
 import { FakeBindings } from "../../testing/fake-bindings.fake.js";
 import { FakeConsents } from "../../testing/fake-consents.fake.js";
@@ -50,7 +51,7 @@ beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), "aidd-report-window-"));
 });
 afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
+  await removeTree(root);
 });
 
 const DAY_MS = 86_400_000;

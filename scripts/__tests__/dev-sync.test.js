@@ -164,12 +164,22 @@ function fixture(home, plugins = ["aidd-dev"]) {
   return source;
 }
 
+/** Every command `dev-sync.sh` reaches a host through: a real one would act on the machine's
+ * own tools and settings. */
+const HOST_COMMANDS = ["claude", "codex", "opencode", "aidd-opencode-reload", "kilo", "copilot", "cursor", "cursor-agent", "agent", "npx"];
+const WINDOWS_LAUNCHERS = ["", ".exe", ".cmd", ".bat", ".ps1"];
+
 /** On POSIX, nothing but the stubs and the platform's own utilities, so a real `opencode` or
  * `claude` installed on the machine running these tests can never answer in their place.
  * Windows has neither directory, and the utilities `dev-sync.sh` calls live wherever Git for
- * Windows put them, so there the inherited `PATH` is kept with the stubs merely first. */
-const BASE_PATH =
-  process.platform === "win32" ? (process.env.PATH ?? "") : ["/usr/bin", "/bin"].join(delimiter);
+ * Windows put them, so there the inherited `PATH` is kept without a directory holding a host
+ * command. */
+function basePath(platform = process.platform, inherited = process.env.PATH ?? "") {
+  if (platform !== "win32") return ["/usr/bin", "/bin"].join(delimiter);
+  const holdsHost = (dir) =>
+    HOST_COMMANDS.some((name) => WINDOWS_LAUNCHERS.some((ext) => existsSync(join(dir, name + ext))));
+  return inherited.split(delimiter).filter((dir) => dir !== "" && !holdsHost(dir)).join(delimiter);
+}
 
 function runSync(fakeBin, home, args = ["all"], overrides = {}, cwd = home) {
   executable(join(fakeBin, "node"), `exec '${process.execPath}' "$@"`);
@@ -180,8 +190,10 @@ function runSync(fakeBin, home, args = ["all"], overrides = {}, cwd = home) {
     cwd,
     env: {
       ...process.env,
-      PATH: [fakeBin, BASE_PATH].join(delimiter),
+      PATH: [fakeBin, basePath()].join(delimiter),
       HOME: home,
+      // Where a Windows host looks for its settings, whatever HOME says.
+      USERPROFILE: home,
       FW: fixture(home),
       CODEX_INSTRUCTIONS: join(home, ".codex/AGENTS.md"),
       CLAUDE_INSTRUCTIONS: join(home, ".claude/CLAUDE.md"),
@@ -195,6 +207,40 @@ function runSync(fakeBin, home, args = ["all"], overrides = {}, cwd = home) {
     encoding: "utf8",
   });
 }
+
+test("a host installed on the machine never answers in place of the stubs", () => {
+  const root = mkdtempSync(join(tmpdir(), "aidd-dev-sync-installed-host-"));
+  const inherited = process.env.PATH;
+  try {
+    const installed = join(root, "installed"), fakeBin = join(root, "bin"), home = join(root, "home");
+    mkdirSync(installed);
+    mkdirSync(fakeBin);
+    const reached = join(root, "reached");
+    for (const host of ["claude", "codex"]) executable(join(installed, host), `echo ${host} >> '${reached}'; exit 1`);
+    process.env.PATH = [installed, inherited].join(delimiter);
+    executable(join(fakeBin, "opencode"), "exit 0");
+    recordingCli(fixture(home));
+    runSync(fakeBin, home, []);
+    assert.equal(existsSync(reached) ? readFileSync(reached, "utf8") : "", "");
+  } finally {
+    process.env.PATH = inherited;
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// CI runs this suite on Linux only, where the end-to-end case above never takes the Windows path.
+test("the Windows PATH loses every directory holding a host command, checked on any machine", () => {
+  const root = mkdtempSync(join(tmpdir(), "aidd-dev-sync-windows-path-"));
+  try {
+    const installed = join(root, "installed"), tools = join(root, "tools");
+    mkdirSync(installed);
+    mkdirSync(tools);
+    writeFileSync(join(installed, "claude.cmd"), "");
+    assert.equal(basePath("win32", [installed, tools].join(delimiter)), tools);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
 
 test("the global install runs from HOME, never the checkout whose settings enable the plugins", () => {
   const root = mkdtempSync(join(tmpdir(), "aidd-dev-sync-cwd-"));

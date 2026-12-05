@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -8,6 +8,7 @@ import {
 } from "../../../../../../src/contexts/telemetry/domain/branch-binding.js";
 import { BindingSnapshotStoreAdapter } from "../../../../../../src/contexts/telemetry/infrastructure/storage/ledger/binding-snapshot-store-adapter.js";
 import { machinePrivateStorage } from "../../../../../shared/testing/machine-private-storage.builder.js";
+import { removeTree } from "../../../../../shared/testing/remove-tree.builder.js";
 
 let root: string;
 let dir: string;
@@ -19,7 +20,7 @@ beforeEach(async () => {
   store = new BindingSnapshotStoreAdapter(dir, machinePrivateStorage());
 });
 afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
+  await removeTree(root);
 });
 
 function snapshot(overrides: Partial<BranchSnapshot> = {}): BranchSnapshot {

@@ -1,4 +1,4 @@
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -7,6 +7,7 @@ import {
 } from "../../../contexts/telemetry/testing/telemetry-sandbox.builder.js";
 import { git } from "../../../shared/testing/git-sandbox.builder.js";
 import { runInProcess } from "../../../shared/testing/in-process-cli.builder.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 
 const SESSION = "00000000-0000-4000-8000-0000000000aa";
 
@@ -22,7 +23,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await rm(box.root, { recursive: true, force: true });
+  await removeTree(box.root);
 });
 
 /** `CLAUDE_CODE_SESSION_ID` is set explicitly in every run: it is in the environment of the

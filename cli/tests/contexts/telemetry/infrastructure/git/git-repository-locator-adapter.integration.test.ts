@@ -5,7 +5,6 @@ import {
   mkdtemp,
   realpath,
   rename,
-  rm,
   symlink,
   writeFile,
 } from "node:fs/promises";
@@ -19,6 +18,7 @@ import {
   initRepository,
   sandboxGitEnv,
 } from "../../../../shared/testing/git-sandbox.builder.js";
+import { removeTree } from "../../../../shared/testing/remove-tree.builder.js";
 
 let base: string;
 let env: NodeJS.ProcessEnv;
@@ -30,7 +30,7 @@ beforeEach(async () => {
   locator = new GitRepositoryLocatorAdapter(env);
 });
 afterEach(async () => {
-  await rm(base, { recursive: true, force: true });
+  await removeTree(base);
 });
 
 describe("locating a working directory", () => {

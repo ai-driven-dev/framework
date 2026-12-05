@@ -1,9 +1,10 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HostCliAdapter } from "../../../../src/contexts/host-registration/infrastructure/host-cli-adapter.js";
+import { removeTreeSync } from "../../../shared/testing/remove-tree.builder.js";
 
 vi.mock("node:child_process", () => ({
   spawnSync: vi.fn(),
@@ -38,7 +39,7 @@ describe("driving the Copilot CLI", () => {
     process.env.PATH = dir;
     restorePath = () => {
       process.env.PATH = prev;
-      rmSync(dir, { recursive: true, force: true });
+      removeTreeSync(dir);
     };
 
     expect(
@@ -56,7 +57,7 @@ describe("driving the Copilot CLI", () => {
     process.env.PATH = emptyDir;
     restorePath = () => {
       process.env.PATH = prev;
-      rmSync(emptyDir, { recursive: true, force: true });
+      removeTreeSync(emptyDir);
     };
 
     expect(

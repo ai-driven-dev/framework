@@ -1,5 +1,4 @@
 import { readFileSync } from "node:fs";
-import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -8,6 +7,7 @@ import {
 } from "../../../contexts/telemetry/testing/telemetry-sandbox.builder.js";
 import { git } from "../../../shared/testing/git-sandbox.builder.js";
 import { runInProcess } from "../../../shared/testing/in-process-cli.builder.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 
 let box: TelemetrySandbox;
 let repo: string;
@@ -18,7 +18,7 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  await rm(box.root, { recursive: true, force: true });
+  await removeTree(box.root);
 });
 
 const cli = (args: string[], extra: Record<string, string> = {}) =>

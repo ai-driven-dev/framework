@@ -8,7 +8,6 @@ const TEXT_EXTENSIONS = [".md", ".toml", ".txt", ".cjs"] as const;
 // fixtures). They run in the `tooling` project, which CI runs and the default run skips.
 const TOOLING_TESTS = [
   "tests/mutation/stryker-filter.integration.test.ts",
-  "tests/shared/testing/realpath-windows.unit.test.ts",
   "tests/mutation/mutation-sequencer.integration.test.ts",
   "tests/shared/testing/throwaway-profile.integration.test.ts",
   "tests/mutation/unloadable-file-as-failed-test.integration.test.ts",
@@ -34,6 +33,28 @@ export default defineConfig({
           ],
         },
       },
+      // The unit suite again, under the Windows path rules: a Windows path red shows on any
+      // machine before it reaches the Windows CI job. Pointless, and broken, on Windows itself.
+      ...(process.platform === "win32"
+        ? []
+        : [
+            {
+              extends: false as const,
+              plugins: [textLoader(TEXT_EXTENSIONS)],
+              test: {
+                name: "unit-windows",
+                include: ["tests/**/*.unit.test.ts"],
+                exclude: [...TOOLING_TESTS],
+                globals: false,
+                environment: "node" as const,
+                setupFiles: ["./tests/setup/windows-emulation.ts"],
+                globalSetup: [
+                  "./tests/setup/sweep-stale-temp-dirs.ts",
+                  "./tests/shared/testing/throwaway-profile.ts",
+                ],
+              },
+            },
+          ]),
       {
         extends: false,
         plugins: [textLoader(TEXT_EXTENSIONS)],

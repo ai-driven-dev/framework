@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { RecipeFilesAdapter } from "../../../../src/contexts/recipes/infrastructure/recipe-files-adapter.js";
+import { removeTreeSync } from "../../../shared/testing/remove-tree.builder.js";
 
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), "aidd-recipe-adapter-"));
 const file = path.join(directory, "recipe.md");
@@ -13,7 +14,7 @@ afterEach(() => {
 });
 
 afterAll(() => {
-  fs.rmSync(directory, { recursive: true, force: true });
+  removeTreeSync(directory);
 });
 
 /** Every descriptor opened on the recipe, and every one closed, as the adapter used them. */

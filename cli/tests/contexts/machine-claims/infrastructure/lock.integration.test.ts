@@ -1,11 +1,12 @@
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { UserManifestBusyError } from "../../../../src/contexts/machine-claims/contract/machine-claims.error.js";
 import { UserScopeLockAdapter } from "../../../../src/contexts/machine-claims/infrastructure/lock.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 
 describe("holding the machine lock on disk", () => {
   let dir: string;
@@ -19,7 +20,7 @@ describe("holding the machine lock on disk", () => {
   });
 
   afterEach(async () => {
-    await rm(dir, { recursive: true, force: true });
+    await removeTree(dir);
   });
 
   it("fails closed at the bounded deadline without stealing another process's lock", async () => {

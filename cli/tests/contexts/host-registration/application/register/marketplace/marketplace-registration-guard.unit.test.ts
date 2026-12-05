@@ -55,6 +55,7 @@ const request = {
   identity: { name: "aidd", pluginNames: [] },
   marketplace: { name: "aidd", scope: "project" as const },
 };
+const LINUX = { fs: new InMemoryFileAdapter({}), platform: "linux" };
 const EMPTY = { location: "r", entries: new Map<string, string>() };
 const HELD = { location: "r", entries: new Map([["aidd", DIR]]) };
 
@@ -129,26 +130,28 @@ describe("deciding whether a registration is left untouched", () => {
 });
 
 describe("checking the host follows the requested source", () => {
-  it("follows a registry entry at the requested path", () => {
-    expect(followsRequestedSource(CLEAN, DIR, "linux")).toBe(true);
+  it("follows a registry entry at the requested path", async () => {
+    expect(await followsRequestedSource(LINUX, CLEAN, DIR)).toBe(true);
   });
 
-  it("does not follow a registry entry at another path", () => {
-    expect(followsRequestedSource(CLEAN, "/other", "linux")).toBe(false);
+  it("does not follow a registry entry at another path", async () => {
+    expect(await followsRequestedSource(LINUX, CLEAN, "/other")).toBe(false);
   });
 
-  it("does not follow a source the host does not prove as ours", () => {
-    expect(followsRequestedSource({ ...CLEAN, sourceStatus: "absent" }, DIR, "linux")).toBe(false);
-    expect(followsRequestedSource({ ...CLEAN, source: undefined }, DIR, "linux")).toBe(false);
+  it("does not follow a source the host does not prove as ours", async () => {
+    expect(await followsRequestedSource(LINUX, { ...CLEAN, sourceStatus: "absent" }, DIR)).toBe(
+      false
+    );
+    expect(await followsRequestedSource(LINUX, { ...CLEAN, source: undefined }, DIR)).toBe(false);
   });
 
-  it("follows an effective-list entry only when its root is the path and its type local", () => {
+  it("follows an effective-list entry only when its root is the path and its type local", async () => {
     const listed = (root: string, sourceType: string): NativeCatalogProof => ({
       ...CLEAN,
       source: { kind: "effective-list", source: DIR, root, sourceType },
     });
-    expect(followsRequestedSource(listed(DIR, "local"), DIR, "linux")).toBe(true);
-    expect(followsRequestedSource(listed("/elsewhere", "local"), DIR, "linux")).toBe(false);
-    expect(followsRequestedSource(listed(DIR, "git"), DIR, "linux")).toBe(false);
+    expect(await followsRequestedSource(LINUX, listed(DIR, "local"), DIR)).toBe(true);
+    expect(await followsRequestedSource(LINUX, listed("/elsewhere", "local"), DIR)).toBe(false);
+    expect(await followsRequestedSource(LINUX, listed(DIR, "git"), DIR)).toBe(false);
   });
 });

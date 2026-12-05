@@ -17,4 +17,4 @@ Run the flow above. Read only the next action file.
 
 | Action        | Does                                                     |
 | ------------- | --------------------------------------------------------- |
-| ticket-info   | resolve ticket id, query configured tool, display fields |
+| [01-ticket-info.md](actions/01-ticket-info.md) | resolve ticket id, query configured tool, display fields |

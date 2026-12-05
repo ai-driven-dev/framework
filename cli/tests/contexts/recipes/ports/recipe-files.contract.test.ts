@@ -1,7 +1,8 @@
-import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, realpath, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { RecipeFilesAdapter } from "../../../../src/contexts/recipes/infrastructure/recipe-files-adapter.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import { InMemoryRecipeFiles } from "../testing/in-memory-recipe-files.fake.js";
 import { describeRecipeFilesContract } from "../testing/recipe-files.contract.js";
 
@@ -28,6 +29,6 @@ describeRecipeFilesContract("RecipeFilesAdapter over a directory", async () => {
     },
     makeDirectory: async (relative) =>
       void (await mkdir(join(root, relative), { recursive: true })),
-    dispose: () => rm(root, { recursive: true, force: true }),
+    dispose: () => removeTree(root),
   };
 });

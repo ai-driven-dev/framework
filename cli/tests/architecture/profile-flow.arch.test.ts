@@ -2,10 +2,11 @@
  * The profile flow reading (`profile-flow.ts`): a reader names the sections of a tool it reads,
  * held to the case it names and then to the real tree.
  */
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { removeTreeSync } from "../shared/testing/remove-tree.builder.js";
 import { entries, expectNone, src } from "./kind-rule-fixtures.js";
 import { profileViolations } from "./kind-rules.js";
 import {
@@ -139,7 +140,7 @@ describe("a reader names the sections of a tool it reads: the flow reading", () 
       );
       expect(entries(profileViolations(texts, dir))).toEqual(["src/contexts/b/caller.ts"]);
     } finally {
-      rmSync(dir, { recursive: true, force: true });
+      removeTreeSync(dir);
     }
   });
 

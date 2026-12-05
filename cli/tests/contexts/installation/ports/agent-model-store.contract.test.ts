@@ -1,8 +1,9 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { AgentModelStoreAdapter } from "../../../../src/contexts/installation/infrastructure/agent-model-store-adapter.js";
 import { FileAdapter } from "../../../../src/shared/infrastructure/file-adapter.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import {
   type AgentModelStoreSubject,
   describeAgentModelStoreContract,
@@ -23,7 +24,7 @@ describeAgentModelStoreContract(
     const dir = await mkdtemp(join(tmpdir(), "aidd-agent-models-contract-"));
     return {
       store: new AgentModelStoreAdapter(new FileAdapter(), () => dir),
-      dispose: () => rm(dir, { recursive: true, force: true }),
+      dispose: () => removeTree(dir),
     };
   }
 );

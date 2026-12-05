@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -13,6 +13,7 @@ import {
 } from "../../../../src/shared/domain/shared.error.js";
 import { FileAdapter } from "../../../../src/shared/infrastructure/file-adapter.js";
 import { InMemoryFileAdapter } from "../../../shared/testing/in-memory-file-adapter.fake.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import { syntheticToolId } from "../../../shared/testing/synthetic-tool-id.builder.js";
 import { manifestProbes } from "../testing/manifest-probes.builder.js";
 
@@ -179,7 +180,7 @@ describe("reading a plugin distribution from disk", () => {
 
         expect(dist.format).toBe(FORMAT.codex);
       } finally {
-        await rm(root, { recursive: true, force: true });
+        await removeTree(root);
       }
     });
   });
@@ -196,7 +197,7 @@ describe("reading a plugin distribution from disk", () => {
         const dist = await makeAdapter().read(dir);
         expect(dist.manifest.strict).toBeUndefined();
       } finally {
-        await rm(dir, { recursive: true, force: true });
+        await removeTree(dir);
       }
     });
   });

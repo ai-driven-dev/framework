@@ -1,9 +1,10 @@
-import { mkdir, mkdtemp, readdir, realpath, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { MARKETPLACE_CACHE_SUBDIR } from "../../../../src/contexts/distribution/domain/marketplace-cache-paths.model.js";
 import { MarketplaceCacheAdapter } from "../../../../src/contexts/distribution/infrastructure/marketplace-cache-adapter.js";
 import { InMemoryMarketplaceCache } from "../../../shared/testing/in-memory-marketplace-cache.fake.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import { describeMarketplaceCacheContract } from "../testing/marketplace-cache.contract.js";
 
 describeMarketplaceCacheContract("the in-memory cache", async () => {
@@ -26,6 +27,6 @@ describeMarketplaceCacheContract("MarketplaceCacheAdapter over a directory", asy
       for (const name of names) await mkdir(join(cacheRoot, name), { recursive: true });
     },
     names: async () => (await readdir(cacheRoot)).sort(),
-    dispose: () => rm(root, { recursive: true, force: true }),
+    dispose: () => removeTree(root),
   };
 });
