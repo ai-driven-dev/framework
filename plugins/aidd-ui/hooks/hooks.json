@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node ${CLAUDE_PLUGIN_ROOT}/hooks/aidd-ui.cjs hook",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/aidd-ui.cjs\" hook",
             "timeout": 5,
             "statusMessage": "AIDD UI: note design system errors"
           }
@@ -18,7 +18,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node ${CLAUDE_PLUGIN_ROOT}/hooks/aidd-ui.cjs hook",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/aidd-ui.cjs\" hook",
             "timeout": 5,
             "statusMessage": "AIDD UI: check design system"
           }
@@ -30,7 +30,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node ${CLAUDE_PLUGIN_ROOT}/hooks/aidd-ui.cjs hook",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/aidd-ui.cjs\" hook",
             "timeout": 5,
             "statusMessage": "AIDD UI: check design system before finishing"
           }

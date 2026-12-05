@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { readOrNull } = require("../read-or-null.cjs");
 
-const SCRIPT_REFERENCE = /\$\{CLAUDE_PLUGIN_ROOT\}\/([^\s"]+)/gu;
+const SCRIPT_REFERENCE = /\$\{CLAUDE_PLUGIN_ROOT\}\/([^\s"\\]+)/gu;
 
 const table = (header, rows) => {
   const line = (cells) => `| ${cells.join(" | ")} |`;
