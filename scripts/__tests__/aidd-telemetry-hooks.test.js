@@ -706,12 +706,12 @@ test("hooks.json: a reminder and an ingest at SessionStart, both bounded to 5 s,
   const entries = registered.SessionStart.flatMap((group) => group.hooks);
   assert.equal(entries.length, 2);
   const [reminder, ledger] = entries;
-  assert.equal(reminder.command, "node ${CLAUDE_PLUGIN_ROOT}/hooks/task.cjs remind");
-  assert.equal(ledger.command, "node ${CLAUDE_PLUGIN_ROOT}/hooks/ledger.cjs ingest");
+  assert.equal(reminder.command, "node \"${CLAUDE_PLUGIN_ROOT}/hooks/task.cjs\" remind");
+  assert.equal(ledger.command, "node \"${CLAUDE_PLUGIN_ROOT}/hooks/ledger.cjs\" ingest");
   for (const entry of [reminder, ledger]) {
     assert.equal(entry.timeout, 5);
     assert.notEqual(entry.async, true);
     assert.equal(typeof entry.statusMessage, "string");
-    assert.ok(fs.existsSync(path.join(HOOKS, entry.command.split(" ")[1].split("/").pop())), entry.command);
+    assert.ok(fs.existsSync(path.join(HOOKS, entry.command.split(" ")[1].replaceAll('"', "").split("/").pop())), entry.command);
   }
 });

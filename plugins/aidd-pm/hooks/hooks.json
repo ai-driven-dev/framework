@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node ${CLAUDE_PLUGIN_ROOT}/hooks/artifacts.cjs start",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/artifacts.cjs\" start",
             "timeout": 5,
             "statusMessage": "AIDD PM: note turn start"
           }
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node ${CLAUDE_PLUGIN_ROOT}/hooks/spec-lock.cjs",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/spec-lock.cjs\"",
             "timeout": 5,
             "statusMessage": "AIDD PM: refuse a write to a locked spec"
           }
@@ -30,7 +30,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node ${CLAUDE_PLUGIN_ROOT}/hooks/artifacts.cjs mark",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/artifacts.cjs\" mark",
             "timeout": 5,
             "statusMessage": "AIDD PM: check written artifacts"
           }
@@ -42,7 +42,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node ${CLAUDE_PLUGIN_ROOT}/hooks/artifacts.cjs check",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/artifacts.cjs\" check",
             "timeout": 5,
             "statusMessage": "AIDD PM: check written artifacts"
           }

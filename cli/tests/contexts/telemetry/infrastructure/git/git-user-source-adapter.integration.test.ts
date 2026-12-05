@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -9,6 +9,7 @@ import {
   initRepository,
   sandboxGitEnv,
 } from "../../../../shared/testing/git-sandbox.builder.js";
+import { removeTree } from "../../../../shared/testing/remove-tree.builder.js";
 
 let root: string;
 let repo: string;
@@ -29,7 +30,7 @@ beforeEach(async () => {
   );
 });
 afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
+  await removeTree(root);
 });
 
 const set = (scope: "--local" | "--global", key: string, value: string) =>

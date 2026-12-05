@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -19,6 +19,7 @@ import {
   sandboxGitEnv,
   sandboxGitRunner,
 } from "../shared/testing/git-sandbox.builder.js";
+import { removeTree } from "../shared/testing/remove-tree.builder.js";
 
 describe("the publication a run of the release is wired with", () => {
   const cleanups: (() => Promise<void>)[] = [];
@@ -29,7 +30,7 @@ describe("the publication a run of the release is wired with", () => {
    * read here, by decision. */
   beforeEach(async () => {
     const home = await mkdtemp(join(tmpdir(), "aidd-wiring-home-"));
-    cleanups.push(() => rm(home, { recursive: true, force: true }));
+    cleanups.push(() => removeTree(home));
     vi.stubEnv("HOME", home);
     vi.stubEnv("USERPROFILE", home);
     vi.stubEnv("XDG_CONFIG_HOME", home);
@@ -81,7 +82,7 @@ describe("the publication a run of the release is wired with", () => {
   it("runs git without the repository a hook exports to its environment", async () => {
     const bare = await remoteHolding("refs/heads/claude", "fast-forward");
     const other = await mkdtemp(join(tmpdir(), "aidd-other-repo-"));
-    cleanups.push(() => rm(other, { recursive: true, force: true }));
+    cleanups.push(() => removeTree(other));
     const env = sandboxGitEnv(other);
     initRepository(other, env);
     vi.stubEnv("GIT_DIR", join(other, ".git"));

@@ -1,19 +1,12 @@
 import { execFile } from "node:child_process";
-import {
-  accessSync,
-  constants,
-  copyFileSync,
-  existsSync,
-  mkdtempSync,
-  rmSync,
-  symlinkSync,
-} from "node:fs";
-import { copyFile, cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { accessSync, constants, copyFileSync, existsSync, mkdtempSync, symlinkSync } from "node:fs";
+import { copyFile, cp, mkdir, mkdtemp, readFile, realpath, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { delimiter, dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { afterAll, inject } from "vitest";
 import { gitEnvironment } from "../../../src/shared/infrastructure/git-adapter.js";
+import { removeTree, removeTreeSync } from "./remove-tree.builder.js";
 
 export const execFileAsync = promisify(execFile);
 
@@ -70,7 +63,7 @@ export async function createTestEnv(prefix: string): Promise<{
     tempDir,
     projectDir,
     fakeHome,
-    cleanup: () => rm(tempDir, { recursive: true, force: true }),
+    cleanup: () => removeTree(tempDir),
   };
 }
 
@@ -82,7 +75,7 @@ const DRIVABLE_TOOL_BINARIES = ["opencode", "claude", "codex", "copilot", "curso
 
 let isolatedNodeDir: string | undefined;
 afterAll(() => {
-  if (isolatedNodeDir) rmSync(isolatedNodeDir, { recursive: true, force: true });
+  if (isolatedNodeDir) removeTreeSync(isolatedNodeDir);
   isolatedNodeDir = undefined;
 });
 

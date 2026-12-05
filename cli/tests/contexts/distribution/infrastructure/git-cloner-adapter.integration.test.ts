@@ -15,6 +15,8 @@ const REQUEST = {
   targetDir: "/cache/repo",
 };
 
+const LONG_PATHS = ["--config", "core.longpaths=true"];
+
 describe("cloning a repository", () => {
   beforeEach(() => {
     runGit.mockReset().mockResolvedValue("");
@@ -28,6 +30,7 @@ describe("cloning a repository", () => {
       [
         ...NO_HELPER,
         "clone",
+        ...LONG_PATHS,
         "--depth",
         "1",
         "--branch",
@@ -49,6 +52,7 @@ describe("cloning a repository", () => {
         [
           ...NO_HELPER,
           "clone",
+          ...LONG_PATHS,
           "--filter=blob:none",
           "--no-checkout",
           "--",
@@ -73,6 +77,7 @@ describe("cloning a repository", () => {
 
     expect(runGit.mock.calls[0]?.[1]).toEqual([
       "clone",
+      ...LONG_PATHS,
       "--depth",
       "1",
       "--",

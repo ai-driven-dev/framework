@@ -406,7 +406,7 @@ test("hooks.json names each event's goal, loads at session start and syncs at th
   assert.equal(hooks.Stop.length, 1, "one Stop entry: a second one is silenced by the OpenCode and Kilo bridges");
   assert.equal(hooks.Stop[0].hooks.length, 1);
   for (const event of ["SessionStart", "Stop"]) {
-    assert.equal(hooks[event][0].hooks[0].command, `node \${CLAUDE_PLUGIN_ROOT}/hooks/memory.cjs ${goals[event]}`, event);
+    assert.equal(hooks[event][0].hooks[0].command, `node "\${CLAUDE_PLUGIN_ROOT}/hooks/memory.cjs" ${goals[event]}`, event);
     assert.equal(hooks[event][0].hooks[0].timeout, 5, `${event} declares the contract's 5 s timeout`);
   }
   assert.equal(hooks.Stop[0].hooks[0].statusMessage, "AIDD Context: sync project memory");

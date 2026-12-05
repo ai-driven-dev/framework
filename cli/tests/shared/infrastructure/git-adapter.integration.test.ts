@@ -1,8 +1,9 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { GitAdapter } from "../../../src/shared/infrastructure/git-adapter.js";
+import { removeTree } from "../testing/remove-tree.builder.js";
 import { aFailingGit } from "../testing/stub-git.builder.js";
 
 let dir: string;
@@ -10,7 +11,7 @@ beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), "aidd-git-adapter-"));
 });
 afterEach(async () => {
-  await rm(dir, { recursive: true, force: true });
+  await removeTree(dir);
 });
 
 const git = new GitAdapter(process.env);
@@ -50,7 +51,7 @@ describe("running git, waiting for it", () => {
 
       expect(leaking.runSync(dir, ["rev-parse", "--show-toplevel"]).status).toBe(128);
     } finally {
-      await rm(elsewhere, { recursive: true, force: true });
+      await removeTree(elsewhere);
     }
   });
 

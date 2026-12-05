@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -9,6 +9,7 @@ import {
 import type { AiToolId } from "../../../../src/shared/domain/tool.js";
 import { registeredAiConfig } from "../../../shared/testing/catalog-of.builder.js";
 import { TOOL } from "../../../shared/testing/registered-tools.builder.js";
+import { removeTreeSync } from "../../../shared/testing/remove-tree.builder.js";
 import { newestRecording } from "../testing/recorded-host.builder.js";
 
 /** What a host's recorded `plugin list --json` parses to, with the layout its profile declares. */
@@ -74,7 +75,7 @@ describe("the plugin list each host printed, read with the layout its profile de
   describe("codex, whose list names the catalogue's plugin directory but not its version", () => {
     let dirs: string[] = [];
     afterEach(() => {
-      for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
+      for (const dir of dirs) removeTreeSync(dir);
       dirs = [];
     });
 

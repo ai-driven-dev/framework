@@ -4,6 +4,7 @@ import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { ValidateRecipes } from "../../../../src/contexts/recipes/application/validate-recipes.use-case.js";
 import { RecipeFilesAdapter } from "../../../../src/contexts/recipes/infrastructure/recipe-files-adapter.js";
+import { removeTreeSync } from "../../../shared/testing/remove-tree.builder.js";
 import { REPOSITORY_ROOT } from "../../../shared/testing/repository-root.builder.js";
 
 const bundled = path.join(
@@ -18,7 +19,7 @@ const bundled = path.join(
 const planted = fs.mkdtempSync(path.join(os.tmpdir(), "aidd-bundled-recipes-"));
 
 afterAll(() => {
-  fs.rmSync(planted, { recursive: true, force: true });
+  removeTreeSync(planted);
 });
 
 function validate(directory: string) {

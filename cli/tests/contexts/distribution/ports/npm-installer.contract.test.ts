@@ -1,9 +1,10 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe } from "vitest";
 import { PnpmInstallerAdapter } from "../../../../src/contexts/distribution/infrastructure/pnpm-installer-adapter.js";
 import { FileAdapter } from "../../../../src/shared/infrastructure/file-adapter.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import {
   describeNpmInstallerContract,
   type NpmInstallerSubject,
@@ -14,7 +15,7 @@ import { aStubPnpm } from "../testing/stub-pnpm.builder.js";
 
 async function prefix(): Promise<{ dir: string; dispose: () => Promise<void> }> {
   const dir = await mkdtemp(join(tmpdir(), "aidd-npm-prefix-"));
-  return { dir, dispose: () => rm(dir, { recursive: true, force: true }) };
+  return { dir, dispose: () => removeTree(dir) };
 }
 
 describeNpmInstallerContract("by the fake", async () => {

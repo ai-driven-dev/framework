@@ -11,13 +11,13 @@ script, identical to the plugin source
         "hooks": [
           {
             "type": "command",
-            "command": "node ${CLAUDE_PLUGIN_ROOT}/hooks/memory.cjs load",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/memory.cjs\" load",
             "timeout": 5,
             "statusMessage": "AIDD Context: refresh project memory"
           },
           {
             "type": "command",
-            "command": "node ${CLAUDE_PLUGIN_ROOT}/hooks/artifacts.cjs start",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/artifacts.cjs\" start",
             "timeout": 5,
             "statusMessage": "AIDD Context: note turn start"
           }
@@ -30,7 +30,7 @@ script, identical to the plugin source
         "hooks": [
           {
             "type": "command",
-            "command": "node ${CLAUDE_PLUGIN_ROOT}/hooks/artifacts.cjs mark",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/artifacts.cjs\" mark",
             "timeout": 5,
             "statusMessage": "AIDD Context: check written artifacts"
           }
@@ -42,7 +42,7 @@ script, identical to the plugin source
         "hooks": [
           {
             "type": "command",
-            "command": "node ${CLAUDE_PLUGIN_ROOT}/hooks/memory.cjs sync",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/memory.cjs\" sync",
             "timeout": 5,
             "statusMessage": "AIDD Context: sync project memory"
           }
@@ -298,7 +298,7 @@ script, identical to the plugin source
         "hooks": [
           {
             "type": "command",
-            "command": "node ${CLAUDE_PLUGIN_ROOT}/hooks/task.cjs remind",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/task.cjs\" remind",
             "statusMessage": "AIDD Telemetry: remind the task",
             "timeout": 5
           }
@@ -308,7 +308,7 @@ script, identical to the plugin source
         "hooks": [
           {
             "type": "command",
-            "command": "node ${CLAUDE_PLUGIN_ROOT}/hooks/ledger.cjs ingest",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/ledger.cjs\" ingest",
             "statusMessage": "AIDD Telemetry: update the measurement ledger",
             "timeout": 5
           }

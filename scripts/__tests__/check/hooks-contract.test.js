@@ -13,7 +13,7 @@ const lint = (file) => {
 };
 
 const entry = (hook = {}) => ({
-  hooks: { Stop: [{ hooks: [{ type: "command", command: "node ${CLAUDE_PLUGIN_ROOT}/hooks/guard.cjs", timeout: 5, statusMessage: "AIDD Demo: guard", ...hook }] }] },
+  hooks: { Stop: [{ hooks: [{ type: "command", command: "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard.cjs\"", timeout: 5, statusMessage: "AIDD Demo: guard", ...hook }] }] },
 });
 
 let plugin;
@@ -41,8 +41,14 @@ describe("hooks contract", () => {
     assert.match(out, / HOOKS-01 .*asynchronous/u);
   });
 
+  it("flags a plugin root left unquoted, which a path with a space would split", () => {
+    const { code, out } = validate(entry({ command: "node ${CLAUDE_PLUGIN_ROOT}/hooks/guard.cjs" }));
+    assert.equal(code, 1);
+    assert.match(out, / HOOKS-01 .*command/u);
+  });
+
   it("flags a handler that does not exist", () => {
-    assert.match(validate(entry({ command: "node ${CLAUDE_PLUGIN_ROOT}/hooks/missing.cjs" })).out, / HOOKS-02 hooks\/missing\.cjs does not exist/u);
+    assert.match(validate(entry({ command: "node \"${CLAUDE_PLUGIN_ROOT}/hooks/missing.cjs\"" })).out, / HOOKS-02 hooks\/missing\.cjs does not exist/u);
   });
 
   it("flags a handler Node cannot parse", () => {

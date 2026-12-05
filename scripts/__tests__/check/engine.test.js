@@ -162,6 +162,19 @@ describe("engine", () => {
     assert.match(validate("a.md").err, /DEMO-01: check is required/u);
   });
 
+  it("exits 2 on extraKeys that is not a list of names, or names a key the template already holds", () => {
+    write("a.md", "x\n");
+    write("t.md", "---\nstatus: draft\n---\n\n# T\n");
+    contract({ "DEMO-01": { op: "template", in: "*.md", template: "t.md", extraKeys: ["parent"], fix: "f" } });
+    assert.equal(validate("a.md").status, 1);
+    contract({ "DEMO-01": { op: "template", in: "*.md", template: "t.md", extraKeys: "source parent", fix: "f" } });
+    assert.match(validate("a.md").err, /DEMO-01: extraKeys must be a list of names/u);
+    contract({ "DEMO-01": { op: "template", in: "*.md", template: "t.md", extraKeys: [1], fix: "f" } });
+    assert.match(validate("a.md").err, /DEMO-01: extraKeys must be a list of names/u);
+    contract({ "DEMO-01": { op: "template", in: "*.md", template: "t.md", extraKeys: ["status"], fix: "f" } });
+    assert.match(validate("a.md").err, /DEMO-01: extraKeys status is already in t\.md/u);
+  });
+
   it("exits 2 on an optional name the template does not hold, and on a regex that does not compile", () => {
     write("a.md", "x\n");
     write("t.md", "---\nstatus: draft\n---\n\n# T\n\n## Kept\n\n### Deep\n");

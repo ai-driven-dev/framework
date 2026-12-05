@@ -1,10 +1,11 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { wireHostRegistration } from "../../src/composition/contexts/host-registration.js";
 import { catalogOf } from "../shared/testing/catalog-of.builder.js";
 import { TOOL } from "../shared/testing/registered-tools.builder.js";
+import { removeTree } from "../shared/testing/remove-tree.builder.js";
 
 let home: string;
 
@@ -13,7 +14,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await rm(home, { recursive: true, force: true });
+  await removeTree(home);
 });
 
 describe("the proof of an install from a Git catalog", () => {

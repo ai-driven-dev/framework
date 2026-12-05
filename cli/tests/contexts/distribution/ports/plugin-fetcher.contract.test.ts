@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, realpath, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -12,6 +12,7 @@ import { PnpmInstallerAdapter } from "../../../../src/contexts/distribution/infr
 import { FileAdapter } from "../../../../src/shared/infrastructure/file-adapter.js";
 import { GitAdapter } from "../../../../src/shared/infrastructure/git-adapter.js";
 import { FixturePluginFetcher } from "../../../shared/testing/fixture-plugin-fetcher.fake.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import {
   describePluginFetcherContract,
   PLUGIN_MANIFEST,
@@ -66,7 +67,7 @@ describePluginFetcherContract(
       remote,
       unknownRemote: { kind: "url", url: pathToFileURL(join(root, "absent")).href },
       localPath: repository,
-      dispose: () => rm(root, { recursive: true, force: true }),
+      dispose: () => removeTree(root),
     } satisfies PluginFetcherSubject;
   },
   { missingLocalPath: "the fixture hands back any local path, existing or not" }
@@ -84,6 +85,6 @@ describePluginFetcherContract("by PluginFetcherAdapter on a local git remote", a
     remote: { kind: "url", url: pathToFileURL(repository).href },
     unknownRemote: { kind: "url", url: pathToFileURL(join(root, "absent")).href },
     localPath: repository,
-    dispose: () => rm(root, { recursive: true, force: true }),
+    dispose: () => removeTree(root),
   } satisfies PluginFetcherSubject;
 });

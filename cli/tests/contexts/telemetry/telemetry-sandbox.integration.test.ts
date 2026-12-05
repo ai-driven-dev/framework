@@ -1,5 +1,5 @@
-import { rmSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
+import { removeTreeSync } from "../../shared/testing/remove-tree.builder.js";
 import { createTelemetrySandbox } from "./testing/telemetry-sandbox.builder.js";
 
 describe("the telemetry sandbox's git environment", () => {
@@ -22,7 +22,7 @@ describe("the telemetry sandbox's git environment", () => {
       expect(box.gitEnv.CLAUDE_CODE_SESSION_ID).toBe("");
       expect(box.gitEnv.CODEX_THREAD_ID).toBe("");
     } finally {
-      rmSync(box.root, { recursive: true, force: true });
+      removeTreeSync(box.root);
     }
   });
 });

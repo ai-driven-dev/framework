@@ -25,10 +25,10 @@ Run the flow above. Read only the action file the case needs.
 
 | Action | Does |
 | --- | --- |
-| start | ask for consent, then turn measurement on for this project |
-| identity | set, show or remove the name on the person's own measurement |
-| stop | turn measurement off for this project, keeping what was measured |
-| forget | preview, then on confirmation delete everything measured on this machine |
+| [start.md](actions/start.md) | ask for consent, then turn measurement on for this project |
+| [identity.md](actions/identity.md) | set, show or remove the name on the person's own measurement |
+| [stop.md](actions/stop.md) | turn measurement off for this project, keeping what was measured |
+| [forget.md](actions/forget.md) | preview, then on confirmation delete everything measured on this machine |
 
 ## Transversal rules
 

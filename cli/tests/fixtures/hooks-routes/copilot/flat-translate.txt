@@ -5,19 +5,19 @@
     "SessionStart": [
       {
         "type": "command",
-        "command": "node ./.github/hooks/aidd-context/memory.cjs load",
+        "command": "node \"./.github/hooks/aidd-context/memory.cjs\" load",
         "timeout": 5
       },
       {
         "type": "command",
-        "command": "node ./.github/hooks/aidd-context/artifacts.cjs start",
+        "command": "node \"./.github/hooks/aidd-context/artifacts.cjs\" start",
         "timeout": 5
       }
     ],
     "PostToolUse": [
       {
         "type": "command",
-        "command": "node ./.github/hooks/aidd-context/artifacts.cjs mark",
+        "command": "node \"./.github/hooks/aidd-context/artifacts.cjs\" mark",
         "matcher": "Write|Edit|Bash|Shell|bash|PowerShell",
         "timeout": 5
       }
@@ -25,7 +25,7 @@
     "Stop": [
       {
         "type": "command",
-        "command": "node ./.github/hooks/aidd-context/memory.cjs sync",
+        "command": "node \"./.github/hooks/aidd-context/memory.cjs\" sync",
         "timeout": 5
       }
     ]
@@ -280,12 +280,12 @@ script, identical to the plugin source
     "SessionStart": [
       {
         "type": "command",
-        "command": "node ./.github/hooks/aidd-telemetry/task.cjs remind",
+        "command": "node \"./.github/hooks/aidd-telemetry/task.cjs\" remind",
         "timeout": 5
       },
       {
         "type": "command",
-        "command": "node ./.github/hooks/aidd-telemetry/ledger.cjs ingest",
+        "command": "node \"./.github/hooks/aidd-telemetry/ledger.cjs\" ingest",
         "timeout": 5
       }
     ]

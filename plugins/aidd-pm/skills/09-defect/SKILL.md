@@ -21,9 +21,9 @@ Run the flow above. Read only the next action file.
 
 | Action   | Does                                      |
 | -------- | ----------------------------------------- |
-| capture  | frame one observed product mismatch       |
-| assess   | establish evidence, impact, and readiness |
-| finalize | persist or transition the Defect           |
+| [01-capture.md](actions/01-capture.md) | frame one observed product mismatch       |
+| [02-assess.md](actions/02-assess.md) | establish evidence, impact, and readiness |
+| [03-finalize.md](actions/03-finalize.md) | persist or transition the Defect           |
 
 ## Transversal rules
 

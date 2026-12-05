@@ -1,10 +1,11 @@
-import { mkdir, mkdtemp, realpath, rm, symlink } from "node:fs/promises";
+import { mkdir, mkdtemp, realpath, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createOutput } from "../../../../../src/composition/shared.js";
 import { ResolveReferenceRoot } from "../../../../../src/contexts/machine-claims/application/shared-source/resolve-reference-root.use-case.js";
 import { FileAdapter } from "../../../../../src/shared/infrastructure/file-adapter.js";
+import { removeTree } from "../../../../shared/testing/remove-tree.builder.js";
 
 let root: string;
 
@@ -15,7 +16,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
+  await removeTree(root);
 });
 
 describe("resolveReferenceRoot against a real symlink", () => {

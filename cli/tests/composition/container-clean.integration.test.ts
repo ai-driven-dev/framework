@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, realpath, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,6 +8,7 @@ import { Manifest } from "../../src/contexts/installation/domain/manifest.js";
 import { SilentPrompterAdapter } from "../../src/presentation/terminal/silent-prompter.adapter.js";
 import { catalogOf } from "../shared/testing/catalog-of.builder.js";
 import { TOOL } from "../shared/testing/registered-tools.builder.js";
+import { removeTree } from "../shared/testing/remove-tree.builder.js";
 import {
   aPlugin,
   containerOf,
@@ -27,7 +28,7 @@ describe("the doctor and clean commands a container wires", () => {
   afterEach(async () => {
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
-    await rm(root, { recursive: true, force: true });
+    await removeTree(root);
   });
 
   it("checks every category of an installed project and reports no category it could not check", async () => {

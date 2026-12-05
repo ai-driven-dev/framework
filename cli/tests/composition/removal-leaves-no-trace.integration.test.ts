@@ -1,5 +1,5 @@
 import { realpathSync } from "node:fs";
-import { access, mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
+import { access, mkdir, mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -19,6 +19,7 @@ import { FakeHostPluginRegistry } from "../contexts/host-registration/testing/fa
 import { catalogOf } from "../shared/testing/catalog-of.builder.js";
 import { FakeHostActions } from "../shared/testing/fake-host-actions.fake.js";
 import { TOOL } from "../shared/testing/registered-tools.builder.js";
+import { removeTree } from "../shared/testing/remove-tree.builder.js";
 import { containerOf, stubMachineEnv } from "./testing/container-graph.builder.js";
 
 // A host records the real location of a source it was given, never a symlinked temp path.
@@ -70,7 +71,7 @@ describe("removing a plugin and its marketplace", () => {
 
   afterEach(async () => {
     vi.unstubAllEnvs();
-    await rm(root, { recursive: true, force: true });
+    await removeTree(root);
   });
 
   const exists = (path: string) =>
@@ -119,7 +120,7 @@ describe("removing a project marketplace a host declared", () => {
 
   afterEach(async () => {
     vi.unstubAllEnvs();
-    await rm(root, { recursive: true, force: true });
+    await removeTree(root);
   });
 
   it("withdraws the host's declaration at project scope and forgets it from the record", async () => {

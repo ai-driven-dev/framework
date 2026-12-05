@@ -1,11 +1,12 @@
 import { existsSync } from "node:fs";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, writeFile } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { GitCloner } from "../../../../src/contexts/distribution/infrastructure/git-cloner-adapter.js";
 import { sandboxGitRunner } from "../../../shared/testing/git-sandbox.builder.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 
 /** What a smart http remote answers for a repository with no ref: git is then satisfied, and a
  * credential it was given is one it approves, which is when a helper stores it. */
@@ -43,7 +44,7 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   await new Promise((resolve) => server.close(resolve));
-  await rm(home, { recursive: true, force: true });
+  await removeTree(home);
 });
 
 /** The person's own configuration is the one under `home`, and the machine's is not read. */

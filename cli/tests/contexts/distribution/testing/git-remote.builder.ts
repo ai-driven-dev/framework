@@ -1,7 +1,8 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { git, sandboxGitEnv } from "../../../shared/testing/git-sandbox.builder.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 
 /** The commit dates are fixed so a replay of the same tree and parent names the same commit;
  * the identity is the adapter's own to set, so none is given. */
@@ -50,6 +51,6 @@ export async function aBareRemote(): Promise<GitRemote> {
     treeOf: (commit) => read("rev-parse", `${commit}^{tree}`),
     parentsOf: (commit) => read("log", "-1", "--format=%P", commit).split(" ").filter(Boolean),
     authorOf: (commit) => read("log", "-1", "--format=%an <%ae>", commit),
-    dispose: () => rm(home, { recursive: true, force: true }),
+    dispose: () => removeTree(home),
   };
 }

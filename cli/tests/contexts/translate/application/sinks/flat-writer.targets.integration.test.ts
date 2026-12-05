@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -13,6 +13,7 @@ import { FileAdapter } from "../../../../../src/shared/infrastructure/file-adapt
 import { FRAMEWORK_REAL } from "../../../../presentation/testing/fixture-setup.builder.js";
 import { CapturingLogger } from "../../../../shared/testing/capturing-logger.fake.js";
 import { registeredTools, TOOL } from "../../../../shared/testing/registered-tools.builder.js";
+import { removeTree } from "../../../../shared/testing/remove-tree.builder.js";
 import { REPOSITORY_ROOT } from "../../../../shared/testing/repository-root.builder.js";
 
 const FIXTURE_DIR = join(REPOSITORY_ROOT, "cli", "tests", "fixtures", "framework");
@@ -26,7 +27,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await rm(out, { recursive: true, force: true });
+  await removeTree(out);
 });
 
 /** The real file system, the real schemas and the real wiring the `translate` command uses. */

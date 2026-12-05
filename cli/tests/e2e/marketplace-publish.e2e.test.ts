@@ -13,6 +13,7 @@ import {
   runCli,
 } from "../shared/testing/cli-sandbox.builder.js";
 import { TOOL } from "../shared/testing/registered-tools.builder.js";
+import { removeTree } from "../shared/testing/remove-tree.builder.js";
 
 const REMOTE = "https://example.invalid/marketplaces.git";
 const PLUGIN = "aidd-test";
@@ -51,12 +52,12 @@ describe.skipIf(process.platform === "win32")(
     });
     afterAll(async () => {
       await test.cleanup();
-      await rm(hosts, { recursive: true, force: true });
+      await removeTree(hosts);
     });
     beforeEach(async () => {
       await bare?.dispose();
       bare = await aBareRemote();
-      await rm(hosts, { recursive: true, force: true });
+      await removeTree(hosts);
       await mkdir(hosts);
       for (const tool of HOSTED) await installHost(tool, "0.1.0");
     });

@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -8,6 +8,7 @@ import type {
   PushMode,
   StagedTree,
 } from "../../../../src/contexts/distribution/ports/publish/catalog-session.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 
 export interface CatalogRemoteSubject {
   readonly remote: CatalogRemote;
@@ -32,7 +33,7 @@ export function describeCatalogRemoteContract(
 
     afterEach(async () => {
       for (const subject of subjects.splice(0)) await subject.dispose();
-      for (const dir of directories.splice(0)) await rm(dir, { recursive: true, force: true });
+      for (const dir of directories.splice(0)) await removeTree(dir);
     });
 
     async function given() {

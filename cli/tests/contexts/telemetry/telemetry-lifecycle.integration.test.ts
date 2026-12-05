@@ -9,7 +9,6 @@ import {
   readdirSync,
   readFileSync,
   realpathSync,
-  rmSync,
   statSync,
   utimesSync,
   writeFileSync,
@@ -19,6 +18,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { wireTelemetry } from "../../../src/composition/contexts/telemetry.js";
 import { git } from "../../shared/testing/git-sandbox.builder.js";
 import { prompterAnswering } from "../../shared/testing/partial-ports.builder.js";
+import { removeTreeSync } from "../../shared/testing/remove-tree.builder.js";
 import {
   assertUnderTemporaryDirectory,
   createTelemetrySandbox,
@@ -66,7 +66,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.unstubAllEnvs();
-  rmSync(box.root, { recursive: true, force: true });
+  removeTreeSync(box.root);
 });
 
 const read = (path: string) => readFileSync(path, "utf8");
@@ -316,7 +316,7 @@ describe("measurement starts at on", () => {
     await deps.ingestUsage.execute();
     const remembered = JSON.parse(read(join(box.telemetry, "ledger", "roots.json")));
     expect(remembered.directories.some((d: { dir: string }) => d.dir.endsWith("sub"))).toBe(true);
-    rmSync(sub, { recursive: true });
+    removeTreeSync(sub);
 
     await deps.enableTelemetry.execute({ cwd: repo, choice: "keep" });
     writeTranscript(sub, ["b"], "s-2", soon());

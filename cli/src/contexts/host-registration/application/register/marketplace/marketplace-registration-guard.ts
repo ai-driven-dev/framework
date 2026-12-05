@@ -1,6 +1,7 @@
 import { samePath } from "../../../../../shared/domain/paths.model.js";
 import { refusingForeignRef } from "../../../domain/policy/registration-policy.js";
 import type { HostMarketplaceRegistryReading } from "../../../domain/reading/marketplace-registry-reading.js";
+import { resolvedLocalMarketplaceSource } from "../../check-marketplace-source.use-case.js";
 import type { NativeCatalogProof } from "../native-catalog-proof.js";
 import { marketplaceRegistryOf, type RegistrationRun } from "../registration-run.js";
 import { type CatalogRequest, guardAgainstConflict } from "./catalog-source-guard.js";
@@ -48,19 +49,15 @@ function unreadableRegistryReason(
     : `${lead} carries foreign host ref '${foreignRef}'; registration left untouched.`;
 }
 
-/** True when the host already follows exactly the catalog this run built. */
-export function followsRequestedSource(
+/** True when the host already follows exactly the catalog this run built. The host reports the
+ * path it was given, so both sides are resolved first: a symlinked spelling is the same build. */
+export async function followsRequestedSource(
+  run: Pick<RegistrationRun, "fs" | "platform">,
   proof: NativeCatalogProof,
-  requestedSource: string,
-  platform: string
-): boolean {
+  requestedSource: string
+): Promise<boolean> {
   const { source } = proof;
-  if (proof.sourceStatus !== "owned" || source?.source === undefined) return false;
-  if (!samePath(source.source, requestedSource, platform)) return false;
-  return (
-    source.kind === "registry" ||
-    (source.kind === "effective-list" &&
-      samePath(source.root, requestedSource, platform) &&
-      source.sourceType === "local")
-  );
+  if (proof.sourceStatus !== "owned" || source === undefined) return false;
+  const followed = await resolvedLocalMarketplaceSource(run.fs, source);
+  return followed !== undefined && samePath(followed, requestedSource, run.platform);
 }

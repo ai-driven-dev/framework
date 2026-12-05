@@ -1,6 +1,7 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import { aBareRemote, type GitRemote } from "./git-remote.builder.js";
 
 /** The temporary directories and bare remotes of one test, removed together. */
@@ -8,7 +9,7 @@ export function aPublishSandbox() {
   const cleanups: (() => Promise<void>)[] = [];
   const tempDir = async (prefix: string): Promise<string> => {
     const dir = await mkdtemp(join(tmpdir(), prefix));
-    cleanups.push(() => rm(dir, { recursive: true, force: true }));
+    cleanups.push(() => removeTree(dir));
     return dir;
   };
   return {

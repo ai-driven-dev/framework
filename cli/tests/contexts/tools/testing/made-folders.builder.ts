@@ -2,9 +2,10 @@
  * The temporary folders a test makes, each removed once the test ends.
  */
 
-import { mkdtemp, realpath, rm } from "node:fs/promises";
+import { mkdtemp, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 
 const made: string[] = [];
 
@@ -20,11 +21,5 @@ export async function madeFolder(prefix: string): Promise<string> {
  * a load-time hook still writing (ENOTEMPTY), or on Windows a detached hook's working folder
  * (EBUSY); both were observed, hence the retries. */
 export async function removeMadeFolders(): Promise<void> {
-  await Promise.all(
-    made
-      .splice(0)
-      .map((folder) =>
-        rm(folder, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 })
-      )
-  );
+  await Promise.all(made.splice(0).map((folder) => removeTree(folder)));
 }

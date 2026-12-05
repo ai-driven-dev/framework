@@ -60,7 +60,7 @@ export async function registerMarketplace(
     return undefined;
   }
   const requestedSource = await resolvedOrSelf(run.fs, builtDir);
-  if (followsRequestedSource(proof, requestedSource, run.platform))
+  if (await followsRequestedSource(run, proof, requestedSource))
     return { hostName, provenance: proof.source };
   const decision = await guardAgainstConflict(run, request, proof);
   // A "skip" is a host already following a newer shared build, never this project's own

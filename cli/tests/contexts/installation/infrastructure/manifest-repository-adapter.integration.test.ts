@@ -1,9 +1,10 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Manifest } from "../../../../src/contexts/installation/domain/manifest.js";
 import { ManifestRepositoryAdapter } from "../../../../src/contexts/installation/infrastructure/manifest-repository-adapter.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import { manifestFileDeps } from "../testing/manifest-file-deps.builder.js";
 
 describe("storing a project manifest on disk", () => {
@@ -19,7 +20,7 @@ describe("storing a project manifest on disk", () => {
   });
 
   afterEach(async () => {
-    await rm(tempDir, { recursive: true, force: true });
+    await removeTree(tempDir);
   });
 
   describe("deleting a manifest", () => {

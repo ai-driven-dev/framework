@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -9,6 +9,7 @@ import {
   isHostAvailable,
   spawnHost,
 } from "../../../../src/contexts/host-registration/infrastructure/host-process.js";
+import { removeTreeSync } from "../../../shared/testing/remove-tree.builder.js";
 
 vi.mock("node:child_process", () => ({
   spawnSync: vi.fn(),
@@ -25,7 +26,7 @@ describe("a host binary run in an environment of its own", () => {
   afterEach(() => {
     mockSpawnSync.mockReset();
     process.env.PATH = previousPath;
-    if (dir !== undefined) rmSync(dir, { recursive: true, force: true });
+    if (dir !== undefined) removeTreeSync(dir);
     dir = undefined;
   });
 

@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -13,6 +13,7 @@ import { PluginFetcherAdapter } from "../../../../src/contexts/distribution/infr
 import { PnpmInstallerAdapter } from "../../../../src/contexts/distribution/infrastructure/pnpm-installer-adapter.js";
 import { FileAdapter } from "../../../../src/shared/infrastructure/file-adapter.js";
 import { GitAdapter, gitEnvironment } from "../../../../src/shared/infrastructure/git-adapter.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import { FakeNpmInstaller } from "../testing/npm-installer.fake.js";
 
 const execFileAsync = promisify(execFile);
@@ -71,7 +72,7 @@ describe("fetching a plugin source", () => {
           { kind: "url", url: `file://${repoPath}`, ref: "main" },
           cacheDir
         );
-        await rm(repoPath, { recursive: true, force: true });
+        await removeTree(repoPath);
         const second = await adapter.fetch(
           { kind: "url", url: `file://${repoPath}`, ref: "main" },
           cacheDir
@@ -79,7 +80,7 @@ describe("fetching a plugin source", () => {
         expect(second).toBe(first);
         expect(existsSync(join(second, ".claude-plugin/plugin.json"))).toBe(true);
       } finally {
-        await rm(sandbox, { recursive: true, force: true });
+        await removeTree(sandbox);
       }
     });
   });
@@ -104,7 +105,7 @@ describe("fetching a plugin source", () => {
 
         expect(existsSync(stale)).toBe(false);
       } finally {
-        await rm(sandbox, { recursive: true, force: true });
+        await removeTree(sandbox);
       }
     });
   });

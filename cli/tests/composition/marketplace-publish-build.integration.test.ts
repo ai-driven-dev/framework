@@ -1,4 +1,4 @@
-import { cp, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { cp, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -9,6 +9,7 @@ import { BundledAssetProviderAdapter } from "../../src/shared/infrastructure/ass
 import { FileAdapter } from "../../src/shared/infrastructure/file-adapter.js";
 import { CapturingLogger } from "../shared/testing/capturing-logger.fake.js";
 import { TOOL } from "../shared/testing/registered-tools.builder.js";
+import { removeTree } from "../shared/testing/remove-tree.builder.js";
 import { REPOSITORY_ROOT } from "../shared/testing/repository-root.builder.js";
 
 const SOURCE = join(REPOSITORY_ROOT, "cli", "tests", "fixtures", "framework");
@@ -16,7 +17,7 @@ const SOURCE = join(REPOSITORY_ROOT, "cli", "tests", "fixtures", "framework");
 describe("the marketplace build a publication runs", () => {
   const dirs: string[] = [];
   afterEach(async () => {
-    for (const dir of dirs.splice(0)) await rm(dir, { recursive: true, force: true });
+    for (const dir of dirs.splice(0)) await removeTree(dir);
   });
 
   async function emptyDir(): Promise<string> {

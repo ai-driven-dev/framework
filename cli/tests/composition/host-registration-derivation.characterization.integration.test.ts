@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -11,6 +11,7 @@ import { UnregisteredToolError } from "../../src/shared/domain/shared.error.js";
 import { listContractOf } from "../contexts/host-registration/testing/list-command-contract.builder.js";
 import { catalogOf, registeredConfig } from "../shared/testing/catalog-of.builder.js";
 import { TOOL } from "../shared/testing/registered-tools.builder.js";
+import { removeTree } from "../shared/testing/remove-tree.builder.js";
 
 /**
  * What the host-registration derivation produces today, per native tool: the map keys, the
@@ -26,7 +27,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await rm(home, { recursive: true, force: true });
+  await removeTree(home);
 });
 
 async function write(relative: string, content: string): Promise<void> {
@@ -163,7 +164,7 @@ describe("the marketplace source list contracts", () => {
     expect(entries).toStrictEqual(
       new Map([
         ["m", { kind: "effective-list", root: "/r", sourceType: "local", source: "/s" }],
-        ["n", null],
+        ["n", { kind: "effective-list", root: "/r", sourceType: "local", source: "/r" }],
       ])
     );
   });

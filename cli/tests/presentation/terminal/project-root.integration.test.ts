@@ -1,8 +1,9 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { resolveProjectRoot } from "../../../src/presentation/terminal/project-root.js";
+import { removeTree } from "../../shared/testing/remove-tree.builder.js";
 
 describe("resolving the project root", () => {
   const savedPwd = process.env.PWD;
@@ -15,7 +16,7 @@ describe("resolving the project root", () => {
   afterEach(async () => {
     if (savedPwd === undefined) delete process.env.PWD;
     else process.env.PWD = savedPwd;
-    await rm(elsewhere, { recursive: true, force: true });
+    await removeTree(elsewhere);
   });
 
   it("prefers the shell's PWD when it names another existing directory", () => {

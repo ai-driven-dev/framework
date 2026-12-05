@@ -1,6 +1,7 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 
 export interface ScratchDirectory {
   readonly dir: string;
@@ -10,5 +11,5 @@ export interface ScratchDirectory {
 /** A fresh directory under the temp root, named so the stale-directory sweep reclaims it. */
 export async function scratchDirectory(): Promise<ScratchDirectory> {
   const dir = await mkdtemp(join(tmpdir(), "aidd-host-registration-"));
-  return { dir, dispose: () => rm(dir, { recursive: true, force: true }) };
+  return { dir, dispose: () => removeTree(dir) };
 }

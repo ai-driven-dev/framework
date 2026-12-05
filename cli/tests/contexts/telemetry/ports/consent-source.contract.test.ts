@@ -1,4 +1,4 @@
-import { mkdtemp, rename, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, rename, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { cloneKey } from "../../../../src/contexts/telemetry/domain/consent/clone-identity.js";
@@ -10,6 +10,7 @@ import {
   sandboxGitEnv,
   sandboxGitRunner,
 } from "../../../shared/testing/git-sandbox.builder.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import { cloneOf } from "../testing/clone.builder.js";
 import {
   type ConsentSourceSubject,
@@ -60,12 +61,12 @@ describeConsentSourceContract("git config", async (): Promise<ConsentSourceSubje
       git(root, env, "config", "--local", "aidd.telemetry", value);
     },
     breakConfig: () => writeFile(join(root, ".git", "config"), "[core\n  broken"),
-    removeClone: () => rm(root, { recursive: true }),
+    removeClone: () => removeTree(root),
     replaceClone: async () => {
       // Moved aside, not deleted: the file system may give a deleted directory's inode to the next.
       await rename(root, `${root}.old`);
       initRepository(root, env);
     },
-    dispose: () => rm(base, { recursive: true, force: true }),
+    dispose: () => removeTree(base),
   };
 });

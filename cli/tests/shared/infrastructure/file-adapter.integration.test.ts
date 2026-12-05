@@ -1,4 +1,4 @@
-import { chmod, mkdir, mkdtemp, readFile, rename, rm, symlink, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, rename, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,6 +10,7 @@ vi.mock("node:fs/promises", async (importOriginal) => {
 
 import { FileAdapter } from "../../../src/shared/infrastructure/file-adapter.js";
 import { CapturingLogger } from "../testing/capturing-logger.fake.js";
+import { removeTree } from "../testing/remove-tree.builder.js";
 
 // What the file port contract cannot observe stays here: the rename step, the stop at a
 // directory the filesystem refuses to remove, and what the adapter tells its logger.
@@ -23,7 +24,7 @@ describe("working with files on disk", () => {
   });
 
   afterEach(async () => {
-    await rm(tempDir, { recursive: true, force: true });
+    await removeTree(tempDir);
   });
 
   describe("writing a file", () => {
@@ -57,7 +58,7 @@ describe("FileAdapter, at the edges", () => {
   });
 
   afterEach(async () => {
-    await rm(tempDir, { recursive: true, force: true });
+    await removeTree(tempDir);
   });
 
   describe("listing files under a directory", () => {

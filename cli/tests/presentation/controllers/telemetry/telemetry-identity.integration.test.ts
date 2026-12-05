@@ -1,4 +1,4 @@
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { writeUsageTranscripts } from "../../../contexts/telemetry/testing/claude-usage-transcripts.builder.js";
@@ -8,6 +8,7 @@ import {
 } from "../../../contexts/telemetry/testing/telemetry-sandbox.builder.js";
 import { backdateConsent } from "../../../shared/testing/cli-sandbox.builder.js";
 import { runInProcess } from "../../../shared/testing/in-process-cli.builder.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 
 let box: TelemetrySandbox;
 let userConfig: string;
@@ -23,7 +24,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await rm(box.root, { recursive: true, force: true });
+  await removeTree(box.root);
 });
 
 function aidd(args: string[], cwd = join(box.root, "repo-a")) {

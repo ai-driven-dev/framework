@@ -17,10 +17,10 @@ Run the actions in that order, looping. Read an action's file in `actions/` befo
 
 | #  | Action  | Does                 |
 | -- | ------- | -------------------- |
-| 01 | scan    | read the project     |
-| 02 | assess  | decide the next step |
-| 03 | present | show the screen      |
-| 04 | run     | act on the reply     |
+| 01 | [01-scan.md](actions/01-scan.md) | read the project     |
+| 02 | [02-assess.md](actions/02-assess.md) | decide the next step |
+| 03 | [03-present.md](actions/03-present.md) | show the screen      |
+| 04 | [04-run.md](actions/04-run.md) | act on the reply     |
 
 ## Transversal rules
 

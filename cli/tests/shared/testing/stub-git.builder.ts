@@ -1,6 +1,7 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { removeTree } from "./remove-tree.builder.js";
 
 export interface StubGit {
   /** The environment to run with: the stub directory comes first on `PATH`, so it wins over any real git. */
@@ -14,6 +15,6 @@ export async function aFailingGit(stderr: string): Promise<StubGit> {
   await writeFile(join(dir, "git"), `#!/bin/sh\necho "${stderr}" >&2\nexit 128\n`, { mode: 0o755 });
   return {
     env: { PATH: `${dir}:/usr/bin:/bin` },
-    dispose: () => rm(dir, { recursive: true, force: true }),
+    dispose: () => removeTree(dir),
   };
 }

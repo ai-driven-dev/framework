@@ -1,15 +1,8 @@
 # Distribution
 
-Where a plugin's content comes from: registered marketplaces, source trust, cache and fetch. Language: `cli/src/contexts/distribution/glossary.md`.
+Callers ask `distribution` where content comes from; it asks back no one but `auth`, for the token a private source needs.
 
-## Publication
-
-- A hosted catalog is named `aidd-framework` for every tool, so a host never holds two plugin ids; a catalog with another name is refused before anything is pushed.
-- A tool's version tag is immutable and published first. The stable branch moves only to a tagged commit, only forward, and only after the tool's own client installed every plugin from that tag at the expected version: a branch whose tip carries no release tag, or a tag built on an older history, is refused.
-- A run reaches a remote through `CatalogRemote.session`, one scratch repository per execution, removed when the work ends. Git is stripped of every `GIT_*` variable of the process; `--redirect` makes the CLI's own git read `<to>` for `<from>` through `-c url.<to>.insteadOf=<from>`, and the host profiles get the same pair as `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_0` and `GIT_CONFIG_VALUE_0`.
-- Written limit: the catalog is rebuilt from the release sources at the tag, and its bytes are not compared with the attached ZIP.
-
-## Gotchas
-
-- `marketplace add --overwrite` removes the old entry before fetching: a failed fetch leaves no entry.
-- `cli/tests/orchestration/marketplace/marketplace-add-order.integration.test.ts` pins that order.
+- Every foreign catalogue shape has its own parser in `cli/src/contexts/distribution/domain/catalog-parsers/`, yielding the one catalogue shape; nothing above the domain branches on origin.
+- A plugin's latest available version is its catalogue entry's; its installed version is the manifest's.
+- Every hosted catalog is named `aidd-framework`. A tool's version tag is immutable; its stable branch moves only forward, to a tagged commit, after the tool's own client installed from that tag.
+- Written limit: a published catalog is rebuilt from the sources at the tag; its bytes are not compared with the release ZIP.

@@ -1,8 +1,9 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { LeftOutAdapter } from "../../../../src/contexts/telemetry/infrastructure/storage/ledger/left-out-adapter.js";
 import { machinePrivateStorage } from "../../../shared/testing/machine-private-storage.builder.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import { InMemoryLeftOut } from "../testing/in-memory-left-out.fake.js";
 import {
   describeLeftOutStoreContract,
@@ -21,6 +22,6 @@ describeLeftOutStoreContract("on a temp dir", async (): Promise<LeftOutStoreSubj
   const dir = await mkdtemp(join(tmpdir(), "aidd-left-out-contract-"));
   return {
     store: new LeftOutAdapter(dir, machinePrivateStorage()),
-    dispose: () => rm(dir, { recursive: true, force: true }),
+    dispose: () => removeTree(dir),
   };
 });

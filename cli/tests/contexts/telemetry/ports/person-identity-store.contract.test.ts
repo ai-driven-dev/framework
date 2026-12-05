@@ -1,8 +1,9 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PersonIdentityAdapter } from "../../../../src/contexts/telemetry/infrastructure/storage/person-identity-adapter.js";
 import { machinePrivateStorage } from "../../../shared/testing/machine-private-storage.builder.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import { InMemoryIdentity } from "../testing/in-memory-identity.fake.js";
 import {
   describePersonIdentityStoreContract,
@@ -23,7 +24,7 @@ describePersonIdentityStoreContract(
     const root = await mkdtemp(join(tmpdir(), "aidd-identity-contract-"));
     return {
       store: new PersonIdentityAdapter(join(root, "telemetry"), machinePrivateStorage()),
-      dispose: () => rm(root, { recursive: true, force: true }),
+      dispose: () => removeTree(root),
     };
   }
 );

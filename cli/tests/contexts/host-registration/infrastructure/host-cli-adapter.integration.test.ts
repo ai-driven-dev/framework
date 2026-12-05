@@ -1,11 +1,12 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { windowsCommandLine } from "../../../../src/contexts/host-registration/infrastructure/executable-on-path.js";
 import { HostCliAdapter } from "../../../../src/contexts/host-registration/infrastructure/host-cli-adapter.js";
 import type { HostCliShape } from "../../../../src/contexts/host-registration/ports/host-cli-shape.js";
+import { removeTreeSync } from "../../../shared/testing/remove-tree.builder.js";
 import { newestRecording } from "../testing/recorded-host.builder.js";
 
 vi.mock("node:child_process", () => ({
@@ -251,7 +252,7 @@ describe("a batch shim on PATH", () => {
 
   afterEach(() => {
     process.env.PATH = previousPath;
-    if (dir !== undefined) rmSync(dir, { recursive: true, force: true });
+    if (dir !== undefined) removeTreeSync(dir);
     dir = undefined;
   });
 

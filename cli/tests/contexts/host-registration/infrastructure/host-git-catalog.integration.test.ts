@@ -1,10 +1,11 @@
 import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { serveGitCatalog } from "../../../../scripts/host-git-catalog.mjs";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 
 let work: string;
 let stop: (() => void) | undefined;
@@ -16,7 +17,7 @@ beforeEach(async () => {
 afterEach(async () => {
   stop?.();
   stop = undefined;
-  await rm(work, { recursive: true, force: true });
+  await removeTree(work);
 });
 
 /** `git`, as a host's own would run it: over HTTP, in a home of its own. */

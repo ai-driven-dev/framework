@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -10,6 +10,7 @@ import {
   sandboxGitEnv,
   sandboxGitRunner,
 } from "../../../../../shared/testing/git-sandbox.builder.js";
+import { removeTreeSync } from "../../../../../shared/testing/remove-tree.builder.js";
 
 let root: string;
 let repo: string;
@@ -24,7 +25,7 @@ beforeEach(() => {
   clone = join(repo, ".git");
 });
 afterEach(() => {
-  rmSync(root, { recursive: true, force: true });
+  removeTreeSync(root);
 });
 
 const config = (...keys: string[]) => {
@@ -124,7 +125,7 @@ describe("the declarations in a repository's git config", () => {
     config("aidd.telemetry", "branch.main.aiddTask");
     const linked = join(root, "linked");
     git(repo, env, "worktree", "add", "-q", "-b", "feat/y", linked);
-    rmSync(linked, { recursive: true });
+    removeTreeSync(linked);
     expect(await new RepositoryDeclarationsAdapter(sandboxGitRunner(env)).clear(clone)).toEqual({
       taskKeys: 1,
       consent: true,

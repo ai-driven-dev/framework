@@ -1,8 +1,9 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ConsentHistoryAdapter } from "../../../../src/contexts/telemetry/infrastructure/storage/consent/consent-history-adapter.js";
 import { machinePrivateStorage } from "../../../shared/testing/machine-private-storage.builder.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import {
   type ConsentHistorySubject,
   describeConsentHistoryContract,
@@ -23,7 +24,7 @@ describeConsentHistoryContract(
     const root = await mkdtemp(join(tmpdir(), "aidd-consent-contract-"));
     return {
       history: new ConsentHistoryAdapter(join(root, "ledger"), machinePrivateStorage()),
-      dispose: () => rm(root, { recursive: true, force: true }),
+      dispose: () => removeTree(root),
     };
   }
 );

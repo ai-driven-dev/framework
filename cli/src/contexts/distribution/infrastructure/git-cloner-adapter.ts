@@ -3,6 +3,9 @@ import type { GitRunner } from "../../../shared/ports/git-runner.js";
 import { PluginFetchError } from "../contract/distribution.error.js";
 import { withoutCredentials } from "../domain/inject-token.model.js";
 
+// Git for Windows stops at 260 characters without it, and the framework's deepest path passes that in a user's cache.
+const ALLOW_LONG_PATHS = ["--config", "core.longpaths=true"];
+
 const AUTH_ERROR_PATTERN =
   /Authentication failed|403|could not read Username|Permission denied \(publickey\)|Repository not found/i;
 
@@ -35,6 +38,7 @@ export class GitCloner {
         [
           ...withoutHelperFor(authUrl),
           "clone",
+          ...ALLOW_LONG_PATHS,
           "--depth",
           "1",
           ...branch,
@@ -57,7 +61,16 @@ export class GitCloner {
     try {
       await this.git.run(
         ".",
-        [...helper, "clone", "--filter=blob:none", "--no-checkout", "--", authUrl, targetDir],
+        [
+          ...helper,
+          "clone",
+          ...ALLOW_LONG_PATHS,
+          "--filter=blob:none",
+          "--no-checkout",
+          "--",
+          authUrl,
+          targetDir,
+        ],
         REMOTE
       );
       await this.git.run(targetDir, [...helper, "sparse-checkout", "set", subpath], REMOTE);

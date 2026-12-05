@@ -16,6 +16,7 @@ import { catalogOf } from "../shared/testing/catalog-of.builder.js";
 import { FakeHostActions } from "../shared/testing/fake-host-actions.fake.js";
 import { hostRecord } from "../shared/testing/host-record-reading.builder.js";
 import { TOOL } from "../shared/testing/registered-tools.builder.js";
+import { removeTree } from "../shared/testing/remove-tree.builder.js";
 import {
   containerOf,
   SAMPLE_MARKETPLACE,
@@ -66,7 +67,7 @@ describe("the settings sync a container wires", () => {
 
   afterEach(async () => {
     vi.unstubAllEnvs();
-    await rm(root, { recursive: true, force: true });
+    await removeTree(root);
   });
 
   it("purges this project's pre-migration copy once sync finds the framework at user scope", async () => {

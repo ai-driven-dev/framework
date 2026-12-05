@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readdir, readFile, realpath, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, it, vi } from "vitest";
@@ -28,6 +28,7 @@ import {
   pluginMarketplaceSource,
 } from "../../shared/testing/plugin-marketplace-source.builder.js";
 import { present } from "../../shared/testing/present.builder.js";
+import { removeTree } from "../../shared/testing/remove-tree.builder.js";
 import { REPOSITORY_ROOT } from "../../shared/testing/repository-root.builder.js";
 
 /**
@@ -85,7 +86,7 @@ afterAll(() => marketplaceSource.remove());
 
 afterEach(async () => {
   vi.unstubAllEnvs();
-  await Promise.all(created.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
+  await Promise.all(created.splice(0).map((dir) => removeTree(dir)));
 });
 
 async function workspace(): Promise<Workspace> {
