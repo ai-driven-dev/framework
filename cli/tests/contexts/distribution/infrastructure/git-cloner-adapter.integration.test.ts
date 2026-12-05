@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const runGit = vi.fn(async (..._call: unknown[]): Promise<string> => "");
-const git = anAwaitedGit((...call) => runGit(...call));
-
 import { PluginFetchError } from "../../../../src/contexts/distribution/contract/distribution.error.js";
 import { GitCloner } from "../../../../src/contexts/distribution/infrastructure/git-cloner-adapter.js";
 import { anAwaitedGit } from "../testing/awaited-git.fake.js";
+
+const runGit = vi.fn(async (..._call: unknown[]): Promise<string> => "");
+const git = anAwaitedGit((...call) => runGit(...call));
 
 const NO_HELPER = ["-c", "credential.helper="];
 

@@ -5,9 +5,6 @@
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
-const mockRunGit = vi.fn(async (_cwd: string, _args: readonly string[]): Promise<string> => "");
-const git = anAwaitedGit((cwd, args) => mockRunGit(cwd, args));
-
 import type { TokenProvider } from "../../../../src/contexts/auth/contract/token-provider.js";
 import { PluginFetchError } from "../../../../src/contexts/distribution/contract/distribution.error.js";
 import { GitCloner } from "../../../../src/contexts/distribution/infrastructure/git-cloner-adapter.js";
@@ -15,6 +12,9 @@ import { GitSourceFetcher } from "../../../../src/contexts/distribution/infrastr
 import type { PluginSource } from "../../../../src/shared/domain/plugin/source.js";
 import { InMemoryFileAdapter } from "../../../shared/testing/in-memory-file-adapter.fake.js";
 import { anAwaitedGit } from "../testing/awaited-git.fake.js";
+
+const mockRunGit = vi.fn(async (_cwd: string, _args: readonly string[]): Promise<string> => "");
+const git = anAwaitedGit((cwd, args) => mockRunGit(cwd, args));
 
 const CACHE = "/tmp/cache";
 const LONG_PATHS = ["--config", "core.longpaths=true"];
