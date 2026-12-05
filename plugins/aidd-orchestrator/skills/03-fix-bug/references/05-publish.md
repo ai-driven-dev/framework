@@ -3,16 +3,19 @@
 ```mermaid
 flowchart TD
   entry(["Approved commit, fix branch, reports, task folder and any issue reference."])
-  resolve["Resolve remote refs and compare request diff with reviewed diff"]
+  reports[["/aidd-vcs:01-commit the task folder"]]
+  resolve["Resolve remote refs and check that the tip changes only the task folder after the approved SHA"]
   lookup["Look for an existing request on the remote head"]
-  push["Push the approved SHA to the resolved branch"]
+  push["Push the tip to the resolved branch"]
   draft[["/aidd-vcs:02-pull-request prepares the draft"]]
   approve(("Wait for draft approval"))
   create["Create after the VCS head and base SHA checks"]
   verify["Verify draft URL and expected remote refs"]
   published([Draft for approved head and base verified])
   blocked([Publication blocked with completed effects reported])
-  entry --> resolve
+  entry --> reports
+  reports -->|committed-or-ignored| resolve
+  reports -->|cannot-commit| blocked
   resolve -->|review-matches| lookup
   resolve -->|stale-or-unrelated| blocked
   lookup -->|conflict-or-unavailable| blocked
@@ -34,7 +37,6 @@ flowchart TD
 
 ## Rules
 
-- Check the branch tip against both reports before resolving the request.
 - Skip the draft approval only when the request explicitly approves draft creation, never for a plain fix request.
 - Push with `git push <remote> <sha>:<destination-ref>` and verify the remote SHA.
 - Pass the pinned head and base SHAs to the pull request skill.
