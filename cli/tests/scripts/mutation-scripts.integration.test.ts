@@ -123,6 +123,12 @@ describe("the mutation scripts", () => {
         scopes
       )
     ).toEqual(["telemetry"]);
+    expect(
+      scopesToRun(
+        ["cli/tests/contexts/distribution/domain/inject-token.model.unit.test.ts"],
+        scopes
+      )
+    ).toEqual(["distribution"]);
     expect(scopesToRun(["cli/tests/shared/testing/capturing-logger.fake.ts"], scopes)).toEqual([]);
     expect(
       scopesToRun(["cli/tests/contexts/tools/domain/catalog-registered.unit.test.ts"], scopes)

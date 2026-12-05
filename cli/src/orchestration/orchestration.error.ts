@@ -69,3 +69,8 @@ export class UserPluginUpdatePartialError extends AiddError {
     super(options);
   }
 }
+
+/** No registered tool adds a Git catalog unattended and builds a marketplace: nothing to publish. */
+export class NoHostedCatalogToolError extends AiddError {
+  readonly code = "no-hosted-catalog-tool";
+}

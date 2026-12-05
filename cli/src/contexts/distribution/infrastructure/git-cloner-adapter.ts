@@ -1,5 +1,5 @@
-import { simpleGit } from "simple-git";
 import { errorMessage } from "../../../shared/domain/describe-error.js";
+import type { GitRunner } from "../../../shared/ports/git-runner.js";
 import { PluginFetchError } from "../contract/distribution.error.js";
 import { withoutCredentials } from "../domain/inject-token.model.js";
 
@@ -17,17 +17,37 @@ export interface CloneRequest {
   ref?: string;
 }
 
+/** The remote is a credential's business: the user's own git configuration is in reach. */
+const REMOTE = { userConfig: true } as const;
+
+/** A token the CLI put into the address is its own, passed to this one clone. A credential helper
+ * of the person would store it on disk for every later git call: it is told to see none. */
+function withoutHelperFor(authUrl: string): string[] {
+  return withoutCredentials(authUrl) === authUrl ? [] : ["-c", "credential.helper="];
+}
+
 /** Clones a git remote without ever prompting, and says a failure without the credential it ran with. */
 export class GitCloner {
-  private gitWithNoPrompt(baseDir?: string): ReturnType<typeof simpleGit> {
-    const git = simpleGit({ baseDir, allowEnvironment: ["GIT_TERMINAL_PROMPT"] });
-    return git.env("GIT_TERMINAL_PROMPT", "0");
-  }
+  constructor(private readonly git: GitRunner) {}
 
   async cloneShallow({ authUrl, displayUrl, targetDir, ref }: CloneRequest): Promise<void> {
-    const args = [...ALLOW_LONG_PATHS, "--depth", "1", ...(ref ? ["--branch", ref] : [])];
+    const branch = ref ? ["--branch", ref] : [];
     try {
-      await this.gitWithNoPrompt().clone(authUrl, targetDir, args);
+      await this.git.run(
+        ".",
+        [
+          ...withoutHelperFor(authUrl),
+          "clone",
+          ...ALLOW_LONG_PATHS,
+          "--depth",
+          "1",
+          ...branch,
+          "--",
+          authUrl,
+          targetDir,
+        ],
+        REMOTE
+      );
     } catch (err) {
       this.classifyAndThrow(err, displayUrl);
     }
@@ -37,14 +57,24 @@ export class GitCloner {
     { authUrl, displayUrl, targetDir, ref }: CloneRequest,
     subpath: string
   ): Promise<void> {
+    const helper = withoutHelperFor(authUrl);
     try {
-      await this.gitWithNoPrompt().clone(authUrl, targetDir, [
-        ...ALLOW_LONG_PATHS,
-        "--filter=blob:none",
-        "--no-checkout",
-      ]);
-      await this.gitWithNoPrompt(targetDir).raw(["sparse-checkout", "set", subpath]);
-      await this.gitWithNoPrompt(targetDir).checkout(ref ?? "HEAD");
+      await this.git.run(
+        ".",
+        [
+          ...helper,
+          "clone",
+          ...ALLOW_LONG_PATHS,
+          "--filter=blob:none",
+          "--no-checkout",
+          "--",
+          authUrl,
+          targetDir,
+        ],
+        REMOTE
+      );
+      await this.git.run(targetDir, [...helper, "sparse-checkout", "set", subpath], REMOTE);
+      await this.git.run(targetDir, [...helper, "checkout", ref ?? "HEAD"], REMOTE);
     } catch (err) {
       this.classifyAndThrow(err, displayUrl);
     }
@@ -60,10 +90,6 @@ export class GitCloner {
         safeUrl.startsWith("git@") ? "ssh-key" : "token"
       );
     }
-    throw new PluginFetchError(`git clone failed for "${safeUrl}": ${scrubCredentials(msg)}`);
+    throw new PluginFetchError(`git clone failed for "${safeUrl}": ${withoutCredentials(msg)}`);
   }
-}
-
-function scrubCredentials(msg: string): string {
-  return msg.replace(/https:\/\/[^@]+@/g, "https://");
 }

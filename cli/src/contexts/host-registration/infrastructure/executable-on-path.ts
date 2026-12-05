@@ -66,10 +66,13 @@ function quoteForCmd(arg: string): string {
   return `"${arg.replaceAll('"', '""')}"`;
 }
 
-export function hostExecutableLookup(): ExecutableLookup {
+/** The lookup over `env`: the machine's own unless a host runs in an environment of its own. */
+export function hostExecutableLookup(
+  env: Readonly<Record<string, string | undefined>> = process.env
+): ExecutableLookup {
   return {
-    pathEnv: process.env.PATH,
-    pathExt: process.env.PATHEXT,
+    pathEnv: env.PATH,
+    pathExt: env.PATHEXT,
     platform: process.platform,
     isExecutable: (path) => {
       // biome-ignore lint/plugin: a file that cannot be probed is not an executable

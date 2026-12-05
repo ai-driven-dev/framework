@@ -1,6 +1,3 @@
-import { mkdtemp } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import type { RegistrationRecordRules } from "../../contexts/host-registration/contract/registration-record-rules.js";
 import { mergeCatalogueMarketplaces } from "../../contexts/host-registration/domain/record/catalogue-marketplaces.js";
 import {
@@ -70,6 +67,7 @@ import type {
 } from "../../contexts/machine-claims/ports/machine-manifest.js";
 import { EnsureBuiltMarketplace } from "../../orchestration/marketplace/ensure-built-marketplace.use-case.js";
 import { BundledAssetProviderAdapter } from "../../shared/infrastructure/asset-loader.js";
+import { makeTemporaryDirectory } from "../../shared/infrastructure/file-adapter.js";
 import type { FileReader } from "../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../shared/ports/file-writer.js";
 import type { Logger } from "../../shared/ports/logger.js";
@@ -267,7 +265,7 @@ function wireBuiltMarketplace(base: Base, assetProvider: BundledAssetProviderAda
     builds: frameworkBuildsOf(tools, frameworkBuildFor, agentModelStore),
     version: currentVersion,
     userCacheRoot: userConfigDir,
-    createStagingDirectory: () => mkdtemp(join(tmpdir(), "aidd-built-")),
+    createStagingDirectory: async () => (await makeTemporaryDirectory("aidd-built-")).path,
   });
   const ensureBuiltMarketplaceUseCase = new EnsureBuiltMarketplace(
     resolveMarketplaceUseCase,

@@ -1,13 +1,22 @@
 import { describe, expect, it } from "vitest";
 import {
+  CatalogRefRaceError,
+  CatalogRemoteError,
+  CatalogTagConflictError,
+  CatalogTagMissingError,
+  HostedCatalogNameError,
   InvalidMarketplaceScopeError,
+  InvalidReleaseVersionError,
   MalformedMarketplaceCatalogError,
   MarketplaceAlreadyRegisteredError,
   MarketplaceNotFoundError,
   PluginFetchError,
   PluginNotInMarketplaceError,
+  PluginVersionMissingError,
+  ReleaseBuiltOnOlderHistoryError,
   SharedMarketplaceRemovalError,
   UnreadableMarketplaceRegistryError,
+  UntaggedStableTipError,
 } from "../../../../src/contexts/distribution/contract/distribution.error.js";
 
 describe("when InvalidMarketplaceScopeError is raised", () => {
@@ -180,5 +189,37 @@ describe("when SharedMarketplaceRemovalError is raised", () => {
     expect(new SharedMarketplaceRemovalError("aidd-framework", "user").code).toBe(
       "shared-marketplace-removal"
     );
+  });
+});
+
+describe("when a publication error is raised", () => {
+  it.each([
+    [new InvalidReleaseVersionError("1.2.0"), "invalid-release-version", { version: "1.2.0" }],
+    [new HostedCatalogNameError("other"), "hosted-catalog-name", { found: "other" }],
+    [new PluginVersionMissingError("aidd-dev"), "plugin-version-missing", { plugin: "aidd-dev" }],
+    [
+      new CatalogTagConflictError("claude-v1.0.0"),
+      "catalog-tag-conflict",
+      { tag: "claude-v1.0.0" },
+    ],
+    [new CatalogTagMissingError("claude-v1.0.0"), "catalog-tag-missing", { tag: "claude-v1.0.0" }],
+    [new UntaggedStableTipError("claude"), "untagged-stable-tip", { branch: "claude" }],
+    [
+      new CatalogRefRaceError("refs/heads/claude"),
+      "catalog-ref-race",
+      { ref: "refs/heads/claude" },
+    ],
+    [new CatalogRemoteError("push refused"), "catalog-remote", { detail: "push refused" }],
+    [
+      new ReleaseBuiltOnOlderHistoryError("claude-v1.2.0", "claude"),
+      "release-built-on-older-history",
+      { tag: "claude-v1.2.0", branch: "claude" },
+    ],
+  ])("%o carries its stable code and its data, and says nothing itself", (error, code, data) => {
+    expect({ code: error.code, message: error.message, data: { ...error } }).toMatchObject({
+      code,
+      message: "",
+      data,
+    });
   });
 });

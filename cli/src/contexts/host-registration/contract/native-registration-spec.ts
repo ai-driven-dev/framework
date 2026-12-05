@@ -1,3 +1,4 @@
+import type { CatalogFormat } from "../../../shared/domain/plugin/catalog-format.js";
 import type { Scope } from "../../../shared/domain/scope.js";
 import type { EnvironmentReader, HomePath, HomeTemplate } from "../../tools/contract/home-path.js";
 import type { CatalogAnswering } from "../../tools/contract/tool-catalog.js";
@@ -18,6 +19,21 @@ export type MarketplaceListLayout = "marketplaces-with-source" | "name-source-ro
 
 /** How a host's `plugin list --json` answers. */
 export type PluginListLayout = "id-scope-rows" | "installed-plugin-ids" | "name-marketplace-rows";
+
+/** How a host's binary pins a Git catalog to a ref: after a `#` in the URL, or as a flag. */
+export type GitCatalogRefForm =
+  | { readonly form: "url-fragment" }
+  | { readonly form: "flag"; readonly flag: string };
+
+/** What a host's binary does with a Git catalog it adds with no login: how it pins a ref, and
+ * the variables that hold every file it writes, so a run can be pointed at a directory of its
+ * own. */
+export interface UnattendedGitCatalog {
+  readonly ref: GitCatalogRefForm;
+  /** How the marketplace build of this tool writes the plugins of its catalog. */
+  readonly catalogFormat: CatalogFormat;
+  readonly stateVariables: readonly string[];
+}
 
 /** Where a host's registry lives under the home directory, and the layout its file is read as. */
 export interface HostRegistryDeclaration<Layout extends string> {
@@ -86,6 +102,9 @@ export interface NativeActivationSpec {
   /** Where a plugin's manifest sits inside its directory, for a host whose list names the
    * catalogue's plugin directory but not the version it offers. */
   catalogManifestPath?: string;
+  /** Declared only where the binary adds a Git catalog at a ref with no login; it requires a
+   * marketplace build, since that is what the catalog serves. */
+  unattendedGitCatalog?: UnattendedGitCatalog;
   /** This tool's own plugin registry: the file it keeps and the layout it is read as. Read by
    * `doctor` to compare what the host loads with what a manifest claims. Omit for a tool whose
    * registry was never measured; it is then reported unanswerable rather than assumed to agree. */

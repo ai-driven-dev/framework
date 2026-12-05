@@ -39,7 +39,6 @@ import { ReadCloneConsent } from "../../contexts/telemetry/application/switch/re
 import { ReadTranscriptRetention } from "../../contexts/telemetry/application/switch/read-transcript-retention.use-case.js";
 import { RememberOwnRoot } from "../../contexts/telemetry/application/switch/remember-own-root.use-case.js";
 import { WithdrawConsent } from "../../contexts/telemetry/application/switch/withdraw-consent.use-case.js";
-import { environmentWithoutGitVariables } from "../../contexts/telemetry/domain/resolution/git-environment.js";
 import { GitBranchBindingSourceAdapter } from "../../contexts/telemetry/infrastructure/git/git-branch-binding-source-adapter.js";
 import { GitBranchBindingStoreAdapter } from "../../contexts/telemetry/infrastructure/git/git-branch-binding-store-adapter.js";
 import { GitConsentAdapter } from "../../contexts/telemetry/infrastructure/git/git-consent-adapter.js";
@@ -74,6 +73,7 @@ import { ChooseIdentity } from "../../orchestration/telemetry/choose-identity.us
 import { EnvironmentAdapter } from "../../shared/infrastructure/environment-adapter.js";
 import { PrivateStorageAdapter } from "../../shared/infrastructure/private-storage-adapter.js";
 import type { PrivateStorage } from "../../shared/ports/private-storage.js";
+import { gitRunner } from "../shared.js";
 import { MACHINE_PRIVATE_STORAGE_HOST, userConfigDirOf } from "../user-config-dir.js";
 
 /** The requests a command checks before anything is wired: no file, no process, only the clock. */
@@ -150,16 +150,14 @@ const processEnvironment = new EnvironmentAdapter(process.env);
 
 /** What git answers: the repositories, their consents and the branch a task is declared on. */
 function wireGit(stores: Stores) {
-  const gitEnv = environmentWithoutGitVariables(process.env);
-  const locator = new GitRepositoryLocatorAdapter(gitEnv);
-  const consents = new GitConsentAdapter(gitEnv);
-  const branchSource = new GitBranchBindingSourceAdapter(gitEnv);
+  const locator = new GitRepositoryLocatorAdapter(gitRunner);
+  const consents = new GitConsentAdapter(gitRunner);
+  const branchSource = new GitBranchBindingSourceAdapter(gitRunner);
   return {
-    gitEnv,
     locator,
     consents,
     branchSource,
-    branchStore: new GitBranchBindingStoreAdapter(gitEnv),
+    branchStore: new GitBranchBindingStoreAdapter(gitRunner),
     repositories: new FindConsentedRepository(
       locator,
       consents,
@@ -237,10 +235,10 @@ function wireMeasurement(stores: Stores, git: Git, homedir: () => string) {
 }
 
 /** Naming the person the measurement is attributed to. */
-function wireIdentity(stores: Stores, git: Git, prompter: Prompter) {
+function wireIdentity(stores: Stores, prompter: Prompter) {
   const manageIdentity = new ManageIdentity(stores.identity);
   const proposeIdentity = new ProposeIdentity(
-    new GitUserSourceAdapter(git.gitEnv),
+    new GitUserSourceAdapter(gitRunner),
     processEnvironment
   );
   return {
@@ -255,11 +253,11 @@ function wireIdentity(stores: Stores, git: Git, prompter: Prompter) {
 }
 
 /** Forgetting what was measured: the stores and every remembered clone. */
-function forgetTelemetryOf(stores: Stores, git: Git) {
+function forgetTelemetryOf(stores: Stores) {
   const { resolutionStore, consentHistory, ledger } = stores;
   return new ForgetTelemetry({
     erasure: new MeasurementErasureAdapter(stores.root),
-    declarations: new RepositoryDeclarationsAdapter(git.gitEnv),
+    declarations: new RepositoryDeclarationsAdapter(gitRunner),
     remembered: new ReadRememberedClones(resolutionStore, consentHistory, stores.snapshotStore),
     ledger,
   });
@@ -298,7 +296,7 @@ function wireConsent(stores: Stores, git: Git, homedir: () => string) {
         now: environment.now,
       })
     ),
-    forgetTelemetry: forgetTelemetryOf(stores, git),
+    forgetTelemetry: forgetTelemetryOf(stores),
   };
 }
 
@@ -308,7 +306,7 @@ export function wireTelemetry(homedir: () => string, prompter: Prompter) {
   return {
     ...wireDeclaration(stores, git),
     ...wireMeasurement(stores, git, homedir),
-    ...wireIdentity(stores, git, prompter),
+    ...wireIdentity(stores, prompter),
     ...wireConsent(stores, git, homedir),
   };
 }

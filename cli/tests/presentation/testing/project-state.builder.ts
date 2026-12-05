@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { environmentWithoutGitVariables } from "../../../src/contexts/telemetry/domain/resolution/git-environment.js";
+import { gitEnvironment } from "../../../src/shared/infrastructure/git-adapter.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -10,7 +10,7 @@ const execFileAsync = promisify(execFile);
 export async function gitStatusPorcelain(cwd: string): Promise<string> {
   const { stdout } = await execFileAsync("git", ["status", "--porcelain"], {
     cwd,
-    env: environmentWithoutGitVariables(process.env),
+    env: gitEnvironment(process.env, { userConfig: true }),
   });
   return stdout;
 }
