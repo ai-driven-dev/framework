@@ -13,7 +13,7 @@ node "$validator" "$project_root/.claude/agents/$name.md"
 - `$host_ids`: the confirmed IDs from `hosts.md`, comma-separated.
 - `$agent_json`: a temporary file outside the project holding `name`, `description` and `body`, plus each other frontmatter field the agent keeps, such as `model`, `effort` or `tools`. Claude Code also keeps `color`, `permissionMode` and `disallowedTools`; Copilot keeps `include-custom-instructions`.
 
-Run it on the Claude Code rendering or the plugin source; the agent contract also checks each other host's file, where OpenCode and Kilo carry no `name`.
+Run it on the Claude Code rendering or the plugin source; the same contract covers each other host's file, where OpenCode and Kilo carry no `name`.
 
 | Option | Effect |
 | --- | --- |
