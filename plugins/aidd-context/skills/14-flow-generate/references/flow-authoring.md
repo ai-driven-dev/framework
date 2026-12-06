@@ -2,7 +2,7 @@
 
 - Give the flow one outcome and define its evidence.
 - Group calls by handoff and load a phase when its route is taken.
-- Leave execution to the capability that owns it.
+- Leave execution to the capability that owns it: call each installed skill or agent by name, never a plain step or a run-time search in its place.
 - Label branches with observable conditions and give loops a way out.
 - Let a refusal end the phase or return to the step that produces the refused artifact.
 - Share authority or resumption rules in a mode reference when they differ by mode.
@@ -23,7 +23,7 @@
 
 - Never judge work in the context that produced it.
 - Keep in the main thread any work whose brief would cost more than doing it.
-- Pick among the agents the host lists the one whose description owns the responsibility.
+- Name the installed agent that owns the responsibility.
 - Justify each agent call by the fresh context it needs, else make it a skill call or a plain step.
 
 ## Deliver a change
