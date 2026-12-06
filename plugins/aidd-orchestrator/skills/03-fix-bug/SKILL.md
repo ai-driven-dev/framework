@@ -1,6 +1,6 @@
 ---
 name: 03-fix-bug
-description: Delivers a verified bug fix in a draft pull request when asked to fix a bug or regression.
+description: Delivers a bug fix in a draft pull request, isolating its repair, assertion and review, when asked to fix a bug or regression.
 ---
 
 # Fix a Bug
@@ -30,6 +30,9 @@ flowchart TD
   check -->|diagnosis-invalidated| diagnose
   check -->|blocked| blocked
   publish -->|published| done
+  publish -->|debug-report-missing| diagnose
+  publish -->|assert-report-missing| implement
+  publish -->|review-report-missing| check
   publish -->|blocked| blocked
 ```
 

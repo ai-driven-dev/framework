@@ -79,5 +79,5 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [03-implement.md](skills/03-fix-bug/references/03-implement.md) | - |
 | `references` | [04-check.md](skills/03-fix-bug/references/04-check.md) | - |
 | `references` | [05-publish.md](skills/03-fix-bug/references/05-publish.md) | - |
-| `-` | [SKILL.md](skills/03-fix-bug/SKILL.md) | `Delivers a verified bug fix in a draft pull request when asked to fix a bug or regression.` |
+| `-` | [SKILL.md](skills/03-fix-bug/SKILL.md) | `Delivers a bug fix in a draft pull request, isolating its repair, assertion and review, when asked to fix a bug or regression.` |
 

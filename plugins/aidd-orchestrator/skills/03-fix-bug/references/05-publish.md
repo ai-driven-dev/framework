@@ -3,6 +3,7 @@
 ```mermaid
 flowchart TD
   entry(["Approved commit, fix branch, reports, task folder and any issue reference."])
+  artifacts["Check that the task folder holds debug.md, and assert.md and review.md for the approved SHA"]
   reports[["/aidd-vcs:01-commit the task folder"]]
   resolve["Resolve remote refs and check that the tip changes only the task folder after the approved SHA"]
   lookup["Look for an existing request on the remote head"]
@@ -11,9 +12,16 @@ flowchart TD
   approve(("Wait for draft approval"))
   create["Create after the VCS head and base SHA checks"]
   verify["Verify draft URL and expected remote refs"]
+  debug-report-missing([debug.md missing])
+  assert-report-missing([assert.md missing for the approved SHA])
+  review-report-missing([review.md missing for the approved SHA])
   published([Draft for approved head and base verified])
   blocked([Publication blocked with completed effects reported])
-  entry --> reports
+  entry --> artifacts
+  artifacts -->|complete| reports
+  artifacts -->|debug-report-missing| debug-report-missing
+  artifacts -->|assert-report-missing| assert-report-missing
+  artifacts -->|review-report-missing| review-report-missing
   reports -->|committed-or-ignored| resolve
   reports -->|cannot-commit| blocked
   resolve -->|review-matches| lookup
@@ -37,6 +45,7 @@ flowchart TD
 
 ## Rules
 
+- Send a missing report back to its phase once, then stop with the reports available.
 - Skip the draft approval only when the request explicitly approves draft creation, never for a plain fix request.
 - Push with `git push <remote> <sha>:<destination-ref>` and verify the remote SHA.
 - Pass the pinned head and base SHAs to the pull request skill.

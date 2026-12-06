@@ -7,6 +7,8 @@
 - Let a refusal end the phase or return to the step that produces the refused artifact.
 - Share authority or resumption rules in a mode reference when they differ by mode.
 - Write a rule only for what no graph shows, once, in the narrowest scope it governs.
+- Name in the description what the flow delegates or isolates, so a small model keeps the chain on a small change.
+- Check each artifact the flow must leave at the start of its last phase, and send a missing one back to its phase once.
 
 ## Choose each step
 
