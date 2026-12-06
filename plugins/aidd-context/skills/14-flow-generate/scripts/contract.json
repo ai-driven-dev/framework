@@ -25,6 +25,12 @@
       "check": "standard-rules",
       "why": "every flow runs its route and its capabilities the same way",
       "fix": "copy the standard rules of flow-template.md"
+    },
+    "FLOW-04": {
+      "op": "custom",
+      "in": "SKILL.md",
+      "check": "skill-root",
+      "why": "a host loads a skill only from a folder directly under its skills root"
     }
   }
 }

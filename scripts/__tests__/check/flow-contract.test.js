@@ -38,9 +38,9 @@ function validateFlow(folder, validator = VALIDATOR) {
 function trial(graph, protocol, validator = VALIDATOR) {
   const fixture = scratchRoot("flow-contract-");
   try {
-    fixture.write("check-project/SKILL.md", graph);
-    if (protocol !== undefined) fixture.write("check-project/references/01-inspect.md", protocol);
-    return validateFlow(fixture.at("check-project"), validator);
+    fixture.write("skills/check-project/SKILL.md", graph);
+    if (protocol !== undefined) fixture.write("skills/check-project/references/01-inspect.md", protocol);
+    return validateFlow(fixture.at("skills/check-project"), validator);
   } finally {
     fs.rmSync(fixture.root, { recursive: true, force: true });
   }
@@ -172,11 +172,26 @@ const shipPhase = fill(template("phase-template.md"), {
 it("accepts a multi-phase flow with parallel delegation, a human wait and a loop back", () => {
   const fixture = scratchRoot("flow-contract-");
   try {
-    fixture.write("check-project/SKILL.md", twoPhaseFlow);
-    fixture.write("check-project/references/01-inspect.md", phase);
-    fixture.write("check-project/references/02-ship.md", shipPhase);
-    assert.deepEqual(validateFlow(fixture.at("check-project")), { status: 0, out: "", err: "" });
+    fixture.write("skills/check-project/SKILL.md", twoPhaseFlow);
+    fixture.write("skills/check-project/references/01-inspect.md", phase);
+    fixture.write("skills/check-project/references/02-ship.md", shipPhase);
+    assert.deepEqual(validateFlow(fixture.at("skills/check-project")), { status: 0, out: "", err: "" });
   } finally {
     fs.rmSync(fixture.root, { recursive: true, force: true });
+  }
+});
+
+it("reports a flow outside a host skills folder", () => {
+  for (const place of [".codex/flows/check-project", ".opencode/skills/aidd-orchestrator/check-project"]) {
+    const fixture = scratchRoot("flow-contract-");
+    try {
+      fixture.write(`${place}/SKILL.md`, flow);
+      fixture.write(`${place}/references/01-inspect.md`, phase);
+      const result = validateFlow(fixture.at(place));
+      assert.equal(result.status, 1);
+      assert.match(result.out, /FLOW-04 move the flow directly under a host skills folder/u);
+    } finally {
+      fs.rmSync(fixture.root, { recursive: true, force: true });
+    }
   }
 });
