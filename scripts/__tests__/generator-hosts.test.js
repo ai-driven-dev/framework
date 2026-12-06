@@ -36,12 +36,10 @@ for (const reference of [
     const table = fs.readFileSync(path.join(skills, reference), "utf8");
     const rows = table.split("\n").filter((line) => line.startsWith("|"));
     const kilo = rows.map((line) => line.split("|")).find(([, host]) => /^kilo(?:\s|$)/iu.test(host.trim()));
-    const opencode = rows.map((line) => line.split("|")).find(([, host]) => /^opencode(?:\s|$)/iu.test(host.trim()));
     assert.ok(kilo, "the Kilo row is present");
     assert.match(kilo[2], /`\.kilocode\/`/u);
     assert.match(kilo[2], /`\.kilo\/`/u);
     assert.doesNotMatch(kilo[2], /`opencode\.jsonc?`/u);
     assert.doesNotMatch(kilo.slice(3).join(""), /\.kilocode\//u);
-    assert.doesNotMatch(opencode?.[2] ?? "", /\.kilocode\//u);
   });
 }

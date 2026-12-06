@@ -13,8 +13,7 @@ node "$validator" "$project_root/.claude/commands/$name.md"
 - `$host_ids`: the confirmed IDs from `hosts.md`, comma-separated.
 - `$command_json`: a temporary file outside the project holding `name`, `description` and `body`, plus each optional field the command keeps: `argument-hint`, `model`, `agent`, `allowed-tools`, or `disable-model-invocation` as a boolean.
 
-- Use the host docs in `hosts.md` for `nativeOptions`, e.g. `{"nativeOptions":{"kilo":{"variant":"high","subtask":true}}}`.
-- A field listed above goes at the top level; any other host field goes in `nativeOptions.<host>`.
+- A field listed above goes at the top level; any other field from the host docs in `hosts.md` goes in `nativeOptions.<host>`, e.g. `{"nativeOptions":{"kilo":{"variant":"high","subtask":true}}}`.
 
 | Option | Effect |
 | --- | --- |

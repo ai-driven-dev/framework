@@ -15,7 +15,6 @@ node "$validator" "$project_root/aidd_docs/rules/$category/$slug.md"
 
 - Use the host docs for per-rule `nativeOptions`, e.g. `{"nativeOptions":{"copilot":{"excludeAgent":"code-review"}}}`. [Copilot instructions](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions)
 - Omit a host to keep its options. Pass `{}` for that host to clear them.
-- The writer refuses a field it writes itself, such as Copilot `applyTo`.
 
 | Option | Effect |
 | --- | --- |
@@ -23,13 +22,10 @@ node "$validator" "$project_root/aidd_docs/rules/$category/$slug.md"
 | `--remove <category>/<slug>` | Remove: deletes the source, its copies and its index line; host config entries stay. |
 | `--publish` | Republishes every source to its own `targets`. |
 | `--tools` | Adds hosts to a source's `targets`, never removes one. |
-| `--kilo-config <file>` | Selects an existing project-relative Kilo config when several candidates lack the glob. |
-| `--opencode-config <file>` | Selects an existing project-relative OpenCode config when several candidates lack the glob. |
+| `--kilo-config <file>`, `--opencode-config <file>` | When several existing configs of that host lack the glob, names the project-relative one to edit; ask the user which, and pass it to both preview and apply. |
 | `--plan` | Writes nothing; lists each file with `create`, `update` or `delete`. |
 | `--force` | Overwrites each copy the plan lists in `conflicts`; without it, the writer refuses. |
 
 The result is JSON: `files` lists each path and its operation, `conflicts` each copy the writer did not produce, `error` a `{code, message}`. Exit 0 means done; any other exit comes with `error`.
-
-On ambiguous configs, ask which file to use and keep its flag for preview and apply.
 
 With no existing Kilo config, the writer creates `.kilo/kilo.jsonc` with the `.kilo/rules/**/*.md` glob.

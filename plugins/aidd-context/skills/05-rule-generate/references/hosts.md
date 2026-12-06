@@ -19,5 +19,3 @@ Detect by listing the project root with hidden entries, since a file search miss
 A host that loads subfolders gets the source's category folder; any other gets a flat `<category>-<slug>` file.
 
 Kilo and OpenCode copies have no per-rule front matter. Kilo also reads the OpenCode config, so it may load a rule targeting both twice.
-
-Codex and Kimi consume the index in `AGENTS.md` and have no per-rule native fields there.

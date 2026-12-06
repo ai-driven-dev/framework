@@ -31,7 +31,7 @@ node "$writer" --project "$project_root" --remove "$name"
 | `timeout` | seconds before the host stops the script, 30 when absent |
 | `plugin` | a plugin host's full module text, in place of every field above |
 
-Take `nativeOptions` fields from the `--describe` docs; never repeat a handler field there.
+Take `nativeOptions` fields from the `--describe` docs.
 A plugin host takes no `nativeOptions`: write its options in `plugin`.
 
 | Option | Effect |
