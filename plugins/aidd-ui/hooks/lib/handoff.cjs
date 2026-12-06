@@ -10,7 +10,6 @@ const { VALIDATED } = require("./history.cjs");
 const UI_FILE = "ui.md";
 const SCREEN_KIND = "screen";
 const RENDERS_DIR = "screens";
-const NO_CODE = "none, to build";
 const LEAD = "Build each screen as its record and render show, reusing the components' code. Once a screen is built, set its record's `code` link to its version, then save each capture: with the project's test tools, else by the person. Change nothing else in a record: a gap with the design goes back to the design.";
 
 /** A markdown table of `header` and `rows`. */
@@ -24,7 +23,7 @@ function codeOf(record) {
   return { where, version: versions.length ? Math.min(...versions) : null };
 }
 
-/** What the code of a screen must do: create it, update it from the version it implements, or nothing when it is current. */
+/** What the code of a screen or component must do: create it, update it from the version it implements, or nothing when it is current. */
 function stateOf(record) {
   const { where, version } = codeOf(record);
   if (!where) return { current: false, cell: "create" };
@@ -46,7 +45,10 @@ function handoff(root, task, ids) {
     if (fm(record).status !== VALIDATED) throw new Refusal(`"${id}" is not validated: review it first`);
     return { id, record, version: fm(record).version, ...stateOf(record) };
   });
-  const components = [...new Set(screens.flatMap(({ record }) => list(fm(record).uses)))].map((id) => [id, index.has(id) ? codeOf(index.get(id)).where || NO_CODE : NO_CODE]);
+  const components = [...new Set(screens.flatMap(({ record }) => list(fm(record).uses)))].map((id) => {
+    const record = index.get(id);
+    return record ? [id, fm(record).version, stateOf(record).cell, record.file] : [id, "", "create", ""];
+  });
   const captures = screens.filter((screen) => !screen.current).flatMap(({ id, record, version }) => list(fm(record).states).map((state) => [id, state, `${UI_DIR}/${RENDERS_DIR}/${id}.${state}@${version}.png`]));
   const lines = [
     "# UI",
@@ -54,7 +56,7 @@ function handoff(root, task, ids) {
     LEAD,
     "",
     ...tableOf(["Screen", "Version", "Route", "Code", "Record"], screens.map(({ id, record, version, cell }) => [id, version, fm(record).route ?? "", cell, record.file])),
-    ...(components.length ? ["", ...tableOf(["Component", "Code"], components)] : []),
+    ...(components.length ? ["", ...tableOf(["Component", "Version", "Code", "Record"], components)] : []),
     ...(captures.length ? ["", ...tableOf(["Screen", "State", "Capture"], captures)] : []),
     "",
   ];
