@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: The rehearsal publishes the variants and checks their agents carry `model`

@@ -1,4 +1,5 @@
 import { compareSemver } from "../../../../shared/domain/plugin/semver.js";
+import type { CatalogVariant } from "../../contract/marketplace.js";
 import { assertReleaseVersion, isReleaseVersion } from "../../contract/publish/release-version.js";
 
 /** What a remote holds for one release: the commit a version tag names and the tree it carries. */
@@ -21,7 +22,7 @@ export interface CatalogRefs {
 }
 
 /** The name of the stable branch of a catalog and the prefix of its tags: a variant has its own, never nested under the default one's. */
-export function catalogChannel(tool: string, variant?: "models"): string {
+export function catalogChannel(tool: string, variant?: CatalogVariant): string {
   return variant === undefined ? tool : `${tool}-${variant}`;
 }
 

@@ -64,6 +64,17 @@ test("a role agent without a model fails the check, naming its file", () => {
   assert.match(run.stderr, /codex-models-v0\.0\.1: plugins\/p\/codex-agents\/reviewer\.toml carries no model/);
 });
 
+test("a model written only in the body or under a table is not the agent's model", () => {
+  const bare = remoteOf({
+    claude: agentsOf("claude", WITH_MODEL.claude, { reviewer: "---\nname: 'x'\n---\nmodel: opus\n" }),
+    codex: agentsOf("codex", WITH_MODEL.codex, { reviewer: 'name = "x"\n[tools]\nmodel = "y"\n' }),
+  });
+  const run = check(bare, "claude", "codex");
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /claude-models-v0\.0\.1: plugins\/p\/agents\/reviewer\.md carries no model/);
+  assert.match(run.stderr, /codex-models-v0\.0\.1: plugins\/p\/codex-agents\/reviewer\.toml carries no model/);
+});
+
 test("a variant with no role agent fails instead of passing vacuously", () => {
   const bare = remoteOf({ claude: { "README.md": "x" } });
   const run = check(bare, "claude");

@@ -111,8 +111,7 @@ export class ModelsSection {
     const profile = AGENT_MODELS.providers[provider][tier];
     const prefix = this.#params.providerPrefix === true ? `${provider}/` : "";
     const chosen = overrides?.[tier];
-    const preset =
-      this.#params.aliases === true && profile.alias !== undefined ? profile.alias : profile.model;
+    const preset = (this.#params.aliases === true ? profile.alias : undefined) ?? profile.model;
     const model = this.#params.nativeModels?.[chosen ?? preset] ?? chosen ?? preset;
     return { model: `${prefix}${model}`, effort: profile.effort };
   }

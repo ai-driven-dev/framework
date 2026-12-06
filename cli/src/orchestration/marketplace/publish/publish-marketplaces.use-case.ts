@@ -1,3 +1,7 @@
+import {
+  CATALOG_VARIANT,
+  type CatalogVariant,
+} from "../../../contexts/distribution/contract/marketplace.js";
 import { assertReleaseVersion } from "../../../contexts/distribution/contract/publish/release-version.js";
 import type { CatalogAnswering } from "../../../contexts/tools/contract/tool-catalog.js";
 import type { GitRedirect } from "../../../shared/domain/git/git-redirect.js";
@@ -27,12 +31,12 @@ export interface PublishMarketplacesRequest {
 export type ToolPublication =
   | {
       readonly tool: AiToolId;
-      readonly variant?: "models";
+      readonly variant?: CatalogVariant;
       readonly status: "advanced" | "current" | "stale";
     }
   | {
       readonly tool: AiToolId;
-      readonly variant?: "models";
+      readonly variant?: CatalogVariant;
       readonly status: "failed";
       readonly reached: PublicationProgress;
       readonly error: unknown;
@@ -57,10 +61,9 @@ export class PublishMarketplaces {
     if (hosted.length === 0) throw new NoHostedCatalogToolError();
     const tools: ToolPublication[] = [];
     for (const { tool, catalog } of hosted) {
-      tools.push(await this.publishOne({ ...request, tool, catalog }));
-      if (catalog.variant !== undefined) {
-        tools.push(await this.publishOne({ ...request, tool, catalog, variant: catalog.variant }));
-      }
+      const { variant, ...defaultCatalog } = catalog;
+      tools.push(await this.publishOne({ ...request, tool, catalog: defaultCatalog }));
+      if (variant !== undefined) tools.push(await this.publishOne({ ...request, tool, catalog }));
     }
     return { tools, failedCount: tools.filter((entry) => entry.status === "failed").length };
   }
@@ -86,6 +89,6 @@ export class PublishMarketplaces {
   }
 }
 
-function variantOf({ variant }: PublishToolCatalogRequest): { variant?: "models" } {
-  return variant === undefined ? {} : { variant: "models" };
+function variantOf({ catalog }: PublishToolCatalogRequest): { variant?: CatalogVariant } {
+  return catalog.variant === undefined ? {} : { variant: CATALOG_VARIANT };
 }
