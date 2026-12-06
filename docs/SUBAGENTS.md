@@ -79,6 +79,9 @@ Claude Code takes anthropic, Codex openai, Copilot openai or anthropic, Cursor a
 
 The tiers are the only knobs, the roles stay fixed: `--model light=<id>,smart=<id>` changes a tier's model and keeps its effort. An id outside the table is installed with a warning, and some Copilot plans refuse an agent that pins any model.
 
+- `--model` needs a provider and starts from its preset; a new `--provider`, `none` included, forgets it. A custom id goes to every `--ide` of the run.
+- Claude Code writes the anthropic tiers as `haiku`, `sonnet` and `opus`, which follow each new model. A model the calling session passes when it starts an agent wins over the agent's own.
+
 - `--agents-only` leaves main-session settings and their saved restore state untouched, including with `--provider none`. With no `--provider`, each `--ide` tool keeps the provider saved for it, else the first its profile lists. A tool set to `none` stays on the IDE's model. A tool whose `none` was saved before none was remembered is saved on its first provider by its first agents-only run, and stays there until `--provider none` is run again.
 - The provider holds for the whole machine: other projects get it at their next install; to update the agents they already have, run `aidd setup --ide … --provider …` there, `none` included.
 - Nothing changes until the install has succeeded.
