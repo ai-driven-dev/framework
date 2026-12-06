@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: `marketplace publish` builds, verifies and advances each variant on its own

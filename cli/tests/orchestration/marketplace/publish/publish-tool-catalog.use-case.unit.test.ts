@@ -65,6 +65,34 @@ describe("publishing the release of one tool", () => {
     });
   });
 
+  it("builds the default catalog with no provider and tags and advances it with no variant", async () => {
+    const { useCase, calls } = aRun();
+
+    await useCase.execute(REQUEST);
+
+    expect(calls.build).not.toHaveProperty("provider");
+    expect(calls.tag).not.toHaveProperty("variant");
+    expect(calls.advance).not.toHaveProperty("variant");
+  });
+
+  it("builds a variant with its provider, then tags and advances it as the models channel", async () => {
+    const { useCase, calls } = aRun();
+
+    await useCase.execute({ ...REQUEST, variant: { provider: "anthropic" } });
+
+    expect(calls.build).toMatchObject({ provider: "anthropic" });
+    expect(calls.tag).toMatchObject({ variant: "models" });
+    expect(calls.advance).toMatchObject({ variant: "models" });
+  });
+
+  it("verifies a variant with the marketplace name and the tag it was served on", async () => {
+    const { useCase, calls } = aRun();
+
+    await useCase.execute({ ...REQUEST, variant: { provider: "anthropic" } });
+
+    expect(calls.verify).toMatchObject({ ref: "synthetic-v1.2.0", marketplace: "aidd-framework" });
+  });
+
   it.each(["tag", "verify", "advance"])(
     "hands the redirect to the %s step, so a rehearsal never reaches the real remote",
     async (step) => {

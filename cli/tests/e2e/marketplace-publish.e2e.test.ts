@@ -18,6 +18,8 @@ import { removeTree } from "../shared/testing/remove-tree.builder.js";
 const REMOTE = "https://example.invalid/marketplaces.git";
 const PLUGIN = "aidd-test";
 const HOSTED = [TOOL.claude, TOOL.codex, TOOL.copilot] as const;
+/** The hosts that also serve a model variant, on a channel of their own. */
+const WITH_VARIANT = [TOOL.claude, TOOL.codex] as const;
 
 /** What each host's own `plugin list --json` prints once the plugin is installed at `version`. */
 const LISTINGS = {
@@ -76,13 +78,16 @@ describe.skipIf(process.platform === "win32")(
     const release = ["--release", "v1.0.0", "--remote", REMOTE, "--source", FRAMEWORK_PATH];
     const redirected = () => [...release, "--redirect", bare.path];
 
-    it("serves every hosted tool on its version tag and its stable branch", async () => {
+    it("serves every hosted catalog on its version tag and its stable branch", async () => {
       const { exitCode, stdout } = await publish(...redirected());
 
       expect(exitCode).toBe(0);
       for (const tool of HOSTED) expect(stdout).toContain(`${tool}: v1.0.0 served`);
+      for (const tool of WITH_VARIANT) expect(stdout).toContain(`${tool} (models): v1.0.0 served`);
       expect(bare.refNames().sort()).toEqual(
-        HOSTED.flatMap((tool) => [`refs/heads/${tool}`, `refs/tags/${tool}-v1.0.0`]).sort()
+        [...HOSTED.map((tool) => `${tool}`), ...WITH_VARIANT.map((tool) => `${tool}-models`)]
+          .flatMap((channel) => [`refs/heads/${channel}`, `refs/tags/${channel}-v1.0.0`])
+          .sort()
       );
     });
 

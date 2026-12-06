@@ -24,8 +24,8 @@ describe("the catalog a tool hosts", () => {
   });
 
   it("names the provider of its model variant when the tool declares one", () => {
-    expect(hostedCatalogOf(profile(GIT, "anthropic"))?.variantProvider).toBe("anthropic");
-    expect(hostedCatalogOf(profile(GIT))?.variantProvider).toBeUndefined();
+    expect(hostedCatalogOf(profile(GIT, "anthropic"))?.variant).toEqual({ provider: "anthropic" });
+    expect(hostedCatalogOf(profile(GIT))?.variant).toBeUndefined();
   });
 
   it("is nothing for a host that adds no Git catalog without a login", () => {

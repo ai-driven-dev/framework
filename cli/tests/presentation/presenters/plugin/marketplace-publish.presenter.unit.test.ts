@@ -44,6 +44,24 @@ describe("printing what a release published", () => {
     expect(output.at("success")).toEqual(["Release v1.0.0: 1 already published."]);
   });
 
+  it("names a variant catalog beside its tool, in the served line and the failure line", () => {
+    const output = new CapturingOutput();
+    const error = new CatalogTagConflictError("synthetic-models-v1.0.0");
+
+    expect(() =>
+      printPublication(output, "v1.0.0", {
+        tools: [
+          { tool: SYNTHETIC_TOOL, variant: "models", status: "advanced" },
+          { tool: SYNTHETIC_TOOL, variant: "models", status: "failed", reached: "tagged", error },
+        ],
+        failedCount: 1,
+      })
+    ).toThrow(expect.objectContaining({ code: 1 }));
+
+    expect(output.at("print")).toEqual(["synthetic (models): v1.0.0 served"]);
+    expect(output.at("error")[0]).toMatch(/^synthetic \(models\): tagged, not verified: /);
+  });
+
   it.each([
     ["started", "failed"],
     ["tagged", "tagged, not verified"],
@@ -65,7 +83,7 @@ describe("printing what a release published", () => {
       ).toThrow(expect.objectContaining({ code: 1 }));
 
       expect(output.at("error")[0]).toMatch(new RegExp(`^synthetic: ${words}: .*synthetic-v1.0.0`));
-      expect(output.at("error")[1]).toBe("1 of 2 tools were not published.");
+      expect(output.at("error")[1]).toBe("1 of 2 catalogs were not published.");
       expect(output.at("success")).toEqual([]);
     }
   );

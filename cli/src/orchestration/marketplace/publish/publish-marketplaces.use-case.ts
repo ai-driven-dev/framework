@@ -25,9 +25,14 @@ export interface PublishMarketplacesRequest {
 }
 
 export type ToolPublication =
-  | { readonly tool: AiToolId; readonly status: "advanced" | "current" | "stale" }
   | {
       readonly tool: AiToolId;
+      readonly variant?: "models";
+      readonly status: "advanced" | "current" | "stale";
+    }
+  | {
+      readonly tool: AiToolId;
+      readonly variant?: "models";
       readonly status: "failed";
       readonly reached: PublicationProgress;
       readonly error: unknown;
@@ -38,8 +43,8 @@ export interface PublishMarketplacesResult {
   readonly failedCount: number;
 }
 
-/** Publishes the marketplace of every tool whose host adds a Git catalog unattended, each in
- * isolation from the others. */
+/** Publishes the marketplace of every tool whose host adds a Git catalog unattended, and its model
+ * variant where it hosts one, each catalog in isolation from the others. */
 export class PublishMarketplaces {
   constructor(
     private readonly tools: HostedCatalogTools,
@@ -53,6 +58,9 @@ export class PublishMarketplaces {
     const tools: ToolPublication[] = [];
     for (const { tool, catalog } of hosted) {
       tools.push(await this.publishOne({ ...request, tool, catalog }));
+      if (catalog.variant !== undefined) {
+        tools.push(await this.publishOne({ ...request, tool, catalog, variant: catalog.variant }));
+      }
     }
     return { tools, failedCount: tools.filter((entry) => entry.status === "failed").length };
   }
@@ -69,11 +77,15 @@ export class PublishMarketplaces {
   private async publishOne(request: PublishToolCatalogRequest): Promise<ToolPublication> {
     try {
       const { outcome } = await this.publishTool.execute(request);
-      return { tool: request.tool, status: outcome };
+      return { tool: request.tool, ...variantOf(request), status: outcome };
     } catch (error) {
       const reached = error instanceof ToolPublicationFailure ? error.reached : "started";
       const cause = error instanceof ToolPublicationFailure ? error.cause : error;
-      return { tool: request.tool, status: "failed", reached, error: cause };
+      return { tool: request.tool, ...variantOf(request), status: "failed", reached, error: cause };
     }
   }
+}
+
+function variantOf({ variant }: PublishToolCatalogRequest): { variant?: "models" } {
+  return variant === undefined ? {} : { variant: "models" };
 }

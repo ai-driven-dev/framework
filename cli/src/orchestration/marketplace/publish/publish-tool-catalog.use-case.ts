@@ -23,6 +23,8 @@ export interface PublishToolCatalogRequest {
   /** A remote read as another one, by the hosts' git as by the CLI's. */
   readonly redirect?: GitRedirect;
   readonly catalog: HostedCatalog;
+  /** Set to publish the tool's model variant instead of its default catalog. */
+  readonly variant?: { readonly provider: string };
 }
 
 /** One tool's release, in the one order that keeps the stable branch proven: build, tag, install
@@ -60,12 +62,19 @@ export class PublishToolCatalog {
     catalogDir: string,
     progress: { reached: PublicationProgress }
   ): Promise<AdvanceStableCatalogResult> {
-    const { tool, release, remote, redirect, catalog } = request;
-    await this.build.build({ tool, sourceDir: request.sourceDir, outDir: catalogDir });
+    const { tool, release, remote, redirect, catalog, variant } = request;
+    const channel = variant === undefined ? {} : { variant: "models" as const };
+    await this.build.build({
+      tool,
+      sourceDir: request.sourceDir,
+      outDir: catalogDir,
+      ...(variant === undefined ? {} : { provider: variant.provider }),
+    });
     const tagged = await this.tagRelease.execute({
       remote,
       redirect,
       tool,
+      ...channel,
       version: release,
       catalogDir,
       catalogFile: catalog.file,
@@ -82,6 +91,6 @@ export class PublishToolCatalog {
       redirect,
     });
     progress.reached = "verified";
-    return this.advanceStable.execute({ remote, redirect, tool, version: release });
+    return this.advanceStable.execute({ remote, redirect, tool, ...channel, version: release });
   }
 }
