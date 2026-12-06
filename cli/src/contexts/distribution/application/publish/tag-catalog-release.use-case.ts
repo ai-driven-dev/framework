@@ -12,7 +12,7 @@ import type {
   TagCatalogReleaseResult,
 } from "../../contract/publish/tag-catalog-release.js";
 import { parseBuiltCatalog } from "../../domain/catalog-parsers/built-catalog.js";
-import { releaseTagName } from "../../domain/publish/catalog-refs.js";
+import { catalogChannel, releaseTagName } from "../../domain/publish/catalog-refs.js";
 import { assertHostedCatalogName } from "../../domain/publish/hosted-catalog-name.js";
 import { pluginVersionOf } from "../../domain/publish/plugin-manifest-version.js";
 import { tagDecision } from "../../domain/publish/publication-decision.js";
@@ -27,7 +27,7 @@ export class TagCatalogRelease {
   ) {}
 
   async execute(request: TagCatalogReleaseRequest): Promise<TagCatalogReleaseResult> {
-    const tag = releaseTagName(request.tool, request.version);
+    const tag = releaseTagName(catalogChannel(request.tool, request.variant), request.version);
     const catalog = parseBuiltCatalog(
       await this.fs.readFile(join(request.catalogDir, request.catalogFile)),
       request.catalogFormat
@@ -49,18 +49,19 @@ export class TagCatalogRelease {
     request: TagCatalogReleaseRequest,
     tag: string
   ): Promise<void> {
-    const { tool, version } = request;
-    const refs = await session.readRefs({ branch: tool, tag });
-    const stage = { dir: request.catalogDir, message: `Publish ${tool} ${version}` };
+    const { version } = request;
+    const channel = catalogChannel(request.tool, request.variant);
+    const refs = await session.readRefs({ branch: channel, tag });
+    const stage = { dir: request.catalogDir, message: `Publish ${channel} ${version}` };
     const probe = await session.stageTree(stage);
-    const decision = tagDecision({ tool, refs, tree: probe.tree, version });
+    const decision = tagDecision({ channel, refs, tree: probe.tree, version });
     switch (decision.kind) {
       case "already-tagged":
         return;
       case "conflict":
         throw new CatalogTagConflictError(tag);
       case "untagged-tip":
-        throw new UntaggedStableTipError(tool);
+        throw new UntaggedStableTipError(channel);
       case "tag": {
         const staged =
           decision.parent === undefined

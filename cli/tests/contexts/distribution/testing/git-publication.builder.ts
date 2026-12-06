@@ -28,7 +28,7 @@ function interrupted(remote: CatalogRemote, before: () => Promise<void>): Catalo
 }
 
 /** Releases of a built catalog on disk, published by real git to a bare repository. */
-export async function aGitPublication(catalog: BuiltCatalogOptions = {}) {
+export async function aGitPublication(catalog: BuiltCatalogOptions = {}, variant?: "models") {
   const bare = await aBareRemote();
   const fs = new FileAdapter();
   const root = await mkdtemp(join(tmpdir(), "aidd-publish-tree-"));
@@ -36,11 +36,14 @@ export async function aGitPublication(catalog: BuiltCatalogOptions = {}) {
   await aBuiltCatalog(fs, dir, catalog);
   const git = () => aGitCatalogRemote(sandboxGitRunner(bare.env));
   const run = aPublicationRun(fs, git(), bare.path, dir);
+  const variantRun = aPublicationRun(fs, git(), bare.path, dir, undefined, variant);
   return {
     bare,
     fs,
     dir,
     ...run,
+    /** The same catalog published as the variant given, on the remote of the default one. */
+    variant: variantRun,
     /** The refs of the remote with the commit each names, to compare before and after a run. */
     refs: () => Object.fromEntries(bare.refNames().map((ref) => [ref, bare.refCommit(ref)])),
     /** Another process publishing to the same remote with the same catalog directory. */
