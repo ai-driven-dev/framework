@@ -7,7 +7,8 @@ const GIT = {
   stateVariables: [],
 } as const;
 
-const profile = (unattendedGitCatalog?: typeof GIT) => ({
+const profile = (unattendedGitCatalog?: typeof GIT, hostedVariant?: string) => ({
+  agentModels: () => ({ hostedVariant: () => hostedVariant }),
   nativeActivation: () => ({ cliShape: () => ({ unattendedGitCatalog }) }),
   distributionPaths: (kind: "manifest" | "marketplace") =>
     kind === "marketplace" ? ["c/catalog.json", "other.json"] : ["c/plugin.json"],
@@ -22,13 +23,21 @@ describe("the catalog a tool hosts", () => {
     });
   });
 
+  it("names the provider of its model variant when the tool declares one", () => {
+    expect(hostedCatalogOf(profile(GIT, "anthropic"))?.variantProvider).toBe("anthropic");
+    expect(hostedCatalogOf(profile(GIT))?.variantProvider).toBeUndefined();
+  });
+
   it("is nothing for a host that adds no Git catalog without a login", () => {
     expect(hostedCatalogOf(profile())).toBeUndefined();
   });
 
   it("is nothing for a tool with no native CLI", () => {
     expect(
-      hostedCatalogOf({ nativeActivation: () => undefined, distributionPaths: () => ["x"] })
+      hostedCatalogOf({
+        ...profile(),
+        nativeActivation: () => undefined,
+      })
     ).toBeUndefined();
   });
 });

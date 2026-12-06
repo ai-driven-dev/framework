@@ -7,6 +7,8 @@ export interface HostedCatalog {
   readonly file: string;
   readonly pluginManifestFile: string;
   readonly format: CatalogFormat;
+  /** The provider whose models the tool's hosted variant pins, absent where it has none. */
+  readonly variantProvider?: string;
 }
 
 /** What a tool answers about the catalog its host adds from Git. */
@@ -14,6 +16,7 @@ export interface HostedCatalogProfile {
   nativeActivation():
     | { cliShape(): { readonly unattendedGitCatalog?: UnattendedGitCatalog } }
     | undefined;
+  agentModels(): { hostedVariant(): string | undefined } | null;
   distributionPaths(kind: "manifest" | "marketplace"): readonly string[];
 }
 
@@ -25,5 +28,11 @@ export function hostedCatalogOf(profile: HostedCatalogProfile): HostedCatalog | 
   if (git === undefined) return undefined;
   const [file = ""] = profile.distributionPaths("marketplace");
   const [pluginManifestFile = ""] = profile.distributionPaths("manifest");
-  return { file, pluginManifestFile, format: git.catalogFormat };
+  const variantProvider = profile.agentModels()?.hostedVariant();
+  return {
+    file,
+    pluginManifestFile,
+    format: git.catalogFormat,
+    ...(variantProvider === undefined ? {} : { variantProvider }),
+  };
 }

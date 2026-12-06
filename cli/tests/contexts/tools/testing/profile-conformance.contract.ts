@@ -202,6 +202,13 @@ export const PROFILE_CHECKS: readonly ConformanceCheck<ConformanceSubject>[] = [
       return;
     expect(profile.distributionPaths("manifest").length).toBeGreaterThan(0);
   }),
+  aiCheck(
+    "declares a hosted model variant only where its host takes an unattended Git catalog",
+    (profile) => {
+      if (profile.agentModels()?.hostedVariant() === undefined || !isAssembled(profile)) return;
+      expect(profile.nativeActivation()?.cliShape().unattendedGitCatalog).toBeDefined();
+    }
+  ),
   aiCheck("lets its flat build carry hooks exactly when it accepts them", (profile) => {
     const plugins = profile.plugins();
     const flat = profile.buildContracts?.flat?.();

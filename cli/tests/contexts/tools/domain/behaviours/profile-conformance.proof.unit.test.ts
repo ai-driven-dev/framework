@@ -196,6 +196,12 @@ function flatPathIgnoring(profile: AiTool, name: (pluginName: string) => string)
   };
 }
 
+function withHostedVariant(profile: AiTool): AiTool {
+  const models = profile.agentModels();
+  if (models === null) throw new Error(`${profile.toolId} runs no agent models`);
+  return { ...profile, agentModels: () => ({ ...models, hostedVariant: () => "anthropic" }) };
+}
+
 function withManifest(profile: AiTool, manifest: Record<string, unknown>): AiTool {
   const marketplace = (): ToolBuildContract => {
     const built = profile.buildContracts.marketplace?.();
@@ -269,6 +275,8 @@ const BROKEN: Readonly<Record<string, () => ProofSubject>> = {
       ...NATIVE,
       distributionPaths: (kind) => (kind === "marketplace" ? ["catalog.json"] : []),
     }),
+  "declares a hosted model variant only where its host takes an unattended Git catalog": () =>
+    subjectOf(withHostedVariant(HOOKED)),
   "lets its flat build carry hooks exactly when it accepts them": () =>
     subjectOf(
       withFlatBuild(FLAT, {

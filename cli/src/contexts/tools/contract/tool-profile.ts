@@ -202,6 +202,8 @@ export interface RoleModels extends ModelChoice {
 export interface AgentModelAnswers {
   /** The providers it runs, in the framework's order. */
   providers(): readonly string[];
+  /** The provider whose models a hosted catalog variant pins, or undefined where it has none. */
+  hostedVariant(): string | undefined;
   /** The provider, once the tool is known to run it; else refused, naming the ones it runs. */
   supportedProvider(provider: string): string;
   /** The main session's model at the provider; its effort only where its settings take one. */

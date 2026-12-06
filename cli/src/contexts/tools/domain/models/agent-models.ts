@@ -4,6 +4,8 @@ export type ModelTier = "smart" | "standard" | "light";
 export interface ModelProfile {
   readonly model: string;
   readonly effort: string;
+  /** The host's own short name for the tier, which follows the provider's newest model. */
+  readonly alias?: string;
 }
 
 export interface AgentModels {
@@ -37,9 +39,9 @@ export const AGENT_MODELS: AgentModels = {
       light: { model: "gpt-6-luna", effort: "medium" },
     },
     anthropic: {
-      smart: { model: "claude-opus-5-5", effort: "high" },
-      standard: { model: "claude-sonnet-5-5", effort: "medium" },
-      light: { model: "claude-haiku-5-5", effort: "medium" },
+      smart: { model: "claude-opus-5-5", effort: "high", alias: "opus" },
+      standard: { model: "claude-sonnet-5-5", effort: "medium", alias: "sonnet" },
+      light: { model: "claude-haiku-5-5", effort: "medium", alias: "haiku" },
     },
     mistral: {
       smart: { model: "mistral-large-4", effort: "high" },

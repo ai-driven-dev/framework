@@ -21,6 +21,24 @@ export interface ModelsParams {
   readonly main?: MainSessionSettings;
   /** The tool's own id for a model it spells differently, by the provider's id. */
   readonly nativeModels?: Readonly<Record<string, string>>;
+  /** The tool names a tier by its alias rather than the provider's model id. */
+  readonly aliases?: boolean;
+  /** The provider whose models a hosted catalog variant of this tool pins. */
+  readonly hostedVariant?: string;
+}
+
+function assertVariantAndAliases({ providers, aliases, hostedVariant }: ModelsParams): void {
+  if (hostedVariant !== undefined && !providers.includes(hostedVariant)) {
+    throw new Error(
+      `Hosted variant provider "${hostedVariant}" is not among the providers the tool runs.`
+    );
+  }
+  for (const provider of aliases === true ? providers : []) {
+    const tiers = Object.values(AGENT_MODELS.providers[provider]);
+    if (tiers.some(({ alias }) => alias === undefined)) {
+      throw new Error(`Provider "${provider}" has no alias for every tier.`);
+    }
+  }
 }
 
 /** The providers whose models a tool's main session and agents run on, and how it names them. */
@@ -33,6 +51,7 @@ export class ModelsSection {
         throw new Error(`"${provider}" is no provider AGENT_MODELS defines.`);
       }
     }
+    assertVariantAndAliases(params);
     this.#params = params;
   }
 
@@ -40,6 +59,7 @@ export class ModelsSection {
   answersFor(toolId: string): AgentModelAnswers {
     return {
       providers: () => this.#params.providers,
+      hostedVariant: () => this.#params.hostedVariant,
       supportedProvider: (provider) => this.supportedProvider(toolId, provider),
       mainModel: (provider) => {
         const { model, effort } = this.tierModel(provider, AGENT_MODELS.main);
@@ -113,7 +133,10 @@ export class ModelsSection {
   private tierModel(provider: string, tier: ModelTier): ModelChoice {
     const profile = AGENT_MODELS.providers[provider][tier];
     const prefix = this.#params.providerPrefix === true ? `${provider}/` : "";
-    const model = this.#params.nativeModels?.[profile.model] ?? profile.model;
+    const model =
+      this.#params.aliases === true && profile.alias !== undefined
+        ? profile.alias
+        : (this.#params.nativeModels?.[profile.model] ?? profile.model);
     return { model: `${prefix}${model}`, effort: profile.effort };
   }
 

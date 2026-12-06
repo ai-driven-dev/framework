@@ -100,7 +100,7 @@ Review.
 
 describe("the main session's settings", () => {
   it.each([
-    [TOOL.claude, "anthropic", { model: "claude-sonnet-5-5", effortLevel: "medium" }],
+    [TOOL.claude, "anthropic", { model: "sonnet", effortLevel: "medium" }],
     // OpenCode's root `model` keeps no variant, so no effort is written.
     [TOOL.opencode, "mistral", { model: "mistral/mistral-large-4" }],
   ] as const)(
@@ -127,5 +127,41 @@ describe("a models section", () => {
     expect(() => new ModelsSection({ providers: ["bogus"] })).toThrow(
       '"bogus" is no provider AGENT_MODELS defines.'
     );
+  });
+
+  it("refuses aliases over a provider whose tiers carry none", () => {
+    expect(() => new ModelsSection({ providers: ["openai"], aliases: true })).toThrow(
+      'Provider "openai" has no alias for every tier.'
+    );
+  });
+
+  it("refuses a hosted variant over a provider the tool does not run", () => {
+    expect(() => new ModelsSection({ providers: ["openai"], hostedVariant: "anthropic" })).toThrow(
+      'Hosted variant provider "anthropic" is not among the providers the tool runs.'
+    );
+  });
+});
+
+describe("the hosted model variant", () => {
+  it.each([
+    [TOOL.claude, "anthropic"],
+    [TOOL.codex, "openai"],
+    [TOOL.copilot, undefined],
+  ] as const)("answers for %s: %s", (host, provider) => {
+    expect(registeredAiProfile(host).agentModels()?.hostedVariant()).toBe(provider);
+  });
+});
+
+describe("a Claude build", () => {
+  it("names each role's model by the tier's alias, keeping the table's effort", () => {
+    const contract = withAgentModels(TOOL.claude, "anthropic");
+    expect(write(contract, "reviewer.md")).toContain("model: 'opus'\neffort: 'high'");
+    expect(write(contract, "explorer.md")).toContain("model: 'haiku'\neffort: 'medium'");
+    expect(write(contract, "executor.md")).toContain("model: 'haiku'\neffort: 'medium'");
+    expect(write(contract, "validator.md")).toContain("model: 'haiku'\neffort: 'medium'");
+    expect(registeredAiProfile(TOOL.claude).agentModels()?.roleModels("anthropic")).toStrictEqual([
+      { roles: ["reviewer"], model: "opus", effort: "high" },
+      { roles: ["explorer", "executor", "validator"], model: "haiku", effort: "medium" },
+    ]);
   });
 });
