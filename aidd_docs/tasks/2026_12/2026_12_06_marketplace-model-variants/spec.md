@@ -41,6 +41,10 @@ status: draft
 - The rehearsal publishes the variants against a throwaway remote and fails when a built variant agent carries no `model`.
 - The install guide names the variant branches in one line.
 
+## Deferred
+
+Setup installing a hosted variant and switching a host between catalogs (phases 6 and 7) are not shipped: hosts list a Git registration in a shape aidd does not parse yet, and Codex does not report the ref, so the pinned release cannot be proven from the host. Until then `--provider` builds locally, the variant branches stay unadvertised, and the done-when items on registering, switching, the Claude Code removal confirmation and the install guide line wait for that follow-up.
+
 ## Decisions
 
 - Claude Code's local pinned build names models by alias too, so local and hosted agents are identical.

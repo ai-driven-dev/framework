@@ -1,5 +1,5 @@
 ---
-objective: "Each release also publishes a Claude Code and a Codex catalog whose agents carry their tier's model, and `aidd setup` installs it for a preset, builds locally for tier overrides, and switches a host between catalogs on its own."
+objective: "Each release also publishes a Claude Code and a Codex catalog whose agents carry their tier's model, and `aidd setup` builds locally for a preset or tier overrides; installing the hosted variant and switching are deferred (spec, Deferred)."
 status: pending
 ---
 
