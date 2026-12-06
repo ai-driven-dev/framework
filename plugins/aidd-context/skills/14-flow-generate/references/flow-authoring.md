@@ -6,6 +6,7 @@
 - Label branches with observable conditions and give loops a way out.
 - Let a refusal end the phase or return to the step that produces the refused artifact.
 - Share authority or resumption rules in a mode reference when they differ by mode.
+- Write a rule only for what no graph shows, once, in the narrowest scope it governs.
 
 ## Choose each step
 
