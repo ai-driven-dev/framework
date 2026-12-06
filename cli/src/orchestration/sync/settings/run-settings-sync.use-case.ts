@@ -46,8 +46,6 @@ function registeredBy({ outcomes, served }: RecordSyncActivationRequest["activat
   return [...proved.map(([toolId]) => toolId), ...served.keys()];
 }
 
-/** The plugin names each tool's host confirmed from the refs it enabled (`name@marketplace`),
- * and those its own server installed. */
 function enabledBy({ outcomes, served }: RecordSyncActivationRequest["activation"]) {
   const enabled = new Map(served);
   for (const [toolId, { pluginRefs }] of outcomes) {
@@ -59,7 +57,6 @@ function enabledBy({ outcomes, served }: RecordSyncActivationRequest["activation
   return enabled;
 }
 
-/** One settings sync, run under whatever lock the caller holds. */
 export class RunSettingsSync {
   constructor(private readonly deps: RunSettingsSyncDeps) {}
 

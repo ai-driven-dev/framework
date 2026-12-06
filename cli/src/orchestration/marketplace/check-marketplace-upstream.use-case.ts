@@ -13,7 +13,6 @@ export interface CheckMarketplaceUpstreamRequest {
   staleMaxDays?: number;
 }
 
-/** An installed plugin its marketplace's catalog no longer lists. */
 export type UpstreamRemoved = PluginSource;
 
 export interface SkippedMarketplace {
@@ -33,8 +32,6 @@ interface CatalogReading {
   readonly error?: unknown;
 }
 
-/** Holds each installed plugin against what its marketplace lists now: which marketplaces went
- * stale, which plugins the catalog dropped, and which catalogs could not be read. */
 export class CheckMarketplaceUpstream {
   constructor(
     private readonly marketplaces: Pick<CheckMarketplaces, "execute">,
@@ -69,8 +66,7 @@ export class CheckMarketplaceUpstream {
     return readings;
   }
 
-  // @policy report-and-continue: a single unreadable catalog must not abort the
-  // overall report. Errors are surfaced on the reading for the caller to report.
+  // @policy report-and-continue: a single unreadable catalog must not abort the report.
   private async readOne(
     marketplace: MarketplaceView,
     projectRoot: string

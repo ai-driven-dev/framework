@@ -28,8 +28,7 @@ function absentIsNothing(error: unknown): null {
   throw error;
 }
 
-/** Device and inode name the file, not its path. Where the inode is not meaningful the birth
- * time stands in for it. */
+/** Where the inode is not meaningful the birth time stands in for it. */
 export function identityOf(stats: Pick<Stats, "dev" | "ino" | "birthtimeMs">): string {
   return stats.ino === 0 ? `${stats.dev}:${stats.birthtimeMs}` : `${stats.dev}:${stats.ino}`;
 }
@@ -47,8 +46,6 @@ export async function lastLineEnd(handle: FileHandle, size: number): Promise<num
   return 0;
 }
 
-/** What `eachLine` reads: the bytes from `from` to `size`, in blocks, counting the lines that
- * end after `countFrom`. */
 export interface LineRange {
   readonly from: number;
   readonly countFrom: number;
@@ -56,8 +53,7 @@ export interface LineRange {
   readonly blockBytes: number;
 }
 
-/** Hands `each` every complete line between `from` and `size`, a block at a time, and returns
- * the end of the last one. Memory is a block and what the splitter keeps, whatever the range. */
+/** Memory is a block and what the splitter keeps, whatever the range. */
 export async function eachLine(
   handle: FileHandle,
   range: LineRange,
@@ -101,8 +97,6 @@ async function walk(dir: string, name: RegExp, found: Found): Promise<void> {
   }
 }
 
-/** Every file under the roots, at any depth, whose name matches, and each directory that could
- * not be listed. */
 export async function listTranscripts(
   roots: readonly string[],
   name: RegExp
@@ -165,9 +159,7 @@ export async function readTranscript(
     }
     const start = resumeOffset(since, now);
     const end = await reading.lines(handle, now, start);
-    // A transcript only grows. Shorter now: it was rewritten under the read, a line may be
-    // spliced from two versions, and no position past it can be trusted. Another file put at
-    // its path is no harm: the handle still reads the one it opened, whole.
+    // A transcript only grows: if shorter, trust no position past it; the handle keeps its file.
     if ((await handle.stat()).size < now.size) {
       return { position: null, restarted: start.restarted, skipped: false };
     }

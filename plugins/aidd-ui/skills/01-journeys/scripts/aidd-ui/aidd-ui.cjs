@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The design system engine every skill and the hook call, one command per job; `node aidd-ui.cjs help` says what each does.
+// The design system engine every skill and the hook call; `node aidd-ui.cjs help` lists commands.
 const fs = require("node:fs");
 const path = require("node:path");
 const { Refusal, load, required, unreadable, walk, relative, UI_DIR, SHOWCASE_DIR, DRAFTS_DIR, WARNING, ERROR, ENGINE_REF } = require("./lib/project.cjs");
@@ -29,9 +29,7 @@ const TOKENS_RULE = "T10";
 // A message that opens with the line it is about; the line moves to the file.
 const LINE_PREFIX = /^line (\d+): /;
 
-/** Every problem of a loaded project, check by check, then each file no check could read. A
- * check that throws is one problem naming it, so the others still speak. A design system
- * written for another format is that one problem alone. */
+/** A check that throws is one problem naming it, so the others still speak. */
 function problemsOf(project, checks = CHECKS) {
   const otherFormat = records.formatProblem(project);
   if (otherFormat) return [otherFormat];
@@ -50,8 +48,6 @@ function problemsOf(project, checks = CHECKS) {
 /** Whether a problem blocks: anything a rule does not call a warning. */
 const isError = (problem) => problem.severity !== WARNING;
 
-/** A problem as the shared formatter reads it: the line a message opens with becomes its `line`
- * field, and leaves the message. */
 function findingOf(problem) {
   const [, line] = problem.message.match(LINE_PREFIX) ?? [];
   const { file, rule, fix, excerpt, message } = problem;
@@ -74,16 +70,14 @@ function validate([root = process.cwd()]) {
   });
 }
 
-/** Writes the Resolver from system.md and the context files, then regenerates the stylesheet the
- * renders load. A token with an error, or a composite token with no raw CSS, leaves the stylesheet
- * untouched: the problems are printed instead. */
+/** A token error, or a composite token with no raw CSS, leaves the stylesheet untouched. */
 function generateTokens([root = process.cwd()]) {
   return refusing(() => {
     writeResolver(required(root));
     const project = load(root); // read again: the checks below read the Resolver just written
     const blocked = tokens.blockers(project);
     const { css, problems } = blocked.length ? { css: null, problems: blocked } : tokens.generate(project);
-    const ruled = problems.map((problem) => ({ rule: TOKENS_RULE, ...problem })); // a composite without raw CSS is T10's
+    const ruled = problems.map((problem) => ({ rule: TOKENS_RULE, ...problem }));
     if (css === null) {
       console.log(formatAll(ruled));
       return EXIT_INVALID;
@@ -95,9 +89,7 @@ function generateTokens([root = process.cwd()]) {
   });
 }
 
-/** `args` as `{values, flags, rest}`: `values` holds each of `options` given with its value, `flags`
- * the set of `flags` given, `rest` every other argument in order. An option last on the line has no
- * value: `error` names it. */
+/** An option last on the line has no value: `error` names it. */
 function parse(args, { options = [], flags = [] }) {
   const values = {};
   const given = new Set();
@@ -172,8 +164,6 @@ function bumpVersions(args) {
   });
 }
 
-/** Writes the system's next publication, or with ids validates those elements, as the versions
- * rules say. */
 function publishSystem(args) {
   const { values, flags, rest, error } = parse(args, { options: [ROOT_FLAG], flags: [BREAKING_FLAG] });
   if (error || (rest.length && flags.has(BREAKING_FLAG))) {
@@ -200,15 +190,14 @@ function keepVariant(args) {
   });
 }
 
-/** The png files under the design system folder, relative to it: the captures beside the records. */
+/** The design system folder's png captures, relative to it. */
 function capturesOf(root) {
   const base = path.join(root, UI_DIR);
   const skipped = [SHOWCASE_DIR, DRAFTS_DIR].map((name) => path.join(base, name));
   return new Set(walk(base, (dir) => skipped.includes(dir)).filter((file) => file.endsWith(".png")).map((file) => relative(base, file)));
 }
 
-/** Writes a page for each record and each set of variants under `showcase/`, replacing the folder whole. A set with problems
- * shows them on its page, and the command prints them and exits 1. */
+/** A set with problems shows them on its page, and the command prints them and exits 1. */
 function writeShowcase(args) {
   const { values, rest, error } = parse(args, { options: [ROOT_FLAG, LANG_FLAG] });
   if (error || rest.length) {

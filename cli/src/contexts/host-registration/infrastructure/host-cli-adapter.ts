@@ -23,12 +23,7 @@ import {
   usesMarketplaceBeyondUser,
 } from "./plugin-list-parsers.js";
 
-/**
- * Drives a host's own plugin CLI. Everything that differs between hosts comes from the shape its
- * declaration gives, so supporting one more is a declaration and no other subclass, and no host
- * name is written here. A host that enables plugins through a file this CLI writes declares no
- * verbs; it still registers its marketplaces here, because that it does better.
- */
+/** A host enabling plugins through a file this CLI writes declares no verbs. */
 export class HostCliAdapter implements HostActions {
   private readonly host: HostProcess;
 
@@ -75,8 +70,7 @@ export class HostCliAdapter implements HostActions {
   removeMarketplace(name: string, scope: Scope, options?: { force?: boolean }): HostRefusal {
     const force = options?.force === true ? (this.shape.forceRemoveArgs ?? []) : [];
     const userArgs = scope === "user" ? this.shape.userRemoveArgs : undefined;
-    // Removing from every scope also uninstalls what a project installed from this marketplace,
-    // with its saved options: only a marketplace no project uses goes that far.
+    // Removing from every scope also uninstalls project plugins: only for an unused marketplace.
     const everywhere = userArgs !== undefined && !this.usedAtAnotherScope(name);
     return this.run(
       [
@@ -92,8 +86,7 @@ export class HostCliAdapter implements HostActions {
     );
   }
 
-  /** Whether a plugin of this marketplace is installed at a scope other than the user's, in any
-   * project. A list it cannot read counts as yes, since that keeps the narrower removal. */
+  /** A list it cannot read counts as yes, since that keeps the narrower removal. */
   private usedAtAnotherScope(name: string): boolean {
     const listed = this.listedPlugins();
     return listed === undefined || usesMarketplaceBeyondUser(listed, name);
@@ -134,8 +127,7 @@ export class HostCliAdapter implements HostActions {
     return parsePluginList(layout, result.stdout, this.shape.catalogManifestPath);
   }
 
-  /** A tool that cannot tell a dead registration from a live one answers `"unknown"`, which
-   * keeps callers from taking over a name that may belong to a live project. */
+  /** `"unknown"` keeps callers from taking over a name that may belong to a live project. */
   registrationState(name: string): "live" | "dead" | "unknown" {
     const verb = this.shape.sourceCheckVerb;
     if (verb === undefined) return "unknown";
@@ -163,9 +155,7 @@ export class HostCliAdapter implements HostActions {
     );
   }
 
-  /** Undoes what `enablePlugin` did. `scope` must match what `enablePlugin` was called with: a
-   * tool that installed at one scope and uninstalls at its default would silently miss the
-   * entry it wrote. */
+  /** `scope` must match what `enablePlugin` was called with, or its entry is missed. */
   uninstallPlugin(pluginRef: string, scope: Scope = "project"): HostRefusal {
     return this.runPluginVerb(this.shape.disableVerb, pluginRef, scope);
   }

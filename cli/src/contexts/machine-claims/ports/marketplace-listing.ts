@@ -6,8 +6,6 @@ export interface ListedMarketplace {
   readonly scope: Scope;
 }
 
-/** The marketplaces a project's registry holds. The distribution owns the registry and hands
- * over the real one, which satisfies this shape. */
 export interface MarketplaceListing {
   list(projectRoot: string): Promise<readonly ListedMarketplace[]>;
 }

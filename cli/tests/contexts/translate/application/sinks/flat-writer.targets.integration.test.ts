@@ -94,8 +94,7 @@ describe("a flat build into a project that already holds a server of the person'
     expect(await readFile(hooks, "utf-8")).not.toContain(CLAUDE_ROOT_VAR);
     const mcpRaw = await readFile(join(out, ".vscode", "mcp.json"), "utf-8");
     expect(mcpRaw).not.toContain(CLAUDE_ROOT_VAR);
-    // Written "/"-separated on purpose: a backslash-native path embedded in JSON comes back
-    // doubly escaped, and a forward slash is valid on Windows too.
+    // "/"-separated on purpose: a backslash-native path in JSON comes back doubly escaped.
     expect(mcpRaw).toContain(out.replace(/\\/g, "/"));
     const parsed = JSON.parse(mcpRaw) as { servers: Record<string, unknown> };
     const servers = parsed.servers;

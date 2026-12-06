@@ -15,16 +15,13 @@ import {
   warnRegistration,
 } from "../registration-run.js";
 
-/** The registration the host refused to add: the marketplace it belongs to, the name the host
- * knows it by (never the project's alias) and the directory this run built for it. */
 export interface DeadRegistration {
   readonly marketplace: RegistrationSubject;
   readonly hostName: string;
   readonly builtDir: string;
 }
 
-// Reclaim only a dead registration (a host declaring `sourceCheckVerb`) whose current source is recognisably AIDD-owned.
-// `hostName`, never the project's alias, names every host-facing call.
+// Only a dead registration with a recognisably AIDD-owned source; `hostName`, never the alias.
 export async function reclaimOrReport(
   run: RegistrationRun,
   registration: DeadRegistration,
@@ -43,7 +40,7 @@ export async function reclaimOrReport(
   return replaceRegistration(run, registration);
 }
 
-/** Forced out, re-added, then every ref listed from it put back: Copilot's forced remove uninstalls them, Codex keeps them on the old build (probed 1.0.114, 0.172.0). */
+/** Removed, re-added, refs restored: Copilot's forced remove uninstalls them (measured). */
 export function replaceRegistration(
   run: RegistrationRun,
   { marketplace, hostName, builtDir }: DeadRegistration
@@ -106,8 +103,6 @@ async function refusalToReclaim(
   return undefined;
 }
 
-/** Whether the directory the host holds for `hostName` is one this CLI built for this very
- * marketplace and tool, under the project or the shared user cache. */
 async function builtByThisCli(
   run: RegistrationRun,
   marketplace: RegistrationSubject,

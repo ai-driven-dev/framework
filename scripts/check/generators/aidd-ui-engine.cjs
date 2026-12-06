@@ -1,7 +1,5 @@
 "use strict";
-// plugins/aidd-ui/skills/*/scripts/aidd-ui/, from plugins/aidd-ui/hooks/: each skill runs its own byte-identical copy of the
-// design system engine, so no skill names a path outside its folder. The hook manifest and hooks/lib/contracts/, which
-// sync.cjs owns, are left out. Written by `run.cjs --fix`, from the pre-commit hook.
+// Each skill runs its own byte-identical copy of the engine: none names a path outside its folder.
 const fs = require("node:fs");
 const path = require("node:path");
 

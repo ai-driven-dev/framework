@@ -11,10 +11,7 @@ export interface Remembered {
   readonly unlocated: number;
 }
 
-/** The clones something was kept in: every one a directory was seen alive in, whatever
- * consent it found there (a clone that ran `off` still holds its key), and every one that
- * consented, whether or not any session ever ran there. A snapshot carries no path of its
- * own. */
+/** Includes a clone that ran `off` and one that consented without any session. */
 export class ReadRememberedClones {
   constructor(
     private readonly resolutions: ResolutionStore,

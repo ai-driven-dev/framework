@@ -5,8 +5,7 @@ import { PluginDistribution } from "../../../../shared/domain/plugin/plugin-dist
 import type { FileReader } from "../../../../shared/ports/file-reader.js";
 import type { CanonSource, PluginSource } from "../../ports/disk-sink-deps.js";
 
-/** A plugin's canon as one distribution: every file under its folder, read once, as the
- * "/"-separated path inside the plugin. The build never reads the version, so none is claimed. */
+/** The build never reads the version, so none is claimed. */
 export async function readPluginCanon(
   fs: FileReader,
   plugin: PluginSource,

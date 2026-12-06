@@ -57,8 +57,7 @@ function makeNoOpPluginInstallFromMarketplace(): PluginInstallFromMarketplace {
   return { execute: vi.fn() };
 }
 
-/** A REAL `SyncSettings`, not the no-op double the other setup suites
- * substitute, behind a host registry already holding a different catalog under that name. */
+/** A real `SyncSettings`, behind a host registry holding a different catalog under that name. */
 async function buildUseCaseWithConflict() {
   const deps = await buildInstallationDeps({ tools: syntheticNativeFamilyCatalog() });
   const prompter = new OverwritePrompter();
@@ -75,8 +74,7 @@ async function buildUseCaseWithConflict() {
     resolveMarketplaceUseCase: { execute: vi.fn() },
   });
 
-  // The marketplace this project already knows, and the built catalog a real sync would
-  // read back, driven here through `setup` rather than against the use case directly.
+  // The known marketplace and the catalog a real sync reads back, driven through `setup`.
   await deps.marketplaceRegistry.save(
     PROJECT_ROOT,
     Marketplace.create({

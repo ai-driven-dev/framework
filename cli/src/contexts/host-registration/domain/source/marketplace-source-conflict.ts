@@ -1,23 +1,12 @@
 import type { HostMarketplaceRegistryReading } from "../reading/marketplace-registry-reading.js";
 
-/**
- * What a catalog's own `marketplace.json` declares about itself: the fact that decides whether
- * two directories are the same marketplace or two different ones that happen to share a
- * registered name. Read from the file itself, never from a path. `version` is deliberately
- * absent: identity is the declared name plus the plugin set: see {@link sameCatalog}.
- */
+/** `version` is deliberately absent: identity is the declared name plus the plugin set. */
 export interface MarketplaceCatalogIdentity {
   readonly name: string;
   readonly pluginNames: readonly string[];
 }
 
-/**
- * A marketplace name a host's own registry already holds, pointed at a *different catalog* than
- * the one this project is about to register: the case `claude plugin marketplace add`'s silent
- * overwrite (exit 0, no prompt, `installLocation` simply replaced) actually breaks. A version
- * or migration drift is a separate question, decided from the path's own segments by a caller
- * that then never calls this at all.
- */
+/** The case `claude plugin marketplace add` silently overwrites (exit 0, no prompt). */
 export interface MarketplaceSourceConflict {
   readonly name: string;
   /** What the host's registry currently resolves this name to. */
@@ -30,18 +19,7 @@ export interface MarketplaceSourceConflict {
   readonly location: string;
 }
 
-/**
- * Whether registering `requestedSource` under `expectedName` would silently replace a
- * *different* catalog a host's registry already holds under that name: not merely a different
- * directory. Pure: the caller reads both identities from each source's own `marketplace.json`
- * first.
- *
- * A registry that answers nothing, and a registered source whose own catalog cannot be read,
- * are both unknown rather than a conflict: a dead entry is what a re-add repairs. The same
- * identity reached by two resolved paths is one catalog reached twice, which is what two
- * projects building the same framework fixture measure; refusing it would refuse every second
- * `aidd sync` either of them runs.
- */
+/** An unanswering registry or unreadable catalog is unknown, not a conflict. */
 export function marketplaceSourceConflict(
   reading: HostMarketplaceRegistryReading,
   expectedName: string,
@@ -83,9 +61,7 @@ export function judgeConflict(conflict: MarketplaceSourceConflict | undefined): 
     : { outcome: "refuse", reason: "different-catalog", conflict };
 }
 
-/** A catalog's identity is its declared name plus its plugin set: a version bump under the same
- * name and the same plugins is the host repointing to a newer build of the marketplace it
- * already knows, so the version is deliberately left out of this comparison. */
+/** A version bump under the same name and plugins is the host following a newer build. */
 function sameCatalog(a: MarketplaceCatalogIdentity, b: MarketplaceCatalogIdentity): boolean {
   return a.name === b.name && samePluginNames(a.pluginNames, b.pluginNames);
 }
@@ -98,9 +74,7 @@ function samePluginNames(a: readonly string[], b: readonly string[]): boolean {
   return sortedA.every((name, index) => name === sortedB[index]);
 }
 
-/** The plugin names a conflict message can point at: what `requested` carries that `registered`
- * does not, and the reverse. Two conflicting identities may differ in the declared name alone,
- * so an empty diff here is legitimate: the name difference is then the fact to report. */
+/** Two conflicting identities may differ in the declared name alone: an empty diff is fine. */
 export function pluginSetDifference(
   registered: MarketplaceCatalogIdentity,
   requested: MarketplaceCatalogIdentity
@@ -113,8 +87,6 @@ export function pluginSetDifference(
   };
 }
 
-/** Renders a {@link pluginSetDifference} result into the fragment doctor's and sync's own
- * conflict messages name the plugins by: one wording, not one written fresh in each caller. */
 export function describePluginDiff(diff: {
   readonly added: readonly string[];
   readonly removed: readonly string[];

@@ -27,12 +27,11 @@ function declaring(declared: DeclaredTool): RegisteredProfile {
       (kind === "manifest" ? declared.manifestPaths : declared.marketplacePaths) ?? [],
     buildContract: (mode) => (declared.buildModes?.includes(mode) ? standInContract() : null),
   } satisfies Pick<AiToolProfile, "distributionPaths" | "buildContract">;
-  // Only defineAiTool brands a profile: the derived value carries the registered one's brand at runtime, which no type can state here.
+  // Only defineAiTool brands a profile; the derived value carries the registered brand.
   return Object.create(registeredTools().aiProfile(declared.id), ownMembers(overrides));
 }
 
-/** The real catalog over only the given tools, in the registered order. A tool declares only its probes and build modes; every other answer is the
- * registered tool's own. An id it was not given is refused. */
+/** Only probes and build modes are declared; an id it was not given is refused. */
 export function catalogDeclaring(tools: readonly DeclaredTool[]): RegisteredCatalog {
   const byId = new Map(tools.map((tool) => [tool.id, declaring(tool)]));
   const registered = registeredTools()

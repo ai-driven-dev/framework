@@ -65,8 +65,6 @@ function freshStagingDirectory(): () => Promise<string> {
   return async () => join(TMP, `aidd-built-${++count}`);
 }
 
-/** The cache as production wires it, with the source already resolved: the user cache and the
- * version fixed. */
 function buildEnsurer(
   fs: InMemoryFileAdapter,
   resolved: ReturnType<typeof fakeResolve>,
@@ -194,8 +192,7 @@ describe("caching a built marketplace", () => {
   });
 
   it("does not rebuild a published source when the sentinel matches (cliVer:catalogVer)", async () => {
-    // resolve(): a drive-less PROJECT would seed a key the in-memory fs never looks up under,
-    // since the code's own builtDir is resolved with a drive letter.
+    // A drive-less PROJECT would seed a key the in-memory fs never looks up.
     const builtDir = resolve(builtMarketplaceDir(PROJECT, "aidd-framework", "codex"));
     fs.setFile(join(builtDir, ".build-version"), "5.0.0:1.0.0");
     const uc = buildEnsurer(fs, fakeResolve("/src/framework", "1.0.0"), buildsOf(buildFor));
@@ -209,8 +206,7 @@ describe("caching a built marketplace", () => {
     expect(builds).toBe(0);
   });
 
-  // A directory on this machine can change without its version moving - which is all of
-  // framework development - so the version says nothing about freshness there.
+  // A directory can change without its version moving.
   it("rebuilds a local source even when the sentinel matches", async () => {
     const builtDir = builtMarketplaceDir(PROJECT, "aidd-framework", "codex");
     fs.setFile(join(builtDir, ".build-version"), "5.0.0:1.0.0");
@@ -225,8 +221,7 @@ describe("caching a built marketplace", () => {
     expect(builds).toBe(1);
   });
 
-  // An explicit refresh asks for the source to be re-read; answering from cache would
-  // answer a different question.
+  // An explicit refresh asks for the source to be re-read.
   it("rebuilds a published source when a refresh was asked for", async () => {
     const builtDir = builtMarketplaceDir(PROJECT, "aidd-framework", "codex");
     fs.setFile(join(builtDir, ".build-version"), "5.0.0:1.0.0");
@@ -242,7 +237,7 @@ describe("caching a built marketplace", () => {
   });
 
   it("builds via a temp dir and copies into the cache when the cache nests under the source (dogfood)", async () => {
-    // Source == project root, so builtDir (.aidd/cache/built/...) nests under source → guardPaths would throw.
+    // Source == project root: builtDir nests under source, so guardPaths would throw.
     const uc = buildEnsurer(fs, fakeResolve(PROJECT, "1.0.0"), buildsOf(buildFor));
     const r = await uc.execute({
       projectRoot: PROJECT,
@@ -391,8 +386,7 @@ describe("CacheBuiltMarketplace when a published source's sentinel can be believ
   });
 });
 
-// Which outDir runBuild() is called with is what keeps the collision bypass aimed at an
-// aidd-owned directory, on the direct path and on the temp-dir path alike.
+// The collision bypass stays aimed at an aidd-owned directory, on both paths.
 describe("outDir invariant for the cache-rebuild build path", () => {
   it("only ever builds into the aidd build cache or the OS temp dir, never a user directory", async () => {
     const memFs = new InMemoryFileAdapter();
@@ -420,8 +414,7 @@ describe("outDir invariant for the cache-rebuild build path", () => {
       mode: "marketplace",
     });
 
-    // Dogfood path: source is the project root, so builtDir nests under it and buildViaTemp()
-    // routes the same call through a temp dir instead.
+    // Dogfood: the source is the project root, so buildViaTemp() routes through a temp dir.
     const dogfood = buildEnsurer(memFs, fakeResolve(PROJECT, "1.0.0"), buildsOf(capturingBuildFor));
     await dogfood.execute({
       projectRoot: PROJECT,
@@ -431,8 +424,7 @@ describe("outDir invariant for the cache-rebuild build path", () => {
     });
 
     expect(capturedOutDirs).toHaveLength(2);
-    // resolve(): the direct-path outDir the code passes is itself resolved (drive letter
-    // on win32), so the cache root it is compared against must be built the same way.
+    // The direct-path outDir is resolved (drive letter on win32), so the cache root is too.
     const cacheRoot = resolve(join(PROJECT, BUILT_CACHE_SUBDIR));
     const isTemp = (outDir: string) => outDir.startsWith(`${join(TMP)}${sep}`);
     for (const outDir of capturedOutDirs) {
@@ -443,8 +435,7 @@ describe("outDir invariant for the cache-rebuild build path", () => {
     expect(isTemp(capturedOutDirs[1] ?? "")).toBe(true);
   });
 
-  // A user-scope marketplace is declared once for every project, so building it inside whichever
-  // project registered it would leave the registration pointing at nothing once that one is gone.
+  // A user-scope marketplace serves every project: building it inside one would dangle.
   it("builds a user-scope marketplace outside the project", async () => {
     const memFs = new InMemoryFileAdapter();
     const built: string[] = [];
@@ -465,15 +456,13 @@ describe("outDir invariant for the cache-rebuild build path", () => {
       mode: "marketplace",
     });
 
-    // resolve(): result.builtDir comes back resolved (drive letter on win32), so the
-    // prefix it is checked against needs the same treatment.
+    // result.builtDir comes back resolved (drive letter on win32): so must the prefix.
     expect(result.builtDir.startsWith(resolve(USER_CACHE_ROOT))).toBe(true);
     expect(result.builtDir.startsWith(PROJECT)).toBe(false);
     expect(result.builtDir).toContain(`${sep}5.0.0${sep}`);
   });
 
-  // The shared source is one per CLI version: two projects on two CLI versions building the same
-  // user-scope marketplace must land in disjoint trees, so a purge cannot take the other's.
+  // One source per CLI version: two versions land in disjoint trees, so a purge is safe.
   it("builds two different CLI versions of a user-scope marketplace into disjoint directories", async () => {
     const memFs = new InMemoryFileAdapter();
     const capturing: BuildFor = ({ outDir }) =>

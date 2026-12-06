@@ -10,7 +10,7 @@ export interface UserSourceReferencesSubject {
   dispose(): Promise<void>;
 }
 
-/** What the project references promise, stated once and run against every implementation of them. */
+/** Run against every implementation. */
 export function describeUserSourceReferencesContract(
   subjectName: string,
   makeSubject: () => Promise<UserSourceReferencesSubject>

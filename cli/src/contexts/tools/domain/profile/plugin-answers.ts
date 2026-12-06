@@ -22,8 +22,6 @@ import { DEFAULT_PLUGIN_MCP_PATH, type McpSection } from "../sections/mcp-sectio
 
 const DEFAULT_HOOKS_PATH = "hooks/hooks.json";
 
-/** Whether a hooks delivery can come with this layout: the one rule of the plugin sections that
- * crosses two of them. */
 export function deliverySuits(layout: LayoutSection, delivery: HooksDelivery): boolean {
   if (delivery.kind === "none") return true;
   if (layout.mode === "unsupported") return false;
@@ -129,9 +127,7 @@ function flatAnswers(layout: FlatPlacement, hooks: HooksSection): FlatPluginAnsw
   };
 }
 
-/** What a tool answers about how a plugin is delivered, composed from the sections it declares.
- * The caller has checked that they agree (a native layout holds a manifest, a delivery suits
- * its layout). */
+/** The caller has checked that the sections agree. */
 export function pluginAnswers(layout: LayoutSection, sections: DeliverySections): PluginAnswers {
   const { manifest, hooks } = sections;
   if (layout.mode === "native") {

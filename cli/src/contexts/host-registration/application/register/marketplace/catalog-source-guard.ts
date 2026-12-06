@@ -20,23 +20,13 @@ import {
   warnRegistration,
 } from "../registration-run.js";
 
-/** The catalogue a run is about to register: where it was built, what it declares about itself,
- * and the marketplace it belongs to. */
 export interface CatalogRequest {
   readonly builtDir: string;
   readonly identity: MarketplaceCatalogIdentity;
   readonly marketplace: RegistrationSubject;
 }
 
-/**
- * Refuses `addMarketplace` where it would silently replace a *different catalog* the host holds
- * under this name: measured: claude derives the registered name from the source's own catalog
- * and re-adds over it with no prompt and no error. A local alias differing from the catalog's
- * declared name is supported and never compared here, and the same catalog reached through a
- * differently resolved path is no conflict. A drift decides first: a host on a newer shared build
- * returns `"skip"` and is never written backward, one on a pre-migration cache proceeds, and a
- * host with no registry on an older build returns `"repoint"`.
- */
+/** Refuses what claude silently re-adds over (measured); an alias or path alone never conflicts. */
 export async function guardAgainstConflict(
   run: RegistrationRun,
   request: CatalogRequest,
@@ -85,7 +75,7 @@ function driftContextOf(
 
 const isOlderBuild = (drift: MarketplaceSourceDrift): boolean => drift.kind === "version-ahead";
 
-/** Codex and Copilot refuse a re-add from another source (probed 0.172.0, 1.0.114), so an older build is moved. */
+/** Codex and Copilot refuse a re-add from another source (measured), so an older build is moved. */
 async function decideWithoutRegistry(
   run: RegistrationRun,
   request: CatalogRequest,
@@ -116,12 +106,7 @@ async function registryLessDrift(
   );
 }
 
-/**
- * A host already following a newer build is never written backward: warned, not thrown, so a
- * caller iterating several tools still proceeds. A host tracking *another* project's
- * pre-migration cache can proceed only through the separate host-source proof; discovering a
- * path here never creates a shared-source claim before registration succeeds.
- */
+/** A host on a newer build is warned, not thrown, so a caller iterating tools proceeds. */
 function decideOnDrift(
   run: RegistrationRun,
   drift: MarketplaceSourceDrift,

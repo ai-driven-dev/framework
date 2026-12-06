@@ -69,8 +69,7 @@ export type ParsedPluginCatalog =
   | { readonly ok: true; readonly catalog: PluginCatalog }
   | { readonly ok: false; readonly error: unknown };
 
-/** `parsePluginCatalog` over catalog text, saying whether it parsed and why not: a caller
- * holding a cache it may not trust has no `try` of its own to get wrong. */
+/** Never throws: a caller holding an untrusted cache needs no `try` of its own. */
 export function tryParsePluginCatalog(text: string): ParsedPluginCatalog {
   const json = tryParseJson(text);
   if (!json.ok) return json;

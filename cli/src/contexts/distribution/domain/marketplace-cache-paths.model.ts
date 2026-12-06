@@ -8,9 +8,7 @@ import {
 /** Where the catalog sits inside a fetched marketplace. */
 export const MARKETPLACE_CATALOG_RELATIVE = SOURCE_MARKETPLACE_RELATIVE;
 
-/** Where a framework may keep its catalog, in the order they are tried: the first one present
- * is the catalog. `plugin-root` entries name a bare subdirectory under `metadata.pluginRoot`;
- * `typed-source` entries carry a typed source each. */
+/** Tried in order; the first one present is the catalog. */
 export const CATALOG_LOCATIONS = [
   { format: "plugin-root", relative: PLUGIN_ROOT_MARKETPLACE_RELATIVE },
   { format: "typed-source", relative: MARKETPLACE_CATALOG_RELATIVE },
@@ -22,8 +20,7 @@ export function marketplaceCacheDir(projectRoot: string, marketplaceName: string
   return join(projectRoot, MARKETPLACE_CACHE_SUBDIR, marketplaceName);
 }
 
-/** Where a marketplace's fetched source lives: a user-scope one belongs to the whole machine, so a
- * run from any directory writes nothing there. */
+/** A user-scope source belongs to the machine, so a run from any directory writes nothing there. */
 export function fetchedMarketplaceDir(
   marketplace: { readonly name: string; readonly scope: string },
   projectRoot: string,

@@ -9,8 +9,7 @@ import type { HostActions } from "../../ports/host-actions.js";
 import { callHost, survivingCachePaths } from "./host-call.js";
 import type { RemovedFromHost, UserRegistrationWithdrawal, WithdrawalDeps } from "./withdrawal.js";
 
-/** The host's CLI for `registrations`, or a refusal naming what an absent binary leaves standing:
- * nothing is undone for a tool whose binary is absent, and its canonical claims are kept. */
+/** Nothing is undone for a tool whose binary is absent, and its canonical claims are kept. */
 export function reachableUserActivator(
   deps: WithdrawalDeps,
   withdrawal: UserRegistrationWithdrawal,
@@ -24,13 +23,7 @@ export function reachableUserActivator(
   return activator;
 }
 
-/**
- * Every claimed ref uninstalled, then every marketplace unregistered, through the host's own CLI
- * at scope `"user"`, for every tool. Returns the tools it withdrew from, for the caller to purge
- * their caches afterwards: a host's own CLI resolves what it is unregistering against the built
- * tree still on disk, and the purge removes exactly that tree. A refusal from the host throws,
- * so the claims that remain are kept.
- */
+/** The purge comes after: a host's CLI resolves what it unregisters against the built tree. */
 export async function withdrawUserRegistrations(
   deps: WithdrawalDeps,
   withdrawals: readonly UserRegistrationWithdrawal[]
@@ -76,8 +69,6 @@ function withdrawUserTool(
   return new Set(marketplaces.map(({ hostName }) => hostName));
 }
 
-/** Named so a binary this run cannot reach still tells a person what it left standing: the
- * marketplace and plugin-ref counts, plus the host's own cache path when it keeps one. */
 function describeBinaryAbsent(
   withdrawal: UserRegistrationWithdrawal,
   registrations: RegistrationRecord

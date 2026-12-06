@@ -28,15 +28,7 @@ export interface PluginRematerialization {
 /** What placing a plugin again reaches. */
 export type RematerializationDeps = BuiltPlacement & { readonly fs: PluginFilesystem };
 
-/**
- * Re-registers a marketplace-sourced plugin the way its tool takes it: drops the existing
- * manifest entry and places the plugin again, so update and restore both end with the same
- * single entry an install would have produced. A tool that lists rules in a guidance file has
- * them written, listed and recorded again; any other file the registration recorded goes.
- *
- * Returns how many files a built tree wrote; the marketplace route reports 0, rules it rewrote
- * included.
- */
+/** Drops the manifest entry and places the plugin again, so update and restore end alike. */
 export async function rematerializePlugin(
   rematerialization: PluginRematerialization,
   deps: RematerializationDeps

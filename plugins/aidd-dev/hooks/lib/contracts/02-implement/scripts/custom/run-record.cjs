@@ -1,5 +1,5 @@
 "use strict";
-// An implemented plan has a run.md: each run names a commit as its head, says what is left, and its last run covers every task.
+// Each run of run.md names its head commit and what is left; the last run covers every task.
 const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");

@@ -12,8 +12,7 @@ import { runGit } from "../../git/run-git.js";
 const NO_MATCH = 1;
 /** `git config --unset` of a key that is not there. */
 const KEY_ABSENT = 5;
-/** The four keys a declaration writes, as git lists them: the variable in lower case, the
- * branch name, which may hold dots, kept as it is. */
+/** The branch name may hold dots, kept as it is. */
 const TASK_KEYS = "^branch\\..+\\.(aiddtask|aiddticket|aidddeclaredfor|aidddeclaredat)$";
 
 export class RepositoryDeclarationsAdapter implements RepositoryDeclarations {

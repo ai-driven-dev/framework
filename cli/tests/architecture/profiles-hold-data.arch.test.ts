@@ -1,8 +1,4 @@
-/**
- * A tool profile is data: every behaviour it wires is a named conversion imported from the tools
- * context, referenced bare. A function written in `composition/tool-profiles/` is logic the
- * conformance contract cannot see, so the guard reports each one by file and line.
- */
+/** A function there is logic the conformance contract cannot see. */
 import {
   isArrowFunction,
   isFunctionDeclaration,

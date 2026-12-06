@@ -1,6 +1,6 @@
 export interface BoundaryInputs {
   readonly contexts: readonly string[];
-  /** The contexts with a `tests/contexts/<context>/` folder; absent or empty, no test override is written. */
+  /** `testContexts` absent or empty: no test override is written. */
   readonly testContexts?: readonly string[];
   readonly allowed: ReadonlySet<string>;
   readonly heldByBiome: readonly string[];

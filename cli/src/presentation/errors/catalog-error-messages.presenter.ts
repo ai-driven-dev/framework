@@ -14,7 +14,6 @@ const SHARED_MARKETPLACE_REMOVAL = {
   user: "is shared by every project on this machine and is removed by `aidd clean --scope user`, not marketplace remove.",
 } as const;
 
-/** The words of the errors of marketplaces, builds and tool profiles. */
 export const CATALOG: MessagesOf<CatalogOwners> = {
   "component-release-tag": (error) =>
     `'${error.ref}' is a component tag, not a framework release: pass a root release tag such as v1.2.3.`,

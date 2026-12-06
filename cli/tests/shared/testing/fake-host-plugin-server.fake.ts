@@ -4,8 +4,7 @@ import type { ServerPlugin } from "../../../src/contexts/host-registration/domai
 import type { HostPluginServer } from "../../../src/contexts/host-registration/ports/server/host-plugin-server.js";
 import type { PluginServerSession } from "../../../src/contexts/host-registration/ports/server/plugin-server-session.js";
 
-/** Holds plugins in memory instead of starting a host's server. A plugin's id is its directory's
- * name, which is what a host's own manifest would name in the cases a test builds. */
+/** A plugin's id is its directory's name, as a host manifest would name it. */
 export class FakeHostPluginServer implements HostPluginServer {
   available: boolean;
   /** Every plugin held, by id. Seed it to give the host plugins no run installed. */

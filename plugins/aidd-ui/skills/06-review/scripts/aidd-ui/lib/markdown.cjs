@@ -1,4 +1,4 @@
-// Reads a UI record: flat front matter, `## ` sections, and a section's first table; the text helpers its readers share.
+// Reads a UI record: flat front matter, `## ` sections, a section's first table; text helpers.
 
 const LINE_BREAK = "\n";
 const NOT_LINE_BREAK = /[^\n]/g;
@@ -42,8 +42,7 @@ const lineOf = (text, offset) => text.slice(0, offset).split(LINE_BREAK).length;
 /** `word` as a pattern source matching it literally. */
 const escapeRegex = (word) => word.replace(REGEX_SPECIALS, "\\$&");
 
-/** Front matter between the first two `---` lines, with one problem (`line`, `message`, `fix`, and the `excerpt` it quotes) per line that is neither
- * `key: value` nor `key: [a, b]`. Lines are numbered as in the file. */
+/** One problem per line that is neither `key: value` nor `key: [a, b]`. */
 function parseFrontMatter(lines) {
   const close = frontMatterEnd(lines);
   if (!isFence(lines[0]) || close < 0) return { found: false, values: {}, end: 0, problems: [{ line: 1, message: NO_FRONT_MATTER, fix: FRONT_MATTER_FIX }] };
@@ -104,7 +103,7 @@ function parseRecord(text) {
   };
 }
 
-/** A front matter value as a list: a lone value is a list of one, an absent or empty one is empty. */
+/** A front matter value as a list: a lone value is one, an absent or empty one is none. */
 function list(value) {
   if (value === undefined || value === "") return [];
   return Array.isArray(value) ? value : [value];

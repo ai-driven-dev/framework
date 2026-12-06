@@ -17,8 +17,7 @@ export function messageIterations(usage: Json, notes: string[]): Json[] {
   });
 }
 
-/** The top-level `cache_creation` split reflects only the first iteration, so the writes are
- * summed over every message iteration. */
+/** The top-level `cache_creation` split reflects only the first iteration: sum every one. */
 export function cacheWrites(
   usage: Json,
   iterations: readonly Json[],

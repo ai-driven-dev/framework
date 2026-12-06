@@ -106,7 +106,7 @@ describe("replacing a plugin that came from no marketplace", () => {
   const FIXTURE = join(process.cwd(), "tests/fixtures/plugins/claude-format/sample-plugin");
   const HOOKS_FILE = join(PROJECT_ROOT, ".kiro/hooks/aidd.json");
 
-  /** The project hooks file `place` leaves for the sample plugin on a tool that delivers hooks to the project. */
+  /** The project hooks file `place` leaves for a tool that delivers hooks to the project. */
   async function hooksFileAfter(
     place: (ctx: {
       built: ReturnType<typeof builtPlacementOf>;

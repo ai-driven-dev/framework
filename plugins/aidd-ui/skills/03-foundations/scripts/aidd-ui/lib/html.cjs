@@ -1,9 +1,8 @@
-// What every page of the engine builds on: text as HTML, a markdown file as a document, a render with
-// its tokens inline, and the fingerprint of what a set shows.
 const { createHash } = require("node:crypto");
 
-const STYLESHEET_LINK = '<link rel="stylesheet" href="../tokens.css">'; // how a render loads the tokens
-const FONT_FLOOR = ":where(html) { font-family: system-ui, sans-serif; }"; // no specificity: any font a render sets wins
+const STYLESHEET_LINK = '<link rel="stylesheet" href="../tokens.css">';
+// No specificity: any font a render sets wins.
+const FONT_FLOOR = ":where(html) { font-family: system-ui, sans-serif; }";
 
 /** `text` as HTML text or as an attribute value. */
 const escaped = (text) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
@@ -13,8 +12,7 @@ const inline = (text) => escaped(text).replace(/`([^`]+)`/g, "<code>$1</code>");
 const cellsOf = (line) => line.replace(/^\s*\|/, "").replace(/\|\s*$/, "").split("|").map((cell) => cell.trim());
 const isRule = (line) => /^\s*\|(\s*:?-+:?\s*\|)+\s*$/.test(line ?? "");
 
-/** A markdown file as a document: headings, paragraphs, lists, tables and inline code. Its front matter is
- * dropped: the checks read it, a person does not. Every other line is an escaped paragraph. */
+/** Front matter is dropped: the checks read it, a person does not. */
 function documentOf(text) {
   const lines = text.replaceAll("\r", "").split("\n");
   const html = [];
@@ -44,10 +42,11 @@ function documentOf(text) {
   return `<article class="doc">${html.join("\n")}</article>`;
 }
 
-/** `doc` with its stylesheet link replaced by the system font floor, then the tokens when there are any. */
+/** `doc` with its stylesheet link replaced by the system font floor, then the tokens if any. */
 const inlined = (doc, tokens) => doc.replaceAll(STYLESHEET_LINK, () => `<style>\n${FONT_FLOOR}\n${tokens ?? ""}</style>`);
 
-/** What the page shows, hashed: each variant's name and each file's path and text, in order. A review is kept only for the same fingerprint. */
+/** What the page shows, hashed: each variant's name, each file's path and text, in order. */
+/** A review is kept only for the same fingerprint. */
 const fingerprintOf = (variants) => createHash("sha256").update(JSON.stringify(variants.map(({ name, files }) => [name, files.map(({ path, text }) => [path, text])]))).digest("hex");
 
 module.exports = { escaped, documentOf, inlined, fingerprintOf, STYLESHEET_LINK, FONT_FLOOR };

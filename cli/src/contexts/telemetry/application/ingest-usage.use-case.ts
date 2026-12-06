@@ -25,20 +25,15 @@ export interface IngestUsageResult {
   readonly snapshots: number;
   /** Billed calls, by the reason they were not stored. */
   readonly notStored: Readonly<Record<NotStoredReason, number>>;
-  /** A line of `ledger/consents.jsonl` was not an event: nothing is stored, on any run, until
-   * it is recovered. */
+  /** Nothing is stored, on any run, until it is recovered. */
   readonly consentLogDamaged: boolean;
-  /** When the oldest transcript still on disk was last written: how far back history can be
-   * read. `null` when there is none, or nothing was read. */
+  /** `null` when there is none, or nothing was read. */
   readonly oldestTranscriptAt: string | null;
-  /** Sources that could not be read, named; the others were read and stored all the same. Their
-   * transcripts keep their position, so they are read again by the next ingest. */
+  /** Unreadable transcripts keep their position and are re-read; the rest were stored. */
   readonly unreadable: readonly string[];
 }
 
-/** How far a file's modification time may lag the clock that stamps calls: coarse kernel
- * ticks, 2 s on FAT, a network file system's own clock. A transcript last written longer than
- * this before the first interval opened holds nothing that could be stored. */
+/** How far a file's mtime may lag the call clock: coarse ticks, 2 s on FAT, a network FS clock. */
 const FILE_CLOCK_MARGIN_MS = 24 * 60 * 60 * 1000;
 
 export interface IngestOptions {
@@ -67,9 +62,7 @@ interface IngestUsageDeps {
   readonly options: IngestOptions;
 }
 
-/** Reads what every transcript gained since the last ingest and stores the billed calls of the
- * projects that opted in, one record per call. Safe to run any number of times, from any
- * number of processes. */
+/** Safe to run any number of times, from any number of processes. */
 export class IngestUsage {
   constructor(private readonly deps: IngestUsageDeps) {}
 
@@ -155,8 +148,7 @@ export class IngestUsage {
     if (kept.movedPaths.length > 0) await this.deps.ledger.savePositions(positions);
   }
 
-  /** Every tool's reading as one. Each tool hands back its own files' positions only, laid over
-   * the ones held, so a file no longer listed keeps its place and no tool undoes another's. */
+  /** Each tool returns only its own files' positions, laid over the held ones. */
   private async readAll(
     before: ReadonlyMap<string, TranscriptPosition>,
     coveredFrom: number

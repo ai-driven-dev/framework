@@ -1,5 +1,5 @@
 "use strict";
-// A bundled skill, agent or agent template sets no `model` or `effort` in its front matter: the host picks both. Anchor: marketplace.json.
+// A bundled skill, agent or template sets no `model` or `effort` in front matter: the host picks.
 const fs = require("node:fs");
 const path = require("node:path");
 const { frontmatter, readText } = require("../../engine/markdown.cjs");

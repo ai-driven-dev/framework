@@ -6,8 +6,6 @@ import type { ActivatedTool, InstallationCatalog } from "../../ports/tool-sectio
 import type { MachineClaimsReading } from "../../ports/user-scope/machine-claims-reading.js";
 import type { UpdatePluginRequest } from "./update-plugin-command.js";
 
-/** How a plugin selection reads a native ref: the host registration's to answer, and the claims
- * on it the machine claims'. */
 export interface RefSelection extends MachineClaimsReading {
   /** Whether a plugin selector names its catalogue, so it can only mean one exact ref. */
   isQualifiedRef(selector: string): boolean;
@@ -31,9 +29,7 @@ export type RefreshNativeRef = (request: {
 /** The native refs a machine-scope update refreshes. */
 export type NativeTargets = ReturnType<typeof nativeTargets>;
 
-/** The native refs aidd owns for the selected tools, narrowed to the plugins the person named.
- * A rebuild re-materializes the files aidd wrote; a host enabling plugins itself picks the
- * rebuilt tree up through its own marketplace refresh, which activation drives. */
+/** A host enabling plugins itself picks the rebuilt tree up through its own marketplace refresh. */
 export function nativeTargets(
   records: RefSelection,
   registered: ToolRecords,

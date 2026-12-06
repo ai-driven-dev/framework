@@ -8,7 +8,6 @@ import type {
 
 export type ReportedIssue = DoctorIssue | RegistrationIssue | AuthenticationIssue;
 
-/** What one doctor run found for one tool category. */
 export interface DoctorReport {
   healthy: boolean;
   toolHealth: ToolHealth[];

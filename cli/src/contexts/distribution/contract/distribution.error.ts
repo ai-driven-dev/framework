@@ -54,9 +54,7 @@ export class PluginNotInMarketplaceError extends AiddError {
   }
 }
 
-/** An unreadable registry file is never read as an empty one: `save()` reads this same list,
- * appends to it and writes the whole file back, so a silent empty read would delete the
- * marketplaces a person registered on the very next write. */
+/** An unreadable registry is never read as empty: `save()` would delete the marketplaces. */
 export class UnreadableMarketplaceRegistryError extends AiddError {
   readonly code = "unreadable-marketplace-registry";
   constructor(
@@ -67,8 +65,7 @@ export class UnreadableMarketplaceRegistryError extends AiddError {
   }
 }
 
-/** Removing the framework marketplace by name: every project on the machine shares it, so only
- * a clean undoes it. `scope` is the scope the removal was asked at. */
+/** Every project on the machine shares the framework marketplace, so only a clean removes it. */
 export class SharedMarketplaceRemovalError extends AiddError {
   readonly code = "shared-marketplace-removal";
   constructor(

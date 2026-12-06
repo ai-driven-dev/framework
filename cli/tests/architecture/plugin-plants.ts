@@ -1,4 +1,4 @@
-/** The files planted to watch each Grit plugin of `biome-plugins/` bite, or spare what it allows. */
+/** Files planted to watch each Grit plugin bite, or spare what it allows. */
 import type { Plant } from "./biome-plants.js";
 
 const githubUrl = 'export const url = "https://api.github.com/repos/a/b/releases";\n';
@@ -154,7 +154,7 @@ export const PLUGIN_PLANTS: readonly Plant[] = [
     "plugin",
     0,
   ],
-  // The exit status is the exit's alone: no source file assigns process.exitCode, a string naming it stays.
+  // No source file assigns process.exitCode; a string naming it stays.
   ["src/presentation/controllers/sets-status.ts", "process.exitCode = 1;\n", "plugin", 1],
   ["src/orchestration/sets-status.ts", "process.exitCode = 1;\n", "plugin", 1],
   ["src/composition/sets-status.ts", "process.exitCode = 1;\n", "plugin", 1],

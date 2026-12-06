@@ -31,12 +31,9 @@ type RecordSource = {
 /** One place a credential can come from; a place holding nothing is never a source. */
 export type CredentialSource = CommandLineSource | EnvironmentSource | RecordSource;
 
-/** The credential `auth status` reports and verifies: a record's own level and method,
- * or the stored user credential `AIDD_TOKEN` stands for. */
 export type ActiveCredential = Pick<CredentialRecord, "level" | "method" | "token" | "provider">;
 
-/** Every source in the one order there is. A record is read only when the sources before
- * it were passed over, so a run that stops early never touches the next level. */
+/** A record is read only when the sources before it were passed over. */
 export async function* sourcesInOrder(
   supplied: SuppliedTokens,
   readRecord: (level: AuthLevel) => Promise<CredentialRecord | null>
@@ -51,8 +48,7 @@ export async function* sourcesInOrder(
   }
 }
 
-/** The token rule: the first source that yields a token wins, and a record that yields
- * none is passed over. The provider is asked only for an external record. */
+/** The first source yielding a token wins; the provider is asked only for an external record. */
 export async function firstToken(
   sources: AsyncIterable<CredentialSource>,
   readExternal: () => string | null
@@ -64,8 +60,7 @@ export async function firstToken(
   return null;
 }
 
-/** The status rule: the first source that holds a credential wins, whether or not it would
- * yield a token, so a tokenless project record hides the user's. */
+/** The first source with a credential wins, even tokenless: it hides the user's. */
 export async function activeCredential(
   sources: AsyncIterable<CredentialSource>
 ): Promise<ActiveCredential | null> {

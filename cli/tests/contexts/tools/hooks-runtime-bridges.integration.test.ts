@@ -1,12 +1,4 @@
-/**
- * OpenCode and Kilo send a hook nothing on stdin: a plugin receives arguments, and the bridge
- * generated for it runs the hook with a payload of its own. Their adapter reads that payload,
- * so each captured argument goes through the real bridge into a hook that speaks only the
- * neutral interface, with the adapter where the build puts it. Both hosts ship one adapter source
- * and one bridge body, so what the adapter reads is held once, on Kilo; only the host each adapter
- * names is held per host. What the bridge body does with an answer is event-bridge.integration's,
- * but how SessionStart joins its answers, which needs the adapter's answer to show.
- */
+/** The hosts share an adapter and bridge body: held once on Kilo; the host each names, per host. */
 
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";

@@ -14,11 +14,7 @@ interface MergedMarketplaces {
   readonly changed: boolean;
 }
 
-/**
- * A machine's host data with the marketplaces one run claims merged in: a marketplace is added,
- * or replaced when the claim proves another source than the recorded one. The fallback binary
- * names the record only when none was recorded.
- */
+/** The fallback binary names the record only when none was recorded. */
 export function mergeCatalogueMarketplaces(
   existing: unknown,
   claimed: readonly NativeMarketplaceRegistration[],

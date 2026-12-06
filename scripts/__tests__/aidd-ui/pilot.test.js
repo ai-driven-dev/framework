@@ -353,7 +353,7 @@ describe("aidd-ui pilot step files", () => {
 describe("aidd-ui pilot chain run", () => {
   const SKILL_OF = /^\/aidd-ui:(\S+) /;
   const held = (rel, entries) => entries.some((entry) => (entry.endsWith("/") ? rel.startsWith(entry) : rel === entry));
-  // a record folder the review may rewrite is no engine output of the chain: only the files a skill owns or the engine's own are laid by it
+  // A record folder the review may rewrite is no engine output: only skill or engine files.
   const ownedAnywhere = (rel) => Object.values(ENGINE_FILES).some((files) => files.some((entry) => !entry.endsWith("/") && entry === rel)) || Object.values(OWNED).some((entries) => held(rel, entries));
   let full;
   let base;
@@ -362,7 +362,7 @@ describe("aidd-ui pilot chain run", () => {
     full = makeTmp("aidd-ui-pilot-full-");
     base = makeTmp("aidd-ui-pilot-base-");
     writeProject(full);
-    // every journey step names a wireframe, so a chain that lays the whole project leaves no step without one
+    // Every journey step names a wireframe, so no step is left without one.
     put(full, `${UI}/journeys/onboarding.md`, fs.readFileSync(path.join(full, UI, "journeys/onboarding.md"), "utf8").replaceAll("| home |", "| search-flow |"));
   });
 
@@ -381,7 +381,7 @@ describe("aidd-ui pilot chain run", () => {
   });
   const lay = (skill) => (cwd) => filesOf(skill).forEach((file) => copyFromFull(cwd, file));
 
-  /** A copy holding the project but for what the chain writes, then a model laying each skill's files, or `instead`. */
+  /** A copy without what the chain writes, then a model laying each skill's files, or `instead`. */
   function run(instead = {}) {
     const logs = [];
     const [log, error, tmpdir] = [console.log, console.error, process.env.TMPDIR];

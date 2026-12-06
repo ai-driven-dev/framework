@@ -1,11 +1,4 @@
-/**
- * Marketplace catalog and manifest shaping shared by more than one tool's build contract.
- *
- * A tool's build contract otherwise lives entirely inside that tool's own profile directory;
- * these are the exception, since claude and cursor emit byte-identical plugin manifests and
- * catalog entries. One tool importing another's directory would break the boundary, so both
- * reach this instead.
- */
+/** Shared: claude and cursor emit identical manifests; cross-tool imports break the boundary. */
 import { join } from "node:path";
 import type { BuildFileReader } from "../../../shared/domain/materialization/build-contract.js";
 import type { PluginPresence } from "../../../shared/domain/materialization/plugin-presence.js";
@@ -22,17 +15,10 @@ type SrcEntry =
   | undefined;
 
 export interface SynthesizeSharedManifestOpts {
-  /** When true, include `agents` as a list of `./agents/*` file paths, in the extension the tool reads, if agents are present. */
+  /** When true, list agents as `./agents/*` paths, in the tool's extension, if any exist. */
   readonly agentsField: boolean;
-  /**
-   * When true, point `hooks` at `./hooks/hooks.json` if the plugin ships one. Declared per tool
-   * because Claude Code loads that path by its own convention and rejects a plugin whose
-   * manifest names it too: "Duplicate hooks file detected", while the hooks fired anyway, so
-   * the plugin read as failed while working. Codex and the others still need the pointer.
-   */
+  /** Per tool: Claude Code loads that path itself and rejects a manifest naming it (duplicate). */
   readonly hooksField: boolean;
-  /** The file the manifest's `mcpServers` points at, relative to the plugin: `.mcp.json` unless
-   * the tool reads its MCP servers from another file. */
   readonly mcpRelative?: string;
   /** The extension the tool reads an agent file by, when it is not the source's `.md`. */
   readonly agentExt?: string;
@@ -80,9 +66,7 @@ function shippedPaths(
   return paths;
 }
 
-/** Synthesize the plugin manifest shared by the claude, cursor and copilot strategies: the
- * source manifest's identity fields, then the skills, agents, hooks and MCP paths the built
- * plugin ships, all as `./`-relative paths. Key insertion order is part of the output shape. */
+/** Key insertion order is part of the output shape. */
 export function synthesizeSharedManifest(
   source: Record<string, unknown>,
   presence: PluginPresence,
@@ -127,7 +111,7 @@ export function buildSharedCatalogEntry({
   return entry;
 }
 
-/** What a marketplace entry is resolved from: the source entry, else the plugin's built manifest. */
+/** What a marketplace entry is resolved from: the source entry, else the plugin's manifest. */
 export interface EntrySource {
   readonly fs: BuildFileReader;
   readonly name: string;
@@ -158,8 +142,6 @@ export const resolveVersion = (source: EntrySource): Promise<string> =>
 export const resolveDescription = (source: EntrySource): Promise<string> =>
   resolveField(source, "description", isFilledText);
 
-/** Resolve version and description, then shape the catalog entry: the marketplace-entry
- * builder claude and cursor both hand to `ToolBuildContract.buildMarketplaceEntry`. */
 export async function buildSharedEntry(source: EntrySource): Promise<Record<string, unknown>> {
   const version = await resolveVersion(source);
   const description = await resolveDescription(source);

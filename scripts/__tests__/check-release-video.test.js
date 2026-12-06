@@ -95,8 +95,7 @@ test("run passes when there is nothing new to show", () => {
   assert.equal(code, 0);
 });
 
-/** A hook runs with GIT_DIR and GIT_INDEX_FILE set: a git command that inherits them acts on the
- * repository being committed, not on the one a test made for itself. */
+/** A hook sets GIT_DIR and GIT_INDEX_FILE: inherited, git acts on the committed repository. */
 const withoutGitEnv = () =>
   Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
 

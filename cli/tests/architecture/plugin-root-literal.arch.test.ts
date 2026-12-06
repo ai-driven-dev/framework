@@ -1,7 +1,4 @@
-/**
- * The source spelling of a plugin's root variable is written once, in shared, and every other
- * module imports it: a second literal is a second place to drift from the first.
- */
+/** A second literal drifts from the one written in shared. */
 import { describe, expect, it } from "vitest";
 import { read, sourceFiles } from "./source-graph.js";
 

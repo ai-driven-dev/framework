@@ -22,8 +22,7 @@ const HOME = "/home/u";
 // Skills nest under <plugin>/ in the built tree (agents stay hyphen-namespaced).
 const BUILT_OPENCODE_SKILL = "/built/opencode/.opencode/skills/sample-plugin/demo/SKILL.md";
 
-// A plugin whose catalog entry resolves to a github-hosted source (git-subdir), the shape
-// PluginInstallFromMarketplaceUseCase produces for any plugin catalogued in a github marketplace.
+// A plugin whose catalog entry resolves to a github-hosted source (git-subdir).
 const GIT_SUBDIR_SOURCE = {
   kind: "git-subdir" as const,
   url: "https://github.com/ai-driven-dev/framework.git",
@@ -64,8 +63,7 @@ function makeUpdateUseCase(deps: Deps, registry: FakeMarketplaceRegistry): Updat
   );
 }
 
-/** Installs a github-sourced marketplace plugin on `toolId`, then lowers its recorded
- * version so update sees it as stale and re-fetches. */
+/** Installs a github-sourced plugin, then lowers its recorded version so update sees it stale. */
 async function installStaleGithubPlugin(
   deps: Deps,
   registry: FakeMarketplaceRegistry,
@@ -126,8 +124,7 @@ describe("UpdatePlugin - Mode A marketplace tools (claude/codex/copilot)", () =>
       ?.getRecordedPlugins(TOOL.claude)
       .find((p) => p.plugin.name === "sample-plugin");
     expect(plugin?.plugin.version).toBe("1.0.0");
-    // Mode A's whole contract: register the reference, materialize nothing. Update must
-    // not write plugin files that install never wrote, nor record them in the manifest.
+    // Mode A materializes nothing: update must not write plugin files, nor record them.
     expect(plugin?.plugin.files.size).toBe(0);
     expect(deps.fs.listAll().some((p) => p.includes(".claude/plugins/"))).toBe(false);
   });

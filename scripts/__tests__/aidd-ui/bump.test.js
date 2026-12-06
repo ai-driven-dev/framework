@@ -4,8 +4,6 @@ const path = require("node:path");
 const { describe, it, beforeEach, afterEach } = require("node:test");
 const { UI, HISTORY, makeTmp, removeTmp, filesUnder, engine, validate, writeProject, edit, put, record } = require("../fixtures/aidd-ui/project.js");
 
-// The bump command is driven as a subprocess, as the skill calls it, and judged by the engine's own
-// validator once the change it carries is made.
 const TASK = "aidd_docs/tasks/recolour";
 const DEBT = `${UI}/code-debt.json`;
 const REACHED = ["components/button", "components/dialog", "components/search-field", "history", "reviews/first-pass", "screens/home"].map((name) => `${UI}/${name}.md`);
@@ -51,7 +49,7 @@ describe("aidd-ui bump", () => {
     describe("with several reviews that name the raised screen", () => {
       const SECOND = `${UI}/reviews/second-pass.md`;
       const PENDING = "| home | default | 2 | pending | |";
-      /** Adds a second review of `home` and its history row, placed after or before the row of first-pass. */
+      /** Adds a second review of `home` and its history row, after or before first-pass's. */
       const addSecond = (order) => {
         put(tmp, SECOND, record(["id: second-pass", "kind: review", "status: proposed", "version: 1", "scope: system", "screens: [home]"], "# Second", "## Verdicts\n\n| Screen | State | Version | Verdict | Comment |\n| --- | --- | --- | --- | --- |\n"));
         const row = "| second-pass | 1 | created | no | aidd_docs/tasks/ds-init | |";

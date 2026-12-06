@@ -9,7 +9,7 @@ import type { FileWriter } from "../../../../src/shared/ports/file-writer.js";
 import type { Logger } from "../../../../src/shared/ports/logger.js";
 import { aDiskSink } from "./disk-sink.builder.js";
 
-/** A build of one contract in one mode, over in-memory files: the real sink behind the real use case. */
+/** One contract in one mode, over in-memory files: the real sink and use case. */
 export function buildTree(
   fs: FileReader & FileWriter,
   validator: JsonSchemaValidator,

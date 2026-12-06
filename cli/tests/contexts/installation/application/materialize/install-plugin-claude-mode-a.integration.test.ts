@@ -50,8 +50,7 @@ function syncWithProvenFreshHost(
   });
 }
 
-/** A readable catalog at the path the default `fakeEnsureBuiltMarketplace()` resolves
- * "claude" to - a real build always leaves one there, and an unreadable one now fails hard. */
+/** A real build leaves a readable catalog there; an unreadable one fails hard. */
 async function seedBuiltCatalog(fs: InMemoryFileAdapter, name = MARKETPLACE_NAME): Promise<void> {
   await fs.writeFile(
     "/built/claude/.claude-plugin/marketplace.json",
@@ -107,8 +106,7 @@ describe("install claude plugin via Mode A (integration)", () => {
       await fs.readFile(resolve(PROJECT_ROOT, ".claude/settings.json"))
     ) as Record<string, unknown>;
 
-    // Claude registers its own marketplaces through its own command, so this CLI
-    // writes no registration anywhere - not in the shared file, not beside it.
+    // Claude registers through its own command: this CLI writes no registration.
     expect(shared.extraKnownMarketplaces).toBeUndefined();
     expect(await fs.fileExists(resolve(PROJECT_ROOT, ".claude/settings.local.json"))).toBe(false);
     expect(activator.addedMarketplaces).toEqual(["/built/claude"]);
@@ -144,8 +142,7 @@ describe("install claude plugin via Mode A (integration)", () => {
 
     const useCase = syncWithProvenFreshHost(fs, manifestRepo, registry, activator);
 
-    // What a project installed before the split looks like: the registration sitting in
-    // the committed file, naming a path that belongs to whoever ran the install.
+    // Installed before the split: the committed registration names a path of whoever ran it.
     await fs.writeFile(
       resolve(PROJECT_ROOT, ".claude/settings.json"),
       JSON.stringify({
@@ -163,8 +160,7 @@ describe("install claude plugin via Mode A (integration)", () => {
 
     expect(shared.extraKnownMarketplaces).toBeUndefined();
     expect(activator.addedMarketplaces).toContain("/built/claude");
-    // Both branches wrote the shared file in this one call - the eviction, then the enabled-
-    // plugins merge; the plugin landing proves the second did not carry the evicted key back.
+    // The plugin landing proves the merge did not carry the evicted key back.
     expect(
       (shared.enabledPlugins as Record<string, boolean>)[`aidd-context@${MARKETPLACE_NAME}`]
     ).toBe(true);

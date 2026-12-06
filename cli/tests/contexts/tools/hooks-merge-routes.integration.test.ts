@@ -25,11 +25,7 @@ import { registeredTools, TOOL } from "../../shared/testing/registered-tools.bui
 
 const TOML = new SmolTomlCodec();
 
-/**
- * Every route that merges a plugin's hooks into a file the project already holds. The file
- * holds this plugin's entries from an earlier run, another plugin's and a person's; merging the
- * plugin again must leave it once, and leave everything else as it was.
- */
+/** Merging again must leave this plugin's entries once and everything else as it was. */
 
 const PLUGIN = parsePluginName("aidd-test");
 const SRC = "/source/plugins/aidd-test";
@@ -101,8 +97,7 @@ function commands(file: string | undefined, event: string): string[] {
   );
 }
 
-/** A nested settings file as an earlier run of this plugin, another plugin and a person left
- * it. The PostToolUse group mixes a person's command with this plugin's. */
+/** The PostToolUse group mixes a person's command with this plugin's. */
 function nestedSeed(dir: string, extra: Record<string, unknown> = {}): string {
   return JSON.stringify({
     ...extra,

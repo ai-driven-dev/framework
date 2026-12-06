@@ -26,7 +26,6 @@ export interface PickPluginsResult {
   installed: readonly string[];
 }
 
-/** Picking a plugin interactively, as its callers need it: ask, get a choice back. */
 export interface PluginPick {
   execute(options: PickPluginsRequest): Promise<PickPluginsResult>;
 }

@@ -278,8 +278,7 @@ describe("PickPlugins - what it hands the installer", () => {
     });
   });
 
-  // `strict` is optional on a catalog entry and false is what an absent one means: a plugin
-  // installed strict on the strength of a missing field would be refused files it may carry.
+  // `strict` is optional and absent means false: strict on a missing field would refuse files.
   it("passes an entry that declares no strictness as not strict", async () => {
     const prompter = new KeepPrompter();
     const { useCase, deps, registry, pluginAdd } = await buildUseCase(prompter);

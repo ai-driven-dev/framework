@@ -28,7 +28,7 @@ describe("Claude Code's own installed_plugins.json", () => {
     expect(reading.refs?.get("aidd-dev@aidd-framework")).toEqual({ enabled: true, scope: "user" });
   });
 
-  // `aidd` registers at project scope (`host-cli-adapter.ts`'s `scopeArgs`), so `projectPath` decides.
+  // `aidd` registers at project scope, so `projectPath` decides.
   it("does not count a ref installed only for another project", async () => {
     await write(
       PATH,
@@ -43,8 +43,7 @@ describe("Claude Code's own installed_plugins.json", () => {
     const reading = await readerFor(TOOL.claude).read(PROJECT);
 
     expect(reading.refs?.has("aidd-telemetry@aidd-framework")).toBe(false);
-    // A ref absent from a map that exists is `not-registered`, never the `unanswerable` an
-    // unread registry produces.
+    // Absent from an existing map is `not-registered`, never `unanswerable`.
     expect(reading.unreadable).toBeUndefined();
   });
 
@@ -94,10 +93,7 @@ describe("Claude Code's own installed_plugins.json", () => {
     expect(reading.unreadable).toBeUndefined();
   });
 
-  /**
-   * Copilot's own `~/.copilot/config.json` opens with two `//` lines, so a registry that
-   * looks like JSON and turns out to be JSONC is a file a reader really does meet.
-   */
+  /** Copilot's `~/.copilot/config.json` opens with two `//` lines: a JSONC registry is real. */
   it("reads a JSONC registry as unreadable, never as carrying no plugins", async () => {
     await write(PATH, '// managed automatically\n{ "version": 1, "plugins": {} }\n');
 

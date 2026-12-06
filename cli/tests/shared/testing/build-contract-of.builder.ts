@@ -3,8 +3,6 @@ import type { FrameworkBuildMode } from "../../../src/contexts/tools/contract/to
 import type { ToolBuildContract } from "../../../src/shared/domain/materialization/build-contract.js";
 import type { AiToolId, ToolId } from "../../../src/shared/domain/tool.js";
 
-/** The build contract the catalog's tool declares for a mode, or null for an editor or a tool
- * that declares none. */
 export function declaredBuildContract(
   tools: RegisteredCatalog,
   id: ToolId,

@@ -13,10 +13,7 @@ import { REPOSITORY_ROOT } from "../../../../shared/testing/repository-root.buil
 
 const PLUGINS_DIR = join(REPOSITORY_ROOT, "plugins");
 
-/**
- * Two independent paths compute an OpenCode-flat skill path for the same plugin content.
- * The fixture's non-skill children under skills/ are what makes a drift between them visible.
- */
+/** Non-skill children under skills/ make a drift between the two paths visible. */
 
 const PLUGIN_NAME = "aidd-telemetry";
 
@@ -93,8 +90,7 @@ function pluginsByLeafSkillName(): Map<string, string[]> {
   return byLeaf;
 }
 
-// Nesting a skill under its plugin's own directory shortens its `name` to the leaf, so
-// nothing stops two plugins shipping the same leaf any more. This does.
+// Nested skills share a leaf `name`, so nothing else stops two plugins shipping the same.
 describe("skill names across plugins, now that the plugin prefix is a directory", () => {
   it("no two plugins ship a skill with the same leaf name", () => {
     const byLeaf = pluginsByLeafSkillName();

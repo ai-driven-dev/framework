@@ -7,9 +7,7 @@ import { compareText } from "../../../domain/text-order.js";
 import type { LeftOutEntry, LeftOutStore } from "../../../ports/usage-ledger.js";
 import { readTextIfPresent } from "../../reading/text-file.js";
 
-/** What ingests measured and could not store, in one file beside the ledger: `<reason> <hash>`
- * per line, the hash of the reason and of what the thing is, in text order, each once. A line
- * this version does not know is kept and not counted. Written under the ledger's lock. */
+/** A line this version does not know is kept and not counted. Written under the ledger's lock. */
 export class LeftOutAdapter implements LeftOutStore {
   private readonly path: string;
 

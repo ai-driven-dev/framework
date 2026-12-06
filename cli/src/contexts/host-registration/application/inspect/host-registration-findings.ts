@@ -13,7 +13,7 @@ import {
 } from "../../domain/source/marketplace-source-drift.js";
 import type { HostRegistrationFinding } from "./inspect-host-registration-result.js";
 
-/** What one expected plugin says about the host's registry: nothing when it is there and enabled. */
+/** What one expected plugin says about the host's registry: nothing when present and enabled. */
 export function pluginFinding(
   tool: AiToolId,
   item: { readonly plugin: string; readonly ref?: string },

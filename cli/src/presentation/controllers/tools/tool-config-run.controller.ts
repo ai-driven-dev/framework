@@ -5,7 +5,6 @@ import type { InstallAiToolWithPlugins } from "../../../orchestration/setup/inst
 import type { UpdateTools } from "../../../orchestration/sync/update-tools.use-case.js";
 import type { Output } from "../../terminal/output.model.js";
 
-/** What the tool commands read of the container. */
 export interface ToolConfigContainer {
   shared: { currentVersion: string };
   global: {
@@ -17,7 +16,6 @@ export interface ToolConfigContainer {
   installation: { listInstalledRules: Pick<ListInstalledRules, "execute"> };
 }
 
-/** What every tool command is given: the container it reads, where it writes, and the project. */
 export interface ToolRun {
   container: ToolConfigContainer;
   output: Output;

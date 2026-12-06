@@ -1,5 +1,4 @@
-/** A catalogue error carries a stable kebab-case `code`, the key a presentation table maps to words.
- * It carries data and a cause, never text: the words live in the presentation table. */
+/** It carries data and a cause, never text: the words live in the presentation table. */
 export abstract class AiddError extends Error {
   abstract readonly code: string;
   constructor(options?: ErrorOptions) {
@@ -157,9 +156,7 @@ export class ToolNotInManifestError extends AiddError {
   }
 }
 
-/** As `UnreadableMarketplaceRegistryError`: `references.json` is written by appending to
- * what it already holds, so a silent empty read on a corrupted file would delete every
- * other project's own reference on the very next write. */
+/** `references.json` is appended to: a silent empty read of a corrupt one drops other projects'. */
 export class UnreadableUserSourceReferencesError extends AiddError {
   readonly code = "unreadable-user-source-references";
   constructor(

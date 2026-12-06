@@ -6,8 +6,7 @@ import { MARKETPLACE_CACHE_SUBDIR } from "../../../../src/contexts/distribution/
 import { MarketplaceCacheAdapter } from "../../../../src/contexts/distribution/infrastructure/marketplace-cache-adapter.js";
 import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 
-// What clearing promises whatever holds the cache is in `ports/marketplace-cache.contract`;
-// what stays here is a cache directory that is not there.
+// The port's cases run in `marketplace-cache.contract`; here, a cache directory that is not there.
 describe("clearing a marketplace cache", () => {
   let projectRoot: string;
 

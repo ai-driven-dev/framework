@@ -1,12 +1,5 @@
 #!/usr/bin/env node
-/**
- * Appends each release line's contributors as `(@login, ...)`, or the name when no account, to the
- * GitHub releases release-please just created: the commit author, its human co-authors, and the
- * authors of the pull requests its own pull request supersedes. Also drops a merge commit's
- * duplicate line (see credit()).
- *
- * release-please's `include-commit-authors` is a no-op (googleapis/release-please#2761).
- */
+/** release-please's `include-commit-authors` is a no-op, so credits are appended here. */
 
 const { execFileSync } = require("node:child_process");
 
@@ -25,11 +18,7 @@ function bulletText(line) {
   return link ? line.slice(0, link.index) : line;
 }
 
-/**
- * Credits each commit-linked line. A merge-commit line with a plain-commit twin is dropped (the
- * repo puts the PR title in a merge commit's body, which release-please parses as a 2nd commit);
- * a lone one is credited to its PR's author. `resolve(sha)` returns `{ who, isMerge, prAuthor }`.
- */
+/** A merge commit's body repeats the PR title: a merge line with a plain twin is dropped. */
 function credit(body, resolve) {
   const lines = body.split("\n");
 
@@ -115,7 +104,7 @@ const CO_AUTHOR = /^co-authored-by:\s*(.+?)\s*<([^>]*)>\s*$/gim;
 const NOREPLY_LOGIN = /^\d+\+([^@]+)@users\.noreply\.github\.com$/i;
 const CLAUDE_EMAIL = "noreply@anthropic.com";
 
-/** The human `Co-authored-by` trailers of a commit message: `@login` from a GitHub noreply address, else the name. */
+/** The human `Co-authored-by` trailers of a message: `@login` from noreply, else the name. */
 function coAuthors(message) {
   const credits = [];
   for (const [, name, email] of message.matchAll(CO_AUTHOR)) {
@@ -127,10 +116,10 @@ function coAuthors(message) {
   return credits;
 }
 
-// `Supersedes #992`, or a list: `Supersedes #1356, #1361 and #1354`.
+// `Supersedes #N`, or a list: `Supersedes #A, #B and #C`.
 const SUPERSEDES = /\bSupersedes\s+(#\d+(?:(?:\s*,\s*|\s+and\s+)#\d+)*)/g;
 
-/** The authors of the pull requests a PR body supersedes, bots left out. `authorOf(number)` returns a login. */
+/** The authors of the pull requests a PR body supersedes, bots left out. */
 function takenOver(body, authorOf) {
   const numbers = [...body.matchAll(SUPERSEDES)].flatMap((match) => match[1].match(/\d+/g));
   return numbers

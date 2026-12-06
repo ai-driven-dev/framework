@@ -12,7 +12,7 @@ export interface PlanPluginInstallRequest {
 /** The one scope a tool's plugins install under, as the caller reads it from the tool. */
 export type SupportedScope = (toolId: AiToolId) => Scope;
 
-/** Refuses a plugin install whose scope a targeted tool cannot honour, before anything is fetched. */
+/** Refuses a plugin install whose scope a targeted tool cannot honour, before any fetch. */
 export class PlanPluginInstall {
   constructor(
     private readonly manifestRepo: ManifestRepository,

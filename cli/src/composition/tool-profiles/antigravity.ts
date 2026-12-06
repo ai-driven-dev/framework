@@ -26,34 +26,25 @@ import {
 
 const DIRECTORY = ".agents/";
 
-/** Where a flat build, and a flat install, put antigravity's skills, agents and rules. A rule sits
- * directly in `.agents/rules/` and opens with a `trigger` (https://antigravity.google/docs/rules). */
+/** A rule sits directly in `.agents/rules/` and opens with a `trigger`. */
 const ANTIGRAVITY_FLAT_LAYOUT: FlatArtifactLayout = flatArtifactLayout(".agents/", {
   skills: "single-level",
   rules: "top-level",
   agent: { folderFile: "agent.md" },
 });
 const TOOL_SUFFIX = ".antigravity.md";
-/** The MCP servers file `agy` reads for a project. */
 const MCP_PATH = `${DIRECTORY}mcp_config.json`;
 
-/** Each Claude tool an agent may declare, by the name `agy` gives it in a subagent's `tools`. The
- * names come from the `tools` field and its example on https://antigravity.google/docs/subagents
- * (view_file, grep_search, replace_file_content, run_command), and from a real `agy` run for
- * write_file: that page's hooks reference calls it write_to_file, which `agy` never called. A tool
- * with no name cited there, such as Glob, WebFetch or Task, is left out: an unknown name may hang
- * the subagent. */
+/** A tool the subagents docs do not cite (Glob, WebFetch, Task) is left out: it may hang. */
 const AGENT_TOOLS: ReadonlyMap<string, string> = new Map([
   ["Read", "view_file"],
   ["Grep", "grep_search"],
   ["Edit", "replace_file_content"],
-  ["Write", "write_file"],
+  ["Write", "write_file"], // measured: `agy` calls write_file, not its docs' write_to_file
   ["Bash", "run_command"],
 ]);
 
-/** Hook matcher names as `agy` reports them in `toolCall` (captured payloads); `agy` matches a whole
- * name as a regex, and an unmapped name is dropped. Differs from AGENT_TOOLS: a subagent's `tools`
- * takes the documented name (replace_file_content). */
+/** Names captured from `agy`, not AGENT_TOOLS' documented ones; matched whole, unmapped dropped. */
 const MATCHER_TOOLS: ReadonlyMap<string, string> = new Map([
   ["Write", "write_file"],
   ["Edit", "edit_file"],
@@ -70,15 +61,11 @@ const hooks = declareHooks(
       PostToolUse: "PostToolUse",
       Stop: "Stop",
     },
-    // Tool event handlers stay grouped under the plugin's matcher, its tools renamed to the ones
-    // `agy` calls. A level 2 PostToolUse answer reaches the model at PreInvocation. A PreToolUse deny
-    // reaches the model, and a silent handler answers `allow`.
+    // A level 2 PostToolUse answer reaches the model at PreInvocation; a silent handler is `allow`.
     toolNames: MATCHER_TOOLS,
     // `agy` reads a plugin's hooks from the `hooks.json` at its root.
     pluginFile: "hooks.json",
-    // A flat build writes the project's `.agents/hooks.json`, keyed by hook name, which `agy`
-    // runs each handler of from `<repo>/.agents`. An install writes each plugin's own `hooks.json`
-    // instead (`PLUGIN_FILES`), and runs it from the plugin's directory.
+    // A flat build writes `.agents/hooks.json` by hook name; an install writes each plugin's file.
     flat: {
       scriptsDir: `${DIRECTORY}hooks/`,
       sharedFile: `${DIRECTORY}hooks.json`,
@@ -86,16 +73,13 @@ const hooks = declareHooks(
   }
 );
 
-/** Where `agy` loads a project's plugins from, each in a directory of its own. */
 const PLUGINS_DIR = `${DIRECTORY}plugins/`;
 
-/** What `agy` reads at a plugin's root besides its hooks: its manifest and its MCP servers. */
 const PLUGIN_FILES = {
   manifest: "plugin.json",
   mcp: "mcp_config.json",
   pluginsDir: PLUGINS_DIR,
-  // Split literal to avoid biome's noTemplateCurlyInString warning. Expanded in an MCP
-  // server's definition to the plugin's directory, workspace plugins included.
+  // Split literal: biome's noTemplateCurlyInString; expands to the plugin's directory.
   rootVariable: "$" + "{PLUGIN_ROOT}",
   marketplace: ".antigravity-plugin/marketplace.json",
 };

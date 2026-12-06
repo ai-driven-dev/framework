@@ -1,5 +1,4 @@
-/** Every registered tool now runs what a plugin's `hooks/` ships, so no live fixture reaches
- * `collectHooksSkips`'s non-empty branch; the warn format is pinned tool-agnostically below. */
+/** Every tool runs a plugin's `hooks/`: no fixture reaches a skip, so the warn format is pinned. */
 
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";

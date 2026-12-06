@@ -1,8 +1,4 @@
-// Reads the files `system.md` names as `code-tokens` and writes the tokens they hold as the token
-// files the T rules read: tokens.json, a file per theme, platform and breakpoint, and the Resolver
-// naming them, written by the same function as the tokens command's. It reads the custom
-// properties of `:root`, `[data-theme]` and `@media :root` blocks and the object literals a script
-// exports, and lists what it leaves rather than guess it.
+// Lists what it leaves rather than guess it.
 const fs = require("node:fs");
 const path = require("node:path");
 const { list, escapeRegex } = require("./markdown.cjs");
@@ -33,7 +29,8 @@ const PX = /^-?\d*\.?\d+px$/;
 /** A script key as the CSS name part it stands for: `colorAccent` is `color-accent`. */
 const kebab = (key) => key.replace(CAPITAL, (letter) => `${NAME_SEPARATOR}${letter.toLowerCase()}`);
 const collapse = (value) => value.trim().replace(WHITESPACE, " ");
-const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0); // by code unit, the same order on every machine
+// By code unit, the same order on every machine.
+const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const unique = (items, keyOf) => items.filter((item, at) => items.findIndex((other) => keyOf(other) === keyOf(item)) === at);
 
 /** What a node is, whatever file or context it came from: two nodes with one key hold one value. */
@@ -46,8 +43,6 @@ function contextOf(selector) {
   return theme ? { kind: "theme", name: theme[1] } : null;
 }
 
-/** The custom properties of a stylesheet as `{line, name, node, context}`, a context being the base,
- * a theme or an `@media` query; what no context holds goes to `leave`. */
 function readStyles(source, baseTheme, leave) {
   const found = [];
   const { rules, others } = rulesOf(source);
@@ -56,7 +51,7 @@ function readStyles(source, baseTheme, leave) {
     const declarations = declarationsIn(rule.body, rule.bodyLine);
     const contexts = unique(rule.selector.split(",").map((selector) => contextOf(selector.trim())), JSON.stringify);
     const shown = collapse(rule.selector);
-    // A theme's selector beside :root's, as the stylesheet writes the base, names the context twice.
+    // A theme's selector beside :root's, as the base is written, names the context twice.
     const kept = contexts.filter((context) => context === null || context.kind !== "theme" || context.name !== baseTheme);
     let placed = [];
     if (contexts.includes(null)) leaveAll(declarations, `selector "${shown}" is no :root, html or [data-theme] block`);
@@ -78,10 +73,7 @@ function readStyles(source, baseTheme, leave) {
   return found;
 }
 
-/** The literals of a script's exported objects as `{line, name, node, context}`. A key is a CSS
- * name part, its parent's joined to it with a dash; the export's own name is no part of it, unless
- * several exports hold the key: each then keeps its export's name before it, so none overwrites another.
- * A bare number is a px length when its export's name or its own holds a size word. */
+/** A key joins CSS name parts with dashes; an export's name joins only if exports share a key. */
 function readScript(source, leave) {
   const found = [];
   const add = (entry, name, nested, owner) => {
@@ -103,9 +95,7 @@ function readScript(source, leave) {
 
 const mentions = (words, length) => new RegExp(`(?<![\\d.])${escapeRegex(length)}(?!\\w)`).test(words);
 
-/** Each width query's breakpoint among system.md's but the first, which is the default: the one
- * whose `## Breakpoints` row holds every length the query names and no other query's, else the next
- * free one in order when as many breakpoints are left as queries. */
+/** The first breakpoint is the default; a query takes the row with its lengths, else the next. */
 function placeQueries(queries, project, breakpoints) {
   const rows = breakpointRows(systemOf(project));
   const widthOf = (name) => rows.find((row) => row.Name === name)?.Query ?? "";
@@ -129,9 +119,7 @@ function placeQueries(queries, project, breakpoints) {
   return placed;
 }
 
-/** Each CSS name's path in the token tree. `--a-b-c` is `a.b.c`; when a shorter name is already a
- * token, the rest joins its leaf, `--a-b` and `--a-b-c` being `a.b` and `a.b-c`, so that a path
- * gives its CSS name back. Shorter names go first: the result never depends on the order read. */
+/** `--a-b-c` is `a.b-c` when `a.b` is a token; shorter names go first, so read order is moot. */
 function pathsOf(names) {
   const paths = new Map();
   const bare = names.map((name) => name.slice(DASHES.length));
@@ -146,16 +134,14 @@ function pathsOf(names) {
   return new Map([...paths].map(([name, found]) => [`${DASHES}${name}`, found]));
 }
 
-/** The base tokens and the contexts, from every file read: `base` maps each CSS name to its entry,
- * `contexts` lists `{kind, name, query?, entries}` for each platform but the first, each theme and
- * each breakpoint that holds a token. A token held by only some of the platforms read is kept in
- * the base and listed. */
+/** A token held by only some of the platforms read is kept in the base and listed. */
 function gather(project, sources, leave) {
   const system = fm(systemOf(project));
   const [themes, platforms] = ["themes", "platforms"].map((key) => list(system[key]));
   const breakpoints = breakpointsOf(systemOf(project));
   const basePlatform = platforms[0] ?? null;
-  const [held, themed, queried] = [new Map(), new Map(), new Map()]; // by platform, by theme, by media query
+  // By platform, by theme, by media query.
+  const [held, themed, queried] = [new Map(), new Map(), new Map()];
   const put = (map, key, entry) => map.set(key, (map.get(key) ?? new Map()).set(entry.name, entry));
   for (const { file, platform, source } of sources) {
     const at = (line, name, why) => leave(file, line, name, why);
@@ -194,9 +180,7 @@ function gather(project, sources, leave) {
 // An alias node already names a CSS property; `citedBy` reads a raw one.
 const cites = (node) => (node.kind === "alias" ? [node.alias] : citedBy(node));
 
-/** Drops what the token files cannot hold: a context entry equal to the base's or setting a token the
- * base lacks, and any entry citing a custom property that is no token, which makes a token of the
- * base leave its contexts. What is dropped for a cause is listed. */
+/** A context entry equal to the base's, absent from it or citing a non-token is dropped, listed. */
 function prune({ base, contexts }, leave) {
   for (const context of contexts) {
     for (const [name, entry] of [...context.entries]) {
@@ -232,9 +216,7 @@ function typeOf(base, name, seen = new Set()) {
 
 const rawNode = (css) => ({ $extensions: { [RAW_CSS_EXTENSION]: css } });
 
-/** The DTCG form of an entry. A base token keeps its type; a context entry carries none, the base's
- * applies, so a value the base's type cannot hold stays CSS, as does an alias to another type, and
- * an alias to a token of no type, which no `$type` could resolve. */
+/** With no type of its own the base's applies: a value that type cannot hold stays CSS. */
 function nodeOf({ base, paths }, name, node, inContext) {
   const baseType = typeOf(base, name);
   const target = node.kind === "alias" ? typeOf(base, node.alias) : undefined;
@@ -254,7 +236,6 @@ function setPath(tree, keys, node) {
   at[keys.at(-1)] = node;
 }
 
-/** The files to write, by path under `aidd_docs/ui/`, as objects. */
 function filesOf(model) {
   const paths = pathsOf([...model.base.keys()]);
   const shared = { base: model.base, paths };
@@ -274,8 +255,6 @@ function filesOf(model) {
 
 const compareLeft = (a, b) => compare(a.file, b.file) || (a.line ?? 0) - (b.line ?? 0) || compare(a.name ?? "", b.name ?? "") || compare(a.why, b.why);
 
-/** The `code-tokens` files to read, as `{file, platform, source}`; what cannot be read as tokens goes
- * to `leave`, a file that is not there to `missing`. */
 function sourcesOf(project, leave, missing) {
   const root = project.root;
   const platforms = list(fm(systemOf(project)).platforms);
@@ -295,8 +274,7 @@ function sourcesOf(project, leave, missing) {
   return sources;
 }
 
-/** Writes the token files from the `code-tokens` of the project's `system.md` and returns
- * `{written, left}`. A refusal is a `Refusal`: nothing is written then. */
+/** A refusal is a `Refusal`: nothing is written then. */
 function extract(root, { force }) {
   const project = required(root);
   if (!systemOf(project)) throw new Refusal(`${UI_DIR}/${SYSTEM_FILE} is missing, write it first`);
@@ -319,8 +297,6 @@ function extract(root, { force }) {
   return { written: [...output.keys()].map((name) => path.posix.join(dir, name)), left: left.sort(compareLeft) };
 }
 
-/** The stylesheet key of a code token's context: its platform's root, then a theme or a breakpoint
- * of the first platform; null for a context `extract` leaves. */
 function sheetKey(platform, basePlatform, context) {
   const own = platform && platform !== basePlatform ? `:root[data-platform="${platform}"]` : "";
   if (context.kind === BASE.kind) return own;
@@ -328,12 +304,10 @@ function sheetKey(platform, basePlatform, context) {
   return context.kind === "theme" ? `:root[data-theme="${context.name}"]` : `@media ${context.query}`;
 }
 
-/** A code value as the stylesheet would write it, so that `#FFF` and `#ffffff`, or `rgba()` and the
- * `color()` the tokens command writes, read as one. */
+/** A code value as the stylesheet writes it, so `#FFF` and `#ffffff` read as one. */
 const asSheet = (node) => collapse(node.kind === "value" ? (valueOf(node.type, node.value) ?? node.css) : node.kind === "alias" ? `var(${node.alias})` : node.css);
 
-/** C10: each value of a `code-tokens` file that is not the one the design system's stylesheet gives the
- * same token in the same context. A token or a context the stylesheet lacks is extract's to list. */
+/** C10: values differing from the stylesheet's; what it lacks is extract's to list. */
 function driftProblems(project) {
   // A broken token is the token rules' to name first: its value is no design decision yet.
   if (!systemOf(project) || blockers(project).length) return [];

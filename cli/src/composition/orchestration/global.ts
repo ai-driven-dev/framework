@@ -41,12 +41,10 @@ import { builtPlacementOf } from "./built-placement.js";
 import type { Marketplace } from "./marketplace.js";
 import type { Plugin } from "./plugin.js";
 
-/** Native activation machine-wide: the project sync, bound to the user scope. */
 export function userScopeSyncOf(sync: Pick<SyncSettings, "execute">): SyncMachineScope {
   return (options) => sync.execute({ ...options, scope: "user" });
 }
 
-/** What the machine-wide wirings read from the areas below them. */
 interface GlobalParts {
   base: Base;
   installation: Installation;
@@ -54,7 +52,6 @@ interface GlobalParts {
   plugin: Plugin;
 }
 
-/** Updating every installed tool, asking before a changed file is overwritten. */
 function wireUpdateTools(base: Base, installation: Installation) {
   const { fs, prompter, manifestRepo, currentVersion, tools } = base;
   return new UpdateTools({
@@ -75,7 +72,6 @@ function wireUpdateTools(base: Base, installation: Installation) {
   });
 }
 
-/** Installing and updating a tool, and the setup of its tools. */
 function wireToolLifecycle({ base, installation, marketplace, plugin }: GlobalParts) {
   const { logger, manifestRepo } = base;
   const { installRuntimeConfigUseCase, installIdeConfig, propagateAiSettingsToIde } = installation;
@@ -102,7 +98,7 @@ function wireToolLifecycle({ base, installation, marketplace, plugin }: GlobalPa
   return { installAiToolWithPlugins, installIdeTool, setupToolsUseCase, updateTools };
 }
 
-/** Restoring every plugin a project recorded, leaving a user directory the machine owns as found. */
+/** Leaves a user directory the machine owns as found. */
 function restoreAllPluginsOf(base: Base, installation: Installation): RestoreAllPlugins {
   const { fs, tools } = base;
   return new RestoreAllPlugins(
@@ -118,7 +114,6 @@ function restoreAllPluginsOf(base: Base, installation: Installation): RestoreAll
   );
 }
 
-/** Restoring a project from its manifest, one tool or all of them. */
 function wireRestore(base: Base, installation: Installation, reportStatus: ReportStatus) {
   const { fs, prompter, logger, manifestRepo, currentVersion, platform, tools } = base;
   const drift = new RestoreDriftEntries(prompter);
@@ -149,7 +144,6 @@ function wireRestore(base: Base, installation: Installation, reportStatus: Repor
   return { restoreAllUseCase, restoreToolUseCase };
 }
 
-/** Setting the machine scope up: its settings, its source and the plugins installed for it. */
 function wireMachineScope({ base, marketplace, plugin }: GlobalParts) {
   const { logger, currentVersion, userManifestRepo, tools } = base;
   const installGlobalPlugins = new InstallGlobalPlugins(
@@ -172,7 +166,6 @@ function wireMachineScope({ base, marketplace, plugin }: GlobalParts) {
   });
 }
 
-/** The machine-wide commands: install and update tools, setup machine scope, status and restore. */
 export function wireGlobal(parts: GlobalParts) {
   const { base, installation, marketplace, plugin } = parts;
   const { fs, manifestRepo, tools } = base;

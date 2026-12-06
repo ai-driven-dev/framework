@@ -4,12 +4,7 @@ import { CapabilityConfigError } from "../../contract/errors/tools.error.js";
 import { type HomeTemplate, resolveHomeTemplate } from "../../contract/home-path.js";
 import type { GlobalFiles } from "../../contract/tool-vocabulary.js";
 
-/**
- * The global-file mapping of a flat tool whose user configuration directory takes the same
- * `skills/` and `agents/` its project directory does (OpenCode, Kilo): a plugin's skills and
- * agents under `directory` keep their path below it. Hooks, commands and MCP entries stay
- * project-scoped.
- */
+/** Hooks, commands and MCP entries stay project-scoped. */
 export function flatGlobalFilePath(directory: string): GlobalFiles["map"] {
   return (builtPath, plugin) => {
     if (!builtPath.startsWith(directory)) return null;
@@ -33,8 +28,6 @@ export interface NativeLayout {
   readonly installScope: Scope;
   readonly userPluginsDir?: HomeTemplate;
   readonly globalFiles?: GlobalFiles;
-  /** Whether an install writes the plugin's tree into `pluginsDir` itself, at any scope, rather
-   * than leaving the tool to register a marketplace. */
   readonly materializes: boolean;
 }
 

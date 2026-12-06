@@ -11,7 +11,6 @@ export interface ChooseIdentityRequest {
   readonly yes: boolean;
   readonly as?: string;
   readonly anonymous: boolean;
-  /** Called each time a typed identifier is refused, before it is asked for again. */
   readonly onRefused: () => void;
 }
 
@@ -26,8 +25,6 @@ type Asked = Extract<IdentityDecision, { readonly ask: unknown }>;
 const isAsked = (decision: IdentityDecision): decision is Asked =>
   typeof decision === "object" && "ask" in decision;
 
-/** Who the clone is measured as: what the telemetry context decides, or the person's answer when
- * it leaves the question open. */
 export class ChooseIdentity {
   constructor(private readonly deps: ChooseIdentityDeps) {}
 

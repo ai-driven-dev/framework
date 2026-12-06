@@ -11,7 +11,7 @@ import type {
 import { INSTALLATION } from "./installation-error-messages.presenter.js";
 import { PRESENTATION } from "./presentation-error-messages.presenter.js";
 
-/** What each catalogued error says, by its code: a code a table lacks is a type error here. */
+/** A code a table lacks is a type error here. */
 export const MESSAGES: Readonly<Record<string, Words["say"]>> = {
   ...CORE,
   ...INSTALLATION,

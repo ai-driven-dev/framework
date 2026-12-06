@@ -16,8 +16,7 @@ export interface ReleaseSubject {
   dispose(): Promise<void>;
 }
 
-/** What a source of the CLI's releases promises. The URLs and headers it asks with are the
- * adapter's translation, tested there. */
+/** The URLs and headers it asks with are the adapter's translation, tested there. */
 export function describeCliReleaseSourceContract(
   subjectName: string,
   makeSubject: (scenario: ReleaseScenario) => Promise<ReleaseSubject>

@@ -13,7 +13,7 @@ const TOML = new SmolTomlCodec();
 const PLUGIN = "aidd-orchestrator";
 const SOURCE_DIR = join(REPOSITORY_ROOT, "plugins", PLUGIN, "agents");
 
-/** Where each host loads a project's agents, and the frontmatter it reads beyond the description. */
+/** Plus the frontmatter each host reads beyond the description. */
 const HOSTS = [
   { host: "claude", dir: ".claude/agents", ext: ".md", extra: (id: string) => ({ name: id }) },
   { host: "codex", dir: ".codex/agents", ext: ".toml", extra: (id: string) => ({ name: id }) },

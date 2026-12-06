@@ -5,8 +5,7 @@ import {
   wrappedCommandHookEntries,
 } from "../../../../../src/contexts/tools/domain/hooks/wrapped-command-hooks-file.js";
 
-/** The project hooks file the released CLI wrote for aidd-context, with a hook of the person's own
- * beside it, as captured from that release. */
+/** As the released CLI wrote it for aidd-context, with a hook of the person's own beside it. */
 const COMMAND =
   "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAuLy5hZ2VudHMvaG9va3MvYWlkZC1jb250ZXh0L21lbW9yeS5janMgbG9hZA==";
 const TARGET = {

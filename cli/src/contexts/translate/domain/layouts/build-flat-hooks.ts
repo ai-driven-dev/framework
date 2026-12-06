@@ -26,8 +26,7 @@ export function flatHooks(canon: PluginDistribution, artifact: SupportedArtifact
   return { plans, warnings: bridge === null ? [] : warnings.map(bridge.warning) };
 }
 
-/** The hooks file a plugin owns whole, for a tool that gives each plugin one: its manifest, merged
- * into nothing. A tool whose hooks file every plugin shares has none, and the sink folds it. */
+/** A tool whose hooks file every plugin shares has none; the sink folds it. */
 export function flatOwnHooksFile(
   canon: PluginDistribution,
   contract: ToolBuildContract

@@ -45,8 +45,7 @@ const CURSOR_AGENT_MARKDOWN: AgentMarkdown = {
   quote: "double",
 };
 
-// Distinct from their source-side equivalents even where the literals coincide: a change to
-// either side must not collapse them.
+// Distinct from their source-side equivalents even where the literals coincide.
 const OUTPUT_PLUGIN_TREE = {
   manifestRelative: ".cursor-plugin/plugin.json",
   marketplaceRelative: ".cursor-plugin/marketplace.json",
@@ -54,7 +53,6 @@ const OUTPUT_PLUGIN_TREE = {
   mcpRelative: PLUGIN_MCP.relativePath,
 };
 
-/** Where a flat build puts cursor's skills and agents. */
 const CURSOR_FLAT_LAYOUT: FlatArtifactLayout = flatArtifactLayout(".cursor/", {
   skills: "single-level",
   agent: { ext: ".md" },
@@ -86,9 +84,7 @@ const hooks = declareHooks(
       entries: { shape: "flat", fieldsKept: ["command", "matcher", "timeout"] },
     },
     flat: { scriptsDir: ".cursor/hooks/", sharedFile: ".cursor/hooks.json" },
-    // Cursor auto-discovers mcp.json at a plugin's root but never a plugin-scope hooks.json -
-    // three probes fired zero of seven events. Only a project-scope .cursor/hooks.json is ever
-    // observed firing, so `plugin install` merges there.
+    // Measured: a plugin-scope hooks.json never fired; `plugin install` merges into the project's.
     project: {
       pluginFile: "hooks.json",
       sharedFile: ".cursor/hooks.json",
@@ -150,8 +146,7 @@ export const cursor = defineAiTool({
     },
     hooks: { delivery: hooksDelivery },
     layout: nativeLayout({
-      // Empty so the translator computes pluginRoot as `<pluginName>/`, giving base-relative
-      // keys such as "aidd-context/commands/foo.md".
+      // Empty so the translator computes pluginRoot as `<pluginName>/`, giving base-relative keys.
       pluginsDir: "",
       installScope: "user",
       userPluginsDir: "{home}/.cursor/plugins/local",

@@ -10,8 +10,7 @@ import { removeTree } from "../../../../shared/testing/remove-tree.builder.js";
 let root: string;
 
 beforeEach(async () => {
-  // macOS aliases its own tmpdir under a symlink (`/var` -> `/private/var`), so a fixture
-  // built under an unresolved `root` would disagree with itself.
+  // macOS aliases `/var` to `/private/var`: an unresolved `root` disagrees with itself.
   root = await realpath(await mkdtemp(join(tmpdir(), "aidd-shared-source-reference-")));
 });
 

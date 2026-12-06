@@ -1,7 +1,3 @@
-/**
- * What every rule of the kind gate shares: the violation it reports, the syntax tree of each file it
- * reads, and the two readings of a node (a name, a literal) several rules make.
- */
 import {
   isIdentifier,
   isNoSubstitutionTemplateLiteral,

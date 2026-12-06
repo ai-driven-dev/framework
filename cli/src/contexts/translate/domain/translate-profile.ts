@@ -56,8 +56,7 @@ export interface TranslatedProjectHooks {
   hookScript(pluginPath: string, content: string): string;
 }
 
-/** The part of an AI tool the engine reads. The tools context owns the profile, and composition
- * hands over the real one, which satisfies this by shape. */
+/** The tools context owns the profile; composition hands over the real one. */
 export interface TranslatedAiTool {
   readonly kind: "ai";
   readonly toolId: AiToolId;
@@ -66,11 +65,11 @@ export interface TranslatedAiTool {
   flatInstallPath(section: FlatInstallSection, pluginName: string, fileName: string): string;
   readonly linkSyntax: LinkSyntax;
   plugins(): TranslatedPlugins | null;
-  /** Where the tool keeps a plugin's hooks in the project, or null when its plugins carry their own. */
+  /** Where the tool keeps a plugin's hooks in the project, or null when plugins carry their own. */
   projectHooksDelivery(): TranslatedProjectHooks | null;
   markdownSection(kind: "commands" | "agents" | "rules"): TranslatedMarkdownSection | null;
   declaresSkills(): boolean;
-  /** The config a flat install folds the plugin's servers into, or null when plugins carry their own. */
+  /** The config a flat install folds the plugin's servers into, or null when plugins carry own. */
   flatPluginMcp(): { transform(mcpJson: string): string } | null;
 }
 

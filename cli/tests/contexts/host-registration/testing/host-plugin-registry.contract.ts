@@ -14,12 +14,7 @@ export interface PluginRegistrySubject {
   dispose(): Promise<void>;
 }
 
-/**
- * What a host's plugin registry reading promises: a ref it holds comes back with its enabled
- * flag, a registry that holds none is an empty answer, and only a registry that does not exist
- * says `absent`. A registry that exists and cannot be read says why, and never says `absent`.
- * `recordsDisabled` is false for a layout whose host has no notion of a disabled entry.
- */
+/** Only a registry that does not exist says `absent`; one unreadable says why. */
 export function describeHostPluginRegistryContract(
   subjectName: string,
   makeSubject: (scenario: PluginRegistryScenario) => Promise<PluginRegistrySubject>,

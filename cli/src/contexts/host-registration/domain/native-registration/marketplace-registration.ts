@@ -7,8 +7,6 @@ import type {
 } from "../../contract/native-registration-spec.js";
 import type { NativeActivation } from "./native-activation.js";
 
-/** Where and how a tool records the marketplaces it knows about, held only by a tool whose own
- * CLI drives the registration. */
 export class MarketplaceRegistration implements MarketplaceRegistrationAnswers {
   readonly #settings: MarketplaceSettings;
 
@@ -31,8 +29,6 @@ export class MarketplaceRegistration implements MarketplaceRegistrationAnswers {
     return this.#settings.settingsKey;
   }
 
-  /** The key under which a shared file enables plugins, or null for a tool that enables none
-   * there. */
   enabledPluginsKey(): string | null {
     return this.#settings.enabledPluginsKey ?? null;
   }
@@ -45,8 +41,7 @@ export class MarketplaceRegistration implements MarketplaceRegistrationAnswers {
     return new Set();
   }
 
-  /** The directory each declared marketplace names as its source; a list or an entry with no
-   * path names none. */
+  /** Each declared marketplace's source directory; a list or an entry with no path names none. */
   declaredMarketplaceSources(parsed: unknown): Map<string, string> {
     const declared = asPlainObject(asPlainObject(parsed)?.[this.#settings.settingsKey]);
     const sources = new Map<string, string>();
@@ -57,8 +52,6 @@ export class MarketplaceRegistration implements MarketplaceRegistrationAnswers {
     return sources;
   }
 
-  /** The name a marketplace is keyed by in the enabled-plugins map, or null when the tool cannot
-   * express its source. */
   entryKeyFor(input: MarketplaceSettingsInput): string | null {
     return this.#settings.toEntryKey(input);
   }
@@ -68,8 +61,7 @@ export class MarketplaceRegistration implements MarketplaceRegistrationAnswers {
     return this.#settings.declarativePluginActivationRequiresNativeProof === true;
   }
 
-  /** The file this tool's registrations live in, when it has one of its own to keep out of
-   * `status` and the gitignore; `null` means nowhere machine-local to write. */
+  /** Kept out of `status` and the gitignore; empty when nowhere machine-local is written. */
   machineLocalFiles(): readonly string[] {
     const file = this.#settings.marketplacesSettingsPath;
     return file === null ? [] : [file];

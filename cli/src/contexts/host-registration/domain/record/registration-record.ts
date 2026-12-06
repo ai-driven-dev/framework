@@ -6,16 +6,13 @@ import {
   readMarketplaceRegistration,
 } from "./native-marketplace-source.js";
 
-/** What aidd asked a host's own CLI to register: the host data only. The installation manifest
- * stores it, and the claims on its refs stay with the manifest. */
 export type RegistrationRecord = {
   readonly binary: string;
   readonly marketplaces: readonly NativeMarketplaceRegistration[];
   readonly pluginRefs: readonly string[];
 };
 
-/** A record as the manifest holds it: opaque to every reader but this one, which narrows it
- * through {@link readRegistrationRecord}. */
+/** Opaque to every reader but this one, which narrows it through {@link readRegistrationRecord}. */
 export type RegistrationRecordData = Readonly<Record<string, unknown>>;
 
 /** A record together with the claims block the manifest keeps beside it, carried through as is. */
@@ -42,9 +39,7 @@ export function refSelectedBy(ref: string, selector: string): boolean {
     : ref.startsWith(`${selector}${CATALOGUE_SEPARATOR}`);
 }
 
-/** The record as the host reads it: every entry copied, a provenance that proves nothing dropped
- * while the registration stays. `undefined` when nothing was recorded or no binary was. Limit: a
- * hand-edited entry that is no registration is skipped; no manifest has been seen to hold one. */
+/** Limit: a hand-edited entry that is no registration is skipped; none has been seen. */
 export function readRegistrationRecord(data: unknown): RegistrationRecord | undefined {
   const record = asPlainObject(data);
   if (record === null || typeof record.binary !== "string") return undefined;
@@ -86,9 +81,7 @@ export function recordedRegistrations(data: unknown): RegistrationRecord {
   return readRegistrationRecord(data) ?? NOTHING_RECORDED;
 }
 
-/** The withdrawals reduced to one marketplace by its alias: each tool's record keeps that
- * marketplace and the refs on its host name, and a tool that never registered it drops out. With
- * no alias, every withdrawal stays whole. */
+/** With no alias, every withdrawal stays whole. */
 export function narrowToMarketplace<W extends { readonly registrations: RegistrationRecordData }>(
   withdrawals: readonly W[],
   alias: string | undefined
@@ -113,8 +106,6 @@ export function pluginRefsOf(record: RegistrationRecordData | undefined): readon
   return refsIn(record);
 }
 
-/** The registration aidd's local name stands for, `undefined` when the alias is absent or was
- * never registered. */
 export function marketplaceOf(
   record: RegistrationRecordData | undefined,
   alias: string | undefined
@@ -127,18 +118,12 @@ const hostNameOf = (
   alias: string | undefined
 ): string | undefined => marketplaceOf(record, alias)?.hostName;
 
-/** The name the host knows an alias by: the recorded host name, the alias itself when nothing was
- * recorded. */
 export const hostNameOrAlias = (
   record: RegistrationRecordData | undefined,
   alias: string
 ): string => hostNameOf(record, alias) ?? alias;
 
-/**
- * The ref a plugin has on the host, `undefined` when nothing was recorded for the alias.
- * Limit: a plugin without a marketplace has no alias to look up and so no ref; only a
- * hand-edited manifest lacks one, and no real manifest has been seen to.
- */
+/** Limit: a plugin without a marketplace has no alias to look up; none has been seen. */
 export function refOf(
   record: RegistrationRecordData | undefined,
   plugin: string,
@@ -152,8 +137,7 @@ export function withoutRef<R extends RegistrationRecordData>(record: R, ref: str
   return { ...record, pluginRefs: pluginRefsOf(record).filter((recorded) => recorded !== ref) };
 }
 
-/** The marketplace and every ref on the host name it was registered under. Every ref stays for
- * an alias that was never registered. */
+/** Every ref stays for an alias that was never registered. */
 export function withoutMarketplace<R extends RegistrationRecordData>(record: R, alias: string): R {
   const hostName = hostNameOf(record, alias);
   const offHost = (ref: string): boolean => hostName === undefined || !isRefOnHost(ref, hostName);

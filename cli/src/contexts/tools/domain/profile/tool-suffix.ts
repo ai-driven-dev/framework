@@ -14,8 +14,6 @@ export class ToolSuffix {
     }
   }
 
-  /** The file name with this suffix replaced by a plain `.md`, its directory kept; a name that
-   * does not carry the suffix comes back as it was. */
   strip(fileName: string): string {
     const basename = basenameOf(fileName);
     if (!basename.endsWith(this.value)) return fileName;
@@ -23,8 +21,6 @@ export class ToolSuffix {
     return `${directory}${basename.slice(0, -this.value.length)}.md`;
   }
 
-  /** Whether the file name carries this suffix, which makes it foreign to every reader whose
-   * own suffix is another. */
   isForeign(fileName: string): boolean {
     return basenameOf(fileName).endsWith(this.value);
   }

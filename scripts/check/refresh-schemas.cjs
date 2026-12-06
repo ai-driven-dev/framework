@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 "use strict";
-// Usage: node scripts/check/refresh-schemas.cjs
-// Downloads the official Claude Code schemas again into scripts/check/contracts/schemas/official, unmodified, and dates the README.
-// Manual only: never from a hook or CI. Review the diff, then run scripts/check/run.cjs: the new schemas may fail the contracts or use a keyword the json op does not read.
+// Manual only: never from a hook or CI. Review the diff, then run scripts/check/run.cjs.
+
+// New schemas may fail the contracts or use a keyword the json op does not read.
 const fs = require("node:fs");
 const path = require("node:path");
 

@@ -1,5 +1,4 @@
-/** At a host that enables a plugin machine-wide (no `NativeActivation.scopeArgs`), removing
- * it in one project must not disable it for another still referencing the shared source. */
+/** A machine-wide host (no `scopeArgs`): removing a plugin here must not disable it elsewhere. */
 
 import { describe, expect, it } from "vitest";
 import { FRAMEWORK_MARKETPLACE_NAME } from "../../../../../src/contexts/distribution/contract/marketplace.js";

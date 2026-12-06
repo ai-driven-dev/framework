@@ -3,10 +3,8 @@ const NEWLINE = 0x0a;
 /** Receives each complete line, and whether it ends at or after the offset counting began. */
 export type EachTranscriptLine = (line: string, counted: boolean) => void;
 
-/** Cuts bytes pushed in order into complete lines, split on byte 0x0a only. A line split
- * across pushes is kept in pieces and decoded once whole: byte 0x0a is never inside a UTF-8
- * sequence, so this decodes as the whole range would. Memory is up to about three copies of the
- * longest line (its pieces, the joined bytes, the decoded string). */
+/** Splits on byte 0x0a only, never inside a UTF-8 sequence, so pieces decode as the whole would. */
+/** Memory is up to about three copies of the longest line. */
 export class LineSplitter {
   private pieces: Buffer[] = [];
   private at: number;

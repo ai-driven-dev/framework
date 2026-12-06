@@ -7,7 +7,7 @@ import type { TranslatedAiTool } from "../translate-profile.js";
 import type { ComponentPlan } from "./component-pipeline.js";
 import { chainLinks, relativeLinks } from "./links.js";
 
-/** A command named `<prefix><plugin>:<name>`, the name its source carries stripped of its own prefix. */
+/** A command named `<prefix><plugin>:<name>`, its source name stripped of its own prefix. */
 export function prefixCommandName(
   content: string,
   at: { source: string; prefix: string; pluginName: string }
@@ -27,11 +27,7 @@ function stripCommandPrefix(name: string): string {
   return name.slice(name.lastIndexOf(":") + 1);
 }
 
-/** A command in a flat layout, placed, named and linked the one way a build and an install share.
- * `target` is where a link's plugin-relative target lands: absent, a link stays as the tool writes it.
- *
- * Limit: a command's file name is its place, so two commands of one plugin that differ only by the
- * folder they sit in write one file. */
+/** Limit: a command's file name is its place, so same-named commands in two folders collide. */
 export function flatCommandPlan(
   { relativePath: source, content }: PluginComponentFile,
   at: {
@@ -55,8 +51,6 @@ export function flatCommandPlan(
   };
 }
 
-/** A command as the tool's install places it: named and linked as its build does when the build carries
- * commands, as the tool's profile says otherwise. */
 export function installedCommandPlan(
   file: PluginComponentFile,
   at: { tool: TranslatedAiTool; pluginName: string },

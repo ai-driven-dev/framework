@@ -24,8 +24,6 @@ export interface FrameworkBuildDeps {
   logger: Logger;
 }
 
-/** The use case for the target and mode the catalog's profile declares a build contract for, or
- * undefined when it declares none. */
 export function createFrameworkBuildUseCase(
   tools: ToolCatalog,
   deps: FrameworkBuildDeps,
@@ -55,7 +53,6 @@ export function createFrameworkBuildUseCase(
   });
 }
 
-/** The command that turns a plugin distribution into what one tool installs. */
 export function createPluginTranslation(tools: ToolCatalog): TranslateDistribution {
   return new TranslateDistribution(pluginManifestProbes(tools));
 }

@@ -16,11 +16,9 @@ import {
   rulesGlobOf,
 } from "./flat-paths.js";
 
-/** A flat skills artifact's placement. */
 export const skillsIn = (layout: Extract<ArtifactPlacement, { kind: "layout" }>["layout"]) =>
   ({ kind: "layout", layout, of: "skill" }) as const;
 
-/** A flat agents artifact's placement. */
 export const agentsIn = (layout: Extract<ArtifactPlacement, { kind: "layout" }>["layout"]) =>
   ({ kind: "layout", layout, of: "agent" }) as const;
 
@@ -30,8 +28,7 @@ export const rulesIn = (layout: Extract<ArtifactPlacement, { kind: "layout" }>["
 export const commandsIn = (layout: Extract<ArtifactPlacement, { kind: "layout" }>["layout"]) =>
   ({ kind: "layout", layout, of: "command" }) as const;
 
-/** The artifact that places a plugin's rules tree through `layout`, their frontmatter kept as
- * shipped unless `ruleMarkdown` converts it. */
+/** Their frontmatter is kept as shipped unless `ruleMarkdown` converts it. */
 export const rulesArtifact = (
   layout: Extract<ArtifactPlacement, { kind: "layout" }>["layout"],
   ruleMarkdown?: RuleMarkdown
@@ -43,8 +40,6 @@ export const rulesArtifact = (
     ...(ruleMarkdown === undefined ? {} : { ruleMarkdown }),
   }) as const;
 
-/** The artifact that merges every plugin's `.mcp.json` servers into the one file at `mcpPath`,
- * under the `serversKey` property. */
 export const flatMcpFileArtifact = (mcpPath: string, serversKey = "mcpServers") =>
   ({
     supported: true,
@@ -53,7 +48,6 @@ export const flatMcpFileArtifact = (mcpPath: string, serversKey = "mcpServers") 
     mcpServersKey: serversKey,
   }) as const;
 
-/** Where a plugin file lands in an artifact, from the placement it declares. */
 export function artifactPath(artifact: SupportedArtifact, plugin: string, relPath: string): string {
   const { placement } = artifact;
   switch (placement.kind) {
@@ -70,7 +64,6 @@ export function artifactPath(artifact: SupportedArtifact, plugin: string, relPat
   }
 }
 
-/** Where a plugin's hooks file lands, relative to the output root. */
 export function hooksFilePath(
   file: NonNullable<SupportedArtifact["hooksFile"]>,
   plugin: string
@@ -78,7 +71,6 @@ export function hooksFilePath(
   return "shared" in file.at ? file.at.shared : genericFlatHooksFile(file.at.own, plugin);
 }
 
-/** Where the bridge generated for one plugin lands, relative to the project root. */
 export function hooksBridgeFilePath(bridge: FlatHooksBridge, plugin: string): string {
   return `${bridge.dir}${plugin}-hooks.js`;
 }
@@ -98,8 +90,7 @@ function layoutPath(
   return flatSkillPath(layout, plugin, relPath);
 }
 
-/** The glob listing a plugin's rules, when the written `paths` hold any of them: for a rules
- * artifact that sits at the top of a folder, the one place a config can name them. */
+/** For a rules artifact that sits at the top of a folder, the one place a config can name them. */
 export function placedRulesGlobOf(
   rules: SupportedArtifact | { readonly supported: false } | undefined,
   plugin: string,

@@ -42,8 +42,6 @@ interface RestoreResult {
   totalPluginFilesRestored: number;
   restoredPluginNames: string[];
   unrestorable: string[];
-  /** AI tools this pass could not restore any plugin file for, because their registration is
-   * native. */
   nativeOnlyToolIds: AiToolId[];
 }
 

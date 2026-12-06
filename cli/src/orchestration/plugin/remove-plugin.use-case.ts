@@ -18,15 +18,13 @@ export interface RemovePluginDeps {
   readonly records: Parameters<typeof pluginRefRecords>[0];
 }
 
-/** The marketplace a withdrawn plugin came from, `undefined` when it carries none. */
 function withdrawnOf(reach: PluginHostReach) {
   const { name, scope } = reach.plugin.plugin;
   const { marketplace } = reach.plugin;
   return marketplace === undefined ? undefined : { name, marketplace, scope };
 }
 
-/** Removes a plugin from a project: the host lets it go first, checked against the machine's
- * claims, then installation deletes its files and the claims it held are let go of. */
+/** The host lets it go first, checked against machine claims; then files and claims are dropped. */
 export class RemovePlugin {
   constructor(private readonly deps: RemovePluginDeps) {}
 

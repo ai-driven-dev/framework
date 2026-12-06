@@ -116,8 +116,7 @@ describe("running the doctor on installation health", () => {
     const deps = await buildInstallationDeps(withCodexActivator());
     await initAndInstall(deps, PROJECT_ROOT, SYNTHETIC_NATIVE_TOOL);
 
-    // The doctor reads through `manifestRepo.load()`, so a corrupt manifest is a load that
-    // throws - the in-memory double never does on its own.
+    // A corrupt manifest is a `manifestRepo.load()` that throws, which the double never does alone.
     const corruptRepo = Object.create(deps.manifestRepo) as typeof deps.manifestRepo;
     corruptRepo.load = async () => {
       throw new Error("Manifest is corrupted");

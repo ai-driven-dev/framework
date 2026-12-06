@@ -35,22 +35,10 @@ interface Held {
   readonly kept: ReadonlyMap<string, ReadonlySet<string>>;
 }
 
-/** The ledger as files under one private directory.
- *
- * `<YYYY-MM-DD>.jsonl`, one record per line, by the UTC day of the record's own time. A better
- * snapshot of a call replaces the one held, and its time can fall in another day, so the
- * ledger is never appended to: a changed day is rewritten whole, by temporary file and
- * rename, and an unchanged one is not touched, so no reader ever meets a torn line. An ingest
- * reads the days around its calls and writes only what changed, so its cost does not grow with
- * the ledger. Between reports, a call whose snapshots fell outside that window may sit in two
- * days: every reader folds at read, so it is still counted once. Once a report with no bound has settled
- * the ledger, each call is on disk once and the bytes depend on what the ledger holds and not
- * on how it got there.
- *
- * `offsets.json` is where each transcript was read up to; `left-out.txt` what ingests measured
- * and could not store (see `LeftOutAdapter`); `.lock` serialises the writers of all of them. */
+/** Never appended: a changed day is rewritten whole by rename, an unchanged one is untouched. */
 export class UsageLedgerAdapter implements UsageLedger {
   readonly leftOut: LeftOutStore;
+  /** `.lock` also serialises the writers of `offsets.json` and `left-out.txt`. */
   private readonly lock: DirectoryLock;
 
   /** `parts` are this directory's left-out store and the lock on its `.lock` file. */
@@ -70,6 +58,7 @@ export class UsageLedgerAdapter implements UsageLedger {
     return this.lock.exclusively(work);
   }
 
+  /** Every reader folds at read, so a call that sits in two days is still counted once. */
   async load(holds?: (day: string) => boolean): Promise<LoadedLedger> {
     const names = await this.partitions();
     const parts: DayPart[] = [];
@@ -81,6 +70,7 @@ export class UsageLedgerAdapter implements UsageLedger {
     return mergeDays(parts);
   }
 
+  /** Only what changed is written, so an ingest's cost does not grow with the ledger. */
   async save(records: readonly StoredUsage[], partitions?: ReadonlySet<string>): Promise<void> {
     await this.storage.ensureDirectory(this.dir);
     const named = (day: string): boolean => isNamed(partitions, day);
@@ -93,13 +83,11 @@ export class UsageLedgerAdapter implements UsageLedger {
       const emptiedPath = await this.writeDay(day, content, held.get(day));
       if (emptiedPath !== null) emptied.push(emptiedPath);
     }
-    // After the writes: a record whose better snapshot moved to another day can leave its old
-    // day empty.
+    // After the writes: a record whose better snapshot moved can leave its old day empty.
     for (const path of emptied) await rm(path);
   }
 
-  /** The day's file rewritten when its content changed. The path to remove when nothing is
-   * left of the day. */
+  /** The path to remove when nothing is left of the day. */
   private async writeDay(
     day: string,
     content: string | null,
@@ -120,8 +108,6 @@ export class UsageLedgerAdapter implements UsageLedger {
     await this.storage.replace(join(this.dir, OFFSETS_FILE), renderPositions(positions));
   }
 
-  /** What each named day's file holds now, and the lines in it that are no record: kept as
-   * they are. */
   private async readHeld(named: (day: string) => boolean): Promise<Held> {
     const held = new Map<string, string | null>();
     const kept = new Map<string, ReadonlySet<string>>();

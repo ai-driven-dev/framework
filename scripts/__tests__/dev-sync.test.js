@@ -183,9 +183,7 @@ function basePath(platform = process.platform, inherited = process.env.PATH ?? "
 
 function runSync(fakeBin, home, args = ["all"], overrides = {}, cwd = home) {
   executable(join(fakeBin, "node"), `exec '${process.execPath}' "$@"`);
-  // `bash`, resolved on PATH, never the literal `/bin/bash`: that path does not exist on
-  // Windows, where bash is the one Git for Windows ships. `spawnSync` resolves a bare name
-  // through the platform's own rules on both.
+  // `bash`, resolved on PATH, never the literal `/bin/bash`: that path does not exist on Windows.
   return spawnSync("bash", [join(repo, "scripts/dev-sync.sh"), ...args], {
     cwd,
     env: {
@@ -316,7 +314,7 @@ test("reload delivers global instructions to all three hosts while preserving pe
   }
 });
 
-/** A checkout CLI that records each call, answers `setup` and `doctor` with the given shell-free bodies. */
+/** A checkout CLI that records each call and answers `setup` and `doctor` with the given bodies. */
 function recordingCli(source, setupBody = "", doctorBody = "") {
   const binary = join(source, "cli/dist/cli.js");
   mkdirSync(dirname(binary), { recursive: true });

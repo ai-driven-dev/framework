@@ -12,7 +12,7 @@ const APPENDED_LINES = ["line three", "line four"];
 
 export interface UsageSourceSubject extends ContractSubject {
   readonly source: UsageSource;
-  /** Keeps a transcript with these complete lines, in the place its tool keeps it, and returns its path. */
+  /** Keeps a transcript in the place its tool keeps it; returns its path. */
   write(session: string, lines: readonly string[]): Promise<string>;
   append(path: string, lines: readonly string[]): Promise<void>;
   /** Makes `path` last written at `epochMs`. */
@@ -33,9 +33,7 @@ async function countedLines(
   return { counted, read, position: read.position };
 }
 
-/** What a usage source promises about listing and reading transcripts, stated once and run
- * against every implementation. A tool that re-reads earlier lines to rebuild its context hands
- * them on as not counted, so only the counted lines are compared. */
+/** A tool re-reading earlier lines hands them on as not counted: compare only counted lines. */
 export function describeUsageSourceContract(
   subjectName: string,
   makeSubject: () => Promise<UsageSourceSubject>

@@ -7,8 +7,6 @@ import {
   isOpen,
 } from "./consent-history.js";
 
-/** When each clone consented, as the history says. Appending is the caller's: a log is read
- * again once an event is written, so what is asked stays what is there. */
 export class ConsentLog {
   private readonly intervals: readonly ConsentInterval[];
   /** A line of the file was not an event: nothing is stored for any clone. */

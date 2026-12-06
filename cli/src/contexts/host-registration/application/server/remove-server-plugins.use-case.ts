@@ -16,17 +16,10 @@ export interface RemoveServerPluginRequest {
 
 type Owned = ReadonlyMap<ToolId, readonly string[]>;
 
-/**
- * Removes, from each host's own server, the plugins aidd installed there and nothing else. A tool
- * whose binary is gone leaves its plugins standing, so the run is refused and the ledger kept, as
- * a clean refuses a host whose CLI it cannot reach. A removal the host refuses stops the run with
- * the ledger as it was: removing is idempotent, so the retry takes up where it stopped.
- */
+/** Refusal or gone binary stops the run, ledger kept; removal is idempotent, so a retry resumes. */
 export class RemoveServerPlugins {
   constructor(private readonly deps: RemoveServerPluginsDeps) {}
 
-  /** The ids removed, by tool: every plugin aidd owns, or only the one asked for, from the tools
-   * asked for. */
   execute(only?: RemoveServerPluginRequest): Promise<Owned> {
     return this.removeWhere((toolId, ids) => {
       if (only === undefined) return ids;

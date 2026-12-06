@@ -20,8 +20,7 @@ afterEach(async () => {
   await removeTree(root);
 });
 
-/** Bytes where a block boundary hurts: newlines, carriage returns, a BOM, characters of two to
- * four bytes, bytes that are no UTF-8, and plain text. */
+/** Newlines, carriage returns, a BOM, two to four byte characters, non UTF-8 bytes. */
 const piece = fc.oneof(
   fc.constantFrom(
     ...["\n", "\r", "\r\n", "\uFEFF", "é", "€", "𝄞", "a", "{}", ""].map((text) =>

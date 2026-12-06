@@ -15,8 +15,7 @@ export interface InstallerSubject {
   dispose(): Promise<void>;
 }
 
-/** What a replacer of the installed CLI promises. How the path is looked up, and what the
- * failures print, is the adapter's translation, tested there. */
+/** Path lookup and failure printing are the adapter's translation, tested there. */
 export function describeCliInstallerContract(
   subjectName: string,
   makeSubject: (scenario: InstallScenario) => Promise<InstallerSubject>

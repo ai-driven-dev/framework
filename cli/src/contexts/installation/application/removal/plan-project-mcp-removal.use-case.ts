@@ -19,8 +19,7 @@ export interface ProjectMcpRewrite {
   readonly content: string;
 }
 
-/** What a plugin's MCP servers leaving the project config would write, proven inside the project.
- * Writes nothing; answers `undefined` when there is nothing to take out. */
+/** Writes nothing; `undefined` when there is nothing to take out. */
 export class PlanProjectMcpRemoval {
   constructor(
     private readonly fs: FileReader,

@@ -7,8 +7,7 @@ import type { ChoosePlugins } from "./steps/choose-plugins.use-case.js";
 import type { InstallSetupTools } from "./steps/install-setup-tools.use-case.js";
 import type { PrepareSetupProject } from "./steps/prepare-setup-project.use-case.js";
 
-/** `aidd setup`: brings a project from nothing to correct, stage by stage. A machine-scope flow is
- * served entirely by `machineScope`; absent, `execute` refuses a request it has nothing to serve. */
+/** `machineScope` serves a machine-scope flow; absent, `execute` refuses it. */
 export class RunSetup {
   constructor(
     private readonly prepare: Pick<PrepareSetupProject, "execute">,

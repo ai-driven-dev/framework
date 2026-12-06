@@ -2,8 +2,7 @@ import { plainObjectIn } from "../../../../shared/domain/reading/plain-object.js
 import { hasOnly, isInstant } from "../read-back.js";
 import { type CloneIdentity, cloneKey, parseCloneIdentity } from "./clone-identity.js";
 
-/** A line of `consents.jsonl`: an interval opened for a clone by `on`, or closed, by `off`, by
- * an ingest that saw the clone stop consenting, or by a hook that did. `at` is ISO-8601 UTC. */
+/** `at` is ISO-8601 UTC. */
 export type ConsentEvent =
   | {
       readonly kind: "open";
@@ -13,8 +12,7 @@ export type ConsentEvent =
     }
   | { readonly kind: "close"; readonly token: string; readonly at: string };
 
-/** A stretch of time a clone consented to be measured: `from` included, `to` excluded, `null`
- * while it lasts. The token is the one `on` put in the clone's key. */
+/** `from` included, `to` excluded, `null` while it lasts. */
 export interface ConsentInterval {
   readonly token: string;
   readonly clone: CloneIdentity;
@@ -22,8 +20,7 @@ export interface ConsentInterval {
   readonly to: number | null;
 }
 
-/** What `consents.jsonl` holds. `damaged`: a line was not exactly an event, so what the file says
- * cannot be trusted and nothing is stored for any clone. */
+/** `damaged`: a line was not exactly an event, so nothing is stored for any clone. */
 export interface ConsentRecords {
   readonly events: readonly ConsentEvent[];
   readonly damaged: boolean;
@@ -67,10 +64,7 @@ export function parseConsentEvent(line: string): ConsentEvent | null {
   return null;
 }
 
-/** The events of the file, in the order written. A blank line is not damage; any other
- * terminated line that is not an event is. An unterminated last line is a write a crash cut
- * short, or one still in flight: it is not written yet, so it is ignored whole, even when it
- * would parse. */
+/** An unterminated last line is a cut or in-flight write: ignored whole, even if it parses. */
 export function parseConsentRecords(text: string | null): ConsentRecords {
   const events: ConsentEvent[] = [];
   let damaged = false;
@@ -84,11 +78,7 @@ export function parseConsentRecords(text: string | null): ConsentRecords {
   return { events, damaged };
 }
 
-/** The intervals the events say, in the order they were opened. A token opened twice is its
- * first opening. A token closed more than once, by an ingest and a hook that both saw the key
- * change, ends at the earliest: the file is appended to by several processes, so the order of
- * its lines says nothing about the order of events. A close of a token never opened changes
- * nothing. */
+/** A token closed more than once ends at the earliest: line order is not event order. */
 export function foldConsent(events: readonly ConsentEvent[]): ConsentInterval[] {
   const closes = earliestCloses(events);
   const intervals = new Map<string, ConsentInterval>();
@@ -118,8 +108,7 @@ export function isOpen(interval: ConsentInterval): boolean {
   return interval.to === null;
 }
 
-/** Whether one of the clone's intervals covered the instant `at` (milliseconds since the epoch):
- * `on` at T covers a call at T, `off` at T does not. */
+/** `on` at T covers a call at T, `off` at T does not. */
 export function covers(
   intervals: readonly ConsentInterval[],
   clone: CloneIdentity,

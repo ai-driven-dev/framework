@@ -1,5 +1,4 @@
-/** Kilo's project distribution is flat. Its config and MCP format follow the OpenCode runtime,
- * but Kilo has its own .kilo/ discovery paths and bundled base configuration. */
+/** Kilo follows OpenCode's config and MCP format, with its own `.kilo/` paths. */
 
 import {
   agentsIn,

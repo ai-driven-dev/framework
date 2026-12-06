@@ -1,6 +1,5 @@
 "use strict";
-// Every tracked JSON file parses, and the marketplace holds the fields and paths the host reads. Plugin manifests are PLUGIN-01's. Anchor: marketplace.json.
-// The project's own requirements only. Types and shapes are the official schemas' (PLUGIN-03, REPO-09, REPO-10): no field is checked twice.
+// The project's own requirements only; types and shapes are the official schemas'.
 const fs = require("node:fs");
 const path = require("node:path");
 const { trackedFiles } = require("./no-local-paths.cjs");

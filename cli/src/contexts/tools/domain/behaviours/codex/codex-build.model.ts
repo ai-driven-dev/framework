@@ -47,8 +47,6 @@ function codexPluginArtifacts(
   };
 }
 
-/** `rulesLayout` is where the flat build places a plugin's rules: a plugin's output carries them
- * there, for the installs that copy them out. */
 export function buildCodexContract(
   toml: TomlCodec,
   hooks: HooksRouting,

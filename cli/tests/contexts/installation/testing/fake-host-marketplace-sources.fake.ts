@@ -14,7 +14,7 @@ type FakeSourceReading =
   | { readonly location: string; readonly entries: ReadonlyMap<string, FakeNativeSource | null> }
   | { readonly location: string; readonly unreadable: string };
 
-/** A fake host listing, not an ownership oracle: initial host state and add-result names are explicit. */
+/** Not an ownership oracle: host state and add-result names are explicit. */
 export class FakeHostMarketplaceSources {
   private readonly entries: Map<string, FakeNativeSource | null>;
   private seenAdds = 0;

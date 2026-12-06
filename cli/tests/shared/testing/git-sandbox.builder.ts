@@ -3,8 +3,7 @@ import { mkdirSync } from "node:fs";
 import { GitAdapter, gitEnvironment } from "../../../src/shared/infrastructure/git-adapter.js";
 import type { GitOptions, GitRunner } from "../../../src/shared/ports/git-runner.js";
 
-/** git told to read no configuration of the machine running the test: a global `insteadOf`,
- * a signing key or a default branch name must not change what a test sees. */
+/** A global `insteadOf`, signing key or default branch name must not change what a test sees. */
 export function sandboxGitEnv(home: string, extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   return {
     ...gitEnvironment(process.env),

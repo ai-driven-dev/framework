@@ -11,7 +11,6 @@ export interface InstallSetupToolsRequest {
   readonly context: ProjectContext | undefined;
 }
 
-/** Installs the tools a setup is for: the ones its flow names, or the ones the person picks. */
 export class InstallSetupTools {
   constructor(
     private readonly installTools: Pick<InstallTools, "execute">,

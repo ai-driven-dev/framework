@@ -43,7 +43,7 @@ import {
 } from "../../../src/contexts/translate/contract/translate.error.js";
 import { render } from "../../../src/presentation/errors/error-translator.presenter.js";
 
-/** Every error of marketplaces, builds and tool profiles, built with fixed arguments, and the exact words it shows. */
+/** Marketplace, build and tool-profile errors, with fixed arguments and their exact words. */
 const cases: [() => Error, string][] = [
   [
     () => new ComponentReleaseTagError("cli-v5.9.0"),

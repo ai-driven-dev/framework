@@ -1,13 +1,11 @@
 import { asPlainObject } from "../reading/plain-object.js";
 
 // Written as a split literal to avoid biome's noTemplateCurlyInString warning.
-/** The variable plugins are authored against: the one spelling of it in the source. */
 export const SOURCE_PLUGIN_ROOT_TOKEN = "$" + "{CLAUDE_PLUGIN_ROOT}";
 const SOURCE_ROOT_PREFIX = `${SOURCE_PLUGIN_ROOT_TOKEN}/`;
 const DEFAULT_RELATIVE_PREFIX = "./";
 
-/** String values only, never keys: a key name carrying the same prefix is left untouched.
- * `substitute` receives the suffix and returns its replacement, defaulting to `./<suffix>`. */
+/** String values only, never keys: a key carrying the same prefix is left untouched. */
 export function rewritePluginRootInJson(
   parsed: unknown,
   substitute?: (suffix: string) => string
@@ -27,8 +25,6 @@ function rewriteStringValue(value: string, substitute?: (suffix: string) => stri
   });
 }
 
-/** What follows `${CLAUDE_PLUGIN_ROOT}/` in a text: the path up to the first space, quote or
- * angle bracket, and the remainder. */
 function splitSuffix(segment: string): { suffix: string; rest: string } {
   const end = segment.search(/[\s"'<>]/);
   return end === -1
@@ -47,8 +43,7 @@ function rewriteObject(
   return result;
 }
 
-/** The folders a text names below the plugin root, each once: `bin` for `${CLAUDE_PLUGIN_ROOT}/bin/run.js`.
- * A file straight under the root names none: it is not shipped, and no plugin names one. */
+/** A file straight under the root names none: it is not shipped, and no plugin names one. */
 export function pluginRootFolders(content: string): string[] {
   const folders = new Set<string>();
   for (const segment of content.split(SOURCE_ROOT_PREFIX).slice(1)) {
@@ -59,17 +54,11 @@ export function pluginRootFolders(content: string): string[] {
   return [...folders];
 }
 
-/** A literal, escaped to match itself inside a regular expression. */
 export function escapeRegExp(literal: string): string {
   return literal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/**
- * Replaces every occurrence of the canonical `${CLAUDE_PLUGIN_ROOT}` source token with the one
- * this tool expands, declared on that tool as `plugins.pluginRootToken`. Only that literal path
- * token is rewritten, every other `${…}` variable is left untouched, and a target equal to
- * the source returns the content unchanged.
- */
+/** Only the literal `${CLAUDE_PLUGIN_ROOT}` is rewritten; any other `${...}` is left untouched. */
 export function rewritePluginRootToken(content: string, targetToken: string): string {
   return content.replaceAll(SOURCE_PLUGIN_ROOT_TOKEN, targetToken);
 }

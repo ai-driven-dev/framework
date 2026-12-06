@@ -16,9 +16,7 @@ export interface CleanPreview {
   tools: Array<{ toolId: ToolId; fileCount: number }>;
   totalFileCount: number;
   nativeRegistrations: CleanNativeRegistrationPreview[];
-  /** The *other* projects on this machine that reference the shared source, read before
-   * `--force` would drop this project's own claim, never after. `undefined` when the port was
-   * never wired in, or no shared, machine-scope marketplace is registered locally. */
+  /** Read before `--force` drops this claim; `undefined` when unwired or nothing is registered. */
   sharedSourceOtherProjects?: readonly string[];
 }
 
@@ -34,8 +32,6 @@ export interface PreviewProjectCleanDeps {
   readonly records: ProjectCleanRecords;
 }
 
-/** What `aidd clean` would remove from a project: its plan and what the person is shown of it.
- * `null` when the project has no manifest. */
 export class PreviewProjectClean {
   constructor(private readonly deps: PreviewProjectCleanDeps) {}
 

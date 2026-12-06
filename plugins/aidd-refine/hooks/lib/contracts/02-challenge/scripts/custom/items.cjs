@@ -1,5 +1,5 @@
 "use strict";
-// Only the aim stands outside a section, every line of a section is a `- ` item, and `- None` stands alone.
+// Only the aim stands outside a section; every section line is a `- ` item, `- None` alone.
 const { report, NONE } = require("./report-model.cjs");
 
 module.exports = (ctx) => {

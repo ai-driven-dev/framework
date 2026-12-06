@@ -50,11 +50,7 @@ const records: ToolRecords = new Map([
   [TOOL.codex, { pluginClaims: [{ ref: "c@d", dependents: [] }] }],
 ]);
 
-/**
- * What the repository promises, stated once and run against every implementation of it. A case
- * red on the real adapter is a wrong case; red on the fake, a lie the fake tells. A document the
- * fake cannot hold stays with `describeManifestFileContract`: it stores objects, never JSON.
- */
+/** Red on the real adapter: wrong case; on the fake: a lie. JSON: describeManifestFileContract. */
 export function describeManifestRepositoryContract(
   subjectName: string,
   makeSubject: () => Promise<ManifestRepositorySubject>
@@ -123,10 +119,7 @@ export function describeManifestRepositoryContract(
   });
 }
 
-/**
- * What the real adapters promise about the document on disk: the versions they read, refuse and
- * split, and what a corrupted file answers.
- */
+/** The versions the real adapters read, refuse and split, and what a corrupted file answers. */
 export function describeManifestFileContract(
   subjectName: string,
   makeSubject: () => Promise<ManifestFileSubject>

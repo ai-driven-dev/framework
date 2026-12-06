@@ -8,7 +8,6 @@ import type { Prompter } from "../ports/prompter.js";
 
 export type ConfirmPluginSourceTrustRequest = TrustPluginSourceRequest;
 
-/** Trusts a plugin source for a project, asking the person when distribution cannot tell. */
 export class ConfirmPluginSourceTrust {
   constructor(
     private readonly check: Pick<TrustPluginSource, "execute">,

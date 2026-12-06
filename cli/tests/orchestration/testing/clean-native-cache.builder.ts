@@ -22,8 +22,7 @@ import { projectCleaner } from "./project-cleaner.builder.js";
 import { HOST, hostCacheRoot } from "./synthetic-hosts.builder.js";
 
 export const PROJECT_ROOT = "/test-project";
-// Resolve once for this in-memory fixture, then inject it into CleanProject: Stryker reuses
-// runners while globalSetup changes HOME, so load-time cache paths and runtime paths must agree.
+// Resolve once, then inject: Stryker reuses runners while globalSetup changes HOME.
 export const HOME = homedir();
 export const CLAUDE_CACHE_ROOT = hostCacheRoot("claude", HOME);
 export const CODEX_CACHE_ROOT = hostCacheRoot("codex", HOME);
@@ -56,8 +55,7 @@ export function codexHostSource(): HostMarketplaceSources {
   };
 }
 
-/** Records every `deleteDirectory` call, so a test can prove containment refused one
- * without ever letting it run. */
+/** Proves containment refused a deletion without ever letting it run. */
 export class RecordingFileAdapter extends InMemoryFileAdapter {
   readonly deletedDirectories: string[] = [];
 
@@ -100,8 +98,7 @@ export class LockAwareActivator extends FakeHostActions {
   }
 }
 
-/** Fails `realpath` with a non-ENOENT error (EACCES) for one exact path, so a test can prove
- * `clean` treats that failure like containment - named and skipped - not as an abort. */
+/** EACCES on one path: `clean` treats it like containment (named, skipped), not an abort. */
 export class RealpathDeniedFileAdapter extends RecordingFileAdapter {
   constructor(private readonly deniedPath: string) {
     super();
@@ -115,10 +112,7 @@ export class RealpathDeniedFileAdapter extends RecordingFileAdapter {
   }
 }
 
-/**
- * Mirrors `activator.removedMarketplaces` at read time rather than answering a canned "gone",
- * which is what proves ordering: a registry read before `removeMarketplace` still sees it.
- */
+/** Mirrors `removedMarketplaces` at read time, not a canned "gone": it proves ordering. */
 export class RegistryMirroringActivatorState implements HostMarketplaceRegistry {
   reads = 0;
 

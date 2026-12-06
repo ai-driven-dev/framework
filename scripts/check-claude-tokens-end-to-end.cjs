@@ -1,23 +1,8 @@
 #!/usr/bin/env node
-/**
- * Runs the real `claude` binary against a fake Anthropic API on this machine, with the shipped
- * hooks, and checks that `aidd telemetry report` counts exactly what the API billed: every call,
- * every counter, attributed to the declared task and ticket. It spends no quota and needs no key.
- *
- * The fake API answers each call with known usage, so the expected totals come from the server,
- * never from the transcript the CLI reads.
- *
- * `--attended` runs Claude in a pseudo-terminal, as a person would: the session start must remind
- * of a task, the first prompt must be billed unblocked, and `! aidd telemetry task` must declare
- * it after the fact, the first call moving onto it. POSIX only: it needs Python's `pty`.
- *
- * Usage: node scripts/check-claude-tokens-end-to-end.cjs [--attended] [path/to/cli.js]
- *
- * Exit codes:
- *   0  the report equals what was billed
- *   1  it does not: the measurement is wrong on this platform
- *   2  the check is broken: it could not get far enough to have an opinion
- */
+/** The fake API answers with known usage: expected totals come from it, not the transcript. */
+
+/** Exit 0 the report equals what was billed, 1 it does not, 2 the check is broken. */
+/** Spends no quota, needs no key; `--attended` needs Python's `pty`, so it is POSIX only. */
 const { spawn } = require("node:child_process");
 const fs = require("node:fs");
 const http = require("node:http");
@@ -109,8 +94,6 @@ function run(bin, args, options) {
   });
 }
 
-/** Relays stdin to a pseudo-terminal running argv, and the terminal to stdout, so a person's
- * keystrokes can be typed into Claude. Its end of stdin ends Claude. */
 const TTY_RELAY = `import fcntl, os, pty, select, struct, sys, termios
 pid, fd = pty.fork()
 if pid == 0:
@@ -171,8 +154,7 @@ function transcripts(configDir) {
     .join("\n");
 }
 
-/** Types into Claude as a person: the first prompt, the declaration the reminder names, a second prompt.
- * Each step waits on what it causes on disk or at the API, never on how the screen renders. */
+/** Each step waits on what it causes on disk or at the API, never on how the screen renders. */
 async function attendedSession({ root, env, project, api, telemetryDir }) {
   const relay = path.join(root, "tty-relay.py");
   fs.writeFileSync(relay, TTY_RELAY);
@@ -213,8 +195,6 @@ async function attendedSession({ root, env, project, api, telemetryDir }) {
   }
 }
 
-/** The verdict on what a person's session left: the first prompt billed unblocked, and the task
- * declared by the command after it. */
 function judgeAttended({ billedBeforeDeclaring, sessions }) {
   const wrong = [];
   if (billedBeforeDeclaring !== 1) wrong.push(`expected 1 call billed before the declaration, got ${billedBeforeDeclaring}`);
@@ -247,8 +227,6 @@ function compare(label, actual, expected) {
   return wrong;
 }
 
-/** The verdict on the task and ticket reports, and on the report narrowed to the task in this
- * repository, against the billed calls. */
 function judge({ billed, byTask, byTicket, here, prompts = PROMPTS.length }) {
   if (billed.length < prompts) return { code: BROKEN, message: `the API billed ${billed.length} calls for ${prompts} prompts` };
   // The figures are read as envelope version 2 shapes them: another version cannot be judged.
@@ -311,7 +289,7 @@ async function checkIn({ root, cli, api, log, attended }) {
   const bin = path.join(root, "bin");
   fs.mkdirSync(bin);
   fs.writeFileSync(path.join(bin, "aidd"), `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(cli)} "$@"\n`, { mode: 0o755 });
-  // Nothing of the session running this check may leak in: no git hook dir, no outer Claude or aidd.
+  // Nothing of the running session may leak in: no git hook dir, no outer Claude or aidd.
   const inherited = Object.fromEntries(
     Object.entries(process.env).filter(([name]) => !/^(GIT_|CLAUDE|AIDD_|ANTHROPIC_)/u.test(name))
   );

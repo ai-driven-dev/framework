@@ -14,7 +14,7 @@ export interface InstallIdeConfigRequest {
   manifest: Manifest;
   force: boolean;
   version: string;
-  /** Optional per-file gate for the update path. Returns "skip" to leave the file unwritten. Defaults to always-write. */
+  /** Optional per-file gate for the update path: "skip" leaves the file unwritten. */
   onBeforeWriteRegularFile?: BeforeWriteGate;
 }
 

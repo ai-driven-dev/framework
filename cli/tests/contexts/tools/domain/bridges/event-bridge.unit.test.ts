@@ -15,8 +15,7 @@ describe("naming a plugin in Pascal case", () => {
   });
 });
 
-// What every host's generator writes the same way, held once through Kilo's, whose template adds
-// nothing to the shared body.
+// Held once through Kilo's, whose template adds nothing to the shared body.
 describe("the shared bridge generator", () => {
   const generate = generateKiloHooksBridge;
 

@@ -1,10 +1,7 @@
-/** One host's agent frontmatter, written from the Claude-format source. Every host declares
- * exactly one, and every path that installs an agent writes through it, so the plugin
- * install and the built distributions cannot diverge. */
+/** Every path that installs an agent writes through it, so install and build cannot diverge. */
 export type AgentFrontmatter = (source: Record<string, unknown>) => Record<string, unknown>;
 
-/** Pick only the given keys, in their order, for deterministic output. A key whose value is
- * undefined is omitted. */
+/** A key whose value is undefined is omitted. */
 export function pickFrontmatterKeys(
   fm: Record<string, unknown>,
   keys: readonly string[]

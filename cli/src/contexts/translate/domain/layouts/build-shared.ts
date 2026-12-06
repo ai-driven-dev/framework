@@ -42,8 +42,6 @@ export function hooksPath(
     : relativePath;
 }
 
-/** A file below `hooks/` as the tool's marketplace build writes it: the manifest through the
- * tool's conversion, with what that conversion warns of, any other JSON file reshaped. */
 export function convertedHooksFile(
   artifact: SupportedArtifact,
   { relativePath, content }: PluginComponentFile,

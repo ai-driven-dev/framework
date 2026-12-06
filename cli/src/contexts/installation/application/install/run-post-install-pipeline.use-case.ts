@@ -20,8 +20,6 @@ export class RunPostInstallPipeline {
   async execute(options: RunPostInstallPipelineRequest): Promise<void> {
     const { projectRoot, manifest } = options;
     await this.manifestRepo.save(manifest);
-    // One call for everything this CLI's own writes require ignored: the plugin cache and each
-    // installed tool's machine-local file.
     await this.updateGitignore.execute(
       projectRoot,
       aiddGitignoreEntries(manifest, (toolId) => this.tools.profile(toolId).machineLocalFiles())

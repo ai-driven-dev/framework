@@ -1,10 +1,4 @@
-/**
- * The Kiro host adapter behind the one interface every framework hook speaks: `readEvent()`,
- * `answer({ level, text })`, `continueTurn(text)`. Its payload is one Kiro's CLI was seen sending
- * (the repository's hook-payload fixtures). Kiro hands a SessionStart hook's output to the model
- * as printed, so that answer is the bare text; a Stop hook continues the turn with a block decision.
- * Output at PostToolUse was never seen reaching the model, so none is printed there.
- */
+/** SessionStart output reaches the model as printed; PostToolUse output was never seen to. */
 import { afterEach, describe, expect, it } from "vitest";
 import {
   at,

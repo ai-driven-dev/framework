@@ -4,8 +4,6 @@ export type SyncedManifest = SyncContext["manifest"];
 type SyncedRecord = NonNullable<ReturnType<SyncContext["records"]["get"]>>;
 export type SyncedMarketplaces = SyncContext["marketplaces"];
 
-/** What the record rules answer about refs: the host name a ref sits under, and which recorded
- * refs sit on which host. */
 export interface RefRules {
   readonly claimedRefs: (record: SyncedRecord) => readonly string[];
   readonly refsOnHosts: (

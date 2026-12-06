@@ -4,7 +4,7 @@ import type { Restore } from "../restore.use-case.js";
 
 export interface RestoreToolRequest {
   projectRoot: string;
-  /** The AI tool to restore, as the caller named it; the restore refuses one no profile declares. */
+  /** The AI tool to restore, as the caller named it; one no profile declares is refused. */
   toolId: string;
   /** The files to restore; every drifted one of the tool when absent. */
   files?: string[];

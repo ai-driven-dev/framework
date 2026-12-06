@@ -8,8 +8,7 @@ import type { ProjectHooksProvenance } from "../../domain/plugins/plugin-entry.j
 import type { TranslatedFile } from "../../ports/plugin/plugin-translation.js";
 import type { ProjectHooksGuard } from "../shared/assert-project-hooks-unchanged.use-case.js";
 
-/** One delivery of a plugin's hooks to the destination its tool declares: the scripts arrive
- * already placed and rewritten by the translation, so this only puts them down. */
+/** The scripts arrive already placed and rewritten by the translation: this only puts them down. */
 export interface HooksDelivery {
   readonly scripts: readonly TranslatedFile[];
   readonly projectRoot: string;
@@ -33,7 +32,7 @@ export async function assertScriptsNotUserOwned(
   }
 }
 
-/** Copies each hook script beside the project's hooks file, returning the digest of what it wrote. */
+/** Copies each hook script beside the project's hooks file, returning the digest it wrote. */
 export async function writeProjectHookScripts(
   fs: FileReader & FileWriter,
   { scripts, projectRoot }: HooksDelivery

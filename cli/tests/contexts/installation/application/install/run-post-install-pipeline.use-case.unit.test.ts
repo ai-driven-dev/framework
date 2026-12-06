@@ -10,8 +10,7 @@ import { registeredTools, TOOL } from "../../../../shared/testing/registered-too
 
 const PROJECT_ROOT = "/test-project";
 
-/** Records every `execute` call so a test can assert the pipeline batches its gitignore
- * entries into one call instead of writing the same file twice. */
+/** A test asserts the pipeline batches its gitignore entries into one call. */
 class RecordingGitignoreUseCase extends UpdateGitignore {
   readonly calls: string[][] = [];
 

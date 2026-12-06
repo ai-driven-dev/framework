@@ -23,8 +23,7 @@ function compareAt(a: string, b: string): number {
   return x - y;
 }
 
-/** Negative when `a` is the one to keep: the largest total, then the earliest time, then the
- * lowest session id, then the serialised record, so no input order can change the winner. */
+/** Largest total, earliest time, lowest session id, then serialised record: order never matters. */
 function compareWinner(a: UsageRecord, b: UsageRecord): number {
   return (
     usageTotal(b) - usageTotal(a) ||

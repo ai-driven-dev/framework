@@ -19,8 +19,7 @@ export interface ParseReportFlagsResult {
   readonly request: ReportUsageRequest;
 }
 
-/** What a person typed to ask for a report, as the report to ask for: the days it covers, and
- * the filters it keeps. A period that cannot be answered is refused. */
+/** A period that cannot be answered is refused. */
 export class ParseReportFlags {
   constructor(private readonly now: () => Date) {}
 

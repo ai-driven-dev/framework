@@ -10,9 +10,7 @@ import {
   seedReport,
 } from "./telemetry-report-seed.builder.js";
 
-/* The sandbox every `aidd telemetry report` e2e file starts each test from, seeded by
- * `tests/contexts/telemetry/testing/telemetry-report-seed.builder.ts` through the built binary. One file per subject, so
- * Vitest runs them side by side instead of one after another. */
+/* One file per subject, so Vitest runs them side by side instead of one after another. */
 
 let env: Awaited<ReturnType<typeof createTestEnv>>;
 let paths: ReportPaths;

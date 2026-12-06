@@ -17,8 +17,6 @@ export function addTypedInstruction(existing: string | null, glob: string): stri
   return JSON.stringify({ ...full, instructions: [...listed, glob] }, null, 2);
 }
 
-/** The config without `glob` in `instructions`, the list dropped once empty; the config as it
- * was when `glob` is not listed. */
 export function removeTypedInstruction(existing: string, glob: string): string {
   const full = parse(existing);
   const listed = listedIn(full);

@@ -18,8 +18,6 @@ export interface AskMarketplaceSourceRequest {
   interactive: boolean;
 }
 
-/** Which framework source a setup registers: the one the command line names, completed by a
- * question when someone can answer it. */
 export class AskMarketplaceSource {
   constructor(
     private readonly prompter: Prompter,

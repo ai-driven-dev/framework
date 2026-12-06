@@ -1,13 +1,10 @@
-// The charte of a design system: which section of the page each token belongs to. Pure, so the page and
-// its navigation read one answer. A token is judged by its type and the words of its name, in the
-// order of SECTIONS; whatever no section claims is "autres". "points-de-rupture" claims no token: the page
-// fills it from the breakpoints system.md declares.
+// Pure, so page and navigation agree: a token is judged by type and name, in SECTIONS order.
 const { parse, over, contrast } = require("./colour.cjs");
 
 const PATH_SEPARATOR = ".";
 const WORD_SEPARATOR = /[.-]/;
 
-/** The sections a token can land in, in the order a page shows them and the order they claim a token. */
+/** The sections a token can land in, in the order a page shows them and they claim a token. */
 const SECTIONS = ["roles", "palette", "typographie", "espacements", "arrondis", "tailles", "points-de-rupture", "autres"];
 
 const TYPE_WORDS = ["font", "type", "text"];
@@ -33,8 +30,6 @@ function sectionOf({ name, type }, primitives) {
   return "autres";
 }
 
-/** The entries `{name, type, property}` of a catalog by section, each in its order. A role carries `cites`, the
- * tokens `citations` (name to names) says it reads. */
 function charteOf(entries, primitives, citations) {
   const held = Object.fromEntries(SECTIONS.map((id) => [id, []]));
   for (const entry of entries) {
@@ -55,16 +50,13 @@ const NON_TEXT_RATIO = 3;
 
 const keyOf = (name) => name.replace(COLOUR_GROUP, "");
 
-/** What a ratio earns: "aa", "large" (AA for large text only) or "fail"; a non-text colour has no large-text step. */
+/** What a ratio earns: "aa", "large" (AA, large text only) or "fail"; non-text has no large. */
 const verdictOf = (ratio, nonText) => {
   if (ratio >= (nonText ? NON_TEXT_RATIO : TEXT_RATIO)) return "aa";
   return !nonText && ratio >= LARGE_TEXT_RATIO ? "large" : "fail";
 };
 
-/** The contrast of the roles, read from their names: a `text-on-X` role on the role `X`, any other `text` role and
- * any `border` or `focus` role on the background and the surface. `roles` are the entries of the roles section, `values`
- * the colour of each by name. `{columns, rows}`: the grounds in order of appearance, each text or non-text role as `{fg, cells}`
- * with a `{ratio, verdict}` per column, null where the pair is not one or a colour cannot be read. */
+/** `text-on-X` is read on role `X`; other text, border, focus roles on background and surface. */
 function contrastOf(roles, values) {
   const byKey = new Map(roles.map(({ name }) => [keyOf(name), name]));
   const pairs = roles.flatMap(({ name }) => {

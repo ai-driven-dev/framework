@@ -16,7 +16,7 @@ export async function writePluginFiles(
 /** What placing a plugin reads and writes on disk. */
 export type PluginFilesystem = FileReader & FileWriter;
 
-/** Writes a plugin's files, then removes what the previous install recorded and these no longer ship. */
+/** Writes a plugin's files, then removes what the previous install recorded and these drop. */
 export async function replacePluginFiles(
   placed: {
     readonly files: InstallationFile[];

@@ -8,8 +8,6 @@ export interface RemoveRegisteredMarketplaceRequest {
   projectRoot: string;
 }
 
-/** Removes the marketplace registered under a name, with what was installed from it, in the scope
- * it was found in. Nothing registered, nothing removed. */
 export class RemoveRegisteredMarketplace {
   constructor(
     private readonly marketplaces: Pick<ListMarketplaces, "execute">,

@@ -23,8 +23,7 @@ import {
   stubMachineEnv,
 } from "./testing/container-graph.builder.js";
 
-// A host records the real location of a source it was given, never a symlinked temp path:
-// the native resolution, which also expands a Windows short name the way `fs.realpath` does.
+// A host records a source's real location, never a symlinked temp path.
 class RealpathHostActions extends FakeHostActions {
   override addMarketplace(source: string, scope?: unknown): HostRefusal {
     return super.addMarketplace(realpathSync.native(source), scope);

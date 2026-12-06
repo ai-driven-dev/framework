@@ -2,13 +2,7 @@ import { UnreadableUserSourceReferencesError } from "../../../shared/domain/shar
 import type { Logger } from "../../../shared/ports/logger.js";
 import type { UserSourceReferences } from "../ports/user-source-references.js";
 
-/**
- * The references a command it does not gate may read and write: a `references.json` this CLI
- * cannot make sense of is warned about and read as absent, so it never blocks that command. A
- * caller that must refuse on it, such as `clean --scope user`, uses the wrapped references
- * directly. Anything other than `UnreadableUserSourceReferencesError` is a bug, not a corrupted
- * file, and propagates.
- */
+/** An unreadable `references.json` warns and reads as absent; a refusing caller skips this. */
 export class LenientUserSourceReferences implements UserSourceReferences {
   constructor(
     private readonly references: UserSourceReferences,

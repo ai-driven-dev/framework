@@ -4,7 +4,7 @@ function describedRule(fm: Record<string, unknown>): Record<string, unknown> {
   return fm.description === undefined ? {} : { description: fm.description };
 }
 
-/** A rule the tool applies by itself, so only an on-request rule keeps anything, its description. */
+/** A rule applied by the tool itself keeps nothing; an on-request rule keeps its description. */
 export function descriptionOnlyRule(fm: Record<string, unknown>): Record<string, unknown> {
   return fm.alwaysApply === false && fm.description !== undefined
     ? { description: fm.description }
@@ -22,8 +22,6 @@ export function pathsScopedRule(fm: Record<string, unknown>): Record<string, unk
   return descriptionOnlyRule(fm);
 }
 
-/** A scoped rule keeps its globs and never applies on its own; an unscoped one survives only as
- * an on-request rule that has a description. */
 export function globsScopedRule(fm: Record<string, unknown>): Record<string, unknown> {
   const patterns = rulePatterns(fm);
   const described = describedRule(fm);
@@ -47,11 +45,7 @@ export function asMdc(install: (fileName: string) => string): (fileName: string)
   };
 }
 
-/** A rule for Kiro, which reads an `inclusion` mode: always, or `fileMatch` with the patterns of the
- * rule's `paths` (https://kiro.dev/docs/steering/).
- * A rule scoped by `globs` is scoped the same as one by `paths`.
- *
- * Limit: `alwaysApply` is not read, so a rule that opts out of it is always included. */
+/** Limit: `alwaysApply` is not read, so a rule that opts out of it is always included. */
 export function inclusionModesRule(fm: Record<string, unknown>): Record<string, unknown> {
   const paths = rulePatterns(fm);
   return paths.length === 0
@@ -59,12 +53,8 @@ export function inclusionModesRule(fm: Record<string, unknown>): Record<string, 
     : { inclusion: "fileMatch", fileMatchPattern: paths };
 }
 
-/** A rule for Antigravity, which reads a `trigger`: always on, or `glob` with the rule's `paths` as
- * one comma-joined string, its description kept (https://antigravity.google/docs/rules).
- *
- * Limit: only the always-on trigger was observed reaching the model; the glob trigger follows the docs.
- * Limit: `alwaysApply` is not read, so a rule that opts out of it is always on; a glob holding a
- * comma, such as a brace group, splits once joined. */
+/** Limit: `alwaysApply` is not read, so a rule that opts out of it is always on. */
+/** Limit: only the always-on trigger was seen reaching the model; a glob with a comma splits. */
 export function activationTriggersRule(fm: Record<string, unknown>): Record<string, unknown> {
   const paths = rulePatterns(fm);
   const described = describedRule(fm);

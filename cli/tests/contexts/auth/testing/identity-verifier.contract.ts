@@ -13,11 +13,7 @@ export interface VerifierSubject {
   dispose(): Promise<void>;
 }
 
-/**
- * What the identity check promises: a known token answers its login, any other is refused with
- * the one authentication error, and the refusal never carries the token. How a service words
- * a body or a status is the adapter's translation and has its own test.
- */
+/** How a service words a body or a status is the adapter's translation, tested there. */
 export function describeIdentityVerifierContract(
   subjectName: string,
   makeSubject: () => Promise<VerifierSubject>

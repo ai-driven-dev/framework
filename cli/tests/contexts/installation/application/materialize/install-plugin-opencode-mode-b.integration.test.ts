@@ -1,5 +1,4 @@
-// OpenCode uses Mode B with `mode: "flat"` and project scope, so `translateFlat` writes at
-// section-specific native paths, never under one `.opencode/plugins/<name>/` root.
+// `translateFlat` writes at section-specific native paths, not one `.opencode/plugins/<name>/`.
 import { describe, expect, it } from "vitest";
 import { placeFlatPlugin } from "../../../../../src/contexts/installation/application/materialize/place-flat-plugin.js";
 import { Manifest } from "../../../../../src/contexts/installation/domain/manifest.js";

@@ -1,9 +1,4 @@
-/**
- * `cli/biome.json` against the edge table. `scripts/generate-biome-boundaries.mjs` writes the
- * context boundary overrides from `allowed-edges.ts`. Biome replaces a rule's whole `options` with
- * the LAST override matching a file rather than merging pattern arrays, so each file must carry
- * exactly one `noRestrictedImports` override.
- */
+/** Biome keeps only the LAST matching override's `options`: one override per file. */
 
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
@@ -34,7 +29,7 @@ function restrictedGroups(override: BiomeOverride): string[] | undefined {
   return restrictedImportOptions(override)?.patterns?.flatMap((pattern) => pattern.group ?? []);
 }
 
-/** A glob as biome reads it: a trailing `/**` takes everything beneath, which `matchesGlob` does not. */
+/** A trailing `/**` takes everything beneath, which `matchesGlob` does not. */
 const biomeGlob = (glob: string) => (glob.endsWith("/**") ? `${glob}/*` : glob);
 
 function filesMatchedTwice(
@@ -142,7 +137,7 @@ describe("the generator", () => {
     includes: [overrideIncludes(context, "domain")],
     linter: { rules: { style: { noRestrictedImports: { options: { patterns } } } } },
   });
-  // Built fresh each time: a clone keeps the sharing between two overrides, so one edit would reach both.
+  // Built fresh: a clone would keep the sharing between two overrides.
   const layer = () =>
     pattern(["**/application/**", "**/infrastructure/**", "**/presentation/**"], "l");
   const composition = () => pattern(["**/composition/**"], "c");

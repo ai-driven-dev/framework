@@ -1,11 +1,4 @@
-/**
- * The file-kind table: every file of `src/` and `tests/` is exactly one kind, and a kind says where
- * it lives, what it may import and which test it owes. `kinds.arch.test.ts` holds the tree to it,
- * with no violation tolerated. The table is in `kind-table.ts`, the import rules in `kind-imports.ts`.
- *
- * A file is recognised by its suffix (`<name>.use-case.ts`). A file with no kind suffix falls back
- * to the folder that owns a kind today, so the suffix rollout is not a violation of its own.
- */
+/** Every file of `src/` and `tests/` is one kind: by suffix, else by the folder that owns it. */
 import { posix } from "node:path";
 import { KINDS, type Kind, type KindId, OUTSIDE } from "./kind-table.js";
 import { matchesGlob } from "./source-graph.js";
@@ -61,7 +54,7 @@ export function isInCatalog(path: string): boolean {
   return !anyOf(OUTSIDE, path);
 }
 
-/** The kinds that claim a file: the suffix decides, a file with none takes the kind of its folder. */
+/** The suffix decides; a file with none takes its folder's kind. */
 function claimants(path: string, kinds: readonly Kind[]): Kind[] {
   const bySuffix = kinds.filter((kind) => kind.suffix.test(path));
   return bySuffix.length > 0
@@ -135,8 +128,7 @@ export function shapeViolations(breaks: ReadonlyMap<string, readonly string[]>):
   }));
 }
 
-/** A file of `src/` that is neither source nor a glossary: a BSD `sed -i -E` leaves a `<file>-E`
- * backup that no gate reads, and a committed one ships as dead code. */
+/** A committed `<file>-E` backup of BSD `sed -i -E` ships as dead code. */
 export function strayViolations(allPaths: readonly string[]): Violation[] {
   return allPaths
     .filter((path) => path.startsWith("src/") && !/\.(?:ts|md)$/.test(path))

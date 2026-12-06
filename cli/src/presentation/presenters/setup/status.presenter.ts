@@ -44,8 +44,7 @@ interface PluginDriftLine {
   pluginName: string;
   toolId: string;
   driftedFiles: string[];
-  /** Every tracked file missing because it lives in a user-scope directory this machine never
-   * populated: reported as one line, not one per file. */
+  /** Reported as one line, not one per file. */
   notInstalledOnMachine: boolean;
 }
 
