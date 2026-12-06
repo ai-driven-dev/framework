@@ -106,6 +106,18 @@ describe("recording the agent provider of each host", () => {
     expect(overridesBefore).toStrictEqual({ claude: { light: "old" }, cursor: { smart: "kept" } });
   });
 
+  it("refuses tier models for a host saved on no provider before writing anything", async () => {
+    const { store, record } = recorder({ opencode: null });
+
+    await expect(
+      record.execute({ hosts: [TOOL.opencode], keepSaved: true, overrides: { smart: "x" } })
+    ).rejects.toThrow(
+      "opencode runs no provider, so its models cannot change. Name one with --provider."
+    );
+    expect(store.providers).toStrictEqual({ opencode: null });
+    expect(store.overrides).toStrictEqual({});
+  });
+
   it("forgets a host's overrides once it is saved on no provider, keeps them when saved ones are kept", async () => {
     const store = new InMemoryAgentModelStore(
       { claude: "anthropic" },

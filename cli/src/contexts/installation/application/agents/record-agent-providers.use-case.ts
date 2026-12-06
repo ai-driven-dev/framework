@@ -21,7 +21,6 @@ export interface RecordAgentProvidersResult {
   readonly chosen: ReadonlyMap<string, string>;
   /** What was recorded before, for `RestoreAgentProviders` to put back. */
   readonly before: Providers;
-  /** What was recorded before, for `RestoreAgentProviders` to put back. */
   readonly overridesBefore: AgentOverrides;
 }
 
@@ -43,11 +42,26 @@ export class RecordAgentProviders {
   }: RecordAgentProvidersRequest): Promise<RecordAgentProvidersResult> {
     const before = await this.store.loadProviders();
     const chosen = this.chosenProviders(hosts, keepSaved === true ? before : provider);
+    this.refuseModelsWithoutProvider(hosts, chosen, overrides);
     const providers = { ...before };
     for (const host of hosts) providers[host] = chosen.get(host) ?? null;
     await this.store.saveProviders(providers);
     const overridesBefore = await this.recordOverrides(hosts, chosen, { overrides, keepSaved });
     return { chosen, before, overridesBefore };
+  }
+
+  private refuseModelsWithoutProvider(
+    hosts: readonly AiToolId[],
+    chosen: ReadonlyMap<string, string>,
+    overrides: RecordAgentProvidersRequest["overrides"]
+  ): void {
+    if (overrides === undefined || Object.keys(overrides).length === 0) return;
+    const bare = hosts.find((host) => !chosen.has(host));
+    if (bare !== undefined) {
+      throw new Error(
+        `${bare} runs no provider, so its models cannot change. Name one with --provider.`
+      );
+    }
   }
 
   /** A host's overrides go with its provider: new ones replace them, no provider or a new preset forgets them. */
