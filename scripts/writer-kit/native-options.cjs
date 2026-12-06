@@ -2,11 +2,10 @@
 // Host fields a request passes through untouched, keyed by host: `nativeOptions: { <host>: { <field>: <value> } }`.
 // The writer checks only what would corrupt the file it writes; whether the host reads a field is the host's documentation.
 const { refuse } = require("./cli.cjs");
+const { isObject } = require("./request-fields.cjs");
 
 // A field name every frontmatter and config format writes unquoted.
 const NATIVE_KEY = /^[A-Za-z][A-Za-z0-9_-]*$/u;
-
-const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 
 /**
  * Whether a parsed JSON value writes back as itself: `1e999` parses to Infinity, which JSON writes as null.
@@ -42,4 +41,4 @@ function validateNativeOptions(nativeOptions, selected, rulesOf) {
 /** The native fields a request gives one host, in request order. */
 const nativeFieldsOf = (request, host) => Object.entries(request.nativeOptions?.[host] ?? {});
 
-module.exports = { NATIVE_KEY, isObject, validateNativeOptions, nativeFieldsOf };
+module.exports = { NATIVE_KEY, isWritable, validateNativeOptions, nativeFieldsOf };

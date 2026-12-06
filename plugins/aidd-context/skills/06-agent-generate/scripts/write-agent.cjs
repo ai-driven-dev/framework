@@ -7,9 +7,9 @@
 const { refuse, parseOptions, requireOptions, runWriter } = require("./lib/cli.cjs");
 const { realProject, readJsonInput } = require("./lib/project-files.cjs");
 const { planHostFiles, applyChanges } = require("./lib/file-changes.cjs");
-const { isKebabCase, isFilled, isSingleLine, selectTools, refuseUnmappedField } = require("./lib/request-fields.cjs");
+const { isObject, isKebabCase, isFilled, isSingleLine, selectTools, refuseUnmappedField } = require("./lib/request-fields.cjs");
 const { yamlField, nativeYamlField, frontmatterDocument } = require("./lib/yaml.cjs");
-const { isObject, validateNativeOptions, nativeFieldsOf } = require("./lib/native-options.cjs");
+const { validateNativeOptions, nativeFieldsOf } = require("./lib/native-options.cjs");
 
 const OPTIONS = { flags: ["--plan", "--force"], values: ["--project", "--tools", "--input"] };
 const BODY = "body";

@@ -183,6 +183,8 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [hook-authoring.md](skills/08-hook-generate/references/hook-authoring.md) | - |
 | `references` | [hosts.md](skills/08-hook-generate/references/hosts.md) | - |
 | `references` | [writer.md](skills/08-hook-generate/references/writer.md) | - |
+| `scripts` | [config-formats.cjs](skills/08-hook-generate/scripts/config-formats.cjs) | - |
+| `scripts` | [hook-hosts.cjs](skills/08-hook-generate/scripts/hook-hosts.cjs) | - |
 | `scripts` | [write-hook.cjs](skills/08-hook-generate/scripts/write-hook.cjs) | - |
 | `-` | [SKILL.md](skills/08-hook-generate/SKILL.md) | `Creates, updates or removes a project hook in each host AI tool's native format, when the user wants an action to run at a lifecycle moment.` |
 
