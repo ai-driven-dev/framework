@@ -236,6 +236,25 @@ describe("setting agent models", () => {
     expect(fs.getFile(OPENCODE_SETTINGS)).toContain("mistral/mistral-large-4");
   });
 
+  it("puts the previous tier models back when rebuilding fails", async () => {
+    const seed = (manifest: Manifest) => {
+      manifest.addTool(HOST.mcp, "1.0.0", []);
+      manifest.addPlugin(HOST.mcp, plugin("project"));
+    };
+    const { fs, useCase } = setup(seed);
+    const base = { projectRoot: PROJECT, scope: "project" as const, hosts: [HOST.mcp] };
+    await useCase.execute({ ...base, provider: "mistral", overrides: { smart: "kept-model" } });
+    const failing = setup(seed, null, fs, undefined, true);
+
+    await expect(
+      failing.useCase.execute({ ...base, provider: "openai", overrides: { smart: "new-model" } })
+    ).rejects.toThrow("build failed");
+
+    expect(fs.getFile(`${CONFIG}/agent-model-overrides.json`)).toBe(
+      `{\n  "${HOST.mcp}": {\n    "smart": "kept-model"\n  }\n}\n`
+    );
+  });
+
   it("refuses a provider one host cannot run before writing anything", async () => {
     const { fs, useCase } = setup();
 
