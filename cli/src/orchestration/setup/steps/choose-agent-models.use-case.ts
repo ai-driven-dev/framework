@@ -16,7 +16,7 @@ export interface AgentModelsChoice {
   readonly overrides?: Readonly<Record<string, string>>;
 }
 
-type Kind = "session" | "custom" | `preset:${string}`;
+type Kind = "keep" | "session" | "custom" | `preset:${string}`;
 
 /** One question: the session's model, a preset, or a preset with each tier's model changed. */
 export class ChooseAgentModels {
@@ -35,15 +35,22 @@ export class ChooseAgentModels {
     const providers = this.tools
       .agentProviders()
       .filter((provider) => this.runnersOf(runners, provider).length > 0);
+    const pinned = await this.pinnedProviders(runners);
     const kind = await this.prompter.select<Kind>("Agent models:", [
-      { name: "Keep the session's model", value: "session" },
+      ...(pinned.length === 0
+        ? [{ name: "Keep the session's model", value: "session" as const }]
+        : [
+            { name: `Keep current (${pinned.join(", ")})`, value: "keep" as const },
+            { name: "Use the IDE's model (unpin)", value: "session" as const },
+          ]),
       ...providers.map((provider) => ({
         name: `Preset ${provider} (${this.runnersOf(runners, provider).join(", ")})`,
         value: `preset:${provider}` as const,
       })),
       { name: "Custom, from a preset", value: "custom" },
     ]);
-    if (kind === "session") return this.keepSession(runners);
+    if (kind === "keep") return undefined;
+    if (kind === "session") return this.useSessionModel(runners);
     if (kind !== "custom") {
       const provider = kind.slice("preset:".length);
       return { hosts: this.runnersOf(runners, provider), provider };
@@ -64,7 +71,16 @@ export class ChooseAgentModels {
     );
   }
 
-  private async keepSession(hosts: readonly AiToolId[]): Promise<AgentModelsChoice | undefined> {
+  /** The distinct providers the hosts are saved on. */
+  private async pinnedProviders(hosts: readonly AiToolId[]): Promise<string[]> {
+    const saved = await this.saved.providers();
+    const providers = hosts.flatMap((host) => saved[host] ?? []);
+    return [...new Set(providers)];
+  }
+
+  private async useSessionModel(
+    hosts: readonly AiToolId[]
+  ): Promise<AgentModelsChoice | undefined> {
     const saved = await this.saved.providers();
     const pinned = hosts.filter((host) => (saved[host] ?? null) !== null);
     return pinned.length === 0 ? undefined : { hosts: pinned, provider: undefined };

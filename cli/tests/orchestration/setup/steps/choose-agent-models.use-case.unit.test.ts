@@ -64,6 +64,18 @@ describe("choosing the agent models", () => {
     expect(chosen).toStrictEqual({ hosts: [MAIN_TOOL], provider: undefined });
   });
 
+  it("offers to keep the saved provider first, and the IDE's model as an explicit unpin", async () => {
+    const prompter = new ScriptedPrompter([select("keep")]);
+
+    const chosen = await ask(prompter, [MAIN_TOOL], { [MAIN_TOOL]: "anthropic" });
+
+    expect(prompter.askedSelects[0]?.names.slice(0, 2)).toStrictEqual([
+      "Keep current (anthropic)",
+      "Use the IDE's model (unpin)",
+    ]);
+    expect(chosen).toBeUndefined();
+  });
+
   it("applies a preset to the hosts that run it", async () => {
     const chosen = await ask(new ScriptedPrompter([select("preset:openai")]), [
       MAIN_TOOL,
