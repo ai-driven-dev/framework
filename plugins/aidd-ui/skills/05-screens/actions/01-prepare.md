@@ -14,18 +14,20 @@ The request.
 3. If `aidd_docs/ui/system.md` is missing, stop and say so.
 4. Take the wireframes the request names, else each one no screen dresses.
    - Add each screen a review marks `revise`: its comment is the request.
-   - If there is none, stop and say so.
+   - If there is none and the request drops no screen, stop and say so.
 5. For each, list the components it expects.
    - If one is missing from `components/`, stop and name it.
    - Never create it: the components are written elsewhere.
 6. Take the task folder per [engine](../references/engine.md).
-7. Ask once: should you pick the simple screens yourself?
+7. If the request drops a screen, name what replaces it, or none.
+   - Read [conclude](04-conclude.md).
+8. Ask once: should you pick the simple screens yourself?
    - Say you would follow their earlier picks.
    - Say they would see only the screens with a real choice.
    - Keep the answer.
-8. For a change, edit each such screen as its comment says.
+9. For a change, edit each such screen as its comment says.
    - Read [conclude](04-conclude.md).
-9. Otherwise read [propose](02-propose.md).
+10. Otherwise read [propose](02-propose.md).
 
 ## Output
 
