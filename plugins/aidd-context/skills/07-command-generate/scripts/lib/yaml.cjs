@@ -28,4 +28,4 @@ function frontmatterDocument(lines, body) {
   return lines.length ? `---\n${lines.join("\n")}\n---\n\n${text}` : text;
 }
 
-module.exports = { yamlScalar, yamlField, nativeYamlField, frontmatterDocument };
+module.exports = { yamlField, nativeYamlField, frontmatterDocument };

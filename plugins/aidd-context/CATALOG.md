@@ -135,7 +135,13 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [rule-assessment.md](skills/05-rule-generate/references/rule-assessment.md) | - |
 | `references` | [rule-authoring.md](skills/05-rule-generate/references/rule-authoring.md) | - |
 | `references` | [writer.md](skills/05-rule-generate/references/writer.md) | - |
+| `scripts` | [agents-index.cjs](skills/05-rule-generate/scripts/agents-index.cjs) | - |
 | `scripts` | [contract.json](skills/05-rule-generate/scripts/contract.json) | - |
+| `scripts` | [instruction-config.cjs](skills/05-rule-generate/scripts/instruction-config.cjs) | - |
+| `scripts` | [legacy-formats.cjs](skills/05-rule-generate/scripts/legacy-formats.cjs) | - |
+| `scripts` | [rule-hosts.cjs](skills/05-rule-generate/scripts/rule-hosts.cjs) | - |
+| `scripts` | [rule-project.cjs](skills/05-rule-generate/scripts/rule-project.cjs) | - |
+| `scripts` | [rule-source.cjs](skills/05-rule-generate/scripts/rule-source.cjs) | - |
 | `scripts` | [validate-rule.cjs](skills/05-rule-generate/scripts/validate-rule.cjs) | - |
 | `scripts` | [write-rule.cjs](skills/05-rule-generate/scripts/write-rule.cjs) | - |
 | `-` | [SKILL.md](skills/05-rule-generate/SKILL.md) | `Creates, updates, publishes or removes a coding rule across hosts when a convention is set, changed or dropped, not for skills, agents or hooks.` |
