@@ -39,6 +39,8 @@ export interface FrameworkBuildContext {
   readonly force: boolean;
   /** The provider whose models the framework's agents run on; absent, each keeps the IDE's. */
   readonly provider?: string;
+  /** The model ids chosen for tiers, over the provider's preset. */
+  readonly overrides?: Readonly<Record<string, string>>;
 }
 
 export interface BuildNativeTreeDeps {

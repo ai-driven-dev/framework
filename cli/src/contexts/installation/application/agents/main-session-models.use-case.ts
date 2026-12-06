@@ -42,6 +42,7 @@ interface HostRun {
   host: string;
   provider: string | undefined;
   mainModels: MainModels;
+  overrides: Readonly<Record<string, string>> | undefined;
 }
 
 /** What MainSessionModels is built from. */
@@ -62,10 +63,16 @@ export class MainSessionModels {
     dryRun = false,
   }: MainSessionModelsRequest): Promise<MainSessionModelsResult> {
     const mainModels = await this.deps.store.loadMainModels();
+    const overrides = await this.deps.store.loadOverrides();
     const changes: FileChange[] = [];
     const skipped: MainSessionSkip[] = [];
     for (const host of hosts) {
-      const planned = await this.planHost({ host, provider: chosen.get(host), mainModels });
+      const planned = await this.planHost({
+        host,
+        provider: chosen.get(host),
+        mainModels,
+        overrides: overrides[host],
+      });
       changes.push(...planned.changes);
       skipped.push(...planned.skipped);
     }
@@ -104,14 +111,14 @@ export class MainSessionModels {
   }
 
   private async install(
-    { host, provider, mainModels }: HostRun,
+    { host, provider, mainModels, overrides }: HostRun,
     { models, path }: MainSessionLocation
   ): Promise<PlannedChange> {
     if (provider === undefined || path === undefined || models === null) return {};
     const plan = this.deps.settings.planInstall({
       path,
       content: await this.readIfAny(path),
-      values: models.mainSettingsValues(provider),
+      values: models.mainSettingsValues(provider, overrides),
       record: mainModels[host],
       schema: models.mainSettings()?.schema,
     });

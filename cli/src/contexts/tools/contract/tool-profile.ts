@@ -198,6 +198,17 @@ export interface RoleModels extends ModelChoice {
   readonly roles: readonly string[];
 }
 
+/** A model id a person chose for a tier, by tier name; an unnamed tier keeps the preset's. */
+export type TierOverrides = Readonly<Record<string, string>>;
+
+/** One tier a host is asked about: its preset model, the agent roles on it, the ids the table knows. */
+export interface TierChoice {
+  readonly tier: string;
+  readonly model: string;
+  readonly roles: readonly string[];
+  readonly known: readonly string[];
+}
+
 /** Which providers' models a tool's main session and agents run on, asked and never read. */
 export interface AgentModelAnswers {
   /** The providers it runs, in the framework's order. */
@@ -207,14 +218,21 @@ export interface AgentModelAnswers {
   /** The provider, once the tool is known to run it; else refused, naming the ones it runs. */
   supportedProvider(provider: string): string;
   /** The main session's model at the provider; its effort only where its settings take one. */
-  mainModel(provider: string): { readonly model: string; readonly effort?: string };
+  mainModel(
+    provider: string,
+    overrides?: TierOverrides
+  ): { readonly model: string; readonly effort?: string };
   /** The agent roles of each tier and their model at the provider, highest tier first. */
-  roleModels(provider: string): readonly RoleModels[];
+  roleModels(provider: string, overrides?: TierOverrides): readonly RoleModels[];
+  /** The tiers the tool asks about, lightest first; a tier whose model aidd leaves to the person is absent. */
+  tierChoices(provider: string): readonly TierChoice[];
+  /** Whether some plans of the tool refuse an agent that pins a model. */
+  pinRefusedOnSomePlans(): boolean;
   /** `file` is read from the machine-wide dir where the tool names no user settings file. */
   /** Null when the main session's model stays the tool's choice. */
   mainSettings(): { readonly file: string; readonly schema?: string } | null;
   /** The keys and values the main session's settings take for the provider. */
-  mainSettingsValues(provider: string): Readonly<Record<string, string>>;
+  mainSettingsValues(provider: string, overrides?: TierOverrides): Readonly<Record<string, string>>;
 }
 
 /** An AI assistant, as an outside caller asks it. */
@@ -230,7 +248,11 @@ export interface AiToolProfile {
   /** Flat when its plugins are injected into the project tree, a marketplace otherwise. */
   frameworkBuildMode(): FrameworkBuildMode;
   /** With a provider, each agent of a tiered role runs on that tier's model there. */
-  buildContract(mode: FrameworkBuildMode, provider?: string): ToolBuildContract | null;
+  buildContract(
+    mode: FrameworkBuildMode,
+    provider?: string,
+    overrides?: TierOverrides
+  ): ToolBuildContract | null;
   /** Where a flat plugin's file of `section` lands, relative to the project root. */
   flatInstallPath(section: FlatInstallSection, pluginName: string, fileName: string): string;
   /** Limit: matched by `<plugin>-`, so a name prefixing a sibling's claims its files; none does. */

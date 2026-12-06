@@ -42,6 +42,7 @@ export function parseSetupRequest(
     cmdOptions.yes,
     cmdOptions.global,
     cmdOptions.provider,
+    cmdOptions.model,
   ]);
   return {
     source,

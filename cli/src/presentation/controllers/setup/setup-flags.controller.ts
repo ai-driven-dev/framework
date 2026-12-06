@@ -28,6 +28,7 @@ export interface SetupCmdOptions {
   scope?: string;
   global?: boolean;
   provider?: string;
+  model?: string;
   agentsOnly?: boolean;
 }
 

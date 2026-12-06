@@ -10,6 +10,7 @@ import { RefreshAgentPlugins } from "../../orchestration/agent-models/refresh-ag
 import { ResetAgentModels } from "../../orchestration/agent-models/reset-agent-models.use-case.js";
 import { SetAgentModels } from "../../orchestration/agent-models/set-agent-models.use-case.js";
 import { RunSetup } from "../../orchestration/setup/run-setup.use-case.js";
+import { ChooseAgentModels } from "../../orchestration/setup/steps/choose-agent-models.use-case.js";
 import { ChoosePlugins } from "../../orchestration/setup/steps/choose-plugins.use-case.js";
 import { ChooseTools } from "../../orchestration/setup/steps/choose-tools.use-case.js";
 import { InstallSetupTools } from "../../orchestration/setup/steps/install-setup-tools.use-case.js";
@@ -51,6 +52,9 @@ export function wireAgentModels({
   });
   const restoreProviders = new RestoreAgentProviders(agentModelStore);
   return {
+    chooseAgentModels: new ChooseAgentModels(base.prompter, base.tools, {
+      providers: () => agentModelStore.loadProviders(),
+    }),
     setAgentModels: new SetAgentModels({
       recordProviders: new RecordAgentProviders(agentModelStore, base.tools),
       restoreProviders,

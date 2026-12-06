@@ -61,7 +61,11 @@ export interface TranslatedAiTool {
   readonly kind: "ai";
   readonly toolId: AiToolId;
   readonly directory: string;
-  buildContract(mode: FrameworkBuildMode, provider?: string): ToolBuildContract | null;
+  buildContract(
+    mode: FrameworkBuildMode,
+    provider?: string,
+    overrides?: Readonly<Record<string, string>>
+  ): ToolBuildContract | null;
   flatInstallPath(section: FlatInstallSection, pluginName: string, fileName: string): string;
   readonly linkSyntax: LinkSyntax;
   plugins(): TranslatedPlugins | null;

@@ -3,7 +3,12 @@ import { errorMessage } from "../../../shared/domain/describe-error.js";
 import { tryParseJson } from "../../../shared/domain/reading/json-file.js";
 import type { FileReader } from "../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../shared/ports/file-writer.js";
-import type { AgentModelStore, AgentProviders, MainModels } from "../ports/agent-model-store.js";
+import type {
+  AgentModelStore,
+  AgentOverrides,
+  AgentProviders,
+  MainModels,
+} from "../ports/agent-model-store.js";
 
 /** A missing file reads as empty; an empty one is deleted rather than written. */
 export class AgentModelStoreAdapter implements AgentModelStore {
@@ -18,6 +23,14 @@ export class AgentModelStoreAdapter implements AgentModelStore {
 
   saveProviders(providers: AgentProviders): Promise<void> {
     return this.write(join(this.userConfigDir(), "agent-models.json"), providers);
+  }
+
+  loadOverrides(): Promise<AgentOverrides> {
+    return this.read(join(this.userConfigDir(), "agent-model-overrides.json"));
+  }
+
+  saveOverrides(overrides: AgentOverrides): Promise<void> {
+    return this.write(join(this.userConfigDir(), "agent-model-overrides.json"), overrides);
   }
 
   loadMainModels(): Promise<MainModels> {

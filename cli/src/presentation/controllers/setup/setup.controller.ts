@@ -3,7 +3,10 @@ import { agentModelsRequest } from "../../../contexts/tools/contract/agent-model
 import type { ToolCatalog } from "../../../contexts/tools/contract/tool-catalog.js";
 import type { SetAgentModels } from "../../../orchestration/agent-models/set-agent-models.use-case.js";
 import type { RunSetup } from "../../../orchestration/setup/run-setup.use-case.js";
+import type { SetupResult } from "../../../orchestration/setup/setup-flow.js";
+import type { ChooseAgentModels } from "../../../orchestration/setup/steps/choose-agent-models.use-case.js";
 import type { Scope } from "../../../shared/domain/scope.js";
+import type { AiToolId } from "../../../shared/domain/tool.js";
 import {
   printDetectedContext,
   printNextSteps,
@@ -25,7 +28,10 @@ import { buildSetupFlow, parseSetupRequest } from "./setup-request.controller.js
 
 export interface SetupContainer {
   setup: { runSetup: Pick<RunSetup, "execute"> };
-  agentModels: { setAgentModels: Pick<SetAgentModels, "execute"> };
+  agentModels: {
+    setAgentModels: Pick<SetAgentModels, "execute">;
+    chooseAgentModels: Pick<ChooseAgentModels, "execute">;
+  };
 }
 
 interface SetupRun {
@@ -37,10 +43,13 @@ interface SetupRun {
   cmdOptions: SetupCmdOptions;
 }
 
-type AgentModelsChoice = Pick<ReturnType<typeof agentModelsRequest>, "hosts" | "provider"> & {
+interface AgentModelsChoice {
+  hosts: readonly AiToolId[];
+  provider: string | undefined;
+  overrides?: Readonly<Record<string, string>> | undefined;
   /** No provider named: each host keeps the one saved for it. */
   keepSaved: boolean;
-};
+}
 
 /** Refused before anything is built or written. */
 function parseAgentModels(
@@ -49,9 +58,20 @@ function parseAgentModels(
 ): AgentModelsChoice | undefined {
   const { cmdOptions, catalog } = run;
   const keepSaved = cmdOptions.provider === undefined;
-  if (keepSaved && cmdOptions.agentsOnly !== true) return undefined;
-  const { runnable, ...agents } = agentModelsRequest(cmdOptions.provider, aiTools, catalog);
-  requireAgentHosts(keepSaved ? "--agents-only" : "--provider", { hosts: agents.hosts, runnable });
+  if (keepSaved && cmdOptions.agentsOnly !== true && cmdOptions.model === undefined) {
+    return undefined;
+  }
+  const { runnable, ...agents } = agentModelsRequest(
+    { provider: cmdOptions.provider, models: cmdOptions.model },
+    aiTools,
+    catalog
+  );
+  const flag = !keepSaved
+    ? "--provider"
+    : cmdOptions.model === undefined
+      ? "--agents-only"
+      : "--model";
+  requireAgentHosts(flag, { hosts: agents.hosts, runnable });
   return { ...agents, keepSaved };
 }
 
@@ -72,12 +92,28 @@ async function setAgentModels(
   reportAgentModels({ output, catalog, ...agents, main, agentsOnly });
 }
 
+/** Asked once the tools are known, and only of a person who gave no flag. */
+async function askAgentModels(
+  container: SetupContainer,
+  {
+    interactive,
+    result,
+    catalog,
+  }: { interactive: boolean; result: SetupResult; catalog: ToolCatalog }
+): Promise<AgentModelsChoice | undefined> {
+  if (!interactive) return undefined;
+  const chosen = await container.agentModels.chooseAgentModels.execute({
+    hosts: result.install.results.map(({ toolId }) => toolId).filter((id) => catalog.isAiTool(id)),
+  });
+  return chosen === undefined ? undefined : { ...chosen, keepSaved: false };
+}
+
 async function runSetupAction(run: SetupRun): Promise<void> {
   const { verbose, output, projectRoot, catalog, containerOf, cmdOptions } = run;
   const request = parseSetupRequest(cmdOptions, output, catalog);
   const { interactive, scope } = request;
   const flow = buildSetupFlow(run, request);
-  const agents = parseAgentModels(run, request.toolIds.aiTools);
+  const flagged = parseAgentModels(run, request.toolIds.aiTools);
 
   if (interactive) printWelcomeBanner(output);
 
@@ -88,6 +124,7 @@ async function runSetupAction(run: SetupRun): Promise<void> {
     printDetectedContext(output, result.context.describe());
   }
   printSetupOutcome(output, result, verbose);
+  const agents = flagged ?? (await askAgentModels(container, { interactive, result, catalog }));
   if (agents !== undefined) await setAgentModels(run, container, { agents, scope });
   if (interactive) printNextSteps(output, result.install.results.length > 0);
   reportNativeActivation(output, result.activation);

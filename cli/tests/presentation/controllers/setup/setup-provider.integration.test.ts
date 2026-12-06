@@ -76,6 +76,44 @@ describe("aidd setup --provider on a project", () => {
     expect(await mainModel()).toBeUndefined();
   });
 
+  it("builds one tier on the model named by --model, warns of an id outside the table, and keeps it on rerun", async () => {
+    const set = await aidd([
+      ...setupArgs(),
+      ...INSTALL,
+      "--provider",
+      "mistral",
+      "--model",
+      "smart=mistral-next",
+    ]);
+    expect(set.exitCode, set.stderr).toBe(0);
+    expect(await agentModel()).toBe("mistral/mistral-next#high");
+    expect(set.stdout).toContain("opencode reviewer: mistral/mistral-next (high)");
+    expect(set.stderr).toContain("mistral-next is no smart model in the table (mistral-large-4)");
+
+    const kept = await aidd([...setupArgs(), ...INSTALL, "--agents-only"]);
+    expect(kept.exitCode, kept.stderr).toBe(0);
+    expect(await agentModel()).toBe("mistral/mistral-next#high");
+
+    const preset = await aidd([...setupArgs(), ...INSTALL, "--provider", "mistral"]);
+    expect(preset.exitCode, preset.stderr).toBe(0);
+    expect(await agentModel()).toBe("mistral/mistral-large-4#high");
+  });
+
+  it("refuses a tier that is not one of the three, and changes nothing", async () => {
+    const result = await aidd([
+      ...setupArgs(),
+      ...INSTALL,
+      "--provider",
+      "mistral",
+      "--model",
+      "fast=x",
+    ]);
+
+    expect(result.exitCode).toBe(1);
+    expect(result.stderr).toContain('Unknown tier "fast". Use: light, standard, smart.');
+    expect(await fileExists(join(project, AGENT))).toBe(false);
+  });
+
   it("gives everything back with clean --global: main session, provider and machine-wide agents", async () => {
     const global = ["setup", "--global", "--source", "local", "--path", source];
     const set = await aidd([...global, "--ide", "opencode", ...INSTALL, "--provider", "mistral"]);

@@ -38,6 +38,7 @@ const detectContext = vi.fn();
 const setupMachineScope = vi.fn();
 const loadManifest = vi.fn();
 const setAgentModel = vi.fn();
+const chooseAgentModels = vi.fn();
 
 const CATALOG = syntheticMixedCatalog([ACTIVATED_SYNTHETIC_CONFIG]);
 
@@ -65,7 +66,10 @@ const containerOf = vi.fn(async () => {
         { execute: setupMachineScope }
       ),
     },
-    agentModels: { setAgentModels: { execute: setAgentModel } },
+    agentModels: {
+      setAgentModels: { execute: setAgentModel },
+      chooseAgentModels: { execute: chooseAgentModels },
+    },
   };
 });
 
@@ -106,6 +110,7 @@ beforeEach(() => {
     changed: [],
     skipped: [],
   });
+  chooseAgentModels.mockResolvedValue(undefined);
   resolveSourceIfNeeded.mockResolvedValue(undefined);
   registerIfPresent.mockResolvedValue(undefined);
   activation.mockResolvedValue({ binaryMissing: [], errors: [], failed: false });
@@ -225,6 +230,38 @@ describe("aidd setup - the agents' provider", () => {
     );
   });
 
+  it("builds the agents on the tier models named by --model, over the provider's preset", async () => {
+    const lines = await run(
+      "--ide",
+      SECOND_SYNTHETIC_TOOL,
+      "--provider",
+      "openai",
+      "--model",
+      "smart=gpt-x"
+    );
+
+    expect(setAgentModel).toHaveBeenCalledWith(
+      expect.objectContaining({
+        hosts: [SECOND_SYNTHETIC_TOOL],
+        provider: "openai",
+        overrides: { smart: "gpt-x" },
+      })
+    );
+    expect(lines).toContain(`  ${SECOND_SYNTHETIC_TOOL} reviewer: gpt-x (high)`);
+  });
+
+  it("starts --model from each tool's saved provider when none is named", async () => {
+    await run("--ide", SECOND_SYNTHETIC_TOOL, "--model", "light=gpt-x");
+
+    expect(setAgentModel).toHaveBeenCalledWith(
+      expect.objectContaining({
+        provider: undefined,
+        keepSaved: true,
+        overrides: { light: "gpt-x" },
+      })
+    );
+  });
+
   it("refreshes the agents alone, and says the main session is unchanged, with --agents-only", async () => {
     const lines = await run(
       "--ide",
@@ -302,6 +339,11 @@ describe("aidd setup - the agents' provider", () => {
     ],
     [["--ide", SYNTHETIC_IDE_TOOL, "--provider", "bogus"], 'Unknown provider "bogus"'],
     [["--ide", SYNTHETIC_IDE_TOOL, "--agents-only"], "--agents-only needs --ide with a tool"],
+    [
+      ["--ide", SECOND_SYNTHETIC_TOOL, "--provider", "openai", "--model", "fast=x"],
+      'Unknown tier "fast". Use: light, standard, smart.',
+    ],
+    [["--ide", SYNTHETIC_IDE_TOOL, "--model", "light=x"], "--model needs --ide with a tool"],
   ])("refuses %j before building or writing anything", async (args, message) => {
     vi.spyOn(process, "exit").mockImplementation((code) => {
       throw new ExitRequested(Number(code ?? 0));
@@ -312,6 +354,53 @@ describe("aidd setup - the agents' provider", () => {
     expect(errors.join("")).toContain(message);
     expect(vi.mocked(containerOf)).not.toHaveBeenCalled();
     expect(setAgentModel).not.toHaveBeenCalled();
+  });
+});
+
+describe("aidd setup - the agent models question", () => {
+  const installed = {
+    results: [
+      { toolId: SECOND_SYNTHETIC_TOOL, fileCount: 1, files: [], skipped: false, warnings: [] },
+    ],
+  };
+
+  it("asks about the tools it installed and sets what the person chose", async () => {
+    pretendTerminal(true);
+    setupTools.mockResolvedValue(installed);
+    chooseAgentModels.mockResolvedValue({
+      hosts: [SECOND_SYNTHETIC_TOOL],
+      provider: "openai",
+      overrides: { light: "gpt-x" },
+    });
+
+    await run();
+
+    expect(chooseAgentModels).toHaveBeenCalledWith({ hosts: [SECOND_SYNTHETIC_TOOL] });
+    expect(setAgentModel).toHaveBeenCalledWith(
+      expect.objectContaining({
+        hosts: [SECOND_SYNTHETIC_TOOL],
+        provider: "openai",
+        overrides: { light: "gpt-x" },
+        keepSaved: false,
+      })
+    );
+  });
+
+  it("changes nothing when the person kept the session's model", async () => {
+    pretendTerminal(true);
+    setupTools.mockResolvedValue(installed);
+
+    await run();
+
+    expect(setAgentModel).not.toHaveBeenCalled();
+  });
+
+  it("is not asked once a scripting flag is given", async () => {
+    pretendTerminal(true);
+
+    await run("--ide", SECOND_SYNTHETIC_TOOL, "--plugins", "none");
+
+    expect(chooseAgentModels).not.toHaveBeenCalled();
   });
 });
 

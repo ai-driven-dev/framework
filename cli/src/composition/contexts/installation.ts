@@ -29,10 +29,8 @@ import { TrackedConfigFiles } from "../../contexts/installation/application/inst
 import { PropagateAiSettingsToIde } from "../../contexts/installation/application/install/propagate-ai-settings-to-ide.use-case.js";
 import { RunPostInstallPipeline } from "../../contexts/installation/application/install/run-post-install-pipeline.use-case.js";
 import { ListInstalledRules } from "../../contexts/installation/application/list-installed-rules.use-case.js";
-import {
-  CacheBuiltMarketplace,
-  type FrameworkBuilds,
-} from "../../contexts/installation/application/marketplace/cache-built-marketplace.use-case.js";
+import { CacheBuiltMarketplace } from "../../contexts/installation/application/marketplace/cache-built-marketplace.use-case.js";
+import type { FrameworkBuilds } from "../../contexts/installation/application/marketplace/framework-builds.js";
 import { ProjectHooksMaterializer } from "../../contexts/installation/application/materialize/project-hooks-materializer.use-case.js";
 import { AssertProjectPathWithinRoot } from "../../contexts/installation/application/ownership/assert-project-path-within-root.use-case.js";
 import type { BuiltMaterializationDeps } from "../../contexts/installation/application/plugin/files/built-materialization-deps.js";
@@ -119,13 +117,14 @@ export function cacheBuildFor(
   tools: RegisteredCatalog,
   deps: FrameworkBuildDeps
 ): FrameworkBuilds["buildFor"] {
-  return ({ target, mode, outDir, variant }) =>
+  return ({ target, mode, outDir, variant, overrides }) =>
     createFrameworkBuildUseCase(tools, deps, {
       target,
       mode,
       outDir,
       force: true,
       ...(variant === undefined ? {} : { provider: variant }),
+      ...(overrides === undefined ? {} : { overrides }),
     });
 }
 
@@ -141,6 +140,7 @@ export function frameworkBuildsOf(
       if (id === null || tools.aiProfile(id).agentModels() === null) return undefined;
       return (await store.loadProviders())[id] ?? undefined;
     },
+    overrides: async (target) => (await store.loadOverrides())[target],
     buildFor,
   };
 }

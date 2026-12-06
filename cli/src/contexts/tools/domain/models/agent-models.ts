@@ -56,6 +56,11 @@ export function agentProviders(): readonly string[] {
   return Object.keys(AGENT_MODELS.providers);
 }
 
+/** Every tier the table defines, lightest first: the order a person is asked in. */
+export function agentTiers(): readonly ModelTier[] {
+  return ["light", "standard", "smart"];
+}
+
 /** The tier an agent of that file name runs on, or undefined for a role the table lists not. */
 export function roleTier(fileName: string): ModelTier | undefined {
   const role = fileName.replace(/\.md$/, "");

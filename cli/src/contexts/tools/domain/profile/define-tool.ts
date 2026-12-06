@@ -1,5 +1,5 @@
 import type { AiToolId, IdeToolId } from "../../../../shared/domain/tool.js";
-import type { FrameworkBuildMode } from "../../contract/tool-profile.js";
+import type { FrameworkBuildMode, TierOverrides } from "../../contract/tool-profile.js";
 import type { AiTool, IdeToolConfig, ProfileSections } from "../profile.js";
 import { contractOf, type ToolFormats } from "./contract-builders.js";
 import { type BuiltSections, buildSections, type DeclaredSections } from "./declared-sections.js";
@@ -47,13 +47,16 @@ function contractFor(
   contracts: AiTool["buildContracts"],
   capabilities: ProfileSections
 ) {
-  return (mode: FrameworkBuildMode, provider?: string) => {
+  return (mode: FrameworkBuildMode, provider?: string, overrides?: TierOverrides) => {
     const contract = contracts[mode]?.() ?? null;
     if (contract === null || provider === undefined) return contract;
     if (capabilities.models === undefined) {
       throw new Error(`No agent provider is supported for "${toolId}".`);
     }
-    return capabilities.models.withAgentModels(contract, toolId, provider);
+    return capabilities.models.withAgentModels(contract, toolId, {
+      provider,
+      ...(overrides === undefined ? {} : { overrides }),
+    });
   };
 }
 

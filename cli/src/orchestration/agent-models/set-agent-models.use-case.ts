@@ -18,6 +18,8 @@ export interface SetAgentModelsRequest {
   /** The main session's model and the record of what it replaced are left as they are. */
   readonly agentsOnly?: boolean;
   readonly keepSaved?: boolean;
+  /** The model ids chosen for tiers, over the provider's preset. */
+  readonly overrides?: Readonly<Record<string, string>>;
 }
 
 export interface SetAgentModelsResult extends MainSessionModelsResult {
@@ -37,13 +39,13 @@ export class SetAgentModels {
   constructor(private readonly deps: SetAgentModelsDeps) {}
 
   async execute(options: SetAgentModelsRequest): Promise<SetAgentModelsResult> {
-    const { chosen, before } = await this.deps.recordProviders.execute(options);
+    const { chosen, before, overridesBefore } = await this.deps.recordProviders.execute(options);
     let reinstalled: readonly string[];
     try {
       reinstalled = await this.deps.refresh.execute(options);
     } catch (error) {
       // A rebuild that failed leaves the machine on the provider it had.
-      await this.deps.restoreProviders.execute({ providers: before });
+      await this.deps.restoreProviders.execute({ providers: before, overrides: overridesBefore });
       throw error;
     }
     return {

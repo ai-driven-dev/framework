@@ -128,7 +128,7 @@ export function registerTranslateCommand(
         target,
         mode: buildModeOf(cmdOptions.as, output),
         force: cmdOptions.force ?? false,
-        provider: agentModelsRequest(cmdOptions.provider, [target], tools).provider,
+        provider: agentModelsRequest({ provider: cmdOptions.provider }, [target], tools).provider,
       });
     });
 }

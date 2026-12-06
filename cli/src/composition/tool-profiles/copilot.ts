@@ -167,6 +167,7 @@ const COPILOT_VSCODE_CONFIG = new ConfigSection({
 
 const COPILOT_MODELS = new ModelsSection({
   providers: ["openai", "anthropic"],
+  pinRefusedOnSomePlans: true,
   nativeModels: {
     "claude-opus-5-5": "claude-opus-5.5",
     "claude-sonnet-5-5": "claude-sonnet-5.5",
