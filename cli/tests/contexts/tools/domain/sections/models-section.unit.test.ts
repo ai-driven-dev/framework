@@ -231,7 +231,17 @@ describe("the tiers a host asks about", () => {
       .agentModels()
       ?.tierChoices("anthropic")
       .find(({ tier }) => tier === "smart");
-    expect(smart?.known).toStrictEqual(["claude-opus-5-5", "opus", "claude-opus-5.5"]);
+    expect(smart?.known).toStrictEqual(["claude-opus-5-5", "claude-opus-5.5"]);
+  });
+
+  it("knows the Claude alias only for a host that names tiers by alias", () => {
+    const known = (tool: AiToolId) =>
+      registeredAiProfile(tool)
+        .agentModels()
+        ?.tierChoices("anthropic")
+        .find(({ tier }) => tier === "smart")?.known;
+    expect(known(TOOL.opencode)).toStrictEqual(["claude-opus-5-5"]);
+    expect(known(TOOL.claude)).toStrictEqual(["claude-opus-5-5", "opus"]);
   });
 
   it("never asks Codex the standard tier, whose main session is the person's", () => {

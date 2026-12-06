@@ -158,11 +158,12 @@ export class ModelsSection {
     );
     return asked.map((tier) => {
       const { model, alias } = AGENT_MODELS.providers[provider][tier];
+      const aliases = this.#params.aliases === true && alias !== undefined ? [alias] : [];
       return {
         tier,
         model: this.presetModel(provider, tier),
         roles: Object.keys(AGENT_MODELS.roles).filter((role) => AGENT_MODELS.roles[role] === tier),
-        known: [model, ...(alias === undefined ? [] : [alias]), ...this.nativeSpelling(model)],
+        known: [model, ...aliases, ...this.nativeSpelling(model)],
       };
     });
   }
