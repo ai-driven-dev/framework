@@ -64,7 +64,7 @@ Source: [spec.md](spec.md), host probes (claude 2.1.337, codex 0.172.0, copilot 
 | A preset registers the variant at its release tag (`<tool>-models-<release>`), the release setup resolved; no tag (publication failed) falls back to the local pinned build with a warning | the host reads what setup's source says, and a missing variant never blocks setup |
 | Tier overrides persist beside the provider in the agent-model store; the build cache key is provider plus sorted overrides | `sync` and `--agents-only` rebuild the same models; a changed override makes the cache stale |
 | `--model` with no `--provider` starts from the tool's saved provider, else its first | the spec's "starting from a preset" |
-| Fallback cut line: if phase 6 or 7 is not green by the release, PR 2 ships phases 5 and 8 and `--provider` stays on the local pinned build | phases 5 and 8 hold the user-visible tier knobs; hosted registration is the high-risk part |
+| Fallback cut line: if phase 6 or 7 is not green by the release, PR 2 ships phases 5 and 8 and `--provider` stays on the local pinned build. **Taken**: phases 6 and 7 are not shipped (claude's Git list shape `{source:"git",url,ref}` is unparsed; codex's list has no ref, so the pinned release cannot be proven from the host); follow-up | phases 5 and 8 hold the user-visible tier knobs; hosted registration is the high-risk part |
 
 **Spike evidence.** Scratchpad probes on real accounts, in isolated homes, chats deleted.
 
