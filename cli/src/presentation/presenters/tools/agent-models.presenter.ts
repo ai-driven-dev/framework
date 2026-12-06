@@ -104,7 +104,7 @@ function overrideWarnings(
   return Object.entries(overrides ?? {}).flatMap(([tier, id]) => {
     const choice = tiers.find((candidate) => candidate.tier === tier);
     if (choice === undefined) {
-      return [`${host} takes no ${tier} model: its main session is yours.`];
+      return [`${host}: ${tier} ignored, the main-session model stays yours.`];
     }
     return choice.known.includes(id)
       ? []

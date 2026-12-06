@@ -215,7 +215,7 @@ describe("reporting agent models", () => {
       const output = reportedOn(OPENAI_TOOL, { standard: "gpt-x" });
 
       expect(output.at("warn")).toStrictEqual([
-        `${OPENAI_TOOL} takes no standard model: its main session is yours.`,
+        `${OPENAI_TOOL}: standard ignored, the main-session model stays yours.`,
       ]);
     });
 
