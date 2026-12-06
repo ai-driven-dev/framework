@@ -15,6 +15,7 @@ The request.
 4. Read its personality, references and anti-references: the tokens' direction.
 5. Take the task folder the user named.
    - Else the one `history.md` names for this work, any step.
+   - A change to a validated element is new work.
    - Else, for new work the person names, one under `aidd_docs/tasks/`.
    - Never ask for it, and never mention it to the user.
    - It need not exist: only `history.md` rows cite it.
