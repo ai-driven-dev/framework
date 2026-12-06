@@ -11,8 +11,8 @@ const { yamlField, nativeYamlField, frontmatterDocument } = require("./lib/yaml.
 const { validateNativeOptions, nativeFieldsOf } = require("./lib/native-options.cjs");
 
 const TOML_DELIMITER = "'''";
-// The request fields no host takes as a field of its own: the body under each host's name for it.
-const IDENTITY_KEYS = [...IDENTITY_FIELDS, "prompt", "system", "developer_instructions"];
+// The Codex key the body goes under.
+const TOML_BODY_KEY = "developer_instructions";
 
 // A host that spells effort inside the model value loses an effort given without a model.
 const withEffort = (open, close = "") => (agent) =>
@@ -94,7 +94,7 @@ const TOOLS = Object.keys(HOSTS);
 const isStringList = (value) => Array.isArray(value) && value.every((item) => typeof item === "string");
 
 const nativeRules = (agent) => (tool) => ({
-  reserved: [...IDENTITY_KEYS, ...Object.keys(HOSTS[tool].fields(agent))],
+  reserved: [...IDENTITY_FIELDS, ...Object.keys(HOSTS[tool].fields(agent)), ...(HOSTS[tool].toml ? [TOML_BODY_KEY] : [])],
   rejectsNull: Boolean(HOSTS[tool].toml),
 });
 
@@ -159,7 +159,7 @@ function tomlValue(value) {
 
 function renderToml(fields, native, body) {
   const keys = [...fields.map(([key, value]) => `${key} = ${JSON.stringify(value)}`), ...native.map(([key, value]) => `${key} = ${tomlValue(value)}`)];
-  return `${keys.join("\n")}\ndeveloper_instructions = ${TOML_DELIMITER}\n${body}${TOML_DELIMITER}\n`;
+  return `${keys.join("\n")}\n${TOML_BODY_KEY} = ${TOML_DELIMITER}\n${body}${TOML_DELIMITER}\n`;
 }
 
 function render(tool, agent) {
@@ -179,7 +179,7 @@ function droppedFields(tool, agent) {
 
 // ---------- command line ----------
 
-const main = hostFileWriter({ hosts: HOSTS, hint: "", validate, render, droppedFields });
+const main = hostFileWriter({ hosts: HOSTS, validate, render, droppedFields });
 
 if (require.main === module) runWriter(main);
 

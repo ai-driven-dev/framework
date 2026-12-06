@@ -48,7 +48,7 @@ module.exports = [
   refusal("refuses native options that are not an object", { ...command, nativeOptions: { kilo: "high" } }),
   refusal("refuses native options for Cursor", { ...command, nativeOptions: { cursor: { mode: "fast" } } }),
   refusal("refuses an invalid native key", { ...command, nativeOptions: { claude: { "bad key": 1 } } }),
-  refusal("refuses a native key the writer manages", { ...command, nativeOptions: { kilo: { template: "x" } } }),
+  refusal("refuses a native key the writer manages", { ...command, nativeOptions: { kilo: { body: "x" } } }),
   refusal("refuses a native number JSON cannot write back", `{"name":"ship-release","description":"Cuts a release.","body":"# Ship\\n","nativeOptions":{"kilo":{"steps":1e999}}}`),
   refusal("refuses a nested native number JSON cannot write back", `{"name":"ship-release","description":"Cuts a release.","body":"# Ship\\n","nativeOptions":{"kilo":{"limits":{"max":[1,-1e999]}}}}`),
   refusal("refuses a native key the host maps", { ...command, nativeOptions: { kilo: { model: "x" } } }),

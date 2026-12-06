@@ -74,7 +74,6 @@ test("refuses invalid or unsupported native command options before writing any t
     [{ cursor: { mode: "fast" } }, /cursor.*native/u],
     [{ kilo: { model: "foo" } }, /kilo.*model/u],
     [{ kilo: [] }, /kilo.*object/u],
-    [{ kilo: { template: "duplicate instructions" } }, /kilo.*template/u],
   ]) {
     const result = run({ ...command, nativeOptions }, "claude,cursor,kilo");
     assert.equal(result.status, 1, result.stdout + result.stderr);

@@ -73,7 +73,6 @@ module.exports = [
   refusal("refuses an invalid native key", { ...agent, nativeOptions: { kilo: { "x\nmode": "primary" } } }),
   refusal("refuses a native key with a space", { ...agent, nativeOptions: { claude: { "bad key": 1 } } }),
   refusal("refuses a native key starting with a digit", { ...agent, nativeOptions: { claude: { "1a": 1 } } }),
-  refusal("refuses a native key the writer manages", { ...agent, nativeOptions: { kilo: { prompt: "duplicate" } } }),
   refusal("refuses a native key that is the body", { ...agent, nativeOptions: { claude: { body: "x" } } }),
   refusal("refuses a native key that is a developer_instructions", { ...agent, nativeOptions: { codex: { developer_instructions: "x" } } }),
   refusal("refuses a native key the host maps", { ...agent, nativeOptions: { kilo: { variant: "low" } } }),

@@ -855,23 +855,6 @@
       "tree": {}
     }
   ],
-  "refuses a native key the writer manages": [
-    {
-      "args": [
-        "--project",
-        "$PROJECT",
-        "--tools",
-        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
-        "--input",
-        "$INPUT"
-      ],
-      "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"kilo: native field prompt is managed by the writer.\"\n  }\n}\n",
-      "stderr": "",
-      "inputKept": true,
-      "tree": {}
-    }
-  ],
   "refuses a native key that is the body": [
     {
       "args": [

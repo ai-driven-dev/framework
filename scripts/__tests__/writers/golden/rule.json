@@ -5029,7 +5029,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Symlink in path: .claude/rules/01-standards/1-naming.md\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Symlink on the way to .claude/rules/01-standards/1-naming.md.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -5049,7 +5049,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Symlink in path: aidd_docs/rules/01-standards\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Symlink on the way to aidd_docs/rules/01-standards.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -5066,7 +5066,7 @@
         "--publish"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Symlink in path: aidd_docs/rules\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Symlink on the way to aidd_docs/rules.\"\n  }\n}\n",
       "stderr": "",
       "tree": {
         "aidd_docs/rules": "<symlink ../elsewhere>",
@@ -5082,7 +5082,7 @@
         "--publish"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Symlink in path: aidd_docs/rules/01-standards/1-naming.md\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Symlink on the way to aidd_docs/rules/01-standards/1-naming.md.\"\n  }\n}\n",
       "stderr": "",
       "tree": {
         "aidd_docs/rules/01-standards/1-naming.md": "<symlink ../../../elsewhere.md>",
@@ -5101,7 +5101,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Symlink in path: opencode.json\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Symlink on the way to opencode.json.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -5121,7 +5121,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Symlink in path: AGENTS.md\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Symlink on the way to AGENTS.md.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {

@@ -18,7 +18,7 @@ function hostFileWriter({ hosts, hint, validate, render, droppedFields }) {
     const options = parseOptions(argv, OPTIONS);
     requireOptions(options, OPTIONS.values);
     const project = realProject(options["--project"]);
-    const tools = selectTools(options["--tools"], Object.keys(hosts), hint);
+    const tools = selectTools(options["--tools"].split(","), Object.keys(hosts), hint);
     const request = readJsonInput(options["--input"]);
     validate(request, tools);
     const plan = planHostFiles(project, tools, { pathOf: (tool) => hosts[tool].path(request.name), render: (tool) => render(tool, request) });

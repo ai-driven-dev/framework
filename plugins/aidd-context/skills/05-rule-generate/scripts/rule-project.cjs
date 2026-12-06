@@ -3,7 +3,8 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { refuse } = require("./lib/cli.cjs");
-const { orWhenMissing, realProject, toLf } = require("./lib/project-files.cjs");
+const { orWhenMissing, realProject, assertNoSymlink, readOrNull } = require("./lib/project-files.cjs");
+const { operationOf } = require("./lib/file-changes.cjs");
 
 function openProject(value) {
   const root = realProject(value);
@@ -11,38 +12,24 @@ function openProject(value) {
   function resolve(relativePath) {
     const parts = relativePath.split("/");
     if (parts.some((part) => !part || part === "." || part === "..") || relativePath.includes("\\")) refuse(`Unsafe path: ${relativePath}`);
-    let current = root;
-    for (const part of parts) {
-      current = path.join(current, part);
-      if (isSymlink(current)) refuse(`Symlink in path: ${relativePath}`);
-    }
-    return current;
+    assertNoSymlink(root, relativePath);
+    return path.join(root, relativePath);
   }
 
-  // A Windows checkout may turn every line ending into CRLF; the writer reads and writes LF.
+  const read = (relativePath) => readOrNull(resolve(relativePath));
+  // A config keeps its own line endings, since the writer inserts into it.
   const readRaw = (relativePath) => orWhenMissing(() => fs.readFileSync(resolve(relativePath), "utf8"), null);
-  const read = (relativePath) => {
-    const text = readRaw(relativePath);
-    return text === null ? null : toLf(text);
-  };
   const list = (relativePath) => orWhenMissing(() => fs.readdirSync(resolve(relativePath)).sort(), []);
   return { resolve, read, readRaw, list };
 }
-
-const isSymlink = (file) => orWhenMissing(() => fs.lstatSync(file).isSymbolicLink(), false);
 
 /** Records a file's wanted text, null to delete it, when it differs from the current one. */
 function planChange(plan, relativePath, current, wanted) {
   if (current !== wanted) plan.writes.set(relativePath, { current, wanted });
 }
 
-function operationOfChange({ current, wanted }) {
-  if (wanted === null) return "delete";
-  return current === null ? "create" : "update";
-}
-
 function toOperations(project, writes) {
-  return [...writes].map(([relativePath, change]) => ({ path: relativePath, file: project.resolve(relativePath), operation: operationOfChange(change), text: change.wanted }));
+  return [...writes].map(([relativePath, { current, wanted }]) => ({ path: relativePath, file: project.resolve(relativePath), operation: operationOf(current, wanted), text: wanted }));
 }
 
 function nearestExisting(file) {
@@ -76,16 +63,12 @@ function assertWritable(operations) {
 }
 
 function perform(operation) {
-  try {
-    if (operation.operation === "delete") {
-      fs.rmSync(operation.file, { force: true });
-      return;
-    }
-    fs.mkdirSync(path.dirname(operation.file), { recursive: true });
-    fs.writeFileSync(operation.file, operation.text, { flag: operation.operation === "create" ? "wx" : "w" });
-  } catch (error) {
-    throw Object.assign(new Error(`${operation.operation} failed on ${operation.path}: ${error.message}`), { code: error.code });
+  if (operation.operation === "delete") {
+    fs.rmSync(operation.file, { force: true });
+    return;
   }
+  fs.mkdirSync(path.dirname(operation.file), { recursive: true });
+  fs.writeFileSync(operation.file, operation.text, { flag: operation.operation === "create" ? "wx" : "w" });
 }
 
 function applyPlan(operations, conflicts, force) {

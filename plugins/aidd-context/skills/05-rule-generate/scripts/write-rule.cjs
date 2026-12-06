@@ -5,7 +5,8 @@
 // Writes a rule source under aidd_docs/rules and publishes it to each host it targets.
 // Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error, 4 writer bug. Prints one JSON object on stdout.
 const { UsageError, refuse, parseOptions, runWriter } = require("./lib/cli.cjs");
-const { HOSTS, TOOLS, parseTools, renderCopy, copyTools, isIndexed } = require("./rule-hosts.cjs");
+const { HOSTS, TOOLS, renderCopy, copyTools, isIndexed } = require("./rule-hosts.cjs");
+const { selectTools } = require("./lib/request-fields.cjs");
 const { SOURCE_DIR, SOURCE_EXTENSION, validateRule, readRequest, sourcePath, renderSource, loadSources } = require("./rule-source.cjs");
 const { isLegacySigned } = require("./legacy-formats.cjs");
 const { AGENTS, INDEX_PRESENT, indexLines, reindexAgents } = require("./agents-index.cjs");
@@ -31,10 +32,10 @@ function readOptions(argv) {
 
 // Targets only grow: --tools adds hosts to a rule, never drops one.
 function collectItems(options, sources) {
-  const tools = options["--tools"] ? parseTools(options["--tools"].split(",")) : [];
+  const tools = options["--tools"] ? selectTools(options["--tools"].split(","), TOOLS) : [];
   if (options["--input"]) return [itemFromRequest(options["--input"], tools, sources)];
   if (options["--remove"]) return [itemFromRemoval(options["--remove"], sources)];
-  return [...sources.values()].map((prior) => ({ rule: { ...prior, targets: parseTools([...prior.targets, ...tools]) }, prior }));
+  return [...sources.values()].map((prior) => ({ rule: { ...prior, targets: selectTools([...prior.targets, ...tools], TOOLS) }, prior }));
 }
 
 const withFinalNewline = (text) => (text.endsWith("\n") ? text : `${text}\n`);
@@ -43,7 +44,7 @@ function itemFromRequest(file, tools, sources) {
   const rule = validateRule({ paths: [], ...readRequest(file), targets: tools });
   if (!rule.body.startsWith(TITLE_PREFIX)) refuse("Body must start with a `# <title>` line.");
   const prior = sources.get(sourcePath(rule));
-  const targets = parseTools([...(prior ? prior.targets : []), ...tools]);
+  const targets = selectTools([...(prior ? prior.targets : []), ...tools], TOOLS);
   return { rule: { ...rule, body: withFinalNewline(rule.body), targets, nativeOptions: { ...prior?.nativeOptions, ...rule.nativeOptions } }, prior };
 }
 

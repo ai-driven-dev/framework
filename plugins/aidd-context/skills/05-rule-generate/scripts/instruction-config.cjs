@@ -4,8 +4,7 @@
 const { createScanner, parseTree, SyntaxKind } = require("./lib/jsonc-parser.cjs");
 const { refuse } = require("./lib/cli.cjs");
 const { planChange } = require("./rule-project.cjs");
-
-const quote = JSON.stringify;
+const { quote } = require("./rule-hosts.cjs");
 
 function readConfig(file, text, glob) {
   const errors = [];

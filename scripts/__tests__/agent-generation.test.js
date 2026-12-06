@@ -93,7 +93,7 @@ test("refuses invalid native agent options before writing any target", (t) => {
     [{ kilo: { variant: "low" } }, /kilo.*variant/u],
     [{ kilo: [] }, /kilo.*object/u],
     [{ kilo: { "x\nmode": "primary" } }, /kilo.*mode/su],
-    [{ kilo: { prompt: "duplicate instructions" } }, /kilo.*prompt/u],
+    [{ codex: { developer_instructions: "duplicate instructions" } }, /codex.*developer_instructions/u],
     [{ codex: { features: { shell_tool: null } } }, /codex.*features/u],
   ]) {
     const result = run({ ...agent, nativeOptions }, "claude,codex,kilo");

@@ -5,18 +5,19 @@
 // from a plan, and leaves every content slot to the model. Creates only missing files.
 // Plan: {"name", "description", "entries"?: [{"to": <slug>, "label"?}], "actions": [{"slug", "title",
 // "next": [{"to": <slug> or "end": <outcome>, "label"?}]}]}. Without entries, the request enters the first action. Exit 0 written, 1 refused plan or template, 2 usage, 3 filesystem error, 4 scaffold bug.
+// Unlike the writers, it reports plain lines: what it wrote on stdout, a failure on stderr.
 
 const fs = require("node:fs");
 const path = require("node:path");
+const { EXIT, failureOf } = require("./lib/cli.cjs");
+const { isObject, isKebabCase } = require("./lib/request-fields.cjs");
 
 const ASSETS = path.join(__dirname, "../assets");
 const USAGE = "usage: scaffold-skill.cjs <plan.json|-> <skill-folder> (- reads JSON from stdin)\n";
 const SKILL_SLOTS = ["{{skill-name}}", "{{description}}", "{{Skill Name}}", "{{diagram from the plan}}"];
 const ACTION_SLOTS = ["{{NN}}", "{{title}}", "{{read-next step}}"];
-const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const LINE_ENDING = /\r\n?/gu;
 const READ_NEXT_SLOT = /^(\d+\. )\{\{read-next step\}\}\n/mu;
-const EXIT = { OK: 0, REFUSED: 1, USAGE: 2, FILESYSTEM: 3, INTERNAL: 4 };
 
 function template(name, slots) {
   const text = fs.readFileSync(path.join(ASSETS, name), "utf8").replace(LINE_ENDING, "\n");
@@ -25,7 +26,6 @@ function template(name, slots) {
   return text;
 }
 
-const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 // An optional list, absent or holding only objects.
 const isObjectList = (value) => value === undefined || (Array.isArray(value) && value.every(isObject));
 
@@ -46,7 +46,7 @@ function refusals(plan) {
   const slugs = new Set((plan.actions ?? []).map((action) => action.slug));
   const found = [];
   if (!plan.name || !plan.description) found.push("give the plan a name and a description");
-  for (const name of [plan.name, ...slugs]) if (name && !KEBAB.test(name)) found.push(`${name}: write it in kebab-case`);
+  for (const name of [plan.name, ...slugs]) if (name && !isKebabCase(name)) found.push(`${name}: write it in kebab-case`);
   if (slugs.size === 0) found.push("give the plan at least one action");
   const entries = plan.entries ?? [];
   for (const edge of entries) if (!slugs.has(edge.to)) found.push(`entry: no action is named ${edge.to}`);
@@ -148,10 +148,9 @@ function runScaffold(args) {
   try {
     return main(args);
   } catch (error) {
-    const filesystem = Boolean(error?.code);
-    const message = filesystem ? error.message : `scaffold bug: ${error?.message ?? error}. Report it; changing the plan will not fix it.`;
-    process.stderr.write(`scaffold-skill: ${message}\n`);
-    return filesystem ? EXIT.FILESYSTEM : EXIT.INTERNAL;
+    const failure = failureOf(error);
+    process.stderr.write(`scaffold-skill: ${failure.error.message}\n`);
+    return failure.code;
   }
 }
 

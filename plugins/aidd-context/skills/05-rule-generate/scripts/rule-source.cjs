@@ -2,11 +2,9 @@
 // A rule's source under aidd_docs/rules: the request that creates it, the file that keeps it, and the checks both pass.
 const { refuse } = require("./lib/cli.cjs");
 const { readJsonInput } = require("./lib/project-files.cjs");
-const { isObject, isFilledLine } = require("./lib/request-fields.cjs");
+const { isObject, selectTools, validateDescriptionAndBody } = require("./lib/request-fields.cjs");
 const { validateNativeOptions } = require("./lib/native-options.cjs");
-const { HOSTS, isScoped, yamlList, parseTools } = require("./rule-hosts.cjs");
-
-const quote = JSON.stringify;
+const { HOSTS, TOOLS, quote, isScoped, yamlList } = require("./rule-hosts.cjs");
 
 const REQUEST_KEYS = ["category", "slug", "description", "body", "paths", "nativeOptions"];
 const CATEGORY_NAMES = ["architecture", "standards", "programming-languages", "frameworks-and-libraries", "tooling", "testing", "design-patterns", "quality", "domain", "other"];
@@ -44,10 +42,9 @@ function validateRule(rule) {
   const categoryIndex = CATEGORIES.indexOf(rule.category);
   const slugMatches = typeof rule.slug === "string" && SLUG.test(rule.slug) && rule.slug[0] === String(categoryIndex);
   if (categoryIndex < 0 || !slugMatches) refuse("Invalid category or slug.");
-  if (!isFilledLine(rule.description)) refuse("Description must be a non-empty single line.");
-  if (typeof rule.body !== "string" || !rule.body.trim()) refuse("Body must be non-empty.");
+  validateDescriptionAndBody(rule);
   if (!Array.isArray(rule.paths) || !rule.paths.every(isGlobRequest)) refuse("Paths must be non-empty globs without a comma outside a brace group, or a newline.");
-  const targets = parseTools(rule.targets);
+  const targets = selectTools(rule.targets, TOOLS);
   const nativeOptions = rule.nativeOptions === undefined ? {} : rule.nativeOptions;
   validateNativeOptions(nativeOptions, targets, nativeRules);
   return { ...rule, paths: [...new Set(rule.paths.flatMap(expandBraces))], targets, nativeOptions };

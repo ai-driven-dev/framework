@@ -17,19 +17,23 @@ const isFilled = (value) => typeof value === "string" && value.trim() !== "";
 const isSingleLine = (value) => typeof value === "string" && !LINE_BREAK.test(value);
 const isFilledLine = (value) => isFilled(value) && isSingleLine(value);
 
-/** The known tools `list` names, in the writer's own order; `hint` follows the refusal of an unknown one. */
+/** The known tools the `list` array names, in the writer's own order; `hint` follows the refusal of an unknown one. */
 function selectTools(list, known, hint = "") {
-  const tools = list.split(",");
-  if (tools.some((tool) => !known.includes(tool))) refuse(`Unknown tool; expected ${known.join(",")}.${hint}`);
-  return known.filter((tool) => tools.includes(tool));
+  if (!Array.isArray(list) || list.some((tool) => !known.includes(tool))) refuse(`Unknown tool; expected ${known.join(",")}.${hint}`);
+  return known.filter((tool) => list.includes(tool));
+}
+
+/** Refuses a request without a one-line description and a body. */
+function validateDescriptionAndBody(request) {
+  if (!isFilledLine(request.description)) refuse("Description must be a non-empty single line.");
+  if (!isFilled(request.body)) refuse("Body must be non-empty.");
 }
 
 /** Refuses a request that is not an object with a kebab-case name, a one-line description and a body. */
 function validateIdentity(request) {
   if (!isObject(request)) refuse("Input must be a JSON object.");
   if (!isKebabCase(request.name)) refuse("Name must be kebab-case.");
-  if (!isFilledLine(request.description)) refuse("Description must be a non-empty single line.");
-  if (!isFilled(request.body)) refuse("Body must be non-empty.");
+  validateDescriptionAndBody(request);
 }
 
 /** Refuses a top-level field `accepts(key, value)` cannot map; a field only one host knows belongs in nativeOptions. */
@@ -39,4 +43,4 @@ function refuseUnmappedFields(request, accepts) {
   }
 }
 
-module.exports = { BODY, NATIVE_OPTIONS, IDENTITY_FIELDS, isObject, isKebabCase, isFilled, isSingleLine, isFilledLine, selectTools, validateIdentity, refuseUnmappedFields };
+module.exports = { BODY, NATIVE_OPTIONS, IDENTITY_FIELDS, isObject, isKebabCase, isFilled, isSingleLine, isFilledLine, selectTools, validateDescriptionAndBody, validateIdentity, refuseUnmappedFields };

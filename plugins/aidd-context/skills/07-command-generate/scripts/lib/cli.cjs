@@ -64,4 +64,4 @@ function runWriter(main) {
   }
 }
 
-module.exports = { UsageError, refuse, parseOptions, requireOptions, runWriter };
+module.exports = { EXIT, UsageError, refuse, parseOptions, requireOptions, failureOf, runWriter };

@@ -54,4 +54,4 @@ function readJsonInput(file) {
   }
 }
 
-module.exports = { orWhenMissing, realProject, assertNoSymlink, toLf, readOrNull, readJsonInput };
+module.exports = { orWhenMissing, realProject, assertNoSymlink, readOrNull, readJsonInput };

@@ -9,19 +9,19 @@ const { assertNoSymlink, readOrNull } = require("./project-files.cjs");
 
 /** What writing `content` does to a file whose current text is `current`, null when absent. */
 function operationOf(current, content) {
+  if (content === null) return "delete";
   if (current === null) return "create";
   return current === content ? "unchanged" : "update";
 }
 
-/** One file per tool: where `pathOf(tool)` puts it, `render(tool)` as its content, and what writing it does. */
-function planHostFiles(project, tools, { pathOf, render }) {
-  return tools.map((tool) => {
-    const relative = pathOf(tool);
-    assertNoSymlink(project, relative);
-    const content = render(tool);
-    return { tool, path: relative, content, operation: operationOf(readOrNull(path.join(project, relative)), content) };
-  });
+/** Writing `content` at `relative`: its path, its content and what writing it does. */
+function planFile(project, relative, content) {
+  assertNoSymlink(project, relative);
+  return { path: relative, content, operation: operationOf(readOrNull(path.join(project, relative)), content) };
 }
+
+/** One file per tool: where `pathOf(tool)` puts it, `render(tool)` as its content. */
+const planHostFiles = (project, tools, { pathOf, render }) => tools.map((tool) => ({ tool, ...planFile(project, pathOf(tool), render(tool)) }));
 
 /** Writes and deletes the planned changes; an update needs `force`, since it overwrites a file. */
 function applyChanges(project, changes, force) {
@@ -35,4 +35,4 @@ function applyChanges(project, changes, force) {
   for (const change of changed.filter((item) => item.content === null)) fs.unlinkSync(path.join(project, change.path));
 }
 
-module.exports = { operationOf, planHostFiles, applyChanges };
+module.exports = { operationOf, planFile, planHostFiles, applyChanges };

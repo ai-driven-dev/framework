@@ -13,7 +13,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { UsageError, refuse, parseOptions, runWriter } = require("./lib/cli.cjs");
 const { orWhenMissing, realProject, assertNoSymlink, readOrNull, readJsonInput } = require("./lib/project-files.cjs");
-const { operationOf, applyChanges } = require("./lib/file-changes.cjs");
+const { planFile, applyChanges } = require("./lib/file-changes.cjs");
 const { isObject, isKebabCase, isFilled, isFilledLine } = require("./lib/request-fields.cjs");
 const { validateNativeOptions } = require("./lib/native-options.cjs");
 const { HOSTS, TOOLS, NAMES } = require("./hook-hosts.cjs");
@@ -62,10 +62,13 @@ function readOptions(argv) {
   return options;
 }
 
+function assertKnownHost(id) {
+  if (!Object.hasOwn(HOSTS, id)) refuse(`Unknown host ${id}; expected ${TOOLS.join(",")}.`);
+}
+
 function describe(list) {
   const ids = list ? list.split(",") : TOOLS;
-  const unknown = ids.find((id) => !HOSTS[id]);
-  if (unknown) refuse(`Unknown host ${unknown}; expected ${TOOLS.join(",")}.`);
+  ids.forEach(assertKnownHost);
   return { hosts: Object.fromEntries(TOOLS.filter((id) => ids.includes(id)).map((id) => [id, HOSTS[id]])) };
 }
 
@@ -116,7 +119,7 @@ function validate(hook) {
   assertName(hook.name);
   if (!isObject(hook.hosts) || !Object.keys(hook.hosts).length) refuse("Hosts must name at least one host.");
   for (const [tool, target] of Object.entries(hook.hosts)) {
-    if (!Object.hasOwn(HOSTS, tool)) refuse(`Unknown host ${tool}; expected ${TOOLS.join(",")}.`);
+    assertKnownHost(tool);
     if (!isObject(target)) refuse(`${tool}: the target must be an object.`);
     if (HOSTS[tool].plugin) validatePluginHost(tool, target);
     else validateCommandHost(tool, target);
@@ -161,16 +164,10 @@ function planEntry(project, tool, hook) {
   return { tool, path: relative, operation, content: serialize(doc), nativeOptions: hook.nativeOptions };
 }
 
-function planCopy(project, tool, relative, content) {
-  assertNoSymlink(project, relative);
-  const operation = operationOf(readOrNull(path.join(project, relative)), content);
-  return { tool, path: relative, operation, content };
-}
-
 function planWrite(project, hook) {
   return TOOLS.filter((tool) => tool in hook.hosts).flatMap((tool) => {
     const target = hook.hosts[tool];
-    if (HOSTS[tool].plugin) return [planCopy(project, tool, configPath(tool, hook.name), target.plugin)];
+    if (HOSTS[tool].plugin) return [{ tool, ...planFile(project, configPath(tool, hook.name), target.plugin) }];
     const script = scriptPath(tool, hook.name, target.extension);
     const entry = planEntry(project, tool, {
       name: hook.name,
@@ -181,7 +178,7 @@ function planWrite(project, hook) {
       command: `${target.runner} ${WRITERS[tool].locate(script)}`,
       nativeOptions: hook.nativeOptions?.[tool],
     });
-    return [entry, planCopy(project, tool, script, target.script)];
+    return [entry, { tool, ...planFile(project, script, target.script) }];
   });
 }
 

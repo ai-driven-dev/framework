@@ -488,7 +488,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"kilo: native field template is managed by the writer.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"kilo: native field body is managed by the writer.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}

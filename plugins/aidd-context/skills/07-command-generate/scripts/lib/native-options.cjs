@@ -42,4 +42,4 @@ function validateNativeOptions(nativeOptions, selected, rulesOf) {
 /** The native fields a request gives one host, in request order. */
 const nativeFieldsOf = (request, host) => Object.entries(request.nativeOptions?.[host] ?? {});
 
-module.exports = { NATIVE_KEY, isWritable, validateNativeOptions, nativeFieldsOf };
+module.exports = { validateNativeOptions, nativeFieldsOf };

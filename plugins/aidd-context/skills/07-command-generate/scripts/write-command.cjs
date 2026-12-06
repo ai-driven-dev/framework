@@ -11,8 +11,6 @@ const { yamlField, nativeYamlField, frontmatterDocument } = require("./lib/yaml.
 const { validateNativeOptions, nativeFieldsOf } = require("./lib/native-options.cjs");
 
 const BOOLEAN_KEYS = ["disable-model-invocation"];
-// The request fields no host takes as a frontmatter key; `template` is the body under another name.
-const IDENTITY_KEYS = [...IDENTITY_FIELDS, "template"];
 
 // Each host keeps the keys it documents, in this order. Cursor documents no frontmatter for a command.
 // Claude's own `agent` names a forked subagent, not the primary agent the other hosts mean.
@@ -37,7 +35,7 @@ function valueAccepted(key, value) {
 }
 
 const nativeRules = (tool) => ({
-  reserved: [...IDENTITY_KEYS, ...HOSTS[tool].keys],
+  reserved: [...IDENTITY_FIELDS, ...HOSTS[tool].keys],
   unsupported: HOSTS[tool].keys.length ? undefined : "commands have no native option surface.",
 });
 

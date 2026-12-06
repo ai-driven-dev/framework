@@ -4,7 +4,7 @@ const { refuse } = require("./lib/cli.cjs");
 
 const SLUG_PREFIX = /^\d-/;
 
-const quote = (value) => JSON.stringify(value);
+const quote = JSON.stringify;
 const isScoped = (rule) => rule.paths.length > 0;
 const yamlList = (globs) => globs.map((glob) => `  - ${quote(glob)}\n`).join("");
 const joinedGlobs = (rule) => quote(rule.paths.join(","));
@@ -62,12 +62,6 @@ const HOSTS = {
 };
 const TOOLS = Object.keys(HOSTS);
 
-/** The known hosts `list` names, in `targets` order. */
-function parseTools(list) {
-  if (!Array.isArray(list) || list.some((tool) => !TOOLS.includes(tool))) refuse(`Unknown tool; expected ${TOOLS.join(",")}.`);
-  return TOOLS.filter((tool) => list.includes(tool));
-}
-
 function renderCopy(rule, tool) {
   const host = HOSTS[tool];
   const native = Object.entries(rule.nativeOptions[tool] ?? {}).map(([key, value]) => `${key}: ${quote(value)}\n`).join("");
@@ -81,4 +75,4 @@ function renderCopy(rule, tool) {
 const copyTools = (rule) => rule.targets.filter((tool) => HOSTS[tool].path);
 const isIndexed = (rule) => rule.targets.some((tool) => HOSTS[tool].indexed);
 
-module.exports = { HOSTS, TOOLS, isScoped, yamlList, codeList, parseTools, renderCopy, copyTools, isIndexed };
+module.exports = { HOSTS, TOOLS, quote, isScoped, yamlList, codeList, renderCopy, copyTools, isIndexed };
