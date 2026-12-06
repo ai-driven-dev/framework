@@ -17,6 +17,8 @@ flowchart LR
   user --> prepare
   user -->|"answer to propose"| propose
   user -->|"answer to choose"| choose
+  conclude -->|"ask what the tone reaches"| user
+  user -->|"answer to conclude"| conclude
   conclude -->|"an error is left"| conclude
   conclude --> done((done))
   prepare -->|"no engine"| stop((stop))
@@ -40,4 +42,4 @@ flowchart LR
 - Never hand over a capture or a temp file.
 - End with one next step or question, never on an offer or a yes/no.
 - Save by writing the design files, and never use git unless asked.
-- Write only `aidd_docs/ui/brand.md` and `aidd_docs/ui/drafts/brand/`.
+- Write only `aidd_docs/ui/brand.md` and `aidd_docs/ui/drafts/brand/`, and let the engine raise the elements the person names and what uses them.
