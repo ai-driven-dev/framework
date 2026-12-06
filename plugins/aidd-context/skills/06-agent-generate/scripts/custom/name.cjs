@@ -3,7 +3,7 @@
 const path = require("node:path");
 
 module.exports = function name(ctx) {
-  const abs = ctx.abs.split(path.sep).join("/");
+  const abs = path.resolve(ctx.abs).split(path.sep).join("/");
   if (/\/\.(?:opencode|kilo)\/agents\/[^/]+$/u.test(abs)) return [];
   const file = path.basename(abs);
   const expected = file === "agent.md" ? path.basename(path.dirname(abs)) : file.replace(/(?:\.agent)?\.md$/u, "");

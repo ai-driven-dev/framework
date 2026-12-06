@@ -1,5 +1,7 @@
 const assert = require("node:assert/strict");
+const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 const { describe, it } = require("node:test");
 
@@ -60,6 +62,20 @@ describe("agent contract", () => {
     assert.deepEqual(validate(".opencode/agents/reviewer.md", unnamed), { code: 0, out: "" });
     assert.deepEqual(validate(".kilo/agents/reviewer.md", unnamed), { code: 0, out: "" });
     assert.match(validate(".claude/agents/reviewer.md", unnamed).out, / AGENT-02 /u);
+  });
+
+  it("keeps OpenCode and Kilo unnamed when the path is relative to the project", () => {
+    const project = fs.mkdtempSync(path.join(os.tmpdir(), "agent-relative-"));
+    try {
+      for (const host of [".opencode", ".kilo"]) {
+        fs.mkdirSync(path.join(project, host, "agents"), { recursive: true });
+        fs.writeFileSync(path.join(project, host, "agents/reviewer.md"), FILLED.replace("name: reviewer\n", ""));
+        const run = spawnSync(process.execPath, [SCRIPT, `${host}/agents/reviewer.md`], { cwd: project, encoding: "utf8" });
+        assert.deepEqual({ code: run.status, out: run.stdout }, { code: 0, out: "" });
+      }
+    } finally {
+      fs.rmSync(project, { recursive: true, force: true });
+    }
   });
 
   it("flags a missing description, a name apart from its file, a description without its trigger, wrong sections", () => {
