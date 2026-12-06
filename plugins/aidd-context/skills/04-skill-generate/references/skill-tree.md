@@ -15,4 +15,4 @@ A generated skill has this shape:
     └── <asset>
 ```
 
-Omit `actions/`, `references/`, `scripts/`, or `assets/` when empty.
+Every skill has at least one action. Omit `references/`, `scripts/`, or `assets/` when empty.
