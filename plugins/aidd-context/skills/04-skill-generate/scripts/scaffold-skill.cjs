@@ -25,8 +25,24 @@ function template(name, slots) {
   return text;
 }
 
+const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+// An optional list, absent or holding only objects.
+const isObjectList = (value) => value === undefined || (Array.isArray(value) && value.every(isObject));
+
+/** The first part of the plan whose JSON type the drawing cannot read, or null. */
+function shapeRefusal(plan) {
+  if (!isObject(plan)) return "write the plan as a JSON object";
+  if (plan.name !== undefined && typeof plan.name !== "string") return "write the name as text";
+  if (!isObjectList(plan.entries)) return "entries: write them as a list of edges";
+  if (!isObjectList(plan.actions)) return "actions: write them as a list of objects";
+  const action = (plan.actions ?? []).find((item) => !isObjectList(item.next));
+  return action ? `${action.slug}: write next as a list of edges` : null;
+}
+
 /** Every reason the plan cannot be drawn as R5 asks, one per line. */
 function refusals(plan) {
+  const shape = shapeRefusal(plan);
+  if (shape) return [shape];
   const slugs = new Set((plan.actions ?? []).map((action) => action.slug));
   const found = [];
   if (!plan.name || !plan.description) found.push("give the plan a name and a description");
