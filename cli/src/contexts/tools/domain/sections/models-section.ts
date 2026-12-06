@@ -134,6 +134,11 @@ export class ModelsSection {
     return main.effortKey === undefined ? { model } : { model, [main.effortKey]: effort };
   }
 
+  private nativeSpelling(model: string): readonly string[] {
+    const native = this.#params.nativeModels?.[model];
+    return native === undefined ? [] : [native];
+  }
+
   /** Lightest first, the order a person is asked in. */
   private tierChoices(provider: string): readonly TierChoice[] {
     const asked = agentTiers().filter(
@@ -145,7 +150,7 @@ export class ModelsSection {
         tier,
         model: this.tierModel(provider, tier).model,
         roles: Object.keys(AGENT_MODELS.roles).filter((role) => AGENT_MODELS.roles[role] === tier),
-        known: alias === undefined ? [model] : [model, alias],
+        known: [model, ...(alias === undefined ? [] : [alias]), ...this.nativeSpelling(model)],
       };
     });
   }

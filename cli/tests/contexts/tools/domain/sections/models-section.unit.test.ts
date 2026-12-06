@@ -209,6 +209,14 @@ describe("the tiers a host asks about", () => {
     ]);
   });
 
+  it("knows a tool's own spelling of a model beside the table's id", () => {
+    const smart = registeredAiProfile(TOOL.copilot)
+      .agentModels()
+      ?.tierChoices("anthropic")
+      .find(({ tier }) => tier === "smart");
+    expect(smart?.known).toStrictEqual(["claude-opus-5-5", "opus", "claude-opus-5.5"]);
+  });
+
   it("never asks Codex the standard tier, whose main session is the person's", () => {
     const tiers = registeredAiProfile(TOOL.codex).agentModels()?.tierChoices("openai");
     expect(tiers?.map(({ tier }) => tier)).toStrictEqual(["light", "smart"]);
