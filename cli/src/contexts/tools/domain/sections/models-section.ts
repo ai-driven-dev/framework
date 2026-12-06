@@ -133,10 +133,8 @@ export class ModelsSection {
   private tierModel(provider: string, tier: ModelTier): ModelChoice {
     const profile = AGENT_MODELS.providers[provider][tier];
     const prefix = this.#params.providerPrefix === true ? `${provider}/` : "";
-    const model =
-      this.#params.aliases === true && profile.alias !== undefined
-        ? profile.alias
-        : (this.#params.nativeModels?.[profile.model] ?? profile.model);
+    const alias = this.#params.aliases === true ? profile.alias : undefined;
+    const model = alias ?? this.#params.nativeModels?.[profile.model] ?? profile.model;
     return { model: `${prefix}${model}`, effort: profile.effort };
   }
 
