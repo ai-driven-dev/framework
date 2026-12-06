@@ -152,7 +152,7 @@ Runs synchronous feature delivery, optional async issue automation, and the prod
 | Skill            | Role                                                    | Protocols                   |
 | ---------------- | ------------------------------------------------------- | --------------------------- |
 | `00-async-dev`   | Single entry point for the async-dev pipeline           | `setup`, `run`, `review`    |
-| `01-sdlc`        | Drive the full development flow end to end, autonomous or supervised | `frame`, `deliver`, `check` |
+| `01-sdlc`        | Drive the full development flow end to end, autonomous or supervised | `frame`, `deliver`, `check`, `publish` |
 | `02-backlog`     | Route backlog intake, refinement, lifecycle, and repair | `01-inspect` to `08-verify` |
 | `03-fix-bug` | Diagnose, correct and deliver a checked bug fix as a draft pull request | `diagnose`, `repair`, `assert`, `review`, `publish` |
 

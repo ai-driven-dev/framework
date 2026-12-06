@@ -1,50 +1,38 @@
-# 01 - Frame
-
-## Behavior
-
-Start from `$source` only. Resolve a ticket when the source references one. Use the source directly when it is planning-ready. Otherwise clarify only the intent that can change what is built, then formalize the missing contract requirements. Commit whatever this zone wrote before handing the resulting contract to Deliver.
-
-A source is planning-ready when it names the artifact to change, states the observable outcome, and leaves open no decision that changes what is built.
+# Frame the contract
 
 ```mermaid
----
-title: Frame the delivery contract
----
 flowchart TD
-  subgraph SourceStage["Resolve the source"]
-    direction TB
-    Source["$source"]
-    Ticket["/aidd-pm:01-ticket-info"]
-    ResolvedSource["$resolved_source"]
-  end
-
-  subgraph FrameStage["Frame the contract when needed"]
-    direction TB
-    Brainstorm["/aidd-refine:01-brainstorm"]
-    Spec["/aidd-pm:04-spec"]
-  end
-
-  subgraph HandoffStage["Hand off the contract"]
-    direction TB
-    Contract["$contract"]
-    Deliver["02 Deliver"]
-  end
-
-  Source -- "When the source references a ticket, resolve it." --> Ticket
-  Source -- "Otherwise, use the source as provided." --> ResolvedSource
-  Ticket --> ResolvedSource
-  ResolvedSource -- "When it is planning-ready, continue directly." --> Contract
-  ResolvedSource -- "When intent can change what is built, clarify it." --> Brainstorm
-  ResolvedSource -- "When only contract requirements are missing, formalize them." --> Spec
-  Brainstorm --> Spec
-  Spec --> Contract
-  Contract --> Deliver
-
-  classDef skill fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
-  classDef artifact fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
-  classDef zone fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
-
-  class Ticket,Brainstorm,Spec skill
-  class Source,ResolvedSource,Contract artifact
-  class Deliver zone
+  entry(["Request, and any refusal or product finding handed back"])
+  source["Take the request without its mode word, with every refusal and finding handed back"]
+  ticket[["/aidd-pm:01-ticket-info with the referenced ticket"]]
+  readiness["Judge whether the resolved source is planning-ready"]
+  brainstorm[["/aidd-refine:01-brainstorm on the intent that can change what is built"]]
+  spec[["/aidd-pm:04-spec with the resolved source and any brief"]]
+  commit[["/aidd-vcs:01-commit what this phase wrote"]]
+  approve(("Wait for contract approval"))
+  explain["Show where the contract already carries the refused point"]
+  contract-ready([Contract for Deliver])
+  stopped([Empty request, unavailable ticket or uncommittable contract])
+  entry --> source
+  source -->|ticket-referenced| ticket
+  source -->|no-ticket| readiness
+  source -->|empty| stopped
+  ticket -->|resolved| readiness
+  ticket -->|unavailable| stopped
+  readiness -->|planning-ready| commit
+  readiness -->|intent-open| brainstorm
+  readiness -->|requirements-missing| spec
+  brainstorm --> spec
+  spec --> commit
+  commit -->|auto| contract-ready
+  commit -->|interactive| approve
+  commit -->|cannot-commit| stopped
+  approve -->|approved| contract-ready
+  approve -->|refused| source
+  approve -->|names-what-it-carries| explain
+  explain --> approve
 ```
+
+## Rules
+
+- Count a source as planning-ready when it names the artifact to change, states the observable outcome, and leaves open no decision that changes what is built.

@@ -1,58 +1,35 @@
-# 02 - Deliver
-
-## Behavior
-
-Turn the contract into a plan, then give the `executor` agent the plan. It implements it, calls the validation skills, and repairs whatever they report until they pass. Include architecture conformance whenever the project documents architecture. Run an end-to-end journey after every other validation when the plan calls for one, and none otherwise.
-
-Commit and push the validated work through the commit skill. Send only the clean committed candidate to Check.
+# Deliver the candidate
 
 ```mermaid
----
-title: Deliver the candidate
----
 flowchart TD
-  subgraph PlanStage["Plan the delivery"]
-    direction TB
-    Contract["$contract"]
-    Plan["/aidd-dev:01-plan"]
-    PlanArtifact["$plan"]
-  end
-
-  subgraph ExecuteStage["Execute and validate the plan"]
-    direction TB
-    Executor(["executor agent"])
-    Implement["/aidd-dev:02-implement"]
-    Assert["/aidd-dev:03-assert"]
-    Test["/aidd-dev:06-test"]
-    Commit["/aidd-vcs:01-commit"]
-  end
-
-  subgraph HandoffStage["Hand off the candidate"]
-    direction TB
-    CommittedCandidate["$committed_candidate"]
-    Check["03 Check"]
-  end
-
-  Contract --> Plan
-  Plan --> PlanArtifact
-  PlanArtifact --> Executor
-  Executor --> Implement
-  Implement --> Assert
-  Assert -- "Return a failing report for repair." --> Executor
-  Assert -- "When no end-to-end journey is required, commit the result." --> Commit
-  Assert -- "When an end-to-end journey is required, run it last." --> Test
-  Test -- "After the journey succeeds, commit the result." --> Commit
-  Test -- "Return a failed journey for repair." --> Executor
-  Commit --> CommittedCandidate
-  CommittedCandidate --> Check
-
-  classDef skill fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
-  classDef agent fill:#F3E8FF,stroke:#9333EA,color:#581C87,stroke-width:2px
-  classDef artifact fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
-  classDef zone fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
-
-  class Plan,Implement,Assert,Test,Commit skill
-  class Executor agent
-  class Contract,PlanArtifact,CommittedCandidate artifact
-  class Check zone
+  entry(["Contract, and any implementation findings or refused outcome"])
+  triage["Route the entry by what it carries"]
+  plan[["/aidd-dev:01-plan from the contract and any refusal"]]
+  approve(("Wait for plan approval"))
+  explain["Show where the plan already carries the refused point"]
+  batch[["/aidd-dev:10-batch repairs the independent findings in parallel"]]
+  executor[["executor agent runs /aidd-dev:02-implement on the plan or findings, repairs until /aidd-dev:03-assert passes, runs /aidd-dev:06-test last when the plan calls for a journey, then commits and pushes with /aidd-vcs:01-commit"]]
+  candidate-committed([Clean committed candidate pushed])
+  contract-gap([Contract cannot be planned or built as written])
+  stopped([Required check, commit or push unavailable])
+  entry --> triage
+  triage -->|contract| plan
+  triage -->|independent-findings| batch
+  triage -->|dependent-findings| executor
+  plan -->|auto| executor
+  plan -->|interactive| approve
+  plan -->|unplannable| contract-gap
+  approve -->|approved| executor
+  approve -->|refused| plan
+  approve -->|names-what-it-carries| explain
+  explain --> approve
+  batch --> executor
+  executor -->|committed| candidate-committed
+  executor -->|contract-gap| contract-gap
+  executor -->|blocked| stopped
 ```
+
+## Rules
+
+- Batch only findings that touch disjoint files, and repair the others together.
+- Include architecture conformance in the assertions whenever the project documents its architecture.
