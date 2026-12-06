@@ -15,7 +15,7 @@ const { UsageError, refuse, parseOptions, runWriter } = require("./lib/cli.cjs")
 const { orWhenMissing, realProject, assertNoSymlink, readOrNull, readJsonInput } = require("./lib/project-files.cjs");
 const { operationOf, applyChanges } = require("./lib/file-changes.cjs");
 const { isObject, isKebabCase, isFilled, isFilledLine } = require("./lib/request-fields.cjs");
-const { NATIVE_KEY, isWritable } = require("./lib/native-options.cjs");
+const { validateNativeOptions } = require("./lib/native-options.cjs");
 const { HOSTS, TOOLS, NAMES } = require("./hook-hosts.cjs");
 const { GROUPED, FLAT, KEYED, COPILOT, KIRO } = require("./config-formats.cjs");
 
@@ -106,20 +106,10 @@ function validatePluginHost(tool, target) {
   if (!isFilled(target.plugin)) refuse(`${tool}: plugin must be the non-empty plugin text.`);
 }
 
-function validateNativeOptions(hook) {
-  if (hook.nativeOptions === undefined) return;
-  if (!isObject(hook.nativeOptions)) refuse("nativeOptions must be an object keyed by selected host.");
-  for (const [tool, options] of Object.entries(hook.nativeOptions)) {
-    if (!Object.hasOwn(hook.hosts, tool)) refuse(`${tool}: native options require a selected host.`);
-    if (!isObject(options)) refuse(`${tool}: native options must be an object.`);
-    const entries = Object.entries(options);
-    if (entries.length && HOSTS[tool].plugin) refuse(`${tool}: write native options in the plugin module.`);
-    for (const [field, value] of entries) {
-      if (MANAGED_FIELDS.has(field)) refuse(`${tool}: native hook option ${field} is managed by the writer.`);
-      if (!NATIVE_KEY.test(field) || !isWritable(value, { allowsNull: true })) refuse(`${tool}: invalid native hook option ${JSON.stringify(field)}.`);
-    }
-  }
-}
+const nativeRules = (tool) => ({
+  reserved: [...MANAGED_FIELDS],
+  unsupported: HOSTS[tool].plugin ? "write native options in the plugin module." : undefined,
+});
 
 function validate(hook) {
   if (!isObject(hook)) refuse("Input must be a JSON object.");
@@ -131,7 +121,7 @@ function validate(hook) {
     if (HOSTS[tool].plugin) validatePluginHost(tool, target);
     else validateCommandHost(tool, target);
   }
-  validateNativeOptions(hook);
+  validateNativeOptions(hook.nativeOptions, Object.keys(hook.hosts), nativeRules);
 }
 
 function readConfig(project, tool, relative) {

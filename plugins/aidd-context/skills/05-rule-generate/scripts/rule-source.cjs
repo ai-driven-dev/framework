@@ -3,7 +3,7 @@
 const { refuse } = require("./lib/cli.cjs");
 const { readJsonInput } = require("./lib/project-files.cjs");
 const { isObject, isFilledLine } = require("./lib/request-fields.cjs");
-const { NATIVE_KEY, isWritable } = require("./lib/native-options.cjs");
+const { validateNativeOptions } = require("./lib/native-options.cjs");
 const { HOSTS, isScoped, yamlList, parseTools } = require("./rule-hosts.cjs");
 
 const quote = JSON.stringify;
@@ -34,19 +34,11 @@ function expandBraces(glob) {
 const isGlob = (value) => typeof value === "string" && value !== "" && !GLOB_FORBIDDEN.test(value);
 const isGlobRequest = (value) => typeof value === "string" && expandBraces(value).every(isGlob);
 
-function validateNativeOptions(options, targets) {
-  if (!isObject(options)) refuse("nativeOptions must be an object keyed by selected tool.");
-  for (const [tool, fields] of Object.entries(options)) {
-    if (!targets.includes(tool)) refuse(`Native rule options supplied for unselected tool ${tool}.`);
-    if (!isObject(fields)) refuse(`${tool} native rule options must be an object.`);
-    if (!Object.keys(fields).length) continue;
-    if (!HOSTS[tool].frontmatter) refuse(`${tool} has no per-rule native fields.`);
-    for (const [field, value] of Object.entries(fields)) {
-      if (!NATIVE_KEY.test(field) || !isWritable(value, { allowsNull: true })) refuse(`Invalid native rule field ${tool}.${field}.`);
-      if (HOSTS[tool].managedFields.includes(field)) refuse(`${tool}.${field} is managed by the rule writer.`);
-    }
-  }
-}
+// A host with no rule frontmatter reads its rules through the AGENTS.md index, which holds no host field.
+const nativeRules = (tool) => ({
+  reserved: HOSTS[tool].managedFields ?? [],
+  unsupported: HOSTS[tool].frontmatter ? undefined : "rules take no native field on this host.",
+});
 
 function validateRule(rule) {
   const categoryIndex = CATEGORIES.indexOf(rule.category);
@@ -57,7 +49,7 @@ function validateRule(rule) {
   if (!Array.isArray(rule.paths) || !rule.paths.every(isGlobRequest)) refuse("Paths must be non-empty globs without a comma outside a brace group, or a newline.");
   const targets = parseTools(rule.targets);
   const nativeOptions = rule.nativeOptions === undefined ? {} : rule.nativeOptions;
-  validateNativeOptions(nativeOptions, targets);
+  validateNativeOptions(nativeOptions, targets, nativeRules);
   return { ...rule, paths: [...new Set(rule.paths.flatMap(expandBraces))], targets, nativeOptions };
 }
 

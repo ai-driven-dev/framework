@@ -2727,7 +2727,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"nativeOptions must be an object keyed by selected host.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"nativeOptions must be an object keyed by selected target.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -2742,7 +2742,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"nativeOptions must be an object keyed by selected host.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"nativeOptions must be an object keyed by selected target.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -2757,7 +2757,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"nativeOptions must be an object keyed by selected host.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"nativeOptions must be an object keyed by selected target.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -2772,7 +2772,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"cursor: native options require a selected host.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"cursor: native options require a selected target.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -2787,7 +2787,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"vim: native options require a selected host.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"vim: native options require a selected target.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -2877,7 +2877,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native hook option command is managed by the writer.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native field command is managed by the writer.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -2892,7 +2892,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native hook option timeout is managed by the writer.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native field timeout is managed by the writer.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -2907,7 +2907,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native hook option matcher is managed by the writer.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native field matcher is managed by the writer.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -2922,7 +2922,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native hook option hooks is managed by the writer.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native field hooks is managed by the writer.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -2937,7 +2937,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native hook option type is managed by the writer.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native field type is managed by the writer.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -2952,7 +2952,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native hook option args is managed by the writer.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native field args is managed by the writer.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -2967,7 +2967,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native hook option bash is managed by the writer.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native field bash is managed by the writer.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -2982,7 +2982,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native hook option cwd is managed by the writer.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native field cwd is managed by the writer.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -2997,7 +2997,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native hook option timeoutSec is managed by the writer.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native field timeoutSec is managed by the writer.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -3012,7 +3012,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native hook option version is managed by the writer.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native field version is managed by the writer.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -3027,7 +3027,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native hook option name is managed by the writer.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native field name is managed by the writer.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -3042,7 +3042,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native hook option trigger is managed by the writer.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native field trigger is managed by the writer.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -3057,7 +3057,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native hook option action is managed by the writer.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native field action is managed by the writer.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -3072,7 +3072,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native hook option shell is managed by the writer.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native field shell is managed by the writer.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -3087,7 +3087,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native hook option event is managed by the writer.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native field event is managed by the writer.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -3102,7 +3102,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native hook option extension is managed by the writer.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native field extension is managed by the writer.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -3117,7 +3117,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native hook option runner is managed by the writer.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native field runner is managed by the writer.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -3132,7 +3132,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native hook option script is managed by the writer.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native field script is managed by the writer.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -3147,7 +3147,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native hook option plugin is managed by the writer.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native field plugin is managed by the writer.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -3162,7 +3162,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"claude: invalid native hook option \\\"1bad\\\".\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"claude: invalid native field \\\"1bad\\\".\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -3177,7 +3177,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"claude: invalid native hook option \\\"bad key\\\".\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"claude: invalid native field \\\"bad key\\\".\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -3192,7 +3192,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"claude: invalid native hook option \\\"_x\\\".\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"claude: invalid native field \\\"_x\\\".\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -3207,7 +3207,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"claude: invalid native hook option \\\"limit\\\".\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"claude: native field limit has an unsupported value.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -3222,7 +3222,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"claude: invalid native hook option \\\"limit\\\".\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"claude: native field limit has an unsupported value.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}

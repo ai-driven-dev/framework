@@ -969,7 +969,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"nativeOptions must be an object keyed by selected tool.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"nativeOptions must be an object keyed by selected target.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -986,7 +986,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"nativeOptions must be an object keyed by selected tool.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"nativeOptions must be an object keyed by selected target.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -1003,7 +1003,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Native rule options supplied for unselected tool copilot.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"copilot: native options require a selected target.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -1020,7 +1020,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"copilot native rule options must be an object.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"copilot: native options must be an object.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -1037,7 +1037,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"kilo has no per-rule native fields.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"kilo: rules take no native field on this host.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -1054,7 +1054,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex has no per-rule native fields.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: rules take no native field on this host.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -1071,7 +1071,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Invalid native rule field claude.bad key.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"claude: invalid native field \\\"bad key\\\".\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -1088,7 +1088,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Invalid native rule field claude.tone.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"claude: native field tone has an unsupported value.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -1105,7 +1105,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"copilot.applyTo is managed by the rule writer.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"copilot: native field applyTo is managed by the writer.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -1122,7 +1122,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"cursor.globs is managed by the rule writer.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"cursor: native field globs is managed by the writer.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -2283,7 +2283,7 @@
         "--publish"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Native rule options supplied for unselected tool cursor.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"cursor: native options require a selected target.\"\n  }\n}\n",
       "stderr": "",
       "tree": {
         "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\nnativeOptions: {\"cursor\":{\"x\":1}}\ntargets: [claude]\n---\n\n# Naming\n\n- Keep names clear.\n"
