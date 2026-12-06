@@ -29,6 +29,9 @@ flowchart TD
   check -->|stopped| stopped
   publish -->|published| done
   publish -->|candidate-changed| check
+  publish -->|frame-report-missing| frame
+  publish -->|deliver-report-missing| deliver
+  publish -->|check-report-missing| check
   publish -->|stopped| stopped
 ```
 

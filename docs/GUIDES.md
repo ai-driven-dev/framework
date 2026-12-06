@@ -74,6 +74,8 @@ Bundled how-to sheets:
 > [!NOTE]
 > Delegate it all when you are sure of the task.
 > Start the request with `interactive` to approve the contract, the plan and the outcome (yellow).
+> Without it, a request with open questions stops in Frame and lists them, so answer them and run it again.
+> Every run leaves `source.md`, `spec.md`, `plan.md`, `assert.md`, `review.md` and `challenge.md` in one task folder.
 
 ```mermaid
 flowchart TD
@@ -86,16 +88,16 @@ flowchart TD
     end
     subgraph frame["Frame: write the contract"]
       direction TB
-      request(["your request"]) --> ticket["/aidd-pm:01-ticket-info"] --> brainstorm["/aidd-refine:01-brainstorm"] --> spec["/aidd-pm:04-spec"] --> approveContract(["approve the contract"])
+      request(["your request"]) --> ticket["/aidd-pm:01-ticket-info"] --> shadow["/aidd-refine:03-shadow-areas"] --> brainstorm["/aidd-refine:01-brainstorm<br/>answers the open questions"] --> spec["/aidd-pm:04-spec"] --> approveContract(["approve the contract"])
     end
     subgraph deliver["Deliver: build and validate"]
       direction TB
-      plan["/aidd-dev:01-plan"] --> approvePlan(["approve the plan"]) --> implement["/aidd-dev:02-implement"] --> assert["/aidd-dev:03-assert"] --> commit["/aidd-vcs:01-commit"]
+      plan["/aidd-dev:01-plan"] --> approvePlan(["approve the plan"]) --> implement["executor agent<br/>/aidd-dev:02-implement"] --> assert["/aidd-dev:03-assert"] --> commit["/aidd-vcs:01-commit"]
       assert -. "until checks pass" .-> implement
     end
     subgraph check["Check: independent review"]
       direction TB
-      review["/aidd-dev:05-review"] --> challenge["/aidd-refine:02-challenge"] --> approveOutcome(["approve the outcome"]) --> pr["/aidd-vcs:02-pull-request"]
+      validate["validator agent"] --> review["reviewer agent<br/>/aidd-dev:05-review"] --> challenge["reviewer agent<br/>/aidd-refine:02-challenge"] --> approveOutcome(["approve the outcome"]) --> pr["/aidd-vcs:02-pull-request"]
     end
     start --> memory --> frame --> deliver --> check
   end
@@ -105,7 +107,7 @@ flowchart TD
   classDef you fill:#fff8c5,stroke:#9a6700,color:#633c01
   classDef entry fill:#fff,stroke:#8250df,stroke-width:3px,color:#3b1d78
   classDef plain fill:#eaeef2,stroke:#57606a,color:#24292f
-  class projectMemory,spec,plan,implement,assert,commit,review,challenge,pr skill
+  class projectMemory,shadow,spec,plan,implement,assert,commit,validate,review,challenge,pr skill
   class ticket,brainstorm opt
   class approveContract,approvePlan,approveOutcome you
   class request plain

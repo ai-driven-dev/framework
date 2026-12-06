@@ -9,7 +9,6 @@ flowchart TD
   reopen["Keep a finding only when it contradicts the contract, else carry it onto the request as a note"]
   repeat["Hold any finding already acted on for the user's authority"]
   route["Route each finding by what it is about"]
-  artifacts["Check that the task folder holds source.md, spec.md, plan.md, assert.md, review.md and challenge.md for the candidate"]
   outcome["Gather the outcome with its notes"]
   approve(("Wait for outcome approval"))
   explain["Show where the outcome already carries the refused point"]
@@ -17,7 +16,7 @@ flowchart TD
   product-findings([Product or contract findings for Frame])
   implementation-findings([Implementation findings for Deliver])
   decision-needed([A finding already acted on awaits the user's decision])
-  stopped([Agent, evidence or report unavailable])
+  stopped([Agent or evidence unavailable])
   entry --> validate
   validate -->|passes| review
   validate -->|fails| repeat
@@ -25,20 +24,15 @@ flowchart TD
   review -->|clears| challenge
   review -->|findings| repeat
   review -->|unavailable| stopped
-  challenge -->|trustworthy| artifacts
+  challenge -->|trustworthy| outcome
   challenge -->|findings| reopen
   challenge -->|unavailable| stopped
   reopen -->|contradicts-contract| repeat
-  reopen -->|noted| artifacts
+  reopen -->|noted| outcome
   repeat -->|new| route
   repeat -->|already-acted-on| decision-needed
   route -->|product| product-findings
   route -->|implementation| implementation-findings
-  artifacts -->|complete| outcome
-  artifacts -->|frame-report-missing| product-findings
-  artifacts -->|deliver-report-missing| implementation-findings
-  artifacts -->|check-report-missing| validate
-  artifacts -->|missing-after-rerun| stopped
   outcome -->|auto| outcome-trusted
   outcome -->|interactive| approve
   approve -->|approved| outcome-trusted
@@ -51,4 +45,3 @@ flowchart TD
 ## Rules
 
 - Start a fresh agent for each call of each round.
-- Rerun Check once for a missing Check report, then stop.
