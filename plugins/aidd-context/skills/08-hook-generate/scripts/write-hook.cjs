@@ -161,7 +161,7 @@ function planEntry(project, tool, hook) {
   let operation = "update";
   if (!exists || before === NOTHING_OWNED) operation = "create";
   else if (before === JSON.stringify(format.owned(doc, ours))) operation = "unchanged";
-  return { tool, path: relative, operation, content: serialize(doc), nativeOptions: hook.nativeOptions };
+  return { tool, path: relative, operation, content: serialize(doc) };
 }
 
 function planWrite(project, hook) {
@@ -240,7 +240,7 @@ function main(argv) {
     // The input is a temporary file; once written, nothing reads it again.
     if (!removing) fs.unlinkSync(options["--input"]);
   }
-  return { changes: plan.map(({ tool, path, operation, nativeOptions }) => ({ tool, path, operation, nativeOptions })) };
+  return { changes: plan.map(({ tool, path, operation }) => ({ tool, path, operation })) };
 }
 
 runWriter(main);

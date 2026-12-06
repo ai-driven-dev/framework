@@ -1,6 +1,8 @@
 "use strict";
 // Where each host takes a rule and how its copy reads: a path, a frontmatter, or a line of the AGENTS.md index.
 const { refuse } = require("./lib/cli.cjs");
+const { nativeFieldsOf } = require("./lib/native-options.cjs");
+const { nativeYamlField } = require("./lib/yaml.cjs");
 
 const SLUG_PREFIX = /^\d-/;
 
@@ -64,7 +66,7 @@ const TOOLS = Object.keys(HOSTS);
 
 function renderCopy(rule, tool) {
   const host = HOSTS[tool];
-  const native = Object.entries(rule.nativeOptions[tool] ?? {}).map(([key, value]) => `${key}: ${quote(value)}\n`).join("");
+  const native = nativeFieldsOf(rule, tool).map((field) => `${nativeYamlField(field)}\n`).join("");
   const frontmatter = (host.frontmatter?.(rule) ?? "") + native;
   const scopeLine = !host.frontmatter && isScoped(rule) ? `Applies to files matching ${codeList(rule.paths)}.\n\n` : "";
   const text = (frontmatter ? `---\n${frontmatter}---\n` : "") + scopeLine + rule.body;

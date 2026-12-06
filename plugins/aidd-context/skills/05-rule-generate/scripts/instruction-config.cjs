@@ -6,19 +6,25 @@ const { refuse } = require("./lib/cli.cjs");
 const { planChange } = require("./rule-project.cjs");
 const { quote } = require("./rule-hosts.cjs");
 
-function readConfig(file, text, glob) {
+/** The config's root object, or null when the text is not a JSON or JSONC object. */
+function parseConfig(text) {
   const errors = [];
   const root = parseTree(text, errors, { allowTrailingComma: true });
-  if (errors.length || root?.type !== "object") refuse(`${file} must be a valid JSON or JSONC object.`);
-  const fields = root.children.filter((property) => property.children[0].value === "instructions");
-  const instructions = fields[0]?.children[1];
-  if (fields.length > 1 || (instructions && (instructions.type !== "array" || instructions.children.some((item) => item.type !== "string")))) {
-    refuse(`${file} must have at most one "instructions" field, an array of strings, before adding ${quote(glob)}.`);
-  }
-  return { file, text, root, instructions };
+  return errors.length || root?.type !== "object" ? null : root;
 }
 
-const hasGlob = (config, glob) => config.instructions?.children.some((item) => item.value === glob);
+const instructionsOf = (root) => root?.children.find((property) => property.children[0].value === "instructions")?.children[1];
+const hasGlob = ({ text }, glob) => Boolean(instructionsOf(parseConfig(text))?.children?.some((item) => item.value === glob));
+
+// Only the config the writer modifies must parse; any other candidate stays untouched, malformed or not.
+function readConfig({ file, text }, glob) {
+  const root = parseConfig(text);
+  if (!root) refuse(`${file} must be a valid JSON or JSONC object.`);
+  const instructions = instructionsOf(root);
+  if (instructions && instructions.type !== "array") refuse(`${file} must have an "instructions" array before adding ${quote(glob)}.`);
+  return { root, instructions };
+}
+
 const lineStart = (text, offset) => text.lastIndexOf("\n", offset - 1) + 1;
 const whitespace = /^[ \t]*$/;
 
@@ -45,9 +51,7 @@ function appendConfigEntry(text, container, entry) {
 // The config is never a conflict and never cleaned up: a glob matching no rule is harmless.
 function planConfig(plan, project, config, selection, selected) {
   const { glob } = config;
-  const found = config.files.map((file) => [file, project.readRaw(file)])
-    .filter(([, text]) => text !== null)
-    .map(([file, text]) => readConfig(file, text, glob));
+  const found = config.files.map((file) => ({ file, text: project.readRaw(file) })).filter(({ text }) => text !== null);
   const chosen = selected && found.find(({ file }) => file === selected);
   if (selected && !chosen) refuse(`${selection} must name an existing config: ${config.files.join(", ")}.`);
   const existing = found.find((candidate) => hasGlob(candidate, glob));
@@ -60,9 +64,10 @@ function planConfig(plan, project, config, selection, selected) {
     return;
   }
   if (found.length > 1 && !chosen) refuse(`Choose a config with ${selection}: ${found.map(({ file }) => file).join(" and ")}.`);
-  const { file, text, root, instructions } = chosen || found[0];
+  const target = chosen || found[0];
+  const { root, instructions } = readConfig(target, glob);
   const entry = quote(glob);
-  planChange(plan, file, text, appendConfigEntry(text, instructions ?? root, instructions ? entry : `"instructions": [${entry}]`));
+  planChange(plan, target.file, target.text, appendConfigEntry(target.text, instructions ?? root, instructions ? entry : `"instructions": [${entry}]`));
 }
 
 module.exports = { planConfig };

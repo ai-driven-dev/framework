@@ -262,8 +262,6 @@ module.exports = [
   { name: "a config that is not an object refuses", setup: { "opencode.json": "[]\n" }, steps: [write(rule, "opencode")] },
   { name: "an empty config refuses", setup: { "opencode.json": "" }, steps: [write(rule, "opencode")] },
   { name: "an instructions value that is not an array refuses", setup: { "opencode.json": '{"instructions":"x"}\n' }, steps: [write(rule, "opencode")] },
-  { name: "an instructions array with a non-string refuses", setup: { "opencode.json": '{"instructions":["a", 1]}\n' }, steps: [write(rule, "opencode")] },
-  { name: "two instructions fields refuse", setup: { "opencode.json": '{"instructions":[],"instructions":[]}\n' }, steps: [write(rule, "opencode")] },
   { name: "a config is read even when its host is not targeted", setup: { "kilo.jsonc": "{ nope" }, steps: [write(rule, "claude")] },
   { name: "a joint rule gets one copy and one config entry per host", steps: [write(rule, "opencode,kilo"), publish()] },
   { name: "republishing adds the Kilo glob to the selected Kilo config", steps: [write(rule, "opencode,kilo"), { args: ["--project", "$PROJECT", "--publish", "--kilo-config", ".kilo/kilo.jsonc"], after: { ".kilo/kilo.jsonc": '// local settings\n{"theme": "dark",}\n', "kilo.jsonc": "{}\n" } }, publish("--kilo-config", ".kilo/kilo.jsonc"), publish()] },

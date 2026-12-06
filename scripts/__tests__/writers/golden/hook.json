@@ -3254,7 +3254,7 @@
         "$INPUT"
       ],
       "exit": 0,
-      "stdout": "{\n  \"changes\": [\n    {\n      \"tool\": \"claude\",\n      \"path\": \".claude/settings.json\",\n      \"operation\": \"create\",\n      \"nativeOptions\": {\n        \"statusMessage\": \"Checking files\",\n        \"onFailure\": \"block\"\n      }\n    },\n    {\n      \"tool\": \"claude\",\n      \"path\": \".claude/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"path\": \".codex/hooks.json\",\n      \"operation\": \"create\",\n      \"nativeOptions\": {\n        \"statusMessage\": \"Reviewing the call\"\n      }\n    },\n    {\n      \"tool\": \"codex\",\n      \"path\": \".codex/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"path\": \".cursor/hooks.json\",\n      \"operation\": \"create\",\n      \"nativeOptions\": {\n        \"failClosed\": true\n      }\n    },\n    {\n      \"tool\": \"cursor\",\n      \"path\": \".cursor/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"path\": \".github/hooks/guard-shell.json\",\n      \"operation\": \"create\",\n      \"nativeOptions\": {\n        \"env\": {\n          \"AIDD_CHECK_MODE\": \"project\"\n        }\n      }\n    },\n    {\n      \"tool\": \"copilot\",\n      \"path\": \".github/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"path\": \".agents/hooks.json\",\n      \"operation\": \"create\",\n      \"nativeOptions\": {\n        \"async\": false\n      }\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"path\": \".agents/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"path\": \".kiro/hooks/guard-shell.json\",\n      \"operation\": \"create\",\n      \"nativeOptions\": {\n        \"enabled\": false\n      }\n    },\n    {\n      \"tool\": \"kiro\",\n      \"path\": \".kiro/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    }\n  ]\n}\n",
+      "stdout": "{\n  \"changes\": [\n    {\n      \"tool\": \"claude\",\n      \"path\": \".claude/settings.json\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"claude\",\n      \"path\": \".claude/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"path\": \".codex/hooks.json\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"path\": \".codex/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"path\": \".cursor/hooks.json\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"path\": \".cursor/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"path\": \".github/hooks/guard-shell.json\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"path\": \".github/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"path\": \".agents/hooks.json\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"path\": \".agents/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"path\": \".kiro/hooks/guard-shell.json\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"path\": \".kiro/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": false,
       "tree": {
@@ -3283,7 +3283,7 @@
         "--plan"
       ],
       "exit": 0,
-      "stdout": "{\n  \"changes\": [\n    {\n      \"tool\": \"claude\",\n      \"path\": \".claude/settings.json\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"claude\",\n      \"path\": \".claude/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"path\": \".codex/hooks.json\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"path\": \".codex/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"path\": \".cursor/hooks.json\",\n      \"operation\": \"create\",\n      \"nativeOptions\": {\n        \"failClosed\": true\n      }\n    },\n    {\n      \"tool\": \"cursor\",\n      \"path\": \".cursor/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"path\": \".github/hooks/guard-shell.json\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"path\": \".github/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"path\": \".agents/hooks.json\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"path\": \".agents/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"path\": \".kiro/hooks/guard-shell.json\",\n      \"operation\": \"create\",\n      \"nativeOptions\": {\n        \"enabled\": false\n      }\n    },\n    {\n      \"tool\": \"kiro\",\n      \"path\": \".kiro/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    }\n  ]\n}\n",
+      "stdout": "{\n  \"changes\": [\n    {\n      \"tool\": \"claude\",\n      \"path\": \".claude/settings.json\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"claude\",\n      \"path\": \".claude/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"path\": \".codex/hooks.json\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"path\": \".codex/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"path\": \".cursor/hooks.json\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"path\": \".cursor/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"path\": \".github/hooks/guard-shell.json\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"path\": \".github/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"path\": \".agents/hooks.json\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"path\": \".agents/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"path\": \".kiro/hooks/guard-shell.json\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"path\": \".kiro/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -3298,7 +3298,7 @@
         "$INPUT"
       ],
       "exit": 0,
-      "stdout": "{\n  \"changes\": [\n    {\n      \"tool\": \"claude\",\n      \"path\": \".claude/settings.json\",\n      \"operation\": \"create\",\n      \"nativeOptions\": {\n        \"meta\": {\n          \"list\": [\n            1,\n            \"a\",\n            null,\n            true,\n            {\n              \"k\": []\n            }\n          ]\n        },\n        \"empty\": null\n      }\n    },\n    {\n      \"tool\": \"claude\",\n      \"path\": \".claude/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    }\n  ]\n}\n",
+      "stdout": "{\n  \"changes\": [\n    {\n      \"tool\": \"claude\",\n      \"path\": \".claude/settings.json\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"claude\",\n      \"path\": \".claude/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": false,
       "tree": {
@@ -3316,7 +3316,7 @@
         "$INPUT"
       ],
       "exit": 0,
-      "stdout": "{\n  \"changes\": [\n    {\n      \"tool\": \"cursor\",\n      \"path\": \".cursor/hooks.json\",\n      \"operation\": \"create\",\n      \"nativeOptions\": {\n        \"failClosed\": true\n      }\n    },\n    {\n      \"tool\": \"cursor\",\n      \"path\": \".cursor/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    }\n  ]\n}\n",
+      "stdout": "{\n  \"changes\": [\n    {\n      \"tool\": \"cursor\",\n      \"path\": \".cursor/hooks.json\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"path\": \".cursor/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": false,
       "tree": {
@@ -3334,7 +3334,7 @@
         "$INPUT"
       ],
       "exit": 0,
-      "stdout": "{\n  \"changes\": [\n    {\n      \"tool\": \"claude\",\n      \"path\": \".claude/settings.json\",\n      \"operation\": \"create\",\n      \"nativeOptions\": {}\n    },\n    {\n      \"tool\": \"claude\",\n      \"path\": \".claude/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    }\n  ]\n}\n",
+      "stdout": "{\n  \"changes\": [\n    {\n      \"tool\": \"claude\",\n      \"path\": \".claude/settings.json\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"claude\",\n      \"path\": \".claude/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": false,
       "tree": {
@@ -3352,7 +3352,7 @@
         "$INPUT"
       ],
       "exit": 0,
-      "stdout": "{\n  \"changes\": [\n    {\n      \"tool\": \"claude\",\n      \"path\": \".claude/settings.json\",\n      \"operation\": \"create\",\n      \"nativeOptions\": {\n        \"statusMessage\": \"x\"\n      }\n    },\n    {\n      \"tool\": \"claude\",\n      \"path\": \".claude/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    }\n  ]\n}\n",
+      "stdout": "{\n  \"changes\": [\n    {\n      \"tool\": \"claude\",\n      \"path\": \".claude/settings.json\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"claude\",\n      \"path\": \".claude/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": false,
       "tree": {
@@ -3368,7 +3368,7 @@
         "$INPUT"
       ],
       "exit": 0,
-      "stdout": "{\n  \"changes\": [\n    {\n      \"tool\": \"claude\",\n      \"path\": \".claude/settings.json\",\n      \"operation\": \"unchanged\",\n      \"nativeOptions\": {\n        \"statusMessage\": \"x\"\n      }\n    },\n    {\n      \"tool\": \"claude\",\n      \"path\": \".claude/hooks/guard-shell.cjs\",\n      \"operation\": \"unchanged\"\n    }\n  ]\n}\n",
+      "stdout": "{\n  \"changes\": [\n    {\n      \"tool\": \"claude\",\n      \"path\": \".claude/settings.json\",\n      \"operation\": \"unchanged\"\n    },\n    {\n      \"tool\": \"claude\",\n      \"path\": \".claude/hooks/guard-shell.cjs\",\n      \"operation\": \"unchanged\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": false,
       "tree": {
@@ -3386,7 +3386,7 @@
         "$INPUT"
       ],
       "exit": 0,
-      "stdout": "{\n  \"changes\": [\n    {\n      \"tool\": \"claude\",\n      \"path\": \".claude/settings.json\",\n      \"operation\": \"create\",\n      \"nativeOptions\": {\n        \"statusMessage\": \"x\"\n      }\n    },\n    {\n      \"tool\": \"claude\",\n      \"path\": \".claude/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    }\n  ]\n}\n",
+      "stdout": "{\n  \"changes\": [\n    {\n      \"tool\": \"claude\",\n      \"path\": \".claude/settings.json\",\n      \"operation\": \"create\"\n    },\n    {\n      \"tool\": \"claude\",\n      \"path\": \".claude/hooks/guard-shell.cjs\",\n      \"operation\": \"create\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": false,
       "tree": {

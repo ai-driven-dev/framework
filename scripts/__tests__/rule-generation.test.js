@@ -406,6 +406,15 @@ test("an entry already in a commented config leaves it byte identical", (t) => {
   assert.ok(!f.has("opencode.json"));
 });
 
+test("a malformed config beside one that holds the glob is left alone", (t) => {
+  const f = fixture(t);
+  f.put("kilo.json", '{"instructions":[".kilo/rules/**/*.md"]}\n');
+  f.put(".kilo/kilo.json", "{ bad");
+  const r = f.run(rule, "kilo");
+  assert.equal(r.status, 0, r.stdout);
+  assert.equal(f.read(".kilo/kilo.json"), "{ bad");
+});
+
 test("a glob appearing only in a comment does not count as an instruction", (t) => {
   const f = fixture(t);
   const original = '// "opencode" should use ".opencode/rules/**/*.md"\n{}\n';

@@ -4719,49 +4719,11 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"opencode.json must have at most one \\\"instructions\\\" field, an array of strings, before adding \\\".opencode/rules/**/*.md\\\".\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"opencode.json must have an \\\"instructions\\\" array before adding \\\".opencode/rules/**/*.md\\\".\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
         "opencode.json": "{\"instructions\":\"x\"}\n"
-      }
-    }
-  ],
-  "an instructions array with a non-string refuses": [
-    {
-      "args": [
-        "--project",
-        "$PROJECT",
-        "--tools",
-        "opencode",
-        "--input",
-        "$INPUT"
-      ],
-      "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"opencode.json must have at most one \\\"instructions\\\" field, an array of strings, before adding \\\".opencode/rules/**/*.md\\\".\"\n  }\n}\n",
-      "stderr": "",
-      "inputKept": true,
-      "tree": {
-        "opencode.json": "{\"instructions\":[\"a\", 1]}\n"
-      }
-    }
-  ],
-  "two instructions fields refuse": [
-    {
-      "args": [
-        "--project",
-        "$PROJECT",
-        "--tools",
-        "opencode",
-        "--input",
-        "$INPUT"
-      ],
-      "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"opencode.json must have at most one \\\"instructions\\\" field, an array of strings, before adding \\\".opencode/rules/**/*.md\\\".\"\n  }\n}\n",
-      "stderr": "",
-      "inputKept": true,
-      "tree": {
-        "opencode.json": "{\"instructions\":[],\"instructions\":[]}\n"
       }
     }
   ],

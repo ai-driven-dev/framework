@@ -37,7 +37,7 @@ A plugin host takes no `nativeOptions`: write its options in `plugin`.
 | Option | Effect |
 | --- | --- |
 | `--describe` | Writes nothing; prints per host its doc, moments, effects, shell tool and its command argument, cwd, trust and the other hosts' hooks it also runs, each fact with its source. |
-| `--plan` | Writes nothing; lists each path with `create`, `update`, `unchanged` or `delete` and its requested native options. |
+| `--plan` | Writes nothing; lists each path with `create`, `update`, `unchanged` or `delete`. |
 | `--force` | Overwrites each path the plan lists as `update`; without it, the writer refuses. |
 
 The result is JSON: `hosts` the description, `changes` each path and its operation, `error` a `{code, message}`. Exit 0 means done, 1 a refusal, 2 a usage error, 3 a filesystem error, 4 a writer bug.

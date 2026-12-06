@@ -76,7 +76,6 @@ test("writes typed native options only to each owned handler", (t) => {
   write(CLAUDE, initial);
   const preview = run(request, ["--plan"]);
   assert.equal(preview.status, 0, preview.stdout);
-  assert.deepEqual(json(preview).changes.find(({ path }) => path === CLAUDE).nativeOptions, request.nativeOptions.claude);
   assert.equal(read(CLAUDE), initial);
   assert.equal(exists(COPILOT), false);
   assert.equal(run(request).status, 0);
