@@ -1,6 +1,6 @@
 ---
 name: 01-sdlc
-description: Delivers a request end to end as a draft pull request, autonomous or supervised, when the user wants a change framed, built, reviewed and challenged.
+description: Orchestrates a request end to end into a draft pull request, autonomous or supervised, isolating implementation, review and outcome challenge.
 argument-hint: request | interactive request
 ---
 
@@ -28,6 +28,7 @@ flowchart TD
   check -->|decision-needed| decision
   check -->|stopped| stopped
   publish -->|published| done
+  publish -->|candidate-changed| check
   publish -->|stopped| stopped
 ```
 
@@ -37,5 +38,6 @@ flowchart TD
 - Check that a named capability is available before invoking it.
 - Delegate an agent call to the installed agent of that role, otherwise give the same brief to the host's default subagent.
 - Decide the mode with [mode](references/mode.md) before Frame and keep it for the whole run.
-- Pass the request, the contract and the task folder to every call, so each report lands in that folder.
+- Pass the request, spec.md and the task folder to every call, so each report lands in that folder.
 - At a stopped or decision outcome, say what was withheld and what would resume the run.
+- End every run by listing each artifact of the task folder as its path or the reason it is missing.
