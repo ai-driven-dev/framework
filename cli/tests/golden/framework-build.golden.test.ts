@@ -189,7 +189,7 @@ describe.concurrent(`Framework build golden - ${CELL_COUNT}-cell matrix`, () => 
 
       expect(Object.keys(variant).sort()).toEqual(Object.keys(stored).sort());
       expect(changed.length).toBeGreaterThan(0);
-      expect(changed.every((file) => /agents\//.test(file))).toBe(true);
+      expect(changed.every((file) => /^plugins\/[^/]+\/(codex-)?agents\//.test(file))).toBe(true);
     }
   );
 
