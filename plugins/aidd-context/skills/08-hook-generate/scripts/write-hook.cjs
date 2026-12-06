@@ -4,7 +4,8 @@
 //        node write-hook.cjs --project <abs dir> (--input <hook.json> | --remove <name>) [--plan] [--force]
 // Writes one hook as each named host's native entry, in the format that host documents: a config
 // entry and its own script for a host that runs commands, a plugin file for a host that runs plugins.
-// HOSTS is the only per-host mapping; --describe prints it, and validation reads the same table.
+// hook-hosts.cjs holds what each host documents; --describe prints it, and validation reads the same table.
+// WRITERS below adds only what writing needs: the config format and how a command finds the script.
 // Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error. Prints one JSON object on stdout.
 // Limits: owns a config entry only when its command names the script under that host's hooks/ folder;
 // writes no Windows-only command; reads a config as UTF-8 JSON and refuses JSONC comments.
@@ -13,7 +14,7 @@ const path = require("node:path");
 const { UsageError, refuse, parseOptions, runWriter } = require("./lib/cli.cjs");
 const { orWhenMissing, realProject, assertNoSymlink, readOrNull, readJsonInput } = require("./lib/project-files.cjs");
 const { operationOf, applyChanges } = require("./lib/file-changes.cjs");
-const { LINE_BREAK, isObject, isKebabCase, isFilled } = require("./lib/request-fields.cjs");
+const { isObject, isKebabCase, isFilled, isFilledLine } = require("./lib/request-fields.cjs");
 const { NATIVE_KEY, isWritable } = require("./lib/native-options.cjs");
 const { HOSTS, TOOLS, NAMES } = require("./hook-hosts.cjs");
 const { GROUPED, FLAT, KEYED, COPILOT, KIRO } = require("./config-formats.cjs");
@@ -84,7 +85,7 @@ function isPattern(value) {
 function validateMatcher(tool, target) {
   if (target.matcher === undefined) return;
   if (!momentOf(tool, target.event).matcher) refuse(`${tool}: ${target.event} takes no matcher.`);
-  if (!isFilled(target.matcher) || LINE_BREAK.test(target.matcher)) refuse(`${tool}: matcher must be a non-empty single line.`);
+  if (!isFilledLine(target.matcher)) refuse(`${tool}: matcher must be a non-empty single line.`);
   if (!isPattern(target.matcher)) refuse(`${tool}: matcher must be a valid pattern.`);
 }
 

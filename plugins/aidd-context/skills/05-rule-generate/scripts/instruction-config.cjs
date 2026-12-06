@@ -3,8 +3,9 @@
 // An entry is inserted at the parsed offsets, so comments, line endings and existing entries stay in place.
 const { createScanner, parseTree, SyntaxKind } = require("./lib/jsonc-parser.cjs");
 const { refuse } = require("./lib/cli.cjs");
-const { quote } = require("./rule-hosts.cjs");
 const { planChange } = require("./rule-project.cjs");
+
+const quote = JSON.stringify;
 
 function readConfig(file, text, glob) {
   const errors = [];

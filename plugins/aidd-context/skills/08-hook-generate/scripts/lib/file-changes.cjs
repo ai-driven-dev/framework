@@ -1,4 +1,5 @@
 "use strict";
+// Source: scripts/writer-kit/file-changes.cjs. Each skills/*/scripts/lib/file-changes.cjs is a copy: edit the source, then run node scripts/check/run.cjs --fix.
 // A writer plans every file change first and applies them only once the whole plan holds.
 // A change is `{ path, operation, content }`: operation create, update, unchanged or delete; content null to delete.
 const fs = require("node:fs");
@@ -12,13 +13,13 @@ function operationOf(current, content) {
   return current === content ? "unchanged" : "update";
 }
 
-/** One file per host: where `pathOf(host)` puts it, `render(host)` as its content, and what writing it does. */
-function planHostFiles(project, hosts, { pathOf, render }) {
-  return hosts.map((host) => {
-    const relative = pathOf(host);
+/** One file per tool: where `pathOf(tool)` puts it, `render(tool)` as its content, and what writing it does. */
+function planHostFiles(project, tools, { pathOf, render }) {
+  return tools.map((tool) => {
+    const relative = pathOf(tool);
     assertNoSymlink(project, relative);
-    const content = render(host);
-    return { tool: host, path: relative, content, operation: operationOf(readOrNull(path.join(project, relative)), content) };
+    const content = render(tool);
+    return { tool, path: relative, content, operation: operationOf(readOrNull(path.join(project, relative)), content) };
   });
 }
 

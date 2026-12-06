@@ -1,4 +1,5 @@
 "use strict";
+// Source: scripts/writer-kit/yaml.cjs. Each skills/*/scripts/lib/yaml.cjs is a copy: edit the source, then run node scripts/check/run.cjs --fix.
 // The YAML frontmatter a writer emits: one `key: value` line per field, a list as `- item` lines.
 
 // A YAML plain scalar that reads back as the same string; anything else is double-quoted, since Cursor keeps single quotes as text.

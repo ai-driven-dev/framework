@@ -38,13 +38,13 @@ function planChange(plan, relativePath, current, wanted) {
   if (current !== wanted) plan.writes.set(relativePath, { current, wanted });
 }
 
-function operationOf({ current, wanted }) {
+function operationOfChange({ current, wanted }) {
   if (wanted === null) return "delete";
   return current === null ? "create" : "update";
 }
 
 function toOperations(project, writes) {
-  return [...writes].map(([relativePath, change]) => ({ path: relativePath, file: project.resolve(relativePath), operation: operationOf(change), text: change.wanted }));
+  return [...writes].map(([relativePath, change]) => ({ path: relativePath, file: project.resolve(relativePath), operation: operationOfChange(change), text: change.wanted }));
 }
 
 function nearestExisting(file) {

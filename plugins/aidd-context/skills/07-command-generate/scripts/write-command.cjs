@@ -4,19 +4,15 @@
 // Tool ids: claude,cursor,copilot,opencode,kilo.
 // Renders one canonical command as each host's native file.
 // Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error. Prints one JSON object on stdout.
-const { refuse, parseOptions, requireOptions, runWriter } = require("./lib/cli.cjs");
-const { realProject, readJsonInput } = require("./lib/project-files.cjs");
-const { planHostFiles, applyChanges } = require("./lib/file-changes.cjs");
-const { isObject, isKebabCase, isFilled, isSingleLine, selectTools, refuseUnmappedField } = require("./lib/request-fields.cjs");
+const { runWriter } = require("./lib/cli.cjs");
+const { hostFileWriter } = require("./lib/host-file-writer.cjs");
+const { BODY, NATIVE_OPTIONS, IDENTITY_FIELDS, isSingleLine, validateIdentity, refuseUnmappedFields } = require("./lib/request-fields.cjs");
 const { yamlField, nativeYamlField, frontmatterDocument } = require("./lib/yaml.cjs");
 const { validateNativeOptions, nativeFieldsOf } = require("./lib/native-options.cjs");
 
-const OPTIONS = { flags: ["--plan", "--force"], values: ["--project", "--tools", "--input"] };
-const BODY = "body";
-const NATIVE_OPTIONS = "nativeOptions";
 const BOOLEAN_KEYS = ["disable-model-invocation"];
 // The request fields no host takes as a frontmatter key; `template` is the body under another name.
-const IDENTITY_KEYS = ["name", "description", BODY, NATIVE_OPTIONS, "template"];
+const IDENTITY_KEYS = [...IDENTITY_FIELDS, "template"];
 
 // Each host keeps the keys it documents, in this order. Cursor documents no frontmatter for a command.
 // Claude's own `agent` names a forked subagent, not the primary agent the other hosts mean.
@@ -46,13 +42,8 @@ const nativeRules = (tool) => ({
 });
 
 function validate(command, tools) {
-  if (!isObject(command)) refuse("Input must be a JSON object.");
-  if (!isKebabCase(command.name)) refuse("Name must be kebab-case.");
-  if (!isFilled(command.description) || !isSingleLine(command.description)) refuse("Description must be a non-empty single line.");
-  if (!isFilled(command.body)) refuse("Body must be non-empty.");
-  for (const [key, value] of Object.entries(command)) {
-    if (key !== NATIVE_OPTIONS && !valueAccepted(key, value)) refuseUnmappedField(key);
-  }
+  validateIdentity(command);
+  refuseUnmappedFields(command, valueAccepted);
   validateNativeOptions(command.nativeOptions, tools, nativeRules);
 }
 
@@ -70,20 +61,7 @@ function droppedFields(tool, command) {
 
 // ---------- command line ----------
 
-function main(argv) {
-  const options = parseOptions(argv, OPTIONS);
-  requireOptions(options, OPTIONS.values);
-  const project = realProject(options["--project"]);
-  const tools = selectTools(options["--tools"], TOOLS, " A host without project commands takes a skill instead.");
-  const command = readJsonInput(options["--input"]);
-  validate(command, tools);
-  const plan = planHostFiles(project, tools, { pathOf: (tool) => HOSTS[tool].path(command.name), render: (tool) => render(tool, command) });
-  if (!options["--plan"]) applyChanges(project, plan, options["--force"]);
-  return {
-    files: plan.map((file) => ({ path: file.path, operation: file.operation })),
-    dropped: plan.flatMap((file) => droppedFields(file.tool, command)),
-  };
-}
+const main = hostFileWriter({ hosts: HOSTS, hint: " A host without project commands takes a skill instead.", validate, render, droppedFields });
 
 if (require.main === module) runWriter(main);
 

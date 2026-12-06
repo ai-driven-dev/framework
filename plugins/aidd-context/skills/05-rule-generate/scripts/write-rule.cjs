@@ -5,7 +5,7 @@
 // Writes a rule source under aidd_docs/rules and publishes it to each host it targets.
 // Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error. Prints one JSON object on stdout.
 const { UsageError, refuse, parseOptions, runWriter } = require("./lib/cli.cjs");
-const { HOSTS, parseTools, renderCopy, copyTools, isIndexed } = require("./rule-hosts.cjs");
+const { HOSTS, TOOLS, parseTools, renderCopy, copyTools, isIndexed } = require("./rule-hosts.cjs");
 const { SOURCE_DIR, SOURCE_EXTENSION, validateRule, readRequest, sourcePath, renderSource, loadSources } = require("./rule-source.cjs");
 const { isLegacySigned } = require("./legacy-formats.cjs");
 const { AGENTS, INDEX_PRESENT, indexLines, reindexAgents } = require("./agents-index.cjs");
@@ -118,4 +118,4 @@ function main(argv) {
 
 if (require.main === module) runWriter(main);
 
-module.exports = { TOOLS: Object.keys(HOSTS) };
+module.exports = { TOOLS };

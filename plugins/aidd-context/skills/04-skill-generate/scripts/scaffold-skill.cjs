@@ -16,7 +16,7 @@ const ACTION_SLOTS = ["{{NN}}", "{{title}}", "{{read-next step}}"];
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const LINE_ENDING = /\r\n?/gu;
 const READ_NEXT_SLOT = /^(\d+\. )\{\{read-next step\}\}\n/mu;
-const EXIT = { WRITTEN: 0, REFUSED: 1, USAGE: 2 };
+const EXIT = { OK: 0, REFUSED: 1, USAGE: 2 };
 
 function template(name, slots) {
   const text = fs.readFileSync(path.join(ASSETS, name), "utf8").replace(LINE_ENDING, "\n");
@@ -124,7 +124,7 @@ function main(args) {
     fs.mkdirSync(path.dirname(full), { recursive: true });
     process.stdout.write(`${createOnly(full, text) ? "created" : "kept"} ${full}\n`);
   }
-  return EXIT.WRITTEN;
+  return EXIT.OK;
 }
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

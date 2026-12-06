@@ -2,9 +2,11 @@
 // A rule's source under aidd_docs/rules: the request that creates it, the file that keeps it, and the checks both pass.
 const { refuse } = require("./lib/cli.cjs");
 const { readJsonInput } = require("./lib/project-files.cjs");
-const { isObject, isFilled, isSingleLine } = require("./lib/request-fields.cjs");
+const { isObject, isFilledLine } = require("./lib/request-fields.cjs");
 const { NATIVE_KEY, isWritable } = require("./lib/native-options.cjs");
-const { HOSTS, quote, isScoped, yamlList, parseTools } = require("./rule-hosts.cjs");
+const { HOSTS, isScoped, yamlList, parseTools } = require("./rule-hosts.cjs");
+
+const quote = JSON.stringify;
 
 const REQUEST_KEYS = ["category", "slug", "description", "body", "paths", "nativeOptions"];
 const CATEGORY_NAMES = ["architecture", "standards", "programming-languages", "frameworks-and-libraries", "tooling", "testing", "design-patterns", "quality", "domain", "other"];
@@ -29,7 +31,6 @@ function expandBraces(glob) {
   return group[1].split(",").flatMap((alternative) => expandBraces(`${before}${alternative}${after}`));
 }
 
-const isFilledLine = (value) => isFilled(value) && isSingleLine(value);
 const isGlob = (value) => typeof value === "string" && value !== "" && !GLOB_FORBIDDEN.test(value);
 const isGlobRequest = (value) => typeof value === "string" && expandBraces(value).every(isGlob);
 

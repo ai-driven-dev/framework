@@ -1,4 +1,5 @@
 "use strict";
+// Source: scripts/writer-kit/project-files.cjs. Each skills/*/scripts/lib/project-files.cjs is a copy: edit the source, then run node scripts/check/run.cjs --fix.
 // How a writer reads the project it writes into: a real directory, no symlink on the way to a target,
 // LF text whatever the checkout, and a missing file as a plain absence rather than an error.
 const fs = require("node:fs");

@@ -81,4 +81,4 @@ function renderCopy(rule, tool) {
 const copyTools = (rule) => rule.targets.filter((tool) => HOSTS[tool].path);
 const isIndexed = (rule) => rule.targets.some((tool) => HOSTS[tool].indexed);
 
-module.exports = { HOSTS, TOOLS, quote, isScoped, yamlList, codeList, parseTools, renderCopy, copyTools, isIndexed };
+module.exports = { HOSTS, TOOLS, isScoped, yamlList, codeList, parseTools, renderCopy, copyTools, isIndexed };

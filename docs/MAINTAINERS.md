@@ -112,4 +112,5 @@ Applies to authored Markdown: READMEs, `docs/`, `ARCHITECTURE.md`, `CONTRIBUTING
 | --- | --- |
 | Tool list in the README, `COMPATIBILITY.md` | `node scripts/sync-generated-docs.mjs` |
 | Counts, tables and plugin cards in the README, `CATALOG.md` files, `docs/ARCHITECTURE.md` blocks | `node scripts/check/run.cjs --fix` (the pre-commit hook runs it) |
+| `skills/*/scripts/lib/` files named after a `scripts/writer-kit/` file | `node scripts/check/run.cjs --fix`, which copies each kit file a skill script requires, and removes one no script requires |
 | `skills/*/scripts/lib/`, `hooks/artifacts.cjs`, `hooks/lib/contracts/` (one engine in `lib/`), `hooks/lib/host.cjs` | `node scripts/check/engine/sync.cjs`, from `scripts/check/engine/`, each `contract.json` and `cli/assets/hooks-runtime/host-claude.cjs` |

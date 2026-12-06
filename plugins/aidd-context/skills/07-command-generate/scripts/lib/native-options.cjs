@@ -1,4 +1,5 @@
 "use strict";
+// Source: scripts/writer-kit/native-options.cjs. Each skills/*/scripts/lib/native-options.cjs is a copy: edit the source, then run node scripts/check/run.cjs --fix.
 // Host fields a request passes through untouched, keyed by host: `nativeOptions: { <host>: { <field>: <value> } }`.
 // The writer checks only what would corrupt the file it writes; whether the host reads a field is the host's documentation.
 const { refuse } = require("./cli.cjs");

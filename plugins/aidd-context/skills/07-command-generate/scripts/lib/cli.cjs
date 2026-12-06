@@ -1,4 +1,5 @@
 "use strict";
+// Source: scripts/writer-kit/cli.cjs. Each skills/*/scripts/lib/cli.cjs is a copy: edit the source, then run node scripts/check/run.cjs --fix.
 // The command-line contract every generator writer shares: its options, its outcomes and its exit codes.
 // A writer prints exactly one JSON object on stdout: its result, or `{ error: { code, message } }`.
 
