@@ -209,6 +209,23 @@ describe("the tiers a host asks about", () => {
     ]);
   });
 
+  it("pre-fills a prefixing host's model without the provider prefix", () => {
+    const smart = registeredAiProfile(TOOL.opencode)
+      .agentModels()
+      ?.tierChoices("anthropic")
+      .find(({ tier }) => tier === "smart");
+    expect(smart?.model).toBe("claude-opus-5-5");
+  });
+
+  it("does not prefix again a model that already names its provider", () => {
+    const models = registeredAiProfile(TOOL.opencode).agentModels();
+    expect(models?.roleModels("anthropic", { smart: "anthropic/claude-opus-5-5" })).toContainEqual({
+      roles: ["reviewer"],
+      model: "anthropic/claude-opus-5-5",
+      effort: "high",
+    });
+  });
+
   it("knows a tool's own spelling of a model beside the table's id", () => {
     const smart = registeredAiProfile(TOOL.copilot)
       .agentModels()

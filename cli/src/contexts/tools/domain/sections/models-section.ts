@@ -111,9 +111,21 @@ export class ModelsSection {
     const profile = AGENT_MODELS.providers[provider][tier];
     const prefix = this.#params.providerPrefix === true ? `${provider}/` : "";
     const chosen = overrides?.[tier];
-    const preset = (this.#params.aliases === true ? profile.alias : undefined) ?? profile.model;
-    const model = this.#params.nativeModels?.[chosen ?? preset] ?? chosen ?? preset;
-    return { model: `${prefix}${model}`, effort: profile.effort };
+    const model =
+      chosen === undefined
+        ? this.presetModel(provider, tier)
+        : (this.#params.nativeModels?.[chosen] ?? chosen);
+    return {
+      model: model.startsWith(prefix) ? model : `${prefix}${model}`,
+      effort: profile.effort,
+    };
+  }
+
+  /** The tier's model at the provider in the tool's spelling, before any provider prefix. */
+  private presetModel(provider: string, tier: ModelTier): string {
+    const { alias, model } = AGENT_MODELS.providers[provider][tier];
+    const named = (this.#params.aliases === true ? alias : undefined) ?? model;
+    return this.#params.nativeModels?.[named] ?? named;
   }
 
   private roleModels(provider: string, overrides?: TierOverrides): readonly RoleModels[] {
@@ -148,7 +160,7 @@ export class ModelsSection {
       const { model, alias } = AGENT_MODELS.providers[provider][tier];
       return {
         tier,
-        model: this.tierModel(provider, tier).model,
+        model: this.presetModel(provider, tier),
         roles: Object.keys(AGENT_MODELS.roles).filter((role) => AGENT_MODELS.roles[role] === tier),
         known: [model, ...(alias === undefined ? [] : [alias]), ...this.nativeSpelling(model)],
       };
