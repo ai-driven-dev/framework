@@ -128,7 +128,9 @@ const serialize = (records) => `${JSON.stringify(records, null, 2)}\n`;
 function testAgainstGolden(writer) {
   const assert = require("node:assert/strict");
   const { test } = require("node:test");
-  test(`${writer} writer matches its golden records`, () => {
+  // The goldens hold POSIX paths, modes and symlinks; Windows writes `\\` paths and ignores modes, and its writers stay covered by each generation test.
+  const skip = process.platform === "win32" && "the goldens are recorded on POSIX";
+  test(`${writer} writer matches its golden records`, { skip }, () => {
     const actual = serialize(characterize(writer, require(`./${writer}.scenarios.cjs`)));
     const file = goldenPath(writer);
     if (process.env.UPDATE_GOLDEN === "1") {
