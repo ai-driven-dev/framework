@@ -3,12 +3,10 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { refuse } = require("./lib/cli.cjs");
-const { orWhenMissing, toLf } = require("./lib/project-files.cjs");
+const { orWhenMissing, realProject, toLf } = require("./lib/project-files.cjs");
 
 function openProject(value) {
-  const root = path.resolve(value);
-  const isReal = path.isAbsolute(value) && fs.existsSync(root) && fs.statSync(root).isDirectory() && fs.realpathSync(root) === root;
-  if (!isReal) refuse("--project must be an absolute real directory.");
+  const root = realProject(value);
 
   function resolve(relativePath) {
     const parts = relativePath.split("/");

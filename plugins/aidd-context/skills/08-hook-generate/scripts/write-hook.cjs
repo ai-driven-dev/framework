@@ -6,7 +6,7 @@
 // entry and its own script for a host that runs commands, a plugin file for a host that runs plugins.
 // hook-hosts.cjs holds what each host documents; --describe prints it, and validation reads the same table.
 // WRITERS below adds only what writing needs: the config format and how a command finds the script.
-// Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error. Prints one JSON object on stdout.
+// Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error, 4 writer bug. Prints one JSON object on stdout.
 // Limits: owns a config entry only when its command names the script under that host's hooks/ folder;
 // writes no Windows-only command; reads a config as UTF-8 JSON and refuses JSONC comments.
 const fs = require("node:fs");

@@ -60,6 +60,7 @@ module.exports = [
   // Project and input
   { name: "refuses a relative project", steps: [args("--project", "project", "--input", "$INPUT")] },
   { name: "refuses a missing project", steps: [args("--project", "$PROJECT/absent", "--input", "$INPUT")] },
+  { name: "refuses a project that is a file", setup: { file: "x" }, steps: [{ input: hook, ...args("--project", "$PROJECT/file", "--input", "$INPUT") }] },
   { name: "refuses a project reached through a symlink", setup: { real: { dir: true }, link: { symlink: "real" } }, steps: [args("--project", "$PROJECT/link", "--input", "$INPUT")] },
   { name: "refuses an unreadable input", steps: [args("--project", "$PROJECT", "--input", "$PROJECT/absent.json")] },
   { name: "refuses input that is not JSON", steps: [write("{ not json")] },

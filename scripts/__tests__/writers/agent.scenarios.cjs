@@ -29,6 +29,7 @@ module.exports = [
   // Project, tools and input
   { name: "refuses a relative project", steps: [args("--project", "project", "--tools", ALL, "--input", "$INPUT")] },
   { name: "refuses a missing project", steps: [args("--project", "$PROJECT/absent", "--tools", ALL, "--input", "$INPUT")] },
+  { name: "refuses a project that is a file", setup: { file: "x" }, steps: [{ input: agent, ...args("--project", "$PROJECT/file", "--tools", ALL, "--input", "$INPUT") }] },
   { name: "refuses a project reached through a symlink", setup: { real: { dir: true }, link: { symlink: "real" } }, steps: [write(agent, "claude"), args("--project", "$PROJECT/link", "--tools", "claude", "--input", "$INPUT")] },
   { name: "accepts a project path with a trailing slash", steps: [write(agent, "claude"), args("--project", "$PROJECT/", "--tools", "claude", "--input", "$INPUT")] },
   refusal("refuses an unknown tool", agent, "claude,vim"),

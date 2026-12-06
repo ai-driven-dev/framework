@@ -3,7 +3,7 @@
 // Usage: node write-command.cjs --project <abs dir> --tools <ids> --input <command.json> [--plan] [--force]
 // Tool ids: claude,cursor,copilot,opencode,kilo.
 // Renders one canonical command as each host's native file.
-// Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error. Prints one JSON object on stdout.
+// Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error, 4 writer bug. Prints one JSON object on stdout.
 const { runWriter } = require("./lib/cli.cjs");
 const { hostFileWriter } = require("./lib/host-file-writer.cjs");
 const { BODY, NATIVE_OPTIONS, IDENTITY_FIELDS, isSingleLine, validateIdentity, refuseUnmappedFields } = require("./lib/request-fields.cjs");

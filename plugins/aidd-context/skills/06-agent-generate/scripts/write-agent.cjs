@@ -3,7 +3,7 @@
 // Usage: node write-agent.cjs --project <abs dir> --tools <ids> --input <agent.json> [--plan] [--force]
 // Tool ids: claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi.
 // Renders one canonical agent as each host's native file, with the key mapping of the aidd CLI.
-// Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error. Prints one JSON object on stdout.
+// Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error, 4 writer bug. Prints one JSON object on stdout.
 const { refuse, runWriter } = require("./lib/cli.cjs");
 const { hostFileWriter } = require("./lib/host-file-writer.cjs");
 const { IDENTITY_FIELDS, isObject, validateIdentity, refuseUnmappedFields } = require("./lib/request-fields.cjs");

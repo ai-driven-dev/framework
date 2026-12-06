@@ -3,7 +3,7 @@
 // The command-line contract every generator writer shares: its options, its outcomes and its exit codes.
 // A writer prints exactly one JSON object on stdout: its result, or `{ error: { code, message } }`.
 
-const EXIT = { OK: 0, REFUSED: 1, USAGE: 2, FILESYSTEM: 3 };
+const EXIT = { OK: 0, REFUSED: 1, USAGE: 2, FILESYSTEM: 3, INTERNAL: 4 };
 
 /** A request the writer understood and declines; the caller can fix it and retry. */
 class Refusal extends Error {}
@@ -41,12 +41,13 @@ function requireOptions(options, names) {
   throw new UsageError(`${names.slice(0, -1).join(", ")} and ${names.at(-1)} are required.`);
 }
 
-/** The exit code and error body of a failure; an error with no code is a bug and propagates. */
+/** The exit code and error body of a failure. Every failure is reported, a writer bug included, so the model never reads a stack trace. */
 function failureOf(error) {
   if (error instanceof UsageError) return { code: EXIT.USAGE, error: { code: "USAGE", message: error.message } };
   if (error instanceof Refusal) return { code: EXIT.REFUSED, error: { code: "REFUSED", message: error.message } };
-  if (error.code) return { code: EXIT.FILESYSTEM, error: { code: error.code, message: error.message } };
-  throw error;
+  if (error?.code) return { code: EXIT.FILESYSTEM, error: { code: error.code, message: error.message } };
+  const message = `Writer bug: ${error?.message ?? error}. Report it; changing the request will not fix it.`;
+  return { code: EXIT.INTERNAL, error: { code: "INTERNAL", message } };
 }
 
 const printJson = (value) => process.stdout.write(`${JSON.stringify(value, null, 2)}\n`);

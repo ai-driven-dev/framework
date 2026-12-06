@@ -183,6 +183,13 @@ describe("skill scaffold", () => {
     });
   }
 
+  it("reports a folder it cannot write with exit 3 and one readable line, never a stack trace", () => {
+    fs.writeFileSync(path.join(root, "file"), "x");
+    const { code, err } = run(PLAN, path.join(root, "file", "skill"));
+    assert.equal(code, 3);
+    assert.match(err, /^scaffold-skill: ENOTDIR: not a directory, mkdir '.*'\n$/u);
+  });
+
   it("never overwrites a file that exists, and says which it kept", () => {
     fs.mkdirSync(path.join(target, "actions"), { recursive: true });
     fs.writeFileSync(path.join(target, "SKILL.md"), "kept\n");

@@ -255,6 +255,23 @@
       "tree": {}
     }
   ],
+  "refuses a project that is a file": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT/file",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"--project must be an absolute real directory.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "file": "x"
+      }
+    }
+  ],
   "refuses a project reached through a symlink": [
     {
       "args": [

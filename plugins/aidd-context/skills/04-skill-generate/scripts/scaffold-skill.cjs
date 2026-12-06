@@ -4,7 +4,7 @@
 // Fills the structural slots of ../assets/skill-template.md and ../assets/action-template.md
 // from a plan, and leaves every content slot to the model. Creates only missing files.
 // Plan: {"name", "description", "entries"?: [{"to": <slug>, "label"?}], "actions": [{"slug", "title",
-// "next": [{"to": <slug> or "end": <outcome>, "label"?}]}]}. Without entries, the request enters the first action. Exit 0 written, 1 refused plan or template, 2 usage.
+// "next": [{"to": <slug> or "end": <outcome>, "label"?}]}]}. Without entries, the request enters the first action. Exit 0 written, 1 refused plan or template, 2 usage, 3 filesystem error, 4 scaffold bug.
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -16,7 +16,7 @@ const ACTION_SLOTS = ["{{NN}}", "{{title}}", "{{read-next step}}"];
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const LINE_ENDING = /\r\n?/gu;
 const READ_NEXT_SLOT = /^(\d+\. )\{\{read-next step\}\}\n/mu;
-const EXIT = { OK: 0, REFUSED: 1, USAGE: 2 };
+const EXIT = { OK: 0, REFUSED: 1, USAGE: 2, FILESYSTEM: 3, INTERNAL: 4 };
 
 function template(name, slots) {
   const text = fs.readFileSync(path.join(ASSETS, name), "utf8").replace(LINE_ENDING, "\n");
@@ -143,4 +143,16 @@ function main(args) {
   return EXIT.OK;
 }
 
-if (require.main === module) process.exitCode = main(process.argv.slice(2));
+/** Runs `main`, reporting every failure as one line, a scaffold bug included, so the model never reads a stack trace. */
+function runScaffold(args) {
+  try {
+    return main(args);
+  } catch (error) {
+    const filesystem = Boolean(error?.code);
+    const message = filesystem ? error.message : `scaffold bug: ${error?.message ?? error}. Report it; changing the plan will not fix it.`;
+    process.stderr.write(`scaffold-skill: ${message}\n`);
+    return filesystem ? EXIT.FILESYSTEM : EXIT.INTERNAL;
+  }
+}
+
+if (require.main === module) process.exitCode = runScaffold(process.argv.slice(2));

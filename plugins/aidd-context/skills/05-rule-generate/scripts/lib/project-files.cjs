@@ -23,7 +23,7 @@ function orWhenMissing(action, fallback) {
 
 /** The project root, which must be an absolute path that is its own real path. */
 function realProject(value) {
-  const isReal = path.isAbsolute(value) && fs.existsSync(value) && fs.realpathSync(value) === path.resolve(value);
+  const isReal = path.isAbsolute(value) && fs.existsSync(value) && fs.statSync(value).isDirectory() && fs.realpathSync(value) === path.resolve(value);
   if (!isReal) refuse("--project must be an absolute real directory.");
   return path.resolve(value);
 }

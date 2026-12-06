@@ -24,6 +24,7 @@ module.exports = [
   // Project and tools
   { name: "refuses a relative project", steps: [args("--project", "project", "--tools", ALL, "--input", "$INPUT")] },
   { name: "refuses a missing project", steps: [args("--project", "$PROJECT/absent", "--tools", ALL, "--input", "$INPUT")] },
+  { name: "refuses a project that is a file", setup: { file: "x" }, steps: [{ input: command, ...args("--project", "$PROJECT/file", "--tools", ALL, "--input", "$INPUT") }] },
   { name: "refuses a project reached through a symlink", setup: { real: { dir: true }, link: { symlink: "real" } }, steps: [write(command, ALL), args("--project", "$PROJECT/link", "--tools", ALL, "--input", "$INPUT")] },
   refusal("refuses an unknown tool", command, "claude,codex"),
   { name: "refuses an unreadable input", steps: [args("--project", "$PROJECT", "--tools", ALL, "--input", "$PROJECT/absent.json")] },
