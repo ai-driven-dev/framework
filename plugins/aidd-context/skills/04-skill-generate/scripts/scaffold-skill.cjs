@@ -4,7 +4,7 @@
 // Fills the structural slots of ../assets/skill-template.md and ../assets/action-template.md
 // from a plan, and leaves every content slot to the model. Creates only missing files.
 // Plan: {"name", "description", "entries"?: [{"to": <slug>, "label"?}], "actions": [{"slug", "title",
-// "next": [{"to": <slug> or "end": <outcome>, "label"?}]}]}. Without entries, the request enters the first action. Exit 0 written, 1 refused plan or template, 2 usage.
+// "next": [{"to": <slug> or "end": <outcome>, "label"?}]}]}. Without entries, the request enters the first action. Exit 0 written, 1 refused plan or template, 2 usage, 3 filesystem error, 4 scaffold bug.
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -14,16 +14,35 @@ const USAGE = "usage: scaffold-skill.cjs <plan.json|-> <skill-folder> (- reads J
 const SKILL_SLOTS = ["{{skill-name}}", "{{description}}", "{{Skill Name}}", "{{diagram from the plan}}"];
 const ACTION_SLOTS = ["{{NN}}", "{{title}}", "{{read-next step}}"];
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
+const LINE_ENDING = /\r\n?/gu;
+const READ_NEXT_SLOT = /^(\d+\. )\{\{read-next step\}\}\n/mu;
+const EXIT = { OK: 0, REFUSED: 1, USAGE: 2, FILESYSTEM: 3, INTERNAL: 4 };
 
 function template(name, slots) {
-  const text = fs.readFileSync(path.join(ASSETS, name), "utf8").replace(/\r\n?/gu, "\n");
+  const text = fs.readFileSync(path.join(ASSETS, name), "utf8").replace(LINE_ENDING, "\n");
   const missing = slots.filter((slot) => !text.includes(slot));
   if (missing.length > 0) throw new Error(`${name} lacks the slot ${missing.join(", ")}`);
   return text;
 }
 
+const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+// An optional list, absent or holding only objects.
+const isObjectList = (value) => value === undefined || (Array.isArray(value) && value.every(isObject));
+
+/** The first part of the plan whose JSON type the drawing cannot read, or null. */
+function shapeRefusal(plan) {
+  if (!isObject(plan)) return "write the plan as a JSON object";
+  if (plan.name !== undefined && typeof plan.name !== "string") return "write the name as text";
+  if (!isObjectList(plan.entries)) return "entries: write them as a list of edges";
+  if (!isObjectList(plan.actions)) return "actions: write them as a list of objects";
+  const action = (plan.actions ?? []).find((item) => !isObjectList(item.next));
+  return action ? `${action.slug}: write next as a list of edges` : null;
+}
+
 /** Every reason the plan cannot be drawn as R5 asks, one per line. */
 function refusals(plan) {
+  const shape = shapeRefusal(plan);
+  if (shape) return [shape];
   const slugs = new Set((plan.actions ?? []).map((action) => action.slug));
   const found = [];
   if (!plan.name || !plan.description) found.push("give the plan a name and a description");
@@ -77,7 +96,7 @@ function render(plan, skillText, actionText) {
     const text = actionText
       .replace("{{NN}}", () => number(index))
       .replace("{{title}}", () => action.title)
-      .replace(/^(\d+\. )\{\{read-next step\}\}\n/mu, (_, step) => (next ? `${step}${next}\n` : ""));
+      .replace(READ_NEXT_SLOT, (_, step) => (next ? `${step}${next}\n` : ""));
     out.set(`actions/${files.get(action.slug)}`, text);
   });
   return out;
@@ -97,7 +116,7 @@ function createOnly(file, text) {
 function main(args) {
   if (args.length !== 2) {
     process.stderr.write(USAGE);
-    return 2;
+    return EXIT.USAGE;
   }
   const [planFile, skill] = args;
   let plan;
@@ -109,19 +128,31 @@ function main(args) {
     actionText = template("action-template.md", ACTION_SLOTS);
   } catch (error) {
     process.stderr.write(`scaffold-skill: ${error.message}\n`);
-    return 1;
+    return EXIT.REFUSED;
   }
   const found = refusals(plan);
   if (found.length > 0) {
     process.stderr.write(`scaffold-skill: the plan cannot be drawn\n${found.join("\n")}\n`);
-    return 1;
+    return EXIT.REFUSED;
   }
   for (const [file, text] of render(plan, skillText, actionText)) {
     const full = path.join(skill, file);
     fs.mkdirSync(path.dirname(full), { recursive: true });
     process.stdout.write(`${createOnly(full, text) ? "created" : "kept"} ${full}\n`);
   }
-  return 0;
+  return EXIT.OK;
 }
 
-if (require.main === module) process.exitCode = main(process.argv.slice(2));
+/** Runs `main`, reporting every failure as one line, a scaffold bug included, so the model never reads a stack trace. */
+function runScaffold(args) {
+  try {
+    return main(args);
+  } catch (error) {
+    const filesystem = Boolean(error?.code);
+    const message = filesystem ? error.message : `scaffold bug: ${error?.message ?? error}. Report it; changing the plan will not fix it.`;
+    process.stderr.write(`scaffold-skill: ${message}\n`);
+    return filesystem ? EXIT.FILESYSTEM : EXIT.INTERNAL;
+  }
+}
+
+if (require.main === module) process.exitCode = runScaffold(process.argv.slice(2));

@@ -1,0 +1,3650 @@
+{
+  "usage: no option": [
+    {
+      "args": [],
+      "exit": 2,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"USAGE\",\n    \"message\": \"--project, --tools and --input are required.\"\n  }\n}\n",
+      "stderr": "",
+      "tree": {}
+    }
+  ],
+  "usage: unknown option": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT",
+        "--dry"
+      ],
+      "exit": 2,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"USAGE\",\n    \"message\": \"Bad option: --dry\"\n  }\n}\n",
+      "stderr": "",
+      "tree": {}
+    }
+  ],
+  "usage: repeated option": [
+    {
+      "args": [
+        "--plan",
+        "--plan"
+      ],
+      "exit": 2,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"USAGE\",\n    \"message\": \"Bad option: --plan\"\n  }\n}\n",
+      "stderr": "",
+      "tree": {}
+    }
+  ],
+  "usage: repeated value option": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--project",
+        "$PROJECT"
+      ],
+      "exit": 2,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"USAGE\",\n    \"message\": \"Bad option: --project\"\n  }\n}\n",
+      "stderr": "",
+      "tree": {}
+    }
+  ],
+  "usage: missing value at the end": [
+    {
+      "args": [
+        "--project"
+      ],
+      "exit": 2,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"USAGE\",\n    \"message\": \"Missing value: --project\"\n  }\n}\n",
+      "stderr": "",
+      "tree": {}
+    }
+  ],
+  "usage: value that is an option": [
+    {
+      "args": [
+        "--project",
+        "--tools"
+      ],
+      "exit": 2,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"USAGE\",\n    \"message\": \"Missing value: --project\"\n  }\n}\n",
+      "stderr": "",
+      "tree": {}
+    }
+  ],
+  "usage: missing required option": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi"
+      ],
+      "exit": 2,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"USAGE\",\n    \"message\": \"--project, --tools and --input are required.\"\n  }\n}\n",
+      "stderr": "",
+      "tree": {}
+    }
+  ],
+  "usage: missing project": [
+    {
+      "args": [
+        "--tools",
+        "claude",
+        "--input",
+        "x.json"
+      ],
+      "exit": 2,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"USAGE\",\n    \"message\": \"--project, --tools and --input are required.\"\n  }\n}\n",
+      "stderr": "",
+      "tree": {}
+    }
+  ],
+  "refuses a relative project": [
+    {
+      "args": [
+        "--project",
+        "project",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"--project must be an absolute real directory.\"\n  }\n}\n",
+      "stderr": "",
+      "tree": {}
+    }
+  ],
+  "refuses a missing project": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT/absent",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"--project must be an absolute real directory.\"\n  }\n}\n",
+      "stderr": "",
+      "tree": {}
+    }
+  ],
+  "refuses a project that is a file": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT/file",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"--project must be an absolute real directory.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "file": "x"
+      }
+    }
+  ],
+  "refuses a project reached through a symlink": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
+        "link": "<symlink real>",
+        "real/": "<empty dir>"
+      }
+    },
+    {
+      "args": [
+        "--project",
+        "$PROJECT/link",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"--project must be an absolute real directory.\"\n  }\n}\n",
+      "stderr": "",
+      "tree": {
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
+        "link": "<symlink real>",
+        "real/": "<empty dir>"
+      }
+    }
+  ],
+  "accepts a project path with a trailing slash": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    },
+    {
+      "args": [
+        "--project",
+        "$PROJECT/",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"unchanged\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "tree": {
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "refuses an unknown tool": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,vim",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Unknown tool; expected claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses an empty tool": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Unknown tool; expected claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses an unreadable input": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$PROJECT/absent.json"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Input must be a readable JSON file.\"\n  }\n}\n",
+      "stderr": "",
+      "tree": {}
+    }
+  ],
+  "refuses input that is not JSON": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Input must be a readable JSON file.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses an array request": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Input must be a JSON object.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a null request": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Input must be a JSON object.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a string request": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Input must be a readable JSON file.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a name not kebab-case": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Name must be kebab-case.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a missing name": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Name must be kebab-case.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a non-string name": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Name must be kebab-case.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a missing description": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Description must be a non-empty single line.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses an empty description": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Description must be a non-empty single line.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a multi-line description": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Description must be a non-empty single line.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a description with a carriage return": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Description must be a non-empty single line.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a missing body": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Body must be non-empty.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses an empty body": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Body must be non-empty.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a body with the TOML delimiter": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Body must not contain ''' (the Codex delimiter).\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a body with the TOML delimiter for Claude only": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Body must not contain ''' (the Codex delimiter).\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a field with a number": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Field model has an unsupported value; put any other host field in nativeOptions.<host>.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a field with a boolean": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Field effort has an unsupported value; put any other host field in nativeOptions.<host>.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a field with null": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Field color has an unsupported value; put any other host field in nativeOptions.<host>.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a tools list holding a number": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Field tools has an unsupported value; put any other host field in nativeOptions.<host>.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses tools as a number": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Field tools has an unsupported value; put any other host field in nativeOptions.<host>.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a non-boolean include-custom-instructions": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Field include-custom-instructions has an unsupported value; put any other host field in nativeOptions.<host>.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a host field at the top level": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Field maxTurns has an unsupported value; put any other host field in nativeOptions.<host>.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses an object field at the top level": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Field maxTurns has an unsupported value; put any other host field in nativeOptions.<host>.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses nativeOptions that is not an object": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"nativeOptions must be an object keyed by selected target.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses nativeOptions that is null": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"nativeOptions must be an object keyed by selected target.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses nativeOptions that is a string": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"nativeOptions must be an object keyed by selected target.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses native options for an unselected tool": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,codex,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"cursor: native options require a selected target.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses native options for an unknown tool": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"vim: native options require a selected target.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses native options that are an array": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"kilo: native options must be an object.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses native options that are a string": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"kilo: native options must be an object.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses native options that are null": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"kilo: native options must be an object.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses an invalid native key": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"kilo: invalid native field \\\"x\\\\nmode\\\".\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a native key with a space": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"claude: invalid native field \\\"bad key\\\".\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a native key starting with a digit": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"claude: invalid native field \\\"1a\\\".\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a native key the writer manages": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"kilo: native field prompt is managed by the writer.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a native key that is the body": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"claude: native field body is managed by the writer.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a native key that is a developer_instructions": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native field developer_instructions is managed by the writer.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a native key the host maps": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"kilo: native field variant is managed by the writer.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a native key the host maps even when unset": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"kilo: native field variant is managed by the writer.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a native key the Codex host maps": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native field model_reasoning_effort is managed by the writer.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses null for TOML": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native field features has an unsupported value.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses null in a TOML array": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native field list has an unsupported value.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a top-level null for TOML": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"codex: native field gone has an unsupported value.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a non-finite number": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"claude: native field n has an unsupported value.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a non-finite number in an array": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"claude: native field n has an unsupported value.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a non-finite number in an object": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"claude: native field n has an unsupported value.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "writes native options only to their host": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/agents/code-reviewer.agent.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".agents/agents/code-reviewer/agent.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".codex/agents/code-reviewer.toml\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kiro/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kimi-code/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\nmainAgent: false\n---\n\n# Role\n\nReview the diff.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\nmaxTurns: 5\n---\n\n# Role\n\nReview the diff.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\nfeatures = { \"shell_tool\" = false }\nsandbox_mode = \"read-only\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n",
+        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\nreadonly: true\n---\n\n# Role\n\nReview the diff.\n",
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\ninfer: false\n---\n\n# Role\n\nReview the diff.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\ntemperature: 0.25\npermission: {\"edit\":\"deny\",\"bash\":{\"*\":\"deny\",\"git status\":\"allow\"}}\n---\n\n# Role\n\nReview the diff.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\noverride: false\n---\n\n# Role\n\nReview the diff.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\nresources: [\"file://README.md\"]\n---\n\n# Role\n\nReview the diff.\n",
+        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\nhidden: true\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "writes null and nested native options as JSON for YAML hosts": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\noff: null\nlist: [1,\"a\",null,{\"b\":[]}]\nempty: {}\ntext: \"a \\\"b\\\"\\n---\\n\"\nzero: 0\nneg: -1.5\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "writes native TOML values: arrays, nested and empty objects, scalars": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "codex",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".codex/agents/code-reviewer.toml\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"codex\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\nlist = [1, \"a\", true, [2, 3], { \"k\" = \"v\" }]\nempty = {}\nnone = []\nnested = { \"a\" = { \"b\" = { \"c\" = 1 } } }\nwith-dash = 1.5\ntext = \"q\\\"uote\\\\ \\n\"\nflag = false\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n"
+      }
+    }
+  ],
+  "writes native options for a host with no native values": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "accepts nativeOptions that is an empty object": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "accepts a native key that another host manages": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\nvariant: \"x\"\nreasoningEffort: \"low\"\n---\n\n# Role\n\nReview the diff.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\ncolor: \"red\"\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "writes every host": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/agents/code-reviewer.agent.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".agents/agents/code-reviewer/agent.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".codex/agents/code-reviewer.toml\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kiro/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kimi-code/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n",
+        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n",
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n",
+        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "writes claude alone": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "writes cursor alone": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "cursor",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".cursor/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "writes copilot alone": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "copilot",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".github/agents/code-reviewer.agent.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "writes antigravity alone": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "antigravity",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".agents/agents/code-reviewer/agent.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "writes codex alone": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "codex",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".codex/agents/code-reviewer.toml\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"codex\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n"
+      }
+    }
+  ],
+  "writes opencode alone": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "opencode",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".opencode/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "writes kilo alone": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".kilo/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "writes kiro alone": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "kiro",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".kiro/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "writes kimi alone": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".kimi-code/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "previews without writing": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT",
+        "--plan"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/agents/code-reviewer.agent.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".agents/agents/code-reviewer/agent.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".codex/agents/code-reviewer.toml\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kiro/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kimi-code/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "orders and deduplicates the tools": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "kimi,claude,kimi,codex",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".codex/agents/code-reviewer.toml\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kimi-code/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"codex\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "adds a final newline to the body": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,codex,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".codex/agents/code-reviewer.toml\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"codex\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nGo.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nGo.'''\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nGo.\n"
+      }
+    }
+  ],
+  "keeps a body that already ends with a newline": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,codex",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".codex/agents/code-reviewer.toml\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"codex\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\nGo.\n\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\nGo.\n\n'''\n"
+      }
+    }
+  ],
+  "keeps CRLF inside the body": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,codex",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".codex/agents/code-reviewer.toml\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"codex\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\nLine one\r\nLine two\r\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\nLine one\r\nLine two\r\n'''\n"
+      }
+    }
+  ],
+  "writes a minimal agent": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/agents/scout.agent.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".agents/agents/scout/agent.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".codex/agents/scout.toml\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kiro/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kimi-code/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".agents/agents/scout/agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n  - replace_file_content\n  - write_file\n  - run_command\n---\n\nx\n",
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\nx\n",
+        ".codex/agents/scout.toml": "name = \"scout\"\ndescription = \"Finds files. Use to locate code.\"\ndeveloper_instructions = '''\nx\n'''\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\nx\n",
+        ".github/agents/scout.agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ninclude-custom-instructions: true\n---\n\nx\n",
+        ".kilo/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmode: subagent\n---\n\nx\n",
+        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\nx\n",
+        ".kiro/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - \"*\"\n---\n\nx\n",
+        ".opencode/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmode: subagent\n---\n\nx\n"
+      }
+    }
+  ],
+  "writes include-custom-instructions false": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "copilot",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".github/agents/code-reviewer.agent.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: false\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "writes include-custom-instructions true": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "copilot,claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/agents/code-reviewer.agent.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"claude\",\n      \"field\": \"include-custom-instructions\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "keeps the Claude-only keys": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"permissionMode\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"disallowedTools\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ncolor: red\npermissionMode: plan\ndisallowedTools: Write\n---\n\nx\n",
+        ".kilo/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmode: subagent\n---\n\nx\n"
+      }
+    }
+  ],
+  "renders nothing for a host with no model of its own": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "kiro,kimi,antigravity",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".agents/agents/code-reviewer/agent.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kiro/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kimi-code/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "effort with a model for cursor": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "cursor",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".cursor/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: \"opus[effort=low]\"\n---\n\nx\n"
+      }
+    }
+  ],
+  "effort with a model for opencode": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "opencode",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".opencode/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".opencode/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: \"opus#low\"\nmode: subagent\n---\n\nx\n"
+      }
+    }
+  ],
+  "effort with a model for kilo": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".kilo/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".kilo/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: opus\nvariant: low\nmode: subagent\n---\n\nx\n"
+      }
+    }
+  ],
+  "effort with a model for copilot": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "copilot",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".github/agents/scout.agent.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".github/agents/scout.agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: opus\nreasoningEffort: low\ninclude-custom-instructions: true\n---\n\nx\n"
+      }
+    }
+  ],
+  "effort with a model for codex": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "codex",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".codex/agents/scout.toml\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".codex/agents/scout.toml": "name = \"scout\"\ndescription = \"Finds files. Use to locate code.\"\nmodel = \"opus\"\nmodel_reasoning_effort = \"low\"\ndeveloper_instructions = '''\nx\n'''\n"
+      }
+    }
+  ],
+  "effort with a model for claude": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: opus\neffort: low\n---\n\nx\n"
+      }
+    }
+  ],
+  "effort without a model for cursor": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "cursor",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".cursor/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"effort\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\nx\n"
+      }
+    }
+  ],
+  "effort without a model for opencode": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "opencode",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".opencode/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"effort\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".opencode/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmode: subagent\n---\n\nx\n"
+      }
+    }
+  ],
+  "effort without a model for kilo": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".kilo/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".kilo/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nvariant: low\nmode: subagent\n---\n\nx\n"
+      }
+    }
+  ],
+  "effort without a model for copilot": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "copilot",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".github/agents/scout.agent.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".github/agents/scout.agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nreasoningEffort: low\ninclude-custom-instructions: true\n---\n\nx\n"
+      }
+    }
+  ],
+  "effort without a model for codex": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "codex",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".codex/agents/scout.toml\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".codex/agents/scout.toml": "name = \"scout\"\ndescription = \"Finds files. Use to locate code.\"\nmodel_reasoning_effort = \"low\"\ndeveloper_instructions = '''\nx\n'''\n"
+      }
+    }
+  ],
+  "effort without a model for claude": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\neffort: low\n---\n\nx\n"
+      }
+    }
+  ],
+  "model without effort": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "cursor,opencode,kilo,copilot,codex,claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/agents/scout.agent.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".codex/agents/scout.toml\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: opus\n---\n\nx\n",
+        ".codex/agents/scout.toml": "name = \"scout\"\ndescription = \"Finds files. Use to locate code.\"\nmodel = \"opus\"\ndeveloper_instructions = '''\nx\n'''\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: opus\n---\n\nx\n",
+        ".github/agents/scout.agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: opus\ninclude-custom-instructions: true\n---\n\nx\n",
+        ".kilo/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: opus\nmode: subagent\n---\n\nx\n",
+        ".opencode/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: opus\nmode: subagent\n---\n\nx\n"
+      }
+    }
+  ],
+  "an empty effort counts as none": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "cursor,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".cursor/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: opus\n---\n\nx\n",
+        ".kilo/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: opus\nvariant: \"\"\nmode: subagent\n---\n\nx\n",
+        ".opencode/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: opus\nmode: subagent\n---\n\nx\n"
+      }
+    }
+  ],
+  "an empty model counts as none": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "cursor,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".cursor/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"effort\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: \"\"\n---\n\nx\n",
+        ".kilo/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: \"\"\nvariant: high\nmode: subagent\n---\n\nx\n",
+        ".opencode/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: \"\"\nmode: subagent\n---\n\nx\n"
+      }
+    }
+  ],
+  "a model that needs quoting": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "cursor,opencode,kilo,copilot,codex",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".cursor/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/agents/scout.agent.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".codex/agents/scout.toml\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".codex/agents/scout.toml": "name = \"scout\"\ndescription = \"Finds files. Use to locate code.\"\nmodel = \"gpt-5.5\"\nmodel_reasoning_effort = \"x-high\"\ndeveloper_instructions = '''\nx\n'''\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: \"gpt-5.5[effort=x-high]\"\n---\n\nx\n",
+        ".github/agents/scout.agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: gpt-5.5\nreasoningEffort: x-high\ninclude-custom-instructions: true\n---\n\nx\n",
+        ".kilo/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: gpt-5.5\nvariant: x-high\nmode: subagent\n---\n\nx\n",
+        ".opencode/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: \"gpt-5.5#x-high\"\nmode: subagent\n---\n\nx\n"
+      }
+    }
+  ],
+  "Kimi: declared list": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".kimi-code/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - Read\n  - FetchURL\n  - Agent\n  - TodoList\n  - Skill\n---\n\nx\n"
+      }
+    }
+  ],
+  "Kimi: comma string with spaces and blanks": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".kimi-code/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - Read\n  - Grep\n  - Bash\n---\n\nx\n"
+      }
+    }
+  ],
+  "Kimi: every mapped tool": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".kimi-code/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - Read\n  - Write\n  - Edit\n  - Grep\n  - Glob\n  - Bash\n  - FetchURL\n  - WebSearch\n  - Agent\n  - TodoList\n  - AskUserQuestion\n  - Skill\n  - ExitPlanMode\n  - TaskOutput\n  - TaskStop\n---\n\nx\n"
+      }
+    }
+  ],
+  "Kimi: no tools": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".kimi-code/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\nx\n"
+      }
+    }
+  ],
+  "Kimi: empty string": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".kimi-code/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\nx\n"
+      }
+    }
+  ],
+  "Kimi: blank string": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".kimi-code/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\nx\n"
+      }
+    }
+  ],
+  "Kimi: empty list": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".kimi-code/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\nx\n"
+      }
+    }
+  ],
+  "Kimi: unmapped only": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".kimi-code/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools: []\n---\n\nx\n"
+      }
+    }
+  ],
+  "Kimi: MCP tool kept": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".kimi-code/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - mcp__github__get_issue\n---\n\nx\n"
+      }
+    }
+  ],
+  "Kimi: two tools mapping to one": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".kimi-code/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - Agent\n---\n\nx\n"
+      }
+    }
+  ],
+  "Kimi: unmapped mixed": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".kimi-code/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - Read\n  - FetchURL\n  - Agent\n---\n\nx\n"
+      }
+    }
+  ],
+  "Antigravity: declared list": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "antigravity",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".agents/agents/scout/agent.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".agents/agents/scout/agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: inherit\ntools:\n  - view_file\n  - run_command\n---\n\nx\n"
+      }
+    }
+  ],
+  "Antigravity: comma string": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "antigravity",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".agents/agents/scout/agent.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".agents/agents/scout/agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: inherit\ntools:\n  - view_file\n  - replace_file_content\n  - write_file\n  - grep_search\n---\n\nx\n"
+      }
+    }
+  ],
+  "Antigravity: no tools lists every mapped tool": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "antigravity",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".agents/agents/scout/agent.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".agents/agents/scout/agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n  - replace_file_content\n  - write_file\n  - run_command\n---\n\nx\n"
+      }
+    }
+  ],
+  "Antigravity: empty string lists every mapped tool": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "antigravity",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".agents/agents/scout/agent.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".agents/agents/scout/agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n  - replace_file_content\n  - write_file\n  - run_command\n---\n\nx\n"
+      }
+    }
+  ],
+  "Antigravity: empty list lists every mapped tool": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "antigravity",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".agents/agents/scout/agent.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".agents/agents/scout/agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n  - replace_file_content\n  - write_file\n  - run_command\n---\n\nx\n"
+      }
+    }
+  ],
+  "Antigravity: unmapped only": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "antigravity",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".agents/agents/scout/agent.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".agents/agents/scout/agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: inherit\ntools: []\n---\n\nx\n"
+      }
+    }
+  ],
+  "Claude keeps tools as declared": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - Read\n  - Grep\n---\n\nx\n"
+      }
+    }
+  ],
+  "Claude keeps an empty tools list": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools: []\n---\n\nx\n"
+      }
+    }
+  ],
+  "Claude keeps an empty tools string": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools: \"\"\n---\n\nx\n"
+      }
+    }
+  ],
+  "Kiro always grants every tool": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "kiro",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".kiro/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"tools\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".kiro/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - \"*\"\n---\n\nx\n"
+      }
+    }
+  ],
+  "quotes a colon in a description and a model": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"Finds files: fast. Use to locate code.\"\nmodel: \"Finds files: fast. Use to locate code.\"\ncolor: \"Finds files: fast. Use to locate code.\"\n---\n\nx\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"Finds files: fast. Use to locate code.\"\nmodel: \"Finds files: fast. Use to locate code.\"\n---\n\nx\n"
+      }
+    }
+  ],
+  "quotes a keyword in a description and a model": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"true\"\nmodel: \"true\"\ncolor: \"true\"\n---\n\nx\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"true\"\nmodel: \"true\"\n---\n\nx\n"
+      }
+    }
+  ],
+  "quotes a mixed-case keyword in a description and a model": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"Null\"\nmodel: \"Null\"\ncolor: \"Null\"\n---\n\nx\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"Null\"\nmodel: \"Null\"\n---\n\nx\n"
+      }
+    }
+  ],
+  "quotes off in a description and a model": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"OFF\"\nmodel: \"OFF\"\ncolor: \"OFF\"\n---\n\nx\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"OFF\"\nmodel: \"OFF\"\n---\n\nx\n"
+      }
+    }
+  ],
+  "quotes a trailing space in a description and a model": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"trailing \"\nmodel: \"trailing \"\ncolor: \"trailing \"\n---\n\nx\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"trailing \"\nmodel: \"trailing \"\n---\n\nx\n"
+      }
+    }
+  ],
+  "quotes a leading hash in a description and a model": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"#hash\"\nmodel: \"#hash\"\ncolor: \"#hash\"\n---\n\nx\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"#hash\"\nmodel: \"#hash\"\n---\n\nx\n"
+      }
+    }
+  ],
+  "quotes a leading dash in a description and a model": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"-dash\"\nmodel: \"-dash\"\ncolor: \"-dash\"\n---\n\nx\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"-dash\"\nmodel: \"-dash\"\n---\n\nx\n"
+      }
+    }
+  ],
+  "quotes a leading space in a description and a model": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: \" lead\"\nmodel: \" lead\"\ncolor: \" lead\"\n---\n\nx\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \" lead\"\nmodel: \" lead\"\n---\n\nx\n"
+      }
+    }
+  ],
+  "quotes a quote in a description and a model": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"say \\\"hi\\\"\"\nmodel: \"say \\\"hi\\\"\"\ncolor: \"say \\\"hi\\\"\"\n---\n\nx\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"say \\\"hi\\\"\"\nmodel: \"say \\\"hi\\\"\"\n---\n\nx\n"
+      }
+    }
+  ],
+  "quotes a backslash in a description and a model": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"back\\\\slash\"\nmodel: \"back\\\\slash\"\ncolor: \"back\\\\slash\"\n---\n\nx\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"back\\\\slash\"\nmodel: \"back\\\\slash\"\n---\n\nx\n"
+      }
+    }
+  ],
+  "quotes an apostrophe in a description and a model": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: it's fine\nmodel: it's fine\ncolor: it's fine\n---\n\nx\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: it's fine\nmodel: it's fine\n---\n\nx\n"
+      }
+    }
+  ],
+  "quotes a leading digit in a description and a model": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: 3 reasons\nmodel: 3 reasons\ncolor: 3 reasons\n---\n\nx\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: 3 reasons\nmodel: 3 reasons\n---\n\nx\n"
+      }
+    }
+  ],
+  "quotes parentheses and a slash in a description and a model": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Use (a/b), c.d-e\nmodel: Use (a/b), c.d-e\ncolor: Use (a/b), c.d-e\n---\n\nx\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: Use (a/b), c.d-e\nmodel: Use (a/b), c.d-e\n---\n\nx\n"
+      }
+    }
+  ],
+  "quotes an asterisk in a description and a model": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"*\"\nmodel: \"*\"\ncolor: \"*\"\n---\n\nx\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"*\"\nmodel: \"*\"\n---\n\nx\n"
+      }
+    }
+  ],
+  "quotes unicode in a description and a model": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"Revoit les diffs, écrit en français\"\nmodel: \"Revoit les diffs, écrit en français\"\ncolor: \"Revoit les diffs, écrit en français\"\n---\n\nx\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"Revoit les diffs, écrit en français\"\nmodel: \"Revoit les diffs, écrit en français\"\n---\n\nx\n"
+      }
+    }
+  ],
+  "quotes a tab in a description and a model": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"a\\tb\"\nmodel: \"a\\tb\"\ncolor: \"a\\tb\"\n---\n\nx\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"a\\tb\"\nmodel: \"a\\tb\"\n---\n\nx\n"
+      }
+    }
+  ],
+  "quotes a trailing newline escape in a description and a model": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"ends: \"\nmodel: \"ends: \"\ncolor: \"ends: \"\n---\n\nx\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"ends: \"\nmodel: \"ends: \"\n---\n\nx\n"
+      }
+    }
+  ],
+  "quotes tool names in a list": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kimi-code/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - \"a: b\"\n  - \"true\"\n  - plain\n---\n\nx\n",
+        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools: []\n---\n\nx\n"
+      }
+    }
+  ],
+  "quotes an item with a keyword in a list": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - mcp__a__b\n  - \"yes\"\n---\n\nx\n"
+      }
+    }
+  ],
+  "quotes the name-less hosts' description": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".opencode/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".kilo/agents/scout.md": "---\ndescription: \"Finds: it\"\nmode: subagent\n---\n\nx\n",
+        ".opencode/agents/scout.md": "---\ndescription: \"Finds: it\"\nmode: subagent\n---\n\nx\n"
+      }
+    }
+  ],
+  "escapes a TOML string": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "codex",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".codex/agents/scout.toml\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".codex/agents/scout.toml": "name = \"scout\"\ndescription = \"Says \\\"hi\\\" \\\\ there. Use to greet.\"\ndeveloper_instructions = '''\nLine'''\n"
+      }
+    }
+  ],
+  "keeps unicode and tabs in a TOML string": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "codex",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".codex/agents/scout.toml\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".codex/agents/scout.toml": "name = \"scout\"\ndescription = \"tab\\there é\"\nmodel = \"m\\tx\"\ndeveloper_instructions = '''\nx\n'''\n"
+      }
+    }
+  ],
+  "reports fields a host drops": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,antigravity,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".agents/agents/code-reviewer/agent.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kiro/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kimi-code/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "reports every host's drops for a full agent": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/agents/code-reviewer.agent.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".agents/agents/code-reviewer/agent.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".codex/agents/code-reviewer.toml\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kiro/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kimi-code/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"claude\",\n      \"field\": \"include-custom-instructions\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"include-custom-instructions\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"permissionMode\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"disallowedTools\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"permissionMode\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"disallowedTools\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"include-custom-instructions\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"permissionMode\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"disallowedTools\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"include-custom-instructions\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"permissionMode\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"disallowedTools\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"include-custom-instructions\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"permissionMode\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"disallowedTools\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"include-custom-instructions\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"permissionMode\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"disallowedTools\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"include-custom-instructions\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"permissionMode\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"disallowedTools\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"include-custom-instructions\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"permissionMode\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"disallowedTools\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\npermissionMode: plan\ndisallowedTools: Write\n---\n\n# Role\n\nReview the diff.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n",
+        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n",
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: false\n---\n\n# Role\n\nReview the diff.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n",
+        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "reports effort dropped without a model": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "cursor,opencode,kilo,copilot,codex",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".cursor/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/agents/scout.agent.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".codex/agents/scout.toml\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"effort\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".codex/agents/scout.toml": "name = \"scout\"\ndescription = \"Finds files. Use to locate code.\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\nx\n'''\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\nx\n",
+        ".github/agents/scout.agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\nx\n",
+        ".kilo/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nvariant: high\nmode: subagent\n---\n\nx\n",
+        ".opencode/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmode: subagent\n---\n\nx\n"
+      }
+    }
+  ],
+  "never reports nativeOptions as dropped": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,kiro",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kiro/agents/scout.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\na: 1\n---\n\nx\n",
+        ".kiro/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - \"*\"\n---\n\nx\n"
+      }
+    }
+  ],
+  "reports include-custom-instructions as dropped": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,copilot,codex",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/agents/scout.agent.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".codex/agents/scout.toml\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"claude\",\n      \"field\": \"include-custom-instructions\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"include-custom-instructions\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\nx\n",
+        ".codex/agents/scout.toml": "name = \"scout\"\ndescription = \"Finds files. Use to locate code.\"\ndeveloper_instructions = '''\nx\n'''\n",
+        ".github/agents/scout.agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ninclude-custom-instructions: true\n---\n\nx\n"
+      }
+    }
+  ],
+  "leaves an identical file unchanged": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/agents/code-reviewer.agent.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".agents/agents/code-reviewer/agent.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".codex/agents/code-reviewer.toml\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kiro/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kimi-code/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n",
+        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n",
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n",
+        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    },
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"unchanged\"\n    },\n    {\n      \"path\": \".cursor/agents/code-reviewer.md\",\n      \"operation\": \"unchanged\"\n    },\n    {\n      \"path\": \".github/agents/code-reviewer.agent.md\",\n      \"operation\": \"unchanged\"\n    },\n    {\n      \"path\": \".agents/agents/code-reviewer/agent.md\",\n      \"operation\": \"unchanged\"\n    },\n    {\n      \"path\": \".codex/agents/code-reviewer.toml\",\n      \"operation\": \"unchanged\"\n    },\n    {\n      \"path\": \".opencode/agents/code-reviewer.md\",\n      \"operation\": \"unchanged\"\n    },\n    {\n      \"path\": \".kilo/agents/code-reviewer.md\",\n      \"operation\": \"unchanged\"\n    },\n    {\n      \"path\": \".kiro/agents/code-reviewer.md\",\n      \"operation\": \"unchanged\"\n    },\n    {\n      \"path\": \".kimi-code/agents/code-reviewer.md\",\n      \"operation\": \"unchanged\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n",
+        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n",
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n",
+        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "treats a CRLF checkout as the same file": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"unchanged\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\r\nname: scout\r\ndescription: Finds files. Use to locate code.\r\n---\r\n\r\nx\r\n"
+      }
+    }
+  ],
+  "CRLF existing file that differs is an update": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Would overwrite .claude/agents/scout.md; rerun with --force once approved.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\r\nname: scout\r\n---\r\n\r\ny\r\n"
+      }
+    },
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT",
+        "--force"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/scout.md\",\n      \"operation\": \"update\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\nx\n"
+      }
+    }
+  ],
+  "refuses to overwrite without --force": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/agents/code-reviewer.agent.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".agents/agents/code-reviewer/agent.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".codex/agents/code-reviewer.toml\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kiro/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kimi-code/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n",
+        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n",
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n",
+        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    },
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Would overwrite .claude/agents/code-reviewer.md, .cursor/agents/code-reviewer.md, .github/agents/code-reviewer.agent.md, .codex/agents/code-reviewer.toml, .opencode/agents/code-reviewer.md, .kilo/agents/code-reviewer.md; rerun with --force once approved.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n",
+        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n",
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n",
+        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "overwrites with --force": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/agents/code-reviewer.agent.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".agents/agents/code-reviewer/agent.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".codex/agents/code-reviewer.toml\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kiro/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kimi-code/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n",
+        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n",
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n",
+        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    },
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT",
+        "--force"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"update\"\n    },\n    {\n      \"path\": \".cursor/agents/code-reviewer.md\",\n      \"operation\": \"update\"\n    },\n    {\n      \"path\": \".github/agents/code-reviewer.agent.md\",\n      \"operation\": \"update\"\n    },\n    {\n      \"path\": \".agents/agents/code-reviewer/agent.md\",\n      \"operation\": \"unchanged\"\n    },\n    {\n      \"path\": \".codex/agents/code-reviewer.toml\",\n      \"operation\": \"update\"\n    },\n    {\n      \"path\": \".opencode/agents/code-reviewer.md\",\n      \"operation\": \"update\"\n    },\n    {\n      \"path\": \".kilo/agents/code-reviewer.md\",\n      \"operation\": \"update\"\n    },\n    {\n      \"path\": \".kiro/agents/code-reviewer.md\",\n      \"operation\": \"unchanged\"\n    },\n    {\n      \"path\": \".kimi-code/agents/code-reviewer.md\",\n      \"operation\": \"unchanged\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: opus\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"opus\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n",
+        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"opus[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n",
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: opus\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: opus\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n",
+        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"opus#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "previews an update without --force": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/agents/code-reviewer.agent.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".agents/agents/code-reviewer/agent.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".codex/agents/code-reviewer.toml\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kiro/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kimi-code/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n",
+        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n",
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n",
+        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    },
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT",
+        "--plan"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"update\"\n    },\n    {\n      \"path\": \".cursor/agents/code-reviewer.md\",\n      \"operation\": \"update\"\n    },\n    {\n      \"path\": \".github/agents/code-reviewer.agent.md\",\n      \"operation\": \"update\"\n    },\n    {\n      \"path\": \".agents/agents/code-reviewer/agent.md\",\n      \"operation\": \"unchanged\"\n    },\n    {\n      \"path\": \".codex/agents/code-reviewer.toml\",\n      \"operation\": \"update\"\n    },\n    {\n      \"path\": \".opencode/agents/code-reviewer.md\",\n      \"operation\": \"update\"\n    },\n    {\n      \"path\": \".kilo/agents/code-reviewer.md\",\n      \"operation\": \"update\"\n    },\n    {\n      \"path\": \".kiro/agents/code-reviewer.md\",\n      \"operation\": \"unchanged\"\n    },\n    {\n      \"path\": \".kimi-code/agents/code-reviewer.md\",\n      \"operation\": \"unchanged\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n",
+        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n",
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n",
+        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "previews an update with --force": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/agents/code-reviewer.agent.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".agents/agents/code-reviewer/agent.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".codex/agents/code-reviewer.toml\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kiro/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kimi-code/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n",
+        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n",
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n",
+        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    },
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT",
+        "--plan",
+        "--force"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"update\"\n    },\n    {\n      \"path\": \".cursor/agents/code-reviewer.md\",\n      \"operation\": \"update\"\n    },\n    {\n      \"path\": \".github/agents/code-reviewer.agent.md\",\n      \"operation\": \"update\"\n    },\n    {\n      \"path\": \".agents/agents/code-reviewer/agent.md\",\n      \"operation\": \"unchanged\"\n    },\n    {\n      \"path\": \".codex/agents/code-reviewer.toml\",\n      \"operation\": \"update\"\n    },\n    {\n      \"path\": \".opencode/agents/code-reviewer.md\",\n      \"operation\": \"update\"\n    },\n    {\n      \"path\": \".kilo/agents/code-reviewer.md\",\n      \"operation\": \"update\"\n    },\n    {\n      \"path\": \".kiro/agents/code-reviewer.md\",\n      \"operation\": \"unchanged\"\n    },\n    {\n      \"path\": \".kimi-code/agents/code-reviewer.md\",\n      \"operation\": \"unchanged\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"antigravity\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kiro\",\n      \"field\": \"color\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"effort\"\n    },\n    {\n      \"tool\": \"kimi\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n",
+        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n",
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n",
+        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "a refused overwrite writes no other host": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Would overwrite .kilo/agents/code-reviewer.md; rerun with --force once approved.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".kilo/agents/code-reviewer.md": "mine\n"
+      }
+    }
+  ],
+  "--force on a fresh project creates": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,codex",
+        "--input",
+        "$INPUT",
+        "--force"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".codex/agents/code-reviewer.toml\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"codex\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"codex\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n"
+      }
+    }
+  ],
+  "--force leaves unchanged files alone": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    },
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT",
+        "--force"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"unchanged\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "updates one host and leaves another unchanged": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    },
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,kilo",
+        "--input",
+        "$INPUT",
+        "--force"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"update\"\n    },\n    {\n      \"path\": \".kilo/agents/code-reviewer.md\",\n      \"operation\": \"update\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"tools\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"color\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: low\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: low\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "overwrites a differing file with --force": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT",
+        "--force"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"update\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "overwrites an empty file with --force": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT",
+        "--force"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"update\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n"
+      }
+    }
+  ],
+  "refuses a symlink on the way": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Symlink on the way to .claude/agents/code-reviewer.md.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude": "<symlink elsewhere>",
+        "elsewhere/": "<empty dir>"
+      }
+    }
+  ],
+  "refuses a symlink on the way for a later host": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Symlink on the way to .kilo/agents/code-reviewer.md.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".kilo": "<symlink elsewhere>",
+        "elsewhere/": "<empty dir>"
+      }
+    }
+  ],
+  "refuses a symlink in the middle of the way": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "antigravity",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Symlink on the way to .agents/agents/code-reviewer/agent.md.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".agents/agents": "<symlink ../elsewhere>",
+        "elsewhere/": "<empty dir>"
+      }
+    }
+  ],
+  "refuses a symlinked target file": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Symlink on the way to .claude/agents/code-reviewer.md.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/code-reviewer.md": "<symlink ../../other.md>",
+        "other.md": "x"
+      }
+    }
+  ],
+  "refuses a dangling symlinked target file": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Symlink on the way to .claude/agents/code-reviewer.md.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/code-reviewer.md": "<symlink ../../nowhere.md>"
+      }
+    }
+  ],
+  "refuses a symlinked target file with --force": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT",
+        "--force"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Symlink on the way to .claude/agents/code-reviewer.md.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/code-reviewer.md": "<symlink ../../other.md>",
+        "other.md": "x"
+      }
+    }
+  ],
+  "refuses a symlink even when previewing": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT",
+        "--plan"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Symlink on the way to .claude/agents/code-reviewer.md.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude": "<symlink elsewhere>",
+        "elsewhere/": "<empty dir>"
+      }
+    }
+  ],
+  "fails when a folder on the way is a file": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 3,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"ENOTDIR\",\n    \"message\": \"ENOTDIR: not a directory, mkdir '<dir>/project/.claude/agents'\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude": "not a folder"
+      }
+    }
+  ],
+  "fails when a folder on the way is a file for another host": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,codex",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 3,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"ENOTDIR\",\n    \"message\": \"ENOTDIR: not a directory, mkdir '<dir>/project/.codex/agents'\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/": "<empty dir>",
+        ".codex": "not a folder"
+      }
+    }
+  ],
+  "a file where a folder is expected reads as missing when previewing": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT",
+        "--plan"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": []\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude": "not a folder"
+      }
+    }
+  ],
+  "fails when a folder on the way cannot be searched": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 3,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"EACCES\",\n    \"message\": \"EACCES: permission denied, lstat '<dir>/project/.claude/agents'\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/": "<empty dir>"
+      }
+    }
+  ],
+  "fails when the existing file cannot be read": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 3,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"EACCES\",\n    \"message\": \"EACCES: permission denied, open '<dir>/project/.claude/agents/code-reviewer.md'\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/code-reviewer.md": "x"
+      }
+    }
+  ],
+  "fails when the target folder is read-only": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 3,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"EACCES\",\n    \"message\": \"EACCES: permission denied, open '<dir>/project/.kilo/agents/code-reviewer.md'\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
+        ".kilo/agents/": "<empty dir>"
+      }
+    }
+  ],
+  "fails when the existing file is a directory": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 3,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"EISDIR\",\n    \"message\": \"EISDIR: illegal operation on a directory, read\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/code-reviewer.md/": "<empty dir>"
+      }
+    }
+  ],
+  "fails when the existing file is a directory with --force": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT",
+        "--force"
+      ],
+      "exit": 3,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"EISDIR\",\n    \"message\": \"EISDIR: illegal operation on a directory, read\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/code-reviewer.md/": "<empty dir>"
+      }
+    }
+  ],
+  "fails when the existing file is read-only and differs": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT",
+        "--force"
+      ],
+      "exit": 3,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"EACCES\",\n    \"message\": \"EACCES: permission denied, open '<dir>/project/.claude/agents/code-reviewer.md'\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/agents/code-reviewer.md": "mine\n"
+      }
+    }
+  ]
+}

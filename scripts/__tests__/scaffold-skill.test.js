@@ -165,6 +165,31 @@ describe("skill scaffold", () => {
     assert.match(err, /conclude/u);
   });
 
+  for (const [shape, plan] of [
+    ["a plan that is not an object", null],
+    ["a plan that is a list", []],
+    ["a name that is not text", withPlan((plan) => (plan.name = 7))],
+    ["entries that are not a list", withPlan((plan) => (plan.entries = {}))],
+    ["actions that are not a list", withPlan((plan) => (plan.actions = {}))],
+    ["an action that is not an object", withPlan((plan) => (plan.actions[0] = null))],
+    ["next edges that are not a list", withPlan((plan) => (plan.actions[0].next = {}))],
+    ["a next edge that is not an object", withPlan((plan) => (plan.actions[0].next = [null]))],
+  ]) {
+    it(`refuses ${shape} with exit 1, writing nothing`, () => {
+      const { code, err } = run(plan);
+      assert.equal(code, 1);
+      assert.match(err, /the plan cannot be drawn/u);
+      assert.equal(fs.existsSync(target), false);
+    });
+  }
+
+  it("reports a folder it cannot write with exit 3 and one readable line, never a stack trace", () => {
+    fs.writeFileSync(path.join(root, "file"), "x");
+    const { code, err } = run(PLAN, path.join(root, "file", "skill"));
+    assert.equal(code, 3);
+    assert.match(err, /^scaffold-skill: ENOTDIR: not a directory, mkdir '.*'\n$/u);
+  });
+
   it("never overwrites a file that exists, and says which it kept", () => {
     fs.mkdirSync(path.join(target, "actions"), { recursive: true });
     fs.writeFileSync(path.join(target, "SKILL.md"), "kept\n");
