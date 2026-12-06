@@ -14,9 +14,12 @@ const USAGE = "usage: scaffold-skill.cjs <plan.json|-> <skill-folder> (- reads J
 const SKILL_SLOTS = ["{{skill-name}}", "{{description}}", "{{Skill Name}}", "{{diagram from the plan}}"];
 const ACTION_SLOTS = ["{{NN}}", "{{title}}", "{{read-next step}}"];
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
+const LINE_ENDING = /\r\n?/gu;
+const READ_NEXT_SLOT = /^(\d+\. )\{\{read-next step\}\}\n/mu;
+const EXIT = { WRITTEN: 0, REFUSED: 1, USAGE: 2 };
 
 function template(name, slots) {
-  const text = fs.readFileSync(path.join(ASSETS, name), "utf8").replace(/\r\n?/gu, "\n");
+  const text = fs.readFileSync(path.join(ASSETS, name), "utf8").replace(LINE_ENDING, "\n");
   const missing = slots.filter((slot) => !text.includes(slot));
   if (missing.length > 0) throw new Error(`${name} lacks the slot ${missing.join(", ")}`);
   return text;
@@ -77,7 +80,7 @@ function render(plan, skillText, actionText) {
     const text = actionText
       .replace("{{NN}}", () => number(index))
       .replace("{{title}}", () => action.title)
-      .replace(/^(\d+\. )\{\{read-next step\}\}\n/mu, (_, step) => (next ? `${step}${next}\n` : ""));
+      .replace(READ_NEXT_SLOT, (_, step) => (next ? `${step}${next}\n` : ""));
     out.set(`actions/${files.get(action.slug)}`, text);
   });
   return out;
@@ -97,7 +100,7 @@ function createOnly(file, text) {
 function main(args) {
   if (args.length !== 2) {
     process.stderr.write(USAGE);
-    return 2;
+    return EXIT.USAGE;
   }
   const [planFile, skill] = args;
   let plan;
@@ -109,19 +112,19 @@ function main(args) {
     actionText = template("action-template.md", ACTION_SLOTS);
   } catch (error) {
     process.stderr.write(`scaffold-skill: ${error.message}\n`);
-    return 1;
+    return EXIT.REFUSED;
   }
   const found = refusals(plan);
   if (found.length > 0) {
     process.stderr.write(`scaffold-skill: the plan cannot be drawn\n${found.join("\n")}\n`);
-    return 1;
+    return EXIT.REFUSED;
   }
   for (const [file, text] of render(plan, skillText, actionText)) {
     const full = path.join(skill, file);
     fs.mkdirSync(path.dirname(full), { recursive: true });
     process.stdout.write(`${createOnly(full, text) ? "created" : "kept"} ${full}\n`);
   }
-  return 0;
+  return EXIT.WRITTEN;
 }
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
