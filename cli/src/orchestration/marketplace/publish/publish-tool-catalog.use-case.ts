@@ -1,4 +1,8 @@
-import { FRAMEWORK_MARKETPLACE_NAME } from "../../../contexts/distribution/contract/marketplace.js";
+import {
+  CATALOG_VARIANT,
+  type CatalogVariant,
+  FRAMEWORK_MARKETPLACE_NAME,
+} from "../../../contexts/distribution/contract/marketplace.js";
 import type {
   AdvanceStableCatalogRequest,
   AdvanceStableCatalogResult,
@@ -22,9 +26,8 @@ export interface PublishToolCatalogRequest {
   readonly remote: string;
   /** A remote read as another one, by the hosts' git as by the CLI's. */
   readonly redirect?: GitRedirect;
+  /** Its `variant` set, the tool's model variant is published instead of its default catalog. */
   readonly catalog: HostedCatalog;
-  /** Set to publish the tool's model variant instead of its default catalog. */
-  readonly variant?: { readonly provider: string };
 }
 
 /** One tool's release, in the one order that keeps the stable branch proven: build, tag, install
@@ -62,8 +65,10 @@ export class PublishToolCatalog {
     catalogDir: string,
     progress: { reached: PublicationProgress }
   ): Promise<AdvanceStableCatalogResult> {
-    const { tool, release, remote, redirect, catalog, variant } = request;
-    const channel = variant === undefined ? {} : { variant: "models" as const };
+    const { tool, release, remote, redirect, catalog } = request;
+    const { variant } = catalog;
+    const channel: { variant?: CatalogVariant } =
+      variant === undefined ? {} : { variant: CATALOG_VARIANT };
     await this.build.build({
       tool,
       sourceDir: request.sourceDir,

@@ -78,7 +78,10 @@ describe("publishing the release of one tool", () => {
   it("builds a variant with its provider, then tags and advances it as the models channel", async () => {
     const { useCase, calls } = aRun();
 
-    await useCase.execute({ ...REQUEST, variant: { provider: "anthropic" } });
+    await useCase.execute({
+      ...REQUEST,
+      catalog: { ...REQUEST.catalog, variant: { provider: "anthropic" } },
+    });
 
     expect(calls.build).toMatchObject({ provider: "anthropic" });
     expect(calls.tag).toMatchObject({ variant: "models" });

@@ -136,7 +136,8 @@ describe("publishing the marketplace of every hosted tool", () => {
       const useCase = new PublishMarketplaces(catalogOf([HOSTED_A, WITH_VARIANT]), {
         execute: async (request) => {
           asked.push(request);
-          const failure = failures[request.variant === undefined ? request.tool : "variant"];
+          const failure =
+            failures[request.catalog.variant === undefined ? request.tool : "variant"];
           if (failure !== undefined) throw failure;
           return { outcome: "advanced" };
         },
@@ -149,7 +150,7 @@ describe("publishing the marketplace of every hosted tool", () => {
 
       const result = await useCase.execute(REQUEST);
 
-      expect(asked.map(({ tool, variant }) => [tool, variant?.provider])).toEqual([
+      expect(asked.map(({ tool, catalog }) => [tool, catalog.variant?.provider])).toEqual([
         [HOSTED_A.toolId, undefined],
         [WITH_VARIANT.toolId, undefined],
         [WITH_VARIANT.toolId, "anthropic"],

@@ -1,5 +1,6 @@
 import type { GitRedirect } from "../../../../shared/domain/git/git-redirect.js";
 import type { CatalogFormat } from "../../../../shared/domain/plugin/catalog-format.js";
+import type { CatalogVariant } from "../marketplace.js";
 
 export interface TagCatalogReleaseRequest {
   readonly remote: string;
@@ -8,7 +9,7 @@ export interface TagCatalogReleaseRequest {
   /** The id of the tool: it names the tag family and the stable branch of its catalog. */
   readonly tool: string;
   /** The hosted model variant of the tool's catalog, served on a branch and tag family of its own. */
-  readonly variant?: "models";
+  readonly variant?: CatalogVariant;
   readonly version: string;
   /** The built catalog of the tool. */
   readonly catalogDir: string;
