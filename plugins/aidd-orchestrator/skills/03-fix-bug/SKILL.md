@@ -1,6 +1,6 @@
 ---
 name: 03-fix-bug
-description: Delivers a bug fix in a draft pull request, isolating its repair, assertion and review, when asked to fix a bug or regression.
+description: Delivers a verified bug fix in a draft pull request when asked to fix a bug or regression.
 ---
 
 # Fix a Bug

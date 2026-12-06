@@ -30,7 +30,7 @@
       "op": "custom",
       "in": "SKILL.md",
       "check": "skill-root",
-      "why": "a host loads a skill only from a folder directly under its skills root"
+      "why": "a host loads a skill only from under its skills folder"
     }
   }
 }

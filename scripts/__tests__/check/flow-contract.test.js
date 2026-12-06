@@ -182,14 +182,14 @@ it("accepts a multi-phase flow with parallel delegation, a human wait and a loop
 });
 
 it("reports a flow outside a host skills folder", () => {
-  for (const place of [".codex/flows/check-project", ".opencode/skills/aidd-orchestrator/check-project"]) {
+  for (const place of [".codex/flows/check-project", "plugins/aidd-orchestrator/check-project"]) {
     const fixture = scratchRoot("flow-contract-");
     try {
       fixture.write(`${place}/SKILL.md`, flow);
       fixture.write(`${place}/references/01-inspect.md`, phase);
       const result = validateFlow(fixture.at(place));
       assert.equal(result.status, 1);
-      assert.match(result.out, /FLOW-04 move the flow directly under a host skills folder/u);
+      assert.match(result.out, /FLOW-04 move the flow under a host skills folder/u);
     } finally {
       fs.rmSync(fixture.root, { recursive: true, force: true });
     }

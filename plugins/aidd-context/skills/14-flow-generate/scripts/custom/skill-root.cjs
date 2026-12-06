@@ -1,5 +1,5 @@
 "use strict";
-// A host loads a skill only from a folder directly under its skills root, so a flow placed anywhere else never runs.
+// A host loads a skill only from under its skills folder, so a flow placed elsewhere never runs.
 const path = require("node:path");
 
-module.exports = (ctx) => (path.basename(path.dirname(ctx.root)) === "skills" ? [] : [{ line: 1, fix: "move the flow directly under a host skills folder, such as .agents/skills/<name>/" }]);
+module.exports = (ctx) => (path.dirname(ctx.root).split(path.sep).includes("skills") ? [] : [{ line: 1, fix: "move the flow under a host skills folder, such as .agents/skills/<name>/" }]);
