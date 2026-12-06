@@ -152,7 +152,15 @@ flowchart TD
 | Explain why a symptom occurs | `/aidd-dev:08-debug` |
 | Deliver a bug fix in a draft pull request after project gates and independent review | `/aidd-orchestrator:03-fix-bug` |
 
-The fix flow accepts a symptom or an existing issue. It keeps `debug.md`, `assert.md` and `review.md` in one task folder as the work advances. It stops with the missing evidence when diagnosis is blocked, or with the confirmed cause and scope when the correction needs a plan.
+The fix flow accepts a symptom or an existing issue and keeps `debug.md`, `assert.md` and `review.md` in one task folder.
+
+| Phase | What happens |
+| --- | --- |
+| Diagnose | reproduces the symptom and confirms its cause; stops with the missing evidence when it cannot |
+| Plan | only when the correction exceeds a small fix, and waits for your approval |
+| Implement | an executor agent writes the regression test, fixes, commits and runs assert on that commit |
+| Check | a fresh validator and a fresh reviewer judge the same commit; a refuted cause returns to Diagnose |
+| Publish | commits the reports, then asks before opening the draft, unless your request already approved it |
 
 ### Refactor or harden code
 
