@@ -1,5 +1,5 @@
 // What `node aidd-ui.cjs help <command>` prints: each command's usage, effects, output and exit codes, written once.
-const { VALIDATE_USAGE, TOKENS_USAGE, HOOK_USAGE, IMPACT_USAGE, EXTRACT_USAGE, BUMP_USAGE, PUBLISH_USAGE, KEEP_USAGE, SHOWCASE_USAGE, HELP_USAGE } = require("./cli.cjs");
+const { VALIDATE_USAGE, TOKENS_USAGE, HOOK_USAGE, IMPACT_USAGE, EXTRACT_USAGE, BUMP_USAGE, PUBLISH_USAGE, KEEP_USAGE, HANDOFF_USAGE, SHOWCASE_USAGE, HELP_USAGE } = require("./cli.cjs");
 
 const COUNT_LINE = "aidd-ui: <n> error(s), <m> warning(s)";
 const ERROR_LINE = '<file>[:<line>] <rule> ["<excerpt>"] => <fix>';
@@ -132,6 +132,21 @@ const HELP = {
     ],
     output: ["Prints JSON `kept` and `written`: the files copied."],
     exits: ["0 the variant is kept.", REFUSED],
+  },
+  handoff: {
+    summary: "Write a task's ui.md from its validated screens.",
+    usage: [HANDOFF_USAGE],
+    effects: [
+      "Writes `<folder>/ui.md`, replacing it.",
+      "Per screen: version, route, record, and what its code must do.",
+      "The code is to create, to update from a version, or current.",
+      "Then each component the screens use, and what its code must do.",
+      "Then a capture path per state of each screen not current.",
+      "Refuses a folder not inside the project.",
+      "Refuses an id that is no screen, or a screen not validated.",
+    ],
+    output: ["Prints JSON `written` and `screens`."],
+    exits: ["0 ui.md is written.", REFUSED],
   },
   showcase: {
     summary: "Write a static page for each record, to look at and review.",

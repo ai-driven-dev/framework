@@ -9,7 +9,7 @@ const { UI, makeTmp, removeTmp, engine, validate, writeProject, edit, editTokens
 // not know fails the test: a template cannot grow a slot nothing here fills.
 const PLUGIN = path.resolve(__dirname, "../../../plugins/aidd-ui");
 const SKILLS = path.join(PLUGIN, "skills");
-const FOLDERS = ["01-journeys", "02-brand", "03-foundations", "04-components", "05-screens", "06-review"];
+const FOLDERS = ["01-journeys", "02-brand", "03-foundations", "04-components", "05-screens", "06-review", "07-handoff"];
 const SKILL = (name) => path.join(SKILLS, name);
 const JOURNEYS = SKILL("01-journeys");
 const OWNER = { system: "03-foundations", brand: "02-brand", component: "04-components", asset: "04-components", render: "04-components", screen: "05-screens", "screen-render": "05-screens", review: "06-review" };

@@ -60,6 +60,7 @@ describe("aidd-ui engine help", () => {
       bump: { 0: ["bump", "--task", TASK, "--change", "c", "color.action.default", "--root", tmp], 2: ["bump", "--root", tmp] },
       publish: { 0: () => (engine("bump", "--task", TASK, "--change", "c", "color.action.default", "--root", tmp), ["publish", "--root", tmp]), 2: ["publish", "--root", tmp] },
       keep: { 0: () => (draft(tmp, "ok", PAIR), ["keep", "ok", "a", "--root", tmp]), 2: ["keep", "none", "a", "--root", tmp] },
+      handoff: { 0: ["handoff", "aidd_docs/tasks/t", "home", "--root", tmp], 2: ["handoff", "aidd_docs/tasks/t", "button", "--root", tmp] },
       showcase: { 0: () => (fs.rmSync(path.join(tmp, UI, "drafts"), { recursive: true, force: true }), ["showcase", "--root", tmp]), 1: () => (draft(tmp, "one", PAIR.slice(0, 1)), ["showcase", "--root", tmp]), 2: ["showcase", "extra", "--root", tmp] },
       help: { 0: ["help", "validate"], 2: ["help", "nothing"] },
     };

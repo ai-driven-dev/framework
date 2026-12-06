@@ -1,0 +1,69 @@
+// A task's ui.md: the validated screens it builds, what their code must do, the components they reuse and the captures to save.
+const fs = require("node:fs");
+const path = require("node:path");
+const { Refusal, required, UI_DIR } = require("./project.cjs");
+const { list } = require("./markdown.cjs");
+const { fm, byId } = require("./model.cjs");
+const { parseLink } = require("./code.cjs");
+const { VALIDATED } = require("./history.cjs");
+
+const UI_FILE = "ui.md";
+const SCREEN_KIND = "screen";
+const RENDERS_DIR = "screens";
+const LEAD = "Build each screen as its record and render show, reusing the components' code. Once a screen is built, set its record's `code` link to its version, then save each capture: with the project's test tools, else by the person. Change nothing else in a record: a gap with the design goes back to the design.";
+
+/** A markdown table of `header` and `rows`. */
+const tableOf = (header, rows) => [header, header.map(() => "---"), ...rows].map((cells) => `| ${cells.join(" | ")} |`);
+
+/** The files a record's `code` links, each with its export and without its version, then the lowest version they implement. */
+function codeOf(record) {
+  const links = list(fm(record).code).map(parseLink).filter(Boolean);
+  const where = links.map((link) => (link.name === null ? link.target : `${link.target}#${link.name}`)).join(", ");
+  const versions = links.map((link) => Number(link.version)).filter(Number.isInteger);
+  return { where, version: versions.length ? Math.min(...versions) : null };
+}
+
+/** What the code of a screen or component must do: create it, update it from the version it implements, or nothing when it is current. */
+function stateOf(record) {
+  const { where, version } = codeOf(record);
+  if (!where) return { current: false, cell: "create" };
+  if (version === Number(fm(record).version)) return { current: true, cell: `current: ${where}` };
+  return { current: false, cell: `update from ${version}: ${where}` };
+}
+
+/** Whether a normalised path names a folder inside the project, never the project itself. */
+const isInside = (folder) => folder !== "." && !folder.startsWith("..") && !path.posix.isAbsolute(folder);
+
+/** Writes `<folder>/ui.md` for the screens named, in the order named. Refuses a folder not inside the project, an id that is no screen and a screen not validated, writing nothing. */
+function handoff(root, task, ids) {
+  const folder = path.posix.normalize(task).replace(/\/$/, "");
+  if (!isInside(folder)) throw new Refusal(`"${task}" is no folder inside the project`);
+  const index = byId(required(root));
+  const screens = ids.map((id) => {
+    const record = index.get(id);
+    if (!record || fm(record).kind !== SCREEN_KIND) throw new Refusal(`no screen "${id}"`);
+    if (fm(record).status !== VALIDATED) throw new Refusal(`"${id}" is not validated: review it first`);
+    return { id, record, version: fm(record).version, ...stateOf(record) };
+  });
+  const components = [...new Set(screens.flatMap(({ record }) => list(fm(record).uses)))].map((id) => {
+    const record = index.get(id);
+    return record ? [id, fm(record).version, stateOf(record).cell, record.file] : [id, "", "create", ""];
+  });
+  const captures = screens.filter((screen) => !screen.current).flatMap(({ id, record, version }) => list(fm(record).states).map((state) => [id, state, `${UI_DIR}/${RENDERS_DIR}/${id}.${state}@${version}.png`]));
+  const lines = [
+    "# UI",
+    "",
+    LEAD,
+    "",
+    ...tableOf(["Screen", "Version", "Route", "Code", "Record"], screens.map(({ id, record, version, cell }) => [id, version, fm(record).route ?? "", cell, record.file])),
+    ...(components.length ? ["", ...tableOf(["Component", "Version", "Code", "Record"], components)] : []),
+    ...(captures.length ? ["", ...tableOf(["Screen", "State", "Capture"], captures)] : []),
+    "",
+  ];
+  const file = `${folder}/${UI_FILE}`;
+  fs.mkdirSync(path.join(root, folder), { recursive: true });
+  fs.writeFileSync(path.join(root, file), lines.join("\n"));
+  return { written: file, screens: ids };
+}
+
+module.exports = { handoff };
