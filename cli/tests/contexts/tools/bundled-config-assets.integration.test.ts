@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { wireTools } from "../../../src/composition/contexts/tools.js";
+import { asPlainObject } from "../../../src/shared/domain/reading/plain-object.js";
 import { BundledAssetProviderAdapter } from "../../../src/shared/infrastructure/asset-loader.js";
 import { TOOL } from "../../shared/testing/registered-tools.builder.js";
 
@@ -43,6 +44,14 @@ describe("BundledAssetProviderAdapter.loadConfigAsset, per registered tool", () 
     it("returns config.toml as the settings it parses to, which merge into the person's", () => {
       const asset = provider.loadConfigAsset(TOOL.codex, "config.toml");
       expect(asset).toEqual({ approval_policy: "on-request" });
+    });
+
+    // A shipped table would merge keys inside a table the person holds, which rewrites the file whole.
+    it("ships top-level keys only, so a merge edits the person's config.toml line by line", () => {
+      const asset = provider.loadConfigAsset(TOOL.codex, "config.toml");
+      expect(Object.values(asset).filter((value) => asPlainObject(value) !== null)).toStrictEqual(
+        []
+      );
     });
 
     // Model choice is the account's: a pinned "gpt-5" is rejected by ChatGPT-account sessions.

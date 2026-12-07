@@ -17,7 +17,19 @@ describe("editing the top-level keys of a TOML text line by line", () => {
     );
   });
 
-  it("answers null where the change reaches a table", () => {
+  it("appends a table the text lacks after everything it holds", () => {
+    const edited = editTopLevel(TEXT, BEFORE, { ...BEFORE, servers: { docs: { command: "x" } } });
+
+    expect(edited).toBe(`${TEXT}\n[servers.docs]\ncommand = "x"\n`);
+  });
+
+  it("appends a table the text lacks inside one it holds, leaving that one as it is", () => {
+    const next = { ...BEFORE, profiles: { own: { model: "y" }, other: { model: "z" } } };
+
+    expect(editTopLevel(TEXT, BEFORE, next)).toBe(`${TEXT}\n[profiles.other]\nmodel = "z"\n`);
+  });
+
+  it("answers null where the change reaches a table the text holds", () => {
     expect(
       editTopLevel(TEXT, BEFORE, { model: "x", profiles: { own: { model: "z" } } })
     ).toBeNull();

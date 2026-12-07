@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { stringify } from "smol-toml";
+import { asPlainObject } from "../../../shared/domain/reading/plain-object.js";
 
 type Settings = Record<string, unknown>;
 
@@ -10,19 +11,38 @@ interface TopLevel {
 }
 
 /**
- * `text` with its top-level keys moved from `before` to `next` line by line, so the comments and
- * tables around them stay; null where a change reaches a table or a value would span lines.
+ * `text` with its top-level keys moved from `before` to `next` line by line, and each table it
+ * lacks appended, so the comments and tables around them stay; null where a change reaches a
+ * key inside a table the text holds or a value would span lines.
  */
 export function editTopLevel(text: string, before: Settings, next: Settings): string | null {
   const lines = text.split("\n");
   const firstTable = lines.findIndex((line) => /^\s*\[/.test(line));
   const doc: TopLevel = { lines, head: firstTable === -1 ? lines.length : firstTable };
-  const keys = new Set([...Object.keys(before), ...Object.keys(next)]);
-  for (const key of keys) {
+  return moveKeys(doc, { path: [], before, next }) ? lines.join("\n") : null;
+}
+
+function moveKeys(
+  doc: TopLevel,
+  { path, before, next }: { path: readonly string[]; before: Settings; next: Settings }
+): boolean {
+  for (const key of new Set([...Object.keys(before), ...Object.keys(next)])) {
     if (isDeepStrictEqual(before[key], next[key])) continue;
-    if (!setKey(doc, key, next[key])) return null;
+    if (!moveKey(doc, { path: [...path, key], was: before[key], value: next[key] })) return false;
   }
-  return lines.join("\n");
+  return true;
+}
+
+function moveKey(
+  doc: TopLevel,
+  { path, was, value }: { path: readonly string[]; was: unknown; value: unknown }
+): boolean {
+  const table = asPlainObject(value);
+  if (was === undefined && table !== null) return appendTable(doc, path, table);
+  const held = asPlainObject(was);
+  if (held !== null && table !== null) return moveKeys(doc, { path, before: held, next: table });
+  const [key, ...inside] = path;
+  return key !== undefined && inside.length === 0 && setKey(doc, key, value);
 }
 
 function setKey(doc: TopLevel, key: string, value: unknown): boolean {
@@ -52,4 +72,12 @@ function insertLine(doc: TopLevel, line: string): void {
   while (at > 0 && (doc.lines[at - 1] ?? "").trim() === "") at--;
   doc.lines.splice(at, 0, line);
   doc.head++;
+}
+
+/** At the end, after a blank line: a table may follow anything a TOML text holds. */
+function appendTable(doc: TopLevel, path: readonly string[], table: Settings): true {
+  const nested = path.reduceRight<Settings>((inner, key) => ({ [key]: inner }), table);
+  const end = doc.lines.at(-1) === "" ? doc.lines.length - 1 : doc.lines.length;
+  doc.lines.splice(end, 0, "", ...stringify(nested).trimEnd().split("\n"));
+  return true;
 }

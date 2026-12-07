@@ -142,8 +142,8 @@ function configFromJson(
 }
 
 /**
- * Untouched when it already holds `next`, else edited line by line. Limit: a change that reaches
- * a table rewrites the file without its comments.
+ * Untouched when it already holds `next`, else edited line by line. Limit: a key changed inside a
+ * table the file holds rewrites it without its comments; aidd ships none (bundled-config-assets).
  */
 function tomlOver(path: string, current: string, next: Record<string, unknown>): string {
   if (holds(path, current, next)) return current;
@@ -153,7 +153,8 @@ function tomlOver(path: string, current: string, next: Record<string, unknown>):
 }
 
 function holds(path: string, text: string, settings: Record<string, unknown>): boolean {
-  return isDeepStrictEqual(JSON.parse(configAsJson(path, text)), settings);
+  const read = readAsJson(path, text);
+  return read.ok && isDeepStrictEqual(JSON.parse(read.json), settings);
 }
 
 function readToml(content: string): ConfigRead {
