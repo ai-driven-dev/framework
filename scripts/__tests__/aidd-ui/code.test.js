@@ -166,6 +166,11 @@ describe("aidd-ui code link", () => {
       assert.ok(Date.now() - start < 5000);
     });
 
+    it("reads, outside a repository, every file under a code root, its dependencies too", () => {
+      put(tmp, "src/ui/node_modules/kit/Kit.tsx", "export function Kit() {}\n");
+      assert.deepEqual(problems(), ["src/ui/node_modules/kit/Kit.tsx: no record links it and no ignore covers it"]);
+    });
+
     it("reads no dot file or dot folder under a code root: they hold configuration, not UI code", () => {
       put(tmp, "src/ui/.env.example", "ACCENT=#ff0000\n");
       put(tmp, "src/ui/.cache/x.css", ".x { color: #ff0000; }\n");
