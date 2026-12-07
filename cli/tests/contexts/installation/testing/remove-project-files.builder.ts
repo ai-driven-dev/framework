@@ -29,7 +29,7 @@ export function removeProjectFilesOver(parts: RemoveProjectFilesParts): RemovePr
     machineLocalFiles: new RemoveMachineLocalFiles(
       fs,
       tools,
-      projectIntegrationOver(fs).removeHooks
+      projectIntegrationOver(fs).removeIntegration
     ),
     aiddTraces: new RemoveAiddTraces({ fs, manifestRepo, logger, updateGitignore }, tools),
   });

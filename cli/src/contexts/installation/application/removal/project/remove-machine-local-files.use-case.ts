@@ -2,17 +2,21 @@ import { dirname, join } from "node:path";
 import type { ToolId } from "../../../../../shared/domain/tool.js";
 import type { FileReader } from "../../../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../../../shared/ports/file-writer.js";
-import type { ToolCatalog } from "../../../../tools/contract/tool-catalog.js";
-import type { Manifest } from "../../../domain/manifest.js";
-import type { ProjectHooksGuard } from "../../shared/assert-project-hooks-unchanged.use-case.js";
-import type { RemoveProjectHooks } from "../remove-project-hooks.use-case.js";
 
-/** Files `plugins[].files` never tracks: `.claude/settings.local.json` and merged project hooks. */
+import type { Manifest } from "../../../domain/manifest.js";
+import type { InstallationCatalog } from "../../../ports/tool-sections.js";
+import type { ProjectHooksGuard } from "../../shared/assert-project-hooks-unchanged.use-case.js";
+import type { RemoveProjectIntegration } from "../remove-project-integration.use-case.js";
+
+/**
+ * What `plugins[].files` never tracks: `.claude/settings.local.json`, and what each plugin merged
+ * into a tool's shared files (hooks, MCP servers, listed rules, its enabled entry).
+ */
 export class RemoveMachineLocalFiles {
   constructor(
     private readonly fs: FileReader & FileWriter,
-    private readonly tools: ToolCatalog,
-    private readonly removeHooks: Pick<RemoveProjectHooks, "execute">
+    private readonly tools: InstallationCatalog,
+    private readonly removeIntegration: Pick<RemoveProjectIntegration, "execute">
   ) {}
 
   private pathsOf(toolId: ToolId): readonly string[] {
@@ -28,7 +32,7 @@ export class RemoveMachineLocalFiles {
     let count = 0;
     for (const toolId of manifest.getInstalledToolIds()) {
       count += await this.deleteSettingsFiles(toolId, projectRoot);
-      count += await this.removeProjectHooksForTool(manifest, toolId, {
+      count += await this.removePluginIntegrations(manifest, toolId, {
         projectRoot,
         hooksGuard,
       });
@@ -48,7 +52,7 @@ export class RemoveMachineLocalFiles {
     return count;
   }
 
-  private async removeProjectHooksForTool(
+  private async removePluginIntegrations(
     manifest: Manifest,
     toolId: ToolId,
     project: { projectRoot: string; hooksGuard: ProjectHooksGuard }
@@ -58,10 +62,11 @@ export class RemoveMachineLocalFiles {
     let count = 0;
     for (const plugin of manifest.getRecordedPlugins(toolId)) {
       if (
-        await this.removeHooks.execute({
+        await this.removeIntegration.execute({
           plugin,
           tool: this.tools.aiProfile(toolId),
           projectRoot,
+          manifest,
           guard: hooksGuard,
         })
       )

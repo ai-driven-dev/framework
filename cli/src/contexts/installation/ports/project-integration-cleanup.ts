@@ -10,6 +10,8 @@ export interface LocalIntegrationRemoval {
   readonly manifest: Manifest;
   /** The ref the host recorded for the plugin, when it recorded one. */
   readonly hostRef?: string;
+  /** Whether hooks edited since install go too, as a forced clean asks. */
+  readonly guard?: { readonly overwriteEdited?: boolean };
 }
 
 export interface ProjectIntegrationCleanup {

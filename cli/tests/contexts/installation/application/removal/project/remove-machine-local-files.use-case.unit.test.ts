@@ -33,7 +33,7 @@ describe("removing the machine-local files of a project", () => {
     const count = await new RemoveMachineLocalFiles(
       fs,
       tools,
-      projectIntegrationOver(fs).removeHooks
+      projectIntegrationOver(fs).removeIntegration
     ).execute(manifest, ROOT, {
       overwriteEdited: false,
     });
@@ -67,7 +67,7 @@ describe("removing the machine-local files of a project", () => {
       await new RemoveMachineLocalFiles(
         fs,
         registeredTools(),
-        projectIntegrationOver(fs).removeHooks
+        projectIntegrationOver(fs).removeIntegration
       ).execute(manifest, ROOT, {
         overwriteEdited: true,
       });
@@ -82,7 +82,7 @@ describe("removing the machine-local files of a project", () => {
         new RemoveMachineLocalFiles(
           fs,
           registeredTools(),
-          projectIntegrationOver(fs).removeHooks
+          projectIntegrationOver(fs).removeIntegration
         ).execute(manifest, ROOT, {
           overwriteEdited: false,
         })
@@ -101,7 +101,7 @@ describe("removing the machine-local files of a project", () => {
       new RemoveMachineLocalFiles(
         fs,
         registeredTools(),
-        projectIntegrationOver(fs).removeHooks
+        projectIntegrationOver(fs).removeIntegration
       ).execute(manifest, ROOT, { overwriteEdited: false })
     ).resolves.toBe(0);
   });

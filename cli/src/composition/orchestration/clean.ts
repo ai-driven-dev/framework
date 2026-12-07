@@ -123,7 +123,11 @@ function wireCleanProjectFiles(base: Base, inst: Installation) {
     removeProjectFiles: new RemoveProjectFiles({
       manifestRepo,
       trackedFiles: new DeleteTrackedProjectFiles({ fs, logger, homedir: base.homedir }, tools),
-      machineLocalFiles: new RemoveMachineLocalFiles(fs, tools, projectIntegration.removeHooks),
+      machineLocalFiles: new RemoveMachineLocalFiles(
+        fs,
+        tools,
+        projectIntegration.removeIntegration
+      ),
       aiddTraces: new RemoveAiddTraces({ fs, manifestRepo, logger, updateGitignore }, tools),
     }),
   });

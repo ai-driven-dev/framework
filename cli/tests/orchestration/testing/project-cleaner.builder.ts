@@ -80,7 +80,7 @@ export function projectCleanerDeps(parts: ProjectCleanerParts): CleanProjectDeps
       machineLocalFiles: new RemoveMachineLocalFiles(
         parts.fs,
         parts.tools,
-        integration.removeHooks
+        integration.removeIntegration
       ),
       aiddTraces: new RemoveAiddTraces(
         {

@@ -62,7 +62,7 @@ export function enabledEntryRef(
     : refOnHostName(plugin.name, plugin.marketplace);
 }
 
-/** The file the caller holds is left as it was. */
+/** An emptied key goes too; the file the caller holds is left as it was. */
 export function withoutEnabledPlugin(
   shared: Record<string, unknown>,
   enabledPluginsKey: string | null,
@@ -71,5 +71,7 @@ export function withoutEnabledPlugin(
   if (enabledPluginsKey === null) return null;
   const { [entry]: removed, ...rest } = asPlainObject(shared[enabledPluginsKey]) ?? {};
   if (removed === undefined) return null;
-  return { ...shared, [enabledPluginsKey]: rest };
+  if (Object.keys(rest).length > 0) return { ...shared, [enabledPluginsKey]: rest };
+  const { [enabledPluginsKey]: _emptied, ...others } = shared;
+  return others;
 }
