@@ -55,8 +55,8 @@ export function extractMergeEntries(
 
 /**
  * The keys aidd wrote: each holding what `shipped` ships, and either missing before the merge or
- * still holding there the value aidd recorded. A key the person had or changed, even to the
- * shipped value, stays theirs.
+ * still holding there the value aidd recorded. Where the person's values win, a key they had or
+ * changed, even to the shipped value, stays theirs; where aidd's win, the merge wrote it.
  */
 export function entriesAiddWrote(
   file: {
@@ -65,16 +65,17 @@ export function entriesAiddWrote(
     before: string | null;
     earlier: Readonly<Record<string, FileHash>>;
   },
-  at: { sectionKey: string | null; path: string }
+  at: { sectionKey: string | null; path: string; strategy: MergeStrategy }
 ): Record<string, FileHash> {
   const { sectionKey, path } = at;
+  const theirsStay = keepsPersonsValues(at.strategy);
   const provided = extractMergeEntries(file.shipped, sectionKey, path);
   const had = file.before === null ? {} : extractMergeEntries(file.before, sectionKey, path);
   return Object.fromEntries(
     Object.entries(extractMergeEntries(file.merged, sectionKey, path)).filter(
       ([key, held]) =>
         provided[key]?.equals(held) === true &&
-        (had[key] === undefined || file.earlier[key]?.equals(had[key]) === true)
+        (!theirsStay || had[key] === undefined || file.earlier[key]?.equals(had[key]) === true)
     )
   );
 }

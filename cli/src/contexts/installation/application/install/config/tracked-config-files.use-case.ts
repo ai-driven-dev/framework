@@ -124,7 +124,7 @@ export class TrackedConfigFiles {
       );
     }
     const merged = await this.fs.readConfigFile(path);
-    const at = { sectionKey: null, path };
+    const at = { sectionKey: null, path, strategy: file.mergeStrategy };
     const shipped = file.content;
     const aidd = entriesAiddWrote({ merged, shipped, before, earlier: earlier ?? {} }, at);
     return { relativePath: file.relativePath, sectionKey: null, entries: aidd };

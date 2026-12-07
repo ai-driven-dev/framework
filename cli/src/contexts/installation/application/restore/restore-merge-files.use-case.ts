@@ -126,7 +126,7 @@ async function applyOneMergeRestore(
   const merged = await fs.readConfigFile(fullPath);
   const newEntries = entriesAiddWrote(
     { merged, shipped: entry.content, before, earlier },
-    { sectionKey: entry.sectionKey, path: fullPath }
+    { sectionKey: entry.sectionKey, path: fullPath, strategy: entry.mergeStrategy }
   );
   mergeMap.set(entry.relativePath, {
     relativePath: entry.relativePath,

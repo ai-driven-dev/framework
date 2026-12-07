@@ -105,7 +105,7 @@ describe("extracting the entries of a merge file", () => {
 });
 
 describe("extracting the entries a bundle provides", () => {
-  const at = { sectionKey: null, path: "f.json" };
+  const at = { sectionKey: null, path: "f.json", strategy: "user-prime" as const };
 
   it("leaves out a key the bundle does not provide", () => {
     const merged = JSON.stringify({ shipped: 1, mine: 2 });
@@ -147,6 +147,7 @@ describe("extracting the entries a bundle provides", () => {
       {
         sectionKey: "env",
         path: "f.json",
+        strategy: "user-prime",
       }
     );
 
@@ -155,7 +156,7 @@ describe("extracting the entries a bundle provides", () => {
 });
 
 describe("recording a file the person already had", () => {
-  const at = { sectionKey: null, path: "f.json" };
+  const at = { sectionKey: null, path: "f.json", strategy: "user-prime" as const };
 
   it("leaves out a key the person had before the merge, even one equal to the shipped value", () => {
     const theirs = '{"shipped":1,"other":2}';
@@ -166,6 +167,15 @@ describe("recording a file the person already had", () => {
     );
 
     expect(Object.keys(entries)).toStrictEqual([]);
+  });
+
+  it("records a key a framework-prime merge wrote over the person's value, aidd's value winning", () => {
+    const entries = entriesAiddWrote(
+      { merged: '{"k":"V2"}', shipped: '{"k":"V2"}', before: '{"k":"P"}', earlier: {} },
+      { ...at, strategy: "framework-prime" }
+    );
+
+    expect(Object.keys(entries)).toStrictEqual(["k"]);
   });
 
   it("leaves out a key aidd recorded earlier that the person has since changed", () => {
