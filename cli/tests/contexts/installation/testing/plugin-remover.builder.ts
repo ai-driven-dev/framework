@@ -32,6 +32,7 @@ import type { FileWriter } from "../../../../src/shared/ports/file-writer.js";
 import type { Lock } from "../../../../src/shared/ports/lock.js";
 import type { Logger } from "../../../../src/shared/ports/logger.js";
 import { CapturingLogger } from "../../../shared/testing/capturing-logger.fake.js";
+import { InMemoryEnvironment } from "../../../shared/testing/in-memory-environment.fake.js";
 import { InMemoryFileAdapter } from "../../../shared/testing/in-memory-file-adapter.fake.js";
 import { registeredTools } from "../../../shared/testing/registered-tools.builder.js";
 import { pickIntegration } from "../../../shared/testing/remove-project-plugin.builder.js";
@@ -99,6 +100,7 @@ export function pluginRemover(parts: PluginRemoverParts) {
     ),
     withdrawFromHost: withdrawing({ ...parts, logger }, fs),
     claims: removalClaims,
+    environment: new InMemoryEnvironment(),
     records: { ...recordsOf(parts.manifestRepo), ...parts.records },
   });
 }

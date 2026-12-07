@@ -1,5 +1,7 @@
 import type { Scope } from "../../../../shared/domain/scope.js";
 import type { AiToolId, ToolId } from "../../../../shared/domain/tool.js";
+import type { Environment } from "../../../../shared/ports/environment.js";
+import type { EnvironmentReader } from "../../../tools/contract/home-path.js";
 import type { ToolRecord, ToolRecords } from "../../contract/records/scope-records.js";
 import type { Manifest } from "../../domain/manifest.js";
 import type { RecordedPlugin } from "../../domain/plugins/recorded-plugin.js";
@@ -16,6 +18,7 @@ import type {
 export interface PlanProjectCleanDeps {
   readonly manifestRepo: ManifestRepository;
   readonly asks: { readonly homeDir: () => string };
+  readonly environment: Environment;
 }
 
 /** The scope of each plugin the host registered, keyed by its ref. */
@@ -41,6 +44,8 @@ interface Installed {
 
 /** Reads what this project installed and what a clean would undo, touching nothing. */
 export class PlanProjectClean {
+  private readonly environmentReader: EnvironmentReader = (name) => this.deps.environment.get(name);
+
   constructor(
     private readonly deps: PlanProjectCleanDeps,
     private readonly tools: InstallationCatalog
@@ -105,7 +110,7 @@ export class PlanProjectClean {
         {
           tool,
           registrations,
-          cacheRoot: tool.nativeActivation()?.pluginCacheRoot(home),
+          cacheRoot: tool.nativeActivation()?.pluginCacheRoot(home, this.environmentReader),
           refScopes: refScopesOf(manifest.getRecordedPlugins(toolId), registrations, records),
         },
       ];
@@ -121,7 +126,10 @@ export class PlanProjectClean {
       const registrations = registered.get(toolId);
       if (registrations === undefined) continue;
       const cacheRoot = this.tools.isAiTool(toolId)
-        ? this.tools.aiProfile(toolId).nativeActivation()?.pluginCacheRoot(home)
+        ? this.tools
+            .aiProfile(toolId)
+            .nativeActivation()
+            ?.pluginCacheRoot(home, this.environmentReader)
         : undefined;
       preview.push({
         toolId,

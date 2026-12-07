@@ -40,23 +40,31 @@ import type { Base } from "../shared.js";
 import { userConfigDir } from "../user-config-dir.js";
 import { wireCleanClaims } from "./clean-claims.js";
 
+function machineStateGuardsOf(purgeCache: ResolvePurgeCandidate): MachineStateGuards {
+  return {
+    userConfigDir,
+    resolveCacheCandidate: (cacheRoot, segments, label) =>
+      purgeCache.execute(cacheRoot, segments, label),
+    frameworkMarketplaceName: FRAMEWORK_MARKETPLACE_NAME,
+  };
+}
+
 function wireCleanUserScope(
   base: Base,
   wired: { purgeCache: ResolvePurgeCandidate; claims: CleanClaims }
 ) {
   const { purgeCache, claims } = wired;
   const { fs, logger, prompter, userManifestRepo, marketplaceRegistry, tools } = base;
-  const guards: MachineStateGuards = {
-    userConfigDir,
-    resolveCacheCandidate: (cacheRoot, segments, label) =>
-      purgeCache.execute(cacheRoot, segments, label),
-    frameworkMarketplaceName: FRAMEWORK_MARKETPLACE_NAME,
-  };
   const userScopeParts = {
     userManifestRepo,
     claims: recordsOf(userManifestRepo),
-    purgeMachineState: new PurgeMachineState({ fs, logger, guards }),
+    purgeMachineState: new PurgeMachineState({
+      fs,
+      logger,
+      guards: machineStateGuardsOf(purgeCache),
+    }),
     homeDir: base.homedir,
+    userHome: { dir: base.homedir, environment: base.environment },
     userScopePluginFiles: userScopePluginFilesOf(fs, (plugin, tool, home) =>
       userScopeFilesSafeToDelete({ fs, logger, home }, plugin, tool)
     ),
@@ -102,7 +110,10 @@ export function wireProjectCleanPlan(base: Base, inst: Installation) {
   };
   return {
     asks,
-    plan: new PlanProjectClean({ manifestRepo: base.manifestRepo, asks }, base.tools),
+    plan: new PlanProjectClean(
+      { manifestRepo: base.manifestRepo, asks, environment: base.environment },
+      base.tools
+    ),
   };
 }
 

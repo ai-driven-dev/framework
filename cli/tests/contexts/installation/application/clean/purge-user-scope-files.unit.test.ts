@@ -3,6 +3,7 @@ import { InspectUserScopeFiles } from "../../../../../src/contexts/installation/
 import { ProveUserScopeWithdrawals } from "../../../../../src/contexts/installation/application/clean/prove-user-scope-withdrawals.use-case.js";
 import { PurgeUserScopeFiles } from "../../../../../src/contexts/installation/application/clean/purge-user-scope-files.js";
 import { PurgeUserScopeMachine } from "../../../../../src/contexts/installation/application/clean/purge-user-scope-machine.use-case.js";
+import { InMemoryEnvironment } from "../../../../shared/testing/in-memory-environment.fake.js";
 import { userScopeParts } from "../../testing/user-scope-purge.builder.js";
 
 const ROOT = "/project";
@@ -14,7 +15,12 @@ function fixture() {
     userManifestRepo,
     inspection: new InspectUserScopeFiles({ userManifestRepo, claims, purgeMachineState }, tools),
     withdrawals: new ProveUserScopeWithdrawals(
-      { userManifestRepo, claims, homeDir, userScopePluginFiles },
+      {
+        userManifestRepo,
+        claims,
+        userHome: { dir: homeDir, environment: new InMemoryEnvironment() },
+        userScopePluginFiles,
+      },
       tools
     ),
     machinePurge: new PurgeUserScopeMachine(

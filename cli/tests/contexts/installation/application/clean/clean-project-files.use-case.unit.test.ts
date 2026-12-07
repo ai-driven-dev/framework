@@ -4,6 +4,7 @@ import { CleanProjectFiles } from "../../../../../src/contexts/installation/appl
 import { PlanProjectClean } from "../../../../../src/contexts/installation/application/clean/plan-project-clean.use-case.js";
 import { UpdateGitignore } from "../../../../../src/contexts/installation/application/update-gitignore.use-case.js";
 import { CapturingLogger } from "../../../../shared/testing/capturing-logger.fake.js";
+import { InMemoryEnvironment } from "../../../../shared/testing/in-memory-environment.fake.js";
 import { InMemoryFileAdapter } from "../../../../shared/testing/in-memory-file-adapter.fake.js";
 import { InMemoryManifestRepository } from "../../../../shared/testing/in-memory-manifest-repository.fake.js";
 import { projectIntegrationOver } from "../../../../shared/testing/project-integration.builder.js";
@@ -25,7 +26,10 @@ function cleanOverEmptyProject(): CleanProjectFiles {
       },
       registeredTools()
     ),
-    planProjectClean: new PlanProjectClean({ manifestRepo, asks }, registeredTools()),
+    planProjectClean: new PlanProjectClean(
+      { manifestRepo, asks, environment: new InMemoryEnvironment() },
+      registeredTools()
+    ),
     removeProjectFiles: removeProjectFilesOver({
       fs,
       manifestRepo,

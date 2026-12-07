@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach } from "vitest";
 import { wireHostRegistration } from "../../../../src/composition/contexts/host-registration.js";
 import type { AiToolId } from "../../../../src/shared/domain/tool.js";
+import { NO_ENVIRONMENT } from "../../../shared/testing/no-environment.fake.js";
 import { registeredTools } from "../../../shared/testing/registered-tools.builder.js";
 import { scratchDirectory } from "./scratch-directory.builder.js";
 
@@ -29,9 +30,10 @@ export function registryHome() {
       await writeFile(path, content, "utf8");
     },
     readerFor(tool: AiToolId) {
-      const reader = wireHostRegistration(registeredTools(), scratch.dir).pluginRegistries.get(
-        tool
-      );
+      const reader = wireHostRegistration(registeredTools(), {
+        home: scratch.dir,
+        env: NO_ENVIRONMENT,
+      }).pluginRegistries.get(tool);
       if (reader === undefined) throw new Error(`no reader declared for ${tool}`);
       return reader;
     },

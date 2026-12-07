@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import type { WithdrawFromHost } from "../../../src/contexts/host-registration/application/withdraw/withdraw-from-host.use-case.js";
 import type {
@@ -20,6 +21,8 @@ import {
 } from "../../../src/orchestration/plugin/remove-plugin.use-case.js";
 import { nativePlugins, sectionsOf } from "../../contexts/tools/testing/plugin-mode.builder.js";
 import { anEmptyContract } from "../../shared/testing/empty-build-contract.builder.js";
+import { InMemoryEnvironment } from "../../shared/testing/in-memory-environment.fake.js";
+import { NO_ENVIRONMENT } from "../../shared/testing/no-environment.fake.js";
 
 const ROOT = "/project";
 const HOME = "/home/someone";
@@ -50,7 +53,10 @@ function plugin(marketplace: string | undefined) {
 }
 
 /** The steps the scenario hands installation, captured from one removal. */
-async function stepsOf(owned: (toolId: string, ref: string) => boolean = () => false) {
+async function stepsOf(
+  owned: (toolId: string, ref: string) => boolean = () => false,
+  environment = new InMemoryEnvironment()
+) {
   const host = new RecordingHost();
   const claims: RemovePluginDeps["claims"] = {
     home: HOME,
@@ -72,7 +78,13 @@ async function stepsOf(owned: (toolId: string, ref: string) => boolean = () => f
       steps = request.withdrawal;
     },
   };
-  await new RemovePlugin({ remove, withdrawFromHost: host, claims, records }).execute({
+  await new RemovePlugin({
+    remove,
+    withdrawFromHost: host,
+    claims,
+    records,
+    environment,
+  }).execute({
     pluginName: "aidd-dev",
     toolIds: "all",
     projectRoot: ROOT,
@@ -98,7 +110,7 @@ function activatingTool(toolId: string, scoped: boolean) {
       binary: "fake",
       enableVerb: "add",
       disableVerb: "remove",
-      pluginCacheDir: "{home}/.fake/cache",
+      pluginCacheDir: { env: "FAKE_HOME", fallback: "{home}/.fake", relative: "cache" },
       ...(scoped ? { scopeArgs: { project: ["--local"], user: ["--user"] } } : {}),
     },
   });
@@ -155,8 +167,25 @@ describe("removing a plugin", () => {
     expect(host.requests[0]).toMatchObject({
       kind: "withdraw-plugin",
       plugin: { name: "aidd-dev", marketplace: "framework", scope: "project" },
-      pluginCacheRoot: claude.nativeActivation()?.pluginCacheRoot(HOME),
+      pluginCacheRoot: claude.nativeActivation()?.pluginCacheRoot(HOME, NO_ENVIRONMENT),
     });
+  });
+
+  it("purges the cache under the directory the host's own variable relocates it to", async () => {
+    const { steps, host } = await stepsOf(
+      undefined,
+      new InMemoryEnvironment({ FAKE_HOME: "/sandbox" })
+    );
+    const reach = {
+      tool: claude,
+      plugin: plugin("framework"),
+      projectRoot: ROOT,
+      registrations: {},
+    };
+
+    await steps.withdraw(reach);
+
+    expect(host.requests[0]).toMatchObject({ pluginCacheRoot: join("/sandbox", "cache") });
   });
 
   it("asks the machine claims whether they own a ref of a tool", async () => {

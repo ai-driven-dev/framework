@@ -30,6 +30,7 @@ import { InMemoryMarketplaceRegistry } from "../../shared/testing/in-memory-mark
 import { loadDistributionOf } from "../../shared/testing/load-distribution.builder.js";
 import { manifestProbesOf } from "../../shared/testing/manifest-probes-of.builder.js";
 import { marketplaceSync } from "../../shared/testing/marketplace-sync.builder.js";
+import { NO_ENVIRONMENT } from "../../shared/testing/no-environment.fake.js";
 import { saying } from "../../shared/testing/saying.builder.js";
 import {
   SYNTHETIC_LISTED_CATALOGUE,
@@ -285,7 +286,7 @@ for (const [toolId, catalogPath] of [
       const cacheRoot = syntheticSyncCatalog()
         .aiProfile(toolId)
         .nativeActivation()
-        ?.pluginCacheRoot(homeDirResolver()());
+        ?.pluginCacheRoot(homeDirResolver()(), NO_ENVIRONMENT);
       const cachedBytes =
         cacheRoot === undefined ? undefined : join(cacheRoot, hostName, "test-plugin", "skill.md");
       if (cachedBytes !== undefined)

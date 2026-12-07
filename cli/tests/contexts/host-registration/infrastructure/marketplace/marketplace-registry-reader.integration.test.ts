@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { wireHostRegistration } from "../../../../../src/composition/contexts/host-registration.js";
+import { NO_ENVIRONMENT } from "../../../../shared/testing/no-environment.fake.js";
 import { registeredTools, TOOL } from "../../../../shared/testing/registered-tools.builder.js";
 import { removeTree } from "../../../../shared/testing/remove-tree.builder.js";
 
@@ -29,9 +30,10 @@ async function write(content: string): Promise<void> {
 }
 
 function reader() {
-  const found = wireHostRegistration(registeredTools(), home).marketplaceRegistries.get(
-    TOOL.claude
-  );
+  const found = wireHostRegistration(registeredTools(), {
+    home,
+    env: NO_ENVIRONMENT,
+  }).marketplaceRegistries.get(TOOL.claude);
   if (found === undefined) throw new Error("no reader declared for claude");
   return found;
 }
@@ -111,7 +113,10 @@ describe("Claude Code's own known_marketplaces.json", () => {
 describe("which hosts declare a marketplace registry to read", () => {
   it("is claude alone, read off the profiles rather than a list", () => {
     expect([
-      ...wireHostRegistration(registeredTools(), home).marketplaceRegistries.keys(),
+      ...wireHostRegistration(registeredTools(), {
+        home,
+        env: NO_ENVIRONMENT,
+      }).marketplaceRegistries.keys(),
     ]).toStrictEqual(["claude"]);
   });
 });

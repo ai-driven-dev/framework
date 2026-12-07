@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { recordsOf } from "../../../../../src/composition/contexts/installation.js";
 import { PlanProjectClean } from "../../../../../src/contexts/installation/application/clean/plan-project-clean.use-case.js";
@@ -5,14 +6,19 @@ import type { ToolRecords } from "../../../../../src/contexts/installation/contr
 import type { Manifest } from "../../../../../src/contexts/installation/domain/manifest.js";
 import { RecordedPlugin } from "../../../../../src/contexts/installation/domain/plugins/recorded-plugin.js";
 import type { Scope } from "../../../../../src/shared/domain/scope.js";
+import { InMemoryEnvironment } from "../../../../shared/testing/in-memory-environment.fake.js";
 import { InMemoryManifestRepository } from "../../../../shared/testing/in-memory-manifest-repository.fake.js";
 import { registeredTools, TOOL } from "../../../../shared/testing/registered-tools.builder.js";
 import { aManifest } from "../../testing/manifest.builder.js";
 
-function planOver(manifest: Manifest | null, records: ToolRecords = new Map()) {
+function planOver(
+  manifest: Manifest | null,
+  records: ToolRecords = new Map(),
+  environment = new InMemoryEnvironment()
+) {
   const manifestRepo = new InMemoryManifestRepository(manifest, "/test-project", records);
   const plan = new PlanProjectClean(
-    { manifestRepo, asks: { homeDir: () => "/home" } },
+    { manifestRepo, asks: { homeDir: () => "/home" }, environment },
     registeredTools()
   );
   return { execute: () => plan.execute(recordsOf(manifestRepo)) };
@@ -42,6 +48,23 @@ describe("planning the clean of a project", () => {
     const plan = await planOver(manifest).execute();
 
     expect(plan?.userPlugins).toEqual([]);
+  });
+
+  it("names the host plugin cache under the directory the host's variable relocates it to", async () => {
+    const manifest = aManifest().withTool(TOOL.claude, []).build();
+    const records: ToolRecords = new Map([
+      [TOOL.claude, { binary: "claude", marketplaces: [], pluginRefs: [] }],
+    ]);
+
+    const plan = await planOver(
+      manifest,
+      records,
+      new InMemoryEnvironment({ CLAUDE_CONFIG_DIR: "/sandbox/cfg" })
+    ).execute();
+
+    expect(plan?.withdrawals.map((w) => w.cacheRoot)).toEqual([
+      join("/sandbox/cfg", "plugins", "cache"),
+    ]);
   });
 
   it("keys a ref scope only for a plugin the host registered", async () => {

@@ -10,6 +10,7 @@ import { DuplicateToolIdError } from "../../src/contexts/tools/contract/errors/t
 import { UnregisteredToolError } from "../../src/shared/domain/shared.error.js";
 import { listContractOf } from "../contexts/host-registration/testing/list-command-contract.builder.js";
 import { catalogOf, registeredConfig } from "../shared/testing/catalog-of.builder.js";
+import { NO_ENVIRONMENT } from "../shared/testing/no-environment.fake.js";
 import { TOOL } from "../shared/testing/registered-tools.builder.js";
 import { removeTree } from "../shared/testing/remove-tree.builder.js";
 
@@ -35,7 +36,9 @@ async function write(relative: string, content: string): Promise<void> {
 describe("the plugin registry readers", () => {
   it("are keyed by the three native tools, and by no other", () => {
     expect(
-      [...wireHostRegistration(catalogOf(), home).pluginRegistries.keys()].sort()
+      [
+        ...wireHostRegistration(catalogOf(), { home, env: NO_ENVIRONMENT }).pluginRegistries.keys(),
+      ].sort()
     ).toStrictEqual(["claude", "codex", "copilot"]);
   });
 
@@ -44,7 +47,7 @@ describe("the plugin registry readers", () => {
     [TOOL.codex, join(".codex", "config.toml")],
     [TOOL.copilot, join(".copilot", "settings.json")],
   ] as const)("read %s from its own registry file under the home", async (tool, relative) => {
-    const reading = await wireHostRegistration(catalogOf(), home)
+    const reading = await wireHostRegistration(catalogOf(), { home, env: NO_ENVIRONMENT })
       .pluginRegistries.get(tool)
       ?.read(PROJECT);
 
@@ -55,7 +58,7 @@ describe("the plugin registry readers", () => {
     const previous = process.env.CODEX_HOME;
     process.env.CODEX_HOME = join(home, "elsewhere");
     try {
-      const reading = await wireHostRegistration(catalogOf(), home)
+      const reading = await wireHostRegistration(catalogOf(), { home, env: NO_ENVIRONMENT })
         .pluginRegistries.get(TOOL.codex)
         ?.read(PROJECT);
 
@@ -72,7 +75,7 @@ describe("the plugin registry readers", () => {
       JSON.stringify({ plugins: { "a@m": [{ scope: "user" }] } })
     );
 
-    const reading = await wireHostRegistration(catalogOf(), home)
+    const reading = await wireHostRegistration(catalogOf(), { home, env: NO_ENVIRONMENT })
       .pluginRegistries.get(TOOL.claude)
       ?.read(PROJECT);
 
@@ -82,7 +85,7 @@ describe("the plugin registry readers", () => {
   it("read codex as TOML plugin tables carrying an enabled flag and no scope", async () => {
     await write(join(".codex", "config.toml"), '[plugins."a@m"]\nenabled = false\n');
 
-    const reading = await wireHostRegistration(catalogOf(), home)
+    const reading = await wireHostRegistration(catalogOf(), { home, env: NO_ENVIRONMENT })
       .pluginRegistries.get(TOOL.codex)
       ?.read(PROJECT);
 
@@ -95,7 +98,7 @@ describe("the plugin registry readers", () => {
       JSON.stringify({ enabledPlugins: { "a@m": false } })
     );
 
-    const reading = await wireHostRegistration(catalogOf(), home)
+    const reading = await wireHostRegistration(catalogOf(), { home, env: NO_ENVIRONMENT })
       .pluginRegistries.get(TOOL.copilot)
       ?.read(PROJECT);
 
@@ -105,13 +108,34 @@ describe("the plugin registry readers", () => {
 
 describe("the marketplace registry readers", () => {
   it("are keyed by claude alone", () => {
-    expect([...wireHostRegistration(catalogOf(), home).marketplaceRegistries.keys()]).toStrictEqual(
-      ["claude"]
-    );
+    expect([
+      ...wireHostRegistration(catalogOf(), {
+        home,
+        env: NO_ENVIRONMENT,
+      }).marketplaceRegistries.keys(),
+    ]).toStrictEqual(["claude"]);
+  });
+
+  it("reads claude's registries under CLAUDE_CONFIG_DIR when it relocates them", async () => {
+    const env = (name: string) => (name === "CLAUDE_CONFIG_DIR" ? join(home, "cfg") : undefined);
+    const wired = wireHostRegistration(catalogOf(), { home, env });
+
+    const [marketplaces, plugins] = await Promise.all([
+      wired.marketplaceRegistries.get(TOOL.claude)?.read(),
+      wired.pluginRegistries.get(TOOL.claude)?.read(PROJECT),
+    ]);
+
+    expect([marketplaces?.location, plugins?.location]).toStrictEqual([
+      join(home, "cfg", "plugins", "known_marketplaces.json"),
+      join(home, "cfg", "plugins", "installed_plugins.json"),
+    ]);
   });
 
   it("read claude from known_marketplaces.json under the home, keyed by name", async () => {
-    const reader = wireHostRegistration(catalogOf(), home).marketplaceRegistries.get(TOOL.claude);
+    const reader = wireHostRegistration(catalogOf(), {
+      home,
+      env: NO_ENVIRONMENT,
+    }).marketplaceRegistries.get(TOOL.claude);
     expect(await reader?.read()).toStrictEqual({
       location: join(home, ".claude", "plugins", "known_marketplaces.json"),
       absent: true,
@@ -129,11 +153,11 @@ describe("the marketplace registry readers", () => {
 
 describe("the native activators", () => {
   it("are keyed by the binary each activation declares", () => {
-    expect([...wireHostRegistration(catalogOf(), home).hostActions.keys()].sort()).toStrictEqual([
-      "claude",
-      "codex",
-      "copilot",
-    ]);
+    expect(
+      [
+        ...wireHostRegistration(catalogOf(), { home, env: NO_ENVIRONMENT }).hostActions.keys(),
+      ].sort()
+    ).toStrictEqual(["claude", "codex", "copilot"]);
   });
 });
 
@@ -221,14 +245,16 @@ describe("the native registrations the catalog is asked about", () => {
         .map((id) => registeredConfig(id))
     );
 
-    const wired = wireHostRegistration(withoutClaude, home);
+    const wired = wireHostRegistration(withoutClaude, { home, env: NO_ENVIRONMENT });
 
     expect([...wired.hostActions.keys()].sort()).toStrictEqual(["codex", "copilot"]);
     expect(wired.marketplaceRegistries.size).toBe(0);
   });
 
   it("refuse a tool the catalog calls native when no registration backs it", () => {
-    expect(() => wireHostRegistration(catalogOf(), home, new Map())).toThrow(UnregisteredToolError);
+    expect(() =>
+      wireHostRegistration(catalogOf(), { home, env: NO_ENVIRONMENT }, new Map())
+    ).toThrow(UnregisteredToolError);
   });
 
   it("refuse two profiles declaring the same id", () => {

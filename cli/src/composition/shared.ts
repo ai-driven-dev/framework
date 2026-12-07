@@ -21,6 +21,7 @@ import { EnvironmentAdapter } from "../shared/infrastructure/environment-adapter
 import { FileAdapter } from "../shared/infrastructure/file-adapter.js";
 import { GitAdapter } from "../shared/infrastructure/git-adapter.js";
 import { HttpClient } from "../shared/infrastructure/http-client.js";
+import type { Environment } from "../shared/ports/environment.js";
 import { wireAuth } from "./contexts/auth.js";
 import { wireDistribution } from "./contexts/distribution.js";
 import {
@@ -73,8 +74,9 @@ function wireHost(parts: {
   fs: JsonFileMergerAdapter;
   logger: Output;
   home: string;
+  environment: Environment;
 }) {
-  const { tools, fs, logger, home } = parts;
+  const { tools, fs, logger, home, environment } = parts;
   const {
     hostActions: nativePluginActivators,
     marketplaceRegistries: hostMarketplaceRegistries,
@@ -82,7 +84,7 @@ function wireHost(parts: {
     pluginRegistries: hostPluginRegistries,
     pluginServers,
     verifyCatalogInstall,
-  } = wireHostRegistration(tools, home);
+  } = wireHostRegistration(tools, { home, env: (name) => environment.get(name) });
   const nativeHostPorts = hostPortsOver({
     activators: nativePluginActivators,
     pluginRegistries: hostPluginRegistries,
@@ -149,7 +151,13 @@ export function wireBase(options: BaseOptions) {
   const storage = wireStorage(options, logger);
   const remote = wireRemote(options, { logger, fs: storage.fs });
   const homedir = homeDirResolver();
-  const host = wireHost({ tools, fs: storage.fs, logger, home: homedir() });
+  const host = wireHost({
+    tools,
+    fs: storage.fs,
+    logger,
+    home: homedir(),
+    environment: remote.environment,
+  });
   // Built before every use case reading a shared-source claim: it needs only `fs`, `userConfigDir`.
   const { userSourceReferences } = wireMachineClaims(storage.fs);
   const serverPlugins = { hosts: host.pluginServerHosts, ledger: storage.serverPluginLedger };

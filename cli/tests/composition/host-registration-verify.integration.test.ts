@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { wireHostRegistration } from "../../src/composition/contexts/host-registration.js";
 import { catalogOf } from "../shared/testing/catalog-of.builder.js";
+import { NO_ENVIRONMENT } from "../shared/testing/no-environment.fake.js";
 import { TOOL } from "../shared/testing/registered-tools.builder.js";
 import { removeTree } from "../shared/testing/remove-tree.builder.js";
 
@@ -27,7 +28,7 @@ describe("the proof of an install from a Git catalog", () => {
   it("runs for the tools whose host takes a Git catalog with no login, and for no other", async () => {
     process.env.PATH = home;
     const tools = catalogOf();
-    const { verifyCatalogInstall } = wireHostRegistration(tools, home);
+    const { verifyCatalogInstall } = wireHostRegistration(tools, { home, env: NO_ENVIRONMENT });
 
     const refused = await Promise.all(
       tools.inHelpOrder("ai").map(async (tool) => {
