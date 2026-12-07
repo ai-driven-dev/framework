@@ -3,14 +3,14 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { Refusal, required, UI_DIR } = require("./project.cjs");
 const { list, table, LINE_BREAK } = require("./markdown.cjs");
-const { fm, byId } = require("./model.cjs");
+const { fm, byId, captureLoadsOf } = require("./model.cjs");
 const { parseLink } = require("./code.cjs");
 const { VALIDATED } = require("./history.cjs");
 
 const UI_FILE = "ui.md";
 const SCREEN_KIND = "screen";
 const RENDERS_DIR = "screens";
-const LEAD = "Build each screen as its record and render show, reusing the components' code. Once a screen is built, set its record's `code` link to its version, then save each capture: with the project's test tools, else by the person. Change nothing else in a record: a gap with the design goes back to the design.";
+const LEAD = "Build each screen as its record and render show, reusing the components' code. Once a screen is built, set its record's `code` link to its version, then save each capture, loading each state as its Load cell says: with the project's test tools, else by the person. Change nothing else in a record: a gap with the design goes back to the design.";
 
 /** A markdown table of `header` and `rows`. */
 const tableOf = (header, rows) => [header, header.map(() => "---"), ...rows].map((cells) => `| ${cells.join(" | ")} |`);
@@ -56,7 +56,10 @@ function handoff(root, task, ids) {
     const record = index.get(id);
     return record ? [id, fm(record).version, stateOf(record).cell, record.file] : [id, "", "create", ""];
   });
-  const captures = screens.filter((screen) => !screen.current).flatMap(({ id, record, version }) => list(fm(record).states).map((state) => [id, state, `${UI_DIR}/${RENDERS_DIR}/${id}.${state}@${version}.png`]));
+  const captures = screens.filter((screen) => !screen.current).flatMap(({ id, record, version }) => {
+    const loads = captureLoadsOf(record);
+    return list(fm(record).states).map((state) => [id, state, `${UI_DIR}/${RENDERS_DIR}/${id}.${state}@${version}.png`, loads.get(state) ?? ""]);
+  });
   const lines = [
     "# UI",
     "",
@@ -64,7 +67,7 @@ function handoff(root, task, ids) {
     "",
     ...tableOf(["Screen", "Version", "Route", "Code", "Record"], screens.map(({ id, record, version, cell }) => [id, version, fm(record).route ?? "", cell, record.file])),
     ...(components.length ? ["", ...tableOf(["Component", "Version", "Code", "Record"], components)] : []),
-    ...(captures.length ? ["", ...tableOf(["Screen", "State", "Capture"], captures)] : []),
+    ...(captures.length ? ["", ...tableOf(["Screen", "State", "Capture", "Load"], captures)] : []),
     "",
   ];
   fs.mkdirSync(path.join(root, folder), { recursive: true });

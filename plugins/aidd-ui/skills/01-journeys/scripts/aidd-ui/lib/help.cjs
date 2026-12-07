@@ -121,7 +121,7 @@ const HELP = {
       "Per screen: version, route, record, and what its code must do.",
       "The code is to create, to update from a version, or current.",
       "Then each component the screens use, and what its code must do.",
-      "Then a capture path per state of each screen not current.",
+      "Then per state of a screen not current: capture path, Load text.",
       "Refuses a folder not inside the project.",
       "Refuses an id that is no screen, or a screen not validated.",
       "Refuses a `ui.md` there that lists a screen not named.",
