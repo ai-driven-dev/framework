@@ -49,6 +49,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [03-check.md](skills/01-sdlc/references/03-check.md) | - |
 | `references` | [04-publish.md](skills/01-sdlc/references/04-publish.md) | - |
 | `references` | [mode.md](skills/01-sdlc/references/mode.md) | - |
+| `scripts` | [flow-state.cjs](skills/01-sdlc/scripts/flow-state.cjs) | - |
 | `-` | [SKILL.md](skills/01-sdlc/SKILL.md) | `Orchestrates a request end to end into a draft pull request, autonomous or supervised, isolating implementation, review and outcome challenge.` |
 
 #### `skills/02-backlog`
