@@ -410,3 +410,34 @@ describe.each([
     expect(Object.keys(row.format.read(await readFile(path(), "utf8"))).length).toBeGreaterThan(0);
   });
 });
+
+describe("a codex config.toml whose [features] table a flat build adds a key to", () => {
+  let test: Awaited<ReturnType<typeof createTestEnv>>;
+  const path = () => join(test.projectDir, ".codex", "config.toml");
+  const theirs = '# mine\nmodel = "o3"\n\n[features]\n# keep\nweb_search = true\n';
+
+  beforeAll(async () => {
+    test = await createTestEnv("translate-codex-table");
+    await mkdir(dirname(path()), { recursive: true });
+    await writeFile(path(), theirs);
+  });
+  afterAll(() => test.cleanup());
+
+  it("keeps every comment, the added keys written inside the tables that hold them", async () => {
+    const { exitCode, stdout, stderr } = await runCli(
+      [
+        ...["translate", FRAMEWORK_PATH, "--to", "codex", "--as", "flat"],
+        ...["--out", test.projectDir],
+      ],
+      test.projectDir,
+      test.fakeHome
+    );
+
+    expect(exitCode, stdout + stderr).toBe(0);
+    const text = await readFile(path(), "utf8");
+    expect(text).toContain("# mine");
+    expect(text).toContain("# keep");
+    expect(TOML_FORMAT.read(text)).toMatchObject({ model: "o3", features: { web_search: true } });
+    expect(stdout + stderr).not.toContain("Rewrote");
+  });
+});

@@ -1,4 +1,3 @@
-import { isDeepStrictEqual } from "node:util";
 import { stringify } from "smol-toml";
 import { invalidJsonReason } from "../../../shared/domain/describe-error.js";
 import type { FileHash } from "../../../shared/domain/file-hash.js";
@@ -9,8 +8,9 @@ import { asPlainObject } from "../../../shared/domain/reading/plain-object.js";
 import { JsonParseError } from "../../../shared/domain/shared.error.js";
 import type { FileReader } from "../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../shared/ports/file-writer.js";
+import type { Logger } from "../../../shared/ports/logger.js";
 import type { ConfigRead, FileMerger } from "../ports/file-merger.js";
-import { editTopLevel, readToml } from "./toml-top-level-edit.js";
+import { readToml, tomlOver } from "./toml-edit.js";
 
 /** Delegates reads and writes to the file port so the context avoids `shared/infrastructure`. */
 export class ConfigFileMergerAdapter implements FileReader, FileWriter, FileMerger {
@@ -18,9 +18,10 @@ export class ConfigFileMergerAdapter implements FileReader, FileWriter, FileMerg
 
   constructor(
     private readonly files: FileReader & FileWriter,
-    rewrite: JsonRewrite
+    rewrite: JsonRewrite,
+    logger: Pick<Logger, "warn">
   ) {
-    this.#configFiles = configFilesOn(files, rewrite);
+    this.#configFiles = configFilesOn(files, { rewrite, logger });
   }
 
   readFile(path: string): Promise<string> {
@@ -99,14 +100,20 @@ interface TextFiles {
 const isToml = (path: string): boolean => path.endsWith(".toml");
 
 /** A config file read and written as the JSON the merge works on, in the format its extension names. */
-function configFilesOn(files: TextFiles, rewrite: JsonRewrite) {
+/** What writes a file in its own format: the comment-keeping JSON rewrite, and who is told of a loss. */
+interface Writers {
+  readonly rewrite: JsonRewrite;
+  readonly logger: Pick<Logger, "warn">;
+}
+
+function configFilesOn(files: TextFiles, writers: Writers) {
   // An empty file holds nothing of anyone's: it is written as no file would be.
   const current = async (path: string) => {
     const text = await whenAbsent(() => files.readFile(path), null);
     return text?.trim() === "" ? null : text;
   };
   const write = async (path: string, json: string, before: string | null): Promise<void> => {
-    const next = configFromJson({ path, json, current: before }, rewrite);
+    const next = configFromJson({ path, json, current: before }, writers);
     if (next !== before) await files.writeFile(path, next);
   };
   return {
@@ -141,27 +148,13 @@ function readAsJson(path: string, content: string): ConfigRead {
 
 function configFromJson(
   { path, json, current }: { path: string; json: string; current: string | null },
-  rewrite: JsonRewrite
+  { rewrite, logger }: Writers
 ): string {
   const parsed: unknown = JSON.parse(json);
   const next = asPlainObject(parsed) ?? {};
-  if (isToml(path)) return current === null ? stringify(next) : tomlOver(path, current, next);
+  if (isToml(path)) {
+    return current === null ? stringify(next) : tomlOver({ path, current, next }, logger);
+  }
   if (current === null) return json;
   return rewrite.rewrite(current, Array.isArray(parsed) ? parsed : next);
-}
-
-/**
- * Untouched when it already holds `next`, else edited line by line. Limit: a key changed inside a
- * table the file holds rewrites it without its comments; aidd ships none (bundled-config-assets).
- */
-function tomlOver(path: string, current: string, next: Record<string, unknown>): string {
-  if (holds(path, current, next)) return current;
-  const before = asPlainObject(JSON.parse(configAsJson(path, current))) ?? {};
-  const edited = editTopLevel(current, before, next);
-  return edited !== null && holds(path, edited, next) ? edited : stringify(next);
-}
-
-function holds(path: string, text: string, settings: Record<string, unknown>): boolean {
-  const read = readAsJson(path, text);
-  return read.ok && isDeepStrictEqual(JSON.parse(read.json), settings);
 }

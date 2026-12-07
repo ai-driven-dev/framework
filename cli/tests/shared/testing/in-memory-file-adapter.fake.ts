@@ -8,6 +8,7 @@ import { FileHash } from "../../../src/shared/domain/file-hash.js";
 import type { MergeStrategy } from "../../../src/shared/domain/merge.js";
 import type { FileReader } from "../../../src/shared/ports/file-reader.js";
 import type { FileWriter } from "../../../src/shared/ports/file-writer.js";
+import { CapturingLogger } from "./capturing-logger.fake.js";
 import { KEEPING_COMMENTS } from "./keeping-comments.builder.js";
 
 export class InMemoryFileAdapter implements FileReader, FileWriter, FileMerger {
@@ -132,7 +133,13 @@ export class InMemoryFileAdapter implements FileReader, FileWriter, FileMerger {
     this.symlinks.set(norm(resolve(path)), norm(target));
   }
 
-  private readonly configFiles = new ConfigFileMergerAdapter(this, KEEPING_COMMENTS);
+  /** What merging a config file warned of, for a test that asks. */
+  readonly configWarnings = new CapturingLogger();
+  private readonly configFiles = new ConfigFileMergerAdapter(
+    this,
+    KEEPING_COMMENTS,
+    this.configWarnings
+  );
 
   async mergeConfigFile(path: string, content: string, strategy: MergeStrategy): Promise<void> {
     return this.configFiles.mergeConfigFile(path, content, strategy);

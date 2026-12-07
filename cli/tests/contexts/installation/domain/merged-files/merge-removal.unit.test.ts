@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   removeBundledFromJson,
   removeEntriesFromJson,
-} from "../../../../src/contexts/installation/domain/merge-removal.js";
-import { readMergeEntries } from "../../../../src/shared/domain/merge.js";
+} from "../../../../../src/contexts/installation/domain/merged-files/merge-removal.js";
+import { readMergeEntries } from "../../../../../src/shared/domain/merge.js";
 
 const file = (content: string) => ({ path: "f.json", content });
 

@@ -11,6 +11,8 @@ export interface FileMergerSubject {
   readonly settingsPath: string;
   /** A TOML file beside it, read and written as the JSON it means. */
   readonly tomlPath: string;
+  /** What the subject warned the person of. */
+  readonly warnings: readonly string[];
   dispose(): Promise<void>;
 }
 
@@ -159,6 +161,16 @@ export function describeFileMergerContract(
         theirs
       );
       expect(await subject.merger.readFile(subject.tomlPath)).toBe(commented);
+    });
+
+    it("says it rewrote a file whole, naming it, when it cannot keep its comments", async () => {
+      const subject = await given('# mine\n[[servers]]\nname = "a"\n');
+
+      await subject.merger.mergeConfigFile(subject.tomlPath, json({ added: 1 }), "user-prime");
+
+      expect(subject.warnings).toStrictEqual([
+        `Rewrote ${subject.tomlPath} whole, without its comments: a list of tables is not edited line by line.`,
+      ]);
     });
 
     it("refuses a file that is not TOML by name, and leaves it as it was", async () => {

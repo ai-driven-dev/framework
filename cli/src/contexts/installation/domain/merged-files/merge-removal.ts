@@ -1,5 +1,5 @@
-import { itemKey, parseJsonFile } from "../../../shared/domain/merge.js";
-import { asPlainObject } from "../../../shared/domain/reading/plain-object.js";
+import { itemKey, parseJsonFile } from "../../../../shared/domain/merge.js";
+import { asPlainObject } from "../../../../shared/domain/reading/plain-object.js";
 
 /** A file read from `path`, named when its content is refused. */
 export interface JsonFile {

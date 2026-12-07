@@ -4,7 +4,7 @@ import type { ToolId } from "../../../../../shared/domain/tool.js";
 import type { FileReader } from "../../../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../../../shared/ports/file-writer.js";
 import type { Manifest } from "../../../domain/manifest.js";
-import { removeEntriesFromJson } from "../../../domain/merge-removal.js";
+import { removeEntriesFromJson } from "../../../domain/merged-files/merge-removal.js";
 import type { FileMerger } from "../../../ports/file-merger.js";
 import type { InstallationCatalog } from "../../../ports/tool-sections.js";
 import type { ProjectHooksGuard } from "../../shared/assert-project-hooks-unchanged.use-case.js";

@@ -106,7 +106,7 @@ function wireHost(parts: {
 type Logging = ReturnType<typeof createOutput>;
 
 function wireStorage({ projectRoot, tools }: BaseOptions, logger: Logging) {
-  const fs = new ConfigFileMergerAdapter(new FileAdapter(logger), new JsoncWriter());
+  const fs = new ConfigFileMergerAdapter(new FileAdapter(logger), new JsoncWriter(), logger);
   const resolveToolId = (raw: string) => tools.toolId(raw);
   const files = { atomicWriter: atomicWriteFile, resolveToolId, coOwned: coOwnedIn(tools) };
   const manifestRepo = new ManifestRepositoryAdapter(projectRoot, {

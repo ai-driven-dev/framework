@@ -29,7 +29,7 @@ afterEach(async () => {
 });
 
 function buildUseCase(logger: CapturingLogger): CleanProject {
-  const fs = new ConfigFileMergerAdapter(new FileAdapter(logger), KEEPING_COMMENTS);
+  const fs = new ConfigFileMergerAdapter(new FileAdapter(logger), KEEPING_COMMENTS, logger);
   const manifest = aManifest()
     .withTool(SYNTHETIC_TOOL, [])
     .withTool(SYNTHETIC_IDE_TOOL, [])
