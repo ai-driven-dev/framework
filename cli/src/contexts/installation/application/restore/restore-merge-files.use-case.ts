@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import type { InstallationFile } from "../../../../shared/domain/installation-file.js";
 import {
+  extractBundledMergeEntries,
   extractMergeEntries,
   type MergeFileEntry,
   type MergeStrategy,
@@ -117,7 +118,10 @@ async function applyOneMergeRestore(
   const fullPath = join(projectRoot, entry.relativePath);
   await fs.mergeJsonFile(fullPath, entry.content, entry.mergeStrategy);
   const mergedContent = await fs.readFile(fullPath);
-  const newEntries = extractMergeEntries(mergedContent, entry.sectionKey, fullPath);
+  const newEntries = extractBundledMergeEntries(mergedContent, entry.content, {
+    sectionKey: entry.sectionKey,
+    path: fullPath,
+  });
   mergeMap.set(entry.relativePath, {
     relativePath: entry.relativePath,
     sectionKey: entry.sectionKey,

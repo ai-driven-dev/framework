@@ -112,7 +112,7 @@ describe("TrackedConfigFiles write-and-track", () => {
 });
 
 describe("TrackedConfigFiles merge-and-track", () => {
-  it("merges into the file on disk and answers the entries the merged file holds", async () => {
+  it("merges into the file on disk and answers only the keys the bundled content provides", async () => {
     const { files, fs } = setup({ [join(ROOT, "s.json")]: '{"user":1}' });
 
     const entries = await files.execute({
@@ -127,7 +127,7 @@ describe("TrackedConfigFiles merge-and-track", () => {
       {
         relativePath: "s.json",
         sectionKey: null,
-        entries: extractMergeEntries(merged, null, "s.json"),
+        entries: { framework: extractMergeEntries(merged, null, "s.json").framework },
       },
     ]);
   });

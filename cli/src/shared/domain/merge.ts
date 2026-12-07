@@ -42,6 +42,19 @@ export function extractMergeEntries(
   return read.entries;
 }
 
+/** Only the keys `bundled` provides: a key the user added to the merged file stays theirs. */
+export function extractBundledMergeEntries(
+  merged: string,
+  bundled: string,
+  at: { sectionKey: string | null; path: string }
+): Record<string, FileHash> {
+  const { sectionKey, path } = at;
+  const provided = extractMergeEntries(bundled, sectionKey, path);
+  return Object.fromEntries(
+    Object.entries(extractMergeEntries(merged, sectionKey, path)).filter(([key]) => key in provided)
+  );
+}
+
 export function hashJsonEntries(entries: Record<string, unknown>): Record<string, FileHash> {
   const result: Record<string, FileHash> = {};
   for (const [key, value] of Object.entries(entries)) {

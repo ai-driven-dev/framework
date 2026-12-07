@@ -82,20 +82,6 @@ describe("how many times the manifest is written back", () => {
     expect(recorded(manifestRepo)?.pluginRefs).toStrictEqual([`${PLUGIN}@${MARKETPLACE}`]);
   });
 
-  it("once when only the tracked settings hash moved under the host's own write", async () => {
-    const onDisk = JSON.stringify({ model: "opus" });
-    const { useCase, manifestRepo, manifest } = await build({
-      trackedSettings: "{}",
-      settingsOnDisk: onDisk,
-      existingRegistrations: FRAMEWORK_ONLY,
-    });
-
-    await useCase.execute({ projectRoot: PROJECT_ROOT });
-
-    expect(manifestRepo.saves).toBe(1);
-    expect(trackedSettingsHash(manifest)).toBe(FileHash.of(onDisk).value);
-  });
-
   it("once when the marketplaces key is evicted from the shared settings file", async () => {
     const activator = new FakeHostActions({ available: false });
     const onDisk = JSON.stringify({

@@ -63,7 +63,9 @@ describe.each([
   });
   afterAll(() => test.cleanup());
 
-  it("removes only the keys aidd shipped", async () => {
+  it("removes only the keys aidd shipped, after an update that merged around the hook", async () => {
+    expect((await run("framework", "update")).exitCode).toBe(0);
+
     const { exitCode, stderr } = await run("clean", "--force");
 
     expect(exitCode, stderr).toBe(0);
