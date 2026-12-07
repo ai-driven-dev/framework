@@ -7,7 +7,6 @@
 - `bump` migrates no history table from before its Fingerprint column: such a table gets rows one cell longer than its header.
 - A set page is a file to open, with no server. Its feedback is copied and pasted in the chat, in any browser.
 - The browser keeps the verdicts not yet copied under the showcase folder's path: a moved or renamed project starts its review empty.
-- The hook command names `${CLAUDE_PLUGIN_ROOT}` unquoted, and the OpenCode and Kilo bridges replay only that form: a plugin path with spaces breaks it.
 - Cursor: the stop is proven on a payload, not in `-p`.
 - A journey step may name an existing screen without a wireframe, and a screen without a `wireframe` key only warns. A wireframe or screen stays `proposed` until its review. A coded screen also needs a capture of the real app per state.
 - The hook never holds the turn on an error the turn did not produce. After a write it reports the lines the write added or changed, then the errors new in other files, once per turn, to inform. Stop asks once for the errors on the lines the turn changed, never one with no line (a missing section, a token): `validate` holds those.
