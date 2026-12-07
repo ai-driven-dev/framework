@@ -1,10 +1,11 @@
 import type { Command } from "commander";
 import { agentModelsRequest } from "../../../contexts/tools/contract/agent-models-request.model.js";
 import type { ToolCatalog } from "../../../contexts/tools/contract/tool-catalog.js";
-import type { CheckAgentModels } from "../../../orchestration/agent-models/check-agent-models.use-case.js";
+import type { InstallWithAgentModels } from "../../../orchestration/agent-models/install-with-agent-models.use-case.js";
 import type { SetAgentModels } from "../../../orchestration/agent-models/set-agent-models.use-case.js";
 import type { RunSetup } from "../../../orchestration/setup/run-setup.use-case.js";
 import type { SetupResult } from "../../../orchestration/setup/setup-flow.js";
+import type { SetupFlow } from "../../../orchestration/setup/setup-flow.model.js";
 import type { ChooseAgentModels } from "../../../orchestration/setup/steps/choose-agent-models.use-case.js";
 import type { Scope } from "../../../shared/domain/scope.js";
 import type { AiToolId } from "../../../shared/domain/tool.js";
@@ -31,7 +32,7 @@ export interface SetupContainer {
   setup: { runSetup: Pick<RunSetup, "execute"> };
   agentModels: {
     setAgentModels: Pick<SetAgentModels, "execute">;
-    checkAgentModels: Pick<CheckAgentModels, "execute">;
+    installWithAgentModels: Pick<InstallWithAgentModels, "execute">;
     chooseAgentModels: Pick<ChooseAgentModels, "execute">;
   };
 }
@@ -77,20 +78,16 @@ function parseAgentModels(
   return { ...agents, keepSaved };
 }
 
-/** A flagged choice refused by what is saved fails before the install writes anything. */
-async function checkAgentModels(
+/** A flagged choice is saved first, so the install registers the catalog it calls for; one
+ * refused by what is saved fails before the install writes anything. */
+function installWith(
   container: SetupContainer,
-  {
-    agents,
-    scope,
-    projectRoot,
-  }: { agents: AgentModelsChoice; scope: Scope | undefined; projectRoot: string }
-): Promise<void> {
-  await container.agentModels.checkAgentModels.execute({
-    projectRoot,
-    ...agents,
-    scope: scope ?? "project",
-  });
+  { flow, agents }: { flow: SetupFlow; agents: AgentModelsChoice | undefined }
+): Promise<SetupResult> {
+  const install = () => container.setup.runSetup.execute(flow);
+  if (agents === undefined) return install();
+  const request = { projectRoot: flow.projectRoot, ...agents, scope: flow.scope };
+  return container.agentModels.installWithAgentModels.execute(request, install);
 }
 
 /** A failed install leaves the provider and the main session's model as they were. */
@@ -129,16 +126,18 @@ async function askAgentModels(
 async function runSetupAction(run: SetupRun): Promise<void> {
   const { verbose, output, projectRoot, catalog, containerOf, cmdOptions } = run;
   const request = parseSetupRequest(cmdOptions, output, catalog);
-  const { interactive, scope } = request;
+  const { interactive, scope, catalogSwitch } = request;
   const flow = buildSetupFlow(run, request);
   const flagged = parseAgentModels(run, request.toolIds.aiTools);
 
   if (interactive) printWelcomeBanner(output);
 
-  const container = await containerOf(projectRoot, { verbose }, output);
-  if (flagged !== undefined)
-    await checkAgentModels(container, { agents: flagged, scope, projectRoot });
-  const result = await container.setup.runSetup.execute(flow);
+  const container = await containerOf(
+    projectRoot,
+    { verbose, ...(catalogSwitch === undefined ? {} : { catalogSwitch }) },
+    output
+  );
+  const result = await installWith(container, { flow, agents: flagged });
 
   if (interactive && result.context !== undefined) {
     printDetectedContext(output, result.context.describe());

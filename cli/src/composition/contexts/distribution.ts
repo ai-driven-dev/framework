@@ -3,6 +3,7 @@ import { FetchMarketplaceSource } from "../../contexts/distribution/application/
 import { ListMarketplaces } from "../../contexts/distribution/application/list-marketplaces.use-case.js";
 import { LoadPluginDistribution } from "../../contexts/distribution/application/plugin-source/load-plugin-distribution.use-case.js";
 import { AdvanceStableCatalog } from "../../contexts/distribution/application/publish/advance-stable-catalog.use-case.js";
+import { LocateHostedVariant } from "../../contexts/distribution/application/publish/locate-hosted-variant.use-case.js";
 import { TagCatalogRelease } from "../../contexts/distribution/application/publish/tag-catalog-release.use-case.js";
 import { ListMarketplacesToRefresh } from "../../contexts/distribution/application/refresh/list-marketplaces-to-refresh.use-case.js";
 import { RefreshMarketplace } from "../../contexts/distribution/application/refresh/refresh-marketplace.use-case.js";
@@ -64,6 +65,7 @@ export interface DistributionDeps {
   refreshMarketplaceUseCase: RefreshMarketplace;
   registerFrameworkMarketplace: RegisterFrameworkMarketplace;
   tagCatalogRelease: TagCatalogRelease;
+  locateHostedVariant: LocateHostedVariant;
   advanceStableCatalog: AdvanceStableCatalog;
 }
 
@@ -132,6 +134,7 @@ function publicationUseCasesOf(shared: DistributionWiringShared) {
   return {
     tagCatalogRelease: new TagCatalogRelease(shared.fs, catalogRemote),
     advanceStableCatalog: new AdvanceStableCatalog(catalogRemote),
+    locateHostedVariant: new LocateHostedVariant(catalogRemote),
   };
 }
 

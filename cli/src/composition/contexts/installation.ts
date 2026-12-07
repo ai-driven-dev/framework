@@ -242,9 +242,10 @@ function wireBuiltMarketplace(base: Base, assetProvider: BundledAssetProviderAda
     logger: debugOnly(logger),
   });
   const agentModelStore = new AgentModelStoreAdapter(fs, userConfigDir);
+  const frameworkBuilds = frameworkBuildsOf(tools, frameworkBuildFor, agentModelStore);
   const cacheBuiltMarketplace = new CacheBuiltMarketplace({
     fs,
-    builds: frameworkBuildsOf(tools, frameworkBuildFor, agentModelStore),
+    builds: frameworkBuilds,
     version: currentVersion,
     userCacheRoot: userConfigDir,
     createStagingDirectory: async () => (await makeTemporaryDirectory("aidd-built-")).path,
@@ -253,13 +254,13 @@ function wireBuiltMarketplace(base: Base, assetProvider: BundledAssetProviderAda
     resolveMarketplaceUseCase,
     cacheBuiltMarketplace
   );
-  return { agentModelStore, ensureBuiltMarketplaceUseCase };
+  return { agentModelStore, ensureBuiltMarketplaceUseCase, frameworkBuilds };
 }
 
 export function wireInstallation(base: Base) {
   const { tools, fs, manifestRepo, userManifestRepo, marketplaceRegistry } = base;
   const assetProvider = new BundledAssetProviderAdapter(tools);
-  const { agentModelStore, ensureBuiltMarketplaceUseCase } = wireBuiltMarketplace(
+  const { agentModelStore, ensureBuiltMarketplaceUseCase, frameworkBuilds } = wireBuiltMarketplace(
     base,
     assetProvider
   );
@@ -277,6 +278,7 @@ export function wireInstallation(base: Base) {
     agentModelStore,
     sharedSettings,
     ensureBuiltMarketplaceUseCase,
+    frameworkBuilds,
     ...wireConfigInstallation(base, assetProvider),
     listInstalledRules: new ListInstalledRules(fs, process.platform, tools),
     readMachineInstallation: new ReadMachineInstallation(userManifestRepo),

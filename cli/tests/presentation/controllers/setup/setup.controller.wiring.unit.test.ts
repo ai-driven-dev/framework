@@ -38,7 +38,7 @@ const detectContext = vi.fn();
 const setupMachineScope = vi.fn();
 const loadManifest = vi.fn();
 const setAgentModel = vi.fn();
-const checkAgentModels = vi.fn();
+const installWithAgentModels = vi.fn();
 const chooseAgentModels = vi.fn();
 
 const CATALOG = syntheticMixedCatalog([ACTIVATED_SYNTHETIC_CONFIG]);
@@ -69,7 +69,7 @@ const containerOf = vi.fn(async () => {
     },
     agentModels: {
       setAgentModels: { execute: setAgentModel },
-      checkAgentModels: { execute: checkAgentModels },
+      installWithAgentModels: { execute: installWithAgentModels },
       chooseAgentModels: { execute: chooseAgentModels },
     },
   };
@@ -112,7 +112,7 @@ beforeEach(() => {
     changed: [],
     skipped: [],
   });
-  checkAgentModels.mockResolvedValue(undefined);
+  installWithAgentModels.mockImplementation((_request, install) => install());
   chooseAgentModels.mockResolvedValue(undefined);
   resolveSourceIfNeeded.mockResolvedValue(undefined);
   registerIfPresent.mockResolvedValue(undefined);
@@ -217,6 +217,25 @@ describe("aidd setup - the flow a scripted run builds", () => {
 const OTHER_PROJECTS = (ide: string, provider: string) =>
   `Other projects follow at their next install; to update the agents they already have, run \`aidd setup --ide ${ide} --provider ${provider}\` there.`;
 
+describe("aidd setup - a catalog switch that loses plugin data", () => {
+  it.each<[string, string[], boolean, string | undefined]>([
+    ["a scripted run with --yes grants it", ["--yes"], false, "yes"],
+    ["any other scripted run refuses it", [], false, undefined],
+    ["a run that can ask asks", [], true, "ask"],
+  ])("%s", async (_case, flags, terminal, catalogSwitch) => {
+    pretendTerminal(terminal);
+    const args = terminal ? flags : ["--ide", SECOND_SYNTHETIC_TOOL, ...flags];
+
+    await run(...args).catch(() => undefined);
+
+    expect(containerOf).toHaveBeenCalledWith(
+      PROJECT_ROOT,
+      { verbose: false, ...(catalogSwitch === undefined ? {} : { catalogSwitch }) },
+      expect.anything()
+    );
+  });
+});
+
 describe("aidd setup - the agents' provider", () => {
   it("sets the provider and the main session's model only once the install has succeeded", async () => {
     await run("--ide", `${SECOND_SYNTHETIC_TOOL},${SYNTHETIC_IDE_TOOL}`, "--provider", "openai");
@@ -313,7 +332,7 @@ describe("aidd setup - the agents' provider", () => {
   });
 
   it("checks what it will set before the install, and installs nothing a refused check forbids", async () => {
-    checkAgentModels.mockRejectedValueOnce(new Error("opencode runs no provider"));
+    installWithAgentModels.mockRejectedValueOnce(new Error("opencode runs no provider"));
     vi.spyOn(process, "exit").mockImplementation((code) => {
       throw new ExitRequested(Number(code ?? 0));
     });
@@ -323,11 +342,22 @@ describe("aidd setup - the agents' provider", () => {
     ).rejects.toThrow(ExitRequested);
 
     expect(errors.join("")).toContain("opencode runs no provider");
-    expect(checkAgentModels).toHaveBeenCalledWith(
+    expect(installWithAgentModels.mock.calls[0]?.[0]).toEqual(
       expect.objectContaining({ hosts: [SECOND_SYNTHETIC_TOOL], overrides: { light: "x" } })
     );
     expect(resolveSourceIfNeeded).not.toHaveBeenCalled();
     expect(setAgentModel).not.toHaveBeenCalled();
+  });
+
+  it("saves the provider before the install, so the install registers the catalog it calls for", async () => {
+    await run("--ide", SECOND_SYNTHETIC_TOOL, "--provider", "openai");
+
+    expect(installWithAgentModels.mock.calls[0]?.[0]).toEqual(
+      expect.objectContaining({ hosts: [SECOND_SYNTHETIC_TOOL], provider: "openai" })
+    );
+    expect(installWithAgentModels.mock.invocationCallOrder[0]).toBeLessThan(
+      resolveSourceIfNeeded.mock.invocationCallOrder[0] ?? 0
+    );
   });
 
   it("changes nothing of the provider when the install fails", async () => {

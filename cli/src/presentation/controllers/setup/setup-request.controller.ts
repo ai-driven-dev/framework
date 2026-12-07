@@ -18,6 +18,9 @@ export interface SetupRequest {
   toolIds: { aiTools: string[]; ideTools: string[] };
   interactive: boolean;
   plugins: { mode: PluginInstallMode; names: string[] };
+  /** A run that can ask confirms a catalog switch losing plugin data; `--yes` grants it; any
+   * other scripted run refuses it. */
+  catalogSwitch: "ask" | "yes" | undefined;
 }
 
 export function isInteractiveRun(isTty: boolean, scriptingFlags: readonly unknown[]): boolean {
@@ -50,6 +53,7 @@ export function parseSetupRequest(
     toolIds,
     interactive,
     plugins: parsePluginsFlag(cmdOptions.plugins, interactive),
+    catalogSwitch: interactive ? "ask" : cmdOptions.yes === true ? "yes" : undefined,
   };
 }
 

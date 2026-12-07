@@ -147,11 +147,12 @@ function runSettingsSyncOf(base: Base, inst: Installation, sources: SyncSources)
 
 export function wireMarketplaceSync(base: Base, inst: Installation) {
   const { tools, fs, logger, currentVersion } = base;
-  const { ensureBuiltMarketplaceUseCase } = inst;
+  const { ensureBuiltMarketplaceUseCase, frameworkBuilds } = inst;
   const buildMarketplaceForTool = new BuildMarketplaceForTool(
     ensureBuiltMarketplaceUseCase,
     logger,
-    tools
+    tools,
+    { choices: frameworkBuilds, locate: base.locateHostedVariant }
   );
   const recordSourceReference = new RecordSourceReference({
     resolveReferenceRoot: new ResolveReferenceRoot(fs),

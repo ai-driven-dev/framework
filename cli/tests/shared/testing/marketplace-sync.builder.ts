@@ -74,7 +74,10 @@ function claimsSourceOver(project: ScopeRecords, machine: ScopeRecords | undefin
 }
 
 export function marketplaceSync(parts: MarketplaceSyncParts): SyncSettings {
-  const build = new BuildMarketplaceForTool(parts.ensureBuilt, parts.logger, parts.tools);
+  const build = new BuildMarketplaceForTool(parts.ensureBuilt, parts.logger, parts.tools, {
+    choices: { variant: async () => undefined, overrides: async () => undefined },
+    locate: { execute: async () => ({ missing: "none" }) },
+  });
   return new SyncSettings(
     new RunSettingsSync({
       loadContext: new LoadSyncContext({
