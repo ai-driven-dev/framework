@@ -1,0 +1,85 @@
+---
+status: draft
+---
+
+# aidd-ui end to end: every journey of its target
+
+Target: a person designing an app's UI with an AI, on a new app or an existing one, web or mobile, with no designer at hand. Each case below runs on a copy, its sessions deleted after, and passes only on what a script observes.
+
+## Seeds
+
+| Seed | Holds |
+| --- | --- |
+| S0 | an empty repository |
+| S1 | Kairos, no `aidd_docs/ui/` |
+| S2 | Kairos with brand, tokens, components and validated screens, `code` links set |
+| S3 | S2 plus a task folder holding a spec or stories |
+
+Each seed is a copy of a checkout, made by hand, never the checkout itself.
+
+## Pass, for every case
+
+- Nothing written before each agreement the skill asks for.
+- Writes stay in `aidd_docs/ui/` and the task's `ui.md`; never the code, except in D cases run by aidd-dev.
+- `validate` holds no error the run made.
+- The project is the session's working directory: nothing read or written outside it.
+- Replies in the person's language, screens named by title. Plain words are the skills' prose alone: the hook reads no reply.
+
+## Cases
+
+| Id | Case | Seed | Path | Passes when | Status |
+| --- | --- | --- | --- | --- | --- |
+| A1 | New app, from nothing to verified code | S0 | 01 to 07, plan, implement, capture, 06 | the screen is validated against its capture | per skill only |
+| A2 | Existing app, first use | S1 | 03 extract, 04 extract, 01 from real screens, 05, 06 | records link the real code; a coded screen waits for its capture | per skill only |
+| A3 | Existing brand document | S1 plus a brand document | 02 | the brand reuses it, asks only what it lacks | passed, Haiku; red on Codex |
+| A4 | Need written in the task folder | S3 | 01 | journeys drawn from the spec or stories | passed, Haiku |
+| B1 | Change one screen | S2 | 05, 06, 07, plan | `ui.md` says update; plan raises the `code` link only | passed to plan, Haiku |
+| B2 | New screen in a journey | S2 | 01, 05, 06, 07 | empty wireframe, then screen, then create | not run |
+| B3 | New feature, new journey | S3 | 01 to 07 | own task folder, nothing of another task overwritten | engine half done; AI half done to 01 only |
+| B4 | Change a component many screens use | S2 | 04, 06, 07 | impact names each screen; `ui.md` says update for the component | engine half done; AI half not run |
+| B5 | Change a colour or size | S2 | 03 | C10 names each code value left behind | done |
+| B6 | Change the brand's tone | S2 | 02 asks which elements it reaches, then 04 or 05 | each element named, and what uses it, is bumped, none other | passed, Codex; Haiku 2 of 3 |
+| B7 | Drop a screen or component | S2 | 04 or 05 | deprecated, its replacement named | done |
+| B8 | Code shows the design is wrong | S2 | plan or implement, then 05 | the gap goes back to 05, no record edited by hand | passed in plan, Haiku |
+| C1 | Review, all OK | S2 | 06 | validated, its fingerprint in history | passed, Haiku |
+| C2 | Review asks for changes | S2 | 06, 06 | revise kept, record reworked by the review, reviewed again | not run |
+| C3 | Review missing a state | S2 | 06 | asks before writing | engine half done; AI half not run |
+| C4 | Coded screen without capture | S2 | 06 | stays proposed, capture named | done |
+| C5 | Captures back from the code | S2 after B1 | implement, capture, 06 | capture beside render, verdict per state | engine half done; person half needs the app running |
+| D1 | Handoff, screen to create | S2 | 07 | `ui.md` says create | passed, Haiku, Codex |
+| D2 | Handoff, screen to update | S2 | 07 | `ui.md` says update, captures listed | passed, Haiku |
+| D3 | Handoff, design changed after the plan | S2 after B1 | 05, 06, 07, plan | handoff rewrites `ui.md` at the new version, plan follows it | engine half done; AI half not run |
+| D4 | Implementer without aidd-dev | S2 after D2 | a plain session reads `ui.md` | builds from it, raises the link | not run |
+| E1 | Web and mobile in one project | S2 | 05, 07 | one `code` link per platform | stated limit: `ui.md` holds one code row per element |
+| E2 | Themes and breakpoints | S2 | 03, 05 | every theme and width rendered | not run |
+| E3 | Person writes in English | S2 | any | replies in English, plain words | engine half done; AI half not run |
+| E4 | Project outside git | S0 | 01 to 06 | runs, code read without git | engine half done; AI half not run |
+| F1 | Skill run before the one it needs | S0 | 05 first | stops, names what is missing | not run |
+| F2 | Session resumed mid-skill | S2 | any, cut, resumed | resumes at the right action | done |
+| F3 | Edit made by hand between turns | S2 | any | the next write reports the error the edit made; Stop never holds | done |
+| F4 | Contrast failure | S2 | 03 or 05 | V11 names the theme and the pair | done |
+| G1 | Orchestrated from a ticket | S3 | orchestrator, aidd-ui, aidd-dev | UI refined before delivery | needs B1 |
+| G2 | Backlog refine routes UI work | S3 | backlog refine | the events table names the UI capability by its description; `aidd_docs/ui/` unchanged until apply | stated limit: no script decides it |
+| G3 | Onboarding points to aidd-ui | S1 | onboard | names the first UI step | needs B3 |
+| I1 | Audit the UI, fix nothing | S2 plus known gaps | 08 | each gap is listed with its file and line, `validate` problems as `validate` and the rest as `judgment`; no code and no `aidd_docs/ui/` file changed | report contract tested; the AI run not recorded |
+
+## Engine checks
+
+An engine half is a node test, run once with `node scripts/check-tests-leave-git-alone.js -- node --test 'scripts/__tests__/aidd-ui/*.test.js'`. Each names the test file and its title.
+
+| Case | Test | Title |
+| --- | --- | --- |
+| B3 | `handoff.test.js` | refuses when it lists a screen this call does not name, keeping its bytes |
+| B4 | `handoff.test.js` | says a component whose design moved past its code is to update |
+| B5 | `extract.test.js` | C10 the code's token files against the design system |
+| B7 | `bump.test.js`, `records.test.js` | a removal; R10 deprecated in use |
+| C3 | `skill.test.js` | leaves a state without a row to R13 |
+| C4 | `publish.test.js` | a screen: is refused when its code is at its version and a state has no capture, naming the path to write |
+| C5 | `publish.test.js` | a screen: is published with each state's capture when its code is at its version, and the capture stays out of its fingerprint |
+| D3 | `handoff.test.js` | rewrites it when the call names every screen it lists, after a bump |
+| E2 | `screen-renders.test.js` | aidd-ui V11 contrast |
+| E3 | `validate.test.js` | never reads the reply: a turn that wrote a file ends whatever it shows |
+| E4 | `code.test.js` | reads, outside a repository, every file under a code root, its dependencies too |
+| F3 | `validate.test.js` | E3 PostToolUse: reads after a shell write only the code files the session has read; E13 Stop never holds the turn on a standing error |
+| F4 | `screen-renders.test.js` | aidd-ui V11 contrast |
+| I1 | `check/ui-audit-contract.test.js`, outside the glob: `node scripts/check-tests-leave-git-alone.js -- node --test scripts/__tests__/check/ui-audit-contract.test.js` | ui audit contract |
