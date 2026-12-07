@@ -49,8 +49,9 @@ status: draft
 - With no provider, or `none`, setup registers its local unpinned build, as before. Registering the hosted default catalog instead would switch every existing remote-source user at their next setup or sync; that is the hosted distribution's deliverable 2, not this feature. The hosted target is a URL and a ref, so a hosted default would be one more branch.
 - The held release is proven from what the host recorded at add time: Claude Code's `known_marketplaces.json` keeps `{source: "git", url, ref}`, Codex keeps `ref` under `[marketplaces.<name>]` in the `config.toml` `CODEX_HOME` names (measured with `CODEX_HOME` outside `HOME`); its `marketplace list --json` names the URL alone. A registration whose ref cannot be read is re-registered. Same URL and ref is a rerun: no host call.
 - The hosted remote is a distribution constant; setup takes no remote flag. A test or a rehearsal points it elsewhere with git's own `insteadOf`, which the hosts and the tag lookup both follow.
-- The variant tag is looked up before registering: missing, the host gets the local pinned build and a warning naming the tag; an unreachable remote leaves the host's registration as it is.
-- The provider is saved before the install, so a fresh `setup --provider` registers the hosted catalog directly and a scripted run needs no consent. An interactive run still asks the models after the install, so choosing a preset there switches the catalog it just registered, after asking.
+- The variant tag is looked up before registering, unless the host already holds that URL and ref: missing, the host gets the local pinned build and a warning naming the tag; an unreachable remote leaves the host's registration as it is. A caller that registers nothing, such as a settings sync, always builds locally.
+- The choice is saved once, before anything registers: a flagged one before the install starts, an interactive one right after the tools are chosen. A fresh host therefore gets the hosted catalog directly, with no switch and no consent prompt. The agents are refreshed against that same record, and a failure at any step puts back what the choice replaced.
+- `aidd clean` withdraws a hosted registration like a local one: the recorded Git provenance proves it.
 
 ## Stakeholders
 
