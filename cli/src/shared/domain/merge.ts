@@ -63,31 +63,6 @@ export function hashJsonEntries(entries: Record<string, unknown>): Record<string
   return result;
 }
 
-export function removeEntriesFromJson(
-  content: string,
-  sectionKey: string | null,
-  keysToRemove: string[]
-): string {
-  const value: unknown = JSON.parse(content);
-  const parsed = asPlainObject(value);
-  // A root that is not an object holds none of the keys we track: it is written back as it is.
-  if (parsed === null) return JSON.stringify(value, null, 2);
-  if (sectionKey === null) {
-    deleteKeys(parsed, keysToRemove);
-    return JSON.stringify(parsed, null, 2);
-  }
-  const section = parsed[sectionKey] ?? {};
-  deleteKeys(asPlainObject(section), keysToRemove);
-  // An emptied section vanishes, not `{}`: a shared settings file comes back byte-identical.
-  if (Object.keys(section).length === 0) delete parsed[sectionKey];
-  return JSON.stringify(parsed, null, 2);
-}
-
-function deleteKeys(container: Record<string, unknown> | null, keys: readonly string[]): void {
-  if (container === null) return;
-  for (const key of keys) delete container[key];
-}
-
 export function isMergeContentEmpty(content: string, sectionKey: string | null): boolean {
   // biome-ignore lint/plugin: content that does not parse is not empty, so the file is kept
   try {

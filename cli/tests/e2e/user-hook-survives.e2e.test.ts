@@ -58,12 +58,14 @@ describe.each([
     const settings = join(test.projectDir, ".claude", "settings.json");
     const edited = JSON.parse(await readFile(settings, "utf8"));
     edited.hooks = { PreToolUse: [{ hooks: [{ type: "command", command: "echo my-guard" }] }] };
+    edited.permissions.allow = ["Bash(echo mine)"];
+    edited.permissions.deny.push("Read(./secrets/**)");
     await writeFile(settings, JSON.stringify(edited, null, 2));
     if (oldManifest) await trackAsRegularFileToo(test.projectDir, ".claude/settings.json");
   });
   afterAll(() => test.cleanup());
 
-  it("removes only the keys aidd shipped, after an update that merged around the hook", async () => {
+  it("removes only what aidd shipped, after an update that merged around the hook", async () => {
     expect((await run("framework", "update")).exitCode).toBe(0);
 
     const { exitCode, stderr } = await run("clean", "--force");
@@ -74,7 +76,10 @@ describe.each([
     );
     expect(left.hooks.PreToolUse[0].hooks[0].command).toBe("echo my-guard");
     expect(left).not.toHaveProperty("respectGitignore");
-    expect(left).not.toHaveProperty("permissions");
+    expect(left.permissions).toStrictEqual({
+      allow: ["Bash(echo mine)"],
+      deny: ["Read(./secrets/**)"],
+    });
   });
 });
 
