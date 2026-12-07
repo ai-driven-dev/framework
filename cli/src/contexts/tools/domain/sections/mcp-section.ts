@@ -127,10 +127,6 @@ export class McpConfigPart {
     return mergeJsonUserPrime(existing, incoming);
   }
 
-  accepts(relativePath: string): boolean {
-    return relativePath === this.#params.outputPath;
-  }
-
   equals(other: McpConfigPart): boolean {
     return (
       this.#params.outputPath === other.#params.outputPath &&

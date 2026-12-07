@@ -17,18 +17,6 @@ const existingJson = JSON.stringify({
 });
 
 describe("an mcp config part", () => {
-  describe("outputPath / accepts", () => {
-    it("accepts the exact output path", () => {
-      const cap = new McpConfigPart({ outputPath: ".claude/mcp.json", format: "json" });
-      expect(cap.accepts(".claude/mcp.json")).toBe(true);
-    });
-
-    it("rejects paths that do not match exactly", () => {
-      const cap = new McpConfigPart({ outputPath: ".claude/mcp.json", format: "json" });
-      expect(cap.accepts(".claude/other.json")).toBe(false);
-    });
-  });
-
   describe("when its config is transformed", () => {
     it("returns JSON as-is when format is json", () => {
       const cap = new McpConfigPart({ outputPath: ".claude/mcp.json", format: "json" });
