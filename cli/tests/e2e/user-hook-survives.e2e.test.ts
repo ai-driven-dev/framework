@@ -90,3 +90,40 @@ async function trackAsRegularFileToo(projectDir: string, relativePath: string): 
   manifest.tools.claude.files.push({ relativePath, hash: "0".repeat(32) });
   await writeFile(path, JSON.stringify(manifest, null, 2));
 }
+
+describe("a settings file that is not valid JSON, through the built binary", () => {
+  let test: Awaited<ReturnType<typeof createTestEnv>>;
+  let settings: string;
+  const run = (...args: string[]) => runCli(args, test.projectDir, test.fakeHome);
+
+  beforeAll(async () => {
+    test = await createTestEnv("invalid-settings-message");
+    const setup = await run(
+      ...["setup", "--source", "local", "--path", FRAMEWORK_PATH],
+      ...["--ai", "claude", "--plugins", "none", "--yes"]
+    );
+    expect(setup.exitCode, setup.stderr).toBe(0);
+    settings = join(test.projectDir, ".claude", "settings.json");
+    await writeFile(settings, '{ "hooks": ');
+  });
+  afterAll(() => test.cleanup());
+
+  const explicit = (output: string) => {
+    expect(output).toContain(`Cannot read ${settings}: not valid JSON (`);
+    expect(output).toContain("Fix the file, or remove it, then run the command again.");
+  };
+
+  it("names the file and what to do when update meets it", async () => {
+    const { stdout, stderr } = await run("framework", "update");
+
+    explicit(stdout + stderr);
+  });
+
+  it("names the file and what to do when clean meets it, and leaves it alone", async () => {
+    const { exitCode, stdout, stderr } = await run("clean", "--force");
+
+    expect(exitCode).not.toBe(0);
+    explicit(stdout + stderr);
+    expect(await readFile(settings, "utf8")).toBe('{ "hooks": ');
+  });
+});

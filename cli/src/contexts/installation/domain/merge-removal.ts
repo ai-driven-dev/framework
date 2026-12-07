@@ -1,11 +1,18 @@
+import { parseJsonFile } from "../../../shared/domain/merge.js";
 import { asPlainObject } from "../../../shared/domain/reading/plain-object.js";
 
+/** A file read from `path`, named when its content is refused. */
+export interface JsonFile {
+  readonly path: string;
+  readonly content: string;
+}
+
 export function removeEntriesFromJson(
-  content: string,
+  file: JsonFile,
   sectionKey: string | null,
   keysToRemove: string[]
 ): string {
-  return editSection(content, sectionKey, (container) => deleteKeys(container, keysToRemove));
+  return editSection(file, sectionKey, (container) => deleteKeys(container, keysToRemove));
 }
 
 /**
@@ -13,23 +20,23 @@ export function removeEntriesFromJson(
  * entry, nested key or changed scalar stays, and a key left empty goes.
  */
 export function removeBundledFromJson(
-  content: string,
+  file: JsonFile,
   sectionKey: string | null,
   bundle: string
 ): string {
   const root = asPlainObject(JSON.parse(bundle)) ?? {};
   const shipped = asPlainObject(sectionKey === null ? root : root[sectionKey]) ?? {};
-  return editSection(content, sectionKey, (container) => {
+  return editSection(file, sectionKey, (container) => {
     if (container !== null) subtractObject(container, shipped);
   });
 }
 
 function editSection(
-  content: string,
+  file: JsonFile,
   sectionKey: string | null,
   edit: (container: Record<string, unknown> | null) => void
 ): string {
-  const value: unknown = JSON.parse(content);
+  const value = parseJsonFile(file.content, file.path);
   const parsed = asPlainObject(value);
   // A root that is not an object holds none of the keys we track: it is written back as it is.
   if (parsed === null) return JSON.stringify(value, null, 2);

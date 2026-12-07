@@ -126,8 +126,8 @@ export class RemoveToolFiles {
     const content = await this.fs.readFile(fullPath);
     const cleaned =
       bundled === null
-        ? removeEntriesFromJson(content, mergeEntry.sectionKey, keys)
-        : removeBundledFromJson(content, mergeEntry.sectionKey, bundled);
+        ? removeEntriesFromJson({ path: fullPath, content }, mergeEntry.sectionKey, keys)
+        : removeBundledFromJson({ path: fullPath, content }, mergeEntry.sectionKey, bundled);
     if (isMergeContentEmpty(cleaned, mergeEntry.sectionKey) || canDelete) {
       await this.deleteFileAndDir(fullPath);
       return true;

@@ -4,18 +4,20 @@ import {
   removeEntriesFromJson,
 } from "../../../../src/contexts/installation/domain/merge-removal.js";
 
+const file = (content: string) => ({ path: "f.json", content });
+
 describe("removing entries from a JSON file", () => {
   it("removes keys from a nested section", () => {
     const json = JSON.stringify({
       mcpServers: { playwright: { cmd: "npx" }, github: { cmd: "gh" } },
     });
-    const result = JSON.parse(removeEntriesFromJson(json, "mcpServers", ["playwright"]));
+    const result = JSON.parse(removeEntriesFromJson(file(json), "mcpServers", ["playwright"]));
     expect(result.mcpServers).toEqual({ github: { cmd: "gh" } });
   });
 
   it("removes keys from root when sectionKey is null", () => {
     const json = JSON.stringify({ playwright: { cmd: "npx" }, github: { cmd: "gh" } });
-    const result = JSON.parse(removeEntriesFromJson(json, null, ["playwright"]));
+    const result = JSON.parse(removeEntriesFromJson(file(json), null, ["playwright"]));
     expect(result).toEqual({ github: { cmd: "gh" } });
   });
 
@@ -24,7 +26,9 @@ describe("removing entries from a JSON file", () => {
       permissions: { allow: ["Bash(ls:*)"] },
       env: { CLAUDE_CODE_ENABLE_TELEMETRY: "1" },
     });
-    const result = JSON.parse(removeEntriesFromJson(json, "env", ["CLAUDE_CODE_ENABLE_TELEMETRY"]));
+    const result = JSON.parse(
+      removeEntriesFromJson(file(json), "env", ["CLAUDE_CODE_ENABLE_TELEMETRY"])
+    );
     expect(result).toEqual({ permissions: { allow: ["Bash(ls:*)"] } });
     expect("env" in result).toBe(false);
   });
@@ -34,17 +38,30 @@ describe("removing entries from a JSON file", () => {
       permissions: { allow: ["Bash(ls:*)"] },
       env: { CLAUDE_CODE_ENABLE_TELEMETRY: "1", MY_OWN_VAR: "keep-me" },
     });
-    const result = JSON.parse(removeEntriesFromJson(json, "env", ["CLAUDE_CODE_ENABLE_TELEMETRY"]));
+    const result = JSON.parse(
+      removeEntriesFromJson(file(json), "env", ["CLAUDE_CODE_ENABLE_TELEMETRY"])
+    );
     expect(result).toEqual({
       permissions: { allow: ["Bash(ls:*)"] },
       env: { MY_OWN_VAR: "keep-me" },
     });
   });
 
+  it("refuses a file that is not valid JSON, naming it", () => {
+    expect(() => removeEntriesFromJson(file('{ "hooks": '), null, ["a"])).toThrow(
+      expect.objectContaining({ code: "json-parse", path: "f.json" })
+    );
+    expect(() => removeBundledFromJson(file("{ nope"), null, "{}")).toThrow(
+      expect.objectContaining({ code: "json-parse", path: "f.json" })
+    );
+  });
+
   it("writes back a root or a section that is not an object, since none of our keys are in it", () => {
-    expect(JSON.parse(removeEntriesFromJson('["user"]', null, ["playwright"]))).toEqual(["user"]);
+    expect(JSON.parse(removeEntriesFromJson(file('["user"]'), null, ["playwright"]))).toEqual([
+      "user",
+    ]);
     const section = JSON.stringify({ mcpServers: ["user"] });
-    expect(JSON.parse(removeEntriesFromJson(section, "mcpServers", ["playwright"]))).toEqual({
+    expect(JSON.parse(removeEntriesFromJson(file(section), "mcpServers", ["playwright"]))).toEqual({
       mcpServers: ["user"],
     });
   });
@@ -60,7 +77,7 @@ describe("removing what a bundle shipped from a JSON file", () => {
     const json = JSON.stringify({
       permissions: { allow: ["Bash(mine)"], deny: ["Read(./.git/**)", "Read(./mine/**)"] },
     });
-    expect(JSON.parse(removeBundledFromJson(json, null, bundle))).toEqual({
+    expect(JSON.parse(removeBundledFromJson(file(json), null, bundle))).toEqual({
       permissions: { allow: ["Bash(mine)"], deny: ["Read(./mine/**)"] },
     });
   });
@@ -71,27 +88,31 @@ describe("removing what a bundle shipped from a JSON file", () => {
       permissions: { deny: ["Read(./.git/**)", "Read(./node_modules/**)"] },
       hooks: { mine: true },
     });
-    expect(JSON.parse(removeBundledFromJson(json, null, bundle))).toEqual({
+    expect(JSON.parse(removeBundledFromJson(file(json), null, bundle))).toEqual({
       hooks: { mine: true },
     });
   });
 
   it("keeps a scalar the user changed and removes one still equal to the bundle's", () => {
-    expect(JSON.parse(removeBundledFromJson('{"respectGitignore":true}', null, bundle))).toEqual({
+    expect(
+      JSON.parse(removeBundledFromJson(file('{"respectGitignore":true}'), null, bundle))
+    ).toEqual({
       respectGitignore: true,
     });
-    expect(JSON.parse(removeBundledFromJson('{"respectGitignore":false}', null, bundle))).toEqual(
-      {}
-    );
+    expect(
+      JSON.parse(removeBundledFromJson(file('{"respectGitignore":false}'), null, bundle))
+    ).toEqual({});
   });
 
   it("works inside a section and drops the section once emptied", () => {
     const sectioned = JSON.stringify({ env: { A: "1" } });
     const json = JSON.stringify({ env: { A: "1", MINE: "2" }, other: 1 });
-    expect(JSON.parse(removeBundledFromJson(json, "env", sectioned))).toEqual({
+    expect(JSON.parse(removeBundledFromJson(file(json), "env", sectioned))).toEqual({
       env: { MINE: "2" },
       other: 1,
     });
-    expect(JSON.parse(removeBundledFromJson('{"env":{"A":"1"}}', "env", sectioned))).toEqual({});
+    expect(JSON.parse(removeBundledFromJson(file('{"env":{"A":"1"}}'), "env", sectioned))).toEqual(
+      {}
+    );
   });
 });
