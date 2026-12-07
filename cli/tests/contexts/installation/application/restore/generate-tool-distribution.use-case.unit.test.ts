@@ -50,7 +50,7 @@ describe("GenerateToolDistribution - a tool's own config assets", () => {
     ).toBe(assets.loadConfigAsset(TOOL.opencode, "opencode-events.js"));
   });
 
-  it("writes a JSON asset pretty-printed at the path the tool declares", async () => {
+  it("hands a JSON asset the user also edits over as a merge into theirs, pretty-printed at its path", async () => {
     const files = await generate(registeredTools().profile(TOOL.claude), assets);
     const content = JSON.stringify(assets.loadConfigAsset(TOOL.claude, "settings.json"), null, 2);
 
@@ -59,18 +59,19 @@ describe("GenerateToolDistribution - a tool's own config assets", () => {
         relativePath: ".claude/settings.json",
         content,
         hash: FileHash.of(content),
+        mergeStrategy: "user-prime",
       })
     );
   });
 
   it("writes the files the tool's profile answers for its config, wherever the profile keeps them", async () => {
-    const claude = registeredTools().aiProfile(TOOL.claude);
+    const claude = registeredTools().aiProfile(TOOL.cursor);
     const relocated = { ...claude, configFiles: () => ({ "settings.json": ".relocated/s.json" }) };
 
     const paths = (await generate(relocated, assets)).map((f) => f.relativePath);
 
     expect(paths).toContain(".relocated/s.json");
-    expect(paths).not.toContain(".claude/settings.json");
+    expect(paths).not.toContain(".cursor/settings.json");
   });
 
   it("writes a text asset verbatim", async () => {

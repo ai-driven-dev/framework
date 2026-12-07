@@ -40,6 +40,30 @@ describe("restoring the regular files", () => {
     expect(result).toBeNull();
   });
 
+  it("leaves alone a file recorded as regular that the distribution now merges", async () => {
+    const deps = await buildDeps();
+    await deps.fs.writeFile(join(PROJECT_ROOT, "s.json"), '{"hooks":"mine"}');
+    const bundled = '{"bundled":true}';
+    const distMap = new Map([
+      ["s.json", InstallationFile.hashing("s.json", bundled, "user-prime")],
+    ]);
+
+    const result = await new RestoreRegularFiles(
+      deps.fs,
+      new RestoreDriftEntries(new OverwritePrompter())
+    ).execute({
+      manifestFiles: [{ relativePath: "s.json", hash: FileHash.of(bundled) }],
+      distMap,
+      projectRoot: PROJECT_ROOT,
+      force: true,
+      interactive: false,
+      fileFilter: null,
+    });
+
+    expect(result).toBeNull();
+    expect(await deps.fs.readFile(join(PROJECT_ROOT, "s.json"))).toBe('{"hooks":"mine"}');
+  });
+
   it("restores a file deleted from disk, without prompting, even without force", async () => {
     const deps = await buildDeps();
     const prompter = new OverwritePrompter();

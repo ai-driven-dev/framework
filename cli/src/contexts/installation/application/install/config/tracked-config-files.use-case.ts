@@ -69,10 +69,7 @@ export class TrackedConfigFiles {
     return true;
   }
 
-  /**
-   * A file the gate skips is tracked by the hash it holds on disk. A co-owned file is merged, never
-   * gated: a hash the user's edits can move is no proof of who wrote what.
-   */
+  /** A file the gate skips is tracked by the hash it holds on disk. */
   private async writeAndTrack({
     files,
     projectRoot,
@@ -80,15 +77,6 @@ export class TrackedConfigFiles {
   }: WriteAndTrackRequest): Promise<InstallationFile[]> {
     const tracked: InstallationFile[] = [];
     for (const file of files) {
-      if (file.mergeStrategy !== "none") {
-        await this.fs.mergeJsonFile(
-          join(projectRoot, file.relativePath),
-          file.content,
-          file.mergeStrategy
-        );
-        tracked.push(await this.skippedFileOnDisk(file, projectRoot));
-        continue;
-      }
       const decision = onBeforeWrite ? await onBeforeWrite(file.relativePath) : "write";
       if (decision === "skip") {
         tracked.push(await this.skippedFileOnDisk(file, projectRoot));

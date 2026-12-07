@@ -172,7 +172,11 @@ describe("installing a tool's runtime config", () => {
 
     expect(result.skipped).toBe(false);
     const content = deps.fs.getFile(settingsPath) ?? "";
-    expect(JSON.parse(content)).toMatchObject({ modified: true, respectGitignore: false });
+    expect(JSON.parse(content)).toMatchObject({
+      modified: true,
+      respectGitignore: true,
+      permissions: { deny: ["Read(./node_modules/**)", "Read(./.git/**)"] },
+    });
   });
 
   it("writes Kilo's project-local JSONC config on a fresh install", async () => {

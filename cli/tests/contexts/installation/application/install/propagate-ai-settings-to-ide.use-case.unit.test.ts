@@ -80,12 +80,12 @@ describe("propagating AI tool settings to an IDE", () => {
 
   it("merges nothing for an AI tool that is not installed", async () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
-    await initAndInstall(deps, PROJECT_ROOT, TOOL.claude);
+    await initAndInstall(deps, PROJECT_ROOT, TOOL.cursor);
 
     await propagate(deps);
 
     expect(deps.fs.getFile(join(PROJECT_ROOT, ".vscode/settings.json"))).toBeUndefined();
-    expect((await deps.manifestRepo.load())?.getMergeFiles(TOOL.claude)).toStrictEqual([]);
+    expect((await deps.manifestRepo.load())?.getMergeFiles(TOOL.cursor)).toStrictEqual([]);
   });
 
   it("merges only the settings an AI tool requires of this IDE, not those it requires of another", async () => {

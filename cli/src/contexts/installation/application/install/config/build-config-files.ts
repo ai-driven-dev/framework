@@ -48,9 +48,7 @@ export async function buildConfigFiles(
             {}
           )
         : content;
-    files.push(
-      InstallationFile.hashing(resolvedPath, framed, profile.configAsset(fileName)?.merge)
-    );
+    files.push(InstallationFile.hashing(resolvedPath, framed));
   }
   return files;
 }
