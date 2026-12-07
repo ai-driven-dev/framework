@@ -14,6 +14,7 @@ import {
 } from "../../../../src/contexts/installation/contract/installation.error.js";
 import { Manifest } from "../../../../src/contexts/installation/domain/manifest.js";
 import { RecordedPlugin } from "../../../../src/contexts/installation/domain/plugins/recorded-plugin.js";
+import type { FileMerger } from "../../../../src/contexts/installation/ports/file-merger.js";
 import { detachProjectClaims } from "../../../../src/contexts/machine-claims/application/removal/detach-project-claims.js";
 import { FileHash } from "../../../../src/shared/domain/file-hash.js";
 import { InstallationFile } from "../../../../src/shared/domain/installation-file.js";
@@ -42,7 +43,7 @@ const SETTINGS_FILE = join(PROJECT_ROOT, ".vscode/settings.json");
 const noClaims: DetachProjectClaims = async () => undefined;
 
 function uninstaller(
-  fs: FileReader & FileWriter,
+  fs: FileReader & FileWriter & FileMerger,
   manifestRepo: InMemoryManifestRepository,
   logger: Logger = new CapturingLogger(),
   detachClaims: DetachProjectClaims = noClaims
@@ -351,6 +352,23 @@ describe("UninstallTools - a project's tools", () => {
       });
 
       expect(deps.fs.has(settingsPath)).toBe(false);
+    });
+
+    it("takes only what it shipped out of a settings file the person edits too", async () => {
+      const deps = await buildInstallationDeps({ tools: registeredTools() });
+      await initProject(deps, PROJECT_ROOT);
+      await installTool(deps, PROJECT_ROOT, TOOL.claude);
+      const settingsPath = join(PROJECT_ROOT, SETTINGS);
+      const theirs = { hooks: { Stop: [{ hooks: [{ type: "command", command: "mine" }] }] } };
+      const shipped = JSON.parse(await deps.fs.readFile(settingsPath));
+      await deps.fs.writeFile(settingsPath, JSON.stringify({ ...shipped, ...theirs }));
+
+      await uninstaller(deps.fs, deps.manifestRepo, deps.logger).execute({
+        toolIds: [TOOL.claude],
+        projectRoot: PROJECT_ROOT,
+      });
+
+      expect(JSON.parse(await deps.fs.readFile(settingsPath))).toStrictEqual(theirs);
     });
 
     it("deletes keybindings.json on uninstall - whole-file ownership, no zombie", async () => {
