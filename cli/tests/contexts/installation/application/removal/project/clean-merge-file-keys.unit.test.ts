@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   bundledSettingsAt,
   cleanMergeFileKeys,
-  splitCoOwned,
 } from "../../../../../../src/contexts/installation/application/removal/project/clean-merge-file-keys.js";
 import { FileHash } from "../../../../../../src/shared/domain/file-hash.js";
 import { InMemoryFileAdapter } from "../../../../../shared/testing/in-memory-file-adapter.fake.js";
@@ -91,17 +90,5 @@ describe("finding what an install merged into a file", () => {
 
   it("answers null for a file the tool ships nothing to", () => {
     expect(bundledSettingsAt(tool, ".tool/other.json")).toBeNull();
-  });
-});
-
-describe("the files an earlier release tracked whole", () => {
-  it("are cleaned as merged files where the tool now ships content into them", () => {
-    const shipsInto = (path: string) => (path === ".tool/settings.json" ? "{}" : null);
-    const files = [{ relativePath: ".tool/settings.json" }, { relativePath: ".tool/run.js" }];
-
-    expect(splitCoOwned(files, shipsInto)).toStrictEqual({
-      whole: [{ relativePath: ".tool/run.js" }],
-      coOwned: [{ relativePath: ".tool/settings.json", sectionKey: null, entries: {} }],
-    });
   });
 });

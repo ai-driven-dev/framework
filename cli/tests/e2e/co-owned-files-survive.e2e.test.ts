@@ -150,10 +150,11 @@ describe.each(CO_OWNED)("$file, recorded whole by an earlier release", (row) => 
   const project = editedProject(row, "co-owned-recorded-whole");
   beforeAll(() => recordAsWholeFile(project.projectDir(), row));
 
-  it("keeps the person's keys through a forced sync", async () => {
-    const { exitCode, stderr } = await project.run("sync", "--force");
+  it("keeps the person's keys through a forced sync, reading the record as co-owned", async () => {
+    const { exitCode, stdout, stderr } = await project.run("sync", "--force");
 
     expect(exitCode, stderr).toBe(0);
+    expect(stdout + stderr).not.toContain("Could not restore");
     await project.expectTheirsKept();
   });
 

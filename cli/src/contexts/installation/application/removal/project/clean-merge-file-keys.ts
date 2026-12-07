@@ -61,20 +61,3 @@ export function bundledSettingsAt(
   const settings = tool.settingsFiles().find((s) => s.writes(relativePath));
   return settings?.resolveStaticContent((name) => tool.configAsset(name)?.content ?? "{}") ?? null;
 }
-
-/**
- * An earlier release tracked a co-owned file whole: where the tool now ships content into the
- * path, it is cleaned as a merged file holding nothing recorded, so only what aidd ships leaves.
- */
-export function splitCoOwned<T extends { readonly relativePath: string }>(
-  files: readonly T[],
-  bundledContentOf: BundledContentOf
-): { whole: T[]; coOwned: MergeFileEntry[] } {
-  const isCoOwned = (file: T) => bundledContentOf(file.relativePath) !== null;
-  return {
-    whole: files.filter((file) => !isCoOwned(file)),
-    coOwned: files
-      .filter(isCoOwned)
-      .map((file) => ({ relativePath: file.relativePath, sectionKey: null, entries: {} })),
-  };
-}

@@ -8,12 +8,7 @@ import type { ToolCatalog } from "../../../../tools/contract/tool-catalog.js";
 import type { Manifest } from "../../../domain/manifest.js";
 import type { FileMerger } from "../../../ports/file-merger.js";
 import { deletePluginFilesForTool } from "../../plugin/files/delete-plugin-files.js";
-import {
-  bundledSettingsAt,
-  deleteMergedFile,
-  leftOfMergedFile,
-  splitCoOwned,
-} from "./clean-merge-file-keys.js";
+import { bundledSettingsAt, deleteMergedFile, leftOfMergedFile } from "./clean-merge-file-keys.js";
 
 /** One tool leaving a project, among the tools leaving with it. */
 export interface ToolRemoval {
@@ -84,7 +79,7 @@ export class RemoveToolFiles {
   }
 
   private collectMergeFilePaths(toolId: ToolId, manifest: Manifest): Set<string> {
-    return new Set(this.mergeFilesOf(toolId, manifest).map((m) => m.relativePath));
+    return new Set(manifest.getMergeFiles(toolId).map((m) => m.relativePath));
   }
 
   private collectToolPaths(toolId: ToolId, manifest: Manifest): string[] {
@@ -95,9 +90,7 @@ export class RemoveToolFiles {
 
   private async removeMergeFile(removal: ToolRemoval, relativePath: string): Promise<boolean> {
     const { toolId, manifest, projectRoot } = removal;
-    const mergeFile = this.mergeFilesOf(toolId, manifest).find(
-      (m) => m.relativePath === relativePath
-    );
+    const mergeFile = manifest.getMergeFiles(toolId).find((m) => m.relativePath === relativePath);
     const fullPath = join(projectRoot, relativePath);
     if (!mergeFile || !(await this.fs.fileExists(fullPath))) return false;
     const bundled = bundledSettingsAt(this.tools.profile(toolId), relativePath);
@@ -125,14 +118,6 @@ export class RemoveToolFiles {
     }
     await this.fs.writeConfigFile(fullPath, left);
     return false;
-  }
-
-  /** Its merged files, with what an earlier release tracked whole in a file it ships content into. */
-  private mergeFilesOf(toolId: ToolId, manifest: Manifest): MergeFileEntry[] {
-    const shipped = (relativePath: string) =>
-      bundledSettingsAt(this.tools.profile(toolId), relativePath);
-    const { coOwned } = splitCoOwned(manifest.getToolFiles(toolId), shipped);
-    return [...manifest.getMergeFiles(toolId), ...coOwned];
   }
 
   private computeDeletePermission(removal: ToolRemoval, relativePath: string): boolean {

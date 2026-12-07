@@ -108,7 +108,7 @@ type Logging = ReturnType<typeof createOutput>;
 function wireStorage({ projectRoot, tools }: BaseOptions, logger: Logging) {
   const fs = new ConfigFileMergerAdapter(new FileAdapter(logger), new JsoncWriter());
   const resolveToolId = (raw: string) => tools.toolId(raw);
-  const files = { atomicWriter: atomicWriteFile, resolveToolId };
+  const files = { atomicWriter: atomicWriteFile, resolveToolId, coOwned: coOwnedIn(tools) };
   const manifestRepo = new ManifestRepositoryAdapter(projectRoot, {
     ...files,
     records: registrationRecordStore(() => join(projectRoot, AIDD_DIR), files),
@@ -173,3 +173,12 @@ export function wireBase(options: BaseOptions) {
 }
 
 export type Base = ReturnType<typeof wireBase>;
+
+/** Whether a tool shares the file at a path with the person: one of its settings sections writes it. */
+export function coOwnedIn(tools: RegisteredCatalog) {
+  return (toolId: string, relativePath: string): boolean =>
+    tools
+      .profile(toolId)
+      .settingsFiles()
+      .some((section) => section.writes(relativePath));
+}
