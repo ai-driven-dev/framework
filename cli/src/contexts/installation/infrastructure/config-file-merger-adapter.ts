@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { parse, stringify } from "smol-toml";
 import { errorMessage, invalidJsonReason } from "../../../shared/domain/describe-error.js";
 import type { FileHash } from "../../../shared/domain/file-hash.js";
@@ -9,6 +10,7 @@ import { JsonParseError } from "../../../shared/domain/shared.error.js";
 import type { FileReader } from "../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../shared/ports/file-writer.js";
 import type { ConfigRead, FileMerger } from "../ports/file-merger.js";
+import { editTopLevel } from "./toml-top-level-edit.js";
 
 /** Delegates reads and writes to the file port so the context avoids `shared/infrastructure`. */
 export class ConfigFileMergerAdapter implements FileReader, FileWriter, FileMerger {
@@ -127,15 +129,28 @@ function readAsJson(path: string, content: string): ConfigRead {
   return parsed.ok ? { ok: true, json } : { ok: false, reason: invalidJsonReason(parsed.error) };
 }
 
-/** Limit: a TOML file the merge changes is rewritten without its comments. */
 function configFromJson(
   { path, json, current }: { path: string; json: string; current: string | null },
   rewrite: JsonRewrite
 ): string {
   const next = asPlainObject(JSON.parse(json)) ?? {};
   if (!isToml(path)) return current === null ? json : rewrite.rewrite(current, next);
-  const unchanged = current !== null && configAsJson(path, current) === JSON.stringify(next);
-  return unchanged ? current : stringify(next);
+  return current === null ? stringify(next) : tomlOver(path, current, next);
+}
+
+/**
+ * Untouched when it already holds `next`, else edited line by line. Limit: a change that reaches
+ * a table rewrites the file without its comments.
+ */
+function tomlOver(path: string, current: string, next: Record<string, unknown>): string {
+  if (holds(path, current, next)) return current;
+  const before = asPlainObject(JSON.parse(configAsJson(path, current))) ?? {};
+  const edited = editTopLevel(current, before, next);
+  return edited !== null && holds(path, edited, next) ? edited : stringify(next);
+}
+
+function holds(path: string, text: string, settings: Record<string, unknown>): boolean {
+  return isDeepStrictEqual(JSON.parse(configAsJson(path, text)), settings);
 }
 
 function readToml(content: string): ConfigRead {

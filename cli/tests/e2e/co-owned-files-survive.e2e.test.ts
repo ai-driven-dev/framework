@@ -117,10 +117,11 @@ describe.each(CO_OWNED)("$file, which the person edits too, through the built bi
     }
   });
 
-  it("leaves only the person's keys after clean", async () => {
+  it("leaves only the person's keys and comments after clean", async () => {
     const { exitCode, stderr } = await project.run("clean", "--force");
 
     expect(exitCode, stderr).toBe(0);
+    await project.expectTheirsKept();
     expect(await project.read()).toStrictEqual(project.theirs);
   });
 });

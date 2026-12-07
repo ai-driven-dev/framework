@@ -123,6 +123,25 @@ export function describeFileMergerContract(
       expect(await subject.merger.readFile(subject.tomlPath)).toBe(commented);
     });
 
+    it("keeps the person's comments and tables when a top-level key is added or taken out", async () => {
+      const commented = '# mine\nmodel = "x" # theirs\n\n[profiles.own]\n# kept\nmodel = "y"\n';
+      const subject = await given(commented);
+
+      await subject.merger.mergeConfigFile(subject.tomlPath, json({ policy: "on" }), "user-prime");
+      const added = await subject.merger.readFile(subject.tomlPath);
+      const { policy: _shipped, ...theirs } = JSON.parse(
+        await subject.merger.readConfigFile(subject.tomlPath)
+      );
+      await subject.merger.writeConfigFile(subject.tomlPath, json(theirs));
+
+      expect(added).toContain("# kept");
+      expect(added).toContain('model = "x" # theirs');
+      expect(JSON.parse(await subject.merger.readConfigFile(subject.tomlPath))).toStrictEqual(
+        theirs
+      );
+      expect(await subject.merger.readFile(subject.tomlPath)).toBe(commented);
+    });
+
     it("refuses a file that is not TOML by name, and leaves it as it was", async () => {
       const subject = await given("policy = ");
 
