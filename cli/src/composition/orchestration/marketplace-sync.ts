@@ -32,7 +32,9 @@ import type { Base } from "../shared.js";
 import { userConfigDir } from "../user-config-dir.js";
 
 /** Only a run that asked or was told yes may remove a catalog whose removal loses plugin data. */
-function catalogSwitchConsent(base: Base): CatalogSwitchConsent {
+export function catalogSwitchConsent(
+  base: Pick<Base, "catalogSwitch" | "prompter">
+): CatalogSwitchConsent {
   if (base.catalogSwitch === "yes") return async () => true;
   if (base.catalogSwitch === "ask") return (question) => base.prompter.confirm(question, false);
   return async () => false;

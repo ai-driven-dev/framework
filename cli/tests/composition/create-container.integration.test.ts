@@ -60,6 +60,16 @@ describe("creating a container", () => {
     expect(container.shared.currentVersion).toBe(pkg.version);
   });
 
+  it("carries the catalog switch a run was granted into its shared context", async () => {
+    const container = await containerFactory(tools)(
+      root,
+      { verbose: false, catalogSwitch: "yes" },
+      undefined
+    );
+
+    expect(container.shared.catalogSwitch).toBe("yes");
+  });
+
   it("logs through the output it was handed", () => {
     const output = createOutput(false);
     const container = createContainer({ projectRoot: root, verbose: false, output, tools });

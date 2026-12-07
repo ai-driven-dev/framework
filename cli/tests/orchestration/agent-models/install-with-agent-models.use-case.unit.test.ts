@@ -3,6 +3,7 @@ import { InstallWithAgentModels } from "../../../src/orchestration/agent-models/
 
 const REQUEST = { projectRoot: "/p", hosts: [], scope: "project" as const, provider: "openai" };
 const BEFORE = { providers: { codex: null }, overrides: {} };
+const INSTALLED = { activation: { failed: false } };
 
 function installing() {
   const calls: unknown[] = [];
@@ -29,11 +30,19 @@ describe("installing with a chosen provider", () => {
 
     const result = await useCase.execute(REQUEST, async () => {
       calls.push(["install"]);
-      return "installed";
+      return INSTALLED;
     });
 
-    expect(result).toBe("installed");
+    expect(result).toBe(INSTALLED);
     expect(calls).toEqual([["record", REQUEST], ["install"]]);
+  });
+
+  it("puts back what was saved when a host refused the install, and still answers it", async () => {
+    const { useCase, calls } = installing();
+    const refused = { activation: { failed: true } };
+
+    expect(await useCase.execute(REQUEST, async () => refused)).toBe(refused);
+    expect(calls.at(-1)).toEqual(["restore", BEFORE]);
   });
 
   it("puts back what was saved when the install fails", async () => {

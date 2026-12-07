@@ -143,7 +143,9 @@ async function runSetupAction(run: SetupRun): Promise<void> {
     printDetectedContext(output, result.context.describe());
   }
   printSetupOutcome(output, result, verbose);
-  const agents = flagged ?? (await askAgentModels(container, { interactive, result, catalog }));
+  const agents = result.activation.failed
+    ? undefined
+    : (flagged ?? (await askAgentModels(container, { interactive, result, catalog })));
   if (agents !== undefined) await setAgentModels(run, container, { agents, scope });
   if (interactive) printNextSteps(output, result.install.results.length > 0);
   reportNativeActivation(output, result.activation);

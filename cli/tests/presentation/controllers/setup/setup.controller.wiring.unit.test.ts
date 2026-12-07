@@ -360,6 +360,14 @@ describe("aidd setup - the agents' provider", () => {
     );
   });
 
+  it("sets no model when a host refused the install", async () => {
+    activation.mockResolvedValue({ binaryMissing: [], errors: [], failed: true });
+
+    await run("--ide", SECOND_SYNTHETIC_TOOL, "--provider", "openai").catch(() => undefined);
+
+    expect(setAgentModel).not.toHaveBeenCalled();
+  });
+
   it("changes nothing of the provider when the install fails", async () => {
     resolveSourceIfNeeded.mockRejectedValueOnce(new Error("network down"));
     vi.spyOn(process, "exit").mockImplementation((code) => {

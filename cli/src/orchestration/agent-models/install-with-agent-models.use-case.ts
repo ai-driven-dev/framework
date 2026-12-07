@@ -8,21 +8,26 @@ export interface InstallWithAgentModelsDeps {
 }
 
 /** The choice is saved before the install, so the install already registers the catalog it calls
- * for; what `SetAgentModels` would refuse is refused before anything is installed, and a failed
- * install puts back what was saved. */
+ * for; what `SetAgentModels` would refuse is refused before anything is installed, and an install
+ * that failed, or that a host refused, puts back what was saved. */
 export class InstallWithAgentModels {
   constructor(private readonly deps: InstallWithAgentModelsDeps) {}
 
-  async execute<Result>(
+  async execute<Result extends { readonly activation: { readonly failed: boolean } }>(
     options: SetAgentModelsRequest,
     install: () => Promise<Result>
   ): Promise<Result> {
     const { before, overridesBefore } = await this.deps.recordProviders.execute(options);
+    const restore = () =>
+      this.deps.restoreProviders.execute({ providers: before, overrides: overridesBefore });
+    let result: Result;
     try {
-      return await install();
+      result = await install();
     } catch (error) {
-      await this.deps.restoreProviders.execute({ providers: before, overrides: overridesBefore });
+      await restore();
       throw error;
     }
+    if (result.activation.failed) await restore();
+    return result;
   }
 }
