@@ -5,7 +5,6 @@ import { trackedSharedSettings } from "../../../../../../src/contexts/installati
 import { RecordedPlugin } from "../../../../../../src/contexts/installation/domain/plugins/recorded-plugin.js";
 import { FileHash } from "../../../../../../src/shared/domain/file-hash.js";
 import { InstallationFile } from "../../../../../../src/shared/domain/installation-file.js";
-import { CapturingLogger } from "../../../../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../../../../shared/testing/in-memory-file-adapter.fake.js";
 import { registeredTools, TOOL } from "../../../../../shared/testing/registered-tools.builder.js";
 import { aManifest } from "../../../testing/manifest.builder.js";
@@ -43,9 +42,7 @@ describe("removing the entry that enabled a plugin", () => {
         }),
       ])
       .build();
-    const useCase = removeEnabledPluginOf(
-      trackedSharedSettings({ fs, logger: new CapturingLogger() })
-    );
+    const useCase = removeEnabledPluginOf(trackedSharedSettings({ fs }));
 
     await useCase.execute({
       plugin: plugin("alias"),
@@ -60,16 +57,14 @@ describe("removing the entry that enabled a plugin", () => {
     });
   });
 
-  it("neither warns of a rewrite nor writes when the settings file is malformed, since it holds no entry to take out", async () => {
-    const malformed = '{"enabledPlugins": {"aidd-dev@local": true},}';
+  it("leaves a settings file that is not valid JSON as it is, since it holds no entry to take out", async () => {
+    const malformed = '{"enabledPlugins": {"aidd-dev@local": true}';
     const fs = new InMemoryFileAdapter({ [ABSOLUTE]: malformed }, [ROOT]);
-    const logger = new CapturingLogger();
     const manifest = aManifest().withTool(TOOL.claude, []).build();
-    const useCase = removeEnabledPluginOf(trackedSharedSettings({ fs, logger }));
+    const useCase = removeEnabledPluginOf(trackedSharedSettings({ fs }));
 
     await useCase.execute({ plugin: plugin("local"), tool, projectRoot: ROOT, manifest });
 
-    expect(logger.warnMessages).toEqual([]);
     expect(await fs.readFile(ABSOLUTE)).toBe(malformed);
   });
 });

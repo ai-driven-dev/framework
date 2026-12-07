@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createTestEnv, FRAMEWORK_PATH, runCli } from "../shared/testing/cli-sandbox.builder.js";
 
 describe("a hook the user added to claude's settings file, through the built binary", () => {
@@ -100,12 +100,12 @@ describe("a settings file that is not valid JSON, through the built binary", () 
     test = await createTestEnv("invalid-settings-message");
     const setup = await run(
       ...["setup", "--source", "local", "--path", FRAMEWORK_PATH],
-      ...["--ai", "claude", "--plugins", "none", "--yes"]
+      ...["--ai", "claude", "--plugins", "aidd-test", "--yes"]
     );
     expect(setup.exitCode, setup.stderr).toBe(0);
     settings = join(test.projectDir, ".claude", "settings.json");
-    await writeFile(settings, '{ "hooks": ');
   });
+  beforeEach(() => writeFile(settings, '{ "hooks": '));
   afterAll(() => test.cleanup());
 
   const explicit = (output: string) => {
@@ -117,6 +117,25 @@ describe("a settings file that is not valid JSON, through the built binary", () 
     const { stdout, stderr } = await run("framework", "update");
 
     explicit(stdout + stderr);
+  });
+
+  it("names the file and what to do when sync meets it, and leaves it byte-identical", async () => {
+    const { exitCode, stdout, stderr } = await run("sync", "--force");
+
+    expect(exitCode).not.toBe(0);
+    explicit(stdout + stderr);
+    expect(await readFile(settings, "utf8")).toBe('{ "hooks": ');
+  });
+
+  it("does the same when setup runs again", async () => {
+    const { exitCode, stdout, stderr } = await run(
+      ...["setup", "--source", "local", "--path", FRAMEWORK_PATH],
+      ...["--ai", "claude", "--plugins", "aidd-test", "--yes"]
+    );
+
+    expect(exitCode).not.toBe(0);
+    explicit(stdout + stderr);
+    expect(await readFile(settings, "utf8")).toBe('{ "hooks": ');
   });
 
   it("names the file and what to do when clean meets it, and leaves it alone", async () => {

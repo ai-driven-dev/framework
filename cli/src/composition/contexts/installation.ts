@@ -271,7 +271,7 @@ export function wireInstallation(base: Base) {
     translate: createPluginTranslation(tools),
     platform: process.platform,
   };
-  const sharedSettings = trackedSharedSettings({ fs, logger: base.logger });
+  const sharedSettings = trackedSharedSettings({ fs });
   return {
     assetProvider,
     agentModelStore,

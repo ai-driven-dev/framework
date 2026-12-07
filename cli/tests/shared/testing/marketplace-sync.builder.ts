@@ -90,7 +90,7 @@ export function marketplaceSync(parts: MarketplaceSyncParts): SyncSettings {
       }),
       settingsFiles: new SyncToolSettingsFiles(
         {
-          tracked: trackedSharedSettings({ fs: parts.fs, logger: parts.logger }),
+          tracked: trackedSharedSettings({ fs: parts.fs }),
           buildMarketplace: build,
           declaration: settingsDeclaration,
           refs: registrationRecordRules,

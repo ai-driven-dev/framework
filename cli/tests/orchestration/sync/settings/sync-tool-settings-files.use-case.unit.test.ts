@@ -61,7 +61,7 @@ function setup(tool: typeof claude | typeof copilot, onDisk: Record<string, unkn
     .build();
   const sync = new SyncToolSettingsFiles(
     {
-      tracked: trackedSharedSettings({ fs, logger }),
+      tracked: trackedSharedSettings({ fs }),
       buildMarketplace: new BuildMarketplaceForTool(
         {
           execute: async (request) => {

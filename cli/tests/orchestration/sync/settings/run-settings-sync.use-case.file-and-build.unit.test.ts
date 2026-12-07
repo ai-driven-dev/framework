@@ -41,14 +41,19 @@ describe("the settings file a user also edits", () => {
     expect(written?.enabledPlugins).toEqual({ "aidd-context@aidd-framework": false });
   });
 
-  it("warns and carries on when the file is not valid JSON", async () => {
-    // A trailing comma in a hand-edited file must not fail `setup`, `sync` and `update`.
-    const { written, logger } = await sync({
-      settings: '{ "enabledPlugins": { "a@b": true }, }',
-    });
+  it("refuses a file that is not valid JSON and writes nothing", async () => {
+    const bad = '{ "enabledPlugins": ';
 
-    expect(logger.warnMessages.some((w) => w.includes("malformed JSON"))).toBe(true);
-    expect(written?.enabledPlugins).toEqual({ "aidd-context@aidd-framework": true });
+    await expect(sync({ settings: bad })).rejects.toMatchObject({ code: "json-parse" });
+  });
+
+  it("reads a file with a trailing comma as the hand-edited file it is", async () => {
+    const { written } = await sync({ settings: '{ "enabledPlugins": { "a@b": true }, }' });
+
+    expect(written?.enabledPlugins).toEqual({
+      "a@b": true,
+      "aidd-context@aidd-framework": true,
+    });
   });
 
   it("treats a file holding an array as empty rather than merging into it", async () => {
