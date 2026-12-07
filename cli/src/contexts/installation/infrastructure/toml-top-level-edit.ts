@@ -1,6 +1,8 @@
 import { isDeepStrictEqual } from "node:util";
-import { stringify } from "smol-toml";
+import { parse, stringify } from "smol-toml";
+import { errorMessage } from "../../../shared/domain/describe-error.js";
 import { asPlainObject } from "../../../shared/domain/reading/plain-object.js";
+import type { ConfigRead } from "../ports/file-merger.js";
 
 type Settings = Record<string, unknown>;
 
@@ -80,4 +82,13 @@ function appendTable(doc: TopLevel, path: readonly string[], table: Settings): t
   const end = doc.lines.at(-1) === "" ? doc.lines.length - 1 : doc.lines.length;
   doc.lines.splice(end, 0, "", ...stringify(nested).trimEnd().split("\n"));
   return true;
+}
+
+/** The TOML text as the JSON it means, or the parser's reason it is not TOML. */
+export function readToml(content: string): ConfigRead {
+  try {
+    return { ok: true, json: JSON.stringify(parse(content)) };
+  } catch (error) {
+    return { ok: false, reason: `not valid TOML (${errorMessage(error)})` };
+  }
 }

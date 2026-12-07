@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import { parse, stringify } from "smol-toml";
-import { errorMessage, invalidJsonReason } from "../../../shared/domain/describe-error.js";
+import { stringify } from "smol-toml";
+import { invalidJsonReason } from "../../../shared/domain/describe-error.js";
 import type { FileHash } from "../../../shared/domain/file-hash.js";
 import { type MergeStrategy, mergeJson } from "../../../shared/domain/merge.js";
 import { tryParseJson, whenAbsent } from "../../../shared/domain/reading/json-file.js";
@@ -10,7 +10,7 @@ import { JsonParseError } from "../../../shared/domain/shared.error.js";
 import type { FileReader } from "../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../shared/ports/file-writer.js";
 import type { ConfigRead, FileMerger } from "../ports/file-merger.js";
-import { editTopLevel } from "./toml-top-level-edit.js";
+import { editTopLevel, readToml } from "./toml-top-level-edit.js";
 
 /** Delegates reads and writes to the file port so the context avoids `shared/infrastructure`. */
 export class ConfigFileMergerAdapter implements FileReader, FileWriter, FileMerger {
@@ -100,7 +100,11 @@ const isToml = (path: string): boolean => path.endsWith(".toml");
 
 /** A config file read and written as the JSON the merge works on, in the format its extension names. */
 function configFilesOn(files: TextFiles, rewrite: JsonRewrite) {
-  const current = (path: string) => whenAbsent(() => files.readFile(path), null);
+  // An empty file holds nothing of anyone's: it is written as no file would be.
+  const current = async (path: string) => {
+    const text = await whenAbsent(() => files.readFile(path), null);
+    return text?.trim() === "" ? null : text;
+  };
   const write = async (path: string, json: string, before: string | null): Promise<void> => {
     const next = configFromJson({ path, json, current: before }, rewrite);
     if (next !== before) await files.writeFile(path, next);
@@ -128,6 +132,7 @@ function configAsJson(path: string, content: string): string {
 }
 
 function readAsJson(path: string, content: string): ConfigRead {
+  if (content.trim() === "") return { ok: true, json: "{}" };
   if (isToml(path)) return readToml(content);
   const json = stripJsonComments(content);
   const parsed = tryParseJson(json);
@@ -159,12 +164,4 @@ function tomlOver(path: string, current: string, next: Record<string, unknown>):
 function holds(path: string, text: string, settings: Record<string, unknown>): boolean {
   const read = readAsJson(path, text);
   return read.ok && isDeepStrictEqual(JSON.parse(read.json), settings);
-}
-
-function readToml(content: string): ConfigRead {
-  try {
-    return { ok: true, json: JSON.stringify(parse(content)) };
-  } catch (error) {
-    return { ok: false, reason: `not valid TOML (${errorMessage(error)})` };
-  }
 }

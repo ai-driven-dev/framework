@@ -59,6 +59,25 @@ export function describeFileMergerContract(
       expect(await read(subject)).toStrictEqual({ kept: "user", shared: "framework" });
     });
 
+    it.each(["", " \n\t"])(
+      "reads an empty file as no file, merging a list or keys into it",
+      async (blank) => {
+        const subject = await given(blank);
+
+        await subject.merger.mergeConfigFile(
+          subject.settingsPath,
+          json([{ key: "a" }]),
+          "user-prime"
+        );
+
+        expect(await read(subject)).toStrictEqual([{ key: "a" }]);
+        await subject.merger.writeFile(subject.settingsPath, blank);
+        expect(JSON.parse(await subject.merger.readConfigFile(subject.settingsPath))).toStrictEqual(
+          {}
+        );
+      }
+    );
+
     it("refuses a file that is not JSON, and leaves it as it was", async () => {
       const subject = await given("not json");
 

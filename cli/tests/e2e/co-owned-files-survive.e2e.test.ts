@@ -381,3 +381,32 @@ describe.each(TRANSLATED)("$file of a project a flat $tool build writes into", (
     expect(await readFile(path(), "utf8")).toBe(truncated);
   });
 });
+
+describe.each([
+  ...CO_OWNED,
+  { tool: "claude", file: ".claude/settings.json", format: JSON_FORMAT, tools: undefined },
+])("$file left empty, through the built binary", (row) => {
+  let test: Awaited<ReturnType<typeof createTestEnv>>;
+  const path = () => join(test.projectDir, row.file);
+
+  beforeAll(async () => {
+    test = await createTestEnv(`co-owned-empty-${row.tool}`);
+    await mkdir(dirname(path()), { recursive: true });
+    await writeFile(path(), " \n");
+  });
+  afterAll(() => test.cleanup());
+
+  it("is read as no file: setup writes what aidd ships into it", async () => {
+    const { exitCode, stdout, stderr } = await runCli(
+      [
+        ...["setup", "--source", "local", "--path", FRAMEWORK_PATH],
+        ...["--ide", row.tools ?? row.tool, "--plugins", "aidd-test", "--yes"],
+      ],
+      test.projectDir,
+      test.fakeHome
+    );
+
+    expect(exitCode, stdout + stderr).toBe(0);
+    expect(Object.keys(row.format.read(await readFile(path(), "utf8"))).length).toBeGreaterThan(0);
+  });
+});
