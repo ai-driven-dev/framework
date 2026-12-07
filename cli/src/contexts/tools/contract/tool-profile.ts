@@ -2,6 +2,7 @@ import type { InstallationFile } from "../../../shared/domain/installation-file.
 import type { ToolBuildContract } from "../../../shared/domain/materialization/build-contract.js";
 import type { FlatArtifactLayout } from "../../../shared/domain/materialization/flat-paths.js";
 import type { LinkSyntax } from "../../../shared/domain/materialization/link-syntax.js";
+import type { MergeStrategy } from "../../../shared/domain/merge.js";
 import type { ConfigAsset } from "../../../shared/domain/reading/config-asset.js";
 import type { AiToolId, IdeToolId } from "../../../shared/domain/tool.js";
 import type { ConfigRef } from "./config-refs.js";
@@ -179,6 +180,8 @@ export interface ShippedConfig {
   readonly content: ConfigAsset;
   readonly destination: string;
   readonly delivery: "install" | "runtime" | "section";
+  /** Set for a file the user edits too: an update merges it into theirs instead of replacing it. */
+  readonly merge?: MergeStrategy;
 }
 
 /** In claiming order: the first that consumes a config artifact writes it. */

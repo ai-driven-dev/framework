@@ -144,6 +144,7 @@ export const claude = defineAiTool({
       content: claudeSettings,
       destination: ".claude/settings.json",
       delivery: "install",
+      merge: "framework-prime",
     },
   ],
   hooks,

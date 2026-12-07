@@ -37,20 +37,20 @@ describe("installing a tool's runtime config", () => {
     await initProject(deps, PROJECT_ROOT);
     const manifest = (await deps.manifestRepo.load()) ?? Manifest.create();
     const content = '{ "custom": true }\n';
-    const assets = new StubAssetProvider({ "claude/settings.json": content }, deps.assetProvider);
+    const assets = new StubAssetProvider({ "cursor/settings.json": content }, deps.assetProvider);
 
     const result = await buildUseCase(deps, assets).execute({
-      toolId: TOOL.claude,
+      toolId: TOOL.cursor,
       projectRoot: PROJECT_ROOT,
       manifest,
       force: false,
       version: "1.0.0",
     });
 
-    expect(deps.fs.getFile(join(PROJECT_ROOT, ".claude/settings.json"))).toBe(content);
+    expect(deps.fs.getFile(join(PROJECT_ROOT, ".cursor/settings.json"))).toBe(content);
     expect(result.files).toStrictEqual([
       new InstallationFile({
-        relativePath: ".claude/settings.json",
+        relativePath: ".cursor/settings.json",
         content,
         hash: FileHash.of(content),
       }),
@@ -58,8 +58,8 @@ describe("installing a tool's runtime config", () => {
     expect(result.fileCount).toBe(1);
     expect(result.skipped).toBe(false);
     expect(result.warnings).toStrictEqual([]);
-    expect(manifest.getToolFiles(TOOL.claude)).toStrictEqual([
-      { relativePath: ".claude/settings.json", hash: FileHash.of(content) },
+    expect(manifest.getToolFiles(TOOL.cursor)).toStrictEqual([
+      { relativePath: ".cursor/settings.json", hash: FileHash.of(content) },
     ]);
   });
 
@@ -121,6 +121,36 @@ describe("installing a tool's runtime config", () => {
     const manifest = (await deps.manifestRepo.load()) ?? Manifest.create();
 
     await buildUseCase(deps).execute({
+      toolId: TOOL.cursor,
+      projectRoot: PROJECT_ROOT,
+      manifest,
+      force: false,
+      version: "1.0.0",
+    });
+
+    const settingsPath = join(PROJECT_ROOT, ".cursor/settings.json");
+    await deps.fs.writeFile(settingsPath, '{"modified": true}');
+
+    const reloaded = (await deps.manifestRepo.load()) ?? Manifest.create();
+    const result = await buildUseCase(deps).execute({
+      toolId: TOOL.cursor,
+      projectRoot: PROJECT_ROOT,
+      manifest: reloaded,
+      force: true,
+      version: "1.0.0",
+    });
+
+    expect(result.skipped).toBe(false);
+    const content = deps.fs.getFile(settingsPath) ?? "";
+    expect(content).not.toContain('"modified"');
+  });
+
+  it("merges its bundled keys into a settings file the user edited, keeping their keys", async () => {
+    const deps = await buildInstallationDeps({ tools: registeredTools() });
+    await initProject(deps, PROJECT_ROOT);
+    const manifest = (await deps.manifestRepo.load()) ?? Manifest.create();
+
+    await buildUseCase(deps).execute({
       toolId: TOOL.claude,
       projectRoot: PROJECT_ROOT,
       manifest,
@@ -129,7 +159,7 @@ describe("installing a tool's runtime config", () => {
     });
 
     const settingsPath = join(PROJECT_ROOT, ".claude/settings.json");
-    await deps.fs.writeFile(settingsPath, '{"modified": true}');
+    await deps.fs.writeFile(settingsPath, '{"modified": true, "respectGitignore": true}');
 
     const reloaded = (await deps.manifestRepo.load()) ?? Manifest.create();
     const result = await buildUseCase(deps).execute({
@@ -142,7 +172,7 @@ describe("installing a tool's runtime config", () => {
 
     expect(result.skipped).toBe(false);
     const content = deps.fs.getFile(settingsPath) ?? "";
-    expect(content).not.toContain('"modified"');
+    expect(JSON.parse(content)).toMatchObject({ modified: true, respectGitignore: false });
   });
 
   it("writes Kilo's project-local JSONC config on a fresh install", async () => {

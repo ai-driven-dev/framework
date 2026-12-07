@@ -44,6 +44,20 @@ describe("building a tool's config files", () => {
     ]);
   });
 
+  it("hands claude's settings file over as one merged into the user's, never replacing it", async () => {
+    const { manifest, configDeps } = await setup("{}");
+
+    const files = await buildConfigFiles(configDeps, registeredTools(), {
+      toolId: TOOL.claude,
+      projectRoot: PROJECT_ROOT,
+      manifest,
+      force: false,
+      version: "1.0.0",
+    });
+
+    expect(files.map((f) => f.mergeStrategy)).toEqual(["framework-prime"]);
+  });
+
   it("leaves out a config file the user owns", async () => {
     const { deps, manifest, configDeps } = await setup("{}");
     await deps.fs.writeFile(`${PROJECT_ROOT}/.claude/settings.json`, '{ "mine": true }');

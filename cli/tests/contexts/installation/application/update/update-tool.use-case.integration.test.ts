@@ -15,7 +15,7 @@ type Deps = Awaited<ReturnType<typeof buildInstallationDeps>>;
 
 function commandOf(overwriteModified: UpdateToolRequest["overwriteModified"]): UpdateToolRequest {
   return {
-    toolId: TOOL.claude,
+    toolId: TOOL.cursor,
     projectRoot: PROJECT_ROOT,
     version: "test",
     overwriteModified,
@@ -24,8 +24,8 @@ function commandOf(overwriteModified: UpdateToolRequest["overwriteModified"]): U
 
 async function installWithModifiedFile(): Promise<{ deps: Deps; relativePath: string }> {
   const deps = await buildInstallationDeps({ tools: registeredTools() });
-  await initAndInstall(deps, PROJECT_ROOT, TOOL.claude);
-  const first = (await deps.manifestRepo.load())?.getToolFiles(TOOL.claude)[0];
+  await initAndInstall(deps, PROJECT_ROOT, TOOL.cursor);
+  const first = (await deps.manifestRepo.load())?.getToolFiles(TOOL.cursor)[0];
   if (!first) throw new Error("the installed tool tracks no file");
   await deps.fs.writeFile(join(PROJECT_ROOT, first.relativePath), "user-modified content");
   return { deps, relativePath: first.relativePath };
@@ -34,7 +34,7 @@ async function installWithModifiedFile(): Promise<{ deps: Deps; relativePath: st
 describe("UpdateTool integration", () => {
   it("writes an unmodified file without asking", async () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
-    await initAndInstall(deps, PROJECT_ROOT, TOOL.claude);
+    await initAndInstall(deps, PROJECT_ROOT, TOOL.cursor);
     const ask = vi.fn();
 
     const result = await updateOf(buildToolUpdate(deps), commandOf(ask));
@@ -45,8 +45,8 @@ describe("UpdateTool integration", () => {
 
   it("writes back a tracked file the user deleted, without asking", async () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
-    await initAndInstall(deps, PROJECT_ROOT, TOOL.claude);
-    const first = (await deps.manifestRepo.load())?.getToolFiles(TOOL.claude)[0];
+    await initAndInstall(deps, PROJECT_ROOT, TOOL.cursor);
+    const first = (await deps.manifestRepo.load())?.getToolFiles(TOOL.cursor)[0];
     if (!first) throw new Error("the installed tool tracks no file");
     await deps.fs.deleteFile(join(PROJECT_ROOT, first.relativePath));
     const ask = vi.fn();
@@ -81,9 +81,9 @@ describe("UpdateTool integration", () => {
 
   it("answers skipped when the installer skipped the tool", async () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
-    await initAndInstall(deps, PROJECT_ROOT, TOOL.claude);
+    await initAndInstall(deps, PROJECT_ROOT, TOOL.cursor);
     vi.spyOn(deps.installRuntimeConfigUseCase, "execute").mockResolvedValue({
-      toolId: TOOL.claude,
+      toolId: TOOL.cursor,
       fileCount: 0,
       files: [],
       skipped: true,
@@ -100,7 +100,7 @@ describe("UpdateTool integration", () => {
     ["a plain string", "plain string"],
   ])("lets %s the installer rejected with travel", async (_name, rejection) => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
-    await initAndInstall(deps, PROJECT_ROOT, TOOL.claude);
+    await initAndInstall(deps, PROJECT_ROOT, TOOL.cursor);
     vi.spyOn(deps.installRuntimeConfigUseCase, "execute").mockRejectedValue(rejection);
 
     await expect(updateOf(buildToolUpdate(deps), commandOf(vi.fn()))).rejects.toBe(rejection);

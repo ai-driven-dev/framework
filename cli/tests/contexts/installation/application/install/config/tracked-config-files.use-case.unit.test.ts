@@ -93,6 +93,28 @@ describe("TrackedConfigFiles write-and-track", () => {
     ]);
   });
 
+  it("merges a co-owned file into the one on disk without asking the gate, tracking what it holds", async () => {
+    const { files, fs } = setup({ [join(ROOT, "s.json")]: '{"user":1,"shared":"mine"}' });
+    const asked: string[] = [];
+
+    const tracked = await files.execute({
+      kind: "write-and-track",
+      files: [InstallationFile.hashing("s.json", '{"shared":"bundled"}', "framework-prime")],
+      projectRoot: ROOT,
+      onBeforeWrite: async (path) => {
+        asked.push(path);
+        return "skip";
+      },
+    });
+
+    const merged = await fs.readFile(join(ROOT, "s.json"));
+    expect(JSON.parse(merged)).toStrictEqual({ user: 1, shared: "bundled" });
+    expect(asked).toStrictEqual([]);
+    expect(tracked.map((f) => [f.relativePath, f.hash])).toStrictEqual([
+      ["s.json", FileHash.of(merged)],
+    ]);
+  });
+
   it("asks the gate once per file with its relative path", async () => {
     const { files } = setup();
     const asked: string[] = [];
