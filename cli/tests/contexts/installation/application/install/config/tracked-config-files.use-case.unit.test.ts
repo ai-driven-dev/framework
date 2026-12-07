@@ -132,4 +132,37 @@ describe("TrackedConfigFiles merge-and-track", () => {
       },
     ]);
   });
+
+  it("says it merges into a file the person already had, naming it", async () => {
+    const { files, logger } = setup({ [join(ROOT, "s.json")]: '{"user":1}' });
+    const shipped = InstallationFile.hashing("s.json", '{"framework":2}', "user-prime");
+
+    await files.execute({
+      kind: "merge-and-track",
+      files: [shipped],
+      projectRoot: ROOT,
+      recorded: [],
+    });
+    expect(logger.infoMessages).toStrictEqual([
+      "Merging into s.json, which you already had: what you set stays.",
+    ]);
+
+    const recorded = [{ relativePath: "s.json", sectionKey: null, entries: {} }];
+    await files.execute({ kind: "merge-and-track", files: [shipped], projectRoot: ROOT, recorded });
+    expect(logger.infoMessages).toHaveLength(1);
+  });
+
+  it("says nothing when it writes a file the project did not have", async () => {
+    const { files, logger } = setup();
+    const shipped = InstallationFile.hashing("s.json", '{"framework":2}', "user-prime");
+
+    await files.execute({
+      kind: "merge-and-track",
+      files: [shipped],
+      projectRoot: ROOT,
+      recorded: [],
+    });
+
+    expect(logger.infoMessages).toStrictEqual([]);
+  });
 });

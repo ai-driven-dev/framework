@@ -102,6 +102,11 @@ export class TrackedConfigFiles {
     for (const file of files) {
       const path = join(projectRoot, file.relativePath);
       const earlier = recorded.find((m) => m.relativePath === file.relativePath);
+      if (earlier === undefined && (await this.fs.fileExists(path))) {
+        this.logger.info(
+          `Merging into ${file.relativePath}, which you already had: what you set stays.`
+        );
+      }
       await this.fs.mergeConfigFile(path, file.content, {
         strategy: file.mergeStrategy,
         recorded: earlier?.entries ?? {},
