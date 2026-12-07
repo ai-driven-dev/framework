@@ -61,7 +61,7 @@ describe("propagating AI tool settings to an IDE", () => {
     expect(merge).toHaveBeenCalledExactlyOnceWith(
       join(PROJECT_ROOT, ".vscode/settings.json"),
       expect.any(String),
-      "framework-prime"
+      "user-prime"
     );
   });
 

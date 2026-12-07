@@ -77,8 +77,8 @@ describe("checking the merge files", () => {
       expect(await issuesFor("{}")).toStrictEqual([MISSING_KEY]);
     });
 
-    it("reports one warning naming the key when its value changed in a file aidd's value wins", async () => {
-      expect(await issuesFor(`{ "${KEY}": false }`, null, TOOL.copilot)).toStrictEqual([
+    it("reports one warning naming the key when its value changed in a file the tool keeps no settings in", async () => {
+      expect(await issuesFor(`{ "${KEY}": false }`, null, TOOL.claude)).toStrictEqual([
         MODIFIED_KEY,
       ]);
     });

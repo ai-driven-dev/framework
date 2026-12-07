@@ -46,7 +46,7 @@ describe("InstallConfig - staticContent", () => {
     });
 
     expect(results.map((f) => f.relativePath)).toStrictEqual([".vscode/settings.json"]);
-    expect(results[0].mergeStrategy).toBe("framework-prime");
+    expect(results[0].mergeStrategy).toBe("user-prime");
   });
 
   it("copilot staticContent contains all required Copilot keys", async () => {

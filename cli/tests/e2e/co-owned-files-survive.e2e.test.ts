@@ -34,6 +34,8 @@ interface CoOwnedFile {
   readonly format: Format;
   /** A shipped key the person changes: their value must win and outlive clean. */
   readonly changed: { readonly key: string; readonly value: unknown };
+  /** The tools setup installs, when the file needs more than its own. */
+  readonly tools?: string;
 }
 
 const CO_OWNED: readonly CoOwnedFile[] = [
@@ -61,6 +63,13 @@ const CO_OWNED: readonly CoOwnedFile[] = [
     format: TOML_FORMAT,
     changed: { key: "approval_policy", value: "never" },
   },
+  {
+    tool: "copilot",
+    file: ".vscode/settings.json",
+    format: JSON_FORMAT,
+    changed: { key: "chat.agent.maxRequests", value: 7 },
+    tools: "copilot,vscode",
+  },
 ];
 
 /** A project set up with `row.tool`, the person's keys and comment added to its co-owned file. */
@@ -78,7 +87,7 @@ function editedProject(row: CoOwnedFile, name: string) {
     test = await createTestEnv(`${name}-${row.tool}`);
     const setup = await run(
       ...["setup", "--source", "local", "--path", FRAMEWORK_PATH],
-      ...["--ai", row.tool, "--plugins", "aidd-test", "--yes"]
+      ...["--ide", row.tools ?? row.tool, "--plugins", "aidd-test", "--yes"]
     );
     expect(setup.exitCode, setup.stderr).toBe(0);
     const edited = row.format.write({ ...(await read()), ...theirs });
@@ -224,7 +233,7 @@ describe.each(CO_OWNED)("$file cut short, through the built binary", (row) => {
   const run = (...args: string[]) => runCli(args, test.projectDir, test.fakeHome);
   const setup = [
     ...["setup", "--source", "local", "--path", FRAMEWORK_PATH],
-    ...["--ai", row.tool, "--plugins", "aidd-test", "--yes"],
+    ...["--ide", row.tools ?? row.tool, "--plugins", "aidd-test", "--yes"],
   ];
   const explicit = async (output: string) => {
     expect(output).toContain(`Cannot read ${path()}: not valid `);
