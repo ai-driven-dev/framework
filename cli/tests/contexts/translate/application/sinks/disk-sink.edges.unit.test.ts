@@ -291,7 +291,7 @@ describe("a source path a Windows host reports with backslashes", () => {
     expect(failure).toMatchObject({ relativePath: "agents/sub/bad.md" });
   });
 
-  it("names a shared hooks file that is not JSON by its forward-slash path", async () => {
+  it("names a shared hooks file that is not JSON by its path on the host", async () => {
     const fs = seeded({ [`${PLUGIN_SRC}/hooks/hooks.json`]: "{}" });
     fs.setFile(`${OUT}/cfg/hooks.json`, "not json");
     const contract = contractOf({
@@ -307,7 +307,7 @@ describe("a source path a Windows host reports with backslashes", () => {
     const failure = await write(fs, targetOf(contract, "flat")).catch((error: unknown) => error);
 
     expect(failure).toBeInstanceOf(JsonParseError);
-    expect(failure).toMatchObject({ path: expect.stringContaining("cfg/hooks.json") });
+    expect(failure).toMatchObject({ path: expect.stringMatching(/cfg[\\/]hooks\.json$/) });
   });
 });
 
