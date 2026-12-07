@@ -175,3 +175,32 @@ async function recordAsWholeFile(projectDir: string, row: CoOwnedFile): Promise<
   tool.files.push({ relativePath: row.file, hash: "0".repeat(32) });
   await writeFile(join(projectDir, ".aidd", "manifest.json"), JSON.stringify(manifest, null, 2));
 }
+
+describe("claude's settings.local.json, which the host writes on registration and the person edits", () => {
+  let test: Awaited<ReturnType<typeof createTestEnv>>;
+  const local = () => join(test.projectDir, ".claude", "settings.local.json");
+  const theirs = { permissions: { allow: ["Bash(npm test)"] } };
+
+  beforeAll(async () => {
+    test = await createTestEnv("co-owned-claude-local");
+    const setup = await runCli(
+      [
+        ...["setup", "--source", "local", "--path", FRAMEWORK_PATH],
+        ...["--ai", "claude", "--plugins", "aidd-test", "--yes"],
+      ],
+      test.projectDir,
+      test.fakeHome
+    );
+    expect(setup.exitCode, setup.stderr).toBe(0);
+    const registered = { "aidd-framework": { source: { source: "directory", path: "/built" } } };
+    await writeFile(local(), JSON.stringify({ ...theirs, extraKnownMarketplaces: registered }));
+  });
+  afterAll(() => test.cleanup());
+
+  it("keeps the person's keys after clean, taking out only aidd's registration", async () => {
+    const { exitCode, stderr } = await runCli(["clean", "--force"], test.projectDir, test.fakeHome);
+
+    expect(exitCode, stderr).toBe(0);
+    expect(JSON.parse(await readFile(local(), "utf8"))).toStrictEqual(theirs);
+  });
+});

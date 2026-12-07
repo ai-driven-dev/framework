@@ -105,6 +105,8 @@ export interface FlatMcpSection {
 export interface EnabledPluginsSection {
   marketplaceRegistration(): {
     sharedSettingsFile(): string;
+    /** The key under which the host declares the marketplaces it was told to register. */
+    marketplacesKey(): string;
     enabledPluginsKey(): string | null;
     requiresNativeProof(): boolean;
   } | null;
