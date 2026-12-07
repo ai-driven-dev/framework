@@ -1,6 +1,6 @@
 # Skill authoring
 
-The constraints every generated skill satisfies, this generator included. `scaffold-skill.cjs` writes the structure of a new skill, and `validate-skill.cjs` checks the form.
+The constraints every generated skill satisfies, this generator included. `scaffold-skill.cjs` writes the structure of a new skill, and `write-skill.cjs` checks the form before it publishes a copy per host.
 
 ## Judgment
 

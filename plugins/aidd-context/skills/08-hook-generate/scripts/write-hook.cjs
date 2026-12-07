@@ -12,7 +12,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { UsageError, refuse, parseOptions, runWriter } = require("./lib/cli.cjs");
-const { orWhenMissing, realProject, assertNoSymlink, readOrNull, readJsonInput } = require("./lib/project-files.cjs");
+const { FROM_STDIN, orWhenMissing, realProject, assertNoSymlink, readOrNull, readJsonInput } = require("./lib/project-files.cjs");
 const { planFile, applyChanges } = require("./lib/file-changes.cjs");
 const { isObject, isKebabCase, isFilled, isFilledLine } = require("./lib/request-fields.cjs");
 const { validateNativeOptions } = require("./lib/native-options.cjs");
@@ -237,8 +237,8 @@ function main(argv) {
   // Removing was approved as such; only a write can overwrite without asking.
   if (!options["--plan"]) {
     applyChanges(project, plan, removing || options["--force"]);
-    // The input is a temporary file; once written, nothing reads it again.
-    if (!removing) fs.unlinkSync(options["--input"]);
+    // An input file is temporary; once written, nothing reads it again.
+    if (!removing && options["--input"] !== FROM_STDIN) fs.unlinkSync(options["--input"]);
   }
   return { changes: plan.map(({ tool, path, operation }) => ({ tool, path, operation })) };
 }

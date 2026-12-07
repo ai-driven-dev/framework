@@ -7,6 +7,9 @@ const path = require("node:path");
 const { refuse } = require("./cli.cjs");
 
 const MISSING = ["ENOENT", "ENOTDIR"];
+// `--input -` reads the request from stdin, so the model writes no temporary file.
+const FROM_STDIN = "-";
+const STDIN = 0;
 const CRLF = /\r\n/g;
 
 const isMissing = (error) => MISSING.includes(error.code);
@@ -45,13 +48,13 @@ const toLf = (text) => text.replace(CRLF, "\n");
 /** The file's text with LF line endings, or null when it does not exist. */
 const readOrNull = (file) => orWhenMissing(() => toLf(fs.readFileSync(file, "utf8")), null);
 
-/** The parsed JSON request a writer works from. */
+/** The parsed JSON request a writer works from, read from `file` or from stdin. */
 function readJsonInput(file) {
   try {
-    return JSON.parse(fs.readFileSync(file, "utf8"));
+    return JSON.parse(fs.readFileSync(file === FROM_STDIN ? STDIN : file, "utf8"));
   } catch {
     return refuse("Input must be a readable JSON file.");
   }
 }
 
-module.exports = { orWhenMissing, realProject, assertNoSymlink, readOrNull, readJsonInput };
+module.exports = { FROM_STDIN, orWhenMissing, realProject, assertNoSymlink, readOrNull, readJsonInput };

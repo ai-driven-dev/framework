@@ -500,6 +500,14 @@ test("Copilot names the Claude Code hooks it also runs", (t) => {
   assert.match(alsoRuns.source, /^https:\/\//);
 });
 
+test("reads the hook from stdin, with no input file to delete", (t) => {
+  const { dir, project, exists } = fixture(t);
+  const script = path.join(dir, "installed/scripts/write-hook.cjs");
+  const r = spawnSync(process.execPath, [script, "--project", project, "--input", "-"], { input: JSON.stringify(hook), encoding: "utf8", env: { PATH: "" } });
+  assert.equal(r.status, 0, r.stdout);
+  assert.ok(exists(CLAUDE));
+});
+
 test("a write that succeeds deletes its input file, and a plan or a refusal keeps it", (t) => {
   const { dir, run, write } = fixture(t);
   const input = path.join(dir, "input.json");

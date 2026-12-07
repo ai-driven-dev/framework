@@ -11,11 +11,10 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { UsageError, refuse, runWriter } = require("./lib/cli.cjs");
 const { isObject, isKebabCase } = require("./lib/request-fields.cjs");
+const { readJsonInput } = require("./lib/project-files.cjs");
 
 const ASSETS = path.join(__dirname, "../assets");
 const USAGE = "usage: scaffold-skill.cjs <plan.json|-> <skill-folder> (- reads JSON from stdin)";
-const FROM_STDIN = "-";
-const STDIN = 0;
 const SKILL_SLOTS = ["{{skill-name}}", "{{description}}", "{{Skill Name}}", "{{diagram from the plan}}"];
 const ACTION_SLOTS = ["{{NN}}", "{{title}}", "{{read-next step}}"];
 const LINE_ENDING = /\r\n?/gu;
@@ -104,14 +103,6 @@ function render(plan, skillText, actionText) {
   return out;
 }
 
-function readPlan(planFile) {
-  try {
-    return JSON.parse(fs.readFileSync(planFile === FROM_STDIN ? STDIN : planFile, "utf8"));
-  } catch (error) {
-    return refuse(`The plan must be readable JSON: ${error.message}`);
-  }
-}
-
 /** Writes the file only when none exists, in one call so nothing can appear between the check and the write. */
 function createOnly(file, text) {
   try {
@@ -126,7 +117,7 @@ function createOnly(file, text) {
 function main(args) {
   const [planFile, skill, ...extra] = args;
   if (!planFile || !skill || extra.length > 0) throw new UsageError(USAGE);
-  const plan = readPlan(planFile);
+  const plan = readJsonInput(planFile);
   const skillText = template("skill-template.md", SKILL_SLOTS);
   const actionText = template("action-template.md", ACTION_SLOTS);
   const found = refusals(plan);

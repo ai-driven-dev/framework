@@ -75,7 +75,7 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"The plan must be readable JSON: ENOENT: no such file or directory, open '<dir>/project/absent.json'\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Input must be a readable JSON file.\"\n  }\n}\n",
       "stderr": "",
       "tree": {}
     }
@@ -87,7 +87,7 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"The plan must be readable JSON: EISDIR: illegal operation on a directory, read\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Input must be a readable JSON file.\"\n  }\n}\n",
       "stderr": "",
       "tree": {
         "plans/keep": ""
@@ -101,7 +101,7 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"The plan must be readable JSON: Expected property name or '}' in JSON at position 2 (line 1 column 3)\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Input must be a readable JSON file.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -114,7 +114,7 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"The plan must be readable JSON: Unexpected end of JSON input\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Input must be a readable JSON file.\"\n  }\n}\n",
       "stderr": "",
       "tree": {}
     }
@@ -126,7 +126,7 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"The plan must be readable JSON: Expected property name or '}' in JSON at position 1 (line 1 column 2)\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Input must be a readable JSON file.\"\n  }\n}\n",
       "stderr": "",
       "tree": {}
     }
@@ -151,7 +151,7 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"The plan must be readable JSON: Unexpected token 'p', \\\"plan\\\" is not valid JSON\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Input must be a readable JSON file.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}

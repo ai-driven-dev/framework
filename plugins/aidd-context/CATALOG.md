@@ -119,6 +119,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `scripts` | [contract.json](skills/04-skill-generate/scripts/contract.json) | - |
 | `scripts` | [scaffold-skill.cjs](skills/04-skill-generate/scripts/scaffold-skill.cjs) | - |
 | `scripts` | [validate-skill.cjs](skills/04-skill-generate/scripts/validate-skill.cjs) | - |
+| `scripts` | [write-skill.cjs](skills/04-skill-generate/scripts/write-skill.cjs) | - |
 | `-` | [SKILL.md](skills/04-skill-generate/SKILL.md) | `Creates or updates a skill across the host AI tools, when the user wants to create a skill, or to refactor, rewrite or reformat an existing one.` |
 
 #### `skills/05-rule-generate`

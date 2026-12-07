@@ -17,11 +17,25 @@ Where a skill tree is written, per host.
 | Kimi Code CLI | `.agents/skills/<name>/` | [Skills](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills.html) |
 | Plugin source | where the target host's plugin format puts skills | the target host's plugin docs |
 
-- An existing skill stays at the root that holds it: Codex also loads `.codex/skills/`, Antigravity `.agent/skills/` and Kimi `.kimi-code/skills/`.
 - Kilo also loads `.agents/skills/`: never write one skill name at two roots the same host loads.
 
-## Frontmatter
+## Writer
 
-Emit `name` and `description`, the two fields of the [Agent Skills](https://agentskills.io/specification) standard every host reads.
+Write the skill once, at the first target's root or the existing skill's folder: the source. Its `SKILL.md` frontmatter holds only `name` and `description`, the two fields of the [Agent Skills](https://agentskills.io/specification) standard every host reads. Then run `scripts/write-skill.cjs` to publish the source to every target root.
 
-- Add each other field the plan confirms to that host's copy only, as its official source writes it.
+```sh
+printf '%s\n' "$request" | node "$writer" --project "$project_root" --tools "$host_ids" --input -
+```
+
+- `$writer`: the absolute path of `scripts/write-skill.cjs`, next to the loaded `SKILL.md`.
+- `$project_root`: the absolute path of the working directory.
+- `$host_ids`: the confirmed hosts, comma-separated, among `claude`, `cursor`, `copilot`, `antigravity`, `codex`, `kimi`, `opencode`, `kilo`, `kiro`.
+- `$request`: `{"name":"deploy","source":".claude/skills/deploy","nativeOptions":{"claude":{"disable-model-invocation":true}}}`, with each other field the plan confirms under its host, as its official source writes it.
+
+| Option | Effect |
+| --- | --- |
+| none | Writes each copy. |
+| `--plan` | Writes nothing; lists each file with `create`, `update` or `unchanged`. |
+| `--force` | Overwrites each copy file the plan lists as `update`; without it, the writer refuses. |
+
+The result is JSON: `files` lists each path and its operation, `error` a `{code, message}`. Exit 0 means done; any other exit comes with `error`, and a source that breaks the skill contract lists each finding as `path:line SKILL-nn fix`.
