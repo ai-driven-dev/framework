@@ -98,8 +98,8 @@ interface TextFiles {
 }
 
 const isToml = (path: string): boolean => path.endsWith(".toml");
+const BOM = "\uFEFF";
 
-/** A config file read and written as the JSON the merge works on, in the format its extension names. */
 /** What writes a file in its own format: the comment-keeping JSON rewrite, and who is told of a loss. */
 interface Writers {
   readonly rewrite: JsonRewrite;
@@ -112,8 +112,11 @@ function configFilesOn(files: TextFiles, writers: Writers) {
     const text = await whenAbsent(() => files.readFile(path), null);
     return text?.trim() === "" ? null : text;
   };
+  // A byte order mark some editors write is no content: read past, and written back.
   const write = async (path: string, json: string, before: string | null): Promise<void> => {
-    const next = configFromJson({ path, json, current: before }, writers);
+    const mark = before?.startsWith(BOM) ? BOM : "";
+    const current = before?.slice(mark.length) ?? null;
+    const next = mark + configFromJson({ path, json, current }, writers);
     if (next !== before) await files.writeFile(path, next);
   };
   return {
@@ -138,7 +141,8 @@ function configAsJson(path: string, content: string): string {
   return read.json;
 }
 
-function readAsJson(path: string, content: string): ConfigRead {
+function readAsJson(path: string, text: string): ConfigRead {
+  const content = text.startsWith(BOM) ? text.slice(BOM.length) : text;
   if (content.trim() === "") return { ok: true, json: "{}" };
   if (isToml(path)) return readToml(content);
   const json = stripJsonComments(content);

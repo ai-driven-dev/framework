@@ -113,6 +113,23 @@ export function describeFileMergerContract(
         added: 1,
       });
     });
+
+    it("reads a file starting with a byte order mark, and keeps the mark when writing", async () => {
+      const subject = await given('\uFEFF{\n  // mine\n  "kept": "user"\n}\n');
+
+      await subject.merger.mergeConfigFile(subject.settingsPath, json({ added: 1 }), {
+        strategy: "user-prime",
+        recorded: {},
+      });
+
+      const written = await subject.merger.readFile(subject.settingsPath);
+      expect(written.startsWith("\uFEFF{")).toBe(true);
+      expect(written).toContain("// mine");
+      expect(JSON.parse(await subject.merger.readConfigFile(subject.settingsPath))).toStrictEqual({
+        kept: "user",
+        added: 1,
+      });
+    });
   });
 
   describe(`when a TOML file is merged ${subjectName}`, () => {
