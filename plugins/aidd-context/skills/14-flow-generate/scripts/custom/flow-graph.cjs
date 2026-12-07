@@ -8,8 +8,6 @@ const CALL = new RegExp(`^${ID}\\[\\["([^"]+)"\\]\\]$`, "u");
 const WAIT = new RegExp(`^${ID}\\(\\("([^"]+)"\\)\\)$`, "u");
 // A framework capability is a skill addressed as /plugin:NN-skill, or an agent addressed by its role.
 const CAPABILITY = /(?<![\w/@-])(\/?)([a-z0-9]+(?:-[a-z0-9]+)*:\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*)/gu;
-// A call starts with any skill, /name or /plugin:name, or any agent, so a flow can use the user's own ecosystem.
-const TARGET = /^(?:\/[a-z0-9-]+(?::[a-z0-9-]+)?|[a-z0-9]+(?:-[a-z0-9]+)* agent)(?:[\s,]|$)/u;
 const FLOWS = "aidd-orchestrator";
 const ROLE = /\b(executor|explorer|reviewer|validator)\b/u;
 const ENDPOINT = new RegExp(`^${ID}\\(\\[([^\\]]+)\\]\\)$`, "u");
@@ -101,7 +99,7 @@ function checkSteps(graph, hit) {
     const role = kind === "step" && ROLE.exec(value);
     if (role) hit(line, `draw the delegation to the ${role[1]} as a call node`);
     if (kind === "call") {
-      if (!TARGET.test(value)) hit(line, "start the call with a /skill or a named agent");
+      if (value.trim() === "") hit(line, `name or describe the capability ${id} calls`);
       for (const [, slash, ref] of named) {
         if (!slash) hit(line, `address ${ref} as /${ref}`);
         if (ref.startsWith(`${FLOWS}:`)) hit(line, "call a skill or an agent, never another flow");

@@ -2,7 +2,7 @@
 
 - Give the flow one outcome and define its evidence.
 - Group calls by handoff and load a phase when its route is taken.
-- Leave execution to the capability that owns it: call each installed skill or agent by name, never a plain step or a run-time search in its place.
+- Leave execution to the capability that owns it: draw it as a call, by name when installed, never a plain step or a run-time search.
 - Label branches with observable conditions and give loops a way out.
 - Let a refusal end the phase or return to the step that produces the refused artifact.
 - Share authority or resumption rules in a mode reference when they differ by mode.

@@ -115,10 +115,14 @@ it("accepts a skill and an agent of the user's own ecosystem", () => {
   assert.deepEqual(trial(flow, withStep('check[["security-auditor agent checks the project"]]')), { status: 0, out: "", err: "" });
 });
 
-it("rejects a call that names neither a skill nor an agent", () => {
-  const result = trial(flow, withStep('check[["Check the project"]]'));
+it("accepts a call that describes its capability in words", () => {
+  assert.deepEqual(trial(flow, withStep('check[["Review the diff in a fresh context"]]')), { status: 0, out: "", err: "" });
+});
+
+it("rejects a call with no description", () => {
+  const result = trial(flow, withStep('check[["   "]]'));
   assert.equal(result.status, 1);
-  assert.match(result.out, /FLOW-01 .*start the call with a \/skill or a named agent/u);
+  assert.match(result.out, /FLOW-01 .*name or describe the capability check calls/u);
 });
 
 it("rejects a call to another flow", () => {
@@ -144,9 +148,9 @@ it("rejects a human wait with a single answer", () => {
 });
 
 it("requires the standard route rule in every flow", () => {
-  const result = trial(flow.replace(/^- Read each phase on the route taken.*\n/mu, ""), phase);
+  const result = trial(flow.replace(/^- Read each phase before acting.*\n/mu, ""), phase);
   assert.equal(result.status, 1);
-  assert.match(result.out, /FLOW-03 .*Read each phase on the route taken/u);
+  assert.match(result.out, /FLOW-03 .*Read each phase before acting/u);
 });
 
 it("rejects an agent role delegated inside a plain step", () => {

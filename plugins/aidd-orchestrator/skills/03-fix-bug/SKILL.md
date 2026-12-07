@@ -38,9 +38,9 @@ flowchart TD
 
 ## Transversal rules
 
-- Read each phase on the route taken before acting in it, and invoke each capability it names, however small the change.
-- Check that a named capability is available before invoking it.
-- Delegate an agent call to the installed agent of that role, otherwise give the same brief to the host's default subagent.
+- Read each phase before acting in it, and run every call it draws, however small the change.
+- Check that a named capability is installed before calling it.
+- Give an agent call to the installed agent of that role, else the same brief to the host's default subagent.
 - Pass every candidate through Check before Publish, and commit only the task folder after Check approves.
 - Keep ticket state unchanged and change remote Git state only in Publish.
 - Return the draft URL, branch, commit and reports available at the terminal outcome.
