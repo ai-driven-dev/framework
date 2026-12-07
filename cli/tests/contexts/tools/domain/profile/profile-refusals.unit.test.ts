@@ -90,6 +90,7 @@ describe("shipped config", () => {
     content: {},
     destination,
     delivery,
+    owner: delivery === "section" ? ("shared" as const) : ("aidd" as const),
   });
 
   it("refuses a name declared twice", () => {

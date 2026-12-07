@@ -192,6 +192,7 @@ export const copilot = defineAiTool({
       content: copilotVscodeSettings,
       destination: VSCODE_SETTINGS_PATH,
       delivery: "section",
+      owner: "shared",
     },
   ],
   hooks,

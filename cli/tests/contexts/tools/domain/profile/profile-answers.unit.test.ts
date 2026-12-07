@@ -12,8 +12,20 @@ import { ConfigSection } from "../../../../../src/contexts/tools/domain/sections
 
 const settings = new ConfigSection({ outputPath: ".x/settings.json", mergeStrategy: "none" });
 const assets = [
-  { name: "a.json", content: {}, destination: ".x/a.json", delivery: "install" as const },
-  { name: "b.json", content: {}, destination: ".x/b.json", delivery: "runtime" as const },
+  {
+    name: "a.json",
+    content: {},
+    destination: ".x/a.json",
+    delivery: "install" as const,
+    owner: "aidd" as const,
+  },
+  {
+    name: "b.json",
+    content: {},
+    destination: ".x/b.json",
+    delivery: "runtime" as const,
+    owner: "aidd" as const,
+  },
 ];
 
 describe("the answers a profile reads from its sections", () => {

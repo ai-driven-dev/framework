@@ -112,6 +112,7 @@ export function configAnswers(
     }),
     runtimeFiles: () => destinationsOf(assets, "runtime"),
     configAsset: (name: string) => configAssetNamed(assets, name),
+    configAssets: (): readonly ShippedConfig[] => assets ?? [],
     flatPluginMcp: () =>
       capabilities.mcp?.config?.isFrameworkPrime() && capabilities.layout?.mode === "flat"
         ? capabilities.mcp.config

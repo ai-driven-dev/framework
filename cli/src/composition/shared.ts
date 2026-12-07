@@ -174,11 +174,18 @@ export function wireBase(options: BaseOptions) {
 
 export type Base = ReturnType<typeof wireBase>;
 
-/** Whether a tool shares the file at a path with the person: one of its settings sections writes it. */
+/** Whether a tool shares the file at a path with the person: it ships one there declared shared. */
 export function coOwnedIn(tools: RegisteredCatalog) {
-  return (toolId: string, relativePath: string): boolean =>
-    tools
-      .profile(toolId)
-      .settingsFiles()
-      .some((section) => section.writes(relativePath));
+  return (toolId: string, relativePath: string): boolean => {
+    const profile = tools.profile(toolId);
+    return profile
+      .configAssets()
+      .some(
+        (asset) =>
+          asset.owner === "shared" &&
+          profile
+            .settingsFiles()
+            .some((section) => section.writes(asset.destination) && section.writes(relativePath))
+      );
+  };
 }

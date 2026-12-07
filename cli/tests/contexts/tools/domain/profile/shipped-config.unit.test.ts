@@ -25,13 +25,14 @@ describe("a profile's shipped config", () => {
         config: [new ConfigSection({ outputPath: ".x/section.json", mergeStrategy: "none" })],
       },
       configAssets: [
-        { ...settings, delivery: "install" },
-        { ...runtime, delivery: "runtime" },
+        { ...settings, delivery: "install", owner: "aidd" },
+        { ...runtime, delivery: "runtime", owner: "aidd" },
         {
           name: "section.json",
           content: "{}",
           destination: ".x/section.json",
           delivery: "section",
+          owner: "shared",
         },
       ],
     });
@@ -50,7 +51,7 @@ describe("a profile's shipped config", () => {
     defineAiTool({
       ...aiSpec,
       // @ts-expect-error a shipped file without a destination does not type-check
-      configAssets: [{ name: "settings.json", content: {}, delivery: "install" }],
+      configAssets: [{ name: "settings.json", content: {}, delivery: "install", owner: "aidd" }],
     });
   });
 });
@@ -60,12 +61,16 @@ describe("a profile's shipped config, asked by name", () => {
     const tool = defineAiTool({
       ...aiSpec,
       configAssets: [
-        { ...settings, delivery: "install" },
-        { ...runtime, delivery: "runtime" },
+        { ...settings, delivery: "install", owner: "aidd" },
+        { ...runtime, delivery: "runtime", owner: "aidd" },
       ],
     });
 
-    expect(tool.configAsset("bridge.js")).toStrictEqual({ ...runtime, delivery: "runtime" });
+    expect(tool.configAsset("bridge.js")).toStrictEqual({
+      ...runtime,
+      delivery: "runtime",
+      owner: "aidd",
+    });
     expect(tool.configAsset("absent.json")).toBeUndefined();
   });
 });

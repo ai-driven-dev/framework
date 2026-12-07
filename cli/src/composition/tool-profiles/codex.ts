@@ -95,6 +95,7 @@ const CODEX_CONFIG_ASSETS: readonly ShippedConfig[] = [
     content: TOML.parse(codexConfigToml),
     destination: CODEX_FLAT.configPath,
     delivery: "section",
+    owner: "shared",
   },
 ];
 

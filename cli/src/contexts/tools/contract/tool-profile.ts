@@ -167,12 +167,17 @@ export interface HooksFileAnswers {
   fileOf(content: string, place?: ConfigFilePlace): InstallationFile;
 }
 
-/** `delivery` says who writes it: the tool's `install`, the `runtime` step, or its `section`. */
+/**
+ * `delivery` says who writes it: the tool's `install`, the `runtime` step, or its `section`.
+ * `owner` says who edits it: aidd alone, or `shared` with the person and the host, so only what
+ * aidd ships may be merged in or taken out of it.
+ */
 export interface ShippedConfig {
   readonly name: string;
   readonly content: ConfigAsset;
   readonly destination: string;
   readonly delivery: "install" | "runtime" | "section";
+  readonly owner: "aidd" | "shared";
 }
 
 /** In claiming order: the first that consumes a config artifact writes it. */
@@ -245,6 +250,8 @@ export interface AiToolProfile {
   runtimeFiles(): Readonly<Record<string, string>>;
   /** The one shipped config of that name, or undefined when the tool ships none by it. */
   configAsset(name: string): ShippedConfig | undefined;
+  /** Every config it ships, none when it ships none. */
+  configAssets(): readonly ShippedConfig[];
   flatPluginMcp(): McpConfigAnswers | null;
   /** The settings files the tool declares, none when it declares none. */
   settingsFiles(): readonly SettingsFileAnswers[];
@@ -274,6 +281,8 @@ export interface IdeToolProfile {
   settingsFiles(): readonly SettingsFileAnswers[];
   /** The one shipped config of that name, or undefined when the tool ships none by it. */
   configAsset(name: string): ShippedConfig | undefined;
+  /** Every config it ships, none when it ships none. */
+  configAssets(): readonly ShippedConfig[];
   /** The config files an install writes: each settings file. */
   configWrites(): readonly ConfigWrite[];
   /** Where its own commands sit in the project at `projectRoot`, or null when it declares none. */

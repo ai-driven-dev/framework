@@ -1,5 +1,5 @@
 import type { AiToolId, IdeToolId } from "../../../../shared/domain/tool.js";
-import type { FrameworkBuildMode } from "../../contract/tool-profile.js";
+import type { FrameworkBuildMode, ShippedConfig } from "../../contract/tool-profile.js";
 import type { AiTool, IdeToolConfig, ProfileSections } from "../profile.js";
 import { contractOf, type ToolFormats } from "./contract-builders.js";
 import { type BuiltSections, buildSections, type DeclaredSections } from "./declared-sections.js";
@@ -119,6 +119,7 @@ export function defineIdeTool<C extends ProfileSections>(
     configWrites: () => settingsWrites(capabilities),
     settingsFiles: () => settingsOf(capabilities),
     configAsset: (name: string) => configAssetNamed(spec.configAssets, name),
+    configAssets: (): readonly ShippedConfig[] => spec.configAssets ?? [],
     signalDirectoryIn: (projectRoot: string) => signalDirectoryOf(spec.signalDir, projectRoot),
     machineLocalFiles: (): readonly string[] => [],
   };

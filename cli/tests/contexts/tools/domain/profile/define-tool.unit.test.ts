@@ -89,6 +89,7 @@ describe("defining an AI tool", () => {
       content: {},
       destination,
       delivery: "install" as const,
+      owner: "aidd" as const,
     });
 
     const refusal = refusalOf(() =>
@@ -101,7 +102,13 @@ describe("defining an AI tool", () => {
 
   it("refuses a section's shipped config landing elsewhere than the section writes it", () => {
     const shipped = (destination: string) => [
-      { name: "settings.json", content: {}, destination, delivery: "section" as const },
+      {
+        name: "settings.json",
+        content: {},
+        destination,
+        delivery: "section" as const,
+        owner: "shared" as const,
+      },
     ];
     const build = (destination: string) =>
       defineAiTool({
@@ -151,6 +158,7 @@ describe("defining an IDE tool", () => {
       content: {},
       destination,
       delivery: "install" as const,
+      owner: "aidd" as const,
     });
 
     const refusal = refusalOf(() =>
@@ -163,7 +171,13 @@ describe("defining an IDE tool", () => {
 
   it("refuses a section's shipped config landing elsewhere than the section writes it", () => {
     const shipped = (destination: string) => [
-      { name: "settings.json", content: {}, destination, delivery: "section" as const },
+      {
+        name: "settings.json",
+        content: {},
+        destination,
+        delivery: "section" as const,
+        owner: "shared" as const,
+      },
     ];
     const build = (destination: string) =>
       defineIdeTool({

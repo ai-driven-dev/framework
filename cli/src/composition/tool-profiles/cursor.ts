@@ -115,6 +115,7 @@ export const cursor = defineAiTool({
       content: cursorSettings,
       destination: CURSOR_SETTINGS_PATH,
       delivery: "section",
+      owner: "shared",
     },
   ],
   hooks,
