@@ -17,6 +17,7 @@ import {
 import { RemoveMachineLocalFiles } from "../../../src/contexts/installation/application/removal/project/remove-machine-local-files.use-case.js";
 import { RemoveProjectFiles } from "../../../src/contexts/installation/application/removal/project/remove-project-files.use-case.js";
 import type { ScopeRecords } from "../../../src/contexts/installation/contract/records/scope-records.js";
+import type { FileMerger } from "../../../src/contexts/installation/ports/file-merger.js";
 import { ResolvePurgeCandidate } from "../../../src/contexts/machine-claims/application/resolve-purge-candidate.use-case.js";
 import type { UserSourceReferences } from "../../../src/contexts/machine-claims/ports/user-source-references.js";
 import {
@@ -41,7 +42,7 @@ type Files = AiddTracesDeps;
 /** What a test names; everything else is the empty default. */
 export interface ProjectCleanerParts extends Partial<HostPortMaps> {
   tools: RegisteredCatalog;
-  fs: Files["fs"];
+  fs: Files["fs"] & FileMerger;
   manifestRepo: Files["manifestRepo"] & ScopeRecords;
   logger: Files["logger"];
   gitignore: Files["updateGitignore"];

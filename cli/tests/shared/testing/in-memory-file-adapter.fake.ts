@@ -1,9 +1,14 @@
 import { join, posix, resolve } from "node:path";
-import type { FileMerger } from "../../../src/contexts/installation/ports/file-merger.js";
+import { ConfigFileMergerAdapter } from "../../../src/contexts/installation/infrastructure/config-file-merger-adapter.js";
+import type {
+  ConfigRead,
+  FileMerger,
+} from "../../../src/contexts/installation/ports/file-merger.js";
 import { FileHash } from "../../../src/shared/domain/file-hash.js";
-import { type MergeStrategy, mergeIntoJsonFile } from "../../../src/shared/domain/merge.js";
+import type { MergeStrategy } from "../../../src/shared/domain/merge.js";
 import type { FileReader } from "../../../src/shared/ports/file-reader.js";
 import type { FileWriter } from "../../../src/shared/ports/file-writer.js";
+import { KEEPING_COMMENTS } from "./keeping-comments.builder.js";
 
 export class InMemoryFileAdapter implements FileReader, FileWriter, FileMerger {
   async isDirectory(path: string): Promise<boolean> {
@@ -127,8 +132,22 @@ export class InMemoryFileAdapter implements FileReader, FileWriter, FileMerger {
     this.symlinks.set(norm(resolve(path)), norm(target));
   }
 
-  async mergeJsonFile(path: string, content: string, strategy: MergeStrategy): Promise<void> {
-    return mergeIntoJsonFile(this, { path, content, strategy });
+  private readonly configFiles = new ConfigFileMergerAdapter(this, KEEPING_COMMENTS);
+
+  async mergeConfigFile(path: string, content: string, strategy: MergeStrategy): Promise<void> {
+    return this.configFiles.mergeConfigFile(path, content, strategy);
+  }
+
+  async readConfigFile(path: string): Promise<string> {
+    return this.configFiles.readConfigFile(path);
+  }
+
+  async inspectConfigFile(path: string): Promise<ConfigRead> {
+    return this.configFiles.inspectConfigFile(path);
+  }
+
+  async writeConfigFile(path: string, json: string): Promise<void> {
+    return this.configFiles.writeConfigFile(path, json);
   }
 
   async deleteDirectory(dirPath: string): Promise<void> {

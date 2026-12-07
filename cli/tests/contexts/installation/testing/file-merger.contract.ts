@@ -3,11 +3,14 @@ import type { FileMerger } from "../../../../src/contexts/installation/ports/fil
 import { JsonParseError } from "../../../../src/shared/domain/shared.error.js";
 import type { FileReader } from "../../../../src/shared/ports/file-reader.js";
 import type { FileWriter } from "../../../../src/shared/ports/file-writer.js";
+import { saying } from "../../../shared/testing/saying.builder.js";
 
 export interface FileMergerSubject {
   readonly merger: FileMerger & FileReader & FileWriter;
   /** A path of the subject's own, where a file can be written and merged into. */
   readonly settingsPath: string;
+  /** A TOML file beside it, read and written as the JSON it means. */
+  readonly tomlPath: string;
   dispose(): Promise<void>;
 }
 
@@ -39,7 +42,7 @@ export function describeFileMergerContract(
     it("creates the file with the incoming content when there is none", async () => {
       const subject = await given();
 
-      await subject.merger.mergeJsonFile(subject.settingsPath, json({ a: 1 }), "framework-prime");
+      await subject.merger.mergeConfigFile(subject.settingsPath, json({ a: 1 }), "framework-prime");
 
       expect(await read(subject)).toStrictEqual({ a: 1 });
     });
@@ -47,7 +50,7 @@ export function describeFileMergerContract(
     it("keeps the keys already in the file, the framework's value winning a conflict", async () => {
       const subject = await given(json({ kept: "user", shared: "user" }));
 
-      await subject.merger.mergeJsonFile(
+      await subject.merger.mergeConfigFile(
         subject.settingsPath,
         json({ shared: "framework" }),
         "framework-prime"
@@ -60,9 +63,73 @@ export function describeFileMergerContract(
       const subject = await given("not json");
 
       await expect(
-        subject.merger.mergeJsonFile(subject.settingsPath, json({ a: 1 }), "framework-prime")
+        subject.merger.mergeConfigFile(subject.settingsPath, json({ a: 1 }), "framework-prime")
       ).rejects.toThrow(JsonParseError);
       expect(await subject.merger.readFile(subject.settingsPath)).toBe("not json");
+    });
+
+    it("keeps the comments of a JSON file, and writes nothing when the merge adds nothing", async () => {
+      const commented = '{\n  // mine\n  "kept": "user"\n}\n';
+      const subject = await given(commented);
+
+      await subject.merger.mergeConfigFile(subject.settingsPath, json({ kept: "x" }), "user-prime");
+      await subject.merger.mergeConfigFile(subject.settingsPath, json({ added: 1 }), "user-prime");
+
+      const written = await subject.merger.readFile(subject.settingsPath);
+      expect(written).toContain("// mine");
+      expect(JSON.parse(await subject.merger.readConfigFile(subject.settingsPath))).toStrictEqual({
+        kept: "user",
+        added: 1,
+      });
+    });
+  });
+
+  describe(`when a TOML file is merged ${subjectName}`, () => {
+    const opened: FileMergerSubject[] = [];
+
+    afterEach(async () => {
+      for (const subject of opened.splice(0)) await subject.dispose();
+    });
+
+    async function given(existing: string): Promise<FileMergerSubject> {
+      const subject = await makeSubject();
+      opened.push(subject);
+      await subject.merger.writeFile(subject.tomlPath, existing);
+      return subject;
+    }
+
+    it("reads it as JSON and keeps the person's keys and values", async () => {
+      const subject = await given('policy = "mine"\n\n[profiles.own]\nmodel = "x"\n');
+
+      await subject.merger.mergeConfigFile(
+        subject.tomlPath,
+        json({ policy: "shipped", added: true }),
+        "user-prime"
+      );
+
+      expect(JSON.parse(await subject.merger.readConfigFile(subject.tomlPath))).toStrictEqual({
+        policy: "mine",
+        profiles: { own: { model: "x" } },
+        added: true,
+      });
+    });
+
+    it("leaves the file byte-identical when the merge adds nothing", async () => {
+      const commented = '# mine\npolicy = "mine"\n';
+      const subject = await given(commented);
+
+      await subject.merger.mergeConfigFile(subject.tomlPath, json({ policy: "x" }), "user-prime");
+
+      expect(await subject.merger.readFile(subject.tomlPath)).toBe(commented);
+    });
+
+    it("refuses a file that is not TOML by name, and leaves it as it was", async () => {
+      const subject = await given("policy = ");
+
+      await expect(
+        subject.merger.mergeConfigFile(subject.tomlPath, json({ a: 1 }), "user-prime")
+      ).rejects.toThrow(saying(`Cannot read ${subject.tomlPath}: not valid TOML (`));
+      expect(await subject.merger.readFile(subject.tomlPath)).toBe("policy = ");
     });
   });
 }

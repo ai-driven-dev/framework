@@ -1,6 +1,6 @@
 import { invalidJsonReason } from "./describe-error.js";
 import { FileHash } from "./file-hash.js";
-import { tryParseJson, whenAbsent } from "./reading/json-file.js";
+import { tryParseJson } from "./reading/json-file.js";
 import { stripJsonComments } from "./reading/jsonc.js";
 import { asPlainObject } from "./reading/plain-object.js";
 import { JsonParseError } from "./shared.error.js";
@@ -76,27 +76,18 @@ export function isMergeContentEmpty(content: string, sectionKey: string | null):
   }
 }
 
-export interface MergeTarget {
-  readFile(path: string): Promise<string>;
-  writeFile(path: string, content: string): Promise<void>;
-}
-
-export interface JsonMerge {
-  readonly path: string;
-  readonly content: string;
-  readonly strategy: MergeStrategy;
-}
-
-export async function mergeIntoJsonFile(
-  files: MergeTarget,
-  { path, content, strategy }: JsonMerge
-): Promise<void> {
-  const existing = await readExistingJson(files, path);
-  const incoming = asPlainObject(JSON.parse(stripJsonComments(content))) ?? {};
-
-  const merged =
-    strategy === "user-prime" ? deepMerge(incoming, existing) : deepMerge(existing, incoming);
-  await files.writeFile(path, JSON.stringify(merged, null, 2));
+/**
+ * `incoming` merged into `existing` (null for no file): on a conflict the side `strategy` names
+ * wins. Limit: a root that is not an object merges as an empty one; no such file has been seen.
+ */
+export function mergeJson(
+  existing: string | null,
+  incoming: string,
+  { strategy, path }: { strategy: MergeStrategy; path: string }
+): string {
+  const current = existing === null ? {} : (asPlainObject(parseJsonFile(existing, path)) ?? {});
+  const added = asPlainObject(JSON.parse(stripJsonComments(incoming))) ?? {};
+  return JSON.stringify(deepMerge(current, added, strategy !== "user-prime"), null, 2);
 }
 
 /** Comments allowed, as in the settings files people edit; a file that does not parse is refused by name. */
@@ -106,39 +97,32 @@ export function parseJsonFile(content: string, path: string): unknown {
   return parsed.value;
 }
 
-/** Limit: a file whose root is not an object merges as an empty one; no such file has been seen. */
-async function readExistingJson(
-  files: MergeTarget,
-  path: string
-): Promise<Record<string, unknown>> {
-  const raw = await whenAbsent(() => files.readFile(path), null);
-  return raw === null ? {} : (asPlainObject(parseJsonFile(raw, path)) ?? {});
-}
-
 const PROTOTYPE_POLLUTION_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
 function deepMerge(
-  target: Record<string, unknown>,
-  source: Record<string, unknown>
+  existing: Record<string, unknown>,
+  incoming: Record<string, unknown>,
+  incomingWins: boolean
 ): Record<string, unknown> {
-  const result: Record<string, unknown> = { ...target };
-
-  for (const [key, value] of Object.entries(source)) {
+  const result: Record<string, unknown> = { ...existing };
+  for (const [key, value] of Object.entries(incoming)) {
     if (PROTOTYPE_POLLUTION_KEYS.has(key)) continue;
-    result[key] = mergeValue(result[key], value);
+    result[key] = Object.hasOwn(result, key) ? mergeValue(result[key], value, incomingWins) : value;
   }
-
   return result;
 }
 
-function mergeValue(existing: unknown, value: unknown): unknown {
+/** Arrays keep the file's order and gain what it lacks, so a merge that adds nothing changes nothing. */
+function mergeValue(existing: unknown, value: unknown, incomingWins: boolean): unknown {
   if (Array.isArray(value) && Array.isArray(existing)) {
     // A JSON-serialized key, so objects deduplicate as well as primitives.
     const combined = [...existing, ...value];
     return [...new Map(combined.map((v) => [JSON.stringify(v), v])).values()];
   }
-  if (isPlainObject(value) && isPlainObject(existing)) return deepMerge(existing, value);
-  return value;
+  if (isPlainObject(value) && isPlainObject(existing)) {
+    return deepMerge(existing, value, incomingWins);
+  }
+  return incomingWins ? value : existing;
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {

@@ -3,6 +3,7 @@ import { type MergeFileEntry, readMergeEntries } from "../../../../shared/domain
 import type { FileReader } from "../../../../shared/ports/file-reader.js";
 import type { DoctorIssue } from "../../contract/doctor-issue.js";
 import { driftOf } from "../../domain/drift.js";
+import type { FileMerger } from "../../ports/file-merger.js";
 import type { ManifestRepository } from "../../ports/manifest-repository.js";
 import { requireManifest } from "../shared/require-manifest.js";
 import type { InstallationScope } from "./installation-scope.js";
@@ -12,7 +13,7 @@ export type CheckMergeFilesRequest = InstallationScope;
 export class CheckMergeFiles {
   constructor(
     private readonly manifestRepo: Pick<ManifestRepository, "load">,
-    private readonly fs: FileReader
+    private readonly fs: FileReader & FileMerger
   ) {}
 
   async execute(command: CheckMergeFilesRequest): Promise<DoctorIssue[]> {
@@ -46,14 +47,14 @@ export class CheckMergeFiles {
   }
 
   private async compareKeys(mergeFile: MergeFileEntry, fullPath: string): Promise<DoctorIssue[]> {
-    const content = await this.fs.readFile(fullPath);
-    const read = readMergeEntries(content, mergeFile.sectionKey);
+    const config = await this.fs.inspectConfigFile(fullPath);
+    const read = config.ok ? readMergeEntries(config.json, mergeFile.sectionKey) : config;
     if (!read.ok) {
       return [
         {
           severity: "error",
-          message: `Unparseable merge file: ${mergeFile.relativePath}`,
-          fix: "Repair the JSON in this file, then run sync again.",
+          message: `Unparseable merge file: ${mergeFile.relativePath}: ${read.reason}`,
+          fix: "Repair this file, then run sync again.",
         },
       ];
     }

@@ -97,7 +97,7 @@ export class TrackedConfigFiles {
     projectRoot,
   }: MergeAndTrackRequest): Promise<MergeFileEntry[]> {
     for (const file of files) {
-      await this.fs.mergeJsonFile(
+      await this.fs.mergeConfigFile(
         join(projectRoot, file.relativePath),
         file.content,
         file.mergeStrategy
@@ -121,7 +121,7 @@ export class TrackedConfigFiles {
     const entries: MergeFileEntry[] = [];
     for (const file of files) {
       const diskPath = join(projectRoot, file.relativePath);
-      const merged = await this.fs.readFile(diskPath);
+      const merged = await this.fs.readConfigFile(diskPath);
       const hashes = extractBundledMergeEntries(merged, file.content, {
         sectionKey: null,
         path: diskPath,

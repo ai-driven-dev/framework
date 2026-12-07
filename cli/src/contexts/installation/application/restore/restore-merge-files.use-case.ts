@@ -68,7 +68,7 @@ export class RestoreMergeFiles {
 }
 
 async function collectMergeDrift(
-  fs: FileReader,
+  fs: FileReader & FileMerger,
   options: RestoreMergeFilesCommand
 ): Promise<DriftCollection<MergeDriftEntry>> {
   const { distMap } = options;
@@ -99,13 +99,13 @@ async function collectMergeDrift(
 }
 
 async function mergeVerdictOf(
-  fs: FileReader,
+  fs: FileReader & FileMerger,
   entry: MergeFileEntry,
   projectRoot: string
 ): Promise<DriftVerdict> {
   const diskPath = join(projectRoot, entry.relativePath);
   if (!(await fs.fileExists(diskPath))) return "missing";
-  const diskContent = await fs.readFile(diskPath);
+  const diskContent = await fs.readConfigFile(diskPath);
   return driftOfKeys(entry.entries, extractMergeEntries(diskContent, entry.sectionKey, diskPath));
 }
 
@@ -116,8 +116,8 @@ async function applyOneMergeRestore(
 ): Promise<void> {
   const { projectRoot, mergeMap } = target;
   const fullPath = join(projectRoot, entry.relativePath);
-  await fs.mergeJsonFile(fullPath, entry.content, entry.mergeStrategy);
-  const mergedContent = await fs.readFile(fullPath);
+  await fs.mergeConfigFile(fullPath, entry.content, entry.mergeStrategy);
+  const mergedContent = await fs.readConfigFile(fullPath);
   const newEntries = extractBundledMergeEntries(mergedContent, entry.content, {
     sectionKey: entry.sectionKey,
     path: fullPath,
@@ -130,7 +130,7 @@ async function applyOneMergeRestore(
 }
 
 async function recordMergeVerdicts(
-  fs: FileReader,
+  fs: FileReader & FileMerger,
   { mergeFiles, projectRoot, fileFilter }: RestoreMergeFilesCommand
 ): Promise<{ recorded: RecordedVerdict[]; entries: Map<string, MergeFileEntry> }> {
   const recorded: RecordedVerdict[] = [];

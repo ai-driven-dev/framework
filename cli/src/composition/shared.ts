@@ -5,10 +5,11 @@ import { HeldServerPlugins } from "../contexts/host-registration/application/ser
 import { RemoveServerPlugins } from "../contexts/host-registration/application/server/remove-server-plugins.use-case.js";
 import { SyncServerPlugins } from "../contexts/host-registration/application/server/sync-server-plugins.use-case.js";
 import { WithdrawFromHost } from "../contexts/host-registration/application/withdraw/withdraw-from-host.use-case.js";
-import { JsonFileMergerAdapter } from "../contexts/installation/infrastructure/json-file-merger-adapter.js";
+import { ConfigFileMergerAdapter } from "../contexts/installation/infrastructure/config-file-merger-adapter.js";
 import { ManifestRepositoryAdapter } from "../contexts/installation/infrastructure/manifest-repository-adapter.js";
 import { PlatformAdapter } from "../contexts/installation/infrastructure/platform-adapter.js";
 import { UserManifestRepositoryAdapter } from "../contexts/installation/infrastructure/user-manifest-repository-adapter.js";
+import { JsoncWriter } from "../contexts/tools/infrastructure/jsonc-writer.adapter.js";
 import { pluginManifestProbes } from "../contexts/translate/domain/plugin-format.js";
 import { InquirerPrompterAdapter } from "../presentation/terminal/inquirer-prompter.adapter.js";
 import { OutputAdapter } from "../presentation/terminal/output.adapter.js";
@@ -70,7 +71,7 @@ function terminalPrompter() {
 /** Read once and reused wherever a use case needs the scope a plugin is actually registered at. */
 function wireHost(parts: {
   tools: RegisteredCatalog;
-  fs: JsonFileMergerAdapter;
+  fs: ConfigFileMergerAdapter;
   logger: Output;
   home: string;
 }) {
@@ -105,7 +106,7 @@ function wireHost(parts: {
 type Logging = ReturnType<typeof createOutput>;
 
 function wireStorage({ projectRoot, tools }: BaseOptions, logger: Logging) {
-  const fs = new JsonFileMergerAdapter(new FileAdapter(logger));
+  const fs = new ConfigFileMergerAdapter(new FileAdapter(logger), new JsoncWriter());
   const resolveToolId = (raw: string) => tools.toolId(raw);
   const files = { atomicWriter: atomicWriteFile, resolveToolId };
   const manifestRepo = new ManifestRepositoryAdapter(projectRoot, {

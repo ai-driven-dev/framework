@@ -54,7 +54,7 @@ describe("propagating AI tool settings to an IDE", () => {
   it("merges under the strategy the capability declares", async () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
     await initAndInstall(deps, PROJECT_ROOT, TOOL.copilot);
-    const merge = vi.spyOn(deps.fs, "mergeJsonFile");
+    const merge = vi.spyOn(deps.fs, "mergeConfigFile");
 
     await propagate(deps);
 

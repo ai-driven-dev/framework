@@ -57,8 +57,10 @@ describe("checking the merge files", () => {
       expect(await issuesFor("{ not json")).toStrictEqual([
         {
           severity: "error",
-          message: `Unparseable merge file: ${MERGE_PATH}`,
-          fix: "Repair the JSON in this file, then run sync again.",
+          message: expect.stringContaining(
+            `Unparseable merge file: ${MERGE_PATH}: not valid JSON (`
+          ),
+          fix: "Repair this file, then run sync again.",
         },
       ]);
     });
