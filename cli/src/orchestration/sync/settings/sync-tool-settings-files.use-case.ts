@@ -75,7 +75,10 @@ export class SyncToolSettingsFiles {
         [],
         outcome.marketplaces.map((entry) => entry.hostName)
       );
-      if (provenRefs.length > 0 && (await this.enablePlugins({ ...run, ...target }, provenRefs)))
+      if (
+        provenRefs.length > 0 &&
+        (await this.enablePlugins({ ...run, ...target }, { add: provenRefs, drop: [] }))
+      )
         declarativeChanged = true;
     }
     return declarativeChanged;
@@ -105,7 +108,8 @@ export class SyncToolSettingsFiles {
     const hostNames = new Map<string, string>();
     for (const m of marketplaces) {
       const builtDir = await this.deps.buildMarketplace.execute(toolId, m, projectRoot);
-      const hostName = builtDir && (await this.deps.declaration.hostNameOf(toolId, builtDir));
+      const hostName =
+        builtDir && (await this.deps.declaration.hostNameOf(toolId, m.name, builtDir));
       if (hostName && settings.entryKeyFor(m) !== null) hostNames.set(m.name, hostName);
     }
     return hostNames;
@@ -122,7 +126,10 @@ export class SyncToolSettingsFiles {
     return true;
   }
 
-  private async enablePlugins(target: ToolSettings, refs: readonly string[]): Promise<boolean> {
+  private async enablePlugins(
+    target: ToolSettings,
+    refs: { readonly add: readonly string[]; readonly drop: readonly string[] }
+  ): Promise<boolean> {
     const enabled = this.deps.declaration.withEnabledPlugins(
       await this.read(target),
       target.settings.enabledPluginsKey(),
@@ -136,15 +143,15 @@ export class SyncToolSettingsFiles {
   private refsToEnable(
     { toolId, manifest, marketplaces }: ToolSettings,
     hostNames: ReadonlyMap<string, string>
-  ): readonly string[] {
+  ) {
+    const { declaredRefs, supersededRefs } = this.deps.declaration;
     const recorded = manifest
       .getRecordedPlugins(toolId)
       .map((r) => ({ plugin: r.plugin.name, marketplace: r.marketplace }));
-    return this.deps.declaration.declaredRefs(
-      recorded,
-      marketplaces,
-      (m) => hostNames.get(m.name) ?? null
-    );
+    return {
+      add: declaredRefs(recorded, marketplaces, (m) => hostNames.get(m.name) ?? null),
+      drop: supersededRefs(recorded, hostNames),
+    };
   }
 
   private read({ projectRoot, settings }: ToolSettings): Promise<Record<string, unknown>> {

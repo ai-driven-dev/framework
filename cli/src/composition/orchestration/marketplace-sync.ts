@@ -24,7 +24,7 @@ import { RunSettingsSync } from "../../orchestration/sync/settings/run-settings-
 import { SyncNativeActivation } from "../../orchestration/sync/settings/sync-native-activation.use-case.js";
 import { SyncSettings } from "../../orchestration/sync/settings/sync-settings.use-case.js";
 import { SyncToolSettingsFiles } from "../../orchestration/sync/settings/sync-tool-settings-files.use-case.js";
-import { catalogReaders, settingsDeclaration } from "../contexts/host-registration.js";
+import { catalogReaders, settingsDeclarationOf } from "../contexts/host-registration.js";
 import { type Installation, recordsOf } from "../contexts/installation.js";
 import { lenientSourceReferences } from "../contexts/machine-claims.js";
 import type { Base } from "../shared.js";
@@ -81,12 +81,7 @@ function settingsFilesOf(
     {
       tracked: inst.sharedSettings,
       buildMarketplace,
-      declaration: {
-        ...settingsDeclaration,
-        hostNameOf: async (toolId, builtDir) =>
-          (await catalogReaders(base.fs).identities.read(base.tools.aiProfile(toolId), builtDir))
-            ?.name,
-      },
+      declaration: settingsDeclarationOf(base),
       refs,
     },
     base.tools

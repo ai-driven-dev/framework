@@ -59,7 +59,7 @@ async function withdrawProjectTool(
   return { removedHostNames, keptHostNames };
 }
 
-/** `kept`: left registered on purpose, and said so; `left`: left registered, said nowhere else. */
+/** What became of one marketplace; only `kept` has already told the user why it stays. */
 type MarketplaceFate = "removed" | "kept" | "left";
 
 // `alias` resolves this project's registry entry; `hostName` is what reaches the host's CLI.

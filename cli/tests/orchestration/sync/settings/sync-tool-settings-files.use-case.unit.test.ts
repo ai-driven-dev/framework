@@ -1,9 +1,6 @@
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import {
-  catalogReaders,
-  settingsDeclaration,
-} from "../../../../src/composition/contexts/host-registration.js";
+import { settingsDeclarationOf } from "../../../../src/composition/contexts/host-registration.js";
 import { registrationRecordRules } from "../../../../src/composition/contexts/installation.js";
 import type { HostRegistrationOutcome } from "../../../../src/contexts/host-registration/application/register/registration-outcome.js";
 import { marketplaceCatalogProbePath } from "../../../../src/contexts/host-registration/domain/source/catalog-probe-path.js";
@@ -93,21 +90,12 @@ function setup(
         logger,
         syntheticSyncCatalog()
       ),
-      declaration: {
-        ...settingsDeclaration,
-        hostNameOf: async (toolId, builtDir) =>
-          (
-            await catalogReaders(fs).identities.read(
-              syntheticSyncCatalog().aiProfile(toolId),
-              builtDir
-            )
-          )?.name,
-      },
+      declaration: settingsDeclarationOf({ fs, tools: syntheticSyncCatalog(), logger }),
       refs: registrationRecordRules,
     },
     syntheticSyncCatalog()
   );
-  return { sync, fs, manifest, built, path: resolve(ROOT, path), relative: path };
+  return { sync, fs, manifest, built, logger, path: resolve(ROOT, path), relative: path };
 }
 
 const request = (manifest: ReturnType<typeof setup>["manifest"]) =>
@@ -139,7 +127,7 @@ describe("SyncToolSettingsFiles project-tools", () => {
   });
 
   it("names no ref on a catalog whose host name cannot be read", async () => {
-    const { sync, fs, manifest, path } = setup(claude, {}, null);
+    const { sync, fs, manifest, path, logger } = setup(claude, {}, null);
 
     const changed = await sync.execute({
       ...request(manifest),
@@ -149,6 +137,29 @@ describe("SyncToolSettingsFiles project-tools", () => {
 
     expect(changed).toBe(false);
     await expect(fs.readFile(path)).resolves.toBe("{}");
+    expect(logger.warnMessages).toEqual([
+      `Native plugin activation: ${claude}: marketplace 'aidd-framework' built at /built/${claude} declares no readable name, so its plugins were not enabled in the project settings. Give its catalog a "name", then sync the project again.`,
+    ]);
+  });
+
+  it("replaces the ref an alias keyed with the host name's, once", async () => {
+    const { sync, fs, manifest, path, logger } = setup(claude, {
+      keep: 1,
+      enabledPlugins: { "aidd-context@aidd-framework": true, "personal@elsewhere": true },
+    });
+
+    const changed = await sync.execute({
+      ...request(manifest),
+      kind: "project-tools",
+      toolIds: [claude],
+    });
+
+    expect(changed).toBe(true);
+    expect(JSON.parse(await fs.readFile(path))).toEqual({
+      keep: 1,
+      enabledPlugins: { [`aidd-context@${HOST_NAME}`]: true, "personal@elsewhere": true },
+    });
+    expect(logger.warnMessages).toEqual([]);
   });
 
   it("builds every marketplace for the tool, even when its settings need no change", async () => {

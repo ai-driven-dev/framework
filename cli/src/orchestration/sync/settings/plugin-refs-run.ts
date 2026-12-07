@@ -23,8 +23,12 @@ export interface SettingsDeclarationRules {
   readonly withEnabledPlugins: (
     shared: Record<string, unknown>,
     enabledPluginsKey: string | null,
-    refs: readonly string[]
+    refs: { readonly add: readonly string[]; readonly drop: readonly string[] }
   ) => Record<string, unknown> | null;
+  readonly supersededRefs: (
+    recorded: readonly { plugin: string; marketplace?: string | null }[],
+    hostNames: ReadonlyMap<string, string>
+  ) => string[];
   readonly hostNameOf: BuiltCatalogHostName;
   readonly registersBySettingsFile: (settings: MarketplaceRegistrationAnswers) => boolean;
   readonly registersByProvenRefs: (settings: MarketplaceRegistrationAnswers) => boolean;

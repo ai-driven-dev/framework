@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { CheckMarketplaceSource } from "../../contexts/host-registration/application/check-marketplace-source.use-case.js";
 import type { CatalogReaders } from "../../contexts/host-registration/application/register/registration-run.js";
 import { VerifyCatalogInstall } from "../../contexts/host-registration/application/verify/verify-catalog-install.use-case.js";
+import { nativeActivationWarning } from "../../contexts/host-registration/contract/native-activation-warning.js";
 import type {
   MarketplaceRegistryLayout,
   PluginRegistryLayout,
@@ -12,6 +13,7 @@ import {
   declaredSettingsRefs,
   registersByProvenRefs,
   registersBySettingsFile,
+  supersededSettingsRefs,
   withEnabledPlugins,
   withoutMarketplaces,
 } from "../../contexts/host-registration/domain/settings-declaration.js";
@@ -42,6 +44,7 @@ import type {
 } from "../../contexts/host-registration/ports/server/plugin-server-hosts.js";
 import type { ServerPluginLedger } from "../../contexts/host-registration/ports/server/server-plugin-ledger.js";
 import { DuplicateToolIdError } from "../../contexts/tools/contract/errors/tools.error.js";
+import type { ToolCatalog } from "../../contexts/tools/contract/tool-catalog.js";
 import type { SettingsDeclarationRules } from "../../orchestration/sync/settings/plugin-refs-run.js";
 import { asPlainObject } from "../../shared/domain/reading/plain-object.js";
 import { UnregisteredToolError } from "../../shared/domain/shared.error.js";
@@ -52,16 +55,36 @@ import {
   type ToolKeyedJsonFileDeps,
 } from "../../shared/infrastructure/tool-keyed-json-file.js";
 import type { FileReader } from "../../shared/ports/file-reader.js";
+import type { Logger } from "../../shared/ports/logger.js";
 import { REGISTERED_PROFILES, type RegisteredProfile } from "../tool-profiles/index.js";
 import type { RegisteredCatalog } from "./tools.js";
 
-export const settingsDeclaration: Omit<SettingsDeclarationRules, "hostNameOf"> = {
-  withoutMarketplaces,
-  withEnabledPlugins,
-  registersBySettingsFile,
-  registersByProvenRefs,
-  declaredRefs: declaredSettingsRefs,
-};
+/** An unreadable catalog name enables nothing, and says so: the host would not know the ref. */
+export function settingsDeclarationOf(deps: {
+  readonly fs: FileReader;
+  readonly tools: Pick<ToolCatalog, "aiProfile">;
+  readonly logger: Logger;
+}): SettingsDeclarationRules {
+  const { identities } = catalogReaders(deps.fs);
+  return {
+    withoutMarketplaces,
+    withEnabledPlugins,
+    supersededRefs: supersededSettingsRefs,
+    registersBySettingsFile,
+    registersByProvenRefs,
+    declaredRefs: declaredSettingsRefs,
+    hostNameOf: async (toolId, alias, builtDir) => {
+      const name = (await identities.read(deps.tools.aiProfile(toolId), builtDir))?.name;
+      if (name === undefined)
+        deps.logger.warn(
+          nativeActivationWarning(
+            `${toolId}: marketplace '${alias}' built at ${builtDir} declares no readable name, so its plugins were not enabled in the project settings. Give its catalog a "name", then sync the project again.`
+          )
+        );
+      return name;
+    },
+  };
+}
 
 export function catalogReaders(fs: FileReader): CatalogReaders {
   const identities = catalogIdentityReader(fs);

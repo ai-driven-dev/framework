@@ -6,5 +6,6 @@ export type BuiltCatalogs<Catalog> = (catalog: Catalog) => Promise<string | null
 /** The name a built catalog declares, the one its host registers it under; `undefined` if unreadable. */
 export type BuiltCatalogHostName = (
   toolId: AiToolId,
+  alias: string,
   builtDir: string
 ) => Promise<string | undefined>;

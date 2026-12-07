@@ -37,18 +37,35 @@ export function withoutMarketplaces(
   return rest;
 }
 
-/** `null` when there is nothing to add; the file the caller holds is left as it was. */
+/** The refs a catalog's alias keyed before its host name did: left behind, they name nothing. */
+export function supersededSettingsRefs(
+  recorded: readonly { readonly plugin: string; readonly marketplace?: string | null }[],
+  hostNames: ReadonlyMap<string, string>
+): string[] {
+  return recorded.flatMap(({ plugin, marketplace }) => {
+    const hostName = marketplace == null ? undefined : hostNames.get(marketplace);
+    return marketplace == null || hostName === undefined || hostName === marketplace
+      ? []
+      : [refOnHostName(plugin, marketplace)];
+  });
+}
+
+/** `null` when nothing changes; a superseded ref is dropped only while aidd's own `true` holds it. */
 export function withEnabledPlugins(
   shared: Record<string, unknown>,
   enabledPluginsKey: string | null,
-  refs: readonly string[]
+  refs: { readonly add: readonly string[]; readonly drop: readonly string[] }
 ): Record<string, unknown> | null {
   if (enabledPluginsKey === null) return null;
   const existing = asPlainObject(shared[enabledPluginsKey]) ?? {};
+  const kept = Object.fromEntries(
+    Object.entries(existing).filter(([ref, value]) => !(refs.drop.includes(ref) && value === true))
+  );
   const toAdd: Record<string, boolean> = {};
-  for (const ref of refs) if (!(ref in existing)) toAdd[ref] = true;
-  if (Object.keys(toAdd).length === 0) return null;
-  return { ...shared, [enabledPluginsKey]: { ...existing, ...toAdd } };
+  for (const ref of refs.add) if (!(ref in kept)) toAdd[ref] = true;
+  if (Object.keys(toAdd).length === 0 && Object.keys(kept).length === Object.keys(existing).length)
+    return null;
+  return { ...shared, [enabledPluginsKey]: { ...kept, ...toAdd } };
 }
 
 /** The host's ref when it recorded one; else, for a tool enabling only proven refs, none. */
