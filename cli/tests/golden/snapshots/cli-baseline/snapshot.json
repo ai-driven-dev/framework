@@ -24,6 +24,7 @@
                 "respectGitignore": "68934a3e9455fa72420237eb05902327",
                 "permissions": "2d67e5fbd5ae43f8c2473ba75f4f70ec"
               },
+              "ownership": "shipped-value",
               "hash": "0e55cf920e5a903c80a10fa7034d48c2"
             }
           ]
@@ -52,6 +53,7 @@
                 "respectGitignore": "68934a3e9455fa72420237eb05902327",
                 "permissions": "2d67e5fbd5ae43f8c2473ba75f4f70ec"
               },
+              "ownership": "shipped-value",
               "hash": "0e55cf920e5a903c80a10fa7034d48c2"
             }
           ]
@@ -106,6 +108,7 @@
                 "respectGitignore": "68934a3e9455fa72420237eb05902327",
                 "permissions": "2d67e5fbd5ae43f8c2473ba75f4f70ec"
               },
+              "ownership": "shipped-value",
               "hash": "0e55cf920e5a903c80a10fa7034d48c2"
             }
           ]
@@ -134,6 +137,7 @@
                 "respectGitignore": "68934a3e9455fa72420237eb05902327",
                 "permissions": "2d67e5fbd5ae43f8c2473ba75f4f70ec"
               },
+              "ownership": "shipped-value",
               "hash": "0e55cf920e5a903c80a10fa7034d48c2"
             }
           ]
@@ -162,6 +166,7 @@
                 "respectGitignore": "68934a3e9455fa72420237eb05902327",
                 "permissions": "2d67e5fbd5ae43f8c2473ba75f4f70ec"
               },
+              "ownership": "shipped-value",
               "hash": "0e55cf920e5a903c80a10fa7034d48c2"
             }
           ]
@@ -190,6 +195,7 @@
                 "respectGitignore": "68934a3e9455fa72420237eb05902327",
                 "permissions": "2d67e5fbd5ae43f8c2473ba75f4f70ec"
               },
+              "ownership": "shipped-value",
               "hash": "0e55cf920e5a903c80a10fa7034d48c2"
             }
           ]
@@ -218,6 +224,7 @@
                 "respectGitignore": "68934a3e9455fa72420237eb05902327",
                 "permissions": "2d67e5fbd5ae43f8c2473ba75f4f70ec"
               },
+              "ownership": "shipped-value",
               "hash": "267dba9c9c9dbe2190d91ae84213c77b"
             }
           ],
@@ -260,6 +267,7 @@
                 "respectGitignore": "68934a3e9455fa72420237eb05902327",
                 "permissions": "2d67e5fbd5ae43f8c2473ba75f4f70ec"
               },
+              "ownership": "shipped-value",
               "hash": "267dba9c9c9dbe2190d91ae84213c77b"
             }
           ],
@@ -307,6 +315,7 @@
                 "respectGitignore": "68934a3e9455fa72420237eb05902327",
                 "permissions": "2d67e5fbd5ae43f8c2473ba75f4f70ec"
               },
+              "ownership": "shipped-value",
               "hash": "267dba9c9c9dbe2190d91ae84213c77b"
             }
           ],
@@ -337,6 +346,7 @@
                 "cursor.cpp.enabledFor": "07e75d37dfdb1fad1b23e74888c041b4",
                 "cursor.chat.smoothStreaming": "b326b5062b2f0e69046810717534cb09"
               },
+              "ownership": "shipped-value",
               "hash": "07616ffa7dc41a282ca2179f6a2394d3"
             }
           ],
@@ -397,6 +407,7 @@
                 "respectGitignore": "68934a3e9455fa72420237eb05902327",
                 "permissions": "2d67e5fbd5ae43f8c2473ba75f4f70ec"
               },
+              "ownership": "shipped-value",
               "hash": "267dba9c9c9dbe2190d91ae84213c77b"
             }
           ],
@@ -427,6 +438,7 @@
                 "cursor.cpp.enabledFor": "07e75d37dfdb1fad1b23e74888c041b4",
                 "cursor.chat.smoothStreaming": "b326b5062b2f0e69046810717534cb09"
               },
+              "ownership": "shipped-value",
               "hash": "07616ffa7dc41a282ca2179f6a2394d3"
             }
           ],
@@ -487,6 +499,7 @@
                 "respectGitignore": "68934a3e9455fa72420237eb05902327",
                 "permissions": "2d67e5fbd5ae43f8c2473ba75f4f70ec"
               },
+              "ownership": "shipped-value",
               "hash": "8a80554c91d9fca8acb82f023de02f11"
             }
           ],
@@ -517,6 +530,7 @@
                 "cursor.cpp.enabledFor": "07e75d37dfdb1fad1b23e74888c041b4",
                 "cursor.chat.smoothStreaming": "b326b5062b2f0e69046810717534cb09"
               },
+              "ownership": "shipped-value",
               "hash": "07616ffa7dc41a282ca2179f6a2394d3"
             }
           ],
@@ -577,6 +591,7 @@
                 "respectGitignore": "68934a3e9455fa72420237eb05902327",
                 "permissions": "2d67e5fbd5ae43f8c2473ba75f4f70ec"
               },
+              "ownership": "shipped-value",
               "hash": "267dba9c9c9dbe2190d91ae84213c77b"
             }
           ],
@@ -607,6 +622,7 @@
                 "cursor.cpp.enabledFor": "07e75d37dfdb1fad1b23e74888c041b4",
                 "cursor.chat.smoothStreaming": "b326b5062b2f0e69046810717534cb09"
               },
+              "ownership": "shipped-value",
               "hash": "07616ffa7dc41a282ca2179f6a2394d3"
             }
           ],
@@ -667,6 +683,7 @@
                 "respectGitignore": "68934a3e9455fa72420237eb05902327",
                 "permissions": "2d67e5fbd5ae43f8c2473ba75f4f70ec"
               },
+              "ownership": "shipped-value",
               "hash": "267dba9c9c9dbe2190d91ae84213c77b"
             }
           ],
@@ -697,6 +714,7 @@
                 "cursor.cpp.enabledFor": "07e75d37dfdb1fad1b23e74888c041b4",
                 "cursor.chat.smoothStreaming": "b326b5062b2f0e69046810717534cb09"
               },
+              "ownership": "shipped-value",
               "hash": "07616ffa7dc41a282ca2179f6a2394d3"
             }
           ],
@@ -757,6 +775,7 @@
                 "respectGitignore": "68934a3e9455fa72420237eb05902327",
                 "permissions": "2d67e5fbd5ae43f8c2473ba75f4f70ec"
               },
+              "ownership": "shipped-value",
               "hash": "0e55cf920e5a903c80a10fa7034d48c2"
             }
           ]
@@ -773,6 +792,7 @@
                 "cursor.cpp.enabledFor": "07e75d37dfdb1fad1b23e74888c041b4",
                 "cursor.chat.smoothStreaming": "b326b5062b2f0e69046810717534cb09"
               },
+              "ownership": "shipped-value",
               "hash": "07616ffa7dc41a282ca2179f6a2394d3"
             }
           ]
