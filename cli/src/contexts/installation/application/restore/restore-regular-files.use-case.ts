@@ -72,7 +72,13 @@ async function collectDrift(
   const recorded = await recordVerdicts(fs, options);
   const drift: DriftEntry[] = [];
   const unrestorable: DriftDescriptor[] = [];
-  for (const step of planRestore(recorded, new Set(options.distMap.keys()))) {
+  // A file the distribution merges is restored by merging, never written whole over the person's.
+  const distributed = new Set(
+    [...options.distMap.values()]
+      .filter((f) => f.mergeStrategy === "none")
+      .map((f) => f.relativePath)
+  );
+  for (const step of planRestore(recorded, distributed)) {
     const distFile = options.distMap.get(step.relativePath);
     if (step.kind === "rewrite" && distFile) {
       drift.push({

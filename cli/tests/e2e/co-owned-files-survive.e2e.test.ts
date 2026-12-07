@@ -124,3 +124,54 @@ describe.each(CO_OWNED)("$file, which the person edits too, through the built bi
     expect(await project.read()).toStrictEqual(project.theirs);
   });
 });
+
+describe.each(CO_OWNED)("$file, recorded whole by an earlier release", (row) => {
+  const project = editedProject(row, "co-owned-recorded-whole");
+  beforeAll(() => recordAsWholeFile(project.projectDir(), row));
+
+  it("keeps the person's keys through a forced sync", async () => {
+    const { exitCode, stderr } = await project.run("sync", "--force");
+
+    expect(exitCode, stderr).toBe(0);
+    await project.expectTheirsKept();
+  });
+
+  it("leaves only the person's keys after clean", async () => {
+    const { exitCode, stderr } = await project.run("clean", "--force");
+
+    expect(exitCode, stderr).toBe(0);
+    expect(await project.read()).toStrictEqual(project.theirs);
+  });
+});
+
+describe.each(CO_OWNED)("$file, recorded whole by an earlier release, on update", (row) => {
+  const project = editedProject(row, "co-owned-update-recorded-whole");
+  beforeAll(() => recordAsWholeFile(project.projectDir(), row));
+
+  it("keeps the person's keys and records the file as merged", async () => {
+    const { exitCode, stderr } = await project.run("framework", "update");
+
+    expect(exitCode, stderr).toBe(0);
+    await project.expectTheirsKept();
+    const tool = (await manifestOf(project.projectDir())).tools[row.tool];
+    expect(tool.files.map((f: { relativePath: string }) => f.relativePath)).not.toContain(row.file);
+    expect(tool.mergeFiles.map((m: { relativePath: string }) => m.relativePath)).toContain(
+      row.file
+    );
+  });
+});
+
+async function manifestOf(projectDir: string) {
+  return JSON.parse(await readFile(join(projectDir, ".aidd", "manifest.json"), "utf8"));
+}
+
+/** The shape an earlier release wrote: the path tracked by one hash, no merged keys. */
+async function recordAsWholeFile(projectDir: string, row: CoOwnedFile): Promise<void> {
+  const manifest = await manifestOf(projectDir);
+  const tool = manifest.tools[row.tool];
+  tool.mergeFiles = tool.mergeFiles.filter(
+    (m: { relativePath: string }) => m.relativePath !== row.file
+  );
+  tool.files.push({ relativePath: row.file, hash: "0".repeat(32) });
+  await writeFile(join(projectDir, ".aidd", "manifest.json"), JSON.stringify(manifest, null, 2));
+}
