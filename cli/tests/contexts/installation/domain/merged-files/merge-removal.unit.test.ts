@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  removeBundledFromJson,
   removeEntriesFromJson,
   removeInstalled,
 } from "../../../../../src/contexts/installation/domain/merged-files/merge-removal.js";
@@ -53,7 +52,7 @@ describe("removing entries from a JSON file", () => {
     expect(() => removeEntriesFromJson(file('{ "hooks": '), null, ["a"])).toThrow(
       expect.objectContaining({ code: "json-parse", path: "f.json" })
     );
-    expect(() => removeBundledFromJson(file("{ nope"), null, "{}")).toThrow(
+    expect(() => removeInstalled(file("{ nope"), null, { recorded: {}, bundled: "{}" })).toThrow(
       expect.objectContaining({ code: "json-parse", path: "f.json" })
     );
   });
@@ -79,7 +78,9 @@ describe("removing what a bundle shipped from a JSON file", () => {
     const json = JSON.stringify({
       permissions: { allow: ["Bash(mine)"], deny: ["Read(./.git/**)", "Read(./mine/**)"] },
     });
-    expect(JSON.parse(removeBundledFromJson(file(json), null, bundle))).toEqual({
+    expect(
+      JSON.parse(removeInstalled(file(json), null, { recorded: {}, bundled: bundle }))
+    ).toEqual({
       permissions: { allow: ["Bash(mine)"], deny: ["Read(./mine/**)"] },
     });
   });
@@ -90,32 +91,42 @@ describe("removing what a bundle shipped from a JSON file", () => {
       permissions: { deny: ["Read(./.git/**)", "Read(./node_modules/**)"] },
       hooks: { mine: true },
     });
-    expect(JSON.parse(removeBundledFromJson(file(json), null, bundle))).toEqual({
+    expect(
+      JSON.parse(removeInstalled(file(json), null, { recorded: {}, bundled: bundle }))
+    ).toEqual({
       hooks: { mine: true },
     });
   });
 
   it("keeps a scalar the user changed and removes one still equal to the bundle's", () => {
     expect(
-      JSON.parse(removeBundledFromJson(file('{"respectGitignore":true}'), null, bundle))
+      JSON.parse(
+        removeInstalled(file('{"respectGitignore":true}'), null, { recorded: {}, bundled: bundle })
+      )
     ).toEqual({
       respectGitignore: true,
     });
     expect(
-      JSON.parse(removeBundledFromJson(file('{"respectGitignore":false}'), null, bundle))
+      JSON.parse(
+        removeInstalled(file('{"respectGitignore":false}'), null, { recorded: {}, bundled: bundle })
+      )
     ).toEqual({});
   });
 
   it("works inside a section and drops the section once emptied", () => {
     const sectioned = JSON.stringify({ env: { A: "1" } });
     const json = JSON.stringify({ env: { A: "1", MINE: "2" }, other: 1 });
-    expect(JSON.parse(removeBundledFromJson(file(json), "env", sectioned))).toEqual({
+    expect(
+      JSON.parse(removeInstalled(file(json), "env", { recorded: {}, bundled: sectioned }))
+    ).toEqual({
       env: { MINE: "2" },
       other: 1,
     });
-    expect(JSON.parse(removeBundledFromJson(file('{"env":{"A":"1"}}'), "env", sectioned))).toEqual(
-      {}
-    );
+    expect(
+      JSON.parse(
+        removeInstalled(file('{"env":{"A":"1"}}'), "env", { recorded: {}, bundled: sectioned })
+      )
+    ).toEqual({});
   });
 });
 

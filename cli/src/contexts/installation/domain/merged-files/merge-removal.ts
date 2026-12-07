@@ -44,21 +44,6 @@ export function removeInstalled(
   });
 }
 
-/**
- * The inverse of merging `bundle` in: only what the bundle ships is taken out. A user's array
- * entry, nested key or changed scalar stays, and a key left empty goes.
- */
-export function removeBundledFromJson(
-  file: JsonFile,
-  sectionKey: string | null,
-  bundle: string
-): string {
-  const shipped = shippedSection(bundle, sectionKey);
-  return editSection(file, sectionKey, (container) => {
-    if (container !== null) subtractObject(container, shipped);
-  });
-}
-
 function shippedSection(bundle: string | null, sectionKey: string | null): Record<string, unknown> {
   const root = asPlainObject(bundle === null ? null : JSON.parse(bundle)) ?? {};
   return asPlainObject(sectionKey === null ? root : root[sectionKey]) ?? {};
