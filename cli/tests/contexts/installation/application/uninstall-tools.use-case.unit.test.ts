@@ -371,7 +371,7 @@ describe("UninstallTools - a project's tools", () => {
       expect(JSON.parse(await deps.fs.readFile(settingsPath))).toStrictEqual(theirs);
     });
 
-    it("deletes keybindings.json on uninstall - whole-file ownership, no zombie", async () => {
+    it("deletes keybindings.json on uninstall once nothing of the person's is left in it", async () => {
       const deps = await buildInstallationDeps({ tools: registeredTools() });
       await initProject(deps, PROJECT_ROOT);
       await installTool(deps, PROJECT_ROOT, TOOL.vscode);
@@ -469,8 +469,8 @@ describe("UninstallTools, IDE - report", () => {
         toolId: TOOL.vscode,
         fileCount: 3,
         deletedFiles: [
-          ".vscode/keybindings.json",
           ".vscode/extensions.json",
+          ".vscode/keybindings.json",
           ".vscode/settings.json",
         ],
       },

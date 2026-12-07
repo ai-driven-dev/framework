@@ -23,6 +23,9 @@ export function readMergeEntries(jsonContent: string, sectionKey: string | null)
   if (!parsed.ok) {
     return { ok: false, reason: invalidJsonReason(parsed.error) };
   }
+  if (sectionKey === null && Array.isArray(parsed.value)) {
+    return { ok: true, entries: itemEntries(parsed.value) };
+  }
   const root = asPlainObject(parsed.value);
   if (root === null) return { ok: true, entries: {} };
   const container = asPlainObject(sectionKey === null ? root : root[sectionKey]);
@@ -52,6 +55,18 @@ export function extractBundledMergeEntries(
   );
 }
 
+/** A list's items keyed by what they hold: an item is there or not, never changed in place. */
+function itemEntries(items: readonly unknown[]): Record<string, FileHash> {
+  return Object.fromEntries(
+    items.map((item) => [itemKey(item), FileHash.of(JSON.stringify(item))])
+  );
+}
+
+/** The key a list item is recorded under in a merged file. */
+export function itemKey(item: unknown): string {
+  return FileHash.of(JSON.stringify(item)).value;
+}
+
 export function hashJsonEntries(entries: Record<string, unknown>): Record<string, FileHash> {
   const result: Record<string, FileHash> = {};
   for (const [key, value] of Object.entries(entries)) {
@@ -63,8 +78,9 @@ export function hashJsonEntries(entries: Record<string, unknown>): Record<string
 export function isMergeContentEmpty(content: string, sectionKey: string | null): boolean {
   // biome-ignore lint/plugin: content that does not parse is not empty, so the file is kept
   try {
-    const parsed = asPlainObject(JSON.parse(content));
-    // Limit: a root that is not an object is never empty, not even `[]`; none is seen.
+    const value: unknown = JSON.parse(content);
+    if (Array.isArray(value)) return sectionKey === null && value.length === 0;
+    const parsed = asPlainObject(value);
     if (parsed === null) return false;
     if (sectionKey === null) return Object.keys(parsed).length === 0;
     const otherKeys = Object.keys(parsed).filter((k) => k !== sectionKey);
@@ -78,16 +94,24 @@ export function isMergeContentEmpty(content: string, sectionKey: string | null):
 
 /**
  * `incoming` merged into `existing` (null for no file): on a conflict the side `strategy` names
- * wins. Limit: a root that is not an object merges as an empty one; no such file has been seen.
+ * wins. A list merges with a list. Limit: any other root merges as an empty object; none is seen.
  */
 export function mergeJson(
   existing: string | null,
   incoming: string,
   { strategy, path }: { strategy: MergeStrategy; path: string }
 ): string {
-  const current = existing === null ? {} : (asPlainObject(parseJsonFile(existing, path)) ?? {});
-  const added = asPlainObject(JSON.parse(stripJsonComments(incoming))) ?? {};
-  return JSON.stringify(deepMerge(current, added, strategy !== "user-prime"), null, 2);
+  const current: unknown = existing === null ? undefined : parseJsonFile(existing, path);
+  const added: unknown = JSON.parse(stripJsonComments(incoming));
+  if (Array.isArray(added)) {
+    return JSON.stringify(mergeValue(current ?? [], added, strategy !== "user-prime"), null, 2);
+  }
+  const merged = deepMerge(
+    asPlainObject(current) ?? {},
+    asPlainObject(added) ?? {},
+    strategy !== "user-prime"
+  );
+  return JSON.stringify(merged, null, 2);
 }
 
 /** Comments allowed, as in the settings files people edit; a file that does not parse is refused by name. */

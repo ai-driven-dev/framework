@@ -3,6 +3,7 @@ import {
   removeBundledFromJson,
   removeEntriesFromJson,
 } from "../../../../src/contexts/installation/domain/merge-removal.js";
+import { readMergeEntries } from "../../../../src/shared/domain/merge.js";
 
 const file = (content: string) => ({ path: "f.json", content });
 
@@ -116,3 +117,21 @@ describe("removing what a bundle shipped from a JSON file", () => {
     );
   });
 });
+
+describe("removing the items recorded in a list file", () => {
+  it("takes out the items it recorded and keeps the person's", () => {
+    const shipped = { key: "a", command: "x" };
+    const mine = { key: "b", command: "y" };
+    const recorded = Object.keys(readMergeEntriesOf([shipped]));
+
+    const left = removeEntriesFromJson(file(JSON.stringify([shipped, mine])), null, recorded);
+
+    expect(JSON.parse(left)).toStrictEqual([mine]);
+  });
+});
+
+function readMergeEntriesOf(items: unknown[]) {
+  const read = readMergeEntries(JSON.stringify(items), null);
+  if (!read.ok) throw new Error(read.reason);
+  return read.entries;
+}

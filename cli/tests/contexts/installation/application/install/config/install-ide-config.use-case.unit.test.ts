@@ -80,7 +80,7 @@ describe("installing an IDE's config", () => {
     });
   });
 
-  it("writes an asset answered as text verbatim", async () => {
+  it("merges an asset answered as text as the list it holds", async () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
     await initProject(deps, PROJECT_ROOT);
     const manifest = (await deps.manifestRepo.load()) ?? Manifest.create();
@@ -95,7 +95,9 @@ describe("installing an IDE's config", () => {
       version: "1.0.0",
     });
 
-    expect(deps.fs.getFile(join(PROJECT_ROOT, KEYBINDINGS))).toBe(text);
+    expect(JSON.parse(await deps.fs.readConfigFile(join(PROJECT_ROOT, KEYBINDINGS)))).toStrictEqual(
+      [{ key: "ctrl+k" }]
+    );
   });
 
   it("returns skipped without writing when already installed and no force", async () => {

@@ -60,6 +60,21 @@ describe("merging into a JSON file", () => {
         expect(result).toStrictEqual({ list: ["mine", "shared", "new"] });
       });
 
+      it("merges a list file item by item, keeping the person's items first", async () => {
+        const path = join(root, "keybindings.json");
+        files.setFile(path, JSON.stringify([{ key: "mine" }, { key: "shared" }]));
+        await files.mergeConfigFile(
+          path,
+          JSON.stringify([{ key: "shared" }, { key: "new" }]),
+          "user-prime"
+        );
+        expect(JSON.parse(await files.readFile(path))).toStrictEqual([
+          { key: "mine" },
+          { key: "shared" },
+          { key: "new" },
+        ]);
+      });
+
       it("new framework keys are added when absent in the existing file", async () => {
         const path = join(root, "new-keys-user-prime.json");
         files.setFile(path, JSON.stringify({ existing: "data" }));

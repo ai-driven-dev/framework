@@ -5,6 +5,7 @@ import { Manifest } from "../../../../../src/contexts/installation/domain/manife
 import type { Prompter } from "../../../../../src/orchestration/ports/prompter.js";
 import { FileHash } from "../../../../../src/shared/domain/file-hash.js";
 import { InstallationFile } from "../../../../../src/shared/domain/installation-file.js";
+import { readMergeEntries } from "../../../../../src/shared/domain/merge.js";
 import { CapturingLogger } from "../../../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../../../shared/testing/in-memory-file-adapter.fake.js";
 import { TOOL } from "../../../../shared/testing/registered-tools.builder.js";
@@ -47,16 +48,13 @@ function installedVscode(extraTracked: string[] = []): Installed {
   manifest.addTool(
     TOOL.vscode,
     "test",
-    [KEYBINDINGS, ...extraTracked].map(
+    extraTracked.map(
       (relativePath) =>
-        new InstallationFile({
-          relativePath,
-          content: "",
-          hash: FileHash.of(relativePath === KEYBINDINGS ? KEYBINDINGS_CONTENT : relativePath),
-        })
+        new InstallationFile({ relativePath, content: "", hash: FileHash.of(relativePath) })
     )
   );
   manifest.updateToolMergeFiles(TOOL.vscode, [
+    { relativePath: KEYBINDINGS, sectionKey: null, entries: itemsOf(KEYBINDINGS_CONTENT) },
     {
       relativePath: EXTENSIONS,
       sectionKey: null,
@@ -64,6 +62,12 @@ function installedVscode(extraTracked: string[] = []): Installed {
     },
   ]);
   return { fs, manifest };
+}
+
+function itemsOf(content: string) {
+  const read = readMergeEntries(content, null);
+  if (!read.ok) throw new Error(read.reason);
+  return read.entries;
 }
 
 function restore(
@@ -129,9 +133,9 @@ describe("RestoreToolFiles - what it reports", () => {
     });
   });
 
-  it("lists a modified file the user chose to keep", async () => {
+  it("restores without asking a list the person changed, since the merge keeps their items", async () => {
     const installed = installedVscode();
-    await installed.fs.writeFile(join(PROJECT_ROOT, KEYBINDINGS), "[]");
+    await installed.fs.writeFile(join(PROJECT_ROOT, KEYBINDINGS), '[{"key":"mine","command":"x"}]');
 
     const result = await restore(
       installed,
@@ -142,8 +146,8 @@ describe("RestoreToolFiles - what it reports", () => {
     expect(result).toStrictEqual({
       toolId: TOOL.vscode,
       nothingToRestore: false,
-      restored: [],
-      kept: [KEYBINDINGS],
+      restored: [KEYBINDINGS],
+      kept: [],
       unrestorable: [],
     });
   });
@@ -190,6 +194,7 @@ describe("RestoreToolFiles - what it records", () => {
     });
 
     expect(installed.manifest.getMergeFiles(TOOL.vscode)).toStrictEqual([
+      { relativePath: KEYBINDINGS, sectionKey: null, entries: itemsOf(KEYBINDINGS_CONTENT) },
       {
         relativePath: EXTENSIONS,
         sectionKey: null,

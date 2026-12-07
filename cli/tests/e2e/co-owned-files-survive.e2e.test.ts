@@ -277,3 +277,51 @@ describe.each(CO_OWNED)("$file cut short, through the built binary", (row) => {
     await explicit(stdout + stderr);
   });
 });
+
+describe("vscode's keybindings.json, an array the person adds bindings to", () => {
+  let test: Awaited<ReturnType<typeof createTestEnv>>;
+  const run = (...args: string[]) => runCli(args, test.projectDir, test.fakeHome);
+  const path = () => join(test.projectDir, ".vscode", "keybindings.json");
+  const mine = { key: "ctrl+alt+m", command: "my.command" };
+  const read = async () => JSON.parse(stripJsonComments(await readFile(path(), "utf8")));
+  const expectMineKept = async () => {
+    expect(await read()).toContainEqual(mine);
+    expect(await readFile(path(), "utf8")).toContain("// my bindings");
+  };
+
+  beforeAll(async () => {
+    test = await createTestEnv("co-owned-keybindings");
+    const setup = await run(
+      ...["setup", "--source", "local", "--path", FRAMEWORK_PATH],
+      ...["--ide", "vscode", "--plugins", "none", "--yes"]
+    );
+    expect(setup.exitCode, setup.stderr).toBe(0);
+    const edited = [...(await read()), mine];
+    await writeFile(path(), `// my bindings\n${JSON.stringify(edited, null, 2)}\n`);
+  });
+  afterAll(() => test.cleanup());
+
+  it("keeps the person's binding through update, which needs no --force", async () => {
+    const { exitCode, stderr } = await run("framework", "update");
+
+    expect(exitCode, stderr).toBe(0);
+    await expectMineKept();
+  });
+
+  it("keeps the person's binding through a sync, forced or not", async () => {
+    for (const args of [["sync"], ["sync", "--force"]]) {
+      const { exitCode, stderr } = await run(...args);
+
+      expect(exitCode, stderr).toBe(0);
+      await expectMineKept();
+    }
+  });
+
+  it("leaves only the person's binding and comment after clean", async () => {
+    const { exitCode, stderr } = await run("clean", "--force");
+
+    expect(exitCode, stderr).toBe(0);
+    await expectMineKept();
+    expect(await read()).toStrictEqual([mine]);
+  });
+});

@@ -277,20 +277,19 @@ describe("RestoreAll - plugin materialization", () => {
     // The picker never offers plugin drift, so no plugin path can match `ctx.fileFilter`.
     const deps = await buildInstallationDeps({ tools: registeredTools() });
     await initAndInstall(deps, PROJECT_ROOT, TOOL.claude);
-    await installTool(deps, PROJECT_ROOT, TOOL.vscode);
+    await installTool(deps, PROJECT_ROOT, TOOL.opencode);
     await seedFromDirectory(deps.fs, PLUGIN_FIXTURE, { useAbsolutePaths: true });
     const { reader } = countingReader(deps.fs);
     await installPlugin(deps, TOOL.claude, reader);
 
     const pluginFile = join(PROJECT_ROOT, ".claude/plugins/sample-plugin/commands/greet.md");
     await deps.fs.writeFile(pluginFile, "CORRUPTED CONTENT");
-    // keybindings.json is a plain tracked file, unlike merge-type settings.json.
-    const vscodeKeybindingsPath = join(PROJECT_ROOT, ".vscode/keybindings.json");
-    await deps.fs.writeFile(vscodeKeybindingsPath, "CORRUPTED KEYBINDINGS");
+    const runtimePath = join(PROJECT_ROOT, ".opencode/hooks/opencode-events.js");
+    await deps.fs.writeFile(runtimePath, "CORRUPTED RUNTIME");
 
-    // Whether keybindings.json is repaired is not asserted.
+    // Whether the runtime file is repaired is not asserted.
     const prompter = new ScriptedPrompter([
-      ScriptedPrompter.answer.checkbox([".vscode/keybindings.json"]),
+      ScriptedPrompter.answer.checkbox([".opencode/hooks/opencode-events.js"]),
     ]);
     const useCase = makeRestoreAll(deps, reader, prompter);
     await useCase.execute(PROJECT_ROOT, false, true);

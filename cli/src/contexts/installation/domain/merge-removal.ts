@@ -1,4 +1,4 @@
-import { parseJsonFile } from "../../../shared/domain/merge.js";
+import { itemKey, parseJsonFile } from "../../../shared/domain/merge.js";
 import { asPlainObject } from "../../../shared/domain/reading/plain-object.js";
 
 /** A file read from `path`, named when its content is refused. */
@@ -12,6 +12,12 @@ export function removeEntriesFromJson(
   sectionKey: string | null,
   keysToRemove: string[]
 ): string {
+  const value = parseJsonFile(file.content, file.path);
+  if (sectionKey === null && Array.isArray(value)) {
+    const recorded = new Set(keysToRemove);
+    const left = value.filter((item) => !recorded.has(itemKey(item)));
+    return JSON.stringify(left, null, 2);
+  }
   return editSection(file, sectionKey, (container) => deleteKeys(container, keysToRemove));
 }
 

@@ -10,6 +10,7 @@ import { JsonParseError } from "../../../shared/domain/shared.error.js";
 import type { FileReader } from "../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../shared/ports/file-writer.js";
 import type { ConfigRead, FileMerger } from "../ports/file-merger.js";
+import { itemsOver } from "./json-list-edit.js";
 import { editTopLevel } from "./toml-top-level-edit.js";
 
 /** Delegates reads and writes to the file port so the context avoids `shared/infrastructure`. */
@@ -133,9 +134,11 @@ function configFromJson(
   { path, json, current }: { path: string; json: string; current: string | null },
   rewrite: JsonRewrite
 ): string {
-  const next = asPlainObject(JSON.parse(json)) ?? {};
-  if (!isToml(path)) return current === null ? json : rewrite.rewrite(current, next);
-  return current === null ? stringify(next) : tomlOver(path, current, next);
+  const parsed: unknown = JSON.parse(json);
+  const next = asPlainObject(parsed) ?? {};
+  if (isToml(path)) return current === null ? stringify(next) : tomlOver(path, current, next);
+  if (current === null) return json;
+  return Array.isArray(parsed) ? itemsOver(current, parsed) : rewrite.rewrite(current, next);
 }
 
 /**
