@@ -37,9 +37,9 @@ flowchart TD
 
 ## Transversal rules
 
-- Read each phase on the route taken before acting in it, and invoke each capability it names, however small the change.
-- Check that a named capability is available before invoking it.
-- Delegate an agent call to the installed agent of that role, otherwise give the same brief to the host's default subagent.
+- Read each phase before acting in it, and run every call it draws, however small the change.
+- Check that a named capability is installed before calling it.
+- Give an agent call to the installed agent of that role, else the same brief to the host's default subagent.
 - Decide the mode with [mode](references/mode.md) before Frame and keep it for the whole run.
 - Pass the request, spec.md and the task folder to every call, so each report lands in that folder.
 - At a stopped or decision outcome, say what was withheld and what would resume the run.

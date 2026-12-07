@@ -74,7 +74,7 @@ Bundled how-to sheets:
 > [!NOTE]
 > Delegate it all when you are sure of the task.
 > Start the request with `interactive` to approve the contract, the plan and the outcome (yellow).
-> Without it, a request with open questions stops in Frame and lists them, so answer them and run it again.
+> Without it, a request stops in Frame only on a question that changes what is built, so answer it and run it again; it writes any other answer it chooses as an assumption in `source.md` and the pull request.
 > Every run leaves `source.md`, `spec.md`, `plan.md`, `assert.md`, `review.md` and `challenge.md` in one task folder.
 
 ```mermaid

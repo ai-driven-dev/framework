@@ -6,7 +6,7 @@ flowchart TD
   artifacts["Check that the task folder holds source.md, spec.md, plan.md, assert.md, review.md and challenge.md for the candidate SHA"]
   commit[["/aidd-vcs:01-commit the task folder and push the branch"]]
   verify["Check that the pushed tip is the candidate SHA plus only task folder commits"]
-  pr[["/aidd-vcs:02-pull-request opens the draft with the notes and the artifact list"]]
+  pr[["/aidd-vcs:02-pull-request opens the draft with the notes, the assumptions of source.md and the artifact list"]]
   published([Draft pull request URL for the checked candidate])
   candidate-changed([Pushed tip changes code after the candidate SHA])
   frame-report-missing([source.md or spec.md missing])
