@@ -46,15 +46,17 @@ Readers of a merged file: install and update merge it (`TrackedConfigFiles`), sy
 
 - **One mechanism.** Each co-owned asset moves to `delivery: "section"` with a user-prime `ConfigSection`, as claude's settings did. The asset leaves the whole-file list, so the update gate, the whole-file restore and the whole-file delete stop applying to it together.
 - **User-prime everywhere.** Copilot's VS Code settings move from framework-prime too. A re-merge cannot overwrite a value the person set, so a changed key needs no gate and is no doctor warning: the merge is the restore.
-- **One format seam.** The merge domain keeps working on JSON. The adapter behind `FileMerger` reads and writes each file in its own format, chosen by extension: TOML through `smol-toml`, JSON through the comment-keeping rewrite, a list item by item. A merge that changes nothing writes nothing. TOML top-level keys are edited line by line and a table the file lacks is appended. Shipped TOML is declared to the section as the JSON it parses to. The flat translate writers read and write through the same seam.
+- **One format seam.** The merge domain keeps working on JSON. The adapter behind `FileMerger` reads and writes each file in its own format, chosen by extension: TOML through `smol-toml`, JSON through the comment-keeping rewrite, a list item by item. A merge that changes nothing writes nothing. TOML keys are edited line by line inside the table that holds them, keeping the line ending, and a table the file lacks is appended. Shipped TOML is declared to the section as the JSON it parses to. The flat translate writers read and write through the same seam.
 - **Lists.** A list-rooted file such as `keybindings.json` merges by item: the person's items keep their place, each item is recorded by what it holds, clean takes out the recorded items.
 - **Candidates.** A settings section may declare the same output candidates as the MCP section writing the same file, so a project with `opencode.jsonc` never gets a second `opencode.json`.
-- **A file the person already had is merged into.** Setup used to skip a co-owned file it did not track; it now merges the shipped keys into it, as claude's settings already did.
+- **A file the person already had is merged into.** Setup used to skip a co-owned file it did not track; it now merges the shipped keys into it, as claude's settings already did, and says so in one line naming the file.
+- **What aidd wrote is known by its hash.** A key is recorded only while it holds the shipped value. On update, a key still holding its recorded value takes the new shipped value, or goes when no longer shipped. Clean and tool removal take out a key still holding its recorded value, and of every other key only what is shipped.
+- **Removing a tool deletes a shared file only when nothing is left.** One it cannot read is refused by name and left as it was.
 - **Clean runs each plugin's removal first.** Hooks, MCP servers, listed rules and the enabled entry leave the shared files before the merged files are stripped, so a file left with nothing of the person's goes. An emptied `mcp` or `enabledPlugins` key goes with its last entry.
 - **Earlier manifests.** A manifest is normalised when it is read: a whole-file record of a path one of the tool's settings sections writes becomes a merged record holding nothing. No command special-cases it and none warns about it.
 - **`settings.local.json`.** Claude writes it on `marketplace add --scope local`, which aidd drives. Clean takes out the marketplaces aidd's recorded plugins came from, and deletes the file only when nothing else is left.
 - **Remaining gate.** Whole files aidd alone owns keep the gate. The message names the file and says that `--force` overwrites it with the shipped version.
-- **Update and a file it cannot read.** Update names the file with the same message and goes on to the next tool, exiting 0, as it does for any failing tool. Setup, sync and clean stop.
+- **A file it cannot read.** Setup, sync and clean stop, naming it.
 
 ## Done-when
 
@@ -67,5 +69,8 @@ Readers of a merged file: install and update merge it (`TrackedConfigFiles`), sy
 
 ## Limits
 
-- A key changed inside a TOML table the file already holds rewrites the file without its comments. The shipped codex config holds top-level keys only, and a test fails if it ships a table.
+- A TOML file holding a list of tables (`[[name]]`) that aidd changes is rewritten whole, without its comments; a warning names the file and says so.
+- A value the person sets equal to the one aidd recorded writing reads as aidd's: update moves it to the newly shipped value, and clean takes it out.
+- aidd reads a file, then writes it. A change another process makes to it between the two is lost.
+- `framework update` meeting a file it cannot read leaves it as it was, names it, its reason and the tool it could not update, and exits 0 after updating the rest.
 - `project_doc_max_bytes` and `features.hooks` come only from the codex MCP writer, which runs on framework config refs. A tracked restore reads none, so no tracked project gets them; a test fails if `RestoreGlobal` passes a framework path. A flat translate writes them and tracks nothing to clean.
