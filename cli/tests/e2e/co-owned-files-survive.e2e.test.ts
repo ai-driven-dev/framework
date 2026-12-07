@@ -1,7 +1,7 @@
-import { readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { parse as parseToml, stringify as stringifyToml } from "smol-toml";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { stripJsonComments } from "../../src/shared/domain/reading/jsonc.js";
 import { createTestEnv, FRAMEWORK_PATH, runCli } from "../shared/testing/cli-sandbox.builder.js";
 
@@ -202,5 +202,57 @@ describe("claude's settings.local.json, which the host writes on registration an
 
     expect(exitCode, stderr).toBe(0);
     expect(JSON.parse(await readFile(local(), "utf8"))).toStrictEqual(theirs);
+  });
+});
+
+describe.each(CO_OWNED)("$file cut short, through the built binary", (row) => {
+  let test: Awaited<ReturnType<typeof createTestEnv>>;
+  const truncated = row.format === TOML_FORMAT ? 'approval_policy = "' : '{ "mine": ';
+  const path = () => join(test.projectDir, row.file);
+  const run = (...args: string[]) => runCli(args, test.projectDir, test.fakeHome);
+  const setup = [
+    ...["setup", "--source", "local", "--path", FRAMEWORK_PATH],
+    ...["--ai", row.tool, "--plugins", "aidd-test", "--yes"],
+  ];
+  const explicit = async (output: string) => {
+    expect(output).toContain(`Cannot read ${path()}: not valid `);
+    expect(output).toContain("Fix the file, or remove it, then run the command again.");
+    expect(output).not.toMatch(/\n\s+at /);
+    expect(await readFile(path(), "utf8")).toBe(truncated);
+  };
+
+  beforeAll(async () => {
+    test = await createTestEnv(`co-owned-truncated-${row.tool}`);
+    await mkdir(dirname(path()), { recursive: true });
+    await writeFile(path(), truncated);
+  });
+  beforeEach(() => writeFile(path(), truncated));
+  afterAll(() => test.cleanup());
+
+  it("stops a setup that would merge into it, naming it and what to do", async () => {
+    const { exitCode, stdout, stderr } = await run(...setup);
+
+    expect(exitCode).not.toBe(0);
+    await explicit(stdout + stderr);
+  });
+
+  it("is named by update, which reports the tool it could not update and goes on", async () => {
+    await rm(path());
+    expect((await run(...setup)).exitCode).toBe(0);
+    await writeFile(path(), truncated);
+
+    const { stdout, stderr } = await run("framework", "update");
+
+    await explicit(stdout + stderr);
+  });
+
+  it.each([
+    ["sync", ["sync", "--force"]],
+    ["clean", ["clean", "--force"]],
+  ])("stops %s, naming it and what to do", async (_, args) => {
+    const { exitCode, stdout, stderr } = await run(...args);
+
+    expect(exitCode).not.toBe(0);
+    await explicit(stdout + stderr);
   });
 });
