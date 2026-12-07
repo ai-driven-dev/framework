@@ -45,7 +45,9 @@ describe("sync over a modified tracked file without --force and without a termin
 
     expect(exitCode).not.toBe(0);
     expect(stdout).not.toContain("Nothing to restore");
-    expect(`${stdout}${stderr}`).toContain("--force");
+    expect(`${stdout}${stderr}`).toContain(
+      `${tracked} was changed since aidd wrote it. Run again with --force to overwrite it`
+    );
     expect(await readFile(join(project, tracked), "utf-8")).toBe(MODIFIED);
   });
 });

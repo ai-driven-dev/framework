@@ -99,7 +99,10 @@ describe("restoring the drifted entries", () => {
         interactive: false,
       })
     ).rejects.toThrow(
-      new InputRequiredError("Use --force to overwrite modified files in non-interactive mode.")
+      new InputRequiredError(
+        "edited.md was changed since aidd wrote it. Run again with --force to overwrite it " +
+          "with the shipped version, or in a terminal to choose."
+      )
     );
     expect(leaf.written).toStrictEqual([]);
   });

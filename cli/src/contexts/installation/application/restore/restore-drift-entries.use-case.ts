@@ -1,4 +1,4 @@
-import { InputRequiredError } from "../../../../shared/domain/shared.error.js";
+import { changedFileNeedsForce } from "../../../../shared/domain/shared.error.js";
 
 /** Keep or restore one drifted file: whoever owns the conversation with the person answers. */
 export interface ConflictResolver {
@@ -63,9 +63,7 @@ export class RestoreDriftEntries {
   ): Promise<boolean> {
     if (reason !== "modified" || force) return false;
     if (!interactive) {
-      throw new InputRequiredError(
-        `Use --force to overwrite modified files in non-interactive mode.`
-      );
+      throw changedFileNeedsForce(relativePath);
     }
     return (await this.conflicts.resolveConflict(relativePath, reason)) === "keep";
   }
