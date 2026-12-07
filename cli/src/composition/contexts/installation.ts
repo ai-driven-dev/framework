@@ -140,6 +140,7 @@ export function frameworkBuildsOf(
       if (id === null || tools.aiProfile(id).agentModels() === null) return undefined;
       return (await store.loadChoices()).providers[id] ?? undefined;
     },
+    tiers: tools.agentTiers(),
     overrides: async (target) => (await store.loadChoices()).overrides[target],
     buildFor,
   };

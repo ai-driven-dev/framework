@@ -51,7 +51,12 @@ type BuildFor = FrameworkBuilds["buildFor"];
 
 /** Every target's build, with no variant unless one is named. */
 function buildsOf(buildFor: BuildFor, variant?: string): FrameworkBuilds {
-  return { variant: async () => variant, overrides: async () => undefined, buildFor };
+  return {
+    variant: async () => variant,
+    tiers: ["light", "standard", "smart"],
+    overrides: async () => undefined,
+    buildFor,
+  };
 }
 
 const USER_CACHE_ROOT = "/user-cache";

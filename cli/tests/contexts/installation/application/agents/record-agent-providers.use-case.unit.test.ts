@@ -130,29 +130,6 @@ describe("recording the agent provider of each host", () => {
     expect(store.choiceWrites).toBe(1);
   });
 
-  it("records nothing on a dry run, and refuses what it would refuse", async () => {
-    const { store, record } = recorder({ opencode: null });
-
-    await expect(
-      record.execute({
-        hosts: [TOOL.opencode],
-        keepSaved: true,
-        overrides: { smart: "x" },
-        dryRun: true,
-      })
-    ).rejects.toThrow("opencode runs no provider");
-    const planned = await record.execute({
-      hosts: [TOOL.claude],
-      provider: "anthropic",
-      overrides: { smart: "x" },
-      dryRun: true,
-    });
-
-    expect([...planned.chosen]).toStrictEqual([["claude", "anthropic"]]);
-    expect(store.providers).toStrictEqual({ opencode: null });
-    expect(store.overrides).toStrictEqual({});
-  });
-
   it("forgets a host's overrides once it is saved on no provider, keeps them when saved ones are kept", async () => {
     const store = new InMemoryAgentModelStore(
       { claude: "anthropic" },

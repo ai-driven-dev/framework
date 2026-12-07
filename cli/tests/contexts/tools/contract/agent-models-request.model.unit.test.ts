@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { agentModelsRequest } from "../../../../src/contexts/tools/contract/agent-models-request.model.js";
 import {
   SECOND_SYNTHETIC_TOOL,
@@ -51,9 +51,15 @@ describe("reading the agent models request", () => {
     ).toThrow('Unknown tier "fast". Use: light, standard, smart.');
   });
 
-  it.each(["light", "light=", "=x", "light=x,light=y"])("refuses the malformed %s", (raw) => {
-    expect(() =>
-      agentModelsRequest({ models: raw }, [SYNTHETIC_TOOL], syntheticMixedCatalog())
-    ).toThrow("--model takes tier=model pairs");
-  });
+  it.each(["low", "low=", "=x", "low=x,low=y"])(
+    "refuses the malformed %s, naming the tiers the catalog defines",
+    (raw) => {
+      const catalog = syntheticMixedCatalog();
+      vi.spyOn(catalog, "agentTiers").mockReturnValue(["low", "high"]);
+
+      expect(() => agentModelsRequest({ models: raw }, [SYNTHETIC_TOOL], catalog)).toThrow(
+        "--model takes tier=model pairs, comma-separated: low=<id>,high=<id>."
+      );
+    }
+  );
 });

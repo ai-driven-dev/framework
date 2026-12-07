@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import pkg from "../../package.json" with { type: "json" };
 import { hostPortsOver } from "../contexts/host-registration/application/host-ports-over.js";
+import type { CatalogSwitchPolicy } from "../contexts/host-registration/application/register/registration-run.js";
 import { HeldServerPlugins } from "../contexts/host-registration/application/server/held-server-plugins.use-case.js";
 import { RemoveServerPlugins } from "../contexts/host-registration/application/server/remove-server-plugins.use-case.js";
 import { SyncServerPlugins } from "../contexts/host-registration/application/server/sync-server-plugins.use-case.js";
@@ -61,7 +62,7 @@ export interface BaseOptions {
   token?: string;
   /** Whether a host's catalog may be switched where that loses plugin data: asked, granted, or
    * by default refused. */
-  catalogSwitch?: "ask" | "yes";
+  catalogSwitch?: CatalogSwitchPolicy;
   output?: Output;
   tools: RegisteredCatalog;
 }

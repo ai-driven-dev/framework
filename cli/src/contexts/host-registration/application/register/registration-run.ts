@@ -39,6 +39,10 @@ export interface RegistrationRun {
 /** Answers whether the switch `question` describes may go on. */
 export type CatalogSwitchConsent = (question: string) => Promise<boolean>;
 
+/** Whether a run may switch a host's catalog where that loses plugin data: asked of the person,
+ * granted, or, absent, refused. */
+export type CatalogSwitchPolicy = "ask" | "yes";
+
 export interface CatalogReaders {
   readonly identities: CatalogIdentityReader;
   readonly checkSource: Pick<CheckMarketplaceSource, "execute">;

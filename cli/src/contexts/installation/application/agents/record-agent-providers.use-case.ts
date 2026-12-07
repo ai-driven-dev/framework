@@ -15,8 +15,6 @@ export interface RecordAgentProvidersRequest {
   readonly keepSaved?: boolean;
   /** The model ids chosen for tiers, saved for every host that runs a provider; absent, they are forgotten unless `keepSaved`. */
   readonly overrides?: TierOverrides;
-  /** Refuses what it would refuse and writes nothing. */
-  readonly dryRun?: boolean;
 }
 
 export interface RecordAgentProvidersResult {
@@ -39,19 +37,16 @@ export class RecordAgentProviders {
     provider,
     keepSaved,
     overrides,
-    dryRun = false,
   }: RecordAgentProvidersRequest): Promise<RecordAgentProvidersResult> {
     const { providers: before, overrides: overridesBefore } = await this.store.loadChoices();
     const chosen = this.chosenProviders(hosts, keepSaved === true ? before : provider);
     this.refuseModelsWithoutProvider(hosts, chosen, overrides);
     const providers = { ...before };
     for (const host of hosts) providers[host] = chosen.get(host) ?? null;
-    if (!dryRun) {
-      await this.store.saveChoices({
-        providers,
-        overrides: this.overridesAfter(overridesBefore, { hosts, chosen, overrides, keepSaved }),
-      });
-    }
+    await this.store.saveChoices({
+      providers,
+      overrides: this.overridesAfter(overridesBefore, { hosts, chosen, overrides, keepSaved }),
+    });
     return { chosen, before, overridesBefore };
   }
 

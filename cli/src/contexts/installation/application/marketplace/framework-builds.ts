@@ -15,6 +15,8 @@ export interface FrameworkBuild {
 export interface FrameworkBuilds {
   /** A changed variant makes a cached tree stale. */
   variant(target: AiToolId): Promise<string | undefined>;
+  /** Every tier, in the order a variant key lists the ones chosen. */
+  readonly tiers: readonly string[];
   /** The model ids a person chose for the target's tiers; a change makes a cached tree stale. */
   overrides(target: AiToolId): Promise<TierOverrides | undefined>;
   /** `undefined` when the target/mode pair has no build. */
@@ -30,9 +32,13 @@ export interface FrameworkBuilds {
 /** What a cached tree is keyed on beside the release: the provider and each tier's chosen model, in tier order. */
 export function buildVariantKey(
   variant: string,
-  overrides: Readonly<Record<string, string>> | undefined
+  overrides: TierOverrides | undefined,
+  tiers: readonly string[]
 ): string {
-  const chosen = Object.entries(overrides ?? {}).sort(([a], [b]) => a.localeCompare(b));
+  const chosen = tiers.flatMap((tier) => {
+    const id = overrides?.[tier];
+    return id === undefined ? [] : [[tier, id] as const];
+  });
   return chosen.length === 0
     ? variant
     : `${variant}+${chosen.map(([tier, id]) => `${tier}=${id}`).join(",")}`;

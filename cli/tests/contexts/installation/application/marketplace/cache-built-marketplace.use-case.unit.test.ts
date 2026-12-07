@@ -57,7 +57,12 @@ function buildsOf(
   variant?: string,
   overrides?: Record<string, string>
 ): FrameworkBuilds {
-  return { variant: async () => variant, overrides: async () => overrides, buildFor };
+  return {
+    variant: async () => variant,
+    tiers: ["light", "standard", "smart"],
+    overrides: async () => overrides,
+    buildFor,
+  };
 }
 
 const USER_CACHE_ROOT = "/user-cache";
@@ -144,6 +149,7 @@ describe("caching a built marketplace", () => {
     const variants: (string | undefined)[] = [];
     const uc = buildEnsurer(fs, fakeResolve("/src/framework", "1.0.0"), {
       variant: async (target) => (target === TOOL.codex ? "openai" : undefined),
+      tiers: ["light", "standard", "smart"],
       overrides: async () => undefined,
       buildFor: (request) => {
         variants.push(request.variant);

@@ -1,5 +1,6 @@
 import type { FileReader } from "../../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../../shared/ports/file-writer.js";
+import type { TierOverrides } from "../../../tools/contract/tool-profile.js";
 import type { AgentModelStore, MainModels } from "../../ports/agent-model-store.js";
 import type { MainModelRecord, MainSessionSettings } from "../../ports/main-session-settings.js";
 import type { LocateMainSession, MainSessionLocation } from "./locate-main-session.use-case.js";
@@ -42,7 +43,7 @@ interface HostRun {
   host: string;
   provider: string | undefined;
   mainModels: MainModels;
-  overrides: Readonly<Record<string, string>> | undefined;
+  overrides: TierOverrides | undefined;
 }
 
 /** What MainSessionModels is built from. */

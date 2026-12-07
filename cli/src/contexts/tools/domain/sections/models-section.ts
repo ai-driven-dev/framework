@@ -128,12 +128,10 @@ export class ModelsSection {
     return this.#params.nativeModels?.[named] ?? named;
   }
 
+  /** Smartest first, as the table lists them. */
   private roleModels(provider: string, overrides?: TierOverrides): readonly RoleModels[] {
-    const tiers = Object.keys(AGENT_MODELS.tiers) as ModelTier[];
-    return tiers.flatMap((tier) => {
-      const roles = Object.keys(AGENT_MODELS.roles).filter(
-        (role) => AGENT_MODELS.roles[role] === tier
-      );
+    return [...agentTiers()].reverse().flatMap((tier) => {
+      const roles = rolesOf(tier);
       return roles.length === 0 ? [] : [{ roles, ...this.tierModel(provider, tier, overrides) }];
     });
   }
@@ -161,9 +159,14 @@ export class ModelsSection {
       return {
         tier,
         model: this.presetModel(provider, tier),
-        roles: Object.keys(AGENT_MODELS.roles).filter((role) => AGENT_MODELS.roles[role] === tier),
+        roles: rolesOf(tier),
         known: [model, ...aliases, ...this.nativeSpelling(model)],
       };
     });
   }
+}
+
+/** The roles that run on `tier`, in the table's order. */
+function rolesOf(tier: ModelTier): string[] {
+  return Object.keys(AGENT_MODELS.roles).filter((role) => AGENT_MODELS.roles[role] === tier);
 }

@@ -98,7 +98,7 @@ function hostCaveats(
 function overrideWarnings(
   host: AiToolId,
   tiers: readonly TierChoice[],
-  overrides: Readonly<Record<string, string>> | undefined
+  overrides: TierOverrides | undefined
 ): string[] {
   return Object.entries(overrides ?? {}).flatMap(([tier, id]) => {
     const choice = tiers.find((candidate) => candidate.tier === tier);

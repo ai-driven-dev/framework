@@ -1,4 +1,5 @@
 import type { Command } from "commander";
+import type { CatalogSwitchPolicy } from "../../../contexts/host-registration/application/register/registration-run.js";
 import type { Scope } from "../../../shared/domain/scope.js";
 import type { Output } from "../../terminal/output.model.js";
 
@@ -11,7 +12,7 @@ export interface GlobalOptions {
 export interface RunOptions {
   verbose: boolean;
   token?: string;
-  catalogSwitch?: "ask" | "yes";
+  catalogSwitch?: CatalogSwitchPolicy;
 }
 
 /** A command names the contexts it reads in `C`; the real container carries them all. */

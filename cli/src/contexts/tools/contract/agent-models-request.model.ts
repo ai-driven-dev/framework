@@ -6,7 +6,10 @@ function tierOverrides(raw: string | undefined, catalog: ToolCatalog): TierOverr
   if (raw === undefined) return undefined;
   const refused = () =>
     new Error(
-      `--model takes tier=model pairs, comma-separated: light=<id>,standard=<id>,smart=<id>.`
+      `--model takes tier=model pairs, comma-separated: ${catalog
+        .agentTiers()
+        .map((tier) => `${tier}=<id>`)
+        .join(",")}.`
     );
   const overrides: Record<string, string> = {};
   for (const pair of raw.split(",")) {

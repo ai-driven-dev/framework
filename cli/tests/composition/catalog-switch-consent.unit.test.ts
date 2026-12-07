@@ -22,7 +22,7 @@ describe("consenting to a catalog switch that loses plugin data", () => {
     ["a run that asks, answered no", "ask" as const, false, ["Switch?"]],
     ["a run given no policy", undefined, false, []],
   ])("answers for %s", async (_case, catalogSwitch, consented, asked) => {
-    const prompter = new AnsweringPrompter(catalogSwitch === "ask" ? false : true);
+    const prompter = new AnsweringPrompter(catalogSwitch !== "ask");
 
     expect(await catalogSwitchConsent({ catalogSwitch, prompter })("Switch?")).toBe(consented);
     expect(prompter.asked).toEqual(asked);

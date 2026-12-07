@@ -91,7 +91,9 @@ export class CacheBuiltMarketplace {
     overrides: TierOverrides | undefined
   ): string {
     const base = `${this.deps.version}:${catalogVersion ?? UNVERSIONED}`;
-    return variant === undefined ? base : `${base}:${buildVariantKey(variant, overrides)}`;
+    return variant === undefined
+      ? base
+      : `${base}:${buildVariantKey(variant, overrides, this.deps.builds.tiers)}`;
   }
 
   /** A local directory changes under one version; a framework rebuild costs about 0.2s anyway. */
