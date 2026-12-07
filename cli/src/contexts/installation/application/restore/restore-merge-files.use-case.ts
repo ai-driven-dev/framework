@@ -3,8 +3,10 @@ import type { InstallationFile } from "../../../../shared/domain/installation-fi
 import {
   extractBundledMergeEntries,
   extractMergeEntries,
+  keepsPersonsValues,
   type MergeFileEntry,
   type MergeStrategy,
+  mergesIntoFile,
 } from "../../../../shared/domain/merge.js";
 import type { FileReader } from "../../../../shared/ports/file-reader.js";
 import { type DriftVerdict, driftOfKeys } from "../../domain/drift.js";
@@ -74,7 +76,7 @@ async function collectMergeDrift(
 
   // A file no longer merge-tracked (dropped, or strategy "none") has no drift to restore.
   const distributed = new Set(
-    [...distMap.values()].filter((f) => f.mergeStrategy !== "none").map((f) => f.relativePath)
+    [...distMap.values()].filter((f) => mergesIntoFile(f.mergeStrategy)).map((f) => f.relativePath)
   );
   const drift: MergeDriftEntry[] = [];
   const unrestorable: DriftDescriptor[] = [];
@@ -86,7 +88,7 @@ async function collectMergeDrift(
         relativePath: step.relativePath,
         content: distFile.content,
         reason: step.reason,
-        overwrites: distFile.mergeStrategy !== "user-prime",
+        overwrites: !keepsPersonsValues(distFile.mergeStrategy),
         mergeStrategy: distFile.mergeStrategy,
         sectionKey: entry.sectionKey,
       });

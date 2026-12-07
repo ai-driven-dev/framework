@@ -1,5 +1,5 @@
 import { InstallationFile } from "../../../../shared/domain/installation-file.js";
-import type { MergeStrategy } from "../../../../shared/domain/merge.js";
+import { keepsPersonsValues, type MergeStrategy } from "../../../../shared/domain/merge.js";
 import type { ConfigAsset } from "../../../../shared/domain/reading/config-asset.js";
 import type { ConfigRef } from "../../contract/config-refs.js";
 import { CapabilityConfigError } from "../../contract/errors/tools.error.js";
@@ -95,7 +95,7 @@ export class ConfigSection {
 
   /** Whether a value the person set in the file wins over the shipped one. */
   keepsPersonsValues(): boolean {
-    return this.#params.mergeStrategy === "user-prime";
+    return keepsPersonsValues(this.#params.mergeStrategy);
   }
 }
 

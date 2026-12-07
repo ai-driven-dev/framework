@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import type { FileHash } from "../../../../shared/domain/file-hash.js";
 import { InstallationFile } from "../../../../shared/domain/installation-file.js";
+import { mergesIntoFile } from "../../../../shared/domain/merge.js";
 import type { FileReader } from "../../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../../shared/ports/file-writer.js";
 import { driftOf } from "../../domain/drift.js";
@@ -75,7 +76,7 @@ async function collectDrift(
   // A file the distribution merges is restored by merging, never written whole over the person's.
   const distributed = new Set(
     [...options.distMap.values()]
-      .filter((f) => f.mergeStrategy === "none")
+      .filter((f) => !mergesIntoFile(f.mergeStrategy))
       .map((f) => f.relativePath)
   );
   for (const step of planRestore(recorded, distributed)) {

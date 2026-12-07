@@ -8,6 +8,16 @@ import { JsonParseError } from "./shared.error.js";
 
 export type MergeStrategy = "none" | "framework-prime" | "user-prime";
 
+/** Whether the file is merged into the person's rather than written whole. */
+export function mergesIntoFile(strategy: MergeStrategy): boolean {
+  return strategy !== "none";
+}
+
+/** Whether a value the person set wins over the shipped one, so a re-merge never overwrites it. */
+export function keepsPersonsValues(strategy: MergeStrategy): boolean {
+  return strategy === "user-prime";
+}
+
 export interface MergeFileEntry {
   readonly relativePath: string;
   readonly sectionKey: string | null;
@@ -105,12 +115,12 @@ export function mergeJson(
   const current: unknown = existing === null ? undefined : parseJsonFile(existing, path);
   const added: unknown = JSON.parse(stripJsonComments(incoming));
   if (Array.isArray(added)) {
-    return JSON.stringify(mergeValue(current ?? [], added, strategy !== "user-prime"), null, 2);
+    return JSON.stringify(mergeValue(current ?? [], added, !keepsPersonsValues(strategy)), null, 2);
   }
   const merged = deepMerge(
     asPlainObject(current) ?? {},
     asPlainObject(added) ?? {},
-    strategy !== "user-prime"
+    !keepsPersonsValues(strategy)
   );
   return JSON.stringify(merged, null, 2);
 }
