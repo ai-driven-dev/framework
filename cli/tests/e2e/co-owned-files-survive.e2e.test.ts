@@ -4,6 +4,7 @@ import { parse as parseToml, stringify as stringifyToml } from "smol-toml";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { FileHash } from "../../src/shared/domain/file-hash.js";
 import { stripJsonComments } from "../../src/shared/domain/reading/jsonc.js";
+import { asPlainObject } from "../../src/shared/domain/reading/plain-object.js";
 import { createTestEnv, FRAMEWORK_PATH, runCli } from "../shared/testing/cli-sandbox.builder.js";
 
 type Settings = Record<string, unknown>;
@@ -509,11 +510,19 @@ describe.each([
     tools: "claude",
     file: ".claude/settings.json",
     theirs: { respectGitignore: true, permissions: { allow: ["Bash(ls)"] }, model: "opus" },
+    untouched: ["permissions", "deny"],
   },
   {
     tools: "copilot,vscode",
     file: ".vscode/settings.json",
     theirs: { "breadcrumbs.enabled": false, mine: "kept" },
+    untouched: ["explorer.compactFolders"],
+  },
+  {
+    tools: "opencode",
+    file: "opencode.json",
+    theirs: { $schema: "https://example.com/mine.json", mine: "kept" },
+    untouched: ["instructions"],
   },
 ])("$file recorded the way a released CLI records it, every key as aidd's", (row) => {
   let test: Awaited<ReturnType<typeof createTestEnv>>;
@@ -544,6 +553,14 @@ describe.each([
 
     expect(exitCode, stderr).toBe(0);
     await expectTheirsKept();
+  });
+
+  it("leaves no shipped key nobody touched after clean", async () => {
+    const left: unknown = JSON.parse(stripJsonComments(await readFile(path(), "utf8")));
+
+    expect(
+      row.untouched.reduce<unknown>((at, key) => asPlainObject(at)?.[key], left)
+    ).toBeUndefined();
   });
 });
 

@@ -79,21 +79,18 @@ describe("cleaning the keys an install merged into a file", () => {
 
 describe("finding what an install merged into a file", () => {
   const tool = {
-    settingsFiles: () => [
-      {
-        writes: (path: string) => path === ".tool/settings.json",
-        resolveStaticContent: (load?: (name: string) => unknown) =>
-          JSON.stringify(load?.("settings.json")),
-      },
+    settingsFiles: () => [{ writes: (path: string) => path === ".tool/settings.json" }],
+    configAssets: () => [
+      { content: { a: 1 }, delivery: "section" as const, destination: ".tool/settings.json" },
+      { content: "bridge", delivery: "runtime" as const, destination: ".tool/other.json" },
     ],
-    configAsset: (name: string) => (name === "settings.json" ? { content: { a: 1 } } : undefined),
   };
 
-  it("answers the shipped content of the file the tool writes", () => {
+  it("answers the content shipped where the tool's settings section writes, by destination", () => {
     expect(bundledSettingsAt(tool, ".tool/settings.json")).toBe('{"a":1}');
   });
 
-  it("answers null for a file the tool ships nothing to", () => {
+  it("answers null for a file the tool merges nothing into", () => {
     expect(bundledSettingsAt(tool, ".tool/other.json")).toBeNull();
   });
 });

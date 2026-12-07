@@ -182,3 +182,17 @@ describe("taking out what an install wrote, by the hash it recorded", () => {
     expect(JSON.parse(left)).toStrictEqual({ mcpServers: { hub: { command: "edited" } } });
   });
 });
+
+describe("taking out of a list what aidd ships, with nothing recorded", () => {
+  it("takes out the shipped items, keeping the person's", () => {
+    const shipped = { key: "a", command: "x" };
+    const mine = { key: "b", command: "y" };
+
+    const left = removeInstalled(file(JSON.stringify([mine, shipped])), null, {
+      recorded: {},
+      bundled: JSON.stringify([shipped]),
+    });
+
+    expect(JSON.parse(left)).toStrictEqual([mine]);
+  });
+});

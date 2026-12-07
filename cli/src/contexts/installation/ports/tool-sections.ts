@@ -62,8 +62,8 @@ export interface SettingsOwnershipSection {
 
 /** What an install merges into the settings files a tool declares, and where it keeps it. */
 export interface ShippedSettingsSection {
-  settingsFiles(): readonly Pick<SettingsFileAnswers, "writes" | "resolveStaticContent">[];
-  configAsset(name: string): Pick<ShippedConfig, "content"> | undefined;
+  settingsFiles(): readonly Pick<SettingsFileAnswers, "writes">[];
+  configAssets(): readonly Pick<ShippedConfig, "content" | "delivery" | "destination">[];
 }
 
 export interface AgentModelSection {

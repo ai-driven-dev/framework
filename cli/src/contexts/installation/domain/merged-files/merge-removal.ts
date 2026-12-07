@@ -28,8 +28,11 @@ export function removeInstalled(
 ): string {
   const value = parseJsonFile(file.content, file.path);
   if (sectionKey === null && Array.isArray(value)) {
+    const listed: unknown = bundled === null ? [] : JSON.parse(bundled);
+    const shipped = new Set(Array.isArray(listed) ? listed.map(itemKey) : []);
+    const aidds = (item: unknown) => itemKey(item) in recorded || shipped.has(itemKey(item));
     return JSON.stringify(
-      value.filter((item) => !(itemKey(item) in recorded)),
+      value.filter((item) => !aidds(item)),
       null,
       2
     );

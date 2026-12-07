@@ -51,11 +51,18 @@ export async function deleteMergedFile(fs: MergeFileSystem, fullPath: string): P
   await fs.deleteEmptyDirectories(dirname(fullPath));
 }
 
-/** The content an install merges into the file at `relativePath`, null when it ships none there. */
+/**
+ * The content an install merges into the file at `relativePath`, found by where it ships it, so a
+ * section fed by a framework ref answers as one holding its content does. Null when it ships none.
+ */
 export function bundledSettingsAt(
   tool: ShippedSettingsSection,
   relativePath: string
 ): string | null {
-  const settings = tool.settingsFiles().find((s) => s.writes(relativePath));
-  return settings?.resolveStaticContent((name) => tool.configAsset(name)?.content ?? "{}") ?? null;
+  const writers = tool.settingsFiles().filter((s) => s.writes(relativePath));
+  const asset = tool
+    .configAssets()
+    .find((a) => a.delivery === "section" && writers.some((s) => s.writes(a.destination)));
+  if (asset === undefined) return null;
+  return typeof asset.content === "string" ? asset.content : JSON.stringify(asset.content);
 }
