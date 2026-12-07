@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import type { InstallationFile } from "../../../../shared/domain/installation-file.js";
 import {
-  extractBundledMergeEntries,
+  entriesAiddWrote,
   extractMergeEntries,
   keepsPersonsValues,
   type MergeFileEntry,
@@ -117,15 +117,17 @@ async function applyOneMergeRestore(
 ): Promise<void> {
   const { projectRoot, mergeMap } = target;
   const fullPath = join(projectRoot, entry.relativePath);
+  const earlier = mergeMap.get(entry.relativePath)?.entries ?? {};
+  const before = (await fs.fileExists(fullPath)) ? await fs.readConfigFile(fullPath) : null;
   await fs.mergeConfigFile(fullPath, entry.content, {
     strategy: entry.mergeStrategy,
-    recorded: mergeMap.get(entry.relativePath)?.entries ?? {},
+    recorded: earlier,
   });
-  const mergedContent = await fs.readConfigFile(fullPath);
-  const newEntries = extractBundledMergeEntries(mergedContent, entry.content, {
-    sectionKey: entry.sectionKey,
-    path: fullPath,
-  });
+  const merged = await fs.readConfigFile(fullPath);
+  const newEntries = entriesAiddWrote(
+    { merged, shipped: entry.content, before, earlier },
+    { sectionKey: entry.sectionKey, path: fullPath }
+  );
   mergeMap.set(entry.relativePath, {
     relativePath: entry.relativePath,
     sectionKey: entry.sectionKey,

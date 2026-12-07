@@ -54,19 +54,25 @@ export function extractMergeEntries(
 }
 
 /**
- * Only the keys holding what `bundled` ships: a key the user added, or one whose value they set
- * before or merged into, stays theirs, so a later release never takes it for aidd's.
+ * The keys aidd wrote: each holding what `shipped` ships, and either missing before the merge or
+ * recorded as aidd's earlier. A key the person had, even at the shipped value, stays theirs.
  */
-export function extractBundledMergeEntries(
-  merged: string,
-  bundled: string,
+export function entriesAiddWrote(
+  file: {
+    merged: string;
+    shipped: string;
+    before: string | null;
+    earlier: Readonly<Record<string, FileHash>>;
+  },
   at: { sectionKey: string | null; path: string }
 ): Record<string, FileHash> {
   const { sectionKey, path } = at;
-  const provided = extractMergeEntries(bundled, sectionKey, path);
+  const provided = extractMergeEntries(file.shipped, sectionKey, path);
+  const had = file.before === null ? {} : extractMergeEntries(file.before, sectionKey, path);
   return Object.fromEntries(
-    Object.entries(extractMergeEntries(merged, sectionKey, path)).filter(
-      ([key, held]) => provided[key]?.equals(held) === true
+    Object.entries(extractMergeEntries(file.merged, sectionKey, path)).filter(
+      ([key, held]) =>
+        provided[key]?.equals(held) === true && (!(key in had) || key in file.earlier)
     )
   );
 }

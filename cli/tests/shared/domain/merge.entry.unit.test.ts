@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FileHash } from "../../../src/shared/domain/file-hash.js";
 import {
-  extractBundledMergeEntries,
+  entriesAiddWrote,
   extractMergeEntries,
   hashJsonEntries,
 } from "../../../src/shared/domain/merge.js";
@@ -110,7 +110,10 @@ describe("extracting the entries a bundle provides", () => {
   it("leaves out a key the bundle does not provide", () => {
     const merged = JSON.stringify({ shipped: 1, mine: 2 });
 
-    const entries = extractBundledMergeEntries(merged, '{"shipped":1}', at);
+    const entries = entriesAiddWrote(
+      { merged: merged, shipped: '{"shipped":1}', before: null, earlier: {} },
+      at
+    );
 
     expect(Object.keys(entries)).toEqual(["shipped"]);
   });
@@ -119,13 +122,19 @@ describe("extracting the entries a bundle provides", () => {
     const shipped = '{"permissions":{"deny":["a"]},"model":"x"}';
     const merged = JSON.stringify({ permissions: { deny: ["a"], allow: ["mine"] }, model: "x" });
 
-    const entries = extractBundledMergeEntries(merged, shipped, at);
+    const entries = entriesAiddWrote(
+      { merged: merged, shipped: shipped, before: null, earlier: {} },
+      at
+    );
 
     expect(entries).toStrictEqual({ model: FileHash.of('"x"') });
   });
 
   it("leaves out a bundled key the merged file does not hold", () => {
-    const entries = extractBundledMergeEntries('{"mine":2}', '{"shipped":1}', at);
+    const entries = entriesAiddWrote(
+      { merged: '{"mine":2}', shipped: '{"shipped":1}', before: null, earlier: {} },
+      at
+    );
 
     expect(entries).toEqual({});
   });
@@ -133,12 +142,44 @@ describe("extracting the entries a bundle provides", () => {
   it("reads inside the section when one is given", () => {
     const merged = JSON.stringify({ env: { A: "1", MINE: "2" } });
 
-    const entries = extractBundledMergeEntries(merged, '{"env":{"A":"1"}}', {
-      sectionKey: "env",
-      path: "f.json",
-    });
+    const entries = entriesAiddWrote(
+      { merged: merged, shipped: '{"env":{"A":"1"}}', before: null, earlier: {} },
+      {
+        sectionKey: "env",
+        path: "f.json",
+      }
+    );
 
     expect(Object.keys(entries)).toEqual(["A"]);
+  });
+});
+
+describe("recording a file the person already had", () => {
+  const at = { sectionKey: null, path: "f.json" };
+
+  it("leaves out a key the person had before the merge, even one equal to the shipped value", () => {
+    const theirs = '{"shipped":1,"other":2}';
+
+    const entries = entriesAiddWrote(
+      { merged: theirs, shipped: '{"shipped":1,"added":3}', before: theirs, earlier: {} },
+      at
+    );
+
+    expect(Object.keys(entries)).toStrictEqual([]);
+  });
+
+  it("records a key the file lacked before the merge, and one aidd recorded there earlier", () => {
+    const entries = entriesAiddWrote(
+      {
+        merged: '{"moved":1,"added":3}',
+        shipped: '{"moved":1,"added":3}',
+        before: '{"moved":0}',
+        earlier: { moved: FileHash.of("0") },
+      },
+      at
+    );
+
+    expect(Object.keys(entries).sort()).toStrictEqual(["added", "moved"]);
   });
 });
 
