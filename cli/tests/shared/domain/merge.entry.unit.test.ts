@@ -168,6 +168,20 @@ describe("recording a file the person already had", () => {
     expect(Object.keys(entries)).toStrictEqual([]);
   });
 
+  it("leaves out a key aidd recorded earlier that the person has since changed", () => {
+    const entries = entriesAiddWrote(
+      {
+        merged: '{"k":"P"}',
+        shipped: '{"k":"P"}',
+        before: '{"k":"P"}',
+        earlier: { k: FileHash.of('"V1"') },
+      },
+      at
+    );
+
+    expect(entries).toStrictEqual({});
+  });
+
   it("records a key the file lacked before the merge, and one aidd recorded there earlier", () => {
     const entries = entriesAiddWrote(
       {
