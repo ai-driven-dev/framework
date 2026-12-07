@@ -11,6 +11,7 @@
 | `breakpoints` | each one `system.md` declares that the screen adapts to |
 | `route` | the path it answers |
 | `code` | the route's file, as `path#Export@version`. Only when the app shows it today |
+| `## Capture` | one bullet `- <state>: <what loads it>` per state, the route, data or click that puts the app in it |
 | new or redesigned screen | no `code`: the app does not show it yet |
 | route file | file router: search it, the route mirrors the path. Else ask |
 | folder in parentheses | a group: the route leaves it out |

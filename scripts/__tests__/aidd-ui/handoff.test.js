@@ -35,7 +35,7 @@ describe("handoff", () => {
       [
         "# UI",
         "",
-        "Build each screen as its record and render show, reusing the components' code. Once a screen is built, set its record's `code` link to its version, then save each capture: with the project's test tools, else by the person. Change nothing else in a record: a gap with the design goes back to the design.",
+        "Build each screen as its record and render show, reusing the components' code. Once a screen is built, set its record's `code` link to its version, then save each capture, loading each state as its Load cell says: with the project's test tools, else by the person. Change nothing else in a record: a gap with the design goes back to the design.",
         "",
         "| Screen | Version | Route | Code | Record |",
         "| --- | --- | --- | --- | --- |",
@@ -46,12 +46,12 @@ describe("handoff", () => {
         `| search-field | 1 | create | ${UI}/components/search-field.md |`,
         `| dialog | 1 | current: package:@radix-ui/react-dialog#Root | ${UI}/components/dialog.md |`,
         "",
-        "| Screen | State | Capture |",
-        "| --- | --- | --- |",
-        `| home | default | ${UI}/screens/home.default@2.png |`,
-        `| home | empty | ${UI}/screens/home.empty@2.png |`,
-        `| home | loading | ${UI}/screens/home.loading@2.png |`,
-        `| home | error | ${UI}/screens/home.error@2.png |`,
+        "| Screen | State | Capture | Load |",
+        "| --- | --- | --- | --- |",
+        `| home | default | ${UI}/screens/home.default@2.png | open / |`,
+        `| home | empty | ${UI}/screens/home.empty@2.png | open / with no results |`,
+        `| home | loading | ${UI}/screens/home.loading@2.png | open / with the search held |`,
+        `| home | error | ${UI}/screens/home.error@2.png | open / with the search failing |`,
         "",
       ].join("\n")
     );
@@ -61,6 +61,14 @@ describe("handoff", () => {
     edit(tmp, PATHS.HOME, "code: src/ui/HomePage.tsx#HomePage@1\n", "");
     assert.equal(handoff(TASK, "home").code, 0);
     assert.match(read(UI_FILE), /^\| home \| 1 \| \/ \| create \|/m);
+  });
+
+  it("leaves the Load cell empty for a state its screen says nothing of", () => {
+    edit(tmp, PATHS.HOME, "version: 1", "version: 2");
+    edit(tmp, PATHS.HOME, "- empty: open / with no results\n", "");
+    assert.equal(handoff(TASK, "home").code, 0);
+    assert.match(read(UI_FILE), /^\| home \| empty \| \S+ \|  \|$/m);
+    assert.match(read(UI_FILE), /^\| home \| default \| \S+ \| open \/ \|$/m);
   });
 
   it("says a screen whose code is at its version is current, with no capture to save", () => {
