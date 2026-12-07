@@ -29,4 +29,5 @@ The report: each written file's breaches and fixes, and the trial evidence or wh
 
 ## Rules
 
-- Name each breach's rule by its id, with a `file:line`.
+- Name each breach by what its rule asks, its id and its `file:line`.
+- Report a clean file in one line.

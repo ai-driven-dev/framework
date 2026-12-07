@@ -16,7 +16,7 @@ The approved input file, paths and conflicts.
    - Fix the input file, never a source or copy by hand, and rerun the writer with `--force`.
    - Fix that changes approved content: show the diff to the user before rerunning the writer.
    - Writer refusal on the rerun: quote it, then stop.
-3. Report only the paths written, one per line.
+3. Report each path written, one per line, then what the rule now asks and that asking to remove it undoes the writes.
 4. Remove of a rename or host drop: read [draft](02-draft.md) to add the rule from the removed source.
 
 ## Output
