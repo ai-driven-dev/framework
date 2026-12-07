@@ -2,6 +2,7 @@ import type { AiToolId } from "../../../../shared/domain/tool.js";
 import type { Lock } from "../../../../shared/ports/lock.js";
 import { ActiveMachineDependentsError } from "../../contract/installation.error.js";
 import type {
+  RegisteredMarketplace,
   ScopeRecords,
   ToolRecord,
   ToolRecords,
@@ -16,7 +17,6 @@ import type {
   NativeRefClaim,
 } from "../../ports/user-scope/machine-claims-reading.js";
 import type { UserScopePluginFileRemoval } from "../../ports/user-scope/user-scope-plugin-files.js";
-import type { RegisteredMarketplace } from "../sync/record-activation.use-case.js";
 import { forgetMarketplaceIn, type MarketplaceForgetting } from "./forget-marketplace.js";
 
 type PluginOf = { toolId: AiToolId; plugin: InstalledPlugin; recorded: RecordedPlugin };

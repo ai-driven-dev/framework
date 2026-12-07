@@ -69,10 +69,7 @@ async function collectDrift(
   fs: FileReader,
   options: RestoreRegularFilesCommand
 ): Promise<DriftCollection<DriftEntry>> {
-  // A manifest from before the distribution merged this file still records it as a regular one.
-  const recorded = (await recordVerdicts(fs, options)).filter(
-    ({ relativePath }) => (options.distMap.get(relativePath)?.mergeStrategy ?? "none") === "none"
-  );
+  const recorded = await recordVerdicts(fs, options);
   const drift: DriftEntry[] = [];
   const unrestorable: DriftDescriptor[] = [];
   for (const step of planRestore(recorded, new Set(options.distMap.keys()))) {

@@ -235,6 +235,16 @@ describe("holding the tools an install recorded", () => {
       expect(tracked?.hash.value).toBe(makeHash("abcdef").value);
     });
 
+    it("keeps a merge-tracked path out of the tracked files, whatever hash is recorded for it", () => {
+      const manifest = Manifest.create();
+      manifest.addTool(TOOL.claude, "3.0.0", []);
+      manifest.updateToolMergeFiles(TOOL.claude, [
+        { relativePath: ".claude/settings.json", sectionKey: null, entries: {} },
+      ]);
+      manifest.recordFileHash(TOOL.claude, ".claude/settings.json", makeHash("abcdef"));
+      expect(manifest.getToolFiles(TOOL.claude)).toStrictEqual([]);
+    });
+
     it("is a no-op when the tool is not installed", () => {
       const manifest = Manifest.create();
       expect(() =>

@@ -16,8 +16,8 @@ import {
   removePluginFromEntry,
   type ToolEntry,
   updatePluginInEntry,
+  withRecordedHash,
 } from "./manifest/tool-entry.js";
-import { withUpdatedHash } from "./manifest/tracked-files.js";
 import {
   MANIFEST_VERSION,
   type ManifestData,
@@ -86,8 +86,7 @@ export class Manifest {
   /** Tracked files, merge files and plugin files alike, across every tool. */
   recordFileHash(toolId: ToolId, relativePath: string, hash: FileHash): void {
     const entry = this._tools.get(toolId);
-    if (!entry) return;
-    this._tools.set(toolId, { ...entry, files: withUpdatedHash(entry.files, relativePath, hash) });
+    if (entry) this._tools.set(toolId, withRecordedHash(entry, relativePath, hash));
   }
 
   updateToolMergeFiles(toolId: ToolId, mergeFiles: MergeFileEntry[]): void {

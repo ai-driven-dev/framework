@@ -209,12 +209,7 @@
         "claude": {
           "toolId": "claude",
           "version": "<VERSION>",
-          "files": [
-            {
-              "relativePath": ".claude/settings.json",
-              "hash": "267dba9c9c9dbe2190d91ae84213c77b"
-            }
-          ],
+          "files": [],
           "mergeFiles": [
             {
               "relativePath": ".claude/settings.json",
@@ -256,12 +251,7 @@
         "claude": {
           "toolId": "claude",
           "version": "<VERSION>",
-          "files": [
-            {
-              "relativePath": ".claude/settings.json",
-              "hash": "267dba9c9c9dbe2190d91ae84213c77b"
-            }
-          ],
+          "files": [],
           "mergeFiles": [
             {
               "relativePath": ".claude/settings.json",
@@ -308,12 +298,7 @@
         "claude": {
           "toolId": "claude",
           "version": "<VERSION>",
-          "files": [
-            {
-              "relativePath": ".claude/settings.json",
-              "hash": "267dba9c9c9dbe2190d91ae84213c77b"
-            }
-          ],
+          "files": [],
           "mergeFiles": [
             {
               "relativePath": ".claude/settings.json",
@@ -389,7 +374,7 @@
   {
     "command": "doctor",
     "exitCode": 0,
-    "stdout": "\nAI tools:\n  claude (v<VERSION>): 1 files, 1 merge files\n  cursor (v<VERSION>): 1 files, 0 merge files\n\nDrift:\nAI tools:\n  claude (v<VERSION>): in sync\n  cursor (v<VERSION>): in sync\nIDE tools:\n  (none installed)\nPlugins:\n  (all in sync)\n\nAI:\n\nInstallation is healthy\n",
+    "stdout": "\nAI tools:\n  claude (v<VERSION>): 0 files, 1 merge files\n  cursor (v<VERSION>): 1 files, 0 merge files\n\nDrift:\nAI tools:\n  claude (v<VERSION>): in sync\n  cursor (v<VERSION>): in sync\nIDE tools:\n  (none installed)\nPlugins:\n  (all in sync)\n\nAI:\n\nInstallation is healthy\n",
     "stderr": "Warning:   <HOME>/.claude/plugins/installed_plugins.json could not be read — ENOENT\n    Fix: The plugin does not load until claude's own CLI has run and answered this.\n",
     "filesWritten": [],
     "manifest": {
@@ -398,12 +383,7 @@
         "claude": {
           "toolId": "claude",
           "version": "<VERSION>",
-          "files": [
-            {
-              "relativePath": ".claude/settings.json",
-              "hash": "267dba9c9c9dbe2190d91ae84213c77b"
-            }
-          ],
+          "files": [],
           "mergeFiles": [
             {
               "relativePath": ".claude/settings.json",
@@ -479,8 +459,8 @@
   {
     "command": "doctor",
     "exitCode": 1,
-    "stdout": "\nAI tools:\n  claude (v<VERSION>): 1 files, 1 merge files\n  cursor (v<VERSION>): 1 files, 0 merge files\n\nDrift:\nAI tools:\n  claude (v<VERSION>):\n    ~ .claude/settings.json\n    - .claude/settings.json > respectGitignore\n    - .claude/settings.json > permissions\n  1 modified, 2 deleted, 0 added\n  cursor (v<VERSION>): in sync\nIDE tools:\n  (none installed)\nPlugins:\n  (all in sync)\n\nAI:\n",
-    "stderr": "Warning:   <HOME>/.claude/plugins/installed_plugins.json could not be read — ENOENT\n    Fix: The plugin does not load until claude's own CLI has run and answered this.\nWarning:   Modified tracked file: .claude/settings.json\n    Fix: Run `aidd sync --force` to revert to the framework version.\nError:   Missing key in .claude/settings.json > respectGitignore\n    Fix: Run `aidd sync --force` to restore managed keys.\nError:   Missing key in .claude/settings.json > permissions\n    Fix: Run `aidd sync --force` to restore managed keys.\n",
+    "stdout": "\nAI tools:\n  claude (v<VERSION>): 0 files, 1 merge files\n  cursor (v<VERSION>): 1 files, 0 merge files\n\nDrift:\nAI tools:\n  claude (v<VERSION>):\n    - .claude/settings.json > respectGitignore\n    - .claude/settings.json > permissions\n  0 modified, 2 deleted, 0 added\n  cursor (v<VERSION>): in sync\nIDE tools:\n  (none installed)\nPlugins:\n  (all in sync)\n\nAI:\n",
+    "stderr": "Warning:   <HOME>/.claude/plugins/installed_plugins.json could not be read — ENOENT\n    Fix: The plugin does not load until claude's own CLI has run and answered this.\nError:   Missing key in .claude/settings.json > respectGitignore\n    Fix: Run `aidd sync --force` to restore managed keys.\nError:   Missing key in .claude/settings.json > permissions\n    Fix: Run `aidd sync --force` to restore managed keys.\n",
     "filesWritten": [],
     "manifest": {
       "version": 9,
@@ -488,12 +468,7 @@
         "claude": {
           "toolId": "claude",
           "version": "<VERSION>",
-          "files": [
-            {
-              "relativePath": ".claude/settings.json",
-              "hash": "8a80554c91d9fca8acb82f023de02f11"
-            }
-          ],
+          "files": [],
           "mergeFiles": [
             {
               "relativePath": ".claude/settings.json",
@@ -578,12 +553,7 @@
         "claude": {
           "toolId": "claude",
           "version": "<VERSION>",
-          "files": [
-            {
-              "relativePath": ".claude/settings.json",
-              "hash": "267dba9c9c9dbe2190d91ae84213c77b"
-            }
-          ],
+          "files": [],
           "mergeFiles": [
             {
               "relativePath": ".claude/settings.json",
@@ -659,7 +629,7 @@
   {
     "command": "doctor",
     "exitCode": 0,
-    "stdout": "\nAI tools:\n  claude (v<VERSION>): 1 files, 1 merge files\n  cursor (v<VERSION>): 1 files, 0 merge files\n\nDrift:\nAI tools:\n  claude (v<VERSION>): in sync\n  cursor (v<VERSION>): in sync\nIDE tools:\n  (none installed)\nPlugins:\n  (all in sync)\n\nAI:\n\nInstallation is healthy\n",
+    "stdout": "\nAI tools:\n  claude (v<VERSION>): 0 files, 1 merge files\n  cursor (v<VERSION>): 1 files, 0 merge files\n\nDrift:\nAI tools:\n  claude (v<VERSION>): in sync\n  cursor (v<VERSION>): in sync\nIDE tools:\n  (none installed)\nPlugins:\n  (all in sync)\n\nAI:\n\nInstallation is healthy\n",
     "stderr": "Warning:   <HOME>/.claude/plugins/installed_plugins.json could not be read — ENOENT\n    Fix: The plugin does not load until claude's own CLI has run and answered this.\n",
     "filesWritten": [],
     "manifest": {
@@ -668,12 +638,7 @@
         "claude": {
           "toolId": "claude",
           "version": "<VERSION>",
-          "files": [
-            {
-              "relativePath": ".claude/settings.json",
-              "hash": "267dba9c9c9dbe2190d91ae84213c77b"
-            }
-          ],
+          "files": [],
           "mergeFiles": [
             {
               "relativePath": ".claude/settings.json",
@@ -758,12 +723,7 @@
         "claude": {
           "toolId": "claude",
           "version": "<VERSION>",
-          "files": [
-            {
-              "relativePath": ".claude/settings.json",
-              "hash": "654dabd6e807c9104f72ab8d2ba3ffe7"
-            }
-          ],
+          "files": [],
           "mergeFiles": [
             {
               "relativePath": ".claude/settings.json",

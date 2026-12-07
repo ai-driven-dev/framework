@@ -40,3 +40,46 @@ describe("a hook the user added to claude's settings file, through the built bin
     expect(await hook()).toBe(true);
   });
 });
+
+describe.each([
+  ["recorded by this version", false],
+  ["recorded in a manifest written before settings were merge-tracked", true],
+])("cleaning a project whose claude settings hold a user hook, %s", (_name, oldManifest) => {
+  let test: Awaited<ReturnType<typeof createTestEnv>>;
+  const run = (...args: string[]) => runCli(args, test.projectDir, test.fakeHome);
+
+  beforeAll(async () => {
+    test = await createTestEnv("clean-keeps-user-hook");
+    const setup = await run(
+      ...["setup", "--source", "local", "--path", FRAMEWORK_PATH],
+      ...["--ai", "claude", "--plugins", "aidd-test", "--yes"]
+    );
+    expect(setup.exitCode, setup.stderr).toBe(0);
+    const settings = join(test.projectDir, ".claude", "settings.json");
+    const edited = JSON.parse(await readFile(settings, "utf8"));
+    edited.hooks = { PreToolUse: [{ hooks: [{ type: "command", command: "echo my-guard" }] }] };
+    await writeFile(settings, JSON.stringify(edited, null, 2));
+    if (oldManifest) await trackAsRegularFileToo(test.projectDir, ".claude/settings.json");
+  });
+  afterAll(() => test.cleanup());
+
+  it("removes only the keys aidd shipped", async () => {
+    const { exitCode, stderr } = await run("clean", "--force");
+
+    expect(exitCode, stderr).toBe(0);
+    const left = JSON.parse(
+      await readFile(join(test.projectDir, ".claude", "settings.json"), "utf8")
+    );
+    expect(left.hooks.PreToolUse[0].hooks[0].command).toBe("echo my-guard");
+    expect(left).not.toHaveProperty("respectGitignore");
+    expect(left).not.toHaveProperty("permissions");
+  });
+});
+
+/** The dual shape an older release wrote: the path in both the regular and the merge list. */
+async function trackAsRegularFileToo(projectDir: string, relativePath: string): Promise<void> {
+  const path = join(projectDir, ".aidd", "manifest.json");
+  const manifest = JSON.parse(await readFile(path, "utf8"));
+  manifest.tools.claude.files.push({ relativePath, hash: "0".repeat(32) });
+  await writeFile(path, JSON.stringify(manifest, null, 2));
+}
