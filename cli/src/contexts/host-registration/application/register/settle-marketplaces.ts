@@ -1,4 +1,4 @@
-import type { BuiltCatalogs } from "../../contract/built-catalogs.js";
+import type { BuiltCatalogs, HostedCatalog } from "../../contract/built-catalogs.js";
 import type { ClaimsView } from "../../contract/claims-view.js";
 import { judgeRegistration } from "../../domain/policy/registration-policy.js";
 import { recordedMarketplaces } from "../../domain/record/registration-record.js";
@@ -65,7 +65,7 @@ async function settleOne<M extends RegistrationSubject>(
   scene: Scene<M>
 ): Promise<void> {
   const { settling } = scene;
-  const location = await scene.build(marketplace);
+  const location = await scene.build(marketplace, () => heldHostedCatalog(run, marketplace.name));
   if (location === null) settling.buildFailed = true;
   else {
     const claim =
@@ -80,6 +80,17 @@ async function settleOne<M extends RegistrationSubject>(
       return keepClaim(settling, registrationOf(marketplace.name, claim), claim);
   }
   await keepEarlier(run, marketplace.name, scene);
+}
+
+/** The Git catalog and ref the host holds under `name`, when it holds one at a known ref. */
+async function heldHostedCatalog(
+  run: RegistrationRun,
+  name: string
+): Promise<HostedCatalog | undefined> {
+  const held = (await run.hosts.sources?.read(run.projectRoot))?.entries?.get(name);
+  return held?.kind === "git" && held.ref !== undefined
+    ? { url: held.source, ref: held.ref }
+    : undefined;
 }
 
 function keepClaim(

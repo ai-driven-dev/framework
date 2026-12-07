@@ -20,6 +20,13 @@ export interface HostedVariantSource {
   readonly locate: Pick<LocateHostedVariant, "execute">;
 }
 
+export interface BuildMarketplaceRequest {
+  readonly toolId: ToolId;
+  readonly marketplace: MarketplaceToBuild;
+  readonly projectRoot: string;
+  readonly held?: () => Promise<HostedCatalog | undefined>;
+}
+
 export class BuildMarketplaceForTool {
   constructor(
     private readonly ensureBuilt: BuiltMarketplaceEnsurer,
@@ -29,15 +36,19 @@ export class BuildMarketplaceForTool {
   ) {}
 
   /** `null` when the tool is not an AI tool, after a warning when the build failed, and when the
-   * hosted remote cannot say whether the catalog the host should hold exists. */
-  async execute(
-    toolId: ToolId,
-    marketplace: MarketplaceToBuild,
-    projectRoot: string
-  ): Promise<string | HostedCatalog | null> {
+   * hosted remote cannot say whether the catalog the host should hold exists. Only a request that
+   * can read what the host `held` registers with a host, so only it may be answered a hosted
+   * catalog; any other is built. */
+  async execute({
+    toolId,
+    marketplace,
+    projectRoot,
+    held,
+  }: BuildMarketplaceRequest): Promise<string | HostedCatalog | null> {
     const aiTool = this.tools.aiToolId(toolId);
     if (aiTool === null) return null;
-    const hosted = await this.hostedVariant(aiTool, marketplace);
+    const hosted =
+      held === undefined ? "local" : await this.hostedVariant(aiTool, { marketplace, held });
     if (hosted !== "local") return hosted;
     // @policy report-and-continue: a tree that cannot be built skips that marketplace only.
     // biome-ignore lint/plugin: a tree that cannot be built skips that marketplace and says so
@@ -62,7 +73,10 @@ export class BuildMarketplaceForTool {
    * catalog at the framework release it installs; a release without one is built locally. */
   private async hostedVariant(
     toolId: AiToolId,
-    marketplace: MarketplaceToBuild
+    {
+      marketplace,
+      held,
+    }: { marketplace: MarketplaceToBuild; held: () => Promise<HostedCatalog | undefined> }
   ): Promise<HostedCatalog | "local" | null> {
     const release = releaseOf(marketplace);
     const provider = this.tools.aiProfile(toolId).agentModels()?.hostedVariant();
@@ -73,7 +87,7 @@ export class BuildMarketplaceForTool {
     // @policy report-and-continue: an unreachable remote leaves the host on what it holds.
     // biome-ignore lint/plugin: a remote that cannot answer never reads as a missing release
     try {
-      const lookup = await locate.execute({ tool: toolId, release });
+      const lookup = await locate.execute({ tool: toolId, release, held: await held() });
       if ("found" in lookup) return lookup.found;
       this.logger.warn(
         `${toolId}: release ${release} has no hosted catalog with models (${lookup.missing}); building it locally with the same models.`

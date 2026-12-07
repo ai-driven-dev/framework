@@ -12,11 +12,15 @@ export type HostedVariantLookup =
 export class LocateHostedVariant {
   constructor(private readonly remote: Pick<CatalogRemote, "holdsTag">) {}
 
+  /** A `held` catalog at the expected URL and ref is found without asking the remote. */
   async execute(request: {
     readonly tool: string;
     readonly release: string;
+    readonly held?: { readonly url: string; readonly ref: string } | undefined;
   }): Promise<HostedVariantLookup> {
     const ref = releaseTagName(catalogChannel(request.tool, CATALOG_VARIANT), request.release);
+    const { held } = request;
+    if (held?.url === HOSTED_CATALOG_REMOTE && held.ref === ref) return { found: held };
     return (await this.remote.holdsTag(HOSTED_CATALOG_REMOTE, ref))
       ? { found: { url: HOSTED_CATALOG_REMOTE, ref } }
       : { missing: ref };

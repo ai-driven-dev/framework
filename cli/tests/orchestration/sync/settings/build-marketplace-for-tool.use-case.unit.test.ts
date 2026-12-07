@@ -4,6 +4,7 @@ import { remoteFrameworkSource } from "../../../../src/contexts/distribution/con
 import { FRAMEWORK_MARKETPLACE_NAME } from "../../../../src/contexts/distribution/contract/marketplace.js";
 import type { MarketplaceToBuild } from "../../../../src/contexts/installation/contract/built-marketplace.js";
 import { BuildMarketplaceForTool } from "../../../../src/orchestration/sync/settings/build-marketplace-for-tool.use-case.js";
+import type { ToolId } from "../../../../src/shared/domain/tool.js";
 import { CapturingLogger } from "../../../shared/testing/capturing-logger.fake.js";
 import { fakeEnsureBuiltMarketplace } from "../../../shared/testing/fake-ensure-built-marketplace.fake.js";
 import {
@@ -34,7 +35,9 @@ describe("building a marketplace for a tool", () => {
   it("builds nothing for a tool that is not an AI tool", async () => {
     const { command, execute } = setup();
 
-    await expect(command.execute(SYNTHETIC_IDE_TOOL, MARKETPLACE, ROOT)).resolves.toBeNull();
+    await expect(
+      command.execute({ toolId: SYNTHETIC_IDE_TOOL, marketplace: MARKETPLACE, projectRoot: ROOT })
+    ).resolves.toBeNull();
 
     expect(execute).not.toHaveBeenCalled();
   });
@@ -48,6 +51,13 @@ const RELEASED: MarketplaceToBuild = {
 const HOSTED = { url: "https://example.test/catalogs.git", ref: "hosting-models-v1.2.3" };
 /** A host whose profile hosts a catalog pinning anthropic's models. */
 const HOSTING = syntheticConfig("hosting", ["anthropic"], { hostedVariant: "anthropic" });
+
+/** A request from host registration, which can read what the host holds. */
+const registering = (
+  marketplace: MarketplaceToBuild,
+  held: () => Promise<typeof HOSTED | undefined> = async () => undefined,
+  toolId: ToolId = HOSTING.toolId
+) => ({ toolId, marketplace, projectRoot: ROOT, held });
 
 function hostedSetup(
   options: {
@@ -85,8 +95,8 @@ describe("building the framework marketplace for a host on the preset its hosted
   it("answers the hosted catalog at the release's variant tag and builds nothing", async () => {
     const { command, execute, asked } = hostedSetup({ provider: "anthropic" });
 
-    expect(await command.execute(HOSTING.toolId, RELEASED, ROOT)).toEqual(HOSTED);
-    expect(asked).toEqual([{ tool: HOSTING.toolId, release: "v1.2.3" }]);
+    expect(await command.execute(registering(RELEASED, async () => HOSTED))).toEqual(HOSTED);
+    expect(asked).toEqual([{ tool: HOSTING.toolId, release: "v1.2.3", held: HOSTED }]);
     expect(execute).not.toHaveBeenCalled();
   });
 
@@ -96,7 +106,7 @@ describe("building the framework marketplace for a host on the preset its hosted
       lookup: { missing: "hosting-models-v1.2.3" },
     });
 
-    expect(typeof (await command.execute(HOSTING.toolId, RELEASED, ROOT))).toBe("string");
+    expect(typeof (await command.execute(registering(RELEASED)))).toBe("string");
     expect(execute).toHaveBeenCalledOnce();
     expect(logger.warnMessages).toEqual([expect.stringContaining("hosting-models-v1.2.3")]);
   });
@@ -107,9 +117,25 @@ describe("building the framework marketplace for a host on the preset its hosted
       lookup: "unreachable",
     });
 
-    expect(await command.execute(HOSTING.toolId, RELEASED, ROOT)).toBeNull();
+    expect(await command.execute(registering(RELEASED))).toBeNull();
     expect(execute).not.toHaveBeenCalled();
     expect(logger.warnMessages).toHaveLength(1);
+  });
+});
+
+describe("building the framework marketplace for a caller that registers nothing", () => {
+  it("builds it locally, without asking the hosted remote", async () => {
+    const { command, execute, asked } = hostedSetup({ provider: "anthropic" });
+
+    expect(
+      typeof (await command.execute({
+        toolId: HOSTING.toolId,
+        marketplace: RELEASED,
+        projectRoot: ROOT,
+      }))
+    ).toBe("string");
+    expect(execute).toHaveBeenCalledOnce();
+    expect(asked).toEqual([]);
   });
 });
 
@@ -136,7 +162,7 @@ describe("building the framework marketplace for a host the hosted catalog does 
   ])("builds locally %s, without asking the hosted remote", async (_case, options, marketplace) => {
     const { command, execute, asked } = hostedSetup(options);
 
-    expect(typeof (await command.execute(HOSTING.toolId, marketplace, ROOT))).toBe("string");
+    expect(typeof (await command.execute(registering(marketplace)))).toBe("string");
     expect(execute).toHaveBeenCalledOnce();
     expect(asked).toEqual([]);
   });
@@ -144,7 +170,9 @@ describe("building the framework marketplace for a host the hosted catalog does 
   it("builds locally for a host that hosts no catalog with models", async () => {
     const { command, asked } = hostedSetup({ provider: "openai" });
 
-    expect(typeof (await command.execute(SECOND_SYNTHETIC_TOOL, RELEASED, ROOT))).toBe("string");
+    expect(
+      typeof (await command.execute(registering(RELEASED, undefined, SECOND_SYNTHETIC_TOOL)))
+    ).toBe("string");
     expect(asked).toEqual([]);
   });
 });

@@ -5,5 +5,9 @@ export interface HostedCatalog {
 }
 
 /** Where one catalog is registered from: the directory of a tree this CLI built, or a hosted
- * catalog; `null` when it cannot be had. */
-export type BuiltCatalogs<Catalog> = (catalog: Catalog) => Promise<string | HostedCatalog | null>;
+ * catalog; `null` when it cannot be had. `held` reads the hosted catalog the host already holds
+ * under that name, only when asked, so a choice it confirms needs no remote. */
+export type BuiltCatalogs<Catalog> = (
+  catalog: Catalog,
+  held: () => Promise<HostedCatalog | undefined>
+) => Promise<string | HostedCatalog | null>;

@@ -25,6 +25,19 @@ describe("locating a tool's hosted catalog with models at a release", () => {
     });
   });
 
+  it("answers the release a host already holds without asking the remote", async () => {
+    const locate = new LocateHostedVariant({
+      holdsTag: async () => {
+        throw new CatalogRemoteError("asked");
+      },
+    });
+    const held = { url: HOSTED_CATALOG_REMOTE, ref: "claude-models-v1.2.3" };
+
+    expect(await locate.execute({ tool: "claude", release: "v1.2.3", held })).toEqual({
+      found: held,
+    });
+  });
+
   it("lets an unreachable remote throw rather than read it as missing", async () => {
     const locate = new LocateHostedVariant({
       holdsTag: async () => {

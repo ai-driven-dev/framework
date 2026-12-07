@@ -124,7 +124,8 @@ export class ActivateNativeTools {
   }
 
   private builtFor(toolId: ToolId, projectRoot: string): BuiltCatalogs<SyncedMarketplaces[number]> {
-    return (marketplace) => this.deps.buildMarketplace.execute(toolId, marketplace, projectRoot);
+    return (marketplace, held) =>
+      this.deps.buildMarketplace.execute({ toolId, marketplace, projectRoot, held });
   }
 }
 

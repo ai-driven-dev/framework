@@ -73,7 +73,11 @@ export class ActivateHostTools {
     );
     if (framework === undefined) return null;
     // A host served by its own plugin server is given no hosted catalog: it reads a built tree.
-    const built = await this.deps.buildMarketplace.execute(toolId, framework, projectRoot);
+    const built = await this.deps.buildMarketplace.execute({
+      toolId,
+      marketplace: framework,
+      projectRoot,
+    });
     return typeof built === "string" ? built : null;
   }
 }
