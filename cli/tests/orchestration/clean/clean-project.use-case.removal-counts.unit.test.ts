@@ -157,14 +157,15 @@ describe("clean: removal counts", () => {
         expect(result.fileCount).toBe(1);
       });
 
-      it("deletes a file it recorded whole, one with no keys of its own", async () => {
+      it("keeps a merged file it recorded no key in, the person's content as it was", async () => {
         const fs = new InMemoryFileAdapter({}, [PROJECT_ROOT]);
         const useCase = buildCountingUseCase(fs, seedMerged(fs, '{"theirs":2}', []));
 
-        const result = await useCase.execute({ ...AT_PROJECT, force: true });
+        await useCase.execute({ ...AT_PROJECT, force: true });
 
-        expect(fs.has(join(PROJECT_ROOT, MERGED))).toBe(false);
-        expect(result.fileCount).toBe(1);
+        expect(JSON.parse(fs.getFile(join(PROJECT_ROOT, MERGED)) ?? "null")).toStrictEqual({
+          theirs: 2,
+        });
       });
 
       it("skips a merged file already gone, without counting it", async () => {

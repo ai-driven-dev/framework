@@ -1,5 +1,4 @@
 import { dirname, join } from "node:path";
-import type { MergeFileEntry } from "../../../../../shared/domain/merge.js";
 import type { ToolId } from "../../../../../shared/domain/tool.js";
 import type { FileReader } from "../../../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../../../shared/ports/file-writer.js";
@@ -88,51 +87,20 @@ export class RemoveToolFiles {
     return [...filePaths, ...mergePaths];
   }
 
+  /** Takes the tool's part out; the file goes only once nothing of anyone else's is left. */
   private async removeMergeFile(removal: ToolRemoval, relativePath: string): Promise<boolean> {
     const { toolId, manifest, projectRoot } = removal;
     const mergeFile = manifest.getMergeFiles(toolId).find((m) => m.relativePath === relativePath);
     const fullPath = join(projectRoot, relativePath);
     if (!mergeFile || !(await this.fs.fileExists(fullPath))) return false;
     const bundled = bundledSettingsAt(this.tools.profile(toolId), relativePath);
-    // A file the tool ships content into is co-owned: only that content leaves, whoever else owns it.
-    const canDelete = bundled === null && this.computeDeletePermission(removal, relativePath);
-    return this.removeFromMergedFile(fullPath, { mergeFile, bundled, canDelete });
-  }
-
-  private async removeFromMergedFile(
-    fullPath: string,
-    {
-      mergeFile,
-      bundled,
-      canDelete,
-    }: { mergeFile: MergeFileEntry; bundled: string | null; canDelete: boolean }
-  ): Promise<boolean> {
-    if (!canDelete && bundled === null && Object.keys(mergeFile.entries).length === 0) return false;
-    const left =
-      canDelete && mergeFile.sectionKey === null
-        ? null
-        : await leftOfMergedFile(this.fs, fullPath, { mergeFile, bundled });
-    if (left === null || canDelete) {
+    const left = await leftOfMergedFile(this.fs, fullPath, { mergeFile, bundled });
+    if (left === null) {
       await deleteMergedFile(this.fs, fullPath);
       return true;
     }
     await this.fs.writeConfigFile(fullPath, left);
     return false;
-  }
-
-  private computeDeletePermission(removal: ToolRemoval, relativePath: string): boolean {
-    const otherOwnersExist = this.otherToolsOwnMergeFile(removal, relativePath);
-    const isIdeTool = !this.tools.isAiTool(removal.toolId);
-    return !otherOwnersExist && !isIdeTool;
-  }
-
-  private otherToolsOwnMergeFile(removal: ToolRemoval, relativePath: string): boolean {
-    const { toolId, allToolIds, manifest } = removal;
-    const uninstallingSet = new Set([toolId, ...allToolIds]);
-    return manifest
-      .getInstalledToolIds()
-      .filter((id) => !uninstallingSet.has(id))
-      .some((id) => manifest.getMergeFiles(id).some((m) => m.relativePath === relativePath));
   }
 
   private computeSharedPaths(removal: ToolRemoval): Set<string> {

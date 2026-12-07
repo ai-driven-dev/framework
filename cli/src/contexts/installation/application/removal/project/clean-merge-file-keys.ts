@@ -2,7 +2,10 @@ import { dirname, join } from "node:path";
 import { isMergeContentEmpty, type MergeFileEntry } from "../../../../../shared/domain/merge.js";
 import type { FileReader } from "../../../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../../../shared/ports/file-writer.js";
-import { removeBundledFromJson, removeEntriesFromJson } from "../../../domain/merge-removal.js";
+import {
+  removeBundledFromJson,
+  removeEntriesFromJson,
+} from "../../../domain/merged-files/merge-removal.js";
 import type { FileMerger } from "../../../ports/file-merger.js";
 import type { ShippedSettingsSection } from "../../../ports/tool-sections.js";
 
@@ -39,7 +42,6 @@ export async function leftOfMergedFile(
   { mergeFile, bundled }: { mergeFile: MergeFileEntry; bundled: string | null }
 ): Promise<string | null> {
   const keys = Object.keys(mergeFile.entries);
-  if (bundled === null && keys.length === 0) return null;
   const file = { path: fullPath, content: await fs.readConfigFile(fullPath) };
   const left =
     bundled === null

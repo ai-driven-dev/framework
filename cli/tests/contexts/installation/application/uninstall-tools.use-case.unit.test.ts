@@ -35,6 +35,7 @@ import {
   installTool,
 } from "../../../shared/testing/installation-deps.builder.js";
 import { registeredTools, TOOL } from "../../../shared/testing/registered-tools.builder.js";
+import { saying } from "../../../shared/testing/saying.builder.js";
 import { holdPlugin } from "../testing/plugin-selection-scenario.builder.js";
 
 const PROJECT_ROOT = "/test-project";
@@ -123,23 +124,44 @@ describe("UninstallTools - merge files", () => {
   const HUB = { command: "hub" };
   const PLAYWRIGHT = { command: "npx" };
 
-  it("deletes a merge file an AI tool alone owns, even one it cannot parse", async () => {
+  it("refuses a merge file it cannot read, naming it, and leaves it as it was", async () => {
     const target = project({ [MCP]: "not json" });
     target.manifest.addTool(TOOL.claude, "test", []);
     target.manifest.updateToolMergeFiles(TOOL.claude, [merging(MCP, { hub: HUB })]);
 
-    const results = await remove(target, [TOOL.claude]);
-
-    expect(results).toStrictEqual([{ toolId: TOOL.claude, fileCount: 1, deletedFiles: [MCP] }]);
-    expect(target.fs.has(join(PROJECT_ROOT, MCP))).toBe(false);
+    await expect(remove(target, [TOOL.claude])).rejects.toThrow(saying("Cannot read"));
+    expect(target.fs.getFile(join(PROJECT_ROOT, MCP))).toBe("not json");
   });
 
-  it("deletes a section-scoped merge file an AI tool alone owns even when it tracks no key in it", async () => {
-    const target = project({ [MCP]: '{"x":1}', "codex.json": "{}" });
+  it("takes only its own entries out of a file it alone tracks, keeping the person's", async () => {
+    const MINE = { command: "mine" };
+    const target = project({ [MCP]: JSON.stringify({ mcpServers: { hub: HUB, mine: MINE } }) });
+    target.manifest.addTool(TOOL.claude, "test", []);
+    target.manifest.updateToolMergeFiles(TOOL.claude, [merging(MCP, { hub: HUB }, "mcpServers")]);
+
+    const results = await remove(target, [TOOL.claude]);
+
+    expect(results).toStrictEqual([{ toolId: TOOL.claude, fileCount: 0, deletedFiles: [] }]);
+    expect(JSON.parse(target.fs.getFile(join(PROJECT_ROOT, MCP)) ?? "")).toStrictEqual({
+      mcpServers: { mine: MINE },
+    });
+  });
+
+  it("keeps a file it alone tracks but recorded nothing in, the person's content as it was", async () => {
+    const target = project({ [MCP]: '{"x":1}' });
     target.manifest.addTool(TOOL.claude, "test", []);
     target.manifest.updateToolMergeFiles(TOOL.claude, [merging(MCP, {}, "mcpServers")]);
-    target.manifest.addTool(TOOL.codex, "test", []);
-    target.manifest.updateToolMergeFiles(TOOL.codex, [merging("codex.json", {})]);
+
+    const results = await remove(target, [TOOL.claude]);
+
+    expect(results).toStrictEqual([{ toolId: TOOL.claude, fileCount: 0, deletedFiles: [] }]);
+    expect(target.fs.getFile(join(PROJECT_ROOT, MCP))).toBe('{"x":1}');
+  });
+
+  it("deletes a file it alone tracks once its own entries were all it held", async () => {
+    const target = project({ [MCP]: JSON.stringify({ mcpServers: { hub: HUB } }) });
+    target.manifest.addTool(TOOL.claude, "test", []);
+    target.manifest.updateToolMergeFiles(TOOL.claude, [merging(MCP, { hub: HUB }, "mcpServers")]);
 
     const results = await remove(target, [TOOL.claude]);
 
