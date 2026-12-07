@@ -1,4 +1,4 @@
-// R1 to R19: the shape of each record and how records point at one another.
+// R1 to R20: the shape of each record and how records point at one another.
 const fs = require("node:fs");
 const path = require("node:path");
 const { list, table } = require("./markdown.cjs");

@@ -11,6 +11,8 @@ const BREAKING = "yes"; // a history row's Breaking cell
 const NOT_BREAKING = "no";
 const BREAKING_VALUES = [BREAKING, NOT_BREAKING];
 const BREAKPOINTS_SECTION = "Breakpoints";
+const CAPTURE_SECTION = "Capture";
+const CAPTURE_BULLET = /^[-*]\s+([^:]+?):\s*(\S.*)$/; // `- <state>: <what loads it>`
 const FOLDER_KINDS = {
   "": ["system", "brand"],
   components: ["atom", "molecule", "organism"],
@@ -42,6 +44,12 @@ const isComponent = (record) => COMPONENT_KINDS.includes(fm(record).kind);
 
 /** The verdict rows of every review among `records`, in record order. */
 const verdictRows = (records) => records.filter((record) => fm(record).kind === REVIEW_KIND).flatMap((record) => table(record.sections[VERDICTS_SECTION]));
+
+/** What loads each state of a screen's capture, by state: the bullets of its `## Capture` section. */
+function captureLoadsOf(record) {
+  const bullets = (record.sections[CAPTURE_SECTION]?.lines ?? []).map((line) => line.trim().match(CAPTURE_BULLET)).filter(Boolean);
+  return new Map(bullets.map(([, state, load]) => [state, load]));
+}
 
 /** The row that decides a state of `record` at its version, or undefined; with no `state`, any. */
 function stateVerdict(rows, record, state) {
@@ -91,4 +99,4 @@ const DEFAULT_STATE = "default";
 /** The states a review judges for a record: one `default` for a brand or system, else its own. */
 const reviewStatesOf = (record) => (["brand", SYSTEM_ID].includes(fm(record).kind) ? [DEFAULT_STATE] : list(fm(record).states));
 
-module.exports = { BREAKPOINTS_SECTION, breakpointRows, breakpointsOf, SYSTEM_ID, STEPS_SECTION, PERSONA_SECTION, REVIEW_KIND, VERDICTS_SECTION, verdictRows, stateVerdict, STATUS_DEPRECATED, BREAKING, NOT_BREAKING, BREAKING_VALUES, AXIS_SEPARATOR, variantOf, COMPONENT_KINDS, IMPLEMENTED_KINDS, TOKENED_KINDS, LEVELS, INTEGER_VERSION, SEMVER, problem, fm, isElement, isComponent, isSystem, belongs, readable, placed, byId, systemOf, tokensUsedBy, reviewStatesOf };
+module.exports = { BREAKPOINTS_SECTION, captureLoadsOf, breakpointRows, breakpointsOf, SYSTEM_ID, STEPS_SECTION, PERSONA_SECTION, REVIEW_KIND, VERDICTS_SECTION, verdictRows, stateVerdict, STATUS_DEPRECATED, BREAKING, NOT_BREAKING, BREAKING_VALUES, AXIS_SEPARATOR, variantOf, COMPONENT_KINDS, IMPLEMENTED_KINDS, TOKENED_KINDS, LEVELS, INTEGER_VERSION, SEMVER, problem, fm, isElement, isComponent, isSystem, belongs, readable, placed, byId, systemOf, tokensUsedBy, reviewStatesOf };

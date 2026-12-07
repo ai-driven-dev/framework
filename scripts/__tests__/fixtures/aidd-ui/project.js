@@ -235,7 +235,8 @@ const HOME = record(
     "wireframe: search-flow",
     "code: src/ui/HomePage.tsx#HomePage@1",
   ],
-  "# Home"
+  "# Home",
+  "## Capture\n\n- default: open /\n- empty: open / with no results\n- loading: open / with the search held\n- error: open / with the search failing"
 );
 
 const ONBOARDING = record(
