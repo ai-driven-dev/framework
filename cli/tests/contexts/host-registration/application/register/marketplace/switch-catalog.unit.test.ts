@@ -3,6 +3,7 @@ import { registerMarketplace } from "../../../../../../src/contexts/host-registr
 import { registerHostedMarketplace } from "../../../../../../src/contexts/host-registration/application/register/marketplace/switch-catalog.js";
 import { CatalogSwitchRefusedError } from "../../../../../../src/contexts/host-registration/contract/host-registration.error.js";
 import type { NativeMarketplaceSource } from "../../../../../../src/contexts/host-registration/domain/record/native-marketplace-source.js";
+import type { NativeMarketplaceSourceReading } from "../../../../../../src/contexts/host-registration/domain/record/native-marketplace-source-reading.js";
 import type { AiToolId } from "../../../../../../src/shared/domain/tool.js";
 import { FakeHostActions } from "../../../../../shared/testing/fake-host-actions.fake.js";
 import { TOOL } from "../../../../../shared/testing/registered-tools.builder.js";
@@ -140,5 +141,55 @@ describe("registering the local build on a host this project put on a hosted cat
     expect(activator.removedMarketplaces).toEqual(["aidd"]);
     expect(activator.addedMarketplaces).toEqual([DIR]);
     expect(activator.enabledPlugins).toEqual(["a@aidd", "b@aidd"]);
+  });
+});
+
+describe("registering a hosted catalog the host cannot be shown to take", () => {
+  const withSources = (
+    run: ReturnType<typeof setup>["run"],
+    read: () => Promise<NativeMarketplaceSourceReading>
+  ) => ({ ...run, hosts: { ...run.hosts, sources: { read } } });
+
+  it("adds nothing when the host's sources cannot be read", async () => {
+    const { run, activator, warnings } = setup();
+
+    expect(
+      await registerHostedMarketplace(
+        withSources(run, async () => ({ location: "host", unreadable: "list failed" })),
+        { marketplace: SUBJECT, hosted: HOSTED }
+      )
+    ).toBeUndefined();
+    expect(activator.addedGitMarketplaces).toEqual([]);
+    expect(warnings).toEqual([
+      "claude: catalogue 'aidd' host source unreadable; hosted catalogue left unregistered.",
+    ]);
+  });
+
+  it("claims nothing when the host refuses the add", async () => {
+    const { run, warnings } = setup({
+      activator: new FakeHostActions({ available: true, conflictOnAdd: true }),
+    });
+
+    expect(
+      await registerHostedMarketplace(run, { marketplace: SUBJECT, hosted: HOSTED })
+    ).toBeUndefined();
+    expect(warnings).toEqual([
+      "Native plugin activation: register marketplace 'aidd' skipped: marketplace is already added from a different source",
+    ]);
+  });
+
+  it("claims nothing when the host does not list the catalog it was told to add", async () => {
+    const { run, activator, warnings } = setup();
+
+    expect(
+      await registerHostedMarketplace(
+        withSources(run, async () => ({ location: "host", entries: new Map() })),
+        { marketplace: SUBJECT, hosted: HOSTED }
+      )
+    ).toBeUndefined();
+    expect(activator.addedGitMarketplaces).toEqual([HOSTED]);
+    expect(warnings).toEqual([
+      `claude: catalogue 'aidd' add returned but the host could not be proven to follow ${URL} at ${HOSTED.ref}; no AIDD claim or enablement recorded. Reconcile manually.`,
+    ]);
   });
 });
