@@ -3,6 +3,7 @@ import { hostPortsOver } from "../../contexts/host-registration/application/host
 import { PlanRefsToEnable } from "../../contexts/host-registration/application/register/plan-refs-to-enable.use-case.js";
 import { RecordNativeRegistrations } from "../../contexts/host-registration/application/register/record-native-registrations.use-case.js";
 import { RegisterPluginWithHost } from "../../contexts/host-registration/application/register/register-plugin-with-host.use-case.js";
+import type { CatalogSwitchConsent } from "../../contexts/host-registration/application/register/registration-run.js";
 import { ResolveNativeHost } from "../../contexts/host-registration/application/register/resolve-native-host.use-case.js";
 import {
   LoadSyncContext,
@@ -30,6 +31,13 @@ import { lenientSourceReferences } from "../contexts/machine-claims.js";
 import type { Base } from "../shared.js";
 import { userConfigDir } from "../user-config-dir.js";
 
+/** Only a run that asked or was told yes may remove a catalog whose removal loses plugin data. */
+function catalogSwitchConsent(base: Base): CatalogSwitchConsent {
+  if (base.catalogSwitch === "yes") return async () => true;
+  if (base.catalogSwitch === "ask") return (question) => base.prompter.confirm(question, false);
+  return async () => false;
+}
+
 function nativeActivationOf(
   base: Base,
   inst: Installation,
@@ -54,7 +62,7 @@ function nativeActivationOf(
     }),
     buildMarketplace: build,
     logger,
-    marketplace: { userCacheRoot: userConfigDir },
+    marketplace: { userCacheRoot: userConfigDir, consentToSwitch: catalogSwitchConsent(base) },
     planRefs: new PlanRefsToEnable({ frameworkName: FRAMEWORK_MARKETPLACE_NAME, claimedRefs }),
   });
   return new ActivateHostTools({

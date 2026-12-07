@@ -105,6 +105,10 @@ export class NativeActivation implements NativeActivationAnswers {
     return this.#spec.marketplaceRegistry !== undefined;
   }
 
+  removalDropsPluginData(): boolean {
+    return this.#spec.removalDropsPluginData === true;
+  }
+
   /** Whether the host's own CLI can update one installed plugin ref. */
   refreshesOnePlugin(): boolean {
     return this.#spec.updateVerb !== undefined;

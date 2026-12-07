@@ -115,7 +115,10 @@ export function marketplaceSync(parts: MarketplaceSyncParts): SyncSettings {
         }),
         buildMarketplace: build,
         logger: parts.logger,
-        marketplace: { userCacheRoot: parts.userCacheRoot ?? (() => "") },
+        marketplace: {
+          userCacheRoot: parts.userCacheRoot ?? (() => ""),
+          consentToSwitch: async () => false,
+        },
         planRefs: new PlanRefsToEnable({
           frameworkName: FRAMEWORK_MARKETPLACE_NAME,
           claimedRefs: registrationRecordRules.claimedRefs,

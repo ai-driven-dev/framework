@@ -59,6 +59,9 @@ export interface BaseOptions {
   projectRoot: string;
   verbose: boolean;
   token?: string;
+  /** Whether a host's catalog may be switched where that loses plugin data: asked, granted, or
+   * by default refused. */
+  catalogSwitch?: "ask" | "yes";
   output?: Output;
   tools: RegisteredCatalog;
 }
@@ -168,6 +171,7 @@ export function wireBase(options: BaseOptions) {
     platform: new PlatformAdapter(),
     prompter: terminalPrompter(),
     userSourceReferences,
+    catalogSwitch: options.catalogSwitch,
   };
 }
 

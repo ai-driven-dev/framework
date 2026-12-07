@@ -88,6 +88,7 @@ const CLAUDE_ACTIVATION: NativeActivationSpec = {
   // `--yes` gates a prune prompt never asked, but a headless stdin answers no prompt at all.
   pluginArgs: ["--yes"],
   pluginListLayout: "id-scope-rows",
+  removalDropsPluginData: true,
   // Measured on 2.1.332: `marketplace add <url>#<ref>` pins a ref with no login, and
   // `CLAUDE_CONFIG_DIR` relocates every file it writes.
   unattendedGitCatalog: {

@@ -52,6 +52,9 @@ describe("SyncSettings - when the stale cache is purged and what it says", () =>
         this.cacheStillPresentAtAdd.push(this.fs.has(this.probe));
         return undefined;
       }
+      addGitMarketplace(): HostRefusal {
+        return undefined;
+      }
       removeMarketplace(): HostRefusal {
         return undefined;
       }

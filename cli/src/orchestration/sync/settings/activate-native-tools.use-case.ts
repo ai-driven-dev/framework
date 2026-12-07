@@ -4,6 +4,7 @@ import type {
   RegisterPluginWithHostResult,
 } from "../../../contexts/host-registration/application/register/register-plugin-with-host.use-case.js";
 import type { HostRegistrationOutcome } from "../../../contexts/host-registration/application/register/registration-outcome.js";
+import type { CatalogSwitchConsent } from "../../../contexts/host-registration/application/register/registration-run.js";
 import type { BuiltCatalogs } from "../../../contexts/host-registration/contract/built-catalogs.js";
 import type { ClaimsView } from "../../../contexts/host-registration/contract/claims-view.js";
 import type { SyncContext } from "../../../contexts/installation/application/sync/load-sync-context.use-case.js";
@@ -41,6 +42,8 @@ export interface ActivateNativeToolsRequest {
 export interface ActivationMarketplace {
   /** Drift is decided against the version of `builtDir`, never a path recomputed without one. */
   readonly userCacheRoot: () => string;
+  /** Whether a host's catalog may be moved where its removal loses plugin data. */
+  readonly consentToSwitch: CatalogSwitchConsent;
 }
 
 export interface ActivateNativeToolsDeps {
@@ -100,6 +103,7 @@ export class ActivateNativeTools {
           enablePlugins,
         }),
       userCacheRoot: this.deps.marketplace.userCacheRoot,
+      consentToSwitch: this.deps.marketplace.consentToSwitch,
       sink: { logger: this.deps.logger, warnings },
     });
   }

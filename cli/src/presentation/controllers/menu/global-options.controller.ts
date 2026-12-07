@@ -11,6 +11,7 @@ export interface GlobalOptions {
 export interface RunOptions {
   verbose: boolean;
   token?: string;
+  catalogSwitch?: "ask" | "yes";
 }
 
 /** A command names the contexts it reads in `C`; the real container carries them all. */
