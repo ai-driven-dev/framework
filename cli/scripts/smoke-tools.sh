@@ -158,6 +158,14 @@ trap 'rm -rf "$TMPROOT"' EXIT
 TOKEN="${AIDD_TOKEN:-$(gh auth token 2>/dev/null || true)}"
 export AIDD_TOKEN="$TOKEN"
 
+# SMOKE_HOSTLESS=1 runs as CI does: no AI tool's own binary on PATH, only node and the system's.
+# A machine that carries them takes minutes more, driving the real hosts, for coverage CI never has.
+if [[ "${SMOKE_HOSTLESS:-}" == 1 ]]; then
+  mkdir -p "$TMPROOT/bin"
+  ln -s "$(command -v node)" "$TMPROOT/bin/node"
+  export PATH="$TMPROOT/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+fi
+
 # Only now, never earlier: `gh auth token` above reads the REAL home, and moving it first
 # makes every authenticated case silently unauthenticated. Three of the tools looped over
 # below activate plugins through their own CLI, which writes into the user's home and not the

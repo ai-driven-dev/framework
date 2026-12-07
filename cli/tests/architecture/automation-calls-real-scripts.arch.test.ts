@@ -40,11 +40,16 @@ const PNPM_BUILTINS = new Set([
   "--filter",
 ]);
 
+function manifestScriptBodies(): Record<string, string> {
+  return (
+    JSON.parse(readFileSync(join(CLI_ROOT, "package.json"), "utf8")) as {
+      scripts: Record<string, string>;
+    }
+  ).scripts;
+}
+
 function manifestScripts(): Set<string> {
-  const manifest = JSON.parse(readFileSync(join(CLI_ROOT, "package.json"), "utf8")) as {
-    scripts: Record<string, string>;
-  };
-  return new Set(Object.keys(manifest.scripts));
+  return new Set(Object.keys(manifestScriptBodies()));
 }
 
 function automationFiles(): string[] {
@@ -128,6 +133,17 @@ describe("the automation lists the tools the catalog registers", () => {
 
     expect(listed("AI_TOOLS")).toEqual([...catalog.inHelpOrder("ai")]);
     expect(listed("IDE_TOOLS")).toEqual([...catalog.inHelpOrder("ide")]);
+  });
+});
+
+describe("the gate before a push", () => {
+  it("runs the smoke CI runs, through the witness", () => {
+    const hooks = readFileSync(join(REPO_ROOT, "lefthook.yml"), "utf8");
+    const prePush = hooks.slice(hooks.indexOf("\npre-push:"), hooks.indexOf("\ncommit-msg:"));
+    const script = /gate-witness\.js cli-smoke -- pnpm --dir cli (\S+)/.exec(prePush)?.[1];
+
+    expect(script, "pre-push lacks the smoke gate CI's `cli / Smoke` runs").toBeDefined();
+    expect(manifestScriptBodies()[script ?? ""]).toContain("scripts/smoke-tools.sh");
   });
 });
 

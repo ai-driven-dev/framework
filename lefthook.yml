@@ -121,6 +121,11 @@ pre-push:
       run: >-
         node scripts/gate-witness.js cli-test --
         pnpm --dir cli exec vitest run --project=!tooling --project=!architecture
+    # The built binary over every leaf command, hostless as CI's `cli / Smoke` runs it: with the
+    # real hosts on PATH it takes 4.5 min instead of 40 s.
+    cli-smoke:
+      glob: "cli/**"
+      run: node scripts/gate-witness.js cli-smoke -- pnpm --dir cli smoke:hostless
 
 commit-msg:
   commands:
