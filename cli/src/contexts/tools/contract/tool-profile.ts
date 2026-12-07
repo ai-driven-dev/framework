@@ -168,16 +168,14 @@ export interface HooksFileAnswers {
 }
 
 /**
- * `delivery` says who writes it: the tool's `install`, the `runtime` step, or its `section`.
- * `owner` says who edits it: aidd alone, or `shared` with the person and the host, so only what
- * aidd ships may be merged in or taken out of it.
+ * `delivery` says who writes it: the tool's `install`, the `runtime` step, or its `section`. A
+ * `section` file is shared with the person and the host, so only what aidd ships goes in or out.
  */
 export interface ShippedConfig {
   readonly name: string;
   readonly content: ConfigAsset;
   readonly destination: string;
   readonly delivery: "install" | "runtime" | "section";
-  readonly owner: "aidd" | "shared";
 }
 
 /** In claiming order: the first that consumes a config artifact writes it. */

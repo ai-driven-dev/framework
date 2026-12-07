@@ -37,21 +37,18 @@ export const vscode = defineIdeTool({
       content: vscodeSettings,
       destination: SETTINGS_PATH,
       delivery: "section",
-      owner: "shared",
     },
     {
       name: "keybindings.json",
       content: vscodeKeybindings,
       destination: KEYBINDINGS_PATH,
       delivery: "section",
-      owner: "shared",
     },
     {
       name: "extensions.json",
       content: vscodeExtensions,
       destination: EXTENSIONS_PATH,
       delivery: "section",
-      owner: "shared",
     },
   ],
   capabilities: {

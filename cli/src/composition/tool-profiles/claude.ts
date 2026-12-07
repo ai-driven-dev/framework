@@ -147,7 +147,6 @@ export const claude = defineAiTool({
       content: claudeSettings,
       destination: ".claude/settings.json",
       delivery: "section",
-      owner: "shared",
     },
   ],
   hooks,

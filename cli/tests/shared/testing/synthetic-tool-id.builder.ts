@@ -27,7 +27,6 @@ function shippedSettings(name: string, delivery: "install" | "section") {
     content: "{}\n",
     destination: `.${name}/settings.json`,
     delivery,
-    owner: delivery === "section" ? ("shared" as const) : ("aidd" as const),
   };
 }
 
@@ -89,7 +88,6 @@ export const SYNTHETIC_IDE_CONFIG = defineIdeTool({
     content: file.content,
     destination: `${IDE_DIRECTORY}${file.name}`,
     delivery: "section" as const,
-    owner: "shared" as const,
   })),
 });
 

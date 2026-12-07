@@ -95,7 +95,6 @@ export const kilo = defineAiTool(
         content: kiloJson,
         destination: KILO_PROJECT_CONFIG_JSONC,
         delivery: "section",
-        owner: "shared",
       },
     ],
     hooks,

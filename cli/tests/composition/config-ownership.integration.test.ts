@@ -18,8 +18,10 @@ function declaredOwnership(toolId: string) {
   const merged = profile.configWrites().map((write) => write.capability.fileOf("{}"));
   const writtenWhole = profile.kind === "ai" ? Object.values(profile.configFiles()) : [];
   return {
-    shared: assets.filter((asset) => asset.owner === "shared").map((asset) => asset.destination),
-    aidds: assets.filter((asset) => asset.owner === "aidd").map((asset) => asset.destination),
+    shared: assets
+      .filter((asset) => asset.delivery === "section")
+      .map((asset) => asset.destination),
+    aidds: assets.filter((asset) => asset.delivery !== "section").map((asset) => asset.destination),
     merged,
     writtenWhole,
     sections: profile.settingsFiles(),

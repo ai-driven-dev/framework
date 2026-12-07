@@ -12,7 +12,6 @@ describe("what a refused profile carries", () => {
     content: {},
     destination,
     delivery,
-    owner: delivery === "section" ? ("shared" as const) : ("aidd" as const),
   });
 
   it("names the tool and the directory it refuses", () => {
