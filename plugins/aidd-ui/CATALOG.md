@@ -17,6 +17,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
   - [`skills/05-screens`](#skills05-screens)
   - [`skills/06-review`](#skills06-review)
   - [`skills/07-handoff`](#skills07-handoff)
+  - [`skills/08-audit`](#skills08-audit)
 
 ---
 
@@ -175,4 +176,16 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [03-conclude.md](skills/07-handoff/actions/03-conclude.md) | - |
 | `references` | [engine.md](skills/07-handoff/references/engine.md) | - |
 | `-` | [SKILL.md](skills/07-handoff/SKILL.md) | `Writes the UI a task's code builds from its validated screens, when the user wants to hand screens to the implementation, not design or review them.` |
+
+#### `skills/08-audit`
+
+| Group | File | Description |
+|-------|------|---|
+| `actions` | [01-scan.md](skills/08-audit/actions/01-scan.md) | - |
+| `actions` | [02-report.md](skills/08-audit/actions/02-report.md) | - |
+| `assets` | [report-template.md](skills/08-audit/assets/report-template.md) | - |
+| `references` | [engine.md](skills/08-audit/references/engine.md) | - |
+| `scripts` | [contract.json](skills/08-audit/scripts/contract.json) | - |
+| `scripts` | [validate-ui-audit.cjs](skills/08-audit/scripts/validate-ui-audit.cjs) | - |
+| `-` | [SKILL.md](skills/08-audit/SKILL.md) | `Audits a project's UI against its design into a report that fixes nothing, when the user wants its UI gaps listed, not fixed.` |
 

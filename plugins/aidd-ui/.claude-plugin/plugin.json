@@ -14,7 +14,8 @@
     "./skills/04-components",
     "./skills/05-screens",
     "./skills/06-review",
-    "./skills/07-handoff"
+    "./skills/07-handoff",
+    "./skills/08-audit"
   ],
   "keywords": [
     "ui",
