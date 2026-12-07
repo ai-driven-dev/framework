@@ -26,6 +26,6 @@ flowchart TD
 
 ## Rules
 
-- Start fresh agents for each round.
+- Start a fresh agent for each call of each round.
 - Pass debug.md, assert.md and the task folder to each agent.
 - Have the reviewer record red and green regression evidence in review.md.
