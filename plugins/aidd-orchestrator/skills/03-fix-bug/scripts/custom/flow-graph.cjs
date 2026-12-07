@@ -1,4 +1,13 @@
+// @ts-check
 "use strict";
+
+/**
+ * @typedef {(line: number, fix: string) => void} Hit
+ * @typedef {{ kind: string | undefined, value: string | undefined, line: number, routes: Map<string | undefined, string> }} GraphNode
+ * @typedef {{ from: string, outcome: string | undefined, to: string, line: number }} Edge
+ * @typedef {{ nodes: Map<string, GraphNode>, edges: Edge[], start: number, end: number, lines: string[] }} Graph
+ * @typedef {{ text: string, files: string[], view: (file: string) => { text: string } }} Context
+ */
 
 const ID = "([a-z][a-z0-9]*(?:-[a-z0-9]+)*)";
 const PHASE_PATH = "references/[0-9]{2}-[a-z0-9-]+\\.md";
@@ -15,6 +24,7 @@ const EDGE = new RegExp(`^${ID} -->(?:\\|${ID}\\|)? ${ID}$`, "u");
 const PHASE_FILE = new RegExp(`^${PHASE_PATH}$`, "u");
 const SLOT = /\{\{[^}\n]+\}\}/u;
 
+/** @param {string[]} start @param {Map<string, string[]>} routes */
 function reachable(start, routes) {
   const reached = new Set(start);
   for (const id of reached) {
@@ -23,6 +33,12 @@ function reachable(start, routes) {
   return reached;
 }
 
+/**
+ * @param {string} text
+ * @param {Record<string, RegExp>} kinds
+ * @param {Hit} hit
+ * @returns {Graph | undefined}
+ */
 function readGraph(text, kinds, hit) {
   const lines = text.split(/\r?\n/u);
   const start = lines.indexOf("```mermaid");
@@ -33,7 +49,9 @@ function readGraph(text, kinds, hit) {
   }
   if (SLOT.test(text)) hit(start + 1, "fill the remaining template slots");
 
+  /** @type {Map<string, GraphNode>} */
   const nodes = new Map();
+  /** @type {Edge[]} */
   const edges = [];
   for (let index = start + 2; index < end; index++) {
     const row = lines[index].trim();
@@ -57,11 +75,14 @@ function readGraph(text, kinds, hit) {
   return { nodes, edges, start, end, lines };
 }
 
+/** @param {Graph} graph @param {boolean} root @param {Hit} hit */
 function checkRoutes(graph, root, hit) {
   const { nodes, edges, start } = graph;
   const entry = nodes.get("entry");
   if (!entry || entry.value) hit(start + 1, "declare entry as an endpoint");
+  /** @type {Map<string, string[]>} */
   const forward = new Map();
+  /** @type {Map<string, string[]>} */
   const backward = new Map();
   for (const { from, outcome, to, line } of edges) {
     const source = nodes.get(from);
@@ -92,14 +113,16 @@ function checkRoutes(graph, root, hit) {
   return terminals;
 }
 
+/** @param {Graph} graph @param {Hit} hit */
 function checkSteps(graph, hit) {
   for (const [id, { kind, value, line, routes }] of graph.nodes) {
-    const named = [...(value ?? "").matchAll(CAPABILITY)];
+    const text = value ?? "";
+    const named = [...text.matchAll(CAPABILITY)];
     if (kind === "step") for (const [, , ref] of named) hit(line, `draw the call to ${ref} as a call node`);
-    const role = kind === "step" && ROLE.exec(value);
+    const role = kind === "step" && ROLE.exec(text);
     if (role) hit(line, `draw the delegation to the ${role[1]} as a call node`);
     if (kind === "call") {
-      if (value.trim() === "") hit(line, `name or describe the capability ${id} calls`);
+      if (text.trim() === "") hit(line, `name or describe the capability ${id} calls`);
       for (const [, slash, ref] of named) {
         if (!slash) hit(line, `address ${ref} as /${ref}`);
         if (ref.startsWith(`${FLOWS}:`)) hit(line, "call a skill or an agent, never another flow");
@@ -110,18 +133,28 @@ function checkSteps(graph, hit) {
 }
 
 /** The root graph as routes: each phase's drawn outcomes and where they lead, the first phase, and which nodes are phases. */
+/**
+ * Reads the routes between phases of a flow's root graph.
+ * @param {string} text
+ * @returns {{ first?: string, routes: Map<string, Map<string, string>>, phases: Set<string>, problem?: string }}
+ */
 function readRoot(text) {
+  /** @type {string[]} */
   const problems = [];
   const graph = readGraph(text, { phase: PHASE }, (line, fix) => problems.push(`line ${line}: ${fix}`));
-  if (!graph) return { problem: problems[0] ?? "no root graph" };
+  if (!graph) return { routes: new Map(), phases: new Set(), problem: problems[0] ?? "no root graph" };
+  /** @type {Map<string, Map<string, string>>} */
   const routes = new Map();
   for (const { from, outcome, to } of graph.edges) routes.set(from, (routes.get(from) ?? new Map()).set(outcome ?? "", to));
   const phases = new Set([...graph.nodes].filter(([, node]) => node.kind === "phase").map(([id]) => id));
   return { first: routes.get("entry")?.get(""), routes, phases, problem: problems[0] };
 }
 
+/** @param {Context} ctx */
 const check = (ctx) => {
+  /** @type {{ line: number, fix: string }[]} */
   const hits = [];
+  /** @type {Hit} */
   const hit = (line, fix) => hits.push({ line, fix });
   const root = readGraph(ctx.text, { phase: PHASE }, hit);
   if (!root) return hits;
@@ -139,6 +172,7 @@ const check = (ctx) => {
       hit(line, `write the phase protocol at ${file}`);
       continue;
     }
+    /** @type {Hit} */
     const phaseHit = (phaseLine, fix) => hit(line, `${file}:${phaseLine}: ${fix}`);
     const phase = readGraph(ctx.view(file).text, { step: STEP, call: CALL, wait: WAIT }, phaseHit);
     if (!phase) continue;
@@ -159,5 +193,4 @@ const check = (ctx) => {
   return hits;
 };
 
-module.exports = check;
-module.exports.readRoot = readRoot;
+module.exports = Object.assign(check, { readRoot });

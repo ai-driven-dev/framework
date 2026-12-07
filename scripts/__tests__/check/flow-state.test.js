@@ -60,7 +60,7 @@ function withFlow(test) {
 it("starts a run at the phase the entry routes to", () =>
   withFlow(({ run, state }) => {
     assert.equal(run("start", "auto").status, 0);
-    assert.deepEqual(state(), { flow: "check-project", mode: "auto", phase: "inspect", route: [], sha: null, end: null });
+    assert.deepEqual(state(), { flow: "check-project", mode: "auto", at: "inspect", route: [], sha: null });
   }));
 
 it("advances along a drawn route and records it with its SHA", () =>
@@ -69,7 +69,7 @@ it("advances along a drawn route and records it with its SHA", () =>
     assert.equal(run("route", "broken").status, 0);
     assert.equal(run("route", "repaired", "--sha", "3ddb9eb").status, 0);
     const now = state();
-    assert.equal(now.phase, "inspect");
+    assert.equal(now.at, "inspect");
     assert.equal(now.sha, "3ddb9eb");
     assert.deepEqual(now.route, [
       { phase: "inspect", outcome: "broken" },
@@ -83,14 +83,14 @@ it("refuses an outcome the graph does not draw and lists the drawn ones", () =>
     const result = run("route", "repaired");
     assert.equal(result.status, 1);
     assert.match(result.err, /repaired is not a route of inspect: use ready, broken, blocked/u);
-    assert.equal(state().phase, "inspect");
+    assert.equal(state().at, "inspect");
   }));
 
 it("ends the run at a terminal outcome and refuses any later route", () =>
   withFlow(({ run, state }) => {
     run("start", "auto");
     assert.equal(run("route", "ready").status, 0);
-    assert.deepEqual([state().phase, state().end], [null, "done"]);
+    assert.equal(state().at, "done");
     const result = run("route", "broken");
     assert.equal(result.status, 1);
     assert.match(result.err, /the run ended at done/u);
@@ -101,7 +101,7 @@ it("resumes an existing run instead of restarting it", () =>
     run("start", "auto");
     run("route", "broken");
     assert.equal(run("start", "interactive").status, 0);
-    assert.deepEqual([state().mode, state().phase], ["auto", "repair"]);
+    assert.deepEqual([state().mode, state().at], ["auto", "repair"]);
   }));
 
 it("refuses a route before the run starts and an unknown mode", () =>
@@ -133,7 +133,7 @@ it("names a recorded phase the graph no longer draws", () =>
   withFlow(({ run, task }) => {
     run("start", "auto");
     const state = JSON.parse(fs.readFileSync(path.join(task, "flow.json"), "utf8"));
-    fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ ...state, phase: "gone" }));
+    fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ ...state, at: "gone" }));
     assert.match(run("route", "ready").err, /the recorded phase gone is not in the graph/u);
   }));
 
@@ -142,5 +142,5 @@ it("starts a new run after an ended one, so a stopped run can be run again", () 
     run("start", "auto");
     run("route", "blocked");
     assert.equal(run("start", "interactive").status, 0);
-    assert.deepEqual([state().mode, state().phase, state().end, state().route], ["interactive", "inspect", null, []]);
+    assert.deepEqual([state().mode, state().at, state().route], ["interactive", "inspect", []]);
   }));
