@@ -503,3 +503,61 @@ async function recordAsWritten(
   );
   await writeFile(join(projectDir, ".aidd", "manifest.json"), JSON.stringify(manifest, null, 2));
 }
+
+describe.each([
+  {
+    tools: "claude",
+    file: ".claude/settings.json",
+    theirs: { respectGitignore: true, permissions: { allow: ["Bash(ls)"] }, model: "opus" },
+  },
+  {
+    tools: "copilot,vscode",
+    file: ".vscode/settings.json",
+    theirs: { "breadcrumbs.enabled": false, mine: "kept" },
+  },
+])("$file recorded the way a released CLI records it, every key as aidd's", (row) => {
+  let test: Awaited<ReturnType<typeof createTestEnv>>;
+  const path = () => join(test.projectDir, row.file);
+  const run = (...args: string[]) => runCli(args, test.projectDir, test.fakeHome);
+  const expectTheirsKept = async () =>
+    expect(JSON.parse(stripJsonComments(await readFile(path(), "utf8")))).toMatchObject(row.theirs);
+
+  beforeAll(async () => {
+    test = await createTestEnv("co-owned-released-record");
+    const setup = await run(
+      ...["setup", "--source", "local", "--path", FRAMEWORK_PATH],
+      ...["--ide", row.tools, "--plugins", "none", "--yes"]
+    );
+    expect(setup.exitCode, setup.stderr).toBe(0);
+    const merged = { ...JSON.parse(await readFile(path(), "utf8")), ...row.theirs };
+    await writeFile(path(), JSON.stringify(merged, null, 2));
+    await recordAsReleased(test.projectDir, row.file, merged);
+  });
+  afterAll(() => test.cleanup());
+
+  it.each([
+    ["framework", "update"],
+    ["sync", "--force"],
+    ["clean", "--force"],
+  ])("keeps the person's keys through %s %s", async (...command) => {
+    const { exitCode, stderr } = await run(...command);
+
+    expect(exitCode, stderr).toBe(0);
+    await expectTheirsKept();
+  });
+});
+
+/** As a released CLI records a merged file: every key it holds, hashed, with no ownership marker. */
+async function recordAsReleased(projectDir: string, file: string, held: Settings): Promise<void> {
+  const manifest = await manifestOf(projectDir);
+  for (const tool of Object.values<{ mergeFiles: Settings[] }>(manifest.tools)) {
+    for (const entry of tool.mergeFiles) {
+      if (entry.relativePath !== file) continue;
+      delete entry.ownership;
+      entry.entries = Object.fromEntries(
+        Object.entries(held).map(([key, value]) => [key, FileHash.of(JSON.stringify(value)).value])
+      );
+    }
+  }
+  await writeFile(join(projectDir, ".aidd", "manifest.json"), JSON.stringify(manifest, null, 2));
+}

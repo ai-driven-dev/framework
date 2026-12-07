@@ -21,7 +21,8 @@
           "sectionKey": "mcpServers",
           "entries": {
             "aidd-server": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
-          }
+          },
+          "ownership": "shipped-value"
         }
       ],
       "plugins": [
