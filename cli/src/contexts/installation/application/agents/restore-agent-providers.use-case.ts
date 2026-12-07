@@ -15,25 +15,19 @@ export interface RestoreAgentProvidersRequest {
 
 /** A host saved on none had no provider to lose. */
 export class RestoreAgentProviders {
-  constructor(
-    private readonly store: Pick<
-      AgentModelStore,
-      "loadProviders" | "saveProviders" | "saveOverrides"
-    >
-  ) {}
+  constructor(private readonly store: Pick<AgentModelStore, "loadChoices" | "saveChoices">) {}
 
   async execute({
     providers,
     overrides = {},
     dryRun = false,
   }: RestoreAgentProvidersRequest): Promise<readonly string[]> {
-    const saved = await this.store.loadProviders();
+    const { providers: saved } = await this.store.loadChoices();
     const forgotten = Object.keys(saved).filter(
       (host) => saved[host] !== null && providers[host] === undefined
     );
     if (!dryRun) {
-      await this.store.saveProviders(providers);
-      await this.store.saveOverrides(overrides);
+      await this.store.saveChoices({ providers, overrides });
     }
     return forgotten;
   }

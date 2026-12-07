@@ -118,6 +118,18 @@ describe("recording the agent provider of each host", () => {
     expect(store.overrides).toStrictEqual({});
   });
 
+  it("writes the providers and their overrides in one save", async () => {
+    const { store, record } = recorder();
+
+    await record.execute({
+      hosts: [TOOL.claude],
+      provider: "anthropic",
+      overrides: { smart: "claude-opus-9" },
+    });
+
+    expect(store.choiceWrites).toBe(1);
+  });
+
   it("records nothing on a dry run, and refuses what it would refuse", async () => {
     const { store, record } = recorder({ opencode: null });
 

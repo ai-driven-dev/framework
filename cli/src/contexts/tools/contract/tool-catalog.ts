@@ -38,7 +38,6 @@ export interface ToolCatalog<A extends AiToolProfile = AiToolProfile> {
   /** Every id sorted: the order the setup and doctor flows walk the tools. */
   sortedIds(): readonly ToolId[];
   agentProviders(): readonly string[];
-  /** The tiers a model is chosen for, lightest first. */
   agentTiers(): readonly string[];
   /** None for a project that already holds the framework. */
   recommended(category: "ai", project?: RecommendationContext): readonly AiToolId[];

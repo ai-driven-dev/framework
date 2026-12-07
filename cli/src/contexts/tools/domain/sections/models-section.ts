@@ -151,7 +151,6 @@ export class ModelsSection {
     return native === undefined ? [] : [native];
   }
 
-  /** Lightest first, the order a person is asked in. */
   private tierChoices(provider: string): readonly TierChoice[] {
     const asked = agentTiers().filter(
       (tier) => tier !== AGENT_MODELS.main || this.#params.main !== undefined

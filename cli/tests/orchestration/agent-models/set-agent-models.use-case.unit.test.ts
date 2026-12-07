@@ -250,9 +250,10 @@ describe("setting agent models", () => {
       failing.useCase.execute({ ...base, provider: "openai", overrides: { smart: "new-model" } })
     ).rejects.toThrow("build failed");
 
-    expect(fs.getFile(`${CONFIG}/agent-model-overrides.json`)).toBe(
-      `{\n  "${HOST.mcp}": {\n    "smart": "kept-model"\n  }\n}\n`
-    );
+    expect(JSON.parse(fs.getFile(`${CONFIG}/agent-models.json`) ?? "")).toStrictEqual({
+      [HOST.mcp]: { provider: "mistral", overrides: { smart: "kept-model" } },
+    });
+    expect(fs.getFile(`${CONFIG}/agent-model-overrides.json`)).toBeUndefined();
   });
 
   it("refuses a provider one host cannot run before writing anything", async () => {

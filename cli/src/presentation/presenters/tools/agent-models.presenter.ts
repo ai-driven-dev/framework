@@ -1,5 +1,5 @@
 import type { ToolCatalog } from "../../../contexts/tools/contract/tool-catalog.js";
-import type { TierChoice } from "../../../contexts/tools/contract/tool-profile.js";
+import type { TierChoice, TierOverrides } from "../../../contexts/tools/contract/tool-profile.js";
 import type { SetAgentModels } from "../../../orchestration/agent-models/set-agent-models.use-case.js";
 import type { AiToolId } from "../../../shared/domain/tool.js";
 import type { Output } from "../../terminal/output.model.js";
@@ -12,8 +12,7 @@ export interface AgentModelsReport {
   hosts: readonly AiToolId[];
   main: Awaited<ReturnType<SetAgentModels["execute"]>>;
   agentsOnly?: boolean;
-  /** The model ids chosen for tiers, over the preset's. */
-  overrides?: Readonly<Record<string, string>>;
+  overrides?: TierOverrides;
   /** No provider was named: each tool kept its own, which `main.chosen` says. */
   keepSaved?: boolean;
 }

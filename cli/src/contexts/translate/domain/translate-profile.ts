@@ -2,6 +2,7 @@ import type { ToolBuildContract } from "../../../shared/domain/materialization/b
 import type { FlatArtifactLayout } from "../../../shared/domain/materialization/flat-paths.js";
 import type { LinkSyntax } from "../../../shared/domain/materialization/link-syntax.js";
 import type { AiToolId } from "../../../shared/domain/tool.js";
+import type { TierOverrides } from "../../tools/contract/tool-profile.js";
 
 /** Output layout of a build: a marketplace dist versus a flat workspace inject. */
 export type FrameworkBuildMode = "marketplace" | "flat";
@@ -64,7 +65,7 @@ export interface TranslatedAiTool {
   buildContract(
     mode: FrameworkBuildMode,
     provider?: string,
-    overrides?: Readonly<Record<string, string>>
+    overrides?: TierOverrides
   ): ToolBuildContract | null;
   flatInstallPath(section: FlatInstallSection, pluginName: string, fileName: string): string;
   readonly linkSyntax: LinkSyntax;

@@ -1,32 +1,30 @@
 import type {
+  AgentChoices,
   AgentModelStore,
   AgentOverrides,
   AgentProviders,
   MainModels,
 } from "../../../../src/contexts/installation/ports/agent-model-store.js";
 
-/** The recorded providers and main models, held in memory. */
+/** The recorded providers, their overrides and main models, held in memory. */
 export class InMemoryAgentModelStore implements AgentModelStore {
+  /** How many times the providers and overrides were written. */
+  choiceWrites = 0;
+
   constructor(
     public providers: AgentProviders = {},
     public mainModels: MainModels = {},
     public overrides: AgentOverrides = {}
   ) {}
 
-  async loadOverrides(): Promise<AgentOverrides> {
-    return { ...this.overrides };
+  async loadChoices(): Promise<AgentChoices> {
+    return { providers: { ...this.providers }, overrides: { ...this.overrides } };
   }
 
-  async saveOverrides(overrides: AgentOverrides): Promise<void> {
-    this.overrides = { ...overrides };
-  }
-
-  async loadProviders(): Promise<AgentProviders> {
-    return { ...this.providers };
-  }
-
-  async saveProviders(providers: AgentProviders): Promise<void> {
+  async saveChoices({ providers, overrides }: AgentChoices): Promise<void> {
+    this.choiceWrites += 1;
     this.providers = { ...providers };
+    this.overrides = { ...overrides };
   }
 
   async loadMainModels(): Promise<MainModels> {

@@ -4,6 +4,7 @@ import type {
 } from "../../contexts/installation/application/agents/main-session-models.use-case.js";
 import type { RecordAgentProviders } from "../../contexts/installation/application/agents/record-agent-providers.use-case.js";
 import type { RestoreAgentProviders } from "../../contexts/installation/application/agents/restore-agent-providers.use-case.js";
+import type { TierOverrides } from "../../contexts/tools/contract/tool-profile.js";
 import type { Scope } from "../../shared/domain/scope.js";
 import type { AiToolId } from "../../shared/domain/tool.js";
 import type { RefreshAgentPlugins } from "./refresh-agent-plugins.use-case.js";
@@ -18,8 +19,7 @@ export interface SetAgentModelsRequest {
   /** The main session's model and the record of what it replaced are left as they are. */
   readonly agentsOnly?: boolean;
   readonly keepSaved?: boolean;
-  /** The model ids chosen for tiers, over the provider's preset. */
-  readonly overrides?: Readonly<Record<string, string>>;
+  readonly overrides?: TierOverrides;
 }
 
 export interface SetAgentModelsResult extends MainSessionModelsResult {

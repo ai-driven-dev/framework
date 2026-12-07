@@ -1,10 +1,9 @@
 import type { ToolCatalog } from "../../../contexts/tools/contract/tool-catalog.js";
-import type { TierChoice } from "../../../contexts/tools/contract/tool-profile.js";
+import type { TierChoice, TierOverrides } from "../../../contexts/tools/contract/tool-profile.js";
 import type { AiToolId } from "../../../shared/domain/tool.js";
 import type { Prompter } from "../../ports/prompter.js";
 
 export interface ChooseAgentModelsRequest {
-  /** The AI tools the run installs. */
   readonly hosts: readonly AiToolId[];
 }
 
@@ -12,8 +11,7 @@ export interface ChooseAgentModelsRequest {
 export interface AgentModelsChoice {
   readonly hosts: readonly AiToolId[];
   readonly provider: string | undefined;
-  /** The model ids typed over the preset's, by tier. */
-  readonly overrides?: Readonly<Record<string, string>>;
+  readonly overrides?: TierOverrides;
 }
 
 type Kind = "keep" | "session" | "custom" | `preset:${string}`;

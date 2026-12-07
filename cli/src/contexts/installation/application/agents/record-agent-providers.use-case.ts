@@ -1,5 +1,6 @@
 import type { AiToolId } from "../../../../shared/domain/tool.js";
 import type { ToolCatalog } from "../../../tools/contract/tool-catalog.js";
+import type { TierOverrides } from "../../../tools/contract/tool-profile.js";
 import type {
   AgentModelStore,
   AgentOverrides,
@@ -13,7 +14,7 @@ export interface RecordAgentProvidersRequest {
   /** A host saved on no provider keeps the IDE's model; this wins over an absent `provider`. */
   readonly keepSaved?: boolean;
   /** The model ids chosen for tiers, saved for every host that runs a provider; absent, they are forgotten unless `keepSaved`. */
-  readonly overrides?: Readonly<Record<string, string>>;
+  readonly overrides?: TierOverrides;
   /** Refuses what it would refuse and writes nothing. */
   readonly dryRun?: boolean;
 }
@@ -29,10 +30,7 @@ export interface RecordAgentProvidersResult {
 /** A provider a host cannot run is refused before anything is written. */
 export class RecordAgentProviders {
   constructor(
-    private readonly store: Pick<
-      AgentModelStore,
-      "loadProviders" | "saveProviders" | "loadOverrides" | "saveOverrides"
-    >,
+    private readonly store: Pick<AgentModelStore, "loadChoices" | "saveChoices">,
     private readonly tools: ToolCatalog
   ) {}
 
@@ -43,17 +41,16 @@ export class RecordAgentProviders {
     overrides,
     dryRun = false,
   }: RecordAgentProvidersRequest): Promise<RecordAgentProvidersResult> {
-    const before = await this.store.loadProviders();
+    const { providers: before, overrides: overridesBefore } = await this.store.loadChoices();
     const chosen = this.chosenProviders(hosts, keepSaved === true ? before : provider);
     this.refuseModelsWithoutProvider(hosts, chosen, overrides);
     const providers = { ...before };
     for (const host of hosts) providers[host] = chosen.get(host) ?? null;
-    const overridesBefore = await this.store.loadOverrides();
     if (!dryRun) {
-      await this.store.saveProviders(providers);
-      await this.store.saveOverrides(
-        this.overridesAfter(overridesBefore, { hosts, chosen, overrides, keepSaved })
-      );
+      await this.store.saveChoices({
+        providers,
+        overrides: this.overridesAfter(overridesBefore, { hosts, chosen, overrides, keepSaved }),
+      });
     }
     return { chosen, before, overridesBefore };
   }

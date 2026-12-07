@@ -1,5 +1,5 @@
 import type { AiToolId } from "../../../../shared/domain/tool.js";
-import type { FrameworkBuildMode } from "../../../tools/contract/tool-profile.js";
+import type { FrameworkBuildMode, TierOverrides } from "../../../tools/contract/tool-profile.js";
 
 /** One framework build, as the cache runs it. Its result is not read. */
 export interface FrameworkBuild {
@@ -16,14 +16,14 @@ export interface FrameworkBuilds {
   /** A changed variant makes a cached tree stale. */
   variant(target: AiToolId): Promise<string | undefined>;
   /** The model ids a person chose for the target's tiers; a change makes a cached tree stale. */
-  overrides(target: AiToolId): Promise<Readonly<Record<string, string>> | undefined>;
+  overrides(target: AiToolId): Promise<TierOverrides | undefined>;
   /** `undefined` when the target/mode pair has no build. */
   buildFor(request: {
     target: AiToolId;
     mode: FrameworkBuildMode;
     outDir: string;
     variant?: string;
-    overrides?: Readonly<Record<string, string>>;
+    overrides?: TierOverrides;
   }): FrameworkBuild | undefined;
 }
 

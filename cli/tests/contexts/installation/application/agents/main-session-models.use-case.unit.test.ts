@@ -95,10 +95,8 @@ function harness(given: Case = {}) {
   const removals: PlannedRemoval[] = [];
   let saved: MainModels | undefined;
   const store: AgentModelStore = {
-    loadProviders: async () => ({}),
-    saveProviders: async () => undefined,
-    loadOverrides: async () => given.overrides ?? {},
-    saveOverrides: async () => undefined,
+    loadChoices: async () => ({ providers: {}, overrides: given.overrides ?? {} }),
+    saveChoices: async () => undefined,
     loadMainModels: async () => structuredClone(given.stored ?? {}),
     saveMainModels: async (value) => {
       events.push("save");

@@ -7,7 +7,7 @@ import { pathsOverlap } from "../../../../shared/domain/paths.model.js";
 import type { AiToolId } from "../../../../shared/domain/tool.js";
 import type { FileReader } from "../../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../../shared/ports/file-writer.js";
-import type { FrameworkBuildMode } from "../../../tools/contract/tool-profile.js";
+import type { FrameworkBuildMode, TierOverrides } from "../../../tools/contract/tool-profile.js";
 import type {
   EnsureBuiltMarketplaceRequest,
   EnsureBuiltMarketplaceResult,
@@ -23,7 +23,7 @@ interface BuildJob {
   sourceDir: string;
   builtDir: string;
   variant: string | undefined;
-  overrides: Readonly<Record<string, string>> | undefined;
+  overrides: TierOverrides | undefined;
 }
 
 interface EnsureJob extends BuildJob {
@@ -88,7 +88,7 @@ export class CacheBuiltMarketplace {
   private sentinelValue(
     catalogVersion: string | undefined,
     variant: string | undefined,
-    overrides: Readonly<Record<string, string>> | undefined
+    overrides: TierOverrides | undefined
   ): string {
     const base = `${this.deps.version}:${catalogVersion ?? UNVERSIONED}`;
     return variant === undefined ? base : `${base}:${buildVariantKey(variant, overrides)}`;

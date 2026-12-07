@@ -138,9 +138,9 @@ export function frameworkBuildsOf(
     variant: async (target) => {
       const id = tools.aiToolId(target);
       if (id === null || tools.aiProfile(id).agentModels() === null) return undefined;
-      return (await store.loadProviders())[id] ?? undefined;
+      return (await store.loadChoices()).providers[id] ?? undefined;
     },
-    overrides: async (target) => (await store.loadOverrides())[target],
+    overrides: async (target) => (await store.loadChoices()).overrides[target],
     buildFor,
   };
 }

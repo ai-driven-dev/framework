@@ -56,7 +56,7 @@ export function wireAgentModels({
   return {
     checkAgentModels: new CheckAgentModels(recordProviders),
     chooseAgentModels: new ChooseAgentModels(base.prompter, base.tools, {
-      providers: () => agentModelStore.loadProviders(),
+      providers: () => agentModelStore.loadChoices().then(({ providers }) => providers),
     }),
     setAgentModels: new SetAgentModels({
       recordProviders,

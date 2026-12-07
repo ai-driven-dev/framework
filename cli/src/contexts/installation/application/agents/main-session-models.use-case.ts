@@ -63,7 +63,7 @@ export class MainSessionModels {
     dryRun = false,
   }: MainSessionModelsRequest): Promise<MainSessionModelsResult> {
     const mainModels = await this.deps.store.loadMainModels();
-    const overrides = await this.deps.store.loadOverrides();
+    const { overrides } = await this.deps.store.loadChoices();
     const changes: FileChange[] = [];
     const skipped: MainSessionSkip[] = [];
     for (const host of hosts) {
