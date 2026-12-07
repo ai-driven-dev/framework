@@ -38,6 +38,7 @@ const detectContext = vi.fn();
 const setupMachineScope = vi.fn();
 const loadManifest = vi.fn();
 const setAgentModel = vi.fn();
+const checkAgentModels = vi.fn();
 const chooseAgentModels = vi.fn();
 
 const CATALOG = syntheticMixedCatalog([ACTIVATED_SYNTHETIC_CONFIG]);
@@ -68,6 +69,7 @@ const containerOf = vi.fn(async () => {
     },
     agentModels: {
       setAgentModels: { execute: setAgentModel },
+      checkAgentModels: { execute: checkAgentModels },
       chooseAgentModels: { execute: chooseAgentModels },
     },
   };
@@ -110,6 +112,7 @@ beforeEach(() => {
     changed: [],
     skipped: [],
   });
+  checkAgentModels.mockResolvedValue(undefined);
   chooseAgentModels.mockResolvedValue(undefined);
   resolveSourceIfNeeded.mockResolvedValue(undefined);
   registerIfPresent.mockResolvedValue(undefined);
@@ -307,6 +310,24 @@ describe("aidd setup - the agents' provider", () => {
     expect(lines).toContain(
       `Other projects follow at their next install; to update the agents they already have, run \`aidd setup --ide ${SECOND_SYNTHETIC_TOOL} --agents-only\` there.`
     );
+  });
+
+  it("checks what it will set before the install, and installs nothing a refused check forbids", async () => {
+    checkAgentModels.mockRejectedValueOnce(new Error("opencode runs no provider"));
+    vi.spyOn(process, "exit").mockImplementation((code) => {
+      throw new ExitRequested(Number(code ?? 0));
+    });
+
+    await expect(
+      run("--ide", SECOND_SYNTHETIC_TOOL, "--provider", "openai", "--model", "light=x")
+    ).rejects.toThrow(ExitRequested);
+
+    expect(errors.join("")).toContain("opencode runs no provider");
+    expect(checkAgentModels).toHaveBeenCalledWith(
+      expect.objectContaining({ hosts: [SECOND_SYNTHETIC_TOOL], overrides: { light: "x" } })
+    );
+    expect(resolveSourceIfNeeded).not.toHaveBeenCalled();
+    expect(setAgentModel).not.toHaveBeenCalled();
   });
 
   it("changes nothing of the provider when the install fails", async () => {

@@ -14,6 +14,8 @@ export interface RecordAgentProvidersRequest {
   readonly keepSaved?: boolean;
   /** The model ids chosen for tiers, saved for every host that runs a provider; absent, they are forgotten unless `keepSaved`. */
   readonly overrides?: Readonly<Record<string, string>>;
+  /** Refuses what it would refuse and writes nothing. */
+  readonly dryRun?: boolean;
 }
 
 export interface RecordAgentProvidersResult {
@@ -39,14 +41,20 @@ export class RecordAgentProviders {
     provider,
     keepSaved,
     overrides,
+    dryRun = false,
   }: RecordAgentProvidersRequest): Promise<RecordAgentProvidersResult> {
     const before = await this.store.loadProviders();
     const chosen = this.chosenProviders(hosts, keepSaved === true ? before : provider);
     this.refuseModelsWithoutProvider(hosts, chosen, overrides);
     const providers = { ...before };
     for (const host of hosts) providers[host] = chosen.get(host) ?? null;
-    await this.store.saveProviders(providers);
-    const overridesBefore = await this.recordOverrides(hosts, chosen, { overrides, keepSaved });
+    const overridesBefore = await this.store.loadOverrides();
+    if (!dryRun) {
+      await this.store.saveProviders(providers);
+      await this.store.saveOverrides(
+        this.overridesAfter(overridesBefore, { hosts, chosen, overrides, keepSaved })
+      );
+    }
     return { chosen, before, overridesBefore };
   }
 
@@ -65,20 +73,24 @@ export class RecordAgentProviders {
   }
 
   /** A host's overrides go with its provider: new ones replace them, no provider or a new preset forgets them. */
-  private async recordOverrides(
-    hosts: readonly AiToolId[],
-    chosen: ReadonlyMap<string, string>,
-    { overrides, keepSaved }: Pick<RecordAgentProvidersRequest, "overrides" | "keepSaved">
-  ): Promise<AgentOverrides> {
-    const before = await this.store.loadOverrides();
+  private overridesAfter(
+    before: AgentOverrides,
+    {
+      hosts,
+      chosen,
+      overrides,
+      keepSaved,
+    }: Pick<RecordAgentProvidersRequest, "hosts" | "overrides" | "keepSaved"> & {
+      chosen: ReadonlyMap<string, string>;
+    }
+  ): AgentOverrides {
     const saved = { ...before };
     for (const host of hosts) {
       const kept = chosen.has(host) && keepSaved === true;
       if (chosen.has(host) && overrides !== undefined) saved[host] = overrides;
       else if (!kept) delete saved[host];
     }
-    await this.store.saveOverrides(saved);
-    return before;
+    return saved;
   }
 
   private chosenProviders(

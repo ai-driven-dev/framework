@@ -1,6 +1,7 @@
 import type { Command } from "commander";
 import { agentModelsRequest } from "../../../contexts/tools/contract/agent-models-request.model.js";
 import type { ToolCatalog } from "../../../contexts/tools/contract/tool-catalog.js";
+import type { CheckAgentModels } from "../../../orchestration/agent-models/check-agent-models.use-case.js";
 import type { SetAgentModels } from "../../../orchestration/agent-models/set-agent-models.use-case.js";
 import type { RunSetup } from "../../../orchestration/setup/run-setup.use-case.js";
 import type { SetupResult } from "../../../orchestration/setup/setup-flow.js";
@@ -30,6 +31,7 @@ export interface SetupContainer {
   setup: { runSetup: Pick<RunSetup, "execute"> };
   agentModels: {
     setAgentModels: Pick<SetAgentModels, "execute">;
+    checkAgentModels: Pick<CheckAgentModels, "execute">;
     chooseAgentModels: Pick<ChooseAgentModels, "execute">;
   };
 }
@@ -75,6 +77,22 @@ function parseAgentModels(
   return { ...agents, keepSaved };
 }
 
+/** A flagged choice refused by what is saved fails before the install writes anything. */
+async function checkAgentModels(
+  container: SetupContainer,
+  {
+    agents,
+    scope,
+    projectRoot,
+  }: { agents: AgentModelsChoice; scope: Scope | undefined; projectRoot: string }
+): Promise<void> {
+  await container.agentModels.checkAgentModels.execute({
+    projectRoot,
+    ...agents,
+    scope: scope ?? "project",
+  });
+}
+
 /** A failed install leaves the provider and the main session's model as they were. */
 async function setAgentModels(
   run: SetupRun,
@@ -118,6 +136,8 @@ async function runSetupAction(run: SetupRun): Promise<void> {
   if (interactive) printWelcomeBanner(output);
 
   const container = await containerOf(projectRoot, { verbose }, output);
+  if (flagged !== undefined)
+    await checkAgentModels(container, { agents: flagged, scope, projectRoot });
   const result = await container.setup.runSetup.execute(flow);
 
   if (interactive && result.context !== undefined) {

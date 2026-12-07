@@ -127,6 +127,25 @@ describe("aidd setup --provider on a project", () => {
     expect(await fileExists(join(home, ".config", "opencode", "agents"))).toBe(false);
   });
 
+  it("refuses tier models for a host on no provider before writing anything", async () => {
+    const result = await aidd([
+      ...setupArgs(),
+      ...INSTALL,
+      "--provider",
+      "none",
+      "--model",
+      "smart=x",
+    ]);
+
+    expect(result.exitCode).toBe(1);
+    expect(result.stderr).toContain(
+      "opencode runs no provider, so its models cannot change. Name one with --provider."
+    );
+    expect(await fileExists(join(project, AGENT))).toBe(false);
+    expect(await fileExists(join(project, ".opencode"))).toBe(false);
+    expect(await fileExists(join(home, ".config", "aidd"))).toBe(false);
+  });
+
   it("refuses a provider the IDE cannot run, and changes nothing", async () => {
     const result = await aidd([
       "setup",
