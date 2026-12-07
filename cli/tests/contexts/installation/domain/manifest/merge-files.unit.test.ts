@@ -38,11 +38,11 @@ describe("merge file entries", () => {
     expect(parsed.entries.x.value).toBe(HASH);
   });
 
-  // A release recorded every key of the file; the branch before this marker, each shipped key's
-  // merged value. Both hold the person's values, and neither carries the marker.
+  // A record without the marker may hold every key of the file, or each shipped key's merged
+  // value: the person's values either way.
   it.each([
     ["a released CLI, every key", { model: HASH, mine: HASH }],
-    ["the branch before the marker, each shipped key's merged value", { model: HASH }],
+    ["a record without the marker, each shipped key's merged value", { model: HASH }],
   ])("reads entries %s recorded as unknown", (_, entries) => {
     const [parsed] = parseMergeFileEntries([{ relativePath: "a.json", sectionKey: null, entries }]);
 
