@@ -95,11 +95,10 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [04-dependencies.md](skills/04-audit/actions/04-dependencies.md) | - |
 | `actions` | [05-performance.md](skills/04-audit/actions/05-performance.md) | - |
 | `actions` | [06-tests.md](skills/04-audit/actions/06-tests.md) | - |
-| `actions` | [07-ui.md](skills/04-audit/actions/07-ui.md) | - |
 | `assets` | [audit-template.md](skills/04-audit/assets/audit-template.md) | - |
 | `scripts` | [contract.json](skills/04-audit/scripts/contract.json) | - |
 | `scripts` | [validate-audit.cjs](skills/04-audit/scripts/validate-audit.cjs) | - |
-| `-` | [SKILL.md](skills/04-audit/SKILL.md) | `Audit a codebase read-only across seven quality pillars into one ranked report. Use when the user wants to assess, health-check, or audit a codebase or one pillar. Not for fixing findings, reviewing a change, or checking a feature works.` |
+| `-` | [SKILL.md](skills/04-audit/SKILL.md) | `Audit a codebase read-only across six quality pillars into one ranked report. Use when the user wants to assess, health-check, or audit a codebase or one pillar. Not for fixing findings, reviewing a change, or checking a feature works.` |
 
 #### `skills/05-review`
 
