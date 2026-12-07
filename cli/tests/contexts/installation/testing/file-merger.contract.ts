@@ -199,13 +199,13 @@ export function describeFileMergerContract(
     it("says it rewrote a file whole, naming it, when it cannot keep its comments", async () => {
       const subject = await given('# mine\n[[servers]]\nname = "a"\n');
 
-      await subject.merger.mergeConfigFile(subject.tomlPath, json({ added: 1 }), {
+      await subject.merger.mergeConfigFile(subject.tomlPath, json({ servers: [{ name: "b" }] }), {
         strategy: "user-prime",
         recorded: {},
       });
 
       expect(subject.warnings).toStrictEqual([
-        `Rewrote ${subject.tomlPath} whole, without its comments: a list of tables is not edited line by line.`,
+        `Rewrote ${subject.tomlPath} whole, without its comments: [[servers]] is a list of tables, which is not edited line by line.`,
       ]);
     });
 

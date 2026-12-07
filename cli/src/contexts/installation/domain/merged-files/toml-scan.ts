@@ -1,21 +1,27 @@
-/** A table of a TOML text: its dotted name, its header line (-1 for the root), where it ends. */
+/** The segments of a TOML key or table name, each unquoted. */
+export type KeyPath = readonly string[];
+
+/** A table of a TOML text: its header line (-1 for the root), where it ends, and if it is listed. */
 export interface TomlTable {
-  readonly name: string;
+  readonly path: KeyPath;
   readonly header: number;
   readonly end: number;
+  /** A `[[name]]` entry of a list of tables. */
+  readonly listed: boolean;
 }
 
 /** A key assigned in a table, over the lines from `start` up to `end`, its value included. */
 export interface Statement {
-  readonly table: string;
-  readonly key: string;
+  /** The key's whole path: its table's, then its own segments, dotted ones included. */
+  readonly path: KeyPath;
+  readonly table: TomlTable;
   readonly start: number;
   readonly end: number;
 }
 
-interface Layout {
-  readonly tables: TomlTable[];
-  readonly statements: Statement[];
+export interface TomlLayout {
+  readonly tables: readonly TomlTable[];
+  readonly statements: readonly Statement[];
 }
 
 /** The strings and brackets a value has open at the end of a line. */
@@ -24,56 +30,57 @@ interface Open {
   readonly depth: number;
 }
 
-const HEADER = /^\s*\[\s*([^[\]]+?)\s*\]\s*(?:#.*)?$/;
-const KEY = /^\s*([A-Za-z0-9_-]+|"[^"\\]*"|'[^']*')\s*=/;
+const SEGMENT = String.raw`(?:[A-Za-z0-9_-]+|"[^"\\]*"|'[^']*')`;
+const DOTTED = String.raw`${SEGMENT}(?:\s*\.\s*${SEGMENT})*`;
+const HEADER = new RegExp(String.raw`^\s*(\[\[?)\s*(${DOTTED})\s*\]\]?\s*(?:#.*)?$`);
+const KEY = new RegExp(String.raw`^\s*(${DOTTED})\s*=`);
 const SIGNIFICANT = /"""|'''|"|'|#|[[{\]}]/g;
 
-/**
- * Where each table and key of a TOML text lies, a value spanning lines read as one. Null for a
- * list of tables, which this does not lay out.
- */
-export function scanToml(lines: readonly string[]): Layout | null {
+/** Where each table and key of a TOML text lies, a value spanning lines read as one. */
+export function scanToml(lines: readonly string[]): TomlLayout {
   const last = lines.at(-1) === "" ? lines.length - 1 : lines.length;
-  const layout: Layout = { tables: [], statements: [] };
-  let open = { name: "", header: -1 };
+  const tables: TomlTable[] = [];
+  const found: { path: KeyPath; start: number; end: number; header: number }[] = [];
+  let open: Omit<TomlTable, "end"> = { path: [], header: -1, listed: false };
   for (let i = 0; i < last; ) {
-    const line = lines[i] ?? "";
-    if (/^\s*\[\[/.test(line)) return null;
-    const header = HEADER.exec(line);
+    const header = HEADER.exec(lines[i] ?? "");
     if (header === null) {
-      i = readStatement(lines, i, { table: open.name, layout });
+      const { path, header: at } = open;
+      const start = i;
+      i = readStatement(lines, i, (key, end) =>
+        found.push({ path: [...path, ...key], start, end, header: at })
+      );
       continue;
     }
-    layout.tables.push({ ...open, end: i });
-    open = { name: tableName(header[1] ?? ""), header: i };
+    tables.push({ ...open, end: i });
+    open = { path: segmentsOf(header[2] ?? ""), header: i, listed: header[1] === "[[" };
     i++;
   }
-  layout.tables.push({ ...open, end: last });
-  return layout;
+  tables.push({ ...open, end: last });
+  const statements = found.flatMap(({ header, ...at }) => {
+    const table = tables.find((t) => t.header === header);
+    return table === undefined ? [] : [{ ...at, table }];
+  });
+  return { tables, statements };
 }
 
-/** The line after the statement at `start`, recorded when the line assigns a key. */
+/** The line after the statement at `start`, reported when the line assigns a key. */
 function readStatement(
   lines: readonly string[],
   start: number,
-  { table, layout }: { table: string; layout: Layout }
+  found: (path: KeyPath, end: number) => void
 ): number {
   const key = KEY.exec(lines[start] ?? "");
   if (key === null) return start + 1;
   const end = valueEnd(lines, start, key[0].length);
-  layout.statements.push({ table, key: unquoted(key[1] ?? ""), start, end });
+  found(segmentsOf(key[1] ?? ""), end);
   return end;
 }
 
-function tableName(raw: string): string {
-  return raw
-    .split(".")
-    .map((part) => unquoted(part.trim()))
-    .join(".");
-}
-
-function unquoted(name: string): string {
-  return /^(["']).*\1$/.test(name) ? name.slice(1, -1) : name;
+export function segmentsOf(dotted: string): KeyPath {
+  return [...dotted.matchAll(new RegExp(SEGMENT, "g"))].map(([part]) =>
+    /^(["']).*\1$/.test(part) ? part.slice(1, -1) : part
+  );
 }
 
 function valueEnd(lines: readonly string[], start: number, column: number): number {
