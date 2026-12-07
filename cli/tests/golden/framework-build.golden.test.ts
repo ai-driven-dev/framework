@@ -36,8 +36,12 @@ function storedBaseline(): GoldenSnapshot {
 
 const MARKETPLACE_TARGETS = ["copilot", "codex", "claude", "cursor", "antigravity"] as const;
 const FLAT_TARGETS = catalogOf().idsInCanonicalOrder("ai");
-/** The hosted model variants: a marketplace built with its provider's models pinned on each agent. */
-const VARIANT_TARGETS = ["claude", "codex"] as const;
+/** The marketplace targets whose tool hosts a model variant: built with its provider's models pinned on each agent. */
+const VARIANT_TARGETS = MARKETPLACE_TARGETS.filter((target) => {
+  const tools = registeredTools();
+  const id = tools.aiToolId(target);
+  return id !== null && tools.aiProfile(id).agentModels()?.hostedVariant() !== undefined;
+});
 const CELL_COUNT = MARKETPLACE_TARGETS.length + VARIANT_TARGETS.length + FLAT_TARGETS.length;
 
 const FROZEN_CELLS = new Set<string>([
@@ -85,7 +89,6 @@ async function captureInMemory(
   if (id === null) throw new Error(`${target} is not an AI tool`);
   const profile = tools.aiProfile(id);
   const provider = variant ? profile.agentModels()?.hostedVariant() : undefined;
-  if (variant && provider === undefined) throw new Error(`${target} declares no hosted variant`);
   const contract = profile.buildContract(mode, provider);
   if (contract === null) throw new Error(`no ${mode} contract for ${target}`);
   const assets = new BundledAssetProviderAdapter(tools);

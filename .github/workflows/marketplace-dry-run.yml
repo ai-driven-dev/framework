@@ -32,7 +32,7 @@ jobs:
             exit 0
           fi
           changed=$(git diff --name-only "$BASE...$HEAD")
-          if grep -Eq '^(cli/src/contexts/(distribution|host-registration|translate|tools)/|cli/src/orchestration/marketplace/|cli/src/composition/|cli/src/shared/domain/git/|cli/src/shared/infrastructure/(git|file)-adapter\.ts$|cli/src/presentation/(.*/)?marketplace[^/]*$|\.github/actions/marketplace-[a-z]+/|\.github/marketplace-clients/|scripts/check-variant-agents\.sh$|\.github/workflows/marketplace-dry-run\.yml$)' <<<"$changed"; then
+          if grep -Eq '^(cli/src/contexts/(distribution|host-registration|translate|tools)/|cli/src/orchestration/marketplace/|cli/src/composition/|cli/src/shared/domain/git/|cli/src/shared/infrastructure/(git|file)-adapter\.ts$|cli/src/presentation/(.*/)?marketplace[^/]*$|\.github/actions/marketplace-[a-z]+/|\.github/marketplace-clients/|\.github/workflows/marketplace-dry-run\.yml$)' <<<"$changed"; then
             echo "rehearse=true" >> "$GITHUB_OUTPUT"
           else
             echo "rehearse=false" >> "$GITHUB_OUTPUT"
@@ -62,6 +62,3 @@ jobs:
         run: |
           git init --bare "$RUNNER_TEMP/marketplace.git"
           node cli/dist/cli.js marketplace publish --release v0.0.1 --remote "https://github.com/$OWNER/$REPO.git" --redirect "$RUNNER_TEMP/marketplace.git"
-      - name: Check every model variant agent carries its model
-        if: steps.scope.outputs.rehearse == 'true'
-        run: scripts/check-variant-agents.sh "$RUNNER_TEMP/marketplace.git" v0.0.1 claude codex

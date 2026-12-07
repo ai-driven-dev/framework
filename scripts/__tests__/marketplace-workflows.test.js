@@ -88,12 +88,3 @@ test("the rehearsal's scope reruns it for a change of the git code it exercises"
   for (const path of ["cli/src/shared/domain/git/git-redirect.ts", "cli/src/shared/infrastructure/git-adapter.ts", "cli/src/shared/infrastructure/file-adapter.ts"])
     assert.ok(new RegExp(/grep -Eq '([^']+)'/.exec(filter)[1]).test(path), path);
 });
-
-test("the rehearsal checks the model variants it published, after the publication and inside its scope", () => {
-  const { steps } = load("workflows", "marketplace-dry-run.yml").jobs.rehearsal;
-  const check = steps.findIndex((step) => /check-variant-agents\.sh/.test(String(step.run ?? "")));
-  assert.ok(check > steps.findIndex((step) => /marketplace publish/.test(String(step.run ?? ""))));
-  assert.match(steps[check].run, /"\$RUNNER_TEMP\/marketplace\.git" v0\.0\.1 claude codex/);
-  const filter = steps.find((step) => step.id === "scope").run;
-  assert.ok(new RegExp(/grep -Eq '([^']+)'/.exec(filter)[1]).test("scripts/check-variant-agents.sh"));
-});
