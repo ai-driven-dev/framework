@@ -87,7 +87,7 @@ describe("restoring a project on disk", () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
     await initAndInstall(deps, PROJECT_ROOT, TOOL.vscode);
 
-    const settingsPath = join(PROJECT_ROOT, ".vscode/settings.json");
+    const settingsPath = join(PROJECT_ROOT, ".vscode/keybindings.json");
     await deps.fs.writeFile(settingsPath, '{"modified": true}');
 
     const result = await makeRestoreUseCase(deps, new KeepPrompter()).execute({
@@ -243,7 +243,7 @@ describe("restoring a project on disk", () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
     await initAndInstall(deps, PROJECT_ROOT, TOOL.vscode);
 
-    const settingsPath = join(PROJECT_ROOT, ".vscode/settings.json");
+    const settingsPath = join(PROJECT_ROOT, ".vscode/keybindings.json");
     await deps.fs.writeFile(settingsPath, '{"modified": true}');
 
     await expect(
@@ -280,7 +280,7 @@ describe("restoring a project on disk", () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
     await initAndInstall(deps, PROJECT_ROOT, TOOL.vscode);
 
-    const settingsPath = join(PROJECT_ROOT, ".vscode/settings.json");
+    const settingsPath = join(PROJECT_ROOT, ".vscode/keybindings.json");
     await deps.fs.writeFile(settingsPath, '{"modified": true}');
 
     const prompter = new RecordingPrompter("overwrite");
@@ -291,7 +291,7 @@ describe("restoring a project on disk", () => {
       interactive: true,
     });
 
-    const call = prompter.calls.find((c) => c.relativePath === ".vscode/settings.json");
+    const call = prompter.calls.find((c) => c.relativePath === ".vscode/keybindings.json");
     expect(call).toBeDefined();
     expect(call?.reason).toBe("modified");
   });

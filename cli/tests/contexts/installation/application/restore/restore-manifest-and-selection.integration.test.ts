@@ -112,10 +112,8 @@ describe("restore - totals", () => {
     await initAndInstall(deps, PROJECT_ROOT, TOOL.vscode);
     await deps.fs.writeFile(join(PROJECT_ROOT, ".vscode/keybindings.json"), "[]");
     await deps.fs.writeFile(join(PROJECT_ROOT, ".vscode/settings.json"), '{"editor.tabSize": 3}');
-    const prompter = new ScriptedPrompter([
-      ScriptedPrompter.answer.conflict("overwrite"),
-      ScriptedPrompter.answer.conflict("keep"),
-    ]);
+    // Settings keep the person's values, so only the keybindings aidd owns whole are asked about.
+    const prompter = new ScriptedPrompter([ScriptedPrompter.answer.conflict("keep")]);
 
     const result = await makeRestoreUseCase(deps, prompter).execute({
       frameworkPath: FIXTURE_DIR,
