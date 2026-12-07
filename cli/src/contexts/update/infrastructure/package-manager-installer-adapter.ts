@@ -7,8 +7,7 @@ import {
 import { INSTALL_COMMANDS, packageManagerOf } from "../domain/package-manager.js";
 import type { CliInstaller } from "../ports/cli-installer.js";
 
-/** Runs the package manager that owns the `aidd` found on the path. Everything it spawns
- * resolves through `env`, which is how a test keeps a real manager out of reach. */
+/** Everything it spawns resolves through `env`, keeping a real manager out of a test's reach. */
 export class PackageManagerInstallerAdapter implements CliInstaller {
   constructor(
     private readonly env: NodeJS.ProcessEnv,
@@ -19,8 +18,7 @@ export class PackageManagerInstallerAdapter implements CliInstaller {
     const binaryPath = this.locateBinary();
     const command = INSTALL_COMMANDS[packageManagerOf(binaryPath)];
     try {
-      // stderr piped (not inherited) so EPERM/EACCES can be classified;
-      // captured stderr is echoed back to the user before throwing.
+      // stderr is piped so EPERM/EACCES can be classified; it is echoed before throwing.
       execSync(command, { env: this.env, stdio: ["inherit", "inherit", "pipe"] });
     } catch (err) {
       const stderr = extractStderr(err);
@@ -41,8 +39,7 @@ export class PackageManagerInstallerAdapter implements CliInstaller {
   }
 }
 
-// Observed: a failed `execSync` carries `stderr` as a Buffer, the pipe being binary. A string,
-// or no stderr at all, was never seen.
+// Observed: a failed `execSync` carries `stderr` as a Buffer; a string or none was never seen.
 function extractStderr(err: unknown): string {
   const stderr =
     typeof err === "object" && err !== null ? (err as { stderr?: unknown }).stderr : null;
@@ -57,8 +54,6 @@ function firstBinaryPath(output: string): string {
     .trim();
 }
 
-/** Whether what a failed install wrote to stderr says the process had no right to write where
- * it installs. */
 function isPermissionFailure(stderr: string): boolean {
   return /\bEPERM\b|\bEACCES\b/.test(stderr);
 }

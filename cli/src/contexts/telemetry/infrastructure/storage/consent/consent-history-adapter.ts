@@ -9,9 +9,8 @@ import {
 import type { ConsentHistory } from "../../../ports/consent-history.js";
 import { readTextIfPresent } from "../../reading/text-file.js";
 
-/** `consents.jsonl`, in the ledger directory: append-only, one event a line, written by the CLI
- * and, to close an interval, by the plugin's hooks. It is not kept in the clone, so it outlives
- * the clone, and it goes with the ledger on `forget`. */
+/** Appended to by the CLI and, to close an interval, by the plugin's hooks. */
+/** Outside the clone so it outlives it, and goes with the ledger on `forget`. */
 export class ConsentHistoryAdapter implements ConsentHistory {
   private readonly path: string;
 
@@ -32,9 +31,7 @@ export class ConsentHistoryAdapter implements ConsentHistory {
     await this.storage.append(this.path, `${renderConsentEvent(event)}\n`);
   }
 
-  /** A last line a crash left unterminated is not written yet, and the reader ignores it. The
-   * generic append would end it with a newline, which turns it into a line that is not an
-   * event: damage. Cut off, it leaves nothing to refuse. */
+  /** The generic append would end a cut last line with a newline, turning it into damage. */
   private async dropUnterminatedTail(): Promise<void> {
     const text = await readTextIfPresent(this.path);
     if (text === null) return;

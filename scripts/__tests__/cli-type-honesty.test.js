@@ -7,11 +7,7 @@ const test = require("node:test");
 
 const GUARD = path.resolve(__dirname, "..", "check-cli-type-honesty.mjs");
 
-/**
- * The guard reads process.cwd(), so every case is a whole miniature package under a temp
- * directory. Both cli/src and cli/tests must exist: a missing one throws ENOENT, which exits
- * non-zero with no breach and would pass an exit-code-only assertion for the wrong reason.
- */
+/** Both cli/src and cli/tests must exist: a missing one exits non-zero with no breach (ENOENT). */
 const ALLOWED_CAST_FILE = "cli/src/contexts/translate/application/build-native-tree.use-case.ts";
 const A_CAST = "const parsed = raw as unknown as SourceMarketplace;";
 
@@ -25,10 +21,10 @@ function plant(dir, files) {
 
 const TSCONFIG = JSON.stringify({ include: ["src/**/*", "tests/**/*"] });
 
-/** Every fixture counts its one tolerated cast (`as unknown as` is two assertions), so a case only moves the counts it plants. */
+/** Each fixture counts its one tolerated cast (`as unknown as` is two assertions). */
 const ALLOWED_CAST_BASELINE = { "src/contexts/translate/application/build-native-tree.use-case.ts": 2 };
 
-/** A hook runs with GIT_DIR and GIT_INDEX_FILE set: left in, a fixture's git would act on the repository being committed. */
+/** A hook sets GIT_*: left in, a fixture's git would act on the repository being committed. */
 const withoutGitEnv = () =>
   Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
 
@@ -39,11 +35,7 @@ const git = (dir, ...args) =>
     env: withoutGitEnv(),
   });
 
-/**
- * The tree is a git repository whose one commit is the base, holding `baseBaseline`
- * (`null`: the base has no baseline file); the files planted after it are the change, staged.
- * `moved` is `{ from, to, source }`: `source` is in the base at `from`, and the change `git mv`s it to `to` (cli-relative paths).
- */
+/** `moved` is `{ from, to, source }`: `source` is in the base at `from` and `git mv`d to `to`. */
 function runOn(files, baseline = ALLOWED_CAST_BASELINE, baseBaseline = baseline, moved = null) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aidd-type-honesty-"));
   try {
@@ -189,7 +181,7 @@ test("as const and satisfies assert nothing and are not counted", () => {
   assert.equal(clean.status, 0, clean.output);
 });
 
-/** The annotation must resolve: an unresolved name is the checker's error type, which reads as `any`. */
+/** The annotation must resolve: an unresolved name is an error type, which reads as `any`. */
 const THING = "interface Thing {\n  a: string;\n}\n";
 
 const DISGUISED_CASTS = {
@@ -271,7 +263,7 @@ test("a base git cannot give fails, since a ratchet that skips is not one", () =
   }
 });
 
-/** Fixture paths are built, so no comment-scanner mistakes one for a file this repository should hold. */
+/** Fixture paths are built, so no scanner mistakes one for a file the repository should hold. */
 const file = (name) => `cli/src/${name}.ts`;
 
 const SPLIT_BASE = { ...ALLOWED_CAST_BASELINE, "src/sink.ts": 5 };

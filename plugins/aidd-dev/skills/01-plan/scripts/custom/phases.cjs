@@ -1,5 +1,5 @@
 "use strict";
-// The phase table: at least one row, dependencies on earlier phases only, one file per row and no unlisted file.
+// Phase table: one row minimum, dependencies on earlier phases, one file per row, no unlisted file.
 const fs = require("node:fs");
 const path = require("node:path");
 const { phaseRows } = require("./plan-model.cjs");

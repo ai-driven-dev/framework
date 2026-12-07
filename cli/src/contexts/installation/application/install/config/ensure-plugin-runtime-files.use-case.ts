@@ -12,8 +12,7 @@ export interface EnsurePluginRuntimeFilesDeps {
   readonly assets: AssetProvider;
 }
 
-/** Writes each runtime file a tool's plugins rely on that the project lacks, and records its
- * hash. A file already on disk is left as it is, tracked or not. */
+/** A file already on disk is left as it is, tracked or not. */
 export class EnsurePluginRuntimeFiles {
   constructor(private readonly deps: EnsurePluginRuntimeFilesDeps) {}
 

@@ -1,14 +1,14 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ManifestRepositoryAdapter } from "../../../../src/contexts/installation/infrastructure/manifest-repository-adapter.js";
 import { TOOL } from "../../../shared/testing/registered-tools.builder.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import { aManifest } from "../testing/manifest.builder.js";
 import { manifestFileDeps } from "../testing/manifest-file-deps.builder.js";
 
-// What every scope's manifest file shares and the repository contract does not state: how a write
-// replaces the file.
+// How a write replaces the file, which the repository contract does not state.
 describe("manifest file", () => {
   let root: string;
   let file: ManifestRepositoryAdapter;
@@ -22,7 +22,7 @@ describe("manifest file", () => {
   });
 
   afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await removeTree(root);
   });
 
   it("overwrites what a previous write left", async () => {

@@ -1,7 +1,4 @@
-/**
- * A parsed JSON file read as what it holds, never as the type a test wishes it had. Each reader
- * throws naming what it expected, so a fixture that drifts fails at the read.
- */
+/** Each reader throws naming what it expected, so a fixture that drifts fails at the read. */
 import type { MutationScope } from "../../../scripts/run-mutation.mjs";
 
 export function isRecord(value: unknown): value is Record<string, unknown> {

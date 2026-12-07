@@ -1,9 +1,14 @@
+import { samePathSegment } from "../../../../shared/domain/paths.model.js";
 import type {
   NativeMarketplaceRegistration,
   NativeMarketplaceSource,
 } from "../../domain/record/native-marketplace-source.js";
 import { pluginRefsOf, recordedMarketplaces } from "../../domain/record/registration-record.js";
-import { findForeignRef } from "../../domain/source-proof.js";
+import { parseUserBuiltMarketplaceDir } from "../../domain/source/built-marketplace-location.js";
+import {
+  findForeignRef,
+  type NativeMarketplaceSourceInspection,
+} from "../../domain/source-proof.js";
 import {
   resolvedLocalMarketplaceSource,
   resolvedOrSelf,
@@ -30,7 +35,11 @@ export async function nativeCatalogProof(
   const machine = await claims.machine();
   const persisted = await claims.persistedProject();
   const registration = registrationOf(run, hostName, { machine, persisted, fresh });
-  const sourceProof = await inspectHostSource(run.hosts.sources, projectRoot, registration.entry);
+  const sourceProof = await adoptingOwnBuild(
+    run,
+    registration.entry,
+    await inspectHostSource(run.hosts.sources, projectRoot, registration.entry)
+  );
   const base = {
     canonical: registration.canonical,
     sourceStatus: sourceProof.status,
@@ -51,13 +60,33 @@ export async function nativeCatalogProof(
   return { ...base, hostReadable: true, ...(foreignRef === undefined ? {} : { foreignRef }) };
 }
 
+/** A listed source with no recorded claim, rooted in this CLI's own shared build of this
+ * marketplace and tool, is ours: only this CLI writes there. */
+async function adoptingOwnBuild(
+  run: RegistrationRun,
+  entry: NativeMarketplaceRegistration,
+  inspection: NativeMarketplaceSourceInspection
+): Promise<NativeMarketplaceSourceInspection> {
+  if (entry.provenance !== undefined) return inspection;
+  const listed = (await run.hosts.sources?.read(run.projectRoot))?.entries?.get(entry.hostName);
+  if (listed?.kind !== "effective-list" || listed.sourceType !== "local") return inspection;
+  const [root, cache] = await Promise.all([
+    resolvedOrSelf(run.fs, listed.root),
+    resolvedOrSelf(run.fs, run.userCacheRoot()),
+  ]);
+  const location = parseUserBuiltMarketplaceDir(cache, root, run.platform);
+  const ours =
+    location !== undefined &&
+    samePathSegment(location.marketplaceName, entry.alias, run.platform) &&
+    samePathSegment(location.target, run.toolId, run.platform);
+  return ours ? { status: "owned", current: listed } : inspection;
+}
+
 interface HeldRecords {
   readonly machine: Awaited<ReturnType<RegistrationRun["claims"]["machine"]>>;
   readonly persisted: Awaited<ReturnType<RegistrationRun["claims"]["persistedProject"]>>;
 }
 
-/** The registration a host name stands for, and whether this CLI holds a claim on it: a fresh
- * one, one the machine record keeps, or one this project's own record keeps. */
 function registrationOf(
   run: RegistrationRun,
   hostName: string,
@@ -73,8 +102,7 @@ function registrationOf(
   };
 }
 
-/** Every plugin ref a claim of this CLI covers: the machine's, and this project's when the host
- * enables plugins per project. */
+/** The machine's refs, plus this project's when the host enables plugins per project. */
 function claimedRefs(run: RegistrationRun, { machine, persisted }: HeldRecords): Set<string> {
   return new Set([
     ...(machine?.claimedRefs ?? []),

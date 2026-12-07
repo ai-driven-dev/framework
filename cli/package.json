@@ -36,7 +36,7 @@
     "node": ">=22.12"
   },
   "packageManager": "pnpm@12.16.1",
-  "bundleBudgetKB": 734,
+  "bundleBudgetKB": 760,
   "scripts": {
     "build": "tsup && node scripts/check-bundle-size.mjs",
     "build:check-size": "node scripts/check-bundle-size.mjs",
@@ -53,7 +53,7 @@
     "record:host": "node scripts/record-host-fixtures.mjs",
     "test:foreign-clock": "node scripts/test-foreign-clock.mjs",
     "smoke:kilo": "pnpm build && bash scripts/smoke-kilo.sh",
-    "test:coverage": "vitest run --coverage --project=!architecture",
+    "test:coverage": "vitest run --coverage --project=!architecture --project=!unit-windows",
     "test:kanban": "pnpm --dir ../kanban test",
     "test:watch": "vitest",
     "smoke": "pnpm build && bash scripts/smoke-tools.sh",
@@ -93,7 +93,6 @@
     "ajv-formats": "^3.0.1",
     "commander": "^15.0.0",
     "jsonc-parser": "^3.3.1",
-    "simple-git": "^4.0.2",
     "smol-toml": "^1.6.1"
   },
   "devDependencies": {

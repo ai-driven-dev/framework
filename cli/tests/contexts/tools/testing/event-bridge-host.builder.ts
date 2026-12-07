@@ -1,7 +1,4 @@
-/**
- * A fake host for the generated event bridges: it loads a bridge module the way a host does and
- * drives it with that host's events, with real hook scripts that record what reached them.
- */
+/** A fake host loading a bridge the way a host does, with real hook scripts recording calls. */
 
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -48,17 +45,13 @@ export const SCRIPTS: Record<string, string> = {
   "note.cjs": `process.stdout.write(JSON.stringify({ additionalContext: "noted" }));`,
 };
 
-/** A script that appends what it received to calls.jsonl, then runs `tail`, which reads it as
- * `payload`. */
 export function recordingScript(tail: string): string {
   return `${RECORDING}\n${tail}\n});\n`;
 }
 
 // A script that exits without ever reading its stdin.
 export const DEAF = "process.exit(0);";
-// A script that outlasts the bridge's 5 s timeout, and says who it is so the test can see it killed.
-// It ends by itself after 8 s: a bridge that stopped bounding a synchronous run would block its
-// process for that long, instead of for good.
+// Outlasts the 5 s timeout, ends after 8 s: an unbounded synchronous run would block that long.
 export const HANG = `require("node:fs").writeFileSync(require("node:path").resolve(__dirname, "../../hang.pid"), String(process.pid)); setTimeout(() => process.exit(0), 8000);`;
 
 export interface Server {
@@ -82,8 +75,6 @@ interface SessionCreated {
   readonly properties: { readonly info: Record<string, unknown> };
 }
 
-/** The event that starts a session, on which the host fires SessionStart: the host's captured
- * `session.created`, naming session `id` in `directory`. */
 export function sessionStarted(host: BridgedHost, id: string, directory: string) {
   const { payload } = capturedSample<SessionCreated>(
     captureFile(host.id, "session.created"),
@@ -100,8 +91,7 @@ export function sessionStarted(host: BridgedHost, id: string, directory: string)
   };
 }
 
-/** A session's SessionStart scripts are not awaited by the event that starts them, so one still
- * running when a test ends would fail in a removed folder and report into the next test's spy. */
+/** A running SessionStart script would report into the next test's spy. */
 const unsettled: Array<() => Promise<unknown>> = [];
 
 function sessionOf(event: unknown): string | undefined {
@@ -112,8 +102,6 @@ function sessionOf(event: unknown): string | undefined {
   return typeof properties.sessionID === "string" ? properties.sessionID : undefined;
 }
 
-/** Waits for every SessionStart a test started, then clears what it spied on and removes the
- * folders it made. */
 export async function cleanBridges(): Promise<void> {
   await Promise.all(unsettled.splice(0).map((settle) => settle()));
   vi.restoreAllMocks();
@@ -142,8 +130,7 @@ export async function open(
   });
   const descriptor = await descriptorOf<Descriptor>(module);
   const delivered: Prompt[] = [];
-  // The follow-up call resolves once its turn is delivered, after a delay as a real turn is (only
-  // what the bridge awaits has landed); `promptAsync` once queued.
+  // Resolves once its turn is delivered, after a delay as a real turn; `promptAsync` once queued.
   const { prompts, session } = promptRecorder(host, {
     deliver: async (request) => {
       await delay(100);

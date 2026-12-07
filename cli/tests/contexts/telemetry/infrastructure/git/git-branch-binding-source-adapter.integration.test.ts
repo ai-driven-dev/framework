@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -7,7 +7,9 @@ import {
   git,
   initRepository,
   sandboxGitEnv,
+  sandboxGitRunner,
 } from "../../../../shared/testing/git-sandbox.builder.js";
+import { removeTree } from "../../../../shared/testing/remove-tree.builder.js";
 
 let base: string;
 let repo: string;
@@ -19,10 +21,10 @@ beforeEach(async () => {
   repo = join(base, "repo");
   env = sandboxGitEnv(base);
   initRepository(repo, env);
-  source = new GitBranchBindingSourceAdapter(env);
+  source = new GitBranchBindingSourceAdapter(sandboxGitRunner(env));
 });
 afterEach(async () => {
-  await rm(base, { recursive: true, force: true });
+  await removeTree(base);
 });
 
 describe("reading branch declarations from git config", () => {

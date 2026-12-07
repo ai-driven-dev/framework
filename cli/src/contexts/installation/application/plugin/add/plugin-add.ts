@@ -11,7 +11,7 @@ export interface AddPluginRequest {
   readonly githubMarketplace: boolean;
   requiredVersion?: string;
   pluginMetadata?: { name: string; version?: string; strict: boolean };
-  /** When true, drop any existing entry with the same name before adding (idempotent re-add for setup re-runs). */
+  /** When true, drops any entry of the same name before adding (a setup re-run). */
   replace?: boolean;
 }
 

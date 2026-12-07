@@ -5,8 +5,6 @@ import { AGENT_MODELS, type ModelTier, roleTier } from "../models/agent-models.j
 
 /** The user settings file where a tool reads its main session's model. */
 export interface MainSessionSettings {
-  /** Its JSON file name, read from the tool's machine-wide directory where the tool declares no
-   * user settings path of its own. */
   readonly settingsFile: string;
   /** The JSON schema heading a file aidd creates, absent where the tool publishes none. */
   readonly schema?: string;
@@ -59,8 +57,7 @@ export class ModelsSection {
     };
   }
 
-  /** Gives every agent of a role the framework tiers its tier's model and effort at the provider,
-   * before the tool writes it. A model the agent declares itself is kept. */
+  /** A model the agent declares itself is kept. */
   withAgentModels(
     contract: ToolBuildContract,
     toolId: string,
@@ -130,8 +127,7 @@ export class ModelsSection {
     });
   }
 
-  /** The main session's tier at the provider, under the tool's own keys; the effort only where
-   * the tool has a key for it. Empty for a tool whose main session aidd leaves alone. */
+  /** Empty for a tool whose main session aidd leaves alone. */
   private mainSettingsValues(provider: string): Record<string, string> {
     const main = this.#params.main;
     if (main === undefined) return {};

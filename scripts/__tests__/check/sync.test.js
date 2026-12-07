@@ -77,7 +77,7 @@ describe("contract sync", () => {
     };
     const wire = (...goals) => {
       fs.mkdirSync(path.join(plugin(), "hooks"), { recursive: true });
-      fs.writeFileSync(path.join(plugin(), "hooks", "hooks.json"), JSON.stringify(goals.map((goal) => `node \${CLAUDE_PLUGIN_ROOT}/hooks/artifacts.cjs ${goal}`)));
+      fs.writeFileSync(path.join(plugin(), "hooks", "hooks.json"), JSON.stringify(goals.map((goal) => `node "\${CLAUDE_PLUGIN_ROOT}/hooks/artifacts.cjs" ${goal}`)));
     };
 
     it("a plugin with a scoped contract gets artifacts.cjs and the contract, engine and named template", () => {

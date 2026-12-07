@@ -20,9 +20,7 @@ interface WithdrawConsentDeps {
   readonly now: () => Date;
 }
 
-/** The key withdrawn and the clone's open intervals ended, under the lock first: an ingest
- * running now must see the two change together. `changed` is whether either did, `damaged`
- * when the log cannot be trusted: nothing is added to it and the key is left as it is. */
+/** Under the lock first: a running ingest must see the key and the intervals change together. */
 export class WithdrawConsent {
   constructor(private readonly deps: WithdrawConsentDeps) {}
 
@@ -42,9 +40,8 @@ export class WithdrawConsent {
   }
 }
 
-/** The interval the key names at this path is this clone's too, whatever identity is read
- * now: where Linux refuses `statx`, the identity moves with each entry added to the git dir,
- * `on`'s own write included. A copy elsewhere carries the token, not the path. */
+/** The interval the key names at this path is this clone's too, whatever identity is read now. */
+/** Where Linux refuses `statx`, the identity moves with each entry added, `on`'s write included. */
 function intervalsOf(log: ConsentLog, located: Located, token: string | null) {
   const here = located.clone;
   if (here === null) return [];

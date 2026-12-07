@@ -17,8 +17,7 @@ export interface RestoreGlobalResult {
   totalKept: number;
   restoredPluginNames: string[];
   unrestorable: string[];
-  /** AI tools this run could not restore any plugin file for because their
-   * registration is native: the tool's own CLI owns it, not a file tree. */
+  /** Tools whose registration is native: the tool's own CLI owns it, not a file tree. */
   nativeOnlyToolIds: AiToolId[];
 }
 
@@ -55,9 +54,7 @@ export class RestoreGlobal {
       version,
       projectRoot: command.projectRoot,
       files: command.files,
-      // Consent to overwrite a modified file comes from either the checkbox the interactive run
-      // already made the user answer, or `--force` when there is no TTY to ask. Neither is a reason
-      // to ask a second time.
+      // Consent comes from the interactive checkbox, or `--force` with no TTY: never ask twice.
       force: command.force || command.interactive,
       interactive: command.interactive,
       manifest,

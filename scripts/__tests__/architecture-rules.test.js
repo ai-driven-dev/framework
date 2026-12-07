@@ -142,7 +142,7 @@ test("a name in a column other than the action column does not cite that action"
     "",
     "| # | Action | Next |",
     "| --- | --- | --- |",
-    "| 01 | `first` | second |",
+    "| 01 | `01-first.md` | second |",
     "",
     "## Transversal rules",
     "",
@@ -194,7 +194,7 @@ test("a glossary table before the router does not blind the router's own column"
     "",
     "| # | Action | Role |",
     "| --- | --- | --- |",
-    "| 01 | `first` | Do it |",
+    "| 01 | `01-first.md` | Do it |",
     "",
     "## Transversal rules",
     "",
@@ -216,9 +216,9 @@ test("a blank line splitting the router table is refused once, at the rows it cu
     "",
     "| # | Action | Role |",
     "| --- | --- | --- |",
-    "| 01 | `first` | Do it |",
+    "| 01 | `01-first.md` | Do it |",
     "",
-    "| 02 | `second` | Then this |",
+    "| 02 | `02-second.md` | Then this |",
     "",
     "## Transversal rules",
     "",
@@ -241,7 +241,7 @@ test("a glossary with no separator under the router cites nothing", () => {
     "",
     "| Action | When |",
     "| --- | --- |",
-    "| 01-keep | a |",
+    "| `01-keep.md` | a |",
     "",
     "| role | the caller |",
     "| scope | the ask |",
@@ -267,7 +267,7 @@ test("a glossary under the router with its own separator leaves a deleted row un
     "",
     "| Action | When |",
     "| --- | --- |",
-    "| 01-keep | a |",
+    "| `01-keep.md` | a |",
     "",
     "| Term | Meaning |",
     "| --- | --- |",
@@ -294,7 +294,7 @@ test("a two-dash separator row still marks the header it follows", () => {
     "",
     "| # | Action | Does |",
     "| -- | --- | --- |",
-    "| 01 | first | Do it |",
+    "| 01 | `01-first.md` | Do it |",
     "",
     "## Transversal rules",
     "",
@@ -316,7 +316,7 @@ test("a plural Actions header declares the action column too", () => {
     "",
     "| # | Actions | Role |",
     "| --- | --- | --- |",
-    "| 01 | `first` | Do it |",
+    "| 01 | `01-first.md` | Do it |",
     "",
     "## Transversal rules",
     "",
@@ -326,6 +326,43 @@ test("a plural Actions header declares the action column too", () => {
     "plugins/aidd-fixture-a/skills/01-plural/SKILL.md",
     content,
     ["01-first.md"]
+  );
+  assert.deepEqual(violations, []);
+});
+
+function routerWithCell(cell) {
+  return [
+    "# Alias skill",
+    "",
+    "## Actions",
+    "",
+    "| # | Action | Role |",
+    "| --- | --- | --- |",
+    `| 01 | ${cell} | Do it |`,
+    "",
+    "## Transversal rules",
+    "",
+    "- Nothing.",
+  ].join("\n");
+}
+
+test("a bare alias in the action table does not cite the action file", () => {
+  for (const cell of ["collect", "`collect`"]) {
+    const violations = checkArchitecture(
+      "plugins/aidd-fixture-a/skills/01-alias/SKILL.md",
+      routerWithCell(cell),
+      ["01-collect.md"]
+    );
+    assert.equal(violations.length, 1, cell);
+    assert.match(violations[0].message, /never names action file "01-collect\.md"/);
+  }
+});
+
+test("a link to the action file in the action table cites it", () => {
+  const violations = checkArchitecture(
+    "plugins/aidd-fixture-a/skills/01-alias/SKILL.md",
+    routerWithCell("[01-collect.md](actions/01-collect.md)"),
+    ["01-collect.md"]
   );
   assert.deepEqual(violations, []);
 });
@@ -354,7 +391,17 @@ test("two action files sharing a stem are not both covered by one citation", () 
   assert.match(violations[1].message, /never names action file "04-plan\.md"/);
 });
 
-test("two action files sharing a stem are each cited by their numbered name", () => {
+test("a numbered name without its .md extension does not cite the action file", () => {
+  const violations = checkArchitecture(
+    "plugins/aidd-fixture-a/skills/01-alias/SKILL.md",
+    routerWithCell("01-collect"),
+    ["01-collect.md"]
+  );
+  assert.equal(violations.length, 1);
+  assert.match(violations[0].message, /never names action file "01-collect\.md"/);
+});
+
+test("two action files sharing a stem are each cited by their file name", () => {
   const content = [
     "# Shared stem skill",
     "",
@@ -362,8 +409,8 @@ test("two action files sharing a stem are each cited by their numbered name", ()
     "",
     "| Action | Does |",
     "| --- | --- |",
-    "| 01-plan | draft it |",
-    "| 04-plan | revise it |",
+    "| `01-plan.md` | draft it |",
+    "| `04-plan.md` | revise it |",
     "",
     "## Transversal rules",
     "",
@@ -385,12 +432,12 @@ test("a fenced example table inside the Actions section cites nothing", () => {
     "",
     "| # | Action | Role |",
     "| --- | --- | --- |",
-    "| 01 | `first` | Do it |",
+    "| 01 | `01-first.md` | Do it |",
     "",
     "An example of the shape a router takes:",
     "",
     "```md",
-    "| 02 | second | Then this |",
+    "| 02 | `02-second.md` | Then this |",
     "```",
     "",
     "## Transversal rules",
@@ -440,7 +487,7 @@ test("a fenced ## heading inside the Actions section does not end it early", () 
     "",
     "| # | Action | Role |",
     "| --- | --- | --- |",
-    "| 01 | `first` | Do it |",
+    "| 01 | `01-first.md` | Do it |",
     "",
     "## Transversal rules",
     "",
@@ -469,7 +516,7 @@ test("a backticked file name inside a fenced example does not cite", () => {
     "",
     "| Action | When |",
     "| --- | --- |",
-    "| 01-keep | a |",
+    "| `01-keep.md` | a |",
     "",
     "## Transversal rules",
     "",
@@ -493,7 +540,7 @@ test("a fence nobody closed is not read as a fence at all", () => {
     "```md",
     "| # | Action | Role |",
     "| --- | --- | --- |",
-    "| 01 | `first` | Do it |",
+    "| 01 | `01-first.md` | Do it |",
   ].join("\n");
   const violations = checkArchitecture(
     "plugins/aidd-fixture-a/skills/01-unterminated/SKILL.md",
@@ -503,6 +550,20 @@ test("a fence nobody closed is not read as a fence at all", () => {
   assert.deepEqual(violations, []);
 });
 
-test("a skill with a preamble flowchart is left to SKILL-06 even with uncited action files", () => {
-  assert.deepEqual(checkArchitecture(leanRouterPath, leanRouter, ["01-first.md", "02-second.md", "03-third.md"]), []);
+test("a skill with a preamble flowchart needs no Actions section, only each action file's path", () => {
+  assert.deepEqual(checkArchitecture(leanRouterPath, leanRouter, ["01-first.md", "02-second.md"]), []);
+});
+
+test("a skill with a preamble flowchart is refused for an action file no path names", () => {
+  const violations = checkArchitecture(leanRouterPath, leanRouter, ["01-first.md", "02-second.md", "03-third.md"]);
+  assert.equal(violations.length, 1);
+  assert.match(violations[0].message, /never names action file "03-third\.md" by its actions\/ path/);
+});
+
+test("a skill with a preamble flowchart is refused for a flowchart that names an alias only", () => {
+  const content = leanRouter.replaceAll("actions/01-first.md", "first").replaceAll("actions/02-second.md", "second");
+  const violations = checkArchitecture(leanRouterPath, content, ["01-first.md", "02-second.md"]);
+  assert.equal(violations.length, 2);
+  assert.match(violations[0].message, /never names action file "01-first\.md" by its actions\/ path/);
+  assert.match(violations[1].message, /never names action file "02-second\.md" by its actions\/ path/);
 });

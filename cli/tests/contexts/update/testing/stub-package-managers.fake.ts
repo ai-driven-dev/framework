@@ -1,8 +1,9 @@
 import { execFileSync } from "node:child_process";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, sep } from "node:path";
 import { expect, vi } from "vitest";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 
 const MANAGERS = ["npm", "pnpm", "yarn", "bun"];
 
@@ -34,9 +35,7 @@ function managerScript(dir: string, name: string, stderr: string | null): string
   return `#!/bin/sh\necho "${name} $*" >> "${dir}/log"\n${failure}`;
 }
 
-/** A machine whose lookup and package managers are scripts in a directory that is the whole
- * `PATH`, never a real manager. Before it is handed out it proves that: a tool that resolved
- * elsewhere would be a real one, and an install would be real. */
+/** The `PATH` is one directory of scripts, proved before use: a tool elsewhere would be real. */
 export async function aStubMachine(options: StubMachineOptions): Promise<StubMachine> {
   const dir = await mkdtemp(join(tmpdir(), "aidd-update-installer-"));
   const write = (name: string, body: string) => writeFile(join(dir, name), body, { mode: 0o755 });
@@ -62,7 +61,7 @@ export async function aStubMachine(options: StubMachineOptions): Promise<StubMac
     stderrEchoed: () => echo.mock.calls.map(([chunk]) => String(chunk)),
     dispose: async () => {
       echo.mockRestore();
-      await rm(dir, { recursive: true, force: true });
+      await removeTree(dir);
     },
   };
 }

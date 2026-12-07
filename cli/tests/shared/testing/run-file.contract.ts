@@ -45,11 +45,7 @@ export type ContractCaseId =
   | "C28"
   | "C29";
 
-/**
- * Cases a subject is known to fail, keyed by case, each with the divergence it stands for.
- * Such a case runs as an expected failure: it goes red the day the subject is fixed, and the
- * entry is then deleted. A subject that is the reference passes none.
- */
+/** Known failures run as expected failures: red once fixed, then the entry goes. */
 export type KnownDivergences = Partial<Record<ContractCaseId, string>>;
 
 const WRITTEN_CONTENTS: readonly [string, string][] = [
@@ -59,13 +55,7 @@ const WRITTEN_CONTENTS: readonly [string, string][] = [
   ["a leading byte order mark", "﻿content"],
 ];
 
-/**
- * What the file port promises, stated once and run against every implementation of it.
- * Paths are compared as sets and errors by `code` alone: listing order is unspecified, and
- * product code reads nothing else of an error. A case that fails on the real adapter is a wrong
- * case; one that fails on the double is a lie the double tells. C15 and C20 can only fail on
- * the real adapter: the double lists no symlink and has no file modes.
- */
+/** Paths as sets, errors by `code`; C15 and C20 need a symlink and file modes the double lacks. */
 export function describeFileContract(
   subjectName: string,
   makeSubject: () => Promise<FileSubject>,

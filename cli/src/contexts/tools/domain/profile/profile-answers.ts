@@ -18,8 +18,7 @@ import type { ProfileSection, ProfileSectionKey, ProfileSections } from "../prof
 import { AS_SHIPPED } from "../sections/hooks-section.js";
 import { pluginAnswers, projectPlacement } from "./plugin-answers.js";
 
-/** Answers from the sections captured at construction, so the method survives being detached
- * and no caller reads the record itself. */
+/** Captured at construction, so the method survives being detached. */
 export function sectionReader(
   sections: ProfileSections
 ): <K extends ProfileSectionKey>(key: K) => ProfileSection<K> | null {
@@ -55,8 +54,6 @@ export function signalDirectoryOf(
     : { absolute: join(projectRoot, signalDir), relative: signalDir };
 }
 
-/** A tool that does not install flat is never asked where a flat file lands; it answers with the
- * nested layout its own directory would give. */
 function flatLayoutOf(directory: string, sections: ProfileSections): FlatArtifactLayout {
   return sections.layout?.mode === "flat"
     ? sections.layout.artifacts

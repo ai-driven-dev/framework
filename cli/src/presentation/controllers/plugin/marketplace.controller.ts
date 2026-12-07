@@ -18,8 +18,8 @@ import {
   addMarketplaceFrom,
   type MarketplaceContainer,
 } from "./marketplace-add.controller.js";
+import { registerPublish } from "./marketplace-publish.controller.js";
 
-/** The factory of the container these commands read. */
 type Factory = ContainerFactory<MarketplaceContainer>;
 
 const MENU: readonly MenuChoice[] = [
@@ -146,4 +146,5 @@ export function registerMarketplaceCommand(
   registerRemove(program, marketplace, containerOf);
   registerRefresh(program, marketplace, containerOf);
   registerCheck(program, marketplace, containerOf);
+  registerPublish(program, marketplace, containerOf);
 }

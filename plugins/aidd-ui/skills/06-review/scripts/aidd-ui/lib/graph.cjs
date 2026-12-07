@@ -1,12 +1,10 @@
-// What a change reaches: the tokens, elements, screens, journeys, renders and code files that
-// depend on the tokens or elements it touches.
 const { list, table } = require("./markdown.cjs");
 const { placed, fm, COMPONENT_KINDS, STEPS_SECTION, REVIEW_KIND } = require("./model.cjs");
 const { renderOf } = require("./renders.cjs");
 const { codeFilesOf, codeTokens } = require("./code.cjs");
 const { citations, resolvedValues, tokenNameOf } = require("./tokens.cjs");
 
-/** The ids a record cites: what it uses, what replaces it, the screens a review or journey names. */
+/** The ids a record cites: what it uses or replaces, the screens a review or journey names. */
 const cited = (record) => [
   ...list(fm(record).uses),
   ...list(fm(record)["replaced-by"]),
@@ -15,7 +13,8 @@ const cited = (record) => [
 ];
 
 const REPORT_KINDS = { elements: [...COMPONENT_KINDS, "asset"], screens: ["screen"], wireframes: ["wireframe"], journeys: ["journey"] };
-const STYLED = (record) => fm(record).kind !== "wireframe"; // a wireframe render holds no token, so no change rewrites it
+// A wireframe render holds no token, so no change rewrites it.
+const STYLED = (record) => fm(record).kind !== "wireframe";
 
 /** `seed` grown with each candidate that cites a member, until none more joins. */
 function closure(seed, candidates, keyOf, citesOf) {
@@ -32,9 +31,7 @@ function closure(seed, candidates, keyOf, citesOf) {
   return found;
 }
 
-/** The tokens outside `reachedTokens` that hold the value of one inside it, in the base or in the same
- * theme, platform or breakpoint, sorted: none of them cites a reached token, or it would be in it,
- * and none is cited by one, an alias's target being the value it was given. */
+/** None cites a reached token (else it would be reached) and none is cited by one. */
 function sameValue(project, reachedTokens, cites) {
   const upstream = new Set();
   const todo = [...reachedTokens];
@@ -53,9 +50,7 @@ function sameValue(project, reachedTokens, cites) {
   return [...found].sort();
 }
 
-/** What a change to `refs`, token names, CSS names and record ids, reaches, each list sorted;
- * `unknown` names the refs that are none. A ref is reached itself, and any token reached reaches
- * the files where the code consumes the tokens. */
+/** A ref is reached itself; any reached token reaches the code's token-consuming files. */
 function usages(project, given) {
   const cites = citations(project);
   const refs = given.map((ref) => tokenNameOf(project, ref));

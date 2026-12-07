@@ -4,8 +4,7 @@ import type { CloneIdentity } from "../consent/clone-identity.js";
 export type LocatedDirectory =
   | { readonly status: "gone" }
   | { readonly status: "outside-repository" }
-  /** The directory could not be looked at, or it holds a `.git` that git cannot read (a config
-   * it cannot parse): it may be a clone, so it is not called outside any. */
+  /** A `.git` git cannot read may still be a clone, so it is not called outside any. */
   | { readonly status: "unreadable" }
   | {
       readonly status: "repository";
@@ -13,8 +12,7 @@ export type LocatedDirectory =
       readonly root: string;
       /** The main working tree, which a linked worktree shares its repository with. */
       readonly mainRoot: string;
-      /** The clone: the git common dir every linked worktree shares. `null` when the platform
-       * gives that directory no identity, and nothing can be said to belong to the clone. */
+      /** `null` when the platform gives that directory no identity. */
       readonly clone: CloneIdentity | null;
       /** `origin`'s url as git prints it; the caller reduces it and never keeps it. */
       readonly remote: string | null;

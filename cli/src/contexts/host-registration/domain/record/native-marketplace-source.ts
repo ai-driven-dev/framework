@@ -17,19 +17,14 @@ export function sameNativeMarketplaceSource(
   return JSON.stringify(identityOf(recorded)) === JSON.stringify(identityOf(current));
 }
 
-/** What makes two sources one: a registry source is its source alone, an effective list adds
- * where it is rooted and what kind it is. */
+/** A registry source is its source alone; an effective list adds its root and kind. */
 function identityOf(source: NativeMarketplaceSource): readonly string[] {
   return source.kind === "registry"
     ? [source.kind, source.source]
     : [source.kind, source.source, source.root, source.sourceType];
 }
 
-/** One marketplace registration a tool's own CLI was asked to make: aidd's own local name for it
- * (`alias`, what this project's registry is keyed by) beside what the host actually registered it
- * under (`hostName`, the catalog's own declared name, which every host-facing call must use
- * instead). The two differ whenever a project chooses a local alias its catalog does not declare
- * itself under, a supported capability. */
+/** `alias` is aidd's local name, `hostName` the catalog's declared one every host call uses. */
 export type NativeMarketplaceRegistration = {
   readonly alias: string;
   readonly hostName: string;

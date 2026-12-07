@@ -1,7 +1,4 @@
-/**
- * The hosts whose loader reads no hooks file, OpenCode and Kilo: what a bridge test needs to know
- * of each, and the one way a test places the bridge generated for one and loads it as the host does.
- */
+/** The hosts whose loader reads no hooks file, OpenCode and Kilo. */
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -64,8 +61,7 @@ export interface Prompt {
   readonly body: { readonly parts: readonly unknown[] };
 }
 
-/** The session calls a host's client offers its bridge: its own follow-up call, and
- * `promptAsync`, through which both queue a required finding. */
+/** A host's follow-up call, and `promptAsync`, through which both queue a required finding. */
 export function sessionOf(
   host: BridgedHost,
   calls: { readonly prompt: Send; readonly promptAsync: Send }
@@ -86,8 +82,7 @@ const OPENCODE_EVENTS = join(
   "opencode-events.js.txt"
 );
 
-/** A host's session client as its bridge sees it, recording every prompt the bridge sends:
- * `refusal` rejects each one, and `deliver` is how the host's follow-up call lands, once queued. */
+/** `deliver` is how the follow-up lands once queued. */
 export function promptRecorder(
   host: BridgedHost,
   {
@@ -118,12 +113,7 @@ export async function jsonLines<T>(path: string): Promise<T[]> {
     .map((line): T => JSON.parse(line));
 }
 
-/**
- * Makes a folder and writes the bridge generated for `plugin` into it where a build puts it,
- * beside the events adapter OpenCode's module imports (`eventsAdapter`, the shipped one unless a
- * test replaces it), with `scripts` in the plugin's scripts folder, by their path there. Returns
- * the folder, the scripts folder and the module's URL.
- */
+/** Writes the bridge where a build puts it, beside the events adapter OpenCode's module imports. */
 export async function placeBridge({
   prefix,
   plugin,

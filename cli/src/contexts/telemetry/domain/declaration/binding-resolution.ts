@@ -24,15 +24,12 @@ export interface BindingFacts {
   readonly at: Date;
   readonly declarations: readonly SessionDeclaration[];
   readonly carries: readonly SessionCarry[];
-  /** The declaration of the branch being worked on, as `parseBranchConfig` keeps it: `null`
-   * when it is not a working branch or the command did not declare it. */
   readonly branch: BranchConfigBinding | null;
 }
 
 type SessionBinding = Extract<Binding, { state: "bound" }>;
 
-/** The latest of the entries up to `at`, by their own time; of two at one instant, the one
- * written later. */
+/** Of two at one instant, the one written later. */
 function latestUpTo<T>(entries: readonly T[], timeOf: (entry: T) => string, at: number): T | null {
   let latest: T | null = null;
   let latestTime = Number.NEGATIVE_INFINITY;
@@ -91,8 +88,6 @@ function sessionBinding({
   return from === null ? null : { ...from, source: "session-carried", carriedFrom: carry.from };
 }
 
-/** Whether a piece of work is bound to a task: the session's own declaration, then the one
- * it carried across a `/clear`, then its branch's. */
 export function resolveBinding(facts: BindingFacts): Binding {
   const session = sessionBinding({
     facts,

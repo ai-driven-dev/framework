@@ -1,5 +1,5 @@
 "use strict";
-// Each line of Open Questions is one gap, written `- TBD: <question>`, so a reader finds every gap by one marker.
+// Each Open Questions line is one gap, `- TBD: <question>`, so one marker finds every gap.
 const { sectionOf } = require("../lib/markdown.cjs");
 
 const GAP = /^- TBD: \S/u;

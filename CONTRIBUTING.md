@@ -55,6 +55,8 @@ Board status:
 | [Node](https://nodejs.org) | 22.18+ or 24.11+ (26 and later also work) |
 | [pnpm](https://pnpm.io) | any recent version |
 | `gh` and `jq` | for the skills that talk to GitHub |
+| `expect` | Linux and macOS, for the CLI's terminal tests |
+| [Developer Mode](https://learn.microsoft.com/windows/apps/get-started/enable-your-device-for-development) | Windows: on, so the CLI tests can create symbolic links |
 
 Fork the repository, or branch from it if you have write access.
 

@@ -114,8 +114,7 @@ describe("a marketplace from registration to removal", () => {
   });
 });
 
-/** A claude-shaped catalog at the path a marketplace identity is read from; the identity is
- * the plugin name, never the version. */
+/** The identity is the plugin name, never the version. */
 async function writeNamedCatalog(dir: string, name: string, pluginName: string): Promise<void> {
   await mkdir(join(dir, ".claude-plugin"), { recursive: true });
   await writeFile(

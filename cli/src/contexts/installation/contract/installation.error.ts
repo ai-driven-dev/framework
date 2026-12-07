@@ -23,7 +23,7 @@ export class AlreadyInitializedError extends AiddError {
   }
 }
 
-/** A hook entry or script is not what the install recorded, so removing or replacing it is refused. */
+/** A hook entry or script is not what the install recorded: removing or replacing it is refused. */
 export class ProjectHooksEditedError extends AiddError {
   readonly code = "project-hooks-edited";
   constructor(readonly detail: string) {
@@ -39,8 +39,7 @@ export class SharedSourceUnregisteredError extends AiddError {
   }
 }
 
-/** A manifest this CLI cannot read by its version. `reinstall` is the scope to set up again once
- * the file is deleted; absent, the CLI is behind and updating answers. */
+/** `reinstall` is the scope to set up again once the file is deleted; absent, the CLI is behind. */
 export class UnsupportedManifestVersionError extends AiddError {
   readonly code = "unsupported-manifest-version";
   constructor(
@@ -83,9 +82,7 @@ export class InvalidPluginScopeError extends AiddError {
   }
 }
 
-// Not `InvalidPluginScopeError`, the CLI-facing "this tool does not support the scope you
-// asked for": this one is a manifest integrity failure: the recorded
-// `scope` field is missing or not one of the two values it may hold.
+// Not `InvalidPluginScopeError`: a manifest integrity failure, `scope` missing or invalid.
 export class MalformedPluginScopeError extends AiddError {
   readonly code = "malformed-plugin-scope";
   constructor(
@@ -96,8 +93,7 @@ export class MalformedPluginScopeError extends AiddError {
   }
 }
 
-/** A v8 manifest whose first save, as v9 with its record files, could not be written. The v8
- * document stays until that save completes. */
+/** A v8 manifest's first v9 save failed; the v8 document stays until such a save completes. */
 export class ManifestMigrationError extends AiddError {
   readonly code = "manifest-migration-failed";
   constructor(
@@ -110,8 +106,7 @@ export class ManifestMigrationError extends AiddError {
 
 export type ManifestUnavailableCode = "manifest-missing" | "manifest-corrupted";
 
-/** A manifest cannot be had, for the reason the stable `code` names; `detail` is where a corrupted
- * one is wrong and `path` the file to delete. */
+/** `detail` is where a corrupted manifest is wrong and `path` the file to delete. */
 export class ManifestUnavailableError extends AiddError {
   readonly detail: string | undefined;
   readonly path: string | undefined;

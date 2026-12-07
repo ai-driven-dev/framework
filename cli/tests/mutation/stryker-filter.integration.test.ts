@@ -1,10 +1,11 @@
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, symlinkSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
+import { removeTreeSync } from "../shared/testing/remove-tree.builder.js";
 
 const FIXTURE = fileURLToPath(new URL("../fixtures/stryker-filter/", import.meta.url));
 const CLI_ROOT = fileURLToPath(new URL("../../", import.meta.url));
@@ -42,6 +43,6 @@ it("Stryker applies each selected name only to its exact file", () => {
       },
     });
   } finally {
-    rmSync(root, { recursive: true, force: true });
+    removeTreeSync(root);
   }
 });

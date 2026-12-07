@@ -37,7 +37,6 @@ import type { Base } from "../shared.js";
 import { wireCleanMachine, wireProjectCleanPlan } from "./clean.js";
 import { wireMarketplaceSync } from "./marketplace-sync.js";
 
-/** Detaches what a removal's plugins held on the machine, from the removal's own summary. */
 export function detachClaimsOf(cleanup: Pick<RemoveProjectPlugin, "detachClaims">) {
   return (
     projectRoot: string,
@@ -48,13 +47,11 @@ export function detachClaimsOf(cleanup: Pick<RemoveProjectPlugin, "detachClaims"
   ) => cleanup.detachClaims(projectRoot, removed.nativeRefs, removed.plugins);
 }
 
-/** The question setup asks about which marketplace to register. */
 export function askedFrom(ask: Pick<AskMarketplaceSource, "execute">) {
   return (options: Parameters<AskMarketplaceSource["execute"]>[0]) => ask.execute(options);
 }
 
-/** Removing a user-scope plugin's files asks which are safe to delete; nobody reads why one is
- * left in place, so the reason is not logged. */
+/** Nobody reads why a file is left in place, so the reason is not logged. */
 export function quietUserScopeFilesSafeToDelete(
   fs: Parameters<typeof userScopeFilesSafeToDelete>[0]["fs"]
 ): (
@@ -70,7 +67,6 @@ export function quietUserScopeFilesSafeToDelete(
     );
 }
 
-/** A setup flow registers its framework source for the scope the flow runs in. */
 export function registerForFlow(
   register: Pick<RegisterMarketplace, "execute">
 ): RegisterFrameworkSource {
@@ -78,7 +74,6 @@ export function registerForFlow(
     register.execute({ projectRoot: flow.projectRoot, scope: flow.scope, source });
 }
 
-/** Removing a marketplace from the machine: its user-scope plugins, files and host registrations. */
 function wireUserMarketplaceRemoval(base: Base) {
   const { tools, fs, userManifestRepo, marketplaceRegistry } = base;
   return new RemoveUserMarketplace({
@@ -99,7 +94,6 @@ function wireUserMarketplaceRemoval(base: Base) {
   });
 }
 
-/** Withdrawing one project marketplace from the hosts that registered it, as a clean would. */
 function wireProjectHostWithdrawal(base: Base, inst: Installation) {
   return new WithdrawProjectMarketplaceFromHost({
     plan: wireProjectCleanPlan(base, inst).plan,
@@ -112,7 +106,6 @@ function wireProjectHostWithdrawal(base: Base, inst: Installation) {
   });
 }
 
-/** Removing a marketplace and its plugins, from a project or from the machine. */
 function wireMarketplaceRemoval(base: Base, inst: Installation) {
   const { tools, fs, prompter, manifestRepo, userManifestRepo, marketplaceRegistry } = base;
   const ownership = machineOwnership(userManifestRepo, fs);
@@ -138,7 +131,6 @@ function wireMarketplaceRemoval(base: Base, inst: Installation) {
   return { removeProjectMarketplace, removeUserMarketplace };
 }
 
-/** Choosing the framework source of a setup, and registering it for the scope the flow runs in. */
 function wireSetupSource(base: Base, recordSourceReference: RecordSourceReference) {
   const { prompter, tokenProvider, environment, releaseResolver } = base;
   const listMarketplaceReleases = new ListMarketplaceReleases(releaseResolver);
@@ -163,7 +155,6 @@ function wireSetupSource(base: Base, recordSourceReference: RecordSourceReferenc
   };
 }
 
-/** What a person reads of the registered marketplaces: the upstream check and the catalog list. */
 function wireMarketplaceReads(base: Base) {
   const { tools, manifestRepo, marketplaceRegistry } = base;
   const { resolveMarketplaceUseCase, listMarketplaces } = base;
@@ -184,7 +175,6 @@ function wireMarketplaceReads(base: Base) {
   return { checkMarketplaceUpstream, listMarketplaceCatalogs, refreshMarketplace };
 }
 
-/** Marketplace removal, check and sync, and the setup steps that register a marketplace. */
 export function wireMarketplace(base: Base, inst: Installation) {
   const { prompter, marketplaceRegistry } = base;
   const { marketplaceTrustStore, resolveMarketplaceUseCase, listMarketplaces } = base;

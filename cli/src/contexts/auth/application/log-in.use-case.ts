@@ -15,8 +15,7 @@ export interface LogInResult {
   level: AuthLevel;
 }
 
-/** Keeps a credential at a level once it has been proven to name someone: a credential that
- * fails its check is never saved. */
+/** A credential that fails its check is never saved. */
 export class LogIn {
   constructor(
     private readonly records: CredentialRecordRepository,

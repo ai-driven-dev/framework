@@ -1,20 +1,5 @@
 #!/usr/bin/env node
-/**
- * Writes the context boundary groups of `biome.json` from the edge table
- * (`tests/architecture/allowed-edges.ts`): `pnpm biome:boundaries`.
- *
- * Biome replaces a rule's whole `options` with the LAST override matching a file, so each file
- * carries exactly one `noRestrictedImports` override per context layer. What the table decides
- * is which groups that override lists, never the message or the `paths` it already carries: a
- * pattern is regenerated in place, found by what it holds, so the rationale written beside it
- * stays. A context layer with no override, or an edge with no interior pattern to carry its
- * message, is refused: write that rationale once by hand, then regenerate.
- *
- * The tests of a context are generated whole: two overrides per `tests/contexts/<context>/`, one
- * for its unit files and one for the rest, because a unit file also carries the unit-test
- * restrictions of the override it is cloned from. Each closes every other context's folders but
- * `application/` and `contract/`.
- */
+/** Biome keeps only the last matching override's `options`: one `noRestrictedImports` per layer. */
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -22,22 +7,17 @@ import { fileURLToPath } from "node:url";
 
 const CLI_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-/** Every context has these two. */
 const LAYERS = ["domain", "application"];
-/** A context also has these wherever the folder exists. */
 const OPTIONAL_LAYERS = ["infrastructure", "ports", "contract"];
 const INTERIOR_FOLDERS = ["domain", "ports", "infrastructure"];
-/** `tools` keeps its `application/` to the composition root too: what an outside caller asks of
- * a tool is in `contract/`, and the one application file builds the catalog the root hands out. */
+/** `tools` keeps `application/` open to the composition root, which hands out its catalog. */
 const APPLICATION_CLOSED = new Set(["tools"]);
 const COMPOSITION = ["**/composition/**"];
-/** The only folders of a context another context's tests may reach. */
 const PUBLISHED_FOLDERS = ["application", "contract"];
 const UNIT_TESTS = "tests/**/*.unit.test.ts";
 const TEST_CONTEXTS = "tests/contexts/";
 const TEST_REACH_MESSAGE =
   "a test reaches another context through its application/ and contract/ only: the other folders are that context's own";
-/** What a file at each layer must not import, whatever its context. */
 const LAYER_GROUPS = {
   domain: ["**/application/**", "**/infrastructure/**", "**/presentation/**"],
   ports: ["**/application/**", "**/infrastructure/**", "**/presentation/**"],
@@ -55,7 +35,6 @@ const LAYER_GROUPS = {
 const CONTEXT_GROUP = /^\*\*\/([^/]+)\/\*\*$/;
 const INTERIOR_GROUP = /^\*\*\/([^/]+)\/(?:domain|ports|infrastructure|application)\/\*\*$/;
 
-/** The folders of a held context another context may not reach. */
 export function interiorGroupsOf(context, contextsDir) {
   const folders = APPLICATION_CLOSED.has(context)
     ? [...INTERIOR_FOLDERS, "application"]
@@ -65,7 +44,6 @@ export function interiorGroupsOf(context, contextsDir) {
     .map((folder) => `**/${context}/${folder}/**`);
 }
 
-/** The edge table and the source tree, in the shape `boundaryOverrides` reads. */
 export function boundaryInputs(srcDir, { allowed, heldByBiome }, testsDir) {
   const contextsDir = join(srcDir, "contexts");
   const contexts = readdirSync(contextsDir, { withFileTypes: true })
@@ -106,6 +84,7 @@ function roleOf(groups, known) {
   return "layer";
 }
 
+/** Rewritten in place, so a hand-written message stays; a missing pattern is written by hand. */
 function regeneratePatterns(patterns, { context, layer, input, known }) {
   const where = overrideIncludes(context, layer);
   const layerGroups = LAYER_GROUPS[layer];
@@ -129,8 +108,7 @@ function regeneratePatterns(patterns, { context, layer, input, known }) {
     if (role === "composition") out.push(pattern);
     else if (role === "layer") out.push({ ...pattern, group: layerGroups });
     else if (role === "edge") {
-      // One pattern per file carries every edge, so a second one folds into the first. A `.js`
-      // group inside it is a file, not an edge: the table does not own it.
+      // One pattern carries every edge, so a second is dropped; a `.js` group in it is a file.
       if (seen.edge > 1) continue;
       const files = (pattern.group ?? []).filter((group) => group.endsWith(".js"));
       out.push({ ...pattern, group: [...edgeGroups, ...files] });
@@ -188,7 +166,6 @@ function testContextOverrides(overrides, input) {
   return kept;
 }
 
-/** The config with every context layer's `noRestrictedImports` groups recomputed from the table. */
 export function boundaryOverrides(config, input) {
   const known = new Set(input.contexts);
   const overrides = structuredClone(config.overrides ?? []);

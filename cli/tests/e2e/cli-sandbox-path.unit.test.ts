@@ -6,17 +6,13 @@ import {
   shellDirsWithoutAidd,
 } from "../shared/testing/cli-sandbox.builder.js";
 
-/**
- * Git runs a hook by looking its shebang interpreter up by name on `PATH`, so a narrow
- * `PATH` with no shell on it fails as `cannot spawn …: No such file or directory`.
- */
+/** Git looks a hook's shebang interpreter up on `PATH`: a shell-less one fails to spawn. */
 const GIT_ROOT = "C:\\Program Files\\Git";
 const GIT_BIN = join(GIT_ROOT, "mingw64", "bin");
 const SHELL_DIRS = [join(GIT_ROOT, "usr", "bin"), join(GIT_ROOT, "bin")];
 const AIDD_BIN = "C:\\Users\\runner\\AppData\\Roaming\\npm";
 
-/** The runner's own `PATH`, in the order it reported: git's directory, both shell
- * directories, one of them twice, and the npm directory a global `aidd` install lands in. */
+/** The runner's `PATH` in its reported order: git, both shell directories, the npm directory. */
 const RUNNER_PATH = [GIT_BIN, ...SHELL_DIRS, AIDD_BIN, join(GIT_ROOT, "usr", "bin")];
 
 function holds(dir: string, name: string): boolean {
@@ -37,8 +33,7 @@ describe("choosing the directories a git hook's own shell is found in", () => {
     expect(new Set(chosen).size).toBe(chosen.length);
   });
 
-  // The whole reason this list is filtered rather than taken whole: a directory carrying
-  // `aidd` would readmit the binary these tests exist to prove unnecessary.
+  // Filtered, not taken whole: a directory carrying `aidd` would readmit the binary.
   it("refuses a shell directory that also carries aidd", () => {
     const shared = "C:\\shared";
 
@@ -65,8 +60,7 @@ describe("the PATH a sandboxed run is given, on the platform nobody here can run
     holds,
   };
 
-  // Git spawns every hook through this shell, so a PATH without it turns an installed,
-  // correct hook into `cannot spawn …: No such file or directory`.
+  // Git spawns every hook through this shell: without it on PATH a correct hook fails.
   it("carries the shell git runs hooks through, on the runner's real layout", () => {
     const dirs = pathDirsWithoutAidd(WINDOWS);
 
@@ -85,8 +79,7 @@ describe("the PATH a sandboxed run is given, on the platform nobody here can run
     expect(pathDirsWithoutAidd(WINDOWS)).not.toContain(AIDD_BIN);
   });
 
-  // POSIX finds its shell in `/bin`, which is why this dependency stayed invisible for as
-  // long as it did.
+  // POSIX finds its shell in `/bin`, which is why this dependency stayed invisible.
   it("gets its shell from /bin on POSIX, where the same dependency is already met", () => {
     const dirs = pathDirsWithoutAidd({
       ...WINDOWS,

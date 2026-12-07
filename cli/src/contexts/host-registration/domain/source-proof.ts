@@ -15,8 +15,6 @@ export interface NativeMarketplaceSourceInspection {
   readonly reason?: string;
 }
 
-/** What a host's marketplace source reading proves about one registered catalogue: absent, owned
- * by the source AIDD recorded, or unproven with the sentence saying why. */
 export function inspectSourceReading(
   reading: NativeMarketplaceSourceReading,
   registration: NativeMarketplaceRegistration
@@ -46,8 +44,7 @@ function provenanceDisproof(
     : "current host source differs from AIDD's recorded source";
 }
 
-/** The first ref on `hostName` that the host uses and AIDD does not own, if any. `inUse` says
- * whether a host counts an entry's enabled state as in use. */
+/** `inUse` says whether a host counts an entry's enabled state as in use. */
 export function findForeignRef(
   refs: ReadonlyMap<string, HostPluginRegistryEntry>,
   claim: {
@@ -72,13 +69,12 @@ export function assertSourceOwned(
     throw new RegistrationRefusedError(verdict.reconcile ?? unproven);
 }
 
-/** A catalogue withdrawal's verdict: the source must be owned and, when named, `unenabledClaim` is a
- * claimed ref the host does not provably enable. */
+/** `unenabledClaim` is a claimed ref the host does not provably enable. */
 export function judgeCatalogueWithdrawal(source: SourceProof, unenabledClaim?: string) {
   return judgeRegistration({ intent: "withdraw-catalog", source, unenabledClaim });
 }
 
-/** What the host's plugin registry lets a mutation do: its refs and the first one no claim names, or why not. */
+/** What the host's registry lets a mutation do: its refs and the first unclaimed, or why not. */
 export type HostRefsVerdict =
   | { readonly refs: ReadonlyMap<string, HostPluginRegistryEntry>; readonly foreignRef?: string }
   | { readonly refusal: RegistrationRefusedError };

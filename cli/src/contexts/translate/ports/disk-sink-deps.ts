@@ -15,8 +15,6 @@ export interface DiskSinkDeps {
   readonly canon: CanonSource;
 }
 
-/** The tool whose layout the framework's source plugins are written in, and the platform whose
- * path rules spell their listing. */
 export interface CanonSource {
   readonly format: AiToolId;
   readonly platform: string;

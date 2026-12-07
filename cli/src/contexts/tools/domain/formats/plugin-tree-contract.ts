@@ -59,8 +59,6 @@ function pluginTreeArtifacts(
   };
 }
 
-/** The build contract of a tool that installs a native plugin tree: the plugin's skills, agents,
- * MCP config and hooks keep their place, and a marketplace catalog lists them. */
 export function pluginTreeContract(
   hooks: HooksRouting,
   {

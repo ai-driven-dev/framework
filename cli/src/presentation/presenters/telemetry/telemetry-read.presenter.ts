@@ -2,16 +2,13 @@ import type { IngestUsageResult } from "../../../contexts/telemetry/application/
 import type { NotStoredReason } from "../../../contexts/telemetry/contract/repository-resolution.js";
 import type { Output } from "../../terminal/output.model.js";
 
-/** What a shape the reader did not recognise came to: a call lacking a counter is stored with it
- * unknown, never zero; a line that is no usage line is no call (what is kept of it is said
- * apart, from every read). */
+/** A call lacking a counter is stored unknown, never zero; a non-usage line is no call. */
 export const UNRECOGNISED_WORDS =
   "not recognised by this read: a call missing a counter is kept with that counter unknown; a line that is no usage line is never a call.";
 
 const isNotStoredReason = (key: string): key is NotStoredReason =>
   Object.hasOwn(NOT_STORED_WORDS, key);
 
-/** Why a billed call was read and not stored, as the end of a sentence about N calls. */
 export const NOT_STORED_WORDS: Readonly<Record<NotStoredReason, string>> = {
   "outside-repo": "outside any repository",
   "never-seen-alive": "from a directory never seen while it existed",
@@ -24,11 +21,9 @@ export const NOT_STORED_WORDS: Readonly<Record<NotStoredReason, string>> = {
   undated: "with no usable time",
 };
 
-/** Said on every run while `ledger/consents.jsonl` cannot be trusted. Recovery is `forget`, not
- * a hand edit: a line removed by hand can reopen a window that was closed. */
+/** Recovery is `forget`, not a hand edit: a hand-removed line can reopen a closed window. */
 export const DAMAGED_CONSENT_LOG =
   "ledger/consents.jsonl holds a line that is not a consent event, so the log cannot be trusted and";
-/** The way out of a damaged consent log, finished by where `on` is run again. */
 export const FORGET_THEN_ON = "Run `aidd telemetry forget --yes`, then `aidd telemetry on`";
 export const DAMAGED_CONSENT_LOG_WORDS = `${DAMAGED_CONSENT_LOG} nothing is stored for any clone. ${FORGET_THEN_ON} in each clone to measure again: nothing from before is stored.`;
 
@@ -40,9 +35,7 @@ export function count(n: number, one: string, many: string): string {
   return `${grouped(n)} ${n === 1 ? one : many}`;
 }
 
-/** What was read and left out, one line each: by an ingest of its own run, by a report of its
- * period. A ledger line that is not a record is never removed: a newer version may have
- * written it. */
+/** A ledger line that is not a record is never removed: a newer version may have written it. */
 export function leftOutLines(
   left: Pick<
     IngestUsageResult,

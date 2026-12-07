@@ -16,8 +16,7 @@ export interface CachedTokenProviderDeps {
   readonly logger: Logger;
 }
 
-/** The token a run carries, found once: the first resolution is kept, a failed one included,
- * so a provider is spawned at most once per run. Says where the token came from, never it. */
+/** A failed first resolution is kept too, so a provider is spawned at most once per run. */
 export class CachedTokenProvider implements TokenProvider {
   private cached?: Promise<string | null>;
 

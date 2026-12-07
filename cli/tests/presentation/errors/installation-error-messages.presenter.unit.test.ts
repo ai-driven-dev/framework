@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  CatalogInstallMismatchError,
+  HostBinaryMissingError,
   MarketplaceSourceConflictError,
   NativePluginCliError,
   UnreadableBuiltCatalogError,
@@ -53,13 +55,25 @@ import {
 } from "../../../src/orchestration/orchestration.error.js";
 import { render } from "../../../src/presentation/errors/error-translator.presenter.js";
 
-/** Every error of installing, registering and orchestrating tools and plugins, built with fixed arguments, and the exact words it shows. */
+/** Installing, registering and orchestrating errors, with fixed arguments and their exact words. */
 const cases: [() => Error, string][] = [
   [
     () => new MarketplaceSourceConflictError("conflict"),
     "conflict Reconcile the host source manually before retrying `aidd sync`.",
   ],
   [() => new NativePluginCliError("cli failed"), "cli failed"],
+  [
+    () => new HostBinaryMissingError("claude"),
+    "claude: the claude CLI is not on the PATH, so an install from its catalog cannot be proven. Install claude or put it on the PATH, then run the command again.",
+  ],
+  [
+    () =>
+      new CatalogInstallMismatchError(
+        ["q@m"],
+        [{ ref: "p@m", expected: "2.0.0", listed: "1.0.0" }]
+      ),
+    "The host did not install what the catalog declares. Missing: q@m. Wrong version: p@m (expected 2.0.0, listed 1.0.0). Check the catalog at that tag, then run the command again.",
+  ],
   [
     () => new UnreadableBuiltCatalogError("/p/c.json"),
     "Cannot read the marketplace catalog this project just built, at /p/c.json — nothing was registered for it. Run `aidd sync` again once the source is fixed.",

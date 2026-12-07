@@ -1,4 +1,4 @@
-// Sync SessionStart, except after a compaction: tells the person the working branch has no task. Never blocks, never reaches the model.
+// Sync SessionStart, except after a compaction: says the branch has no task. Never blocks.
 const { guardedContext } = require("./lib/context.cjs");
 const { branchDeclaration, headOf } = require("./lib/git.cjs");
 const { answer, readEvent } = require("./lib/host.cjs");

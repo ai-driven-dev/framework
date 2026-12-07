@@ -1,21 +1,21 @@
-import { mkdir, mkdtemp, realpath, rm, symlink } from "node:fs/promises";
+import { mkdir, mkdtemp, realpath, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createOutput } from "../../../../../src/composition/shared.js";
 import { ResolveReferenceRoot } from "../../../../../src/contexts/machine-claims/application/shared-source/resolve-reference-root.use-case.js";
 import { FileAdapter } from "../../../../../src/shared/infrastructure/file-adapter.js";
+import { removeTree } from "../../../../shared/testing/remove-tree.builder.js";
 
 let root: string;
 
 beforeEach(async () => {
-  // macOS aliases its own tmpdir under a symlink (`/var` -> `/private/var`), so a fixture
-  // built under an unresolved `root` would disagree with itself.
+  // macOS aliases `/var` to `/private/var`: an unresolved `root` disagrees with itself.
   root = await realpath(await mkdtemp(join(tmpdir(), "aidd-shared-source-reference-")));
 });
 
 afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
+  await removeTree(root);
 });
 
 describe("resolveReferenceRoot against a real symlink", () => {

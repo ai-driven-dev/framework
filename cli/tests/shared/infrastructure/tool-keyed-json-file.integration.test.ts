@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -7,6 +7,7 @@ import type { ToolIdResolver } from "../../../src/shared/domain/tool.js";
 import { atomicWriteFile } from "../../../src/shared/infrastructure/atomic-write.js";
 import { ToolKeyedJsonFile } from "../../../src/shared/infrastructure/tool-keyed-json-file.js";
 import type { AtomicWrite } from "../../../src/shared/ports/file-writer.js";
+import { removeTree } from "../testing/remove-tree.builder.js";
 import { SYNTHETIC_TOOL } from "../testing/synthetic-tool-id.builder.js";
 
 const resolveToolId: ToolIdResolver = (raw) => (raw === SYNTHETIC_TOOL ? SYNTHETIC_TOOL : null);
@@ -22,7 +23,7 @@ describe("keeping per-tool values in a JSON file", () => {
   });
 
   afterEach(async () => {
-    await rm(dir, { recursive: true, force: true });
+    await removeTree(dir);
   });
 
   const file = (atomicWriter: AtomicWrite = atomicWriteFile) =>

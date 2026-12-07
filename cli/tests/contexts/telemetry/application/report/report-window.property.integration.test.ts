@@ -1,4 +1,4 @@
-import { appendFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as fc from "fast-check";
@@ -31,6 +31,7 @@ import type { StoredUsage } from "../../../../../src/contexts/telemetry/domain/s
 import type { UsageLedgerAdapter } from "../../../../../src/contexts/telemetry/infrastructure/storage/ledger/usage-ledger-adapter.js";
 import type { UsageLedger } from "../../../../../src/contexts/telemetry/ports/usage-ledger.js";
 import { machinePrivateStorage } from "../../../../shared/testing/machine-private-storage.builder.js";
+import { removeTree } from "../../../../shared/testing/remove-tree.builder.js";
 import { directoryResolverOf } from "../../testing/directory-resolver.builder.js";
 import { FakeBindings } from "../../testing/fake-bindings.fake.js";
 import { FakeConsents } from "../../testing/fake-consents.fake.js";
@@ -50,7 +51,7 @@ beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), "aidd-report-window-"));
 });
 afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
+  await removeTree(root);
 });
 
 const DAY_MS = 86_400_000;
@@ -84,8 +85,7 @@ const copy = fc.record({
 const call = fc.record({
   anchor: fc.nat(ANCHORS.length - 1),
   tool: fc.constantFrom("claude-code" as const, "codex" as const),
-  // A Claude Code call with no request id, as an earlier or an older CLI stored it: a line this
-  // version does not accept.
+  // A Claude Code call with no request id, as an older CLI stored it: this version refuses it.
   keyed: fc.constantFrom("request", "session", "timestamped"),
   copies: fc.array(copy, { minLength: 1, maxLength: 3 }),
 });
@@ -346,9 +346,7 @@ describe("a report on a bounded period", () => {
   }, 60_000);
 });
 
-/** A call with a request id keeps its copies under half a day apart, the measured bound. A
- * call with none is never stored by this version: its copies are lines an earlier or an older
- * CLI wrote, keyed by message and session, or by its own timestamp too, any days apart. */
+/** Measured: copies of a call with a request id stay under half a day apart; none: an older CLI. */
 const storedCall = fc.record({
   anchor: fc.nat(ANCHORS.length - 1),
   requestless: fc.boolean(),

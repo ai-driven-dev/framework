@@ -24,7 +24,6 @@ export function renderRecipeValidation(result: ValidateRecipesResult, projectRoo
   ].join("\n");
 }
 
-/** The pass text, or the failure table raised as the error the translator ends the run with. */
 export function recipeValidationReport(result: ValidateRecipesResult, projectRoot: string): string {
   const report = renderRecipeValidation(result, projectRoot);
   if (result.findings.length > 0) throw new RecipeValidationFailedError(report);

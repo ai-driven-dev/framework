@@ -46,8 +46,7 @@ describe("BundledAssetProviderAdapter.loadConfigAsset, per registered tool", () 
       expect(typeof asset).toBe("string");
     });
 
-    // Model choice is owned by the account, not this repo: a pinned "gpt-5" is rejected by
-    // ChatGPT-account Codex sessions, so Codex's own default applies.
+    // Model choice is the account's: a pinned "gpt-5" is rejected by ChatGPT-account sessions.
     it("writes no model - the account decides which one it can use", () => {
       const asset = provider.loadConfigAsset(TOOL.codex, "config.toml");
       const parsed = parseToml(String(asset));

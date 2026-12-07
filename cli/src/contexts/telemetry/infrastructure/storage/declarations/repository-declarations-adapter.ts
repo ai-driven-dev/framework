@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import type { GitRunner } from "../../../../../shared/ports/git-runner.js";
 import { CONSENT_KEY } from "../../../domain/telemetry-consent.js";
 import type {
   RepositoryDeclarations,
@@ -11,13 +12,11 @@ import { runGit } from "../../git/run-git.js";
 const NO_MATCH = 1;
 /** `git config --unset` of a key that is not there. */
 const KEY_ABSENT = 5;
-/** The four keys a declaration writes, as git lists them: the variable in lower case, the
- * branch name, which may hold dots, kept as it is. */
+/** The branch name may hold dots, kept as it is. */
 const TASK_KEYS = "^branch\\..+\\.(aiddtask|aiddticket|aidddeclaredfor|aidddeclaredat)$";
 
 export class RepositoryDeclarationsAdapter implements RepositoryDeclarations {
-  /** `env` carries none of git's own variables, which would point it at another repository. */
-  constructor(private readonly env: NodeJS.ProcessEnv) {}
+  constructor(private readonly git: GitRunner) {}
 
   async count(clone: string): Promise<RepositoryKeys | null> {
     if (!existsSync(join(clone, "config"))) return null;
@@ -29,7 +28,7 @@ export class RepositoryDeclarationsAdapter implements RepositoryDeclarations {
     const held = this.held(clone);
     for (const key of [...held.taskNames, ...(held.consent ? [CONSENT_KEY] : [])]) {
       // After `--`, so a branch name that starts with a dash is never read as an option.
-      const run = runGit(this.env, clone, [
+      const run = runGit(this.git, clone, [
         "config",
         "--file",
         join(clone, "config"),
@@ -51,7 +50,7 @@ export class RepositoryDeclarationsAdapter implements RepositoryDeclarations {
   }
 
   private names(clone: string, pattern: string): string[] {
-    const run = runGit(this.env, clone, [
+    const run = runGit(this.git, clone, [
       "config",
       "--file",
       join(clone, "config"),

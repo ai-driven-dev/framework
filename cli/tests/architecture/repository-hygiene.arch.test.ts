@@ -1,19 +1,4 @@
-/**
- * Repository hygiene: the wiring around the package that no other test owns.
- *
- * - Git hooks are installed from the repository root only: a hook in a worktree runs lefthook with
- *   GIT_DIR set, and it takes `cli/` for the root.
- * - Every vitest project that runs the source sees a throwaway profile, in the suite and in a
- *   mutation run.
- * - Architecture paths select the same files on every platform.
- * - No source comment holds an em dash: one printed to a user is a string and stays, one in a
- *   comment is prose that drifted from the writing rule.
- * - The architecture folder holds no debt, baseline, tolerated or allow-list file: a rule that
- *   cannot pass is fixed, never excused by data.
- * - No test resolves a path into the shared `dist/`: the build cleans it, so a second concurrent
- *   run rewrites the binary a first run is reading. `tests/setup/global-setup.ts` builds a private
- *   binary per run.
- */
+/** The wiring around the package that no other test owns. */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -182,8 +167,7 @@ describe("no test resolves a path into the shared dist/ build output", () => {
 
 describe("the shared binary guard itself", () => {
   it("flags process.cwd() resolved into dist/, not an unrelated temp dist dir", () => {
-    // Built from two pieces so this file's own text never carries the literal the rule
-    // above forbids, which would trip it on itself.
+    // Built from two pieces so this file's own text never carries the literal the rule forbids.
     const violation = `resolve(process.cwd(), "di${""}st/cli.js")`;
     expect(CWD_INTO_DIST.test(violation)).toBe(true);
     expect(CWD_INTO_DIST.test('join(tempDir, "dist")')).toBe(false);

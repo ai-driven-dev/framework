@@ -3,11 +3,7 @@ import { describeError } from "../../../../shared/domain/describe-error.js";
 import { isErrnoException } from "../../../../shared/domain/reading/json-file.js";
 import type { HostPluginRegistryReading } from "../../domain/reading/plugin-registry-reading.js";
 
-/**
- * A host registry file, read once and handed to the layout that knows its content. A file that
- * does not exist is absent, an answer; one that cannot be opened or understood is unreadable,
- * never a guess.
- */
+/** An absent file is an answer; one that cannot be opened or understood is unreadable. */
 export async function readPluginRegistryFile(
   path: string,
   layout: (content: string) => HostPluginRegistryReading | Promise<HostPluginRegistryReading>

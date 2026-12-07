@@ -18,9 +18,7 @@ export interface UserScopeClaim {
   readonly projectRoot: string;
 }
 
-/** Records the plugin on the machine manifest, and the project as a holder of it in the claims of
- * the tool's record. The records are written before the manifest is saved: a crash between the two
- * leaves a claim on a plugin the manifest lacks, which nothing reads. */
+/** Records are written before the manifest: a crash between leaves a claim nothing reads. */
 export class ClaimUserPlugin {
   constructor(
     private readonly fs: Pick<FileReader, "realpath">,

@@ -1,6 +1,4 @@
 "use strict";
-// Every markdown link, `@import` and `src:` target of the repository's markdown resolves, anchors included. Anchor: README.md.
-// The logic of the former check-markdown-links script, bound to a root so a fixture tree can be checked.
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -173,8 +171,7 @@ function linkChecker(ROOT) {
     return hashIndex === -1 ? "" : target.slice(hashIndex + 1);
   }
 
-  /** GitHub's rule, reproduced: nothing is collapsed, which is why a leading emoji leaves
-   * the hyphen it was separated by and an `&` leaves two. */
+  /** GitHub's rule: nothing is collapsed, so a leading emoji leaves its hyphen and `&` two. */
   function headingSlug(text) {
     return text
       .replace(/\[([^\]]*)\]\([^)]*\)/gu, "$1")
@@ -183,8 +180,7 @@ function linkChecker(ROOT) {
       .replaceAll(" ", "-");
   }
 
-  /** A duplicate heading takes GitHub's `-1`, `-2` suffix, so both the bare slug and the
-   * numbered one resolve. */
+  /** Both the bare slug and the `-1`, `-2` numbered one resolve. */
   function headingSlugs(absolutePath) {
     const slugs = new Set();
     const seen = new Map();
@@ -242,8 +238,7 @@ function linkChecker(ROOT) {
       if (!fs.existsSync(absolute) && fs.existsSync(generatedTemplateAbsolute)) {
         return { absolute: generatedTemplateAbsolute };
       }
-      // A *-template.md scaffold links to siblings emitted at runtime, so a dot-relative
-      // target resolving nowhere is a placeholder rather than a broken link.
+      // A *-template.md links to siblings emitted at runtime: a dot-relative miss is a placeholder.
       if (!fs.existsSync(absolute) && /-template\.md$/u.test(sourceRelative) && /^\.\.?\//u.test(decoded)) {
         return { ignored: true };
       }
@@ -288,8 +283,7 @@ function linkChecker(ROOT) {
       return { raw: target, reason: "local-path-not-found" };
     }
 
-    // A fragment is checked only once the file itself resolves, or a missing file reports
-    // twice for one fix. `#L119` is GitHub's line fragment: it answers to no heading.
+    // Check a fragment only once the file resolves; `#L119` is GitHub's line fragment, no heading.
     const anchor = /^L\d+(-L\d+)?$/u.test(anchorOf(validationTarget)) ? "" : anchorOf(validationTarget);
     if (anchor && MARKDOWN_EXTENSIONS.has(path.extname(resolved.absolute).toLowerCase())) {
       if (!headingSlugs(resolved.absolute).has(safeDecodeUri(anchor).toLowerCase())) {
@@ -334,7 +328,7 @@ const REASONS = {
 
 module.exports = (ctx) => {
   const core = linkChecker(ctx.root);
-  // Skill markdown is SKILL-17's: its links resolve from the skill's own folder; a hook's contract copies hold those skills' raw templates.
+  // Skill markdown is SKILL-17's: links resolve from the skill's folder, not a hook's copy.
   const files = core.collectMarkdownFiles(["."], DEFAULT_IGNORES).filter((file) => !/^plugins\/[^/]+\/(?:skills|hooks\/lib\/contracts)\//u.test(core.normalizePathForDisplay(file)));
   return files.flatMap((file) => core.checkFile(file)).map((p) => ({ file: core.normalizePathForDisplay(p.file), line: p.line, offending: p.raw, fix: REASONS[p.reason](p) }));
 };

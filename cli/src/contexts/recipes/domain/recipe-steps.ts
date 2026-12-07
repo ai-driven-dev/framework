@@ -127,7 +127,7 @@ function checkExamples(
   }
 }
 
-/** The numbered steps of the `## Steps to ...` section: their shape, numbering, nesting and examples. */
+/** The numbered steps of the `## Steps to ...` section: shape, numbering, nesting, examples. */
 export function checkSteps(recipe: ScannedRecipe, stepsHeading: Heading, report: Report): void {
   const endIndex =
     recipe.headings.find((heading) => heading.depth === 2 && heading.index > stepsHeading.index)

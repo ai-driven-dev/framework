@@ -20,12 +20,7 @@ export interface RunDoctorDeps {
   readonly authentication: Pick<CheckAuthentication, "execute">;
 }
 
-/**
- * Runs every doctor check over the installation and gathers one report. The order of the
- * issues is the order of the checks: tracked files, merge files, references, registration, then
- * the project layout and the authentication, which a category-scoped run leaves out. Plugin drift
- * is reported apart.
- */
+/** Issues follow the check order; a category run skips layout and auth; plugin drift is apart. */
 export class RunDoctor {
   constructor(
     private readonly deps: RunDoctorDeps,

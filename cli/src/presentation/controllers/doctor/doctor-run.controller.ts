@@ -5,13 +5,11 @@ import type { RunDoctor } from "../../../orchestration/doctor/run-doctor.use-cas
 import type { RunUserScopeDoctor } from "../../../orchestration/doctor/run-user-scope-doctor.use-case.js";
 import type { Output } from "../../terminal/output.model.js";
 
-/** What this command reads of the container. */
 export interface DoctorContainer {
   doctor: {
     doctorAll: { execute: DoctorAll };
     runDoctor: Pick<RunDoctor, "execute">;
     runUserScopeDoctor: Pick<RunUserScopeDoctor, "execute">;
-    /** The settings file a tool's host keeps at user scope, or undefined when it has none. */
     userSettingsFileOf: (toolId: string) => string | undefined;
   };
   global: {
@@ -20,7 +18,6 @@ export interface DoctorContainer {
   };
 }
 
-/** What every doctor run is given: the container it reads, where it writes, and the project it checks. */
 export interface DoctorRun {
   container: DoctorContainer;
   output: Output;
@@ -34,7 +31,6 @@ export interface DoctorCmdOptions {
   global?: boolean;
 }
 
-/** A healthy run says so; anything else fails the process. */
 export function concludeDoctor(output: Output, healthy: boolean, message: string): void {
   if (healthy) output.success(message);
   else output.exit(1);

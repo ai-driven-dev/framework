@@ -14,7 +14,6 @@ import {
   resolveScopeFlags,
 } from "../menu/global-options.controller.js";
 
-/** What this command reads of the container. */
 export interface SyncContainer {
   global: {
     runSync: Pick<RunSync, "execute">;

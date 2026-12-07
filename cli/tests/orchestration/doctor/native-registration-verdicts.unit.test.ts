@@ -44,12 +44,7 @@ const foreign = ["foreign@real-catalog", enabled] as const;
 
 type Outcome = "proceeds" | string;
 
-/**
- * One host reading, put to every intent that consults the host's own plugin registry: what
- * `doctor` says, whether a targeted update may start, whether a catalogue may be removed. A
- * refusal names its exact message, so a verdict that moves from refusal to proceeding, or the
- * reverse, shows here whichever intent it moved in.
- */
+/** A refusal names its exact message: a verdict moving between refusal and proceeding shows. */
 const REGISTRY_VERDICTS: ReadonlyArray<{
   reading: string;
   registry: HostPluginRegistryReading;

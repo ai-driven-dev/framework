@@ -25,8 +25,6 @@ describePluginServerContract(
   }
 );
 
-/** What the declaration of a host with a plugin server holds, here for a host that prints the
- * banner of the recording. */
 const SPEC: PluginServerSpec = {
   binary: "probe-host",
   args: ["web", "--no-open", "--port", "0"],
@@ -35,8 +33,7 @@ const SPEC: PluginServerSpec = {
   notInstalledCode: 40419,
 };
 
-/** The host is a script on a `PATH` that holds nothing else, serving what was recorded. The
- * repository fakes binaries with scripts only, which Windows does not run. */
+/** The host is a script on a `PATH` holding nothing else; Windows runs no such script. */
 describe.skipIf(process.platform === "win32")("on a POSIX machine", () => {
   let previousPath: string | undefined;
 

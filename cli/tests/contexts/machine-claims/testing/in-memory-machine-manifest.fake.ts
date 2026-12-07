@@ -12,8 +12,7 @@ import {
   loadsOnlyUnderLock,
 } from "../../../shared/testing/in-memory-repository.fake.js";
 
-/** The machine-wide record as the real one answers it: a tool is written to only once the record
- * holds it. */
+/** A tool is written to only once the record holds it. */
 export class InMemoryMachineManifest implements MachineManifest {
   private readonly installedTools: ReadonlySet<ToolId>;
   private readonly plugins = new Map<string, MachineUserPlugin[]>();

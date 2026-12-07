@@ -16,11 +16,9 @@ export class InMemoryFileAdapter implements FileReader, FileWriter, FileMerger {
   }
 
   private readonly files = new Map<string, string>();
-  /** Directories that exist: every ancestor of a file, plus what `createDirectory` made.
-   * Deleting a file leaves them, as on a real filesystem. */
+  /** Every ancestor of a file plus `createDirectory`'s; deleting leaves them, as on disk. */
   private readonly directories = new Set<string>();
-  /** Path → what it resolves to, for a test proving `realpath`-based containment
-   * without a real filesystem - see `setSymlink`. */
+  /** Path to its resolution, proving `realpath` containment (see `setSymlink`). */
   private readonly symlinks = new Map<string, string>();
 
   /** `directories` exist empty, as a project root does before anything is installed into it. */
@@ -102,9 +100,7 @@ export class InMemoryFileAdapter implements FileReader, FileWriter, FileMerger {
     return FileHash.of(content);
   }
 
-  /** Resolves through the longest matching registered symlink, like a real `fs.realpath`
-   * walking a symlinked ancestor; identity when none was declared, and `ENOENT` for a path that is
-   * neither a file nor a known directory. */
+  /** Longest matching symlink; identity when none; `ENOENT` for an unknown path. */
   async realpath(path: string): Promise<string> {
     const key = norm(resolve(path));
     const bestMatch = this.longestSymlinkAbove(key);
@@ -126,8 +122,7 @@ export class InMemoryFileAdapter implements FileReader, FileWriter, FileMerger {
     return above && { link: above[0], target: above[1] };
   }
 
-  /** Test-only: declares that `path` is a symlink resolving to `target`, so a test can
-   * prove `realpath`-based containment without touching a real filesystem. */
+  /** Test-only: declares that `path` is a symlink resolving to `target`. */
   setSymlink(path: string, target: string): void {
     this.symlinks.set(norm(resolve(path)), norm(target));
   }
@@ -162,8 +157,7 @@ export class InMemoryFileAdapter implements FileReader, FileWriter, FileMerger {
     this.registerAncestors(key);
   }
 
-  /** On Windows, product code resolves a virtual `/project` to `D:\project` (the working drive)
-   * before asking `realpath`; a tree seeded either way matches a path spelled either way. */
+  /** On Windows `/project` resolves to `D:\\project`: either seeding matches either spelling. */
   private async existsIgnoringDrive(path: string): Promise<boolean> {
     return (
       (await this.fileExists(path)) ||
@@ -208,23 +202,20 @@ export class InMemoryFileAdapter implements FileReader, FileWriter, FileMerger {
   }
 }
 
-// A real Windows filesystem accepts "/" and "\" as equivalent; this Map<path, content>
-// double does not unless every path put through it is normalized to one spelling first.
+// A real Windows filesystem treats "/" and "\\" alike; this Map double needs one spelling.
 const DRIVE_PREFIX = /^[A-Za-z]:(?=\/)/;
 
 function norm(path: string): string {
   return path.replaceAll("\\", "/");
 }
 
-// The real adapter's `stat` and `readdir` accept a trailing separator on a directory, and
-// callers spell directories that way (`report-status.use-case.ts` joins a tool directory ending in "/").
+// The real `stat` and `readdir` accept a trailing separator on a directory.
 function dirKey(path: string): string {
   const key = norm(path);
   return key.length > 1 && key.endsWith("/") ? key.replace(/\/+$/, "") || "/" : key;
 }
 
-/** An in-memory file system whose `root` exists empty, as a project does before anything is
- * installed into it. */
+/** `root` exists empty, as a project does before anything is installed into it. */
 export function fsAt(root: string, seed: Record<string, string> = {}): InMemoryFileAdapter {
   return new InMemoryFileAdapter(seed, [root]);
 }

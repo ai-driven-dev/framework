@@ -25,8 +25,6 @@ export function jsonOf(formats: ToolFormats): JsonWriter {
   return formats.json;
 }
 
-/** A build contract a profile declares: the arguments it hands the builder it names, built on
- * first ask with the codecs the composition wired. */
 export interface ContractSpec {
   readonly args: readonly unknown[];
   readonly build: (formats: ToolFormats) => ToolBuildContract;
@@ -48,9 +46,7 @@ export function tomlContract<A extends unknown[]>(
   return { args, build: (formats) => build(tomlOf(formats), ...args) };
 }
 
-/** A contract declared through its builder, or one already built elsewhere and handed over on
- * first ask. A profile file declares the builder: `profiles-hold-data.arch.test.ts` refuses a
- * function written there. */
+/** A profile file declares the builder: `profiles-hold-data.arch.test.ts` refuses a function. */
 export type DeclaredContract = ContractSpec | (() => ToolBuildContract);
 
 /** The declared contract, built on first ask. */

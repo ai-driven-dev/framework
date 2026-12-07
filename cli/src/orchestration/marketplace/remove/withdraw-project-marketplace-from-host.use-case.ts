@@ -19,8 +19,7 @@ export interface ProveProjectMarketplaceWithdrawalRequest {
   projectRoot: string;
 }
 
-/** What the hosts were proven to let go of, as plain data: `null` when the project installed
- * nothing, so there is nothing to withdraw. */
+/** `null` when the project installed nothing, so there is nothing to withdraw. */
 export interface ProvenProjectMarketplaceWithdrawal {
   readonly name: string;
   readonly withdrawal: {
@@ -46,9 +45,7 @@ export interface WithdrawProjectMarketplaceFromHostDeps {
     Pick<RecordClaimRules, "withoutMarketplace">;
 }
 
-/** Withdraws one project marketplace from each host that registered it, through the same host
- * withdrawal a project clean runs, narrowed to that marketplace. The proof refuses before any
- * change; acting on it then forgets the marketplace from the project's records. */
+/** The proof refuses before any change; acting on it then forgets the marketplace. */
 export class WithdrawProjectMarketplaceFromHost {
   constructor(private readonly deps: WithdrawProjectMarketplaceFromHostDeps) {}
 

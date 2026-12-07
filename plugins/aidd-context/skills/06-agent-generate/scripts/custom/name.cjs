@@ -1,5 +1,5 @@
 "use strict";
-// Hosts resolve an agent by its file: `<name>.md`, Copilot's `<name>.agent.md`, Antigravity's `<name>/agent.md`. OpenCode and Kilo keep no name field.
+// Hosts resolve an agent by file (`<name>.md`, `.agent.md`, `<name>/agent.md`), not a name field.
 const path = require("node:path");
 
 module.exports = function name(ctx) {

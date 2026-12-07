@@ -11,17 +11,12 @@ export interface InstallGlobalPluginsRequest {
 }
 
 export interface InstallGlobalPluginsResult {
-  /** The framework plugins this run chose, which a tool with native activation enables next. */
   readonly plugins: readonly string[];
   /** The plugins each tool that copies files now holds, which no host enables. */
   readonly copied: ReadonlyMap<ToolId, readonly string[]>;
 }
 
-/**
- * `setup --global --plugins …`: picks the framework plugins from the shared source's catalog and
- * has them copied into each tool's user configuration. A tool that enables plugins through its own
- * CLI is handed the chosen names by the caller instead.
- */
+/** A tool enabling plugins through its own CLI is handed the chosen names by the caller. */
 export class InstallGlobalPlugins {
   constructor(
     private readonly listFrameworkPlugins: Pick<ListFrameworkPlugins, "execute">,

@@ -17,8 +17,6 @@ export type UpdateToolResult =
   | { kind: "updated"; toolId: ToolId; fileCount: number }
   | { kind: "skipped" };
 
-/** What one tool's update runs against: the request, the manifest it reads and the guard that
- * asks before a file the user changed is overwritten. */
 export interface PreparedUpdate {
   readonly command: UpdateToolRequest;
   readonly manifest: Manifest;

@@ -31,7 +31,7 @@ const MINIMAL_MARKETPLACE_SCHEMA = {
   },
 };
 
-/** The smallest manifest and marketplace schemas a validator can tell apart; any other name is open. */
+/** Any other name is open. */
 export const minimalSchemas: SchemaProvider = {
   loadSchema: (name) => {
     if (name === "plugin-manifest") return MINIMAL_MANIFEST_SCHEMA;

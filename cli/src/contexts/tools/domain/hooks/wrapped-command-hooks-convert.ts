@@ -10,9 +10,8 @@ import { routeEvents } from "./hooks-route.js";
 import { unmappedEventWarning } from "./hooks-warnings.js";
 import type { PluginHookItem, PluginHooksShape, PluginMatcherGroup } from "./plugin-hooks-shape.js";
 
-// The host runs a handler from its own directory under the project and requires JSON stdout even
-// for a silent hook. Before a tool, `{}` is a deny: a silent script lets the tool run by saying so.
-// `silent` is a JS expression: the program sits inside a double-quoted shell argument.
+/** The host needs JSON stdout even when silent, and `{}` before a tool is a deny. */
+/** `silent` is a JS expression: the program sits inside a double-quoted shell argument. */
 const jsonResponse = (silent: string, projectRoot: string) =>
   `const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'${projectRoot}',stdio:['inherit','pipe','inherit']});` +
   "let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});" +
@@ -22,20 +21,15 @@ const jsonResponse = (silent: string, projectRoot: string) =>
 const TOOL_EVENTS: ReadonlySet<string> = new Set(["PreToolUse", "PostToolUse"]);
 
 export type HandlerGroup = { matcher: string; hooks: ProjectHookEntry[] };
-/** What a host that keeps hooks as a named, wrapped command is declared by. `label` names the host
- * in an error. */
 export interface WrappedCommandHooksTarget {
   readonly label: string;
-  /** Set for a host that runs a handler from the plugin's own directory: the way up from there to
-   * the project root, and the plugin's directory below that root. Absent, the host runs it from
-   * the folder holding the route's `scriptsDir`, one level below the root. */
+  /** Absent, the host runs it from the folder holding `scriptsDir`, one level below the root. */
   readonly runsFrom?: {
     readonly projectRoot: string;
     readonly pluginDir: (plugin: string) => string;
   };
-  /** The host's event at which a PostToolUse answer can reach the model, when it takes none at
-   * PostToolUse itself: the plugin that carries the release gets a handler there that releases
-   * every plugin's held answers. */
+  /** The host event where a PostToolUse answer can reach the model, when PostToolUse takes none. */
+  /** There, the plugin carrying the release gets a handler releasing all plugins' held answers. */
   readonly releasesPostToolAnswersAt?: string;
   readonly descriptor: {
     readonly flat: { readonly scriptsDir: string };
@@ -56,8 +50,7 @@ const toHandler =
     timeout: hook.timeout,
   });
 
-/** The matcher in the host's tool names, or undefined when it selects no tool the host has. A plugin
- * with no matcher asks for every tool. */
+/** Undefined when it selects no tool the host has; no matcher asks for every tool. */
 function hostMatcher(target: WrappedCommandHooksTarget, matcher: string | undefined) {
   if (matcher === undefined) return "*";
   const names = hostToolNamesMatching(matcher, target.descriptor.toolNames);
@@ -79,8 +72,6 @@ function scriptPathOf(
 /** Seconds the handler that releases a held answer may run: it only reads one small file. */
 const RELEASE_TIMEOUT = 5;
 
-/** The plugin that carries the release gets the handler that releases held answers at the host's own
- * event: its copy of the host adapter, run as that hook's command. */
 function addReleaseHandler(
   target: WrappedCommandHooksTarget,
   { plugin: pluginName, locate = (pluginPath) => pluginPath, carriesRelease }: ShippedHooks,
@@ -98,8 +89,6 @@ function addReleaseHandler(
   ];
 }
 
-/** One event's handlers: a tool event goes in `{ matcher, hooks: [handler] }`, one group per group
- * the plugin wrote; any other event holds its handlers flat. */
 function handlersOf(
   target: WrappedCommandHooksTarget,
   groups: readonly PluginMatcherGroup[],

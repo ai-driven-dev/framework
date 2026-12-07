@@ -17,14 +17,9 @@ export interface ResolveBuiltMarketplacesRequest {
 export interface ResolveBuiltMarketplacesDeps {
   readonly fs: FileReader;
   readonly registry: MarketplaceRegistry;
-  /** Root of a user-scope marketplace's built tree, mirroring `CacheBuiltMarketplace`'s own
-   * `userCacheRoot`. No default: a caller with nothing real to pass would silently recompute a
-   * path this run never built. */
+  /** No default: a caller with nothing to pass would recompute a path this run never built. */
   readonly userCacheRoot: () => string;
-  /** This run's own CLI version: the shared source is one directory per version, so recomputing
-   * the expected path needs the same version a build would use. No default: an empty version
-   * collapses `join(…, "", …)` to the pre-version path shape, a different, wrong path silently
-   * recomputed rather than a failure. */
+  /** No default: an empty version collapses the path to its pre-version shape, silently wrong. */
   readonly currentVersion: string;
 }
 
@@ -32,11 +27,6 @@ export interface ResolveBuiltMarketplacesDeps {
 const isMachineScope = (marketplace: Marketplace): boolean =>
   marketplace.scope === "user" || marketplace.isFramework();
 
-/**
- * Recomputes, never reads back, where each registered marketplace was built for each tool:
- * `builtMarketplaceDir` and `userBuiltMarketplaceDir` are the same pure functions
- * `CacheBuiltMarketplace` calls to decide where it builds, so nothing here triggers a build.
- */
 export class ResolveBuiltMarketplaces {
   constructor(private readonly deps: ResolveBuiltMarketplacesDeps) {}
 
@@ -58,16 +48,7 @@ export class ResolveBuiltMarketplaces {
     };
   }
 
-  /**
-   * `undefined` when nothing resolves at the computed path, which means either it was never built
-   * or it no longer exists: neither a fact a check may turn into a conflict.
-   *
-   * The reserved framework name always resolves to the shared, machine-scope path, even where the
-   * registry still records `scope: "project"`: honouring that record would compute the
-   * pre-migration path as "expected", which the host's own registration already matches, and
-   * doctor would report nothing wrong in the one state it most needs to name. Every other
-   * marketplace still resolves by its own recorded `scope`.
-   */
+  /** The framework name ignores its recorded scope, so doctor still names an unmigrated host. */
   private async resolvedBuiltDir(
     projectRoot: string,
     marketplace: Marketplace,

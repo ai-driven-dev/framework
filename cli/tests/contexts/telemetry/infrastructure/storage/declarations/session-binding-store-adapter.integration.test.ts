@@ -1,10 +1,11 @@
-import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { declarationOf } from "../../../../../../src/contexts/telemetry/domain/declaration/task-declaration.js";
 import { SessionBindingStoreAdapter } from "../../../../../../src/contexts/telemetry/infrastructure/storage/declarations/session-binding-store-adapter.js";
 import { machinePrivateStorage } from "../../../../../shared/testing/machine-private-storage.builder.js";
+import { removeTree } from "../../../../../shared/testing/remove-tree.builder.js";
 
 let root: string;
 let dir: string;
@@ -16,7 +17,7 @@ beforeEach(async () => {
   store = new SessionBindingStoreAdapter(dir, machinePrivateStorage());
 });
 afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
+  await removeTree(root);
 });
 
 const declaration = (task: string, iso: string) =>

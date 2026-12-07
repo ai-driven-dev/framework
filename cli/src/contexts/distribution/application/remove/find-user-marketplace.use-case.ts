@@ -9,7 +9,7 @@ import type { MarketplaceRegistry } from "../../ports/marketplace-registry.js";
 export interface FindUserMarketplaceRequest {
   name: string;
   projectRoot: string;
-  /** The fingerprint an earlier find returned: the marketplace must still be the one it described. */
+  /** The fingerprint an earlier find returned: the marketplace must still match it. */
   unchangedSince?: string;
 }
 

@@ -1,24 +1,23 @@
-import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, realpath, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { wireHostRegistration } from "../../../../../src/composition/contexts/host-registration.js";
 import { registeredTools, TOOL } from "../../../../shared/testing/registered-tools.builder.js";
+import { removeTree } from "../../../../shared/testing/remove-tree.builder.js";
 
 let home: string;
 
 beforeEach(async () => {
-  // realpath'd once here so every fixture path already matches the reader's own realpath:
-  // macOS aliases its own tmpdir under a symlink (`/var` -> `/private/var`).
+  // realpath'd so fixture paths match the reader's; macOS aliases its tmpdir.
   home = await realpath(await mkdtemp(join(tmpdir(), "aidd-host-marketplace-registry-")));
 });
 
 afterEach(async () => {
-  await rm(home, { recursive: true, force: true });
+  await removeTree(home);
 });
 
-/** Where claude keeps its marketplace registry under a home. The tools context's own profile test
- * pins this same path against the declared one. */
+/** Where claude keeps its marketplace registry under a home. */
 function registryPath(): string {
   return join(home, ".claude", "plugins", "known_marketplaces.json");
 }
@@ -67,8 +66,7 @@ describe("Claude Code's own known_marketplaces.json", () => {
 
     const reading = await reader().read();
 
-    // Two writes of "the same" directory, one straight and one through the link, must compare
-    // equal once both go through realpath.
+    // Two writes of one directory, one through a link, compare equal after realpath.
     expect(reading.entries?.get("probe-mkt")).toBe(realTarget);
   });
 
@@ -81,8 +79,7 @@ describe("Claude Code's own known_marketplaces.json", () => {
   });
 
   it("says a registry path it cannot read for any other reason is unreadable, never absent", async () => {
-    // A directory where the registry file should be: ENOENT never fires, EISDIR does - the
-    // shape ENOENT-only handling would wrongly report as absent.
+    // EISDIR, not ENOENT: ENOENT-only handling would report it absent.
     await mkdir(registryPath(), { recursive: true });
 
     const reading = await reader().read();

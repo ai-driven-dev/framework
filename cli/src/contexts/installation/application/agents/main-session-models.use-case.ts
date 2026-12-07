@@ -52,19 +52,10 @@ export interface MainSessionModelsDeps {
   readonly mainSessionLocator: Pick<LocateMainSession, "execute">;
 }
 
-/**
- * Points each tool's main session at its provider's main-tier model in the tool's own user
- * settings, machine-wide like the provider and never a file a project tracks, recording what that
- * replaced so unsetting restores it.
- */
 export class MainSessionModels {
   constructor(private readonly deps: MainSessionModelsDeps) {}
 
-  /** Points each host's main session at its chosen provider, or restores what it replaced once
-   * none is chosen. A settings file it cannot safely rewrite is skipped, never half-written.
-   * `dryRun` says what it would change and changes nothing.
-   *
-   * Limit: a settings file that exists but cannot be read stops the run; none was observed. */
+  /** A file it cannot safely rewrite is skipped. Limit: an unreadable one stops; none seen. */
   async execute({
     hosts,
     chosen,
@@ -80,8 +71,7 @@ export class MainSessionModels {
     }
     const outcome = { changed: changes.map(({ host, path }) => ({ host, path })), skipped };
     if (dryRun) return outcome;
-    // The record goes first: a run stopped between two settings files still knows what each
-    // held before, so unsetting restores it instead of taking aidd's value for the person's.
+    // The record goes first, so a run stopped between two files can restore the person's value.
     await this.deps.store.saveMainModels(mainModels);
     for (const { path, content } of changes) {
       if (content === null) await this.deps.fs.deleteFile(path);

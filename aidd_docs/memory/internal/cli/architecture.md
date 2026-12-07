@@ -1,53 +1,51 @@
 # CLI Architecture
 
-Context shape, layers and process contract: the `working-on-cli` skill's [`references/architecture.md`](../../../../.claude/skills/working-on-cli/references/architecture.md).
+## Contexts
 
-## Dependencies
-
-Inter-context edges are exactly `ALLOWED` in `cli/tests/architecture/allowed-edges.ts`, held by `cli/tests/architecture/kind-imports.arch.test.ts`.
+The contexts live under `cli/src/contexts/`; orchestration, presentation and composition are layers above them.
 
 ```mermaid
-flowchart LR
-    Presentation --> Orchestration
-    Presentation --> Contexts
-    Composition --> Orchestration
-    Composition --> Contexts
-    Orchestration --> Contexts
-    subgraph Contexts
-        translate --> tools
-        installation --> tools
-        host-registration --> tools
-        distribution --> auth
-        update --> auth
+flowchart TD
+    subgraph ctx [contexts]
+        Translate["translate: a plugin rewritten for one tool"] --> Tools["tools: what each AI tool declares"]
+        Install["installation: the manifests and every file written against them"] --> Tools
+        Host["host-registration: a host's registry, and driving its CLI"] --> Tools
+        Dist["distribution: marketplaces, trust, cache, fetches"] --> Auth["auth: the one GitHub token"]
+        Update["update: the installed CLI against its latest release"] --> Auth
+        Claims["machine-claims: who claims machine-scope state, when deleting it is safe"]
+        Telemetry["telemetry: usage records, ledger, attribution, reports"]
+        Recipes["recipes: recipe validation"]
     end
-    Contexts --> Shared
-    Orchestration --> Shared
-    Presentation --> Shared
-    Composition --> Shared
+    Entry["cli.ts"] --> Root["composition root"]
+    Root -->|wires| Pres["presentation"]
+    Pres --> Orch["orchestration"]
+    Pres -->|application and contract| ctx
+    Orch --> Install
+    Orch --> Host
+    Orch --> Dist
+    Orch --> Claims
+    Orch --> Tools
+    Orch -->|doctor| Auth
+    Orch -->|telemetry| Telemetry
+    Install -.->|handed in by shape| Translate
+    Install -.-> Host
+    Install -.-> Dist
+    Claims -.-> Install
+    Claims -.-> Dist
+    ctx --> Shared["shared"]
 ```
 
 ## Decisions
 
-| Decision | Why |
-| --- | --- |
-| Another context is read through its `contract/` only | its `domain/`, `ports/` and `infrastructure/` stay private; Biome holds the `HELD_BY_BIOME` contexts |
-| A module is shared only with callers in two contexts | one caller means the code belongs to it; `cli/tests/architecture/earned-sharing.arch.test.ts` |
-| The host record's shape lives in `host-registration/domain/`; the manifest stores it opaque | only host registration knows what the record means |
-| Owned files are regenerated, co-owned files are merged | `MergeStrategy` in `cli/src/shared/domain/merge.ts` |
-| The manifest reads v9, and v8 as v9 until its first save | no migration chain: [`decisions/manifest-reads-v9-and-splits-v8.md`](decisions/manifest-reads-v9-and-splits-v8.md) |
-| A build leaves `{{TOOLS}}` unresolved on copilot, an install resolves it to `.github/` | a build is location-independent; only an install knows the tool directory it writes into |
-| An install writes the plugin manifest the build synthesizes | `synthesizeManifest` is a per-tool member of the build contract, shared by most tools through `synthesizeSharedManifest`; Codex builds its own and the others declare none, so a manifest never names a component or a field the files do not match |
-| A tool that reads guidance only from AGENTS.md lists a plugin's rules there | `agents-rules-index.ts` owns one marked block beside the team's text, written by the Kimi install, both Codex routes (a project install lists `.codex/instructions/`, a machine-scope install lists `~/.codex/instructions/` in `~/.codex/AGENTS.md`) and both flat builds, refusing a block whose markers do not pair |
-| One hooks descriptor per tool, one merge engine, one host adapter per tool that delivers hooks (OpenCode and Kilo share `host-bridge.cjs`) | adapters in `cli/assets/hooks-runtime/`; adding a tool: [`01-tool.md`](../../../../.claude/skills/working-on-cli/actions/01-tool.md) |
+- The host record belongs to `host-registration`; the manifest stores it opaque.
+- Owned files are regenerated, co-owned ones merged: `cli/src/shared/domain/merge.ts`.
+- A build leaves `{{TOOLS}}` for a Copilot install to resolve, and the install writes the manifest the build synthesizes.
+- One hooks descriptor per tool, one merge engine; `cli/assets/hooks-runtime/` adapters import nothing from the CLI.
+- A tool reading only AGENTS.md gets a plugin's rules in one marked block there.
 
-## Machine claims lock
+## Invariants
 
-- Machine claims change under an inter-process manifest lock covering load, mutation and save.
-- `plugin add` holds it while fetching, building and writing; a waiter fails after 30 seconds with a named busy-lock error.
-- The lock is never stolen for age alone, so contention cannot silently lose a claim.
-
-## Gotchas
-
-- `cli/tsup.config.ts` inlines configs at build time and copies schemas beside the binary.
-- The build empties its output; `AIDD_BUILD_OUT_DIR` accepts only `dist` or a folder under `.e2e-build/`.
+- A machine-scope deletion proves, through `realpath`, its path is strictly inside its owner.
+- Machine claims change under an inter-process lock, never stolen for age.
 - `git` exports `GIT_*` into every child; strip them before reading a repository.
+- `AIDD_BUILD_OUT_DIR` accepts only `dist` or a folder under `.e2e-build/`: the build empties it.

@@ -23,8 +23,6 @@ export interface RecordSyncActivationDeps {
   readonly recordRegistrations: Pick<RecordNativeRegistrations, "execute">;
 }
 
-/** Writes down what a sync activated: the source this project references, the hashes and
- * registrations in its manifest, and what the machine now claims. */
 export class RecordSyncActivation {
   constructor(private readonly deps: RecordSyncActivationDeps) {}
 
@@ -32,8 +30,7 @@ export class RecordSyncActivation {
     const { options, scope, context, activation } = run;
     const { projectRoot } = options;
     const { manifest, marketplaces } = context;
-    // A refused or unproven host registration cannot establish a new shared-source claim.
-    // User-scope runs have no project manifest for a later `clean` to decrement it.
+    // A refused or unproven registration makes no claim; user scope has no manifest to decrement.
     if (scope !== "user") {
       await this.deps.sharedSource.execute({
         kind: "record-reference",

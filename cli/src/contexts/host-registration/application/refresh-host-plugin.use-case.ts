@@ -22,8 +22,7 @@ export interface RefreshHostPluginRequest {
   readonly registrations?: RegistrationRecordData;
 }
 
-/** A refresh whose proofs all held: applying it is the only step left, so a caller can prove
- * every host before it refreshes any. */
+/** Every proof held, so a caller can prove all hosts before refreshing any. */
 export interface RefreshHostPluginResult {
   apply(): void;
 }

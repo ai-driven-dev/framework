@@ -6,11 +6,9 @@ export interface BuiltMarketplace {
   readonly builtDir: string;
 }
 
-/** The marketplaces the project registers, and, per tool, the ones whose build exists. A
- * marketplace never built, or gone since, is left out of its tool's list: nothing to compare. */
+/** A marketplace never built, or gone since, is left out of its tool's list. */
 export interface MarketplaceBuilds {
-  /** The registered marketplaces a project's own settings declare: a machine-scope one lives in
-   * the host's own registry instead. */
+  /** A machine-scope one lives in the host's own registry instead. */
   readonly projectScopedNames: readonly string[];
   /** Root of the machine-scope built tree these builds were looked for under. */
   readonly userCacheRoot: string;

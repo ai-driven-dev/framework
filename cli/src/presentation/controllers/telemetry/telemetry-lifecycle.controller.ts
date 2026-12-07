@@ -19,7 +19,6 @@ interface OnOptions {
   readonly anonymous: boolean;
 }
 
-/** Where `on` runs and prints. */
 interface Where {
   readonly output: Output;
   readonly projectRoot: string;

@@ -2,7 +2,7 @@ import type { AiToolId, ToolId } from "../../../../shared/domain/tool.js";
 import type { DetachNativePluginRefs } from "../ownership/detach-native-plugin-refs.use-case.js";
 import type { DetachUserPlugin } from "../ownership/detach-user-plugin.use-case.js";
 
-/** Releases a project's native-registration refs, then each user plugin, from the machine-level manifest. */
+/** Releases a project's native-registration refs, then each user plugin, from the manifest. */
 export function detachProjectClaims(
   detachNativePluginRefs: DetachNativePluginRefs,
   detachUserPlugin: DetachUserPlugin

@@ -12,9 +12,6 @@ export interface NativeHost {
   readonly hosts: ToolHosts;
 }
 
-/** Answers which native plugin CLI drives a tool: its profile, the `binary` the profile declares,
- * the activator serving that binary, and the registries wired for the tool. Nothing when the
- * profile declares none or no activator serves it. */
 export class ResolveNativeHost {
   constructor(
     private readonly ports: HostPorts,

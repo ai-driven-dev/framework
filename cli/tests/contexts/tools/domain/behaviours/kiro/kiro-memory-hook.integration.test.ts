@@ -1,9 +1,4 @@
-/**
- * The memory hook as Kiro runs it: the plugin's SessionStart entry merged into
- * `.kiro/hooks/aidd.json`, its scripts installed with Kiro's host adapter, and the command
- * run from the project on the SessionStart payload Kiro was seen sending. The home is a
- * temporary one, so a script installed there never answers for the project's.
- */
+/** The home is a temporary one, so a script installed there never answers for the project's. */
 import { type SpawnSyncReturns, spawnSync } from "node:child_process";
 import {
   cpSync,
@@ -13,7 +8,6 @@ import {
   readdirSync,
   readFileSync,
   realpathSync,
-  rmSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -21,6 +15,7 @@ import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { kiro } from "../../../../../../src/composition/tool-profiles/kiro.js";
 import { posixRelative } from "../../../../../../src/shared/domain/paths.model.js";
+import { removeTreeSync } from "../../../../../shared/testing/remove-tree.builder.js";
 import { REPOSITORY_ROOT } from "../../../../../shared/testing/repository-root.builder.js";
 import { sample } from "../../../testing/hooks-runtime-host.builder.js";
 import { flatOf } from "../../../testing/plugin-mode.builder.js";
@@ -63,10 +58,9 @@ describe("the memory hook under Kiro", () => {
     writeFileSync(join(root, "AGENTS.md"), `# Project\n\n${OPEN}\n${CLOSE}\n`);
   });
 
-  afterEach(() => rmSync(root, { recursive: true, force: true }));
+  afterEach(() => removeTreeSync(root));
 
-  /** Installs the plugin's hooks under `base`, as `plugin install` does for a project, and returns
-   * its SessionStart command. */
+  /** Returns its SessionStart command. */
   function install(base = root): string {
     const format = kiro.projectHooksDelivery()?.format;
     if (format === undefined) throw new Error("kiro declares no project hooks format");

@@ -360,15 +360,13 @@ describe("restoring the merge files", () => {
   it("merges only the drifted tracked key, leaving an undrifted tracked key and an untracked key untouched", async () => {
     const deps = await buildDeps();
     const configPath = join(PROJECT_ROOT, "config.json");
-    // On disk: toolPath drifted away from what the manifest recorded; timeout still
-    // matches; sideNote is a user key the framework distribution never mentions at all.
+    // toolPath drifted, timeout matches, sideNote is a user key the framework never mentions.
     await deps.fs.writeFile(
       configPath,
       JSON.stringify({ toolPath: "/usr/local/old-tool", timeout: 30, sideNote: "keep-me" })
     );
     const prompter = new OverwritePrompter();
-    // The framework distribution only ever manages toolPath and timeout - sideNote
-    // never appears in it, proving a merge restore cannot behave as a whole-file replace.
+    // A merge restore must not behave as a whole-file replace.
     const distContent = JSON.stringify({ toolPath: "/usr/local/new-tool", timeout: 30 });
 
     const result = await new RestoreMergeFiles(deps.fs, new RestoreDriftEntries(prompter)).execute({

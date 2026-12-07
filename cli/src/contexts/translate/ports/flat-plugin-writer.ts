@@ -7,7 +7,7 @@ import type { BuiltPlugin } from "./plugin-tree-sink.js";
 /** What a flat MCP merge needs of its artifact: the server map's property, and its path. */
 export type FlatMcpTarget = SupportedArtifact & Required<Pick<SupportedArtifact, "mcpServersKey">>;
 
-/** What a flat write needs of a build: the contract, the overwrite flag and the output directory. */
+/** What a flat write needs of a build: the contract, the overwrite flag, the output directory. */
 export interface FlatTarget {
   readonly contract: ToolBuildContract;
   readonly force: boolean;
@@ -35,7 +35,7 @@ export interface FlatMcpStep {
   readonly servers: Readonly<Record<string, unknown>>;
 }
 
-/** Writes a built plugin into one flat tool directory, merging into the files other plugins share. */
+/** Writes a built plugin into one flat tool directory, merging into shared files. */
 export interface FlatPluginWriter {
   /** Once every plugin is built: the tool's config artefact. Returns the files written. */
   writeConfig(target: FlatTarget, builtPlugins: readonly BuiltPlugin[]): Promise<number>;

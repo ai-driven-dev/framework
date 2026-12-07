@@ -5,16 +5,10 @@ import type { ManifestRepository } from "../../ports/manifest-repository.js";
 
 export interface ConfigureMachineScopeRequest<T> {
   readonly toolIds: readonly AiToolId[];
-  /** Runs once the manifest holds the tools, still under the machine lock, told whether this run
-   * created the manifest. Its result is the result of the whole configuration. */
   readonly whileHeld: (created: boolean) => Promise<T>;
 }
 
-/**
- * What a `--scope user` setup records in the machine manifest: the manifest itself, and a bare
- * entry per requested tool. Writes nothing under any project. Holds the machine lock for the whole
- * of what runs after it, so two runs never interleave their writes.
- */
+/** Holds the machine lock for all that runs after it, so two runs never interleave writes. */
 export class ConfigureMachineScope {
   constructor(
     private readonly userManifestRepo: ManifestRepository & Lock,
@@ -37,19 +31,15 @@ export class ConfigureMachineScope {
     return true;
   }
 
-  /** Every requested AI tool gets a manifest entry with no files at all: the honest record of
-   * "registered at user scope, nothing installed under any project": so tool selection has
-   * something to iterate. A tool already present keeps what it holds and takes this run's version,
-   * since doctor words that version as the one that installed it. */
+  /** A bare entry means registered at user scope, installed under no project. */
   private async registerTools(toolIds: readonly AiToolId[]): Promise<void> {
     const manifest = await this.userManifestRepo.load();
     if (manifest === null) return;
     const version = this.currentVersion;
-    let changed = false;
+    let changed = manifest.restampHeldTools(toolIds, version);
     for (const toolId of toolIds) {
-      if (manifest.getToolVersion(toolId) === version) continue;
-      if (manifest.hasTool(toolId)) manifest.restampTool(toolId, version);
-      else manifest.addTool(toolId, version, []);
+      if (manifest.hasTool(toolId)) continue;
+      manifest.addTool(toolId, version, []);
       changed = true;
     }
     if (changed) await this.userManifestRepo.save(manifest);

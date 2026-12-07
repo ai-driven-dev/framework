@@ -14,9 +14,7 @@ export function resolvePluginToolIds(
   return tools.idsInCanonicalOrder("ai").filter((id) => manifest.hasTool(id));
 }
 
-/** The scope a fresh install writes to the manifest, read once from the tool's own profile.
- * Nothing else calls this: every later command reads the scope the manifest already recorded,
- * which the profile can disagree with. */
+/** Nothing else calls this: later commands read the scope the manifest recorded. */
 export function resolveScopeForInstall(tool: PluginPlacement): Scope {
   return getToolSupportedScope(tool.plugins()?.requiresUserScope() === true);
 }
@@ -26,8 +24,7 @@ export function supportedScopeOf(tools: ToolCatalog): (toolId: AiToolId) => Scop
   return (toolId) => resolveScopeForInstall(tools.aiProfile(toolId));
 }
 
-/** The directory a plugin is installed under for the scope the manifest recorded. The home
- * directory is read only when that scope is "user". */
+/** The home directory is read only when that scope is "user". */
 export function scopeBaseOf(
   tool: PluginPlacement,
   query: { scope: Scope; projectRoot: string; homedir: () => string }

@@ -7,8 +7,7 @@ export type CheckFilterValueResult =
   | { readonly status: "valid"; readonly text: string }
   | { readonly status: "refused"; readonly reason: string };
 
-/** What a person typed for one report filter: the value trimmed, and one of `choices` when the
- * filter has them. An empty value is refused. */
+/** An empty value is refused. */
 export class CheckFilterValue {
   execute({ value, choices }: CheckFilterValueRequest): CheckFilterValueResult {
     const text = value.trim();

@@ -27,7 +27,7 @@ pre-commit:
           echo '❌ node not available; cannot validate YAML'
           exit 1
         fi
-        node scripts/validate-yaml.mjs {files}
+        node scripts/validate-yaml.mjs {staged_files}
     scripts-tests:
       glob:
         - "scripts/**/*.{js,cjs,mjs}"
@@ -50,14 +50,14 @@ pre-commit:
         node scripts/check-tests-leave-git-alone.js -- \
           node --test 'scripts/__tests__/**/*.test.js'
     architecture-rules:
-      # Router coherence for a skill with no flowchart, until no SKILL-06 no-flowchart finding is baselined.
+      # Router coherence: every action file is named in the Actions table, or by its actions/ path in a flowchart.
       glob: "plugins/*/skills/*/SKILL.md"
       run: |
         if ! command -v node >/dev/null 2>&1; then
           echo 'ℹ️  node not available; skipping architecture-rules'
           exit 0
         fi
-        node scripts/check-architecture-rules.js {files}
+        node scripts/check-architecture-rules.js {staged_files}
     sync-generated-docs:
       # Reads the CLI's tool-support record, so it stays outside run.cjs.
       run: |
@@ -70,6 +70,14 @@ pre-commit:
         node scripts/sync-generated-docs.mjs >/dev/null
         git diff --name-only -- README.md docs/COMPATIBILITY.md | grep -vxFf $before | xargs git add --
         rm $before
+    rules-published:
+      # A hand-edited rule copy drifts from its aidd_docs/rules source in silence.
+      glob:
+        - "aidd_docs/rules/**"
+        - ".claude/rules/**"
+        - "AGENTS.md"
+        - "plugins/aidd-context/skills/05-rule-generate/scripts/**"
+      run: node scripts/check-rules-published.cjs
     cli-biome:
       glob: "cli/**"
       run: cd cli && pnpm lint

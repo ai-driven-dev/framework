@@ -23,7 +23,6 @@ import {
 } from "./setup-flags.controller.js";
 import { buildSetupFlow, parseSetupRequest } from "./setup-request.controller.js";
 
-/** What this command reads of the container. */
 export interface SetupContainer {
   setup: { runSetup: Pick<RunSetup, "execute"> };
   agentModels: { setAgentModels: Pick<SetAgentModels, "execute"> };
@@ -43,8 +42,7 @@ type AgentModelsChoice = Pick<ReturnType<typeof agentModelsRequest>, "hosts" | "
   keepSaved: boolean;
 };
 
-/** The agents' models the flags ask for, refused before anything is built or written;
- * undefined when the flags ask for none. */
+/** Refused before anything is built or written. */
 function parseAgentModels(
   run: SetupRun,
   aiTools: readonly string[]
@@ -57,8 +55,7 @@ function parseAgentModels(
   return { ...agents, keepSaved };
 }
 
-/** Once the install has succeeded: the provider and, unless asked otherwise, the main session's
- * model hold for every project on the machine, so a failed install leaves both as they were. */
+/** A failed install leaves the provider and the main session's model as they were. */
 async function setAgentModels(
   run: SetupRun,
   container: SetupContainer,

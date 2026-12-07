@@ -5,13 +5,13 @@ import {
   mkdtempSync,
   readdirSync,
   realpathSync,
-  rmSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { MeasurementErasureAdapter } from "../../../../../src/contexts/telemetry/infrastructure/storage/measurement-erasure-adapter.js";
+import { removeTreeSync } from "../../../../shared/testing/remove-tree.builder.js";
 import { assertUnderTemporaryDirectory } from "../../testing/telemetry-sandbox.builder.js";
 
 let root: string;
@@ -27,7 +27,7 @@ beforeEach(() => {
   assertUnderTemporaryDirectory([telemetry, sink, identity]);
 });
 afterEach(() => {
-  rmSync(root, { recursive: true, force: true });
+  removeTreeSync(root);
 });
 
 const erasure = (dir = telemetry) => new MeasurementErasureAdapter(dir);

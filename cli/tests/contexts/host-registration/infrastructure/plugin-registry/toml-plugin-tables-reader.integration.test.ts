@@ -33,8 +33,7 @@ describe("Codex's own config.toml", () => {
     expect(reading.refs?.size).toBe(2);
   });
 
-  // Codex writes no plugin table without `enabled`. Asserted against the next table rather
-  // than end-of-file, so it cannot pass by conflating "no key" with "no more input".
+  // Codex writes no table without `enabled`; a next table keeps "no key" apart from "no input".
   it("treats a table with no enabled line as enabled", async () => {
     await write(
       PATH,
@@ -70,10 +69,7 @@ describe("Codex's own config.toml", () => {
     ).toEqual({ enabled: true });
   });
 
-  /**
-   * A header spelled inside a multi-line string is not a table, and TOML forbids the real one
-   * being defined twice - so exactly one occurrence is real, whichever comes first.
-   */
+  /** TOML forbids defining the real table twice. */
   it.each([
     [
       "before the real table",

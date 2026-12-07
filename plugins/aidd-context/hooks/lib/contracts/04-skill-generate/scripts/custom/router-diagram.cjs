@@ -1,5 +1,4 @@
 "use strict";
-// Routers may run horizontally or vertically. The flow contract checks phase layout.
 const { flowOf, lineOf, splitArrows, nodeIds, actionBoxes, BOX } = require("./mermaid.cjs");
 
 module.exports = function routerDiagram(ctx) {

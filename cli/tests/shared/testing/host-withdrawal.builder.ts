@@ -11,7 +11,7 @@ import type { AiToolId } from "../../../src/shared/domain/tool.js";
 import { CapturingLogger } from "./capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "./in-memory-file-adapter.fake.js";
 
-/** A host withdrawal reaching a host through the given activators, plugin registries and sources. */
+/** Reaches a host through the given activators, plugin registries and sources. */
 export function hostWithdrawal(
   activators: ReadonlyMap<string, HostActions>,
   pluginRegistries: ReadonlyMap<AiToolId, HostPluginRegistry> = new Map(),

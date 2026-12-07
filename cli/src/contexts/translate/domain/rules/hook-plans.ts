@@ -18,10 +18,7 @@ export interface FlatHooksLayout {
   readonly needsManifest: boolean;
 }
 
-/** A plugin's hooks as a flat tool holds them: every script below hooks/ keeping its folders,
- * and the generated bridge once the plugin's hooks name an event it carries. The manifest is no
- * file here: a merge reads it. The manifest is read once, by the bridge, and the events it leaves
- * out come back as the warnings. */
+/** The manifest is no file here (a merge reads it); unmapped events come back as warnings. */
 export function flatHookPlans(
   dist: PluginDistribution,
   layout: FlatHooksLayout

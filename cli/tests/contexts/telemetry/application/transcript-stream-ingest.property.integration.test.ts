@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as fc from "fast-check";
@@ -10,6 +10,7 @@ import { cloneKey } from "../../../../src/contexts/telemetry/domain/consent/clon
 import { ClaudeUsageSourceAdapter } from "../../../../src/contexts/telemetry/infrastructure/sources/claude/claude-usage-source-adapter.js";
 import type { UsageSource } from "../../../../src/contexts/telemetry/ports/usage-source.js";
 import { machinePrivateStorage } from "../../../shared/testing/machine-private-storage.builder.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import { cloneOf, grantedBy } from "../testing/clone.builder.js";
 import { directoryResolverOf } from "../testing/directory-resolver.builder.js";
 import { FakeBindings } from "../testing/fake-bindings.fake.js";
@@ -29,12 +30,11 @@ beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), "aidd-stream-ingest-"));
 });
 afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
+  await removeTree(root);
 });
 
 const NOW = new Date("2026-10-09T00:00:00.000Z");
-/** A clone that consents, one that does not, outside any repository, none, and a clone that
- * consents and git refuses to read until the last ingest, so its transcripts are held. */
+/** `/work/locked` consents, and git refuses to read it until the last ingest: its lines wait. */
 const PLACES = ["/work/in", "/work/out", "/work/none", undefined, "/work/locked"] as const;
 const CONSENTING = ["/work/in", "/work/locked"];
 
@@ -96,8 +96,7 @@ const transcript = fc
     const bytes = Buffer.concat(lines.flatMap(({ line, end }) => [line, Buffer.from(end)]));
     return fc.record({
       bytes: fc.constant(bytes),
-      // How far it is written at each ingest before the last: anywhere, mid-line and
-      // mid-character included.
+      // How far it is written at each ingest before the last: anywhere, mid-line, mid-character.
       cuts: fc
         .array(fc.nat(bytes.length), { maxLength: 3 })
         .map((cuts) => cuts.sort((a, b) => a - b)),

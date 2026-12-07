@@ -40,18 +40,13 @@ export interface MergedCatalogueClaimsView {
 
 /** What the machine claims answer over the claims a record keeps beside the host data. */
 export interface RecordClaimRules {
-  /** The claims a record keeps on its refs with the projects holding each, none for a record
-   * that is absent or keeps none. Refuses a claims block it did not write. */
+  /** None for an absent record or one keeping none; refuses a claims block it did not write. */
   readonly claimsOf: (
     record: Readonly<Record<string, unknown>> | undefined
   ) => readonly DependentClaimView[];
-  /** The refs a record keeps claims on, none for a record that is absent or keeps none. Refuses a
-   * claims block it did not write. */
   readonly claimedRefs: (
     record: Readonly<Record<string, unknown>> | undefined
   ) => readonly string[];
-  /** The claims a record keeps on the named machine plugins, none for a record that is absent or
-   * keeps none. Refuses a claims block it did not write. */
   readonly pluginClaimsOf: (
     record: Readonly<Record<string, unknown>> | undefined,
     names: readonly string[]
@@ -65,8 +60,7 @@ export interface RecordClaimRules {
     record: ClaimedRecordView,
     alias: string
   ) => readonly DependentClaimView[];
-  /** The record without a marketplace, nor any ref or claim on the host name it was registered
-   * under, its claims list always written. */
+  /** The claims list is always written. */
   readonly withoutMarketplace: <R extends ClaimedRecordView>(
     record: R,
     alias: string

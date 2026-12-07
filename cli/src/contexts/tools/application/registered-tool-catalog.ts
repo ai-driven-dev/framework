@@ -10,8 +10,6 @@ import type { AiTool, IdeToolConfig } from "../domain/profile.js";
 /** A registered profile: an assembled AI profile, or an editor's. */
 type Registered<A> = (A | IdeToolConfig) & ProfileBrand;
 
-/** The catalog of the profiles it is built from, which are held in the order they were given: the
- * canonical order. The help order is the same list with the tools delivering a native plugin first. */
 export class RegisteredToolCatalog<A extends AiTool = AiTool> implements ToolCatalog<A> {
   readonly #byId = new Map<string, Registered<A>>();
 

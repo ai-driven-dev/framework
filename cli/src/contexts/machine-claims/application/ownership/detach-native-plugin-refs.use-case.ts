@@ -32,8 +32,6 @@ export class DetachNativePluginRefs {
   }
 }
 
-/** Drops `root` from the dependents of the targeted refs one tool claims, and says whether any
- * claim changed. */
 function detachFromTool(
   records: MachineRecords,
   toolId: ToolId,

@@ -1,6 +1,6 @@
 import { InvalidAgentFrontmatterError } from "../../../contract/errors/tools.error.js";
 
-/** Rebuilt, never copied: a host silently drops an agent with an unknown `model` or list-less `tools`. */
+/** Rebuilt, never copied: a host drops an agent with an unknown `model` or bare `tools`. */
 export function portableAgentFrontmatter(
   source: Record<string, unknown>,
   name: string

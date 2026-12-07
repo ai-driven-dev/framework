@@ -18,11 +18,7 @@ interface ExistingPlugin {
   readonly replace?: boolean;
 }
 
-/**
- * Clears the manifest of an earlier install of the plugin when the add replaces it, after checking
- * the user has not edited what it contributed; otherwise refuses a duplicate. Returns what the
- * earlier install left behind, for the new one to supersede.
- */
+/** Refuses a duplicate, and refuses when the user has edited what the earlier install wrote. */
 export async function supersedeExisting(
   assertIntegration: Pick<AssertProjectIntegrationRemovable, "execute">,
   tools: ToolCatalog,

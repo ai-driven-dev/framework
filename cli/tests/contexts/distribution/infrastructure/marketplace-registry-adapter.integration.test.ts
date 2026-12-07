@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -7,6 +7,7 @@ import {
   type MarketplaceData,
 } from "../../../../src/contexts/distribution/domain/marketplace.js";
 import type { MarketplaceRegistryAdapter } from "../../../../src/contexts/distribution/infrastructure/marketplace-registry-adapter.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import { makeRegistryAdapter } from "../testing/registry-adapter.builder.js";
 
 const baseData = (overrides: Partial<MarketplaceData> = {}): MarketplaceData => ({
@@ -17,8 +18,7 @@ const baseData = (overrides: Partial<MarketplaceData> = {}): MarketplaceData => 
   ...overrides,
 });
 
-// What the registry promises whatever holds it is in `ports/marketplace-registry.contract`;
-// what stays here is what only a real file can show.
+// The port's cases run in `marketplace-registry.contract`; here, what only a real file can show.
 describe("storing the marketplace registry in files", () => {
   let projectRoot: string;
   let configDir: string;
@@ -33,12 +33,11 @@ describe("storing the marketplace registry in files", () => {
   });
 
   afterEach(async () => {
-    await rm(projectRoot, { recursive: true, force: true });
-    await rm(configDir, { recursive: true, force: true });
+    await removeTree(projectRoot);
+    await removeTree(configDir);
   });
 
-  // A registry file that exists but holds no list is not an empty registry: `save()` reads
-  // that same list, appends and writes the file back, so one silent empty read loses all.
+  // One silent empty read would lose every entry on the next `save()`.
   it("refuses a registry file that carries no list, naming the file rather than crashing", async () => {
     await writeFile(userFile, '{"version":1}', "utf-8");
 
@@ -58,9 +57,7 @@ describe("storing the marketplace registry in files", () => {
     );
   });
 
-  // Only an absent file is an empty registry. A registry that exists but cannot be read (here a
-  // directory stands where the file belongs) must not read as empty: `save()` would then
-  // rewrite the file from nothing and drop every marketplace registered.
+  // An unreadable file (a directory in its place) must not read as empty.
   it("refuses a registry path it cannot read rather than reading it as empty", async () => {
     await mkdir(userFile);
 

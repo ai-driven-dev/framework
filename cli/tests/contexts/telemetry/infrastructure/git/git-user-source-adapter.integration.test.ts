@@ -1,13 +1,15 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { GitUserSourceAdapter } from "../../../../../src/contexts/telemetry/infrastructure/git/git-user-source-adapter.js";
+import { GitAdapter } from "../../../../../src/shared/infrastructure/git-adapter.js";
 import {
   git,
   initRepository,
   sandboxGitEnv,
 } from "../../../../shared/testing/git-sandbox.builder.js";
+import { removeTree } from "../../../../shared/testing/remove-tree.builder.js";
 
 let root: string;
 let repo: string;
@@ -17,15 +19,18 @@ let source: GitUserSourceAdapter;
 
 beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), "aidd-git-user-"));
-  global = join(root, "global.gitconfig");
+  global = join(root, ".gitconfig");
   await writeFile(global, "");
   env = sandboxGitEnv(root, { GIT_CONFIG_GLOBAL: global });
   repo = join(root, "repo");
   initRepository(repo, env);
-  source = new GitUserSourceAdapter(env);
+  // Found as git finds it, under the home: the adapter is given no path to it.
+  source = new GitUserSourceAdapter(
+    new GitAdapter({ PATH: process.env.PATH, HOME: root, USERPROFILE: root, XDG_CONFIG_HOME: root })
+  );
 });
 afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
+  await removeTree(root);
 });
 
 const set = (scope: "--local" | "--global", key: string, value: string) =>

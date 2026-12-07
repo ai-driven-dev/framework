@@ -7,7 +7,7 @@ const engine = require("../../check/engine/engine.cjs");
 const ENGINE = path.resolve(__dirname, "../../check/engine/engine.cjs");
 const RUN = "process.exitCode = require(process.argv[1]).run(process.argv[2], process.argv.slice(3));";
 
-/** The text without HTML comments, stripped until none is left so a nested opener cannot survive. */
+/** The text without HTML comments, stripped until none is left: a nested opener cannot survive. */
 function stripComments(text) {
   let previous;
   do {
@@ -17,7 +17,7 @@ function stripComments(text) {
   return text;
 }
 
-/** A template filled the way a model fills it: comments and the closing note dropped, every slot given a value. */
+/** A template filled as a model fills it: comments and closing note dropped, each slot valued. */
 function fill(template) {
   return stripComments(template)
     .replace(/^> Fill every.*\n?/mu, "")
@@ -33,7 +33,7 @@ function lint(contractFile, ...targets) {
 /** The engine's findings on one target, in process. */
 const findings = (contractFile, target) => engine.check(engine.loadContract(contractFile), target);
 
-/** Runs a validate-<kind>.cjs on one file written under a scratch folder; returns exit code and stdout. */
+/** Runs a validate-<kind>.cjs on one file in a scratch folder; returns exit code and stdout. */
 function validate(script, name, text) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "contract-"));
   try {
@@ -47,7 +47,7 @@ function validate(script, name, text) {
   }
 }
 
-/** Runs a skill's writer on a request in a scratch project, then its validator on one file the writer produced. */
+/** Runs a skill's writer on a request in a scratch project, then its validator on its output. */
 function writeThenValidate(writer, validator, request, tools, produced) {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "contract-writer-")));
   try {

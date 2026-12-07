@@ -1,7 +1,4 @@
-/**
- * A context's `contract/` is what it offers other contexts. A contract file no other context
- * imports offers nothing, and returns to the context's own `domain/`.
- */
+/** A `contract/` file no other context imports returns to its own `domain/`. */
 import { describe, expect, it } from "vitest";
 import { contextOf, importersByFile, sourceFiles } from "./source-graph.js";
 

@@ -17,7 +17,7 @@ export interface AuthWiring {
   logger: Logger;
   http: HttpGet;
   environment: Environment;
-  /** A token the command line carried: composed in, never published to the environment. */
+  /** Composed in, never published to the environment. */
   explicitToken?: string;
 }
 

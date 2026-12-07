@@ -1,5 +1,3 @@
-// The record model every check reads: which kinds exist, where each lives, and the records a
-// rule can trust.
 const { list, table } = require("./markdown.cjs");
 
 const SYSTEM_ID = "system";
@@ -7,7 +5,7 @@ const STEPS_SECTION = "Steps";
 const PERSONA_SECTION = "Persona";
 const REVIEW_KIND = "review";
 const VERDICTS_SECTION = "Verdicts";
-const VERDICT_PRIORITY = ["revise", "ok", "pending"]; // what decides a state: a revise, else an ok, else a pending
+const VERDICT_PRIORITY = ["revise", "ok", "pending"];
 const STATUS_DEPRECATED = "deprecated";
 const BREAKING = "yes"; // a history row's Breaking cell
 const NOT_BREAKING = "no";
@@ -25,7 +23,8 @@ const FOLDER_KINDS = {
 const COMPONENT_KINDS = FOLDER_KINDS.components;
 const IMPLEMENTED_KINDS = [...COMPONENT_KINDS, "screen"];
 const TOKENED_KINDS = IMPLEMENTED_KINDS; // components and screens cite the tokens their render uses
-const LEVELS = { asset: 0, atom: 1, molecule: 2, organism: 3, screen: 4 }; // an element uses its own level or lower
+// An element uses its own level or lower.
+const LEVELS = { asset: 0, atom: 1, molecule: 2, organism: 3, screen: 4 };
 
 const VARIANT_AXIS = "variant"; // a bare item of `variants`, shown by data-variant
 const AXIS_SEPARATOR = "=";
@@ -33,7 +32,7 @@ const AXIS_SEPARATOR = "=";
 const INTEGER_VERSION = /^[1-9]\d*$/;
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)$/;
 
-/** A problem of a record: what is wrong (`message`), what clears it (`fix`), and the offending text when there is one (`excerpt`). */
+/** A problem of a record: `message` what is wrong, `fix` what clears it, `excerpt` the text. */
 const problem = (record, message, fix, excerpt) => ({ file: record.file, message, fix, ...(excerpt === undefined ? {} : { excerpt }) });
 const fm = (record) => record.frontMatter;
 const isElement = (record) => Object.hasOwn(LEVELS, fm(record).kind);
@@ -44,7 +43,7 @@ const isComponent = (record) => COMPONENT_KINDS.includes(fm(record).kind);
 /** The verdict rows of every review among `records`, in record order. */
 const verdictRows = (records) => records.filter((record) => fm(record).kind === REVIEW_KIND).flatMap((record) => table(record.sections[VERDICTS_SECTION]));
 
-/** The row that decides a state of `record` at its version, or undefined: with no `state`, any state of it. */
+/** The row that decides a state of `record` at its version, or undefined; with no `state`, any. */
 function stateVerdict(rows, record, state) {
   const here = rows.filter((row) => row.Screen === fm(record).id && row.Version === String(fm(record).version) && (state === undefined || row.State === state));
   return VERDICT_PRIORITY.map((verdict) => here.findLast((row) => row.Verdict === verdict)).find(Boolean);
@@ -63,8 +62,7 @@ function byId(project) {
   return index;
 }
 
-/** The tokens a record declares, then those of every element it uses, transitively: what its render
- * may show, so what a token change reaches. */
+/** The tokens a record and the elements it uses declare: what its render may show. */
 function tokensUsedBy(index, record) {
   const seen = new Set();
   const visit = (each) => {
@@ -82,7 +80,7 @@ function variantOf(item) {
   return at < 0 ? { axis: VARIANT_AXIS, value: item } : { axis: item.slice(0, at), value: item.slice(at + 1) };
 }
 
-/** The rows of the system's `## Breakpoints` table, `Name` and `Query`: the only place breakpoints are declared. */
+/** The rows of the system's `## Breakpoints` table, `Name` and `Query`: the only place declared. */
 const breakpointRows = (system) => table(system?.sections[BREAKPOINTS_SECTION]);
 const breakpointsOf = (system) => breakpointRows(system).map((row) => row.Name);
 
@@ -90,7 +88,7 @@ const systemOf = (project) => readable(project).find((record) => fm(record).kind
 const isSystem = (record) => fm(record).kind === SYSTEM_ID;
 
 const DEFAULT_STATE = "default";
-/** The states a review judges for a record: a brand or a system is one page, so one `default`; any other, its own. */
+/** The states a review judges for a record: one `default` for a brand or system, else its own. */
 const reviewStatesOf = (record) => (["brand", SYSTEM_ID].includes(fm(record).kind) ? [DEFAULT_STATE] : list(fm(record).states));
 
 module.exports = { BREAKPOINTS_SECTION, breakpointRows, breakpointsOf, SYSTEM_ID, STEPS_SECTION, PERSONA_SECTION, REVIEW_KIND, VERDICTS_SECTION, verdictRows, stateVerdict, STATUS_DEPRECATED, BREAKING, NOT_BREAKING, BREAKING_VALUES, AXIS_SEPARATOR, variantOf, COMPONENT_KINDS, IMPLEMENTED_KINDS, TOKENED_KINDS, LEVELS, INTEGER_VERSION, SEMVER, problem, fm, isElement, isComponent, isSystem, belongs, readable, placed, byId, systemOf, tokensUsedBy, reviewStatesOf };

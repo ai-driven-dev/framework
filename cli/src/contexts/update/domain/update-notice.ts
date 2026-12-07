@@ -8,8 +8,7 @@ export interface CheckEntry {
 
 const withoutV = (version: string): string => version.replace(/^v/, "");
 
-/** The two versions a person running `current` is told about, none when nothing newer is
- * known or when `current` is no release (a development build). */
+/** None when nothing newer is known or when `current` is no release (a development build). */
 export interface UpdateNotice {
   current: string;
   latest: string;

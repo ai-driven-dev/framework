@@ -1,5 +1,5 @@
 import { readdirSync } from "node:fs";
-import { chmod, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, toNamespacedPath } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,6 +8,7 @@ import {
   type PrivateStorageHost,
 } from "../../../src/shared/infrastructure/private-storage-adapter.js";
 import { machinePrivateStorage } from "../testing/machine-private-storage.builder.js";
+import { removeTree } from "../testing/remove-tree.builder.js";
 
 const posix = process.platform === "win32" ? it.skip : it;
 let dir: string;
@@ -17,7 +18,7 @@ beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), "aidd-private-storage-"));
 });
 afterEach(async () => {
-  await rm(dir, { recursive: true, force: true });
+  await removeTree(dir);
 });
 
 async function mode(path: string): Promise<number> {
@@ -195,8 +196,7 @@ describe("reading a file", () => {
     expect(await storage.read(join(dir, "missing.json"))).toBeUndefined();
   });
 
-  // Only absence reads as nothing: a caller reading, changing and replacing would otherwise
-  // overwrite what it could not read.
+  // Only absence reads as nothing: read-modify-replace would overwrite what it could not read.
   it("fails for a path it cannot read rather than reading nothing", async () => {
     await expect(storage.read(dir)).rejects.toThrow(/EISDIR/);
   });

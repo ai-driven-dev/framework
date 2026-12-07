@@ -34,10 +34,7 @@ import {
 import { translatePlugin } from "../../testing/translate-plugin.builder.js";
 import { vendoredSchemas } from "../../testing/vendored-schemas.builder.js";
 
-/**
- * A conformance check that nothing fails is a comment. For each check, one subject broken in
- * exactly that one way: the check must fail on it, and every other check must still hold.
- */
+/** A check nothing fails is a comment: each gets one subject broken in exactly one way. */
 
 type ProofSubject = FileConformanceSubject & TranslationSubject;
 
@@ -53,8 +50,7 @@ function aiTool(toolId: string): AiTool {
   return found;
 }
 
-/** The native tool and the flat tool that ships a hooks bridge: between them every check has a
- * subject it does not skip. */
+/** Between these tools every check has a subject it does not skip. */
 const NATIVE = aiTool("claude");
 const FLAT = aiTool("opencode");
 const HOOKED = aiTool("cursor");
@@ -260,9 +256,19 @@ const BROKEN: Readonly<Record<string, () => ProofSubject>> = {
         },
       })
     ),
-  "is reachable by at least one build": () => subjectOf({ ...NATIVE, buildContracts: {} }),
+  "is reachable by at least one build": () => subjectOf({ ...HOOKED, buildContracts: {} }),
   "is probed where it publishes a marketplace": () =>
-    subjectOf({ ...NATIVE, distributionPaths: () => [] }),
+    subjectOf({
+      ...NATIVE,
+      distributionPaths: (kind) => (kind === "manifest" ? ["plugin.json"] : []),
+    }),
+  "builds a marketplace when its host takes an unattended Git catalog": () =>
+    subjectOf({ ...NATIVE, buildContracts: { flat: NATIVE.buildContracts.flat } }),
+  "probes its plugin manifest when its host takes an unattended Git catalog": () =>
+    subjectOf({
+      ...NATIVE,
+      distributionPaths: (kind) => (kind === "marketplace" ? ["catalog.json"] : []),
+    }),
   "lets its flat build carry hooks exactly when it accepts them": () =>
     subjectOf(
       withFlatBuild(FLAT, {

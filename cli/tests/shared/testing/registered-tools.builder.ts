@@ -3,8 +3,7 @@ import { wireTools } from "../../../src/composition/contexts/tools.js";
 import { UnregisteredToolError } from "../../../src/shared/domain/shared.error.js";
 import type { ToolId, ToolIdResolver } from "../../../src/shared/domain/tool.js";
 
-/** The catalog of every registered tool, as the composition root wires it: wired on each call, so
- * no test shares one. */
+/** Wired on each call, so no test shares one. */
 export function registeredTools(): RegisteredCatalog {
   return wireTools();
 }
@@ -18,8 +17,7 @@ function named<T extends ToolId>(ids: readonly T[], name: string): T {
   return found;
 }
 
-/** The registered ids, minted by a catalog local to this initializer: a test never writes a tool id
- * as a string. */
+/** Minted by a catalog local to this initializer: a test never writes a tool id as a string. */
 export const TOOL = (() => {
   const catalog = wireTools();
   const ai = (name: string) => named(catalog.idsInCanonicalOrder("ai"), name);

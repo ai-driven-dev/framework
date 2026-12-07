@@ -1,10 +1,12 @@
 import { join } from "node:path";
 import { CheckMarketplaceSource } from "../../contexts/host-registration/application/check-marketplace-source.use-case.js";
 import type { CatalogReaders } from "../../contexts/host-registration/application/register/registration-run.js";
+import { VerifyCatalogInstall } from "../../contexts/host-registration/application/verify/verify-catalog-install.use-case.js";
 import type {
   MarketplaceRegistryLayout,
   PluginRegistryLayout,
 } from "../../contexts/host-registration/contract/native-registration-spec.js";
+import { gitCatalogShapeOf } from "../../contexts/host-registration/contract/verify/git-catalog-shape.js";
 import type { NativeActivation } from "../../contexts/host-registration/domain/native-registration/native-activation.js";
 import {
   declaredSettingsRefs,
@@ -14,6 +16,10 @@ import {
   withoutMarketplaces,
 } from "../../contexts/host-registration/domain/settings-declaration.js";
 import { HostCliAdapter } from "../../contexts/host-registration/infrastructure/host-cli-adapter.js";
+import {
+  IsolatedHostProfileAdapter,
+  type IsolatedHostSpec,
+} from "../../contexts/host-registration/infrastructure/isolated-host-profile-adapter.js";
 import { HostRegistryMarketplaceSourceReaderAdapter } from "../../contexts/host-registration/infrastructure/marketplace/host-registry-marketplace-source-reader-adapter.js";
 import { marketplaceListContract } from "../../contexts/host-registration/infrastructure/marketplace/marketplace-list-parsers.js";
 import {
@@ -40,6 +46,7 @@ import type { SettingsDeclarationRules } from "../../orchestration/sync/settings
 import { asPlainObject } from "../../shared/domain/reading/plain-object.js";
 import { UnregisteredToolError } from "../../shared/domain/shared.error.js";
 import type { AiToolId, ToolId } from "../../shared/domain/tool.js";
+import { makeTemporaryDirectory } from "../../shared/infrastructure/file-adapter.js";
 import {
   ToolKeyedJsonFile,
   type ToolKeyedJsonFileDeps,
@@ -48,7 +55,6 @@ import type { FileReader } from "../../shared/ports/file-reader.js";
 import { REGISTERED_PROFILES, type RegisteredProfile } from "../tool-profiles/index.js";
 import type { RegisteredCatalog } from "./tools.js";
 
-/** The new content of a tool's shared settings file, answered by the host registration that owns it. */
 export const settingsDeclaration: SettingsDeclarationRules = {
   withoutMarketplaces,
   withEnabledPlugins,
@@ -57,13 +63,12 @@ export const settingsDeclaration: SettingsDeclarationRules = {
   declaredRefs: declaredSettingsRefs,
 };
 
-/** What reads a catalogue: its declared identity, and whether a host holds a different one. */
 export function catalogReaders(fs: FileReader): CatalogReaders {
   const identities = catalogIdentityReader(fs);
   return { identities, checkSource: new CheckMarketplaceSource(fs, identities) };
 }
 
-/** One line per layout: a layout declared in a profile with no line here fails to compile. */
+/** A layout declared in a profile with no line here fails to compile. */
 const PLUGIN_READERS = {
   "plugin-entries-by-scope": (file) => new PluginEntriesByScopeReader(file),
   "toml-plugin-tables": (file) => new TomlPluginTablesReader(file),
@@ -74,8 +79,7 @@ const MARKETPLACE_READERS = {
   "install-locations-by-name": (file) => new InstallLocationsByNameReader(file),
 } satisfies Record<MarketplaceRegistryLayout, (file: string) => HostMarketplaceRegistry>;
 
-/** The native activation each given profile declares, by tool id. A profile that declares none
- * has no entry, and a tool registered twice is refused rather than resolved to its first copy. */
+/** A tool registered twice is refused rather than resolved to its first copy. */
 export function nativeRegistrationsOf(
   profiles: readonly RegisteredProfile[]
 ): ReadonlyMap<ToolId, NativeActivation> {
@@ -96,6 +100,7 @@ interface MutableWiring {
   marketplaceRegistries: Map<AiToolId, HostMarketplaceRegistry>;
   marketplaceSources: Map<AiToolId, HostMarketplaceSources>;
   pluginServers: Map<ToolId, ServerHost>;
+  isolatedHosts: Map<AiToolId, IsolatedHostSpec>;
 }
 
 export interface HostRegistrationDeps {
@@ -105,10 +110,10 @@ export interface HostRegistrationDeps {
   marketplaceRegistries: ReadonlyMap<AiToolId, HostMarketplaceRegistry>;
   marketplaceSources: ReadonlyMap<AiToolId, HostMarketplaceSources>;
   pluginServers: ReadonlyMap<ToolId, ServerHost>;
+  verifyCatalogInstall: VerifyCatalogInstall;
 }
 
-/** Everything a host's own CLI and registries need, read off each tool's declared activation:
- * a new tool costs its profile and no edit here, a new layout one reader and one table line. */
+/** A new tool costs its profile and no edit here, a new layout one reader and one table line. */
 export function wireHostRegistration(
   tools: RegisteredCatalog,
   home: string,
@@ -120,6 +125,7 @@ export function wireHostRegistration(
     marketplaceRegistries: new Map(),
     marketplaceSources: new Map(),
     pluginServers: new Map(),
+    isolatedHosts: new Map(),
   };
   for (const aiId of tools.inHelpOrder("ai")) {
     const server = tools.aiProfile(aiId).pluginServer();
@@ -134,7 +140,20 @@ export function wireHostRegistration(
     if (activation === undefined) throw new UnregisteredToolError(aiId);
     wireHost({ aiId, activation, home }, wiring);
   }
-  return wiring;
+  const { isolatedHosts, ...wired } = wiring;
+  const profiles = new IsolatedHostProfileAdapter(
+    isolatedHosts,
+    (spec, env) => new HostCliAdapter(spec.binary, spec.shape, env),
+    makeTemporaryDirectory
+  );
+  return { ...wired, verifyCatalogInstall: new VerifyCatalogInstall(profiles) };
+}
+
+/** The host a tool's activation drives when it adds a Git catalog with no login, none for a
+ * tool that does not. */
+function isolatedHostOf(activation: NativeActivation): IsolatedHostSpec | undefined {
+  const shape = gitCatalogShapeOf(activation.cliShape());
+  return shape === undefined ? undefined : { binary: activation.hostBinary(), shape };
 }
 
 interface HostToWire {
@@ -146,6 +165,8 @@ interface HostToWire {
 function wireHost({ aiId, activation, home }: HostToWire, wiring: MutableWiring): void {
   const binary = activation.hostBinary();
   wiring.hostActions.set(binary, new HostCliAdapter(binary, activation.cliShape()));
+  const isolated = isolatedHostOf(activation);
+  if (isolated !== undefined) wiring.isolatedHosts.set(aiId, isolated);
   const pluginRegistry = activation.pluginRegistryAt(home);
   if (pluginRegistry !== undefined)
     wiring.pluginRegistries.set(aiId, PLUGIN_READERS[pluginRegistry.layout](pluginRegistry.path));
@@ -171,7 +192,6 @@ function marketplaceRegistryOf(
   return registry;
 }
 
-/** The host data of every tool's record, in one file beside the manifest of its scope. */
 export function registrationRecordFile(
   dir: () => string,
   deps: ToolKeyedJsonFileDeps
@@ -190,7 +210,6 @@ export function pluginServerHostsOver(servers: ReadonlyMap<ToolId, ServerHost>):
   return { of: (toolId) => servers.get(toolId) };
 }
 
-/** The plugins aidd installed in each host's own server, in one file beside the machine manifest. */
 export function serverPluginLedgerFile(
   dir: () => string,
   deps: ToolKeyedJsonFileDeps

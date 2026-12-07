@@ -5,9 +5,7 @@ import { MANIFEST_VERSION } from "../manifest-serialization.js";
 import { MANIFEST_FILENAME } from "../project-layout.js";
 import { V8_MANIFEST_VERSION } from "./v8-manifest.js";
 
-// The project-scope default, named in the refusal below so a person can act on it without hunting
-// for the path. A caller reading the user-scope manifest passes its own `ManifestFileContext`, so
-// the refusal names the file actually on disk.
+// Named in the refusal so a person can act; a user-scope manifest passes its own context.
 const MANIFEST_PATH_HINT = `${AIDD_DIR}/${MANIFEST_FILENAME}`;
 export const DEFAULT_MANIFEST_CONTEXT: ManifestFileContext = {
   path: MANIFEST_PATH_HINT,
@@ -15,36 +13,21 @@ export const DEFAULT_MANIFEST_CONTEXT: ManifestFileContext = {
   scope: "project",
 };
 
-/**
- * What a version-refusal message names: the file on disk, in words fitting the sentence it lands
- * in, and the scope whose reinstall command follows once it is gone. `UserManifestRepositoryAdapter` passes its
- * own before reaching the guard, so a `--scope user` refusal never names the project's path.
- */
+/** The user adapter passes its own, so a `--scope user` refusal never names the project's path. */
 export interface ManifestFileContext {
   readonly path: string;
   readonly location: string;
   readonly scope: Scope;
 }
 
-// This CLI reads MANIFEST_VERSION, converts a v8 document into it before this guard, and refuses
-// every other version, naming a fix for each side. Too new means this CLI is behind, so
-// `aidd update` is a real answer.
-//
-// Too old has none: no published CLI ever wrote v7's mandatory per-plugin `scope`, and `load()`
-// calls `fromJSON` before any command reaches a save, so every write path refuses an old document
-// before it could overwrite it. Deleting the document is the only correction that does not pass
-// back through this same guard.
+// Too new: this CLI is behind, `aidd update` answers. Too old: delete the document.
 export function assertSupportedManifestVersion(
   raw: Record<string, unknown>,
   context: ManifestFileContext
 ): void {
   const version = raw.version;
   if (version === MANIFEST_VERSION) return;
-  // A v6 document is the one case admitting a remedy richer than deletion: 5.2.2's own manifest
-  // reader accepts exactly version 6: measured against that published version: so its
-  // `clean --force` can still run against this project before the manifest naming what it
-  // registered is gone. 5.2.2 refuses a v7 document too, so naming it there would be a false
-  // remedy. A v6 document is one the project repository ever produced, never the user-scope one.
+  // 5.2.2's reader accepts exactly version 6 (measured): a v7 remedy naming it would be false.
   if (typeof version === "number" && version > MANIFEST_VERSION) {
     throw new UnsupportedManifestVersionError(
       `manifest version ${version} was written by a newer CLI than this one.`

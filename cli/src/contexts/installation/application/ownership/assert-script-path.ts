@@ -1,7 +1,7 @@
 import { posix } from "node:path";
 import type { ProjectHooksFormat } from "../../../tools/contract/tool-vocabulary.js";
 
-/** A recorded script path is trusted only inside the plugin's own script directory, in normal form. */
+/** A recorded script path is trusted only inside the plugin's own script directory. */
 export function assertScriptPath(script: {
   format: ProjectHooksFormat;
   toolName: string;

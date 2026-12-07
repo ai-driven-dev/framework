@@ -1,5 +1,5 @@
 "use strict";
-// A shadow report read once per file: its category sections, its gaps with their quotes, and the lines that are neither.
+// A shadow report read once per file: its category sections, gaps with quotes, and stray lines.
 const CATEGORIES = ["contradiction", "missing actor", "missing dependency", "missing failure mode", "missing edge case", "ambiguous term", "missing acceptance criterion", "unstated assumption"];
 const CLOSED = "Closed";
 
@@ -9,7 +9,7 @@ const QUOTE = /^\s+> (.+?)\s*$/u;
 
 const models = new WeakMap();
 
-/** `{ sections, gaps, stray }`: each section `{ name, line }`, each gap `{ line, text, question, category, closed, quotes }`, each quote `{ line, text }`. */
+/** `{ sections, gaps, stray }`: gaps are `{ line, text, question, category, closed, quotes }`. */
 function report(ctx) {
   if (models.has(ctx)) return models.get(ctx);
   const model = { sections: [], gaps: [], stray: [] };

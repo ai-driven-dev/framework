@@ -12,14 +12,12 @@ import {
 import type { Output } from "../terminal/output.model.js";
 import { type ContainerFactory, parseGlobalOptions } from "./menu/global-options.controller.js";
 
-/** What the login questions read of the prompter. */
 interface Prompting {
   select<T>(message: string, choices: { name: string; value: T }[]): Promise<T>;
   confirm(message: string, defaultValue?: boolean): Promise<boolean>;
   input(message: string, defaultValue?: string): Promise<string>;
 }
 
-/** What this command reads of the container. */
 export interface AuthContainer {
   shared: {
     prompter: Prompting;
@@ -72,7 +70,6 @@ async function askCredential(prompter: Prompting, options: LoginOptions): Promis
   return { method: "stored", token };
 }
 
-/** An action that builds the dependencies, runs, and hands any failure to the error handler. */
 function reportingErrors(
   program: Command,
   containerOf: Factory,

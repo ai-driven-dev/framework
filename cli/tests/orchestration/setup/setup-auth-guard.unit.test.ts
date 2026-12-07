@@ -41,8 +41,7 @@ function makeReleaseResolver(isPublic: boolean): ReleaseLister & RepositoryVisib
   };
 }
 
-// Real values, not empty objects: a no-op double still has to answer with what its
-// contract promises, so a caller that starts reading the answer breaks here first.
+// Real values: a no-op double must answer what its contract promises, or a reader breaks here.
 const FRAMEWORK_MARKETPLACE = Marketplace.create({
   name: FRAMEWORK_MARKETPLACE_NAME,
   source: { kind: "local", path: "/framework" },

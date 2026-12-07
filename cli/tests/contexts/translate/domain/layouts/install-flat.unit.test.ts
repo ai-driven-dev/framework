@@ -71,8 +71,7 @@ describe("the engine skip list", () => {
       const paths = result.files.map((f) => f.relativePath);
       expect(paths).toContain(".opencode/hooks/aidd-pm/pre.js");
       expect(paths).not.toContain(".opencode/hooks/aidd-pm/hooks.json");
-      // Never OpenCode's own scanned plugin directory: a plain hook script there is
-      // imported in-process and kills the host.
+      // Never OpenCode's scanned plugin directory: a hook script there is imported in-process.
       expect(paths).not.toContain(".opencode/plugin/pre.js");
     });
   });

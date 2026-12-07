@@ -34,9 +34,7 @@ type Divergence = {
   absentFromA?: true;
 };
 
-/** What path B (install) writes differently from path A (disk), named. Markdown is compared as
- * frontmatter data plus body, since B re-serializes the frontmatter. The list only shrinks: an
- * entry nothing needs fails the test, and a difference no entry names fails it too. */
+/** Compared as frontmatter data plus body; the list only shrinks: an unneeded entry fails. */
 const DIVERGENCES: readonly Divergence[] = [
   {
     id: "A leaves the {{TOOLS}} placeholder, B resolves it to .github/ (a build is location-independent, an install knows its directory)",
@@ -179,9 +177,7 @@ describe("path B (install) writes what path A (disk) writes, but for what DIVERG
     expect(result.agreed).toBeGreaterThan(100);
   });
 
-  // aidd-dev ships agents and an MCP file, aidd-vcs neither. Limit: no framework plugin ships an
-  // MCP file the source manifest also lists, so an MCP path in a built manifest is checked by
-  // `build-native-tree.use-case.integration.test.ts`, not here.
+  // aidd-dev ships agents and MCP, aidd-vcs neither. Limit: no source manifest lists an MCP file.
   const manifestCases = registeredTools()
     .idsInCanonicalOrder("ai")
     .flatMap((id) =>

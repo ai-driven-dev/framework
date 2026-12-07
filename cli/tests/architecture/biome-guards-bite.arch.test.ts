@@ -4,18 +4,18 @@
  * many times; a `times` of 0 is a file the rule must spare, and a file two overrides could both
  * match must draw both diagnostics, since Biome keeps only the last matching override's options.
  */
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { builtinModules } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { isRecord, parseJsonRecord } from "../shared/testing/json-value.builder.js";
+import { removeTreeSync } from "../shared/testing/remove-tree.builder.js";
 import { biomeConfig } from "./biome-config.js";
 import { PLANTS } from "./biome-plants.js";
 import { biomeFindings, CLI_ROOT, read, reportedFile } from "./source-graph.js";
 
-/** The folders that import nothing from the platform or a package but the two modules that
- * hold no I/O. */
+/** The folders that import no platform module or package but the two that hold no I/O. */
 const PURE_FOLDERS = [
   "src/contexts/auth/domain/**/*.ts",
   "src/contexts/auth/ports/**/*.ts",
@@ -46,7 +46,7 @@ describe("every rule Biome holds is planted and fires, once per breach", () => {
     }
     findings = biomeFindings(root);
   });
-  afterAll(() => rmSync(root, { recursive: true, force: true }));
+  afterAll(() => removeTreeSync(root));
 
   it.each(PLANTS)("%s draws its diagnostics", (path, _source, rule, times) => {
     expect(findings.filter((found) => found === `${path}:${rule}`)).toHaveLength(times);

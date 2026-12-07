@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as fc from "fast-check";
@@ -12,6 +12,7 @@ import type { Period } from "../../../../../src/contexts/telemetry/contract/peri
 import { reportEnvelopeOf } from "../../../../../src/contexts/telemetry/contract/report-envelope.js";
 import { cloneKey } from "../../../../../src/contexts/telemetry/domain/consent/clone-identity.js";
 import { machinePrivateStorage } from "../../../../shared/testing/machine-private-storage.builder.js";
+import { removeTree } from "../../../../shared/testing/remove-tree.builder.js";
 import { cloneOf, grantedBy } from "../../testing/clone.builder.js";
 import { directoryResolverOf } from "../../testing/directory-resolver.builder.js";
 import { FakeBindings } from "../../testing/fake-bindings.fake.js";
@@ -33,12 +34,10 @@ beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), "aidd-left-out-"));
 });
 afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
+  await removeTree(root);
 });
 
 const NOW = new Date("2026-10-09T00:00:00.000Z");
-/** Where a call was made: a clone that opted in, one that did not, outside any repository, a
- * directory gone and never seen, and none at all. */
 /** `/work/locked` is a clone that consents and that git refuses to read until the last ingest. */
 const PLACES = [
   "/work/in",
@@ -49,9 +48,7 @@ const PLACES = [
   "/work/locked",
 ] as const;
 const CONSENTING = ["/work/in", "/work/locked"];
-/** The times a call's snapshots may carry, by the kind of call: either side of a midnight, as a
- * streamed call can be, noon, no time, and a time with no zone. A call's copies are all of one
- * kind: the contract assumes no call has both a dated and an undated copy. */
+/** The contract assumes no call has both a dated and an undated copy. */
 const TIMES = [
   ["2026-10-07T23:59:59.000Z", "2026-10-08T00:00:01.000Z"],
   ["2026-10-08T12:00:00.000Z"],
@@ -61,8 +58,6 @@ const TIMES = [
 const UNDATED_KINDS = [2, 3];
 /** Calls with a request id; as many again have none. */
 const CALLS = PLACES.length * TIMES.length;
-/** A line that is no usage line: naming a place, at a time inside or before any consent, or no
- * time, or naming nothing. */
 const junk = fc.oneof(
   fc
     .record({
@@ -80,8 +75,7 @@ const transcriptLine = fc.oneof(
     weight: 4,
     arbitrary: fc
       .record({ id: fc.nat(CALLS * 2 - 1), output: fc.nat(3), time: fc.nat(1) })
-      // A call is made in one place, at one kind of time, with or without a request id: only
-      // its snapshots differ.
+      // One place, one kind of time, a request id or none: only its snapshots differ.
       .map(({ id, output, time }) => {
         const times = TIMES[Math.floor((id % CALLS) / PLACES.length)] ?? [];
         const place = PLACES[id % PLACES.length];
@@ -110,9 +104,6 @@ const transcriptLine = fc.oneof(
   { weight: 1, arbitrary: junk }
 );
 
-/** What one machine keeps, by the contract, from these lines: the undated calls, the dated
- * calls with no request id, and the lines that are no usage line of the clone that consents, at
- * a time it consents, each once. */
 function parsedOrNull(line: string) {
   try {
     return JSON.parse(line);
@@ -157,8 +148,7 @@ const scenario = fc.record({
     minLength: 1,
     maxLength: 3,
   }),
-  // Each ingest before the last: how far each transcript has been written, and whether every
-  // position was forgotten first, as a lost offsets file makes it.
+  // How far each transcript was written, and whether positions were forgotten first.
   ingests: fc.array(
     fc.record({
       written: fc.array(fc.nat(6), { minLength: 3, maxLength: 3 }),

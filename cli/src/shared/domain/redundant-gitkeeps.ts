@@ -1,7 +1,6 @@
 import type { InstallationFile } from "./installation-file.js";
 
-// Shared vocabulary because `removeRedundantGitkeeps` below reasons about it independently
-// of any context's directory conventions.
+// Shared vocabulary: `removeRedundantGitkeeps` ignores any context's directory conventions.
 export const GITKEEP_FILE = ".gitkeep";
 
 export function removeRedundantGitkeeps(files: InstallationFile[]): InstallationFile[] {

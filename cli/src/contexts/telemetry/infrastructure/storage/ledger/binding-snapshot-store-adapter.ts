@@ -6,9 +6,7 @@ import { linesIn } from "../../../domain/read-back.js";
 import type { BindingSnapshotStore } from "../../../ports/bindings/binding-snapshot-store.js";
 import { readTextIfPresent } from "../../reading/text-file.js";
 
-/** `branches.jsonl`: append-only, one snapshot per line, the latest line of a branch being its
- * current one. It is appended to, never rewritten, because a snapshot is a fact about a moment
- * and no later snapshot may change it. */
+/** Appended to, never rewritten: a snapshot is a fact about a moment. */
 export class BindingSnapshotStoreAdapter implements BindingSnapshotStore {
   private readonly path: string;
 

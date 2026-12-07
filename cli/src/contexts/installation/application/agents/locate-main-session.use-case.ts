@@ -4,8 +4,6 @@ import type { FileReader } from "../../../../shared/ports/file-reader.js";
 import type { AgentModelAnswers } from "../../../tools/contract/tool-profile.js";
 import type { AgentModelSection, InstallationCatalog } from "../../ports/tool-sections.js";
 
-/** What a host answers about its main session: the models it can run, and the settings file
- * that holds the choice. */
 export interface MainSessionLocation {
   readonly models: AgentModelAnswers | null;
   readonly path: string | undefined;
@@ -25,8 +23,7 @@ export class LocateMainSession {
     private readonly tools: InstallationCatalog
   ) {}
 
-  /** The host's models and the file its main session reads. Both absent for a host aidd does not
-   * drive; the path alone absent where aidd leaves the main session alone. */
+  /** `models` and `path` are absent for a host aidd does not drive; `path` alone if left alone. */
   async execute(host: string): Promise<MainSessionLocation> {
     const id = this.tools.aiToolId(host);
     if (id === null) return { models: null, path: undefined };
@@ -34,10 +31,7 @@ export class LocateMainSession {
     return { models: profile.agentModels(), path: await this.settingsPath(profile) };
   }
 
-  /** The tool's own user settings file; a tool declaring none there reads its main settings
-   * file, a JSONC file that outranks its JSON twin, from the directory a machine-wide install
-   * copies its files into. The twin is used only when it alone exists. Absent where neither
-   * exists, or where aidd leaves the main session alone. */
+  /** A tool with no user settings file reads its main one; JSONC outranks its JSON twin. */
   private async settingsPath(profile: AgentModelSection): Promise<string | undefined> {
     const settings = profile.agentModels()?.mainSettings() ?? null;
     if (settings === null) return undefined;
@@ -47,8 +41,7 @@ export class LocateMainSession {
       ?.userSettingsFile(home, (name) => this.deps.environment.get(name));
     if (own !== undefined) return own;
     const globalDir = profile.plugins()?.globalFiles()?.dir(home);
-    // No registered tool reaches this: each one with main settings declares a user settings file
-    // or a plugin directory. Kept as a known mutation survivor.
+    // No registered tool reaches this; kept as a known mutation survivor.
     if (globalDir === undefined) return undefined;
     const path = join(globalDir, settings.file);
     const twin = path.replace(/c$/, "");

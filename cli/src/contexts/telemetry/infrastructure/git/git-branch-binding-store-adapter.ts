@@ -1,3 +1,4 @@
+import type { GitRunner } from "../../../../shared/ports/git-runner.js";
 import type { TaskDeclaration } from "../../domain/declaration/task-declaration.js";
 import type { BranchBindingStore, BranchHeads } from "../../ports/branch-binding-store.js";
 import { runGit } from "./run-git.js";
@@ -6,11 +7,8 @@ const NOT_SYMBOLIC = 1;
 /** `git config --unset-all` of a key that is not there: only an unset answers it. */
 const KEY_ABSENT = 5;
 
-/** Keeps a branch's declaration in the repository's own git config: `branch.<name>.aiddTask`,
- * `aiddTicket`, `aiddDeclaredFor` (the branch it was made on) and `aiddDeclaredAt`. */
 export class GitBranchBindingStoreAdapter implements BranchBindingStore {
-  /** `env` carries none of git's own variables, which would point it at another repository. */
-  constructor(private readonly env: NodeJS.ProcessEnv) {}
+  constructor(private readonly git: GitRunner) {}
 
   async heads(root: string): Promise<BranchHeads> {
     return {
@@ -19,10 +17,7 @@ export class GitBranchBindingStoreAdapter implements BranchBindingStore {
     };
   }
 
-  /** `aiddDeclaredAt` goes last: a branch counts as declared only once the rest is in place,
-   * so a crash in between leaves it undeclared rather than half declared. `aiddDeclaredFor`
-   * names the branch, so a copy or a rename, which carries the keys away, carries no
-   * declaration. */
+  /** `aiddDeclaredAt` goes last, so a crash leaves the branch undeclared, not half declared. */
   async declare(root: string, branch: string, declaration: TaskDeclaration): Promise<void> {
     const key = (variable: string): string => `branch.${branch}.${variable}`;
     this.setOrUnset(root, key("aiddTask"), declaration.task);
@@ -32,20 +27,19 @@ export class GitBranchBindingStoreAdapter implements BranchBindingStore {
   }
 
   private symbolicRef(root: string, ref: string): string | null {
-    const run = runGit(this.env, root, ["symbolic-ref", "--quiet", ref]);
+    const run = runGit(this.git, root, ["symbolic-ref", "--quiet", ref]);
     if (run.status === 0) return run.stdout.trim();
     if (run.status === NOT_SYMBOLIC) return null;
     throw new Error(`git could not read ${ref} in ${root}`);
   }
 
   private setOrUnset(root: string, key: string, value: string | null): void {
-    // After `--`, so a value that starts with a dash is never read as an option. `-all`: a
-    // branch copied onto with `git branch -C` holds every key twice, and a plain set refuses.
+    // After `--`, so a dash-leading value is no option. `-all`: `git branch -C` leaves keys twice.
     const args =
       value === null
         ? ["config", "--local", "--unset-all", "--", key]
         : ["config", "--local", "--replace-all", "--", key, value];
-    const run = runGit(this.env, root, args);
+    const run = runGit(this.git, root, args);
     if (run.status === 0 || run.status === KEY_ABSENT) return;
     throw new Error(`git config ${key} failed in ${root}`);
   }

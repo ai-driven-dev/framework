@@ -82,6 +82,10 @@ function loadContract(file) {
     const exists = (ref) => fs.existsSync(path.resolve(dir, ref)) || fail(`${id}: ${ref} does not exist`);
     if (rule.template) exists(rule.template);
     if (rule.op === "custom") exists(`custom/${rule.check}.cjs`);
+    if (rule.extraKeys !== undefined) {
+      if (!(Array.isArray(rule.extraKeys) && rule.extraKeys.every((k) => typeof k === "string"))) fail(`${id}: extraKeys must be a list of names`);
+      for (const name of rule.extraKeys) if (templateNames(path.resolve(dir, rule.template)).has(name)) fail(`${id}: extraKeys ${name} is already in ${rule.template}`);
+    }
     for (const name of rule.optional ?? []) if (!templateNames(path.resolve(dir, rule.template)).has(name)) fail(`${id}: optional ${name} is not in ${rule.template}`);
     try {
       if (rule.regex !== undefined) new RegExp(rule.regex, "u");

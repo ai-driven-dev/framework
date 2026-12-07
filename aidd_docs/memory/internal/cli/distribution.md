@@ -1,8 +1,8 @@
 # Distribution
 
-Where a plugin's content comes from: registered marketplaces, source trust, cache and fetch. Language: `cli/src/contexts/distribution/glossary.md`.
+Callers ask `distribution` where content comes from; it asks back no one but `auth`, for the token a private source needs.
 
-## Gotchas
-
-- `marketplace add --overwrite` removes the old entry before fetching: a failed fetch leaves no entry.
-- `cli/tests/orchestration/marketplace/marketplace-add-order.integration.test.ts` pins that order.
+- Every foreign catalogue shape has its own parser in `cli/src/contexts/distribution/domain/catalog-parsers/`, yielding the one catalogue shape; nothing above the domain branches on origin.
+- A plugin's latest available version is its catalogue entry's; its installed version is the manifest's.
+- Every hosted catalog is named `aidd-framework`. A tool's version tag is immutable; its stable branch moves only forward, to a tagged commit, after the tool's own client installed from that tag.
+- Written limit: a published catalog is rebuilt from the sources at the tag; its bytes are not compared with the release ZIP.

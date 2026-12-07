@@ -1,4 +1,4 @@
-import { mkdtemp, rm, stat } from "node:fs/promises";
+import { mkdtemp, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,9 +9,9 @@ vi.mock("node:fs/promises", async (importOriginal) => {
 });
 
 import { CredentialRecordFileAdapter } from "../../../../src/contexts/auth/infrastructure/credential-record-file-adapter.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 
-/** A worker thread, which is where a mutation run executes the tests, refuses to set the mask
- * and keeps the one it inherited: `undefined` then, and nothing to restore. */
+/** A worker thread, where a mutation run tests, keeps the inherited mask: `undefined` then. */
 function setMask(mask: number): number | undefined {
   try {
     return process.umask(mask);
@@ -31,7 +31,7 @@ describe("CredentialRecordFileAdapter, the creation of a credential file", () =>
 
   afterEach(async () => {
     if (previousMask !== undefined) process.umask(previousMask);
-    await rm(tempDir, { recursive: true, force: true });
+    await removeTree(tempDir);
   });
 
   it.skipIf(process.platform === "win32")(

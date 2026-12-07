@@ -61,8 +61,6 @@ function refuseManifestMismatch(toolId: string, mode: string, hasManifest: boole
     refuse(toolId, `a ${mode} layout takes no manifest section.`);
 }
 
-/** A shipped file is one name and one place, and a section's file is where that section writes it:
- * a name declared twice, or a section file elsewhere than its section, answers two ways. */
 export function refuseDisagreeingShippedConfig(
   toolId: string,
   assets: readonly ShippedConfig[] | undefined,

@@ -1,19 +1,10 @@
-/**
- * One host adapter per tool, behind the one interface every framework hook speaks:
- * `readEvent()`, `answer({ level, text })`, `continueTurn(text)`. Each payload here is one a
- * host was seen sending (the repository's hook-payload fixtures); where a case was never seen,
- * the test name says it is derived from a captured payload.
- * OpenCode and Kilo receive what their bridge sends, so they are read through the bridge in
- * `hooks-runtime-bridges.integration.test.ts`; garbage reaches all six adapters here, beside the
- * Antigravity adapter, which answers SessionStart and Stop, and holds a PostToolUse requirement
- * for the next model call. The other hosts have their own file:
- * `hooks-runtime-<host>.integration.test.ts`.
- */
+/** OpenCode and Kilo go through the bridge; others have their own file. */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { removeTreeSync } from "../../shared/testing/remove-tree.builder.js";
 import { SESSION } from "./testing/hook-payload-captures.builder.js";
 import {
   at,
@@ -132,7 +123,7 @@ describe("Antigravity CLI", () => {
 
       afterEach(() => {
         restoreTemp();
-        fs.rmSync(temp, { recursive: true, force: true });
+        removeTreeSync(temp);
       });
 
       const hooksFolder = () =>

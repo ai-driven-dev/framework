@@ -32,12 +32,7 @@ import type {
   WithdrawPluginRequest,
 } from "./withdrawal.js";
 
-/**
- * Removes a plugin ref from its host through the host's own CLI, then forgets the cache it left.
- *
- * Best-effort once the proofs pass: a host that cannot be reached warns by name with what is left
- * behind, and a removal the host's CLI did not confirm never purges the cache.
- */
+/** Best-effort once proofs pass: an unreachable host warns, an unconfirmed removal never purges. */
 export class WithdrawFromHost {
   private readonly deps: WithdrawalDeps;
 
@@ -45,10 +40,7 @@ export class WithdrawFromHost {
     this.deps = { fs, logger, ports };
   }
 
-  /** A plugin withdrawal returns `undefined` when there was nothing to undo, so no cache purge
-   * applies either, otherwise whether the host's own CLI confirmed the removal. A claimed-ref
-   * proof returns the ref it proved removable. Every other kind refuses before any change, or
-   * acts, and returns nothing. */
+  /** A plugin withdrawal returns `undefined` when nothing needed undoing, so no purge applies. */
   async execute(command: WithdrawPluginRequest): Promise<boolean | undefined>;
   async execute(command: ProveClaimedRefRequest): Promise<ProvenHostRef>;
   async execute(command: ProveMarketplaceRemovalRequest): Promise<ProvenMarketplaceRemoval>;
@@ -124,8 +116,6 @@ export class WithdrawFromHost {
     return purgeMarketplaceCaches(this.deps, removed, command.resolveCacheCandidate);
   }
 
-  /** Uninstalls each proven ref at the scope the host holds it, the user scope when the host
-   * names none, then the catalogue itself at the user scope. */
   private withdrawMarketplace({
     activator,
     hostName,
@@ -150,8 +140,7 @@ export class WithdrawFromHost {
   }
 }
 
-/** A tool's record also holds the claims on the user plugins a project handed the machine, which
- * name no host: only a record that names its binary registered anything on one. */
+/** Only a record naming its binary registered anything: others hold claims on user plugins. */
 function registeredOnAHost(
   withdrawals: readonly UserRegistrationWithdrawal[]
 ): readonly UserRegistrationWithdrawal[] {

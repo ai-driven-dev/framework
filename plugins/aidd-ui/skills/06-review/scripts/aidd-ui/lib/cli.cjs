@@ -1,4 +1,4 @@
-// The flags and the usage line of each command of the engine: read by its argument parser and by `help`.
+// The flags and usage line of each engine command, read by its argument parser and by `help`.
 const ROOT_FLAG = "--root";
 const FORCE_FLAG = "--force";
 const TASK_FLAG = "--task";

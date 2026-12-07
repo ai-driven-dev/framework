@@ -7,8 +7,7 @@ import { InMemoryFileAdapter } from "./in-memory-file-adapter.fake.js";
 /** What a forge answers for a catalog file: the catalog text, or an error it throws. */
 export type RawCatalogWorld = (source: PluginSourceGitHub, catalogPath: string) => string;
 
-/** A forge held in memory, answering from the world it is given. The one double every consumer
- * uses, and the one the raw catalog contract certifies against the real adapter. */
+/** The one double every consumer uses, certified against the real adapter. */
 export class InMemoryRawCatalog implements RawCatalogFetcher {
   constructor(private readonly world: RawCatalogWorld) {}
 
@@ -17,8 +16,7 @@ export class InMemoryRawCatalog implements RawCatalogFetcher {
   }
 }
 
-/** A raw catalog source for a test whose marketplaces are never fetched from GitHub: reaching
- * it fails the test. */
+/** Reaching it fails the test. */
 export function unusedRawCatalog(): {
   fetcher: RawCatalogFetcher;
   fs: FileReader & FileWriter;
@@ -33,8 +31,7 @@ const CLONE_REQUIRING_CATALOG = JSON.stringify({
   plugins: [{ name: "cloned", source: "./plugins/cloned" }],
 });
 
-/** A raw catalog whose plugins live inside the repository, so a GitHub marketplace is cloned
- * through the plugin fetcher the test supplies. */
+/** A GitHub marketplace is cloned through the plugin fetcher the test supplies. */
 export function cloneRequiringRawCatalog(): {
   fetcher: RawCatalogFetcher;
   fs: FileReader & FileWriter;

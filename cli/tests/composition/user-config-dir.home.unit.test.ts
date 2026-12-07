@@ -12,8 +12,7 @@ afterEach(() => {
 });
 
 describe("resolving the home directory", () => {
-  // `os.homedir()` reads `USERPROFILE` on Windows, never `HOME`, so a bare `homedir()` drops
-  // a sandboxed `HOME`. No platform branch here, so a regression fails on every platform.
+  // Windows reads `USERPROFILE`, never `HOME`; no platform branch, so it fails anywhere.
   it("prefers HOME over the OS-reported home directory", () => {
     expect(homeDirOf({ HOME: "C:\\sandbox\\home" }, "C:\\Users\\runneradmin")).toBe(
       "C:\\sandbox\\home"

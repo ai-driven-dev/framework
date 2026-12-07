@@ -18,17 +18,11 @@ import {
 
 const DIRECTORY = ".kimi-code/";
 const TOOL_SUFFIX = ".kimi.md";
-/** Kimi's project MCP file: https://www.kimi.com/code/docs/en/kimi-code-cli/customization/mcp.html */
 const MCP_PATH = `${DIRECTORY}mcp.json`;
-/** Kimi documents guidance only in AGENTS.md, which lists the rules placed here:
- * https://www.kimi.com/code/docs/en/kimi-code-cli/customization/agents */
+/** Kimi documents guidance only in AGENTS.md, which lists the rules placed here. */
 const INSTRUCTIONS = "instructions/";
 
-/** Where a flat build puts Kimi's skills and agents. Skills are read from `.agents/skills/` (and
- * `.kimi-code/skills/`), agents from `.kimi-code/agents/` (and `.agents/agents/`), per
- * https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills.html and
- * https://www.kimi.com/code/docs/en/kimi-code-cli/customization/agents. The agent folder is
- * Kimi's own: `.agents/agents/` is Antigravity's, whose tool names Kimi does not know. */
+/** The agent folder is Kimi's own: `.agents/agents/` is Antigravity's, with unknown tool names. */
 const KIMI_FLAT_LAYOUT: FlatArtifactLayout = flatArtifactLayout(DIRECTORY, {
   skillsDir: ".agents/skills/",
   skills: "single-level",
@@ -37,9 +31,7 @@ const KIMI_FLAT_LAYOUT: FlatArtifactLayout = flatArtifactLayout(DIRECTORY, {
   agent: { ext: ".md" },
 });
 
-/** Each Claude tool an agent may declare, by the name Kimi gives it in an agent's `tools`, from
- * https://www.kimi.com/code/docs/en/kimi-code-cli/reference/tools.html. A tool with no name there,
- * such as NotebookEdit, is left out. */
+/** A tool with no name in Kimi's reference, such as NotebookEdit, is left out. */
 const AGENT_TOOLS: ReadonlyMap<string, string> = new Map([
   ["Read", "Read"],
   ["Write", "Write"],
@@ -59,7 +51,6 @@ const AGENT_TOOLS: ReadonlyMap<string, string> = new Map([
   ["TaskStop", "TaskStop"],
 ]);
 
-// https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html
 const USER_CONFIG_REASON =
   "Kimi reads hooks from the user config.toml or a local plugin, never from a project";
 
@@ -113,7 +104,7 @@ export const kimi = defineAiTool({
   linkSyntax: [],
 });
 
-/** Kimi has no plugin verbs: its `kimi web` server installs a local plugin directory, behind the token its banner prints: https://www.kimi.com/code/docs/en/kimi-code-cli/guides/web.html */
+/** No plugin verbs: `kimi web` installs a local plugin directory behind its banner's token. */
 export const kimiNativeRegistration: NativeRegistrationSection = {
   pluginServer: {
     binary: "kimi",

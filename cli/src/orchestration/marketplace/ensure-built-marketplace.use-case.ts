@@ -6,7 +6,6 @@ import type {
   EnsureBuiltMarketplaceResult,
 } from "../../contexts/installation/contract/built-marketplace.js";
 
-/** Resolves the marketplace's source, then has the installation cache its build. */
 export class EnsureBuiltMarketplace implements BuiltMarketplaceEnsurer {
   constructor(
     private readonly resolveMarketplace: Pick<ResolveMarketplace, "execute">,

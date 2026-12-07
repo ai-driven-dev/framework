@@ -32,7 +32,6 @@ export function readMergeEntries(jsonContent: string, sectionKey: string | null)
   return { ok: true, entries: container === null ? {} : hashJsonEntries(container) };
 }
 
-/** Throws `JsonParseError` naming `path` when the content is not JSON. */
 export function extractMergeEntries(
   jsonContent: string,
   sectionKey: string | null,
@@ -66,8 +65,7 @@ export function removeEntriesFromJson(
   }
   const section = parsed[sectionKey] ?? {};
   deleteKeys(asPlainObject(section), keysToRemove);
-  // An emptied section must vanish, not linger as `{}`: a settings file sharing its top
-  // level with unrelated keys must come back byte-identical once every key we own is gone.
+  // An emptied section vanishes, not `{}`: a shared settings file comes back byte-identical.
   if (Object.keys(section).length === 0) delete parsed[sectionKey];
   return JSON.stringify(parsed, null, 2);
 }
@@ -81,8 +79,7 @@ export function isMergeContentEmpty(content: string, sectionKey: string | null):
   // biome-ignore lint/plugin: content that does not parse is not empty, so the file is kept
   try {
     const parsed = asPlainObject(JSON.parse(content));
-    // Limit: a root that is not an object is never empty here, not even `[]`; no merge file
-    // with such a root has been seen.
+    // Limit: a root that is not an object is never empty, not even `[]`; none is seen.
     if (parsed === null) return false;
     if (sectionKey === null) return Object.keys(parsed).length === 0;
     const otherKeys = Object.keys(parsed).filter((k) => k !== sectionKey);
@@ -94,7 +91,6 @@ export function isMergeContentEmpty(content: string, sectionKey: string | null):
   }
 }
 
-/** The two file operations a merge needs; any file adapter satisfies it. */
 export interface MergeTarget {
   readFile(path: string): Promise<string>;
   writeFile(path: string, content: string): Promise<void>;

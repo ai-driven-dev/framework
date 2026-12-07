@@ -15,8 +15,7 @@ import type { CredentialRecordRepository } from "../ports/credential-record-repo
 
 const AUTH_FILE = "auth.json";
 
-/** One `auth.json` per level: the project's under `<root>/.aidd/`, the user's in the user
- * configuration directory. A file is created readable by its owner only. */
+/** A file is created readable by its owner only. */
 export class CredentialRecordFileAdapter implements CredentialRecordRepository {
   constructor(
     private readonly projectRoot: string,
@@ -24,9 +23,7 @@ export class CredentialRecordFileAdapter implements CredentialRecordRepository {
     private readonly clock: () => Date
   ) {}
 
-  /** A missing file is no record. One that cannot be read, parsed or accepted is refused with its
-   * path: answered as none, a logout would leave its token on disk and a private source would
-   * fail later as an authentication error. */
+  /** Missing is no record; an unreadable one is refused, or a logout would leave its token. */
   async read(level: AuthLevel): Promise<CredentialRecord | null> {
     const path = this.pathOf(level);
     let content: string;
@@ -77,9 +74,7 @@ async function restrictToOwner(path: string): Promise<void> {
     return;
   }
   try {
-    // An argument list, never a command line: `path` comes from an environment variable
-    // or a project root, either of which could close the quoting and append a command.
-    // With no shell to expand `%USERNAME%`, the account is read here instead.
+    // No shell: `path` (env or project root) could add a command; none expands `%USERNAME%`.
     execFileSync("icacls", [path, "/inheritance:r", "/grant:r", `${windowsAccount()}:(R,W)`], {
       stdio: ["ignore", "ignore", "pipe"],
     });
@@ -95,8 +90,7 @@ function failureDetail(err: unknown): string {
   return errorMessage(err);
 }
 
-/** The account icacls grants to. Absent, the grant would name nobody, so it fails here
- * rather than leaving a credential file with inheritance stripped and no grant at all. */
+/** Throws when unset: a grant naming nobody would leave the file with no grant. */
 function windowsAccount(): string {
   const account = process.env.USERNAME;
   if (account === undefined || account === "") {

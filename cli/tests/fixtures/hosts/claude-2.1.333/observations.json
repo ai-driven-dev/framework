@@ -170,6 +170,54 @@
       "files": {
         ".claude/plugins/known_marketplaces.json": "{}"
       }
+    },
+    {
+      "id": "add-git-at-ref",
+      "args": [
+        "plugin",
+        "marketplace",
+        "add",
+        "http://127.0.0.1:<port>/catalog.git#v1.0.0",
+        "--scope",
+        "user"
+      ],
+      "status": 0,
+      "stdout": "Adding marketplace…Refreshing marketplace cache (timeout: 120s)…\nCloning repository (timeout: 120s): http://127.0.0.1:<port>/catalog.git (ref: v1.0.0)\nClone complete, validating marketplace…\nCleaning up old marketplace cache…\n✔ Successfully added marketplace: mk-one (declared in user settings)\n",
+      "stderr": "",
+      "files": {
+        ".claude/plugins/known_marketplaces.json": "{\n  \"mk-one\": {\n    \"source\": {\n      \"source\": \"git\",\n      \"url\": \"http://127.0.0.1:<port>/catalog.git\",\n      \"ref\": \"v1.0.0\"\n    },\n    \"installLocation\": \"<home>/.claude/plugins/marketplaces/mk-one\",\n    \"lastUpdated\": \"<timestamp>\"\n  }\n}"
+      }
+    },
+    {
+      "id": "install-from-git",
+      "args": [
+        "plugin",
+        "install",
+        "p@mk-one",
+        "--scope",
+        "user",
+        "--yes"
+      ],
+      "status": 0,
+      "stdout": "Installing plugin \"p@mk-one\"...✔ Successfully installed plugin: p@mk-one (scope: user)\n",
+      "stderr": "",
+      "files": {
+        ".claude/plugins/known_marketplaces.json": "{\n  \"mk-one\": {\n    \"source\": {\n      \"source\": \"git\",\n      \"url\": \"http://127.0.0.1:<port>/catalog.git\",\n      \"ref\": \"v1.0.0\"\n    },\n    \"installLocation\": \"<home>/.claude/plugins/marketplaces/mk-one\",\n    \"lastUpdated\": \"<timestamp>\"\n  }\n}"
+      }
+    },
+    {
+      "id": "plugin-list-from-git",
+      "args": [
+        "plugin",
+        "list",
+        "--json"
+      ],
+      "status": 0,
+      "stdout": "[\n  {\n    \"id\": \"p@mk-one\",\n    \"version\": \"1.0.0\",\n    \"scope\": \"user\",\n    \"enabled\": true,\n    \"installPath\": \"<home>/.claude/plugins/cache/mk-one/p/1.0.0\",\n    \"installedAt\": \"<timestamp>\",\n    \"lastUpdated\": \"<timestamp>\",\n    \"projectEnabled\": false\n  },\n  {\n    \"id\": \"cc-plugin-agents-md@builtin\",\n    \"version\": \"unknown\",\n    \"scope\": \"user\",\n    \"enabled\": true,\n    \"hasUserConfig\": true,\n    \"displayName\": \"AGENTS.md\",\n    \"summary\": \"AGENTS.md as project instructions\",\n    \"category\": \"model-input\",\n    \"defaultEnabled\": true\n  },\n  {\n    \"id\": \"cc-plugin-plugin-authoring@builtin\",\n    \"version\": \"unknown\",\n    \"scope\": \"user\",\n    \"enabled\": true,\n    \"displayName\": \"Plugin authoring\",\n    \"summary\": \"How to write and debug plugins\",\n    \"category\": \"skills-and-agents\",\n    \"defaultEnabled\": true\n  },\n  {\n    \"id\": \"cc-plugin-privacy@builtin\",\n    \"version\": \"unknown\",\n    \"scope\": \"user\",\n    \"enabled\": true,\n    \"hasUserConfig\": true,\n    \"displayName\": \"Privacy\",\n    \"summary\": \"Blocks your email as a client ID\",\n    \"category\": \"security\",\n    \"defaultEnabled\": true\n  },\n  {\n    \"id\": \"cc-plugin-telemetry@builtin\",\n    \"version\": \"unknown\",\n    \"scope\": \"user\",\n    \"enabled\": true,\n    \"displayName\": \"Plugin telemetry\",\n    \"summary\": \"Lets plugins log analytics events\",\n    \"category\": \"background\",\n    \"defaultEnabled\": true\n  },\n  {\n    \"id\": \"cc-plugin-verbs@builtin\",\n    \"version\": \"unknown\",\n    \"scope\": \"user\",\n    \"enabled\": true,\n    \"displayName\": \"Spinner verbs\",\n    \"summary\": \"The words beside the spinner\",\n    \"category\": \"interface\",\n    \"defaultEnabled\": true\n  }\n]\n",
+      "stderr": "",
+      "files": {
+        ".claude/plugins/known_marketplaces.json": "{\n  \"mk-one\": {\n    \"source\": {\n      \"source\": \"git\",\n      \"url\": \"http://127.0.0.1:<port>/catalog.git\",\n      \"ref\": \"v1.0.0\"\n    },\n    \"installLocation\": \"<home>/.claude/plugins/marketplaces/mk-one\",\n    \"lastUpdated\": \"<timestamp>\"\n  }\n}"
+      }
     }
   ]
 }

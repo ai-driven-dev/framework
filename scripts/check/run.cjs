@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 "use strict";
 // Usage: node scripts/check/run.cjs [--fix] [--update-baseline] [--root <dir>] [<file>...]
-// Checks every artifact each contract names in its `targets` (scripts/check/contracts/*.json and plugins/*/skills/*/scripts/contract.json), and the vendored engine copies.
-// With files (relative to root or absolute), checks only the artifacts owning them: the folder holding the file, or the file itself. Files no contract owns are ignored. Baseline staleness is judged only for those artifacts and the given files (a finding belongs to the file it names), and engine and hook copies are checked only if a file is under scripts/check/engine/, a skill's scripts/ or assets/, or a plugin's generated hooks files. --update-baseline takes no files.
-// Each generator of scripts/check/generators runs on every full run, and on a scoped run when a given file matches its `watch` globs: a stale generated file is a finding, and --fix rewrites it first; a `{ problem }` result is a finding --fix cannot repair.
-// A contract may name `watch` globs: its anchor unit stands for repo-wide rules, so a scoped run also runs it when a given file matches.
-// Baseline keys are file and rule (no line, message or excerpt), counted. A finding above its count exits 1, and so does an entry that fires less.
-// --update-baseline records the baseline when scripts/check/baseline.json is missing; otherwise it only lowers counts and drops entries, never adds a finding. Exit 2 is a usage or contract error.
+
+// A finding above its baseline exits 1, as does a stale entry.
+
+// --update-baseline records a missing baseline, else only lowers counts and drops entries.
+
+// Exit 2 is a usage or contract error.
 const fs = require("node:fs");
 const path = require("node:path");
 const { readOrNull } = require("./read-or-null.cjs");

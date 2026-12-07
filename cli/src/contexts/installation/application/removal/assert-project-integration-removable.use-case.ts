@@ -12,8 +12,6 @@ export interface ProjectIntegrationRemoval {
   readonly projectRoot: string;
 }
 
-/** Refuses while the MCP entries or hooks a plugin left in the project are no longer AIDD's, or
- * the file listing its rules is not the project's own. */
 export class AssertProjectIntegrationRemovable {
   constructor(
     private readonly mcp: Pick<AssertProjectMcpEntriesRemovable, "execute">,

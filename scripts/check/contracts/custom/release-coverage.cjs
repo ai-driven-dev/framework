@@ -1,9 +1,9 @@
 "use strict";
-// Every plugin the marketplace lists has a build-plugin matrix entry in the CI and a release-please package. Anchor: .claude-plugin/marketplace.json.
+// Every marketplace plugin has a build-plugin matrix entry in CI and a release-please package.
 const fs = require("node:fs");
 const path = require("node:path");
 
-/** The names of `plugin:` under the build-plugin job's matrix, flow or block list, comments dropped. */
+/** The names of `plugin:` under the build-plugin matrix, flow or block list, comments dropped. */
 function matrix(workflow) {
   const lines = workflow.split("\n");
   const job = lines.findIndex((l) => /^ {2}build-plugin:/u.test(l));

@@ -1,10 +1,10 @@
-import { cp, mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, realpath, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { removeTree } from "./remove-tree.builder.js";
 import { REPOSITORY_ROOT } from "./repository-root.builder.js";
 
-/** A marketplace over real plugins of this repository, copied once per suite: no route a
- * suite drives writes into its source, so each test links to the one copy instead. */
+/** Copied once per suite: no route writes into its source, so tests link to the one copy. */
 export interface PluginMarketplaceSource {
   /** Makes `path` the marketplace, without copying it again. */
   linkAt(path: string): Promise<void>;
@@ -33,6 +33,6 @@ export async function pluginMarketplaceSource(
   );
   return {
     linkAt: (path) => symlink(root, path, "dir"),
-    remove: () => rm(root, { recursive: true, force: true }),
+    remove: () => removeTree(root),
   };
 }

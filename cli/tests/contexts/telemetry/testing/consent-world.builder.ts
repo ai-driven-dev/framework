@@ -6,7 +6,6 @@ import {
   readdirSync,
   readFileSync,
   renameSync,
-  rmSync,
   utimesSync,
   writeFileSync,
 } from "node:fs";
@@ -15,19 +14,17 @@ import { expect, vi } from "vitest";
 import { wireTelemetry } from "../../../../src/composition/contexts/telemetry.js";
 import { git, initRepository } from "../../../shared/testing/git-sandbox.builder.js";
 import { prompterAnswering } from "../../../shared/testing/partial-ports.builder.js";
+import { removeTreeSync } from "../../../shared/testing/remove-tree.builder.js";
 import { REPOSITORY_ROOT } from "../../../shared/testing/repository-root.builder.js";
 import { createTelemetrySandbox, type TelemetrySandbox } from "./telemetry-sandbox.builder.js";
 
-/** One predicate, one table: a call is stored only if its directory was seen alive belonging to
- * clone X, X had an open consent interval at the call's time, and `AIDD_TELEMETRY=0` is not set.
- * Measurement starts at `on`: nothing before it is ever stored. Every row runs real git repositories in a temporary directory, the
- * real adapters and a real ingest, and states which calls end up in the ledger. A row that
- * expects a call not to be stored always holds a control that must be: a row cannot pass because
- * ingest stored nothing at all.
- *
- * Time is a number of seconds from `base`. Only `Date` is faked, and the base is the real now,
- * because a clone's birth time is the file system's. A call that must predate a clone born in
- * the row is placed before `base`; one that must follow it, well after. */
+/** A call is stored only if its clone had an open consent interval then; none before `on`. */
+
+/** A row expecting a call left out holds a control call that must be stored. */
+
+/** Time is seconds from `base`, the real now: a clone's birth time is the file system's. */
+
+/** A call predating a clone born in the row sits before `base`; one following it, well after. */
 
 export const SHARED = "git@github.com:acme/shared.git";
 export const OTHER = "git@github.com:acme/other.git";
@@ -37,9 +34,7 @@ export const SESSION = "00000000-0000-4000-8000-000000000001";
 const HOOKS = join(REPOSITORY_ROOT, "plugins", "aidd-telemetry", "hooks");
 export const FAKE_AIDD = "process.exit(0);\n";
 
-/** A stand-in `aidd` the way the hook looks it up on `PATH`. Windows only tries `PATHEXT`
- * extensions, so a bare file is never found and the machine's own `aidd` answers instead; a
- * `.cmd` with its CLI entry beside it is run with this node, not through cmd.exe. */
+/** Windows tries only `PATHEXT` extensions: a `.cmd` beside its CLI entry runs with this node. */
 export function writeAiddStandIn(bin: string): void {
   mkdirSync(bin, { recursive: true });
   if (process.platform === "win32") {
@@ -74,8 +69,6 @@ export class World {
     vi.setSystemTime(base + seconds * 1000);
   }
 
-  /** A repository with a first commit, on `main` or on `branch`; `remote` is its `origin`, none
-   * when null. */
   repository(name: string, remote: string | null, branch = "main"): string {
     const dir = join(this.sandbox.root, name);
     initRepository(dir, this.sandbox.gitEnv, remote === null ? {} : { remote });
@@ -83,8 +76,7 @@ export class World {
     return dir;
   }
 
-  /** One real SessionStart hook of the plugin, as Claude Code would run it in `dir`, with a
-   * stand-in `aidd` on `PATH`. It reads the clock of the machine, not the faked one. */
+  /** Reads the clock of the machine, not the faked one. */
   private runHook(dir: string, script: "task.cjs" | "ledger.cjs", command: string): string {
     const bin = join(this.sandbox.root, "bin");
     writeAiddStandIn(bin);
@@ -109,14 +101,11 @@ export class World {
     return run.stdout;
   }
 
-  /** Whether `task.cjs remind` tells the person `dir` has no task: it does so only for a clone
-   * that is measured. */
   reminds(dir: string): boolean {
     return this.runHook(dir, "task.cjs", "remind").includes("Telemetry: no task on");
   }
 
-  /** `ledger.cjs ingest`: prints nothing; what it does is end the consent of a clone whose key
-   * no longer names its interval. */
+  /** Prints nothing; ends the consent of a clone whose key no longer names its interval. */
   ingestHook(dir: string): void {
     this.runHook(dir, "ledger.cjs", "ingest");
   }
@@ -205,9 +194,7 @@ export class World {
       .sort();
   }
 
-  /** The clone is moved out of the way rather than deleted: a deleted clone's inode may be given
-   * to the next one on some file systems, and a row about a clone told apart from its successor
-   * must not depend on that. The path it was at is gone all the same. */
+  /** Moved, not deleted: a deleted clone's inode may be reused on some file systems. */
   removeClone(dir: string): void {
     renameSync(dir, `${dir}.removed`);
   }
@@ -236,7 +223,7 @@ export function startWorld(): void {
 export function stopWorld(): void {
   vi.useRealTimers();
   vi.unstubAllEnvs();
-  rmSync(box.root, { recursive: true, force: true });
+  removeTreeSync(box.root);
 }
 
 /** The world a row runs in, and the check every row shares. */

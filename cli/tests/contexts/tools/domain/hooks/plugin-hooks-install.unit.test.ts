@@ -17,8 +17,7 @@ import type { WithSections } from "../../testing/with-sections.builder.js";
 
 const codex = defineAiTool(codexSpec, { toml: new SmolTomlCodec() });
 
-/** A hook that arrives is not a hook that runs: every failure this covers installed cleanly
- * and did nothing. */
+/** Every failure covered here installed cleanly and did nothing. */
 
 const SOURCE_TOKEN = nativeOf(claude.plugins()).rootToken() ?? "";
 const HOOK_COMMAND = `node ${SOURCE_TOKEN}/hooks/journal.cjs session-start`;
@@ -58,8 +57,6 @@ function contentEndingWith(
   return result.files.find((file) => file.relativePath.endsWith(suffix))?.content;
 }
 
-/** What a hook command opens with: the variable the tool expands, or, for a tool keeping its
- * hooks in the project, where its scripts land there. */
 function expectedRoot(tool: AiTool<WithSections<"layout">>): string {
   return (
     tool.projectHooksDelivery()?.format.scriptDir("aidd-telemetry") ??
@@ -86,24 +83,21 @@ describe("installing a plugin that ships hooks", () => {
   });
 
   it("leaves a script beside the hook byte for byte, its plugin root untouched", () => {
-    // Measured: rewriting a script's content changed it by six bytes on one tool and lost
-    // one on another. A script is carried, never translated.
+    // Measured: rewriting a script changed its size on two tools: carried, never translated.
     for (const tool of HOOK_HOSTS) {
       expect(contentEndingWith(installedFor(tool), "journal.cjs"), tool.toolId).toBe(SCRIPT);
     }
   });
 
   it("points an mcp server at the plugin root the target tool expands", () => {
-    // The one place the substitution changes an installed byte: Cursor's own converter
-    // rewrites a hook manifest wholesale, every other tool expands the source's spelling.
+    // The one place substitution changes an installed byte: Cursor rewrites its manifest.
     for (const tool of HOOK_HOSTS) {
       const served = contentEndingWith(
         installedFor(tool),
         nativeOf(tool.plugins()).mcpFile().relativePath
       );
 
-      // A tool that delivered no mcp file would pass the assertion below by never
-      // reaching it, which is the failure shape this whole file exists to catch.
+      // A tool that delivered no mcp file would pass the assertion below by never reaching it.
       expect(served, `${tool.toolId} installed no mcp file to check`).toBeDefined();
       expect(served, tool.toolId).toContain(nativeOf(tool.plugins()).rootToken());
     }

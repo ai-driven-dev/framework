@@ -1,7 +1,3 @@
-/**
- * The content rules of the kind gate (`kind-rules.ts`), each held to the case it names and then to
- * the real tree, which holds every rule with no violation tolerated.
- */
 import { describe, expect, it } from "vitest";
 import { entries, expectNone, src, textsOf } from "./kind-rule-fixtures.js";
 import {

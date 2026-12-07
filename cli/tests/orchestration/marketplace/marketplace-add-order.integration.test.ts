@@ -51,8 +51,7 @@ class AnsweringPrompter extends KeepPrompter {
   }
 }
 
-/** `marketplace add` as the command runs it: the real removal scenario answers the overwrite,
- * and every step it takes lands in `events`, in order. */
+/** The real removal scenario answers the overwrite, and every step lands in `events`, in order. */
 async function marketplaceAdd(makePrompter: (events: string[]) => Prompter) {
   const fs = new InMemoryFileAdapter({});
   await seedFromDirectory(fs, MARKETPLACE_FIXTURE, { useAbsolutePaths: true });

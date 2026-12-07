@@ -89,17 +89,21 @@ export class GitSourceFetcher {
     return join(targetDir, subpath);
   }
 
-  /** The cache directory, cloned into first unless a fetch already left it there. */
+  /** The cache directory, cloned into first unless a finished fetch already left it there. */
   private async cloned(
     targetDir: string,
     forceRefresh: boolean,
     clone: (token: string | undefined) => Promise<void>
   ): Promise<string> {
-    if (forceRefresh && (await this.fs.fileExists(targetDir))) {
-      await this.fs.deleteDirectory(targetDir);
-    }
-    if (!(await this.fs.fileExists(targetDir))) {
+    // A failed checkout leaves the tree behind but never writes the index.
+    const finished = await this.fs.fileExists(join(targetDir, ".git", "index"));
+    if (finished && !forceRefresh) return targetDir;
+    if (await this.fs.fileExists(targetDir)) await this.fs.deleteDirectory(targetDir);
+    try {
       await clone((await this.tokenProvider?.resolve()) ?? undefined);
+    } catch (err) {
+      if (await this.fs.fileExists(targetDir)) await this.fs.deleteDirectory(targetDir);
+      throw err;
     }
     return targetDir;
   }
@@ -109,8 +113,7 @@ function authenticated(url: string, token: string | undefined): string {
   return url.startsWith("git@") ? url : injectTokenIntoUrl(url, token);
 }
 
-// Truncation to 64 chars avoids filesystem path-length limits.
-// URLs that differ only beyond position 64 will collide: acceptable for typical plugin URLs.
+// Truncated to 64 chars for path-length limits; URLs differing only beyond it collide.
 function encodeKey(url: string): string {
   return url.replace(/[^a-zA-Z0-9-]/g, "_").slice(0, 64);
 }

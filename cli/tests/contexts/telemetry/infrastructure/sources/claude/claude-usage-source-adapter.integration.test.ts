@@ -18,6 +18,7 @@ import type { TranscriptPosition } from "../../../../../../src/contexts/telemetr
 import { ClaudeUsageSourceAdapter } from "../../../../../../src/contexts/telemetry/infrastructure/sources/claude/claude-usage-source-adapter.js";
 import type { UsageSource } from "../../../../../../src/contexts/telemetry/ports/usage-source.js";
 import { posixRelative } from "../../../../../../src/shared/domain/paths.model.js";
+import { removeTree } from "../../../../../shared/testing/remove-tree.builder.js";
 
 /** Read every file, whatever its age. */
 const EVERYTHING = Number.NEGATIVE_INFINITY;
@@ -36,7 +37,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await rm(root, { recursive: true, force: true });
+  await removeTree(root);
 });
 
 /** A read, with the lines it handed over. */
@@ -401,7 +402,7 @@ describe("reading a transcript in blocks of a few bytes", () => {
     expect(read.position).toMatchObject({ offset: 8, size: 8 });
   });
 
-  // Windows refuses to rename over a file another handle holds open, so the case cannot arise there.
+  // Windows refuses to rename over a file another handle holds open.
   it.skipIf(process.platform === "win32")(
     "reads a file replaced at its path while it reads as it was, and the new one whole next time",
     async () => {

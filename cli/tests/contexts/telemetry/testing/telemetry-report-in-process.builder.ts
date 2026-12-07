@@ -1,6 +1,6 @@
-import { rm } from "node:fs/promises";
 import { afterEach, beforeEach } from "vitest";
 import { runInProcess } from "../../../shared/testing/in-process-cli.builder.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import {
   type Aidd,
   addCall as addCallTo,
@@ -14,8 +14,7 @@ import {
 } from "./telemetry-report-seed.builder.js";
 import { createTelemetrySandbox, type TelemetrySandbox } from "./telemetry-sandbox.builder.js";
 
-/** The report world of `telemetry-report-seed.builder.ts`, seeded through the command layer in process
- * and removed once each test ends: the integration counterpart of the e2e report sandbox. */
+/** Seeded through the command layer in process. */
 export interface InProcessReportWorld {
   readonly box: TelemetrySandbox;
   readonly paths: ReportPaths;
@@ -49,7 +48,7 @@ export function useInProcessReportWorld(): () => InProcessReportWorld {
     };
   });
   afterEach(async () => {
-    if (current) await rm(current.box.root, { recursive: true, force: true });
+    if (current) await removeTree(current.box.root);
     current = undefined;
   });
   return () => {

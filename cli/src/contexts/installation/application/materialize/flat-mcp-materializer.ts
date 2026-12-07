@@ -27,8 +27,7 @@ export async function refreshTrackedMcpConfigHash(refresh: {
   }
 }
 
-/** What a plugin hands a flat install to put in the tool's shared config: its servers, and the
- * glob listing the rules it placed. Either is null when the plugin has none. */
+/** Either is null when the plugin has none. */
 export interface FlatConfigContribution {
   readonly declaration: string | null;
   readonly rulesGlob: string | null;
@@ -37,8 +36,6 @@ export interface FlatConfigContribution {
 export async function materializeFlatMcp(materialization: {
   fs: FileReader & FileWriter;
   pluginName: string;
-  /** The plugin's servers already in the tool's own shape, as the translation answers them, and
-   * the rules glob: this only merges them into the file. */
   contribution: FlatConfigContribution;
   tool: FlatMcpSection;
   projectRoot: string;
@@ -98,10 +95,7 @@ function mergedServers(
   return { ...merged, content: touched ? merged.mergedContent : existingContent };
 }
 
-/**
- * Merges the plugin's MCP servers into the tool's flat config, then refreshes the hash the manifest
- * tracks for that config so the merge does not read back as drift.
- */
+/** Refreshes the tracked hash of that config so the merge does not read back as drift. */
 export async function materializeRequestedMcp(
   fs: FileReader & FileWriter,
   request: AddPluginRequest,
@@ -126,7 +120,7 @@ export async function materializeRequestedMcp(
   return mcp;
 }
 
-/** The glob listing the plugin's rules in the tool's config, when the install placed any under it. */
+/** The glob listing the plugin's rules in the tool's config, when the install placed any. */
 export function placedRulesGlob(
   { dist, tool }: AddPluginRequest,
   files: readonly { readonly relativePath: string }[]

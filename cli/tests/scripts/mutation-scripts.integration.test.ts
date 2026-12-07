@@ -1,8 +1,4 @@
-/**
- * The mutation scripts, exercised through the same functions the pipeline calls: score, scope
- * selection, shard arguments and incremental carry. The declaration
- * `mutation-scopes.json` is held against the source by `tests/architecture/mutation-covers-source`.
- */
+/** `mutation-scopes.json` is held against the source by `architecture/mutation-covers-source`. */
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -123,6 +119,12 @@ describe("the mutation scripts", () => {
         scopes
       )
     ).toEqual(["telemetry"]);
+    expect(
+      scopesToRun(
+        ["cli/tests/contexts/distribution/domain/inject-token.model.unit.test.ts"],
+        scopes
+      )
+    ).toEqual(["distribution"]);
     expect(scopesToRun(["cli/tests/shared/testing/capturing-logger.fake.ts"], scopes)).toEqual([]);
     expect(
       scopesToRun(["cli/tests/contexts/tools/domain/catalog-registered.unit.test.ts"], scopes)

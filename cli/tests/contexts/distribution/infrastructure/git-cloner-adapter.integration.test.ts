@@ -1,14 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const clone = vi.fn();
-const raw = vi.fn();
-const checkout = vi.fn();
-const git = { env: vi.fn().mockReturnThis(), clone, raw, checkout };
-
-vi.mock("simple-git", () => ({ simpleGit: vi.fn(() => git) }));
-
 import { PluginFetchError } from "../../../../src/contexts/distribution/contract/distribution.error.js";
 import { GitCloner } from "../../../../src/contexts/distribution/infrastructure/git-cloner-adapter.js";
+import { anAwaitedGit } from "../testing/awaited-git.fake.js";
+
+const runGit = vi.fn(async (..._call: unknown[]): Promise<string> => "");
+const git = anAwaitedGit((...call) => runGit(...call));
+
+const NO_HELPER = ["-c", "credential.helper="];
 
 const REQUEST = {
   authUrl: "https://token@github.com/acme/repo.git",
@@ -16,48 +15,90 @@ const REQUEST = {
   targetDir: "/cache/repo",
 };
 
+const LONG_PATHS = ["--config", "core.longpaths=true"];
+
 describe("cloning a repository", () => {
   beforeEach(() => {
-    clone.mockReset().mockResolvedValue(undefined);
-    raw.mockReset().mockResolvedValue(undefined);
-    checkout.mockReset().mockResolvedValue(undefined);
+    runGit.mockReset().mockResolvedValue("");
   });
 
   it("clones one commit deep, on the ref when there is one", async () => {
-    await new GitCloner().cloneShallow({ ...REQUEST, ref: "v1" });
+    await new GitCloner(git).cloneShallow({ ...REQUEST, ref: "v1" });
 
-    expect(clone).toHaveBeenCalledWith(REQUEST.authUrl, REQUEST.targetDir, [
-      "--depth",
-      "1",
-      "--branch",
-      "v1",
-    ]);
+    expect(runGit).toHaveBeenCalledWith(
+      ".",
+      [
+        ...NO_HELPER,
+        "clone",
+        ...LONG_PATHS,
+        "--depth",
+        "1",
+        "--branch",
+        "v1",
+        "--",
+        REQUEST.authUrl,
+        REQUEST.targetDir,
+      ],
+      { userConfig: true }
+    );
   });
 
   it("clones without blobs, then checks out only the subpath", async () => {
-    await new GitCloner().cloneSparse(REQUEST, "packages/one");
+    await new GitCloner(git).cloneSparse(REQUEST, "packages/one");
 
-    expect(clone).toHaveBeenCalledWith(REQUEST.authUrl, REQUEST.targetDir, [
-      "--filter=blob:none",
-      "--no-checkout",
+    expect(runGit.mock.calls).toEqual([
+      [
+        ".",
+        [
+          ...NO_HELPER,
+          "clone",
+          ...LONG_PATHS,
+          "--filter=blob:none",
+          "--no-checkout",
+          "--",
+          REQUEST.authUrl,
+          REQUEST.targetDir,
+        ],
+        { userConfig: true },
+      ],
+      [
+        REQUEST.targetDir,
+        [...NO_HELPER, "sparse-checkout", "set", "packages/one"],
+        { userConfig: true },
+      ],
+      [REQUEST.targetDir, [...NO_HELPER, "checkout", "HEAD"], { userConfig: true }],
     ]);
-    expect(raw).toHaveBeenCalledWith(["sparse-checkout", "set", "packages/one"]);
-    expect(checkout).toHaveBeenCalledWith("HEAD");
+  });
+
+  it("keeps the helper of the person for an address that carries no token", async () => {
+    const url = "https://github.com/acme/repo.git";
+
+    await new GitCloner(git).cloneShallow({ ...REQUEST, authUrl: url });
+
+    expect(runGit.mock.calls[0]?.[1]).toEqual([
+      "clone",
+      ...LONG_PATHS,
+      "--depth",
+      "1",
+      "--",
+      url,
+      REQUEST.targetDir,
+    ]);
   });
 
   it("names an authentication failure without the credential the clone ran with", async () => {
-    clone.mockRejectedValue(new Error("Authentication failed for https://token@github.com/x"));
+    runGit.mockRejectedValue(new Error("Authentication failed for https://token@github.com/x"));
 
-    const failure = await failureOf(() => new GitCloner().cloneShallow(REQUEST));
+    const failure = await failureOf(() => new GitCloner(git).cloneShallow(REQUEST));
 
     expect(failure.detail).toContain("Authentication failed");
     expect(failure.detail).not.toContain("token@");
   });
 
   it("scrubs the credential from any other clone failure", async () => {
-    clone.mockRejectedValue(new Error("fatal: https://token@github.com/x unreachable"));
+    runGit.mockRejectedValue(new Error("fatal: https://token@github.com/x unreachable"));
 
-    const failure = await failureOf(() => new GitCloner().cloneShallow(REQUEST));
+    const failure = await failureOf(() => new GitCloner(git).cloneShallow(REQUEST));
 
     expect(failure.detail).toContain("git clone failed");
     expect(failure.detail).not.toContain("token@");

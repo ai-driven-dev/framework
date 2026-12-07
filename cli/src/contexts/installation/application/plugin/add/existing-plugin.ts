@@ -5,7 +5,7 @@ import { DuplicatePluginError } from "../../../contract/installation.error.js";
 import type { Manifest } from "../../../domain/manifest.js";
 import type { ProjectHooksProvenance } from "../../../domain/plugins/plugin-entry.js";
 
-/** What an earlier install of the same plugin left behind, per tool, for the new one to supersede. */
+/** What an earlier install of the same plugin left behind, per tool, to supersede. */
 export interface PreviousInstall {
   readonly mcpEntries: Map<AiToolId, ReadonlyMap<string, string>>;
   readonly projectHooks: Map<AiToolId, ProjectHooksProvenance>;

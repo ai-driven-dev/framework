@@ -3,10 +3,7 @@ import { join, relative } from "node:path";
 import { backdateConsent } from "../../../shared/testing/cli-sandbox.builder.js";
 import { git, initRepository, sandboxGitEnv } from "../../../shared/testing/git-sandbox.builder.js";
 
-/* The world every `aidd telemetry report` test starts each test from: a repository with two
- * branches, Claude transcripts for the calls below, declarations and a carry, and consent
- * given. It is seeded through a command runner, so the same seeding serves the end-to-end
- * files (the built binary) and the integration ones (the command layer in process). */
+/* One seeding serves the e2e files and the in-process integration ones. */
 
 export interface CommandResult {
   readonly exitCode: number;
@@ -307,8 +304,7 @@ export async function held(paths: ReportPaths): Promise<Record<string, string>> 
 
 export const WINDOW = ["--from", "2026-10-07", "--to", "2026-10-08"];
 
-/** Declares through the command, as a person does: it writes git config and snapshots the
- * branch at once, while the reflog still tells when the branch was created. */
+/** Declares through the command, so the reflog still tells when the branch was created. */
 export async function declareBranch(aidd: Aidd): Promise<void> {
   const run = await aidd(["task", "checkout", "--ticket", "PROJ-1"]);
   if (run.exitCode !== 0) throw new Error(`task checkout failed: ${run.stderr}`);

@@ -11,7 +11,7 @@ const catalog = () => fs.readFileSync(at("docs/CATALOG.md"), "utf8");
 beforeEach(() => {
   ({ root, at, write } = scratchRoot("catalog-extras-"));
   write("plugins/aidd-x/agents/helper.md", "---\nname: helper\ndescription: Does a job. Use to help.\n---\n");
-  write("plugins/aidd-x/hooks/hooks.json", JSON.stringify({ hooks: { Stop: [{ hooks: [{ command: "node ${CLAUDE_PLUGIN_ROOT}/hooks/a.cjs" }] }] } }));
+  write("plugins/aidd-x/hooks/hooks.json", JSON.stringify({ hooks: { Stop: [{ hooks: [{ command: "node \"${CLAUDE_PLUGIN_ROOT}/hooks/a.cjs\"" }] }] } }));
   write("plugins/aidd-y/skills/a/SKILL.md", "---\nname: a\n---\n");
   write("docs/CATALOG.md", `# Catalog\n\n${markers("aidd-x")}`);
 });

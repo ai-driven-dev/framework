@@ -10,12 +10,11 @@ export interface UpdatePluginRequest {
   toolIds: AiToolId[] | "all";
   projectRoot: string;
   scope?: Scope;
-  /** Re-materialize at the same version: the source or the build changed, not the plugin's
-   * version, as a new agent provider changes it. `sync --global` drives the machine-scope one. */
+  /** The source or build changed, not the plugin's version, as a new agent provider does. */
   rebuild?: boolean;
 }
 
-/** What an update changed, and the tools whose user-scope plugins an update naming no plugin left alone. */
+/** What an update changed, and the tools whose user-scope plugins an unnamed update left alone. */
 export interface PluginUpdateOutcome {
   readonly updated: string[];
   readonly skippedUserScope?: AiToolId[];

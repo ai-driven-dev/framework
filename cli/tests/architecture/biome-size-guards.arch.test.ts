@@ -3,10 +3,11 @@
  * `biome.json`, and a planted violator that makes each guard bite, one step past its cap.
  * What a rule spares, rather than caps, is guarded by `biome-exemptions.arch.test.ts`.
  */
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { removeTreeSync } from "../shared/testing/remove-tree.builder.js";
 import { biomeConfig, type Override } from "./biome-config.js";
 import {
   branches,
@@ -230,7 +231,7 @@ describe("the size guards bite", () => {
   }, 60_000);
 
   afterAll(() => {
-    rmSync(planted, { recursive: true, force: true });
+    removeTreeSync(planted);
   });
 
   for (const { path, flags } of PLANTS) {

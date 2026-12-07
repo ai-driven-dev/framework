@@ -149,7 +149,7 @@ describe("aidd-ui hooks declaration", () => {
   it("runs the engine's hook command at every moment it handles: session start, after a write, turn end", () => {
     for (const event of ["SessionStart", "PostToolUse", "Stop"]) {
       const commands = declared[event].flatMap((group) => group.hooks.map((hook) => hook.command));
-      assert.deepEqual(commands, [`node \${CLAUDE_PLUGIN_ROOT}/hooks/aidd-ui.cjs hook`]);
+      assert.deepEqual(commands, [`node "\${CLAUDE_PLUGIN_ROOT}/hooks/aidd-ui.cjs" hook`]);
     }
   });
 });

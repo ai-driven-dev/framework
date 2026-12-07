@@ -397,8 +397,7 @@ describe("reporting the drift of installed tools", () => {
     manifest.addTool(TOOL.claude, "test", []);
     await deps.manifestRepo.save(manifest);
 
-    // Written by the CLI on purpose and never tracked. Reading the exclusion off
-    // `machineLocalFilesOf` is what keeps it matching the path the profile declares.
+    // Machine-local and untracked; read off `machineLocalFilesOf` to match the profile.
     for (const relativePath of registeredTools()
       .aiProfile(TOOL.claude)
       .marketplaceRegistration()

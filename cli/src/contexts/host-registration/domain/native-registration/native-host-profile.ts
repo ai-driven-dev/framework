@@ -5,23 +5,18 @@ import type {
 import { MarketplaceRegistration } from "./marketplace-registration.js";
 import { NativeActivation } from "./native-activation.js";
 
-/** The native answers an assembled profile gives, its activation as the declaration it was built
- * from: the composition wires the host's own CLI and registries off it. */
 export type AssembledNativeRegistration = Omit<NativeRegistrationAnswers, "nativeActivation"> & {
   nativeActivation(): NativeActivation | undefined;
   supportsUserScopeActivation(): boolean;
   machineLocalFiles(): readonly string[];
 };
 
-/** What assembling reads of a content profile: whether it reaches a user scope on its own, and
- * whether it takes plugins at all. */
 interface ContentProfile {
   supportsUserScopeActivation(): boolean;
   plugins(): object | null;
 }
 
-/** A content profile assembled with its native-registration section. The content profile knows
- * nothing of the tool's own plugin CLI, so the answers that depend on it are given here. */
+/** The content profile knows nothing of the tool's plugin CLI, so those answers are given here. */
 export function withNativeRegistration<P extends ContentProfile>(
   profile: P,
   section: NativeRegistrationSection

@@ -20,8 +20,6 @@ interface MachineClaim {
   root: string | undefined;
 }
 
-/** What RecordMachineClaims is built from. The installation owns the record and hands over the
- * real repository, and an empty record for a machine that has none yet. */
 export interface RecordMachineClaimsDeps {
   readonly fs: Pick<FileReader, "realpath">;
   readonly userManifestRepo?: MachineManifestRepository<ClaimingMachineManifest>;
@@ -29,7 +27,7 @@ export interface RecordMachineClaimsDeps {
   readonly mergeClaims: RecordClaimRules["mergeCatalogueClaims"];
 }
 
-/** The machine-wide record of the plugins and marketplaces a project's host registration claimed. */
+/** The machine-wide record of the plugins and marketplaces a project's registration claimed. */
 export class RecordMachineClaims implements MachineClaimsRecording {
   constructor(
     private readonly deps: RecordMachineClaimsDeps,
@@ -74,7 +72,7 @@ export class RecordMachineClaims implements MachineClaimsRecording {
     );
   }
 
-  /** Adds the tool to the machine record at the project's version; false when the project has none. */
+  /** Adds the tool to the machine record at the project's version; false when it has none. */
   private machineTracks(
     machine: ClaimingMachineManifest,
     project: RecordMachineClaimsRequest["project"],

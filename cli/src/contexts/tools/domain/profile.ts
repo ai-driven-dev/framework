@@ -59,36 +59,26 @@ type DeclaredKey<C extends ProfileSections> = {
 export interface AiTool<C extends ProfileSections = ProfileSections> extends AiToolProfile {
   readonly kind: "ai";
   readonly toolId: AiToolId;
-  /** How the vendor writes it. `toolId` is a key, not a name: nothing user-facing
-   * should print `copilot` where a person reads "GitHub Copilot". */
+  /** `toolId` is a key, not a name: nothing user-facing should print it. */
   readonly displayName: string;
   readonly directory: string;
   readonly toolSuffix: string;
   /** Whether setup recommends this tool for a project, or for one it knows nothing of. */
   readonly recommendedFor?: (project: RecommendationContext | undefined) => boolean;
   readonly signalDir: string | null;
-  /** The tool's framework-build contracts, one per supported build mode, so the build registry
-   * is derived from the registered tools instead of a hand-kept list of tool/mode pairs. */
   readonly hooks?: HooksDescriptor & HooksBrand;
   readonly buildContracts: {
     readonly marketplace?: () => ToolBuildContract;
     readonly flat?: () => ToolBuildContract;
   };
-  /** Where this tool's plugin manifest and marketplace catalog sit inside a distribution it
-   * produced, so a sixth tool declares its own layout instead of joining two lists it does not
-   * own. Order is irrelevant: the collected probes are sorted deepest-path-first, so a specific
-   * location always wins over a bare `plugin.json` at the root. */
+  /** Order is irrelevant: probes sort deepest-path-first, so a specific one beats a bare root. */
   readonly distributionProbes?: {
     readonly manifest?: readonly string[];
     readonly marketplace?: readonly string[];
   };
   readonly linkSyntax: LinkSyntax;
-  /** The section declared under `key`, or `null` when the tool declares none. A key the tool's
-   * own type declares answers without `null`. */
   section<K extends DeclaredKey<C>>(key: K): NonNullable<C[K]>;
   section<K extends ProfileSectionKey>(key: K): ProfileSection<K> | null;
-  /** How the tool takes plugins, composed from its layout, manifest, hooks and mcp sections, or
-   * null when it declares no layout. */
   plugins(): PluginAnswers | null;
 }
 

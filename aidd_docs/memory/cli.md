@@ -1,20 +1,25 @@
 # CLI
 
-The `aidd` binary, built from `cli/` and published to npm as `@ai-driven-dev/cli`.
-
-- Before editing anything under `cli/`, load the `working-on-cli` skill and follow the action for your change.
-- CLI detail is on demand under `internal/cli/`; per-context rules are in the `working-on-cli` skill's references.
-
 ## Commands
 
-- `aidd --help` is the only list that stays true; summary in `internal/cli/commands.md`.
-- `setup --provider` picks the provider of the main session and each tool's agents, machine-wide: [agent guide](../../docs/SUBAGENTS.md#-models). `translate --provider` writes the agents' models into the built tree only.
-- `telemetry` counts Claude Code and Codex tokens locally: [usage contract](../product/usage-contract.md).
+| Command | Does |
+| --- | --- |
+| `setup` | installs the framework and plugins for the named tools |
+| `doctor`, `sync`, `clean` | report drift, repair it, remove what was installed |
+| `framework` | the framework's rules and recipes on installed tools |
+| `plugin`, `marketplace` | the plugin and marketplace lifecycle |
+| `auth` | the one GitHub token |
+| `telemetry` | local token measurement |
+| `translate <source>` | a source into a target-native plugin tree |
+| `update` | replaces the installed CLI |
 
 ## Interface
 
-- Node, ESM, Commander. The Node floor is `engines` in `cli/package.json`.
+- `--scope project|user` picks where a plugin or marketplace lives; `--global` runs `setup`, `doctor`, `sync` and `clean` machine-wide.
+- Exit `0` when the command did what was asked, else `1`; a conflict or a skip is a warning, never an error.
+- `AIDD_TOKEN` hands a token for one run; `AIDD_USER_CONFIG_DIR` moves aidd's machine state, `AIDD_TELEMETRY_DIR` only the measurement stores.
+- `AIDD_SKIP_UPDATE_CHECK=1` and `AIDD_SKIP_MARKETPLACE_REFRESH=1` skip those network reads; `AIDD_VERBOSE=true` acts as `--verbose`.
 
 ## Distribution
 
-- npm with OIDC publishing: `deployment.md`, `internal/cli/deployment.md`.
+- npm `@ai-driven-dev/cli`, bin `aidd`, entry `cli/src/cli.ts`.

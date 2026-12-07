@@ -50,7 +50,7 @@ export function aiddCommandsUnder(dir: string): (fileName: string) => string {
   return (fileName) => buildAiddCommandFilePath(dir, fileName);
 }
 
-/** A numbered command in its phase's folder under `dir`; an unnumbered one where `unnumbered` puts it. */
+/** A numbered command goes in its phase folder under `dir`; an unnumbered one where set. */
 export function phasedCommandsUnder(
   dir: string,
   unnumbered: (fileName: string) => string

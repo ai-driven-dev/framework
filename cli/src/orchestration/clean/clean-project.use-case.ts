@@ -21,10 +21,6 @@ export interface CleanProjectDeps {
   readonly remove: RemoveProjectInOrder;
 }
 
-/**
- * `aidd clean`: removes what this project installed. The person confirms first, unless the run is
- * forced; without a confirmation it only reports what it would remove.
- */
 export class CleanProject {
   constructor(private readonly deps: CleanProjectDeps) {}
 

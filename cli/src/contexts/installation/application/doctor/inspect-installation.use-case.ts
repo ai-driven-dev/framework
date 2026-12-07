@@ -7,8 +7,6 @@ import type { CheckMergeFiles } from "./check-merge-files.use-case.js";
 import type { CheckPluginDrift, CheckPluginDriftRequest } from "./check-plugin-drift.use-case.js";
 import type { CheckTrackedFiles } from "./check-tracked-files.use-case.js";
 
-/** What the installation's record says about itself: the health of each allowed tool, the issues
- * of the files it tracks, merges and references, in that order, and the drift of its plugins. */
 export interface InstallationInspection {
   readonly toolHealth: ToolHealth[];
   readonly fileIssues: DoctorIssue[];
@@ -23,8 +21,7 @@ export interface InspectInstallationDeps {
   readonly plugin: Pick<CheckPluginDrift, "execute">;
 }
 
-/** Runs the doctor checks the installation answers from its own record. Fails with the loader's
- * errors when there is no manifest or it cannot be read. */
+/** Fails with the loader's errors when there is no manifest or it cannot be read. */
 export class InspectInstallation {
   constructor(private readonly deps: InspectInstallationDeps) {}
 

@@ -37,8 +37,6 @@ export interface InstallationDepsOptions {
   readonly nativePluginActivators?: ReadonlyMap<ToolId, FakeHostActions>;
 }
 
-/** The installation commands over in-memory ports, the file adapter pre-seeded with the framework
- * fixture content under absolute paths. */
 export async function buildInstallationDeps({
   tools,
   nativePluginActivators = new Map(),

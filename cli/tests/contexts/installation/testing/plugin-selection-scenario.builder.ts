@@ -26,7 +26,7 @@ export function aMachineWithClaudeAndCursor(): Manifest {
   return aManifest().withTool(TOOL.cursor, []).withTool(TOOL.claude, []).build();
 }
 
-/** The records of a machine on which each named plugin is held by the same projects, on each tool. */
+/** Each named plugin is held by the same projects, on each tool. */
 export function pluginsHeldBy(
   toolIds: readonly AiToolId[],
   names: readonly string[],

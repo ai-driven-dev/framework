@@ -1,4 +1,5 @@
 import type { CredentialAdvice } from "../../contexts/distribution/contract/distribution.error.js";
+import { FRAMEWORK_MARKETPLACE_NAME } from "../../contexts/distribution/contract/marketplace.js";
 import type { CatalogOwners, MessagesOf } from "./error-messages.types.js";
 
 const CREDENTIAL_ADVICE: Record<CredentialAdvice, string> = {
@@ -13,7 +14,6 @@ const SHARED_MARKETPLACE_REMOVAL = {
   user: "is shared by every project on this machine and is removed by `aidd clean --scope user`, not marketplace remove.",
 } as const;
 
-/** The words of the errors of marketplaces, builds and tool profiles. */
 export const CATALOG: MessagesOf<CatalogOwners> = {
   "component-release-tag": (error) =>
     `'${error.ref}' is a component tag, not a framework release: pass a root release tag such as v1.2.3.`,
@@ -37,6 +37,25 @@ export const CATALOG: MessagesOf<CatalogOwners> = {
   "unreadable-marketplace-registry": (error) =>
     `Cannot read the marketplace registry at ${error.path}: ${error.reason}. Repair the file, or ` +
     `delete it to start from an empty registry.`,
+  "invalid-release-version": (error) =>
+    `"${error.version}" is not a release version. Use vMAJOR.MINOR.PATCH, for example v1.2.0.`,
+  "hosted-catalog-name": (error) =>
+    `A hosted catalog must be named "${FRAMEWORK_MARKETPLACE_NAME}", this one ${
+      error.found === undefined ? "has no name" : `is named "${error.found}"`
+    }. Fix the catalog name in the build; nothing was published.`,
+  "plugin-version-missing": (error) =>
+    `Plugin '${error.plugin}' has no version in its manifest, so its release cannot be checked. Add one and build again; nothing was published.`,
+  "catalog-tag-conflict": (error) =>
+    `Tag '${error.tag}' already holds different content. A version tag is never moved: publish a new version instead.`,
+  "catalog-tag-missing": (error) =>
+    `Tag '${error.tag}' does not exist, so there is nothing to serve. Tag the release first.`,
+  "untagged-stable-tip": (error) =>
+    `The stable branch '${error.branch}' ends on a commit that carries no single release tag. Nothing was published: repair that branch by hand.`,
+  "catalog-ref-race": (error) =>
+    `Another run changed '${error.ref}' while this one was publishing. Nothing was overwritten: run the release again.`,
+  "release-built-on-older-history": (error) =>
+    `Tag '${error.tag}' was built on a history that the stable branch '${error.branch}' no longer ends on, and retrying cannot change that. Nothing was moved: publish a new version instead.`,
+  "catalog-remote": (error) => `The catalog remote failed: ${error.detail}`,
   "flat-merge-target-not-json": (error) =>
     `${error.shownPath} is not valid JSON (${error.parseMessage}); left untouched.`,
   "flat-target-exists": (error) =>

@@ -11,8 +11,6 @@ import { FakeCliAuthProvider } from "./fake-cli-auth-provider.fake.js";
 import { FakeIdentityVerifier } from "./fake-identity-verifier.fake.js";
 import { InMemoryCredentialRecordRepository } from "./in-memory-credential-record-repository.fake.js";
 
-/** A token provider over neutral doubles: no record, no supplied token, a provider with
- * nothing, a logger that keeps what it is told. */
 export function aCachedTokenProvider() {
   let records = new InMemoryCredentialRecordRepository();
   let commandLine: string | undefined;
@@ -88,8 +86,6 @@ export function aLogOut() {
   return builder;
 }
 
-/** A status check over neutral doubles: no record, no AIDD_TOKEN, a verifier that knows no
- * token, no provider. */
 export function aCheckStatus() {
   let records = new InMemoryCredentialRecordRepository();
   let environment = new InMemoryEnvironment();

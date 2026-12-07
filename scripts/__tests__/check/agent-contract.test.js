@@ -8,7 +8,7 @@ const { stripComments, validate: run, writeThenValidate } = require("./helpers.j
 const SKILL = path.resolve(__dirname, "../../../plugins/aidd-context/skills/06-agent-generate");
 const TEMPLATE = path.join(SKILL, "assets/agent-template.md");
 
-/** The agent contract: the raw template is flagged, a filled agent is clean, each rule has its mutation. */
+/** The raw template is flagged, a filled agent is clean, each rule has its mutation. */
 
 const FILLED = [
   "---",

@@ -123,8 +123,7 @@ describe("a partition is the day's records in a fixed order", () => {
   });
 
   it("copies each record a bounded number of times, so a large ledger partitions in linear work", () => {
-    // Counts every element an array iteration hands out while partitioning: a copy of the
-    // day's array per record would hand out about n squared of them.
+    // A copy of the day's array per record would hand out about n squared.
     const iterate: unknown = Reflect.get(Array.prototype, Symbol.iterator);
     const touched = (n: number): number => {
       const records = Array.from({ length: n }, (_, i) =>

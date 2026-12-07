@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { HostRecording, RecordedStep } from "../../../../scripts/host-recording.mjs";
+import { parsePluginList } from "../../../../src/contexts/host-registration/infrastructure/plugin-list-parsers.js";
+import { registeredAiConfig } from "../../../shared/testing/catalog-of.builder.js";
+import { TOOL } from "../../../shared/testing/registered-tools.builder.js";
 
 export type RecordedHost = "claude" | "codex" | "copilot";
 
@@ -14,11 +17,7 @@ function stepOf(recording: HostRecording | undefined, id: string): RecordedStep 
 
 const outputOf = (step: RecordedStep): string => `${step.stdout}${step.stderr}`;
 
-/**
- * The host behaviours the adapters and the withdrawal rely on, each one measured against the real
- * binary. Run over the recorded outputs, and over a live host where one is installed, so a host
- * that changes breaks the same case in both.
- */
+/** Measured on real binaries; run over recordings and a live host, so a host change breaks both. */
 export function describeHostBehaviorContract(
   subjectName: string,
   recordingOf: RecordingSource,
@@ -52,10 +51,10 @@ export function describeHostBehaviorContract(
         expect(refused.status).toBe(1);
         expect(outputOf(refused)).toContain("is installed in local scope, not user");
         const installed = JSON.parse(stepOf(recording, "plugin-list-after-refusal").stdout);
-        // Claude 2.1.333 lists its own built-in plugins beside the installed ones.
+        // Claude also lists its own built-in plugins, from a marketplace named `builtin`.
         expect(
           installed
-            .filter((plugin: { id: string }) => !plugin.id.endsWith("@builtin"))
+            .filter((plugin: { id: string }) => plugin.id.endsWith("@mk-one"))
             .map((plugin: { id: string; scope: string }) => [plugin.id, plugin.scope])
         ).toEqual([["p@mk-one", "local"]]);
         expect(stepOf(recording, "uninstall-local-scope").status).toBe(0);
@@ -87,6 +86,30 @@ export function describeHostBehaviorContract(
       timeoutMs
     );
 
+    it.each(["claude", "codex", "copilot"] as const)(
+      "%s: a catalog added from Git at a ref installs that release, not the branch's tip",
+      (host) => {
+        if (skipHost(host)) return;
+        const recording = recordingOf(host);
+
+        expect(
+          ["add-git-at-ref", "install-from-git", "plugin-list-from-git"].map(
+            (id) => stepOf(recording, id).status
+          )
+        ).toEqual([0, 0, 0]);
+        const layout = registeredAiConfig(TOOL[host])
+          .nativeActivation()
+          ?.cliShape().pluginListLayout;
+        const listed =
+          parsePluginList(
+            layout ?? "id-scope-rows",
+            stepOf(recording, "plugin-list-from-git").stdout
+          ) ?? [];
+        expect(listed.find((plugin) => plugin.ref.startsWith("p@"))?.version).toBe("1.0.0");
+      },
+      timeoutMs
+    );
+
     it.skipIf(skipHost("copilot"))(
       "copilot: a marketplace update exits 1 on a local path that is gone, and 0 while it resolves",
       () => {
@@ -102,8 +125,7 @@ export function describeHostBehaviorContract(
   });
 }
 
-/** Whether two recordings of one host agree on every step's exit status: the drift a host
- * version bump must not hide. */
+/** Two recordings must agree on every step's exit status: a version bump must not hide drift. */
 export function statusesOf(recording: HostRecording): [string, number | null][] {
   return recording.steps.map((step) => [step.id, step.status]);
 }

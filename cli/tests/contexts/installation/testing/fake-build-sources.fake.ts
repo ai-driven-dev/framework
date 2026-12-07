@@ -20,7 +20,7 @@ export function fakeBuildSources() {
   };
 }
 
-/** What a placement reaches for, faked where it touches a host; `parts` fixes what a test cares about. */
+/** Faked where it touches a host; `parts` fixes what a test cares about. */
 export function fakeBuiltDeps(
   parts: Partial<BuiltMaterializationDeps> = {}
 ): BuiltMaterializationDeps {

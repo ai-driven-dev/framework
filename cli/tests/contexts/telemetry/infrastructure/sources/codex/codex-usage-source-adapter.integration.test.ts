@@ -1,4 +1,4 @@
-import { appendFile, chmod, mkdir, mkdtemp, rename, rm, utimes, writeFile } from "node:fs/promises";
+import { appendFile, chmod, mkdir, mkdtemp, rename, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough, Transform } from "node:stream";
@@ -6,6 +6,7 @@ import * as zlib from "node:zlib";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { TranscriptPosition } from "../../../../../../src/contexts/telemetry/domain/transcript-position.js";
 import { CodexUsageSourceAdapter } from "../../../../../../src/contexts/telemetry/infrastructure/sources/codex/codex-usage-source-adapter.js";
+import { removeTree } from "../../../../../shared/testing/remove-tree.builder.js";
 
 const EVERYTHING = Number.NEGATIVE_INFINITY;
 
@@ -22,7 +23,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
+  await removeTree(root);
 });
 
 function source(blockBytes?: number) {
@@ -72,7 +73,7 @@ describe("listing Codex session files", () => {
   });
 
   it("lists nothing when no root exists", async () => {
-    await rm(root, { recursive: true, force: true });
+    await removeTree(root);
     expect((await source().list()).paths).toEqual([]);
   });
 

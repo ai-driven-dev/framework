@@ -18,12 +18,7 @@ export interface PurgeUserScopeFilesDeps {
   readonly machinePurge: PurgeUserScopeMachine;
 }
 
-/**
- * The machine-scope half of `aidd clean --scope user`: reads what is registered, proves each
- * tracked user-scope file safe to delete, then purges the user plugin files and the whitelisted
- * machine state, then deletes the manifest. Undoing the host's own registration comes before the
- * purge and unregistering the framework marketplace before the manifest delete, both the caller's.
- */
+/** Caller's: unregister hosts before `purge`, the framework marketplace before `deleteManifest`. */
 export class PurgeUserScopeFiles implements UserScopePurge {
   constructor(private readonly deps: PurgeUserScopeFilesDeps) {}
 
@@ -45,8 +40,7 @@ export class PurgeUserScopeFiles implements UserScopePurge {
   }
 
   async deleteManifest(): Promise<void> {
-    // The manifest's own repository is the single writer of `manifest.json`; deleting through
-    // it, never a second path to the same file, is what keeps that true.
+    // The manifest's repository is the single writer of `manifest.json`.
     await this.deps.userManifestRepo.delete();
   }
 

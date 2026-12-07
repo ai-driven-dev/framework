@@ -23,12 +23,7 @@ interface GrantConsentDeps {
   readonly newInterval: NewInterval;
 }
 
-/** A clone's consent given as one thing: the key in its git config and the interval in the
- * history, changed together under the ledger's lock, so an ingest sees the two change at once.
- * A key that names an interval open for this very clone is already consent. Any other is
- * replaced by a fresh token: the key first, so that a crash between the two leaves a key with
- * no interval, which measures nothing, and not an interval its own key does not name, which a
- * hook would close. Whether consent was written, or `damaged` when the log cannot be trusted. */
+/** Key first: a crash leaves a key with no interval (measures nothing), never the reverse. */
 export class GrantConsent {
   constructor(private readonly deps: GrantConsentDeps) {}
 
@@ -38,8 +33,7 @@ export class GrantConsent {
 
   private async grant(root: string, identity: CloneIdentity): Promise<boolean | "damaged"> {
     const log = new ConsentLog(await this.deps.history.read());
-    // A log that cannot be trusted is not added to: an interval opened over it could span a
-    // window the lost lines closed.
+    // Not added to a log that cannot be trusted: the interval could span lines the loss closed.
     if (log.damaged) return "damaged";
     const open = log.openFor(identity);
     if (await this.keyNamesOneOf(root, open)) return false;

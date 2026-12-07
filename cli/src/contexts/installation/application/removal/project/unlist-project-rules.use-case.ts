@@ -5,8 +5,7 @@ import type { LocalIntegrationRemoval } from "../../../ports/project-integration
 import { unlistRulesIn } from "../../materialize/listed-rules/list-placed-rules.js";
 import type { AssertProjectPathWithinRoot } from "../../ownership/assert-project-path-within-root.use-case.js";
 
-/** Takes a plugin's rules out of the file its tool reads guidance from, the team's own text
- * kept; the file itself goes when nothing else was in it. */
+/** The team's own text is kept; the file goes when nothing else was in it. */
 export class UnlistProjectRules {
   constructor(
     private readonly fs: FileReader & FileWriter,

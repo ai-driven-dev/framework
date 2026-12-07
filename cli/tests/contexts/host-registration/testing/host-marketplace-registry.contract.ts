@@ -15,11 +15,7 @@ export interface MarketplaceRegistrySubject {
   dispose(): Promise<void>;
 }
 
-/**
- * What a host's marketplace registry reading promises: a name it holds answers the source it
- * points at, an empty registry is an answer, and `entries` is never reachable from a registry
- * that could not be read, because an empty map would then prove a purge safe.
- */
+/** `entries` is unreachable from an unreadable registry: an empty map would prove a purge safe. */
 export function describeHostMarketplaceRegistryContract(
   subjectName: string,
   makeSubject: (scenario: MarketplaceRegistryScenario) => Promise<MarketplaceRegistrySubject>

@@ -1,4 +1,4 @@
-// Sets of variants: a skill writes one under aidd_docs/ui/drafts/<set>/, `showcase` checks it, `keep` makes one variant the design system's own.
+// A skill writes a set of variants, `showcase` checks it, `keep` makes one the design system's own.
 const fs = require("node:fs");
 const path = require("node:path");
 const { Refusal, NO_UI_FOLDER, walk, clean, relative, UI_DIR, DRAFTS_DIR, CHOICES_FILE, ERROR } = require("./project.cjs");
@@ -18,9 +18,10 @@ const PARENT_COLUMN = "Parent"; // the variant of an earlier round a variant is 
 // A set's name is a folder of its own, never a path out of the drafts.
 const SET_NAME = /^[a-z0-9][a-z0-9-]*$/;
 const WHITESPACE = /\s+/g;
-const SHOWN_FILE = /\.(?:md|html)$/; // the page shows records and renders; anything else only counts in the check
+// The page shows records and renders; anything else only counts in the check.
+const SHOWN_FILE = /\.(?:md|html)$/;
 
-/** The set `id` of the project under `root`, its `variants.md` read: `rows` keyed by column, `axes` the columns after the intent. */
+/** The set `id`'s `variants.md`: `rows` keyed by column, `axes` the columns after the intent. */
 function setOf(root, id) {
   if (!SET_NAME.test(id)) throw new Refusal(`"${id}" is no set name, use lowercase letters, digits and hyphens`);
   if (!fs.existsSync(path.join(root, UI_DIR))) throw new Refusal(NO_UI_FOLDER);
@@ -80,8 +81,7 @@ function shownOf({ dir, axes }, row) {
   return { name: row[VARIANT_COLUMN], intent: row[INTENT_COLUMN], ...roundOf(row), axes: axes.map((axis) => [axis, row[axis]]), files };
 }
 
-/** Every set under the drafts: its rows and axes, what each variant shows, its problems and a fingerprint of what it shows.
- * A variant named like a path shows no files, and a folder without `variants.md` is no set. */
+/** A variant named like a path shows no files, and a folder without `variants.md` is no set. */
 function setsOf(root) {
   const draftsDir = path.join(root, UI_DIR, DRAFTS_DIR);
   if (!fs.existsSync(draftsDir)) return [];
@@ -103,7 +103,7 @@ const versionLineOf = (lines) => {
   return close < 0 ? -1 : lines.findIndex((line, index) => index > 0 && index < close && line.startsWith("version:"));
 };
 
-/** A variant's record as text, with the `version:` line of the record it replaces: a version is the design system's, not a variant's. */
+/** Keeps the replaced record's `version:`: a version is the design system's, not a variant's. */
 function withVersionOf(variantText, existingText) {
   const lines = variantText.split(LINE_BREAK);
   const [at, kept] = [versionLineOf(lines), versionLineOf(existingText.split(LINE_BREAK))];
@@ -113,8 +113,7 @@ function withVersionOf(variantText, existingText) {
   return lines.join(LINE_BREAK);
 }
 
-/** Adds to choices.md a row for each variant of the set but `kept`, every round included: what was set aside, and what it aimed at.
- * A cell read from variants.md holds no "|" nor line break, so it is written as read. */
+/** A cell read from variants.md holds no "|" nor line break, so it is written as read. */
 function recordChoice(root, { id, rows }, kept) {
   const file = path.join(root, CHOICES_FILE);
   const rowsOf = rows.filter((row) => row[VARIANT_COLUMN] !== kept).map((row) => `| ${id} | ${kept} | ${row[VARIANT_COLUMN]} | ${row[INTENT_COLUMN]} |${LINE_BREAK}`);
@@ -136,7 +135,7 @@ function contentOf(file) {
   }
 }
 
-/** Copies the variant's folder into the design system, `preview.html` aside, records the variants set aside, then deletes the set. A record replaced keeps its version. */
+/** Copies the variant into the design system, records the others set aside, deletes the set. */
 function keep(root, id, variant) {
   const set = setOf(root, id);
   const problems = check(set);

@@ -26,7 +26,7 @@ ALL_COMMANDS=(
   "framework install" "framework update" "framework remove" "framework rules"
   "framework validate-recipes"
   "plugin remove" "plugin list" "plugin install" "plugin search" "plugin update"
-  "marketplace add" "marketplace list" "marketplace remove" "marketplace refresh" "marketplace check"
+  "marketplace add" "marketplace list" "marketplace remove" "marketplace refresh" "marketplace check" "marketplace publish"
   "auth login" "auth logout" "auth status"
   "telemetry on" "telemetry off" "telemetry forget" "telemetry ingest"
   "telemetry task" "telemetry status" "telemetry report" "telemetry identity"
@@ -261,6 +261,7 @@ run "marketplace add (local)" 0 "" "$P_MKT" -- marketplace add local "$MKT_SRC" 
 run "marketplace list" 0 "" "$P_MKT" -- marketplace list
 run "marketplace check" 0 "" "$P_MKT" -- marketplace check
 run "marketplace refresh" 0 "" "$P_MKT" -- marketplace refresh
+run "marketplace publish (no remote)" 1 "required option '--remote <url>'" "$P_MKT" -- marketplace publish --release v0.0.1
 # `--overwrite` replaces a name already registered; without it the second add must refuse.
 run "marketplace add (duplicate, no --overwrite)" 1 "" "$P_MKT" -- marketplace add local "$MKT_SRC" --yes
 run "marketplace add --overwrite" 0 "" "$P_MKT" -- marketplace add local "$MKT_SRC" --yes --overwrite
@@ -440,6 +441,16 @@ if true; then
     # An absent host permits local removal with a warning; an available host must first
     # prove its native source. Exercise the matching contract, never infer native absence.
     if [[ "$t" == copilot ]] && command -v copilot >/dev/null 2>&1; then
+      # A project holding no claim on the catalogue is the unproven source. The install above
+      # recorded one, so drop it: the host still lists the catalogue, this project proves nothing.
+      node -e '
+        const fs = require("fs");
+        const f = process.argv[1] + "/.aidd/host-registrations.json";
+        const record = JSON.parse(fs.readFileSync(f, "utf-8"));
+        record.copilot.marketplaces = [];
+        record.copilot.pluginRefs = [];
+        fs.writeFileSync(f, JSON.stringify(record, null, 2));
+      ' "$P_PLUG"
       copilot_project_before=$(project_tree_hash "$P_PLUG")
       copilot_home_before=$(project_tree_hash "$HOME")
       run "plugin remove → copilot (unproven source refusal)" 1 \

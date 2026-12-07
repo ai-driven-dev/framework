@@ -53,6 +53,15 @@ const SAMPLE_PATHS: Readonly<Record<string, string>> = {
 
 const PLUGIN_ROOT_TOKEN = /^\$\{[A-Z_]+\}$/u;
 
+/** A profile the registration assembled, which alone answers for its host's own CLI. */
+interface HostCliAnswering {
+  nativeActivation(): { cliShape(): { unattendedGitCatalog?: unknown } } | undefined;
+}
+
+function isAssembled(profile: AiTool): profile is AiTool & HostCliAnswering {
+  return "nativeActivation" in profile;
+}
+
 export function contractsOf(profile: AiTool): ToolBuildContract[] {
   const { marketplace, flat } = profile.buildContracts ?? {};
   return [marketplace?.(), flat?.()].filter((contract) => contract !== undefined);
@@ -176,6 +185,22 @@ export const PROFILE_CHECKS: readonly ConformanceCheck<ConformanceSubject>[] = [
     const marketplace = profile.buildContracts?.marketplace?.();
     if (marketplace === undefined || marketplace.buildMarketplaceCatalog === null) return;
     expect(profile.distributionPaths("marketplace").length).toBeGreaterThan(0);
+  }),
+  aiCheck("builds a marketplace when its host takes an unattended Git catalog", (profile) => {
+    if (
+      !isAssembled(profile) ||
+      profile.nativeActivation()?.cliShape().unattendedGitCatalog === undefined
+    )
+      return;
+    expect(profile.buildContracts?.marketplace).toBeDefined();
+  }),
+  aiCheck("probes its plugin manifest when its host takes an unattended Git catalog", (profile) => {
+    if (
+      !isAssembled(profile) ||
+      profile.nativeActivation()?.cliShape().unattendedGitCatalog === undefined
+    )
+      return;
+    expect(profile.distributionPaths("manifest").length).toBeGreaterThan(0);
   }),
   aiCheck("lets its flat build carry hooks exactly when it accepts them", (profile) => {
     const plugins = profile.plugins();

@@ -1,4 +1,4 @@
-/** Seeds a user-scope marketplace removal over a native host, so each removal case states only what it varies. */
+/** Each removal case states only what it varies. */
 
 import type { registrationRecordRules } from "../../../src/composition/contexts/installation.js";
 import type { RegisteredCatalog } from "../../../src/composition/contexts/tools.js";

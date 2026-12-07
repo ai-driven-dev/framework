@@ -4,7 +4,7 @@ import type { FileReader } from "../../../../shared/ports/file-reader.js";
 import type { Logger } from "../../../../shared/ports/logger.js";
 import type { UserScopeTool } from "../../ports/user-scope-tool.js";
 
-/** The disk a machine-scope plugin is judged on, and the home its user plugins directory sits under. */
+/** The disk a machine-scope plugin is judged on, and the home its plugins sit under. */
 export interface UserScopeReach {
   readonly fs: FileReader;
   readonly home: string;

@@ -1,9 +1,3 @@
-/**
- * The workspace, captured payloads and plugin loading the OpenCode and Kilo bridge runtime tests
- * share: each captured argument goes through the real bridge into a hook that speaks only the
- * neutral interface, with the adapter where the build puts it.
- */
-
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { vi } from "vitest";
@@ -33,9 +27,7 @@ export const HOOKS_JSON = JSON.stringify({
   },
 });
 
-/** A hook that speaks only the neutral interface: it records each event, refuses with the reason
- * `AIDD_REFUSE` holds at whatever event, informs after a write, and at a turn end continues it, or
- * answers there when `AIDD_STOP` says so. */
+/** Refuses with `AIDD_REFUSE`, informs after a write, continues a turn end unless `AIDD_STOP`. */
 export const RECORDER = `const fs = require("node:fs");
 const host = require("./lib/host.cjs");
 const event = host.readEvent();
@@ -85,8 +77,6 @@ export async function cleanWorkspaces(): Promise<void> {
   await removeMadeFolders();
 }
 
-/** The arguments `host` handed its `hook`, as captured, those of the captured `run` alone when
- * given, the scrubbed project folder pointed at a real one. */
 export async function capturedPayloads<T = unknown>(
   host: string,
   hook: string,
@@ -125,8 +115,7 @@ export async function workspace(
 const RECORD_TIMEOUT_MS = 10_000;
 
 export async function recorded(ws: Workspace, count: number): Promise<readonly Recorded[]> {
-  // A deadline, not an attempt count: each read and each hook process takes as long as a loaded
-  // machine makes it.
+  // A deadline, not an attempt count: a loaded machine takes as long as it takes.
   const deadline = Date.now() + RECORD_TIMEOUT_MS;
   while (Date.now() < deadline) {
     const lines = await jsonLines<Recorded>(ws.record);
@@ -218,8 +207,7 @@ export const CONTINUED = [
   },
 ];
 
-/** A required finding is queued as the session's next prompt, marked as the bridge's own, so a
- * message hook does not read it as a user's turn. */
+/** Marked as the bridge's own, so a message hook does not read it as a user's turn. */
 export const REQUIRED = [
   {
     path: { id: SESSION },
@@ -238,8 +226,6 @@ export function bridgeOf(host: BridgedHostId, hooksJson = HOOKS_JSON): string {
   return content;
 }
 
-/** What SessionStart hands the model on `host` once its hooks ran: the system prompt after the
- * host's own entries, and what the plugin added to it. */
 export async function startedWith(host: BridgedHostId, hooksJson: string) {
   const ws = await workspace(host, bridgeOf(host, hooksJson));
   vi.stubEnv("AIDD_START", "answer");

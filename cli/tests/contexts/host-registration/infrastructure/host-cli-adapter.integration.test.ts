@@ -1,11 +1,12 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { windowsCommandLine } from "../../../../src/contexts/host-registration/infrastructure/executable-on-path.js";
 import { HostCliAdapter } from "../../../../src/contexts/host-registration/infrastructure/host-cli-adapter.js";
 import type { HostCliShape } from "../../../../src/contexts/host-registration/ports/host-cli-shape.js";
+import { removeTreeSync } from "../../../shared/testing/remove-tree.builder.js";
 import { newestRecording } from "../testing/recorded-host.builder.js";
 
 vi.mock("node:child_process", () => ({
@@ -83,6 +84,69 @@ describe("registering and removing a marketplace through the tool's own CLI", ()
       ["plugin", "marketplace", "remove", "aidd-framework"],
       RUN_OPTIONS
     );
+  });
+});
+
+describe("adding a Git catalog at a ref", () => {
+  const SOURCE = { url: "https://example.test/c.git", ref: "v1.0.0" };
+
+  it("spells the ref the way the tool declares it, then the scope", () => {
+    mockSpawnSync.mockReturnValue(makeResult({}));
+
+    const shape: HostCliShape = {
+      ...FULL_SHAPE,
+      unattendedGitCatalog: {
+        ref: { form: "flag", flag: "--pin" },
+        catalogFormat: "local-source",
+        stateVariables: [],
+      },
+    };
+    const pinned = new HostCliAdapter("probe-tool", shape);
+
+    expect(pinned.addGitMarketplace(SOURCE, "user")).toBeUndefined();
+    expect(mockSpawnSync).toHaveBeenCalledWith(
+      "probe-tool",
+      [
+        "plugin",
+        "marketplace",
+        "add",
+        "https://example.test/c.git",
+        "--pin",
+        "v1.0.0",
+        "--scope",
+        "user",
+      ],
+      RUN_OPTIONS
+    );
+  });
+
+  it("refuses, running nothing, for a tool that declares no way to pin a ref", () => {
+    expect(() => adapter().addGitMarketplace(SOURCE, "user")).toThrow(
+      "probe-tool does not declare an unattended Git catalog."
+    );
+    expect(mockSpawnSync).not.toHaveBeenCalled();
+  });
+});
+
+describe("running in a home of its own", () => {
+  const ENV = { PATH: "/own/bin", HOME: "/own/home" };
+
+  it("lists, and removes everywhere, from that home rather than the machine's", () => {
+    mockSpawnSync.mockReturnValue(makeResult({ stdout: "[]" }));
+    const shaped = new HostCliAdapter(
+      "probe-tool",
+      { ...FULL_SHAPE, userRemoveArgs: [], pluginListLayout: "id-scope-rows" },
+      ENV
+    );
+
+    shaped.refsInstalledFrom("m");
+    shaped.removeMarketplace("m", "user");
+
+    expect(mockSpawnSync.mock.calls.map((call) => call[2]?.cwd)).toStrictEqual([
+      "/own/home",
+      "/own/home",
+      "/own/home",
+    ]);
   });
 });
 
@@ -188,7 +252,7 @@ describe("a batch shim on PATH", () => {
 
   afterEach(() => {
     process.env.PATH = previousPath;
-    if (dir !== undefined) rmSync(dir, { recursive: true, force: true });
+    if (dir !== undefined) removeTreeSync(dir);
     dir = undefined;
   });
 
@@ -248,6 +312,29 @@ describe("listing the plugins a host installed from a marketplace", () => {
     expect(
       adapter({ pluginListLayout: "name-marketplace-rows" }).refsInstalledFrom("mk-one")
     ).toEqual([]);
+  });
+
+  it("gives the version of each enabled plugin of that marketplace that states one", () => {
+    listing(
+      JSON.stringify([
+        { id: "a@m", scope: "user", enabled: true, version: "1.0.0" },
+        { id: "b@m", scope: "user", enabled: true },
+        { id: "c@m", scope: "user", enabled: false, version: "3.0.0" },
+        { id: "d@other", scope: "user", enabled: true, version: "4.0.0" },
+      ])
+    );
+
+    expect(adapter({ pluginListLayout: "id-scope-rows" }).installedVersionsFrom("m")).toStrictEqual(
+      new Map([["a@m", "1.0.0"]])
+    );
+  });
+
+  it("gives no versions when the list cannot be read", () => {
+    listing("", 1);
+
+    expect(
+      adapter({ pluginListLayout: "id-scope-rows" }).installedVersionsFrom("m")
+    ).toBeUndefined();
   });
 
   it.each([
