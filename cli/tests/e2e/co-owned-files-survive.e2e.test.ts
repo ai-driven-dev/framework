@@ -326,3 +326,58 @@ describe("vscode's keybindings.json, an array the person adds bindings to", () =
     expect(await read()).toStrictEqual([mine]);
   });
 });
+
+const TRANSLATED: readonly { tool: string; file: string; format: Format }[] = [
+  { tool: "claude", file: ".claude/settings.json", format: JSONC_FORMAT },
+  { tool: "claude", file: ".mcp.json", format: JSONC_FORMAT },
+  { tool: "cursor", file: ".cursor/hooks.json", format: JSONC_FORMAT },
+  { tool: "cursor", file: ".cursor/mcp.json", format: JSONC_FORMAT },
+  { tool: "copilot", file: ".vscode/mcp.json", format: JSONC_FORMAT },
+  { tool: "codex", file: ".codex/hooks.json", format: JSONC_FORMAT },
+  { tool: "codex", file: ".codex/config.toml", format: TOML_FORMAT },
+  { tool: "opencode", file: "opencode.json", format: JSONC_FORMAT },
+  { tool: "kilo", file: ".kilo/kilo.jsonc", format: JSONC_FORMAT },
+];
+
+describe.each(TRANSLATED)("$file of a project a flat $tool build writes into", (row) => {
+  let test: Awaited<ReturnType<typeof createTestEnv>>;
+  const path = () => join(test.projectDir, row.file);
+  const translate = (...extra: string[]) =>
+    runCli(
+      [
+        ...["translate", FRAMEWORK_PATH, "--to", row.tool, "--as", "flat"],
+        ...["--out", test.projectDir, ...extra],
+      ],
+      test.projectDir,
+      test.fakeHome
+    );
+
+  beforeAll(async () => {
+    test = await createTestEnv(`translate-co-owned-${row.tool}`);
+  });
+  afterAll(() => test.cleanup());
+
+  it("keeps the person's keys and comment", async () => {
+    await mkdir(dirname(path()), { recursive: true });
+    await writeFile(path(), `${row.format.comment}\n${row.format.write({ mine: "kept" })}`);
+
+    const { exitCode, stdout, stderr } = await translate();
+
+    expect(exitCode, stdout + stderr).toBe(0);
+    const text = await readFile(path(), "utf8");
+    expect(row.format.read(text)).toMatchObject({ mine: "kept" });
+    expect(text).toContain(row.format.comment);
+  });
+
+  it("stops on the file cut short, naming it and what to do, leaving it as it was", async () => {
+    const truncated = row.format === TOML_FORMAT ? 'approval_policy = "' : '{ "mine": ';
+    await writeFile(path(), truncated);
+
+    const { exitCode, stdout, stderr } = await translate("--force");
+
+    expect(exitCode).not.toBe(0);
+    expect(stdout + stderr).toContain(`Cannot read ${path()}: not valid `);
+    expect(stdout + stderr).toContain("Fix the file, or remove it, then run the command again.");
+    expect(await readFile(path(), "utf8")).toBe(truncated);
+  });
+});

@@ -150,6 +150,10 @@ export class InMemoryFileAdapter implements FileReader, FileWriter, FileMerger {
     return this.configFiles.writeConfigFile(path, json);
   }
 
+  async writeConfigText(path: string, content: string): Promise<void> {
+    return this.configFiles.writeConfigText(path, content);
+  }
+
   async deleteDirectory(dirPath: string): Promise<void> {
     const normalizedDir = dirKey(dirPath);
     const prefix = normalizedDir.endsWith("/") ? normalizedDir : `${normalizedDir}/`;

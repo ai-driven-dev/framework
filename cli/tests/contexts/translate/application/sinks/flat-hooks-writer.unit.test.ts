@@ -26,7 +26,7 @@ function stepFor(over: Parameters<typeof aSupportedArtifact>[0] = {}) {
 const OWN_FILE = {
   at: { own: "flat/" },
   merge: (_existing: string | null, shipped: { json: string }) => ({
-    content: `merged:${shipped.json}`,
+    content: JSON.stringify({ merged: JSON.parse(shipped.json) }),
     warnings: [],
   }),
 };
@@ -41,7 +41,7 @@ describe("one plugin's flat hooks file", () => {
     const shared = { ...OWN_FILE, at: { shared: "flat/all.json" } };
     const count = await writeFlatHooks(fs, new CapturingLogger(), stepFor({ hooksFile: shared }));
     expect(count).toBe(1);
-    expect(fs.getFile("/out/flat/all.json")).toBe("merged:{}");
+    expect(JSON.parse(fs.getFile("/out/flat/all.json") ?? "null")).toStrictEqual({ merged: {} });
   });
 
   it("writes nothing for a hooks file one plugin owns: the engine lists it", async () => {

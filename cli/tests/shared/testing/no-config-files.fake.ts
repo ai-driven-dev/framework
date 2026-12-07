@@ -10,4 +10,5 @@ export const NO_CONFIG_FILES: FileMerger = {
   readConfigFile: unexpected,
   inspectConfigFile: unexpected,
   writeConfigFile: unexpected,
+  writeConfigText: unexpected,
 };

@@ -1,9 +1,6 @@
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import {
-  FlatMergeTargetNotJsonError,
-  FrameworkPlaceholderInPluginError,
-} from "../../../../../src/contexts/translate/contract/translate.error.js";
+import { FrameworkPlaceholderInPluginError } from "../../../../../src/contexts/translate/contract/translate.error.js";
 import type { JsonSchemaValidator } from "../../../../../src/contexts/translate/ports/json-schema-validator.js";
 import type { DiskTarget } from "../../../../../src/contexts/translate/ports/plugin-tree-sink.js";
 import { skillsIn } from "../../../../../src/shared/domain/materialization/artifact-path.js";
@@ -14,6 +11,7 @@ import type {
 import { flatArtifactLayout } from "../../../../../src/shared/domain/materialization/flat-paths.js";
 import { posixRelative } from "../../../../../src/shared/domain/paths.model.js";
 import { parsePluginName } from "../../../../../src/shared/domain/plugin/plugin-name.js";
+import { JsonParseError } from "../../../../../src/shared/domain/shared.error.js";
 import type { AssetProvider } from "../../../../../src/shared/ports/asset-provider.js";
 import { buildContractOf } from "../../../../shared/testing/build-contract-of.builder.js";
 import { CapturingLogger } from "../../../../shared/testing/capturing-logger.fake.js";
@@ -308,8 +306,8 @@ describe("a source path a Windows host reports with backslashes", () => {
 
     const failure = await write(fs, targetOf(contract, "flat")).catch((error: unknown) => error);
 
-    expect(failure).toBeInstanceOf(FlatMergeTargetNotJsonError);
-    expect(failure).toMatchObject({ shownPath: "cfg/hooks.json" });
+    expect(failure).toBeInstanceOf(JsonParseError);
+    expect(failure).toMatchObject({ path: expect.stringContaining("cfg/hooks.json") });
   });
 });
 
@@ -338,7 +336,7 @@ describe("a flat hooks file that names a script the plugin ships", () => {
         hooksFile: {
           at: { shared: "hooks-out.json" },
           merge: (_existing, { locate }) => ({
-            content: locate?.("hooks/run.js") ?? "",
+            content: JSON.stringify({ command: locate?.("hooks/run.js") }),
             warnings: [],
           }),
         },
@@ -347,7 +345,9 @@ describe("a flat hooks file that names a script the plugin ships", () => {
 
     await write(fs, targetOf(contract, "flat"));
 
-    expect(fs.getFile(`${OUT}/hooks-out.json`)).toBe(`./${COPY_DIR}hooks/${PLUGIN}/run.js`);
+    expect(JSON.parse(fs.getFile(`${OUT}/hooks-out.json`) ?? "null")).toStrictEqual({
+      command: `./${COPY_DIR}hooks/${PLUGIN}/run.js`,
+    });
   });
 });
 

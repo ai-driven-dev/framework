@@ -82,6 +82,9 @@ export class ConfigFileMergerAdapter implements FileReader, FileWriter, FileMerg
   writeConfigFile(path: string, json: string): Promise<void> {
     return this.#configFiles.write(path, json);
   }
+  writeConfigText(path: string, content: string): Promise<void> {
+    return this.#configFiles.writeText(path, content);
+  }
 }
 
 /** Writes `next` over `current`, touching only what differs so a person's comments stay. */
@@ -109,6 +112,8 @@ function configFilesOn(files: TextFiles, rewrite: JsonRewrite) {
       readAsJson(path, await files.readFile(path)),
     write: async (path: string, json: string): Promise<void> =>
       write(path, json, await current(path)),
+    writeText: async (path: string, content: string): Promise<void> =>
+      write(path, configAsJson(path, content), await current(path)),
     merge: async (path: string, content: string, strategy: MergeStrategy): Promise<void> => {
       const before = await current(path);
       const existing = before === null ? null : configAsJson(path, before);

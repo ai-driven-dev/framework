@@ -13,13 +13,14 @@ import {
 } from "../../contexts/translate/domain/plugin-format.js";
 import { BundledSchemaProviderAdapter } from "../../contexts/translate/infrastructure/schema-provider.js";
 import { AjvSchemaValidatorAdapter } from "../../contexts/translate/infrastructure/schema-validator.js";
+import type { ConfigFiles } from "../../contexts/translate/ports/config-files.js";
 import type { AssetProvider } from "../../shared/ports/asset-provider.js";
 import type { FileReader } from "../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../shared/ports/file-writer.js";
 import type { Logger } from "../../shared/ports/logger.js";
 
 export interface FrameworkBuildDeps {
-  fs: FileReader & FileWriter;
+  fs: FileReader & FileWriter & ConfigFiles;
   assetProvider: AssetProvider;
   logger: Logger;
 }

@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
+import { stripJsonComments } from "../../../../src/shared/domain/reading/jsonc.js";
 import { asPlainObject } from "../../../../src/shared/domain/reading/plain-object.js";
 import { buildContractOf } from "../../../shared/testing/build-contract-of.builder.js";
 import { CapturingLogger } from "../../../shared/testing/capturing-logger.fake.js";
@@ -71,8 +72,10 @@ describe("a flat build of the rules of a plugin for OpenCode", () => {
     const { fs } = await buildFlat(TOOL.opencode, {
       [`${OUT}/opencode.jsonc`]: '// mine\n{ "instructions": ["mine.md"] }',
     });
-    const config = asPlainObject(JSON.parse(fs.getFile(`${OUT}/opencode.jsonc`) ?? "null"));
+    const written = fs.getFile(`${OUT}/opencode.jsonc`) ?? "null";
+    const config = asPlainObject(JSON.parse(stripJsonComments(written)));
 
+    expect(written).toContain("// mine");
     expect(config?.instructions).toEqual(["mine.md", ".opencode/rules/**/*.md"]);
   });
 });

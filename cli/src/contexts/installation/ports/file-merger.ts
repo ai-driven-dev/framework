@@ -14,4 +14,6 @@ export interface FileMerger {
   inspectConfigFile(path: string): Promise<ConfigRead>;
   /** Writes nothing when the file already holds `json`, so an untouched file stays byte-identical. */
   writeConfigFile(path: string, json: string): Promise<void>;
+  /** Writes `content`, already in the file's own format, keeping what it can of what is there. */
+  writeConfigText(path: string, content: string): Promise<void>;
 }

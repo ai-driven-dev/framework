@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { codexSpec } from "../../../../../../src/composition/tool-profiles/codex.js";
-import { TomlParseError } from "../../../../../../src/contexts/tools/contract/errors/tools.error.js";
 import { defineAiTool } from "../../../../../../src/contexts/tools/domain/profile/define-tool.js";
 import { SmolTomlCodec } from "../../../../../../src/contexts/tools/infrastructure/smol-toml-codec.adapter.js";
 import { FlatWriter } from "../../../../../../src/contexts/translate/application/sinks/flat-writer.js";
 import { CapturingLogger } from "../../../../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../../../../shared/testing/in-memory-file-adapter.fake.js";
 import { present } from "../../../../../shared/testing/present.builder.js";
+import { saying } from "../../../../../shared/testing/saying.builder.js";
 
 const CONFIG = "/out/.codex/config.toml";
 const HAND_EDITED = 'model = "o3"\n[mcp_servers.mine\ncommand = "x"\n';
@@ -28,10 +28,12 @@ describe("a flat build merging into the config.toml a person already keeps", () 
     expect(fs.getFile(CONFIG)).toContain('model = "o3"');
   });
 
-  it("refuses a file that is not TOML, and leaves it as it was", async () => {
+  it("refuses a file that is not TOML by name, and leaves it as it was", async () => {
     const fs = new InMemoryFileAdapter({ [CONFIG]: HAND_EDITED });
 
-    await expect(writeCodexConfig(fs)).rejects.toBeInstanceOf(TomlParseError);
+    await expect(writeCodexConfig(fs)).rejects.toThrow(
+      saying(`Cannot read ${CONFIG}: not valid TOML (`)
+    );
     expect(fs.getFile(CONFIG)).toBe(HAND_EDITED);
   });
 });
