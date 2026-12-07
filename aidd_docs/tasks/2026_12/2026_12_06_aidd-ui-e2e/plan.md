@@ -31,10 +31,10 @@ Source: `journeys.md`. Phases 1 to 5 stack on `feat/aidd-ui-handoff`, each one p
 | Category | Verdict and evidence | Handled in |
 | -------- | -------------------- | ---------- |
 | documentation | `journeys.md` names each engine case's test; the catalog is edited by hand | 3, 4 |
-| regression | the audit pillar leaves aidd-dev with a BREAKING CHANGE footer and its baseline keys | 5 |
+| regression | the audit pillar leaves aidd-dev with its baseline keys, as a removal in a minor release | 5 |
 | hook contract | the hook reads no reply, and every other check keeps to the contract of `docs/ARCHITECTURE.md` | 2 |
 | release | after the phases: the matrix runs and a red case is fixed; Lean renders `look` per theme and width, adds each finding's owner, writes `review` and `choose` from the pasted feedback, fixes messages that contradict the engine, generates the shared rules from one source, then one PR per skill to its budget; aidd-ui ships stable with its status in `docs/assets/plugins/plugins.json`, `recommended` false, and one description in `plugin.json` and `marketplace.json` | none |
-| merge order | the person merges the open aidd-ui pull requests below `next`, each retargeted to `next` before its base merges, then each phase above in order; phase 5 stays its own PR so its BREAKING CHANGE footer reaches aidd-dev's path only | none |
+| merge order | the person merges the open aidd-ui pull requests below `next`, each retargeted to `next` before its base merges, then each phase above in order; phase 5 stays its own PR | none |
 
 ## Decisions
 

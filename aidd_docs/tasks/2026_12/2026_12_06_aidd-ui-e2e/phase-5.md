@@ -36,7 +36,7 @@ status: pending
 
 1. Delete the pillar and its mentions.
 2. Remove its baseline keys in the same commit.
-3. End the message with a BREAKING CHANGE footer.
+3. Say the removal plainly in the message body, with no `!` and no BREAKING CHANGE footer: it ships as a minor release.
 
 ## Test acceptance criteria
 
