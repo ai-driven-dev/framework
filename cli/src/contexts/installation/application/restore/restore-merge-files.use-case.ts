@@ -117,7 +117,10 @@ async function applyOneMergeRestore(
 ): Promise<void> {
   const { projectRoot, mergeMap } = target;
   const fullPath = join(projectRoot, entry.relativePath);
-  await fs.mergeConfigFile(fullPath, entry.content, entry.mergeStrategy);
+  await fs.mergeConfigFile(fullPath, entry.content, {
+    strategy: entry.mergeStrategy,
+    recorded: mergeMap.get(entry.relativePath)?.entries ?? {},
+  });
   const mergedContent = await fs.readConfigFile(fullPath);
   const newEntries = extractBundledMergeEntries(mergedContent, entry.content, {
     sectionKey: entry.sectionKey,

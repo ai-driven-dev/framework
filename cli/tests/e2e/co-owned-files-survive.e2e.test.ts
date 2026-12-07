@@ -2,6 +2,7 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { parse as parseToml, stringify as stringifyToml } from "smol-toml";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { FileHash } from "../../src/shared/domain/file-hash.js";
 import { stripJsonComments } from "../../src/shared/domain/reading/jsonc.js";
 import { createTestEnv, FRAMEWORK_PATH, runCli } from "../shared/testing/cli-sandbox.builder.js";
 
@@ -441,3 +442,64 @@ describe("a codex config.toml whose [features] table a flat build adds a key to"
     expect(stdout + stderr).not.toContain("Rewrote");
   });
 });
+
+describe("a cursor setting an earlier release shipped with another value", () => {
+  let test: Awaited<ReturnType<typeof createTestEnv>>;
+  const settings = () => join(test.projectDir, ".cursor", "settings.json");
+  const run = (...args: string[]) => runCli(args, test.projectDir, test.fakeHome);
+
+  beforeAll(async () => {
+    test = await createTestEnv("co-owned-earlier-shipped");
+    const setup = await run(
+      ...["setup", "--source", "local", "--path", FRAMEWORK_PATH],
+      ...["--ide", "cursor", "--plugins", "none", "--yes"]
+    );
+    expect(setup.exitCode, setup.stderr).toBe(0);
+    // As an earlier build left it: smoothStreaming shipped false, then changed by the person.
+    const written = { "cursor.chat.smoothStreaming": false, "cursor.cpp.enabledFor": ["*"] };
+    await writeFile(
+      settings(),
+      JSON.stringify({ ...written, "cursor.cpp.enabledFor": ["py"], mine: 1 }, null, 2)
+    );
+    await recordAsWritten(test.projectDir, "cursor", ".cursor/settings.json", written);
+  });
+  afterAll(() => test.cleanup());
+
+  it("moves a value aidd wrote and nobody changed to what this build ships, keeping the person's", async () => {
+    const { exitCode, stderr } = await run("framework", "update");
+
+    expect(exitCode, stderr).toBe(0);
+    expect(JSON.parse(await readFile(settings(), "utf8"))).toStrictEqual({
+      "cursor.chat.smoothStreaming": true,
+      "cursor.cpp.enabledFor": ["py", "*"],
+      mine: 1,
+    });
+  });
+
+  it("takes out on clean only what still holds aidd's value", async () => {
+    const { exitCode, stderr } = await run("clean", "--force");
+
+    expect(exitCode, stderr).toBe(0);
+    expect(JSON.parse(await readFile(settings(), "utf8"))).toStrictEqual({
+      "cursor.cpp.enabledFor": ["py"],
+      mine: 1,
+    });
+  });
+});
+
+/** The record an earlier build kept: the hash of each value it wrote into the file. */
+async function recordAsWritten(
+  projectDir: string,
+  tool: string,
+  file: string,
+  written: Record<string, unknown>
+): Promise<void> {
+  const manifest = await manifestOf(projectDir);
+  const entry = manifest.tools[tool].mergeFiles.find(
+    (m: { relativePath: string }) => m.relativePath === file
+  );
+  entry.entries = Object.fromEntries(
+    Object.entries(written).map(([key, value]) => [key, FileHash.of(JSON.stringify(value)).value])
+  );
+  await writeFile(join(projectDir, ".aidd", "manifest.json"), JSON.stringify(manifest, null, 2));
+}

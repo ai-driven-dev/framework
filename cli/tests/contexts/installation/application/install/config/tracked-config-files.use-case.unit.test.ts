@@ -119,6 +119,7 @@ describe("TrackedConfigFiles merge-and-track", () => {
       kind: "merge-and-track",
       files: [InstallationFile.hashing("s.json", '{"framework":2}', "framework-prime")],
       projectRoot: ROOT,
+      recorded: [],
     });
 
     const merged = await fs.readFile(join(ROOT, "s.json"));

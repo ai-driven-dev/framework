@@ -56,6 +56,7 @@ export class InstallIdeConfig {
       kind: "merge-and-track",
       files: mergeFiles,
       projectRoot: options.projectRoot,
+      recorded: manifest.getMergeFiles(toolId),
     });
     const allFiles = [...regularFiles, ...mergeFiles];
     manifest.addTool(toolId, options.version, allTracked);

@@ -4,14 +4,14 @@ import { UpdateGitignore } from "../../../src/contexts/installation/application/
 import { Manifest } from "../../../src/contexts/installation/domain/manifest.js";
 import { RecordedPlugin } from "../../../src/contexts/installation/domain/plugins/recorded-plugin.js";
 import { pluginScriptDir } from "../../../src/contexts/tools/domain/hooks/hooks-merge.js";
-import type { FileHash } from "../../../src/shared/domain/file-hash.js";
+import { hashJsonEntries } from "../../../src/shared/domain/merge.js";
+import { asPlainObject } from "../../../src/shared/domain/reading/plain-object.js";
 import { CapturingLogger } from "../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../shared/testing/in-memory-file-adapter.fake.js";
 import { InMemoryManifestRepository } from "../../shared/testing/in-memory-manifest-repository.fake.js";
 import { present } from "../../shared/testing/present.builder.js";
 import {
   atProject,
-  hash,
   knownHostSourceCleaner,
   md5,
   PROJECT_ROOT,
@@ -124,8 +124,7 @@ describe("clean: removal counts", () => {
         ownedKeys: string[]
       ): Manifest {
         const manifest = Manifest.create();
-        const entries: Record<string, FileHash> = {};
-        for (const key of ownedKeys) entries[key] = hash();
+        const entries = recordedOf(content, ownedKeys);
         manifest.addTool(HOST.claude, "1.0.0", []);
         manifest.updateToolMergeFiles(HOST.claude, [
           { relativePath: MERGED, sectionKey: null, entries },
@@ -216,3 +215,9 @@ describe("clean: removal counts", () => {
     });
   });
 });
+
+/** What an install recorded for the keys it owns: the hash of each value it wrote. */
+function recordedOf(content: string | null, ownedKeys: readonly string[]) {
+  const written = asPlainObject(JSON.parse(content ?? "{}")) ?? {};
+  return hashJsonEntries(Object.fromEntries(ownedKeys.map((key) => [key, written[key] ?? null])));
+}

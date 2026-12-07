@@ -1,5 +1,7 @@
-import { itemKey, parseJsonFile } from "../../../../shared/domain/merge.js";
+import type { FileHash } from "../../../../shared/domain/file-hash.js";
+import { hashJsonEntries, itemKey, parseJsonFile } from "../../../../shared/domain/merge.js";
 import { asPlainObject } from "../../../../shared/domain/reading/plain-object.js";
+import { isAiddValue } from "./merge-json.js";
 
 /** A file read from `path`, named when its content is refused. */
 export interface JsonFile {
@@ -12,13 +14,34 @@ export function removeEntriesFromJson(
   sectionKey: string | null,
   keysToRemove: string[]
 ): string {
+  return editSection(file, sectionKey, (container) => deleteKeys(container, keysToRemove));
+}
+
+/**
+ * What an install wrote, taken out: a key or list item still holding the value recorded for it
+ * goes, and of every other key only what `bundled` ships, so the person's part stays.
+ */
+export function removeInstalled(
+  file: JsonFile,
+  sectionKey: string | null,
+  { recorded, bundled }: { recorded: Readonly<Record<string, FileHash>>; bundled: string | null }
+): string {
   const value = parseJsonFile(file.content, file.path);
   if (sectionKey === null && Array.isArray(value)) {
-    const recorded = new Set(keysToRemove);
-    const left = value.filter((item) => !recorded.has(itemKey(item)));
-    return JSON.stringify(left, null, 2);
+    return JSON.stringify(
+      value.filter((item) => !(itemKey(item) in recorded)),
+      null,
+      2
+    );
   }
-  return editSection(file, sectionKey, (container) => deleteKeys(container, keysToRemove));
+  const shipped = shippedSection(bundled, sectionKey);
+  return editSection(file, sectionKey, (container) => {
+    if (container === null) return;
+    for (const [key, hash] of Object.entries(hashJsonEntries(container))) {
+      if (isAiddValue(recorded[key], hash)) delete container[key];
+    }
+    subtractObject(container, shipped);
+  });
 }
 
 /**
@@ -30,11 +53,15 @@ export function removeBundledFromJson(
   sectionKey: string | null,
   bundle: string
 ): string {
-  const root = asPlainObject(JSON.parse(bundle)) ?? {};
-  const shipped = asPlainObject(sectionKey === null ? root : root[sectionKey]) ?? {};
+  const shipped = shippedSection(bundle, sectionKey);
   return editSection(file, sectionKey, (container) => {
     if (container !== null) subtractObject(container, shipped);
   });
+}
+
+function shippedSection(bundle: string | null, sectionKey: string | null): Record<string, unknown> {
+  const root = asPlainObject(bundle === null ? null : JSON.parse(bundle)) ?? {};
+  return asPlainObject(sectionKey === null ? root : root[sectionKey]) ?? {};
 }
 
 function editSection(

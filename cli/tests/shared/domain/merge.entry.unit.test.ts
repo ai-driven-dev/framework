@@ -115,14 +115,13 @@ describe("extracting the entries a bundle provides", () => {
     expect(Object.keys(entries)).toEqual(["shipped"]);
   });
 
-  it("hashes the merged value of a bundled key, nested keys included", () => {
-    const merged = JSON.stringify({ permissions: { deny: ["a"], allow: ["mine"] } });
+  it("records a bundled key only while it holds what was shipped, nested keys included", () => {
+    const shipped = '{"permissions":{"deny":["a"]},"model":"x"}';
+    const merged = JSON.stringify({ permissions: { deny: ["a"], allow: ["mine"] }, model: "x" });
 
-    const entries = extractBundledMergeEntries(merged, '{"permissions":{"deny":["a"]}}', at);
+    const entries = extractBundledMergeEntries(merged, shipped, at);
 
-    expect(entries.permissions.value).toBe(
-      FileHash.of(JSON.stringify({ deny: ["a"], allow: ["mine"] })).value
-    );
+    expect(entries).toStrictEqual({ model: FileHash.of('"x"') });
   });
 
   it("leaves out a bundled key the merged file does not hold", () => {

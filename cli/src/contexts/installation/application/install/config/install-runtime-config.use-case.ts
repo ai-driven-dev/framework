@@ -70,6 +70,7 @@ export class InstallRuntimeConfig {
       kind: "merge-and-track",
       files: mergeFiles,
       projectRoot: options.projectRoot,
+      recorded: options.manifest.getMergeFiles(options.toolId),
     });
     options.manifest.addTool(options.toolId, options.version, allTracked);
     options.manifest.updateToolMergeFiles(options.toolId, mergeEntries);

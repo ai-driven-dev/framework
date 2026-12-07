@@ -4,15 +4,20 @@ import {
   cleanMergeFileKeys,
 } from "../../../../../../src/contexts/installation/application/removal/project/clean-merge-file-keys.js";
 import { FileHash } from "../../../../../../src/shared/domain/file-hash.js";
+import { hashJsonEntries } from "../../../../../../src/shared/domain/merge.js";
 import { InMemoryFileAdapter } from "../../../../../shared/testing/in-memory-file-adapter.fake.js";
 
 const ROOT = "/project";
 const FILE = "/project/.tool/mcp.json";
 const at = { projectRoot: ROOT, bundledContentOf: () => null };
 
-function entry(keys: readonly string[]) {
-  const entries = Object.fromEntries(keys.map((key) => [key, FileHash.of(key)]));
-  return { relativePath: ".tool/mcp.json", sectionKey: "servers", entries };
+/** What an install recorded: the hash of the value it wrote under each key. */
+function entry(written: Record<string, unknown>) {
+  return {
+    relativePath: ".tool/mcp.json",
+    sectionKey: "servers",
+    entries: hashJsonEntries(written),
+  };
 }
 
 describe("cleaning the keys an install merged into a file", () => {
@@ -20,7 +25,7 @@ describe("cleaning the keys an install merged into a file", () => {
     const content = JSON.stringify({ servers: { mine: 1, theirs: 2 } });
     const fs = new InMemoryFileAdapter({ [FILE]: content }, [ROOT]);
 
-    const count = await cleanMergeFileKeys(fs, [entry(["mine"])], at);
+    const count = await cleanMergeFileKeys(fs, [entry({ mine: 1 })], at);
 
     expect(count).toBe(1);
     expect(JSON.parse(await fs.readFile(FILE))).toEqual({ servers: { theirs: 2 } });
@@ -31,7 +36,7 @@ describe("cleaning the keys an install merged into a file", () => {
       ROOT,
     ]);
 
-    await cleanMergeFileKeys(fs, [entry(["mine"])], at);
+    await cleanMergeFileKeys(fs, [entry({ mine: 1 })], at);
 
     expect(await fs.fileExists(FILE)).toBe(false);
   });
@@ -39,7 +44,7 @@ describe("cleaning the keys an install merged into a file", () => {
   it("deletes a file when the install recorded no keys for it", async () => {
     const fs = new InMemoryFileAdapter({ [FILE]: "{}" }, [ROOT]);
 
-    await cleanMergeFileKeys(fs, [entry([])], at);
+    await cleanMergeFileKeys(fs, [entry({})], at);
 
     expect(await fs.fileExists(FILE)).toBe(false);
   });
@@ -68,7 +73,7 @@ describe("cleaning the keys an install merged into a file", () => {
   it("skips a file that is already gone", async () => {
     const fs = new InMemoryFileAdapter({}, [ROOT]);
 
-    expect(await cleanMergeFileKeys(fs, [entry(["mine"])], at)).toBe(0);
+    expect(await cleanMergeFileKeys(fs, [entry({ mine: 1 })], at)).toBe(0);
   });
 });
 

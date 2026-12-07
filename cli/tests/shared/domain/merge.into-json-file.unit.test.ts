@@ -16,7 +16,10 @@ describe("merging into a JSON file", () => {
   describe("merging by prime strategy", () => {
     it("creates file if it does not exist", async () => {
       const path = join(root, "new.json");
-      await files.mergeConfigFile(path, JSON.stringify({ key: "value" }), "framework-prime");
+      await files.mergeConfigFile(path, JSON.stringify({ key: "value" }), {
+        strategy: "framework-prime",
+        recorded: {},
+      });
       const result: unknown = JSON.parse(await files.readFile(path));
       expect(result).toEqual({ key: "value" });
     });
@@ -24,7 +27,10 @@ describe("merging into a JSON file", () => {
     it("merges new keys into existing JSON", async () => {
       const path = join(root, "merge.json");
       files.setFile(path, JSON.stringify({ existing: "data" }));
-      await files.mergeConfigFile(path, JSON.stringify({ newKey: "newValue" }), "framework-prime");
+      await files.mergeConfigFile(path, JSON.stringify({ newKey: "newValue" }), {
+        strategy: "framework-prime",
+        recorded: {},
+      });
       const result: unknown = JSON.parse(await files.readFile(path));
       expect(result).toMatchObject({ existing: "data", newKey: "newValue" });
     });
@@ -33,7 +39,10 @@ describe("merging into a JSON file", () => {
       it("incoming scalar values override existing values", async () => {
         const path = join(root, "override-framework-prime.json");
         files.setFile(path, JSON.stringify({ key: "old" }));
-        await files.mergeConfigFile(path, JSON.stringify({ key: "new" }), "framework-prime");
+        await files.mergeConfigFile(path, JSON.stringify({ key: "new" }), {
+          strategy: "framework-prime",
+          recorded: {},
+        });
         const result: unknown = JSON.parse(await files.readFile(path));
         expect(result).toMatchObject({ key: "new" });
       });
@@ -43,7 +52,10 @@ describe("merging into a JSON file", () => {
       it("existing scalar values win over incoming values", async () => {
         const path = join(root, "override-user-prime.json");
         files.setFile(path, JSON.stringify({ key: "user-value" }));
-        await files.mergeConfigFile(path, JSON.stringify({ key: "framework-value" }), "user-prime");
+        await files.mergeConfigFile(path, JSON.stringify({ key: "framework-value" }), {
+          strategy: "user-prime",
+          recorded: {},
+        });
         const result: unknown = JSON.parse(await files.readFile(path));
         expect(result).toMatchObject({ key: "user-value" });
       });
@@ -51,11 +63,10 @@ describe("merging into a JSON file", () => {
       it("keeps the file's array order and appends only what it lacks", async () => {
         const path = join(root, "array-order-user-prime.json");
         files.setFile(path, JSON.stringify({ list: ["mine", "shared"] }));
-        await files.mergeConfigFile(
-          path,
-          JSON.stringify({ list: ["shared", "new"] }),
-          "user-prime"
-        );
+        await files.mergeConfigFile(path, JSON.stringify({ list: ["shared", "new"] }), {
+          strategy: "user-prime",
+          recorded: {},
+        });
         const result: unknown = JSON.parse(await files.readFile(path));
         expect(result).toStrictEqual({ list: ["mine", "shared", "new"] });
       });
@@ -63,11 +74,10 @@ describe("merging into a JSON file", () => {
       it("merges a list file item by item, keeping the person's items first", async () => {
         const path = join(root, "keybindings.json");
         files.setFile(path, JSON.stringify([{ key: "mine" }, { key: "shared" }]));
-        await files.mergeConfigFile(
-          path,
-          JSON.stringify([{ key: "shared" }, { key: "new" }]),
-          "user-prime"
-        );
+        await files.mergeConfigFile(path, JSON.stringify([{ key: "shared" }, { key: "new" }]), {
+          strategy: "user-prime",
+          recorded: {},
+        });
         expect(JSON.parse(await files.readFile(path))).toStrictEqual([
           { key: "mine" },
           { key: "shared" },
@@ -78,7 +88,10 @@ describe("merging into a JSON file", () => {
       it("new framework keys are added when absent in the existing file", async () => {
         const path = join(root, "new-keys-user-prime.json");
         files.setFile(path, JSON.stringify({ existing: "data" }));
-        await files.mergeConfigFile(path, JSON.stringify({ newKey: "newValue" }), "user-prime");
+        await files.mergeConfigFile(path, JSON.stringify({ newKey: "newValue" }), {
+          strategy: "user-prime",
+          recorded: {},
+        });
         const result: unknown = JSON.parse(await files.readFile(path));
         expect(result).toMatchObject({ existing: "data", newKey: "newValue" });
       });
@@ -87,11 +100,10 @@ describe("merging into a JSON file", () => {
     it("deep merges nested objects", async () => {
       const path = join(root, "deep.json");
       files.setFile(path, JSON.stringify({ outer: { a: 1, b: 2 } }));
-      await files.mergeConfigFile(
-        path,
-        JSON.stringify({ outer: { b: 99, c: 3 } }),
-        "framework-prime"
-      );
+      await files.mergeConfigFile(path, JSON.stringify({ outer: { b: 99, c: 3 } }), {
+        strategy: "framework-prime",
+        recorded: {},
+      });
       const result: unknown = JSON.parse(await files.readFile(path));
       expect(result).toMatchObject({ outer: { a: 1, b: 99, c: 3 } });
     });
@@ -99,7 +111,10 @@ describe("merging into a JSON file", () => {
     it("deduplicates merged arrays", async () => {
       const path = join(root, "arrays.json");
       files.setFile(path, JSON.stringify({ items: ["a", "b"] }));
-      await files.mergeConfigFile(path, JSON.stringify({ items: ["b", "c"] }), "framework-prime");
+      await files.mergeConfigFile(path, JSON.stringify({ items: ["b", "c"] }), {
+        strategy: "framework-prime",
+        recorded: {},
+      });
       const result: unknown = JSON.parse(await files.readFile(path));
       expect(result).toEqual({ items: ["a", "b", "c"] });
     });
@@ -108,11 +123,10 @@ describe("merging into a JSON file", () => {
       const path = join(root, "obj-arrays.json");
       const entry = { file: "aidd_docs/templates/vcs/pull_request.md" };
       files.setFile(path, JSON.stringify({ instructions: [entry] }));
-      await files.mergeConfigFile(
-        path,
-        JSON.stringify({ instructions: [entry] }),
-        "framework-prime"
-      );
+      await files.mergeConfigFile(path, JSON.stringify({ instructions: [entry] }), {
+        strategy: "framework-prime",
+        recorded: {},
+      });
       const result: unknown = JSON.parse(await files.readFile(path));
       expect(result).toEqual({ instructions: [entry] });
     });
@@ -125,7 +139,7 @@ describe("merging into a JSON file", () => {
   /* block comment */
   "other": true
 }`;
-      await files.mergeConfigFile(path, jsonc, "framework-prime");
+      await files.mergeConfigFile(path, jsonc, { strategy: "framework-prime", recorded: {} });
       const result: unknown = JSON.parse(await files.readFile(path));
       expect(result).toMatchObject({ key: "value", other: true });
     });
@@ -138,7 +152,7 @@ describe("merging into a JSON file", () => {
     "a": 1,
   },
 }`;
-      await files.mergeConfigFile(path, jsonc, "framework-prime");
+      await files.mergeConfigFile(path, jsonc, { strategy: "framework-prime", recorded: {} });
       const result: unknown = JSON.parse(await files.readFile(path));
       expect(result).toMatchObject({ key: "value", nested: { a: 1 } });
     });
@@ -159,7 +173,10 @@ describe("merging into a JSON file", () => {
   },
 }`;
       files.setFile(path, existingJsonc);
-      await files.mergeConfigFile(path, JSON.stringify({ share: "disabled" }), "framework-prime");
+      await files.mergeConfigFile(path, JSON.stringify({ share: "disabled" }), {
+        strategy: "framework-prime",
+        recorded: {},
+      });
       const result: unknown = JSON.parse(await files.readConfigFile(path));
       expect(await files.readFile(path)).toContain("// provider config");
       expect(result).toMatchObject({ model: "neogen/swe-dev", share: "disabled" });
@@ -171,14 +188,14 @@ describe("merging into a JSON file", () => {
         const path = join(root, "proto-test.json");
         // A raw JSON string: a JS `{ __proto__: ... }` would set the prototype, not an own key.
         const malicious = '{"__proto__":{"polluted":true}}';
-        await files.mergeConfigFile(path, malicious, "framework-prime");
+        await files.mergeConfigFile(path, malicious, { strategy: "framework-prime", recorded: {} });
         expect(Object.prototype).not.toHaveProperty("polluted");
       });
 
       it("does not pollute Object.prototype after merging constructor payload", async () => {
         const path = join(root, "constructor-test.json");
         const malicious = '{"constructor":{"prototype":{"polluted":true}}}';
-        await files.mergeConfigFile(path, malicious, "framework-prime");
+        await files.mergeConfigFile(path, malicious, { strategy: "framework-prime", recorded: {} });
         expect(Object.prototype).not.toHaveProperty("polluted");
       });
 
@@ -186,7 +203,7 @@ describe("merging into a JSON file", () => {
         const path = join(root, "mixed-test.json");
         files.setFile(path, JSON.stringify({ safe: "original" }));
         const malicious = '{"safe":"updated","__proto__":{"polluted":true}}';
-        await files.mergeConfigFile(path, malicious, "framework-prime");
+        await files.mergeConfigFile(path, malicious, { strategy: "framework-prime", recorded: {} });
         const result: unknown = JSON.parse(await files.readFile(path));
         expect(result).toMatchObject({ safe: "updated" });
         expect(Object.prototype).not.toHaveProperty("polluted");
@@ -195,7 +212,7 @@ describe("merging into a JSON file", () => {
       it("keeps a __proto__ payload from reaching the merged keys that follow it", async () => {
         const path = join(root, "inherited-test.json");
         const malicious = '{"__proto__":{"a":[1],"o":{"y":1}},"a":[2],"o":{"z":2}}';
-        await files.mergeConfigFile(path, malicious, "framework-prime");
+        await files.mergeConfigFile(path, malicious, { strategy: "framework-prime", recorded: {} });
         expect(JSON.parse(await files.readFile(path))).toStrictEqual({ a: [2], o: { z: 2 } });
       });
     });
@@ -214,12 +231,12 @@ describe("merging into a config file, at the edges", () => {
       const path = join(root, "settings.json");
       files.setFile(path, "{ not json");
 
-      await expect(files.mergeConfigFile(path, "{}", "framework-prime")).rejects.toThrow(
-        JsonParseError
-      );
-      await expect(files.mergeConfigFile(path, "{}", "framework-prime")).rejects.toThrow(
-        saying(`Cannot read ${path}: not valid JSON (`)
-      );
+      await expect(
+        files.mergeConfigFile(path, "{}", { strategy: "framework-prime", recorded: {} })
+      ).rejects.toThrow(JsonParseError);
+      await expect(
+        files.mergeConfigFile(path, "{}", { strategy: "framework-prime", recorded: {} })
+      ).rejects.toThrow(saying(`Cannot read ${path}: not valid JSON (`));
     });
 
     it.each(["constructor", "prototype"])(
@@ -228,11 +245,10 @@ describe("merging into a config file, at the edges", () => {
         const path = join(root, "settings.json");
         files.setFile(path, JSON.stringify({ keep: 1 }));
 
-        await files.mergeConfigFile(
-          path,
-          `{"${key}": {"polluted": true}, "b": 2}`,
-          "framework-prime"
-        );
+        await files.mergeConfigFile(path, `{"${key}": {"polluted": true}, "b": 2}`, {
+          strategy: "framework-prime",
+          recorded: {},
+        });
 
         expect(JSON.parse(await files.readFile(path))).toStrictEqual({ keep: 1, b: 2 });
       }
@@ -242,7 +258,10 @@ describe("merging into a config file, at the edges", () => {
       const path = join(root, "settings.json");
       files.setFile(path, JSON.stringify({ list: "one" }));
 
-      await files.mergeConfigFile(path, '{"list": ["a"]}', "framework-prime");
+      await files.mergeConfigFile(path, '{"list": ["a"]}', {
+        strategy: "framework-prime",
+        recorded: {},
+      });
 
       expect(JSON.parse(await files.readFile(path))).toStrictEqual({ list: ["a"] });
     });
@@ -251,7 +270,10 @@ describe("merging into a config file, at the edges", () => {
       const path = join(root, "settings.json");
       files.setFile(path, JSON.stringify({ nested: "one" }));
 
-      await files.mergeConfigFile(path, '{"nested": {"a": 1}}', "framework-prime");
+      await files.mergeConfigFile(path, '{"nested": {"a": 1}}', {
+        strategy: "framework-prime",
+        recorded: {},
+      });
 
       expect(JSON.parse(await files.readFile(path))).toStrictEqual({ nested: { a: 1 } });
     });
@@ -260,7 +282,10 @@ describe("merging into a config file, at the edges", () => {
       const path = join(root, "settings.json");
       files.setFile(path, JSON.stringify({ nested: { a: 1 } }));
 
-      await files.mergeConfigFile(path, '{"nested": null}', "framework-prime");
+      await files.mergeConfigFile(path, '{"nested": null}', {
+        strategy: "framework-prime",
+        recorded: {},
+      });
 
       expect(JSON.parse(await files.readFile(path))).toStrictEqual({ nested: null });
     });

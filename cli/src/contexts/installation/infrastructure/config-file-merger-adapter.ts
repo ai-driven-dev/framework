@@ -1,7 +1,6 @@
 import { stringify } from "smol-toml";
 import { invalidJsonReason } from "../../../shared/domain/describe-error.js";
 import type { FileHash } from "../../../shared/domain/file-hash.js";
-import { type MergeStrategy, mergeJson } from "../../../shared/domain/merge.js";
 import { tryParseJson, whenAbsent } from "../../../shared/domain/reading/json-file.js";
 import { stripJsonComments } from "../../../shared/domain/reading/jsonc.js";
 import { asPlainObject } from "../../../shared/domain/reading/plain-object.js";
@@ -9,7 +8,8 @@ import { JsonParseError } from "../../../shared/domain/shared.error.js";
 import type { FileReader } from "../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../shared/ports/file-writer.js";
 import type { Logger } from "../../../shared/ports/logger.js";
-import type { ConfigRead, FileMerger } from "../ports/file-merger.js";
+import { mergeJson } from "../domain/merged-files/merge-json.js";
+import type { ConfigMerge, ConfigRead, FileMerger } from "../ports/file-merger.js";
 import { readToml, tomlOver } from "./toml-edit.js";
 
 /** Delegates reads and writes to the file port so the context avoids `shared/infrastructure`. */
@@ -70,8 +70,8 @@ export class ConfigFileMergerAdapter implements FileReader, FileWriter, FileMerg
     return this.files.deleteDirectory(path);
   }
 
-  mergeConfigFile(path: string, content: string, strategy: MergeStrategy): Promise<void> {
-    return this.#configFiles.merge(path, content, strategy);
+  mergeConfigFile(path: string, content: string, merge: ConfigMerge): Promise<void> {
+    return this.#configFiles.merge(path, content, merge);
   }
   readConfigFile(path: string): Promise<string> {
     return this.#configFiles.read(path);
@@ -124,10 +124,10 @@ function configFilesOn(files: TextFiles, writers: Writers) {
       write(path, json, await current(path)),
     writeText: async (path: string, content: string): Promise<void> =>
       write(path, configAsJson(path, content), await current(path)),
-    merge: async (path: string, content: string, strategy: MergeStrategy): Promise<void> => {
+    merge: async (path: string, content: string, merge: ConfigMerge): Promise<void> => {
       const before = await current(path);
       const existing = before === null ? null : configAsJson(path, before);
-      await write(path, mergeJson(existing, content, { strategy, path }), before);
+      await write(path, mergeJson(existing, content, { ...merge, path }), before);
     },
   };
 }

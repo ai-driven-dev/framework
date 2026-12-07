@@ -44,7 +44,10 @@ export function describeFileMergerContract(
     it("creates the file with the incoming content when there is none", async () => {
       const subject = await given();
 
-      await subject.merger.mergeConfigFile(subject.settingsPath, json({ a: 1 }), "framework-prime");
+      await subject.merger.mergeConfigFile(subject.settingsPath, json({ a: 1 }), {
+        strategy: "framework-prime",
+        recorded: {},
+      });
 
       expect(await read(subject)).toStrictEqual({ a: 1 });
     });
@@ -52,11 +55,10 @@ export function describeFileMergerContract(
     it("keeps the keys already in the file, the framework's value winning a conflict", async () => {
       const subject = await given(json({ kept: "user", shared: "user" }));
 
-      await subject.merger.mergeConfigFile(
-        subject.settingsPath,
-        json({ shared: "framework" }),
-        "framework-prime"
-      );
+      await subject.merger.mergeConfigFile(subject.settingsPath, json({ shared: "framework" }), {
+        strategy: "framework-prime",
+        recorded: {},
+      });
 
       expect(await read(subject)).toStrictEqual({ kept: "user", shared: "framework" });
     });
@@ -66,11 +68,10 @@ export function describeFileMergerContract(
       async (blank) => {
         const subject = await given(blank);
 
-        await subject.merger.mergeConfigFile(
-          subject.settingsPath,
-          json([{ key: "a" }]),
-          "user-prime"
-        );
+        await subject.merger.mergeConfigFile(subject.settingsPath, json([{ key: "a" }]), {
+          strategy: "user-prime",
+          recorded: {},
+        });
 
         expect(await read(subject)).toStrictEqual([{ key: "a" }]);
         await subject.merger.writeFile(subject.settingsPath, blank);
@@ -84,7 +85,10 @@ export function describeFileMergerContract(
       const subject = await given("not json");
 
       await expect(
-        subject.merger.mergeConfigFile(subject.settingsPath, json({ a: 1 }), "framework-prime")
+        subject.merger.mergeConfigFile(subject.settingsPath, json({ a: 1 }), {
+          strategy: "framework-prime",
+          recorded: {},
+        })
       ).rejects.toThrow(JsonParseError);
       expect(await subject.merger.readFile(subject.settingsPath)).toBe("not json");
     });
@@ -93,8 +97,14 @@ export function describeFileMergerContract(
       const commented = '{\n  // mine\n  "kept": "user"\n}\n';
       const subject = await given(commented);
 
-      await subject.merger.mergeConfigFile(subject.settingsPath, json({ kept: "x" }), "user-prime");
-      await subject.merger.mergeConfigFile(subject.settingsPath, json({ added: 1 }), "user-prime");
+      await subject.merger.mergeConfigFile(subject.settingsPath, json({ kept: "x" }), {
+        strategy: "user-prime",
+        recorded: {},
+      });
+      await subject.merger.mergeConfigFile(subject.settingsPath, json({ added: 1 }), {
+        strategy: "user-prime",
+        recorded: {},
+      });
 
       const written = await subject.merger.readFile(subject.settingsPath);
       expect(written).toContain("// mine");
@@ -125,7 +135,7 @@ export function describeFileMergerContract(
       await subject.merger.mergeConfigFile(
         subject.tomlPath,
         json({ policy: "shipped", added: true }),
-        "user-prime"
+        { strategy: "user-prime", recorded: {} }
       );
 
       expect(JSON.parse(await subject.merger.readConfigFile(subject.tomlPath))).toStrictEqual({
@@ -139,7 +149,10 @@ export function describeFileMergerContract(
       const commented = '# mine\npolicy = "mine"\n';
       const subject = await given(commented);
 
-      await subject.merger.mergeConfigFile(subject.tomlPath, json({ policy: "x" }), "user-prime");
+      await subject.merger.mergeConfigFile(subject.tomlPath, json({ policy: "x" }), {
+        strategy: "user-prime",
+        recorded: {},
+      });
 
       expect(await subject.merger.readFile(subject.tomlPath)).toBe(commented);
     });
@@ -148,7 +161,10 @@ export function describeFileMergerContract(
       const commented = '# mine\nmodel = "x" # theirs\n\n[profiles.own]\n# kept\nmodel = "y"\n';
       const subject = await given(commented);
 
-      await subject.merger.mergeConfigFile(subject.tomlPath, json({ policy: "on" }), "user-prime");
+      await subject.merger.mergeConfigFile(subject.tomlPath, json({ policy: "on" }), {
+        strategy: "user-prime",
+        recorded: {},
+      });
       const added = await subject.merger.readFile(subject.tomlPath);
       const { policy: _shipped, ...theirs } = JSON.parse(
         await subject.merger.readConfigFile(subject.tomlPath)
@@ -166,7 +182,10 @@ export function describeFileMergerContract(
     it("says it rewrote a file whole, naming it, when it cannot keep its comments", async () => {
       const subject = await given('# mine\n[[servers]]\nname = "a"\n');
 
-      await subject.merger.mergeConfigFile(subject.tomlPath, json({ added: 1 }), "user-prime");
+      await subject.merger.mergeConfigFile(subject.tomlPath, json({ added: 1 }), {
+        strategy: "user-prime",
+        recorded: {},
+      });
 
       expect(subject.warnings).toStrictEqual([
         `Rewrote ${subject.tomlPath} whole, without its comments: a list of tables is not edited line by line.`,
@@ -177,7 +196,10 @@ export function describeFileMergerContract(
       const subject = await given("policy = ");
 
       await expect(
-        subject.merger.mergeConfigFile(subject.tomlPath, json({ a: 1 }), "user-prime")
+        subject.merger.mergeConfigFile(subject.tomlPath, json({ a: 1 }), {
+          strategy: "user-prime",
+          recorded: {},
+        })
       ).rejects.toThrow(saying(`Cannot read ${subject.tomlPath}: not valid TOML (`));
       expect(await subject.merger.readFile(subject.tomlPath)).toBe("policy = ");
     });

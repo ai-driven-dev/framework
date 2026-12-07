@@ -53,7 +53,10 @@ export function extractMergeEntries(
   return read.entries;
 }
 
-/** Only the keys `bundled` provides: a key the user added to the merged file stays theirs. */
+/**
+ * Only the keys holding what `bundled` ships: a key the user added, or one whose value they set
+ * before or merged into, stays theirs, so a later release never takes it for aidd's.
+ */
 export function extractBundledMergeEntries(
   merged: string,
   bundled: string,
@@ -62,7 +65,9 @@ export function extractBundledMergeEntries(
   const { sectionKey, path } = at;
   const provided = extractMergeEntries(bundled, sectionKey, path);
   return Object.fromEntries(
-    Object.entries(extractMergeEntries(merged, sectionKey, path)).filter(([key]) => key in provided)
+    Object.entries(extractMergeEntries(merged, sectionKey, path)).filter(
+      ([key, held]) => provided[key]?.equals(held) === true
+    )
   );
 }
 
@@ -103,63 +108,9 @@ export function isMergeContentEmpty(content: string, sectionKey: string | null):
   }
 }
 
-/**
- * `incoming` merged into `existing` (null for no file): on a conflict the side `strategy` names
- * wins. A list merges with a list. Limit: any other root merges as an empty object; none is seen.
- */
-export function mergeJson(
-  existing: string | null,
-  incoming: string,
-  { strategy, path }: { strategy: MergeStrategy; path: string }
-): string {
-  const current: unknown = existing === null ? undefined : parseJsonFile(existing, path);
-  const added: unknown = JSON.parse(stripJsonComments(incoming));
-  if (Array.isArray(added)) {
-    return JSON.stringify(mergeValue(current ?? [], added, !keepsPersonsValues(strategy)), null, 2);
-  }
-  const merged = deepMerge(
-    asPlainObject(current) ?? {},
-    asPlainObject(added) ?? {},
-    !keepsPersonsValues(strategy)
-  );
-  return JSON.stringify(merged, null, 2);
-}
-
 /** Comments allowed, as in the settings files people edit; a file that does not parse is refused by name. */
 export function parseJsonFile(content: string, path: string): unknown {
   const parsed = tryParseJson(stripJsonComments(content));
   if (!parsed.ok) throw new JsonParseError(path, invalidJsonReason(parsed.error));
   return parsed.value;
-}
-
-const PROTOTYPE_POLLUTION_KEYS = new Set(["__proto__", "constructor", "prototype"]);
-
-function deepMerge(
-  existing: Record<string, unknown>,
-  incoming: Record<string, unknown>,
-  incomingWins: boolean
-): Record<string, unknown> {
-  const result: Record<string, unknown> = { ...existing };
-  for (const [key, value] of Object.entries(incoming)) {
-    if (PROTOTYPE_POLLUTION_KEYS.has(key)) continue;
-    result[key] = Object.hasOwn(result, key) ? mergeValue(result[key], value, incomingWins) : value;
-  }
-  return result;
-}
-
-/** Arrays keep the file's order and gain what it lacks, so a merge that adds nothing changes nothing. */
-function mergeValue(existing: unknown, value: unknown, incomingWins: boolean): unknown {
-  if (Array.isArray(value) && Array.isArray(existing)) {
-    // A JSON-serialized key, so objects deduplicate as well as primitives.
-    const combined = [...existing, ...value];
-    return [...new Map(combined.map((v) => [JSON.stringify(v), v])).values()];
-  }
-  if (isPlainObject(value) && isPlainObject(existing)) {
-    return deepMerge(existing, value, incomingWins);
-  }
-  return incomingWins ? value : existing;
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return asPlainObject(value) !== null;
 }

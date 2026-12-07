@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   removeBundledFromJson,
   removeEntriesFromJson,
+  removeInstalled,
 } from "../../../../../src/contexts/installation/domain/merged-files/merge-removal.js";
-import { readMergeEntries } from "../../../../../src/shared/domain/merge.js";
+import { hashJsonEntries, readMergeEntries } from "../../../../../src/shared/domain/merge.js";
 
 const file = (content: string) => ({ path: "f.json", content });
 
@@ -120,9 +121,12 @@ describe("removing what a bundle shipped from a JSON file", () => {
 
 describe("removing the items recorded in a list file", () => {
   it("knows a recorded item by what it holds, whatever order its keys are written in", () => {
-    const recorded = Object.keys(readMergeEntriesOf([{ key: "a", command: "x" }]));
+    const recorded = readMergeEntriesOf([{ key: "a", command: "x" }]);
 
-    const left = removeEntriesFromJson(file('[{"command":"x","key":"a"}]'), null, recorded);
+    const left = removeInstalled(file('[{"command":"x","key":"a"}]'), null, {
+      recorded,
+      bundled: null,
+    });
 
     expect(JSON.parse(left)).toStrictEqual([]);
   });
@@ -130,9 +134,12 @@ describe("removing the items recorded in a list file", () => {
   it("takes out the items it recorded and keeps the person's", () => {
     const shipped = { key: "a", command: "x" };
     const mine = { key: "b", command: "y" };
-    const recorded = Object.keys(readMergeEntriesOf([shipped]));
+    const recorded = readMergeEntriesOf([shipped]);
 
-    const left = removeEntriesFromJson(file(JSON.stringify([shipped, mine])), null, recorded);
+    const left = removeInstalled(file(JSON.stringify([shipped, mine])), null, {
+      recorded,
+      bundled: null,
+    });
 
     expect(JSON.parse(left)).toStrictEqual([mine]);
   });
@@ -143,3 +150,24 @@ function readMergeEntriesOf(items: unknown[]) {
   if (!read.ok) throw new Error(read.reason);
   return read.entries;
 }
+
+describe("taking out what an install wrote, by the hash it recorded", () => {
+  it("takes out a value an earlier release shipped, still as aidd wrote it", () => {
+    const left = removeInstalled(file(JSON.stringify({ approve: true, mine: 1 })), null, {
+      recorded: hashJsonEntries({ approve: true }),
+      bundled: JSON.stringify({ approve: false }),
+    });
+
+    expect(JSON.parse(left)).toStrictEqual({ mine: 1 });
+  });
+
+  it("keeps a server the person changed since aidd recorded it, taking out the others", () => {
+    const servers = { hub: { command: "edited" }, docs: { command: "docs" } };
+    const left = removeInstalled(file(JSON.stringify({ mcpServers: servers })), "mcpServers", {
+      recorded: hashJsonEntries({ hub: { command: "hub" }, docs: { command: "docs" } }),
+      bundled: null,
+    });
+
+    expect(JSON.parse(left)).toStrictEqual({ mcpServers: { hub: { command: "edited" } } });
+  });
+});

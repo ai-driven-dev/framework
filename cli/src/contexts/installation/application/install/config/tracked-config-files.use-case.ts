@@ -31,6 +31,8 @@ export interface MergeAndTrackRequest {
   kind: "merge-and-track";
   files: InstallationFile[];
   projectRoot: string;
+  /** What the earlier install recorded in each file; none for a file it never merged into. */
+  recorded: readonly MergeFileEntry[];
 }
 
 export type AnyTrackedConfigFilesRequest =
@@ -95,13 +97,15 @@ export class TrackedConfigFiles {
   private async mergeAndTrack({
     files,
     projectRoot,
+    recorded,
   }: MergeAndTrackRequest): Promise<MergeFileEntry[]> {
     for (const file of files) {
-      await this.fs.mergeConfigFile(
-        join(projectRoot, file.relativePath),
-        file.content,
-        file.mergeStrategy
-      );
+      const path = join(projectRoot, file.relativePath);
+      const earlier = recorded.find((m) => m.relativePath === file.relativePath);
+      await this.fs.mergeConfigFile(path, file.content, {
+        strategy: file.mergeStrategy,
+        recorded: earlier?.entries ?? {},
+      });
     }
     return this.mergeEntriesOnDisk(files, projectRoot);
   }

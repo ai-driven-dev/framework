@@ -1,11 +1,11 @@
 import { join, posix, resolve } from "node:path";
 import { ConfigFileMergerAdapter } from "../../../src/contexts/installation/infrastructure/config-file-merger-adapter.js";
 import type {
+  ConfigMerge,
   ConfigRead,
   FileMerger,
 } from "../../../src/contexts/installation/ports/file-merger.js";
 import { FileHash } from "../../../src/shared/domain/file-hash.js";
-import type { MergeStrategy } from "../../../src/shared/domain/merge.js";
 import type { FileReader } from "../../../src/shared/ports/file-reader.js";
 import type { FileWriter } from "../../../src/shared/ports/file-writer.js";
 import { CapturingLogger } from "./capturing-logger.fake.js";
@@ -141,8 +141,8 @@ export class InMemoryFileAdapter implements FileReader, FileWriter, FileMerger {
     this.configWarnings
   );
 
-  async mergeConfigFile(path: string, content: string, strategy: MergeStrategy): Promise<void> {
-    return this.configFiles.mergeConfigFile(path, content, strategy);
+  async mergeConfigFile(path: string, content: string, merge: ConfigMerge): Promise<void> {
+    return this.configFiles.mergeConfigFile(path, content, merge);
   }
 
   async readConfigFile(path: string): Promise<string> {
