@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { builtPlacementOf } from "../../../../../src/composition/orchestration/built-placement.js";
 import { InstallTools } from "../../../../../src/contexts/installation/application/install/install-tools.use-case.js";
 import { ReplacePluginFiles } from "../../../../../src/contexts/installation/application/materialize/replace-plugin-files.use-case.js";
+import { stripJsonComments } from "../../../../../src/shared/domain/reading/jsonc.js";
 import {
   buildInstallationDeps,
   initProject,
@@ -25,6 +26,20 @@ const USER_CONFIG = `{
   "permission": { "bash": "ask" },
   "mcp": { "user": { "type": "local", "command": ["node", "user.js"] } }
 }\n`;
+
+/** The person's config, comments and keys alike, with only the schema aidd ships merged in. */
+async function expectUserConfigKept(
+  deps: Awaited<ReturnType<typeof buildInstallationDeps>>,
+  configPath: string
+): Promise<string> {
+  const text = await deps.fs.readFile(join(ROOT, configPath));
+  expect(text).toContain("// Keep this comment and the user's formatting.");
+  expect(JSON.parse(await deps.fs.readConfigFile(join(ROOT, configPath)))).toStrictEqual({
+    ...JSON.parse(stripJsonComments(USER_CONFIG)),
+    $schema: "https://app.kilo.ai/config.json",
+  });
+  return text;
+}
 
 async function existingProject(configPath: string) {
   const deps = await buildInstallationDeps({ tools: registeredTools() });
@@ -83,12 +98,12 @@ async function existingProject(configPath: string) {
 describe.each(["kilo.jsonc", ".kilo/kilo.jsonc"])(
   "Kilo delivery with a user-owned %s",
   (configPath) => {
-    it("keeps the exact JSONC bytes during first and repeated tool setup", async () => {
+    it("keeps the person's config, merging in only the schema, through repeated tool setup", async () => {
       const { deps, setup, setupOptions } = await existingProject(configPath);
-      expect(await deps.fs.readFile(join(ROOT, configPath))).toBe(USER_CONFIG);
+      const first = await expectUserConfigKept(deps, configPath);
       expect(deps.manifestRepo.getCurrent()?.hasTool(TOOL.kilo)).toBe(true);
       await setup.execute(setupOptions);
-      expect(await deps.fs.readFile(join(ROOT, configPath))).toBe(USER_CONFIG);
+      expect(await deps.fs.readFile(join(ROOT, configPath))).toBe(first);
       const other = configPath === "kilo.jsonc" ? ".kilo/kilo.jsonc" : "kilo.jsonc";
       expect(await deps.fs.fileExists(join(ROOT, other))).toBe(false);
     });
@@ -96,7 +111,7 @@ describe.each(["kilo.jsonc", ".kilo/kilo.jsonc"])(
     it("installs the hook and its generated bridge without changing user configuration", async () => {
       const { deps, install } = await existingProject(configPath);
       await install();
-      expect(await deps.fs.readFile(join(ROOT, configPath))).toBe(USER_CONFIG);
+      await expectUserConfigKept(deps, configPath);
       expect(await deps.fs.readFile(join(ROOT, HOOK))).toBe(
         await deps.fs.readFile(join(FIXTURE, "hooks/update_memory.js"))
       );
@@ -120,7 +135,7 @@ describe.each(["kilo.jsonc", ".kilo/kilo.jsonc"])(
           projectRoot: ROOT,
         })
       ).toEqual({ updated: ["sample-plugin"], skippedUserScope: [] });
-      expect(await deps.fs.readFile(join(ROOT, configPath))).toBe(USER_CONFIG);
+      await expectUserConfigKept(deps, configPath);
       expect(await deps.fs.readFile(join(ROOT, HOOK))).toBe(upgradedHook);
       expect(await deps.fs.readFile(join(ROOT, BRIDGE))).toContain('id: "sample-plugin-hooks"');
       expect(deps.manifestRepo.getCurrent()?.getPlugins(TOOL.kilo)[0]?.version).toBe("2.0.0");

@@ -143,33 +143,6 @@ describe("McpConfigPart fileOf", () => {
   });
 });
 
-describe("McpSection isFrameworkPrimeJson", () => {
-  const json = { outputPath: "opencode.json", format: "json" as const };
-  const prime = { ...json, mergeStrategy: "framework-prime" as const };
-
-  it("names the one JSON file whose framework half is written over the person's", () => {
-    const cap = new McpConfigPart(prime);
-    expect(cap.isFrameworkPrimeJson("opencode.json")).toBe(true);
-    expect(cap.isFrameworkPrimeJson("other.json")).toBe(false);
-  });
-
-  it("refuses a file merged the other way", () => {
-    expect(
-      new McpConfigPart({ ...json, mergeStrategy: "user-prime" }).isFrameworkPrimeJson(
-        "opencode.json"
-      )
-    ).toBe(false);
-  });
-
-  it("refuses a file that is not JSON", () => {
-    expect(
-      new McpConfigPart({ ...prime, format: "toml", toml: TOML }).isFrameworkPrimeJson(
-        "opencode.json"
-      )
-    ).toBe(false);
-  });
-});
-
 function transformFor(platform: string): ((content: string) => string) | undefined {
   return new McpConfigPart({ outputPath: ".mcp.json", format: "json" }).launchTransformFor(
     platform

@@ -132,18 +132,8 @@ export interface McpConfigAnswers {
   withInstruction(existing: string | null, glob: string): string;
   /** The file without `glob` in its `instructions`; the file itself when it is not listed. */
   withoutInstruction(existing: string, glob: string): string;
-  /** Whether `relativePath` is the project file the tool's mcp servers live in by default. */
-  accepts(relativePath: string): boolean;
-  /** Whether the config asset named `fileName` is that file, merged over what a person keeps. */
-  isFrameworkPrimeJson(fileName: string): boolean;
   /** The file a project already keeps its mcp servers in, `exists` asking the project. */
   resolveOutputPath(exists: (relativePath: string) => Promise<boolean>): Promise<string>;
-  /** The tool's framework-owned config merged over what a person already keeps in the file. */
-  frameworkConfigOver(
-    baseConfig: string,
-    existing: string | null,
-    incoming: Record<string, unknown>
-  ): string;
 }
 
 /** A settings file a tool writes, as an install asks it. */
@@ -159,6 +149,8 @@ export interface SettingsFileAnswers {
   /** Whether this file is the one at `destination`. */
   writes(destination: string): boolean;
   outputPath(): string;
+  /** The path a project already keeps the file at, else where it is created. */
+  resolveOutputPath(exists: (relativePath: string) => Promise<boolean>): Promise<string>;
   /** The file holding `content`, merged the tool's way, at its own path unless `place` says. */
   fileOf(content: string, place?: ConfigFilePlace): InstallationFile;
   /** The file's fixed content, loaded through `loadAsset` when it lives in an asset. */
@@ -251,8 +243,6 @@ export interface AiToolProfile {
   runtimeFiles(): Readonly<Record<string, string>>;
   /** The one shipped config of that name, or undefined when the tool ships none by it. */
   configAsset(name: string): ShippedConfig | undefined;
-  /** The mcp file the tool declares, or null. */
-  mcpConfig(): McpConfigAnswers | null;
   flatPluginMcp(): McpConfigAnswers | null;
   /** The settings files the tool declares, none when it declares none. */
   settingsFiles(): readonly SettingsFileAnswers[];

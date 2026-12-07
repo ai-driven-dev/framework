@@ -168,9 +168,12 @@ describe("InstallConfig - MCP config", () => {
 
   /** Cursor's mcp file takes the user's entries first; opencode's, the framework's. */
   function mcpCapability(toolId: typeof TOOL.cursor | typeof TOOL.opencode | typeof TOOL.codex) {
-    const capability = registeredTools().aiProfile(toolId).mcpConfig();
-    if (capability === null) throw new Error(`${toolId} declares no mcp file`);
-    return capability;
+    const write = registeredTools()
+      .aiProfile(toolId)
+      .configWrites()
+      .find((w) => w.kind === "mcp");
+    if (write?.kind !== "mcp") throw new Error(`${toolId} declares no mcp file`);
+    return write.capability;
   }
 
   it("rewrites npx servers for Windows", async () => {

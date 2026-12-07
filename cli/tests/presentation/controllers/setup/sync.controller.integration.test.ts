@@ -28,10 +28,10 @@ const aidd = (args: string[]) => runInProcess(args, { cwd: project, home });
 
 /** Installs one tool, then overwrites the first file the manifest tracks. */
 async function installAndModify(): Promise<string> {
-  const setup = await aidd(setupFromFixture("cursor", "none"));
+  const setup = await aidd(setupFromFixture("opencode", "none"));
   expect(setup.exitCode, setup.stderr).toBe(0);
   const manifest = await readJson<ProjectManifest>(join(project, ".aidd", "manifest.json"));
-  const tracked = manifest.tools.cursor?.files[0]?.relativePath;
+  const tracked = manifest.tools.opencode?.files[0]?.relativePath;
   if (tracked === undefined) throw new Error("no tracked file to modify");
   await writeFile(join(project, tracked), MODIFIED, "utf-8");
   return tracked;

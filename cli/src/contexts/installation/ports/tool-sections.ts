@@ -49,7 +49,6 @@ export interface ConfigFilesSection {
 
 export interface RuntimeConfigSection extends ConfigFilesSection {
   runtimeFiles(): Readonly<Record<string, string>>;
-  mcpConfig(): McpConfigAnswers | null;
 }
 
 export interface ConfigWritesSection {

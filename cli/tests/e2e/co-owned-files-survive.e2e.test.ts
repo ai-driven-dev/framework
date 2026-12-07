@@ -1,0 +1,126 @@
+import { readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { parse as parseToml, stringify as stringifyToml } from "smol-toml";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { stripJsonComments } from "../../src/shared/domain/reading/jsonc.js";
+import { createTestEnv, FRAMEWORK_PATH, runCli } from "../shared/testing/cli-sandbox.builder.js";
+
+type Settings = Record<string, unknown>;
+
+interface Format {
+  read(text: string): Settings;
+  write(settings: Settings): string;
+  /** A line the person wrote that no key holds; null where the format has none. */
+  readonly comment: string | null;
+}
+
+const JSON_FORMAT: Format = {
+  read: (text) => JSON.parse(stripJsonComments(text)),
+  write: (settings) => JSON.stringify(settings, null, 2),
+  comment: null,
+};
+
+const JSONC_FORMAT: Format = { ...JSON_FORMAT, comment: "// mine" };
+
+const TOML_FORMAT: Format = {
+  read: (text) => ({ ...parseToml(text) }),
+  write: (settings) => stringifyToml(settings),
+  comment: "# mine",
+};
+
+interface CoOwnedFile {
+  readonly tool: string;
+  readonly file: string;
+  readonly format: Format;
+  /** A shipped key the person changes: their value must win and outlive clean. */
+  readonly changed: { readonly key: string; readonly value: unknown };
+}
+
+const CO_OWNED: readonly CoOwnedFile[] = [
+  {
+    tool: "cursor",
+    file: ".cursor/settings.json",
+    format: JSON_FORMAT,
+    changed: { key: "cursor.chat.smoothStreaming", value: false },
+  },
+  {
+    tool: "opencode",
+    file: "opencode.json",
+    format: JSON_FORMAT,
+    changed: { key: "$schema", value: "https://example.com/mine.json" },
+  },
+  {
+    tool: "kilo",
+    file: ".kilo/kilo.jsonc",
+    format: JSONC_FORMAT,
+    changed: { key: "$schema", value: "https://example.com/mine.json" },
+  },
+  {
+    tool: "codex",
+    file: ".codex/config.toml",
+    format: TOML_FORMAT,
+    changed: { key: "approval_policy", value: "never" },
+  },
+];
+
+/** A project set up with `row.tool`, the person's keys and comment added to its co-owned file. */
+function editedProject(row: CoOwnedFile, name: string) {
+  let test: Awaited<ReturnType<typeof createTestEnv>> | undefined;
+  const env = () => {
+    if (test === undefined) throw new Error("the project is set up in beforeAll");
+    return test;
+  };
+  const theirs = { mine: "kept", [row.changed.key]: row.changed.value };
+  const run = (...args: string[]) => runCli(args, env().projectDir, env().fakeHome);
+  const text = () => readFile(join(env().projectDir, row.file), "utf8");
+  const read = async () => row.format.read(await text());
+  beforeAll(async () => {
+    test = await createTestEnv(`${name}-${row.tool}`);
+    const setup = await run(
+      ...["setup", "--source", "local", "--path", FRAMEWORK_PATH],
+      ...["--ai", row.tool, "--plugins", "aidd-test", "--yes"]
+    );
+    expect(setup.exitCode, setup.stderr).toBe(0);
+    const edited = row.format.write({ ...(await read()), ...theirs });
+    const commented = row.format.comment === null ? edited : `${row.format.comment}\n${edited}`;
+    await writeFile(join(env().projectDir, row.file), commented);
+  });
+  afterAll(() => env().cleanup());
+  return {
+    theirs,
+    run,
+    read,
+    projectDir: () => env().projectDir,
+    expectTheirsKept: async () => {
+      expect(await read()).toMatchObject(theirs);
+      if (row.format.comment !== null) expect(await text()).toContain(row.format.comment);
+    },
+  };
+}
+
+describe.each(CO_OWNED)("$file, which the person edits too, through the built binary", (row) => {
+  const project = editedProject(row, "co-owned");
+
+  it("keeps the person's keys through update, which needs no --force", async () => {
+    const { exitCode, stderr } = await project.run("framework", "update");
+
+    expect(exitCode, stderr).toBe(0);
+    await project.expectTheirsKept();
+  });
+
+  it("keeps the person's keys through a sync, forced or not", async () => {
+    for (const args of [["sync"], ["sync", "--force"]]) {
+      const { exitCode, stderr } = await project.run(...args);
+
+      expect(exitCode, stderr).toBe(0);
+      await project.expectTheirsKept();
+    }
+  });
+
+  it("leaves only the person's keys after clean", async () => {
+    const { exitCode, stderr } = await project.run("clean", "--force");
+
+    expect(exitCode, stderr).toBe(0);
+    expect(await project.read()).toStrictEqual(project.theirs);
+  });
+});

@@ -10,11 +10,7 @@ import {
 } from "../formats/mcp/mcp-format.js";
 import { presentUpToFirstTier } from "../formats/mcp/present-up-to-first-tier.js";
 import { addTypedInstruction, removeTypedInstruction } from "../formats/mcp/typed-instructions.js";
-import {
-  buildTypedMcpFlatConfig,
-  mergeTypedMcp,
-  unmergeTypedMcp,
-} from "../formats/mcp/typed-mcp-merge.js";
+import { mergeTypedMcp, unmergeTypedMcp } from "../formats/mcp/typed-mcp-merge.js";
 import type { TomlCodec } from "../formats/toml.js";
 
 /** Refusing several files in one tier is the one declared policy; taking the first is unwritten. */
@@ -77,14 +73,6 @@ export class McpConfigPart {
     return this.#params.mergeStrategy === "framework-prime";
   }
 
-  isFrameworkPrimeJson(fileName: string): boolean {
-    return (
-      this.#params.outputPath === fileName &&
-      this.#params.format === "json" &&
-      this.isFrameworkPrime()
-    );
-  }
-
   /** The tool's own rewrite of the server entries, then the conversion to its file format. */
   transform(mcpJson: string): string {
     const afterTransform = this.#params.transformContent
@@ -129,14 +117,6 @@ export class McpConfigPart {
   }
 
   /** The tool's framework-owned config merged over what a person already keeps in the file. */
-  frameworkConfigOver(
-    baseConfig: string,
-    existing: string | null,
-    incoming: Record<string, unknown>
-  ): string {
-    return buildTypedMcpFlatConfig({ baseConfig, existing, incoming });
-  }
-
   merge(existing: string, incoming: string): string {
     if (this.#params.mergeFn !== undefined) {
       return this.#params.mergeFn(existing, incoming);

@@ -4,9 +4,13 @@ import type { ConfigAsset } from "../../../../shared/domain/reading/config-asset
 import type { ConfigRef } from "../../contract/config-refs.js";
 import { CapabilityConfigError } from "../../contract/errors/tools.error.js";
 import type { ConfigFilePlace } from "../../contract/tool-profile.js";
+import { presentUpToFirstTier } from "../formats/mcp/present-up-to-first-tier.js";
+import { chooseOutputPath, type McpOutputPathCandidates } from "./mcp-section.js";
 
 type ConfigSectionParams = {
   outputPath: string;
+  /** Where a project already keeps the file, when it may live under another name. */
+  outputPathCandidates?: McpOutputPathCandidates;
   mergeStrategy: MergeStrategy;
   consumes?: readonly ConfigRef[];
   staticContent?: string;
@@ -69,12 +73,37 @@ export class ConfigSection {
     return InstallationFile.placed(content, place, this.#params);
   }
 
-  /** Whether this section writes the file at `destination`. */
+  /** Whether this section writes the file at `destination`, under any name it may take. */
   writes(destination: string): boolean {
-    return this.#params.outputPath === destination;
+    const candidates = this.#params.outputPathCandidates;
+    return (
+      this.#params.outputPath === destination ||
+      (candidates?.tiers.some((tier) => tier.includes(destination)) ?? false)
+    );
+  }
+
+  async resolveOutputPath(exists: (relativePath: string) => Promise<boolean>): Promise<string> {
+    const candidates = this.#params.outputPathCandidates;
+    if (candidates === undefined) return this.#params.outputPath;
+    const present = await presentUpToFirstTier(candidates.tiers, exists);
+    return chooseOutputPath(candidates, (path) => present.has(path));
   }
 
   outputPath(): string {
     return this.#params.outputPath;
   }
+}
+
+/** A settings file the person edits too: what aidd ships merges into theirs, never replaces it. */
+export function coOwnedSettings(
+  outputPath: string,
+  assetFile: string,
+  outputPathCandidates?: McpOutputPathCandidates
+): ConfigSection {
+  return new ConfigSection({
+    outputPath,
+    outputPathCandidates,
+    mergeStrategy: "user-prime",
+    staticContentAssetFile: assetFile,
+  });
 }

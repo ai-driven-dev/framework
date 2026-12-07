@@ -318,22 +318,22 @@ describe("UninstallTools - a project's tools", () => {
   it("forgets the tool and still reports its tracked files when they were already deleted from disk", async () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
     await initProject(deps, PROJECT_ROOT);
-    await installTool(deps, PROJECT_ROOT, TOOL.cursor);
+    await installTool(deps, PROJECT_ROOT, TOOL.opencode);
 
-    const claudeFiles = deps.fs.listUnder(join(PROJECT_ROOT, ".cursor"));
-    for (const f of claudeFiles) {
+    for (const f of deps.fs.listUnder(join(PROJECT_ROOT, ".opencode"))) {
       await deps.fs.deleteFile(f);
     }
+    await deps.fs.deleteFile(join(PROJECT_ROOT, "opencode.json"));
 
     const result = await uninstaller(deps.fs, deps.manifestRepo, deps.logger).execute({
-      toolIds: [TOOL.cursor],
+      toolIds: [TOOL.opencode],
       projectRoot: PROJECT_ROOT,
     });
 
     expect(result).toStrictEqual([
-      { toolId: TOOL.cursor, fileCount: 1, deletedFiles: [".cursor/settings.json"] },
+      { toolId: TOOL.opencode, fileCount: 1, deletedFiles: [".opencode/hooks/opencode-events.js"] },
     ]);
-    expect((await deps.manifestRepo.load())?.hasTool(TOOL.cursor)).toBe(false);
+    expect((await deps.manifestRepo.load())?.hasTool(TOOL.opencode)).toBe(false);
   });
 
   describe("user-prime merge files", () => {

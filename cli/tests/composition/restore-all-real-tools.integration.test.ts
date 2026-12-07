@@ -114,10 +114,10 @@ describe("RestoreAll - the --force flag", () => {
     trackedPath: string;
   }> {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
-    await initAndInstall(deps, PROJECT_ROOT, TOOL.cursor);
+    await initAndInstall(deps, PROJECT_ROOT, TOOL.opencode);
 
     const manifest = await deps.manifestRepo.load();
-    const tracked = manifest?.getToolFiles(TOOL.cursor) ?? [];
+    const tracked = manifest?.getToolFiles(TOOL.opencode) ?? [];
     expect(tracked.length, "the fixture must track at least one file").toBeGreaterThan(0);
 
     const trackedPath = join(PROJECT_ROOT, tracked[0].relativePath);
@@ -156,9 +156,9 @@ describe("RestoreAll - the --force flag", () => {
 describe("RestoreAll - an interactive run that ticks nothing", () => {
   it("restores nothing: an empty selection is a decision, not the absence of one", async () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
-    await initAndInstall(deps, PROJECT_ROOT, TOOL.cursor);
+    await initAndInstall(deps, PROJECT_ROOT, TOOL.opencode);
     const manifest = await deps.manifestRepo.load();
-    const tracked = manifest?.getToolFiles(TOOL.cursor) ?? [];
+    const tracked = manifest?.getToolFiles(TOOL.opencode) ?? [];
     const trackedPath = join(PROJECT_ROOT, tracked[0].relativePath);
     await deps.fs.writeFile(trackedPath, "EDITED OUTSIDE THE CLI");
     const prompter = new ScriptedPrompter([ScriptedPrompter.answer.checkbox([])]);

@@ -81,11 +81,12 @@ describe("propagating AI tool settings to an IDE", () => {
   it("merges nothing for an AI tool that is not installed", async () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
     await initAndInstall(deps, PROJECT_ROOT, TOOL.cursor);
+    const before = (await deps.manifestRepo.load())?.getMergeFiles(TOOL.cursor);
 
     await propagate(deps);
 
     expect(deps.fs.getFile(join(PROJECT_ROOT, ".vscode/settings.json"))).toBeUndefined();
-    expect((await deps.manifestRepo.load())?.getMergeFiles(TOOL.cursor)).toStrictEqual([]);
+    expect((await deps.manifestRepo.load())?.getMergeFiles(TOOL.cursor)).toStrictEqual(before);
   });
 
   it("merges only the settings an AI tool requires of this IDE, not those it requires of another", async () => {
@@ -101,6 +102,7 @@ describe("propagating AI tool settings to an IDE", () => {
       appliesWith: (installed) => installed("other-ide"),
       requires: (toolId) => toolId === "other-ide",
       outputPath: () => ".other-ide/settings.json",
+      resolveOutputPath: async () => ".other-ide/settings.json",
       fileOf: (content) => forVscode.fileOf(content, { relativePath: ".other-ide/settings.json" }),
       resolveStaticContent: () => '{"other": true}',
     };
@@ -129,6 +131,7 @@ describe("propagating AI tool settings to an IDE", () => {
       appliesWith: () => true,
       requires: (toolId) => toolId === TOOL.vscode,
       outputPath: () => ".vscode/extra.json",
+      resolveOutputPath: async () => ".vscode/extra.json",
       fileOf: (content) => first.fileOf(content, { relativePath: ".vscode/extra.json" }),
       resolveStaticContent: () => '{"extra": true}',
     };

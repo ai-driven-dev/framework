@@ -4,7 +4,7 @@ import type { AiToolId } from "../../../../shared/domain/tool.js";
 import type { AssetProvider } from "../../../../shared/ports/asset-provider.js";
 import type { FileReader } from "../../../../shared/ports/file-reader.js";
 import type { ConfigRef } from "../../../tools/contract/config-refs.js";
-import type { ConfigWrite, SettingsFileAnswers } from "../../../tools/contract/tool-profile.js";
+import type { ConfigWrite } from "../../../tools/contract/tool-profile.js";
 import type { Platform } from "../../ports/platform.js";
 
 interface InstallConfigRequest {
@@ -21,7 +21,7 @@ export class InstallConfig {
   constructor(private readonly fs: FileReader) {}
 
   async execute(options: InstallConfigRequest): Promise<InstallationFile[]> {
-    return [...(await this.referencedFiles(options)), ...this.staticFiles(options)];
+    return [...(await this.referencedFiles(options)), ...(await this.staticFiles(options))];
   }
 
   private async referencedFiles(options: InstallConfigRequest): Promise<InstallationFile[]> {
@@ -37,11 +37,11 @@ export class InstallConfig {
     return results;
   }
 
-  private staticFiles(options: InstallConfigRequest): InstallationFile[] {
+  private async staticFiles(options: InstallConfigRequest): Promise<InstallationFile[]> {
     const files: InstallationFile[] = [];
     for (const write of options.writes) {
       if (write.kind !== "settings") continue;
-      const file = this.processStaticWrite(write.capability, options);
+      const file = await this.processStaticWrite(write, options);
       if (file !== null) files.push(file);
     }
     return files;
@@ -60,26 +60,27 @@ export class InstallConfig {
     return write.capability.fileOf(content, { relativePath, frameworkPath: ref.path });
   }
 
-  private processStaticWrite(
-    capability: SettingsFileAnswers,
+  private async processStaticWrite(
+    write: ConfigWrite & { kind: "settings" },
     options: InstallConfigRequest
-  ): InstallationFile | null {
+  ): Promise<InstallationFile | null> {
     const { assetProvider, toolId } = options;
-    const content = capability.resolveStaticContent(
+    const content = write.capability.resolveStaticContent(
       assetProvider === undefined || toolId === undefined
         ? undefined
         : (fileName) => assetProvider.loadConfigAsset(toolId, fileName)
     );
     if (content === null) return null;
-    return capability.fileOf(content);
+    const relativePath = await this.resolveOutputPath(write, options.projectRoot);
+    return write.capability.fileOf(content, { relativePath });
   }
 
-  /** The mcp file a project already keeps, or undefined for a file that lands at its own path. */
+  /** The file a project already keeps, or undefined for a file that lands at its own path. */
   private async resolveOutputPath(
     write: ConfigWrite,
     projectRoot: string
   ): Promise<string | undefined> {
-    if (write.kind !== "mcp") return undefined;
+    if (write.kind === "hooks") return undefined;
     return write.capability.resolveOutputPath((relativePath) =>
       this.fs.fileExists(join(projectRoot, relativePath))
     );
