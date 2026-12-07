@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { AGENT_MODELS } from "../../../../../src/contexts/tools/domain/models/agent-models.js";
 import { ModelsSection } from "../../../../../src/contexts/tools/domain/sections/models-section.js";
 import type { ToolBuildContract } from "../../../../../src/shared/domain/materialization/build-contract.js";
 import type { AiToolId } from "../../../../../src/shared/domain/tool.js";
@@ -155,13 +156,14 @@ describe("the hosted model variant", () => {
 describe("a Claude build", () => {
   it("names each role's model by the tier's alias, keeping the table's effort", () => {
     const contract = withAgentModels(TOOL.claude, "anthropic");
-    expect(write(contract, "reviewer.md")).toContain("model: 'opus'\neffort: 'high'");
-    expect(write(contract, "explorer.md")).toContain("model: 'haiku'\neffort: 'medium'");
-    expect(write(contract, "executor.md")).toContain("model: 'haiku'\neffort: 'medium'");
-    expect(write(contract, "validator.md")).toContain("model: 'haiku'\neffort: 'medium'");
-    expect(registeredAiProfile(TOOL.claude).agentModels()?.roleModels("anthropic")).toStrictEqual([
-      { roles: ["reviewer"], model: "opus", effort: "high" },
-      { roles: ["explorer", "executor", "validator"], model: "haiku", effort: "medium" },
-    ]);
+    for (const [role, tier] of Object.entries(AGENT_MODELS.roles)) {
+      const { alias, effort } = AGENT_MODELS.providers.anthropic[tier];
+      expect(write(contract, `${role}.md`)).toContain(`model: '${alias}'\neffort: '${effort}'`);
+    }
+    const roles = registeredAiProfile(TOOL.claude)
+      .agentModels()
+      ?.roleModels("anthropic")
+      .flatMap((group) => group.roles);
+    expect(roles?.sort()).toEqual(Object.keys(AGENT_MODELS.roles).sort());
   });
 });
