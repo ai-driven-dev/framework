@@ -41,15 +41,16 @@ status: draft
 - The rehearsal publishes the variants against a throwaway remote and fails when a built variant agent carries no `model`.
 - The install guide names the variant branches in one line.
 
-## Deferred
-
-Setup installing a hosted variant and switching a host between catalogs (phases 6 and 7) are not shipped: hosts list a Git registration in a shape aidd does not parse yet, and Codex does not report the ref, so the pinned release cannot be proven from the host. Until then `--provider` builds locally, the variant branches stay unadvertised, and the done-when items on registering, switching, the Claude Code removal confirmation and the install guide line wait for that follow-up.
-
 ## Decisions
 
 - Claude Code's local pinned build names models by alias too, so local and hosted agents are identical.
 - Codex is never asked the `standard` tier: aidd leaves its main session model to the user.
-- A switch that removes a Claude Code catalog asks for confirmation; non-interactive, it needs `--yes`, else it is refused and nothing changes.
+- A switch that removes a Claude Code catalog asks for confirmation; non-interactive, it needs `--yes`, else it is refused and nothing changes: neither the host, nor the saved provider, nor the main session's model. `aidd sync` never consents; it names `aidd setup --yes`.
+- With no provider, or `none`, setup registers its local unpinned build, as before. Registering the hosted default catalog instead would switch every existing remote-source user at their next setup or sync; that is the hosted distribution's deliverable 2, not this feature. The hosted target is a URL and a ref, so a hosted default would be one more branch.
+- The held release is proven from what the host recorded at add time: Claude Code's `known_marketplaces.json` keeps `{source: "git", url, ref}`, Codex keeps `ref` under `[marketplaces.<name>]` in the `config.toml` `CODEX_HOME` names (measured with `CODEX_HOME` outside `HOME`); its `marketplace list --json` names the URL alone. A registration whose ref cannot be read is re-registered. Same URL and ref is a rerun: no host call.
+- The hosted remote is a distribution constant; setup takes no remote flag. A test or a rehearsal points it elsewhere with git's own `insteadOf`, which the hosts and the tag lookup both follow.
+- The variant tag is looked up before registering: missing, the host gets the local pinned build and a warning naming the tag; an unreachable remote leaves the host's registration as it is.
+- The provider is saved before the install, so a fresh `setup --provider` registers the hosted catalog directly and a scripted run needs no consent. An interactive run still asks the models after the install, so choosing a preset there switches the catalog it just registered, after asking.
 
 ## Stakeholders
 

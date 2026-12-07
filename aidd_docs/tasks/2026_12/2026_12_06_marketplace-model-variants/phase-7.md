@@ -1,10 +1,9 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: A preset registers the hosted variant and switches the host itself
 
-> Not shipped: the fallback cut line applies, `--provider` stays on the local pinned build. Claude lists a Git registration as `{source:"git",url,ref}`, which nothing parses yet, and Codex's list carries no ref, so the pinned release cannot be proven from the host. Follow-up: a recorder run per host, then this phase.
 
 ## Architecture projection
 

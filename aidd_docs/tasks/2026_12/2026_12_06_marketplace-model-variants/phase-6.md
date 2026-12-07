@@ -1,10 +1,9 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: Setup reads which catalog a host holds, from its URL and ref
 
-> Not shipped: the fallback cut line applies, `--provider` stays on the local pinned build. Claude lists a Git registration as `{source:"git",url,ref}`, which nothing parses yet, and Codex's list carries no ref, so the pinned release cannot be proven from the host. Follow-up: a recorder run per host, then this phase.
 
 ## Architecture projection
 
@@ -37,9 +36,8 @@ status: pending
 | Scenario | Action | Observable outcome | Actor |
 | --- | --- | --- | --- |
 | Setup | recorder in isolated `HOME`, `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, local smart-HTTP git server | fixtures hold `marketplace list --json` after a Git add at a ref | system |
-| Happy path | parse the recorded rows | `{ sourceType: git, url, ref }` per host | system |
-| Happy path | `channelOfRef("claude", "claude-models-v1.2.3")` | `models` | system |
-| Edge case | ref `claude-v1.2.3`, `claude`, a foreign URL | default, default, foreign | system |
+| Happy path | read the recorded registry files and list | `{ kind: git, source: url, ref }` per host, codex's ref from `$CODEX_HOME/config.toml` | system |
+| Edge case | one URL at two refs, or at a ref and none read | not the same source | system |
 | Teardown | recorder exits | isolated homes removed; real homes unchanged | system |
 
 ## Tasks to do
@@ -50,16 +48,16 @@ status: pending
 
 1. Add `marketplace-list-after-git-add` to the recorder for claude and codex; run `pnpm record:host` sandboxed; read the diff.
 
-### `2)` Read URL and ref, name the channel
+### `2)` Read URL and ref
 
-> Host-registration reads the source; distribution names the channel.
+> Host-registration reads the source; setup compares the held URL and ref with the one it asks for, so no channel name is read back.
 
-1. Red: parser unit over the recorded rows; `catalog-refs.unit` for `channelOfRef`.
-2. Parse the Git row; add `channelOfRef(tool, ref)` beside `catalogChannel`.
+1. Red: readers over the recorded rows; `native-marketplace-source.unit` for the ref in a source's identity.
+2. Read claude's registry Git source, codex's Git row, and codex's ref from its config.
 
 ## Test acceptance criteria
 
 | Task | Acceptance criteria |
 | --- | --- |
 | 1 | The recorded fixture holds a Git row for both hosts; `host-behavior.contract` stays green |
-| 2 | Mutation: read every non-local row as `null`, the parser test goes red; return `models` for any `<tool>-` ref, the default case goes red |
+| 2 | Mutation: read a Git row as local, the codex reader test goes red; drop the ref from a source's identity, the comparison test goes red; wire codex without its config, the composition test goes red |
