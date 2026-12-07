@@ -116,7 +116,6 @@ export class McpConfigPart {
     return keepingComments(this.#params.writer, existing, removeTypedInstruction(existing, glob));
   }
 
-  /** The tool's framework-owned config merged over what a person already keeps in the file. */
   merge(existing: string, incoming: string): string {
     if (this.#params.mergeFn !== undefined) {
       return this.#params.mergeFn(existing, incoming);
