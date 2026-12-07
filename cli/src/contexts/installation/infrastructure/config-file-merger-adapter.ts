@@ -10,7 +10,6 @@ import { JsonParseError } from "../../../shared/domain/shared.error.js";
 import type { FileReader } from "../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../shared/ports/file-writer.js";
 import type { ConfigRead, FileMerger } from "../ports/file-merger.js";
-import { itemsOver } from "./json-list-edit.js";
 import { editTopLevel } from "./toml-top-level-edit.js";
 
 /** Delegates reads and writes to the file port so the context avoids `shared/infrastructure`. */
@@ -89,7 +88,7 @@ export class ConfigFileMergerAdapter implements FileReader, FileWriter, FileMerg
 
 /** Writes `next` over `current`, touching only what differs so a person's comments stay. */
 export interface JsonRewrite {
-  rewrite(current: string, next: Record<string, unknown>): string;
+  rewrite(current: string, next: unknown): string;
 }
 
 interface TextFiles {
@@ -143,7 +142,7 @@ function configFromJson(
   const next = asPlainObject(parsed) ?? {};
   if (isToml(path)) return current === null ? stringify(next) : tomlOver(path, current, next);
   if (current === null) return json;
-  return Array.isArray(parsed) ? itemsOver(current, parsed) : rewrite.rewrite(current, next);
+  return rewrite.rewrite(current, Array.isArray(parsed) ? parsed : next);
 }
 
 /**

@@ -1,5 +1,6 @@
 import { invalidJsonReason } from "./describe-error.js";
 import { FileHash } from "./file-hash.js";
+import { canonicalJson } from "./reading/canonical-json.js";
 import { tryParseJson } from "./reading/json-file.js";
 import { stripJsonComments } from "./reading/jsonc.js";
 import { asPlainObject } from "./reading/plain-object.js";
@@ -64,7 +65,7 @@ function itemEntries(items: readonly unknown[]): Record<string, FileHash> {
 
 /** The key a list item is recorded under in a merged file. */
 export function itemKey(item: unknown): string {
-  return FileHash.of(JSON.stringify(item)).value;
+  return FileHash.of(canonicalJson(item)).value;
 }
 
 export function hashJsonEntries(entries: Record<string, unknown>): Record<string, FileHash> {

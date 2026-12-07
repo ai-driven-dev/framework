@@ -119,6 +119,14 @@ describe("removing what a bundle shipped from a JSON file", () => {
 });
 
 describe("removing the items recorded in a list file", () => {
+  it("knows a recorded item by what it holds, whatever order its keys are written in", () => {
+    const recorded = Object.keys(readMergeEntriesOf([{ key: "a", command: "x" }]));
+
+    const left = removeEntriesFromJson(file('[{"command":"x","key":"a"}]'), null, recorded);
+
+    expect(JSON.parse(left)).toStrictEqual([]);
+  });
+
   it("takes out the items it recorded and keeps the person's", () => {
     const shipped = { key: "a", command: "x" };
     const mine = { key: "b", command: "y" };

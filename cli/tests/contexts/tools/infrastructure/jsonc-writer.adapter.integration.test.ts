@@ -29,3 +29,26 @@ describe("when a config is rewritten over its current text", () => {
     expect(next).not.toContain('"b"');
   });
 });
+
+describe("when a list is rewritten over its current text", () => {
+  const LIST = '// mine\n[\n  // theirs\n  { "key": "a", "command": "x" },\n  { "key": "b" }\n]\n';
+
+  it("takes out an item and keeps the comments around the others", () => {
+    const next = writer.rewrite(LIST, [{ key: "a", command: "x" }]);
+
+    expect(next).toContain("// mine");
+    expect(next).toContain("// theirs");
+    expect(next).not.toContain('"b"');
+  });
+
+  it("appends an item the list lacks after the ones it holds", () => {
+    const next = writer.rewrite(LIST, [{ key: "a", command: "x" }, { key: "b" }, { key: "c" }]);
+
+    expect(next.indexOf('"c"')).toBeGreaterThan(next.indexOf('"b"'));
+    expect(next).toContain("// theirs");
+  });
+
+  it("knows an item by what it holds, whatever order its keys are written in", () => {
+    expect(writer.rewrite(LIST, [{ command: "x", key: "a" }, { key: "b" }])).toBe(LIST);
+  });
+});
