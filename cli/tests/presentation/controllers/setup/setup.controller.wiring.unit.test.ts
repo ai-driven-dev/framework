@@ -7,6 +7,7 @@ import {
 } from "../../../../src/contexts/distribution/contract/framework-source.js";
 import { InitProject } from "../../../../src/contexts/installation/application/init-project.use-case.js";
 import { UpdateGitignore } from "../../../../src/contexts/installation/application/update-gitignore.use-case.js";
+import { InstallWithAgentModels } from "../../../../src/orchestration/agent-models/install-with-agent-models.use-case.js";
 import { RunSetup } from "../../../../src/orchestration/setup/run-setup.use-case.js";
 import type { SetupFlow } from "../../../../src/orchestration/setup/setup-flow.model.js";
 import { InstallSetupTools } from "../../../../src/orchestration/setup/steps/install-setup-tools.use-case.js";
@@ -38,10 +39,12 @@ const detectContext = vi.fn();
 const setupMachineScope = vi.fn();
 const loadManifest = vi.fn();
 const setAgentModel = vi.fn();
-const installWithAgentModels = vi.fn();
+const recordProviders = vi.fn();
+const restoreProviders = vi.fn();
 const chooseAgentModels = vi.fn();
 
 const CATALOG = syntheticMixedCatalog([ACTIVATED_SYNTHETIC_CONFIG]);
+const RECORDED = { chosen: new Map(), before: { saved: "before" }, overridesBefore: {} };
 
 const containerOf = vi.fn(async () => {
   const fs = new InMemoryFileAdapter();
@@ -68,9 +71,12 @@ const containerOf = vi.fn(async () => {
       ),
     },
     agentModels: {
-      setAgentModels: { execute: setAgentModel },
-      installWithAgentModels: { execute: installWithAgentModels },
-      chooseAgentModels: { execute: chooseAgentModels },
+      installWithAgentModels: new InstallWithAgentModels({
+        choose: { execute: chooseAgentModels },
+        recordProviders: { execute: recordProviders },
+        restoreProviders: { execute: restoreProviders },
+        setAgentModels: { execute: setAgentModel },
+      }),
     },
   };
 });
@@ -112,7 +118,8 @@ beforeEach(() => {
     changed: [],
     skipped: [],
   });
-  installWithAgentModels.mockImplementation((_request, install) => install());
+  recordProviders.mockResolvedValue(RECORDED);
+  restoreProviders.mockResolvedValue([]);
   chooseAgentModels.mockResolvedValue(undefined);
   resolveSourceIfNeeded.mockResolvedValue(undefined);
   registerIfPresent.mockResolvedValue(undefined);
@@ -246,6 +253,7 @@ describe("aidd setup - the agents' provider", () => {
       provider: "openai",
       scope: "project",
       keepSaved: false,
+      recorded: RECORDED,
     });
     expect(setAgentModel.mock.invocationCallOrder[0]).toBeGreaterThan(
       resolveSourceIfNeeded.mock.invocationCallOrder[0]
@@ -300,6 +308,7 @@ describe("aidd setup - the agents' provider", () => {
       scope: "project",
       agentsOnly: true,
       keepSaved: false,
+      recorded: RECORDED,
     });
     expect(lines).toContain(
       "Models on openai, for every project on this machine; main session unchanged:"
@@ -324,6 +333,7 @@ describe("aidd setup - the agents' provider", () => {
       scope: "project",
       agentsOnly: true,
       keepSaved: true,
+      recorded: RECORDED,
     });
     expect(lines).toContain(`  ${SECOND_SYNTHETIC_TOOL} on openai`);
     expect(lines).toContain(
@@ -332,7 +342,7 @@ describe("aidd setup - the agents' provider", () => {
   });
 
   it("checks what it will set before the install, and installs nothing a refused check forbids", async () => {
-    installWithAgentModels.mockRejectedValueOnce(new Error("opencode runs no provider"));
+    recordProviders.mockRejectedValueOnce(new Error("opencode runs no provider"));
     vi.spyOn(process, "exit").mockImplementation((code) => {
       throw new ExitRequested(Number(code ?? 0));
     });
@@ -342,7 +352,7 @@ describe("aidd setup - the agents' provider", () => {
     ).rejects.toThrow(ExitRequested);
 
     expect(errors.join("")).toContain("opencode runs no provider");
-    expect(installWithAgentModels.mock.calls[0]?.[0]).toEqual(
+    expect(recordProviders).toHaveBeenCalledWith(
       expect.objectContaining({ hosts: [SECOND_SYNTHETIC_TOOL], overrides: { light: "x" } })
     );
     expect(resolveSourceIfNeeded).not.toHaveBeenCalled();
@@ -352,10 +362,11 @@ describe("aidd setup - the agents' provider", () => {
   it("saves the provider before the install, so the install registers the catalog it calls for", async () => {
     await run("--ide", SECOND_SYNTHETIC_TOOL, "--provider", "openai");
 
-    expect(installWithAgentModels.mock.calls[0]?.[0]).toEqual(
+    expect(recordProviders).toHaveBeenCalledOnce();
+    expect(recordProviders).toHaveBeenCalledWith(
       expect.objectContaining({ hosts: [SECOND_SYNTHETIC_TOOL], provider: "openai" })
     );
-    expect(installWithAgentModels.mock.invocationCallOrder[0]).toBeLessThan(
+    expect(recordProviders.mock.invocationCallOrder[0]).toBeLessThan(
       resolveSourceIfNeeded.mock.invocationCallOrder[0] ?? 0
     );
   });
@@ -423,8 +434,9 @@ describe("aidd setup - the agent models question", () => {
     ],
   };
 
-  it("asks about the tools it installed and sets what the person chose", async () => {
+  it("asks once the tools are chosen, saves the answer before installing them, and sets it", async () => {
     pretendTerminal(true);
+    setupToolsPrompt.mockResolvedValue({ aiTools: [SECOND_SYNTHETIC_TOOL], ideTools: [] });
     setupTools.mockResolvedValue(installed);
     chooseAgentModels.mockResolvedValue({
       hosts: [SECOND_SYNTHETIC_TOOL],
@@ -435,6 +447,9 @@ describe("aidd setup - the agent models question", () => {
     await run();
 
     expect(chooseAgentModels).toHaveBeenCalledWith({ hosts: [SECOND_SYNTHETIC_TOOL] });
+    expect(recordProviders.mock.invocationCallOrder[0]).toBeLessThan(
+      setupTools.mock.invocationCallOrder[0] ?? 0
+    );
     expect(setAgentModel).toHaveBeenCalledWith(
       expect.objectContaining({
         hosts: [SECOND_SYNTHETIC_TOOL],

@@ -54,15 +54,18 @@ export function wireAgentModels({
   const restoreProviders = new RestoreAgentProviders(agentModelStore);
   const recordProviders = new RecordAgentProviders(agentModelStore, base.tools);
   return {
-    installWithAgentModels: new InstallWithAgentModels({ recordProviders, restoreProviders }),
-    chooseAgentModels: new ChooseAgentModels(base.prompter, base.tools, {
-      providers: () => agentModelStore.loadChoices().then(({ providers }) => providers),
-    }),
-    setAgentModels: new SetAgentModels({
+    installWithAgentModels: new InstallWithAgentModels({
+      choose: new ChooseAgentModels(base.prompter, base.tools, {
+        providers: () => agentModelStore.loadChoices().then(({ providers }) => providers),
+      }),
       recordProviders,
       restoreProviders,
-      mainSessions,
-      refresh,
+      setAgentModels: new SetAgentModels({
+        recordProviders,
+        restoreProviders,
+        mainSessions,
+        refresh,
+      }),
     }),
     resetAgentModels: new ResetAgentModels({
       restoreProviders,

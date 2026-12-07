@@ -236,6 +236,33 @@ describe("setting agent models", () => {
     expect(fs.getFile(OPENCODE_SETTINGS)).toContain("mistral/mistral-large-4");
   });
 
+  it("with the choice saved ahead, saves it no second time and puts back what it replaced when rebuilding fails", async () => {
+    const seed = (manifest: Manifest) => {
+      manifest.addTool(HOST.mcp, "1.0.0", []);
+      manifest.addPlugin(HOST.mcp, plugin("project"));
+    };
+    const { fs } = setup(seed);
+    fs.setFile(`${CONFIG}/agent-models.json`, `{\n  "${HOST.mcp}": "openai"\n}\n`);
+    const failing = setup(seed, null, fs, undefined, true);
+    const recorded = {
+      chosen: new Map([[HOST.mcp, "openai"]]),
+      before: { [HOST.mcp]: "mistral" },
+      overridesBefore: {},
+    };
+
+    await expect(
+      failing.useCase.execute({
+        projectRoot: PROJECT,
+        scope: "project",
+        hosts: [HOST.mcp],
+        provider: "openai",
+        recorded,
+      })
+    ).rejects.toThrow("build failed");
+
+    expect(fs.getFile(`${CONFIG}/agent-models.json`)).toBe(`{\n  "${HOST.mcp}": "mistral"\n}\n`);
+  });
+
   it("puts the previous tier models back when rebuilding fails", async () => {
     const seed = (manifest: Manifest) => {
       manifest.addTool(HOST.mcp, "1.0.0", []);

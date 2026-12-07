@@ -93,7 +93,7 @@ describe("creating a container", () => {
 
     for (const member of [
       container.setup.runSetup,
-      container.agentModels.setAgentModels,
+      container.agentModels.installWithAgentModels,
       container.plugin.installPlugin,
       container.plugin.removePlugin,
       container.marketplace.addMarketplace,

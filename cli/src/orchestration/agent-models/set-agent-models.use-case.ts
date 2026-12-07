@@ -2,7 +2,10 @@ import type {
   MainSessionModels,
   MainSessionModelsResult,
 } from "../../contexts/installation/application/agents/main-session-models.use-case.js";
-import type { RecordAgentProviders } from "../../contexts/installation/application/agents/record-agent-providers.use-case.js";
+import type {
+  RecordAgentProviders,
+  RecordAgentProvidersResult,
+} from "../../contexts/installation/application/agents/record-agent-providers.use-case.js";
 import type { RestoreAgentProviders } from "../../contexts/installation/application/agents/restore-agent-providers.use-case.js";
 import type { TierOverrides } from "../../contexts/tools/contract/tool-profile.js";
 import type { Scope } from "../../shared/domain/scope.js";
@@ -20,6 +23,9 @@ export interface SetAgentModelsRequest {
   readonly agentsOnly?: boolean;
   readonly keepSaved?: boolean;
   readonly overrides?: TierOverrides;
+  /** The choice saved ahead of an install: it is not saved again, and a failure puts back what it
+   * replaced. */
+  readonly recorded?: RecordAgentProvidersResult;
 }
 
 export interface SetAgentModelsResult extends MainSessionModelsResult {
@@ -39,7 +45,8 @@ export class SetAgentModels {
   constructor(private readonly deps: SetAgentModelsDeps) {}
 
   async execute(options: SetAgentModelsRequest): Promise<SetAgentModelsResult> {
-    const { chosen, before, overridesBefore } = await this.deps.recordProviders.execute(options);
+    const { chosen, before, overridesBefore } =
+      options.recorded ?? (await this.deps.recordProviders.execute(options));
     let reinstalled: readonly string[];
     try {
       reinstalled = await this.deps.refresh.execute(options);
