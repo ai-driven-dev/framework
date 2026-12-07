@@ -28,6 +28,8 @@ export interface BuildMarketplaceRequest {
 }
 
 export class BuildMarketplaceForTool {
+  private readonly decisions = new Map<string, Promise<HostedCatalog | "local" | null>>();
+
   constructor(
     private readonly ensureBuilt: BuiltMarketplaceEnsurer,
     private readonly logger: Logger,
@@ -70,7 +72,8 @@ export class BuildMarketplaceForTool {
   }
 
   /** A host on the provider its profile hosts a catalog for, with no tier override, takes that
-   * catalog at the framework release it installs; a release without one is built locally. */
+   * catalog at the framework release it installs; a release without one is built locally. The
+   * remote is asked, and a miss reported, once per host and release for the life of this run. */
   private async hostedVariant(
     toolId: AiToolId,
     {
@@ -81,13 +84,28 @@ export class BuildMarketplaceForTool {
     const release = releaseOf(marketplace);
     const provider = this.tools.aiProfile(toolId).agentModels()?.hostedVariant();
     if (release === undefined || provider === undefined) return "local";
-    const { choices, locate } = this.hosted;
+    const { choices } = this.hosted;
     if ((await choices.variant(toolId)) !== provider) return "local";
     if (Object.keys((await choices.overrides(toolId)) ?? {}).length > 0) return "local";
+    const key = `${toolId}@${release}`;
+    const decided = this.decisions.get(key) ?? this.decide(toolId, release, held);
+    this.decisions.set(key, decided);
+    return decided;
+  }
+
+  private async decide(
+    toolId: AiToolId,
+    release: string,
+    held: () => Promise<HostedCatalog | undefined>
+  ): Promise<HostedCatalog | "local" | null> {
     // @policy report-and-continue: an unreachable remote leaves the host on what it holds.
     // biome-ignore lint/plugin: a remote that cannot answer never reads as a missing release
     try {
-      const lookup = await locate.execute({ tool: toolId, release, held: await held() });
+      const lookup = await this.hosted.locate.execute({
+        tool: toolId,
+        release,
+        held: await held(),
+      });
       if ("found" in lookup) return lookup.found;
       this.logger.warn(
         `${toolId}: release ${release} has no hosted catalog with models (${lookup.missing}); building it locally with the same models.`

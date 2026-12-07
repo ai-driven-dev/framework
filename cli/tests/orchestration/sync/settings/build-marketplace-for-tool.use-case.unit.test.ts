@@ -111,6 +111,19 @@ describe("building the framework marketplace for a host on the preset its hosted
     expect(logger.warnMessages).toEqual([expect.stringContaining("hosting-models-v1.2.3")]);
   });
 
+  it("looks up and reports a release without hosted models once per host across the run", async () => {
+    const { command, logger, asked } = hostedSetup({
+      provider: "anthropic",
+      lookup: { missing: "hosting-models-v1.2.3" },
+    });
+
+    await command.execute(registering(RELEASED));
+    await command.execute(registering(RELEASED));
+
+    expect(asked).toHaveLength(1);
+    expect(logger.warnMessages).toHaveLength(1);
+  });
+
   it("keeps what the host holds when the hosted remote cannot be reached", async () => {
     const { command, execute, logger } = hostedSetup({
       provider: "anthropic",
