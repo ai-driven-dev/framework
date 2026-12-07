@@ -180,11 +180,9 @@ describe("clean purges a host's own plugin cache: paths", () => {
 
     const activator = new FakeHostActions({ available: true });
     // The real adapter from the same sentinel: an independent fake could not catch drift.
-    const reader = wireHostRegistration(
-      hostCatalog(),
-      SENTINEL_HOME,
-      hostRegistrations()
-    ).marketplaceRegistries.get(HOST.claude);
+    const reader = wireHostRegistration(hostCatalog(), SENTINEL_HOME, {
+      registrations: hostRegistrations(),
+    }).marketplaceRegistries.get(HOST.claude);
     if (reader === undefined) throw new Error("claude must declare marketplaceRegistry");
 
     const useCase = buildUseCase({

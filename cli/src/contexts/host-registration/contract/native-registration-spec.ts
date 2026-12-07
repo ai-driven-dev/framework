@@ -50,7 +50,13 @@ export type MarketplaceSourcesDeclaration =
       readonly hostLabel: string;
       readonly unavailableMessage: string;
       readonly unverifiedMessage: string;
+      /** Where the list names a Git catalog's URL and not its ref: the user settings file
+       * keeps it, in this layout. */
+      readonly gitRefsInUserSettings?: MarketplaceGitRefsLayout;
     };
+
+/** How a host's own settings file keeps the ref each Git catalog was added at. */
+export type MarketplaceGitRefsLayout = "toml-marketplace-tables";
 
 /** Driving the command is preferred to writing the file; `binary` keys the `HostActions`. */
 export interface NativeActivationSpec {

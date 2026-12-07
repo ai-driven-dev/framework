@@ -2,17 +2,20 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { HostRecording } from "../../../../scripts/host-recording.mjs";
+import { HostRegistryMarketplaceSourceReaderAdapter } from "../../../../src/contexts/host-registration/infrastructure/marketplace/host-registry-marketplace-source-reader-adapter.js";
 import {
   parseMarketplacesWithSource,
   parseNameSourceRows,
 } from "../../../../src/contexts/host-registration/infrastructure/marketplace/marketplace-list-parsers.js";
 import { InstallLocationsByNameReader } from "../../../../src/contexts/host-registration/infrastructure/marketplace/marketplace-registry-reader.js";
+import { TomlMarketplaceRefsReader } from "../../../../src/contexts/host-registration/infrastructure/marketplace/toml-marketplace-refs-reader.js";
 import { EnabledPluginsMapReader } from "../../../../src/contexts/host-registration/infrastructure/plugin-registry/enabled-plugins-map-reader.js";
 import { TomlPluginTablesReader } from "../../../../src/contexts/host-registration/infrastructure/plugin-registry/toml-plugin-tables-reader.js";
 import { newestRecording } from "../testing/recorded-host.builder.js";
 import { scratchDirectory } from "../testing/scratch-directory.builder.js";
 
 const disposers: (() => Promise<void>)[] = [];
+const GIT_CATALOG_URL = "http://127.0.0.1:<port>/catalog.git";
 
 afterEach(async () => {
   await Promise.all(disposers.splice(0).map((dispose) => dispose()));
@@ -70,6 +73,36 @@ describe("the readers and list parsers over what each host really wrote and prin
         ],
       ])
     );
+  });
+
+  it(`claude ${claude.version}: reads a Git catalog's URL and the ref it was last added at`, async () => {
+    const path = await registryFileOf(
+      claude,
+      "add-git-at-other-ref",
+      ".claude/plugins/known_marketplaces.json"
+    );
+
+    const reading = await new HostRegistryMarketplaceSourceReaderAdapter(
+      new InstallLocationsByNameReader(path)
+    ).read("/unused");
+
+    expect(reading.entries).toEqual(
+      new Map([["mk-one", { kind: "git", source: GIT_CATALOG_URL, ref: "v2.0.0" }]])
+    );
+  });
+
+  it(`codex ${codex.version}: keeps the ref a Git catalog was last added at in its config`, async () => {
+    const path = await registryFileOf(codex, "add-git-at-other-ref", ".codex/config.toml");
+
+    expect(await new TomlMarketplaceRefsReader(path).read()).toEqual(
+      new Map([["cx-one", "v2.0.0"]])
+    );
+  });
+
+  it(`codex ${codex.version}: lists a Git catalog's URL without its ref`, () => {
+    expect(
+      parseMarketplacesWithSource("codex", step(codex, "marketplace-list-after-ref-switch").stdout)
+    ).toEqual(new Map([["cx-one", { kind: "git", source: GIT_CATALOG_URL }]]));
   });
 
   it(`copilot ${copilot.version}: reads the enabled plugin it wrote and parses its marketplace list`, async () => {
