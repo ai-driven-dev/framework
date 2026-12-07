@@ -49,6 +49,23 @@ describe("contract sync", () => {
     assert.equal(sync("--check").status, 0);
   });
 
+  it("refreshes the flow runtime only in a flow that already holds it", () => {
+    const source = path.join(root, "plugins", "aidd-context", "skills", "14-flow-generate", "scripts");
+    fs.mkdirSync(path.join(source, "custom"), { recursive: true });
+    fs.writeFileSync(path.join(source, "flow-state.cjs"), "// state\n");
+    fs.writeFileSync(path.join(source, "custom", "flow-graph.cjs"), "// graph\n");
+    const flow = path.join(root, "plugins", "p", "skills", "none", "scripts");
+    fs.mkdirSync(flow, { recursive: true });
+    fs.writeFileSync(path.join(flow, "flow-state.cjs"), "// old\n");
+    const run = sync("--check");
+    assert.match(run.stdout, /skills\/none\/scripts\/flow-state\.cjs differs from the flow runtime/u);
+    assert.match(run.stdout, /skills\/none\/scripts\/custom\/flow-graph\.cjs differs from the flow runtime/u);
+    sync();
+    assert.equal(fs.readFileSync(path.join(flow, "custom", "flow-graph.cjs"), "utf8"), "// graph\n");
+    assert.equal(fs.existsSync(path.join(root, "plugins", "p", "skills", "a", "scripts", "flow-state.cjs")), false);
+    assert.equal(sync("--check").status, 0);
+  });
+
   describe("hook copies", () => {
     const plugin = () => path.join(root, "plugins", "p");
     const scope = () => {

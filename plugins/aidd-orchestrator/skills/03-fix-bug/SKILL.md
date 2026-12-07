@@ -41,6 +41,7 @@ flowchart TD
 - Read each phase before acting in it, and run every call it draws, however small the change.
 - Check that a named capability is installed before calling it.
 - Give an agent call to the installed agent of that role, else the same brief to the host's default subagent.
+- Record the run with this flow's `scripts/flow-state.cjs <task-folder>`: `start <mode>` once the task folder exists, then `route <outcome>` at each phase end, following only the route it accepts.
 - Pass every candidate through Check before Publish, and commit only the task folder after Check approves.
 - Keep ticket state unchanged and change remote Git state only in Publish.
 - Return the draft URL, branch, commit and reports available at the terminal outcome.

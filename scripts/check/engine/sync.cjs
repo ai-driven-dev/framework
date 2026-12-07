@@ -13,8 +13,8 @@ const { readOrNull } = require("../read-or-null.cjs");
 const ENGINE_FILES = ["engine.cjs", "ops.cjs", "markdown.cjs"];
 const ROOT = path.resolve(__dirname, "..", "..", "..");
 
-/** Every plugin skill folder that holds a contract. */
-function contractSkills(root = ROOT) {
+/** Every plugin skill folder, sorted. */
+function skillFolders(root) {
   const plugins = path.join(root, "plugins");
   if (!fs.existsSync(plugins)) return [];
   return fs
@@ -23,27 +23,53 @@ function contractSkills(root = ROOT) {
     .flatMap((plugin) => {
       const skills = path.join(plugins, plugin, "skills");
       return fs.existsSync(skills) ? fs.readdirSync(skills).sort().map((skill) => path.join(skills, skill)) : [];
-    })
-    .filter((skill) => fs.existsSync(path.join(skill, "scripts", "contract.json")));
+    });
 }
 
-/** Copies not byte-identical to their source; with `write`, rewrites them. */
-function sync({ root = ROOT, write = false } = {}) {
+/** Every plugin skill folder that holds a contract. */
+function contractSkills(root = ROOT) {
+  return skillFolders(root).filter((skill) => fs.existsSync(path.join(skill, "scripts", "contract.json")));
+}
+
+/** The copies of `pairs` ({ source, copy }) not byte-identical to their source, as root-relative paths; with `write`, rewrites them. */
+function refresh(root, pairs, write) {
   const stale = [];
-  for (const skill of contractSkills(root)) {
-    for (const name of ENGINE_FILES) {
-      const source = fs.readFileSync(path.join(__dirname, name));
-      const copy = path.join(skill, "scripts", "lib", name);
-      if (readOrNull(copy)?.equals(source)) continue;
-      stale.push(path.relative(root, copy).split(path.sep).join("/"));
-      if (write) {
-        fs.mkdirSync(path.dirname(copy), { recursive: true });
-        fs.writeFileSync(copy, source);
-      }
+  for (const { source, copy } of pairs) {
+    const bytes = fs.readFileSync(source);
+    if (readOrNull(copy)?.equals(bytes)) continue;
+    stale.push(path.relative(root, copy).split(path.sep).join("/"));
+    if (write) {
+      fs.mkdirSync(path.dirname(copy), { recursive: true });
+      fs.writeFileSync(copy, bytes);
     }
   }
   return stale;
 }
+
+/** Copies not byte-identical to their source; with `write`, rewrites them. */
+function sync({ root = ROOT, write = false } = {}) {
+  const pairs = contractSkills(root).flatMap((skill) => ENGINE_FILES.map((name) => ({ source: path.join(__dirname, name), copy: path.join(skill, "scripts", "lib", name) })));
+  return refresh(root, pairs, write);
+}
+
+// The flow runtime records a run and refuses an undrawn route; a skill never reaches outside itself, so each flow holding it gets a copy.
+const RUNTIME_SKILL = path.join("plugins", "aidd-context", "skills", "14-flow-generate");
+const RUNTIME_FILES = ["flow-state.cjs", path.join("custom", "flow-graph.cjs")];
+
+/** Flow runtime copies not byte-identical to their source, in every skill that already holds flow-state.cjs; with `write`, rewrites them. */
+function syncRuntime({ root = ROOT, write = false } = {}) {
+  const runtime = path.join(root, RUNTIME_SKILL);
+  if (!fs.existsSync(path.join(runtime, "scripts", RUNTIME_FILES[0]))) return [];
+  const flows = skillFolders(root).filter((skill) => skill !== runtime && fs.existsSync(path.join(skill, "scripts", RUNTIME_FILES[0])));
+  const pairs = flows.flatMap((flow) => RUNTIME_FILES.map((name) => ({ source: path.join(runtime, "scripts", name), copy: path.join(flow, "scripts", name) })));
+  return refresh(root, pairs, write);
+}
+
+/** The line that names a stale flow runtime copy. */
+const describeRuntime = (copy) => `${copy} differs from the flow runtime, run node scripts/check/engine/sync.cjs`;
+
+/** Whether a changed path can make a flow runtime copy stale. */
+const touchesRuntime = (file) => /(?:^|\/)(?:flow-state|custom\/flow-graph)\.cjs$/u.test(file);
 
 const HOOK_SOURCE = path.join(__dirname, "hook.cjs");
 // The CLI builds every tool's adapter from this one; each plugin whose hooks require lib/host.cjs ships the Claude one.
@@ -175,15 +201,17 @@ if (require.main === module) {
   const root = at >= 0 ? path.resolve(args[at + 1]) : ROOT;
   const stale = sync({ root, write: !check });
   const hooks = syncHooks({ root, write: !check });
+  const runtime = syncRuntime({ root, write: !check });
   if (check) {
     for (const copy of stale) process.stdout.write(`${copy} differs from scripts/check/engine, run node scripts/check/engine/sync.cjs\n`);
+    for (const copy of runtime) process.stdout.write(`${describeRuntime(copy)}\n`);
     for (const copy of hooks) process.stdout.write(`${describeHook(copy)}\n`);
-    process.exitCode = stale.length || hooks.length ? 1 : 0;
+    process.exitCode = stale.length || hooks.length || runtime.length ? 1 : 0;
   } else {
-    for (const copy of stale) process.stdout.write(`synced ${copy}\n`);
+    for (const copy of [...stale, ...runtime]) process.stdout.write(`synced ${copy}\n`);
     for (const copy of hooks) process.stdout.write(copy.kind === "unwired" ? `${describeHook(copy)}\n` : `${copy.kind === "orphan" ? "removed" : "synced"} ${copy.path}\n`);
     process.exitCode = hooks.some((copy) => copy.kind === "unwired") ? 1 : 0;
   }
 }
 
-module.exports = { sync, syncHooks, describeHook, contractSkills, ENGINE_FILES };
+module.exports = { sync, syncHooks, syncRuntime, describeRuntime, touchesRuntime, describeHook, contractSkills, ENGINE_FILES };

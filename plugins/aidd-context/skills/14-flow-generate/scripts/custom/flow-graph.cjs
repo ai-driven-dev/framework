@@ -24,7 +24,7 @@ function reachable(start, routes) {
 }
 
 function readGraph(text, kinds, hit) {
-  const lines = text.split("\n");
+  const lines = text.split(/\r?\n/u);
   const start = lines.indexOf("```mermaid");
   const end = lines.indexOf("```", start + 1);
   if (start < 0 || end < 0 || lines[start + 1]?.trim() !== "flowchart TD") {
@@ -109,7 +109,18 @@ function checkSteps(graph, hit) {
   }
 }
 
-module.exports = (ctx) => {
+/** The root graph as routes: each phase's drawn outcomes and where they lead, the first phase, and which nodes are phases. */
+function readRoot(text) {
+  const problems = [];
+  const graph = readGraph(text, { phase: PHASE }, (line, fix) => problems.push(`line ${line}: ${fix}`));
+  if (!graph) return { problem: problems[0] ?? "no root graph" };
+  const routes = new Map();
+  for (const { from, outcome, to } of graph.edges) routes.set(from, (routes.get(from) ?? new Map()).set(outcome ?? "", to));
+  const phases = new Set([...graph.nodes].filter(([, node]) => node.kind === "phase").map(([id]) => id));
+  return { first: routes.get("entry")?.get(""), routes, phases, problem: problems[0] };
+}
+
+const check = (ctx) => {
   const hits = [];
   const hit = (line, fix) => hits.push({ line, fix });
   const root = readGraph(ctx.text, { phase: PHASE }, hit);
@@ -144,3 +155,6 @@ module.exports = (ctx) => {
   }
   return hits;
 };
+
+module.exports = check;
+module.exports.readRoot = readRoot;
