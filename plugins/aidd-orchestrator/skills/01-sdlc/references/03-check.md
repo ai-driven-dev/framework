@@ -7,7 +7,7 @@ flowchart TD
   review[["reviewer agent runs /aidd-dev:05-review on the code and relevancy axes with the acceptance evidence, into review.md"]]
   challenge[["reviewer agent runs /aidd-refine:02-challenge on the outcome and the request, into challenge.md"]]
   reopen["Keep a finding only when the candidate contradicts the contract, else carry it onto the request as a note or an assumption"]
-  repeat["Hold any finding already acted on for the user's authority"]
+  repeat["Hold a finding an earlier round's report already lists for the user's authority"]
   route["Route each finding by what it is about"]
   outcome["Gather the outcome with its notes"]
   approve(("Wait for outcome approval"))
@@ -47,4 +47,4 @@ flowchart TD
 ## Rules
 
 - Start a fresh agent for each call of each round.
-- Count a product finding as again when flow.json already records check:product-findings.
+- Count a product finding as again when flow.json holds a check route with outcome product-findings.

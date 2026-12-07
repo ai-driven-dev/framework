@@ -53,8 +53,8 @@ const current = load(file);
 
 if (command === "start") {
   if (rest.length !== 1 || !MODES.includes(rest[0])) fail("start takes one mode, auto or interactive", true);
-  if (current) {
-    process.stdout.write(`resumed at ${current.phase ?? current.end}, keeping mode ${current.mode}\n`);
+  if (current && !current.end) {
+    process.stdout.write(`resumed at ${current.phase}, keeping mode ${current.mode}\n`);
   } else {
     const { first } = root();
     save(file, { flow: path.basename(FLOW), mode: rest[0], phase: first, route: [], sha: null, end: null });

@@ -18,10 +18,10 @@ The approved title, body, head and base, with any supplied SHA constraints.
      - State the expected result for each step.
      - Omit generic CI summaries.
      - Label scenarios that were not run.
-3. **Confirm.** Show the title, body, and base, apply any overrides, and wait for approval.
+3. **Confirm.** Show the title, body, and base, apply any overrides, and wait for approval, unless the caller approved draft creation in advance.
 
 ## Test
 
 - The body follows the project's template sections when one exists.
 - Every changed `**/qa/*.webm` is linked in the body.
-- The user approved the title, body, and base before creation.
+- The user, or the caller in advance, approved the title, body, and base before creation.

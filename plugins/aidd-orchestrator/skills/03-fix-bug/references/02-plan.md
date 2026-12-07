@@ -8,7 +8,8 @@ flowchart TD
   planned([Approved plan])
   blocked([Plan refused or not producible])
   entry --> plan
-  plan -->|plan-written| approve
+  plan -->|written-auto| planned
+  plan -->|written-interactive| approve
   plan -->|cannot-plan| blocked
   approve -->|approved| planned
   approve -->|refused| blocked

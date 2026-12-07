@@ -7,7 +7,7 @@ description: Delivers a verified bug fix in a draft pull request when asked to f
 
 ```mermaid
 flowchart TD
-  entry(["Bug report or existing issue"])
+  entry(["Bug report or existing issue, led by interactive for a supervised run"])
   diagnose("references/01-diagnose.md")
   plan("references/02-plan.md")
   implement("references/03-implement.md")
@@ -42,7 +42,7 @@ flowchart TD
 - Check that a named capability is installed before calling it.
 - Give an agent call to the installed agent of that role, else the same brief to the host's default subagent.
 - Record the run with this flow's `scripts/flow-state.cjs <task-folder>`: `start <mode>` once the task folder exists, then `route <outcome>` at each phase end, following only the route it accepts.
-- Pass every candidate through Check before Publish, and commit only the task folder after Check approves.
-- Keep ticket state unchanged and change remote Git state only in Publish.
-- Return the draft URL, branch, commit and reports available at the terminal outcome.
-- Repeat a failed check only after a relevant change or a restored prerequisite.
+- Run auto unless the request's first word is interactive, and in auto skip every approval wait.
+- Commit only the task folder after Check approves, and change remote Git state only in Publish.
+- Keep ticket state unchanged.
+- End every run with the draft URL when opened, and each report of the task folder as its path or the reason it is missing.

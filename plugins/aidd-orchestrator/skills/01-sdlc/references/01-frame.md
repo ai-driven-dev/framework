@@ -48,4 +48,4 @@ flowchart TD
 - Amend the existing source.md and spec.md on re-entry, never write a second one.
 - Treat a contradiction, ambiguous term, missing actor, missing dependency or missing acceptance criterion as blocking, and any other gap as assumable.
 - Stop with the blocking questions and the shadow report path, never answer them yourself.
-- Assume once per pass, choosing the answer that changes the least, so a gap still open after it stops the run.
+- Assume once per pass, choosing the answer that changes the least.

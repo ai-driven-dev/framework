@@ -136,3 +136,11 @@ it("names a recorded phase the graph no longer draws", () =>
     fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ ...state, phase: "gone" }));
     assert.match(run("route", "ready").err, /the recorded phase gone is not in the graph/u);
   }));
+
+it("starts a new run after an ended one, so a stopped run can be run again", () =>
+  withFlow(({ run, state }) => {
+    run("start", "auto");
+    run("route", "blocked");
+    assert.equal(run("start", "interactive").status, 0);
+    assert.deepEqual([state().mode, state().phase, state().end, state().route], ["interactive", "inspect", null, []]);
+  }));

@@ -10,7 +10,8 @@ The written orchestration skill and its flow contract.
    - Structural finding: go to step 6.
 2. Run `node <generator-folder>/scripts/validate-flow.cjs <flow-folder>`.
    - Structural finding: go to step 6.
-3. List each written file's breaches of `references/skill-authoring.md` of `aidd-context:04-skill-generate` and of [flow-authoring.md](../references/flow-authoring.md), fix each, and repeat until the list is empty.
+3. List each written file's breaches of `references/skill-authoring.md` of `aidd-context:04-skill-generate` and of [flow-authoring.md](../references/flow-authoring.md).
+   - Any breach: go to step 6.
 4. Compare each phase and completion outcome with the defined contract.
    - Revision: compare decisions, handoffs, side effects and failure paths with the source.
    - Scope decision needed: go to step 6.

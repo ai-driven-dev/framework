@@ -130,7 +130,10 @@ const check = (ctx) => {
   const usedFiles = new Set();
   for (const { value: file, line, routes } of root.nodes.values()) {
     if (!file) continue;
-    if (usedFiles.has(file)) hit(line, `give ${file} exactly one phase node`);
+    if (usedFiles.has(file)) {
+      hit(line, `give ${file} exactly one phase node`);
+      continue;
+    }
     usedFiles.add(file);
     if (!ctx.files.includes(file)) {
       hit(line, `write the phase protocol at ${file}`);
