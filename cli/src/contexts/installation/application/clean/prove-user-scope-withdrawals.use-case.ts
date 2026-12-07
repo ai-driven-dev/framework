@@ -64,7 +64,7 @@ export class ProveUserScopeWithdrawals {
           claimedRefs: this.deps.claims.claimsOf(registrations).map((claim) => claim.ref),
           cacheRoot: tool
             .nativeActivation()
-            ?.pluginCacheRoot(home, (name) => this.deps.userHome.environment.get(name)),
+            ?.pluginCacheRoot(home, this.deps.userHome.readEnvironment),
         },
       ];
     });

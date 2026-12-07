@@ -6,19 +6,22 @@ import type { ToolRecords } from "../../../../../src/contexts/installation/contr
 import type { Manifest } from "../../../../../src/contexts/installation/domain/manifest.js";
 import { RecordedPlugin } from "../../../../../src/contexts/installation/domain/plugins/recorded-plugin.js";
 import type { Scope } from "../../../../../src/shared/domain/scope.js";
-import { InMemoryEnvironment } from "../../../../shared/testing/in-memory-environment.fake.js";
 import { InMemoryManifestRepository } from "../../../../shared/testing/in-memory-manifest-repository.fake.js";
+import {
+  environmentReaderOf,
+  NO_ENVIRONMENT,
+} from "../../../../shared/testing/no-environment.fake.js";
 import { registeredTools, TOOL } from "../../../../shared/testing/registered-tools.builder.js";
 import { aManifest } from "../../testing/manifest.builder.js";
 
 function planOver(
   manifest: Manifest | null,
   records: ToolRecords = new Map(),
-  environment = new InMemoryEnvironment()
+  readEnvironment = NO_ENVIRONMENT
 ) {
   const manifestRepo = new InMemoryManifestRepository(manifest, "/test-project", records);
   const plan = new PlanProjectClean(
-    { manifestRepo, asks: { homeDir: () => "/home" }, environment },
+    { manifestRepo, asks: { homeDir: () => "/home" }, readEnvironment },
     registeredTools()
   );
   return { execute: () => plan.execute(recordsOf(manifestRepo)) };
@@ -59,7 +62,7 @@ describe("planning the clean of a project", () => {
     const plan = await planOver(
       manifest,
       records,
-      new InMemoryEnvironment({ CLAUDE_CONFIG_DIR: "/sandbox/cfg" })
+      environmentReaderOf({ CLAUDE_CONFIG_DIR: "/sandbox/cfg" })
     ).execute();
 
     expect(plan?.withdrawals.map((w) => w.cacheRoot)).toEqual([

@@ -2,14 +2,17 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ProveUserScopeWithdrawals } from "../../../../../src/contexts/installation/application/clean/prove-user-scope-withdrawals.use-case.js";
 import type { ToolRecords } from "../../../../../src/contexts/installation/contract/records/scope-records.js";
-import { InMemoryEnvironment } from "../../../../shared/testing/in-memory-environment.fake.js";
+import {
+  environmentReaderOf,
+  NO_ENVIRONMENT,
+} from "../../../../shared/testing/no-environment.fake.js";
 import { TOOL } from "../../../../shared/testing/registered-tools.builder.js";
 import { aManifest } from "../../testing/manifest.builder.js";
 import { USER_SCOPE_HOME, userScopeParts } from "../../testing/user-scope-purge.builder.js";
 
 function fixture(
   options: Parameters<typeof userScopeParts>[0] = {},
-  environment = new InMemoryEnvironment()
+  readEnvironment = NO_ENVIRONMENT
 ) {
   const { deps, tools } = userScopeParts(options);
   const { userManifestRepo, claims, homeDir, userScopePluginFiles } = deps;
@@ -18,7 +21,7 @@ function fixture(
       {
         userManifestRepo,
         claims,
-        userHome: { dir: homeDir, environment },
+        userHome: { dir: homeDir, readEnvironment },
         userScopePluginFiles,
       },
       tools
@@ -76,7 +79,7 @@ describe("proving a user-scope withdrawal is safe", () => {
     ]);
     const { prove } = fixture(
       { manifest, records },
-      new InMemoryEnvironment({ CLAUDE_CONFIG_DIR: "/sandbox/cfg" })
+      environmentReaderOf({ CLAUDE_CONFIG_DIR: "/sandbox/cfg" })
     );
 
     const [withdrawal] = await prove.execute();

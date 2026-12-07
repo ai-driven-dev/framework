@@ -38,9 +38,9 @@ import { ConfirmRemoval } from "../../../src/orchestration/clean/confirm-removal
 import { InspectUserScope } from "../../../src/orchestration/clean/inspect-user-scope.use-case.js";
 import { RemoveUserScope } from "../../../src/orchestration/clean/remove-user-scope.use-case.js";
 import { CapturingLogger } from "../../shared/testing/capturing-logger.fake.js";
-import { InMemoryEnvironment } from "../../shared/testing/in-memory-environment.fake.js";
 import { InMemoryFileAdapter } from "../../shared/testing/in-memory-file-adapter.fake.js";
 import { InMemoryMarketplaceRegistry } from "../../shared/testing/in-memory-marketplace-registry.fake.js";
+import { NO_ENVIRONMENT } from "../../shared/testing/no-environment.fake.js";
 
 /** What a test names; everything else is the empty or in-memory default. */
 export interface UserScopeCleanerParts extends Partial<HostPortMaps> {
@@ -82,7 +82,7 @@ export function userScopeCleanerDeps(parts: UserScopeCleanerParts): CleanUserSco
     claims: recordsOf(parts.repo),
     purgeMachineState: new PurgeMachineState({ fs, logger, guards }),
     homeDir,
-    userHome: { dir: homeDir, environment: new InMemoryEnvironment() },
+    userHome: { dir: homeDir, readEnvironment: NO_ENVIRONMENT },
     userScopePluginFiles: userScopePluginFilesOf(fs, (plugin, tool, home) =>
       userScopeFilesSafeToDelete({ fs, logger, home }, plugin, tool)
     ),

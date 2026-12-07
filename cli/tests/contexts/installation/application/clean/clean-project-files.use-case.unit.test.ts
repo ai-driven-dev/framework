@@ -4,9 +4,9 @@ import { CleanProjectFiles } from "../../../../../src/contexts/installation/appl
 import { PlanProjectClean } from "../../../../../src/contexts/installation/application/clean/plan-project-clean.use-case.js";
 import { UpdateGitignore } from "../../../../../src/contexts/installation/application/update-gitignore.use-case.js";
 import { CapturingLogger } from "../../../../shared/testing/capturing-logger.fake.js";
-import { InMemoryEnvironment } from "../../../../shared/testing/in-memory-environment.fake.js";
 import { InMemoryFileAdapter } from "../../../../shared/testing/in-memory-file-adapter.fake.js";
 import { InMemoryManifestRepository } from "../../../../shared/testing/in-memory-manifest-repository.fake.js";
+import { NO_ENVIRONMENT } from "../../../../shared/testing/no-environment.fake.js";
 import { projectIntegrationOver } from "../../../../shared/testing/project-integration.builder.js";
 import { registeredTools } from "../../../../shared/testing/registered-tools.builder.js";
 import { removeProjectFilesOver } from "../../testing/remove-project-files.builder.js";
@@ -27,7 +27,7 @@ function cleanOverEmptyProject(): CleanProjectFiles {
       registeredTools()
     ),
     planProjectClean: new PlanProjectClean(
-      { manifestRepo, asks, environment: new InMemoryEnvironment() },
+      { manifestRepo, asks, readEnvironment: NO_ENVIRONMENT },
       registeredTools()
     ),
     removeProjectFiles: removeProjectFilesOver({

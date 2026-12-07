@@ -64,7 +64,7 @@ function wireCleanUserScope(
       guards: machineStateGuardsOf(purgeCache),
     }),
     homeDir: base.homedir,
-    userHome: { dir: base.homedir, environment: base.environment },
+    userHome: { dir: base.homedir, readEnvironment: base.readEnvironment },
     userScopePluginFiles: userScopePluginFilesOf(fs, (plugin, tool, home) =>
       userScopeFilesSafeToDelete({ fs, logger, home }, plugin, tool)
     ),
@@ -111,7 +111,7 @@ export function wireProjectCleanPlan(base: Base, inst: Installation) {
   return {
     asks,
     plan: new PlanProjectClean(
-      { manifestRepo: base.manifestRepo, asks, environment: base.environment },
+      { manifestRepo: base.manifestRepo, asks, readEnvironment: base.readEnvironment },
       base.tools
     ),
   };

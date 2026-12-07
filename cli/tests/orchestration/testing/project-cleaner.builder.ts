@@ -30,9 +30,9 @@ import {
 import { ConfirmRemoval } from "../../../src/orchestration/clean/confirm-removal.use-case.js";
 import { PreviewProjectClean } from "../../../src/orchestration/clean/preview-project-clean.use-case.js";
 import { RemoveProjectInOrder } from "../../../src/orchestration/clean/remove-project-in-order.use-case.js";
-import { InMemoryEnvironment } from "../../shared/testing/in-memory-environment.fake.js";
 import { InMemoryManifestRepository } from "../../shared/testing/in-memory-manifest-repository.fake.js";
 import { InMemoryMarketplaceRegistry } from "../../shared/testing/in-memory-marketplace-registry.fake.js";
+import { NO_ENVIRONMENT } from "../../shared/testing/no-environment.fake.js";
 import { projectIntegrationOver } from "../../shared/testing/project-integration.builder.js";
 
 const homedir = (): string => "/home/dev";
@@ -71,7 +71,7 @@ export function projectCleanerDeps(parts: ProjectCleanerParts): CleanProjectDeps
       parts.tools
     ),
     planProjectClean: new PlanProjectClean(
-      { manifestRepo: parts.manifestRepo, asks, environment: new InMemoryEnvironment() },
+      { manifestRepo: parts.manifestRepo, asks, readEnvironment: NO_ENVIRONMENT },
       parts.tools
     ),
     removeProjectFiles: new RemoveProjectFiles({

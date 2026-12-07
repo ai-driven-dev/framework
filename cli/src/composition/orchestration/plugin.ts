@@ -137,7 +137,7 @@ function wirePluginRemoval(base: Base, inst: Installation) {
       tools
     ),
     withdrawFromHost,
-    environment: base.environment,
+    readEnvironment: base.readEnvironment,
     claims: removalClaims,
     records: recordsOf(manifestRepo),
   });

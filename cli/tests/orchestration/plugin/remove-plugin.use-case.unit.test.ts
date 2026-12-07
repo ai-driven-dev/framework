@@ -21,8 +21,7 @@ import {
 } from "../../../src/orchestration/plugin/remove-plugin.use-case.js";
 import { nativePlugins, sectionsOf } from "../../contexts/tools/testing/plugin-mode.builder.js";
 import { anEmptyContract } from "../../shared/testing/empty-build-contract.builder.js";
-import { InMemoryEnvironment } from "../../shared/testing/in-memory-environment.fake.js";
-import { NO_ENVIRONMENT } from "../../shared/testing/no-environment.fake.js";
+import { environmentReaderOf, NO_ENVIRONMENT } from "../../shared/testing/no-environment.fake.js";
 
 const ROOT = "/project";
 const HOME = "/home/someone";
@@ -55,7 +54,7 @@ function plugin(marketplace: string | undefined) {
 /** The steps the scenario hands installation, captured from one removal. */
 async function stepsOf(
   owned: (toolId: string, ref: string) => boolean = () => false,
-  environment = new InMemoryEnvironment()
+  readEnvironment = NO_ENVIRONMENT
 ) {
   const host = new RecordingHost();
   const claims: RemovePluginDeps["claims"] = {
@@ -83,7 +82,7 @@ async function stepsOf(
     withdrawFromHost: host,
     claims,
     records,
-    environment,
+    readEnvironment,
   }).execute({
     pluginName: "aidd-dev",
     toolIds: "all",
@@ -174,7 +173,7 @@ describe("removing a plugin", () => {
   it("purges the cache under the directory the host's own variable relocates it to", async () => {
     const { steps, host } = await stepsOf(
       undefined,
-      new InMemoryEnvironment({ FAKE_HOME: "/sandbox" })
+      environmentReaderOf({ FAKE_HOME: "/sandbox" })
     );
     const reach = {
       tool: claude,

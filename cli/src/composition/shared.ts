@@ -9,6 +9,7 @@ import { JsonFileMergerAdapter } from "../contexts/installation/infrastructure/j
 import { ManifestRepositoryAdapter } from "../contexts/installation/infrastructure/manifest-repository-adapter.js";
 import { PlatformAdapter } from "../contexts/installation/infrastructure/platform-adapter.js";
 import { UserManifestRepositoryAdapter } from "../contexts/installation/infrastructure/user-manifest-repository-adapter.js";
+import type { EnvironmentReader } from "../contexts/tools/contract/home-path.js";
 import { pluginManifestProbes } from "../contexts/translate/domain/plugin-format.js";
 import { InquirerPrompterAdapter } from "../presentation/terminal/inquirer-prompter.adapter.js";
 import { OutputAdapter } from "../presentation/terminal/output.adapter.js";
@@ -21,7 +22,6 @@ import { EnvironmentAdapter } from "../shared/infrastructure/environment-adapter
 import { FileAdapter } from "../shared/infrastructure/file-adapter.js";
 import { GitAdapter } from "../shared/infrastructure/git-adapter.js";
 import { HttpClient } from "../shared/infrastructure/http-client.js";
-import type { Environment } from "../shared/ports/environment.js";
 import { wireAuth } from "./contexts/auth.js";
 import { wireDistribution } from "./contexts/distribution.js";
 import {
@@ -74,9 +74,9 @@ function wireHost(parts: {
   fs: JsonFileMergerAdapter;
   logger: Output;
   home: string;
-  environment: Environment;
+  readEnvironment: EnvironmentReader;
 }) {
-  const { tools, fs, logger, home, environment } = parts;
+  const { tools, fs, logger, home, readEnvironment } = parts;
   const {
     hostActions: nativePluginActivators,
     marketplaceRegistries: hostMarketplaceRegistries,
@@ -84,7 +84,7 @@ function wireHost(parts: {
     pluginRegistries: hostPluginRegistries,
     pluginServers,
     verifyCatalogInstall,
-  } = wireHostRegistration(tools, { home, env: (name) => environment.get(name) });
+  } = wireHostRegistration(tools, { home, env: readEnvironment });
   const nativeHostPorts = hostPortsOver({
     activators: nativePluginActivators,
     pluginRegistries: hostPluginRegistries,
@@ -140,7 +140,8 @@ function wireRemote(
     projectRoot,
     manifestProbes: pluginManifestProbes(tools),
   });
-  return { http, environment, ...auth, ...distribution };
+  const readEnvironment: EnvironmentReader = (name) => environment.get(name);
+  return { http, environment, readEnvironment, ...auth, ...distribution };
 }
 
 type MergingFileSystem = ReturnType<typeof wireStorage>["fs"];
@@ -156,7 +157,7 @@ export function wireBase(options: BaseOptions) {
     fs: storage.fs,
     logger,
     home: homedir(),
-    environment: remote.environment,
+    readEnvironment: remote.readEnvironment,
   });
   // Built before every use case reading a shared-source claim: it needs only `fs`, `userConfigDir`.
   const { userSourceReferences } = wireMachineClaims(storage.fs);
