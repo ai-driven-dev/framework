@@ -124,6 +124,20 @@ describe("editing the TOML forms a line editor once rewrote whole", () => {
       { t: { x: 1, y: 2 } },
       "t is written as an inline table",
     ],
+    [
+      "a key whose quoted name holds an escape",
+      '"a\\"b" = 1\n',
+      { 'a"b': 1 },
+      { 'a"b': 1, c: 2 },
+      "line 1 names a key with an escape sequence",
+    ],
+    [
+      "a table whose quoted name holds an escape",
+      '["a\\tb"]\nx = 1\n',
+      { "a\tb": { x: 1 } },
+      { "a\tb": { x: 1, y: 2 } },
+      "line 1 names a key with an escape sequence",
+    ],
   ])("says why it cannot edit %s", (_, text, before, next, reason) => {
     expect(editToml(text, before, next)).toStrictEqual({ reason: expect.stringContaining(reason) });
   });

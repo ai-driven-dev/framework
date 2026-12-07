@@ -3,7 +3,7 @@ import { parse, stringify } from "smol-toml";
 import { errorMessage } from "../../../shared/domain/describe-error.js";
 import { asPlainObject } from "../../../shared/domain/reading/plain-object.js";
 import type { Logger } from "../../../shared/ports/logger.js";
-import { placeKey } from "../domain/merged-files/toml-placement.js";
+import { escapedNameRefusal, placeKey } from "../domain/merged-files/toml-placement.js";
 import {
   type KeyPath,
   type Statement,
@@ -32,7 +32,8 @@ type Step = string | null;
  */
 export function editToml(text: string, before: Settings, next: Settings): TomlEdit {
   const doc: Doc = { lines: text.split(/\r?\n/), eol: text.includes("\r\n") ? "\r\n" : "\n" };
-  const refused = moveKeys(doc, { path: [], before, next });
+  const refused =
+    escapedNameRefusal(scanToml(doc.lines), doc.lines) ?? moveKeys(doc, { path: [], before, next });
   return refused === null ? { text: doc.lines.join(doc.eol) } : { reason: refused };
 }
 

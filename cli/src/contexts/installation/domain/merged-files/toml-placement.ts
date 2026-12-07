@@ -74,3 +74,21 @@ function startsWith(path: KeyPath, prefix: KeyPath): boolean {
 export function samePath(a: KeyPath, b: KeyPath): boolean {
   return a.length === b.length && a.every((part, i) => part === b[i]);
 }
+
+/**
+ * Why the text is not edited line by line when a line names a key or table with an escape
+ * sequence, which the layout does not read; null when none does.
+ */
+export function escapedNameRefusal(layout: TomlLayout, lines: readonly string[]): string | null {
+  const read = (i: number) =>
+    layout.tables.some((t) => t.header === i) ||
+    layout.statements.some((s) => i >= s.start && i < s.end);
+  const at = lines.findIndex((line, i) => !read(i) && namesWithEscape(line));
+  if (at < 0) return null;
+  return `line ${at + 1} names a key with an escape sequence, which is not edited line by line`;
+}
+
+function namesWithEscape(line: string): boolean {
+  const name = /^\s*\[/.test(line) ? line : line.slice(0, Math.max(line.indexOf("="), 0));
+  return /["'][^"']*\\/.test(name);
+}
