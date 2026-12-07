@@ -125,6 +125,17 @@ describe.each(CO_OWNED)("$file, which the person edits too, through the built bi
   });
 });
 
+describe.each(CO_OWNED)("$file, a shipped value changed, before any update", (row) => {
+  const project = editedProject(row, "co-owned-sync-first");
+
+  it("keeps the person's value through a plain sync, which needs no --force", async () => {
+    const { exitCode, stdout, stderr } = await project.run("sync");
+
+    expect(exitCode, stdout + stderr).toBe(0);
+    await project.expectTheirsKept();
+  });
+});
+
 describe.each(CO_OWNED)("$file, recorded whole by an earlier release", (row) => {
   const project = editedProject(row, "co-owned-recorded-whole");
   beforeAll(() => recordAsWholeFile(project.projectDir(), row));

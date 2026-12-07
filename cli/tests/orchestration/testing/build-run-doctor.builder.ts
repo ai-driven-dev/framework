@@ -21,7 +21,7 @@ export function buildRunDoctor(
       inspect: new InspectInstallation({
         manifestRepo: deps.manifestRepo,
         tracked: new CheckTrackedFiles(deps.manifestRepo, deps.fs),
-        merge: new CheckMergeFiles(deps.manifestRepo, deps.fs),
+        merge: new CheckMergeFiles(deps.manifestRepo, deps.fs, deps.tools),
         references: new CheckFileReferences(deps.manifestRepo, deps.fs),
         plugin: new CheckPluginDrift(
           deps.manifestRepo,

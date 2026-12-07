@@ -103,6 +103,7 @@ describe("propagating AI tool settings to an IDE", () => {
       requires: (toolId) => toolId === "other-ide",
       outputPath: () => ".other-ide/settings.json",
       resolveOutputPath: async () => ".other-ide/settings.json",
+      keepsPersonsValues: () => true,
       fileOf: (content) => forVscode.fileOf(content, { relativePath: ".other-ide/settings.json" }),
       resolveStaticContent: () => '{"other": true}',
     };
@@ -132,6 +133,7 @@ describe("propagating AI tool settings to an IDE", () => {
       requires: (toolId) => toolId === TOOL.vscode,
       outputPath: () => ".vscode/extra.json",
       resolveOutputPath: async () => ".vscode/extra.json",
+      keepsPersonsValues: () => true,
       fileOf: (content) => first.fileOf(content, { relativePath: ".vscode/extra.json" }),
       resolveStaticContent: () => '{"extra": true}',
     };

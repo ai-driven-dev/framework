@@ -149,6 +149,8 @@ export interface SettingsFileAnswers {
   /** Whether this file is the one at `destination`. */
   writes(destination: string): boolean;
   outputPath(): string;
+  /** Whether a value the person set in the file wins over the shipped one. */
+  keepsPersonsValues(): boolean;
   /** The path a project already keeps the file at, else where it is created. */
   resolveOutputPath(exists: (relativePath: string) => Promise<boolean>): Promise<string>;
   /** The file holding `content`, merged the tool's way, at its own path unless `place` says. */

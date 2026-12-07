@@ -93,7 +93,7 @@ function makeDoctorUseCase(fs: FileReader & FileMerger, manifest: Manifest): Run
       inspect: new InspectInstallation({
         manifestRepo: manifests,
         tracked: new CheckTrackedFiles(manifests, fs),
-        merge: new CheckMergeFiles(manifests, fs),
+        merge: new CheckMergeFiles(manifests, fs, syntheticNativeFamilyCatalog()),
         references: new CheckFileReferences(manifests, fs),
         plugin: new CheckPluginDrift(
           manifests,

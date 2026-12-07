@@ -16,10 +16,8 @@ import type {
   RestoreDriftEntries,
 } from "./restore-drift-entries.use-case.js";
 
-interface MergeDriftEntry {
-  relativePath: string;
+interface MergeDriftEntry extends DriftDescriptor {
   content: string;
-  reason: "deleted" | "modified";
   mergeStrategy: MergeStrategy;
   sectionKey: string | null;
 }
@@ -88,6 +86,7 @@ async function collectMergeDrift(
         relativePath: step.relativePath,
         content: distFile.content,
         reason: step.reason,
+        overwrites: distFile.mergeStrategy !== "user-prime",
         mergeStrategy: distFile.mergeStrategy,
         sectionKey: entry.sectionKey,
       });

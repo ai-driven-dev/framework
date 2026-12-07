@@ -92,6 +92,11 @@ export class ConfigSection {
   outputPath(): string {
     return this.#params.outputPath;
   }
+
+  /** Whether a value the person set in the file wins over the shipped one. */
+  keepsPersonsValues(): boolean {
+    return this.#params.mergeStrategy === "user-prime";
+  }
 }
 
 /** A settings file the person edits too: what aidd ships merges into theirs, never replaces it. */

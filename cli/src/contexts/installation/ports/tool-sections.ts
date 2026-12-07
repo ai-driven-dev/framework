@@ -55,6 +55,11 @@ export interface ConfigWritesSection {
   configWrites(): readonly ConfigWrite[];
 }
 
+/** Whose value wins in each settings file a tool declares. */
+export interface SettingsOwnershipSection {
+  settingsFiles(): readonly Pick<SettingsFileAnswers, "writes" | "keepsPersonsValues">[];
+}
+
 /** What an install merges into the settings files a tool declares, and where it keeps it. */
 export interface ShippedSettingsSection {
   settingsFiles(): readonly Pick<SettingsFileAnswers, "writes" | "resolveStaticContent">[];
