@@ -4100,7 +4100,7 @@
         "guard-shell"
       ],
       "exit": 3,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"EISDIR\",\n    \"message\": \"EISDIR: illegal operation on a directory, read\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"EISDIR: illegal operation on a directory, read\"\n  }\n}\n",
       "stderr": "",
       "tree": {
         ".opencode/plugins/guard-shell.js/keep": "x"
@@ -4595,7 +4595,7 @@
         "$INPUT"
       ],
       "exit": 3,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"EEXIST\",\n    \"message\": \"EEXIST: file already exists, mkdir '<dir>/project/.claude'\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"EEXIST: file already exists, mkdir '<dir>/project/.claude'\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -4612,7 +4612,7 @@
         "$INPUT"
       ],
       "exit": 3,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"ENOTDIR\",\n    \"message\": \"ENOTDIR: not a directory, mkdir '<dir>/project/.opencode/plugins'\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"ENOTDIR: not a directory, mkdir '<dir>/project/.opencode/plugins'\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -4629,7 +4629,7 @@
         "$INPUT"
       ],
       "exit": 3,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"EACCES\",\n    \"message\": \"EACCES: permission denied, lstat '<dir>/project/.claude/settings.json'\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"EACCES: permission denied, lstat '<dir>/project/.claude/settings.json'\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -4646,7 +4646,7 @@
         "$INPUT"
       ],
       "exit": 3,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"EACCES\",\n    \"message\": \"EACCES: permission denied, open '<dir>/project/.claude/settings.json'\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"EACCES: permission denied, open '<dir>/project/.claude/settings.json'\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -4663,7 +4663,7 @@
         "$INPUT"
       ],
       "exit": 3,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"EACCES\",\n    \"message\": \"EACCES: permission denied, open '<dir>/project/.claude/hooks/guard-shell.cjs'\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"EACCES: permission denied, open '<dir>/project/.claude/hooks/guard-shell.cjs'\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -4680,7 +4680,7 @@
         "$INPUT"
       ],
       "exit": 3,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"EISDIR\",\n    \"message\": \"EISDIR: illegal operation on a directory, read\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"EISDIR: illegal operation on a directory, read\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -4697,7 +4697,7 @@
         "$INPUT"
       ],
       "exit": 3,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"EACCES\",\n    \"message\": \"EACCES: permission denied, open '<dir>/project/.kiro/hooks/guard-shell.json'\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"EACCES: permission denied, open '<dir>/project/.kiro/hooks/guard-shell.json'\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -4716,7 +4716,7 @@
         "$INPUT"
       ],
       "exit": 3,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"EACCES\",\n    \"message\": \"EACCES: permission denied, mkdir '<dir>/project/.codex/hooks'\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"EACCES: permission denied, mkdir '<dir>/project/.codex/hooks'\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -4734,7 +4734,7 @@
         "guard-shell"
       ],
       "exit": 3,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"EACCES\",\n    \"message\": \"EACCES: permission denied, scandir '<dir>/project/.claude/hooks'\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"EACCES: permission denied, scandir '<dir>/project/.claude/hooks'\"\n  }\n}\n",
       "stderr": "",
       "tree": {
         ".claude/hooks/guard-shell.cjs": "x"
@@ -4750,7 +4750,7 @@
         "guard-shell"
       ],
       "exit": 3,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"EACCES\",\n    \"message\": \"EACCES: permission denied, open '<dir>/project/.codex/hooks.json'\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"EACCES: permission denied, open '<dir>/project/.codex/hooks.json'\"\n  }\n}\n",
       "stderr": "",
       "tree": {
         ".codex/hooks.json": "{}"
@@ -4766,7 +4766,7 @@
         "guard-shell"
       ],
       "exit": 3,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"EACCES\",\n    \"message\": \"EACCES: permission denied, unlink '<dir>/project/.cursor/hooks/guard-shell.cjs'\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"EACCES: permission denied, unlink '<dir>/project/.cursor/hooks/guard-shell.cjs'\"\n  }\n}\n",
       "stderr": "",
       "tree": {
         ".cursor/hooks/guard-shell.cjs": "x"

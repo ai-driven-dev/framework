@@ -5103,7 +5103,7 @@
         "$INPUT"
       ],
       "exit": 3,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"ENOTDIR\",\n    \"message\": \"Not writable, nothing written: .cursor/rules/01-standards/1-naming.mdc (ENOTDIR).\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"ENOTDIR: Not writable, nothing written: .cursor/rules/01-standards/1-naming.mdc (ENOTDIR).\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -5122,7 +5122,7 @@
         "$INPUT"
       ],
       "exit": 3,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"ENOTDIR\",\n    \"message\": \"Not writable, nothing written: aidd_docs/rules/01-standards/1-naming.md (ENOTDIR).\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"ENOTDIR: Not writable, nothing written: aidd_docs/rules/01-standards/1-naming.md (ENOTDIR).\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -5154,7 +5154,7 @@
         "$INPUT"
       ],
       "exit": 3,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"ENOTDIR\",\n    \"message\": \"Not writable, nothing written: .claude/rules/01-standards/1-naming.md (ENOTDIR).\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"ENOTDIR: Not writable, nothing written: .claude/rules/01-standards/1-naming.md (ENOTDIR).\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -5173,7 +5173,7 @@
         "$INPUT"
       ],
       "exit": 3,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"EISDIR\",\n    \"message\": \"EISDIR: illegal operation on a directory, read\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"EISDIR: illegal operation on a directory, read\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -5192,7 +5192,7 @@
         "$INPUT"
       ],
       "exit": 3,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"EACCES\",\n    \"message\": \"Not writable, nothing written: .cursor/rules/01-standards/1-naming.mdc (EACCES).\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"EACCES: Not writable, nothing written: .cursor/rules/01-standards/1-naming.mdc (EACCES).\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -5211,7 +5211,7 @@
         "$INPUT"
       ],
       "exit": 3,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"EACCES\",\n    \"message\": \"Not writable, nothing written: .cursor/rules/01-standards/1-naming.mdc (EACCES), .agents/rules/01-standards-1-naming.md (EACCES).\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"EACCES: Not writable, nothing written: .cursor/rules/01-standards/1-naming.mdc (EACCES), .agents/rules/01-standards-1-naming.md (EACCES).\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -5231,7 +5231,7 @@
         "$INPUT"
       ],
       "exit": 3,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"EACCES\",\n    \"message\": \"Not writable, nothing written: .kilo/kilo.jsonc (EACCES).\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"EACCES: Not writable, nothing written: .kilo/kilo.jsonc (EACCES).\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -5251,7 +5251,7 @@
         "--plan"
       ],
       "exit": 3,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"EACCES\",\n    \"message\": \"EACCES: permission denied, open '<dir>/project/.claude/rules/01-standards/1-naming.md'\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"EACCES: permission denied, open '<dir>/project/.claude/rules/01-standards/1-naming.md'\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -5267,7 +5267,7 @@
         "--publish"
       ],
       "exit": 3,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"EACCES\",\n    \"message\": \"EACCES: permission denied, open '<dir>/project/aidd_docs/rules/01-standards/1-naming.md'\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"EACCES: permission denied, open '<dir>/project/aidd_docs/rules/01-standards/1-naming.md'\"\n  }\n}\n",
       "stderr": "",
       "tree": {
         "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\ntargets: [claude]\n---\n\n# Naming\n\n- Keep names clear.\n"
@@ -5282,7 +5282,7 @@
         "--publish"
       ],
       "exit": 3,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"EACCES\",\n    \"message\": \"EACCES: permission denied, scandir '<dir>/project/aidd_docs/rules/01-standards'\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"EACCES: permission denied, scandir '<dir>/project/aidd_docs/rules/01-standards'\"\n  }\n}\n",
       "stderr": "",
       "tree": {
         "aidd_docs/rules/01-standards/": "<empty dir>"
@@ -5298,7 +5298,7 @@
         "01-standards/1-naming"
       ],
       "exit": 3,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"EACCES\",\n    \"message\": \"Not writable, nothing written: .claude/rules/01-standards/1-naming.md (EACCES).\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"EACCES: Not writable, nothing written: .claude/rules/01-standards/1-naming.md (EACCES).\"\n  }\n}\n",
       "stderr": "",
       "tree": {
         ".claude/rules/01-standards/1-naming.md": "# Naming\n\n- Keep names clear.\n",

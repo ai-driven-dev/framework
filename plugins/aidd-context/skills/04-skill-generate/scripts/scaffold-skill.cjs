@@ -5,15 +5,17 @@
 // from a plan, and leaves every content slot to the model. Creates only missing files.
 // Plan: {"name", "description", "entries"?: [{"to": <slug>, "label"?}], "actions": [{"slug", "title",
 // "next": [{"to": <slug> or "end": <outcome>, "label"?}]}]}. Without entries, the request enters the first action. Exit 0 written, 1 refused plan or template, 2 usage, 3 filesystem error, 4 scaffold bug.
-// Unlike the writers, it reports plain lines: what it wrote on stdout, a failure on stderr.
+// Prints one JSON object on stdout, as the writers do: `{ files: [{ path, operation }] }`, or `{ error: { code, message } }`.
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { EXIT, failureOf } = require("./lib/cli.cjs");
+const { UsageError, refuse, runWriter } = require("./lib/cli.cjs");
 const { isObject, isKebabCase } = require("./lib/request-fields.cjs");
 
 const ASSETS = path.join(__dirname, "../assets");
-const USAGE = "usage: scaffold-skill.cjs <plan.json|-> <skill-folder> (- reads JSON from stdin)\n";
+const USAGE = "usage: scaffold-skill.cjs <plan.json|-> <skill-folder> (- reads JSON from stdin)";
+const FROM_STDIN = "-";
+const STDIN = 0;
 const SKILL_SLOTS = ["{{skill-name}}", "{{description}}", "{{Skill Name}}", "{{diagram from the plan}}"];
 const ACTION_SLOTS = ["{{NN}}", "{{title}}", "{{read-next step}}"];
 const LINE_ENDING = /\r\n?/gu;
@@ -22,7 +24,7 @@ const READ_NEXT_SLOT = /^(\d+\. )\{\{read-next step\}\}\n/mu;
 function template(name, slots) {
   const text = fs.readFileSync(path.join(ASSETS, name), "utf8").replace(LINE_ENDING, "\n");
   const missing = slots.filter((slot) => !text.includes(slot));
-  if (missing.length > 0) throw new Error(`${name} lacks the slot ${missing.join(", ")}`);
+  if (missing.length > 0) refuse(`${name} lacks the slot ${missing.join(", ")}`);
   return text;
 }
 
@@ -102,56 +104,39 @@ function render(plan, skillText, actionText) {
   return out;
 }
 
-/** Writes the file only when none exists, in one call so nothing can appear between the check and the write; false when it was kept. */
+function readPlan(planFile) {
+  try {
+    return JSON.parse(fs.readFileSync(planFile === FROM_STDIN ? STDIN : planFile, "utf8"));
+  } catch (error) {
+    return refuse(`The plan must be readable JSON: ${error.message}`);
+  }
+}
+
+/** Writes the file only when none exists, in one call so nothing can appear between the check and the write. */
 function createOnly(file, text) {
   try {
     fs.writeFileSync(file, text, { flag: "wx" });
-    return true;
+    return "created";
   } catch (error) {
-    if (error.code === "EEXIST") return false;
+    if (error.code === "EEXIST") return "kept";
     throw error;
   }
 }
 
 function main(args) {
-  if (args.length !== 2) {
-    process.stderr.write(USAGE);
-    return EXIT.USAGE;
-  }
-  const [planFile, skill] = args;
-  let plan;
-  let skillText;
-  let actionText;
-  try {
-    plan = JSON.parse(fs.readFileSync(planFile === "-" ? 0 : planFile, "utf8"));
-    skillText = template("skill-template.md", SKILL_SLOTS);
-    actionText = template("action-template.md", ACTION_SLOTS);
-  } catch (error) {
-    process.stderr.write(`scaffold-skill: ${error.message}\n`);
-    return EXIT.REFUSED;
-  }
+  const [planFile, skill, ...extra] = args;
+  if (!planFile || !skill || extra.length > 0) throw new UsageError(USAGE);
+  const plan = readPlan(planFile);
+  const skillText = template("skill-template.md", SKILL_SLOTS);
+  const actionText = template("action-template.md", ACTION_SLOTS);
   const found = refusals(plan);
-  if (found.length > 0) {
-    process.stderr.write(`scaffold-skill: the plan cannot be drawn\n${found.join("\n")}\n`);
-    return EXIT.REFUSED;
-  }
-  for (const [file, text] of render(plan, skillText, actionText)) {
+  if (found.length > 0) refuse(["the plan cannot be drawn", ...found].join("\n"));
+  const files = [...render(plan, skillText, actionText)].map(([file, text]) => {
     const full = path.join(skill, file);
     fs.mkdirSync(path.dirname(full), { recursive: true });
-    process.stdout.write(`${createOnly(full, text) ? "created" : "kept"} ${full}\n`);
-  }
-  return EXIT.OK;
+    return { path: full, operation: createOnly(full, text) };
+  });
+  return { files };
 }
 
-/** Runs `main`, reporting every failure as one line, a scaffold bug included, so the model never reads a stack trace. */
-function runScaffold(args) {
-  try {
-    return main(args);
-  } catch (error) {
-    const failure = failureOf(error);
-    process.stderr.write(`scaffold-skill: ${failure.error.message}\n`);
-    return failure.code;
-  }
-}
-
-if (require.main === module) process.exitCode = runScaffold(process.argv.slice(2));
+if (require.main === module) runWriter(main);

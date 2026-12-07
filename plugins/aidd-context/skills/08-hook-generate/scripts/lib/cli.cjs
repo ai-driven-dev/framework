@@ -41,11 +41,14 @@ function requireOptions(options, names) {
   throw new UsageError(`${names.slice(0, -1).join(", ")} and ${names.at(-1)} are required.`);
 }
 
+// Node starts most system messages with the error code; a message built by hand gets it too.
+const systemMessage = (error) => (error.message.startsWith(`${error.code}:`) ? error.message : `${error.code}: ${error.message}`);
+
 /** The exit code and error body of a failure. Every failure is reported, a writer bug included, so the model never reads a stack trace. */
 function failureOf(error) {
   if (error instanceof UsageError) return { code: EXIT.USAGE, error: { code: "USAGE", message: error.message } };
   if (error instanceof Refusal) return { code: EXIT.REFUSED, error: { code: "REFUSED", message: error.message } };
-  if (error?.code) return { code: EXIT.FILESYSTEM, error: { code: error.code, message: error.message } };
+  if (error?.code) return { code: EXIT.FILESYSTEM, error: { code: "FILESYSTEM", message: systemMessage(error) } };
   const message = `Writer bug: ${error?.message ?? error}. Report it; changing the request will not fix it.`;
   return { code: EXIT.INTERNAL, error: { code: "INTERNAL", message } };
 }

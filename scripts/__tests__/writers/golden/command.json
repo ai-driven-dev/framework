@@ -962,7 +962,7 @@
         "$INPUT"
       ],
       "exit": 3,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"ENOTDIR\",\n    \"message\": \"ENOTDIR: not a directory, mkdir '<dir>/project/.claude/commands'\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"ENOTDIR: not a directory, mkdir '<dir>/project/.claude/commands'\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -981,7 +981,7 @@
         "$INPUT"
       ],
       "exit": 3,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"EACCES\",\n    \"message\": \"EACCES: permission denied, lstat '<dir>/project/.claude/commands'\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"EACCES: permission denied, lstat '<dir>/project/.claude/commands'\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -1000,7 +1000,7 @@
         "$INPUT"
       ],
       "exit": 3,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"EACCES\",\n    \"message\": \"EACCES: permission denied, open '<dir>/project/.claude/commands/ship-release.md'\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"EACCES: permission denied, open '<dir>/project/.claude/commands/ship-release.md'\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -1019,7 +1019,7 @@
         "$INPUT"
       ],
       "exit": 3,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"EACCES\",\n    \"message\": \"EACCES: permission denied, open '<dir>/project/.kilo/commands/ship-release.md'\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"EACCES: permission denied, open '<dir>/project/.kilo/commands/ship-release.md'\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {

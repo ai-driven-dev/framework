@@ -3,8 +3,8 @@
     {
       "args": [],
       "exit": 2,
-      "stdout": "",
-      "stderr": "usage: scaffold-skill.cjs <plan.json|-> <skill-folder> (- reads JSON from stdin)\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"USAGE\",\n    \"message\": \"usage: scaffold-skill.cjs <plan.json|-> <skill-folder> (- reads JSON from stdin)\"\n  }\n}\n",
+      "stderr": "",
       "tree": {}
     }
   ],
@@ -14,8 +14,8 @@
         "$INPUT"
       ],
       "exit": 2,
-      "stdout": "",
-      "stderr": "usage: scaffold-skill.cjs <plan.json|-> <skill-folder> (- reads JSON from stdin)\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"USAGE\",\n    \"message\": \"usage: scaffold-skill.cjs <plan.json|-> <skill-folder> (- reads JSON from stdin)\"\n  }\n}\n",
+      "stderr": "",
       "tree": {}
     }
   ],
@@ -27,8 +27,8 @@
         "extra"
       ],
       "exit": 2,
-      "stdout": "",
-      "stderr": "usage: scaffold-skill.cjs <plan.json|-> <skill-folder> (- reads JSON from stdin)\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"USAGE\",\n    \"message\": \"usage: scaffold-skill.cjs <plan.json|-> <skill-folder> (- reads JSON from stdin)\"\n  }\n}\n",
+      "stderr": "",
       "inputKept": true,
       "tree": {}
     }
@@ -40,7 +40,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "created <dir>/project/skill/SKILL.md\ncreated <dir>/project/skill/actions/01-capture.md\ncreated <dir>/project/skill/actions/02-explore.md\ncreated <dir>/project/skill/actions/03-conclude.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -58,7 +58,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "created <dir>/project/skill/SKILL.md\ncreated <dir>/project/skill/actions/01-capture.md\ncreated <dir>/project/skill/actions/02-explore.md\ncreated <dir>/project/skill/actions/03-conclude.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
       "stderr": "",
       "tree": {
         "skill/SKILL.md": "---\nname: brainstorm\ndescription: Clarifies a vague intent, when the user wants to brainstorm.\n---\n\n# Brainstorm\n\n```mermaid\nflowchart LR\n  capture[\"actions/01-capture.md\"]\n  explore[\"actions/02-explore.md\"]\n  conclude[\"actions/03-conclude.md\"]\n  entry([request]) --> capture\n  capture --> explore\n  explore -->|\"ask questions\"| explore\n  explore --> conclude\n  conclude -->|\"explore more\"| explore\n  conclude --> done((done))\n```\n\n## Transversal rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Transversal rules when empty.\n",
@@ -75,8 +75,8 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "",
-      "stderr": "scaffold-skill: ENOENT: no such file or directory, open '<dir>/project/absent.json'\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"The plan must be readable JSON: ENOENT: no such file or directory, open '<dir>/project/absent.json'\"\n  }\n}\n",
+      "stderr": "",
       "tree": {}
     }
   ],
@@ -87,8 +87,8 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "",
-      "stderr": "scaffold-skill: EISDIR: illegal operation on a directory, read\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"The plan must be readable JSON: EISDIR: illegal operation on a directory, read\"\n  }\n}\n",
+      "stderr": "",
       "tree": {
         "plans/keep": ""
       }
@@ -101,8 +101,8 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "",
-      "stderr": "scaffold-skill: Expected property name or '}' in JSON at position 2 (line 1 column 3)\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"The plan must be readable JSON: Expected property name or '}' in JSON at position 2 (line 1 column 3)\"\n  }\n}\n",
+      "stderr": "",
       "inputKept": true,
       "tree": {}
     }
@@ -114,8 +114,8 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "",
-      "stderr": "scaffold-skill: Unexpected end of JSON input\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"The plan must be readable JSON: Unexpected end of JSON input\"\n  }\n}\n",
+      "stderr": "",
       "tree": {}
     }
   ],
@@ -126,8 +126,8 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "",
-      "stderr": "scaffold-skill: Expected property name or '}' in JSON at position 1 (line 1 column 2)\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"The plan must be readable JSON: Expected property name or '}' in JSON at position 1 (line 1 column 2)\"\n  }\n}\n",
+      "stderr": "",
       "tree": {}
     }
   ],
@@ -138,8 +138,8 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "",
-      "stderr": "scaffold-skill: the plan cannot be drawn\ngive the plan a name and a description\ngive the plan at least one action\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\ngive the plan a name and a description\\ngive the plan at least one action\"\n  }\n}\n",
+      "stderr": "",
       "inputKept": true,
       "tree": {}
     }
@@ -151,8 +151,8 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "",
-      "stderr": "scaffold-skill: Unexpected token 'p', \"plan\" is not valid JSON\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"The plan must be readable JSON: Unexpected token 'p', \\\"plan\\\" is not valid JSON\"\n  }\n}\n",
+      "stderr": "",
       "inputKept": true,
       "tree": {}
     }
@@ -164,8 +164,8 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "",
-      "stderr": "scaffold-skill: the plan cannot be drawn\ngive the plan a name and a description\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\ngive the plan a name and a description\"\n  }\n}\n",
+      "stderr": "",
       "inputKept": true,
       "tree": {}
     }
@@ -177,8 +177,8 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "",
-      "stderr": "scaffold-skill: the plan cannot be drawn\ngive the plan a name and a description\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\ngive the plan a name and a description\"\n  }\n}\n",
+      "stderr": "",
       "inputKept": true,
       "tree": {}
     }
@@ -190,8 +190,8 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "",
-      "stderr": "scaffold-skill: the plan cannot be drawn\ngive the plan a name and a description\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\ngive the plan a name and a description\"\n  }\n}\n",
+      "stderr": "",
       "inputKept": true,
       "tree": {}
     }
@@ -203,8 +203,8 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "",
-      "stderr": "scaffold-skill: the plan cannot be drawn\nBrain_Storm: write it in kebab-case\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\nBrain_Storm: write it in kebab-case\"\n  }\n}\n",
+      "stderr": "",
       "inputKept": true,
       "tree": {}
     }
@@ -216,8 +216,8 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "",
-      "stderr": "scaffold-skill: the plan cannot be drawn\n../../escaped: write it in kebab-case\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\n../../escaped: write it in kebab-case\"\n  }\n}\n",
+      "stderr": "",
       "inputKept": true,
       "tree": {}
     }
@@ -229,8 +229,8 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "",
-      "stderr": "scaffold-skill: the plan cannot be drawn\nCapture Now: write it in kebab-case\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\nCapture Now: write it in kebab-case\"\n  }\n}\n",
+      "stderr": "",
       "inputKept": true,
       "tree": {}
     }
@@ -242,8 +242,8 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "",
-      "stderr": "scaffold-skill: the plan cannot be drawn\nA: write it in kebab-case\nB: write it in kebab-case\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\nA: write it in kebab-case\\nB: write it in kebab-case\"\n  }\n}\n",
+      "stderr": "",
       "inputKept": true,
       "tree": {}
     }
@@ -255,8 +255,8 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "",
-      "stderr": "scaffold-skill: the plan cannot be drawn\ngive the plan at least one action\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\ngive the plan at least one action\"\n  }\n}\n",
+      "stderr": "",
       "inputKept": true,
       "tree": {}
     }
@@ -268,8 +268,8 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "",
-      "stderr": "scaffold-skill: the plan cannot be drawn\ngive the plan at least one action\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\ngive the plan at least one action\"\n  }\n}\n",
+      "stderr": "",
       "inputKept": true,
       "tree": {}
     }
@@ -281,8 +281,8 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "",
-      "stderr": "scaffold-skill: the plan cannot be drawn\nentry: no action is named captur\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\nentry: no action is named captur\"\n  }\n}\n",
+      "stderr": "",
       "inputKept": true,
       "tree": {}
     }
@@ -294,8 +294,8 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "",
-      "stderr": "scaffold-skill: the plan cannot be drawn\nentry: label every entry but the default one\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\nentry: label every entry but the default one\"\n  }\n}\n",
+      "stderr": "",
       "inputKept": true,
       "tree": {}
     }
@@ -307,8 +307,8 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "",
-      "stderr": "scaffold-skill: the plan cannot be drawn\ncapture: no action is named explor\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\ncapture: no action is named explor\"\n  }\n}\n",
+      "stderr": "",
       "inputKept": true,
       "tree": {}
     }
@@ -320,8 +320,8 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "",
-      "stderr": "scaffold-skill: the plan cannot be drawn\nexplore: label every edge but the default one\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\nexplore: label every edge but the default one\"\n  }\n}\n",
+      "stderr": "",
       "inputKept": true,
       "tree": {}
     }
@@ -333,8 +333,8 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "",
-      "stderr": "scaffold-skill: the plan cannot be drawn\nconclude: label every edge but the default one\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\nconclude: label every edge but the default one\"\n  }\n}\n",
+      "stderr": "",
       "inputKept": true,
       "tree": {}
     }
@@ -346,8 +346,8 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "",
-      "stderr": "scaffold-skill: the plan cannot be drawn\nconclude: give it an outcome, a next action or an end\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\nconclude: give it an outcome, a next action or an end\"\n  }\n}\n",
+      "stderr": "",
       "inputKept": true,
       "tree": {}
     }
@@ -359,8 +359,8 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "",
-      "stderr": "scaffold-skill: the plan cannot be drawn\nconclude: give it an outcome, a next action or an end\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\nconclude: give it an outcome, a next action or an end\"\n  }\n}\n",
+      "stderr": "",
       "inputKept": true,
       "tree": {}
     }
@@ -372,8 +372,8 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "",
-      "stderr": "scaffold-skill: the plan cannot be drawn\ngive the plan a name and a description\nBad: write it in kebab-case\nentry: no action is named ghost\nentry: no action is named phantom\nentry: label every entry but the default one\nBad: give it an outcome, a next action or an end\ngood: no action is named nowhere\ngood: label every edge but the default one\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\ngive the plan a name and a description\\nBad: write it in kebab-case\\nentry: no action is named ghost\\nentry: no action is named phantom\\nentry: label every entry but the default one\\nBad: give it an outcome, a next action or an end\\ngood: no action is named nowhere\\ngood: label every edge but the default one\"\n  }\n}\n",
+      "stderr": "",
       "inputKept": true,
       "tree": {}
     }
@@ -385,8 +385,8 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "",
-      "stderr": "scaffold-skill: the plan cannot be drawn\nconclude: give it an outcome, a next action or an end\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\nconclude: give it an outcome, a next action or an end\"\n  }\n}\n",
+      "stderr": "",
       "inputKept": true,
       "tree": {
         "skill/SKILL.md": "kept\n"
@@ -400,7 +400,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "created <dir>/project/skill/SKILL.md\ncreated <dir>/project/skill/actions/01-write.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-write.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -416,7 +416,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "created <dir>/project/skill/SKILL.md\ncreated <dir>/project/skill/actions/01-capture.md\ncreated <dir>/project/skill/actions/02-explore.md\ncreated <dir>/project/skill/actions/03-conclude.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -434,7 +434,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "created <dir>/project/skill/SKILL.md\ncreated <dir>/project/skill/actions/01-write.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-write.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -450,7 +450,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "created <dir>/project/skill/SKILL.md\ncreated <dir>/project/skill/actions/01-capture.md\ncreated <dir>/project/skill/actions/02-explore.md\ncreated <dir>/project/skill/actions/03-conclude.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -468,7 +468,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "created <dir>/project/skill/SKILL.md\ncreated <dir>/project/skill/actions/01-capture.md\ncreated <dir>/project/skill/actions/02-explore.md\ncreated <dir>/project/skill/actions/03-conclude.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -486,7 +486,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "created <dir>/project/skill/SKILL.md\ncreated <dir>/project/skill/actions/01-capture.md\ncreated <dir>/project/skill/actions/02-explore.md\ncreated <dir>/project/skill/actions/03-conclude.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -504,7 +504,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "created <dir>/project/skill/SKILL.md\ncreated <dir>/project/skill/actions/01-capture.md\ncreated <dir>/project/skill/actions/02-explore.md\ncreated <dir>/project/skill/actions/03-conclude.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -522,7 +522,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "created <dir>/project/skill/SKILL.md\ncreated <dir>/project/skill/actions/01-capture.md\ncreated <dir>/project/skill/actions/02-explore.md\ncreated <dir>/project/skill/actions/03-conclude.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -540,7 +540,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "created <dir>/project/skill/SKILL.md\ncreated <dir>/project/skill/actions/01-write.md\ncreated <dir>/project/skill/actions/02-show.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-write.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-show.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -557,7 +557,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "created <dir>/project/skill/SKILL.md\ncreated <dir>/project/skill/actions/01-capture.md\ncreated <dir>/project/skill/actions/02-explore.md\ncreated <dir>/project/skill/actions/03-conclude.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -575,7 +575,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "created <dir>/project/skill/SKILL.md\ncreated <dir>/project/skill/actions/01-capture.md\ncreated <dir>/project/skill/actions/02-explore.md\ncreated <dir>/project/skill/actions/03-conclude.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -593,7 +593,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "created <dir>/project/skill/SKILL.md\ncreated <dir>/project/skill/actions/01-capture.md\ncreated <dir>/project/skill/actions/02-explore.md\ncreated <dir>/project/skill/actions/03-conclude.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -611,7 +611,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "created <dir>/project/skill/SKILL.md\ncreated <dir>/project/skill/actions/01-write.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-write.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -627,7 +627,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "created <dir>/project/skill/SKILL.md\ncreated <dir>/project/skill/actions/01-capture.md\ncreated <dir>/project/skill/actions/02-explore.md\ncreated <dir>/project/skill/actions/03-conclude.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -645,7 +645,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "created <dir>/project/skill/SKILL.md\ncreated <dir>/project/skill/actions/01-write.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-write.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -661,7 +661,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "created <dir>/project/skill/SKILL.md\ncreated <dir>/project/skill/actions/01-write.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-write.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -677,8 +677,8 @@
         "$PROJECT/skill"
       ],
       "exit": 1,
-      "stdout": "",
-      "stderr": "scaffold-skill: the plan cannot be drawn\nexplore: no action is named conclude\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\nexplore: no action is named conclude\"\n  }\n}\n",
+      "stderr": "",
       "inputKept": true,
       "tree": {}
     }
@@ -690,7 +690,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "created <dir>/project/skill/SKILL.md\ncreated <dir>/project/skill/actions/01-a0.md\ncreated <dir>/project/skill/actions/02-a1.md\ncreated <dir>/project/skill/actions/03-a2.md\ncreated <dir>/project/skill/actions/04-a3.md\ncreated <dir>/project/skill/actions/05-a4.md\ncreated <dir>/project/skill/actions/06-a5.md\ncreated <dir>/project/skill/actions/07-a6.md\ncreated <dir>/project/skill/actions/08-a7.md\ncreated <dir>/project/skill/actions/09-a8.md\ncreated <dir>/project/skill/actions/10-a9.md\ncreated <dir>/project/skill/actions/11-a10.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-a0.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-a1.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-a2.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/04-a3.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/05-a4.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/06-a5.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/07-a6.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/08-a7.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/09-a8.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/10-a9.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/11-a10.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -716,7 +716,7 @@
         "$PROJECT/deep/er/skill"
       ],
       "exit": 0,
-      "stdout": "created <dir>/project/deep/er/skill/SKILL.md\ncreated <dir>/project/deep/er/skill/actions/01-capture.md\ncreated <dir>/project/deep/er/skill/actions/02-explore.md\ncreated <dir>/project/deep/er/skill/actions/03-conclude.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/deep/er/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/deep/er/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/deep/er/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/deep/er/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -734,7 +734,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "created <dir>/project/skill/SKILL.md\ncreated <dir>/project/skill/actions/01-capture.md\ncreated <dir>/project/skill/actions/02-explore.md\ncreated <dir>/project/skill/actions/03-conclude.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -750,7 +750,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "kept <dir>/project/skill/SKILL.md\nkept <dir>/project/skill/actions/01-capture.md\nkept <dir>/project/skill/actions/02-explore.md\nkept <dir>/project/skill/actions/03-conclude.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"kept\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"kept\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"kept\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"kept\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -768,7 +768,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "kept <dir>/project/skill/SKILL.md\ncreated <dir>/project/skill/actions/01-capture.md\ncreated <dir>/project/skill/actions/02-explore.md\ncreated <dir>/project/skill/actions/03-conclude.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"kept\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -787,7 +787,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "created <dir>/project/skill/SKILL.md\ncreated <dir>/project/skill/actions/01-capture.md\nkept <dir>/project/skill/actions/02-explore.md\ncreated <dir>/project/skill/actions/03-conclude.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"kept\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -805,7 +805,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "kept <dir>/project/skill/SKILL.md\ncreated <dir>/project/skill/actions/01-capture.md\ncreated <dir>/project/skill/actions/02-explore.md\ncreated <dir>/project/skill/actions/03-conclude.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"kept\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -823,7 +823,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "kept <dir>/project/skill/SKILL.md\ncreated <dir>/project/skill/actions/01-write.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"kept\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-write.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -840,7 +840,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "created <dir>/project/skill/SKILL.md\ncreated <dir>/project/skill/actions/01-write.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-write.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -854,7 +854,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "kept <dir>/project/skill/SKILL.md\ncreated <dir>/project/skill/actions/01-capture.md\ncreated <dir>/project/skill/actions/02-explore.md\ncreated <dir>/project/skill/actions/03-conclude.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"kept\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -873,7 +873,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "created <dir>/project/skill/SKILL.md\ncreated <dir>/project/skill/actions/01-write.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-write.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -887,7 +887,7 @@
         "$PROJECT/skill"
       ],
       "exit": 0,
-      "stdout": "kept <dir>/project/skill/SKILL.md\nkept <dir>/project/skill/actions/01-write.md\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"kept\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-write.md\",\n      \"operation\": \"kept\"\n    }\n  ]\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {

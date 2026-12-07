@@ -357,7 +357,8 @@ test("a file where a directory is expected blocks before any write", (t) => {
   const before = f.snapshot();
   const r = f.run();
   assert.equal(r.status, 3, r.stdout);
-  assert.equal(json(r).error.code, "ENOTDIR");
+  assert.equal(json(r).error.code, "FILESYSTEM");
+  assert.match(json(r).error.message, /^ENOTDIR: /);
   assert.ok(json(r).error.message.includes(CURSOR));
   assert.deepEqual(f.snapshot(), before);
 });
@@ -558,7 +559,8 @@ test("unwritable target blocks everything before any write", { skip: noModes }, 
   const r = runLocked([locked], () => f.run());
   assert.equal(r.status, 3);
   const { error } = json(r);
-  assert.match(error.code, /^(EACCES|EPERM)$/);
+  assert.equal(error.code, "FILESYSTEM");
+  assert.match(error.message, /^(EACCES|EPERM): /);
   assert.ok(error.message.includes(CURSOR), error.message);
   assert.deepEqual(f.snapshot(), before);
   assert.ok(!f.has("aidd_docs"));
@@ -609,7 +611,8 @@ test("a copy it cannot read exits 3", { skip: noModes }, (t) => {
   const r = f.run(rule, "claude", [...input(f), "--plan"]);
   fs.chmodSync(copy, 0o644);
   assert.equal(r.status, 3, r.stdout);
-  assert.match(json(r).error.code, /^(EACCES|EPERM)$/);
+  assert.equal(json(r).error.code, "FILESYSTEM");
+  assert.match(json(r).error.message, /^(EACCES|EPERM): /);
 });
 
 test("every non-zero exit prints parseable JSON on stdout", (t) => {
