@@ -243,7 +243,7 @@ describe("native activation", () => {
     // A tool with no CLI wrote nothing: re-hashing a person's change would bless it as ours.
     it("leaves a hash alone for a tool whose own CLI never ran", async () => {
       const registry = new InMemoryMarketplaceRegistry();
-      const fs = new InMemoryFileAdapter();
+      const fs = seededBuiltCatalog(tool);
       const manifestRepo = manifestWithPlugin();
       const settingsAbsolutePath = settingsPathIn(PROJECT_ROOT, tool);
       const useCase = marketplaceSync({

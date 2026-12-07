@@ -122,7 +122,11 @@ describe("the entry that enables a plugin, as its tool wrote it", () => {
     expect(enabledEntryRef(answering(true), plugin, undefined)).toBeUndefined();
   });
 
-  it("is the plugin on the marketplace's own key for a tool that registers by its settings file", () => {
-    expect(enabledEntryRef(answering(false), plugin, "a@hosted")).toBe("a@alias");
+  it("is the ref the host recorded for a tool that registers by its settings file", () => {
+    expect(enabledEntryRef(answering(false), plugin, "a@hosted")).toBe("a@hosted");
+  });
+
+  it("is the plugin on the marketplace's own key when the host recorded no ref", () => {
+    expect(enabledEntryRef(answering(false), plugin, undefined)).toBe("a@alias");
   });
 });

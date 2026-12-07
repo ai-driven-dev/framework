@@ -42,7 +42,7 @@ import type {
 } from "../../contexts/host-registration/ports/server/plugin-server-hosts.js";
 import type { ServerPluginLedger } from "../../contexts/host-registration/ports/server/server-plugin-ledger.js";
 import { DuplicateToolIdError } from "../../contexts/tools/contract/errors/tools.error.js";
-import type { SettingsDeclarationRules } from "../../orchestration/sync/settings/sync-tool-settings-files.use-case.js";
+import type { SettingsDeclarationRules } from "../../orchestration/sync/settings/plugin-refs-run.js";
 import { asPlainObject } from "../../shared/domain/reading/plain-object.js";
 import { UnregisteredToolError } from "../../shared/domain/shared.error.js";
 import type { AiToolId, ToolId } from "../../shared/domain/tool.js";
@@ -55,7 +55,7 @@ import type { FileReader } from "../../shared/ports/file-reader.js";
 import { REGISTERED_PROFILES, type RegisteredProfile } from "../tool-profiles/index.js";
 import type { RegisteredCatalog } from "./tools.js";
 
-export const settingsDeclaration: SettingsDeclarationRules = {
+export const settingsDeclaration: Omit<SettingsDeclarationRules, "hostNameOf"> = {
   withoutMarketplaces,
   withEnabledPlugins,
   registersBySettingsFile,

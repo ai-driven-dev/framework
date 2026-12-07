@@ -78,7 +78,17 @@ function settingsFilesOf(
 ): SyncToolSettingsFiles {
   const refs = inst.registrationRecordRules;
   return new SyncToolSettingsFiles(
-    { tracked: inst.sharedSettings, buildMarketplace, declaration: settingsDeclaration, refs },
+    {
+      tracked: inst.sharedSettings,
+      buildMarketplace,
+      declaration: {
+        ...settingsDeclaration,
+        hostNameOf: async (toolId, builtDir) =>
+          (await catalogReaders(base.fs).identities.read(base.tools.aiProfile(toolId), builtDir))
+            ?.name,
+      },
+      refs,
+    },
     base.tools
   );
 }

@@ -183,7 +183,6 @@ describe("clean: shared source machine claims", () => {
         expect(logger.warnMessages).toEqual([
           `${HOST.codex}: '${REF}' is an AIDD-owned machine plugin ref — left enabled; project claim detached after local clean.${suffix}`,
           `${HOST.codex}: '${MARKETPLACE}' carries AIDD-owned machine plugin refs — left registered for explicit user-scope removal.${suffix}`,
-          `${HOST.codex}: cache for '${MARKETPLACE}' left in place, its own removal was not confirmed: ${join(hostCacheRoot("codex", "/fake-home"), MARKETPLACE)}`,
         ]);
       });
 

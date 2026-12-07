@@ -93,7 +93,16 @@ export function marketplaceSync(parts: MarketplaceSyncParts): SyncSettings {
         {
           tracked: trackedSharedSettings({ fs: parts.fs, logger: parts.logger }),
           buildMarketplace: build,
-          declaration: settingsDeclaration,
+          declaration: {
+            ...settingsDeclaration,
+            hostNameOf: async (toolId, builtDir) =>
+              (
+                await catalogReadersOver(parts.fs).identities.read(
+                  parts.tools.aiProfile(toolId),
+                  builtDir
+                )
+              )?.name,
+          },
           refs: registrationRecordRules,
         },
         parts.tools

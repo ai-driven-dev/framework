@@ -271,7 +271,7 @@ describe("marketplace sync recovery preserves public ownership and failure outco
     async (settings) => {
       const { fs, manifest, result, logger } = await recovery({ ...REAL, settings });
       const content = await fs.readFile(resolve(ROOT, `.${tool}/settings.json`));
-      expect(JSON.parse(content)).toEqual({ enabledPlugins: { [`review@${ALIAS}`]: true } });
+      expect(JSON.parse(content)).toEqual({ enabledPlugins: { [`review@${HOST}`]: true } });
       expect(manifest.getToolFiles(tool)[0]?.hash.value).toBe(FileHash.of(content).value);
       expect(logger.warnMessages).toEqual([RECLAIM]);
       expect(result.errors).toEqual([]);
@@ -290,7 +290,11 @@ describe("marketplace sync recovery preserves public ownership and failure outco
     const content = await fs.readFile(resolve(ROOT, `.${tool}/settings.json`));
     expect(JSON.parse(content)).toEqual({
       permissions: { allow: ["Read"] },
-      enabledPlugins: { [`review@${ALIAS}`]: false, "personal@external": true },
+      enabledPlugins: {
+        [`review@${ALIAS}`]: false,
+        [`review@${HOST}`]: true,
+        "personal@external": true,
+      },
     });
     expect(manifest.getToolFiles(tool)[0]?.hash.value).toBe(FileHash.of(content).value);
     expect(result.errors).toEqual([]);

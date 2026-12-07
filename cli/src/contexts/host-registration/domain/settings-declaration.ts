@@ -51,14 +51,15 @@ export function withEnabledPlugins(
   return { ...shared, [enabledPluginsKey]: { ...existing, ...toAdd } };
 }
 
-/** A tool that enables only proven refs gets the host's ref or none; others get the key. */
+/** The host's ref when it recorded one; else, for a tool enabling only proven refs, none. */
 export function enabledEntryRef(
   settings: ProofAnswering,
   plugin: { readonly name: string; readonly marketplace: string },
   provenRef: string | undefined
 ): string | undefined {
+  if (provenRef !== undefined) return provenRef;
   return registersByProvenRefs(settings)
-    ? provenRef
+    ? undefined
     : refOnHostName(plugin.name, plugin.marketplace);
 }
 

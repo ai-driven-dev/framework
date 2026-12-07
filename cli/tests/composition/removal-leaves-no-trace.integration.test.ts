@@ -82,7 +82,19 @@ describe("removing a plugin and its marketplace", () => {
 
   it("leaves no enabled-plugin entry once the plugin is removed", async () => {
     const before = JSON.parse(await readFile(join(project, SETTINGS), "utf8"));
-    expect(before.enabledPlugins).toHaveProperty("aidd-test@local");
+    expect(before.enabledPlugins).toHaveProperty("aidd-test@aidd-framework");
+    await container.shared.manifestRepo.saveRecords(
+      new Map([
+        [
+          TOOL.claude,
+          {
+            binary: "claude",
+            marketplaces: [{ alias: "local", hostName: "aidd-framework" }],
+            pluginRefs: ["aidd-test@aidd-framework"],
+          },
+        ],
+      ])
+    );
 
     await container.plugin.removePlugin.execute({
       pluginName: "aidd-test",
@@ -91,7 +103,7 @@ describe("removing a plugin and its marketplace", () => {
     });
 
     const content = await readFile(join(project, SETTINGS), "utf8");
-    expect(JSON.parse(content).enabledPlugins ?? {}).not.toHaveProperty("aidd-test@local");
+    expect(JSON.parse(content).enabledPlugins ?? {}).not.toHaveProperty("aidd-test@aidd-framework");
     const manifest = await container.shared.manifestRepo.load();
     const tracked = manifest?.getToolFiles(TOOL.claude).find((f) => f.relativePath === SETTINGS);
     expect(tracked?.hash.toString()).toBe(FileHash.of(content).toString());
