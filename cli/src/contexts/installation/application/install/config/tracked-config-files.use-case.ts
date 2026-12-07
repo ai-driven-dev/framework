@@ -102,17 +102,23 @@ export class TrackedConfigFiles {
     for (const file of files) {
       const path = join(projectRoot, file.relativePath);
       const earlier = recorded.find((m) => m.relativePath === file.relativePath);
-      if (earlier === undefined && (await this.fs.fileExists(path))) {
-        this.logger.info(
-          `Merging into ${file.relativePath}, which you already had: what you set stays.`
-        );
-      }
+      const theirs = earlier === undefined && (await this.holdsContent(path));
       await this.fs.mergeConfigFile(path, file.content, {
         strategy: file.mergeStrategy,
         recorded: earlier?.entries ?? {},
       });
+      if (theirs) {
+        this.logger.info(
+          `Merged into ${file.relativePath}, which you already had: what you set stays.`
+        );
+      }
     }
     return this.mergeEntriesOnDisk(files, projectRoot);
+  }
+
+  /** A file holding only whitespace is read as no file, so it is nobody's. */
+  private async holdsContent(path: string): Promise<boolean> {
+    return (await this.fs.fileExists(path)) && (await this.fs.readFile(path)).trim() !== "";
   }
 
   private async skippedFileOnDisk(

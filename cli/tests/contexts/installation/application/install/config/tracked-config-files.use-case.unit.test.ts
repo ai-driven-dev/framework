@@ -144,7 +144,7 @@ describe("TrackedConfigFiles merge-and-track", () => {
       recorded: [],
     });
     expect(logger.infoMessages).toStrictEqual([
-      "Merging into s.json, which you already had: what you set stays.",
+      "Merged into s.json, which you already had: what you set stays.",
     ]);
 
     const recorded = [{ relativePath: "s.json", sectionKey: null, entries: {} }];
@@ -163,6 +163,33 @@ describe("TrackedConfigFiles merge-and-track", () => {
       recorded: [],
     });
 
+    expect(logger.infoMessages).toStrictEqual([]);
+  });
+
+  it.each(["", "  \n"])(
+    "says nothing over a file holding nothing (%j), read as no file",
+    async (blank) => {
+      const { files, logger } = setup({ [join(ROOT, "s.json")]: blank });
+      const shipped = InstallationFile.hashing("s.json", '{"framework":2}', "user-prime");
+
+      await files.execute({
+        kind: "merge-and-track",
+        files: [shipped],
+        projectRoot: ROOT,
+        recorded: [],
+      });
+
+      expect(logger.infoMessages).toStrictEqual([]);
+    }
+  );
+
+  it("says nothing over a file it cannot read, the refusal naming it instead", async () => {
+    const { files, logger } = setup({ [join(ROOT, "s.json")]: '{ "cut": ' });
+    const shipped = InstallationFile.hashing("s.json", '{"framework":2}', "user-prime");
+
+    await expect(
+      files.execute({ kind: "merge-and-track", files: [shipped], projectRoot: ROOT, recorded: [] })
+    ).rejects.toThrow();
     expect(logger.infoMessages).toStrictEqual([]);
   });
 });
