@@ -97,7 +97,7 @@ const cases: [() => Error, string][] = [
   [() => new InvalidSourceMarketplaceError("no name"), "Invalid source marketplace: no name."],
   [
     () => new JsonParseError("a.json", "Unexpected token"),
-    "Cannot parse existing JSON at a.json: Unexpected token",
+    "Cannot parse existing JSON at a.json: Unexpected token. Fix the syntax in that file, then run the command again.",
   ],
   [() => new ManifestValidationError("manifest invalid"), "manifest invalid"],
   [() => new McpConfigError("mcp invalid"), "mcp invalid"],
