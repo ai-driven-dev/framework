@@ -179,6 +179,7 @@ Runs synchronous feature delivery, optional async issue automation, and the prod
 | `04-components` | Write components and assets, from nothing or from the code, and carry a component change through its impact and versions | `01-prepare`, `02-write`, `03-conclude` |
 | `05-screens` | Write a screen per wireframe by comparing variants | `01-prepare`, `02-propose`, `03-choose`, `04-conclude` |
 | `06-review` | Review wireframes, screens and components in the showcase, then publish the OK ones | `01-prepare`, `02-propose`, `03-choose`, `04-write`, `05-conclude` |
+| `08-audit` | List the gaps between a project's design and its UI code in a report, and fix none | `01-scan`, `02-report` |
 
 <!--extras-aidd-ui:start-->
 
