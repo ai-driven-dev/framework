@@ -82,7 +82,7 @@ describe("recording the agent provider of each host", () => {
 
     await expect(
       record.execute({ hosts: [TOOL.antigravity], provider: "anthropic" })
-    ).rejects.toThrow('No agent provider is supported for "antigravity".');
+    ).rejects.toMatchObject({ name: "UnsupportedAgentProviderError", host: TOOL.antigravity });
   });
 
   it("saves the tier overrides of the hosts it records, handing back what they replaced", async () => {
@@ -111,9 +111,7 @@ describe("recording the agent provider of each host", () => {
 
     await expect(
       record.execute({ hosts: [TOOL.opencode], keepSaved: true, overrides: { smart: "x" } })
-    ).rejects.toThrow(
-      "opencode runs no provider, so its models cannot change. Name one with --provider."
-    );
+    ).rejects.toMatchObject({ name: "ModelsWithoutProviderError", host: TOOL.opencode });
     expect(store.providers).toStrictEqual({ opencode: null });
     expect(store.overrides).toStrictEqual({});
   });

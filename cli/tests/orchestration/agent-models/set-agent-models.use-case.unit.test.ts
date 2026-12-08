@@ -307,7 +307,7 @@ describe("setting agent models", () => {
         provider: "anthropic",
         scope: "project",
       })
-    ).rejects.toThrow(`No agent provider is supported for "${HOST.copilot}".`);
+    ).rejects.toMatchObject({ name: "UnsupportedAgentProviderError", host: HOST.copilot });
     expect(fs.listAll()).toStrictEqual([]);
   });
 });

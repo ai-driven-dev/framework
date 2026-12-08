@@ -1,6 +1,10 @@
 import type { AiToolId } from "../../../../shared/domain/tool.js";
 import type { ToolCatalog } from "../../../tools/contract/tool-catalog.js";
 import type { TierOverrides } from "../../../tools/contract/tool-profile.js";
+import {
+  ModelsWithoutProviderError,
+  UnsupportedAgentProviderError,
+} from "../../contract/installation.error.js";
 import type {
   AgentModelStore,
   AgentOverrides,
@@ -57,11 +61,7 @@ export class RecordAgentProviders {
   ): void {
     if (overrides === undefined || Object.keys(overrides).length === 0) return;
     const bare = hosts.find((host) => !chosen.has(host));
-    if (bare !== undefined) {
-      throw new Error(
-        `${bare} runs no provider, so its models cannot change. Name one with --provider.`
-      );
-    }
+    if (bare !== undefined) throw new ModelsWithoutProviderError(bare);
   }
 
   /** A host's overrides go with its provider: new ones replace them, no provider or a new preset forgets them. */
@@ -100,7 +100,7 @@ export class RecordAgentProviders {
 
   private providerOf(host: AiToolId, saved: string | null | undefined): string | null {
     const models = this.tools.aiProfile(host).agentModels();
-    if (models === null) throw new Error(`No agent provider is supported for "${host}".`);
+    if (models === null) throw new UnsupportedAgentProviderError(host);
     if (saved === null) return null;
     return models.supportedProvider(saved === undefined ? models.providers()[0] : saved);
   }
