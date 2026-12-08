@@ -252,9 +252,8 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | Group | File | Description |
 |-------|------|---|
 | `actions` | [01-define.md](skills/14-flow-generate/actions/01-define.md) | - |
-| `actions` | [02-decide.md](skills/14-flow-generate/actions/02-decide.md) | - |
-| `actions` | [03-write.md](skills/14-flow-generate/actions/03-write.md) | - |
-| `actions` | [04-verify.md](skills/14-flow-generate/actions/04-verify.md) | - |
+| `actions` | [02-write.md](skills/14-flow-generate/actions/02-write.md) | - |
+| `actions` | [03-verify.md](skills/14-flow-generate/actions/03-verify.md) | - |
 | `assets` | [contract-template.md](skills/14-flow-generate/assets/contract-template.md) | - |
 | `assets` | [flow-template.md](skills/14-flow-generate/assets/flow-template.md) | `{{description}}` |
 | `assets` | [phase-template.md](skills/14-flow-generate/assets/phase-template.md) | - |

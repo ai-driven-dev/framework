@@ -1,4 +1,4 @@
-# 03 - Write the orchestration
+# 02 - Write the orchestration
 
 ## Input
 
@@ -13,7 +13,7 @@ The defined flow contract and target folder, or a structural finding to repair.
    - Finding or revision of an existing flow: edit the named files instead.
 3. Fill `{{steps}}` and `{{edges}}` in each phase action per [mermaid-format.md](../references/mermaid-format.md), and fill or delete its Rules.
 4. Write the mode reference if required by [flow-authoring.md](../references/flow-authoring.md).
-5. Read [verify](04-verify.md).
+5. Read [verify](03-verify.md).
 
 ## Output
 

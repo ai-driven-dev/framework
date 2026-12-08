@@ -1,4 +1,4 @@
-# 04 - Verify the orchestration
+# 03 - Verify the orchestration
 
 ## Input
 
@@ -16,7 +16,7 @@ The written orchestration skill and its flow contract.
    - Revision: compare decisions, handoffs, side effects and failure paths with the source.
    - Scope decision needed: go to step 6.
 5. Report which validators ran and propose a trial per [runtime-validation.md](../references/runtime-validation.md).
-6. Read [write](03-write.md) for a finding or [decide](02-decide.md) for a scope decision.
+6. Read [write](02-write.md) for a finding or [define](01-define.md) for a scope decision.
 
 ## Output
 
