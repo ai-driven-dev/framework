@@ -9,6 +9,8 @@ const { spawnSync } = require("node:child_process");
 const SKILLS = path.resolve(__dirname, "../../../plugins/aidd-context/skills");
 const GOLDEN = path.join(__dirname, "golden");
 const DIR_PLACEHOLDER = "<dir>";
+// The JSON parser's own wording changes with the Node version; the golden keeps only that a reason follows.
+const PARSE_REASON = /(Input must be readable JSON: )(?:[^"\\]|\\.)*/gu;
 
 /** One generator: its skill folder and its script, run from an installed copy as a user's host would. */
 const WRITERS = {
@@ -78,7 +80,7 @@ function runScenario(writer, scenario) {
     fs.mkdirSync(project);
     fs.cpSync(path.join(SKILLS, skill), installed, { recursive: true });
     layOut(project, scenario.setup);
-    const normalize = (text) => text.split(dir).join(DIR_PLACEHOLDER);
+    const normalize = (text) => text.split(dir).join(DIR_PLACEHOLDER).replace(PARSE_REASON, "$1<reason>");
     return scenario.steps.map((step) => {
       if (step.input !== undefined) fs.writeFileSync(inputFile, typeof step.input === "string" ? step.input : JSON.stringify(step.input));
       const args = step.args.map((arg) => arg.replaceAll("$PROJECT", project).replaceAll("$INPUT", inputFile));

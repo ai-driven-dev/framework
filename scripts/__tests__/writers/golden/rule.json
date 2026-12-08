@@ -219,7 +219,7 @@
         "$PROJECT/absent.json"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Input must be a readable JSON file.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Input must be readable JSON: <reason>\"\n  }\n}\n",
       "stderr": "",
       "tree": {}
     }
@@ -235,7 +235,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Input must be a readable JSON file.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Input must be readable JSON: <reason>\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}

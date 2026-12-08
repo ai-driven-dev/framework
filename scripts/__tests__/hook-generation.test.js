@@ -508,6 +508,14 @@ test("reads the hook from stdin, with no input file to delete", (t) => {
   assert.ok(exists(CLAUDE));
 });
 
+test("refuses a broken stdin request with the JSON parser's reason", (t) => {
+  const { dir, project } = fixture(t);
+  const script = path.join(dir, "installed/scripts/write-hook.cjs");
+  const r = spawnSync(process.execPath, [script, "--project", project, "--input", "-"], { input: '{"name": "x",', encoding: "utf8", env: { PATH: "" } });
+  assert.equal(r.status, 1);
+  assert.match(JSON.parse(r.stdout).error.message, /^Input must be readable JSON: .+/u);
+});
+
 test("a write that succeeds deletes its input file, and a plan or a refusal keeps it", (t) => {
   const { dir, run, write } = fixture(t);
   const input = path.join(dir, "input.json");

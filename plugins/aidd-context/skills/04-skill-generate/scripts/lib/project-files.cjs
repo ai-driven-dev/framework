@@ -52,8 +52,8 @@ const readOrNull = (file) => orWhenMissing(() => toLf(fs.readFileSync(file, "utf
 function readJsonInput(file) {
   try {
     return JSON.parse(fs.readFileSync(file === FROM_STDIN ? STDIN : file, "utf8"));
-  } catch {
-    return refuse("Input must be a readable JSON file.");
+  } catch (error) {
+    return refuse(`Input must be readable JSON: ${error.message}`);
   }
 }
 
