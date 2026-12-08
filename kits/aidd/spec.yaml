@@ -44,7 +44,7 @@ setup:
     - command: |
         set -e
         managed=/etc/claude-code/managed-settings.json
-        user=/home/agent/.claude/settings.json
+        user=~agent/.claude/settings.json
         mkdir -p "$(dirname "$managed")"
         [ -s "$managed" ] || echo '{}' > "$managed"
         # Runs as root; only reads the user file, never writes it (would leave it root-owned).
