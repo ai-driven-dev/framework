@@ -7,6 +7,7 @@ describe("a hooks file holding a key besides the ones its format owns", () => {
     ['{"version":1,"hooks":{},"mine":1}', true],
     ["{}", false],
     ["[]", false],
+    ["{ not json", true],
   ])("%s -> %s", (content, expected) => {
     expect(holdsKeyBesides(content, ["version", "hooks"])).toBe(expected);
   });
