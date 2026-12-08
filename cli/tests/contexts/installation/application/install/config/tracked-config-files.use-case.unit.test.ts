@@ -7,6 +7,7 @@ import { InstallationFile } from "../../../../../../src/shared/domain/installati
 import { extractMergeEntries } from "../../../../../../src/shared/domain/merge.js";
 import { CapturingLogger } from "../../../../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../../../../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../../../../../shared/testing/merging-files.builder.js";
 import { TOOL } from "../../../../../shared/testing/registered-tools.builder.js";
 
 const ROOT = "/project";
@@ -14,7 +15,7 @@ const ROOT = "/project";
 function setup(seed: Record<string, string> = {}) {
   const fs = new InMemoryFileAdapter(seed);
   const logger = new CapturingLogger();
-  return { fs, logger, files: new TrackedConfigFiles(fs, logger) };
+  return { fs, logger, files: new TrackedConfigFiles(mergingFiles(fs), logger) };
 }
 
 describe("TrackedConfigFiles is-user-owned", () => {

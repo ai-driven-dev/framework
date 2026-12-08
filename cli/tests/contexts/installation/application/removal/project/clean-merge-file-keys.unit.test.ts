@@ -6,6 +6,7 @@ import {
 import { FileHash } from "../../../../../../src/shared/domain/file-hash.js";
 import { hashJsonEntries } from "../../../../../../src/shared/domain/merge.js";
 import { InMemoryFileAdapter } from "../../../../../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../../../../../shared/testing/merging-files.builder.js";
 
 const ROOT = "/project";
 const FILE = "/project/.tool/mcp.json";
@@ -25,7 +26,7 @@ describe("cleaning the keys an install merged into a file", () => {
     const content = JSON.stringify({ servers: { mine: 1, theirs: 2 } });
     const fs = new InMemoryFileAdapter({ [FILE]: content }, [ROOT]);
 
-    const count = await cleanMergeFileKeys(fs, [entry({ mine: 1 })], at);
+    const count = await cleanMergeFileKeys(mergingFiles(fs), [entry({ mine: 1 })], at);
 
     expect(count).toBe(1);
     expect(JSON.parse(await fs.readFile(FILE))).toEqual({ servers: { theirs: 2 } });
@@ -36,7 +37,7 @@ describe("cleaning the keys an install merged into a file", () => {
       ROOT,
     ]);
 
-    await cleanMergeFileKeys(fs, [entry({ mine: 1 })], at);
+    await cleanMergeFileKeys(mergingFiles(fs), [entry({ mine: 1 })], at);
 
     expect(await fs.fileExists(FILE)).toBe(false);
   });
@@ -44,7 +45,7 @@ describe("cleaning the keys an install merged into a file", () => {
   it("deletes a file when the install recorded no keys for it", async () => {
     const fs = new InMemoryFileAdapter({ [FILE]: "{}" }, [ROOT]);
 
-    await cleanMergeFileKeys(fs, [entry({})], at);
+    await cleanMergeFileKeys(mergingFiles(fs), [entry({})], at);
 
     expect(await fs.fileExists(FILE)).toBe(false);
   });
@@ -63,7 +64,10 @@ describe("cleaning the keys an install merged into a file", () => {
       entries: { permissions: FileHash.of("p") },
     };
 
-    await cleanMergeFileKeys(fs, [merged], { projectRoot: ROOT, bundledContentOf: () => bundle });
+    await cleanMergeFileKeys(mergingFiles(fs), [merged], {
+      projectRoot: ROOT,
+      bundledContentOf: () => bundle,
+    });
 
     expect(JSON.parse(await fs.readFile(FILE))).toEqual({
       permissions: { allow: ["mine"], deny: ["mine"] },
@@ -73,7 +77,7 @@ describe("cleaning the keys an install merged into a file", () => {
   it("skips a file that is already gone", async () => {
     const fs = new InMemoryFileAdapter({}, [ROOT]);
 
-    expect(await cleanMergeFileKeys(fs, [entry({ mine: 1 })], at)).toBe(0);
+    expect(await cleanMergeFileKeys(mergingFiles(fs), [entry({ mine: 1 })], at)).toBe(0);
   });
 });
 

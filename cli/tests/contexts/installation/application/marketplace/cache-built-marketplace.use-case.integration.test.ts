@@ -15,6 +15,7 @@ import { builtMarketplaceDir } from "../../../../../src/shared/domain/layout/aid
 import type { AssetProvider } from "../../../../../src/shared/ports/asset-provider.js";
 import { CapturingLogger } from "../../../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../../../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../../../../shared/testing/merging-files.builder.js";
 import { registeredTools, TOOL } from "../../../../shared/testing/registered-tools.builder.js";
 import { seedFromDirectory } from "../../../../shared/testing/seed-from-directory.builder.js";
 
@@ -95,7 +96,11 @@ describe("force behavior at the cache-rebuild path", () => {
     const realBuildFor: BuildFor = () => {
       const build = createFrameworkBuildUseCase(
         registeredTools(),
-        { fs: memFs, assetProvider: stubAssetProvider(), logger: new CapturingLogger() },
+        {
+          fs: mergingFiles(memFs),
+          assetProvider: stubAssetProvider(),
+          logger: new CapturingLogger(),
+        },
         // force:true mirrors deps.ts wiring for every *:flat target
         { target: TOOL.copilot, mode: "flat", outDir: builtDir, force: true }
       );

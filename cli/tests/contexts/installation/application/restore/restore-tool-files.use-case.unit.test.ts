@@ -8,6 +8,7 @@ import { InstallationFile } from "../../../../../src/shared/domain/installation-
 import { readMergeEntries } from "../../../../../src/shared/domain/merge.js";
 import { CapturingLogger } from "../../../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../../../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../../../../shared/testing/merging-files.builder.js";
 import { TOOL } from "../../../../shared/testing/registered-tools.builder.js";
 import {
   KeepPrompter,
@@ -77,7 +78,7 @@ function restore(
   logger = new CapturingLogger()
 ) {
   return restoreToolFilesOf({
-    fs: installed.fs,
+    fs: mergingFiles(installed.fs),
 
     logger,
     prompter,

@@ -13,6 +13,7 @@ import { aManifest } from "../../../contexts/installation/testing/manifest.build
 import { CapturingLogger } from "../../../shared/testing/capturing-logger.fake.js";
 import { fakeEnsureBuiltMarketplace } from "../../../shared/testing/fake-ensure-built-marketplace.fake.js";
 import { InMemoryFileAdapter } from "../../../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../../../shared/testing/merging-files.builder.js";
 import {
   SYNTHETIC_NATIVE_TOOL,
   SYNTHETIC_PROVEN_TOOL,
@@ -61,7 +62,7 @@ function setup(tool: typeof claude | typeof copilot, onDisk: Record<string, unkn
     .build();
   const sync = new SyncToolSettingsFiles(
     {
-      tracked: trackedSharedSettings({ fs }),
+      tracked: trackedSharedSettings({ fs: mergingFiles(fs) }),
       buildMarketplace: new BuildMarketplaceForTool(
         {
           execute: async (request) => {

@@ -1,17 +1,9 @@
 import { join, posix, resolve } from "node:path";
-import { ConfigFileMergerAdapter } from "../../../src/contexts/installation/infrastructure/config-file-merger-adapter.js";
-import type {
-  ConfigMerge,
-  ConfigRead,
-  FileMerger,
-} from "../../../src/contexts/installation/ports/file-merger.js";
 import { FileHash } from "../../../src/shared/domain/file-hash.js";
 import type { FileReader } from "../../../src/shared/ports/file-reader.js";
 import type { FileWriter } from "../../../src/shared/ports/file-writer.js";
-import { CapturingLogger } from "./capturing-logger.fake.js";
-import { KEEPING_COMMENTS } from "./keeping-comments.builder.js";
 
-export class InMemoryFileAdapter implements FileReader, FileWriter, FileMerger {
+export class InMemoryFileAdapter implements FileReader, FileWriter {
   async isDirectory(path: string): Promise<boolean> {
     return !this.files.has(norm(path)) && this.directories.has(dirKey(path));
   }
@@ -131,34 +123,6 @@ export class InMemoryFileAdapter implements FileReader, FileWriter, FileMerger {
   /** Test-only: declares that `path` is a symlink resolving to `target`. */
   setSymlink(path: string, target: string): void {
     this.symlinks.set(norm(resolve(path)), norm(target));
-  }
-
-  /** What merging a config file warned of, for a test that asks. */
-  readonly configWarnings = new CapturingLogger();
-  private readonly configFiles = new ConfigFileMergerAdapter(
-    this,
-    KEEPING_COMMENTS,
-    this.configWarnings
-  );
-
-  async mergeConfigFile(path: string, content: string, merge: ConfigMerge): Promise<void> {
-    return this.configFiles.mergeConfigFile(path, content, merge);
-  }
-
-  async readConfigFile(path: string): Promise<string> {
-    return this.configFiles.readConfigFile(path);
-  }
-
-  async inspectConfigFile(path: string): Promise<ConfigRead> {
-    return this.configFiles.inspectConfigFile(path);
-  }
-
-  async writeConfigFile(path: string, json: string): Promise<void> {
-    return this.configFiles.writeConfigFile(path, json);
-  }
-
-  async writeConfigText(path: string, content: string): Promise<void> {
-    return this.configFiles.writeConfigText(path, content);
   }
 
   async deleteDirectory(dirPath: string): Promise<void> {

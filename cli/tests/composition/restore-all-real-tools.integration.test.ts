@@ -24,6 +24,7 @@ import {
 } from "../shared/testing/installation-deps.builder.js";
 import { loadDistributionOf } from "../shared/testing/load-distribution.builder.js";
 import { manifestProbesOf } from "../shared/testing/manifest-probes-of.builder.js";
+import { mergingFiles } from "../shared/testing/merging-files.builder.js";
 import { registeredTools, TOOL } from "../shared/testing/registered-tools.builder.js";
 import { OverwritePrompter, ScriptedPrompter } from "../shared/testing/scripted-prompter.fake.js";
 import { seedFromDirectory } from "../shared/testing/seed-from-directory.builder.js";
@@ -70,7 +71,7 @@ function makeRestoreAll(
 ): RestoreAll {
   const reportStatus = new ReportStatus(
     {
-      fs: deps.fs,
+      fs: mergingFiles(deps.fs),
       manifestRepo: deps.manifestRepo,
       detectPluginDrift: new DetectPluginDrift(deps.fs, registeredTools(), () => "/home/dev"),
     },
@@ -78,6 +79,7 @@ function makeRestoreAll(
   );
   const restoreUseCase = restoreOf({
     ...deps,
+    fs: mergingFiles(deps.fs),
     prompter,
     plugins: restoreAllPluginsOf({
       ...deps,

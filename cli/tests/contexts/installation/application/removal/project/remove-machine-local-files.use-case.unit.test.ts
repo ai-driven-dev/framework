@@ -4,6 +4,7 @@ import { RemoveMachineLocalFiles } from "../../../../../../src/contexts/installa
 import { RecordedPlugin } from "../../../../../../src/contexts/installation/domain/plugins/recorded-plugin.js";
 import { FileHash } from "../../../../../../src/shared/domain/file-hash.js";
 import { InMemoryFileAdapter } from "../../../../../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../../../../../shared/testing/merging-files.builder.js";
 import { projectIntegrationOver } from "../../../../../shared/testing/project-integration.builder.js";
 import { registeredTools, TOOL } from "../../../../../shared/testing/registered-tools.builder.js";
 import { saying } from "../../../../../shared/testing/saying.builder.js";
@@ -34,11 +35,11 @@ describe("removing the machine-local files of a project", () => {
       .withPlugin(TOOL.claude, localPlugin("aidd-test", "aidd-framework"))
       .build();
     const remove = (fs: InMemoryFileAdapter) =>
-      new RemoveMachineLocalFiles(fs, tools, projectIntegrationOver(fs).removeIntegration).execute(
-        manifest,
-        ROOT,
-        { overwriteEdited: false }
-      );
+      new RemoveMachineLocalFiles(
+        mergingFiles(fs),
+        tools,
+        projectIntegrationOver(fs).removeIntegration
+      ).execute(manifest, ROOT, { overwriteEdited: false });
 
     it("is deleted and counted when aidd's registration is all it holds", async () => {
       const fs = new InMemoryFileAdapter({
@@ -97,7 +98,7 @@ describe("removing the machine-local files of a project", () => {
       const fs = editedScript();
 
       await new RemoveMachineLocalFiles(
-        fs,
+        mergingFiles(fs),
         registeredTools(),
         projectIntegrationOver(fs).removeIntegration
       ).execute(manifest, ROOT, {
@@ -112,7 +113,7 @@ describe("removing the machine-local files of a project", () => {
 
       await expect(
         new RemoveMachineLocalFiles(
-          fs,
+          mergingFiles(fs),
           registeredTools(),
           projectIntegrationOver(fs).removeIntegration
         ).execute(manifest, ROOT, {
@@ -131,7 +132,7 @@ describe("removing the machine-local files of a project", () => {
     const fs = new InMemoryFileAdapter();
     await expect(
       new RemoveMachineLocalFiles(
-        fs,
+        mergingFiles(fs),
         registeredTools(),
         projectIntegrationOver(fs).removeIntegration
       ).execute(manifest, ROOT, { overwriteEdited: false })

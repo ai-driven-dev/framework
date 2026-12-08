@@ -16,6 +16,7 @@ import type { AssetProvider } from "../../../../../src/shared/ports/asset-provid
 import { buildContractOf } from "../../../../shared/testing/build-contract-of.builder.js";
 import { CapturingLogger } from "../../../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../../../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../../../../shared/testing/merging-files.builder.js";
 import { registeredTools, TOOL } from "../../../../shared/testing/registered-tools.builder.js";
 import { WindowsListingFileAdapter } from "../../../../shared/testing/windows-listing-file-adapter.fake.js";
 import { aDiskSink } from "../../testing/disk-sink.builder.js";
@@ -101,7 +102,7 @@ async function write(
   logger = new CapturingLogger()
 ): Promise<number> {
   const platform = fs instanceof WindowsListingFileAdapter ? "win32" : process.platform;
-  const sink = aDiskSink(fs, validator, ASSETS, logger, openSchemas, platform);
+  const sink = aDiskSink(mergingFiles(fs), validator, ASSETS, logger, openSchemas, platform);
   if (target.mode === "flat") fs.setFile(`${target.outDir}/.keep`, "");
   await sink.prepare(target);
   const { files, declaredMcp } = await sink.writePlugin(target, PLUGIN, PLUGIN_SRC);

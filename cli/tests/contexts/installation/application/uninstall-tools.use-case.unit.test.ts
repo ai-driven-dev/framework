@@ -34,6 +34,7 @@ import {
   initProject,
   installTool,
 } from "../../../shared/testing/installation-deps.builder.js";
+import { mergingFiles } from "../../../shared/testing/merging-files.builder.js";
 import { registeredTools, TOOL } from "../../../shared/testing/registered-tools.builder.js";
 import { saying } from "../../../shared/testing/saying.builder.js";
 import { holdPlugin } from "../testing/plugin-selection-scenario.builder.js";
@@ -96,7 +97,11 @@ function remove(
   toolIds: ToolId[],
   logger = new CapturingLogger()
 ) {
-  return uninstaller(target.fs, new InMemoryManifestRepository(target.manifest), logger).execute({
+  return uninstaller(
+    mergingFiles(target.fs),
+    new InMemoryManifestRepository(target.manifest),
+    logger
+  ).execute({
     toolIds,
     projectRoot: PROJECT_ROOT,
   });
@@ -315,7 +320,7 @@ describe("UninstallTools - a project's tools", () => {
       const owned = machineOwnership(deps.userManifestRepo, deps.fs);
 
       await uninstaller(
-        deps.fs,
+        mergingFiles(deps.fs),
         deps.manifestRepo,
         deps.logger,
         detachProjectClaims(owned.detachNativePluginRefs, owned.detachUserPlugin)
@@ -347,10 +352,12 @@ describe("UninstallTools - a project's tools", () => {
     }
     await deps.fs.deleteFile(join(PROJECT_ROOT, "opencode.json"));
 
-    const result = await uninstaller(deps.fs, deps.manifestRepo, deps.logger).execute({
-      toolIds: [TOOL.opencode],
-      projectRoot: PROJECT_ROOT,
-    });
+    const result = await uninstaller(mergingFiles(deps.fs), deps.manifestRepo, deps.logger).execute(
+      {
+        toolIds: [TOOL.opencode],
+        projectRoot: PROJECT_ROOT,
+      }
+    );
 
     expect(result).toStrictEqual([
       { toolId: TOOL.opencode, fileCount: 1, deletedFiles: [".opencode/hooks/opencode-events.js"] },
@@ -367,7 +374,7 @@ describe("UninstallTools - a project's tools", () => {
       const settingsPath = join(PROJECT_ROOT, ".vscode", "settings.json");
       expect(deps.fs.has(settingsPath)).toBe(true);
 
-      const useCase = uninstaller(deps.fs, deps.manifestRepo, deps.logger);
+      const useCase = uninstaller(mergingFiles(deps.fs), deps.manifestRepo, deps.logger);
       await useCase.execute({
         toolIds: [TOOL.vscode],
         projectRoot: PROJECT_ROOT,
@@ -385,7 +392,7 @@ describe("UninstallTools - a project's tools", () => {
       const shipped = JSON.parse(await deps.fs.readFile(settingsPath));
       await deps.fs.writeFile(settingsPath, JSON.stringify({ ...shipped, ...theirs }));
 
-      await uninstaller(deps.fs, deps.manifestRepo, deps.logger).execute({
+      await uninstaller(mergingFiles(deps.fs), deps.manifestRepo, deps.logger).execute({
         toolIds: [TOOL.claude],
         projectRoot: PROJECT_ROOT,
       });
@@ -401,7 +408,7 @@ describe("UninstallTools - a project's tools", () => {
       const keybindingsPath = join(PROJECT_ROOT, ".vscode", "keybindings.json");
       expect(deps.fs.has(keybindingsPath)).toBe(true);
 
-      const useCase = uninstaller(deps.fs, deps.manifestRepo, deps.logger);
+      const useCase = uninstaller(mergingFiles(deps.fs), deps.manifestRepo, deps.logger);
       await useCase.execute({
         toolIds: [TOOL.vscode],
         projectRoot: PROJECT_ROOT,
@@ -418,7 +425,7 @@ describe("UninstallTools - refusals", () => {
     await initProject(deps, PROJECT_ROOT);
 
     await expect(
-      uninstaller(deps.fs, deps.manifestRepo, deps.logger).execute({
+      uninstaller(mergingFiles(deps.fs), deps.manifestRepo, deps.logger).execute({
         toolIds: [],
         projectRoot: PROJECT_ROOT,
       })
@@ -432,7 +439,7 @@ describe("UninstallTools - refusals", () => {
   it("refuses a project that has no manifest", async () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
 
-    const failure = await uninstaller(deps.fs, deps.manifestRepo, deps.logger)
+    const failure = await uninstaller(mergingFiles(deps.fs), deps.manifestRepo, deps.logger)
       .execute({ toolIds: [TOOL.claude], projectRoot: PROJECT_ROOT })
       .catch((e: unknown) => e);
 
@@ -445,7 +452,7 @@ describe("UninstallTools - refusals", () => {
     await initProject(deps, PROJECT_ROOT);
 
     await expect(
-      uninstaller(deps.fs, deps.manifestRepo, deps.logger).execute({
+      uninstaller(mergingFiles(deps.fs), deps.manifestRepo, deps.logger).execute({
         toolIds: [TOOL.claude],
         projectRoot: PROJECT_ROOT,
       })
@@ -466,7 +473,7 @@ describe("UninstallTools, IDE - merge-file entries", () => {
     const withUserKey = { ...parse(deps.fs.getFile(SETTINGS_FILE)), "editor.tabSize": 7 };
     await deps.fs.writeFile(SETTINGS_FILE, JSON.stringify(withUserKey, null, 2));
 
-    await uninstaller(deps.fs, deps.manifestRepo, deps.logger).execute({
+    await uninstaller(mergingFiles(deps.fs), deps.manifestRepo, deps.logger).execute({
       toolIds: [TOOL.vscode],
       projectRoot: PROJECT_ROOT,
     });
@@ -481,10 +488,12 @@ describe("UninstallTools, IDE - report", () => {
     await initProject(deps, PROJECT_ROOT);
     await installTool(deps, PROJECT_ROOT, TOOL.vscode);
 
-    const result = await uninstaller(deps.fs, deps.manifestRepo, deps.logger).execute({
-      toolIds: [TOOL.vscode],
-      projectRoot: PROJECT_ROOT,
-    });
+    const result = await uninstaller(mergingFiles(deps.fs), deps.manifestRepo, deps.logger).execute(
+      {
+        toolIds: [TOOL.vscode],
+        projectRoot: PROJECT_ROOT,
+      }
+    );
 
     expect(result).toStrictEqual([
       {

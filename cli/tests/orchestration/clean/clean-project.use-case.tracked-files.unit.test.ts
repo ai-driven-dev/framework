@@ -10,6 +10,7 @@ import {
   buildInstallationDeps,
   initAndInstall,
 } from "../../shared/testing/installation-deps.builder.js";
+import { mergingFiles } from "../../shared/testing/merging-files.builder.js";
 import {
   atProject,
   knownHostSourceCleaner,
@@ -31,7 +32,7 @@ describe("clean: tracked project files", () => {
     await deps.fs.writeFile(gitignorePath, "node_modules/\n.aidd/cache/\ndist/\n");
 
     const useCase = new CleanWithKnownHostSource(
-      deps.fs,
+      mergingFiles(deps.fs),
       deps.manifestRepo,
       deps.logger,
       deps.updateGitignore
@@ -52,7 +53,7 @@ describe("clean: tracked project files", () => {
     await deps.fs.writeFile(gitignorePath, "node_modules/\n");
 
     const useCase = new CleanWithKnownHostSource(
-      deps.fs,
+      mergingFiles(deps.fs),
       deps.manifestRepo,
       deps.logger,
       deps.updateGitignore
@@ -71,7 +72,7 @@ describe("clean: tracked project files", () => {
     await deps.fs.writeFile(userFile, "user content");
 
     const useCase = new CleanWithKnownHostSource(
-      deps.fs,
+      mergingFiles(deps.fs),
       deps.manifestRepo,
       deps.logger,
       deps.updateGitignore
@@ -91,7 +92,7 @@ describe("clean: tracked project files", () => {
     await deps.fs.writeFile(cacheFile, "{}");
 
     const useCase = new CleanWithKnownHostSource(
-      deps.fs,
+      mergingFiles(deps.fs),
       deps.manifestRepo,
       deps.logger,
       deps.updateGitignore
@@ -111,7 +112,7 @@ describe("clean: tracked project files", () => {
     await deps.fs.writeFile(pluginCacheFile, "{}");
 
     const useCase = new CleanWithKnownHostSource(
-      deps.fs,
+      mergingFiles(deps.fs),
       deps.manifestRepo,
       deps.logger,
       deps.updateGitignore
@@ -130,7 +131,7 @@ describe("clean: tracked project files", () => {
     await deps.fs.writeFile(cacheFile, "{}");
 
     const useCase = new CleanWithKnownHostSource(
-      deps.fs,
+      mergingFiles(deps.fs),
       deps.manifestRepo,
       deps.logger,
       deps.updateGitignore
@@ -148,7 +149,7 @@ describe("clean: tracked project files", () => {
     await deps.fs.writeFile(registry, JSON.stringify({ version: 1, marketplaces: [] }));
 
     const useCase = new CleanWithKnownHostSource(
-      deps.fs,
+      mergingFiles(deps.fs),
       deps.manifestRepo,
       deps.logger,
       deps.updateGitignore
@@ -170,7 +171,7 @@ describe("clean: tracked project files", () => {
     await deps.fs.writeFile(registry, JSON.stringify({ version: 1, marketplaces: [] }));
 
     const useCase = new CleanWithKnownHostSource(
-      deps.fs,
+      mergingFiles(deps.fs),
       deps.manifestRepo,
       deps.logger,
       deps.updateGitignore
@@ -199,7 +200,7 @@ describe("clean: tracked project files", () => {
     const fs = new RecordingFileAdapter({}, [PROJECT_ROOT]);
     const manifestRepo = new InMemoryManifestRepository(manifest, PROJECT_ROOT);
     const useCase = new CleanWithKnownHostSource(
-      fs,
+      mergingFiles(fs),
       manifestRepo,
       new CapturingLogger(),
       new UpdateGitignore(fs)
@@ -233,7 +234,7 @@ describe("clean: tracked project files", () => {
     const fs = new RecordingFileAdapter({}, [PROJECT_ROOT]);
     const manifestRepo = new InMemoryManifestRepository(manifest, PROJECT_ROOT);
     const useCase = new CleanWithKnownHostSource(
-      fs,
+      mergingFiles(fs),
       manifestRepo,
       new CapturingLogger(),
       new UpdateGitignore(fs)

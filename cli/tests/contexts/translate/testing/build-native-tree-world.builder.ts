@@ -6,6 +6,7 @@ import type { AssetProvider } from "../../../../src/shared/ports/asset-provider.
 import { buildContractOf } from "../../../shared/testing/build-contract-of.builder.js";
 import { CapturingLogger } from "../../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../../../shared/testing/merging-files.builder.js";
 import { registeredTools, TOOL } from "../../../shared/testing/registered-tools.builder.js";
 import { seedFromDirectory } from "../../../shared/testing/seed-from-directory.builder.js";
 import { buildTree } from "./build-tree.builder.js";
@@ -46,7 +47,7 @@ export function makeUseCase(
   const v = validator ?? makeValidator();
   const ap = assetProvider ?? makeAssetProvider();
   return buildTree(
-    fs,
+    mergingFiles(fs),
     v,
     ap,
     new CapturingLogger(),

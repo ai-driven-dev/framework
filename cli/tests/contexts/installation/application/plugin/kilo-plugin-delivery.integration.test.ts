@@ -9,6 +9,7 @@ import {
   initProject,
 } from "../../../../shared/testing/installation-deps.builder.js";
 import { loadDistributionOf } from "../../../../shared/testing/load-distribution.builder.js";
+import { mergingFiles } from "../../../../shared/testing/merging-files.builder.js";
 import { registeredTools, TOOL } from "../../../../shared/testing/registered-tools.builder.js";
 import { REPOSITORY_ROOT } from "../../../../shared/testing/repository-root.builder.js";
 import { seedFromDirectory } from "../../../../shared/testing/seed-from-directory.builder.js";
@@ -34,7 +35,9 @@ async function expectUserConfigKept(
 ): Promise<string> {
   const text = await deps.fs.readFile(join(ROOT, configPath));
   expect(text).toContain("// Keep this comment and the user's formatting.");
-  expect(JSON.parse(await deps.fs.readConfigFile(join(ROOT, configPath)))).toStrictEqual({
+  expect(
+    JSON.parse(await mergingFiles(deps.fs).readConfigFile(join(ROOT, configPath)))
+  ).toStrictEqual({
     ...JSON.parse(stripJsonComments(USER_CONFIG)),
     $schema: "https://app.kilo.ai/config.json",
   });

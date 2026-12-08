@@ -11,6 +11,7 @@ import {
   initProject,
   installTool,
 } from "../../../../../shared/testing/installation-deps.builder.js";
+import { mergingFiles } from "../../../../../shared/testing/merging-files.builder.js";
 import { registeredTools, TOOL } from "../../../../../shared/testing/registered-tools.builder.js";
 import { StubAssetProvider } from "../../../../../shared/testing/stub-asset-provider.fake.js";
 
@@ -23,7 +24,7 @@ function buildUseCase(
 ) {
   return new InstallRuntimeConfig(
     {
-      trackedConfigFiles: new TrackedConfigFiles(deps.fs, deps.logger),
+      trackedConfigFiles: new TrackedConfigFiles(mergingFiles(deps.fs), deps.logger),
       fs: deps.fs,
       assets,
       runPostInstallPipeline: deps.runPostInstallPipeline,
@@ -215,7 +216,9 @@ describe("installing a tool's runtime config", () => {
       });
 
       expect(deps.fs.getFile(join(PROJECT_ROOT, kept))).toContain("// mine");
-      expect(JSON.parse(await deps.fs.readConfigFile(join(PROJECT_ROOT, kept)))).toMatchObject({
+      expect(
+        JSON.parse(await mergingFiles(deps.fs).readConfigFile(join(PROJECT_ROOT, kept)))
+      ).toMatchObject({
         user: true,
         $schema: expect.any(String),
       });

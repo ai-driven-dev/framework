@@ -6,6 +6,7 @@ import {
   buildInstallationDeps,
   initProject,
 } from "../../../../../shared/testing/installation-deps.builder.js";
+import { mergingFiles } from "../../../../../shared/testing/merging-files.builder.js";
 import { registeredTools, TOOL } from "../../../../../shared/testing/registered-tools.builder.js";
 import { StubAssetProvider } from "../../../../../shared/testing/stub-asset-provider.fake.js";
 
@@ -19,7 +20,7 @@ async function setup(assetContent: string) {
     { "opencode/opencode-events.js": assetContent },
     deps.assetProvider
   );
-  const trackedConfigFiles = new TrackedConfigFiles(deps.fs, deps.logger);
+  const trackedConfigFiles = new TrackedConfigFiles(mergingFiles(deps.fs), deps.logger);
   return {
     deps,
     manifest: Manifest.create(),

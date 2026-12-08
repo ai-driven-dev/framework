@@ -9,6 +9,7 @@ import { asPlainObject } from "../../../src/shared/domain/reading/plain-object.j
 import { CapturingLogger } from "../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../shared/testing/in-memory-file-adapter.fake.js";
 import { InMemoryManifestRepository } from "../../shared/testing/in-memory-manifest-repository.fake.js";
+import { mergingFiles } from "../../shared/testing/merging-files.builder.js";
 import { present } from "../../shared/testing/present.builder.js";
 import {
   atProject,
@@ -36,7 +37,7 @@ describe("clean: removal counts", () => {
       logger = new CapturingLogger()
     ) {
       return new CleanWithKnownHostSource(
-        fs,
+        mergingFiles(fs),
         new InMemoryManifestRepository(manifest, PROJECT_ROOT),
         logger,
         new UpdateGitignore(fs)
@@ -184,7 +185,7 @@ describe("clean: removal counts", () => {
       fs.setFile(join(PROJECT_ROOT, ".aidd", "config.json"), "{}");
       const logger = new CapturingLogger();
       const useCase = new CleanWithKnownHostSource(
-        fs,
+        mergingFiles(fs),
         new InMemoryManifestRepository(seedTrackedFiles(HOST, fs, ["a.md"]), PROJECT_ROOT),
         logger,
         new UpdateGitignore(fs)
@@ -203,7 +204,7 @@ describe("clean: removal counts", () => {
       fs.setFile(join(PROJECT_ROOT, ".aidd", "auth.json"), "{}");
       const logger = new CapturingLogger();
       const useCase = new CleanWithKnownHostSource(
-        fs,
+        mergingFiles(fs),
         new InMemoryManifestRepository(seedTrackedFiles(HOST, fs, ["a.md"]), PROJECT_ROOT),
         logger,
         new UpdateGitignore(fs)

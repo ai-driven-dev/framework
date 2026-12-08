@@ -10,6 +10,7 @@ import { RunDoctor } from "../../../src/orchestration/doctor/run-doctor.use-case
 import type { AiToolId } from "../../../src/shared/domain/tool.js";
 import { hostInspector } from "../../shared/testing/host-inspector.builder.js";
 import type { buildInstallationDeps } from "../../shared/testing/installation-deps.builder.js";
+import { mergingFiles } from "../../shared/testing/merging-files.builder.js";
 import { checkRegistrationOver } from "./build-check-registration.builder.js";
 
 export function buildRunDoctor(
@@ -21,7 +22,7 @@ export function buildRunDoctor(
       inspect: new InspectInstallation({
         manifestRepo: deps.manifestRepo,
         tracked: new CheckTrackedFiles(deps.manifestRepo, deps.fs),
-        merge: new CheckMergeFiles(deps.manifestRepo, deps.fs, deps.tools),
+        merge: new CheckMergeFiles(deps.manifestRepo, mergingFiles(deps.fs), deps.tools),
         references: new CheckFileReferences(deps.manifestRepo, deps.fs),
         plugin: new CheckPluginDrift(
           deps.manifestRepo,

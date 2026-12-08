@@ -14,6 +14,7 @@ import type { FakeHostActions } from "../../shared/testing/fake-host-actions.fak
 import type { InMemoryFileAdapter } from "../../shared/testing/in-memory-file-adapter.fake.js";
 import { InMemoryManifestRepository } from "../../shared/testing/in-memory-manifest-repository.fake.js";
 import { InMemoryMarketplaceRegistry } from "../../shared/testing/in-memory-marketplace-registry.fake.js";
+import { mergingFiles } from "../../shared/testing/merging-files.builder.js";
 import { FakeHostPluginRegistry } from "./fake-host-plugin-registry.fake.js";
 import { projectCleaner } from "./project-cleaner.builder.js";
 import { HOST } from "./synthetic-hosts.builder.js";
@@ -139,7 +140,7 @@ export function buildUseCase(deps: {
   const userSourceReferences = new UserSourceReferencesAdapter(deps.fs, () => USER_CONFIG_DIR);
   return projectCleaner({
     tools: deps.tools,
-    fs: deps.fs,
+    fs: mergingFiles(deps.fs),
     manifestRepo,
     logger: deps.logger,
     gitignore: deps.gitignore ?? new UpdateGitignore(deps.fs),

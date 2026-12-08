@@ -5,6 +5,7 @@ import { FileHash } from "../../../../../src/shared/domain/file-hash.js";
 import type { ToolId } from "../../../../../src/shared/domain/tool.js";
 import { InMemoryFileAdapter } from "../../../../shared/testing/in-memory-file-adapter.fake.js";
 import { InMemoryManifestRepository } from "../../../../shared/testing/in-memory-manifest-repository.fake.js";
+import { mergingFiles } from "../../../../shared/testing/merging-files.builder.js";
 import { registeredTools, TOOL } from "../../../../shared/testing/registered-tools.builder.js";
 
 const PROJECT_ROOT = "/project";
@@ -45,7 +46,7 @@ async function issuesFor(
     onDisk === null ? {} : { [`${PROJECT_ROOT}/${MERGE_PATH}`]: onDisk }
   );
   const load = new InMemoryManifestRepository(manifestMerging(toolId));
-  return new CheckMergeFiles(load, fs, registeredTools()).execute({
+  return new CheckMergeFiles(load, mergingFiles(fs), registeredTools()).execute({
     projectRoot: PROJECT_ROOT,
     allowedIds,
   });

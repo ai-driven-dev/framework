@@ -6,6 +6,7 @@ import { SmolTomlCodec } from "../../../../../../src/contexts/tools/infrastructu
 import { FlatWriter } from "../../../../../../src/contexts/translate/application/sinks/flat-writer.js";
 import { CapturingLogger } from "../../../../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../../../../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../../../../../shared/testing/merging-files.builder.js";
 import { present } from "../../../../../shared/testing/present.builder.js";
 import { saying } from "../../../../../shared/testing/saying.builder.js";
 
@@ -16,7 +17,11 @@ async function writeCodexConfig(fs: InMemoryFileAdapter): Promise<number> {
   const contract = present(
     defineAiTool(codexSpec, { toml: new SmolTomlCodec() }).buildContracts.flat
   )();
-  const writer = new FlatWriter(fs, { loadConfigAsset: () => ({}) }, new CapturingLogger());
+  const writer = new FlatWriter(
+    mergingFiles(fs),
+    { loadConfigAsset: () => ({}) },
+    new CapturingLogger()
+  );
   return writer.writeConfig({ contract, force: false, outDir: "/out" }, [{ name: "plug" }]);
 }
 

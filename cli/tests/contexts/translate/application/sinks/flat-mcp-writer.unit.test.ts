@@ -4,6 +4,7 @@ import { writeFlatMcp } from "../../../../../src/contexts/translate/application/
 import { FlatTargetExistsError } from "../../../../../src/contexts/translate/contract/translate.error.js";
 import type { FlatMcpStep } from "../../../../../src/contexts/translate/ports/flat-plugin-writer.js";
 import { InMemoryFileAdapter } from "../../../../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../../../../shared/testing/merging-files.builder.js";
 import {
   aStubBuildContract,
   aSupportedArtifact,
@@ -30,7 +31,7 @@ describe("writing mcp servers into a flat config", () => {
   it("merges the servers under the declared key into the file the artifact's path names", async () => {
     const fs = new InMemoryFileAdapter({});
 
-    await expect(writeFlatMcp(fs, stepOf())).resolves.toBe(1);
+    await expect(writeFlatMcp(mergingFiles(fs), stepOf())).resolves.toBe(1);
     expect(JSON.parse(fs.getFile(`${OUT}/.tool/mcp.json`) ?? "{}")).toEqual({ servers: SERVERS });
   });
 
@@ -41,7 +42,7 @@ describe("writing mcp servers into a flat config", () => {
     });
 
     await expect(
-      writeFlatMcp(fs, stepOf({ outDir: `${OUT}/sub/../other/.` }))
+      writeFlatMcp(mergingFiles(fs), stepOf({ outDir: `${OUT}/sub/../other/.` }))
     ).rejects.toMatchObject({ targetPath: joined });
   });
 
@@ -50,7 +51,7 @@ describe("writing mcp servers into a flat config", () => {
       [`${OUT}/.tool/mcp.json`]: JSON.stringify({ servers: { mine: {} }, other: 1 }),
     });
 
-    await writeFlatMcp(fs, stepOf());
+    await writeFlatMcp(mergingFiles(fs), stepOf());
 
     expect(JSON.parse(fs.getFile(`${OUT}/.tool/mcp.json`) ?? "{}")).toEqual({
       servers: { mine: {}, ...SERVERS },
@@ -63,7 +64,9 @@ describe("writing mcp servers into a flat config", () => {
       [`${OUT}/.tool/mcp.json`]: JSON.stringify({ servers: { "plug-db": { command: "old" } } }),
     });
 
-    await expect(writeFlatMcp(fs, stepOf())).rejects.toBeInstanceOf(FlatTargetExistsError);
-    await expect(writeFlatMcp(fs, stepOf({ force: true }))).resolves.toBe(1);
+    await expect(writeFlatMcp(mergingFiles(fs), stepOf())).rejects.toBeInstanceOf(
+      FlatTargetExistsError
+    );
+    await expect(writeFlatMcp(mergingFiles(fs), stepOf({ force: true }))).resolves.toBe(1);
   });
 });
