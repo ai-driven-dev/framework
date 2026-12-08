@@ -6,5 +6,9 @@ import { CapturingLogger } from "./capturing-logger.fake.js";
 
 /** The project integration over `fs`, its shared settings writer logging into a capture. */
 export function projectIntegrationOver(fs: FileReader & FileWriter) {
-  return projectIntegrationOf(fs, trackedSharedSettings({ fs, logger: new CapturingLogger() }));
+  return projectIntegrationOf(
+    fs,
+    trackedSharedSettings({ fs, logger: new CapturingLogger() }),
+    async () => undefined
+  );
 }

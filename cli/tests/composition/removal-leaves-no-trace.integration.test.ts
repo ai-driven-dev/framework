@@ -83,19 +83,6 @@ describe("removing a plugin and its marketplace", () => {
   it("leaves no enabled-plugin entry once the plugin is removed", async () => {
     const before = JSON.parse(await readFile(join(project, SETTINGS), "utf8"));
     expect(before.enabledPlugins).toHaveProperty("aidd-test@aidd-framework");
-    await container.shared.manifestRepo.saveRecords(
-      new Map([
-        [
-          TOOL.claude,
-          {
-            binary: "claude",
-            marketplaces: [{ alias: "local", hostName: "aidd-framework" }],
-            pluginRefs: ["aidd-test@aidd-framework"],
-          },
-        ],
-      ])
-    );
-
     await container.plugin.removePlugin.execute({
       pluginName: "aidd-test",
       toolIds: "all",

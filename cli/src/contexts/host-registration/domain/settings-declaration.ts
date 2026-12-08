@@ -1,4 +1,5 @@
 import { asPlainObject } from "../../../shared/domain/reading/plain-object.js";
+import type { EnabledPluginRefs } from "../contract/native-registration-spec.js";
 import { refOnHostName } from "./record/host-ref.js";
 
 /** What a tool's settings answer about how its plugins register. */
@@ -54,7 +55,7 @@ export function supersededSettingsRefs(
 export function withEnabledPlugins(
   shared: Record<string, unknown>,
   enabledPluginsKey: string | null,
-  refs: { readonly add: readonly string[]; readonly drop: readonly string[] }
+  refs: EnabledPluginRefs
 ): Record<string, unknown> | null {
   if (enabledPluginsKey === null) return null;
   const existing = asPlainObject(shared[enabledPluginsKey]) ?? {};
@@ -66,18 +67,6 @@ export function withEnabledPlugins(
   if (Object.keys(toAdd).length === 0 && Object.keys(kept).length === Object.keys(existing).length)
     return null;
   return { ...shared, [enabledPluginsKey]: { ...kept, ...toAdd } };
-}
-
-/** The host's ref when it recorded one; else, for a tool enabling only proven refs, none. */
-export function enabledEntryRef(
-  settings: ProofAnswering,
-  plugin: { readonly name: string; readonly marketplace: string },
-  provenRef: string | undefined
-): string | undefined {
-  if (provenRef !== undefined) return provenRef;
-  return registersByProvenRefs(settings)
-    ? undefined
-    : refOnHostName(plugin.name, plugin.marketplace);
 }
 
 /** The file the caller holds is left as it was. */

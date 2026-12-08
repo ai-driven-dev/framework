@@ -1,5 +1,8 @@
 import type { BuiltCatalogHostName } from "../../../contexts/host-registration/contract/built-catalogs.js";
-import type { MarketplaceRegistrationAnswers } from "../../../contexts/host-registration/contract/native-registration-spec.js";
+import type {
+  EnabledPluginRefs,
+  MarketplaceRegistrationAnswers,
+} from "../../../contexts/host-registration/contract/native-registration-spec.js";
 import type { SyncContext } from "../../../contexts/installation/application/sync/load-sync-context.use-case.js";
 
 export type SyncedManifest = SyncContext["manifest"];
@@ -23,7 +26,7 @@ export interface SettingsDeclarationRules {
   readonly withEnabledPlugins: (
     shared: Record<string, unknown>,
     enabledPluginsKey: string | null,
-    refs: { readonly add: readonly string[]; readonly drop: readonly string[] }
+    refs: EnabledPluginRefs
   ) => Record<string, unknown> | null;
   readonly supersededRefs: (
     recorded: readonly { plugin: string; marketplace?: string | null }[],

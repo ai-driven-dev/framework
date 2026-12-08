@@ -106,8 +106,8 @@ export interface MarketplaceSettings {
   declarativePluginActivationRequiresNativeProof?: boolean;
   /** Its own uncommitted file of absolute paths; `null` rather than a file teammates share. */
   marketplacesSettingsPath: string | null;
-  /** `null` when the tool cannot express its source, so no key is written. */
-  toEntryKey(input: MarketplaceSettingsInput): string | null;
+  /** Whether the tool can express the source, so an entry is written. */
+  declaresMarketplace(input: MarketplaceSettingsInput): boolean;
 }
 
 /** A host that takes plugins through a server it starts on demand, not plugin verbs. */
@@ -137,13 +137,19 @@ export interface NativeActivationAnswers {
   userSettingsFile(home: string, env: EnvironmentReader): string | undefined;
 }
 
+/** The refs a settings file gains and the superseded ones it loses. */
+export interface EnabledPluginRefs {
+  readonly add: readonly string[];
+  readonly drop: readonly string[];
+}
+
 export interface MarketplaceRegistrationAnswers {
   /** The project file shared with teammates, where marketplaces are declared. */
   sharedSettingsFile(): string;
   /** The key under which a shared file declares its marketplaces. */
   marketplacesKey(): string;
   enabledPluginsKey(): string | null;
-  entryKeyFor(input: MarketplaceSettingsInput): string | null;
+  declaresMarketplace(input: MarketplaceSettingsInput): boolean;
   /** Whether a declarative plugin entry may only be projected once the host proved the ref. */
   requiresNativeProof(): boolean;
   /** The marketplace names a parsed settings file declares, whether as a list or as a map. */

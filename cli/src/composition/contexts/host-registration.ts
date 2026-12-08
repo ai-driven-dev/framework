@@ -1,8 +1,12 @@
 import { join } from "node:path";
+import {
+  type CatalogHostName,
+  catalogHostNameOf,
+  warnedHostNameOf,
+} from "../../contexts/host-registration/application/catalog-host-name.js";
 import { CheckMarketplaceSource } from "../../contexts/host-registration/application/check-marketplace-source.use-case.js";
 import type { CatalogReaders } from "../../contexts/host-registration/application/register/registration-run.js";
 import { VerifyCatalogInstall } from "../../contexts/host-registration/application/verify/verify-catalog-install.use-case.js";
-import { nativeActivationWarning } from "../../contexts/host-registration/contract/native-activation-warning.js";
 import type {
   MarketplaceRegistryLayout,
   PluginRegistryLayout,
@@ -59,13 +63,18 @@ import type { Logger } from "../../shared/ports/logger.js";
 import { REGISTERED_PROFILES, type RegisteredProfile } from "../tool-profiles/index.js";
 import type { RegisteredCatalog } from "./tools.js";
 
-/** An unreadable catalog name enables nothing, and says so: the host would not know the ref. */
+export function catalogHostNamesOf(
+  fs: FileReader,
+  tools: Pick<ToolCatalog, "aiProfile">
+): CatalogHostName {
+  return catalogHostNameOf(catalogReaders(fs).identities, (toolId) => tools.aiProfile(toolId));
+}
+
 export function settingsDeclarationOf(deps: {
   readonly fs: FileReader;
   readonly tools: Pick<ToolCatalog, "aiProfile">;
   readonly logger: Logger;
 }): SettingsDeclarationRules {
-  const { identities } = catalogReaders(deps.fs);
   return {
     withoutMarketplaces,
     withEnabledPlugins,
@@ -73,16 +82,7 @@ export function settingsDeclarationOf(deps: {
     registersBySettingsFile,
     registersByProvenRefs,
     declaredRefs: declaredSettingsRefs,
-    hostNameOf: async (toolId, alias, builtDir) => {
-      const name = (await identities.read(deps.tools.aiProfile(toolId), builtDir))?.name;
-      if (name === undefined)
-        deps.logger.warn(
-          nativeActivationWarning(
-            `${toolId}: marketplace '${alias}' built at ${builtDir} declares no readable name, so its plugins were not enabled in the project settings. Give its catalog a "name", then sync the project again.`
-          )
-        );
-      return name;
-    },
+    hostNameOf: warnedHostNameOf(catalogHostNamesOf(deps.fs, deps.tools), deps.logger),
   };
 }
 

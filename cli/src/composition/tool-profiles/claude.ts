@@ -21,7 +21,7 @@ import {
 import { nativeHooksSupport } from "../../contexts/tools/domain/formats/hooks/routes.js";
 import { pluginTreeContract } from "../../contexts/tools/domain/formats/plugin-tree-contract.js";
 import { pathsScopedRule } from "../../contexts/tools/domain/formats/rule-frontmatter.js";
-import { sharedMarketplaceKey } from "../../contexts/tools/domain/marketplace-entry.js";
+import { declaresSharedMarketplace } from "../../contexts/tools/domain/marketplace-entry.js";
 import { contract } from "../../contexts/tools/domain/profile/contract-builders.js";
 import { defineAiTool } from "../../contexts/tools/domain/profile/define-tool.js";
 import { everyProject } from "../../contexts/tools/domain/profile/recommendation.js";
@@ -124,7 +124,7 @@ const CLAUDE_MARKETPLACE_SETTINGS: MarketplaceSettings = {
   // Absolute path under `.aidd/cache/`: one machine only, never committed.
   marketplacesSettingsPath: ".claude/settings.local.json",
   enabledPluginsKey: "enabledPlugins",
-  toEntryKey: sharedMarketplaceKey,
+  declaresMarketplace: declaresSharedMarketplace,
 };
 
 export const claude = defineAiTool({

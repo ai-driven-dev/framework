@@ -1,3 +1,4 @@
+import type { AiToolId } from "../../../../../shared/domain/tool.js";
 import type { Manifest } from "../../../domain/manifest.js";
 import type { RecordedPlugin } from "../../../domain/plugins/recorded-plugin.js";
 import type { EnabledPluginsSection, PluginPlacement } from "../../../ports/tool-sections.js";
@@ -11,11 +12,13 @@ export type WithoutEnabledPlugin = (
 ) => Record<string, unknown> | null;
 
 /** The entry that enabled a plugin, as its tool wrote it, given the host's recorded ref. */
-export type EnabledEntryOf = (
-  settings: { requiresNativeProof(): boolean },
-  plugin: { readonly name: string; readonly marketplace: string },
-  hostRef: string | undefined
-) => string | undefined;
+export type EnabledEntryOf = (query: {
+  readonly toolId: AiToolId;
+  readonly settings: { requiresNativeProof(): boolean };
+  readonly plugin: { readonly name: string; readonly marketplace: string };
+  readonly projectRoot: string;
+  readonly hostRef: string | undefined;
+}) => Promise<string | undefined>;
 
 export interface RemoveEnabledPluginRequest {
   readonly plugin: RecordedPlugin;
@@ -38,11 +41,13 @@ export class RemoveEnabledPlugin {
     const { plugin, tool, projectRoot, manifest, hostRef } = request;
     const settings = tool.marketplaceRegistration();
     if (settings === null || plugin.marketplace === undefined) return;
-    const entry = this.entryOf(
+    const entry = await this.entryOf({
+      toolId: tool.toolId,
       settings,
-      { name: plugin.plugin.name, marketplace: plugin.marketplace },
-      hostRef
-    );
+      plugin: { name: plugin.plugin.name, marketplace: plugin.marketplace },
+      projectRoot,
+      hostRef,
+    });
     if (entry === undefined) return;
     const path = settings.sharedSettingsFile();
     const rest = this.without(

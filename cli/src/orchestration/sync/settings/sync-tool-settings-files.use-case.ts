@@ -1,5 +1,6 @@
 import type { HostRegistrationOutcome } from "../../../contexts/host-registration/application/register/registration-outcome.js";
 import type {
+  EnabledPluginRefs,
   MarketplaceRegistrationAnswers,
   NativeHostCatalog,
 } from "../../../contexts/host-registration/contract/native-registration-spec.js";
@@ -110,7 +111,7 @@ export class SyncToolSettingsFiles {
       const builtDir = await this.deps.buildMarketplace.execute(toolId, m, projectRoot);
       const hostName =
         builtDir && (await this.deps.declaration.hostNameOf(toolId, m.name, builtDir));
-      if (hostName && settings.entryKeyFor(m) !== null) hostNames.set(m.name, hostName);
+      if (hostName && settings.declaresMarketplace(m)) hostNames.set(m.name, hostName);
     }
     return hostNames;
   }
@@ -126,10 +127,7 @@ export class SyncToolSettingsFiles {
     return true;
   }
 
-  private async enablePlugins(
-    target: ToolSettings,
-    refs: { readonly add: readonly string[]; readonly drop: readonly string[] }
-  ): Promise<boolean> {
+  private async enablePlugins(target: ToolSettings, refs: EnabledPluginRefs): Promise<boolean> {
     const enabled = this.deps.declaration.withEnabledPlugins(
       await this.read(target),
       target.settings.enabledPluginsKey(),
@@ -143,7 +141,7 @@ export class SyncToolSettingsFiles {
   private refsToEnable(
     { toolId, manifest, marketplaces }: ToolSettings,
     hostNames: ReadonlyMap<string, string>
-  ) {
+  ): EnabledPluginRefs {
     const { declaredRefs, supersededRefs } = this.deps.declaration;
     const recorded = manifest
       .getRecordedPlugins(toolId)

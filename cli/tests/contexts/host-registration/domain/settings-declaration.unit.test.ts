@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   declaredSettingsRefs,
-  enabledEntryRef,
   registersByProvenRefs,
   registersBySettingsFile,
   supersededSettingsRefs,
@@ -141,23 +140,5 @@ describe("the entry a plugin has in a parsed shared file", () => {
     expect(withoutEnabledPlugin({ [ENABLED]: { "b@m": true } }, ENABLED, entry)).toBeNull();
     expect(withoutEnabledPlugin({ keep: 1 }, ENABLED, entry)).toBeNull();
     expect(withoutEnabledPlugin({ [ENABLED]: { "a@m": true } }, null, entry)).toBeNull();
-  });
-});
-
-describe("the entry that enables a plugin, as its tool wrote it", () => {
-  const plugin = { name: "a", marketplace: "alias" };
-  const answering = (proof: boolean) => ({ requiresNativeProof: () => proof });
-
-  it("is the ref the host proved for a tool that enables only proven refs", () => {
-    expect(enabledEntryRef(answering(true), plugin, "a@hosted")).toBe("a@hosted");
-    expect(enabledEntryRef(answering(true), plugin, undefined)).toBeUndefined();
-  });
-
-  it("is the ref the host recorded for a tool that registers by its settings file", () => {
-    expect(enabledEntryRef(answering(false), plugin, "a@hosted")).toBe("a@hosted");
-  });
-
-  it("is the plugin on the marketplace's own key when the host recorded no ref", () => {
-    expect(enabledEntryRef(answering(false), plugin, undefined)).toBe("a@alias");
   });
 });
