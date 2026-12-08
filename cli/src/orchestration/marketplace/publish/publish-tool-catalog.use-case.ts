@@ -1,8 +1,4 @@
-import {
-  CATALOG_VARIANT,
-  type CatalogVariant,
-  FRAMEWORK_MARKETPLACE_NAME,
-} from "../../../contexts/distribution/contract/marketplace.js";
+import { FRAMEWORK_MARKETPLACE_NAME } from "../../../contexts/distribution/contract/marketplace.js";
 import type {
   AdvanceStableCatalogRequest,
   AdvanceStableCatalogResult,
@@ -16,7 +12,7 @@ import type { GitRedirect } from "../../../shared/domain/git/git-redirect.js";
 import type { AiToolId } from "../../../shared/domain/tool.js";
 import type { TemporaryDirectory } from "../../../shared/ports/file-writer.js";
 import type { MarketplaceBuild } from "../../ports/marketplace-build.js";
-import type { HostedCatalog } from "./hosted-catalog.js";
+import { channelOf, type HostedCatalog } from "./hosted-catalog.js";
 import { type PublicationProgress, ToolPublicationFailure } from "./tool-publication.error.js";
 
 export interface PublishToolCatalogRequest {
@@ -67,8 +63,7 @@ export class PublishToolCatalog {
   ): Promise<AdvanceStableCatalogResult> {
     const { tool, release, remote, redirect, catalog } = request;
     const { variant } = catalog;
-    const channel: { variant?: CatalogVariant } =
-      variant === undefined ? {} : { variant: CATALOG_VARIANT };
+    const channel = channelOf(catalog);
     await this.build.build({
       tool,
       sourceDir: request.sourceDir,

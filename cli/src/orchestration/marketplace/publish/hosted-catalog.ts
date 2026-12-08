@@ -1,3 +1,7 @@
+import {
+  CATALOG_VARIANT,
+  type CatalogVariant,
+} from "../../../contexts/distribution/contract/marketplace.js";
 import type { UnattendedGitCatalog } from "../../../contexts/host-registration/contract/native-registration-spec.js";
 import { gitCatalogShapeOf } from "../../../contexts/host-registration/contract/verify/git-catalog-shape.js";
 import type { CatalogFormat } from "../../../shared/domain/plugin/catalog-format.js";
@@ -35,4 +39,11 @@ export function hostedCatalogOf(profile: HostedCatalogProfile): HostedCatalog | 
     format: git.catalogFormat,
     ...(provider === undefined ? {} : { variant: { provider } }),
   };
+}
+
+/** The channel a catalog is served on beside the default one: its variant's name, or nothing. */
+export function channelOf({ variant }: Pick<HostedCatalog, "variant">): {
+  variant?: CatalogVariant;
+} {
+  return variant === undefined ? {} : { variant: CATALOG_VARIANT };
 }
