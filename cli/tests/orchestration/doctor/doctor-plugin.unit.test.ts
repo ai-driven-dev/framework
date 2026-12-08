@@ -10,6 +10,7 @@ import { DetectPluginDrift } from "../../../src/contexts/installation/applicatio
 import type { ScopeRecords } from "../../../src/contexts/installation/contract/records/scope-records.js";
 import { Manifest } from "../../../src/contexts/installation/domain/manifest.js";
 import { RecordedPlugin } from "../../../src/contexts/installation/domain/plugins/recorded-plugin.js";
+import type { FileMerger } from "../../../src/contexts/installation/ports/file-merger.js";
 import type { ManifestRepository } from "../../../src/contexts/installation/ports/manifest-repository.js";
 import { resolveHomeTemplate } from "../../../src/contexts/tools/contract/home-path.js";
 import { RunDoctor } from "../../../src/orchestration/doctor/run-doctor.use-case.js";
@@ -18,6 +19,7 @@ import type { FileReader } from "../../../src/shared/ports/file-reader.js";
 import { aManifest } from "../../contexts/installation/testing/manifest.builder.js";
 import { hostInspector } from "../../shared/testing/host-inspector.builder.js";
 import { InMemoryMarketplaceRegistry } from "../../shared/testing/in-memory-marketplace-registry.fake.js";
+import { NO_CONFIG_FILES } from "../../shared/testing/no-config-files.fake.js";
 import {
   SYNTHETIC_NATIVE_TOOL,
   SYNTHETIC_USER_PLUGINS,
@@ -50,8 +52,9 @@ function makeManifest(pluginFileHash: string): Manifest {
   return manifest;
 }
 
-function makeFs(fileExists: boolean, diskHash: string): FileReader {
+function makeFs(fileExists: boolean, diskHash: string): FileReader & FileMerger {
   return {
+    ...NO_CONFIG_FILES,
     fileExists: async () => fileExists,
     isExecutable: async () => false,
     isDirectory: async () => false,
@@ -83,14 +86,14 @@ function pluginCheck(fs: FileReader, manifest: Manifest): CheckPluginDrift {
   );
 }
 
-function makeDoctorUseCase(fs: FileReader, manifest: Manifest): RunDoctor {
+function makeDoctorUseCase(fs: FileReader & FileMerger, manifest: Manifest): RunDoctor {
   const manifests = makeManifestRepo(manifest);
   return new RunDoctor(
     {
       inspect: new InspectInstallation({
         manifestRepo: manifests,
         tracked: new CheckTrackedFiles(manifests, fs),
-        merge: new CheckMergeFiles(manifests, fs),
+        merge: new CheckMergeFiles(manifests, fs, syntheticNativeFamilyCatalog()),
         references: new CheckFileReferences(manifests, fs),
         plugin: new CheckPluginDrift(
           manifests,
@@ -264,7 +267,8 @@ describe("DoctorUseCase - plugin integrity", () => {
         })
       );
       const checkedPaths: string[] = [];
-      const fs: FileReader = {
+      const fs: FileReader & FileMerger = {
+        ...NO_CONFIG_FILES,
         fileExists: async (p: string) => {
           checkedPaths.push(p);
           return true;

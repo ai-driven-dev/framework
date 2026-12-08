@@ -7,6 +7,7 @@ import {
   initAndInstall,
 } from "../../../../shared/testing/installation-deps.builder.js";
 import { loadDistributionOf } from "../../../../shared/testing/load-distribution.builder.js";
+import { mergingFiles } from "../../../../shared/testing/merging-files.builder.js";
 import { registeredTools, TOOL } from "../../../../shared/testing/registered-tools.builder.js";
 import { OverwritePrompter } from "../../../../shared/testing/scripted-prompter.fake.js";
 import { restoreAllPluginsOf, restoreOf } from "../../testing/build-restore.builder.js";
@@ -20,6 +21,7 @@ type Deps = Awaited<ReturnType<typeof buildInstallationDeps>>;
 function restoreFor(deps: Deps) {
   return restoreOf({
     ...deps,
+    fs: mergingFiles(deps.fs),
     prompter: new OverwritePrompter(),
     plugins: restoreAllPluginsOf({
       ...deps,

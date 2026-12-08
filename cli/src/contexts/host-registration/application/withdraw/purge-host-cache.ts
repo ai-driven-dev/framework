@@ -77,10 +77,11 @@ export async function purgeMarketplaceCaches(
   removed: readonly RemovedFromHost[],
   resolveCacheCandidate: CacheCandidateResolver
 ): Promise<void> {
-  for (const { withdrawal, registrations, removedHostNames } of removed) {
+  for (const { withdrawal, registrations, removedHostNames, keptHostNames } of removed) {
     const { tool, cacheRoot } = withdrawal;
     if (cacheRoot === undefined) continue;
     for (const { hostName } of registrations.marketplaces) {
+      if (keptHostNames.has(hostName)) continue;
       await purgeMarketplaceCache(
         { ...deps, reader: deps.ports.marketplaceRegistry(tool.toolId) },
         {

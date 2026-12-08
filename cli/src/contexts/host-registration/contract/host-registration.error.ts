@@ -40,6 +40,19 @@ export class RegistrationRefusedError extends AiddError {
   }
 }
 
+/** A switch between catalogs whose removal loses plugin data, refused before any host call. */
+export class CatalogSwitchRefusedError extends AiddError {
+  readonly code = "catalog-switch-refused";
+  constructor(
+    readonly tool: string,
+    readonly hostName: string,
+    /** Where the catalog was to move, as the host would read it. */
+    readonly to: string
+  ) {
+    super();
+  }
+}
+
 /** The host's CLI is not on the PATH, so no install from its catalog can be proven with it. */
 export class HostBinaryMissingError extends AiddError {
   readonly code = "host-binary-missing";

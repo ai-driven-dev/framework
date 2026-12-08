@@ -2,7 +2,6 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { recordsOf } from "../../../src/composition/contexts/installation.js";
 import { pluginMaterializerOf } from "../../../src/composition/orchestration/built-placement.js";
-import { homeDirResolver } from "../../../src/composition/user-config-dir.js";
 import { Marketplace } from "../../../src/contexts/distribution/domain/marketplace.js";
 import { PluginDistributionReaderAdapter } from "../../../src/contexts/distribution/infrastructure/plugin-distribution-reader-adapter.js";
 import { RefreshHostPlugin } from "../../../src/contexts/host-registration/application/refresh-host-plugin.use-case.js";
@@ -19,6 +18,7 @@ import {
   userPluginRemover,
 } from "../../contexts/installation/testing/plugin-remover.builder.js";
 import { userScopeFileGuard } from "../../contexts/installation/testing/user-scope-file-guard.fake.js";
+import { ambientLocation } from "../../shared/testing/ambient-machine.builder.js";
 import { CapturingLogger } from "../../shared/testing/capturing-logger.fake.js";
 import { fakeEnsureBuiltMarketplace } from "../../shared/testing/fake-ensure-built-marketplace.fake.js";
 import { FakeHostActions } from "../../shared/testing/fake-host-actions.fake.js";
@@ -30,6 +30,7 @@ import { InMemoryMarketplaceRegistry } from "../../shared/testing/in-memory-mark
 import { loadDistributionOf } from "../../shared/testing/load-distribution.builder.js";
 import { manifestProbesOf } from "../../shared/testing/manifest-probes-of.builder.js";
 import { marketplaceSync } from "../../shared/testing/marketplace-sync.builder.js";
+import { NO_ENVIRONMENT } from "../../shared/testing/no-environment.fake.js";
 import { saying } from "../../shared/testing/saying.builder.js";
 import {
   SYNTHETIC_LISTED_CATALOGUE,
@@ -285,7 +286,7 @@ for (const [toolId, catalogPath] of [
       const cacheRoot = syntheticSyncCatalog()
         .aiProfile(toolId)
         .nativeActivation()
-        ?.pluginCacheRoot(homeDirResolver()());
+        ?.pluginCacheRoot(ambientLocation().home(), NO_ENVIRONMENT);
       const cachedBytes =
         cacheRoot === undefined ? undefined : join(cacheRoot, hostName, "test-plugin", "skill.md");
       if (cachedBytes !== undefined)

@@ -1,5 +1,6 @@
 import type { HostRefusal } from "../../../src/contexts/host-registration/domain/native-refusal.js";
 import { isRefOnHost } from "../../../src/contexts/host-registration/domain/record/host-ref.js";
+import type { GitCatalogSource } from "../../../src/contexts/host-registration/domain/verify/git-catalog-source.js";
 import type { HostActions } from "../../../src/contexts/host-registration/ports/host-actions.js";
 import type { Scope } from "../../../src/shared/domain/scope.js";
 
@@ -7,6 +8,7 @@ import type { Scope } from "../../../src/shared/domain/scope.js";
 export class FakeHostActions implements HostActions {
   available: boolean;
   readonly addedMarketplaces: string[] = [];
+  readonly addedGitMarketplaces: GitCatalogSource[] = [];
   readonly removedMarketplaces: string[] = [];
   /** The scope each marketplace removal actually carried, in call order. */
   readonly removedMarketplaceScopes: Array<Scope | undefined> = [];
@@ -114,6 +116,13 @@ export class FakeHostActions implements HostActions {
       };
     }
     this.addedMarketplaces.push(source);
+    return undefined;
+  }
+
+  addGitMarketplace(source: GitCatalogSource, _scope?: Scope): HostRefusal {
+    if (this.conflictOnAdd && this.removedMarketplaces.length === 0)
+      return { detail: "marketplace is already added from a different source" };
+    this.addedGitMarketplaces.push(source);
     return undefined;
   }
 

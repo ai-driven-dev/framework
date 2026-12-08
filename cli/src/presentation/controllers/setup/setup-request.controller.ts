@@ -1,4 +1,5 @@
 import type { FrameworkSource } from "../../../contexts/distribution/contract/framework-source.js";
+import type { CatalogSwitchPolicy } from "../../../contexts/host-registration/application/register/registration-run.js";
 import type { PluginInstallMode } from "../../../contexts/installation/contract/setup/setup-request-rules.model.js";
 import type { ToolCatalog } from "../../../contexts/tools/contract/tool-catalog.js";
 import { SetupFlow } from "../../../orchestration/setup/setup-flow.model.js";
@@ -18,6 +19,9 @@ export interface SetupRequest {
   toolIds: { aiTools: string[]; ideTools: string[] };
   interactive: boolean;
   plugins: { mode: PluginInstallMode; names: string[] };
+  /** A run that can ask confirms a catalog switch losing plugin data; `--yes` grants it; any
+   * other scripted run refuses it. */
+  catalogSwitch: CatalogSwitchPolicy | undefined;
 }
 
 export function isInteractiveRun(isTty: boolean, scriptingFlags: readonly unknown[]): boolean {
@@ -42,6 +46,7 @@ export function parseSetupRequest(
     cmdOptions.yes,
     cmdOptions.global,
     cmdOptions.provider,
+    cmdOptions.model,
   ]);
   return {
     source,
@@ -49,6 +54,7 @@ export function parseSetupRequest(
     toolIds,
     interactive,
     plugins: parsePluginsFlag(cmdOptions.plugins, interactive),
+    catalogSwitch: interactive ? "ask" : cmdOptions.yes === true ? "yes" : undefined,
   };
 }
 

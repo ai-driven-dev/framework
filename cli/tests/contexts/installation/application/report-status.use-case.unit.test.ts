@@ -15,6 +15,7 @@ import type { ToolId } from "../../../../src/shared/domain/tool.js";
 import { InMemoryFileAdapter } from "../../../shared/testing/in-memory-file-adapter.fake.js";
 import { InMemoryManifestRepository } from "../../../shared/testing/in-memory-manifest-repository.fake.js";
 import { buildInstallationDeps } from "../../../shared/testing/installation-deps.builder.js";
+import { mergingFiles } from "../../../shared/testing/merging-files.builder.js";
 import { registeredTools, TOOL } from "../../../shared/testing/registered-tools.builder.js";
 import { aManifest } from "../testing/manifest.builder.js";
 
@@ -47,7 +48,7 @@ function statusOver(onDisk: Record<string, string>, manifest: Manifest | null) {
   const fs = new InMemoryFileAdapter(files);
   return new ReportStatus(
     {
-      fs,
+      fs: mergingFiles(fs),
       manifestRepo: new InMemoryManifestRepository(manifest, PROJECT_ROOT),
       detectPluginDrift: new DetectPluginDrift(fs, registeredTools(), () => "/home/dev"),
     },
@@ -370,7 +371,7 @@ describe("reporting the drift of installed tools", () => {
 
     const useCase = new ReportStatus(
       {
-        fs: deps.fs,
+        fs: mergingFiles(deps.fs),
         manifestRepo: deps.manifestRepo,
         detectPluginDrift: new DetectPluginDrift(deps.fs, registeredTools(), () => "/home/dev"),
       },
@@ -413,7 +414,7 @@ describe("reporting the drift of installed tools", () => {
 
     const report = await new ReportStatus(
       {
-        fs: deps.fs,
+        fs: mergingFiles(deps.fs),
         manifestRepo: deps.manifestRepo,
         detectPluginDrift: new DetectPluginDrift(deps.fs, registeredTools(), () => "/home/dev"),
       },

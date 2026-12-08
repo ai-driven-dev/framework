@@ -12,9 +12,9 @@ describe("cursor declarations the rest of the CLI reads", () => {
     expect(cursor.section("agents").serialize({ name: "a" }, "body")).toMatch(/^---\n/);
   });
 
-  it("writes its MCP servers as JSON under `mcpServers`, in .cursor/mcp.json", () => {
+  it("writes its MCP servers as JSON under `mcpServers`, in .cursor/mcp.json", async () => {
     const mcp = cursor.section("mcp").config;
-    expect(mcp?.accepts(".cursor/mcp.json")).toBe(true);
+    expect(await mcp?.resolveOutputPath(async () => false)).toBe(".cursor/mcp.json");
     expect(
       JSON.parse(mcp?.transform(JSON.stringify({ mcpServers: { a: { command: "node" } } })))
     ).toHaveProperty("mcpServers");

@@ -33,7 +33,7 @@ export async function withdrawUserRegistrations(
     const registrations = recordedRegistrations(withdrawal.registrations);
     const activator = reachableUserActivator(deps, withdrawal, registrations);
     const removedHostNames = withdrawUserTool(deps, activator, { withdrawal, registrations });
-    removed.push({ withdrawal, registrations, removedHostNames });
+    removed.push({ withdrawal, registrations, removedHostNames, keptHostNames: new Set() });
   }
   return removed;
 }

@@ -52,23 +52,20 @@ export const codexCatalogAt = (dir: string) => ({
   [`${dir}/.agents/plugins/marketplace.json`]: JSON.stringify({ name: "aidd", plugins: [] }),
 });
 
-export function setup(
-  options: {
-    sources?: Map<string, NativeMarketplaceSource | null>;
-    registry?: HostMarketplaceRegistryReading;
-    plugins?: HostPluginRegistryReading;
-    claims?: Partial<ClaimsView>;
-    files?: Record<string, string>;
-    userCacheRoot?: string;
-    tool?: AiToolId;
-    activator?: FakeHostActions;
-  } = {}
-) {
-  const tool = options.tool ?? TOOL.claude;
-  const activator = options.activator ?? new FakeHostActions({ available: true });
-  const logger = new CapturingLogger();
-  const warnings: string[] = [];
-  const hosts = {
+interface RunOptions {
+  sources?: Map<string, NativeMarketplaceSource | null>;
+  registry?: HostMarketplaceRegistryReading;
+  plugins?: HostPluginRegistryReading;
+  claims?: Partial<ClaimsView>;
+  files?: Record<string, string>;
+  userCacheRoot?: string;
+  tool?: AiToolId;
+  activator?: FakeHostActions;
+  consent?: (question: string) => Promise<boolean>;
+}
+
+function hostsOf(options: RunOptions, tool: AiToolId, activator: FakeHostActions) {
+  return {
     marketplaceRegistry: new FakeHostMarketplaceRegistry(
       options.registry ?? { location: "r", entries: new Map() }
     ),
@@ -82,6 +79,14 @@ export function setup(
       options.sources ?? new Map()
     ),
   };
+}
+
+export function setup(options: RunOptions = {}) {
+  const tool = options.tool ?? TOOL.claude;
+  const activator = options.activator ?? new FakeHostActions({ available: true });
+  const logger = new CapturingLogger();
+  const warnings: string[] = [];
+  const hosts = hostsOf(options, tool, activator);
   const profile = registeredTools().aiProfileIfAny(tool);
   if (profile === null) throw new Error(`${tool} is an AI tool`);
   const fs = new InMemoryFileAdapter(options.files ?? {});
@@ -98,6 +103,7 @@ export function setup(
     platform: process.platform,
     logger,
     warnings,
+    consentToSwitch: options.consent ?? (async () => false),
   };
   return { run, logger, warnings, activator, fs };
 }

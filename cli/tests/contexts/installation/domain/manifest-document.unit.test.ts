@@ -65,6 +65,29 @@ describe("Manifest read from a document", () => {
       expect(restoredJson.tools.claude.files[0].hash).toBe(`aabbcc${"0".repeat(26)}`);
     });
 
+    it("fromJSON() drops from the tracked files a path the entry also merge-tracks", () => {
+      const json = {
+        version: 9,
+        tools: {
+          claude: {
+            toolId: "claude",
+            version: "1.0.0",
+            files: [
+              { relativePath: ".claude/settings.json", hash: makeHash("aa").value },
+              { relativePath: ".claude/rules/naming.md", hash: makeHash("bb").value },
+            ],
+            mergeFiles: [{ relativePath: ".claude/settings.json", sectionKey: null, entries: {} }],
+          },
+        },
+      };
+
+      const restored = Manifest.fromJSON(json, resolveRegisteredToolId);
+
+      expect(restored.getToolFiles(TOOL.claude).map((f) => f.relativePath)).toStrictEqual([
+        ".claude/rules/naming.md",
+      ]);
+    });
+
     it("fromJSON() reports an error on invalid data", () => {
       expect(() => Manifest.fromJSON(null, resolveRegisteredToolId)).toThrow();
     });

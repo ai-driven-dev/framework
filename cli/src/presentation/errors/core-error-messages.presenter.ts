@@ -28,7 +28,7 @@ export const CORE: MessagesOf<SharedOwners> = {
     `Invalid plugin version: "${error.version}". Expected semver format (e.g. 1.0.0).`,
   "invalid-source-marketplace": (error) => `Invalid source marketplace: ${error.detail}.`,
   "json-parse": (error) =>
-    `Cannot parse existing JSON at ${error.path}: ${error.reason}. Fix the syntax in that file, then run the command again.`,
+    `Cannot read ${error.path}: ${error.reason}. Fix the file, or remove it, then run the command again.`,
   "manifest-validation": (error) => error.detail,
   "mcp-config": (error) => error.detail,
   "tool-not-in-manifest": (error) => `Tool '${error.toolId}' is not installed in the manifest.`,

@@ -8,6 +8,7 @@ import { FileHash } from "../../../../../../src/shared/domain/file-hash.js";
 import { CapturingLogger } from "../../../../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../../../../shared/testing/in-memory-file-adapter.fake.js";
 import { InMemoryManifestRepository } from "../../../../../shared/testing/in-memory-manifest-repository.fake.js";
+import { mergingFiles } from "../../../../../shared/testing/merging-files.builder.js";
 import { registeredTools, TOOL } from "../../../../../shared/testing/registered-tools.builder.js";
 import { saying } from "../../../../../shared/testing/saying.builder.js";
 import { cursorHookScriptDir } from "../../../testing/cursor-hook-scripts.builder.js";
@@ -23,7 +24,7 @@ function removalOver(
   gitignore = new UpdateGitignore(fs)
 ): RemoveProjectFiles {
   return removeProjectFilesOver({
-    fs,
+    fs: mergingFiles(fs),
     manifestRepo: repo,
     logger: new CapturingLogger(),
     updateGitignore: gitignore,

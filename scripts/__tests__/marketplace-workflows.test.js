@@ -82,6 +82,13 @@ test("the token action names the distribution repository once, as the defaults o
   assert.ok(!JSON.stringify(runs).includes("marketplaces"), "the app token step reads the inputs, not a second spelling");
 });
 
+test("the remote the release publishes to is the one the CLI looks for hosted catalogs at", () => {
+  const { inputs } = load("actions", "marketplace-token", "action.yml");
+  const source = readFileSync(resolve(__dirname, "../../cli/src/contexts/distribution/contract/marketplace.ts"), "utf8");
+  const [, remote] = /HOSTED_CATALOG_REMOTE = "([^"]+)"/.exec(source);
+  assert.equal(`https://github.com/${inputs.owner.default}/${inputs.repo.default}.git`, remote);
+});
+
 test("the rehearsal's scope reruns it for a change of the git code it exercises", () => {
   const { steps } = load("workflows", "marketplace-dry-run.yml").jobs.rehearsal;
   const filter = steps.find((step) => step.id === "scope").run;

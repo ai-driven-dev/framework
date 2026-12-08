@@ -1,7 +1,13 @@
 import type { AiToolId } from "../../../../shared/domain/tool.js";
 import type { ToolCatalog } from "../../../tools/contract/tool-catalog.js";
+import type { TierOverrides } from "../../../tools/contract/tool-profile.js";
+import {
+  ModelsWithoutProviderError,
+  UnsupportedAgentProviderError,
+} from "../../contract/installation.error.js";
 import type {
   AgentModelStore,
+  AgentOverrides,
   AgentProviders as Providers,
 } from "../../ports/agent-model-store.js";
 
@@ -11,6 +17,8 @@ export interface RecordAgentProvidersRequest {
   readonly provider?: string;
   /** A host saved on no provider keeps the IDE's model; this wins over an absent `provider`. */
   readonly keepSaved?: boolean;
+  /** The model ids chosen for tiers, saved for every host that runs a provider; absent, they are forgotten unless `keepSaved`. */
+  readonly overrides?: TierOverrides;
 }
 
 export interface RecordAgentProvidersResult {
@@ -18,12 +26,13 @@ export interface RecordAgentProvidersResult {
   readonly chosen: ReadonlyMap<string, string>;
   /** What was recorded before, for `RestoreAgentProviders` to put back. */
   readonly before: Providers;
+  readonly overridesBefore: AgentOverrides;
 }
 
 /** A provider a host cannot run is refused before anything is written. */
 export class RecordAgentProviders {
   constructor(
-    private readonly store: Pick<AgentModelStore, "loadProviders" | "saveProviders">,
+    private readonly store: Pick<AgentModelStore, "loadChoices" | "saveChoices">,
     private readonly tools: ToolCatalog
   ) {}
 
@@ -31,13 +40,49 @@ export class RecordAgentProviders {
     hosts,
     provider,
     keepSaved,
+    overrides,
   }: RecordAgentProvidersRequest): Promise<RecordAgentProvidersResult> {
-    const before = await this.store.loadProviders();
+    const { providers: before, overrides: overridesBefore } = await this.store.loadChoices();
     const chosen = this.chosenProviders(hosts, keepSaved === true ? before : provider);
+    this.refuseModelsWithoutProvider(hosts, chosen, overrides);
     const providers = { ...before };
     for (const host of hosts) providers[host] = chosen.get(host) ?? null;
-    await this.store.saveProviders(providers);
-    return { chosen, before };
+    await this.store.saveChoices({
+      providers,
+      overrides: this.overridesAfter(overridesBefore, { hosts, chosen, overrides, keepSaved }),
+    });
+    return { chosen, before, overridesBefore };
+  }
+
+  private refuseModelsWithoutProvider(
+    hosts: readonly AiToolId[],
+    chosen: ReadonlyMap<string, string>,
+    overrides: RecordAgentProvidersRequest["overrides"]
+  ): void {
+    if (overrides === undefined || Object.keys(overrides).length === 0) return;
+    const bare = hosts.find((host) => !chosen.has(host));
+    if (bare !== undefined) throw new ModelsWithoutProviderError(bare);
+  }
+
+  /** A host's overrides go with its provider: new ones replace them, no provider or a new preset forgets them. */
+  private overridesAfter(
+    before: AgentOverrides,
+    {
+      hosts,
+      chosen,
+      overrides,
+      keepSaved,
+    }: Pick<RecordAgentProvidersRequest, "hosts" | "overrides" | "keepSaved"> & {
+      chosen: ReadonlyMap<string, string>;
+    }
+  ): AgentOverrides {
+    const saved = { ...before };
+    for (const host of hosts) {
+      const kept = chosen.has(host) && keepSaved === true;
+      if (chosen.has(host) && overrides !== undefined) saved[host] = overrides;
+      else if (!kept) delete saved[host];
+    }
+    return saved;
   }
 
   private chosenProviders(
@@ -55,7 +100,7 @@ export class RecordAgentProviders {
 
   private providerOf(host: AiToolId, saved: string | null | undefined): string | null {
     const models = this.tools.aiProfile(host).agentModels();
-    if (models === null) throw new Error(`No agent provider is supported for "${host}".`);
+    if (models === null) throw new UnsupportedAgentProviderError(host);
     if (saved === null) return null;
     return models.supportedProvider(saved === undefined ? models.providers()[0] : saved);
   }

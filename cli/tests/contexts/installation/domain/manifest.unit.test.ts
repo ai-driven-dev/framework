@@ -235,6 +235,16 @@ describe("holding the tools an install recorded", () => {
       expect(tracked?.hash.value).toBe(makeHash("abcdef").value);
     });
 
+    it("keeps a merge-tracked path out of the tracked files, whatever hash is recorded for it", () => {
+      const manifest = Manifest.create();
+      manifest.addTool(TOOL.claude, "3.0.0", []);
+      manifest.updateToolMergeFiles(TOOL.claude, [
+        { relativePath: ".claude/settings.json", sectionKey: null, entries: {} },
+      ]);
+      manifest.recordFileHash(TOOL.claude, ".claude/settings.json", makeHash("abcdef"));
+      expect(manifest.getToolFiles(TOOL.claude)).toStrictEqual([]);
+    });
+
     it("is a no-op when the tool is not installed", () => {
       const manifest = Manifest.create();
       expect(() =>
@@ -277,6 +287,33 @@ describe("holding the tools an install recorded", () => {
       ]);
       expect(manifest.getMergeFiles(TOOL.claude)).toStrictEqual([]);
       expect(manifest.getPlugins(TOOL.claude).map((p) => p.name)).toStrictEqual(["aidd-context"]);
+    });
+  });
+
+  describe("a file an earlier release tracked whole, now co-owned", () => {
+    it("is read as a merged file holding nothing recorded, the others untouched", () => {
+      const manifest = Manifest.create();
+      manifest.addTool(TOOL.cursor, "1.0.0", [
+        new InstallationFile({
+          relativePath: ".cursor/settings.json",
+          content: "",
+          hash: FileHash.of("a"),
+        }),
+        new InstallationFile({
+          relativePath: ".cursor/run.js",
+          content: "",
+          hash: FileHash.of("b"),
+        }),
+      ]);
+
+      manifest.adoptCoOwned((_, path) => path === ".cursor/settings.json");
+
+      expect(manifest.getToolFiles(TOOL.cursor).map((f) => f.relativePath)).toStrictEqual([
+        ".cursor/run.js",
+      ]);
+      expect(manifest.getMergeFiles(TOOL.cursor)).toStrictEqual([
+        { relativePath: ".cursor/settings.json", sectionKey: null, entries: {} },
+      ]);
     });
   });
 

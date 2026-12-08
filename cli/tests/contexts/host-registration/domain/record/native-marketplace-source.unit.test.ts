@@ -17,6 +17,12 @@ const effectiveList = (
   ...overrides,
 });
 
+const gitCatalog = (ref?: string): NativeMarketplaceSource => ({
+  kind: "git",
+  source: "https://example.test/catalogs.git",
+  ...(ref === undefined ? {} : { ref }),
+});
+
 describe("when two readings name the same marketplace source", () => {
   it.each<[string, NativeMarketplaceSource, NativeMarketplaceSource, boolean]>([
     ["two registries naming one source", registry("acme/market"), registry("acme/market"), true],
@@ -51,6 +57,19 @@ describe("when two readings name the same marketplace source", () => {
       effectiveList({ source: "github.com/acme/other" }),
       false,
     ],
+    [
+      "one Git catalog at one ref",
+      gitCatalog("claude-models-v1.2.3"),
+      gitCatalog("claude-models-v1.2.3"),
+      true,
+    ],
+    [
+      "one Git catalog at two refs",
+      gitCatalog("claude-models-v1.2.3"),
+      gitCatalog("claude-v1.2.3"),
+      false,
+    ],
+    ["a Git catalog pinned and one whose ref is unread", gitCatalog("v1"), gitCatalog(), false],
   ])("compares %s", (_case, recorded, current, same) => {
     expect(sameNativeMarketplaceSource(recorded, current)).toBe(same);
   });
@@ -73,6 +92,16 @@ describe("when a recorded marketplace registration is read", () => {
     expect(readMarketplaceRegistration(entry)).toStrictEqual(entry);
   });
 
+  it("keeps a Git source and the ref it was added at", () => {
+    const entry = {
+      alias: "aidd-framework",
+      hostName: "aidd-framework",
+      provenance: gitCatalog("claude-models-v1.2.3"),
+    };
+
+    expect(readMarketplaceRegistration(entry)).toStrictEqual(entry);
+  });
+
   it.each([
     ["null", null],
     ["scalar", "registry"],
@@ -85,6 +114,7 @@ describe("when a recorded marketplace registration is read", () => {
     ["empty source", { kind: "registry", source: "" }],
     ["non-string source", { kind: "registry", source: 1 }],
     ["missing root", { kind: "effective-list", source: "/built", sourceType: "local" }],
+    ["non-string ref", { kind: "git", source: "https://example.test/c.git", ref: 1 }],
     ["empty root", { kind: "effective-list", source: "/built", sourceType: "local", root: "" }],
     ["non-string root", { kind: "effective-list", source: "/built", sourceType: "local", root: 1 }],
     ["missing source type", { kind: "effective-list", source: "/built", root: "/host" }],

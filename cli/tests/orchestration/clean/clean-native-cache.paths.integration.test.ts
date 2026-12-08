@@ -7,6 +7,7 @@ import { FakeHostMarketplaceRegistry } from "../../contexts/host-registration/te
 import { CapturingLogger } from "../../shared/testing/capturing-logger.fake.js";
 import { FakeHostActions } from "../../shared/testing/fake-host-actions.fake.js";
 import { InMemoryManifestRepository } from "../../shared/testing/in-memory-manifest-repository.fake.js";
+import { NO_ENVIRONMENT } from "../../shared/testing/no-environment.fake.js";
 import {
   buildUseCase,
   CLAUDE_CACHE_ROOT,
@@ -182,7 +183,7 @@ describe("clean purges a host's own plugin cache: paths", () => {
     // The real adapter from the same sentinel: an independent fake could not catch drift.
     const reader = wireHostRegistration(
       hostCatalog(),
-      SENTINEL_HOME,
+      { home: () => SENTINEL_HOME, env: NO_ENVIRONMENT },
       hostRegistrations()
     ).marketplaceRegistries.get(HOST.claude);
     if (reader === undefined) throw new Error("claude must declare marketplaceRegistry");
@@ -456,5 +457,56 @@ describe("clean purges a host's own plugin cache: paths", () => {
     expect(await fs.fileExists(leftover)).toBe(true);
     expect(fs.deletedDirectories).not.toContain(join(CODEX_CACHE_ROOT, MARKETPLACE));
     expect(logger.warnMessages.some((m) => m.includes("still holds"))).toBe(true);
+  });
+});
+
+describe("clean withdraws a hosted Git catalog setup registered", () => {
+  const HOSTED = { url: "https://example.test/catalogs.git", ref: "claude-models-v1.2.3" };
+
+  it("removes claude's registration, uninstalls its plugin and purges its cache", async () => {
+    const fs = new RecordingFileAdapter({}, EXISTING_DIRECTORIES);
+    const cacheEntry = join(CLAUDE_CACHE_ROOT, MARKETPLACE, "plugin-a", "1.0.0", "plugin.json");
+    await fs.writeFile(cacheEntry, "{}");
+    const activator = new FakeHostActions({ available: true });
+    const registry = {
+      read: async () => {
+        const held = !activator.removedMarketplaces.includes(MARKETPLACE);
+        return {
+          location: "known_marketplaces.json",
+          entries: new Map(held ? [[MARKETPLACE, join(HOME, ".claude/plugins/marketplaces")]] : []),
+          gitSources: new Map(held ? [[MARKETPLACE, HOSTED]] : []),
+        };
+      },
+    };
+    const { manifest, records } = seedManifest(HOST.claude, MARKETPLACE, MARKETPLACE);
+    const record = records.get(HOST.claude);
+    if (record === undefined) throw new Error("seeded");
+    records.set(HOST.claude, {
+      ...record,
+      marketplaces: [
+        {
+          alias: MARKETPLACE,
+          hostName: MARKETPLACE,
+          provenance: { kind: "git", source: HOSTED.url, ref: HOSTED.ref },
+        },
+      ],
+    });
+    const useCase = buildUseCase({
+      tools: hostCatalog(),
+      fs,
+      manifest,
+      records,
+      activator,
+      binary: HOST.claude,
+      logger: new CapturingLogger(),
+      aiddMarketplaceRegistry: seedAiddMarketplaceRegistry(MARKETPLACE),
+      hostMarketplaceRegistries: new Map([[HOST.claude, registry]]),
+    });
+
+    await useCase.execute({ projectRoot: PROJECT_ROOT, force: true });
+
+    expect(activator.uninstalledPlugins).toEqual([REF]);
+    expect(activator.removedMarketplaces).toEqual([MARKETPLACE]);
+    expect(await fs.fileExists(cacheEntry)).toBe(false);
   });
 });

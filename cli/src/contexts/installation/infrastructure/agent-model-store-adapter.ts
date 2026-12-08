@@ -3,7 +3,20 @@ import { errorMessage } from "../../../shared/domain/describe-error.js";
 import { tryParseJson } from "../../../shared/domain/reading/json-file.js";
 import type { FileReader } from "../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../shared/ports/file-writer.js";
-import type { AgentModelStore, AgentProviders, MainModels } from "../ports/agent-model-store.js";
+import type { TierOverrides } from "../../tools/contract/tool-profile.js";
+import type {
+  AgentChoices,
+  AgentModelStore,
+  AgentOverrides,
+  AgentProviders,
+  MainModels,
+} from "../ports/agent-model-store.js";
+
+/** A host's provider with the tier models over its preset: one entry, so one write keeps them in step. */
+interface SavedChoice {
+  readonly provider: string;
+  readonly overrides: TierOverrides;
+}
 
 /** A missing file reads as empty; an empty one is deleted rather than written. */
 export class AgentModelStoreAdapter implements AgentModelStore {
@@ -12,12 +25,29 @@ export class AgentModelStoreAdapter implements AgentModelStore {
     private readonly userConfigDir: () => string
   ) {}
 
-  loadProviders(): Promise<AgentProviders> {
-    return this.read(join(this.userConfigDir(), "agent-models.json"));
+  async loadChoices(): Promise<AgentChoices> {
+    const saved = await this.read<Record<string, string | null | SavedChoice>>(
+      join(this.userConfigDir(), "agent-models.json")
+    );
+    const providers: AgentProviders = {};
+    const overrides: AgentOverrides = {};
+    for (const [host, entry] of Object.entries(saved)) {
+      providers[host] = typeof entry === "object" && entry !== null ? entry.provider : entry;
+      if (typeof entry === "object" && entry !== null) overrides[host] = entry.overrides;
+    }
+    return { providers, overrides };
   }
 
-  saveProviders(providers: AgentProviders): Promise<void> {
-    return this.write(join(this.userConfigDir(), "agent-models.json"), providers);
+  saveChoices({ providers, overrides }: AgentChoices): Promise<void> {
+    const saved: Record<string, string | null | SavedChoice> = {};
+    for (const [host, provider] of Object.entries(providers)) {
+      const tiers = overrides[host];
+      saved[host] =
+        provider === null || provider === undefined || tiers === undefined
+          ? (provider ?? null)
+          : { provider, overrides: tiers };
+    }
+    return this.write(join(this.userConfigDir(), "agent-models.json"), saved);
   }
 
   loadMainModels(): Promise<MainModels> {

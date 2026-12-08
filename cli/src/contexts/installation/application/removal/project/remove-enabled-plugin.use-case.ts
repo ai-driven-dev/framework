@@ -1,4 +1,4 @@
-import type { Manifest } from "../../../domain/manifest.js";
+import type { AiToolId } from "../../../../../shared/domain/tool.js";
 import type { RecordedPlugin } from "../../../domain/plugins/recorded-plugin.js";
 import type { EnabledPluginsSection, PluginPlacement } from "../../../ports/tool-sections.js";
 import type { TrackedSharedSettings } from "../../sync/tracked-shared-settings.js";
@@ -11,17 +11,18 @@ export type WithoutEnabledPlugin = (
 ) => Record<string, unknown> | null;
 
 /** The entry that enabled a plugin, as its tool wrote it, given the host's recorded ref. */
-export type EnabledEntryOf = (
-  settings: { requiresNativeProof(): boolean },
-  plugin: { readonly name: string; readonly marketplace: string },
-  hostRef: string | undefined
-) => string | undefined;
+export type EnabledEntryOf = (query: {
+  readonly toolId: AiToolId;
+  readonly settings: { requiresNativeProof(): boolean };
+  readonly plugin: { readonly name: string; readonly marketplace: string };
+  readonly projectRoot: string;
+  readonly hostRef: string | undefined;
+}) => Promise<string | undefined>;
 
 export interface RemoveEnabledPluginRequest {
   readonly plugin: RecordedPlugin;
   readonly tool: PluginPlacement & EnabledPluginsSection;
   readonly projectRoot: string;
-  readonly manifest: Manifest;
   /** The ref the host recorded for the plugin, when it recorded one. */
   readonly hostRef?: string;
 }
@@ -35,14 +36,16 @@ export class RemoveEnabledPlugin {
   ) {}
 
   async execute(request: RemoveEnabledPluginRequest): Promise<void> {
-    const { plugin, tool, projectRoot, manifest, hostRef } = request;
+    const { plugin, tool, projectRoot, hostRef } = request;
     const settings = tool.marketplaceRegistration();
     if (settings === null || plugin.marketplace === undefined) return;
-    const entry = this.entryOf(
+    const entry = await this.entryOf({
+      toolId: tool.toolId,
       settings,
-      { name: plugin.plugin.name, marketplace: plugin.marketplace },
-      hostRef
-    );
+      plugin: { name: plugin.plugin.name, marketplace: plugin.marketplace },
+      projectRoot,
+      hostRef,
+    });
     if (entry === undefined) return;
     const path = settings.sharedSettingsFile();
     const rest = this.without(
@@ -51,6 +54,6 @@ export class RemoveEnabledPlugin {
       entry
     );
     if (rest === null) return;
-    await this.tracked.write({ projectRoot, path, manifest, toolId: tool.toolId }, rest);
+    await this.tracked.write(projectRoot, path, rest);
   }
 }

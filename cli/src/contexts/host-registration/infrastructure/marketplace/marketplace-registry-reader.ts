@@ -32,19 +32,38 @@ export class InstallLocationsByNameReader implements HostMarketplaceRegistry {
     if (registry === null) {
       return { location: this.path, unreadable: "not a JSON object" };
     }
-    const entries = new Map<string, string>();
-    for (const [name, value] of Object.entries(registry)) {
-      const installLocation = installLocationOf(value);
-      if (installLocation === undefined) continue;
-      entries.set(name, await resolvedPath(installLocation));
-    }
-    return { location: this.path, entries };
+    return { location: this.path, ...(await entriesOf(registry)) };
   }
+}
+
+async function entriesOf(
+  registry: Record<string, unknown>
+): Promise<Required<Pick<HostMarketplaceRegistryReading, "entries" | "gitSources">>> {
+  const entries = new Map<string, string>();
+  const gitSources = new Map<string, { url: string; ref?: string }>();
+  for (const [name, value] of Object.entries(registry)) {
+    const installLocation = installLocationOf(value);
+    if (installLocation === undefined) continue;
+    entries.set(name, await resolvedPath(installLocation));
+    const git = gitSourceOf(value);
+    if (git !== undefined) gitSources.set(name, git);
+  }
+  return { entries, gitSources };
 }
 
 function installLocationOf(value: unknown): string | undefined {
   const installLocation = asPlainObject(value)?.installLocation;
   return typeof installLocation === "string" ? installLocation : undefined;
+}
+
+/** `source: { source: "git", url, ref? }`, as claude records a catalog it clones. */
+function gitSourceOf(value: unknown): { url: string; ref?: string } | undefined {
+  const source = asPlainObject(asPlainObject(value)?.source);
+  if (source?.source !== "git" || typeof source.url !== "string" || source.url === "")
+    return undefined;
+  return typeof source.ref === "string"
+    ? { url: source.url, ref: source.ref }
+    : { url: source.url };
 }
 
 /** Both sides go through `realpath`; an unresolvable path falls back to itself. */

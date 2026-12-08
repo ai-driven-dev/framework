@@ -14,6 +14,7 @@ import { FakeHostActions } from "../../shared/testing/fake-host-actions.fake.js"
 import { InMemoryFileAdapter } from "../../shared/testing/in-memory-file-adapter.fake.js";
 import { InMemoryManifestRepository } from "../../shared/testing/in-memory-manifest-repository.fake.js";
 import { InMemoryMarketplaceRegistry } from "../../shared/testing/in-memory-marketplace-registry.fake.js";
+import { mergingFiles } from "../../shared/testing/merging-files.builder.js";
 import {
   atProject,
   BINARY,
@@ -48,7 +49,7 @@ describe("clean: host calls", () => {
         hostPluginRegistries?: ReadonlyMap<AiToolId, HostPluginRegistry>;
       }): InstanceType<typeof CleanWithKnownHostSource> {
         return new CleanWithKnownHostSource(
-          deps.fs,
+          mergingFiles(deps.fs),
           new InMemoryManifestRepository(deps.manifest, PROJECT_ROOT, deps.records),
           deps.logger,
           new UpdateGitignore(deps.fs),
@@ -227,7 +228,7 @@ describe("clean: host calls", () => {
         const activator = new FakeHostActions({ available: true });
         const { manifest, records } = seedRegistrations(HOST.copilot, HOST.copilot);
         const useCase = new CleanWithKnownHostSource(
-          fs,
+          mergingFiles(fs),
           new InMemoryManifestRepository(manifest, PROJECT_ROOT, records),
           new CapturingLogger(),
           new UpdateGitignore(fs),
@@ -263,7 +264,7 @@ describe("clean: host calls", () => {
         });
         const activator = new FakeHostActions({ available: true });
         const useCase = new CleanWithKnownHostSource(
-          fs,
+          mergingFiles(fs),
           new InMemoryManifestRepository(manifest, PROJECT_ROOT, records),
           new CapturingLogger(),
           new UpdateGitignore(fs),
@@ -307,7 +308,7 @@ describe("clean: host calls", () => {
           ],
         ]);
         const useCase = new CleanWithKnownHostSource(
-          fs,
+          mergingFiles(fs),
           new InMemoryManifestRepository(manifest, PROJECT_ROOT, records),
           new CapturingLogger(),
           new UpdateGitignore(fs),
@@ -362,7 +363,6 @@ describe("clean: host calls", () => {
         expect(fs.has(join(CODEX_CACHE, MARKETPLACE, "leftover.json"))).toBe(true);
         expect(logger.warnMessages).toStrictEqual([
           `${HOST.codex}: '${MARKETPLACE}' is shared by every project on this machine — left registered. Its entry survives at userConfigDir()/marketplaces.json, and its cache at: ${join(CODEX_CACHE, MARKETPLACE)}.`,
-          `${HOST.codex}: cache for '${MARKETPLACE}' left in place, its own removal was not confirmed: ${join(CODEX_CACHE, MARKETPLACE)}`,
         ]);
       });
 

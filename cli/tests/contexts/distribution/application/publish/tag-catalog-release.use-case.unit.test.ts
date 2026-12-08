@@ -11,11 +11,15 @@ const REMOTE = "memory://marketplaces";
 /** Absolute on every platform: the use case resolves the plugin directories, and on Windows that adds a drive. */
 const DIR = resolve("/build/claude").replaceAll("\\", "/");
 
-async function tagging(catalog: BuiltCatalogOptions = {}, redirect?: GitRedirect) {
+async function tagging(
+  catalog: BuiltCatalogOptions = {},
+  redirect?: GitRedirect,
+  variant?: "models"
+) {
   const fs = new InMemoryFileAdapter();
   await aBuiltCatalog(fs, DIR, catalog);
   const remote = new InMemoryCatalogRemote(fs);
-  return { fs, remote, tag: aPublicationRun(fs, remote, REMOTE, DIR, redirect).tag };
+  return { fs, remote, tag: aPublicationRun(fs, remote, REMOTE, DIR, redirect, variant).tag };
 }
 
 /** The decisions are held by `publication-decision.unit.test.ts` and, on a real remote, by
@@ -49,6 +53,25 @@ describe("when a built catalog is tagged as a release", () => {
     expect(remote.pushes).toEqual([
       { ref: "refs/tags/claude-v1.0.0", mode: "create", commit: expect.any(String) },
     ]);
+  });
+
+  it("pushes a variant on the tag family of its own", async () => {
+    const { remote, tag } = await tagging({}, undefined, "models");
+
+    const result = await tag("v1.0.0");
+
+    expect([result.tag, remote.pushes.map((push) => push.ref)]).toEqual([
+      "claude-models-v1.0.0",
+      ["refs/tags/claude-models-v1.0.0"],
+    ]);
+  });
+
+  it("refuses a variant catalog named otherwise before any push", async () => {
+    const { remote, tag } = await tagging({ name: "aidd-marketplace" }, undefined, "models");
+
+    await expect(tag("v1.0.0")).rejects.toThrow();
+
+    expect(remote.pushes).toEqual([]);
   });
 
   it("stages the catalog once when the release builds on nothing", async () => {
