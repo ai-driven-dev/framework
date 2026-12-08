@@ -209,6 +209,15 @@ export function describeFileMergerContract(
       ]);
     });
 
+    it("refuses settings that are not JSON by name", async () => {
+      const subject = await makeSubject();
+      opened.push(subject);
+
+      await expect(
+        subject.merger.writeConfigFile(subject.settingsPath, "{not json")
+      ).rejects.toThrow(saying(`Cannot read ${subject.settingsPath}: not valid JSON (`));
+    });
+
     it("refuses a file that is not TOML by name, and leaves it as it was", async () => {
       const subject = await given("policy = ");
 

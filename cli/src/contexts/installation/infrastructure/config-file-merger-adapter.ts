@@ -154,7 +154,9 @@ function configFromJson(
   { path, json, current }: { path: string; json: string; current: string | null },
   { rewrite, logger }: Writers
 ): string {
-  const parsed: unknown = JSON.parse(json);
+  const read = tryParseJson(json);
+  if (!read.ok) throw new JsonParseError(path, invalidJsonReason(read.error));
+  const parsed: unknown = read.value;
   const next = asPlainObject(parsed) ?? {};
   if (isToml(path)) {
     return current === null ? stringify(next) : tomlOver({ path, current, next }, logger);

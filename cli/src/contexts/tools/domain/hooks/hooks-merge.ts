@@ -78,9 +78,11 @@ export function pluginEntries(
   );
 }
 
-/** Whether the file holds no entry at all, so removing it loses nothing. */
-export function isHooksFileEmpty(content: string): boolean {
-  return Object.keys(parseFile(content).hooks ?? {}).length === 0;
+/** Whether the file holds no entry and no key of the person's, so removing it loses nothing. */
+export function isHooksFileEmpty(content: string, target: HooksMergeTarget): boolean {
+  const { hooks, ...rest } = parseFile(content);
+  const theirs = Object.keys(rest).filter((key) => !(key in target.file.wrapper));
+  return Object.keys(hooks ?? {}).length === 0 && theirs.length === 0;
 }
 
 function parseFile(content: string | null): HooksFile {

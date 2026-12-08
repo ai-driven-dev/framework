@@ -54,7 +54,7 @@ export function tomlOver(
   return stringify(next);
 }
 
-/** What the text means, null when it is not TOML. */
+/** What the text means, null when it is not TOML. `read.json` is aidd's own serialization of what the parser read, never a person's text. */
 function settingsOf(text: string): Settings | null {
   const read = readToml(text);
   return read.ok ? (asPlainObject(JSON.parse(read.json)) ?? {}) : null;
