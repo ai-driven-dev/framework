@@ -483,7 +483,7 @@ jobs:
   # The Slack message is n8n's.
   release-recap:
     name: Recap the release
-    needs: [release-please, build-and-attach, build-per-tool, build-plugin, build-release-video, publish-cli, publish-release, publish-marketplace]
+    needs: [release-please, build-and-attach, build-per-tool, build-plugin, build-release-video, build-and-push-kit, publish-cli, publish-release, publish-marketplace]
     if: always() && needs.release-please.outputs.release_created == 'true'
     runs-on: ubuntu-latest
     permissions:
