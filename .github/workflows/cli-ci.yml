@@ -346,10 +346,9 @@ jobs:
       # token and no network. `smoke:full` adds the remote-fetch section on demand.
       - run: cd cli && pnpm smoke
 
-  # Weekly and on demand only. Installs the newest host binary and replays the recorded host
-  # behaviour against it, in a throwaway HOME over local marketplaces: no model, no login, no
-  # secret. A red run means a host changed its word, so tests/fixtures/hosts needs a new recording:
-  # it opens or updates one issue per host.
+  # Weekly runs check next even when GitHub starts the workflow from main. Manual runs check the
+  # selected revision. Only checks of next report issues. The probe installs the latest host binary
+  # and replays the recorded behaviour in a throwaway HOME without a model, login or secret.
   host-contract:
     name: cli / Host contract (${{ matrix.host }})
     needs: [changes]
@@ -369,6 +368,8 @@ jobs:
           - { host: copilot, package: "@github/copilot" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'refs/heads/next' || github.sha }}
       - name: Install pnpm
         run: corepack enable
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -388,7 +389,9 @@ jobs:
         run: cd cli && pnpm test:host-contract
       # One issue per host, found by its title, so the three legs never open duplicates.
       - name: Report a mismatch
-        if: failure() && steps.contract.outcome == 'failure'
+        if: >-
+          failure() && steps.contract.outcome == 'failure' &&
+          (github.event_name == 'schedule' || github.ref == 'refs/heads/next')
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
