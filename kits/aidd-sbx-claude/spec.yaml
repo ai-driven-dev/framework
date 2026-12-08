@@ -2,7 +2,7 @@
 # permissions/setup/agentInstructions. Check with `sbx version`.
 schemaVersion: "2"
 kind: mixin
-name: aidd
+name: aidd-sbx-claude
 version: "1.0.0"
 displayName: AI-Driven Dev Framework
 description: "Installs the AI-Driven Dev (AIDD) plugins into Claude Code: an SDLC of skills and agents, from idea to reviewed pull request"
