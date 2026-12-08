@@ -47,7 +47,7 @@ import type {
 } from "../../contexts/host-registration/ports/server/plugin-server-hosts.js";
 import type { ServerPluginLedger } from "../../contexts/host-registration/ports/server/server-plugin-ledger.js";
 import { DuplicateToolIdError } from "../../contexts/tools/contract/errors/tools.error.js";
-import type { EnvironmentReader } from "../../contexts/tools/contract/home-path.js";
+import type { HostLocation } from "../../contexts/tools/contract/home-path.js";
 import type { SettingsDeclarationRules } from "../../orchestration/sync/settings/sync-tool-settings-files.use-case.js";
 import { asPlainObject } from "../../shared/domain/reading/plain-object.js";
 import { UnregisteredToolError } from "../../shared/domain/shared.error.js";
@@ -126,14 +126,8 @@ export interface HostRegistrationDeps {
 /** A new tool costs its profile and no edit here, a new layout one reader and one table line. */
 export function wireHostRegistration(
   tools: RegisteredCatalog,
-  home: string,
-  {
-    registrations = nativeRegistrationsOf(REGISTERED_PROFILES),
-    env = (name) => process.env[name],
-  }: {
-    readonly registrations?: ReadonlyMap<ToolId, NativeActivation>;
-    readonly env?: EnvironmentReader;
-  } = {}
+  location: HostLocation,
+  registrations: ReadonlyMap<ToolId, NativeActivation> = nativeRegistrationsOf(REGISTERED_PROFILES)
 ): HostRegistrationDeps {
   const wiring: MutableWiring = {
     hostActions: new Map(),
@@ -154,7 +148,7 @@ export function wireHostRegistration(
     if (tools.aiProfile(aiId).nativeActivation() === undefined) continue;
     const activation = registrations.get(aiId);
     if (activation === undefined) throw new UnregisteredToolError(aiId);
-    wireHost({ aiId, activation, home, env }, wiring);
+    wireHost({ aiId, activation, location }, wiring);
   }
   const { isolatedHosts, ...wired } = wiring;
   const profiles = new IsolatedHostProfileAdapter(
@@ -175,17 +169,16 @@ function isolatedHostOf(activation: NativeActivation): IsolatedHostSpec | undefi
 interface HostToWire {
   aiId: AiToolId;
   activation: NativeActivation;
-  home: string;
-  env: EnvironmentReader;
+  location: HostLocation;
 }
 
 function wireHost(host: HostToWire, wiring: MutableWiring): void {
-  const { aiId, activation, home } = host;
+  const { aiId, activation, location } = host;
   const binary = activation.hostBinary();
   wiring.hostActions.set(binary, new HostCliAdapter(binary, activation.cliShape()));
   const isolated = isolatedHostOf(activation);
   if (isolated !== undefined) wiring.isolatedHosts.set(aiId, isolated);
-  const pluginRegistry = activation.pluginRegistryAt(home);
+  const pluginRegistry = activation.pluginRegistryAt(location.home(), location.env);
   if (pluginRegistry !== undefined)
     wiring.pluginRegistries.set(aiId, PLUGIN_READERS[pluginRegistry.layout](pluginRegistry.path));
   const registry = marketplaceRegistryOf(host, wiring);
@@ -203,18 +196,19 @@ function wireHost(host: HostToWire, wiring: MutableWiring): void {
 }
 
 function gitRefsOf(
-  { activation, home, env }: HostToWire,
+  { activation, location }: HostToWire,
   layout: MarketplaceGitRefsLayout | undefined
 ): HostMarketplaceGitRefs | undefined {
-  const file = layout === undefined ? undefined : activation.userSettingsFile(home, env);
+  const file =
+    layout === undefined ? undefined : activation.userSettingsFile(location.home(), location.env);
   return layout === undefined || file === undefined ? undefined : GIT_REFS_READERS[layout](file);
 }
 
 function marketplaceRegistryOf(
-  { aiId, activation, home }: Omit<HostToWire, "env">,
+  { aiId, activation, location }: HostToWire,
   wiring: MutableWiring
 ): HostMarketplaceRegistry | undefined {
-  const declared = activation.marketplaceRegistryAt(home);
+  const declared = activation.marketplaceRegistryAt(location.home(), location.env);
   if (declared === undefined) return undefined;
   const registry = MARKETPLACE_READERS[declared.layout](declared.path);
   wiring.marketplaceRegistries.set(aiId, registry);

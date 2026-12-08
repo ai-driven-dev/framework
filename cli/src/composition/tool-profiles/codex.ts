@@ -133,7 +133,7 @@ const CODEX_ACTIVATION: NativeActivationSpec = {
     gitRefsInUserSettings: "toml-marketplace-tables",
   },
   // `$CODEX_HOME/config.toml` else `~/.codex/config.toml`; aidd never writes it.
-  userSettingsPath: { env: "CODEX_HOME", fallback: "{home}/.codex", fileName: "config.toml" },
+  userSettingsPath: { env: "CODEX_HOME", fallback: "{home}/.codex", relative: "config.toml" },
 };
 
 const CODEX_LAYOUT = nativeLayout({

@@ -41,7 +41,7 @@ export function wireAgentModels({
     store: agentModelStore,
     settings: jsoncMainSessionSettings,
     mainSessionLocator: new LocateMainSession(
-      { fs, homedir: base.homedir, environment },
+      { fs, homedir: base.location.home, environment },
       base.tools
     ),
   });

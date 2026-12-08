@@ -7,6 +7,7 @@ import { FakeHostMarketplaceRegistry } from "../../contexts/host-registration/te
 import { CapturingLogger } from "../../shared/testing/capturing-logger.fake.js";
 import { FakeHostActions } from "../../shared/testing/fake-host-actions.fake.js";
 import { InMemoryManifestRepository } from "../../shared/testing/in-memory-manifest-repository.fake.js";
+import { NO_ENVIRONMENT } from "../../shared/testing/no-environment.fake.js";
 import {
   buildUseCase,
   CLAUDE_CACHE_ROOT,
@@ -180,9 +181,11 @@ describe("clean purges a host's own plugin cache: paths", () => {
 
     const activator = new FakeHostActions({ available: true });
     // The real adapter from the same sentinel: an independent fake could not catch drift.
-    const reader = wireHostRegistration(hostCatalog(), SENTINEL_HOME, {
-      registrations: hostRegistrations(),
-    }).marketplaceRegistries.get(HOST.claude);
+    const reader = wireHostRegistration(
+      hostCatalog(),
+      { home: () => SENTINEL_HOME, env: NO_ENVIRONMENT },
+      hostRegistrations()
+    ).marketplaceRegistries.get(HOST.claude);
     if (reader === undefined) throw new Error("claude must declare marketplaceRegistry");
 
     const useCase = buildUseCase({

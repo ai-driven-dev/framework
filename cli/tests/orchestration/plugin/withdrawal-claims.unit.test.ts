@@ -9,7 +9,6 @@ type PluginRemovalClaims = Parameters<typeof withdrawalClaimsOf>[0];
 
 function machineClaims(overrides: Partial<PluginRemovalClaims> = {}): PluginRemovalClaims {
   return {
-    home: "/home/someone",
     isMachineOwned: async () => false,
     guardMessage: async () => undefined,
     resolveCacheCandidate: async () => null,

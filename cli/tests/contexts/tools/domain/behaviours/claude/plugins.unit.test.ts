@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { claude } from "../../../../../../src/composition/tool-profiles/claude.js";
 import { registeredAiConfig } from "../../../../../shared/testing/catalog-of.builder.js";
 import { nativeOf } from "../../../../../shared/testing/native-plugin-answers.builder.js";
+import { NO_ENVIRONMENT } from "../../../../../shared/testing/no-environment.fake.js";
 import { TOOL } from "../../../../../shared/testing/registered-tools.builder.js";
 
 describe("claude plugins", () => {
@@ -27,11 +28,20 @@ describe("claude plugins", () => {
 
     it("declares its own marketplace registry and plugin cache root, for clean's own purge", () => {
       const activation = registeredAiConfig(TOOL.claude).nativeActivation();
-      expect(activation?.marketplaceRegistryAt("/home/tester")?.path).toBe(
+      expect(activation?.marketplaceRegistryAt("/home/tester", NO_ENVIRONMENT)?.path).toBe(
         join("/home/tester", ".claude", "plugins", "known_marketplaces.json")
       );
-      expect(activation?.pluginCacheRoot("/home/tester")).toBe(
+      expect(activation?.pluginCacheRoot("/home/tester", NO_ENVIRONMENT)).toBe(
         join("/home/tester", ".claude", "plugins", "cache")
+      );
+    });
+
+    it("keeps its plugin cache under CLAUDE_CONFIG_DIR when it is set", () => {
+      const activation = registeredAiConfig(TOOL.claude).nativeActivation();
+      const relocated = (name: string) =>
+        name === "CLAUDE_CONFIG_DIR" ? "/sandbox/cfg" : undefined;
+      expect(activation?.pluginCacheRoot("/home/tester", relocated)).toBe(
+        join("/sandbox/cfg", "plugins", "cache")
       );
     });
 
@@ -61,13 +71,15 @@ describe("claude plugins", () => {
           stateVariables: ["CLAUDE_CONFIG_DIR"],
         },
       });
-      expect(activation?.marketplaceRegistryAt("/home/tester")?.layout).toBe(
+      expect(activation?.marketplaceRegistryAt("/home/tester", NO_ENVIRONMENT)?.layout).toBe(
         "install-locations-by-name"
       );
       expect(activation?.marketplaceSourcesDeclaration()).toStrictEqual({
         from: "marketplace-registry",
       });
-      expect(activation?.pluginRegistryAt("/home/tester")?.layout).toBe("plugin-entries-by-scope");
+      expect(activation?.pluginRegistryAt("/home/tester", NO_ENVIRONMENT)?.layout).toBe(
+        "plugin-entries-by-scope"
+      );
     });
 
     it("registers a marketplace in the file claude writes itself, and enables plugins in the tracked one", () => {

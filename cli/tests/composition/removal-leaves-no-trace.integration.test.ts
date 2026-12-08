@@ -20,7 +20,11 @@ import { catalogOf } from "../shared/testing/catalog-of.builder.js";
 import { FakeHostActions } from "../shared/testing/fake-host-actions.fake.js";
 import { TOOL } from "../shared/testing/registered-tools.builder.js";
 import { removeTree } from "../shared/testing/remove-tree.builder.js";
-import { containerOf, stubMachineEnv } from "./testing/container-graph.builder.js";
+import {
+  containerOf,
+  machineEnvironment,
+  stubMachineEnv,
+} from "./testing/container-graph.builder.js";
 
 // A host records the real location of a source it was given, never a symlinked temp path.
 class RealpathHostActions extends FakeHostActions {
@@ -125,7 +129,12 @@ describe("removing a project marketplace a host declared", () => {
 
   it("withdraws the host's declaration at project scope and forgets it from the record", async () => {
     const host = new RealpathHostActions({ available: true });
-    const base = wireBase({ projectRoot: root, verbose: false, tools: catalogOf() });
+    const base = wireBase({
+      projectRoot: root,
+      verbose: false,
+      tools: catalogOf(),
+      environment: machineEnvironment(),
+    });
     const rules = recordsOf(base.manifestRepo);
     const nativePluginActivators = new Map([["claude", host]]);
     const hostPluginRegistries = new Map([

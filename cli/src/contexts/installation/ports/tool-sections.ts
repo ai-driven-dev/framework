@@ -20,7 +20,7 @@ export interface NativeActivationAnswers {
   refreshesOnePlugin(): boolean;
   keepsMarketplaceRegistry(): boolean;
   removalDropsPluginData(): boolean;
-  pluginCacheRoot(home: string): string | undefined;
+  pluginCacheRoot(home: string, env: EnvironmentReader): string | undefined;
   userSettingsFile(home: string, env: EnvironmentReader): string | undefined;
 }
 

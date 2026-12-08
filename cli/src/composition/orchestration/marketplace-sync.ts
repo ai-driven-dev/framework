@@ -29,7 +29,6 @@ import { catalogReaders, settingsDeclaration } from "../contexts/host-registrati
 import { type Installation, recordsOf } from "../contexts/installation.js";
 import { lenientSourceReferences } from "../contexts/machine-claims.js";
 import type { Base } from "../shared.js";
-import { userConfigDir } from "../user-config-dir.js";
 
 /** Only a run that asked or was told yes may remove a catalog whose removal loses plugin data. */
 export function catalogSwitchConsent(
@@ -64,7 +63,10 @@ function nativeActivationOf(
     }),
     buildMarketplace: build,
     logger,
-    marketplace: { userCacheRoot: userConfigDir, consentToSwitch: catalogSwitchConsent(base) },
+    marketplace: {
+      userCacheRoot: base.userConfigDir,
+      consentToSwitch: catalogSwitchConsent(base),
+    },
     planRefs: new PlanRefsToEnable({ frameworkName: FRAMEWORK_MARKETPLACE_NAME, claimedRefs }),
   });
   return new ActivateHostTools({
