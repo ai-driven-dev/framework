@@ -3,6 +3,7 @@ import type { AssetProvider } from "../../../../shared/ports/asset-provider.js";
 import type { FileReader } from "../../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../../shared/ports/file-writer.js";
 import type { Logger } from "../../../../shared/ports/logger.js";
+import type { ConfigFiles } from "../../ports/config-files.js";
 import type {
   FlatHooksStep,
   FlatMcpStep,
@@ -13,10 +14,13 @@ import type { BuiltPlugin } from "../../ports/plugin-tree-sink.js";
 import { writeFlatHooks } from "./flat-hooks-writer.js";
 import { writeFlatMcp } from "./flat-mcp-writer.js";
 
+/** A file the person keeps settings in too: written over what they have, never in its place. */
+const CONFIG_FILE = /\.(?:json|jsonc|toml)$/;
+
 /** Writes a built plugin into one flat tool directory, merging into shared files. */
 export class FlatWriter implements FlatPluginWriter {
   constructor(
-    private readonly fs: FileReader & FileWriter,
+    private readonly fs: FileReader & FileWriter & ConfigFiles,
     private readonly assetProvider: AssetProvider,
     private readonly logger: Logger
   ) {}
@@ -40,7 +44,11 @@ export class FlatWriter implements FlatPluginWriter {
         ])
       ),
     });
-    for (const file of files) await this.fs.writeFile(join(t.outDir, file.path), file.content);
+    for (const file of files) {
+      const path = join(t.outDir, file.path);
+      if (CONFIG_FILE.test(path)) await this.fs.writeConfigText(path, file.content);
+      else await this.fs.writeFile(path, file.content);
+    }
     return files.length;
   }
 
@@ -60,7 +68,10 @@ export class FlatWriter implements FlatPluginWriter {
     const found = new Map<string, string>();
     for (const key of keys) {
       const path = pathOf(key);
-      if (await this.fs.fileExists(path)) found.set(key, await this.fs.readFile(path));
+      if (!(await this.fs.fileExists(path))) continue;
+      // Read as a config first: one cut short is refused by name before anything merges into it.
+      if (CONFIG_FILE.test(path)) await this.fs.readConfigFile(path);
+      found.set(key, await this.fs.readFile(path));
     }
     return found;
   }

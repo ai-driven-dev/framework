@@ -1,5 +1,7 @@
-import { parseJsonFile } from "../../../shared/domain/merge.js";
-import { asPlainObject } from "../../../shared/domain/reading/plain-object.js";
+import type { FileHash } from "../../../../shared/domain/file-hash.js";
+import { hashJsonEntries, itemKey, parseJsonFile } from "../../../../shared/domain/merge.js";
+import { asPlainObject } from "../../../../shared/domain/reading/plain-object.js";
+import { isAiddValue } from "./merge-json.js";
 
 /** A file read from `path`, named when its content is refused. */
 export interface JsonFile {
@@ -16,19 +18,38 @@ export function removeEntriesFromJson(
 }
 
 /**
- * The inverse of merging `bundle` in: only what the bundle ships is taken out. A user's array
- * entry, nested key or changed scalar stays, and a key left empty goes.
+ * What an install wrote, taken out: a key or list item still holding the value recorded for it
+ * goes, and of every other key only what `bundled` ships, so the person's part stays.
  */
-export function removeBundledFromJson(
+export function removeInstalled(
   file: JsonFile,
   sectionKey: string | null,
-  bundle: string
+  { recorded, bundled }: { recorded: Readonly<Record<string, FileHash>>; bundled: string | null }
 ): string {
-  const root = asPlainObject(JSON.parse(bundle)) ?? {};
-  const shipped = asPlainObject(sectionKey === null ? root : root[sectionKey]) ?? {};
+  const value = parseJsonFile(file.content, file.path);
+  if (sectionKey === null && Array.isArray(value)) {
+    const listed: unknown = bundled === null ? [] : JSON.parse(bundled);
+    const shipped = new Set(Array.isArray(listed) ? listed.map(itemKey) : []);
+    const aidds = (item: unknown) => itemKey(item) in recorded || shipped.has(itemKey(item));
+    return JSON.stringify(
+      value.filter((item) => !aidds(item)),
+      null,
+      2
+    );
+  }
+  const shipped = shippedSection(bundled, sectionKey);
   return editSection(file, sectionKey, (container) => {
-    if (container !== null) subtractObject(container, shipped);
+    if (container === null) return;
+    for (const [key, hash] of Object.entries(hashJsonEntries(container))) {
+      if (isAiddValue(recorded[key], hash)) delete container[key];
+    }
+    subtractObject(container, shipped);
   });
+}
+
+function shippedSection(bundle: string | null, sectionKey: string | null): Record<string, unknown> {
+  const root = asPlainObject(bundle === null ? null : JSON.parse(bundle)) ?? {};
+  return asPlainObject(sectionKey === null ? root : root[sectionKey]) ?? {};
 }
 
 function editSection(
@@ -78,7 +99,7 @@ function subtractValue(existing: unknown, shipped: unknown): unknown {
 }
 
 function subtractArray(existing: readonly unknown[], shipped: readonly unknown[]): unknown {
-  const shippedKeys = new Set(shipped.map((v) => JSON.stringify(v)));
-  const left = existing.filter((v) => !shippedKeys.has(JSON.stringify(v)));
+  const shippedKeys = new Set(shipped.map(itemKey));
+  const left = existing.filter((v) => !shippedKeys.has(itemKey(v)));
   return left.length === 0 ? undefined : left;
 }

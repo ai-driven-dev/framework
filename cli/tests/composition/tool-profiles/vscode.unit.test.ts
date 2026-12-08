@@ -8,7 +8,7 @@ describe("vscode profile", () => {
 
   it.each([
     ["vscodeExtensions", ".vscode/extensions.json", "user-prime"],
-    ["vscodeKeybindings", ".vscode/keybindings.json", "none"],
+    ["vscodeKeybindings", ".vscode/keybindings.json", "user-prime"],
     ["vscodeSettings", ".vscode/settings.json", "user-prime"],
   ])("writes %s to %s and merges it as %s", (name, path, strategy) => {
     expect(consuming(name)?.fileOf("{}")).toMatchObject({

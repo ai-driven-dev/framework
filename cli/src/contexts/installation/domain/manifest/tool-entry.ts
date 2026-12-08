@@ -99,6 +99,23 @@ export function withRecordedHash(
   return { ...entry, files: withUpdatedHash(entry.files, relativePath, hash) };
 }
 
+/** Whether a tool shares the file at a path with the person. */
+export type CoOwned = (toolId: ToolId, relativePath: string) => boolean;
+
+export function withCoOwnedAdopted(entry: ToolEntry, coOwned: CoOwned): ToolEntry {
+  const isCoOwned = (relativePath: string) => coOwned(entry.toolId, relativePath);
+  const adopted = entry.files.filter((f) => isCoOwned(f.relativePath));
+  if (adopted.length === 0) return entry;
+  return {
+    ...entry,
+    files: entry.files.filter((f) => !isCoOwned(f.relativePath)),
+    mergeFiles: [
+      ...entry.mergeFiles,
+      ...adopted.map((f) => ({ relativePath: f.relativePath, sectionKey: null, entries: {} })),
+    ],
+  };
+}
+
 export function parseToolEntry(toolId: ToolId, data: ToolEntryData): ToolEntry {
   const plugins: RecordedPlugin[] = [];
   for (const stored of data.plugins ?? []) {

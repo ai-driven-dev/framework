@@ -1,9 +1,6 @@
 import { join } from "node:path";
 import { InstallationFile } from "../../../../../shared/domain/installation-file.js";
-import {
-  extractBundledMergeEntries,
-  type MergeFileEntry,
-} from "../../../../../shared/domain/merge.js";
+import { entriesAiddWrote, type MergeFileEntry } from "../../../../../shared/domain/merge.js";
 import type { FileReader } from "../../../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../../../shared/ports/file-writer.js";
 import type { Logger } from "../../../../../shared/ports/logger.js";
@@ -31,6 +28,8 @@ export interface MergeAndTrackRequest {
   kind: "merge-and-track";
   files: InstallationFile[];
   projectRoot: string;
+  /** What the earlier install recorded in each file; none for a file it never merged into. */
+  recorded: readonly MergeFileEntry[];
 }
 
 export type AnyTrackedConfigFilesRequest =
@@ -91,19 +90,49 @@ export class TrackedConfigFiles {
     return tracked;
   }
 
-  /** Merges each file into the one on disk and answers what the merged file now holds. */
+  /** Merges each file into the one on disk and answers what aidd wrote there. */
   private async mergeAndTrack({
     files,
     projectRoot,
+    recorded,
   }: MergeAndTrackRequest): Promise<MergeFileEntry[]> {
+    const entries: MergeFileEntry[] = [];
     for (const file of files) {
-      await this.fs.mergeJsonFile(
-        join(projectRoot, file.relativePath),
-        file.content,
-        file.mergeStrategy
+      const earlier = recorded.find((m) => m.relativePath === file.relativePath);
+      entries.push(await this.mergeOne(file, { projectRoot, earlier: earlier?.entries }));
+    }
+    return entries;
+  }
+
+  private async mergeOne(
+    file: InstallationFile,
+    {
+      projectRoot,
+      earlier,
+    }: { projectRoot: string; earlier: MergeFileEntry["entries"] | undefined }
+  ): Promise<MergeFileEntry> {
+    const path = join(projectRoot, file.relativePath);
+    const theirs = earlier === undefined && (await this.holdsContent(path));
+    const before = (await this.fs.fileExists(path)) ? await this.fs.readConfigFile(path) : null;
+    await this.fs.mergeConfigFile(path, file.content, {
+      strategy: file.mergeStrategy,
+      recorded: earlier ?? {},
+    });
+    if (theirs) {
+      this.logger.info(
+        `Merged into ${file.relativePath}, which you already had: what you set stays.`
       );
     }
-    return this.mergeEntriesOnDisk(files, projectRoot);
+    const merged = await this.fs.readConfigFile(path);
+    const at = { sectionKey: null, path, strategy: file.mergeStrategy };
+    const shipped = file.content;
+    const aidd = entriesAiddWrote({ merged, shipped, before, earlier: earlier ?? {} }, at);
+    return { relativePath: file.relativePath, sectionKey: null, entries: aidd };
+  }
+
+  /** A file holding only whitespace is read as no file, so it is nobody's. */
+  private async holdsContent(path: string): Promise<boolean> {
+    return (await this.fs.fileExists(path)) && (await this.fs.readFile(path)).trim() !== "";
   }
 
   private async skippedFileOnDisk(
@@ -112,22 +141,5 @@ export class TrackedConfigFiles {
   ): Promise<InstallationFile> {
     const diskHash = await this.fs.readFileHash(join(projectRoot, file.relativePath));
     return new InstallationFile({ relativePath: file.relativePath, content: "", hash: diskHash });
-  }
-
-  private async mergeEntriesOnDisk(
-    files: InstallationFile[],
-    projectRoot: string
-  ): Promise<MergeFileEntry[]> {
-    const entries: MergeFileEntry[] = [];
-    for (const file of files) {
-      const diskPath = join(projectRoot, file.relativePath);
-      const merged = await this.fs.readFile(diskPath);
-      const hashes = extractBundledMergeEntries(merged, file.content, {
-        sectionKey: null,
-        path: diskPath,
-      });
-      entries.push({ relativePath: file.relativePath, sectionKey: null, entries: hashes });
-    }
-    return entries;
   }
 }

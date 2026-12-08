@@ -71,7 +71,7 @@ export function wireDoctor(base: Base, inst: Installation) {
       inspect: new InspectInstallation({
         manifestRepo: base.manifestRepo,
         tracked: new CheckTrackedFiles(base.manifestRepo, fs),
-        merge: new CheckMergeFiles(base.manifestRepo, fs),
+        merge: new CheckMergeFiles(base.manifestRepo, fs, base.tools),
         references: new CheckFileReferences(base.manifestRepo, fs),
         plugin: new CheckPluginDrift(base.manifestRepo, inst.detectPluginDriftUseCase),
       }),

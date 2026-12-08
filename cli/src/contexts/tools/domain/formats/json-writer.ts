@@ -1,6 +1,6 @@
 /** A profile hands in the adapter that keeps comments, so no domain file imports a JSONC lib. */
 export interface JsonWriter {
-  rewrite(current: string, next: Record<string, unknown>): string;
+  rewrite(current: string, next: unknown): string;
 }
 
 export function keepingComments(

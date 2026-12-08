@@ -13,6 +13,7 @@ import { aManifest } from "../../../contexts/installation/testing/manifest.build
 import { CapturingLogger } from "../../../shared/testing/capturing-logger.fake.js";
 import { fakeEnsureBuiltMarketplace } from "../../../shared/testing/fake-ensure-built-marketplace.fake.js";
 import { InMemoryFileAdapter } from "../../../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../../../shared/testing/merging-files.builder.js";
 import {
   SYNTHETIC_NATIVE_TOOL,
   SYNTHETIC_PROVEN_TOOL,
@@ -61,7 +62,7 @@ function setup(tool: typeof claude | typeof copilot, onDisk: Record<string, unkn
     .build();
   const sync = new SyncToolSettingsFiles(
     {
-      tracked: trackedSharedSettings({ fs }),
+      tracked: trackedSharedSettings({ fs: mergingFiles(fs) }),
       buildMarketplace: new BuildMarketplaceForTool(
         {
           execute: async (request) => {
@@ -89,7 +90,7 @@ const request = (manifest: ReturnType<typeof setup>["manifest"]) =>
 
 describe("SyncToolSettingsFiles project-tools", () => {
   it("enables the manifest's plugins in the file as the eviction wrote it", async () => {
-    const { sync, fs, manifest, path, relative } = setup(claude, {
+    const { sync, fs, manifest, path } = setup(claude, {
       extraKnownMarketplaces: { stale: {} },
       keep: 1,
     });
@@ -107,9 +108,6 @@ describe("SyncToolSettingsFiles project-tools", () => {
     );
     expect(changed).toBe(true);
     await expect(fs.readFile(path)).resolves.toBe(written);
-    expect(manifest.getToolFiles(claude).find((f) => f.relativePath === relative)?.hash).toEqual(
-      FileHash.of(written)
-    );
   });
 
   it("builds every marketplace for the tool, even when its settings need no change", async () => {

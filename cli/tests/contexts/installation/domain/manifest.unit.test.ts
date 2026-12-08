@@ -290,6 +290,33 @@ describe("holding the tools an install recorded", () => {
     });
   });
 
+  describe("a file an earlier release tracked whole, now co-owned", () => {
+    it("is read as a merged file holding nothing recorded, the others untouched", () => {
+      const manifest = Manifest.create();
+      manifest.addTool(TOOL.cursor, "1.0.0", [
+        new InstallationFile({
+          relativePath: ".cursor/settings.json",
+          content: "",
+          hash: FileHash.of("a"),
+        }),
+        new InstallationFile({
+          relativePath: ".cursor/run.js",
+          content: "",
+          hash: FileHash.of("b"),
+        }),
+      ]);
+
+      manifest.adoptCoOwned((_, path) => path === ".cursor/settings.json");
+
+      expect(manifest.getToolFiles(TOOL.cursor).map((f) => f.relativePath)).toStrictEqual([
+        ".cursor/run.js",
+      ]);
+      expect(manifest.getMergeFiles(TOOL.cursor)).toStrictEqual([
+        { relativePath: ".cursor/settings.json", sectionKey: null, entries: {} },
+      ]);
+    });
+  });
+
   describe("listing the directories a tool installed into", () => {
     it("names each top-level directory a tracked file sits under, with its trailing slash", () => {
       const manifest = Manifest.create();

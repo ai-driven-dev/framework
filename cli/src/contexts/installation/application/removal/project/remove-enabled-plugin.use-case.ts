@@ -1,4 +1,3 @@
-import type { Manifest } from "../../../domain/manifest.js";
 import type { RecordedPlugin } from "../../../domain/plugins/recorded-plugin.js";
 import type { EnabledPluginsSection, PluginPlacement } from "../../../ports/tool-sections.js";
 import type { TrackedSharedSettings } from "../../sync/tracked-shared-settings.js";
@@ -21,7 +20,6 @@ export interface RemoveEnabledPluginRequest {
   readonly plugin: RecordedPlugin;
   readonly tool: PluginPlacement & EnabledPluginsSection;
   readonly projectRoot: string;
-  readonly manifest: Manifest;
   /** The ref the host recorded for the plugin, when it recorded one. */
   readonly hostRef?: string;
 }
@@ -35,7 +33,7 @@ export class RemoveEnabledPlugin {
   ) {}
 
   async execute(request: RemoveEnabledPluginRequest): Promise<void> {
-    const { plugin, tool, projectRoot, manifest, hostRef } = request;
+    const { plugin, tool, projectRoot, hostRef } = request;
     const settings = tool.marketplaceRegistration();
     if (settings === null || plugin.marketplace === undefined) return;
     const entry = this.entryOf(
@@ -51,6 +49,6 @@ export class RemoveEnabledPlugin {
       entry
     );
     if (rest === null) return;
-    await this.tracked.write({ projectRoot, path, manifest, toolId: tool.toolId }, rest);
+    await this.tracked.write(projectRoot, path, rest);
   }
 }

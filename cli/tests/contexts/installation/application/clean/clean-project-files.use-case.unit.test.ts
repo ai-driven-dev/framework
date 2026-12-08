@@ -6,6 +6,7 @@ import { UpdateGitignore } from "../../../../../src/contexts/installation/applic
 import { CapturingLogger } from "../../../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../../../shared/testing/in-memory-file-adapter.fake.js";
 import { InMemoryManifestRepository } from "../../../../shared/testing/in-memory-manifest-repository.fake.js";
+import { mergingFiles } from "../../../../shared/testing/merging-files.builder.js";
 import { NO_ENVIRONMENT } from "../../../../shared/testing/no-environment.fake.js";
 import { projectIntegrationOver } from "../../../../shared/testing/project-integration.builder.js";
 import { registeredTools } from "../../../../shared/testing/registered-tools.builder.js";
@@ -31,7 +32,7 @@ function cleanOverEmptyProject(): CleanProjectFiles {
       registeredTools()
     ),
     removeProjectFiles: removeProjectFilesOver({
-      fs,
+      fs: mergingFiles(fs),
       manifestRepo,
       logger: new CapturingLogger(),
       updateGitignore: new UpdateGitignore(fs),

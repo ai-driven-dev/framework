@@ -106,6 +106,12 @@ describe("the entry a plugin has in a parsed shared file", () => {
     expect(shared[ENABLED]).toStrictEqual({ "a@m": true, "b@m": true });
   });
 
+  it("takes the emptied key out with it, leaving the person's file as they had it", () => {
+    expect(
+      withoutEnabledPlugin({ [ENABLED]: { "a@m": true }, keep: 1 }, ENABLED, entry)
+    ).toStrictEqual({ keep: 1 });
+  });
+
   it("answers null when the file holds no entry for it", () => {
     expect(withoutEnabledPlugin({ [ENABLED]: { "b@m": true } }, ENABLED, entry)).toBeNull();
     expect(withoutEnabledPlugin({ keep: 1 }, ENABLED, entry)).toBeNull();

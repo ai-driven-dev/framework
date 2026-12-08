@@ -76,6 +76,7 @@ describe.each([
     );
     expect(left.hooks.PreToolUse[0].hooks[0].command).toBe("echo my-guard");
     expect(left).not.toHaveProperty("respectGitignore");
+    expect(left).not.toHaveProperty("enabledPlugins");
     expect(left.permissions).toStrictEqual({
       allow: ["Bash(echo mine)"],
       deny: ["Read(./secrets/**)"],

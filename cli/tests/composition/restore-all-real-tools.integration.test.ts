@@ -24,6 +24,7 @@ import {
 } from "../shared/testing/installation-deps.builder.js";
 import { loadDistributionOf } from "../shared/testing/load-distribution.builder.js";
 import { manifestProbesOf } from "../shared/testing/manifest-probes-of.builder.js";
+import { mergingFiles } from "../shared/testing/merging-files.builder.js";
 import { registeredTools, TOOL } from "../shared/testing/registered-tools.builder.js";
 import { OverwritePrompter, ScriptedPrompter } from "../shared/testing/scripted-prompter.fake.js";
 import { seedFromDirectory } from "../shared/testing/seed-from-directory.builder.js";
@@ -70,7 +71,7 @@ function makeRestoreAll(
 ): RestoreAll {
   const reportStatus = new ReportStatus(
     {
-      fs: deps.fs,
+      fs: mergingFiles(deps.fs),
       manifestRepo: deps.manifestRepo,
       detectPluginDrift: new DetectPluginDrift(deps.fs, registeredTools(), () => "/home/dev"),
     },
@@ -78,6 +79,7 @@ function makeRestoreAll(
   );
   const restoreUseCase = restoreOf({
     ...deps,
+    fs: mergingFiles(deps.fs),
     prompter,
     plugins: restoreAllPluginsOf({
       ...deps,
@@ -114,10 +116,10 @@ describe("RestoreAll - the --force flag", () => {
     trackedPath: string;
   }> {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
-    await initAndInstall(deps, PROJECT_ROOT, TOOL.cursor);
+    await initAndInstall(deps, PROJECT_ROOT, TOOL.opencode);
 
     const manifest = await deps.manifestRepo.load();
-    const tracked = manifest?.getToolFiles(TOOL.cursor) ?? [];
+    const tracked = manifest?.getToolFiles(TOOL.opencode) ?? [];
     expect(tracked.length, "the fixture must track at least one file").toBeGreaterThan(0);
 
     const trackedPath = join(PROJECT_ROOT, tracked[0].relativePath);
@@ -156,9 +158,9 @@ describe("RestoreAll - the --force flag", () => {
 describe("RestoreAll - an interactive run that ticks nothing", () => {
   it("restores nothing: an empty selection is a decision, not the absence of one", async () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
-    await initAndInstall(deps, PROJECT_ROOT, TOOL.cursor);
+    await initAndInstall(deps, PROJECT_ROOT, TOOL.opencode);
     const manifest = await deps.manifestRepo.load();
-    const tracked = manifest?.getToolFiles(TOOL.cursor) ?? [];
+    const tracked = manifest?.getToolFiles(TOOL.opencode) ?? [];
     const trackedPath = join(PROJECT_ROOT, tracked[0].relativePath);
     await deps.fs.writeFile(trackedPath, "EDITED OUTSIDE THE CLI");
     const prompter = new ScriptedPrompter([ScriptedPrompter.answer.checkbox([])]);
@@ -277,20 +279,19 @@ describe("RestoreAll - plugin materialization", () => {
     // The picker never offers plugin drift, so no plugin path can match `ctx.fileFilter`.
     const deps = await buildInstallationDeps({ tools: registeredTools() });
     await initAndInstall(deps, PROJECT_ROOT, TOOL.claude);
-    await installTool(deps, PROJECT_ROOT, TOOL.vscode);
+    await installTool(deps, PROJECT_ROOT, TOOL.opencode);
     await seedFromDirectory(deps.fs, PLUGIN_FIXTURE, { useAbsolutePaths: true });
     const { reader } = countingReader(deps.fs);
     await installPlugin(deps, TOOL.claude, reader);
 
     const pluginFile = join(PROJECT_ROOT, ".claude/plugins/sample-plugin/commands/greet.md");
     await deps.fs.writeFile(pluginFile, "CORRUPTED CONTENT");
-    // keybindings.json is a plain tracked file, unlike merge-type settings.json.
-    const vscodeKeybindingsPath = join(PROJECT_ROOT, ".vscode/keybindings.json");
-    await deps.fs.writeFile(vscodeKeybindingsPath, "CORRUPTED KEYBINDINGS");
+    const runtimePath = join(PROJECT_ROOT, ".opencode/hooks/opencode-events.js");
+    await deps.fs.writeFile(runtimePath, "CORRUPTED RUNTIME");
 
-    // Whether keybindings.json is repaired is not asserted.
+    // Whether the runtime file is repaired is not asserted.
     const prompter = new ScriptedPrompter([
-      ScriptedPrompter.answer.checkbox([".vscode/keybindings.json"]),
+      ScriptedPrompter.answer.checkbox([".opencode/hooks/opencode-events.js"]),
     ]);
     const useCase = makeRestoreAll(deps, reader, prompter);
     await useCase.execute(PROJECT_ROOT, false, true);

@@ -11,6 +11,7 @@ import { FakeHostActions } from "../../shared/testing/fake-host-actions.fake.js"
 import { InMemoryFileAdapter } from "../../shared/testing/in-memory-file-adapter.fake.js";
 import { InMemoryManifestRepository } from "../../shared/testing/in-memory-manifest-repository.fake.js";
 import { InMemoryMarketplaceRegistry } from "../../shared/testing/in-memory-marketplace-registry.fake.js";
+import { mergingFiles } from "../../shared/testing/merging-files.builder.js";
 import {
   AssertingActivator,
   atProject,
@@ -95,7 +96,7 @@ describe("clean: native registration undo order", () => {
           installedAtScope: new Map([[CLAUDE_REF, "user"]]),
         });
         const useCase = new CleanWithKnownHostSource(
-          fs,
+          mergingFiles(fs),
           manifestRepo,
           new CapturingLogger(),
           new UpdateGitignore(fs),
@@ -117,7 +118,7 @@ describe("clean: native registration undo order", () => {
       const activator = new FakeHostActions({ available: false });
       const logger = new CapturingLogger();
       const useCase = new CleanWithKnownHostSource(
-        fs,
+        mergingFiles(fs),
         manifestRepo,
         logger,
         new UpdateGitignore(fs),
@@ -140,7 +141,7 @@ describe("clean: native registration undo order", () => {
       const calls: string[] = [];
       const activator = new OrderRecordingActivator(calls);
       const useCase = new CleanWithKnownHostSource(
-        fs,
+        mergingFiles(fs),
         manifestRepo,
         new CapturingLogger(),
         new UpdateGitignore(fs),
@@ -177,7 +178,7 @@ describe("clean: native registration undo order", () => {
         builtTreeExistedAtRemoveMarketplace = fs.has(builtPath);
       });
       const useCase = new CleanWithKnownHostSource(
-        fs,
+        mergingFiles(fs),
         manifestRepo,
         new CapturingLogger(),
         new UpdateGitignore(fs),
@@ -196,7 +197,7 @@ describe("clean: native registration undo order", () => {
       const manifestRepo = new InMemoryManifestRepository(manifest, PROJECT_ROOT, records);
       const activator = new FakeHostActions({ available: true });
       const useCase = new CleanWithKnownHostSource(
-        fs,
+        mergingFiles(fs),
         manifestRepo,
         new CapturingLogger(),
         new UpdateGitignore(fs),

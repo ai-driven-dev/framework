@@ -26,7 +26,7 @@ import { contract } from "../../contexts/tools/domain/profile/contract-builders.
 import { defineAiTool } from "../../contexts/tools/domain/profile/define-tool.js";
 import { everyProject } from "../../contexts/tools/domain/profile/recommendation.js";
 import { installUnder } from "../../contexts/tools/domain/profile/tool-suffix.js";
-import { ConfigSection } from "../../contexts/tools/domain/sections/config-section.js";
+import { coOwnedSettings } from "../../contexts/tools/domain/sections/config-section.js";
 import { nativeLayout } from "../../contexts/tools/domain/sections/layout-section.js";
 import { manifestSection } from "../../contexts/tools/domain/sections/manifest-section.js";
 import {
@@ -118,12 +118,7 @@ const CLAUDE_ACTIVATION: NativeActivationSpec = {
   userSettingsPath: { ...CLAUDE_STATE_DIR, relative: "settings.json" },
 };
 
-// The user edits this file too (hooks, permissions): bundled keys merge into theirs, never replace it.
-const CLAUDE_SETTINGS_CONFIG = new ConfigSection({
-  outputPath: ".claude/settings.json",
-  mergeStrategy: "user-prime",
-  staticContentAssetFile: "settings.json",
-});
+const CLAUDE_SETTINGS_CONFIG = coOwnedSettings(".claude/settings.json", "settings.json");
 
 const CLAUDE_MARKETPLACE_SETTINGS: MarketplaceSettings = {
   settingsPath: ".claude/settings.json",

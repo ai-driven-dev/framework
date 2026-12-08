@@ -19,6 +19,7 @@ import { distributionOf } from "../contexts/translate/testing/framework-real-dis
 import { CapturingLogger } from "../shared/testing/capturing-logger.fake.js";
 import { catalogOf, targetsWithHostedVariant } from "../shared/testing/catalog-of.builder.js";
 import { InMemoryFileAdapter } from "../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../shared/testing/merging-files.builder.js";
 import { registeredTools } from "../shared/testing/registered-tools.builder.js";
 import { seedFromDirectory } from "../shared/testing/seed-from-directory.builder.js";
 import { expectGolden } from "./testing/expect-golden.builder.js";
@@ -94,7 +95,7 @@ async function captureInMemory(
   if (contract === null) throw new Error(`no ${mode} contract for ${target}`);
   const assets = new BundledAssetProviderAdapter(tools);
   const build = buildTree(
-    fs,
+    mergingFiles(fs),
     new AjvSchemaValidatorAdapter(),
     assets,
     new CapturingLogger(),

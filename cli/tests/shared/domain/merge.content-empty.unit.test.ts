@@ -10,6 +10,11 @@ describe("telling whether merged content is empty", () => {
     it("is not empty once any key remains", () => {
       expect(isMergeContentEmpty('{"a":1}', null)).toBe(false);
     });
+
+    it("is empty for a list with no items, and not once one remains", () => {
+      expect(isMergeContentEmpty("[]", null)).toBe(true);
+      expect(isMergeContentEmpty('[{"key":"a"}]', null)).toBe(false);
+    });
   });
 
   describe("under a section key", () => {

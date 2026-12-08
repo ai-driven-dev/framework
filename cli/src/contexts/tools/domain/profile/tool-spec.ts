@@ -19,7 +19,7 @@ type AiToolFields = Omit<
   | "configFiles"
   | "runtimeFiles"
   | "configAsset"
-  | "mcpConfig"
+  | "configAssets"
   | "flatPluginMcp"
   | "settingsFiles"
   | "projectHooksDelivery"

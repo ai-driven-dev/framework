@@ -155,6 +155,8 @@ const REFUSES_EVERY_TOOL: SettingsFileAnswers = {
   requires: () => false,
   writes: () => false,
   outputPath: () => ".settings.json",
+  resolveOutputPath: async () => ".settings.json",
+  keepsPersonsValues: () => false,
   fileOf: () => {
     throw new Error("a proof subject writes nothing");
   },

@@ -85,10 +85,10 @@ describe("restoring a project on disk", () => {
 
   it("keeps file when prompter returns keep", async () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
-    await initAndInstall(deps, PROJECT_ROOT, TOOL.vscode);
+    await initAndInstall(deps, PROJECT_ROOT, TOOL.opencode);
 
-    const settingsPath = join(PROJECT_ROOT, ".vscode/settings.json");
-    await deps.fs.writeFile(settingsPath, '{"modified": true}');
+    const runtimePath = join(PROJECT_ROOT, ".opencode/hooks/opencode-events.js");
+    await deps.fs.writeFile(runtimePath, "// changed");
 
     const result = await makeRestoreUseCase(deps, new KeepPrompter()).execute({
       frameworkPath: FIXTURE_DIR,
@@ -97,8 +97,10 @@ describe("restoring a project on disk", () => {
       interactive: true,
     });
 
-    expect(deps.fs.getFile(settingsPath)).toBe('{"modified": true}');
-    expect(result.tools[0].kept.length).toBeGreaterThan(0);
+    expect(deps.fs.getFile(runtimePath)).toBe("// changed");
+    expect(result.tools.find((t) => t.toolId === TOOL.opencode)?.kept).toContain(
+      ".opencode/hooks/opencode-events.js"
+    );
   });
 
   it("toolIds filter limits restore to specific tool", async () => {
@@ -241,10 +243,10 @@ describe("restoring a project on disk", () => {
 
   it("aborts in non-interactive mode when modified files exist and --force is not set", async () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
-    await initAndInstall(deps, PROJECT_ROOT, TOOL.vscode);
+    await initAndInstall(deps, PROJECT_ROOT, TOOL.opencode);
 
-    const settingsPath = join(PROJECT_ROOT, ".vscode/settings.json");
-    await deps.fs.writeFile(settingsPath, '{"modified": true}');
+    const runtimePath = join(PROJECT_ROOT, ".opencode/hooks/opencode-events.js");
+    await deps.fs.writeFile(runtimePath, "// changed");
 
     await expect(
       makeRestoreUseCase(deps).execute({
@@ -278,10 +280,10 @@ describe("restoring a project on disk", () => {
 
   it("passes reason 'modified' to prompter when file is changed on disk", async () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
-    await initAndInstall(deps, PROJECT_ROOT, TOOL.vscode);
+    await initAndInstall(deps, PROJECT_ROOT, TOOL.opencode);
 
-    const settingsPath = join(PROJECT_ROOT, ".vscode/settings.json");
-    await deps.fs.writeFile(settingsPath, '{"modified": true}');
+    const runtimePath = join(PROJECT_ROOT, ".opencode/hooks/opencode-events.js");
+    await deps.fs.writeFile(runtimePath, "// changed");
 
     const prompter = new RecordingPrompter("overwrite");
     await makeRestoreUseCase(deps, prompter).execute({
@@ -291,7 +293,9 @@ describe("restoring a project on disk", () => {
       interactive: true,
     });
 
-    const call = prompter.calls.find((c) => c.relativePath === ".vscode/settings.json");
+    const call = prompter.calls.find(
+      (c) => c.relativePath === ".opencode/hooks/opencode-events.js"
+    );
     expect(call).toBeDefined();
     expect(call?.reason).toBe("modified");
   });

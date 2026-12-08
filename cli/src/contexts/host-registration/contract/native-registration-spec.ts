@@ -102,7 +102,7 @@ export interface NativeActivationSpec {
   marketplaceSources?: MarketplaceSourcesDeclaration;
   /** Declared only where the host leaves something after `clean`; no path is invented otherwise. */
   pluginCacheDir?: HomePath;
-  /** Never written by aidd, read by a diagnostic alone. */
+  /** Read by a diagnostic; aidd writes into it only the main session's keys, one by one. */
   userSettingsPath?: HomePath;
 }
 

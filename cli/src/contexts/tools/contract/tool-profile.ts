@@ -132,18 +132,8 @@ export interface McpConfigAnswers {
   withInstruction(existing: string | null, glob: string): string;
   /** The file without `glob` in its `instructions`; the file itself when it is not listed. */
   withoutInstruction(existing: string, glob: string): string;
-  /** Whether `relativePath` is the project file the tool's mcp servers live in by default. */
-  accepts(relativePath: string): boolean;
-  /** Whether the config asset named `fileName` is that file, merged over what a person keeps. */
-  isFrameworkPrimeJson(fileName: string): boolean;
   /** The file a project already keeps its mcp servers in, `exists` asking the project. */
   resolveOutputPath(exists: (relativePath: string) => Promise<boolean>): Promise<string>;
-  /** The tool's framework-owned config merged over what a person already keeps in the file. */
-  frameworkConfigOver(
-    baseConfig: string,
-    existing: string | null,
-    incoming: Record<string, unknown>
-  ): string;
 }
 
 /** A settings file a tool writes, as an install asks it. */
@@ -159,6 +149,10 @@ export interface SettingsFileAnswers {
   /** Whether this file is the one at `destination`. */
   writes(destination: string): boolean;
   outputPath(): string;
+  /** Whether a value the person set in the file wins over the shipped one. */
+  keepsPersonsValues(): boolean;
+  /** The path a project already keeps the file at, else where it is created. */
+  resolveOutputPath(exists: (relativePath: string) => Promise<boolean>): Promise<string>;
   /** The file holding `content`, merged the tool's way, at its own path unless `place` says. */
   fileOf(content: string, place?: ConfigFilePlace): InstallationFile;
   /** The file's fixed content, loaded through `loadAsset` when it lives in an asset. */
@@ -173,7 +167,10 @@ export interface HooksFileAnswers {
   fileOf(content: string, place?: ConfigFilePlace): InstallationFile;
 }
 
-/** `delivery` says who writes it: the tool's `install`, the `runtime` step, or its `section`. */
+/**
+ * `delivery` says who writes it: the tool's `install`, the `runtime` step, or its `section`. A
+ * `section` file is shared with the person and the host, so only what aidd ships goes in or out.
+ */
 export interface ShippedConfig {
   readonly name: string;
   readonly content: ConfigAsset;
@@ -275,8 +272,8 @@ export interface AiToolProfile {
   runtimeFiles(): Readonly<Record<string, string>>;
   /** The one shipped config of that name, or undefined when the tool ships none by it. */
   configAsset(name: string): ShippedConfig | undefined;
-  /** The mcp file the tool declares, or null. */
-  mcpConfig(): McpConfigAnswers | null;
+  /** Every config it ships, none when it ships none. */
+  configAssets(): readonly ShippedConfig[];
   flatPluginMcp(): McpConfigAnswers | null;
   /** The settings files the tool declares, none when it declares none. */
   settingsFiles(): readonly SettingsFileAnswers[];
@@ -306,6 +303,8 @@ export interface IdeToolProfile {
   settingsFiles(): readonly SettingsFileAnswers[];
   /** The one shipped config of that name, or undefined when the tool ships none by it. */
   configAsset(name: string): ShippedConfig | undefined;
+  /** Every config it ships, none when it ships none. */
+  configAssets(): readonly ShippedConfig[];
   /** The config files an install writes: each settings file. */
   configWrites(): readonly ConfigWrite[];
   /** Where its own commands sit in the project at `projectRoot`, or null when it declares none. */

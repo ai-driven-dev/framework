@@ -50,17 +50,21 @@ export interface ConfigFilesSection {
 
 export interface RuntimeConfigSection extends ConfigFilesSection {
   runtimeFiles(): Readonly<Record<string, string>>;
-  mcpConfig(): McpConfigAnswers | null;
 }
 
 export interface ConfigWritesSection {
   configWrites(): readonly ConfigWrite[];
 }
 
+/** Whose value wins in each settings file a tool declares. */
+export interface SettingsOwnershipSection {
+  settingsFiles(): readonly Pick<SettingsFileAnswers, "writes" | "keepsPersonsValues">[];
+}
+
 /** What an install merges into the settings files a tool declares, and where it keeps it. */
 export interface ShippedSettingsSection {
-  settingsFiles(): readonly Pick<SettingsFileAnswers, "writes" | "resolveStaticContent">[];
-  configAsset(name: string): Pick<ShippedConfig, "content"> | undefined;
+  settingsFiles(): readonly Pick<SettingsFileAnswers, "writes">[];
+  configAssets(): readonly Pick<ShippedConfig, "content" | "delivery" | "destination">[];
 }
 
 export interface AgentModelSection {
@@ -107,6 +111,8 @@ export interface FlatMcpSection {
 export interface EnabledPluginsSection {
   marketplaceRegistration(): {
     sharedSettingsFile(): string;
+    /** The key under which the host declares the marketplaces it was told to register. */
+    marketplacesKey(): string;
     enabledPluginsKey(): string | null;
     requiresNativeProof(): boolean;
   } | null;

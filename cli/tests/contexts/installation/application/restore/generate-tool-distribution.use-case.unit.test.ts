@@ -65,22 +65,16 @@ describe("GenerateToolDistribution - a tool's own config assets", () => {
   });
 
   it("writes the files the tool's profile answers for its config, wherever the profile keeps them", async () => {
-    const claude = registeredTools().aiProfile(TOOL.cursor);
-    const relocated = { ...claude, configFiles: () => ({ "settings.json": ".relocated/s.json" }) };
+    const opencode = registeredTools().aiProfile(TOOL.opencode);
+    const relocated = {
+      ...opencode,
+      configFiles: () => ({ "opencode-events.js": ".relocated/events.js" }),
+    };
 
     const paths = (await generate(relocated, assets)).map((f) => f.relativePath);
 
-    expect(paths).toContain(".relocated/s.json");
-    expect(paths).not.toContain(".cursor/settings.json");
-  });
-
-  it("writes a text asset verbatim", async () => {
-    const asset = assets.loadConfigAsset(TOOL.codex, "config.toml");
-    if (typeof asset !== "string") throw new Error("the codex config asset is text");
-
-    const files = await generate(registeredTools().profile(TOOL.codex), assets);
-
-    expect(files.find((f) => f.relativePath === ".codex/config.toml")?.content).toBe(asset);
+    expect(paths).toContain(".relocated/events.js");
+    expect(paths).not.toContain(".opencode/hooks/opencode-events.js");
   });
 
   it("adds only what a capability loads for a tool that declares no config asset path", async () => {

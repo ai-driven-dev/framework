@@ -12,6 +12,7 @@ import { FakeHostActions } from "../../shared/testing/fake-host-actions.fake.js"
 import { InMemoryFileAdapter } from "../../shared/testing/in-memory-file-adapter.fake.js";
 import { InMemoryManifestRepository } from "../../shared/testing/in-memory-manifest-repository.fake.js";
 import { InMemoryMarketplaceRegistry } from "../../shared/testing/in-memory-marketplace-registry.fake.js";
+import { mergingFiles } from "../../shared/testing/merging-files.builder.js";
 import {
   atProject,
   BINARY,
@@ -73,7 +74,7 @@ describe("clean: native registration refusals", () => {
         }),
       };
       const useCase = new CleanWithKnownHostSource(
-        fs,
+        mergingFiles(fs),
         new InMemoryManifestRepository(manifest, PROJECT_ROOT, records),
         new CapturingLogger(),
         new UpdateGitignore(fs),
@@ -132,7 +133,7 @@ describe("clean: native registration refusals", () => {
         ]),
       });
       const useCase = new CleanWithKnownHostSource(
-        fs,
+        mergingFiles(fs),
         new InMemoryManifestRepository(manifest, PROJECT_ROOT, records),
         new CapturingLogger(),
         new UpdateGitignore(fs),
@@ -158,7 +159,7 @@ describe("clean: native registration refusals", () => {
       const manifestRepo = new InMemoryManifestRepository(manifest, PROJECT_ROOT, records);
       const activator = new FakeHostActions({ available: true });
       const useCase = new CleanWithKnownHostSource(
-        fs,
+        mergingFiles(fs),
         manifestRepo,
         new CapturingLogger(),
         new UpdateGitignore(fs),
@@ -191,7 +192,7 @@ describe("clean: native registration refusals", () => {
       const logger = new CapturingLogger();
       const HOME = "/fake-home";
       const useCase = new CleanWithKnownHostSource(
-        fs,
+        mergingFiles(fs),
         manifestRepo,
         logger,
         new UpdateGitignore(fs),

@@ -1,5 +1,6 @@
 import { basename } from "node:path";
 import type { InstallationFile } from "../../../../../shared/domain/installation-file.js";
+import { mergesIntoFile } from "../../../../../shared/domain/merge.js";
 import type { IdeToolId } from "../../../../../shared/domain/tool.js";
 import type { AssetProvider } from "../../../../../shared/ports/asset-provider.js";
 import type { ToolCatalog } from "../../../../tools/contract/tool-catalog.js";
@@ -55,6 +56,7 @@ export class InstallIdeConfig {
       kind: "merge-and-track",
       files: mergeFiles,
       projectRoot: options.projectRoot,
+      recorded: manifest.getMergeFiles(toolId),
     });
     const allFiles = [...regularFiles, ...mergeFiles];
     manifest.addTool(toolId, options.version, allTracked);
@@ -81,7 +83,7 @@ export class InstallIdeConfig {
     for (const capability of capabilities) {
       const file = await this.buildSettingsFile(capability, options);
       if (file === null) continue;
-      if (file.mergeStrategy !== "none") mergeFiles.push(file);
+      if (mergesIntoFile(file.mergeStrategy)) mergeFiles.push(file);
       else regularFiles.push(file);
     }
     return { regularFiles, mergeFiles };

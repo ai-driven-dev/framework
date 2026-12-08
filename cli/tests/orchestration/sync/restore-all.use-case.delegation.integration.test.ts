@@ -19,6 +19,7 @@ import {
   initProject,
 } from "../../shared/testing/installation-deps.builder.js";
 import { loadDistributionOf } from "../../shared/testing/load-distribution.builder.js";
+import { mergingFiles } from "../../shared/testing/merging-files.builder.js";
 import { OverwritePrompter } from "../../shared/testing/scripted-prompter.fake.js";
 import {
   SYNTHETIC_IDE_TOOL,
@@ -57,7 +58,7 @@ describe("RestoreAll - consent to overwrite", () => {
     const prompter = new OverwritePrompter();
     const reportStatus = new ReportStatus(
       {
-        fs: deps.fs,
+        fs: mergingFiles(deps.fs),
         manifestRepo: deps.manifestRepo,
         detectPluginDrift: new DetectPluginDrift(
           deps.fs,
@@ -69,6 +70,7 @@ describe("RestoreAll - consent to overwrite", () => {
     );
     const restoreUseCase = restoreOf({
       ...deps,
+      fs: mergingFiles(deps.fs),
       prompter,
       plugins: restoreAllPluginsOf({
         ...deps,
@@ -107,7 +109,7 @@ describe("RestoreAll - native-only tools", () => {
     const prompter = new OverwritePrompter();
     const reportStatus = new ReportStatus(
       {
-        fs: deps.fs,
+        fs: mergingFiles(deps.fs),
         manifestRepo: deps.manifestRepo,
         detectPluginDrift: new DetectPluginDrift(
           deps.fs,
@@ -119,6 +121,7 @@ describe("RestoreAll - native-only tools", () => {
     );
     const restoreUseCase = restoreOf({
       ...deps,
+      fs: mergingFiles(deps.fs),
       prompter,
       plugins: restoreAllPluginsOf({
         ...deps,
@@ -166,7 +169,7 @@ function restoreAllDelegatingTo(
 ): RestoreAll {
   const reportStatus = new ReportStatus(
     {
-      fs: deps.fs,
+      fs: mergingFiles(deps.fs),
       manifestRepo: deps.manifestRepo,
       detectPluginDrift: new DetectPluginDrift(deps.fs, syntheticMixedCatalog(), () => "/home/dev"),
     },
@@ -174,6 +177,7 @@ function restoreAllDelegatingTo(
   );
   const restoreUseCase = restoreOf({
     ...deps,
+    fs: mergingFiles(deps.fs),
     prompter,
     plugins: restoreAllPluginsOf({
       ...deps,

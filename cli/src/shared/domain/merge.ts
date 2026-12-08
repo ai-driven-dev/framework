@@ -1,11 +1,22 @@
 import { invalidJsonReason } from "./describe-error.js";
 import { FileHash } from "./file-hash.js";
-import { tryParseJson, whenAbsent } from "./reading/json-file.js";
+import { canonicalJson } from "./reading/canonical-json.js";
+import { tryParseJson } from "./reading/json-file.js";
 import { stripJsonComments } from "./reading/jsonc.js";
 import { asPlainObject } from "./reading/plain-object.js";
 import { JsonParseError } from "./shared.error.js";
 
 export type MergeStrategy = "none" | "framework-prime" | "user-prime";
+
+/** Whether the file is merged into the person's rather than written whole. */
+export function mergesIntoFile(strategy: MergeStrategy): boolean {
+  return strategy !== "none";
+}
+
+/** Whether a value the person set wins over the shipped one, so a re-merge never overwrites it. */
+export function keepsPersonsValues(strategy: MergeStrategy): boolean {
+  return strategy === "user-prime";
+}
 
 export interface MergeFileEntry {
   readonly relativePath: string;
@@ -23,6 +34,9 @@ export function readMergeEntries(jsonContent: string, sectionKey: string | null)
   if (!parsed.ok) {
     return { ok: false, reason: invalidJsonReason(parsed.error) };
   }
+  if (sectionKey === null && Array.isArray(parsed.value)) {
+    return { ok: true, entries: itemEntries(parsed.value) };
+  }
   const root = asPlainObject(parsed.value);
   if (root === null) return { ok: true, entries: {} };
   const container = asPlainObject(sectionKey === null ? root : root[sectionKey]);
@@ -39,17 +53,43 @@ export function extractMergeEntries(
   return read.entries;
 }
 
-/** Only the keys `bundled` provides: a key the user added to the merged file stays theirs. */
-export function extractBundledMergeEntries(
-  merged: string,
-  bundled: string,
-  at: { sectionKey: string | null; path: string }
+/**
+ * The keys aidd wrote: each holding what `shipped` ships, and either missing before the merge or
+ * still holding there the value aidd recorded. Where the person's values win, a key they had or
+ * changed, even to the shipped value, stays theirs; where aidd's win, the merge wrote it.
+ */
+export function entriesAiddWrote(
+  file: {
+    merged: string;
+    shipped: string;
+    before: string | null;
+    earlier: Readonly<Record<string, FileHash>>;
+  },
+  at: { sectionKey: string | null; path: string; strategy: MergeStrategy }
 ): Record<string, FileHash> {
   const { sectionKey, path } = at;
-  const provided = extractMergeEntries(bundled, sectionKey, path);
+  const theirsStay = keepsPersonsValues(at.strategy);
+  const provided = extractMergeEntries(file.shipped, sectionKey, path);
+  const had = file.before === null ? {} : extractMergeEntries(file.before, sectionKey, path);
   return Object.fromEntries(
-    Object.entries(extractMergeEntries(merged, sectionKey, path)).filter(([key]) => key in provided)
+    Object.entries(extractMergeEntries(file.merged, sectionKey, path)).filter(
+      ([key, held]) =>
+        provided[key]?.equals(held) === true &&
+        (!theirsStay || had[key] === undefined || file.earlier[key]?.equals(had[key]) === true)
+    )
   );
+}
+
+/** A list's items keyed by what they hold: an item is there or not, never changed in place. */
+function itemEntries(items: readonly unknown[]): Record<string, FileHash> {
+  return Object.fromEntries(
+    items.map((item) => [itemKey(item), FileHash.of(JSON.stringify(item))])
+  );
+}
+
+/** The key a list item is recorded under in a merged file. */
+export function itemKey(item: unknown): string {
+  return FileHash.of(canonicalJson(item)).value;
 }
 
 export function hashJsonEntries(entries: Record<string, unknown>): Record<string, FileHash> {
@@ -61,42 +101,16 @@ export function hashJsonEntries(entries: Record<string, unknown>): Record<string
 }
 
 export function isMergeContentEmpty(content: string, sectionKey: string | null): boolean {
-  // biome-ignore lint/plugin: content that does not parse is not empty, so the file is kept
-  try {
-    const parsed = asPlainObject(JSON.parse(content));
-    // Limit: a root that is not an object is never empty, not even `[]`; none is seen.
-    if (parsed === null) return false;
-    if (sectionKey === null) return Object.keys(parsed).length === 0;
-    const otherKeys = Object.keys(parsed).filter((k) => k !== sectionKey);
-    if (otherKeys.length > 0) return false;
-    const section = parsed[sectionKey];
-    return !section || Object.keys(section).length === 0;
-  } catch {
-    return false;
-  }
-}
-
-export interface MergeTarget {
-  readFile(path: string): Promise<string>;
-  writeFile(path: string, content: string): Promise<void>;
-}
-
-export interface JsonMerge {
-  readonly path: string;
-  readonly content: string;
-  readonly strategy: MergeStrategy;
-}
-
-export async function mergeIntoJsonFile(
-  files: MergeTarget,
-  { path, content, strategy }: JsonMerge
-): Promise<void> {
-  const existing = await readExistingJson(files, path);
-  const incoming = asPlainObject(JSON.parse(stripJsonComments(content))) ?? {};
-
-  const merged =
-    strategy === "user-prime" ? deepMerge(incoming, existing) : deepMerge(existing, incoming);
-  await files.writeFile(path, JSON.stringify(merged, null, 2));
+  const value = tryParseJson(content);
+  if (!value.ok) return false;
+  if (Array.isArray(value.value)) return sectionKey === null && value.value.length === 0;
+  const parsed = asPlainObject(value.value);
+  if (parsed === null) return false;
+  if (sectionKey === null) return Object.keys(parsed).length === 0;
+  const otherKeys = Object.keys(parsed).filter((k) => k !== sectionKey);
+  if (otherKeys.length > 0) return false;
+  const section = parsed[sectionKey];
+  return !section || Object.keys(section).length === 0;
 }
 
 /** Comments allowed, as in the settings files people edit; a file that does not parse is refused by name. */
@@ -104,43 +118,4 @@ export function parseJsonFile(content: string, path: string): unknown {
   const parsed = tryParseJson(stripJsonComments(content));
   if (!parsed.ok) throw new JsonParseError(path, invalidJsonReason(parsed.error));
   return parsed.value;
-}
-
-/** Limit: a file whose root is not an object merges as an empty one; no such file has been seen. */
-async function readExistingJson(
-  files: MergeTarget,
-  path: string
-): Promise<Record<string, unknown>> {
-  const raw = await whenAbsent(() => files.readFile(path), null);
-  return raw === null ? {} : (asPlainObject(parseJsonFile(raw, path)) ?? {});
-}
-
-const PROTOTYPE_POLLUTION_KEYS = new Set(["__proto__", "constructor", "prototype"]);
-
-function deepMerge(
-  target: Record<string, unknown>,
-  source: Record<string, unknown>
-): Record<string, unknown> {
-  const result: Record<string, unknown> = { ...target };
-
-  for (const [key, value] of Object.entries(source)) {
-    if (PROTOTYPE_POLLUTION_KEYS.has(key)) continue;
-    result[key] = mergeValue(result[key], value);
-  }
-
-  return result;
-}
-
-function mergeValue(existing: unknown, value: unknown): unknown {
-  if (Array.isArray(value) && Array.isArray(existing)) {
-    // A JSON-serialized key, so objects deduplicate as well as primitives.
-    const combined = [...existing, ...value];
-    return [...new Map(combined.map((v) => [JSON.stringify(v), v])).values()];
-  }
-  if (isPlainObject(value) && isPlainObject(existing)) return deepMerge(existing, value);
-  return value;
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return asPlainObject(value) !== null;
 }

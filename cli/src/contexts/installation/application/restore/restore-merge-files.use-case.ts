@@ -1,10 +1,12 @@
 import { join } from "node:path";
 import type { InstallationFile } from "../../../../shared/domain/installation-file.js";
 import {
-  extractBundledMergeEntries,
+  entriesAiddWrote,
   extractMergeEntries,
+  keepsPersonsValues,
   type MergeFileEntry,
   type MergeStrategy,
+  mergesIntoFile,
 } from "../../../../shared/domain/merge.js";
 import type { FileReader } from "../../../../shared/ports/file-reader.js";
 import { type DriftVerdict, driftOfKeys } from "../../domain/drift.js";
@@ -16,10 +18,8 @@ import type {
   RestoreDriftEntries,
 } from "./restore-drift-entries.use-case.js";
 
-interface MergeDriftEntry {
-  relativePath: string;
+interface MergeDriftEntry extends DriftDescriptor {
   content: string;
-  reason: "deleted" | "modified";
   mergeStrategy: MergeStrategy;
   sectionKey: string | null;
 }
@@ -68,7 +68,7 @@ export class RestoreMergeFiles {
 }
 
 async function collectMergeDrift(
-  fs: FileReader,
+  fs: FileReader & FileMerger,
   options: RestoreMergeFilesCommand
 ): Promise<DriftCollection<MergeDriftEntry>> {
   const { distMap } = options;
@@ -76,7 +76,7 @@ async function collectMergeDrift(
 
   // A file no longer merge-tracked (dropped, or strategy "none") has no drift to restore.
   const distributed = new Set(
-    [...distMap.values()].filter((f) => f.mergeStrategy !== "none").map((f) => f.relativePath)
+    [...distMap.values()].filter((f) => mergesIntoFile(f.mergeStrategy)).map((f) => f.relativePath)
   );
   const drift: MergeDriftEntry[] = [];
   const unrestorable: DriftDescriptor[] = [];
@@ -88,6 +88,7 @@ async function collectMergeDrift(
         relativePath: step.relativePath,
         content: distFile.content,
         reason: step.reason,
+        overwrites: !keepsPersonsValues(distFile.mergeStrategy),
         mergeStrategy: distFile.mergeStrategy,
         sectionKey: entry.sectionKey,
       });
@@ -99,13 +100,13 @@ async function collectMergeDrift(
 }
 
 async function mergeVerdictOf(
-  fs: FileReader,
+  fs: FileReader & FileMerger,
   entry: MergeFileEntry,
   projectRoot: string
 ): Promise<DriftVerdict> {
   const diskPath = join(projectRoot, entry.relativePath);
   if (!(await fs.fileExists(diskPath))) return "missing";
-  const diskContent = await fs.readFile(diskPath);
+  const diskContent = await fs.readConfigFile(diskPath);
   return driftOfKeys(entry.entries, extractMergeEntries(diskContent, entry.sectionKey, diskPath));
 }
 
@@ -116,12 +117,17 @@ async function applyOneMergeRestore(
 ): Promise<void> {
   const { projectRoot, mergeMap } = target;
   const fullPath = join(projectRoot, entry.relativePath);
-  await fs.mergeJsonFile(fullPath, entry.content, entry.mergeStrategy);
-  const mergedContent = await fs.readFile(fullPath);
-  const newEntries = extractBundledMergeEntries(mergedContent, entry.content, {
-    sectionKey: entry.sectionKey,
-    path: fullPath,
+  const earlier = mergeMap.get(entry.relativePath)?.entries ?? {};
+  const before = (await fs.fileExists(fullPath)) ? await fs.readConfigFile(fullPath) : null;
+  await fs.mergeConfigFile(fullPath, entry.content, {
+    strategy: entry.mergeStrategy,
+    recorded: earlier,
   });
+  const merged = await fs.readConfigFile(fullPath);
+  const newEntries = entriesAiddWrote(
+    { merged, shipped: entry.content, before, earlier },
+    { sectionKey: entry.sectionKey, path: fullPath, strategy: entry.mergeStrategy }
+  );
   mergeMap.set(entry.relativePath, {
     relativePath: entry.relativePath,
     sectionKey: entry.sectionKey,
@@ -130,7 +136,7 @@ async function applyOneMergeRestore(
 }
 
 async function recordMergeVerdicts(
-  fs: FileReader,
+  fs: FileReader & FileMerger,
   { mergeFiles, projectRoot, fileFilter }: RestoreMergeFilesCommand
 ): Promise<{ recorded: RecordedVerdict[]; entries: Map<string, MergeFileEntry> }> {
   const recorded: RecordedVerdict[] = [];

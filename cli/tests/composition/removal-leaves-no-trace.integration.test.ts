@@ -12,7 +12,6 @@ import { hostPortsOver } from "../../src/contexts/host-registration/application/
 import { WithdrawFromHost } from "../../src/contexts/host-registration/application/withdraw/withdraw-from-host.use-case.js";
 import type { HostRefusal } from "../../src/contexts/host-registration/domain/native-refusal.js";
 import { Manifest } from "../../src/contexts/installation/domain/manifest.js";
-import { FileHash } from "../../src/shared/domain/file-hash.js";
 import type { Scope } from "../../src/shared/domain/scope.js";
 import { FakeHostMarketplaceSources } from "../contexts/host-registration/testing/fake-host-marketplace-sources.fake.js";
 import { FakeHostPluginRegistry } from "../contexts/host-registration/testing/fake-host-plugin-registry.fake.js";
@@ -96,9 +95,9 @@ describe("removing a plugin and its marketplace", () => {
 
     const content = await readFile(join(project, SETTINGS), "utf8");
     expect(JSON.parse(content).enabledPlugins ?? {}).not.toHaveProperty("aidd-test@local");
+    // Co-owned with the person, the file is never pinned to one hash that a later edit would break.
     const manifest = await container.shared.manifestRepo.load();
-    const tracked = manifest?.getToolFiles(TOOL.claude).find((f) => f.relativePath === SETTINGS);
-    expect(tracked?.hash.toString()).toBe(FileHash.of(content).toString());
+    expect(manifest?.getToolFiles(TOOL.claude).map((f) => f.relativePath)).not.toContain(SETTINGS);
   });
 
   it("leaves no built cache once the marketplace is removed", async () => {
