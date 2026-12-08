@@ -1,6 +1,6 @@
 /**
  * Keyed `<target>` or `<target>:flat` → { relative-path → SHA-256 }, so it holds on any
- * machine. Re-baselining a cell is deliberate.
+ * machine. `<target>:models` holds only the files its model variant changes in `<target>`. Re-baselining a cell is deliberate.
  */
 
 import { createHash } from "node:crypto";
@@ -17,7 +17,7 @@ import { foldFilesOf } from "../contexts/translate/testing/build-only-folds.buil
 import { buildTree } from "../contexts/translate/testing/build-tree.builder.js";
 import { distributionOf } from "../contexts/translate/testing/framework-real-distribution.builder.js";
 import { CapturingLogger } from "../shared/testing/capturing-logger.fake.js";
-import { catalogOf } from "../shared/testing/catalog-of.builder.js";
+import { catalogOf, targetsWithHostedVariant } from "../shared/testing/catalog-of.builder.js";
 import { InMemoryFileAdapter } from "../shared/testing/in-memory-file-adapter.fake.js";
 import { registeredTools } from "../shared/testing/registered-tools.builder.js";
 import { seedFromDirectory } from "../shared/testing/seed-from-directory.builder.js";
@@ -37,11 +37,7 @@ function storedBaseline(): GoldenSnapshot {
 const MARKETPLACE_TARGETS = ["copilot", "codex", "claude", "cursor", "antigravity"] as const;
 const FLAT_TARGETS = catalogOf().idsInCanonicalOrder("ai");
 /** The marketplace targets whose tool hosts a model variant: built with its provider's models pinned on each agent. */
-const VARIANT_TARGETS = MARKETPLACE_TARGETS.filter((target) => {
-  const tools = registeredTools();
-  const id = tools.aiToolId(target);
-  return id !== null && tools.aiProfile(id).agentModels()?.hostedVariant() !== undefined;
-});
+const VARIANT_TARGETS = targetsWithHostedVariant(MARKETPLACE_TARGETS);
 const CELL_COUNT = MARKETPLACE_TARGETS.length + VARIANT_TARGETS.length + FLAT_TARGETS.length;
 
 const FROZEN_CELLS = new Set<string>([
@@ -49,6 +45,11 @@ const FROZEN_CELLS = new Set<string>([
   ...VARIANT_TARGETS.map((target) => `${target}:models`),
   ...FLAT_TARGETS.map((target) => `${target}:flat`),
 ]);
+
+/** What a variant changes against its default build: the files whose hash differs, or that only it has. */
+function changedBy(variant: TargetSnapshot, base: TargetSnapshot): TargetSnapshot {
+  return Object.fromEntries(Object.entries(variant).filter(([file, hash]) => base[file] !== hash));
+}
 
 function canonical(snapshot: TargetSnapshot): string {
   return JSON.stringify(
@@ -122,7 +123,10 @@ async function captureAllCells(seeded: InMemoryFileAdapter): Promise<GoldenSnaps
     captured[target] = await captureInMemory(seeded, target, "marketplace");
   }
   for (const target of VARIANT_TARGETS) {
-    captured[`${target}:models`] = await captureInMemory(seeded, target, "marketplace", true);
+    captured[`${target}:models`] = changedBy(
+      await captureInMemory(seeded, target, "marketplace", true),
+      captured[target]
+    );
   }
   for (const target of FLAT_TARGETS) {
     captured[`${target}:flat`] = await captureInMemory(seeded, target, "flat");
@@ -175,9 +179,10 @@ describe.concurrent(`Framework build golden - ${CELL_COUNT}-cell matrix`, () => 
   );
 
   it.each(VARIANT_TARGETS)(
-    "%s models variant built in memory is byte-identical to its stored baseline",
+    "%s models variant built in memory changes its default marketplace as stored",
     async (target) => {
-      expect(await captureInMemory(seeded, target, "marketplace", true)).toStrictEqual(
+      const variant = await captureInMemory(seeded, target, "marketplace", true);
+      expect(changedBy(variant, storedBaseline()[target])).toStrictEqual(
         storedBaseline()[`${target}:models`]
       );
     }

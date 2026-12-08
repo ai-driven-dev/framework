@@ -58,3 +58,12 @@ export function registeredAiConfig(id: AiToolId): RegisteredAiProfile {
   if (config.kind !== "ai") throw new UnregisteredToolError(id);
   return config;
 }
+
+/** Of `targets`, those whose tool hosts a model variant beside its default catalog. */
+export function targetsWithHostedVariant<T extends string>(targets: readonly T[]): T[] {
+  const catalog = catalogOf();
+  return targets.filter((target) => {
+    const id = catalog.aiToolId(target);
+    return id !== null && catalog.aiProfile(id).agentModels()?.hostedVariant() !== undefined;
+  });
+}

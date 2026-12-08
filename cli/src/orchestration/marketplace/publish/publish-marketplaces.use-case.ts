@@ -1,13 +1,11 @@
-import {
-  CATALOG_VARIANT,
-  type CatalogVariant,
-} from "../../../contexts/distribution/contract/marketplace.js";
+import type { CatalogVariant } from "../../../contexts/distribution/contract/marketplace.js";
 import { assertReleaseVersion } from "../../../contexts/distribution/contract/publish/release-version.js";
 import type { CatalogAnswering } from "../../../contexts/tools/contract/tool-catalog.js";
 import type { GitRedirect } from "../../../shared/domain/git/git-redirect.js";
 import type { AiToolId } from "../../../shared/domain/tool.js";
 import { NoHostedCatalogToolError } from "../../orchestration.error.js";
 import {
+  channelOf,
   type HostedCatalog,
   type HostedCatalogProfile,
   hostedCatalogOf,
@@ -80,15 +78,17 @@ export class PublishMarketplaces {
   private async publishOne(request: PublishToolCatalogRequest): Promise<ToolPublication> {
     try {
       const { outcome } = await this.publishTool.execute(request);
-      return { tool: request.tool, ...variantOf(request), status: outcome };
+      return { tool: request.tool, ...channelOf(request.catalog), status: outcome };
     } catch (error) {
       const reached = error instanceof ToolPublicationFailure ? error.reached : "started";
       const cause = error instanceof ToolPublicationFailure ? error.cause : error;
-      return { tool: request.tool, ...variantOf(request), status: "failed", reached, error: cause };
+      return {
+        tool: request.tool,
+        ...channelOf(request.catalog),
+        status: "failed",
+        reached,
+        error: cause,
+      };
     }
   }
-}
-
-function variantOf({ catalog }: PublishToolCatalogRequest): { variant?: CatalogVariant } {
-  return catalog.variant === undefined ? {} : { variant: CATALOG_VARIANT };
 }
