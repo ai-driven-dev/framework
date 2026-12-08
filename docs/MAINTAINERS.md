@@ -66,9 +66,9 @@ A run line `tagged, not verified` means the tag exists and the stable branch did
 
 ## Publish the sandbox kit
 
-`build-and-push-kit` pushes `kits/aidd` to `ghcr.io/ai-driven-dev/aidd-sbx-kit` with `GITHUB_TOKEN`, which writes only a package granted to this repository. One-time setup:
+`build-and-push-kit` pushes `kits/aidd-sbx-claude` to `ghcr.io/ai-driven-dev/aidd-sbx-claude` with `GITHUB_TOKEN`, which writes only a package granted to this repository. One-time setup:
 
-1. Push the kit by hand with a classic token holding `write:packages`: `echo "$TOKEN" | docker login ghcr.io -u <user> --password-stdin`, then `sbx kit push kits/aidd ghcr.io/ai-driven-dev/aidd-sbx-kit:bootstrap`.
+1. Push the kit by hand with a classic token holding `write:packages`: `echo "$TOKEN" | docker login ghcr.io -u <user> --password-stdin`, then `sbx kit push kits/aidd-sbx-claude ghcr.io/ai-driven-dev/aidd-sbx-claude:bootstrap`.
 2. In the package settings, under **Manage Actions access**, add `ai-driven-dev/framework` with the **Write** role.
 3. Set the package visibility to **Public**, so `sbx kit add` pulls it without authentication.
 

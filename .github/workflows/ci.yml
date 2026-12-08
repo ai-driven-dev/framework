@@ -65,7 +65,7 @@ jobs:
           sudo install docker-sbx/sbx /usr/local/bin/sbx
 
       - name: Validate the kit
-        run: sbx kit validate kits/aidd
+        run: sbx kit validate kits/aidd-sbx-claude
 
   release-please:
     name: Release Please
@@ -362,9 +362,9 @@ jobs:
         # populated for ghcr.io. Tagged both by the release version and `latest`.
         run: |
           VERSION="${{ needs.release-please.outputs.version }}"
-          IMAGE="ghcr.io/ai-driven-dev/aidd-sbx-kit"
-          sbx kit push kits/aidd "${IMAGE}:${VERSION}"
-          sbx kit push kits/aidd "${IMAGE}:latest"
+          IMAGE="ghcr.io/ai-driven-dev/aidd-sbx-claude"
+          sbx kit push kits/aidd-sbx-claude "${IMAGE}:${VERSION}"
+          sbx kit push kits/aidd-sbx-claude "${IMAGE}:latest"
 
   publish-cli:
     name: Publish cli
