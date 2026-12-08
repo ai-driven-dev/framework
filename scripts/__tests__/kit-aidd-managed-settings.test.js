@@ -34,11 +34,11 @@ function installedPlugins(installCommand) {
 }
 
 /** Runs the merge command verbatim, pointed at fixture paths instead of its hardcoded
- * `/etc/claude-code/managed-settings.json` and `/home/agent/.claude/settings.json`. */
+ * `/etc/claude-code/managed-settings.json` and `~agent/.claude/settings.json`. */
 function runMerge(mergeCommand, managed, user) {
   const script = mergeCommand
     .replaceAll("/etc/claude-code/managed-settings.json", managed)
-    .replaceAll("/home/agent/.claude/settings.json", user);
+    .replaceAll("~agent/.claude/settings.json", user);
   execFileSync("sh", ["-c", script], { stdio: "pipe" });
 }
 
