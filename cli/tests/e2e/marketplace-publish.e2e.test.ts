@@ -6,6 +6,7 @@ import {
   aBareRemote,
   type GitRemote,
 } from "../contexts/distribution/testing/git-remote.builder.js";
+import { targetsWithHostedVariant } from "../shared/testing/catalog-of.builder.js";
 import {
   createTestEnv,
   FRAMEWORK_PATH,
@@ -19,7 +20,7 @@ const REMOTE = "https://example.invalid/marketplaces.git";
 const PLUGIN = "aidd-test";
 const HOSTED = [TOOL.claude, TOOL.codex, TOOL.copilot] as const;
 /** The hosts that also serve a model variant, on a channel of their own. */
-const WITH_VARIANT = [TOOL.claude, TOOL.codex] as const;
+const WITH_VARIANT = targetsWithHostedVariant(HOSTED);
 
 /** What each host's own `plugin list --json` prints once the plugin is installed at `version`. */
 const LISTINGS = {
