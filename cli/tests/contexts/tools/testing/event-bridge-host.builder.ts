@@ -127,8 +127,7 @@ export async function open(
   const { dir: directory, module } = await placeBridge({
     prefix: "aidd-event-bridge-",
     plugin: "probe",
-    bridge: host.generate(hooksJson, "probe") ?? "",
-    hookLimitMs,
+    bridge: host.generate(hooksJson, "probe", hookLimitMs) ?? "",
     scripts: { ...Object.fromEntries(recording), "deaf.cjs": DEAF, "hang.cjs": HANG },
     // A stand-in for the shipped events adapter, so a test sees what the descriptor hands it.
     eventsAdapter: "export function setupOpencodeEvents(ctx, server) { return { ctx, server }; }\n",

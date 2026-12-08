@@ -17,6 +17,10 @@ export default { id: ${parts.descriptorId}, server: ${parts.identifier} };
 `,
 };
 
-export function generateKiloHooksBridge(rawHooksJson: string, plugin: string): GeneratedBridge {
-  return generateBridge(KILO_HOST, rawHooksJson, plugin);
+export function generateKiloHooksBridge(
+  rawHooksJson: string,
+  plugin: string,
+  hookLimitMs?: number
+): GeneratedBridge {
+  return generateBridge(KILO_HOST, rawHooksJson, { plugin, hookLimitMs });
 }

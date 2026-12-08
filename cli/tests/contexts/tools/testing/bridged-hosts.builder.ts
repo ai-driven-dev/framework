@@ -24,7 +24,7 @@ export interface BridgedHost {
   readonly id: BridgedHostId;
   /** Its name in what its bridge logs. */
   readonly label: string;
-  readonly generate: (hooksJson: string, plugin: string) => string | null;
+  readonly generate: (hooksJson: string, plugin: string, hookLimitMs?: number) => string | null;
   /** What the host loads of the descriptor. */
   readonly descriptorKeys: readonly string[];
   /** The client call its bridge sends a Stop follow-up through. */
@@ -35,14 +35,16 @@ export const BRIDGED_HOSTS: readonly BridgedHost[] = [
   {
     id: "opencode",
     label: "OpenCode",
-    generate: (hooksJson, plugin) => generateOpencodeHooksBridge(hooksJson, plugin).content,
+    generate: (hooksJson, plugin, hookLimitMs = PATIENT_HOOK_LIMIT_MS) =>
+      generateOpencodeHooksBridge(hooksJson, plugin, hookLimitMs).content,
     descriptorKeys: ["id", "server", "setup"],
     followUp: "prompt",
   },
   {
     id: "kilo",
     label: "Kilo",
-    generate: (hooksJson, plugin) => generateKiloHooksBridge(hooksJson, plugin).content,
+    generate: (hooksJson, plugin, hookLimitMs = PATIENT_HOOK_LIMIT_MS) =>
+      generateKiloHooksBridge(hooksJson, plugin, hookLimitMs).content,
     descriptorKeys: ["id", "server"],
     followUp: "promptAsync",
   },
@@ -113,20 +115,8 @@ export async function jsonLines<T>(path: string): Promise<T[]> {
     .map((line): T => JSON.parse(line));
 }
 
-/** The limit a generated bridge gives a hook script, and the value a placed one has instead. */
-const SHIPPED_HOOK_LIMIT = "timeout: 5000";
+/** A script's node start alone can outlast the shipped limit on a loaded machine; a case not about the limit generates a patient one. */
 const PATIENT_HOOK_LIMIT_MS = 45_000;
-
-/**
- * A script's node start alone can outlast the shipped 5 s on a loaded machine, and the bridge then
- * kills a hook that never got to run. A case that is not about the limit places a patient one.
- */
-function withHookLimit(bridge: string, limitMs: number): string {
-  if (bridge.split(SHIPPED_HOOK_LIMIT).length !== 2) {
-    throw new Error(`expected the bridge to carry "${SHIPPED_HOOK_LIMIT}" once`);
-  }
-  return bridge.replace(SHIPPED_HOOK_LIMIT, `timeout: ${limitMs}`);
-}
 
 /** Writes the bridge where a build puts it, beside the events adapter OpenCode's module imports. */
 export async function placeBridge({
@@ -135,14 +125,12 @@ export async function placeBridge({
   bridge,
   scripts: written,
   eventsAdapter,
-  hookLimitMs = PATIENT_HOOK_LIMIT_MS,
 }: {
   readonly prefix: string;
   readonly plugin: string;
   readonly bridge: string;
   readonly scripts: Readonly<Record<string, string>>;
   readonly eventsAdapter?: string;
-  readonly hookLimitMs?: number;
 }): Promise<{ readonly dir: string; readonly scripts: string; readonly module: string }> {
   const dir = await madeFolder(prefix);
   const scripts = join(dir, "hooks", plugin);
@@ -156,7 +144,7 @@ export async function placeBridge({
     eventsAdapter ?? (await readFile(OPENCODE_EVENTS, "utf8"))
   );
   const path = join(dir, "plugin", `${plugin}-hooks.mjs`);
-  await writeFile(path, withHookLimit(bridge, hookLimitMs));
+  await writeFile(path, bridge);
   return { dir, scripts, module: pathToFileURL(path).href };
 }
 
