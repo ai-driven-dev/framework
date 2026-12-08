@@ -9,12 +9,13 @@ const yaml = require("js-yaml");
 const root = path.resolve(__dirname, "../..");
 const specPath = path.join(root, "kits/aidd/spec.yaml");
 
-const RECOMMENDED_PLUGINS = [
+const INSTALLED_PLUGINS = [
   "aidd-context",
   "aidd-dev",
   "aidd-orchestrator",
   "aidd-pm",
   "aidd-refine",
+  "aidd-ui",
   "aidd-vcs",
 ].sort();
 
@@ -51,12 +52,13 @@ function withTempDir(fn) {
   }
 }
 
-test("the install loop names the recommended plugins and never aidd-ui", () => {
+test("the install loop names the recommended plugins plus aidd-ui, never aidd-qa or aidd-telemetry", () => {
   const spec = loadSpec();
   const plugins = installedPlugins(spec.setup.install[0].command);
 
-  assert.deepEqual([...plugins].sort(), RECOMMENDED_PLUGINS);
-  assert.ok(!plugins.includes("aidd-ui"), "aidd-ui must stay opt-in, not installed by default");
+  assert.deepEqual([...plugins].sort(), INSTALLED_PLUGINS);
+  assert.ok(!plugins.includes("aidd-qa"), "aidd-qa needs ffmpeg and a browser the sandbox lacks");
+  assert.ok(!plugins.includes("aidd-telemetry"), "aidd-telemetry is opt-in by design");
 });
 
 test("the managed-settings merge adds the marketplace and plugins, keeping unrelated keys", () => {
