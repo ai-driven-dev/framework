@@ -489,9 +489,9 @@ if true; then
   # The blocking half runs outside `run()`: a drift plant must sit directly above the run that
   # repairs it, since the isolation test pairs the two by source position. It keeps its own
   # exit-code and message assertions, plus the check that the file is still drifted.
-  gc=$(tracked_file "$P_GUARD" claude)
+  gc=$(tracked_file "$P_GUARD")
   if [[ -z "$gc" ]]; then
-    bad "no tracked claude file in manifest (#286 guard)"
+    bad "no tracked file in manifest (#286 guard)"
   else
     gcf="$P_GUARD/$gc"
     printf '\n%s\n' "$DRIFT_MARK" >> "$gcf"
@@ -503,17 +503,13 @@ if true; then
     fi
     run "framework update --force overwrites modified file" 0 "" "$P_GUARD" -- framework update --force
     repaired "framework update --force overwrites modified file" "$gcf"
-
-    printf '\n%s\n' "$DRIFT_MARK" >> "$gcf"
-    out=$(cd "$P_GUARD" && node "$CLI" framework update --tool claude 2>&1); rc=$?
-    if [[ "$rc" -eq 1 && "$out" == *"force"* ]] && grep -qF -- "$DRIFT_MARK" "$gcf"; then
-      ok "framework update --tool claude (modified, non-TTY) blocks, file intact"
-    else
-      bad "framework update --tool claude (modified, non-TTY) did not block cleanly (exit $rc)" "$out"
-    fi
-    run "framework update --tool claude --force overwrites modified file" 0 "" "$P_GUARD" -- framework update --tool claude --force
-    repaired "framework update --tool claude --force overwrites modified file" "$gcf"
   fi
+  # Claude's settings file is co-owned and merge-tracked, never a whole file: a user key in it
+  # is never a conflict, so update neither blocks nor drops it.
+  gs="$P_GUARD/.claude/settings.json"
+  node -e 'const f=process.argv[1],j=JSON.parse(require("fs").readFileSync(f,"utf-8"));j.userKey=1;require("fs").writeFileSync(f,JSON.stringify(j))' "$gs"
+  run "framework update --tool claude keeps a user key in the merged settings" 0 "" "$P_GUARD" -- framework update --tool claude
+  grep -q '"userKey"' "$gs" && ok "user key survived framework update --tool claude" || bad "user key lost by framework update --tool claude"
   gv=$(tracked_file "$P_GUARD" vscode)
   if [[ -z "$gv" ]]; then
     skip "framework update --tool vscode guard (no tracked vscode file in manifest)"

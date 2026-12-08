@@ -317,20 +317,22 @@ describe("UninstallTools - a project's tools", () => {
   it("forgets the tool and still reports its tracked files when they were already deleted from disk", async () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
     await initProject(deps, PROJECT_ROOT);
-    await installTool(deps, PROJECT_ROOT, TOOL.claude);
+    await installTool(deps, PROJECT_ROOT, TOOL.cursor);
 
-    const claudeFiles = deps.fs.listUnder(join(PROJECT_ROOT, ".claude"));
+    const claudeFiles = deps.fs.listUnder(join(PROJECT_ROOT, ".cursor"));
     for (const f of claudeFiles) {
       await deps.fs.deleteFile(f);
     }
 
     const result = await uninstaller(deps.fs, deps.manifestRepo, deps.logger).execute({
-      toolIds: [TOOL.claude],
+      toolIds: [TOOL.cursor],
       projectRoot: PROJECT_ROOT,
     });
 
-    expect(result).toStrictEqual([{ toolId: TOOL.claude, fileCount: 1, deletedFiles: [SETTINGS] }]);
-    expect((await deps.manifestRepo.load())?.hasTool(TOOL.claude)).toBe(false);
+    expect(result).toStrictEqual([
+      { toolId: TOOL.cursor, fileCount: 1, deletedFiles: [".cursor/settings.json"] },
+    ]);
+    expect((await deps.manifestRepo.load())?.hasTool(TOOL.cursor)).toBe(false);
   });
 
   describe("user-prime merge files", () => {

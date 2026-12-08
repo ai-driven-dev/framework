@@ -15,7 +15,6 @@ import {
   type LoadSyncContextDeps,
   syncScopesOf,
 } from "../../../src/contexts/installation/application/sync/load-sync-context.use-case.js";
-import { RecordActivation } from "../../../src/contexts/installation/application/sync/record-activation.use-case.js";
 import { trackedSharedSettings } from "../../../src/contexts/installation/application/sync/tracked-shared-settings.js";
 import type { ScopeRecords } from "../../../src/contexts/installation/contract/records/scope-records.js";
 import { Manifest } from "../../../src/contexts/installation/domain/manifest.js";
@@ -94,7 +93,7 @@ export function marketplaceSync(parts: MarketplaceSyncParts): SyncSettings {
       }),
       settingsFiles: new SyncToolSettingsFiles(
         {
-          tracked: trackedSharedSettings({ fs: parts.fs, logger: parts.logger }),
+          tracked: trackedSharedSettings({ fs: parts.fs }),
           buildMarketplace: build,
           declaration: settingsDeclaration,
           refs: registrationRecordRules,
@@ -128,7 +127,6 @@ export function marketplaceSync(parts: MarketplaceSyncParts): SyncSettings {
         }),
       }),
       recordActivation: new RecordSyncActivation({
-        recordActivation: new RecordActivation({ fs: parts.fs }, parts.tools),
         machineClaims: new RecordMachineClaims(
           {
             fs: parts.fs,

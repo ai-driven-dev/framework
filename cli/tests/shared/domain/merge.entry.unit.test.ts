@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { FileHash } from "../../../src/shared/domain/file-hash.js";
 import {
+  extractBundledMergeEntries,
   extractMergeEntries,
   hashJsonEntries,
-  removeEntriesFromJson,
 } from "../../../src/shared/domain/merge.js";
 
 describe("extracting the entries of a merge file", () => {
@@ -104,49 +104,42 @@ describe("extracting the entries of a merge file", () => {
   });
 });
 
-describe("removing entries from a JSON file", () => {
-  it("removes keys from a nested section", () => {
-    const json = JSON.stringify({
-      mcpServers: { playwright: { cmd: "npx" }, github: { cmd: "gh" } },
-    });
-    const result = JSON.parse(removeEntriesFromJson(json, "mcpServers", ["playwright"]));
-    expect(result.mcpServers).toEqual({ github: { cmd: "gh" } });
+describe("extracting the entries a bundle provides", () => {
+  const at = { sectionKey: null, path: "f.json" };
+
+  it("leaves out a key the bundle does not provide", () => {
+    const merged = JSON.stringify({ shipped: 1, mine: 2 });
+
+    const entries = extractBundledMergeEntries(merged, '{"shipped":1}', at);
+
+    expect(Object.keys(entries)).toEqual(["shipped"]);
   });
 
-  it("removes keys from root when sectionKey is null", () => {
-    const json = JSON.stringify({ playwright: { cmd: "npx" }, github: { cmd: "gh" } });
-    const result = JSON.parse(removeEntriesFromJson(json, null, ["playwright"]));
-    expect(result).toEqual({ github: { cmd: "gh" } });
+  it("hashes the merged value of a bundled key, nested keys included", () => {
+    const merged = JSON.stringify({ permissions: { deny: ["a"], allow: ["mine"] } });
+
+    const entries = extractBundledMergeEntries(merged, '{"permissions":{"deny":["a"]}}', at);
+
+    expect(entries.permissions.value).toBe(
+      FileHash.of(JSON.stringify({ deny: ["a"], allow: ["mine"] })).value
+    );
   });
 
-  it("drops a section entirely once emptied, even alongside unrelated top-level keys", () => {
-    const json = JSON.stringify({
-      permissions: { allow: ["Bash(ls:*)"] },
-      env: { CLAUDE_CODE_ENABLE_TELEMETRY: "1" },
-    });
-    const result = JSON.parse(removeEntriesFromJson(json, "env", ["CLAUDE_CODE_ENABLE_TELEMETRY"]));
-    expect(result).toEqual({ permissions: { allow: ["Bash(ls:*)"] } });
-    expect("env" in result).toBe(false);
+  it("leaves out a bundled key the merged file does not hold", () => {
+    const entries = extractBundledMergeEntries('{"mine":2}', '{"shipped":1}', at);
+
+    expect(entries).toEqual({});
   });
 
-  it("keeps a section that still has entries after removal, alongside unrelated keys", () => {
-    const json = JSON.stringify({
-      permissions: { allow: ["Bash(ls:*)"] },
-      env: { CLAUDE_CODE_ENABLE_TELEMETRY: "1", MY_OWN_VAR: "keep-me" },
-    });
-    const result = JSON.parse(removeEntriesFromJson(json, "env", ["CLAUDE_CODE_ENABLE_TELEMETRY"]));
-    expect(result).toEqual({
-      permissions: { allow: ["Bash(ls:*)"] },
-      env: { MY_OWN_VAR: "keep-me" },
-    });
-  });
+  it("reads inside the section when one is given", () => {
+    const merged = JSON.stringify({ env: { A: "1", MINE: "2" } });
 
-  it("writes back a root or a section that is not an object, since none of our keys are in it", () => {
-    expect(JSON.parse(removeEntriesFromJson('["user"]', null, ["playwright"]))).toEqual(["user"]);
-    const section = JSON.stringify({ mcpServers: ["user"] });
-    expect(JSON.parse(removeEntriesFromJson(section, "mcpServers", ["playwright"]))).toEqual({
-      mcpServers: ["user"],
+    const entries = extractBundledMergeEntries(merged, '{"env":{"A":"1"}}', {
+      sectionKey: "env",
+      path: "f.json",
     });
+
+    expect(Object.keys(entries)).toEqual(["A"]);
   });
 });
 

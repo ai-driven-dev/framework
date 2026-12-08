@@ -1,11 +1,12 @@
 import { resolve } from "node:path";
 import { FileHash } from "../../../../shared/domain/file-hash.js";
+import { parseJsonFile } from "../../../../shared/domain/merge.js";
 import { tryParseJson } from "../../../../shared/domain/reading/json-file.js";
+import { stripJsonComments } from "../../../../shared/domain/reading/jsonc.js";
 import { asPlainObject } from "../../../../shared/domain/reading/plain-object.js";
 import type { ToolId } from "../../../../shared/domain/tool.js";
 import type { FileReader } from "../../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../../shared/ports/file-writer.js";
-import type { Logger } from "../../../../shared/ports/logger.js";
 import type { Manifest } from "../../domain/manifest.js";
 
 /** A shared settings file a tool's entry in the manifest tracks. */
@@ -19,7 +20,6 @@ export interface TrackedSettingsFile {
 /** What TrackedSharedSettings is built from. */
 export interface TrackedSharedSettingsDeps {
   readonly fs: FileReader & FileWriter;
-  readonly logger: Logger;
 }
 
 export interface TrackedSharedSettings {
@@ -29,30 +29,15 @@ export interface TrackedSharedSettings {
   write(file: TrackedSettingsFile, json: Record<string, unknown>): Promise<void>;
 }
 
-/** `{}` when the file is absent or holds no object, `null` when it is not valid JSON. */
-async function parseSettings(
-  fs: FileReader,
-  projectRoot: string,
-  path: string
-): Promise<Record<string, unknown> | null> {
-  const absPath = resolve(projectRoot, path);
-  if (!(await fs.fileExists(absPath))) return {};
-  const parsed = tryParseJson(await fs.readFile(absPath));
-  return parsed.ok ? (asPlainObject(parsed.value) ?? {}) : null;
-}
-
-// Co-owned files and the machine-local one are hand-edited: a trailing comma must not stop sync.
+/** `{}` when the file is absent or holds no object; a file that does not parse is refused by name. */
 async function readSettings(
-  { fs, logger }: TrackedSharedSettingsDeps,
+  { fs }: TrackedSharedSettingsDeps,
   projectRoot: string,
   path: string
 ): Promise<Record<string, unknown>> {
-  const settings = await parseSettings(fs, projectRoot, path);
-  if (settings !== null) return settings;
-  logger.warn(
-    `Ignoring malformed JSON in ${resolve(projectRoot, path)}; rewriting the keys this CLI owns.`
-  );
-  return {};
+  const absPath = resolve(projectRoot, path);
+  if (!(await fs.fileExists(absPath))) return {};
+  return asPlainObject(parseJsonFile(await fs.readFile(absPath), absPath)) ?? {};
 }
 
 async function readSettingsQuietly(
@@ -60,7 +45,10 @@ async function readSettingsQuietly(
   projectRoot: string,
   path: string
 ): Promise<Record<string, unknown>> {
-  return (await parseSettings(fs, projectRoot, path)) ?? {};
+  const absPath = resolve(projectRoot, path);
+  if (!(await fs.fileExists(absPath))) return {};
+  const parsed = tryParseJson(stripJsonComments(await fs.readFile(absPath)));
+  return (parsed.ok ? asPlainObject(parsed.value) : null) ?? {};
 }
 
 async function writeSettings(

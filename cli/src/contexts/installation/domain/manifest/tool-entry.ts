@@ -1,3 +1,4 @@
+import type { FileHash } from "../../../../shared/domain/file-hash.js";
 import type { InstallationFile } from "../../../../shared/domain/installation-file.js";
 import type { MergeFileEntry } from "../../../../shared/domain/merge.js";
 import type { ToolId } from "../../../../shared/domain/tool.js";
@@ -15,6 +16,7 @@ import {
   type TrackedFileData,
   toTrackedFileData,
   toTrackedFiles,
+  withUpdatedHash,
 } from "./tracked-files.js";
 
 export interface ToolEntry {
@@ -83,6 +85,20 @@ export function serializeToolEntry(entry: ToolEntry): ToolEntryData {
   };
 }
 
+/** A merge-tracked path holds per-key hashes: a whole-file entry beside them would be deleted whole. */
+function isMergeTracked(mergeFiles: readonly MergeFileEntry[], relativePath: string): boolean {
+  return mergeFiles.some((m) => m.relativePath === relativePath);
+}
+
+export function withRecordedHash(
+  entry: ToolEntry,
+  relativePath: string,
+  hash: FileHash
+): ToolEntry {
+  if (isMergeTracked(entry.mergeFiles, relativePath)) return entry;
+  return { ...entry, files: withUpdatedHash(entry.files, relativePath, hash) };
+}
+
 export function parseToolEntry(toolId: ToolId, data: ToolEntryData): ToolEntry {
   const plugins: RecordedPlugin[] = [];
   for (const stored of data.plugins ?? []) {
@@ -92,11 +108,12 @@ export function parseToolEntry(toolId: ToolId, data: ToolEntryData): ToolEntry {
     }
     plugins.push(plugin);
   }
+  const mergeFiles = parseMergeFileEntries(data.mergeFiles ?? []);
   return {
     toolId,
     version: data.version,
-    files: parseTrackedFiles(data.files),
-    mergeFiles: parseMergeFileEntries(data.mergeFiles ?? []),
+    files: parseTrackedFiles(data.files).filter((f) => !isMergeTracked(mergeFiles, f.relativePath)),
+    mergeFiles,
     plugins,
   };
 }

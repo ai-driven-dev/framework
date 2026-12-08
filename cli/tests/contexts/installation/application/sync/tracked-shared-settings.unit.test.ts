@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { trackedSharedSettings } from "../../../../../src/contexts/installation/application/sync/tracked-shared-settings.js";
 import { FileHash } from "../../../../../src/shared/domain/file-hash.js";
 import { InstallationFile } from "../../../../../src/shared/domain/installation-file.js";
-import { CapturingLogger } from "../../../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../../../shared/testing/in-memory-file-adapter.fake.js";
 import { TOOL } from "../../../../shared/testing/registered-tools.builder.js";
 import { aManifest } from "../../testing/manifest.builder.js";
@@ -15,22 +14,20 @@ const ABSOLUTE = resolve(ROOT, PATH);
 
 function trackedBy(onDisk?: string) {
   const content = "{}";
-  const logger = new CapturingLogger();
   const fs = new InMemoryFileAdapter(onDisk === undefined ? {} : { [ABSOLUTE]: onDisk });
   const manifest = aManifest()
     .withTool(claude, [
       new InstallationFile({ relativePath: PATH, content, hash: FileHash.of(content) }),
     ])
     .build();
-  return { logger, fs, manifest, settings: trackedSharedSettings({ fs, logger }) };
+  return { fs, manifest, settings: trackedSharedSettings({ fs }) };
 }
 
 describe("TrackedSharedSettings read", () => {
   it("starts from nothing when the file does not exist", async () => {
-    const { settings, logger } = trackedBy();
+    const { settings } = trackedBy();
 
     await expect(settings.read(ROOT, PATH)).resolves.toEqual({});
-    expect(logger.warnMessages).toEqual([]);
   });
 
   it("returns the parsed object", async () => {
@@ -39,20 +36,25 @@ describe("TrackedSharedSettings read", () => {
     await expect(settings.read(ROOT, PATH)).resolves.toEqual({ keep: 1 });
   });
 
-  it("warns and starts from nothing when the file holds malformed JSON", async () => {
-    const { settings, logger } = trackedBy('{"enabledPlugins": {},}');
+  it("refuses a file that is not valid JSON, naming it", async () => {
+    const { settings } = trackedBy('{"enabledPlugins": ');
 
-    await expect(settings.read(ROOT, PATH)).resolves.toEqual({});
-    expect(logger.warnMessages).toEqual([
-      `Ignoring malformed JSON in ${ABSOLUTE}; rewriting the keys this CLI owns.`,
-    ]);
+    await expect(settings.read(ROOT, PATH)).rejects.toMatchObject({
+      code: "json-parse",
+      path: ABSOLUTE,
+    });
   });
 
-  it("starts from nothing without a warning when read for a removal", async () => {
-    const { settings, logger } = trackedBy('{"enabledPlugins": {},}');
+  it("reads a hand-edited file with a trailing comma or a comment", async () => {
+    const { settings } = trackedBy('{ // mine\n "keep": 1, }');
+
+    await expect(settings.read(ROOT, PATH)).resolves.toEqual({ keep: 1 });
+  });
+
+  it("starts from nothing when read for a removal", async () => {
+    const { settings } = trackedBy('{"enabledPlugins": ');
 
     await expect(settings.readQuietly(ROOT, PATH)).resolves.toEqual({});
-    expect(logger.warnMessages).toEqual([]);
   });
 
   it("starts from nothing when the file holds no object", async () => {

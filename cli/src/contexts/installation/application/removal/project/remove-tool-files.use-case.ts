@@ -1,16 +1,14 @@
 import { dirname, join } from "node:path";
-import {
-  isMergeContentEmpty,
-  type MergeFileEntry,
-  removeEntriesFromJson,
-} from "../../../../../shared/domain/merge.js";
+import { isMergeContentEmpty, type MergeFileEntry } from "../../../../../shared/domain/merge.js";
 import type { ToolId } from "../../../../../shared/domain/tool.js";
 import type { FileReader } from "../../../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../../../shared/ports/file-writer.js";
 import type { Logger } from "../../../../../shared/ports/logger.js";
 import type { ToolCatalog } from "../../../../tools/contract/tool-catalog.js";
 import type { Manifest } from "../../../domain/manifest.js";
+import { removeBundledFromJson, removeEntriesFromJson } from "../../../domain/merge-removal.js";
 import { deletePluginFilesForTool } from "../../plugin/files/delete-plugin-files.js";
+import { bundledSettingsAt } from "./clean-merge-file-keys.js";
 
 /** One tool leaving a project, among the tools leaving with it. */
 export interface ToolRemoval {
@@ -102,7 +100,10 @@ export class RemoveToolFiles {
       await this.fs.deleteEmptyDirectories(dirname(fullPath));
       return true;
     }
-    return this.deleteOrWriteStripped(fullPath, mergeEntry, canDelete);
+    return this.deleteOrWriteStripped(fullPath, mergeEntry, {
+      canDelete,
+      bundled: bundledSettingsAt(this.tools.profile(removal.toolId), relativePath),
+    });
   }
 
   private computeDeletePermission(removal: ToolRemoval, relativePath: string): boolean {
@@ -114,7 +115,7 @@ export class RemoveToolFiles {
   private async deleteOrWriteStripped(
     fullPath: string,
     mergeEntry: MergeFileEntry,
-    canDelete: boolean
+    { canDelete, bundled }: { canDelete: boolean; bundled: string | null }
   ): Promise<boolean> {
     const keys = Object.keys(mergeEntry.entries);
     if (keys.length === 0) {
@@ -123,7 +124,10 @@ export class RemoveToolFiles {
       return true;
     }
     const content = await this.fs.readFile(fullPath);
-    const cleaned = removeEntriesFromJson(content, mergeEntry.sectionKey, keys);
+    const cleaned =
+      bundled === null
+        ? removeEntriesFromJson({ path: fullPath, content }, mergeEntry.sectionKey, keys)
+        : removeBundledFromJson({ path: fullPath, content }, mergeEntry.sectionKey, bundled);
     if (isMergeContentEmpty(cleaned, mergeEntry.sectionKey) || canDelete) {
       await this.deleteFileAndDir(fullPath);
       return true;

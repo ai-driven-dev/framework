@@ -186,7 +186,7 @@ describe("mergeIntoJsonFile, at the edges", () => {
         JsonParseError
       );
       await expect(files.mergeJsonFile(path, "{}", "framework-prime")).rejects.toThrow(
-        saying(`Cannot parse existing JSON at ${path}: `)
+        saying(`Cannot read ${path}: not valid JSON (`)
       );
     });
 

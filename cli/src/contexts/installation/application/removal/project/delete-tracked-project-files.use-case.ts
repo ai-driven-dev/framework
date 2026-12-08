@@ -6,7 +6,7 @@ import type { ToolCatalog } from "../../../../tools/contract/tool-catalog.js";
 import type { Manifest } from "../../../domain/manifest.js";
 import type { ProjectPluginIntegration } from "../../../ports/tool-sections.js";
 import { deletePluginFilesForTool } from "../../plugin/files/delete-plugin-files.js";
-import { cleanMergeFileKeys } from "./clean-merge-file-keys.js";
+import { bundledSettingsAt, cleanMergeFileKeys } from "./clean-merge-file-keys.js";
 
 /** What DeleteTrackedProjectFiles is built from. */
 export interface TrackedProjectFilesDeps {
@@ -28,11 +28,11 @@ export class DeleteTrackedProjectFiles {
     for (const toolId of manifest.getInstalledToolIds()) {
       this.deps.logger.info(`Removing ${toolId} files...`);
       deleted += await this.deleteFiles(manifest.getToolFiles(toolId), projectRoot);
-      deleted += await cleanMergeFileKeys(
-        this.deps.fs,
-        manifest.getMergeFiles(toolId),
-        projectRoot
-      );
+      deleted += await cleanMergeFileKeys(this.deps.fs, manifest.getMergeFiles(toolId), {
+        projectRoot,
+        bundledContentOf: (relativePath) =>
+          bundledSettingsAt(this.tools.profile(toolId), relativePath),
+      });
       if (this.tools.isAiTool(toolId)) {
         deleted += await this.deleteToolPluginFiles(
           manifest,

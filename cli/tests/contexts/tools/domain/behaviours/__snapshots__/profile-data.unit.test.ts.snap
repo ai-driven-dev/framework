@@ -108,9 +108,7 @@ exports[`the data each registered profile declares > claude 1`] = `
     "flat",
     "marketplace",
   ],
-  "configFiles": {
-    "settings.json": ".claude/settings.json",
-  },
+  "configFiles": {},
   "directory": ".claude/",
   "displayName": "Claude Code",
   "distribution": {
@@ -205,6 +203,7 @@ exports[`the data each registered profile declares > claude 1`] = `
     "hooks",
     "layout",
     "manifest",
+    "config",
     "models",
   ],
   "signalDir": ".claude/commands",

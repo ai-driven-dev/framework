@@ -1,6 +1,9 @@
 import { join } from "node:path";
 import { InstallationFile } from "../../../../../shared/domain/installation-file.js";
-import { extractMergeEntries, type MergeFileEntry } from "../../../../../shared/domain/merge.js";
+import {
+  extractBundledMergeEntries,
+  type MergeFileEntry,
+} from "../../../../../shared/domain/merge.js";
 import type { FileReader } from "../../../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../../../shared/ports/file-writer.js";
 import type { Logger } from "../../../../../shared/ports/logger.js";
@@ -118,7 +121,11 @@ export class TrackedConfigFiles {
     const entries: MergeFileEntry[] = [];
     for (const file of files) {
       const diskPath = join(projectRoot, file.relativePath);
-      const hashes = extractMergeEntries(await this.fs.readFile(diskPath), null, diskPath);
+      const merged = await this.fs.readFile(diskPath);
+      const hashes = extractBundledMergeEntries(merged, file.content, {
+        sectionKey: null,
+        path: diskPath,
+      });
       entries.push({ relativePath: file.relativePath, sectionKey: null, entries: hashes });
     }
     return entries;

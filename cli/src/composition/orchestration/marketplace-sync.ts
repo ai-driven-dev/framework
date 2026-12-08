@@ -9,7 +9,6 @@ import {
   LoadSyncContext,
   syncScopesOf,
 } from "../../contexts/installation/application/sync/load-sync-context.use-case.js";
-import { RecordActivation } from "../../contexts/installation/application/sync/record-activation.use-case.js";
 import { Manifest } from "../../contexts/installation/domain/manifest.js";
 import { RecordMachineClaims } from "../../contexts/machine-claims/application/record/record-machine-claims.use-case.js";
 import { ResolvePurgeCandidate } from "../../contexts/machine-claims/application/resolve-purge-candidate.use-case.js";
@@ -126,7 +125,6 @@ function runSettingsSyncOf(base: Base, inst: Installation, sources: SyncSources)
     settingsFiles: settingsFilesOf(base, inst, buildMarketplaceForTool),
     activateNativeTools: nativeActivationOf(base, inst, buildMarketplaceForTool),
     recordActivation: new RecordSyncActivation({
-      recordActivation: new RecordActivation({ fs }, tools),
       machineClaims: new RecordMachineClaims(
         {
           fs,

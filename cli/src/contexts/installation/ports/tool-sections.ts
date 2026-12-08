@@ -7,6 +7,8 @@ import type {
   McpConfigAnswers,
   PluginAnswers,
   RulesIndexAnswers,
+  SettingsFileAnswers,
+  ShippedConfig,
 } from "../../tools/contract/tool-profile.js";
 import type {
   ProjectHooksLocation,
@@ -53,6 +55,12 @@ export interface RuntimeConfigSection extends ConfigFilesSection {
 
 export interface ConfigWritesSection {
   configWrites(): readonly ConfigWrite[];
+}
+
+/** What an install merges into the settings files a tool declares, and where it keeps it. */
+export interface ShippedSettingsSection {
+  settingsFiles(): readonly Pick<SettingsFileAnswers, "writes" | "resolveStaticContent">[];
+  configAsset(name: string): Pick<ShippedConfig, "content"> | undefined;
 }
 
 export interface AgentModelSection {

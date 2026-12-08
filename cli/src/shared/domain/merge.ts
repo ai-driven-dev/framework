@@ -1,6 +1,6 @@
-import { errorMessage } from "./describe-error.js";
+import { invalidJsonReason } from "./describe-error.js";
 import { FileHash } from "./file-hash.js";
-import { isErrnoException, tryParseJson } from "./reading/json-file.js";
+import { tryParseJson, whenAbsent } from "./reading/json-file.js";
 import { stripJsonComments } from "./reading/jsonc.js";
 import { asPlainObject } from "./reading/plain-object.js";
 import { JsonParseError } from "./shared.error.js";
@@ -21,10 +21,7 @@ export type MergeEntriesRead =
 export function readMergeEntries(jsonContent: string, sectionKey: string | null): MergeEntriesRead {
   const parsed = tryParseJson(stripJsonComments(jsonContent));
   if (!parsed.ok) {
-    return {
-      ok: false,
-      reason: errorMessage(parsed.error),
-    };
+    return { ok: false, reason: invalidJsonReason(parsed.error) };
   }
   const root = asPlainObject(parsed.value);
   if (root === null) return { ok: true, entries: {} };
@@ -42,37 +39,25 @@ export function extractMergeEntries(
   return read.entries;
 }
 
+/** Only the keys `bundled` provides: a key the user added to the merged file stays theirs. */
+export function extractBundledMergeEntries(
+  merged: string,
+  bundled: string,
+  at: { sectionKey: string | null; path: string }
+): Record<string, FileHash> {
+  const { sectionKey, path } = at;
+  const provided = extractMergeEntries(bundled, sectionKey, path);
+  return Object.fromEntries(
+    Object.entries(extractMergeEntries(merged, sectionKey, path)).filter(([key]) => key in provided)
+  );
+}
+
 export function hashJsonEntries(entries: Record<string, unknown>): Record<string, FileHash> {
   const result: Record<string, FileHash> = {};
   for (const [key, value] of Object.entries(entries)) {
     result[key] = FileHash.of(JSON.stringify(value));
   }
   return result;
-}
-
-export function removeEntriesFromJson(
-  content: string,
-  sectionKey: string | null,
-  keysToRemove: string[]
-): string {
-  const value: unknown = JSON.parse(content);
-  const parsed = asPlainObject(value);
-  // A root that is not an object holds none of the keys we track: it is written back as it is.
-  if (parsed === null) return JSON.stringify(value, null, 2);
-  if (sectionKey === null) {
-    deleteKeys(parsed, keysToRemove);
-    return JSON.stringify(parsed, null, 2);
-  }
-  const section = parsed[sectionKey] ?? {};
-  deleteKeys(asPlainObject(section), keysToRemove);
-  // An emptied section vanishes, not `{}`: a shared settings file comes back byte-identical.
-  if (Object.keys(section).length === 0) delete parsed[sectionKey];
-  return JSON.stringify(parsed, null, 2);
-}
-
-function deleteKeys(container: Record<string, unknown> | null, keys: readonly string[]): void {
-  if (container === null) return;
-  for (const key of keys) delete container[key];
 }
 
 export function isMergeContentEmpty(content: string, sectionKey: string | null): boolean {
@@ -114,24 +99,20 @@ export async function mergeIntoJsonFile(
   await files.writeFile(path, JSON.stringify(merged, null, 2));
 }
 
+/** Comments allowed, as in the settings files people edit; a file that does not parse is refused by name. */
+export function parseJsonFile(content: string, path: string): unknown {
+  const parsed = tryParseJson(stripJsonComments(content));
+  if (!parsed.ok) throw new JsonParseError(path, invalidJsonReason(parsed.error));
+  return parsed.value;
+}
+
 /** Limit: a file whose root is not an object merges as an empty one; no such file has been seen. */
 async function readExistingJson(
   files: MergeTarget,
   path: string
 ): Promise<Record<string, unknown>> {
-  try {
-    const raw = await files.readFile(path);
-    return asPlainObject(JSON.parse(stripJsonComments(raw))) ?? {};
-  } catch (err) {
-    rethrowUnlessMissing(path, err);
-    return {};
-  }
-}
-
-function rethrowUnlessMissing(path: string, err: unknown): void {
-  const code = isErrnoException(err) ? err.code : undefined;
-  if (code === "ENOENT") return;
-  throw new JsonParseError(path, errorMessage(err));
+  const raw = await whenAbsent(() => files.readFile(path), null);
+  return raw === null ? {} : (asPlainObject(parseJsonFile(raw, path)) ?? {});
 }
 
 const PROTOTYPE_POLLUTION_KEYS = new Set(["__proto__", "constructor", "prototype"]);
