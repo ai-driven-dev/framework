@@ -1,10 +1,13 @@
 /** A renamed script or a `node_modules` import fails in CI and hooks while local checks pass. */
-import { readdirSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { wireTools } from "../../src/composition/contexts/tools.js";
 import { buildTargetModesOf } from "../../src/contexts/translate/contract/build-targets.js";
 import { present } from "../shared/testing/present.builder.js";
+import { removeTreeSync } from "../shared/testing/remove-tree.builder.js";
 import { CLI_ROOT } from "./source-graph.js";
 import {
   jobsOf,
@@ -136,6 +139,21 @@ describe("the automation lists the tools the catalog registers", () => {
   });
 });
 
+describe("the upgrade smoke", () => {
+  it("installs only tools the catalog registers", () => {
+    const script = readFileSync(join(CLI_ROOT, "scripts", "smoke-upgrade.sh"), "utf8");
+    const listed = /^TOOLS="([^"]*)"/m.exec(script)?.[1]?.split(",");
+    const catalog = wireTools();
+    const registered: readonly string[] = [
+      ...catalog.inHelpOrder("ai"),
+      ...catalog.inHelpOrder("ide"),
+    ];
+
+    expect(listed, "smoke-upgrade.sh declares no TOOLS list").toBeDefined();
+    expect((listed ?? []).filter((tool) => !registered.includes(tool))).toEqual([]);
+  });
+});
+
 describe("the gate before a push", () => {
   it("runs the smoke CI runs, through the witness", () => {
     const hooks = readFileSync(join(REPO_ROOT, "lefthook.yml"), "utf8");
@@ -170,13 +188,43 @@ describe("the gate before a commit", () => {
 });
 
 describe("the smoke script run from a git hook", () => {
-  it("drops the repository variables a hook exports, so its scratch repos stay scratch", () => {
+  it("leaves the repository a hook exports untouched when it sets up its scratch repos", () => {
     const script = readFileSync(join(CLI_ROOT, "scripts", "smoke-tools.sh"), "utf8");
+    const environmentReset = script
+      .split("\n")
+      .filter((line) => /^unset\b.*\bGIT_DIR\b/.test(line));
+    const hooked = mkdtempSync(join(tmpdir(), "hooked-"));
+    const scratch = mkdtempSync(join(tmpdir(), "scratch-"));
+    const unhooked = Object.fromEntries(
+      Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_"))
+    );
+    const git = (args: string[], cwd: string, env: NodeJS.ProcessEnv = unhooked) =>
+      execFileSync("git", args, { cwd, env, encoding: "utf8" });
+    try {
+      git(["init", "-q"], hooked);
+      const exported = { ...unhooked, GIT_DIR: join(hooked, ".git"), GIT_WORK_TREE: hooked };
+      execFileSync(
+        "bash",
+        [
+          "-c",
+          `${environmentReset.join("\n")}\ncd "$1" && git init -q && git -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -q --allow-empty -m first`,
+          "bash",
+          scratch,
+        ],
+        { env: exported }
+      );
 
-    expect(
-      script,
-      "under pre-push GIT_DIR points at this repository: the script's `git init` and `git commit` then land in it, leaving a stray commit and branch"
-    ).toMatch(/^unset\b.*\bGIT_DIR\b/m);
+      expect(
+        git(["rev-list", "--all", "--count"], hooked, {
+          ...unhooked,
+          GIT_DIR: join(hooked, ".git"),
+        }),
+        "under pre-push GIT_DIR points at this repository: the script's git init and commit landed in it"
+      ).toBe("0\n");
+    } finally {
+      removeTreeSync(hooked);
+      removeTreeSync(scratch);
+    }
   });
 });
 

@@ -43,6 +43,14 @@ step() { # step <name> <aidd args...>
   if [[ $rc -ne 0 && "$name" != doctor && "$name" != framework-update ]]; then bad "$name exited $rc"; tail -8 "$TMPROOT/$name.log" | sed 's/^/    /'; fi
 }
 
+# The planted content itself: a toml keeps its table, a comment alone is not the person's data.
+kept() { # kept <file>
+  case "$1" in
+    *.toml) grep -qF "[$MARK]" "$1" 2>/dev/null ;;
+    *) grep -q "$MARK" "$1" 2>/dev/null ;;
+  esac
+}
+
 # Puts the person's content into a file; a file that lost it gets it again, so each step is judged alone.
 plant() { # plant <file>
   local file="$1"
@@ -62,12 +70,12 @@ check() { # check <step>
   local name="$1" file label
   for file in "${TARGETS[@]}"; do
     label="${file#"$PROJECT"/}"; label="${label#"$HOME"/}"
-    if [[ -f "$file" ]] && grep -q "$MARK" "$file"; then
+    if kept "$file"; then
       if known "$name" "$label"; then bad "$name $label: kept, but listed as a known loss; delete its line"
       else PASS=$((PASS+1)); echo "  ok $name $label"; fi
     elif known "$name" "$label"; then KNOWN_FAIL=$((KNOWN_FAIL+1)); echo "  ~ $name $label: known loss"
     else bad "$name $label: the person's content is gone"; fi
-    grep -q "$MARK" "$file" 2>/dev/null || plant "$file"
+    kept "$file" || plant "$file"
   done
 }
 
@@ -80,7 +88,7 @@ for rel in "${CANDIDATES[@]}"; do
   file="$rel"; [[ "$rel" == /* ]] || file="$PROJECT/$rel"
   [[ -f "$file" ]] || continue
   plant "$file"
-  grep -q "$MARK" "$file" && TARGETS+=("$file")
+  kept "$file" && TARGETS+=("$file")
 done
 [[ ${#TARGETS[@]} -ge 5 ]] || { echo "FATAL: only ${#TARGETS[@]} config files to protect"; exit 1; }
 echo "protecting ${#TARGETS[@]} files, upgrading to this build"
