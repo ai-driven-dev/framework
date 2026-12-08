@@ -13,6 +13,9 @@
 
 set -uo pipefail
 
+# A git hook exports these; kept, every scratch `git init` below would reuse the caller's repository.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CLI="$ROOT/dist/cli.js"
 FRAMEWORK_FIXTURE="$ROOT/tests/fixtures/framework"
@@ -158,6 +161,14 @@ trap 'rm -rf "$TMPROOT"' EXIT
 # Read the token before HOME moves: `gh` looks for its credentials under the real one.
 TOKEN="${AIDD_TOKEN:-$(gh auth token 2>/dev/null || true)}"
 export AIDD_TOKEN="$TOKEN"
+
+# SMOKE_HOSTLESS=1 runs as CI does: no AI tool's own binary on PATH, only node and the system's.
+# A machine that carries them takes minutes more, driving the real hosts, for coverage CI never has.
+if [[ "${SMOKE_HOSTLESS:-}" == 1 ]]; then
+  mkdir -p "$TMPROOT/bin"
+  ln -s "$(command -v node)" "$TMPROOT/bin/node"
+  export PATH="$TMPROOT/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+fi
 
 # Only now, never earlier: `gh auth token` above reads the REAL home, and moving it first
 # makes every authenticated case silently unauthenticated. Three of the tools looped over

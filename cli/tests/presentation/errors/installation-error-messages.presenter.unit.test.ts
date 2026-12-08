@@ -249,7 +249,7 @@ const cases: [() => Error, string][] = [
   ],
   [
     () => new UpdatePathEscapesPluginError("cursor", "p", "../x"),
-    "cursor: 'p' update path '../x' escapes its plugin directory.",
+    "cursor: 'p' update path '../x' escapes its plugin directory. Remove the plugin or ask its author to fix the path.",
   ],
   [
     () => new UpdateParentEscapesBoundaryError("cursor", "p", "/out", "/base"),

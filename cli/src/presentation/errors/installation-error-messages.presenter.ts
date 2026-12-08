@@ -12,7 +12,7 @@ export const INSTALLATION: MessagesOf<InstallationOwners> = {
   "plugin-directory-outside-boundary": (e) =>
     `${e.toolId}: '${e.pluginName}' directory is not safely inside ${e.boundary}; update refused.`,
   "update-path-escapes-plugin": (e) =>
-    `${e.toolId}: '${e.pluginName}' update path '${e.path}' escapes its plugin directory.`,
+    `${e.toolId}: '${e.pluginName}' update path '${e.path}' escapes its plugin directory. Remove the plugin or ask its author to fix the path.`,
   "update-parent-escapes-boundary": (e) =>
     `${e.toolId}: '${e.pluginName}' update parent '${e.parent}' escapes ${e.boundary}.`,
   "plugin-directory-disappeared": (e) =>

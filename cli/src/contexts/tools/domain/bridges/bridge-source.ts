@@ -17,14 +17,18 @@ function exitDescription(code, signal) {
 }`;
 }
 
+export const DEFAULT_HOOK_LIMIT_MS = 5000;
+
 /** Never rejects; `runCaptureSync` is the same run without yielding, for the turn end. */
-export const RUN_CAPTURE_SOURCE = `/** What both runners spawn: a hook script under node from the plugin's scripts folder, in the
+export const runCaptureSource = (
+  hookLimitMs: number
+): string => `/** What both runners spawn: a hook script under node from the plugin's scripts folder, in the
  * payload's directory, with its payload on stdin. Never process.execPath: a host's own path need
  * not be a Node runtime. */
 function scriptRun(script, args, payload, directory) {
   return {
     argv: [HOOKS_DIR + script, ...args],
-    options: { cwd: directory, timeout: 5000 },
+    options: { cwd: directory, timeout: ${hookLimitMs} },
     input: JSON.stringify(payload),
   };
 }
