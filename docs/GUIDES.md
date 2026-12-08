@@ -73,7 +73,7 @@ Bundled how-to sheets:
 
 > [!NOTE]
 > Delegate it all when you are sure of the task.
-> `interactive` approves the contract, the plan and the outcome; without it, the run stops only on a question that changes what is built.
+> `interactive` approves the contract, the plan and the outcome; without it, Frame stops only on a question that changes what is built.
 > Every published run leaves its reports in one task folder.
 
 ```mermaid
@@ -172,7 +172,7 @@ flowchart TD
   end
   subgraph implement["Implement"]
     direction TB
-    executor["executor agent<br/>/aidd-dev:02-implement"] --> commit["/aidd-vcs:01-commit"] --> assert["/aidd-dev:03-assert"]
+    executor["executor agent<br/>regression test and fix"] --> commit["/aidd-vcs:01-commit"] --> assert["/aidd-dev:03-assert"]
   end
   subgraph check["Check: independent review"]
     direction TB

@@ -194,6 +194,10 @@ const REFUSED = [
   ["a phase is unreachable", (plan) => plan.phases.push({ slug: "orphan", title: "T", input: "I", routes: { done: "done" } }), "orphan: no route reaches it from inspect"],
   ["a phase has no title or input", (plan) => ((plan.phases[0].title = ""), delete plan.phases[0].input), "inspect: give it a title and an input"],
   ["an outcome is not kebab-case", (plan) => (plan.phases[0].routes.Not_Kebab = "done"), "Not_Kebab: write it in kebab-case"],
+  ["a phase has no slug", (plan) => delete plan.phases[1].slug, "phases[1]: give it a slug"],
+  ["a phase gives routes as a list", (plan) => (plan.phases[0].routes = ["done"]), "inspect: give routes as an object"],
+  ["a phase input spans lines", (plan) => (plan.phases[0].input = "Line one\nline two"), "write it without \" or ]"],
+  ["the description spans lines", (plan) => (plan.description = "Checks.\nfoo: bar"), "write it without \" or ]"],
 ];
 
 for (const [name, edit, reason] of REFUSED) {

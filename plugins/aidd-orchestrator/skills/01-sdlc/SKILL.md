@@ -38,7 +38,8 @@ flowchart TD
 ## Transversal rules
 
 - Read each phase before acting in it, and run every call it draws, however small the change.
-- Give a missing agent's brief to the host's default subagent, and stop on a missing skill.
+- Give a missing agent's brief to the host's default subagent.
+- Stop the run when a called skill is missing.
 - Record the run with this flow's `scripts/flow-state.cjs <task-folder>`: `start <mode>` once the task folder exists, then `route <outcome>` at each phase end, following only the route it accepts.
 - Report an outcome reached before the task folder exists without recording it.
 - Decide the mode with [mode](references/mode.md) before Frame and keep it for the whole run.

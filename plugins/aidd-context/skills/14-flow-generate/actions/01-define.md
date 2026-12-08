@@ -6,7 +6,7 @@ An intended outcome or an existing flow.
 
 ## Process
 
-1. Set the entry, completion evidence, allowed effects and target folder.
+1. Set the entry, completion evidence, allowed effects and skills folders.
    - Project flow: the skills folder of each AI tool the project uses.
 2. Match the outcome against the skills and agents the host lists.
    - One capability already covers a new request: return its invocation and stop.

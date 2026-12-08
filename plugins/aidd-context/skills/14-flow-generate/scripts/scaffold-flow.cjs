@@ -91,6 +91,11 @@ function unreachedEnds(phases, ends) {
 }
 
 /** @param {Phase[]} phases */
+function unnamedPhases(phases) {
+  return phases.flatMap((phase, index) => (phase.slug ? [] : [`phases[${index}]: give it a slug`]));
+}
+
+/** @param {Phase[]} phases */
 function incompletePhases(phases) {
   return phases.filter((phase) => !phase.title || !phase.input).map((phase) => `${phase.slug}: give it a title and an input`);
 }
@@ -114,7 +119,7 @@ function unlabeledEnds(ends) {
 
 /** @param {Partial<Plan>} plan */
 function unsafeTexts(plan) {
-  const texts = [plan.request, ...(plan.phases ?? []).flatMap((phase) => [phase.title, phase.input]), ...(plan.ends ?? []).map((end) => end.label)];
+  const texts = [plan.description, plan.request, ...(plan.phases ?? []).flatMap((phase) => [phase.title, phase.input]), ...(plan.ends ?? []).map((end) => end.label)];
   return texts.filter((text) => typeof text === "string" && UNSAFE_TEXT.test(text)).map((text) => `${text}: write it without " or ]`);
 }
 
@@ -138,6 +143,7 @@ function refusals(plan) {
     ...missingFields(plan),
     ...notKebab(plan),
     ...(phases.length === 0 ? ["give the plan at least one phase"] : []),
+    ...unnamedPhases(phases),
     ...incompletePhases(phases),
     ...routeProblems(phases, ends),
     ...unreachedEnds(phases, ends),

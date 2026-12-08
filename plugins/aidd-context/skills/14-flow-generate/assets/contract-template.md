@@ -4,7 +4,7 @@
 - Evidence: {{what proves the outcome}}
 - Entry: {{accepted request}}
 - Effects: {{allowed changes, and remote effects that need approval}}
-- Target: {{skills folder of each AI tool}}
+- Skills folders: {{skills folder of each AI tool, the flow goes in its <name> subfolder}}
 
 | Phase | Step | Kind | Reason |
 | --- | --- | --- | --- |

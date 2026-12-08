@@ -15,6 +15,7 @@ flowchart TD
   blocked([Publication blocked with completed effects reported])
   entry --> artifacts
   artifacts -->|complete| reports
+  artifacts -->|still-missing| blocked
   artifacts -->|debug-report-missing| debug-report-missing
   artifacts -->|assert-report-missing| assert-report-missing
   artifacts -->|review-report-missing| review-report-missing
@@ -30,5 +31,5 @@ flowchart TD
 
 ## Rules
 
-- Send a missing report back to its phase once, then stop with the reports available.
+- Take still-missing when flow.json already records a missing-report route from Publish.
 - Give the draft the issue reference and reproduction, regression and gate evidence.

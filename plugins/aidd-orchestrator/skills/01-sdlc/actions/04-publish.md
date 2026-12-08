@@ -15,6 +15,7 @@ flowchart TD
   stopped([Commit, push or pull request unavailable, with completed effects reported])
   entry --> artifacts
   artifacts -->|complete| commit
+  artifacts -->|still-missing| stopped
   artifacts -->|frame-report-missing| frame-report-missing
   artifacts -->|deliver-report-missing| deliver-report-missing
   artifacts -->|check-report-missing| check-report-missing
@@ -28,4 +29,4 @@ flowchart TD
 
 ## Rules
 
-- Send a missing report back to its phase once, then stop with the artifact list.
+- Take still-missing when flow.json already records a missing-report route from Publish.
