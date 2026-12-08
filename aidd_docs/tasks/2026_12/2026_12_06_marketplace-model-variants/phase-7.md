@@ -1,8 +1,9 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: A preset registers the hosted variant and switches the host itself
+
 
 ## Architecture projection
 

@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: Tiers name a Claude alias; a profile declares its hosted model variant

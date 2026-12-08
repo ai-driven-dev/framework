@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   nativeRegistrationsOf,
   wireHostRegistration,
@@ -13,6 +13,12 @@ import { catalogOf, registeredConfig } from "../shared/testing/catalog-of.builde
 import { NO_ENVIRONMENT } from "../shared/testing/no-environment.fake.js";
 import { TOOL } from "../shared/testing/registered-tools.builder.js";
 import { removeTree } from "../shared/testing/remove-tree.builder.js";
+
+const spawn = vi.hoisted(() => vi.fn());
+vi.mock("node:child_process", async (actual) => ({
+  ...(await actual<typeof import("node:child_process")>()),
+  spawnSync: spawn,
+}));
 
 /** Written before the derivation moves, so a path or a kind that drifts goes red here. */
 const PROJECT = "/repo/mine";
@@ -267,5 +273,39 @@ describe("the native registrations the catalog is asked about", () => {
     const claude = registeredConfig(TOOL.claude);
 
     expect(() => nativeRegistrationsOf([claude, claude])).toThrow(DuplicateToolIdError);
+  });
+});
+
+describe("the marketplace source readers", () => {
+  it("give codex's Git catalog the ref kept in the config CODEX_HOME names", async () => {
+    await write(
+      join("elsewhere", "config.toml"),
+      '[marketplaces.aidd-framework]\nsource_type = "git"\nref = "codex-models-v1.2.3"\n'
+    );
+    spawn.mockReturnValue({
+      status: 0,
+      stdout: JSON.stringify({
+        marketplaces: [
+          {
+            name: "aidd-framework",
+            root: join(home, "elsewhere", ".tmp"),
+            marketplaceSource: { sourceType: "git", source: "https://example.test/c.git" },
+          },
+        ],
+      }),
+    });
+
+    const reading = await wireHostRegistration(catalogOf(), {
+      home: () => home,
+      env: (name) => (name === "CODEX_HOME" ? join(home, "elsewhere") : undefined),
+    })
+      .marketplaceSources.get(TOOL.codex)
+      ?.read(PROJECT);
+
+    expect(reading?.entries?.get("aidd-framework")).toStrictEqual({
+      kind: "git",
+      source: "https://example.test/c.git",
+      ref: "codex-models-v1.2.3",
+    });
   });
 });

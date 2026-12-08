@@ -85,6 +85,12 @@ export const INSTALLATION: MessagesOf<InstallationOwners> = {
       .join(" "),
   "native-registration-config": (error) => error.detail,
   "registration-refused": (error) => error.detail,
+  "models-without-provider": (error) =>
+    `${error.host} runs no provider, so its models cannot change. Name one with --provider.`,
+  "unsupported-agent-provider": (error) => `No agent provider is supported for "${error.host}".`,
+  "catalog-switch-refused": (error) =>
+    `${error.tool}: catalogue '${error.hostName}' was not moved to ${error.to}, since removing it ` +
+    "deletes its plugins' options, secrets and data. Rerun `aidd setup` interactively to confirm, or with --yes.",
   "unreadable-built-catalog": (error) =>
     `Cannot read the marketplace catalog this project just built, at ${error.path} — nothing was ` +
     "registered for it. Run `aidd sync` again once the source is fixed.",

@@ -70,7 +70,11 @@ function setup(tool: typeof claude | typeof copilot, onDisk: Record<string, unkn
           },
         },
         logger,
-        syntheticSyncCatalog()
+        syntheticSyncCatalog(),
+        {
+          choices: { variant: async () => undefined, overrides: async () => undefined },
+          locate: { execute: async () => ({ missing: "none" }) },
+        }
       ),
       declaration: settingsDeclaration,
       refs: registrationRecordRules,

@@ -22,10 +22,8 @@ function memoized<T extends object>(build: () => T): () => T {
   return () => (built ??= build());
 }
 
-function foundationOf({ projectRoot, verbose, token, output, tools, environment }: BaseOptions) {
-  const shared = memoized(() =>
-    wireBase({ projectRoot, verbose, token, output, tools, environment })
-  );
+function foundationOf(options: BaseOptions) {
+  const shared = memoized(() => wireBase(options));
   const installation = memoized(() => wireInstallation(shared()));
   const update = memoized(() => {
     const { logger, http, fs, environment, userConfigDir, tokenProvider, currentVersion } =
@@ -152,7 +150,7 @@ export function createContainer(options: BaseOptions): Container {
 export function containerFactory(tools: BaseOptions["tools"]) {
   return async (
     projectRoot: string,
-    options: Pick<BaseOptions, "verbose" | "token" | "environment">,
+    options: Pick<BaseOptions, "verbose" | "token" | "catalogSwitch" | "environment">,
     output: BaseOptions["output"]
   ): Promise<Container> => createContainer({ projectRoot, ...options, output, tools });
 }

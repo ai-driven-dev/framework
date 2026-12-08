@@ -5,10 +5,8 @@ import type {
   ResolveMarketplace,
   ResolveMarketplaceRequest,
 } from "../../../../../src/contexts/distribution/application/resolve-marketplace.use-case.js";
-import {
-  CacheBuiltMarketplace,
-  type FrameworkBuilds,
-} from "../../../../../src/contexts/installation/application/marketplace/cache-built-marketplace.use-case.js";
+import { CacheBuiltMarketplace } from "../../../../../src/contexts/installation/application/marketplace/cache-built-marketplace.use-case.js";
+import type { FrameworkBuilds } from "../../../../../src/contexts/installation/application/marketplace/framework-builds.js";
 import type { DeclaredMarketplace } from "../../../../../src/contexts/installation/ports/marketplace-sources.js";
 import { EnsureBuiltMarketplace } from "../../../../../src/orchestration/marketplace/ensure-built-marketplace.use-case.js";
 import { builtMarketplaceDir } from "../../../../../src/shared/domain/layout/aidd-layout.js";
@@ -53,7 +51,12 @@ type BuildFor = FrameworkBuilds["buildFor"];
 
 /** Every target's build, with no variant unless one is named. */
 function buildsOf(buildFor: BuildFor, variant?: string): FrameworkBuilds {
-  return { variant: async () => variant, buildFor };
+  return {
+    variant: async () => variant,
+    tiers: ["light", "standard", "smart"],
+    overrides: async () => undefined,
+    buildFor,
+  };
 }
 
 const USER_CACHE_ROOT = "/user-cache";

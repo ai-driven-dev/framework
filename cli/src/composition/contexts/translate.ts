@@ -31,7 +31,7 @@ export function createFrameworkBuildUseCase(
 ): BuildNativeTree | undefined {
   const target = tools.aiToolId(ctx.target);
   if (target === null) return undefined;
-  const contract = tools.aiProfile(target).buildContract(ctx.mode, ctx.provider);
+  const contract = tools.aiProfile(target).buildContract(ctx.mode, ctx.provider, ctx.overrides);
   if (contract === null) return undefined;
   const canonFormat = canonFormatOf(tools);
   if (canonFormat === null) return undefined;

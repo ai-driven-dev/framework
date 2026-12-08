@@ -1,5 +1,5 @@
 ---
-objective: "Each release also publishes a Claude Code and a Codex catalog whose agents carry their tier's model, and `aidd setup` installs it for a preset, builds locally for tier overrides, and switches a host between catalogs on its own."
+objective: "Each release also publishes a Claude Code and a Codex catalog whose agents carry their tier's model; `aidd setup` registers it for a preset and switches a host between it and its local build, and builds locally for tier overrides."
 status: pending
 ---
 
@@ -60,11 +60,11 @@ Source: [spec.md](spec.md), host probes (claude 2.1.337, codex 0.172.0, copilot 
 | `hostedCatalogOf` returns one entry per catalog (default, plus variant); `PublishMarketplaces` runs each through its report-and-continue | a variant failure is isolated for free and named `<tool> (models)` |
 | The variant build reuses `buildContract(mode, provider)` through an optional `provider` on the `MarketplaceBuild` request | the existing pinning step, no second mechanism |
 | The rehearsal checks variant agents in the throwaway remote's variant tag; the CLI adds no publish-time rule for it | a check of the rehearsal, not a publication rule; the golden proves the build per commit |
-| The model choice is settled before install: `RunSetup` records it, so the first install already registers the variant or builds pinned; the post-install `SetAgentModels` refresh stays for `--agents-only` | today `setup.controller.ts` installs, then `SetAgentModels` rebuilds; a Git registration swapped after an install would install twice |
+| The model choice is settled before install: `InstallWithAgentModels` saves it once, a flagged one before `RunSetup`, an interactive one when `RunSetup` reports the chosen tools, so the first install already registers the variant or builds pinned; `SetAgentModels` then refreshes the agents against that record, never saving again | today `setup.controller.ts` installs, then `SetAgentModels` rebuilds; a Git registration swapped after an install would install twice |
 | A preset registers the variant at its release tag (`<tool>-models-<release>`), the release setup resolved; no tag (publication failed) falls back to the local pinned build with a warning | the host reads what setup's source says, and a missing variant never blocks setup |
-| Tier overrides persist beside the provider in the agent-model store; the build cache key is provider plus sorted overrides | `sync` and `--agents-only` rebuild the same models; a changed override makes the cache stale |
+| Tier overrides persist in the provider's own entry of the agent-model store, one file and one write; the build cache key is provider plus sorted overrides | `sync` and `--agents-only` rebuild the same models; a changed override makes the cache stale |
 | `--model` with no `--provider` starts from the tool's saved provider, else its first | the spec's "starting from a preset" |
-| Fallback cut line: if phase 6 or 7 is not green by the release, PR 2 ships phases 5 and 8 and `--provider` stays on the local pinned build | phases 5 and 8 hold the user-visible tier knobs; hosted registration is the high-risk part |
+| Fallback cut line: if phase 6 or 7 is not green by the release, PR 2 ships phases 5 and 8 and `--provider` stays on the local pinned build. Taken first, then lifted: the recorder showed both hosts keep the ref in their own registry file (spec, Decisions), and phases 6 and 7 shipped | phases 5 and 8 hold the user-visible tier knobs; hosted registration is the high-risk part |
 
 **Spike evidence.** Scratchpad probes on real accounts, in isolated homes, chats deleted.
 
@@ -77,14 +77,15 @@ Source: [spec.md](spec.md), host probes (claude 2.1.337, codex 0.172.0, copilot 
 | An agent declared by `-c agents.probe.config_file=…` with `model = "gpt-6-luna"` ran its child on gpt-6-luna (session gpt-6.1-terra); unpinned, the child inherited gpt-6.1-terra | codex 0.172.0 | Codex honours a file's model |
 | `gpt-bogus-9` answered `Agent errored: The 'gpt-bogus-9' model is not supported when using Codex with a ChatGPT account.`; the parent continued | codex 0.172.0 | an unknown id fails at run time only: warn, never refuse |
 | Same name with another URL or ref is refused, exit 1; switch is remove, add, reinstall; claude's remove deletes plugin options, secrets and data; codex's keeps the cached plugin | claude, codex, copilot (hosted distribution plan) | setup switches itself and warns before a claude removal |
-| No recorded `marketplace list --json` after a Git add | `cli/tests/fixtures/hosts/claude-2.1.333`, `codex-0.172.0` | phase 6 records it before parsing it |
+| Recorded after a Git add: claude lists `{name, source: "git", url, ref}` and keeps the same source in its registry; codex lists `marketplaceSource: {sourceType: "git", source}` with no ref and keeps `ref` in `$CODEX_HOME/config.toml` | `cli/tests/fixtures/hosts/claude-2.1.333`, `codex-0.172.0` | phase 6 reads the ref from each registry file |
+| A ref switch is remove, add, reinstall: claude's remove uninstalls and says options, secrets and data go; codex's keeps the cached plugin and `enabled = true`, and the reinstall at the new ref replaces the cached copy | same fixtures | phase 7 switches by `replaceRegistration`; codex needs no consent |
 
 **Open points to verify.**
 
 | Point | How to verify |
 | --- | --- |
 | Codex installs a plugin agent's `model` from a Git catalog | phase 4 task 2, before PR 1 merges; if it fails, codex drops `hostedVariant` and PR 1 ships the Claude variant alone |
-| After a switch, Codex's pinned `.toml` replaces the cached unpinned one | phase 7 sandbox: isolated `CODEX_HOME`, add `codex-models` from the rehearsal remote, install, read the installed agent file, switch back, read again |
-| How claude and codex list a Git registration (`sourceType`, URL, ref spelling) | phase 6 recorder run, isolated homes |
-| `HostActions` gains `addGitMarketplace` or setup reads the adapter by shape, as verification does | phase 7 task 1, against `host-actions.contract` |
+| After a switch, Codex's pinned `.toml` replaces the cached unpinned one | Measured on the recorder's catalog: the reinstall at the new ref replaces the cached plugin; phase 7 sandbox for the framework's own agents |
+| How claude and codex list a Git registration (`sourceType`, URL, ref spelling) | Measured, see spike evidence |
+| `HostActions` gains `addGitMarketplace` or setup reads the adapter by shape, as verification does | Decided: `HostActions` gains it, covered by `host-actions.contract` |
 | Copilot's refusal of a pinned model on other plans | one account measured; the warning stays until a second plan is measured |

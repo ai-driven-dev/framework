@@ -3,6 +3,7 @@ import { hostPortsOver } from "../../contexts/host-registration/application/host
 import { PlanRefsToEnable } from "../../contexts/host-registration/application/register/plan-refs-to-enable.use-case.js";
 import { RecordNativeRegistrations } from "../../contexts/host-registration/application/register/record-native-registrations.use-case.js";
 import { RegisterPluginWithHost } from "../../contexts/host-registration/application/register/register-plugin-with-host.use-case.js";
+import type { CatalogSwitchConsent } from "../../contexts/host-registration/application/register/registration-run.js";
 import { ResolveNativeHost } from "../../contexts/host-registration/application/register/resolve-native-host.use-case.js";
 import {
   LoadSyncContext,
@@ -29,6 +30,15 @@ import { type Installation, recordsOf } from "../contexts/installation.js";
 import { lenientSourceReferences } from "../contexts/machine-claims.js";
 import type { Base } from "../shared.js";
 
+/** Only a run that asked or was told yes may remove a catalog whose removal loses plugin data. */
+export function catalogSwitchConsent(
+  base: Pick<Base, "catalogSwitch" | "prompter">
+): CatalogSwitchConsent {
+  if (base.catalogSwitch === "yes") return async () => true;
+  if (base.catalogSwitch === "ask") return (question) => base.prompter.confirm(question, false);
+  return async () => false;
+}
+
 function nativeActivationOf(
   base: Base,
   inst: Installation,
@@ -53,7 +63,10 @@ function nativeActivationOf(
     }),
     buildMarketplace: build,
     logger,
-    marketplace: { userCacheRoot: base.userConfigDir },
+    marketplace: {
+      userCacheRoot: base.userConfigDir,
+      consentToSwitch: catalogSwitchConsent(base),
+    },
     planRefs: new PlanRefsToEnable({ frameworkName: FRAMEWORK_MARKETPLACE_NAME, claimedRefs }),
   });
   return new ActivateHostTools({
@@ -138,11 +151,12 @@ function runSettingsSyncOf(base: Base, inst: Installation, sources: SyncSources)
 
 export function wireMarketplaceSync(base: Base, inst: Installation) {
   const { tools, fs, logger, currentVersion } = base;
-  const { ensureBuiltMarketplaceUseCase } = inst;
+  const { ensureBuiltMarketplaceUseCase, frameworkBuilds } = inst;
   const buildMarketplaceForTool = new BuildMarketplaceForTool(
     ensureBuiltMarketplaceUseCase,
     logger,
-    tools
+    tools,
+    { choices: frameworkBuilds, locate: base.locateHostedVariant }
   );
   const recordSourceReference = new RecordSourceReference({
     resolveReferenceRoot: new ResolveReferenceRoot(fs),

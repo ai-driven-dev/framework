@@ -27,14 +27,20 @@ function models(schema?: string): AgentModelAnswers {
     supportedProvider: (provider) => provider,
     mainModel: () => ({ model: "x" }),
     roleModels: () => [],
+    tierChoices: () => [],
+    pinRefusedOnSomePlans: () => false,
     mainSettings: () => ({ file: "settings.json", ...(schema === undefined ? {} : { schema }) }),
-    mainSettingsValues: (provider) => ({ model: `${provider}-model` }),
+    mainSettingsValues: (provider, overrides) => ({
+      model: `${provider}-model${overrides?.standard === undefined ? "" : `-${overrides.standard}`}`,
+    }),
   };
 }
 
 interface Case {
   files?: Record<string, string>;
   stored?: Record<string, MainModelRecord>;
+  /** The tier overrides saved, by host. */
+  overrides?: Record<string, Record<string, string>>;
   located?: Record<string, MainSessionLocation>;
   /** What planInstall answers, or refuses with when it is an Error. */
   install?: { content: string; record: MainModelRecord } | Error;
@@ -89,8 +95,8 @@ function harness(given: Case = {}) {
   const removals: PlannedRemoval[] = [];
   let saved: MainModels | undefined;
   const store: AgentModelStore = {
-    loadProviders: async () => ({}),
-    saveProviders: async () => undefined,
+    loadChoices: async () => ({ providers: {}, overrides: given.overrides ?? {} }),
+    saveChoices: async () => undefined,
     loadMainModels: async () => structuredClone(given.stored ?? {}),
     saveMainModels: async (value) => {
       events.push("save");
@@ -151,6 +157,14 @@ describe("setting the main session models of the hosts", () => {
       expect(h.file(A)).toBe("installed");
       expect(h.saved()).toStrictEqual({ h: record(A, "new") });
       expect(outcome).toStrictEqual({ changed: [{ host: "h", path: A }], skipped: [] });
+    });
+
+    it("plans the main session from the standard tier the host's overrides name", async () => {
+      const h = harness({ overrides: { h: { standard: "big" } } });
+
+      await h.apply(["h"], new Map([["h", "p"]]));
+
+      expect(h.installs[0]?.values).toStrictEqual({ model: "p-model-big" });
     });
 
     it("plans from no content when the settings file does not exist yet", async () => {

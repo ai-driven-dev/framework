@@ -56,8 +56,17 @@ export function agentProviders(): readonly string[] {
   return Object.keys(AGENT_MODELS.providers);
 }
 
+/** Every tier the table defines, lightest first: the order a person is asked in, the table listing them smartest first. */
+export function agentTiers(): readonly ModelTier[] {
+  return Object.keys(AGENT_MODELS.tiers).filter(isTier).reverse();
+}
+
 /** The tier an agent of that file name runs on, or undefined for a role the table lists not. */
 export function roleTier(fileName: string): ModelTier | undefined {
   const role = fileName.replace(/\.md$/, "");
   return Object.hasOwn(AGENT_MODELS.roles, role) ? AGENT_MODELS.roles[role] : undefined;
+}
+
+function isTier(name: string): name is ModelTier {
+  return Object.hasOwn(AGENT_MODELS.tiers, name);
 }

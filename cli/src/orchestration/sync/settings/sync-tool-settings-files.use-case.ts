@@ -115,7 +115,7 @@ export class SyncToolSettingsFiles {
   private async syncMarketplaces(target: ToolSettings): Promise<boolean> {
     // Building the tree is this CLI's job whoever registers it: an absent tool may appear later.
     for (const m of target.marketplaces)
-      await this.deps.buildMarketplace.execute(target.toolId, m, target.projectRoot);
+      await this.deps.buildMarketplace.execute({ ...target, marketplace: m });
     return this.evictMarketplaces(target);
   }
 

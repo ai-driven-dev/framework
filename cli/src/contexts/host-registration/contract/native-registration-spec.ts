@@ -50,7 +50,13 @@ export type MarketplaceSourcesDeclaration =
       readonly hostLabel: string;
       readonly unavailableMessage: string;
       readonly unverifiedMessage: string;
+      /** Where the list names a Git catalog's URL and not its ref: the user settings file
+       * keeps it, in this layout. */
+      readonly gitRefsInUserSettings?: MarketplaceGitRefsLayout;
     };
+
+/** How a host's own settings file keeps the ref each Git catalog was added at. */
+export type MarketplaceGitRefsLayout = "toml-marketplace-tables";
 
 /** Driving the command is preferred to writing the file; `binary` keys the `HostActions`. */
 export interface NativeActivationSpec {
@@ -64,6 +70,9 @@ export interface NativeActivationSpec {
   uninstallLeavesRefDisabled?: boolean;
   /** Permits reclaiming a name, so declare it only alongside `sourceCheckVerb`. */
   forceRemoveArgs?: readonly string[];
+  /** Measured on claude: removing a marketplace also deletes its plugins' options, secrets and
+   * data, so a switch between catalogs asks first. */
+  removalDropsPluginData?: true;
   /** Exit code tells a gone source. Limit: copilot only; Claude succeeds on a missing path. */
   sourceCheckVerb?: string;
   /** Omit when plugins are not enabled through the CLI. */
@@ -131,6 +140,8 @@ export interface NativeActivationAnswers {
   refreshesOnePlugin(): boolean;
   /** Whether the host keeps a registry of marketplaces that this CLI can read. */
   keepsMarketplaceRegistry(): boolean;
+  /** Whether removing a marketplace loses what its plugins kept: options, secrets, data. */
+  removalDropsPluginData(): boolean;
   /** Where the host leaves its plugin cache, or undefined when it declares none. */
   pluginCacheRoot(home: string, env: EnvironmentReader): string | undefined;
   /** The host's own user-scope settings file under `home`, or undefined when none is declared. */

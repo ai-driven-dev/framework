@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: `--model` tier overrides, the interactive question, the Copilot warning

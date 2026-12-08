@@ -13,6 +13,7 @@ import { aPublicationRun } from "./publication-run.builder.js";
 /** A remote that lets something else happen just before a push of its sessions lands: another run getting there first. */
 function interrupted(remote: CatalogRemote, before: () => Promise<void>): CatalogRemote {
   return {
+    holdsTag: (location, tag) => remote.holdsTag(location, tag),
     session: (location, work) =>
       remote.session(location, (session) =>
         work({

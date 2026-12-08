@@ -3,6 +3,7 @@ import { CheckMarketplaceSource } from "../../contexts/host-registration/applica
 import type { CatalogReaders } from "../../contexts/host-registration/application/register/registration-run.js";
 import { VerifyCatalogInstall } from "../../contexts/host-registration/application/verify/verify-catalog-install.use-case.js";
 import type {
+  MarketplaceGitRefsLayout,
   MarketplaceRegistryLayout,
   PluginRegistryLayout,
 } from "../../contexts/host-registration/contract/native-registration-spec.js";
@@ -27,13 +28,17 @@ import {
   InstallLocationsByNameReader,
 } from "../../contexts/host-registration/infrastructure/marketplace/marketplace-registry-reader.js";
 import { NativeMarketplaceSourceReaderAdapter } from "../../contexts/host-registration/infrastructure/marketplace/native-marketplace-source-reader-adapter.js";
+import { TomlMarketplaceRefsReader } from "../../contexts/host-registration/infrastructure/marketplace/toml-marketplace-refs-reader.js";
 import { EnabledPluginsMapReader } from "../../contexts/host-registration/infrastructure/plugin-registry/enabled-plugins-map-reader.js";
 import { PluginEntriesByScopeReader } from "../../contexts/host-registration/infrastructure/plugin-registry/plugin-entries-by-scope-reader.js";
 import { TomlPluginTablesReader } from "../../contexts/host-registration/infrastructure/plugin-registry/toml-plugin-tables-reader.js";
 import { PluginServerAdapter } from "../../contexts/host-registration/infrastructure/server/plugin-server-adapter.js";
 import type { HostActions } from "../../contexts/host-registration/ports/host-actions.js";
 import type { HostMarketplaceRegistry } from "../../contexts/host-registration/ports/host-marketplace-registry.js";
-import type { HostMarketplaceSources } from "../../contexts/host-registration/ports/host-marketplace-sources.js";
+import type {
+  HostMarketplaceGitRefs,
+  HostMarketplaceSources,
+} from "../../contexts/host-registration/ports/host-marketplace-sources.js";
 import type { HostPluginRegistry } from "../../contexts/host-registration/ports/host-plugin-registry.js";
 import type { RegistrationRecordRepository } from "../../contexts/host-registration/ports/registration-record-repository.js";
 import type {
@@ -75,6 +80,10 @@ const PLUGIN_READERS = {
   "toml-plugin-tables": (file) => new TomlPluginTablesReader(file),
   "enabled-plugins-map": (file) => new EnabledPluginsMapReader(file),
 } satisfies Record<PluginRegistryLayout, (file: string) => HostPluginRegistry>;
+
+const GIT_REFS_READERS = {
+  "toml-marketplace-tables": (file) => new TomlMarketplaceRefsReader(file),
+} satisfies Record<MarketplaceGitRefsLayout, (file: string) => HostMarketplaceGitRefs>;
 
 const MARKETPLACE_READERS = {
   "install-locations-by-name": (file) => new InstallLocationsByNameReader(file),
@@ -163,7 +172,8 @@ interface HostToWire {
   location: HostLocation;
 }
 
-function wireHost({ aiId, activation, location }: HostToWire, wiring: MutableWiring): void {
+function wireHost(host: HostToWire, wiring: MutableWiring): void {
+  const { aiId, activation, location } = host;
   const binary = activation.hostBinary();
   wiring.hostActions.set(binary, new HostCliAdapter(binary, activation.cliShape()));
   const isolated = isolatedHostOf(activation);
@@ -171,15 +181,27 @@ function wireHost({ aiId, activation, location }: HostToWire, wiring: MutableWir
   const pluginRegistry = activation.pluginRegistryAt(location.home(), location.env);
   if (pluginRegistry !== undefined)
     wiring.pluginRegistries.set(aiId, PLUGIN_READERS[pluginRegistry.layout](pluginRegistry.path));
-  const registry = marketplaceRegistryOf({ aiId, activation, location }, wiring);
+  const registry = marketplaceRegistryOf(host, wiring);
   const sources = activation.marketplaceSourcesDeclaration();
   if (sources?.from === "marketplace-registry" && registry !== undefined)
     wiring.marketplaceSources.set(aiId, new HostRegistryMarketplaceSourceReaderAdapter(registry));
   if (sources?.from === "list-command")
     wiring.marketplaceSources.set(
       aiId,
-      new NativeMarketplaceSourceReaderAdapter(marketplaceListContract(binary, sources))
+      new NativeMarketplaceSourceReaderAdapter(
+        marketplaceListContract(binary, sources),
+        gitRefsOf(host, sources.gitRefsInUserSettings)
+      )
     );
+}
+
+function gitRefsOf(
+  { activation, location }: HostToWire,
+  layout: MarketplaceGitRefsLayout | undefined
+): HostMarketplaceGitRefs | undefined {
+  const file =
+    layout === undefined ? undefined : activation.userSettingsFile(location.home(), location.env);
+  return layout === undefined || file === undefined ? undefined : GIT_REFS_READERS[layout](file);
 }
 
 function marketplaceRegistryOf(

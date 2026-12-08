@@ -21,12 +21,14 @@ import {
   ManifestUnavailableError,
   ManifestUnreadableError,
   MissingPluginMetadataError,
+  ModelsWithoutProviderError,
   PluginNotFoundError,
   ProjectHooksEditedError,
   ProjectScopeUnsupportedError,
   SharedSourceUnregisteredError,
   ToolNotInstalledError,
   UnresolvableUserScopeError,
+  UnsupportedAgentProviderError,
   UnsupportedManifestVersionError,
   UserScopeIdeToolsError,
   UserScopeNoToolsError,
@@ -57,6 +59,14 @@ import { render } from "../../../src/presentation/errors/error-translator.presen
 
 /** Installing, registering and orchestrating errors, with fixed arguments and their exact words. */
 const cases: [() => Error, string][] = [
+  [
+    () => new ModelsWithoutProviderError("opencode"),
+    "opencode runs no provider, so its models cannot change. Name one with --provider.",
+  ],
+  [
+    () => new UnsupportedAgentProviderError("antigravity"),
+    'No agent provider is supported for "antigravity".',
+  ],
   [
     () => new MarketplaceSourceConflictError("conflict"),
     "conflict Reconcile the host source manually before retrying `aidd sync`.",
