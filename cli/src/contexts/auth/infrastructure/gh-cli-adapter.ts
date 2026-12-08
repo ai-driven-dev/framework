@@ -23,8 +23,10 @@ export interface GhTimeouts {
   readonly loginMs: number;
 }
 
+export const DEFAULT_GH_TIMEOUTS: GhTimeouts = { tokenMs: 3000, loginMs: 5000 };
+
 export class GhCliAdapter implements CliAuthProvider {
-  constructor(private readonly timeouts: GhTimeouts = { tokenMs: 3000, loginMs: 5000 }) {}
+  constructor(private readonly timeouts: GhTimeouts = DEFAULT_GH_TIMEOUTS) {}
 
   read(): string | null {
     const result = spawnSync("gh", ["auth", "token"], {
