@@ -8,7 +8,7 @@ The request and its source: the confirmed frame, or the existing skill.
 
 ## Process
 
-1. List each file to write with its changes: the requested ones and the [skill-authoring.md](../references/skill-authoring.md) breaches it fixes.
+1. List each file to write, in the shape of [skill-tree.md](../references/skill-tree.md), with its changes: the requested ones and the [skill-authoring.md](../references/skill-authoring.md) breaches it fixes.
    - Nothing to change: say so and stop.
 2. List the existing skill's content to keep, with its file.
    - Changed by the request: list it as a change instead.
