@@ -71,8 +71,10 @@ const cliFiles = changed
 // Every changed file counts: a spec also reads workflows, lefthook.yml and the CLI's sources.
 const pluginSpecs = changed.length === 0 ? allSpecs() : pluginSpecsReaching(changed);
 
+const ranVitest = !SPECS_ONLY && cliFiles.length > 0;
+
 try {
-  if (!SPECS_ONLY && cliFiles.length > 0) run("npx", ["vitest", "related", "--run", ...cliFiles], CLI);
+  if (ranVitest) run("npx", ["vitest", "related", "--run", ...cliFiles], CLI);
   if (pluginSpecs.length > 0) {
     // One runner for all of them: specs run in parallel, and a hung one is killed and named.
     // Wrapped like lefthook and CI: specs run `git init`, which can land in this repo's hooks.
@@ -92,6 +94,6 @@ try {
   process.exit(1);
 }
 
-if (pluginSpecs.length === 0) {
+if (!ranVitest && pluginSpecs.length === 0) {
   process.stdout.write("No change reaches a test.\n");
 }
