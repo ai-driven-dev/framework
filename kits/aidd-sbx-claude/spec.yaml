@@ -19,7 +19,7 @@ setup:
     - command: |
         set -e
         command -v claude >/dev/null 2>&1 || {
-          echo "aidd: this kit only applies to the claude-code agent" >&2
+          echo "aidd-sbx-claude: this kit only applies to the claude agent" >&2
           exit 1
         }
         claude plugin marketplace add ai-driven-dev/framework
