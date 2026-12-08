@@ -11,7 +11,7 @@ The draft, name and targets.
 1. Shape the draft on [command-template.md](../assets/command-template.md): the front matter keys are writer input fields, and the body is the template after its front matter.
 2. Check the draft against [command-authoring.md](../references/command-authoring.md), and fix each breach.
 3. Plugin source: plan the canonical command's path per [hosts.md](../references/hosts.md).
-4. Hosts: write the draft's fields and body to the input file.
+4. Hosts: write the draft's fields and body to the request.
 5. Hosts: run the writer with `--plan` per [writer.md](../references/writer.md).
    - Non-zero exit: quote the writer's output, then stop.
 6. Present the plan.
@@ -25,7 +25,7 @@ The draft, name and targets.
 
 ## Output
 
-The approved draft, input file and paths.
+The approved draft, request and paths.
 
 ## Rules
 

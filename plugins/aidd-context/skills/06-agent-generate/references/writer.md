@@ -2,20 +2,40 @@
 
 Run `scripts/write-agent.cjs` to render one agent as every confirmed host's native file.
 
+## Command
+
 ```sh
-node "$writer" --project "$project_root" --tools "$host_ids" --input "$agent_json"
+node "$writer" --project "$project_root" --tools "$host_ids" --input - <<'JSON'
+$request
+JSON
 node "$validator" "$project_root/.claude/agents/$name.md"
 ```
 
-- `$writer`: the absolute path of `scripts/write-agent.cjs`, next to the loaded `SKILL.md`.
-- `$validator`: the absolute path of `scripts/validate-agent.cjs`, next to the loaded `SKILL.md`; it prints one `path:line AGENT-nn message` per finding and nothing when clean.
-- `$project_root`: the real absolute path of the working directory.
-- `$host_ids`: the confirmed IDs from `hosts.md`, comma-separated.
-- `$agent_json`: a temporary file outside the project holding `name`, `description` and `body`, plus each other frontmatter field the agent keeps, such as `model`, `effort` or `tools`. Claude Code also keeps `color`, `permissionMode` and `disallowedTools`; Copilot keeps `include-custom-instructions`.
+## Variables
 
-- A field listed above goes at the top level; any other field from the host docs in `hosts.md` goes in `nativeOptions.<host>`, e.g. `{"nativeOptions":{"kilo":{"temperature":0.25,"permission":{"edit":"deny"}}}}`.
+| Variable | Value |
+| --- | --- |
+| `$writer` | the absolute path of `scripts/write-agent.cjs`, next to the loaded `SKILL.md` |
+| `$validator` | the absolute path of `scripts/validate-agent.cjs`, next to the loaded `SKILL.md`; it prints one `path:line AGENT-nn fix` per finding, nothing when clean |
+| `$project_root` | the absolute path of the working directory, copied as the session reports it |
+| `$host_ids` | the confirmed IDs from `hosts.md`, comma-separated |
+| `$request` | the request below, as one JSON line; the quoted `JSON` markers keep the shell from changing it |
 
-The agent contract validates the Claude Code rendering and the plugin source only; other hosts' files are not checked.
+Run the validator on the Claude Code rendering or the plugin source; the same contract covers each other host's file, where OpenCode and Kilo carry no `name`.
+
+## Request
+
+`{"name":"reviewer","description":"Reviews a diff.","body":"...","model":"haiku","nativeOptions":{"claude":{"maxTurns":3}}}`
+
+| Field | Holds |
+| --- | --- |
+| `name`, `description`, `body` | the agent, required |
+| `model`, `effort`, `tools` | each one the agent keeps |
+| `color`, `permissionMode`, `disallowedTools` | Claude Code only |
+| `include-custom-instructions` | Copilot only |
+| `nativeOptions.<host>` | any other field from the host docs in `hosts.md`, e.g. `{"kilo":{"temperature":0.25}}` |
+
+## Options
 
 | Option | Effect |
 | --- | --- |
@@ -23,4 +43,11 @@ The agent contract validates the Claude Code rendering and the plugin source onl
 | `--plan` | Writes nothing; lists each file with `create`, `update` or `unchanged`. |
 | `--force` | Overwrites each file the plan lists as `update`; without it, the writer refuses. |
 
-The result is JSON: `files` lists each path and its operation, `dropped` each `{tool, field}` a host does not keep, `error` a `{code, message}`. Exit 0 means done; any other exit comes with `error`.
+## Result
+
+| Output | Meaning |
+| --- | --- |
+| `files` | each path and its operation |
+| `dropped` | each `{tool, field}` a host does not keep |
+| `error` | `{code, message}`; `code` is `USAGE`, `REFUSED`, `FILESYSTEM` or `INTERNAL` |
+| exit | `0` done, `1` refusal, `2` usage error, `3` filesystem error, `4` writer bug; any non-zero exit comes with `error` |

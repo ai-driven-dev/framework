@@ -4,7 +4,7 @@ Write the approved command.
 
 ## Input
 
-The approved draft, input file and paths.
+The approved draft, request and paths.
 
 ## Process
 

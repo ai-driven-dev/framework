@@ -4,7 +4,7 @@ Write the approved rule.
 
 ## Input
 
-The approved input file, paths and conflicts.
+The approved request, paths and conflicts.
 
 ## Process
 
@@ -13,7 +13,7 @@ The approved input file, paths and conflicts.
    - Non-zero exit: quote the writer's output, then stop.
 2. Run `$validator` per [writer.md](../references/writer.md) on each `aidd_docs/rules/` source written, fix each finding and validate again, and after 3 passes stop and show what is left.
    - Exit 2: quote the output, then stop.
-   - Fix the input file, never a source or copy by hand, and rerun the writer with `--force`.
+   - Fix the request, never a source or copy by hand, and rerun the writer with `--force`.
    - Fix that changes approved content: show the diff to the user before rerunning the writer.
    - Writer refusal on the rerun: quote it, then stop.
 3. Report each path written, one per line, then what the rule now asks and that asking to remove it undoes the writes.

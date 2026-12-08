@@ -21,16 +21,30 @@ Where a skill tree is written, per host.
 
 ## Writer
 
-Write the skill once, at the first target's root or the existing skill's folder: the source. Its `SKILL.md` frontmatter holds only `name` and `description`, the two fields of the [Agent Skills](https://agentskills.io/specification) standard every host reads. Then run `scripts/write-skill.cjs` to publish the source to every target root.
+Write the skill once, at the first target's root or the existing skill's folder: the source.
+Its `SKILL.md` frontmatter holds only `name` and `description`, the two fields of the [Agent Skills](https://agentskills.io/specification) standard every host reads.
+Then run `scripts/write-skill.cjs` to publish the source to every target root.
 
 ```sh
-printf '%s\n' "$request" | node "$writer" --project "$project_root" --tools "$host_ids" --input -
+node "$writer" --project "$project_root" --tools "$host_ids" --input - <<'JSON'
+$request
+JSON
 ```
 
-- `$writer`: the absolute path of `scripts/write-skill.cjs`, next to the loaded `SKILL.md`.
-- `$project_root`: the absolute path of the working directory.
-- `$host_ids`: the confirmed hosts, comma-separated, among `claude`, `cursor`, `copilot`, `antigravity`, `codex`, `kimi`, `opencode`, `kilo`, `kiro`.
-- `$request`: `{"name":"deploy","source":".claude/skills/deploy","nativeOptions":{"claude":{"disable-model-invocation":true}}}`, with each other field the plan confirms under its host, as its official source writes it.
+| Variable | Value |
+| --- | --- |
+| `$writer` | the absolute path of `scripts/write-skill.cjs`, next to the loaded `SKILL.md` |
+| `$project_root` | the absolute path of the working directory |
+| `$host_ids` | the confirmed hosts, comma-separated, among `claude`, `cursor`, `copilot`, `antigravity`, `codex`, `kimi`, `opencode`, `kilo`, `kiro` |
+| `$request` | the request below, as one JSON line; the quoted `JSON` markers keep the shell from changing it |
+
+`{"name":"deploy","source":".claude/skills/deploy","nativeOptions":{"claude":{"disable-model-invocation":true}}}`
+
+| Field | Holds |
+| --- | --- |
+| `name` | the skill, as its `SKILL.md` names it |
+| `source` | the project-relative folder of the source |
+| `nativeOptions.<host>` | each other field the plan confirms, as its official source writes it; a host left out keeps its fields, `{}` clears them |
 
 | Option | Effect |
 | --- | --- |
@@ -38,4 +52,8 @@ printf '%s\n' "$request" | node "$writer" --project "$project_root" --tools "$ho
 | `--plan` | Writes nothing; lists each file with `create`, `update` or `unchanged`. |
 | `--force` | Overwrites each copy file the plan lists as `update`; without it, the writer refuses. |
 
-The result is JSON: `files` lists each path and its operation, `error` a `{code, message}`. Exit 0 means done; any other exit comes with `error`, and a source that breaks the skill contract lists each finding as `path:line SKILL-nn fix`.
+| Output | Meaning |
+| --- | --- |
+| `files` | each path and its operation |
+| `error` | `{code, message}`; `code` is `USAGE`, `REFUSED`, `FILESYSTEM` or `INTERNAL`; a source that breaks the skill contract lists each finding as `path:line SKILL-nn fix` |
+| exit | `0` done, `1` refusal, `2` usage error, `3` filesystem error, `4` writer bug; any non-zero exit comes with `error` |

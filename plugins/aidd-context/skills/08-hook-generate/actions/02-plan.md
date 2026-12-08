@@ -10,7 +10,7 @@ The frame, or the trial failure verify sends back.
 
 1. Add or update: draft each host's handler per [hook-authoring.md](../references/hook-authoring.md), from that host's description.
    - Trial failure: fix the handler for what the host did.
-2. Add or update: write the input file per [writer.md](../references/writer.md).
+2. Add or update: write the request per [writer.md](../references/writer.md).
 3. Run the writer with `--plan` per [writer.md](../references/writer.md).
    - Non-zero exit: quote the writer's output, then read [frame](01-frame.md).
 4. Present the plan.
@@ -24,7 +24,7 @@ The frame, or the trial failure verify sends back.
 
 ## Output
 
-The approved input file and paths, or the cancellation.
+The approved request and paths, or the cancellation.
 
 ## Rules
 

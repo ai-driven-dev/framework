@@ -4,7 +4,7 @@ Write or remove the approved hook on each host.
 
 ## Input
 
-The approved input file and paths.
+The approved request and paths.
 
 ## Process
 
