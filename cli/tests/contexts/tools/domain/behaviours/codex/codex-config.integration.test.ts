@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { codexSpec } from "../../../../../../src/composition/tool-profiles/codex.js";
 import { defineAiTool } from "../../../../../../src/contexts/tools/domain/profile/define-tool.js";
@@ -32,7 +33,7 @@ describe("a flat build merging into the config.toml a person already keeps", () 
     const fs = new InMemoryFileAdapter({ [CONFIG]: HAND_EDITED });
 
     await expect(writeCodexConfig(fs)).rejects.toThrow(
-      saying(`Cannot read ${CONFIG}: not valid TOML (`)
+      saying(`Cannot read ${join("/out", ".codex", "config.toml")}: not valid TOML (`)
     );
     expect(fs.getFile(CONFIG)).toBe(HAND_EDITED);
   });
