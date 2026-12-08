@@ -31,6 +31,7 @@ describe("the container a command is handed", () => {
   });
 
   afterEach(async () => {
+    vi.unstubAllEnvs();
     await removeTree(root);
   });
 
@@ -44,6 +45,22 @@ describe("the container a command is handed", () => {
     } finally {
       await removeTree(withOutput);
     }
+  });
+
+  it("reads the host's config dir from the environment it was handed, never the ambient one", async () => {
+    vi.stubEnv("CLAUDE_CONFIG_DIR", join(root, "ambient"));
+    const injected = join(root, "injected");
+
+    const handed = await containerOf(
+      root,
+      { verbose: false, environment: { CLAUDE_CONFIG_DIR: injected } },
+      undefined,
+      tools
+    );
+    const silent = await containerOf(root, { verbose: false, environment: {} }, undefined, tools);
+
+    expect(handed.shared.readEnvironment("CLAUDE_CONFIG_DIR")).toBe(injected);
+    expect(silent.shared.readEnvironment("CLAUDE_CONFIG_DIR")).toBeUndefined();
   });
 
   it("reads the catalog it was handed, never one of its own", async () => {

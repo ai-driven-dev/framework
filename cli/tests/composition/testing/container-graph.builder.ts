@@ -11,12 +11,18 @@ export const containerOf = (
   options: Parameters<ReturnType<typeof containerFactory>>[1],
   output: Output | undefined,
   tools: ReturnType<typeof catalogOf>
-) => containerFactory(tools)(projectRoot, options, output);
+) =>
+  containerFactory(tools)(projectRoot, { environment: machineEnvironment(), ...options }, output);
 
 export const SAMPLE_MARKETPLACE = join(
   process.cwd(),
   "tests/fixtures/framework/marketplace-sample"
 );
+
+export const machineEnvironment = (): NodeJS.ProcessEnv => ({
+  ...process.env,
+  CLAUDE_CONFIG_DIR: undefined,
+});
 
 // `HOME` alone only sandboxes POSIX; Windows reads `USERPROFILE` and `APPDATA`.
 export function stubMachineEnv(root: string): void {

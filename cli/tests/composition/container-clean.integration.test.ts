@@ -12,6 +12,7 @@ import { removeTree } from "../shared/testing/remove-tree.builder.js";
 import {
   aPlugin,
   containerOf,
+  machineEnvironment,
   SAMPLE_MARKETPLACE,
   stubMachineEnv,
 } from "./testing/container-graph.builder.js";
@@ -49,8 +50,12 @@ describe("the doctor and clean commands a container wires", () => {
 
   it("reads claude's registries and names its cache under CLAUDE_CONFIG_DIR through the real wiring", async () => {
     const configDir = join(root, "claude-config");
-    vi.stubEnv("CLAUDE_CONFIG_DIR", configDir);
-    const container = await containerOf(root, { verbose: false }, undefined, tools);
+    const container = await containerOf(
+      root,
+      { verbose: false, environment: { ...machineEnvironment(), CLAUDE_CONFIG_DIR: configDir } },
+      undefined,
+      tools
+    );
     const { manifestRepo, hostPluginRegistries, hostMarketplaceRegistries } = container.shared;
     const manifest = Manifest.create();
     manifest.addTool(TOOL.claude, "1.0.0", []);

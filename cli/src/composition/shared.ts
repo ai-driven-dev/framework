@@ -62,6 +62,7 @@ export interface BaseOptions {
   token?: string;
   output?: Output;
   tools: RegisteredCatalog;
+  environment?: NodeJS.ProcessEnv;
 }
 
 function terminalPrompter() {
@@ -125,11 +126,11 @@ function wireStorage({ projectRoot, tools }: BaseOptions, logger: Logging) {
 }
 
 function wireRemote(
-  { projectRoot, token, tools }: BaseOptions,
+  { projectRoot, token, tools, environment: env = process.env }: BaseOptions,
   { logger, fs }: { logger: Logging; fs: MergingFileSystem }
 ) {
   const http = new HttpClient();
-  const environment = new EnvironmentAdapter(process.env);
+  const environment = new EnvironmentAdapter(env);
   const auth = wireAuth({ projectRoot, logger, http, environment, explicitToken: token });
   const distribution = wireDistribution({
     fs,
