@@ -111,7 +111,6 @@ export class SyncToolSettingsFiles {
     return marketplaceChanged || pluginsChanged;
   }
 
-  // Written but never hashed: an absolute path in the manifest reads as drift elsewhere.
   private async syncMarketplaces(target: ToolSettings): Promise<boolean> {
     // Building the tree is this CLI's job whoever registers it: an absent tool may appear later.
     for (const m of target.marketplaces)
@@ -159,10 +158,9 @@ export class SyncToolSettingsFiles {
   }
 
   private write(
-    { projectRoot, settings, manifest, toolId }: ToolSettings,
+    { projectRoot, settings }: ToolSettings,
     json: Record<string, unknown>
   ): Promise<void> {
-    const path = settings.sharedSettingsFile();
-    return this.deps.tracked.write({ projectRoot, path, manifest, toolId }, json);
+    return this.deps.tracked.write(projectRoot, settings.sharedSettingsFile(), json);
   }
 }

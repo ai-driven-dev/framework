@@ -88,7 +88,7 @@ describe("how many times the manifest is written back", () => {
       extraKnownMarketplaces: { x: { source: "/p" } },
       model: "opus",
     });
-    const { useCase, manifestRepo, manifest, fs } = await build({
+    const { useCase, manifestRepo, fs } = await build({
       trackedSettings: onDisk,
       settingsOnDisk: onDisk,
       activator,
@@ -99,7 +99,6 @@ describe("how many times the manifest is written back", () => {
     const written = await fs.readFile(SETTINGS_ABSOLUTE);
     expect(manifestRepo.saves).toBe(1);
     expect(JSON.parse(written)).toStrictEqual({ model: "opus" });
-    expect(trackedSettingsHash(manifest)).toBe(FileHash.of(written).value);
   });
 });
 

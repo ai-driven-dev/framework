@@ -19,6 +19,12 @@ export class JsoncWriter implements JsonWriter {
   // Limit: `current` is already parsed as JSON; blank or malformed text never arrives.
   rewrite(current: string, next: unknown): string {
     const before: unknown = parse(current, [], { allowTrailingComma: true });
+    if (
+      Array.isArray(before) !== Array.isArray(next) ||
+      (!Array.isArray(before) && !asPlainObject(before))
+    ) {
+      return JSON.stringify(next, null, 2);
+    }
     const edits =
       Array.isArray(before) && Array.isArray(next)
         ? itemEdits(before, next)

@@ -1,26 +1,16 @@
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { trackedSharedSettings } from "../../../../../src/contexts/installation/application/sync/tracked-shared-settings.js";
-import { FileHash } from "../../../../../src/shared/domain/file-hash.js";
-import { InstallationFile } from "../../../../../src/shared/domain/installation-file.js";
 import { InMemoryFileAdapter } from "../../../../shared/testing/in-memory-file-adapter.fake.js";
-import { TOOL } from "../../../../shared/testing/registered-tools.builder.js";
-import { aManifest } from "../../testing/manifest.builder.js";
+import { mergingFiles } from "../../../../shared/testing/merging-files.builder.js";
 
-const { claude } = TOOL;
 const ROOT = "/project";
 const PATH = ".claude/settings.json";
 const ABSOLUTE = resolve(ROOT, PATH);
 
 function trackedBy(onDisk?: string) {
-  const content = "{}";
   const fs = new InMemoryFileAdapter(onDisk === undefined ? {} : { [ABSOLUTE]: onDisk });
-  const manifest = aManifest()
-    .withTool(claude, [
-      new InstallationFile({ relativePath: PATH, content, hash: FileHash.of(content) }),
-    ])
-    .build();
-  return { fs, manifest, settings: trackedSharedSettings({ fs }) };
+  return { fs, settings: trackedSharedSettings({ fs: mergingFiles(fs) }) };
 }
 
 describe("TrackedSharedSettings read", () => {
@@ -57,6 +47,12 @@ describe("TrackedSharedSettings read", () => {
     await expect(settings.readQuietly(ROOT, PATH)).resolves.toEqual({});
   });
 
+  it("starts from nothing when the file is empty", async () => {
+    const { settings } = trackedBy("  \n");
+
+    await expect(settings.read(ROOT, PATH)).resolves.toEqual({});
+  });
+
   it("starts from nothing when the file holds no object", async () => {
     const { settings } = trackedBy('["x"]');
 
@@ -65,13 +61,29 @@ describe("TrackedSharedSettings read", () => {
 });
 
 describe("TrackedSharedSettings write", () => {
-  it("writes the file indented and records its hash in the manifest", async () => {
-    const { settings, fs, manifest } = trackedBy();
-    const content = JSON.stringify({ keep: 1 }, null, 2);
+  it("writes the file indented", async () => {
+    const { settings, fs } = trackedBy();
 
-    await settings.write({ projectRoot: ROOT, path: PATH, manifest, toolId: claude }, { keep: 1 });
+    await settings.write(ROOT, PATH, { keep: 1 });
 
-    await expect(fs.readFile(ABSOLUTE)).resolves.toBe(content);
-    expect(manifest.getToolFiles(claude)[0]?.hash).toEqual(FileHash.of(content));
+    await expect(fs.readFile(ABSOLUTE)).resolves.toBe(JSON.stringify({ keep: 1 }, null, 2));
+  });
+
+  it("keeps the person's byte order mark and comments", async () => {
+    const { settings, fs } = trackedBy('\uFEFF{\n  // mine\n  "keep": 1\n}');
+
+    await settings.write(ROOT, PATH, { keep: 1, added: 2 });
+
+    await expect(fs.readFile(ABSOLUTE)).resolves.toBe(
+      '\uFEFF{\n  // mine\n  "keep": 1,\n  "added": 2\n}'
+    );
+  });
+
+  it("writes nothing when the file already holds the content", async () => {
+    const { settings, fs } = trackedBy('{"keep":1}');
+
+    await settings.write(ROOT, PATH, { keep: 1 });
+
+    await expect(fs.readFile(ABSOLUTE)).resolves.toBe('{"keep":1}');
   });
 });

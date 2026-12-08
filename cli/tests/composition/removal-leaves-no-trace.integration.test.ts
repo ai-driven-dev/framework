@@ -94,7 +94,6 @@ describe("removing a plugin and its marketplace", () => {
     // Co-owned with the person, the file is never pinned to one hash that a later edit would break.
     const manifest = await container.shared.manifestRepo.load();
     expect(manifest?.getToolFiles(TOOL.claude).map((f) => f.relativePath)).not.toContain(SETTINGS);
-    expect(manifest?.getMergeFiles(TOOL.claude).map((m) => m.relativePath)).toContain(SETTINGS);
   });
 
   it("leaves no built cache once the marketplace is removed", async () => {

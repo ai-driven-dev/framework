@@ -41,6 +41,7 @@ import { SyncSettings } from "../../../src/orchestration/sync/settings/sync-sett
 import { SyncToolSettingsFiles } from "../../../src/orchestration/sync/settings/sync-tool-settings-files.use-case.js";
 import type { Lock } from "../../../src/shared/ports/lock.js";
 import { catalogReadersOver } from "./catalog-readers.builder.js";
+import { mergingFiles } from "./merging-files.builder.js";
 
 type Loader = LoadSyncContextDeps;
 
@@ -90,7 +91,7 @@ export function marketplaceSync(parts: MarketplaceSyncParts): SyncSettings {
       }),
       settingsFiles: new SyncToolSettingsFiles(
         {
-          tracked: trackedSharedSettings({ fs: parts.fs }),
+          tracked: trackedSharedSettings({ fs: mergingFiles(parts.fs) }),
           buildMarketplace: build,
           declaration: settingsDeclaration,
           refs: registrationRecordRules,

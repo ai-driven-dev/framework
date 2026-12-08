@@ -22,6 +22,13 @@ describe("when a config is rewritten over its current text", () => {
     });
   });
 
+  it.each(["null", '["not", "an", "object"]'])(
+    "replaces a root of another kind than the next content: %s",
+    (current) => {
+      expect(JSON.parse(writer.rewrite(current, { a: 1 }))).toEqual({ a: 1 });
+    }
+  );
+
   it("drops a key the next content no longer has, leaving the rest", () => {
     const next = writer.rewrite('{\n  // kept\n  "a": 1,\n  "b": 2\n}\n', { a: 1 });
 
