@@ -18,13 +18,14 @@ export interface RemoveProjectIntegrationDeps {
 export class RemoveProjectIntegration {
   constructor(private readonly deps: RemoveProjectIntegrationDeps) {}
 
-  async execute(removal: LocalIntegrationRemoval): Promise<void> {
+  /** Answers whether the plugin's hooks were among what it took out. */
+  async execute(removal: LocalIntegrationRemoval): Promise<boolean> {
     const { plan, hooks, rules, write, enablement } = this.deps;
     const rewrite = await plan.execute(removal);
-    await hooks.execute(removal);
+    const hooksRemoved = await hooks.execute(removal);
     await rules.execute(removal);
     await enablement.execute(removal);
-    if (rewrite === undefined) return;
-    await write.execute(rewrite, removal.projectRoot);
+    if (rewrite !== undefined) await write.execute(rewrite, removal.projectRoot);
+    return hooksRemoved;
   }
 }

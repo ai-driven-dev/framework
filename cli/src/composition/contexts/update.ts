@@ -12,13 +12,13 @@ import type { FileReader } from "../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../shared/ports/file-writer.js";
 import type { HttpGet } from "../../shared/ports/http-get.js";
 import type { Logger } from "../../shared/ports/logger.js";
-import { userConfigDir } from "../user-config-dir.js";
 
 export interface UpdateWiring {
   logger: Logger;
   http: HttpGet;
   fs: FileReader & FileWriter;
   environment: Environment;
+  userConfigDir: () => string;
   tokenProvider: TokenProvider;
   version: string;
 }
@@ -38,7 +38,7 @@ export function wireUpdate(shared: UpdateWiring): UpdateDeps {
     npmRegistryBase: shared.environment.get("AIDD_SELF_UPDATE_NPM_BASE"),
     logger: shared.logger,
   });
-  const cache = new UpdateCheckCacheAdapter(shared.fs, userConfigDir);
+  const cache = new UpdateCheckCacheAdapter(shared.fs, shared.userConfigDir);
   return {
     selfUpdate: new SelfUpdate(
       releases,

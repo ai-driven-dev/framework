@@ -15,7 +15,6 @@ import {
   type LoadSyncContextDeps,
   syncScopesOf,
 } from "../../../src/contexts/installation/application/sync/load-sync-context.use-case.js";
-import { RecordActivation } from "../../../src/contexts/installation/application/sync/record-activation.use-case.js";
 import { trackedSharedSettings } from "../../../src/contexts/installation/application/sync/tracked-shared-settings.js";
 import type { ScopeRecords } from "../../../src/contexts/installation/contract/records/scope-records.js";
 import { Manifest } from "../../../src/contexts/installation/domain/manifest.js";
@@ -42,6 +41,7 @@ import { SyncSettings } from "../../../src/orchestration/sync/settings/sync-sett
 import { SyncToolSettingsFiles } from "../../../src/orchestration/sync/settings/sync-tool-settings-files.use-case.js";
 import type { Lock } from "../../../src/shared/ports/lock.js";
 import { catalogReadersOver } from "./catalog-readers.builder.js";
+import { mergingFiles } from "./merging-files.builder.js";
 
 type Loader = LoadSyncContextDeps;
 
@@ -74,7 +74,10 @@ function claimsSourceOver(project: ScopeRecords, machine: ScopeRecords | undefin
 }
 
 export function marketplaceSync(parts: MarketplaceSyncParts): SyncSettings {
-  const build = new BuildMarketplaceForTool(parts.ensureBuilt, parts.logger, parts.tools);
+  const build = new BuildMarketplaceForTool(parts.ensureBuilt, parts.logger, parts.tools, {
+    choices: { variant: async () => undefined, overrides: async () => undefined },
+    locate: { execute: async () => ({ missing: "none" }) },
+  });
   return new SyncSettings(
     new RunSettingsSync({
       loadContext: new LoadSyncContext({
@@ -91,7 +94,7 @@ export function marketplaceSync(parts: MarketplaceSyncParts): SyncSettings {
       }),
       settingsFiles: new SyncToolSettingsFiles(
         {
-          tracked: trackedSharedSettings({ fs: parts.fs, logger: parts.logger }),
+          tracked: trackedSharedSettings({ fs: mergingFiles(parts.fs) }),
           buildMarketplace: build,
           declaration: settingsDeclarationOf(parts),
           refs: registrationRecordRules,
@@ -115,14 +118,16 @@ export function marketplaceSync(parts: MarketplaceSyncParts): SyncSettings {
         }),
         buildMarketplace: build,
         logger: parts.logger,
-        marketplace: { userCacheRoot: parts.userCacheRoot ?? (() => "") },
+        marketplace: {
+          userCacheRoot: parts.userCacheRoot ?? (() => ""),
+          consentToSwitch: async () => false,
+        },
         planRefs: new PlanRefsToEnable({
           frameworkName: FRAMEWORK_MARKETPLACE_NAME,
           claimedRefs: registrationRecordRules.claimedRefs,
         }),
       }),
       recordActivation: new RecordSyncActivation({
-        recordActivation: new RecordActivation({ fs: parts.fs }, parts.tools),
         machineClaims: new RecordMachineClaims(
           {
             fs: parts.fs,

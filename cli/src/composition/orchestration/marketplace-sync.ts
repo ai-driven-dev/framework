@@ -3,12 +3,12 @@ import { hostPortsOver } from "../../contexts/host-registration/application/host
 import { PlanRefsToEnable } from "../../contexts/host-registration/application/register/plan-refs-to-enable.use-case.js";
 import { RecordNativeRegistrations } from "../../contexts/host-registration/application/register/record-native-registrations.use-case.js";
 import { RegisterPluginWithHost } from "../../contexts/host-registration/application/register/register-plugin-with-host.use-case.js";
+import type { CatalogSwitchConsent } from "../../contexts/host-registration/application/register/registration-run.js";
 import { ResolveNativeHost } from "../../contexts/host-registration/application/register/resolve-native-host.use-case.js";
 import {
   LoadSyncContext,
   syncScopesOf,
 } from "../../contexts/installation/application/sync/load-sync-context.use-case.js";
-import { RecordActivation } from "../../contexts/installation/application/sync/record-activation.use-case.js";
 import { Manifest } from "../../contexts/installation/domain/manifest.js";
 import { RecordMachineClaims } from "../../contexts/machine-claims/application/record/record-machine-claims.use-case.js";
 import { ResolvePurgeCandidate } from "../../contexts/machine-claims/application/resolve-purge-candidate.use-case.js";
@@ -28,7 +28,15 @@ import { catalogReaders, settingsDeclarationOf } from "../contexts/host-registra
 import { type Installation, recordsOf } from "../contexts/installation.js";
 import { lenientSourceReferences } from "../contexts/machine-claims.js";
 import type { Base } from "../shared.js";
-import { userConfigDir } from "../user-config-dir.js";
+
+/** Only a run that asked or was told yes may remove a catalog whose removal loses plugin data. */
+export function catalogSwitchConsent(
+  base: Pick<Base, "catalogSwitch" | "prompter">
+): CatalogSwitchConsent {
+  if (base.catalogSwitch === "yes") return async () => true;
+  if (base.catalogSwitch === "ask") return (question) => base.prompter.confirm(question, false);
+  return async () => false;
+}
 
 function nativeActivationOf(
   base: Base,
@@ -54,7 +62,10 @@ function nativeActivationOf(
     }),
     buildMarketplace: build,
     logger,
-    marketplace: { userCacheRoot: userConfigDir },
+    marketplace: {
+      userCacheRoot: base.userConfigDir,
+      consentToSwitch: catalogSwitchConsent(base),
+    },
     planRefs: new PlanRefsToEnable({ frameworkName: FRAMEWORK_MARKETPLACE_NAME, claimedRefs }),
   });
   return new ActivateHostTools({
@@ -119,7 +130,6 @@ function runSettingsSyncOf(base: Base, inst: Installation, sources: SyncSources)
     settingsFiles: settingsFilesOf(base, inst, buildMarketplaceForTool),
     activateNativeTools: nativeActivationOf(base, inst, buildMarketplaceForTool),
     recordActivation: new RecordSyncActivation({
-      recordActivation: new RecordActivation({ fs }, tools),
       machineClaims: new RecordMachineClaims(
         {
           fs,
@@ -144,11 +154,12 @@ function runSettingsSyncOf(base: Base, inst: Installation, sources: SyncSources)
 
 export function wireMarketplaceSync(base: Base, inst: Installation) {
   const { tools, fs, logger, currentVersion } = base;
-  const { ensureBuiltMarketplaceUseCase } = inst;
+  const { ensureBuiltMarketplaceUseCase, frameworkBuilds } = inst;
   const buildMarketplaceForTool = new BuildMarketplaceForTool(
     ensureBuiltMarketplaceUseCase,
     logger,
-    tools
+    tools,
+    { choices: frameworkBuilds, locate: base.locateHostedVariant }
   );
   const recordSourceReference = new RecordSourceReference({
     resolveReferenceRoot: new ResolveReferenceRoot(fs),

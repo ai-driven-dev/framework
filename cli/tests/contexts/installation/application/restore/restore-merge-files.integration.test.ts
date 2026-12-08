@@ -7,7 +7,6 @@ import {
   installTool,
 } from "../../../../shared/testing/installation-deps.builder.js";
 import { registeredTools, TOOL } from "../../../../shared/testing/registered-tools.builder.js";
-import { saying } from "../../../../shared/testing/saying.builder.js";
 import { KeepPrompter } from "../../../../shared/testing/scripted-prompter.fake.js";
 
 import { makeRestoreUseCase, PROJECT_ROOT } from "../../testing/restore-scenario.builder.js";
@@ -71,52 +70,36 @@ describe("restoring merge files on disk", () => {
       expect(deps.fs.has(settingsPath)).toBe(true);
     });
 
-    it("keeps merge file when prompter returns keep", async () => {
-      const deps = await buildInstallationDeps({ tools: registeredTools() });
-      await initProject(deps, PROJECT_ROOT);
-      await installTool(deps, PROJECT_ROOT, TOOL.vscode);
+    it.each([
+      ["asked", true],
+      ["unattended, without --force", false],
+    ])(
+      "restores a merged file that keeps the person's values without a question, %s",
+      async (_, interactive) => {
+        const deps = await buildInstallationDeps({ tools: registeredTools() });
+        await initProject(deps, PROJECT_ROOT);
+        await installTool(deps, PROJECT_ROOT, TOOL.vscode);
 
-      const settingsPath = join(PROJECT_ROOT, ".vscode/settings.json");
-      await deps.fs.writeFile(
-        settingsPath,
-        JSON.stringify({ "editor.formatOnSave": false }, null, 2)
-      );
+        const settingsPath = join(PROJECT_ROOT, ".vscode/settings.json");
+        await deps.fs.writeFile(
+          settingsPath,
+          JSON.stringify({ "editor.formatOnSave": false }, null, 2)
+        );
 
-      const result = await makeRestoreUseCase(deps, new KeepPrompter()).execute({
-        frameworkPath: FIXTURE_DIR,
-        version: "test",
-        projectRoot: PROJECT_ROOT,
-        interactive: true,
-      });
-
-      const vscodeTool = result.tools.find((t) => t.toolId === "vscode");
-      expect(vscodeTool?.kept).toContain(".vscode/settings.json");
-
-      const content = JSON.parse(deps.fs.getFile(settingsPath) ?? "{}");
-      expect(content).toMatchObject({ "editor.formatOnSave": false });
-    });
-
-    it("throws in non-interactive mode without --force when merge file is modified", async () => {
-      const deps = await buildInstallationDeps({ tools: registeredTools() });
-      await initProject(deps, PROJECT_ROOT);
-      await installTool(deps, PROJECT_ROOT, TOOL.vscode);
-
-      const settingsPath = join(PROJECT_ROOT, ".vscode/settings.json");
-      await deps.fs.writeFile(
-        settingsPath,
-        JSON.stringify({ "editor.formatOnSave": false }, null, 2)
-      );
-
-      await expect(
-        makeRestoreUseCase(deps).execute({
+        const result = await makeRestoreUseCase(deps, new KeepPrompter()).execute({
           frameworkPath: FIXTURE_DIR,
           version: "test",
           projectRoot: PROJECT_ROOT,
           force: false,
-          interactive: false,
-        })
-      ).rejects.toThrow(saying("--force"));
-    });
+          interactive,
+        });
+
+        const vscodeTool = result.tools.find((t) => t.toolId === "vscode");
+        expect(vscodeTool?.kept).not.toContain(".vscode/settings.json");
+        const content = JSON.parse(deps.fs.getFile(settingsPath) ?? "{}");
+        expect(content).toMatchObject({ "editor.formatOnSave": false });
+      }
+    );
 
     it("file filter skips merge files not matching the filter", async () => {
       const deps = await buildInstallationDeps({ tools: registeredTools() });

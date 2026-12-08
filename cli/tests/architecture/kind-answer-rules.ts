@@ -123,8 +123,7 @@ export const STORED_ANSWERS: readonly {
   {
     file: `${NATIVE_FILE}/marketplace-registration.ts`,
     member: "MarketplaceRegistration.sharedSettingsFile",
-    caller:
-      "orchestration/sync/settings/sync-tool-settings-files.use-case.ts, installation/application/sync/record-activation.use-case.ts",
+    caller: "orchestration/sync/settings/sync-tool-settings-files.use-case.ts",
     reason: "the path is read, written, hashed and matched against the manifest",
   },
   {
@@ -144,8 +143,7 @@ export const STORED_ANSWERS: readonly {
   {
     file: `${NATIVE_FILE}/native-activation.ts`,
     member: "NativeActivation.hostBinary",
-    caller:
-      "host-registration/application, installation/application/sync/record-activation.use-case.ts, composition/contexts/host-registration.ts",
+    caller: "host-registration/application, composition/contexts/host-registration.ts",
     reason: "the binary is looked up on the PATH and keys the host's activator",
   },
   {

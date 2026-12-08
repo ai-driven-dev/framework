@@ -8,8 +8,10 @@ const codex = defineAiTool(codexSpec, { toml: TOML });
 
 describe("codex mcp", () => {
   describe("with Codex's mcp capability", () => {
-    it("outputs to .codex/config.toml", () => {
-      expect(codex.section("mcp").config?.accepts(".codex/config.toml")).toBe(true);
+    it("outputs to .codex/config.toml", async () => {
+      expect(await codex.section("mcp").config?.resolveOutputPath(async () => false)).toBe(
+        ".codex/config.toml"
+      );
     });
 
     it("uses user-prime merge strategy", () => {

@@ -28,8 +28,8 @@ import {
 describe("restore - consent to overwrite", () => {
   it("refuses to overwrite a modified file when neither force nor a TTY was given", async () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
-    await initAndInstall(deps, PROJECT_ROOT, TOOL.vscode);
-    await deps.fs.writeFile(join(PROJECT_ROOT, ".vscode/keybindings.json"), "[]");
+    await initAndInstall(deps, PROJECT_ROOT, TOOL.opencode);
+    await deps.fs.writeFile(join(PROJECT_ROOT, ".opencode/hooks/opencode-events.js"), "// changed");
 
     await expect(
       makeRestoreUseCase(deps).execute({
@@ -109,13 +109,11 @@ describe("restore - persisting the manifest", () => {
 describe("restore - totals", () => {
   it("counts the files restored and kept across a tool's sections", async () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
-    await initAndInstall(deps, PROJECT_ROOT, TOOL.vscode);
-    await deps.fs.writeFile(join(PROJECT_ROOT, ".vscode/keybindings.json"), "[]");
-    await deps.fs.writeFile(join(PROJECT_ROOT, ".vscode/settings.json"), '{"editor.tabSize": 3}');
-    const prompter = new ScriptedPrompter([
-      ScriptedPrompter.answer.conflict("overwrite"),
-      ScriptedPrompter.answer.conflict("keep"),
-    ]);
+    await initAndInstall(deps, PROJECT_ROOT, TOOL.opencode);
+    await deps.fs.writeFile(join(PROJECT_ROOT, ".opencode/hooks/opencode-events.js"), "// changed");
+    await deps.fs.writeFile(join(PROJECT_ROOT, "opencode.json"), '{"theme": "mine"}');
+    // The merged config keeps the person's values, so only the file aidd owns whole is asked about.
+    const prompter = new ScriptedPrompter([ScriptedPrompter.answer.conflict("keep")]);
 
     const result = await makeRestoreUseCase(deps, prompter).execute({
       frameworkPath: FIXTURE_DIR,

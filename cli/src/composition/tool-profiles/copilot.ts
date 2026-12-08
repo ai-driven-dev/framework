@@ -160,13 +160,14 @@ const COPILOT_MCP = {
 
 const COPILOT_VSCODE_CONFIG = new ConfigSection({
   outputPath: VSCODE_SETTINGS_PATH,
-  mergeStrategy: "framework-prime",
+  mergeStrategy: "user-prime",
   staticContentAssetFile: VSCODE_SETTINGS_ASSET,
   requiresTool: "vscode",
 });
 
 const COPILOT_MODELS = new ModelsSection({
   providers: ["openai", "anthropic"],
+  pinRefusedOnSomePlans: true,
   nativeModels: {
     "claude-opus-5-5": "claude-opus-5.5",
     "claude-sonnet-5-5": "claude-sonnet-5.5",

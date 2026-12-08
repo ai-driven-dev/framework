@@ -8,6 +8,7 @@ import {
   buildInstallationDeps,
   initProject,
 } from "../../../../../shared/testing/installation-deps.builder.js";
+import { mergingFiles } from "../../../../../shared/testing/merging-files.builder.js";
 import { registeredTools, TOOL } from "../../../../../shared/testing/registered-tools.builder.js";
 import { StubAssetProvider } from "../../../../../shared/testing/stub-asset-provider.fake.js";
 
@@ -20,7 +21,7 @@ function buildUseCase(
 ) {
   return new InstallIdeConfig(
     {
-      trackedConfigFiles: new TrackedConfigFiles(deps.fs, deps.logger),
+      trackedConfigFiles: new TrackedConfigFiles(mergingFiles(deps.fs), deps.logger),
       assets,
       runPostInstallPipeline: deps.runPostInstallPipeline,
     },
@@ -80,7 +81,7 @@ describe("installing an IDE's config", () => {
     });
   });
 
-  it("writes an asset answered as text verbatim", async () => {
+  it("merges an asset answered as text as the list it holds", async () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
     await initProject(deps, PROJECT_ROOT);
     const manifest = (await deps.manifestRepo.load()) ?? Manifest.create();
@@ -95,7 +96,9 @@ describe("installing an IDE's config", () => {
       version: "1.0.0",
     });
 
-    expect(deps.fs.getFile(join(PROJECT_ROOT, KEYBINDINGS))).toBe(text);
+    expect(
+      JSON.parse(await mergingFiles(deps.fs).readConfigFile(join(PROJECT_ROOT, KEYBINDINGS)))
+    ).toStrictEqual([{ key: "ctrl+k" }]);
   });
 
   it("returns skipped without writing when already installed and no force", async () => {

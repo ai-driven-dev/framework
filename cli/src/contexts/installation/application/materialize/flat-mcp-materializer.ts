@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { rulesGlobOf } from "../../../../shared/domain/materialization/flat-paths.js";
+import { parseJsonFile } from "../../../../shared/domain/merge.js";
 import type {
   PluginTranslationSkip,
   ReadonlySkipList,
@@ -56,6 +57,8 @@ export async function materializeFlatMcp(materialization: {
   );
   const outputPath = join(projectRoot, outputRelPath);
   const existingContent = await whenAbsent(() => fs.readFile(outputPath), null);
+  // Parsed first so a file cut short is refused by name, not by the parser's bare message.
+  if (existingContent !== null) parseJsonFile(existingContent, outputPath);
   const merged = mergedServers(mcpCap, { existingContent, declaration, previousMcpEntries });
   const content =
     rulesGlob === null ? merged.content : mcpCap.withInstruction(merged.content, rulesGlob);

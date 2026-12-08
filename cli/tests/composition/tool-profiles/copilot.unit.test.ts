@@ -61,7 +61,7 @@ describe("copilot declarations the rest of the CLI reads", () => {
     const settings = Array.isArray(declared) ? declared[0] : declared;
     expect(settings.fileOf("{}")).toMatchObject({
       relativePath: ".vscode/settings.json",
-      mergeStrategy: "framework-prime",
+      mergeStrategy: "user-prime",
     });
     const loaded: string[] = [];
     expect(

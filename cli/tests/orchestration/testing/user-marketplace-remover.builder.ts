@@ -5,7 +5,6 @@ import {
 } from "../../../src/composition/contexts/installation.js";
 import type { RegisteredCatalog } from "../../../src/composition/contexts/tools.js";
 import { quietUserScopeFilesSafeToDelete } from "../../../src/composition/orchestration/marketplace.js";
-import { homeDirResolver } from "../../../src/composition/user-config-dir.js";
 import { FindUserMarketplace } from "../../../src/contexts/distribution/application/remove/find-user-marketplace.use-case.js";
 import { RemoveMarketplace } from "../../../src/contexts/distribution/application/remove/remove-marketplace.use-case.js";
 import type { MarketplaceRegistry } from "../../../src/contexts/distribution/ports/marketplace-registry.js";
@@ -18,6 +17,7 @@ import { RemoveUserMarketplace } from "../../../src/orchestration/marketplace/re
 import type { FileReader } from "../../../src/shared/ports/file-reader.js";
 import type { FileWriter } from "../../../src/shared/ports/file-writer.js";
 import type { Lock } from "../../../src/shared/ports/lock.js";
+import { ambientLocation } from "../../shared/testing/ambient-machine.builder.js";
 
 /** The user marketplace removal as composition wires it. */
 export function userMarketplaceRemover(
@@ -39,7 +39,7 @@ export function userMarketplaceRemover(
         tools
       ),
       host,
-      home: homeDirResolver()(),
+      home: ambientLocation().home(),
       records: { ...recordsOf(repo), ...records },
     }),
     remove: new RemoveMarketplace(registry),

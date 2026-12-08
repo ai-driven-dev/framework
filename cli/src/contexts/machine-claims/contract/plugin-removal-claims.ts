@@ -11,7 +11,6 @@ export interface PluginRefGuardQuery {
 }
 
 export interface PluginRemovalClaims {
-  readonly home: string;
   isMachineOwned(toolId: ToolId, ref: string): Promise<boolean>;
   guardMessage(query: PluginRefGuardQuery): Promise<string | HintedMessage | undefined>;
   resolveCacheCandidate(

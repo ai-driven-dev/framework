@@ -19,8 +19,11 @@ export class RemoveProjectFiles {
     const { manifestRepo, trackedFiles, machineLocalFiles, aiddTraces } = this.deps;
     const manifest = await manifestRepo.load();
     if (manifest === null) return 0;
-    let deleted = await trackedFiles.execute(manifest, projectRoot);
-    deleted += await machineLocalFiles.execute(manifest, projectRoot, { overwriteEdited: force });
+    // Plugins leave the shared files first, so a file left with nothing of the person's goes.
+    let deleted = await machineLocalFiles.execute(manifest, projectRoot, {
+      overwriteEdited: force,
+    });
+    deleted += await trackedFiles.execute(manifest, projectRoot);
     await aiddTraces.execute(manifest, projectRoot);
     return deleted;
   }

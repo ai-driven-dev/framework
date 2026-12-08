@@ -31,7 +31,17 @@ export interface RegistrationRun {
   readonly platform: string;
   readonly logger: Logger;
   readonly warnings: (string | HintedMessage)[];
+  /** Whether a catalog may be removed to switch to another, asked only where the removal loses
+   * plugin data. */
+  readonly consentToSwitch: CatalogSwitchConsent;
 }
+
+/** Answers whether the switch `question` describes may go on. */
+export type CatalogSwitchConsent = (question: string) => Promise<boolean>;
+
+/** Whether a run may switch a host's catalog where that loses plugin data: asked of the person,
+ * granted, or, absent, refused. */
+export type CatalogSwitchPolicy = "ask" | "yes";
 
 export interface CatalogReaders {
   readonly identities: CatalogIdentityReader;

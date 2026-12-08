@@ -105,12 +105,14 @@ export class SyncToolSettingsFiles {
   // Building the tree is this CLI's job whoever registers it: an absent tool may appear later.
   // Keyed by the name the host registers a catalog under, never aidd's alias for it.
   private async buildMarketplaces(target: ToolSettings): Promise<Map<string, string>> {
-    const { toolId, projectRoot, marketplaces, settings } = target;
+    const { marketplaces, settings } = target;
     const hostNames = new Map<string, string>();
     for (const m of marketplaces) {
-      const builtDir = await this.deps.buildMarketplace.execute(toolId, m, projectRoot);
+      // No `held`, so the answer is a tree this CLI built, never a hosted catalog.
+      const built = await this.deps.buildMarketplace.execute({ ...target, marketplace: m });
       const hostName =
-        builtDir && (await this.deps.declaration.hostNameOf(toolId, m.name, builtDir));
+        typeof built === "string" &&
+        (await this.deps.declaration.hostNameOf(target.toolId, m.name, built));
       if (hostName && settings.declaresMarketplace(m)) hostNames.set(m.name, hostName);
     }
     return hostNames;
@@ -157,10 +159,9 @@ export class SyncToolSettingsFiles {
   }
 
   private write(
-    { projectRoot, settings, manifest, toolId }: ToolSettings,
+    { projectRoot, settings }: ToolSettings,
     json: Record<string, unknown>
   ): Promise<void> {
-    const path = settings.sharedSettingsFile();
-    return this.deps.tracked.write({ projectRoot, path, manifest, toolId }, json);
+    return this.deps.tracked.write(projectRoot, settings.sharedSettingsFile(), json);
   }
 }

@@ -1,9 +1,11 @@
 import type { Command } from "commander";
 import { agentModelsRequest } from "../../../contexts/tools/contract/agent-models-request.model.js";
 import type { ToolCatalog } from "../../../contexts/tools/contract/tool-catalog.js";
-import type { SetAgentModels } from "../../../orchestration/agent-models/set-agent-models.use-case.js";
+import type {
+  AgentModelsDecision,
+  InstallWithAgentModels,
+} from "../../../orchestration/agent-models/install-with-agent-models.use-case.js";
 import type { RunSetup } from "../../../orchestration/setup/run-setup.use-case.js";
-import type { Scope } from "../../../shared/domain/scope.js";
 import {
   printDetectedContext,
   printNextSteps,
@@ -25,7 +27,7 @@ import { buildSetupFlow, parseSetupRequest } from "./setup-request.controller.js
 
 export interface SetupContainer {
   setup: { runSetup: Pick<RunSetup, "execute"> };
-  agentModels: { setAgentModels: Pick<SetAgentModels, "execute"> };
+  agentModels: { installWithAgentModels: Pick<InstallWithAgentModels, "execute"> };
 }
 
 interface SetupRun {
@@ -37,58 +39,63 @@ interface SetupRun {
   cmdOptions: SetupCmdOptions;
 }
 
-type AgentModelsChoice = Pick<ReturnType<typeof agentModelsRequest>, "hosts" | "provider"> & {
-  /** No provider named: each host keeps the one saved for it. */
-  keepSaved: boolean;
-};
-
 /** Refused before anything is built or written. */
 function parseAgentModels(
   run: SetupRun,
   aiTools: readonly string[]
-): AgentModelsChoice | undefined {
+): AgentModelsDecision | undefined {
   const { cmdOptions, catalog } = run;
   const keepSaved = cmdOptions.provider === undefined;
-  if (keepSaved && cmdOptions.agentsOnly !== true) return undefined;
-  const { runnable, ...agents } = agentModelsRequest(cmdOptions.provider, aiTools, catalog);
-  requireAgentHosts(keepSaved ? "--agents-only" : "--provider", { hosts: agents.hosts, runnable });
+  if (keepSaved && cmdOptions.agentsOnly !== true && cmdOptions.model === undefined) {
+    return undefined;
+  }
+  const { runnable, ...agents } = agentModelsRequest(
+    { provider: cmdOptions.provider, models: cmdOptions.model },
+    aiTools,
+    catalog
+  );
+  const flag = !keepSaved
+    ? "--provider"
+    : cmdOptions.model === undefined
+      ? "--agents-only"
+      : "--model";
+  requireAgentHosts(flag, { hosts: agents.hosts, runnable });
   return { ...agents, keepSaved };
-}
-
-/** A failed install leaves the provider and the main session's model as they were. */
-async function setAgentModels(
-  run: SetupRun,
-  container: SetupContainer,
-  { agents, scope }: { agents: AgentModelsChoice; scope: Scope | undefined }
-): Promise<void> {
-  const { output, projectRoot, catalog, cmdOptions } = run;
-  const { agentsOnly } = cmdOptions;
-  const main = await container.agentModels.setAgentModels.execute({
-    projectRoot,
-    ...agents,
-    scope: scope ?? "project",
-    agentsOnly,
-  });
-  reportAgentModels({ output, catalog, ...agents, main, agentsOnly });
 }
 
 async function runSetupAction(run: SetupRun): Promise<void> {
   const { verbose, output, projectRoot, catalog, containerOf, cmdOptions } = run;
   const request = parseSetupRequest(cmdOptions, output, catalog);
-  const { interactive, scope } = request;
+  const { interactive, catalogSwitch } = request;
   const flow = buildSetupFlow(run, request);
-  const agents = parseAgentModels(run, request.toolIds.aiTools);
+  const flagged = parseAgentModels(run, request.toolIds.aiTools);
 
   if (interactive) printWelcomeBanner(output);
 
-  const container = await containerOf(projectRoot, { verbose }, output);
-  const result = await container.setup.runSetup.execute(flow);
+  const container = await containerOf(
+    projectRoot,
+    { verbose, ...(catalogSwitch === undefined ? {} : { catalogSwitch }) },
+    output
+  );
+  const { result, models } = await container.agentModels.installWithAgentModels.execute(
+    {
+      projectRoot: flow.projectRoot,
+      scope: flow.scope,
+      ...(flagged === undefined ? {} : { flagged }),
+      interactive,
+      ...(cmdOptions.agentsOnly === undefined ? {} : { agentsOnly: cmdOptions.agentsOnly }),
+    },
+    (toolsChosen) => container.setup.runSetup.execute(flow, toolsChosen)
+  );
 
   if (interactive && result.context !== undefined) {
     printDetectedContext(output, result.context.describe());
   }
   printSetupOutcome(output, result, verbose);
-  if (agents !== undefined) await setAgentModels(run, container, { agents, scope });
+  if (models !== undefined) {
+    const { agentsOnly } = cmdOptions;
+    reportAgentModels({ output, catalog, ...models.choice, main: models.main, agentsOnly });
+  }
   if (interactive) printNextSteps(output, result.install.results.length > 0);
   reportNativeActivation(output, result.activation);
 }

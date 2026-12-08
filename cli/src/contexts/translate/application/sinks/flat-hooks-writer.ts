@@ -1,15 +1,13 @@
 import { join } from "node:path";
-import { describeError } from "../../../../shared/domain/describe-error.js";
 import { hooksFilePath } from "../../../../shared/domain/materialization/artifact-path.js";
-import { tryParseJson } from "../../../../shared/domain/reading/json-file.js";
 import type { FileReader } from "../../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../../shared/ports/file-writer.js";
 import type { Logger } from "../../../../shared/ports/logger.js";
-import { FlatMergeTargetNotJsonError } from "../../contract/translate.error.js";
 import { mergeFlatHooks } from "../../domain/flat-layout.js";
+import type { ConfigFiles } from "../../ports/config-files.js";
 import type { FlatHooksStep } from "../../ports/flat-plugin-writer.js";
 
-type FlatFiles = FileReader & FileWriter;
+type FlatFiles = FileReader & FileWriter & ConfigFiles;
 
 /** Merged into the hooks file the tool's plugins share; a tool with none gets nothing here. */
 export async function writeFlatHooks(
@@ -21,25 +19,20 @@ export async function writeFlatHooks(
   if (file === undefined || !("shared" in file.at)) return 0;
   const shownPath = hooksFilePath(file, pluginName);
   const destPath = join(target.outDir, shownPath);
-  const existing = await readSharedHooksTarget(fs, { destPath, shownPath });
+  const existing = await readSharedHooksTarget(fs, { destPath });
   const { content, warnings } = mergeFlatHooks({ file, contract: target.contract }, existing, {
     json: hooksJson,
     plugin: pluginName,
     carriesRelease,
   });
   for (const w of warnings) logger.warn(w);
-  await fs.writeFile(destPath, content);
+  await fs.writeConfigText(destPath, content);
   return 1;
 }
 
 async function readSharedHooksTarget(
   fs: FlatFiles,
-  target: { destPath: string; shownPath: string }
+  target: { destPath: string }
 ): Promise<string | null> {
-  if (!(await fs.fileExists(target.destPath))) return null;
-  const content = await fs.readFile(target.destPath);
-  const parsed = tryParseJson(content);
-  if (!parsed.ok)
-    throw new FlatMergeTargetNotJsonError(target.shownPath, describeError(parsed.error));
-  return content;
+  return (await fs.fileExists(target.destPath)) ? fs.readConfigFile(target.destPath) : null;
 }

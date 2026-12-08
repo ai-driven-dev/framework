@@ -4,14 +4,13 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createFrameworkBuildUseCase } from "../../../../../src/composition/contexts/translate.js";
 import type { FrameworkBuildTarget } from "../../../../../src/contexts/translate/contract/build-targets.js";
-import {
-  FlatMergeTargetNotJsonError,
-  FlatTargetExistsError,
-} from "../../../../../src/contexts/translate/contract/translate.error.js";
+import { FlatTargetExistsError } from "../../../../../src/contexts/translate/contract/translate.error.js";
+import { JsonParseError } from "../../../../../src/shared/domain/shared.error.js";
 import { BundledAssetProviderAdapter } from "../../../../../src/shared/infrastructure/asset-loader.js";
 import { FileAdapter } from "../../../../../src/shared/infrastructure/file-adapter.js";
 import { FRAMEWORK_REAL } from "../../../../presentation/testing/fixture-setup.builder.js";
 import { CapturingLogger } from "../../../../shared/testing/capturing-logger.fake.js";
+import { projectFiles } from "../../../../shared/testing/project-files.builder.js";
 import { registeredTools, TOOL } from "../../../../shared/testing/registered-tools.builder.js";
 import { removeTree } from "../../../../shared/testing/remove-tree.builder.js";
 import { REPOSITORY_ROOT } from "../../../../shared/testing/repository-root.builder.js";
@@ -39,7 +38,7 @@ async function buildFlat(
   const useCase = createFrameworkBuildUseCase(
     registeredTools(),
     {
-      fs: new FileAdapter(logger),
+      fs: projectFiles(new FileAdapter(logger)),
       assetProvider: new BundledAssetProviderAdapter(registeredTools()),
       logger,
     },
@@ -113,8 +112,8 @@ describe("a flat build for antigravity into a hooks file that is not JSON", () =
 
     const build = buildFlat(TOOL.antigravity, { source: FRAMEWORK_REAL });
 
-    await expect(build).rejects.toBeInstanceOf(FlatMergeTargetNotJsonError);
-    await expect(build).rejects.toMatchObject({ shownPath: ".agents/hooks.json" });
+    await expect(build).rejects.toBeInstanceOf(JsonParseError);
+    await expect(build).rejects.toMatchObject({ path: hooksFile });
     expect(await readFile(hooksFile, "utf-8")).toBe("{ not json");
   });
 });

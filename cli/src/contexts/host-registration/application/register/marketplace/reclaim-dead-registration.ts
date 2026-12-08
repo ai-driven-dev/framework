@@ -1,7 +1,9 @@
 import { samePathSegment } from "../../../../../shared/domain/paths.model.js";
+import type { Scope } from "../../../../../shared/domain/scope.js";
+import type { HostedCatalog } from "../../../contract/built-catalogs.js";
 import { nativeActivationWarning } from "../../../contract/native-activation-warning.js";
 import { bestEffortNativeCall, skippedWarning } from "../../../domain/confirmation.js";
-import type { NativeRefusal } from "../../../domain/native-refusal.js";
+import type { HostRefusal, NativeRefusal } from "../../../domain/native-refusal.js";
 import { judgeRegistration } from "../../../domain/policy/registration-policy.js";
 import {
   parseBuiltMarketplaceDir,
@@ -37,13 +39,29 @@ export async function reclaimOrReport(
   warn(
     `Marketplace '${hostName}' was registered to a directory that no longer exists; re-registering it for this project. Plugins installed from it are removed and the ones this CLI manages are put back.`
   );
-  return replaceRegistration(run, registration);
+  return replaceRegistration(run, { ...registration, location: registration.builtDir });
 }
 
-/** Removed, re-added, refs restored: Copilot's forced remove uninstalls them (measured). */
+/** Adds a built tree by its directory, a hosted catalog at its ref. */
+export function addCatalog(
+  activator: RegistrationRun["activator"],
+  location: string | HostedCatalog,
+  scope: Scope
+): HostRefusal {
+  return typeof location === "string"
+    ? activator.addMarketplace(location, scope)
+    : activator.addGitMarketplace(location, scope);
+}
+
+/** Removed, re-added from `location`, refs restored: Copilot's forced remove and Claude's remove
+ * uninstall them (measured). */
 export function replaceRegistration(
   run: RegistrationRun,
-  { marketplace, hostName, builtDir }: DeadRegistration
+  {
+    marketplace,
+    hostName,
+    location,
+  }: Omit<DeadRegistration, "builtDir"> & { readonly location: string | HostedCatalog }
 ): boolean {
   const warn = (message: string): void => warnRegistration(run, message);
   const { activator } = run;
@@ -63,7 +81,7 @@ export function replaceRegistration(
   ).confirmed;
   if (!removed) return false;
   const added = bestEffortNativeCall(
-    () => activator.addMarketplace(builtDir, marketplace.scope),
+    () => addCatalog(activator, location, marketplace.scope),
     skippedWarning(`register marketplace '${hostName}'`),
     warn
   ).confirmed;

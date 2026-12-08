@@ -46,6 +46,7 @@ function runWith(registry: HostMarketplaceRegistryReading): RegistrationRun {
     userCacheRoot: () => "",
     platform: "linux",
     logger: new CapturingLogger(),
+    consentToSwitch: async () => false,
     warnings: [],
   };
 }

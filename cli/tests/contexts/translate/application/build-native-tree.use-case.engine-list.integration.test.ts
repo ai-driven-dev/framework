@@ -11,6 +11,7 @@ import { posixRelative } from "../../../../src/shared/domain/paths.model.js";
 import { BundledAssetProviderAdapter } from "../../../../src/shared/infrastructure/asset-loader.js";
 import { CapturingLogger } from "../../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../../../shared/testing/merging-files.builder.js";
 import { registeredTools } from "../../../shared/testing/registered-tools.builder.js";
 import { seedFromDirectory } from "../../../shared/testing/seed-from-directory.builder.js";
 import { BUILD_ONLY_FOLDS, foldFilesOf } from "../testing/build-only-folds.builder.js";
@@ -42,7 +43,7 @@ async function build(
   if (contract === null) throw new Error(`no ${mode} contract for ${target}`);
   const assets = new BundledAssetProviderAdapter(tools);
   const use = buildTree(
-    fs,
+    mergingFiles(fs),
     new AjvSchemaValidatorAdapter(),
     assets,
     new CapturingLogger(),

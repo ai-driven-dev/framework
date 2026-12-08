@@ -16,6 +16,7 @@ import { ModelsSection } from "../../../src/contexts/tools/domain/sections/model
 import { flatArtifactLayout } from "../../../src/shared/domain/materialization/flat-paths.js";
 import { catalogOf, registeredFrom } from "../../shared/testing/catalog-of.builder.js";
 import { anEmptyContract } from "../../shared/testing/empty-build-contract.builder.js";
+import { NO_ENVIRONMENT } from "../../shared/testing/no-environment.fake.js";
 import {
   homeDir,
   registryHost,
@@ -38,7 +39,7 @@ const claude = syntheticNativeTool(
     userSettingsPath: {
       env: HOST_CONFIG_DIR_ENV,
       fallback: "{home}/.hostclaude",
-      fileName: "settings.json",
+      relative: "settings.json",
     },
   },
   {
@@ -198,7 +199,10 @@ export function hostCatalog(): RegisteredCatalog {
 
 /** The plugin cache root a host's own profile declares, for a given home. */
 export function hostCacheRoot(key: keyof HostIds, home: string): string {
-  const root = hostCatalog().aiProfile(HOST[key]).nativeActivation()?.pluginCacheRoot(home);
+  const root = hostCatalog()
+    .aiProfile(HOST[key])
+    .nativeActivation()
+    ?.pluginCacheRoot(home, NO_ENVIRONMENT);
   if (root === undefined) throw new Error(`${key} declares no plugin cache`);
   return root;
 }

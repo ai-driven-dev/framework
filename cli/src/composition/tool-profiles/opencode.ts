@@ -21,6 +21,7 @@ import { contract } from "../../contexts/tools/domain/profile/contract-builders.
 import type { McpJsonDeclaration } from "../../contexts/tools/domain/profile/declared-sections.js";
 import { defineAiTool } from "../../contexts/tools/domain/profile/define-tool.js";
 import { installUnder } from "../../contexts/tools/domain/profile/tool-suffix.js";
+import { coOwnedSettings } from "../../contexts/tools/domain/sections/config-section.js";
 import {
   flatGlobalFilePath,
   flatPlacement,
@@ -124,7 +125,7 @@ export const opencode = defineAiTool(
         name: "opencode.json",
         content: opencodeJson,
         destination: "opencode.json",
-        delivery: "install",
+        delivery: "section",
       },
       {
         name: hooks.bridgeRuntime.asset,
@@ -149,6 +150,7 @@ export const opencode = defineAiTool(
         frontmatter: AGENT_FRONTMATTER,
       },
       skills: {},
+      config: [coOwnedSettings("opencode.json", "opencode.json", OUTPUT_PATH_CANDIDATES)],
       commands: {
         buildInstallPath: aiddCommandsUnder(DIRECTORY),
         convertFrontmatter: convertCommandFrontmatterNoHint,

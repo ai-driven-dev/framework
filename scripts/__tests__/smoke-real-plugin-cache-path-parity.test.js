@@ -9,12 +9,16 @@ const ROOT = path.resolve(__dirname, "../..");
 
 function pluginCacheDirSegments(profileFile) {
   const text = fs.readFileSync(path.join(ROOT, "cli/src/composition/tool-profiles", profileFile), "utf8");
-  const match = text.match(/pluginCacheDir:\s*"\{home\}\/([^"]+)"/u);
+  const literal = text.match(/pluginCacheDir:\s*"\{home\}\/([^"]+)"/u);
+  if (literal) return literal[1];
+  const spread = text.match(/pluginCacheDir:\s*\{\s*\.\.\.(\w+),\s*relative:\s*"([^"]+)"/u);
   assert.ok(
-    match,
+    spread,
     `${profileFile} no longer declares pluginCacheDir the way this guard expects`
   );
-  return match[1];
+  const base = text.match(new RegExp(`const ${spread[1]}\\s*=\\s*\\{[^}]*fallback:\\s*"\\{home\\}/([^"]+)"`, "u"));
+  assert.ok(base, `${profileFile} no longer declares ${spread[1]}'s fallback the way this guard expects`);
+  return `${base[1]}/${spread[2]}`;
 }
 
 function smokeRealScript() {
