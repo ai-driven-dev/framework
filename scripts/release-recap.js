@@ -5,6 +5,7 @@ const STEPS = [
   ["build-per-tool", "Distributions"],
   ["build-plugin", "Plugin archives"],
   ["build-release-video", "Release video"],
+  ["build-and-push-kit", "Sandbox kit"],
   ["publish-cli", "CLI on npm"],
   ["publish-release", "Publication"],
   ["publish-marketplace", "Hosted marketplaces"],
