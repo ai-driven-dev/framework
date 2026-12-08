@@ -45,7 +45,7 @@ pre-commit:
         fi
         # Wrapped: a suite writing into this repository's own .git/hooks passes every
         # assertion and destroys an install nothing can restore — `.git` is in no history.
-        node scripts/test-changed.mjs --specs-only {staged_files}
+        node scripts/test-changed.mjs --specs-only
     architecture-rules:
       # Router coherence: every action file is named in the Actions table, or by its actions/ path in a flowchart.
       glob: "plugins/*/skills/*/SKILL.md"

@@ -160,8 +160,12 @@ describe("the gate before a commit", () => {
     ).not.toMatch(/^ {6}(glob|files):/m);
   });
 
+  it("takes no file list, which lefthook splits into chunks that each replay the suite", () => {
+    expect(scriptsTests).not.toMatch(/\{(staged|all|push)_files\}/);
+  });
+
   it("picks the specs by the paths their text names", () => {
-    expect(scriptsTests).toContain("scripts/test-changed.mjs --specs-only {staged_files}");
+    expect(scriptsTests).toContain("scripts/test-changed.mjs --specs-only");
   });
 });
 

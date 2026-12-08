@@ -2,8 +2,9 @@
 // Vitest picks the specs importing a change; plugin specs reach theirs by path, so text is read.
 
 // A spec naming nothing recognisable always runs: silence is not evidence.
-// `--specs-only [file...]` runs only the specs, over the given files instead of the diff: the
-// pre-commit hook passes its staged files, or every file under --all-files.
+// `--specs-only` runs only the specs, and runs all of them when nothing changed since HEAD: that is
+// CI's whole-tree check. It takes no file list: lefthook splits `{staged_files}` into chunks under
+// --all-files, and each chunk would replay the whole suite.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -16,10 +17,8 @@ const PLUGIN_SUITE_DIR = "scripts/__tests__";
 
 const ARGS = process.argv.slice(2);
 const SPECS_ONLY = ARGS[0] === "--specs-only";
-const GIVEN_FILES = SPECS_ONLY ? ARGS.slice(1) : [];
 
 function changedFiles() {
-  if (SPECS_ONLY && GIVEN_FILES.length > 0) return GIVEN_FILES;
   const git = (args) => execFileSync("git", args, { cwd: ROOT, encoding: "utf8" });
   const tracked = git(["diff", "--name-only", "HEAD"]);
   const untracked = git(["ls-files", "--others", "--exclude-standard"]);
@@ -35,7 +34,7 @@ function run(command, args, cwd) {
 }
 
 const changed = changedFiles();
-if (changed.length === 0) {
+if (changed.length === 0 && !SPECS_ONLY) {
   process.stdout.write("Nothing changed since HEAD.\n");
   process.exit(0);
 }
@@ -47,11 +46,15 @@ function ancestorsOf(file) {
   return parts.map((_, index) => parts.slice(0, index + 1).join("/")).slice(1);
 }
 
-/** A spec is its own dependency, so editing one runs it. */
-function pluginSpecsReaching(files) {
-  const specs = readdirSync(join(ROOT, PLUGIN_SUITE_DIR), { recursive: true })
+function allSpecs() {
+  return readdirSync(join(ROOT, PLUGIN_SUITE_DIR), { recursive: true })
     .filter((n) => n.endsWith(".test.js"))
     .map((n) => n.split(sep).join("/"));
+}
+
+/** A spec is its own dependency, so editing one runs it. */
+function pluginSpecsReaching(files) {
+  const specs = allSpecs();
   return specs.filter((spec) => {
     const path = `${PLUGIN_SUITE_DIR}/${spec}`;
     if (files.includes(path)) return true;
@@ -66,12 +69,12 @@ const cliFiles = changed
   .filter((file) => file.startsWith("cli/") && /\.(ts|js|json)$/u.test(file))
   .map((file) => file.slice("cli/".length));
 // Every changed file counts: a spec also reads workflows, lefthook.yml and the CLI's sources.
-const pluginSpecs = pluginSpecsReaching(changed);
+const pluginSpecs = changed.length === 0 ? allSpecs() : pluginSpecsReaching(changed);
 
 try {
   if (!SPECS_ONLY && cliFiles.length > 0) run("npx", ["vitest", "related", "--run", ...cliFiles], CLI);
   if (pluginSpecs.length > 0) {
-    // One process for all of them, so node runs the specs in parallel.
+    // One runner for all of them: specs run in parallel, and a hung one is killed and named.
     // Wrapped like lefthook and CI: specs run `git init`, which can land in this repo's hooks.
     run(
       "node",
@@ -79,7 +82,7 @@ try {
         "scripts/check-tests-leave-git-alone.js",
         "--",
         "node",
-        "--test",
+        "scripts/run-specs.js",
         ...pluginSpecs.map((spec) => `${PLUGIN_SUITE_DIR}/${spec}`),
       ],
       ROOT
