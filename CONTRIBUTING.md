@@ -56,7 +56,15 @@ Board status:
 | [pnpm](https://pnpm.io) | any recent version |
 | `gh` and `jq` | for the skills that talk to GitHub |
 
-Fork the repository, or branch from it if you have write access.
+If you do not have push access to `ai-driven-dev/framework`, fork the repository to your GitHub account first. Then clone your fork and connect the original repository as `upstream`:
+
+```bash
+git clone https://github.com/YOUR-USERNAME/framework.git
+cd framework
+git remote add upstream https://github.com/ai-driven-dev/framework.git
+git fetch upstream
+git switch -c docs/short-description upstream/next
+```
 
 | Run | Does |
 | --- | --- |
@@ -80,16 +88,6 @@ Fork the repository, or branch from it if you have write access.
 
 
 ## 4. Open a pull request
-
-If you do not have push access to `ai-driven-dev/framework`, fork the repository to your GitHub account first. Then clone your fork and connect the original repository as `upstream`:
-
-```bash
-git clone https://github.com/YOUR-USERNAME/framework.git
-cd framework
-git remote add upstream https://github.com/ai-driven-dev/framework.git
-git fetch upstream
-git switch -c docs/short-description upstream/next
-```
 
 Make your changes, then commit and push your branch to your fork:
 
