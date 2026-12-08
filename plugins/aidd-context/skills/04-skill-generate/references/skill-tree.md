@@ -5,14 +5,12 @@ A generated skill has this shape:
 ```text
 <skill-name>/
 ├── SKILL.md
-├── actions/
+├── actions/           # at least one
 │   └── <NN>-<action>.md
-├── references/
+├── references/        # only when used
 │   └── <reference>.md
-├── scripts/
+├── scripts/           # only when used
 │   └── <script>
-└── assets/
+└── assets/            # only when used
     └── <asset>
 ```
-
-A new skill has at least one action. Omit `references/`, `scripts/`, or `assets/` when empty.

@@ -9,7 +9,6 @@ The request and its source: the confirmed frame, or the existing skill.
 ## Process
 
 1. List each file to write with its changes: the requested ones and the [skill-authoring.md](../references/skill-authoring.md) breaches it fixes.
-   - New skill: `SKILL.md` and one `actions/<NN>-<slug>.md` per action, a single action included.
    - Nothing to change: say so and stop.
 2. List as content to keep each rule, step, branch, wait, loop and stop of the existing skill, with its file.
    - Changed by the request: list it as a change instead.
