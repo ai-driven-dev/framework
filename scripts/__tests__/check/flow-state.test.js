@@ -17,8 +17,8 @@ description: Checks a project when asked to verify its setup.
 \`\`\`mermaid
 flowchart TD
   entry(["Project root"])
-  inspect("references/01-inspect.md")
-  repair("references/02-repair.md")
+  inspect["actions/01-inspect.md"]
+  repair["actions/02-repair.md"]
   done([Verified])
   blocked([Missing input])
   entry --> inspect

@@ -10,8 +10,8 @@
  */
 
 const ID = "([a-z][a-z0-9]*(?:-[a-z0-9]+)*)";
-const PHASE_PATH = "references/[0-9]{2}-[a-z0-9-]+\\.md";
-const PHASE = new RegExp(`^${ID}\\("(${PHASE_PATH})"\\)$`, "u");
+const PHASE_PATH = "actions/[0-9]{2}-[a-z0-9-]+\\.md";
+const PHASE = new RegExp(`^${ID}\\["(${PHASE_PATH})"\\]$`, "u");
 const STEP = new RegExp(`^${ID}\\["([^"]+)"\\]$`, "u");
 const CALL = new RegExp(`^${ID}\\[\\["([^"]+)"\\]\\]$`, "u");
 const WAIT = new RegExp(`^${ID}\\(\\("([^"]+)"\\)\\)$`, "u");

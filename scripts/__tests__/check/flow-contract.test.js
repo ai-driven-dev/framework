@@ -17,12 +17,13 @@ const flow = fill(template("flow-template.md"), {
   description: "Checks a project when asked to verify its setup.",
   title: "Check project",
   "accepted request": "Project root",
-  "phase and terminal declarations": 'inspect("references/01-inspect.md")\n  done([Verified])',
+  "phase and terminal declarations": 'inspect["actions/01-inspect.md"]\n  done([Verified])',
   edges: "entry --> inspect\n  inspect -->|ready| done\n  inspect -->|retry| inspect",
   "shared rule if needed": "Report the observed result.",
 });
 
 const phase = fill(template("phase-template.md"), {
+  NN: "01",
   "phase title": "Inspect",
   input: "The project root.",
   "step and outcome declarations": 'check["Ask for a read-only report"]\n  ready([Setup verified])\n  retry([User supplied the missing input])',
@@ -39,7 +40,7 @@ function trial(graph, protocol, validator = VALIDATOR) {
   const fixture = scratchRoot("flow-contract-");
   try {
     fixture.write("skills/check-project/SKILL.md", graph);
-    if (protocol !== undefined) fixture.write("skills/check-project/references/01-inspect.md", protocol);
+    if (protocol !== undefined) fixture.write("skills/check-project/actions/01-inspect.md", protocol);
     return validateFlow(fixture.at("skills/check-project"), validator);
   } finally {
     fs.rmSync(fixture.root, { recursive: true, force: true });
@@ -48,6 +49,11 @@ function trial(graph, protocol, validator = VALIDATOR) {
 
 it("validates the shipped bug flow", () => {
   assert.deepEqual(validateFlow(path.resolve(SKILL, "../../../aidd-orchestrator/skills/03-fix-bug")), { status: 0, out: "", err: "" });
+});
+
+it("lets a shipped flow route through its state script instead of read-next links", () => {
+  const bugFlow = path.resolve(SKILL, "../../../aidd-orchestrator/skills/03-fix-bug");
+  assert.deepEqual(validateFlow(bugFlow, SKILL_VALIDATOR), { status: 0, out: "", err: "" });
 });
 
 it("accepts a phase with a repair loop and a terminal outcome", () => {
@@ -160,7 +166,7 @@ it("rejects an agent role delegated inside a plain step", () => {
 });
 
 const twoPhaseFlow = flow
-  .replace('inspect("references/01-inspect.md")', 'inspect("references/01-inspect.md")\n  ship("references/02-ship.md")\n  stopped([Stopped by the user])')
+  .replace('inspect["actions/01-inspect.md"]', 'inspect["actions/01-inspect.md"]\n  ship["actions/02-ship.md"]\n  stopped([Stopped by the user])')
   .replace("inspect -->|ready| done", "inspect -->|ready| ship\n  ship -->|shipped| done\n  ship -->|refused| stopped\n  ship -->|rework| inspect");
 
 const shipPhase = fill(template("phase-template.md"), {
@@ -177,8 +183,8 @@ it("accepts a multi-phase flow with parallel delegation, a human wait and a loop
   const fixture = scratchRoot("flow-contract-");
   try {
     fixture.write("skills/check-project/SKILL.md", twoPhaseFlow);
-    fixture.write("skills/check-project/references/01-inspect.md", phase);
-    fixture.write("skills/check-project/references/02-ship.md", shipPhase);
+    fixture.write("skills/check-project/actions/01-inspect.md", phase);
+    fixture.write("skills/check-project/actions/02-ship.md", shipPhase);
     assert.deepEqual(validateFlow(fixture.at("skills/check-project")), { status: 0, out: "", err: "" });
   } finally {
     fs.rmSync(fixture.root, { recursive: true, force: true });
@@ -190,7 +196,7 @@ it("reports a flow outside a host skills folder", () => {
     const fixture = scratchRoot("flow-contract-");
     try {
       fixture.write(`${place}/SKILL.md`, flow);
-      fixture.write(`${place}/references/01-inspect.md`, phase);
+      fixture.write(`${place}/actions/01-inspect.md`, phase);
       const result = validateFlow(fixture.at(place));
       assert.equal(result.status, 1);
       assert.match(result.out, /FLOW-04 move the flow under a host skills folder/u);

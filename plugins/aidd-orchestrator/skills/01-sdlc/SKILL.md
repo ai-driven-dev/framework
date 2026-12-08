@@ -9,10 +9,10 @@ argument-hint: request | interactive request
 ```mermaid
 flowchart TD
   entry(["Request, with interactive as its first word for a supervised run"])
-  frame("references/01-frame.md")
-  deliver("references/02-deliver.md")
-  check("references/03-check.md")
-  publish("references/04-publish.md")
+  frame["actions/01-frame.md"]
+  deliver["actions/02-deliver.md"]
+  check["actions/03-check.md"]
+  publish["actions/04-publish.md"]
   done([Draft pull request for the trusted outcome])
   decision([Decision requested from the user])
   stopped([Run stopped with what would resume it])

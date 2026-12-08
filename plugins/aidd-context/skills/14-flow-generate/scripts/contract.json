@@ -12,7 +12,7 @@
     },
     "FLOW-02": {
       "op": "oneSentence",
-      "in": "references/*.md",
+      "in": "actions/*.md",
       "sections": [
         "Rules"
       ],

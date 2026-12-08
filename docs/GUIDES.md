@@ -48,11 +48,11 @@
 | Create | Run |
 | --- | --- |
 | A skill | `/aidd-context:04-skill-generate` |
-| An orchestration flow | `/aidd-context:14-flow-generate` |
 | A rule | `/aidd-context:05-rule-generate` |
 | An agent | `/aidd-context:06-agent-generate` |
 | A command | `/aidd-context:07-command-generate` |
 | A hook | `/aidd-context:08-hook-generate` |
+| An orchestration flow | `/aidd-context:14-flow-generate` |
 | Something, kind unknown | `/aidd-context:03-context-generate` |
 | Follow a how-to sheet | `/aidd-context:12-cook` |
 
@@ -73,9 +73,8 @@ Bundled how-to sheets:
 
 > [!NOTE]
 > Delegate it all when you are sure of the task.
-> Start the request with `interactive` to approve the contract, the plan and the outcome (yellow).
-> Without it, a request stops in Frame only on a question that changes what is built, so answer it and run it again; it writes any other answer it chooses as an assumption in `source.md` and the pull request.
-> Every published run leaves `source.md`, `spec.md`, `plan.md`, `assert.md`, `review.md` and `challenge.md` in one task folder.
+> `interactive` approves the contract, the plan and the outcome; without it, the run stops only on a question that changes what is built.
+> Every published run leaves its reports in one task folder.
 
 ```mermaid
 flowchart TD
@@ -159,15 +158,44 @@ flowchart TD
 | Explain why a symptom occurs | `/aidd-dev:08-debug` |
 | Deliver a bug fix in a draft pull request after project gates and independent review | `/aidd-orchestrator:03-fix-bug` |
 
-The fix flow accepts a symptom or an existing issue and keeps `debug.md`, `assert.md` and `review.md` in one task folder. Start the request with `interactive` to approve the plan and the draft.
+The fix flow accepts a symptom or an existing issue and keeps `debug.md`, `assert.md` and `review.md` in one task folder. Start the request with `interactive` to approve the plan, when one is needed, and the draft.
 
-| Phase | What happens |
-| --- | --- |
-| Diagnose | reproduces the symptom and confirms its cause; stops with the missing evidence when it cannot |
-| Plan | only when the correction exceeds a small fix |
-| Implement | an executor agent writes the regression test, fixes, commits and runs assert on that commit |
-| Check | a fresh validator and a fresh reviewer judge the same commit; a refuted cause returns to Diagnose |
-| Publish | commits the reports and opens the draft for the approved commit |
+```mermaid
+flowchart TD
+  subgraph diagnose["Diagnose"]
+    direction TB
+    debug["/aidd-dev:08-debug"]
+  end
+  subgraph plan["Plan, only when the fix exceeds a small one"]
+    direction TB
+    devPlan["/aidd-dev:01-plan"] --> approvePlan(["approve the plan"])
+  end
+  subgraph implement["Implement"]
+    direction TB
+    executor["executor agent<br/>/aidd-dev:02-implement"] --> commit["/aidd-vcs:01-commit"] --> assert["/aidd-dev:03-assert"]
+  end
+  subgraph check["Check: independent review"]
+    direction TB
+    validate["validator agent"] --> review["reviewer agent<br/>/aidd-dev:05-review"]
+  end
+  subgraph publish["Publish: draft pull request"]
+    direction TB
+    reports["/aidd-vcs:01-commit<br/>the reports"] --> pr["/aidd-vcs:02-pull-request"] --> approveDraft(["approve the draft"])
+  end
+  diagnose --> plan --> implement --> check --> publish
+  check -. "cause refuted" .-> diagnose
+  check -. "defect found" .-> implement
+
+  classDef skill fill:#e9ddff,stroke:#8250df,color:#3b1d78
+  classDef you fill:#fff8c5,stroke:#9a6700,color:#633c01
+  class debug,devPlan,executor,commit,assert,validate,review,reports,pr skill
+  class approvePlan,approveDraft you
+  style diagnose fill:none,stroke:#8c959f
+  style plan fill:none,stroke:#8c959f
+  style implement fill:none,stroke:#8c959f
+  style check fill:none,stroke:#8c959f
+  style publish fill:none,stroke:#8c959f
+```
 
 ### Refactor or harden code
 

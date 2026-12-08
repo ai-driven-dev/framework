@@ -5,7 +5,7 @@
 | Orientation | `flowchart TD` |
 | Node ID | Lowercase kebab-case |
 | Entry | `entry(["Input to this graph"])` |
-| Root phase | `phase("references/01-phase.md")` |
+| Root phase | `phase["actions/01-phase.md"]` |
 | Phase step | `step["Do the work"]` |
 | Skill call | `step[["/plugin:NN-skill with its input"]]`, or `/skill` for a project skill |
 | Agent call | `step[["reviewer agent runs /plugin:NN-skill"]]`: a framework role, `executor`, `explorer`, `reviewer` or `validator`, or a project agent by name |

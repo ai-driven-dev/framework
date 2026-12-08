@@ -11,9 +11,14 @@
 
 ### Hypotheses and observations
 
-| Hypothesis | Discriminating check | Evidence | Status |
-| --- | --- | --- | --- |
-| {{candidate cause}} | {{command or observation}} | {{decisive result or missing input}} | {{confirmed, refuted or untested}} |
+- Tools: {{available MCP, CLI commands, logs, traces}}
+- Whys:
+  1. {{why the symptom occurs}}
+  2. {{why that occurs, three to five levels}}
+
+| Hypothesis | Confidence (1-10) | Discriminating check | Evidence | Status |
+| --- | --- | --- | --- | --- |
+| {{candidate cause}} | {{score}} | {{command or observation}} | {{decisive result or missing input}} | {{confirmed, refuted or untested}} |
 
 ### Additional investigation
 

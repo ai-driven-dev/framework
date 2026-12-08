@@ -1,4 +1,4 @@
-# Diagnose the bug
+# 01 - Diagnose the bug
 
 ```mermaid
 flowchart TD

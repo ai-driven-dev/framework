@@ -8,11 +8,11 @@ description: Delivers a verified bug fix in a draft pull request when asked to f
 ```mermaid
 flowchart TD
   entry(["Bug report or existing issue, led by interactive for a supervised run"])
-  diagnose("references/01-diagnose.md")
-  plan("references/02-plan.md")
-  implement("references/03-implement.md")
-  check("references/04-check.md")
-  publish("references/05-publish.md")
+  diagnose["actions/01-diagnose.md"]
+  plan["actions/02-plan.md"]
+  implement["actions/03-implement.md"]
+  check["actions/04-check.md"]
+  publish["actions/05-publish.md"]
   done([Draft pull request and evidence])
   blocked([Blocking evidence or prerequisite])
   entry --> diagnose

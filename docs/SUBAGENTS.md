@@ -36,7 +36,7 @@ sequenceDiagram
 
 Each step is optional: the main session calls only the agents the task needs, and repeats execution when validation or review finds a gap.
 
-A flow of `aidd-orchestrator` names an agent by its role, such as `validator`, so a run delegates the same way every time; other workflows ask for a responsibility. The host resolves the role to its install, `aidd-orchestrator:validator` from the Claude Code marketplace or `aidd-orchestrator-validator` in a project distribution, or gives the brief to its default subagent when the agent is not installed.
+A flow of `aidd-orchestrator` names an agent by its role, such as `validator`, so a run delegates the same way every time. The host resolves the role to its install (`aidd-orchestrator:validator` from the Claude Code marketplace, `aidd-orchestrator-validator` in a project distribution); without the agent, the brief goes to its default subagent.
 
 ## 🧭 Which agent for which task
 

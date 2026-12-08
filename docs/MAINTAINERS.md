@@ -69,11 +69,11 @@ A run line `tagged, not verified` means the tag exists and the stable branch did
 | I want to add | Run |
 | --- | --- |
 | A skill | `/aidd-context:04-skill-generate` |
-| A flow | `/aidd-context:14-flow-generate` |
 | An agent | `/aidd-context:06-agent-generate` |
 | A rule | `/aidd-context:05-rule-generate` |
 | A command | `/aidd-context:07-command-generate` |
 | A hook | [Hooks](ARCHITECTURE.md#hooks) |
+| A flow | `/aidd-context:14-flow-generate` |
 | A kind of artifact the content checks validate | [Contracts](ARCHITECTURE.md#contracts) |
 
 ## Create a plugin
