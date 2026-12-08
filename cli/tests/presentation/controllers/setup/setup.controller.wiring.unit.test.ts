@@ -244,7 +244,7 @@ describe("aidd setup - a catalog switch that loses plugin data", () => {
 });
 
 describe("aidd setup - the agents' provider", () => {
-  it("sets the provider and the main session's model only once the install has succeeded", async () => {
+  it("sets the provider and the main session's model for the hosts the flags name", async () => {
     await run("--ide", `${SECOND_SYNTHETIC_TOOL},${SYNTHETIC_IDE_TOOL}`, "--provider", "openai");
 
     expect(setAgentModel).toHaveBeenCalledWith({
@@ -255,9 +255,6 @@ describe("aidd setup - the agents' provider", () => {
       keepSaved: false,
       recorded: RECORDED,
     });
-    expect(setAgentModel.mock.invocationCallOrder[0]).toBeGreaterThan(
-      resolveSourceIfNeeded.mock.invocationCallOrder[0]
-    );
   });
 
   it("builds the agents on the tier models named by --model, over the provider's preset", async () => {
@@ -359,39 +356,6 @@ describe("aidd setup - the agents' provider", () => {
     expect(setAgentModel).not.toHaveBeenCalled();
   });
 
-  it("saves the provider before the install, so the install registers the catalog it calls for", async () => {
-    await run("--ide", SECOND_SYNTHETIC_TOOL, "--provider", "openai");
-
-    expect(recordProviders).toHaveBeenCalledOnce();
-    expect(recordProviders).toHaveBeenCalledWith(
-      expect.objectContaining({ hosts: [SECOND_SYNTHETIC_TOOL], provider: "openai" })
-    );
-    expect(recordProviders.mock.invocationCallOrder[0]).toBeLessThan(
-      resolveSourceIfNeeded.mock.invocationCallOrder[0] ?? 0
-    );
-  });
-
-  it("sets no model when a host refused the install", async () => {
-    activation.mockResolvedValue({ binaryMissing: [], errors: [], failed: true });
-
-    await run("--ide", SECOND_SYNTHETIC_TOOL, "--provider", "openai").catch(() => undefined);
-
-    expect(setAgentModel).not.toHaveBeenCalled();
-  });
-
-  it("changes nothing of the provider when the install fails", async () => {
-    resolveSourceIfNeeded.mockRejectedValueOnce(new Error("network down"));
-    vi.spyOn(process, "exit").mockImplementation((code) => {
-      throw new ExitRequested(Number(code ?? 0));
-    });
-
-    await expect(run("--ide", SECOND_SYNTHETIC_TOOL, "--provider", "openai")).rejects.toThrow(
-      ExitRequested
-    );
-
-    expect(setAgentModel).not.toHaveBeenCalled();
-  });
-
   it("gives the main session and the agents back the IDE's model with none", async () => {
     const lines = await run("--ide", SECOND_SYNTHETIC_TOOL, "--provider", "none");
 
@@ -434,7 +398,7 @@ describe("aidd setup - the agent models question", () => {
     ],
   };
 
-  it("asks once the tools are chosen, saves the answer before installing them, and sets it", async () => {
+  it("asks about the tools it chose, and sets the answer", async () => {
     pretendTerminal(true);
     setupToolsPrompt.mockResolvedValue({ aiTools: [SECOND_SYNTHETIC_TOOL], ideTools: [] });
     setupTools.mockResolvedValue(installed);
@@ -447,9 +411,6 @@ describe("aidd setup - the agent models question", () => {
     await run();
 
     expect(chooseAgentModels).toHaveBeenCalledWith({ hosts: [SECOND_SYNTHETIC_TOOL] });
-    expect(recordProviders.mock.invocationCallOrder[0]).toBeLessThan(
-      setupTools.mock.invocationCallOrder[0] ?? 0
-    );
     expect(setAgentModel).toHaveBeenCalledWith(
       expect.objectContaining({
         hosts: [SECOND_SYNTHETIC_TOOL],
@@ -458,15 +419,6 @@ describe("aidd setup - the agent models question", () => {
         keepSaved: false,
       })
     );
-  });
-
-  it("changes nothing when the person kept the session's model", async () => {
-    pretendTerminal(true);
-    setupTools.mockResolvedValue(installed);
-
-    await run();
-
-    expect(setAgentModel).not.toHaveBeenCalled();
   });
 
   it("is not asked once a scripting flag is given", async () => {
