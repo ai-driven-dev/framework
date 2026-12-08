@@ -60,7 +60,12 @@ describe("native marketplace source reader", () => {
     spawn.mockReturnValue(
       result(JSON.stringify({ marketplaces: [gitRow("pinned"), gitRow("other")] }))
     );
-    const refs = { read: async () => new Map([["pinned", "codex-models-v1.2.3"]]) };
+    const refs = {
+      read: async () => ({
+        location: "/home/.codex/config.toml",
+        refs: new Map([["pinned", "codex-models-v1.2.3"]]),
+      }),
+    };
 
     const reading = await new NativeMarketplaceSourceReaderAdapter(
       listContractOf(TOOL.codex),
@@ -76,6 +81,34 @@ describe("native marketplace source reader", () => {
         ["other", { kind: "git", source: "https://example.test/catalogs.git" }],
       ])
     );
+  });
+
+  it("leaves the sources unproven when the file holding the refs cannot be read", async () => {
+    spawn.mockReturnValue(
+      result(
+        JSON.stringify({
+          marketplaces: [
+            {
+              name: "pinned",
+              root: "/home/.codex/.tmp/marketplaces/pinned",
+              marketplaceSource: { sourceType: "git", source: "https://example.test/c.git" },
+            },
+          ],
+        })
+      )
+    );
+    const refs = {
+      read: async () => ({ location: "/home/.codex/config.toml", unreadable: "invalid TOML" }),
+    };
+
+    const reading = await new NativeMarketplaceSourceReaderAdapter(
+      listContractOf(TOOL.codex),
+      refs
+    ).read("/project-a");
+
+    expect(reading.entries).toBeUndefined();
+    expect(reading.unreadable).toContain("/home/.codex/config.toml");
+    expect(reading.unreadable).toContain("invalid TOML");
   });
 
   it("proves an empty Codex host only from a valid structured empty list", async () => {

@@ -94,7 +94,7 @@ describe("the readers and list parsers over what each host really wrote and prin
   it(`codex ${codex.version}: keeps the ref a Git catalog was last added at in its config`, async () => {
     const path = await registryFileOf(codex, "add-git-at-other-ref", ".codex/config.toml");
 
-    expect(await new TomlMarketplaceRefsReader(path).read()).toEqual(
+    expect((await new TomlMarketplaceRefsReader(path).read()).refs).toEqual(
       new Map([["cx-one", "v2.0.0"]])
     );
   });

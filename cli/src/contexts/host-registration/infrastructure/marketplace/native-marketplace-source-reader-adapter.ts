@@ -35,11 +35,14 @@ export class NativeMarketplaceSourceReaderAdapter implements HostMarketplaceSour
     }
     const parsed = this.parsed(result.stdout ?? "");
     if (parsed.entries === undefined) return { location, ...parsed };
-    const refs = await this.gitRefs?.read();
-    return {
-      location,
-      entries: refs === undefined ? parsed.entries : withGitRefs(parsed.entries, refs),
-    };
+    const gitRefs = await this.gitRefs?.read();
+    if (gitRefs === undefined) return { location, entries: parsed.entries };
+    if (gitRefs.refs === undefined)
+      return {
+        location,
+        unreadable: `${gitRefs.location} could not be read: ${gitRefs.unreadable}`,
+      };
+    return { location, entries: withGitRefs(parsed.entries, gitRefs.refs) };
   }
 
   private parsed(stdout: string): Pick<NativeMarketplaceSourceReading, "entries" | "unreadable"> {
