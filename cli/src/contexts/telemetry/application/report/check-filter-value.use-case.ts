@@ -1,0 +1,20 @@
+export interface CheckFilterValueRequest {
+  readonly value: string;
+  readonly choices?: readonly string[];
+}
+
+export type CheckFilterValueResult =
+  | { readonly status: "valid"; readonly text: string }
+  | { readonly status: "refused"; readonly reason: string };
+
+/** An empty value is refused. */
+export class CheckFilterValue {
+  execute({ value, choices }: CheckFilterValueRequest): CheckFilterValueResult {
+    const text = value.trim();
+    if (text === "") return { status: "refused", reason: "It is empty." };
+    if (choices !== undefined && !choices.includes(text)) {
+      return { status: "refused", reason: `Allowed choices are ${choices.join(", ")}.` };
+    }
+    return { status: "valid", text };
+  }
+}

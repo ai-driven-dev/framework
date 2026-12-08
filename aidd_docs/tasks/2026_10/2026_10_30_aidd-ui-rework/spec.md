@@ -22,7 +22,7 @@ aidd_docs/ui/
 ├── platforms/<nom>.json      valeurs qui changent pour une plateforme
 ├── tokens.css                généré depuis les tokens, jamais écrit à la main
 ├── assets/<id>.md            icône, image, illustration, avec son fichier à côté
-├── components/<id>.md        atome, molécule ou composition
+├── components/<id>.md        atome, molécule ou organisme
 ├── components/<id>.html      rendu du composant, toutes variantes et tous états
 ├── screens/<id>.md           écran
 ├── screens/<id>.html         maquette de l'écran, tous ses états dans un seul fichier
@@ -42,9 +42,9 @@ Chaque fiche porte en tête : `id` (égal au nom du fichier, unique), `kind`. Le
 | Fiche | Contient en plus |
 | --- | --- |
 | `system.md` | version du format des fiches, plateformes, breakpoints (le tableau `## Breakpoints`, seule source), thèmes, langues (`ar`, `he`, `fa` et `ur` s'écrivent de droite à gauche, ce qui donne le sens d'écriture), groupes de tokens primitifs, dossiers UI du code, chacun rattaché à une plateforme, fichier(s) où le code consomme les tokens, chemins ignorés ; règles transverses s'il y en a |
-| `brand.md` | projet, utilisateurs, domaine, plateformes, personnalité et ton, charte imposée s'il y en a une, références et anti-références ; glossaire (mot à employer, mots interdits) s'il y en a un |
+| `brand.md` | projet, utilisateurs, domaine, personnalité et ton, charte imposée s'il y en a une, références et anti-références ; glossaire (mot à employer, mots interdits) s'il y en a un |
 | asset | type (icône, image, illustration), fichier, texte alternatif attendu |
-| atome, molécule, composition | quand l'utiliser et quand ne pas l'utiliser, éléments utilisés, tokens sémantiques utilisés, variantes, états (au moins défaut ; focus quand il prend le focus, et alors une section clavier ; survol, désactivé, chargement ou erreur quand ils existent), comportement clavier et rôle accessible, plateformes où il existe (toutes par défaut), un lien vers le code par plateforme |
+| atome, molécule, organisme | quand l'utiliser et quand ne pas l'utiliser, éléments utilisés, tokens sémantiques utilisés, variantes, états (au moins défaut ; focus quand il prend le focus, et alors une section clavier ; survol, désactivé, chargement ou erreur quand ils existent), comportement clavier et rôle accessible, plateformes où il existe (toutes par défaut), un lien vers le code par plateforme |
 | écran | éléments utilisés, tokens sémantiques utilisés, états (au moins défaut, vide, chargement, erreur, sans droits quand ils existent), breakpoints couverts, route ou fichier réel, plateformes où il existe, un lien vers le code par plateforme |
 | parcours | persona, nommé et décrit, étapes ordonnées, chaque étape un écran ou son wireframe et l'action qui mène à la suivante |
 | wireframe | composants attendus, existants ou non, états (au moins défaut), zones nommées ; aucune plateforme |
@@ -55,7 +55,7 @@ Chaque fiche porte en tête : `id` (égal au nom du fichier, unique), `kind`. Le
 Deux axes, jamais mêlés : où en est le design, et quelle version le code implémente.
 
 - `status` dit le design : `proposed` (créé, pas encore validé), `validated` (rendu approuvé en review), `deprecated` (ne doit plus être utilisé, nomme son remplaçant ou dit pourquoi il n'en a pas).
-- Chaque lien vers le code porte la version de l'élément que ce code implémente. Une plateforme est à jour quand elle égale `version`, en retard quand elle est plus petite ; un élément sans lien n'est codé nulle part, sauf une molécule ou une composition implémentée par ce qu'elle utilise.
+- Chaque lien vers le code porte la version de l'élément que ce code implémente. Une plateforme est à jour quand elle égale `version`, en retard quand elle est plus petite ; un élément sans lien n'est codé nulle part, sauf une molécule ou un organisme implémenté par ce qu'elle utilise.
 - Modifier un élément implémenté monte sa `version` et le repasse à `proposed` ; les versions de ses liens ne bougent pas, et le retard de chaque plateforme reste visible jusqu'à ce que la feature fasse suivre son code.
 - Un élément non déprécié n'utilise jamais un élément déprécié.
 
@@ -65,7 +65,7 @@ Deux axes, jamais mêlés : où en est le design, et quelle version le code impl
 - Un élément utilise des éléments de son niveau ou d'un niveau inférieur, jamais lui-même.
 - Un composant de librairie est lié à son paquet et à son nom exporté.
 - Chaque fichier sous un dossier UI déclaré est lié à une fiche ou couvert par un chemin ignoré.
-- Les usages se lisent dans les fiches : un token mène aux composants qui le déclarent, un composant aux compositions et écrans qui l'utilisent, un écran aux parcours, chaque élément à son fichier de code. Le rapport d'impact suit ce chemin.
+- Les usages se lisent dans les fiches : un token mène aux composants qui le déclarent, un composant aux organismes et écrans qui l'utilisent, un écran aux parcours, chaque élément à son fichier de code. Le rapport d'impact suit ce chemin.
 
 ### Versions et historique
 
@@ -106,7 +106,7 @@ Deux axes, jamais mêlés : où en est le design, et quelle version le code impl
 
 ### Review
 
-- La review design se fait dans une page HTML statique, sans serveur : OK ou pas OK par écran et par état, avec un commentaire ; la page produit la fiche review, que la personne enregistre.
+- La review design se fait dans la vitrine, page statique sans serveur : OK ou à revoir par fiche et par état, un commentaire exigé sur à revoir ; la page copie les verdicts, l'IA écrit la fiche review.
 - Un verdict porte la version revue : il ne vaut plus pour une version suivante.
 - Les verdicts sont enregistrés dans une fiche review, qui vit avec ce qu'elle revoit : `aidd_docs/ui/reviews/` pour une review du design system, le dossier de la tâche pour une review de feature. Quand la personne dit qu'elle a fini, l'IA lit la fiche et continue.
 - Une review partielle garde les écrans restants, et l'IA reprend là où elle s'est arrêtée.
@@ -167,13 +167,13 @@ Deux axes, jamais mêlés : où en est le design, et quelle version le code impl
 | 2 | Réalisé : le flux de changement vit dans `01-system`. Un rendu charge `../tokens.css` au lieu de porter les valeurs ; la sous-commande `tokens` régénère ce seul fichier, et le skill réécrit le balisage des rendus touchés, écrans compris, d'après le rapport d'impact. Il s'arrête en disant qu'une review est attendue, sans nommer le skill qui la conduit. |
 | 2 | Réalisé : `#Export` est facultatif pour toute techno, un composant Vue, Svelte ou Astro se lie par son chemin et sa version, sans cas particulier. Les couleurs d'un fichier sans lecteur propre sont cherchées dans ses chaînes, et une couleur écrite en nombres dans son code : un type de couleur (`Color`, `UIColor`) ou le `#colorLiteral` de Swift appelé avec un nombre en premier, nommé ou non, ou une propriété de couleur valant un nombre hexadécimal. Une ressource XML, comme le `colors.xml` d'Android, est lue en entier. Une constante de palette (`Colors.blue`) est un nom, comme un token : seule la résolution du nom l'en distinguerait, elle n'est pas trouvée. |
 | 3 | Le pilote du cas vierge est une app de respiration, web et mobile : elle éprouve les tokens de mouvement et de durée, la réduction des animations, des états riches et un thème sombre, qu'aucun pilote existant ne porte. Gouvernail a déjà ses propres contrôles de tokens et aucune couleur en dur : il éprouve l'extraction facile, pas le cas d'une app qui dérive. |
-| 4 | La page de review est un fichier statique : elle produit la fiche review à enregistrer, sans serveur. |
+| 4 | La page de review est la vitrine, un fichier statique sans serveur : elle copie les verdicts, l'IA écrit la fiche review. |
 | 4 | La vitrine bascule thème et plateforme sur son `<html>` par un sélecteur, et compare deux combinaisons dans deux cadres côte à côte ; son propre habillage est neutre, seuls les rendus portent les tokens du projet. |
 | 4 | La review couvre aussi les composants, pour qu'un composant puisse passer à validé. |
-| 4 | La review confronte le rendu à une capture de l'app réelle par état et par plateforme, posée à côté de la fiche avec la version qu'elle montre ; aidd-ui ne lance jamais l'app. La capture est exigée une fois l'écran codé. |
+| 4 | La review confronte le rendu à une capture de l'app réelle par état, posée à côté de la fiche avec la version qu'elle montre ; aidd-ui ne lance jamais l'app. La capture est exigée quand le code de l'écran est à sa version. |
 | 4 | Un écran sans wireframe est un avertissement, qui propose d'en déduire un depuis l'écran ; jamais une erreur, un écran se dessinant sans parcours. |
 | 4 | `publish`, H6 et H8 couvrent les wireframes, validés par la même review que les écrans. |
-| 4 | Ce qui n'est pas encore validé se voit : la vitrine marque `proposed` chaque fiche qui l'est, wireframe, composant ou écran, et la page de review les liste ; une extraction depuis le code laisse tout `proposed`, l'existant n'étant jamais validé d'office. |
+| 4 | Ce qui n'est pas encore validé se voit : la vitrine marque `proposed` chaque fiche qui l'est, wireframe, composant ou écran, et la review les montre en premier ; une extraction depuis le code laisse tout `proposed`, l'existant n'étant jamais validé d'office. |
 | 4 | La vitrine est le point d'entrée de tout ce que l'UI génère, à la manière de Storybook : une page d'accueil et une page par fiche, sous une navigation commune groupée dans l'ordre du chemin (marque et tokens, composants par niveau, parcours, wireframes, écrans) ; chaque page relie ce qu'elle utilise et ce qui l'utilise, d'après l'impact, et la review cite la page d'un élément. Une page unique deviendrait illisible passé quelques dizaines de fiches. |
 | 5 | `ui.md` cite les éléments par `id@version`, pour que la vérification d'après code voie ce qui a bougé pendant la feature. |
 | 6 | `system.md` nomme le catalogue de traductions pour les textes trop longs ; l'audit d'une app existante part d'une base d'écarts acceptés, sinon il noie la personne. |

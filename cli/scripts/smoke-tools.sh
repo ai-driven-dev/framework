@@ -17,7 +17,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CLI="$ROOT/dist/cli.js"
 FRAMEWORK_FIXTURE="$ROOT/tests/fixtures/framework"
 
-AI_TOOLS=(claude cursor copilot codex opencode kilo antigravity)
+AI_TOOLS=(claude cursor copilot codex antigravity opencode kilo kiro kimi)
 IDE_TOOLS=(vscode)
 
 # Canonical leaf-command surface. Coverage = exercised / total.
@@ -26,7 +26,7 @@ ALL_COMMANDS=(
   "framework install" "framework update" "framework remove" "framework rules"
   "framework validate-recipes"
   "plugin remove" "plugin list" "plugin install" "plugin search" "plugin update"
-  "marketplace add" "marketplace list" "marketplace remove" "marketplace refresh" "marketplace check"
+  "marketplace add" "marketplace list" "marketplace remove" "marketplace refresh" "marketplace check" "marketplace publish"
   "auth login" "auth logout" "auth status"
   "telemetry on" "telemetry off" "telemetry forget" "telemetry ingest"
   "telemetry task" "telemetry status" "telemetry report" "telemetry identity"
@@ -225,6 +225,13 @@ run "telemetry forget (preview)" 0 "Nothing was removed" "$P_TEL" -- telemetry f
 run "telemetry forget --yes" 0 "Removed" "$P_TEL" -- telemetry forget --yes
 run "telemetry off (after forget)" 0 "Measurement was not on" "$P_TEL" -- telemetry off
 
+# The provider lands in the sandboxed $AIDD_USER_CONFIG_DIR, never the real profile's.
+section "setup --provider (sandboxed profile)"
+P_AGENTS=$(new_project)
+SETUP_OC=(setup --source local --path "$FRAMEWORK_FIXTURE" --ide opencode --plugins none --yes)
+run "setup --provider" 0 "Models on mistral" "$P_AGENTS" -- "${SETUP_OC[@]}" --provider mistral
+run "setup --provider none" 0 "run on the IDE's model again" "$P_AGENTS" -- "${SETUP_OC[@]}" --provider none
+
 section "update --check"
 out=$(cd "$ROOT" && node "$CLI" update --check 2>&1); rc=$?
 if [[ "$rc" -eq 0 || "$rc" -eq 1 ]]; then mark_covered "update"; ok "update --check (exit $rc)"; else bad "update crashed (exit $rc)" "$out"; fi
@@ -254,6 +261,7 @@ run "marketplace add (local)" 0 "" "$P_MKT" -- marketplace add local "$MKT_SRC" 
 run "marketplace list" 0 "" "$P_MKT" -- marketplace list
 run "marketplace check" 0 "" "$P_MKT" -- marketplace check
 run "marketplace refresh" 0 "" "$P_MKT" -- marketplace refresh
+run "marketplace publish (no remote)" 1 "required option '--remote <url>'" "$P_MKT" -- marketplace publish --release v0.0.1
 # `--overwrite` replaces a name already registered; without it the second add must refuse.
 run "marketplace add (duplicate, no --overwrite)" 1 "" "$P_MKT" -- marketplace add local "$MKT_SRC" --yes
 run "marketplace add --overwrite" 0 "" "$P_MKT" -- marketplace add local "$MKT_SRC" --yes --overwrite
@@ -330,13 +338,21 @@ if true; then
   run "setup --release (local source)" 0 "" "$P_REL" -- \
     setup --source local --path "$FRAMEWORK_FIXTURE" --release v1.0.0 --ai claude --plugins none --yes
   for t in "${AI_TOOLS[@]}"; do
-    if [[ "$t" == copilot ]]; then
+    if [[ "$t" == copilot ]] && command -v copilot >/dev/null 2>&1; then
+      # The copilot CLI on PATH registers the catalogue natively, which is the source proof.
+      [[ -d "$BASE/.github" ]] \
+        && ok "copilot declarative settings written after native source proof" \
+        || bad "copilot declarative settings missing after native source proof"
+    elif [[ "$t" == copilot ]]; then
       [[ ! -d "$BASE/.github" ]] \
         && ok "copilot declarative settings absent without native source proof" \
         || bad "copilot declarative settings written without native source proof"
     elif [[ "$t" == antigravity ]]; then
-      # Antigravity reads the shared `.agents/` root, not a directory named after itself.
+      # Reads the shared `.agents/` skills root, not a directory named after itself.
       [[ -d "$BASE/.agents/skills" ]] && ok "$t dir present" || bad "$t dir missing after --ai all"
+    elif [[ "$t" == kimi ]]; then
+      # Its skills share `.agents/skills`; only Kimi writes `.kimi-code/agents`.
+      [[ -d "$BASE/.kimi-code/agents" ]] && ok "$t dir present" || bad "$t dir missing after --ai all"
     else
       [[ -d "$BASE/.${t}" ]] && ok "$t dir present" || bad "$t dir missing after --ai all"
     fi
@@ -425,6 +441,16 @@ if true; then
     # An absent host permits local removal with a warning; an available host must first
     # prove its native source. Exercise the matching contract, never infer native absence.
     if [[ "$t" == copilot ]] && command -v copilot >/dev/null 2>&1; then
+      # A project holding no claim on the catalogue is the unproven source. The install above
+      # recorded one, so drop it: the host still lists the catalogue, this project proves nothing.
+      node -e '
+        const fs = require("fs");
+        const f = process.argv[1] + "/.aidd/host-registrations.json";
+        const record = JSON.parse(fs.readFileSync(f, "utf-8"));
+        record.copilot.marketplaces = [];
+        record.copilot.pluginRefs = [];
+        fs.writeFileSync(f, JSON.stringify(record, null, 2));
+      ' "$P_PLUG"
       copilot_project_before=$(project_tree_hash "$P_PLUG")
       copilot_home_before=$(project_tree_hash "$HOME")
       run "plugin remove → copilot (unproven source refusal)" 1 \

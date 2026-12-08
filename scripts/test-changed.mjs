@@ -1,8 +1,7 @@
 #!/usr/bin/env node
-// Run only the tests the working tree can break. Vitest resolves which specs import a
-// changed source file; the plugin specs reach their subject by path rather than by import,
-// so the same question is asked of their text. One naming nothing recognisable always runs,
-// since silence is not evidence.
+// Vitest picks the specs importing a change; plugin specs reach theirs by path, so text is read.
+
+// A spec naming nothing recognisable always runs: silence is not evidence.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -49,11 +48,8 @@ function pluginSpecsReaching(files) {
     const path = `${PLUGIN_SUITE_DIR}/${spec}`;
     if (files.includes(path)) return true;
     const text = readFileSync(join(ROOT, path), "utf8");
-    // An ancestor counts as naming the file: matching only the exact path would let a spec
-    // that walks a folder miss the file it just read.
+    // An ancestor counts as naming the file: the exact path would miss a spec walking a folder.
     if (files.some((file) => ancestorsOf(file).some((part) => text.includes(part)))) return true;
-    // A spec that names no source of ours reaches its subject some way this cannot see, so
-    // it runs: silence is not evidence that nothing broke.
     return !/(plugins|scripts)\//u.test(text);
   });
 }
@@ -68,7 +64,12 @@ const pluginSpecs = pluginSpecsReaching(
 try {
   if (cliFiles.length > 0) run("npx", ["vitest", "related", "--run", ...cliFiles], CLI);
   for (const spec of pluginSpecs) {
-    run("node", ["--test", `${PLUGIN_SUITE_DIR}/${spec}`], ROOT);
+    // Wrapped like lefthook and CI: specs run `git init`, which can land in this repo's hooks.
+    run(
+      "node",
+      ["scripts/check-tests-leave-git-alone.js", "--", "node", "--test", `${PLUGIN_SUITE_DIR}/${spec}`],
+      ROOT
+    );
   }
 } catch {
   process.exit(1);

@@ -4,8 +4,7 @@ const path = require("node:path");
 const { describe, it, beforeEach, afterEach } = require("node:test");
 const { fixLedger, UI, PATHS, LIB, makeTmp, removeTmp, writeProject, generateStylesheet, edit, editTokens, put } = require("../fixtures/aidd-ui/project.js");
 
-// Each rule has one mutation of the valid project, and the test asserts the whole problem
-// list: dropping the rule turns its own test red and leaves every other one green.
+// Dropping a rule turns its own test red and leaves every other one green.
 const { load } = require(path.join(LIB, "project.cjs"));
 const tokens = require(path.join(LIB, "tokens.cjs"));
 const renders = require(path.join(LIB, "renders.cjs"));
@@ -55,6 +54,25 @@ describe("aidd-ui tokens and renders", () => {
     assert.equal(names.size, 8);
   });
 
+  describe("catalog", () => {
+    it("lists each token in tokens.json order with its type and custom property", () => {
+      const found = tokens.catalog(load(tmp));
+      assert.deepEqual(found.slice(0, 2), [
+        { name: "color.brand.primary", type: "color", property: "--color-brand-primary" },
+        { name: "color.text.default", type: "color", property: "--color-text-default" },
+      ]);
+      assert.equal(found.length, 8);
+    });
+
+    it("gives an aliased token its target's type, and a token with raw CSS alone none", () => {
+      addToken("gap", { $value: "{space.md}" });
+      addToken("ring", { $extensions: { "dev.ai-driven.css": "0 0 0 2px red" } });
+      const byName = new Map(tokens.catalog(load(tmp)).map((entry) => [entry.name, entry.type]));
+      assert.equal(byName.get("misc.gap"), "dimension");
+      assert.equal(byName.get("misc.ring"), undefined);
+    });
+  });
+
   describe("T1 JSON", () => {
     it("names a tokens file that is not JSON", () => {
       fs.writeFileSync(path.join(tmp, TOKENS), "{ not json");
@@ -70,6 +88,25 @@ describe("aidd-ui tokens and renders", () => {
     it("names a missing tokens file once, and nothing that depends on it", () => {
       fs.rmSync(path.join(tmp, TOKENS));
       assert.deepEqual(problems(), [`${TOKENS}: missing`]);
+    });
+  });
+
+  describe("T1 before any element exists", () => {
+    // what journeys leave behind: journeys, wireframes and the history, no tokens
+    const withoutElements = () => {
+      for (const entry of fs.readdirSync(path.join(tmp, UI))) if (!["journeys", "wireframes", "history.md"].includes(entry)) fs.rmSync(path.join(tmp, UI, entry), { recursive: true });
+    };
+
+    it("does not name a missing tokens file while no component or screen exists", () => {
+      withoutElements();
+      assert.deepEqual(problems().filter((each) => /tokens/.test(each)), []);
+    });
+
+    it("names it again once a screen exists", () => {
+      const screen = fs.readFileSync(path.join(tmp, HOME), "utf8");
+      withoutElements();
+      put(tmp, HOME, screen);
+      assert.ok(tokens.check(load(tmp)).some((each) => each.rule === "T1"));
     });
   });
 
@@ -116,6 +153,7 @@ describe("aidd-ui tokens and renders", () => {
       [{ $type: "fontWeight", $value: ["bold"] }, 'fontWeight ["bold"] must be 1 to 1000 or a keyword'],
       [{ $type: "cubicBezier", $value: [1.5, 0, 0.5, 1] }, "cubicBezier needs four numbers, x in 0..1"],
       [{ $type: "fontFamily", $value: "Nunito Sans, sans-serif" }, 'fontFamily "Nunito Sans, sans-serif" is one name, which CSS finds nowhere'],
+      [{ $type: "fontFamily", $value: ["system-ui", '"Segoe UI"'] }, 'fontFamily "\\"Segoe UI\\"" carries its own quotes, which CSS doubles'],
     ];
     for (const [token, message] of cases) {
       it(`names ${message}`, () => {
@@ -407,7 +445,7 @@ describe("aidd-ui tokens and renders", () => {
     const MOBILE = `${UI}/platforms/mobile.json`;
     const modifier = (resolver) => resolver.modifiers.platform;
 
-    /** Web and mobile, mobile redefining the hairline border, in a platform context of the resolver. */
+    /** Web and mobile, mobile redefining the hairline border, in a platform context. */
     function withMobile() {
       edit(tmp, SYSTEM, "platforms: [web]", "platforms: [web, mobile]");
       editJson(RESOLVER, (r) => {
@@ -625,6 +663,40 @@ describe("aidd-ui tokens and renders", () => {
     });
   });
 
+  describe("T11 semantic coverage", () => {
+    const declarePrimitive = (group) => edit(tmp, SYSTEM, "primitives: [color.brand]", `primitives: [color.brand, ${group}]`);
+    const uncited = (group, type) => `${SYSTEM}: primitives "${group}": no semantic token cites its ${type} tokens, so no record can use them`;
+
+    it("names a primitive group whose type no semantic token cites, without blocking the stylesheet", () => {
+      addToken("gap", { $type: "dimension", $value: { value: 1, unit: "rem" } });
+      declarePrimitive("misc");
+      assert.deepEqual(problems(), [uncited("misc", "dimension")]);
+      assert.deepEqual(tokens.blockers(load(tmp)), []);
+    });
+
+    it("stays silent when a semantic token cites it by alias, or by var() in raw CSS", () => {
+      addToken("gap", { $type: "dimension", $value: { value: 1, unit: "rem" } });
+      declarePrimitive("misc");
+      editTokens(tmp, (tree) => (tree.space.pad = { $value: "{misc.gap}" }));
+      assert.deepEqual(problems(), []);
+      editTokens(tmp, (tree) => (tree.space.pad = { $type: "dimension", $extensions: { "dev.ai-driven.css": "calc(var(--misc-gap) * 2)" } }));
+      assert.deepEqual(problems(), []);
+    });
+
+    it("names the type of a group that no semantic token cites, when another type of it is cited", () => {
+      addToken("gap", { $type: "dimension", $value: { value: 1, unit: "rem" } });
+      addToken("tint", { $type: "color", $value: { colorSpace: "srgb", components: [0, 0, 0], hex: "#000000" } });
+      declarePrimitive("misc");
+      editTokens(tmp, (tree) => (tree.space.pad = { $value: "{misc.gap}" }));
+      assert.deepEqual(problems(), [uncited("misc", "color")]);
+    });
+
+    it("stays silent when system.md lists no primitive group", () => {
+      edit(tmp, SYSTEM, "primitives: [color.brand]", "primitives: []");
+      assert.deepEqual(problems(), []);
+    });
+  });
+
   describe("T10 generated stylesheet", () => {
     const REGENERATE = "with the engine's tokens command";
 
@@ -750,6 +822,13 @@ describe("aidd-ui tokens and renders", () => {
       edit(tmp, WIREFRAME, "zones: [query, results]", "zones: [query, results, filters]");
       edit(tmp, WIREFRAME_RENDER, '<section data-state="empty">', '<section data-state="blank">');
       assert.deepEqual(problems(), [`${WIREFRAME_RENDER}: no data-state="empty"`, `${WIREFRAME_RENDER}: no data-zone="filters"`]);
+    });
+
+    it("warns of a state that holds the same markup as an earlier one", () => {
+      edit(tmp, WIREFRAME_RENDER, "Results, empty", "Results, default");
+      assert.deepEqual(problems(), [`${WIREFRAME_RENDER}: state "empty" holds the same markup as state "default"`]);
+      const found = renders.check(load(tmp)).filter((each) => each.rule === "V13");
+      assert.deepEqual(found.map((each) => each.severity), ["warning"]);
     });
 
     for (const [name, line] of [
@@ -938,14 +1017,15 @@ describe("aidd-ui tokens and renders", () => {
   });
 });
 
-// Every rule case above notes the problems it saw; each carries a fix, and this table pins the rule, message, excerpt
-// and fix of all of them (`-` for no excerpt). It reads what the cases before it saw, so it runs with the whole file.
+// Reads what the cases before it saw, so it runs with the whole file.
 const FIXES = [
   "T1 | missing | - | write tokens.json by hand, or run node <engine> extract",
   "T1 | not JSON | - | make tokens.json a JSON object",
   "T10 | misc.shadow: a shadow has no CSS of its own, give it a dev.ai-driven.css value | \"misc.shadow\" | give it a dev.ai-driven.css value",
   "T10 | missing, generate it with the engine's tokens command | - | run node <engine> tokens",
   "T10 | out of date with the tokens, regenerate it with the engine's tokens command | - | run node <engine> tokens",
+  "T11 | primitives \"misc\": no semantic token cites its color tokens, so no record can use them | \"misc\" | add a semantic token citing one, in a group primitives does not list",
+  "T11 | primitives \"misc\": no semantic token cites its dimension tokens, so no record can use them | \"misc\" | add a semantic token citing one, in a group primitives does not list",
   "T2 | color.$foo: \"$foo\" is not a reserved key | \"color.$foo\" | use a reserved key, or drop the $ from its name",
   "T2 | misc.a.b: a name never holds \".\", \"{\" or \"}\" | \"misc.a.b\" | rename it without \".\", \"{\" or \"}\"",
   "T2 | misc.x.$root: \"$root\" is not supported, name the token | \"misc.x.$root\" | give the token a name instead of $root",
@@ -959,6 +1039,7 @@ const FIXES = [
   "T4 | misc.x: components must be three numbers or \"none\" | \"misc.x\" | give three numbers, or \"none\"",
   "T4 | misc.x: cubicBezier needs four numbers, x in 0..1 | \"misc.x\" | give four numbers, the two x ones from 0 to 1",
   "T4 | misc.x: fontFamily \"Nunito Sans, sans-serif\" is one name, which CSS finds nowhere | \"misc.x\" | write it as the list [\"Nunito Sans\",\"sans-serif\"]",
+  "T4 | misc.x: fontFamily \"\\\"Segoe UI\\\"\" carries its own quotes, which CSS doubles | \"misc.x\" | write it bare, as \"Segoe UI\"",
   "T4 | misc.x: fontWeight \"semibold\" must be 1 to 1000 or a keyword | \"misc.x\" | use a number from 1 to 1000, or a weight keyword",
   "T4 | misc.x: fontWeight 1200 must be 1 to 1000 or a keyword | \"misc.x\" | use a number from 1 to 1000, or a weight keyword",
   "T4 | misc.x: fontWeight [\"bold\"] must be 1 to 1000 or a keyword | \"misc.x\" | use a number from 1 to 1000, or a weight keyword",
@@ -1016,7 +1097,7 @@ const FIXES = [
   "T6 | the theme modifier's default must be \"light\", the first theme in system.md | - | run node <engine> tokens",
   "T6 | version must be \"2025.10\" | - | run node <engine> tokens",
   "T7 | token \"space.huge\" is not in tokens.json | \"space.huge\" | remove it from tokens, or add it to tokens.json",
-  "T8 | token \"color.brand.primary\" is a primitive, use a semantic token | \"color.brand.primary\" | cite a semantic token instead",
+  "T8 | token \"color.brand.primary\" is a primitive, use a semantic token | \"color.brand.primary\" | cite a semantic token, in a group primitives does not list",
   "T9 | misc.a: cites --misc-b, which leads back to it | \"misc.a\" | break the loop: cite a token that does not lead back",
   "T9 | misc.a: cites itself, so the browser computes nothing: write a primitive value | \"misc.a\" | write a primitive value that does not cite itself",
   "T9 | misc.b: cites --misc-a, which leads back to it | \"misc.b\" | break the loop: cite a token that does not lead back",
@@ -1026,6 +1107,7 @@ const FIXES = [
   "V10 | line 10: a wireframe holds no style, remove it | \"<link\" | remove the style: the screen dressing the wireframe carries it",
   "V10 | line 10: a wireframe holds no style, remove it | \"<style\" | remove the style: the screen dressing the wireframe carries it",
   "V10 | line 10: a wireframe holds no style, remove it | \"style=\" | remove the style: the screen dressing the wireframe carries it",
+  "V13 | state \"empty\" holds the same markup as state \"default\" | \"data-state=\\\"empty\\\"\" | show in it what changes, or remove the state",
   "V2 | no data-size=\"sm\" | \"data-size=\\\"sm\\\"\" | add an element carrying it to the render",
   "V2 | no data-state=\"empty\" | \"data-state=\\\"empty\\\"\" | add an element carrying it to the render",
   "V2 | no data-state=\"hover\" | \"data-state=\\\"hover\\\"\" | add an element carrying it to the render",

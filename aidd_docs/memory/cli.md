@@ -1,18 +1,25 @@
 # CLI
 
-The `aidd` binary, built from `cli/` and published to npm as `@ai-driven-dev/cli`.
-
-> `cli/` carries its own `CLAUDE.md` and memory bank. Command detail, interface and internals: [`cli/aidd_docs/memory/cli.md`](../../cli/aidd_docs/memory/cli.md).
-
 ## Commands
 
-- `telemetry` counts the tokens of Claude Code and Codex sessions locally: [usage contract](../product/usage-contract.md).
-- No list here. The surface moves; `aidd --help` is the only reading that stays true.
+| Command | Does |
+| --- | --- |
+| `setup` | installs the framework and plugins for the named tools |
+| `doctor`, `sync`, `clean` | report drift, repair it, remove what was installed |
+| `framework` | the framework's rules and recipes on installed tools |
+| `plugin`, `marketplace` | the plugin and marketplace lifecycle |
+| `auth` | the one GitHub token |
+| `telemetry` | local token measurement |
+| `translate <source>` | a source into a target-native plugin tree |
+| `update` | replaces the installed CLI |
 
 ## Interface
 
-- Node (floor in `architecture.md`'s stack table), ESM, Commander.
+- `--scope project|user` picks where a plugin or marketplace lives; `--global` runs `setup`, `doctor`, `sync` and `clean` machine-wide.
+- Exit `0` when the command did what was asked, else `1`; a conflict or a skip is a warning, never an error.
+- `AIDD_TOKEN` hands a token for one run; `AIDD_USER_CONFIG_DIR` moves aidd's machine state, `AIDD_TELEMETRY_DIR` only the measurement stores.
+- `AIDD_SKIP_UPDATE_CHECK=1` and `AIDD_SKIP_MARKETPLACE_REFRESH=1` skip those network reads; `AIDD_VERBOSE=true` acts as `--verbose`.
 
 ## Distribution
 
-Published to npm; the pipeline, its OIDC publishing and its gates are in `deployment.md`.
+- npm `@ai-driven-dev/cli`, bin `aidd`, entry `cli/src/cli.ts`.

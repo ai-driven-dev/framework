@@ -32,17 +32,17 @@ test("the title names the release and its themes the way the published ones do",
   );
 });
 
-test("the description follows the published layout, with commands, contributors and links", () => {
+test("the description follows the published layout, with outcomes, contributors and links", () => {
   assert.equal(
     youtubeMetadata(plan, context).description,
     [
       "Les nouveautés du framework AI-Driven Dev 5.13, démontrées de bout en bout.",
       "",
       "Au programme :",
-      "- aidd telemetry : compter aussi le travail fait avec Codex.",
-      "- /aidd-context:05-rule-generate : vérifier qu'aucune règle n'en contredit une autre.",
+      "- compter aussi le travail fait avec Codex.",
+      "- vérifier qu'aucune règle n'en contredit une autre.",
       "",
-      "Version livrée par 2 contributeurs (crédits dans les notes de version).",
+      "Version livrée par 2 contributeurs, merci à eux.",
       "",
       "Notes de version : https://github.com/ai-driven-dev/framework/releases/tag/v5.13.0",
       "Code source : https://github.com/ai-driven-dev/framework",
@@ -62,20 +62,13 @@ test("the contributors of the video travel with the text, so the announcements c
   assert.deepEqual(youtubeMetadata({ ...plan, scenes: plan.scenes.slice(0, 2) }, context).contributors, []);
 });
 
-test("a plugin skill is written as a slash command and a CLI command is left as it is", () => {
-  const { description } = youtubeMetadata(plan, context);
-
-  assert.match(description, /^- aidd telemetry : /m);
-  assert.match(description, /^- \/aidd-context:05-rule-generate : /m);
-});
-
 test("a release with no contributors scene leaves the contributors line out", () => {
   const { description } = youtubeMetadata({ ...plan, scenes: plan.scenes.slice(0, 2) }, context);
 
   assert.doesNotMatch(description, /contributeurs/);
 });
 
-test("youtubeProblems accepts a plan whose programme covers every scene surface", () => {
+test("youtubeProblems accepts a plan whose programme lines all carry a known theme", () => {
   assert.deepEqual(youtubeProblems(plan), []);
 });
 
@@ -88,12 +81,30 @@ test("youtubeProblems names a programme line whose theme is missing or not one o
   assert.deepEqual(youtubeProblems(foreign), ["youtube programme: aidd telemetry has no theme from themes"]);
 });
 
-test("youtubeProblems names a missing block, a title that is too long and an uncovered surface", () => {
+test("youtubeProblems names a missing block and a title that is too long", () => {
   assert.deepEqual(youtubeProblems({ scenes: [], skipped: [] }), ["youtube: missing"]);
 
   const long = { ...plan, youtube: { ...plan.youtube, themes: ["x".repeat(90)] } };
   assert.match(youtubeProblems(long).join("\n"), /title: \d+ characters, 100 at most/);
+});
 
-  const uncovered = { ...plan, youtube: { ...plan.youtube, programme: plan.youtube.programme.slice(0, 1) } };
-  assert.deepEqual(youtubeProblems(uncovered), ["youtube programme: no line for aidd-context:05-rule-generate"]);
+test("youtubeProblems accepts one programme line per scene, so a scene showing several surfaces stays one sentence", () => {
+  const grouped = {
+    ...plan,
+    scenes: [{ template: "terminal-demo", surfaces: ["aidd setup", "aidd sync", "aidd doctor"] }],
+    youtube: { themes: ["Installation"], programme: [{ surface: "aidd setup --global", theme: "Installation", text: "une installation, tous les projets." }] },
+  };
+  assert.deepEqual(youtubeProblems(grouped), []);
+});
+
+test("the contributors are counted whichever template thanks them", () => {
+  const waved = { ...plan, scenes: [{ template: "contributor-wave", logins: ["alice", "bob"] }] };
+
+  assert.match(youtubeMetadata(waved, context).description, /Version livrée par 2 contributeurs/);
+});
+
+test("no surface is printed in the description: a viewer reads outcomes, not commands", () => {
+  const { description } = youtubeMetadata(plan, context);
+
+  for (const { surface } of plan.youtube.programme) assert.ok(!description.includes(surface), `${surface} printed`);
 });

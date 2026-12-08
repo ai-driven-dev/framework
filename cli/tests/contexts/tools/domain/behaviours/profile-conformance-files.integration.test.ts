@@ -1,0 +1,46 @@
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { REGISTERED_PROFILES } from "../../../../../src/composition/tool-profiles/index.js";
+import type { BuiltToolConfig } from "../../../../shared/testing/catalog-of.builder.js";
+import { REPOSITORY_ROOT } from "../../../../shared/testing/repository-root.builder.js";
+import { describeProfileFileConformance } from "../../testing/profile-file-conformance.contract.js";
+
+/** The suite reads the disk; the checks themselves are pure. */
+
+// Resolved beside this file: another copy's profiles register into that copy's registry.
+const PROFILES = join(
+  import.meta.dirname,
+  "..",
+  "..",
+  "..",
+  "..",
+  "..",
+  "src/composition/tool-profiles"
+);
+const PAYLOADS = join(REPOSITORY_ROOT, "scripts", "__tests__", "fixtures", "hook-payloads");
+
+function hooksOf(profile: BuiltToolConfig): object | undefined {
+  return profile.kind === "ai" ? profile.hooks : undefined;
+}
+
+describe("the profile files on disk", () => {
+  it("read at least one tool that runs hooks and one that runs none", async () => {
+    const declared = REGISTERED_PROFILES.map(hooksOf);
+    expect(declared.some((hooks) => hooks !== undefined)).toBe(true);
+    expect(declared.some((hooks) => hooks === undefined)).toBe(true);
+    expect(REGISTERED_PROFILES.some((profile) => profile.kind === "ai")).toBe(true);
+  });
+
+  for (const profile of REGISTERED_PROFILES) {
+    describeProfileFileConformance(profile.toolId, async () => ({
+      profile,
+      registration: REGISTERED_PROFILES,
+      profileFiles: readdirSync(PROFILES)
+        .filter((name) => name.endsWith(".ts") && name !== "index.ts")
+        .map((name) => name.slice(0, -".ts".length)),
+      hooks: hooksOf(profile),
+      payloadFixtures: readdirSync(PAYLOADS),
+    }));
+  }
+});

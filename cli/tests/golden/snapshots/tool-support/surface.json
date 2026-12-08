@@ -5,22 +5,24 @@
     "directory": ".claude/",
     "pluginMode": "native",
     "nativeCli": "claude",
+    "pluginTree": null,
+    "hostedCatalog": true,
     "builds": {
       "marketplace": {
         "skills": "yes",
         "agents": "yes",
         "mcp": "yes",
         "hooks": "yes",
-        "rules": "no",
-        "commands": "no"
+        "rules": "yes",
+        "commands": "yes"
       },
       "flat": {
         "skills": "yes",
         "agents": "yes",
         "mcp": "yes",
         "hooks": "yes",
-        "rules": "no",
-        "commands": "no"
+        "rules": "yes",
+        "commands": "yes"
       }
     }
   },
@@ -30,22 +32,24 @@
     "directory": ".cursor/",
     "pluginMode": "native",
     "nativeCli": null,
+    "pluginTree": null,
+    "hostedCatalog": false,
     "builds": {
       "marketplace": {
         "skills": "yes",
         "agents": "yes",
         "mcp": "yes",
         "hooks": "yes",
-        "rules": "no",
-        "commands": "no"
+        "rules": "yes",
+        "commands": "yes"
       },
       "flat": {
         "skills": "yes",
         "agents": "yes",
         "mcp": "yes",
         "hooks": "yes",
-        "rules": "no",
-        "commands": "no"
+        "rules": "yes",
+        "commands": "yes"
       }
     }
   },
@@ -55,22 +59,24 @@
     "directory": ".github/",
     "pluginMode": "native",
     "nativeCli": "copilot",
+    "pluginTree": null,
+    "hostedCatalog": true,
     "builds": {
       "marketplace": {
         "skills": "yes",
         "agents": "yes",
         "mcp": "yes",
         "hooks": "yes",
-        "rules": "no",
-        "commands": "no"
+        "rules": "yes",
+        "commands": "yes"
       },
       "flat": {
         "skills": "yes",
         "agents": "yes",
         "mcp": "yes",
         "hooks": "yes",
-        "rules": "no",
-        "commands": "no"
+        "rules": "yes",
+        "commands": "yes"
       }
     }
   },
@@ -80,14 +86,16 @@
     "directory": ".opencode/",
     "pluginMode": "flat",
     "nativeCli": null,
+    "pluginTree": null,
+    "hostedCatalog": false,
     "builds": {
       "flat": {
         "skills": "yes",
         "agents": "yes",
-        "mcp": "no",
+        "mcp": "yes",
         "hooks": "bridge",
-        "rules": "no",
-        "commands": "no"
+        "rules": "yes",
+        "commands": "yes"
       }
     }
   },
@@ -97,14 +105,16 @@
     "directory": ".kilo/",
     "pluginMode": "flat",
     "nativeCli": null,
+    "pluginTree": null,
+    "hostedCatalog": false,
     "builds": {
       "flat": {
         "skills": "yes",
         "agents": "yes",
-        "mcp": "no",
+        "mcp": "yes",
         "hooks": "bridge",
-        "rules": "no",
-        "commands": "no"
+        "rules": "yes",
+        "commands": "yes"
       }
     }
   },
@@ -114,21 +124,23 @@
     "directory": ".codex/",
     "pluginMode": "native",
     "nativeCli": "codex",
+    "pluginTree": null,
+    "hostedCatalog": true,
     "builds": {
       "marketplace": {
         "skills": "yes",
         "agents": "yes",
         "mcp": "yes",
         "hooks": "yes",
-        "rules": "no",
+        "rules": "yes",
         "commands": "no"
       },
       "flat": {
         "skills": "yes",
         "agents": "yes",
-        "mcp": "no",
+        "mcp": "yes",
         "hooks": "yes",
-        "rules": "no",
+        "rules": "yes",
         "commands": "no"
       }
     }
@@ -137,15 +149,71 @@
     "id": "antigravity",
     "name": "Antigravity CLI",
     "directory": ".agents/",
+    "pluginMode": "native",
+    "nativeCli": null,
+    "pluginTree": ".agents/plugins/",
+    "hostedCatalog": false,
+    "builds": {
+      "marketplace": {
+        "skills": "yes",
+        "agents": "yes",
+        "mcp": "yes",
+        "hooks": "yes",
+        "rules": "yes",
+        "commands": "no"
+      },
+      "flat": {
+        "skills": "yes",
+        "agents": "yes",
+        "mcp": "yes",
+        "hooks": "yes",
+        "rules": "yes",
+        "commands": "no"
+      }
+    }
+  },
+  {
+    "id": "kiro",
+    "name": "Kiro",
+    "directory": ".kiro/",
     "pluginMode": "flat",
     "nativeCli": null,
+    "pluginTree": null,
+    "hostedCatalog": false,
     "builds": {
       "flat": {
         "skills": "yes",
         "agents": "yes",
-        "mcp": "no",
+        "mcp": "yes",
         "hooks": "yes",
-        "rules": "no",
+        "rules": "yes",
+        "commands": "no"
+      }
+    }
+  },
+  {
+    "id": "kimi",
+    "name": "Kimi Code CLI",
+    "directory": ".kimi-code/",
+    "pluginMode": "flat",
+    "nativeCli": null,
+    "pluginTree": null,
+    "hostedCatalog": false,
+    "builds": {
+      "marketplace": {
+        "skills": "yes",
+        "agents": "yes",
+        "mcp": "yes",
+        "hooks": "yes",
+        "rules": "yes",
+        "commands": "no"
+      },
+      "flat": {
+        "skills": "yes",
+        "agents": "yes",
+        "mcp": "yes",
+        "hooks": "no",
+        "rules": "yes",
         "commands": "no"
       }
     }

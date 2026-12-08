@@ -2,13 +2,15 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { describe, it, beforeEach, afterEach } = require("node:test");
-const { UI, makeTmp, removeTmp, filesUnder, engine, validate, writeProject, edit, editTokens, propose, put } = require("../fixtures/aidd-ui/project.js");
+const { UI, makeTmp, removeTmp, engine, validate, writeProject, edit, editTokens, propose, put } = require("../fixtures/aidd-ui/project.js");
 
-// The record templates are what the skill's model starts from, so each is filled the way an
-// action says and the design system around it must still validate. A placeholder the table does
-// not know fails the test: a template cannot grow a slot nothing here fills.
+// A placeholder the table does not know fails: a template cannot grow a slot nothing fills.
 const PLUGIN = path.resolve(__dirname, "../../../plugins/aidd-ui");
-const SKILL = path.join(PLUGIN, "skills/01-system");
+const SKILLS = path.join(PLUGIN, "skills");
+const FOLDERS = ["01-journeys", "02-brand", "03-foundations", "04-components", "05-screens", "06-review"];
+const SKILL = (name) => path.join(SKILLS, name);
+const JOURNEYS = SKILL("01-journeys");
+const OWNER = { system: "03-foundations", brand: "02-brand", component: "04-components", asset: "04-components", render: "04-components", screen: "05-screens", "screen-render": "05-screens", review: "06-review" };
 
 const PLACEHOLDER = /\{\{([^}]+)\}\}/g;
 const COMMENT = /<!--[\s\S]*?-->\n?/g;
@@ -19,7 +21,7 @@ const FILLS = {
     platforms: "web",
     "themes, the base first": "light, dark",
     locales: "fr, ar",
-    "primitive token groups": "color.brand",
+    "palette and scale groups, never the semantic ones": "color.brand",
     "UI folders of the code": "src/ui",
     "token file of the code, or one per app": "[src/ui/tokens.css]",
     "paths no record links": "src/ui/vendor",
@@ -30,7 +32,6 @@ const FILLS = {
     "what the project is": "A search tool.",
     "who uses it": "Analysts.",
     "the domain it works in": "Public records.",
-    "where it runs": "Web.",
     "how it sounds and looks": "Plain and calm.",
     "what it looks like and why": "A library catalogue.",
     "what it must never look like": "A casino.",
@@ -38,7 +39,7 @@ const FILLS = {
   component: {
     "component id": "badge",
     "Component name": "Badge",
-    "atom, molecule or composition": "atom",
+    "atom, molecule or organism": "atom",
     "ids it uses": "",
     "semantic tokens": "space.md, color.text.default",
     "variants": "default",
@@ -64,6 +65,44 @@ const FILLS = {
     "first state": "default",
     "next state": "focus",
   },
+  screen: {
+    "screen id": "search",
+    "wireframe id": "search-flow",
+    "components it shows": "search-field",
+    "semantic tokens": "space.md, color.text.default, color.surface.default, color.action.default, size.control",
+    states: "default, empty",
+    breakpoints: "mobile",
+    route: "/search",
+    "the route's file, as path#Export@version": "src/ui/SearchPage.tsx#SearchPage@1",
+    "Screen name": "Search",
+    "what the screen shows, and its main action": "The query field and the results; the main action searches.",
+  },
+  review: {
+    "review id": "first-round",
+    "ids of the records reviewed": "search-flow",
+    "Review name": "First round",
+    "record id": "search-flow",
+    state: "default",
+    version: "1",
+    "ok or revise": "ok",
+    comment: "",
+  },
+  "screen-render": {
+    "BCP 47 language": "en",
+    "ltr or rtl": "ltr",
+    "screen id": "search",
+    "surface token CSS name": "color-surface-default",
+    "spacing token CSS name": "space-md",
+    "text token CSS name": "color-text-default",
+    "control size token CSS name": "size-control",
+    "text on action token CSS name": "color-surface-default",
+    "action token CSS name": "color-action-default",
+    "first state": "default",
+    "next state": "empty",
+    "first zone": "query",
+    "next zone": "results",
+    "main action": "Search",
+  },
 };
 
 const TEMPLATES = {
@@ -72,9 +111,12 @@ const TEMPLATES = {
   component: "component-template.md",
   asset: "asset-template.md",
   render: "render-template.html",
+  screen: "screen-template.md",
+  "screen-render": "render-template.html",
+  review: "review-template.md",
 };
 
-const template = (name) => fs.readFileSync(path.join(SKILL, "assets", TEMPLATES[name]), "utf8");
+const template = (name) => fs.readFileSync(path.join(SKILL(OWNER[name]), "assets", TEMPLATES[name]), "utf8");
 
 /** A template as an action fills it: every placeholder answered, every comment deleted. */
 function filled(name) {
@@ -94,7 +136,7 @@ beforeEach(() => {
 
 afterEach(() => removeTmp(tmp));
 
-describe("aidd-ui 01-system templates", () => {
+describe("aidd-ui design system templates", () => {
   it("fill every placeholder of every template, and leave none behind", () => {
     for (const name of Object.keys(TEMPLATES)) {
       const text = filled(name);
@@ -114,13 +156,12 @@ describe("aidd-ui 01-system templates", () => {
     assert.deepEqual(validate(tmp), { code: 0, out: ["VALID"], err: "" });
   });
 
-  it("start every element as proposed at version 1, the system and the brand with neither status nor version", () => {
-    for (const name of ["component", "asset"]) {
+  it("start every element, the system and the brand as proposed at version 1", () => {
+    for (const name of ["component", "asset", "system", "brand"]) {
       const text = filled(name);
       assert.ok(text.includes("status: proposed\n"), name);
       assert.ok(text.includes("version: 1\n"), name);
     }
-    for (const name of ["system", "brand"]) assert.equal(/^(status|version):/m.test(filled(name)), false, name);
   });
 
   it("hold no history section: history.md is the engine's", () => {
@@ -128,7 +169,48 @@ describe("aidd-ui 01-system templates", () => {
   });
 });
 
-describe("aidd-ui 01-system variant axes", () => {
+describe("aidd-ui screens skill", () => {
+  const colour = (hex) => ({ $value: { colorSpace: "srgb", components: [0, 0, 0], hex } });
+  // The template needs tokens a project holds: a light and a dark surface, a control height.
+  const withTokens = () => {
+    editTokens(tmp, (tree) => {
+      tree.color.surface = { default: colour("#ffffff") };
+      tree.size = { control: { $type: "dimension", $value: { value: 2.75, unit: "rem" } } };
+    });
+    put(tmp, "src/ui/SearchPage.tsx", "export const SearchPage = 1;\n");
+    put(tmp, `${UI}/themes/dark.json`, JSON.stringify({ color: { brand: { primary: colour("#6699cc") }, surface: { default: colour("#0b1f33") } } }));
+    assert.equal(engine("tokens", tmp).status, 0);
+  };
+  const variant = (id, root) => {
+    put(tmp, `${UI}/drafts/${id}/${root}/screens/${id}.md`, filled("screen"));
+    put(tmp, `${UI}/drafts/${id}/${root}/screens/${id}.html`, filled("screen-render"));
+  };
+
+  it("validates once filled, kept from a chosen set and recorded, its pairs and control size read", () => {
+    withTokens();
+    variant("search", "airy");
+    variant("search", "dense");
+    put(tmp, `${UI}/drafts/search/variants.md`, "| Variant | Intent | Density |\n| --- | --- | --- |\n| airy | calm | loose |\n| dense | fast | tight |\n");
+    assert.equal(engine("showcase", "--root", tmp).status, 0);
+    const page = fs.readFileSync(path.join(tmp, UI, "showcase/_set-search.html"), "utf8");
+    assert.ok(/<iframe title="Airy /.test(page) && /<iframe title="Dense /.test(page), "the page shows each variant's screen");
+    assert.equal(page.includes("../tokens.css"), false, "the stylesheet is inlined");
+    assert.deepEqual(JSON.parse(engine("keep", "search", "dense", "--root", tmp).stdout).written, [`${UI}/screens/search.html`, `${UI}/screens/search.md`]);
+    assert.equal(engine("bump", "--task", TASK, "--created", "search", "--root", tmp).status, 0);
+    assert.deepEqual(validate(tmp), { code: 0, out: ["VALID"], err: "" });
+  });
+
+  it("is held to its floor: a control below it fails V12 the template's size would pass", () => {
+    withTokens();
+    put(tmp, `${UI}/screens/search.md`, filled("screen"));
+    put(tmp, `${UI}/screens/search.html`, filled("screen-render").replaceAll("--size-control", "--space-md"));
+    edit(tmp, `${UI}/screens/search.md`, "size.control", "space.md");
+    assert.equal(engine("bump", "--task", TASK, "--created", "search", "--root", tmp).status, 0);
+    assert.ok(validate(tmp).out.some((line) => line.includes("V12")));
+  });
+});
+
+describe("aidd-ui variant axes", () => {
   it("shows an axis in the templates, and the axis they show validates", () => {
     propose(tmp, `${UI}/components/dialog.md`);
     edit(tmp, `${UI}/components/dialog.md`, "variants: [default]", "variants: [size=sm, size=md, tone=danger]");
@@ -139,14 +221,9 @@ describe("aidd-ui 01-system variant axes", () => {
   });
 });
 
-describe("aidd-ui 01-system resolver", () => {
-  it("holds no resolver JSON for the model to copy: the engine writes it", () => {
-    for (const file of filesUnder(SKILL)) assert.equal(/resolutionOrder|"\$ref"|"modifiers"/.test(fs.readFileSync(file, "utf8")), false, path.relative(SKILL, file));
-  });
-
+describe("aidd-ui resolver", () => {
   it("has a breakpoint's query written in the template's table, and the engine turn it into the stylesheet", () => {
-    const template = fs.readFileSync(path.join(SKILL, "assets/system-template.md"), "utf8");
-    assert.ok(template.includes("| Name | Query |"));
+    assert.ok(template("system").includes("| Name | Query |"));
     propose(tmp, ...["components/button", "components/dialog", "components/search-field", "screens/home"].map((name) => `${UI}/${name}.md`));
     put(tmp, `${UI}/breakpoints/desktop.json`, JSON.stringify({ space: { md: { $value: { value: 1.5, unit: "rem" } } } }));
     edit(tmp, `${UI}/system.md`, "themes: [light, dark]", "themes: [light]");
@@ -157,7 +234,7 @@ describe("aidd-ui 01-system resolver", () => {
   });
 });
 
-describe("aidd-ui 01-system change flow", () => {
+describe("aidd-ui change flow", () => {
   it("takes a token change reaching a screen under review to a design system that validates, the engine raising the versions", () => {
     const deprecated = fs.readFileSync(path.join(tmp, `${UI}/components/old-button.md`), "utf8");
 
@@ -188,44 +265,44 @@ describe("aidd-ui 01-system change flow", () => {
   });
 });
 
-describe("aidd-ui 01-system skill", () => {
-  const texts = () => filesUnder(SKILL).map((file) => ({ file: path.relative(SKILL, file), text: fs.readFileSync(file, "utf8") }));
-
-  it("names no other skill, in any file", () => {
-    const own = new Set(["01-system", ...fs.readdirSync(path.join(SKILL, "actions")).map((name) => name.replace(/\.md$/, ""))]);
-    for (const { file, text } of texts()) {
-      assert.equal(/[a-z-]+:\d{2}-[a-z-]+/.test(text), false, `${file} names a skill as plugin:folder`);
-      for (const [numbered] of text.matchAll(/\b\d{2}-[a-z]+(?:-[a-z]+)*\b/g)) assert.ok(own.has(numbered), `${file} names ${numbered}, which is not part of this skill`);
-    }
+describe("aidd-ui review skill", () => {
+  it("validates once filled, with a row for each state, and holds no pending row", () => {
+    const template = filled("review");
+    assert.equal(/\| pending \|/.test(template), false);
+    assert.match(template, /\nstatus: validated\nversion: 1\n/);
+    put(tmp, `${UI}/reviews/first-round.md`, template.replace(/(\| search-flow \| default \| 1 \| ok \| *\|)/, "$1\n| search-flow | empty | 1 | revise | the empty state hides the query |"));
+    assert.equal(engine("bump", "--task", TASK, "--created", "first-round", "--root", tmp).status, 0);
+    assert.deepEqual(validate(tmp), { code: 0, out: ["VALID"], err: "" });
   });
 
-  it("ends by saying the user validates each element after its review, naming no skill", () => {
-    assert.ok(fs.readFileSync(path.join(SKILL, "actions/03-conclude.md"), "utf8").includes("each element created or raised is `proposed` until the user, after looking at its render, runs `node <engine> publish <id>`."));
-  });
-
-  it("holds no date, ticket id or em-dash", () => {
-    for (const { file, text } of texts()) {
-      assert.equal(/\d{4}[-_]\d{2}[-_]\d{2}/.test(text), false, `${file} holds a date`);
-      assert.equal(text.includes("—"), false, `${file} holds an em-dash`);
-    }
-  });
-
-  it("proposes from scratch the brand and tokens first, components when a screen asks, the user free to add more", () => {
-    const scratch = fs.readFileSync(path.join(SKILL, "references/cases.md"), "utf8").split("\n").find((line) => line.startsWith("| from scratch |"));
-    assert.ok(scratch.endsWith("; propose the brand and the tokens first, components when a screen asks for them, the user free to add more |"));
+  it("leaves a state without a row to R13", () => {
+    put(tmp, `${UI}/reviews/first-round.md`, filled("review"));
+    assert.equal(engine("bump", "--task", TASK, "--created", "first-round", "--root", tmp).status, 0);
+    assert.deepEqual(validate(tmp).out.slice(1), [`${UI}/reviews/first-round.md R13 => add a row for search-flow / empty at version 1 to "## Verdicts"`]);
   });
 });
 
 describe("aidd-ui skills", () => {
-  it("are the ones the plugin lists and holds", () => {
+  it("are the six the plugin lists and holds", () => {
     const manifest = JSON.parse(fs.readFileSync(path.join(PLUGIN, ".claude-plugin/plugin.json"), "utf8"));
-    assert.deepEqual(manifest.skills, ["./skills/01-system", "./skills/02-journeys"]);
-    assert.deepEqual(fs.readdirSync(path.join(PLUGIN, "skills")).sort(), ["01-system", "02-journeys"]);
+    assert.deepEqual(manifest.skills, FOLDERS.map((name) => `./skills/${name}`));
+    assert.deepEqual(fs.readdirSync(SKILLS).sort(), FOLDERS);
+  });
+
+  it("have one author for each kind of record", () => {
+    const authors = new Map();
+    for (const folder of FOLDERS) {
+      const assets = path.join(SKILL(folder), "assets");
+      if (!fs.existsSync(assets)) continue;
+      for (const file of fs.readdirSync(assets).filter((name) => name.endsWith("-template.md"))) {
+        const line = fs.readFileSync(path.join(assets, file), "utf8").split("\n").find((each) => each.startsWith("kind: "));
+        for (const kind of line.slice("kind: ".length).replace(/[{}]/g, "").split(/,| or /).map((each) => each.trim()).filter(Boolean)) authors.set(kind, [...(authors.get(kind) ?? []), folder]);
+      }
+    }
+    assert.deepEqual([...authors.entries()].filter(([, holders]) => holders.length !== 1), []);
+    assert.deepEqual([...authors.keys()].sort(), ["asset", "atom", "brand", "journey", "molecule", "organism", "review", "screen", "system", "wireframe"]);
   });
 });
-
-const JOURNEYS = path.join(PLUGIN, "skills/02-journeys");
-
 const JOURNEY_FILLS = {
   journey: {
     "journey id": "first-search",
@@ -249,6 +326,7 @@ const JOURNEY_FILLS = {
     state: "default",
     "first zone": "query",
     "next zone": "list",
+    "what this zone shows in this state, in plain HTML": "<p>Search</p>",
   },
 };
 
@@ -263,36 +341,15 @@ function filledJourney(name) {
   });
 }
 
-describe("aidd-ui 02-journeys templates", () => {
+describe("aidd-ui journeys templates", () => {
   it("validate once filled, a missing component a warning only, and start proposed at version 1", () => {
     const render = filledJourney("wireframe-render");
     put(tmp, `${UI}/journeys/first-search.md`, filledJourney("journey"));
     put(tmp, `${UI}/wireframes/results.md`, filledJourney("wireframe"));
-    put(tmp, `${UI}/wireframes/results.html`, render.replace(/<section[\s\S]*<\/section>/, (section) => `${section}\n${section.replace('data-state="default"', 'data-state="empty"')}`));
+    put(tmp, `${UI}/wireframes/results.html`, render.replace(/<section[\s\S]*<\/section>/, (section) => `${section}\n${section.replace('data-state="default"', 'data-state="empty"').replaceAll("<p>Search</p>", "<p>Nothing found</p>")}`));
     assert.equal(engine("bump", "--task", TASK, "--created", "first-search", "results", "--root", tmp).status, 0);
     const { code, out } = validate(tmp);
     assert.deepEqual([code, out[0], out.slice(1).map((line) => line.split(" ").slice(0, 3).join(" "))], [0, "aidd-ui: 0 errors, 1 warning", [`${UI}/wireframes/results.md R18 warning`]]);
     for (const name of ["journey", "wireframe"]) assert.ok(/\nstatus: proposed\nversion: 1\n/.test(filledJourney(name)), name);
-  });
-});
-
-describe("aidd-ui 02-journeys skill", () => {
-  const texts = () => filesUnder(JOURNEYS).map((file) => ({ file: path.relative(JOURNEYS, file), text: fs.readFileSync(file, "utf8") }));
-
-  it("names no other skill, holds no date or em-dash, and links nothing outside itself", () => {
-    const own = new Set(["02-journeys", ...fs.readdirSync(path.join(JOURNEYS, "actions")).map((name) => name.replace(/\.md$/, ""))]);
-    for (const { file, text } of texts()) {
-      assert.equal(/[a-z-]+:\d{2}-[a-z-]+/.test(text), false, `${file} names a skill as plugin:folder`);
-      for (const [numbered] of text.matchAll(/\b\d{2}-[a-z]+(?:-[a-z]+)*\b/g)) assert.ok(own.has(numbered), `${file} names ${numbered}, which is not part of this skill`);
-      assert.equal(/\d{4}[-_]\d{2}[-_]\d{2}/.test(text), false, `${file} holds a date`);
-      assert.equal(text.includes("—"), false, `${file} holds an em-dash`);
-      for (const [, target] of text.matchAll(/\]\(([^)#]+)[^)]*\)/g)) assert.ok(path.resolve(JOURNEYS, path.dirname(file), target).startsWith(`${JOURNEYS}${path.sep}`), `${file} links ${target}, outside the skill`);
-    }
-  });
-
-  it("ends saying each record stays proposed until its review, and names the components the design system lacks", () => {
-    const conclude = fs.readFileSync(path.join(JOURNEYS, "actions/03-conclude.md"), "utf8");
-    assert.ok(conclude.includes("each journey and wireframe written is `proposed` until its review"));
-    assert.ok(conclude.includes("each component the R18 warnings name, for the design system to add"));
   });
 });

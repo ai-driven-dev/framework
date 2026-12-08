@@ -1,17 +1,7 @@
 #!/usr/bin/env node
-/**
- * Runs a command and fails when it changed the repository's own git hooks. Git exports
- * `GIT_DIR` into everything it spawns, so a suite's own `git init` can land its stubs in the
- * real `.git/hooks` with every test still green — and `.git` is in no history, so there is
- * nothing to restore from. Narrower on purpose than "a test must strip `GIT_*`": reading the
- * real repository is fine, changing it never is.
- *
- * The command's own exit code is passed through untouched, or this becomes a way to lose
- * test failures.
- *
- * Usage:
- *   node scripts/check-tests-leave-git-alone.js [--watch <dir>]... -- <command...>
- */
+/** The command's own exit code passes through untouched, or test failures get lost. */
+
+/** Git exports GIT_DIR, so a suite's `git init` can write stubs into the real .git/hooks. */
 
 const { spawnSync, execFileSync } = require("node:child_process");
 const { createHash } = require("node:crypto");
@@ -23,8 +13,7 @@ const ROOT = path.resolve(__dirname, "..");
 const USAGE_EXIT = 2;
 const CHANGED_EXIT = 1;
 
-/** Resolved the way git resolves it: a worktree's `.git` is a file, and `core.hooksPath`
- * moves the directory outright, so neither is `<root>/.git/hooks`. */
+/** A worktree's `.git` is a file and `core.hooksPath` moves the directory: not `.git/hooks`. */
 function repositoryHooksDir() {
   try {
     return execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-path", "hooks"], {
@@ -36,11 +25,7 @@ function repositoryHooksDir() {
   }
 }
 
-/**
- * `null` — never an empty object — when the directory does not exist: a directory that
- * appears where there was none is a change, and an absent-reads-as-empty snapshot would
- * call that nothing.
- */
+/** `null`, not an empty object, for an absent directory: else one appearing would be no change. */
 function snapshotDirectory(dir) {
   let entries;
   try {
@@ -60,8 +45,7 @@ function snapshotDirectory(dir) {
       shot[entry.name] = { directory: true };
       continue;
     }
-    // One open, then size, mode and bytes through that same descriptor: asking the path
-    // twice leaves a window in which the entry can change between the two answers.
+    // One open, then size, mode and bytes through that descriptor: two path reads leave a window.
     let stat;
     let bytes;
     let fd;

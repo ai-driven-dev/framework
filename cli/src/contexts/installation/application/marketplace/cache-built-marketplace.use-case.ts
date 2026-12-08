@@ -1,0 +1,178 @@
+import { join, resolve } from "node:path";
+import {
+  builtMarketplaceDir,
+  userBuiltMarketplaceDir,
+} from "../../../../shared/domain/layout/aidd-layout.js";
+import { pathsOverlap } from "../../../../shared/domain/paths.model.js";
+import type { AiToolId } from "../../../../shared/domain/tool.js";
+import type { FileReader } from "../../../../shared/ports/file-reader.js";
+import type { FileWriter } from "../../../../shared/ports/file-writer.js";
+import type { FrameworkBuildMode } from "../../../tools/contract/tool-profile.js";
+import type {
+  EnsureBuiltMarketplaceRequest,
+  EnsureBuiltMarketplaceResult,
+  ResolvedMarketplace,
+} from "../../contract/built-marketplace.js";
+
+export type CacheBuiltMarketplaceRequest = EnsureBuiltMarketplaceRequest;
+
+/** One framework build, as the cache runs it. Its result is not read. */
+export interface FrameworkBuild {
+  execute(options: {
+    readonly sourceDir: string;
+    readonly outDir: string;
+    readonly target: AiToolId;
+    readonly mode?: FrameworkBuildMode;
+  }): Promise<unknown>;
+}
+
+/** The framework builds of every target, and what one target's build differs by. */
+export interface FrameworkBuilds {
+  /** A changed variant makes a cached tree stale. */
+  variant(target: AiToolId): Promise<string | undefined>;
+  /** `undefined` when the target/mode pair has no build. */
+  buildFor(request: {
+    target: AiToolId;
+    mode: FrameworkBuildMode;
+    outDir: string;
+    variant?: string;
+  }): FrameworkBuild | undefined;
+}
+
+interface BuildJob {
+  target: AiToolId;
+  mode: FrameworkBuildMode;
+  sourceDir: string;
+  builtDir: string;
+  variant: string | undefined;
+}
+
+interface EnsureJob extends BuildJob {
+  sentinel: string;
+  versionIsTrustworthy: boolean;
+}
+
+const SENTINEL_FILE = ".build-version";
+const UNVERSIONED = "unversioned";
+
+/** What CacheBuiltMarketplace is built from. */
+export interface CacheBuiltMarketplaceDeps {
+  readonly fs: FileReader & FileWriter;
+  readonly builds: FrameworkBuilds;
+  readonly version: string;
+  /** Building under the registering project would tie a global declaration to it. */
+  readonly userCacheRoot: () => string;
+  /** A predictable shared path would let another local user pre-create or link it. */
+  readonly createStagingDirectory: () => Promise<string>;
+}
+
+export class CacheBuiltMarketplace {
+  private readonly memo = new Map<string, EnsureBuiltMarketplaceResult>();
+
+  constructor(private readonly deps: CacheBuiltMarketplaceDeps) {}
+
+  async execute(
+    options: CacheBuiltMarketplaceRequest,
+    resolved: ResolvedMarketplace
+  ): Promise<EnsureBuiltMarketplaceResult> {
+    // `resolve()` like `sourceDir`: a drive-less Windows `projectRoot` would diverge from outDir.
+    const builtDir = resolve(
+      options.marketplace.scope === "user"
+        ? userBuiltMarketplaceDir({
+            userConfigDir: this.deps.userCacheRoot(),
+            cliVersion: this.deps.version,
+            marketplaceName: options.marketplace.name,
+            target: options.target,
+          })
+        : builtMarketplaceDir(options.projectRoot, options.marketplace.name, options.target)
+    );
+    const variant = await this.deps.builds.variant(options.target);
+    const sentinel = this.sentinelValue(resolved.catalog?.version, variant);
+    const memoKey = `${options.marketplace.name}:${options.target}:${sentinel}`;
+    const memoized = this.memo.get(memoKey);
+    if (memoized !== undefined) return memoized;
+    const result = await this.ensure({
+      target: options.target,
+      mode: options.mode,
+      builtDir,
+      sourceDir: resolve(resolved.localPath),
+      sentinel,
+      versionIsTrustworthy: this.versionIsTrustworthy(options),
+      variant,
+    });
+    this.memo.set(memoKey, result);
+    return result;
+  }
+
+  private sentinelValue(catalogVersion: string | undefined, variant: string | undefined): string {
+    const base = `${this.deps.version}:${catalogVersion ?? UNVERSIONED}`;
+    return variant === undefined ? base : `${base}:${variant}`;
+  }
+
+  /** A local directory changes under one version; a framework rebuild costs about 0.2s anyway. */
+  private versionIsTrustworthy(options: EnsureBuiltMarketplaceRequest): boolean {
+    if (options.forceRefresh === true) return false;
+    return options.marketplace.source.kind !== "local";
+  }
+
+  private async ensure(job: EnsureJob): Promise<EnsureBuiltMarketplaceResult> {
+    const { builtDir, sentinel, versionIsTrustworthy } = job;
+    const version = sentinel.split(":")[1];
+    if (versionIsTrustworthy && (await this.isFresh(builtDir, sentinel))) {
+      return { builtDir, version, rebuilt: false };
+    }
+    await this.build(job);
+    await this.deps.fs.writeFile(join(builtDir, SENTINEL_FILE), sentinel);
+    return { builtDir, version, rebuilt: true };
+  }
+
+  private async isFresh(builtDir: string, sentinel: string): Promise<boolean> {
+    // The catalog version sits second, whatever variant follows it.
+    if (sentinel.split(":")[1] === UNVERSIONED) return false;
+    const path = join(builtDir, SENTINEL_FILE);
+    if (!(await this.deps.fs.fileExists(path))) return false;
+    return (await this.deps.fs.readFileIfReadable(path)) === sentinel;
+  }
+
+  private async build(job: BuildJob): Promise<void> {
+    if (this.nested(job.sourceDir, job.builtDir)) {
+      await this.buildViaTemp(job);
+      return;
+    }
+    await this.deps.fs.deleteDirectory(job.builtDir);
+    await this.runBuild({ ...job, outDir: job.builtDir });
+  }
+
+  private nested(sourceDir: string, builtDir: string): boolean {
+    return pathsOverlap(sourceDir, builtDir);
+  }
+
+  private async buildViaTemp(job: BuildJob): Promise<void> {
+    const { builtDir } = job;
+    const temp = await this.deps.createStagingDirectory();
+    await this.runBuild({ ...job, outDir: temp });
+    await this.deps.fs.deleteDirectory(builtDir);
+    await this.copyDir(temp, builtDir);
+    await this.deps.fs.deleteDirectory(temp);
+  }
+
+  // An aidd-owned cache: a collision is stale-cache reuse, not data loss.
+  private async runBuild(job: BuildJob & { outDir: string }): Promise<void> {
+    const { target, mode, sourceDir, outDir, variant } = job;
+    await this.deps.fs.createDirectory(outDir);
+    const build = this.deps.builds.buildFor({ target, mode, outDir, variant });
+    if (build === undefined) {
+      throw new Error(`No framework build for target '${target}' mode '${mode}'.`);
+    }
+    await build.execute({ sourceDir, outDir, target, mode });
+  }
+
+  private async copyDir(from: string, to: string): Promise<void> {
+    const files = await this.deps.fs.listFilesRecursive(from);
+    for (const abs of files) {
+      const rel = abs.slice(from.length + 1);
+      const content = await this.deps.fs.readFile(abs);
+      await this.deps.fs.writeFile(join(to, rel), content);
+    }
+  }
+}

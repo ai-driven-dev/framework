@@ -1,37 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-function readLines(file) {
-  try {
-    return fs.readFileSync(file, "utf8").split("\n").filter((line) => line !== "");
-  } catch {
-    return [];
-  }
-}
-
-/** Objects with exactly `fields`; any other line is skipped, never guessed at. */
-function readRecords(file, fields) {
-  const records = [];
-  for (const line of readLines(file)) {
-    let value;
-    try {
-      value = JSON.parse(line);
-    } catch {
-      continue;
-    }
-    if (value === null || typeof value !== "object" || Array.isArray(value)) continue;
-    const keys = Object.keys(value);
-    if (keys.length === fields.length && fields.every((field) => keys.includes(field))) {
-      records.push(value);
-    }
-  }
-  return records;
-}
-
-/** Appends one line, first closing a last line a crash left unterminated. With `dropTornTail`
- * the unterminated text is cut off instead of closed: for a log whose reader ignores such a
- * tail but refuses a terminated line that is not a record, closing it would turn a write not
- * yet made into damage. */
+/** With `dropTornTail` a torn tail is cut, not closed: its reader takes a closed one for damage. */
 function appendRecord(file, record, { dropTornTail = false } = {}) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   let prefix = "";
@@ -71,4 +41,4 @@ function lengthThroughLastNewline(fd, size) {
   return 0;
 }
 
-module.exports = { readRecords, appendRecord };
+module.exports = { appendRecord };

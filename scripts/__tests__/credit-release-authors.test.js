@@ -5,7 +5,7 @@ const { spawnSync } = require("node:child_process");
 const test = require("node:test");
 const yaml = require("js-yaml");
 
-const { credit, tagsFromOutputs, who, isMerge, prCredit, creditReleases } = require("../credit-release-authors.cjs");
+const { credit, tagsFromOutputs, who, isMerge, prCredit, pullRequestOf, coAuthors, takenOver, creditReleases } = require("../credit-release-authors.cjs");
 
 const root = path.resolve(__dirname, "../..");
 
@@ -149,7 +149,6 @@ test("tagsFromOutputs: no paths released is an empty list", () => {
 });
 
 // --- the merge-commit-body-duplicate safety net --------------------------
-// Why credit() also drops a merge commit's spurious twin:
 
 // Real twin pair from aidd-context-v1.0.1: 7f57ec9 (merge) duplicates 5594ec8.
 const TWIN_TEXT = "* **aidd-context:** document seven artifacts and tool-agnostic wording";
@@ -272,7 +271,6 @@ test("creditReleases: a tag whose body changes is written exactly once, with the
 });
 
 // --- who() / isMerge() / prCredit() on the gh api replies' actual shape --
-// Regression:
 
 test("who: a commit with a login is credited as @login", () => {
   assert.equal(who('{"login":"blafourcade","name":"Baptiste Lafourcade","parents":1}'), "@blafourcade");
@@ -296,19 +294,71 @@ test("isMerge: a two-parent commit is a merge commit", () => {
 
 test("prCredit: the pull request's author is credited over the commit author", () => {
   const commitReply = '{"login":"blafourcade","name":"Baptiste Lafourcade","parents":2}';
-  const pullsReply = JSON.stringify([{ user: { login: "alexsoyes" } }]);
 
-  assert.equal(prCredit(commitReply, pullsReply), "@alexsoyes");
+  assert.equal(prCredit(commitReply, { user: { login: "alexsoyes" } }), "@alexsoyes");
 });
 
-test("prCredit: falls back to the commit author when the pulls reply names no pull request", () => {
+test("prCredit: falls back to the commit author when no pull request merged the commit", () => {
   const commitReply = '{"login":"blafourcade","name":"Baptiste Lafourcade","parents":2}';
 
-  assert.equal(prCredit(commitReply, "[]"), "@blafourcade");
+  assert.equal(prCredit(commitReply, undefined), "@blafourcade");
+});
+
+// Real reply order: the pull request that merged a squash commit is not always listed first.
+test("pullRequestOf: the pull request whose merge commit is the SHA, not the first one listed", () => {
+  const sha = "ac73e9e87341dfc50ef1205a61c3fdac8b79bb9f";
+  const pullsReply = JSON.stringify([
+    { number: 1345, merge_commit_sha: "ea42611a46b642ad097cda53c526135313a8782e" },
+    { number: 1371, merge_commit_sha: sha },
+  ]);
+
+  assert.equal(pullRequestOf(sha, pullsReply).number, 1371);
+});
+
+// --- co-authors and taken-over pull requests -----------------------------
+
+test("credit: the line's other contributors join its credit, the author once", () => {
+  const resolve = () => ({ who: "@blafourcade", also: ["@waewoo", "@blafourcade", "Jane Doe"] });
+
+  assert.equal(credit(LINE_A, resolve), `${LINE_A} (@blafourcade, @waewoo, Jane Doe)`);
+});
+
+test("coAuthors: a GitHub noreply address is credited as @login, any other address by name", () => {
+  const message = [
+    "fix(cli): a subject",
+    "",
+    "Co-authored-by: Baptiste LAFOURCADE <119650761+blafourcade@users.noreply.github.com>",
+    "Co-Authored-By: Jane Doe <jane@example.com>",
+  ].join("\n");
+
+  assert.deepEqual(coAuthors(message), ["@blafourcade", "Jane Doe"]);
+});
+
+test("coAuthors: Claude and bots are never credited", () => {
+  const message = [
+    "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "Co-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+  ].join("\n");
+
+  assert.deepEqual(coAuthors(message), []);
+});
+
+// Phrasings taken from merged pull request bodies.
+test("takenOver: each pull request a Supersedes line names, in single and list form", () => {
+  const authors = { 992: "waewoo", 1356: "blafourcade", 1361: "blafourcade", 1354: "blafourcade" };
+  const authorOf = (number) => authors[number] || "not-a-takeover";
+
+  assert.deepEqual(takenOver("Generators write for Kiro. Supersedes #992, crediting @waewoo.", authorOf), ["@waewoo"]);
+  assert.deepEqual(takenOver("Refs #1320. Supersedes #1356, #1361 and #1354.", authorOf), ["@blafourcade", "@blafourcade", "@blafourcade"]);
+  assert.deepEqual(takenOver("Supersedes the framing of #1346: facts come from docs.", authorOf), []);
+});
+
+test("takenOver: a bot's superseded pull request is never credited", () => {
+  assert.deepEqual(takenOver("Supersedes #1218.", () => "dependabot[bot]"), []);
 });
 
 // --- CLI entry: a bad or missing RELEASE_OUTPUTS fails loud, not silent --
-// Regression:
 const SCRIPT = path.join(root, "scripts/credit-release-authors.cjs");
 
 function runScript(env) {
@@ -354,45 +404,23 @@ const creditStep = () => {
   return steps.find((step) => step.run && /credit-release-authors\.cjs/.test(step.run));
 };
 
-test("W1: the credit step runs only when releases were created", () => {
+const creditIndex = () => workflow().jobs["release-please"].steps.findIndex((step) => step.run && /credit-release-authors\.cjs/.test(step.run));
+
+test("the credit step runs after the release, only when releases were created, and never blocks build and publish", () => {
+  const steps = workflow().jobs["release-please"].steps;
   const step = creditStep();
 
   assert.ok(step, "no step in the release-please job runs credit-release-authors.cjs");
+  assert.ok(creditIndex() > steps.findIndex((candidate) => candidate.id === "release"), "the credit step must run after the release step");
   assert.equal(step.if, "${{ steps.release.outputs.releases_created == 'true' }}");
+  assert.equal(step.env.GH_TOKEN, "${{ steps.app-token.outputs.token }}");
+  assert.equal(step.env.RELEASE_OUTPUTS, "${{ toJSON(steps.release.outputs) }}");
+  assert.equal(step["continue-on-error"], true);
 });
 
-test("W2: the credit step runs after the release step, with the App token", () => {
-  const steps = workflow().jobs["release-please"].steps;
-  const releaseIndex = steps.findIndex((step) => step.id === "release");
-  const creditIndex = steps.findIndex((step) => step.run && /credit-release-authors\.cjs/.test(step.run));
+test("a checkout runs immediately before the credit step so the script exists, and never blocks the release", () => {
+  const checkout = workflow().jobs["release-please"].steps[creditIndex() - 1];
 
-  assert.ok(releaseIndex >= 0 && creditIndex >= 0);
-  assert.ok(creditIndex > releaseIndex, "the credit step must run after the release step");
-  assert.equal(creditStep().env.GH_TOKEN, "${{ steps.app-token.outputs.token }}");
-});
-
-test("W4: the credit step's RELEASE_OUTPUTS carries steps.release.outputs verbatim", () => {
-  assert.equal(creditStep().env.RELEASE_OUTPUTS, "${{ toJSON(steps.release.outputs) }}");
-});
-
-test("W5: a checkout step runs immediately before the credit step, so the script exists on disk", () => {
-  const steps = workflow().jobs["release-please"].steps;
-  const creditIndex = steps.findIndex((step) => step.run && /credit-release-authors\.cjs/.test(step.run));
-  const precedingStep = steps[creditIndex - 1];
-
-  assert.ok(precedingStep, "no step precedes the credit step");
-  assert.match(precedingStep.uses || "", /actions\/checkout@/, "the step immediately before the credit step must be a checkout");
-});
-
-test("W3: a crediting failure never blocks the release's build and publish jobs", () => {
-  assert.equal(creditStep()["continue-on-error"], true);
-});
-
-test("W6: the checkout step added for crediting never blocks build and publish either", () => {
-  const steps = workflow().jobs["release-please"].steps;
-  const creditIndex = steps.findIndex((step) => step.run && /credit-release-authors\.cjs/.test(step.run));
-  const checkoutStep = steps[creditIndex - 1];
-
-  assert.ok(checkoutStep, "no step precedes the credit step");
-  assert.equal(checkoutStep["continue-on-error"], true, "a checkout failure must not fail the release-please job either");
+  assert.match(checkout?.uses || "", /actions\/checkout@/);
+  assert.equal(checkout["continue-on-error"], true);
 });

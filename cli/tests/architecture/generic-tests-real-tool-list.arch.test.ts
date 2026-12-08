@@ -1,0 +1,62 @@
+/** Generic tests name a synthetic tool: only composition, conformance and golden know real ones. */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { codeFilesUnder } from "./kind-tree.js";
+import { CLI_ROOT } from "./source-graph.js";
+
+const GENERIC_FOLDERS = [
+  "tests/shared",
+  "tests/presentation",
+  "tests/orchestration",
+  "tests/contexts/telemetry",
+  "tests/contexts/distribution",
+  "tests/contexts/auth",
+  "tests/contexts/update",
+];
+const REAL_LIST = [
+  /registered-tools\.builder\.js["']/,
+  /\b(?:registeredCatalog|registeredAiProfile|registeredAiConfig|registeredProfile|registeredConfig)\b/,
+  /\bcatalogOf\(\)/,
+  /\bREGISTERED_PROFILES\b/,
+];
+/** The builder that hands the registered catalog out is the source, not a reacher. */
+const SOURCE = "tests/shared/testing/catalog-of.builder.ts";
+
+/** The files whose text reaches the real tool list. */
+function reaching(texts: Readonly<Record<string, string>>): string[] {
+  return Object.entries(texts)
+    .filter(([file, text]) => file !== SOURCE && REAL_LIST.some((pattern) => pattern.test(text)))
+    .map(([file]) => file);
+}
+
+function genericTests(): Record<string, string> {
+  return Object.fromEntries(
+    GENERIC_FOLDERS.flatMap((dir) => codeFilesUnder(dir)).map((file) => [
+      file,
+      readFileSync(join(CLI_ROOT, file), "utf8"),
+    ])
+  );
+}
+
+describe("generic tests do not wire the real tool list", () => {
+  it("sees each way to reach the list, and not the builder that hands it out", () => {
+    const found = reaching({
+      "a.ts": 'import { x } from "./registered-tools.builder.js";',
+      "b.ts": "const p = registeredProfile();",
+      "c.ts": "const c = catalogOf();",
+      "d.ts": "const r = REGISTERED_PROFILES;",
+      "e.ts": "const c = catalogOf([SYNTHETIC_TOOL]);",
+      [SOURCE]: "export const registeredCatalog = 1;",
+    });
+
+    expect(found).toEqual(["a.ts", "b.ts", "c.ts", "d.ts"]);
+  });
+
+  it("reaches it from no file", () => {
+    expect(
+      reaching(genericTests()),
+      "a generic test reaches the real tool list: use SYNTHETIC_TOOL, or move the test beside the profile"
+    ).toEqual([]);
+  });
+});

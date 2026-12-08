@@ -3,8 +3,6 @@ const path = require("node:path");
 const { describe, it } = require("node:test");
 const { LIB } = require("../fixtures/aidd-ui/project.js");
 
-// Each kind of token value has one test asserting its exact CSS text, then the whole stylesheet
-// is asserted for its order and its bytes.
 const { HEADER, render, customProperty, rulesOf, declarationsIn, declarationsOf, layered, resolved } = require(path.join(LIB, "css.cjs"));
 
 /** A token value as the stylesheet writes it; null when it has no CSS. */
@@ -246,7 +244,7 @@ describe("aidd-ui css", () => {
     const MOBILE = ':root[data-platform="mobile"]';
     const PAIR = ':root[data-platform="mobile"][data-theme="dark"]';
     const rule = (selector, value, indent = "") => [`${indent}${selector} {`, `${indent}  --t-a: ${value}px;`, `${indent}}`].join("\n");
-    /** The small stylesheet: the base, a theme, a platform, then the pair and the @media rules the order of resolution asks for. */
+    /** The small stylesheet: base, theme, platform, pair, then @media rules in resolution order. */
     const sheet = ({ pair, media }) => [HEADER, "", ":root {\n  --t-a: 1px;\n  --t-b: var(--t-a);\n}", "", rule(DARK, 2), "", rule(MOBILE, 4), ...(pair === undefined ? [] : ["", rule(PAIR, pair)]), "", `@media (min-width: 768px) {\n${media.map(([selector, value]) => rule(selector, value, "  ")).join("\n")}\n}`, ""].join("\n");
 
     const EXPECTED = {
@@ -303,8 +301,7 @@ describe("aidd-ui css", () => {
     const large = [size("space.md", 3), size("ring.width", 0.25), color("color.ink", "#333333")];
     const inputs = (order) => ({ base, themes: [{ theme: "dark", tokens: dark }], platforms: [{ platform: "mobile", tokens: mobile }], breakpoints: [{ media: MEDIUM, tokens: medium }, { media: LARGE, tokens: large }], order });
 
-    /** The cascade of a generated stylesheet on the root alone, carrying `attributes`, at the width of `active`: its custom
-     * properties computed there. The weight of a rule is the number of its `:root` and attribute parts; the later rule wins a tie. */
+    /** A rule's weight is its `:root` and attribute parts; the later rule wins a tie. */
     function cascade(css, attributes, active) {
       const parts = (selector) => selector.match(/:root|\[data-\w+="[^"]+"\]/g);
       const holds = (part) => part === ":root" || attributes.some(([kind, value]) => part === `[data-${kind}="${value}"]`);
@@ -319,7 +316,7 @@ describe("aidd-ui css", () => {
       return computed;
     }
 
-    /** What the Resolver gives the root: the theme and the platform it carries and the breakpoint active, each modifier overriding the earlier. */
+    /** What the Resolver gives the root: theme, platform, active breakpoint; later ones win. */
     function expected(attributes, active, order) {
       const picked = { theme: attributes.find(([kind]) => kind === "theme")?.[1], platform: attributes.find(([kind]) => kind === "platform")?.[1], breakpoint: active };
       const lists = { theme: { dark }, platform: { mobile }, breakpoint: { [MEDIUM]: medium, [LARGE]: large } };
@@ -384,6 +381,11 @@ describe("aidd-ui css", () => {
 
     it("gives every other at-rule with its prelude, a statement being none", () => {
       assert.deepEqual(rulesOf(SOURCE).others.map(({ prelude, line }) => [prelude, line]), [["@supports (display: grid)", 14]]);
+    });
+
+    it("takes a block never closed, a file mid-edit, to run to the end of the text", () => {
+      const { rules } = rulesOf(":root {\n  --a: 1px;\n  --b: 2px;");
+      assert.deepEqual(rules.map(({ selector, body }) => [selector, declarationsIn(body, 1).map(({ name }) => name)]), [[":root", ["--a", "--b"]]]);
     });
 
     it("reads the custom properties of a body with their lines, the last needing no semicolon", () => {

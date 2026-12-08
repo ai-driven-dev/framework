@@ -1,46 +1,46 @@
 # Project Brief
 
-What this project is, the problem it solves, and its domain language. The non-derivable "why", not the "how".
+## Purpose
 
-> What the `aidd` binary is, on its own terms: [`cli/aidd_docs/memory/project-brief.md`](../../cli/aidd_docs/memory/project-brief.md).
+- Plugins of fixed SDLC workflows for AI coding tools (`docs/COMPATIBILITY.md`), and the `aidd` CLI installing them in each tool's layout.
+- Without it, an assistant rediscovers the project every session; markdown workflows, written once and translated per tool, make its work repeatable.
 
-## What it is
+## Users
 
-- A plugin marketplace that installs structured SDLC workflows into AI coding tools — Claude Code, Cursor, GitHub Copilot, Codex, opencode — plus the `aidd` binary that installs them.
-- For developers already working with an AI assistant daily, who want its output repeatable rather than improvised.
+- Engineering teams working daily with an AI assistant.
+- Contributors, in the roles `GOVERNANCE.md` defines.
 
-## Why it exists
+## Main journey
 
-- An assistant rediscovers the project every session and improvises its process. Durable memory plus fixed workflows make the same request produce comparable work twice.
-- Workflows are tool-agnostic markdown: written once, translated per tool, instead of one prompt library per assistant.
+1. `aidd setup --ide <ids>` installs the framework for those tools.
+2. `aidd marketplace add`, then `aidd plugin install`, adds a marketplace's plugins.
+3. `aidd doctor` reports drift; `aidd sync` repairs it; `aidd clean` removes what was installed.
 
 ## Domain language
 
 | Term | Meaning |
-| ---- | ------- |
-| Plugin | installable package grouping skills around one concern, listed in `marketplace.json` |
-| Skill | a router: `SKILL.md` dispatching a request to its actions |
-| Action | one atomic step, with its own inputs, outputs, process and test |
-| Agent | isolated executor; own context, returns only a result |
-| Rule | coding standard injected into the tool's context automatically |
-| Memory | the bank under `aidd_docs/memory/`, loaded every session |
-| Marketplace | `.claude-plugin/marketplace.json`, the plugin registry |
-| Concern | what a plugin owns; decides where a capability lives |
-| Usage record | one billed model call, counted once, attributed to the task a person declared |
-| Promote | sending `next` to `main`, which opens the release |
+| --- | --- |
+| Plugin | skills, agents, commands, hooks and rules around one concern |
+| Marketplace | a plugin catalogue |
+| Host | an AI tool whose CLI registers plugins |
+| Manifest | `.aidd/manifest.json`, what a project has installed |
+| Usage record | one billed model call, attributed to a declared task |
+| Promote | merging `next` into `main` |
 
 ## Key features
 
-| Capability | Entry |
+| Feature | Entry |
 | --- | --- |
-| Install and refresh a tool's configuration | `aidd setup --ide <ids>`; `--global` for every project on the machine |
-| Install plugins from a marketplace | `aidd plugin install`, `aidd marketplace add` |
-| Build a target-native distribution | `aidd translate <source> --to <tool> --out <dir>` |
-| Bootstrap and refresh project memory | `aidd-context:02-project-memory` |
-| Generate context artifacts | `aidd-context:03-context-generate` and its per-kind generators |
-| Development loop | `aidd-dev` — plan, implement, assert, audit, review, test, refactor, debug |
-| Typed product backlog | `aidd-pm` — brief, epic, story, spec, spike, defect |
-| Acceptance QA evidence | `aidd-qa:01-acceptance-qa` |
-| Refine input and output | `aidd-refine` — brainstorm, challenge, blind spots |
-| End-to-end orchestration | `aidd-orchestrator:01-sdlc` |
-| Count what the work cost in tokens | `aidd telemetry`, `aidd-telemetry:00-init`, `aidd-telemetry:01-usage` |
+| Count tokens locally | `aidd-telemetry:00-init` |
+| Project memory | `aidd-context:02-project-memory` |
+
+## Business rules
+
+- Measurement is off until `aidd telemetry on` per clone; `AIDD_TELEMETRY=0` overrides any grant.
+- A usage record holds counters only: never code, a prompt or a diff.
+- `aidd` deletes only what it wrote; an untracked config file is the user's, skipped with a warning.
+
+## Out of scope
+
+- No user accounts: one GitHub token gates private marketplaces and sources.
+- No price table and no analytics product: a destination owns analysis.

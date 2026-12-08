@@ -1,0 +1,52 @@
+import { join } from "node:path";
+import type { GitRun, GitRunner } from "../../../../shared/ports/git-runner.js";
+import { type CloneIdentity, sameClone } from "../../domain/consent/clone-identity.js";
+import {
+  type CloneConsentReading,
+  CONSENT_KEY,
+  type ConsentReading,
+} from "../../domain/telemetry-consent.js";
+import type { ConsentSource } from "../../ports/consent-source.js";
+import type { ConsentWriter } from "../../ports/switch/consent-writer.js";
+import {
+  type CloneIdentityReader,
+  readCloneIdentity,
+} from "../storage/consent/clone-identity-reader.js";
+import { runGit } from "./run-git.js";
+
+/** `git config` finds nothing: the key is simply not set. */
+const NOT_SET = 1;
+
+function readingOf(run: GitRun): ConsentReading {
+  if (run.status === 0) return { kind: "value", value: run.stdout.replace(/\r?\n$/u, "") };
+  return run.status === NOT_SET ? { kind: "value", value: null } : { kind: "unreadable" };
+}
+
+/** `--local` is the one file all linked worktrees share, and no commit carries it. */
+export class GitConsentAdapter implements ConsentSource, ConsentWriter {
+  constructor(
+    private readonly git: GitRunner,
+    private readonly identify: CloneIdentityReader = readCloneIdentity
+  ) {}
+
+  async read(root: string): Promise<ConsentReading> {
+    return readingOf(runGit(this.git, root, ["config", "--local", "--get", CONSENT_KEY]));
+  }
+
+  async readClone(clone: CloneIdentity): Promise<CloneConsentReading> {
+    const now = await this.identify(clone.path);
+    // An unidentifiable or unreadable directory grants nothing and is not called gone.
+    if (now === "unidentified") return { kind: "unreadable" };
+    if (now === null) return { kind: "absent" };
+    if (!sameClone(clone, now)) return { kind: "replaced" };
+    const file = join(clone.path, "config");
+    return readingOf(
+      runGit(this.git, clone.path, ["config", "--file", file, "--get", CONSENT_KEY])
+    );
+  }
+
+  async set(root: string, value: string): Promise<void> {
+    const run = runGit(this.git, root, ["config", "--local", CONSENT_KEY, value]);
+    if (run.status !== 0) throw new Error(`git config ${CONSENT_KEY} could not be set in ${root}`);
+  }
+}

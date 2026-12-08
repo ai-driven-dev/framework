@@ -8,7 +8,7 @@ Run `step`.
 
 | Action | Does |
 | --- | --- |
-| step | does the one thing |
+| `01-step.md` | does the one thing |
 
 ## Notes
 

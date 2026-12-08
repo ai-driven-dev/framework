@@ -1,0 +1,39 @@
+/** Own binary per run, under `cli/` not the OS temp dir: Node resolves dependencies walking up. */
+import { execFile } from "node:child_process";
+import { mkdir, mkdtemp } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { promisify } from "node:util";
+import type { TestProject } from "vitest/node";
+import { removeTree } from "../shared/testing/remove-tree.builder.js";
+
+declare module "vitest" {
+  export interface ProvidedContext {
+    cliPath: string;
+  }
+}
+
+const execFileAsync = promisify(execFile);
+const CLI_ROOT = resolve(import.meta.dirname, "..", "..");
+// tsup's own entry, via this node: the `.bin/tsup` shim is a shell script Windows cannot spawn.
+const TSUP_ENTRY = join(CLI_ROOT, "node_modules", "tsup", "dist", "cli-default.js");
+/** Gitignored: one directory per run, removed on teardown. */
+const BUILD_ROOT = join(CLI_ROOT, ".e2e-build");
+let outDir: string | undefined;
+
+export async function setup(project: TestProject): Promise<void> {
+  await mkdir(BUILD_ROOT, { recursive: true });
+  outDir = await mkdtemp(join(BUILD_ROOT, "run-"));
+
+  await execFileAsync(process.execPath, [TSUP_ENTRY], {
+    cwd: CLI_ROOT,
+    env: { ...process.env, AIDD_BUILD_OUT_DIR: outDir },
+  });
+
+  project.provide("cliPath", join(outDir, "cli.js"));
+}
+
+export async function teardown(): Promise<void> {
+  const built = outDir;
+  if (built === undefined) return;
+  await removeTree(built);
+}

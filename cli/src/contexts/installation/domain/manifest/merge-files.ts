@@ -1,0 +1,38 @@
+import { FileHash } from "../../../../shared/domain/file-hash.js";
+import type { MergeFileEntry } from "../../../../shared/domain/merge.js";
+
+// Tracked per key, not per file: framework and user each hold entries in one file.
+
+export interface MergeFileEntryData {
+  relativePath: string;
+  sectionKey: string | null;
+  entries: Record<string, string>;
+}
+
+export function toMergeFileEntryData(mergeFiles: readonly MergeFileEntry[]): MergeFileEntryData[] {
+  return mergeFiles.map((m) => {
+    const entries: Record<string, string> = {};
+    for (const [key, hash] of Object.entries(m.entries)) {
+      entries[key] = hash.value;
+    }
+    return {
+      relativePath: m.relativePath,
+      sectionKey: m.sectionKey,
+      entries,
+    };
+  });
+}
+
+export function parseMergeFileEntries(data: readonly MergeFileEntryData[]): MergeFileEntry[] {
+  return data.map((m) => {
+    const entries: Record<string, FileHash> = {};
+    for (const [key, hash] of Object.entries(m.entries)) {
+      entries[key] = new FileHash(hash);
+    }
+    return {
+      relativePath: m.relativePath,
+      sectionKey: m.sectionKey,
+      entries,
+    };
+  });
+}

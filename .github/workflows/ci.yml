@@ -32,7 +32,7 @@ jobs:
 
       # `commitDepth: 1` lints the head commit, not the subject a squash merge gives `next`,
       # which GitHub defaults to the PR title. The title goes through the same config here.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: github.event_name == 'pull_request'
         with:
           node-version: "22"
@@ -62,7 +62,7 @@ jobs:
       version: ${{ steps.release.outputs.version }}
       paths_released: ${{ steps.release.outputs.paths_released }}
     steps:
-      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: app-token
         with:
           app-id: ${{ secrets.AIDD_BOT_APP_ID }}
@@ -144,7 +144,7 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
       - name: Install ffmpeg
@@ -178,14 +178,16 @@ jobs:
       contents: write
     strategy:
       fail-fast: false
-      # Four marketplace plus seven flat — opencode, kilo and antigravity are flat-only. Mirrors the CLI golden
-      # snapshot matrix.
+      # Six marketplace plus nine flat: opencode, kilo and kiro are flat-only, and the antigravity
+      # "marketplace" asset is a bundle of plugin directories. Mirrors the CLI golden snapshot matrix.
       matrix:
         include:
           - { tool: claude, mode: marketplace }
           - { tool: cursor, mode: marketplace }
           - { tool: copilot, mode: marketplace }
           - { tool: codex, mode: marketplace }
+          - { tool: kimi, mode: marketplace }
+          - { tool: antigravity, mode: marketplace }
           - { tool: claude, mode: flat }
           - { tool: cursor, mode: flat }
           - { tool: copilot, mode: flat }
@@ -193,10 +195,12 @@ jobs:
           - { tool: opencode, mode: flat }
           - { tool: kilo, mode: flat }
           - { tool: antigravity, mode: flat }
+          - { tool: kiro, mode: flat }
+          - { tool: kimi, mode: flat }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
 
@@ -245,7 +249,7 @@ jobs:
       fail-fast: false
       matrix:
         # Every plugin `marketplace.json` lists, and nothing else — asserted by
-        # scripts/__tests__/release-covers-every-plugin.test.js, since a plugin missing here
+        # scripts/check/contracts/repo.json (REPO-02), since a plugin missing here
         # is tagged with no archive and nothing else notices.
         plugin:
           [
@@ -314,7 +318,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install pnpm
         run: corepack enable
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
       # No kanban install: `cli/src/` names kanban nowhere and the bundle carries none of
@@ -334,7 +338,7 @@ jobs:
       # OIDC trusted publishing (npm CLI >= 11.5.1, Node >= 22.14.0), not a token, so no
       # NPM_TOKEN secret is needed. `npm publish` and not `pnpm publish`: pnpm's OIDC support
       # is unreliable, and npm's own CLI is the reference implementation for its own feature.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
           registry-url: "https://registry.npmjs.org"
@@ -370,7 +374,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: app-token
         with:
           app-id: ${{ secrets.AIDD_BOT_APP_ID }}
@@ -382,11 +386,42 @@ jobs:
           TAG="${{ needs.release-please.outputs.tag_name }}"
           gh release edit "${TAG}" --draft=false --latest --repo "${{ github.repository }}"
 
+  # The CLI decides which tools qualify, builds each catalog at the release tag, tags it, proves
+  # an install from the tag with the tool's own client, and only then serves it on the stable
+  # branch. A tool that fails is named in the log and the others still publish.
+  publish-marketplace:
+    name: Publish the hosted marketplaces
+    needs: [release-please, publish-release]
+    if: needs.release-please.outputs.release_created == 'true' && vars.AIDD_PUBLISH_MARKETPLACES == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
+          persist-credentials: false
+      - uses: ./.github/actions/marketplace-tooling
+      - uses: ./.github/actions/marketplace-token
+        id: app-token
+        with:
+          app-id: ${{ secrets.AIDD_BOT_APP_ID }}
+          private-key: ${{ secrets.AIDD_BOT_PRIVATE_KEY }}
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          OWNER: ${{ steps.app-token.outputs.owner }}
+          REPO: ${{ steps.app-token.outputs.repo }}
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+        run: |
+          gh auth setup-git --hostname github.com
+          node cli/dist/cli.js marketplace publish --release "$TAG" --remote "https://github.com/$OWNER/$REPO.git"
+
   # A recap of what ran and what broke, whatever the outcome, printed in the log.
   # The Slack message is n8n's.
   release-recap:
     name: Recap the release
-    needs: [release-please, build-and-attach, build-per-tool, build-plugin, build-release-video, publish-cli, publish-release]
+    needs: [release-please, build-and-attach, build-per-tool, build-plugin, build-release-video, publish-cli, publish-release, publish-marketplace]
     if: always() && needs.release-please.outputs.release_created == 'true'
     runs-on: ubuntu-latest
     permissions:
@@ -395,7 +430,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
       - name: Print the recap

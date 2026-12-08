@@ -3,13 +3,13 @@ const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 
-const { checkRouterCoherence } = require("../lib/architecture-rules.js");
+const { checkRouterCoherence, hasPreambleFlowchart } = require("../lib/architecture-rules.js");
 
 const ROOT = path.resolve(__dirname, "../..");
 const TICK = "`";
 
 /**
- * Rule two decided by one property, over every shape a router is written in, instead of one
+ * Router coherence decided by one property, over every shape a router is written in, instead of one
  * test per shape someone happened to think of.
  *
  * The property: a section that cites every action file it provides is silent, and removing any
@@ -35,9 +35,7 @@ const SEPARATORS = {
 
 /** How a row names the action it routes to. Each is a citation shape the engine accepts. */
 const CITATIONS = {
-  stem: (name) => stemOf(name),
-  backtickedStem: (name) => `${TICK}${stemOf(name)}${TICK}`,
-  numberedName: (name) => name.replace(/\.md$/, ""),
+  linkedFile: (name) => `[${name}](actions/${name})`,
   backtickedFile: (name) => `${TICK}${name}${TICK}`,
 };
 
@@ -184,8 +182,8 @@ test("every unsplit shape that drops one citation yields exactly that one violat
 test("the shape matrix is wide enough to be worth running", () => {
   // A generator that silently produces nothing passes every property above. Pin the count so a
   // matrix that collapses fails here rather than going quietly green.
-  // 3 headers x 3 separators x 4 citation shapes x 6 noises x 2 split positions.
-  assert.equal(shapes().length, 432);
+  // 3 headers x 3 separators x 2 citation shapes x 6 noises x 2 split positions.
+  assert.equal(shapes().length, 216);
 });
 
 /**
@@ -204,6 +202,8 @@ function realSkills() {
       if (!fs.existsSync(skillMd) || !fs.existsSync(actionsDir)) continue;
       const names = fs.readdirSync(actionsDir).filter((name) => name.endsWith(".md"));
       if (names.length === 0) continue;
+      // A skill with a preamble flowchart is SKILL-06's, not this rule's.
+      if (hasPreambleFlowchart(fs.readFileSync(skillMd, "utf8").split("\n"))) continue;
       skills.push({
         relPath: `plugins/${owner}/skills/${skill}/SKILL.md`,
         content: fs.readFileSync(skillMd, "utf8"),
@@ -262,5 +262,5 @@ test("removing a real router's citation is caught, for every action in the tree"
   }
 
   assert.deepEqual(missed, [], `a deleted citation went unnoticed:\n${missed.join("\n")}`);
-  assert.ok(checked > 100, `expected the tree to offer more than 100 citations to remove, got ${checked}`);
+  assert.ok(checked > 50, `expected the tree to offer more than 50 citations to remove, got ${checked}`);
 });

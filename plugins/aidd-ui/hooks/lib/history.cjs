@@ -1,11 +1,8 @@
-// H1 to H9: the history of each versioned record, read from history.md, the system version its
-// publications raise, the task folder each change names, a held element whose fingerprint no
-// longer matches the one its validation wrote, and a removal its records do not follow.
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const nodePath = require("node:path");
 const { list, frontMatterEnd, LINE_BREAK } = require("./markdown.cjs");
-const { placed, systemOf, byId, tokensUsedBy, isElement, isSystem, problem, fm, SYSTEM_ID, INTEGER_VERSION, SEMVER, STATUS_DEPRECATED, BREAKING, BREAKING_VALUES } = require("./model.cjs");
+const { placed, systemOf, byId, tokensUsedBy, isElement, problem, fm, SYSTEM_ID, INTEGER_VERSION, SEMVER, STATUS_DEPRECATED, BREAKING, BREAKING_VALUES } = require("./model.cjs");
 const { checkOf, text, unreadable, HISTORY_FILE } = require("./project.cjs");
 const { customProperty, declarationsOf, layered, contextsOf, resolved } = require("./css.cjs");
 const { cssFileOf } = require("./tokens.cjs");
@@ -16,10 +13,15 @@ const VALIDATED = "validated";
 const HELD_STATUSES = [VALIDATED, STATUS_DEPRECATED]; // a proposed element is still being designed
 const UNVERSIONED_KEYS = ["status", "code"]; // a review, a code catch-up: no new version
 const FINGERPRINT_LENGTH = 12;
+const WIREFRAME = "wireframe";
 const REMOVED = "removed"; // the Change of the row that takes an id out of the design system
 
+/** What a review judges and a history rule holds: an element, wireframe, brand or system. */
+const isReviewed = (record) => isElement(record) || [WIREFRAME, "brand", SYSTEM_ID].includes(fm(record).kind);
 const rowsOf = (project, id) => project.history.filter((row) => row.Id === id);
 const inHistory = (message, fix, excerpt) => problem({ file: HISTORY_FILE }, message, fix, excerpt);
+/** Rows of an id that say its content changed: all but the system's semver rows (publications). */
+const contentRows = (project, id) => rowsOf(project, id).filter((row) => id !== SYSTEM_ID || !SEMVER.test(row.Version));
 /** A system row's Task cell: the tasks one publication lists, comma-separated. */
 const taskList = (cell) => list(cell?.split(",").map((task) => task.trim()).filter(Boolean));
 
@@ -44,12 +46,12 @@ const byVersion = (rows, system) =>
     .filter((entry) => entry.parts)
     .sort((a, b) => compare(a.parts, b.parts));
 
-/** Records that carry a history, which every history rule reads: all but the brand. */
-const versioned = (project) => placed(project).filter((record) => fm(record).id === record.name && fm(record).kind !== "brand");
+/** Records that carry a history, which every history rule reads. */
+const versioned = (project) => placed(project).filter((record) => fm(record).id === record.name);
 
 function presenceProblems(project) {
   return versioned(project)
-    .filter((record) => rowsOf(project, fm(record).id).length === 0)
+    .filter((record) => contentRows(project, fm(record).id).length === 0)
     .map((record) => problem(record, "no row in history.md", `run bump --task <folder> --created ${fm(record).id}`));
 }
 
@@ -67,7 +69,7 @@ function duplicateProblems(project) {
 function currentProblems(project) {
   const removed = removedIds(project);
   return versioned(project)
-    .filter((record) => !isSystem(record) && !removed.has(fm(record).id))
+    .filter((record) => !removed.has(fm(record).id))
     .flatMap((record) => {
       const current = parts(fm(record).version, false);
       const rows = byVersion(rowsOf(project, fm(record).id), false);
@@ -90,9 +92,7 @@ function breakingProblems(project) {
 /** The task folders a task of which broke an element: the Task of every breaking row. */
 const brokenTasks = (project) => new Set(project.history.filter((row) => row.Breaking === BREAKING).map((row) => row.Task));
 
-/** A system row publishes a list of tasks. It breaks, and raises the major version, when one of
- * them broke an element or when it says so itself, for tokens alone; otherwise it raises the
- * minor. A task no row lists yet is unpublished, never a problem. */
+/** A task no row lists yet is unpublished, never a problem. */
 function publicationProblems(project) {
   if (!systemOf(project)) return [];
   const breaking = brokenTasks(project);
@@ -117,7 +117,7 @@ function taskProblems(project) {
 
 function deprecationProblems(project) {
   return versioned(project)
-    .filter((record) => isElement(record) && fm(record).status === STATUS_DEPRECATED)
+    .filter((record) => isReviewed(record) && fm(record).status === STATUS_DEPRECATED)
     .filter((record) => {
       const last = byVersion(rowsOf(project, fm(record).id), false).at(-1);
       return last && last.row.Breaking !== BREAKING;
@@ -132,8 +132,7 @@ function substance(content) {
   return lines.filter((line, index) => index > close || !UNVERSIONED_KEYS.some((key) => line.startsWith(`${key}:`))).join(LINE_BREAK);
 }
 
-/** The custom property values a stylesheet holds, by context key, read once per run; empty
- * without one, which is T10's. */
+/** Empty without a stylesheet, which is T10's. */
 function sheetOf(project) {
   if (!project.fingerprintSheet) {
     const file = cssFileOf(project);
@@ -144,10 +143,7 @@ function sheetOf(project) {
   return project.fingerprintSheet;
 }
 
-/** What an element is as validated, hashed: its record without the unversioned keys, its render
- * when there is one, an asset's file bytes when it has one, then each token it uses with its
- * resolved value in every context of tokens.css, one `token TAB context TAB value` line each, sorted.
- * Each part is its label, a NUL, its content and a NUL. The first 12 hex characters of the sha256. */
+/** A wireframe holds no tokens: bump raises it only when named, else H8 breaks with no raise. */
 function fingerprint(project, record) {
   const hash = crypto.createHash("sha256");
   const part = (label, content) => hash.update(`${label}\0`).update(content).update("\0");
@@ -156,7 +152,7 @@ function fingerprint(project, record) {
   if (project.renders.includes(render)) part("render", text(project, render) ?? "");
   const asset = fm(record).kind === "asset" && typeof fm(record).file === "string" ? nodePath.join(project.root, nodePath.dirname(record.file), fm(record).file) : null;
   if (asset && fs.existsSync(asset)) part("asset", fs.readFileSync(asset));
-  const tokens = tokensUsedBy(byId(project), record);
+  const tokens = fm(record).kind === WIREFRAME ? [] : tokensUsedBy(byId(project), record);
   const lines = [...sheetOf(project)].flatMap(([key, values]) =>
     tokens.flatMap((token) => {
       const value = resolved(values, customProperty(token));
@@ -170,11 +166,10 @@ function fingerprint(project, record) {
 /** The row of a record's current version, or undefined. */
 const currentRow = (project, record) => project.history.find((row) => row.Id === fm(record).id && row.Version === fm(record).version);
 
-/** A validated element is held to the fingerprint `publish` wrote in its current row; a deprecated
- * one only when that row carries one. A proposed or draft element is still being designed. */
+/** A deprecated element is held only with a fingerprint; a proposed or draft one is not. */
 function fingerprintProblems(project) {
   return placed(project)
-    .filter((record) => isElement(record) && HELD_STATUSES.includes(fm(record).status))
+    .filter((record) => isReviewed(record) && HELD_STATUSES.includes(fm(record).status))
     .flatMap((record) => {
       const row = currentRow(project, record);
       if (!row) return []; // H1 and H3 name it
@@ -196,11 +191,13 @@ const removedIds = (project) => new Set(lastRows(project).filter((row) => row.Ch
 /** A removed id keeps no record, and an id with history keeps its record until a row removes it. */
 function removalProblems(project) {
   const index = byId(project);
-  const blind = unreadable(project).length > 0; // a record in a folder it cannot list is not missing
+  // A record in a folder it cannot list is not missing.
+  const blind = unreadable(project).length > 0;
   return lastRows(project).flatMap((row) => {
     const record = index.get(row.Id);
     if (row.Change === REMOVED) return record ? [problem(record, "removed in history.md, delete its record and render", "delete its record and render")] : [];
-    const kept = record || blind || project.records.some((each) => each.name === row.Id); // a record R1 or R4 already names
+    // A record R1 or R4 already names.
+    const kept = record || blind || project.records.some((each) => each.name === row.Id);
     return kept ? [] : [inHistory(`${row.Id} has history but no record: restore it or run bump --removed`, `restore its record, or run bump --task <folder> --removed ${row.Id}`, row.Id)];
   });
 }
@@ -220,4 +217,4 @@ const RULES = {
 /** Every broken history rule, in rule order. */
 const check = checkOf(RULES);
 
-module.exports = { check, fingerprint, currentRow, TASKS_DIR, REMOVED, VALIDATED, byVersion, rowsOf, taskList, brokenTasks };
+module.exports = { check, isReviewed, fingerprint, currentRow, TASKS_DIR, REMOVED, VALIDATED, byVersion, rowsOf, taskList, brokenTasks };

@@ -89,8 +89,8 @@ function generate(root) {
 }
 
 /** The hook run on `input`; `temp` points it at another temp dir, so a test can plant files there. */
-function hook(input, temp = null) {
-  const env = temp ? { ...process.env, TMPDIR: temp, TMP: temp, TEMP: temp } : process.env;
+function hook(input, temp = null, extra = {}) {
+  const env = { ...(temp ? { ...process.env, TMPDIR: temp, TMP: temp, TEMP: temp } : process.env), ...extra };
   const run = spawnSync(process.execPath, [ENGINE, "hook"], { input, encoding: "utf8", env });
   return { code: run.status, out: run.stdout, err: run.stderr };
 }
@@ -114,7 +114,7 @@ const marked = () => fs.existsSync(markPath(sid));
 const sessionStart = () => JSON.stringify({ hook_event_name: "SessionStart", cwd: tmp, source: "startup" });
 /** Starts the session: the hook notes the errors the project holds now, which no turn then answers for. */
 const begin = () => hook(JSON.stringify({ hook_event_name: "SessionStart", cwd: tmp, session_id: sid, source: "startup" }));
-const stop = (active = false) => JSON.stringify({ hook_event_name: "Stop", cwd: tmp, session_id: sid, stop_hook_active: active });
+const stop = (active = false, reply) => JSON.stringify({ hook_event_name: "Stop", cwd: tmp, session_id: sid, stop_hook_active: active, ...(reply === undefined ? {} : { last_assistant_message: reply }) });
 const silent = { code: 0, out: "", err: "" };
 /** The one text every host gets: the count line, then the lines. */
 const counted = (count, noun) => `${count} ${noun}${count === 1 ? "" : "s"}`;
@@ -149,7 +149,7 @@ describe("aidd-ui hooks declaration", () => {
   it("runs the engine's hook command at every moment it handles: session start, after a write, turn end", () => {
     for (const event of ["SessionStart", "PostToolUse", "Stop"]) {
       const commands = declared[event].flatMap((group) => group.hooks.map((hook) => hook.command));
-      assert.deepEqual(commands, [`node \${CLAUDE_PLUGIN_ROOT}/hooks/aidd-ui.cjs hook`]);
+      assert.deepEqual(commands, [`node "\${CLAUDE_PLUGIN_ROOT}/hooks/aidd-ui.cjs" hook`]);
     }
   });
 });
@@ -204,7 +204,7 @@ describe("aidd-ui validator entries", () => {
   describe("E9 commands", () => {
     it("names the commands and exits 2 on one it does not know", () => {
       const run = spawnSync(process.execPath, [ENGINE, "valdate", tmp], { encoding: "utf8" });
-      assert.deepEqual({ code: run.status, out: run.stdout, err: run.stderr }, { code: 2, out: "", err: "usage: node aidd-ui.cjs <validate|tokens> [project-root]\n       node aidd-ui.cjs hook < <host event>\n       node aidd-ui.cjs impact <id or token>… [--root <dir>]\n       node aidd-ui.cjs extract [--force] [--root <dir>]\n       node aidd-ui.cjs bump --task <aidd_docs/tasks/…> (--change \"<text>\" [--breaking] | --created | --removed) <token or id>… [--root <dir>]\n       node aidd-ui.cjs publish ([--breaking] | <id>…) [--root <dir>]\n" });
+      assert.deepEqual({ code: run.status, out: run.stdout, err: run.stderr }, { code: 2, out: "", err: "usage: node aidd-ui.cjs help [<command>]\nvalidate: Check the design system and print its problems.\ntokens: Write the stylesheet from the tokens.\nhook: Answer a host event with the problems it caused.\nimpact: List what a token or element reaches.\nextract: Write the tokens from the code the system names.\nbump: Raise the versions a change reaches, or start a history.\npublish: Publish the system, or validate records.\nkeep: Make one variant of a set the design system's own.\nshowcase: Write a static page for each record, to look at and review.\nhelp: Print a command's usage, effects, output and exit codes.\n" });
     });
   });
 
@@ -309,16 +309,16 @@ describe("aidd-ui validator entries", () => {
       });
     });
 
-    it("prints nothing without aidd_docs/ui/ and writes nothing", () => {
+    it("refuses without aidd_docs/ui/ and writes nothing", () => {
       fs.rmSync(path.join(tmp, UI), { recursive: true });
-      assert.deepEqual(generate(tmp), { code: 0, out: [], err: "", css: null });
+      assert.deepEqual(generate(tmp), { code: 2, out: [], err: "aidd-ui: no aidd_docs/ui folder at this root. Run from the project root, after writing a record.\n", css: null });
     });
   });
 
   describe("E1 no design system", () => {
-    it("prints nothing without aidd_docs/ui/", () => {
+    it("refuses without aidd_docs/ui/", () => {
       fs.rmSync(path.join(tmp, UI), { recursive: true });
-      assert.deepEqual(validate(tmp), { code: 0, out: [], err: "" });
+      assert.deepEqual(validate(tmp), { code: 2, out: [], err: "aidd-ui: no aidd_docs/ui folder at this root. Run from the project root, after writing a record.\n" });
     });
   });
 
@@ -369,7 +369,7 @@ describe("aidd-ui validator entries", () => {
 
     it("tells the error the write left in the record citing the written one, and holds no turn for it", () => {
       begin();
-      edit(tmp, RECORD, "kind: atom", "kind: composition");
+      edit(tmp, RECORD, "kind: atom", "kind: organism");
       assert.deepEqual(hook(postToolUse(path.join(tmp, RECORD))), claudeFeedback(errorsText([`${UI}/components/search-field.md R6 "button" => use only elements of its own level or lower`])));
       assert.deepEqual(hook(stop()), silent);
     });
@@ -383,18 +383,25 @@ describe("aidd-ui validator entries", () => {
 
     it("tells an error elsewhere once per turn, however many writes leave it", () => {
       begin();
-      edit(tmp, RECORD, "kind: atom", "kind: composition");
+      edit(tmp, RECORD, "kind: atom", "kind: organism");
       hook(postToolUse(path.join(tmp, RECORD)));
       assert.deepEqual(hook(postToolUse(path.join(tmp, RECORD))), silent);
     });
 
+    it("tells nothing of a draft written in the drafts folder, whatever it holds", () => {
+      const draft = path.join(tmp, UI, "drafts/brand/a/brand.md");
+      fs.mkdirSync(path.dirname(draft), { recursive: true });
+      fs.writeFileSync(draft, "---\nid: brand\nkind: nothing-known\n---\n\n# Draft\n");
+      assert.deepEqual(hook(postToolUse(draft)), silent);
+    });
+
     it("tells nothing elsewhere without a baseline, nothing then proving an error new", () => {
-      edit(tmp, RECORD, "kind: atom", "kind: composition");
+      edit(tmp, RECORD, "kind: atom", "kind: organism");
       assert.deepEqual(hook(postToolUse(path.join(tmp, RECORD))), silent);
     });
 
     it("tells nothing elsewhere the session started with", () => {
-      edit(tmp, RECORD, "kind: atom", "kind: composition");
+      edit(tmp, RECORD, "kind: atom", "kind: organism");
       begin();
       assert.deepEqual(hook(postToolUse(path.join(tmp, RECORD))), silent);
     });
@@ -476,6 +483,12 @@ describe("aidd-ui validator entries", () => {
         assert.deepEqual(hook(editTool(RENDER, kept, kept.replace("</body>", "<p>x</p>\n</body>"))), silent);
       });
 
+      it("hands back the error it put inside a line, its strings being fragments of that line", () => {
+        edit(tmp, RENDER, "</body>", "<p>partial</p>\n</body>");
+        const input = editTool(RENDER, "<p>partial", '<p style="color: #111111">partial');
+        assert.deepEqual(hook(input), claudeFeedback(errorsText([`${RENDER}:28 V4 "#111111" => replace it with a token`])));
+      });
+
       it("groups the file's errors under its name when it only removed lines, its effect being unknown", () => {
         littering(3, 0);
         const input = editTool(RENDER, '<p style="color: #000000">x</p>\n</body>', "</body>");
@@ -524,6 +537,20 @@ describe("aidd-ui validator entries", () => {
       assert.deepEqual(hook(stop()), finish(errorsText([literal(28)])));
     });
 
+    it("still holds the turn when the baseline cannot be written", () => {
+      begin();
+      const before = rendered();
+      littering(1, 0);
+      hook(postToolUse(path.join(tmp, RENDER), before));
+      fs.rmSync(`${markPath(sid)}.base`, { force: true });
+      fs.mkdirSync(`${markPath(sid)}.base`);
+      try {
+        assert.deepEqual(hook(stop()), finish(errorsText([literal(28)])));
+      } finally {
+        fs.rmSync(`${markPath(sid)}.base`, { recursive: true, force: true });
+      }
+    });
+
     it("holds with every error of the changed lines, none cut, and no warning", () => {
       begin();
       const before = rendered();
@@ -554,6 +581,13 @@ describe("aidd-ui validator entries", () => {
       littering(1, 0);
       hook(postToolUse(path.join(tmp, RENDER), before));
       assert.deepEqual(hook(stop()), finish(errorsText([literal(30)])));
+    });
+
+    it("holds an edit that put an error inside a line, its strings being fragments of that line", () => {
+      edit(tmp, RENDER, "</body>", "<p>partial</p>\n</body>");
+      begin();
+      hook(editTool(RENDER, "<p>partial", '<p style="color: #111111">partial'));
+      assert.deepEqual(hook(stop()), finish(errorsText([`${RENDER}:28 V4 "#111111" => replace it with a token`])));
     });
 
     it("holds a whole-file write that does not say what it replaced only past the errors the baseline counts", () => {
@@ -610,6 +644,16 @@ describe("aidd-ui validator entries", () => {
       breakOnePerFamily();
       hook(postToolUse(path.join(tmp, BRAND)));
       assert.deepEqual(hook(postToolUse(path.join(tmp, BRAND))), claudeFeedback(errorsText([BRAND_FAILURE])));
+    });
+
+    it("still hands the problems back when the turn's state cannot be written", () => {
+      breakOnePerFamily();
+      fs.mkdirSync(markPath(sid), { recursive: true, mode: 0o700 });
+      try {
+        assert.deepEqual(hook(postToolUse(path.join(tmp, BRAND))), claudeFeedback(errorsText([BRAND_FAILURE])));
+      } finally {
+        fs.rmSync(markPath(sid), { recursive: true, force: true });
+      }
     });
 
     it("still hands the problems back when the turn mark cannot be written", () => {
@@ -700,6 +744,24 @@ describe("aidd-ui validator entries", () => {
       assert.equal(fs.existsSync(markPath(sid, temp)), false);
     });
 
+    it("leaves no mark in a hooks folder that is not a folder", { skip: process.platform === "win32" }, () => {
+      const temp = path.join(tmp, "temp");
+      fs.mkdirSync(temp);
+      fs.writeFileSync(path.dirname(stateFolder(temp)), "keep", { mode: 0o700 });
+      hook(postToolUse(path.join(tmp, BRAND)), temp);
+      assert.equal(fs.readFileSync(path.dirname(stateFolder(temp)), "utf8"), "keep");
+    });
+
+    it("leaves no mark in a hooks folder this user does not own", { skip: process.platform === "win32" }, () => {
+      const temp = path.join(tmp, "temp");
+      fs.mkdirSync(temp);
+      const preload = path.join(tmp, "other-user.cjs");
+      fs.writeFileSync(preload, "const real = process.getuid;\nprocess.getuid = () => real.call(process) + 1;\n");
+      hook(postToolUse(path.join(tmp, BRAND)), temp, { NODE_OPTIONS: `--require ${preload}` });
+      const written = fs.readdirSync(temp, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile());
+      assert.deepEqual(written, []);
+    });
+
     it("consumes the turn mark: a later Stop without a new write is silent", () => {
       littering(1, 0);
       hook(editTool(RENDER, "</body>", '<p style="color: #111111">x</p>\n</body>'));
@@ -741,6 +803,42 @@ describe("aidd-ui validator entries", () => {
 
   // Stop is the one answer that keeps the person waiting: it names what the turn produced, never
   // an error the project held before the turn began.
+  describe("E14 Stop holds a reply that shows the person a code, a unit or the word token", () => {
+    const JARGON = "Le fond passe en #0a0a0a et le chrono à 240 px, comme le disent les tokens : #0a0a0a partout.";
+    const wrote = () => {
+      begin();
+      hook(editTool(BUTTON, "Any action a person starts; never for navigation.", "Any action a person starts, never for navigation."));
+    };
+
+    it("holds the turn once, naming what the reply shows", () => {
+      wrote();
+      assert.deepEqual(hook(stop(false, JARGON)), finish("aidd-ui: the reply shows #0a0a0a, 240 px, tokens. Say it in plain words: a colour by its name, a size by what it looks like, never a code, a unit or the word token."));
+    });
+
+    it("ends the turn on a plain reply", () => {
+      wrote();
+      assert.deepEqual(hook(stop(false, "Le fond passe au noir profond et le chrono double de taille.")), silent);
+    });
+
+    it("ends the turn once it held it", () => {
+      wrote();
+      assert.deepEqual(hook(stop(true, JARGON)), silent);
+    });
+
+    it("leaves a turn that wrote no design file alone", () => {
+      begin();
+      assert.deepEqual(hook(stop(false, JARGON)), silent);
+    });
+
+    it("names the errors first, the reply waiting for the next Stop", () => {
+      begin();
+      const before = rendered();
+      littering(1, 0);
+      hook(postToolUse(path.join(tmp, RENDER), before));
+      assert.deepEqual(hook(stop(false, JARGON)), finish(errorsText([literal(28)])));
+    });
+  });
+
   describe("E13 Stop never holds the turn on a standing error", () => {
     for (const command of [`node ${ENGINE} validate ${tmp}`, `node ${ENGINE} impact button --root ${tmp}`, `node ${ENGINE} publish button --root ${tmp}`]) {
       it(`does not mark the turn when the engine only reads: ${command.replace(tmp, "<root>").replace(ENGINE, "aidd-ui.cjs")}`, () => {
@@ -810,6 +908,7 @@ describe("aidd-ui validator entries", () => {
       "  },",
       "  answer: ({ level, text }) => print({ answer: level, text }),",
       "  continueTurn: (text) => print({ continueTurn: text }),",
+      '  hooksFolder: require("./adapter.cjs").hooksFolder,',
       "};",
       "",
     ].join("\n");
@@ -817,6 +916,7 @@ describe("aidd-ui validator entries", () => {
     beforeEach(() => {
       hooks = makeTmp("aidd-ui-hooks-");
       fs.cpSync(HOOKS, hooks, { recursive: true });
+      fs.copyFileSync(path.join(hooks, "lib", "host.cjs"), path.join(hooks, "lib", "adapter.cjs"));
       fs.writeFileSync(path.join(hooks, "lib", "host.cjs"), STUB);
     });
     afterEach(() => removeTmp(hooks));
@@ -920,6 +1020,7 @@ describe("aidd-ui validator entries", () => {
       ["runs the engine installed flat", "node .claude/hooks/aidd-ui/aidd-ui.cjs bump --task aidd_docs/tasks/x --change y color.brand.primary"],
       ["extracts the tokens", `node ${ENGINE} extract --force --root ${tmp}`],
       ["publishes the system", `node ${ENGINE} publish --breaking --root ${tmp}`],
+      ["keeps a variant", `node ${ENGINE} keep brand b --root ${tmp}`],
       ["writes after a read", `node ${ENGINE} validate ${tmp} && node ${ENGINE} tokens ${tmp}`],
       ["names aidd_docs/ui/ and writes", "sed -i s/a/b/ aidd_docs/ui/brand.md"],
     ];
@@ -966,6 +1067,7 @@ describe("aidd-ui validator entries", () => {
       'grep -n "=>" aidd_docs/ui/brand.md',
       "git rm --cached aidd_docs/ui/brand.md",
       "git reset aidd_docs/ui/brand.md",
+      "node .claude/hooks/aidd-ui/aidd-ui.cjs showcase",
     ];
     for (const command of READS) {
       it(`does not mark the turn when a command only reads aidd_docs/ui/: ${command}`, () => {
@@ -1071,4 +1173,93 @@ describe("aidd-ui validator entries", () => {
       }
     });
   });
+});
+
+// Every host reaches the engine through its own adapter, so each is dropped in as the plugin's
+// lib/host.cjs and fed that host's recorded payload shape (fixtures/hook-payloads), with the same
+// colour literal added to a design-system project's code.
+describe("aidd-ui on every host adapter", () => {
+  const RUNTIME = path.resolve(__dirname, "../../../cli/assets/hooks-runtime");
+  const PAYLOADS = path.resolve(__dirname, "../fixtures/hook-payloads");
+  const FILE = "src/ui/Button.tsx";
+  const LITERAL = 'const style = "color: #ff0000";';
+  const FINDING = `${FILE}:4 C4 `;
+  const sample = (name, pick = () => true) => JSON.parse(fs.readFileSync(path.join(PAYLOADS, `${name}.json`), "utf8")).samples.map((s) => s.payload).find(pick);
+  const patch = `*** Begin Patch\n*** Update File: ${FILE}\n@@\n+${LITERAL}\n*** End Patch`;
+
+  // Per host: the adapter asset, the session's start and stop, and the write as that host sends it.
+  // `holds` is whether Stop holds the turn on that write: a whole-file write that does not say what it replaced holds nothing.
+  const HOSTS = [
+    {
+      name: "claude", adapter: "host-claude.cjs", holds: true,
+      start: () => ({ ...sample("claude-SessionStart"), cwd: tmp, session_id: sid }),
+      write: (before, after) => ({ ...sample("claude-PostToolUse", (p) => p.tool_name === "Write"), cwd: tmp, session_id: sid, tool_input: { file_path: path.join(tmp, FILE), content: after }, tool_response: { type: "update", originalFile: before } }),
+      stop: () => ({ ...sample("claude-Stop"), cwd: tmp, session_id: sid, stop_hook_active: false }),
+    },
+    {
+      name: "cursor", adapter: "host-cursor.cjs", holds: false,
+      start: () => ({ ...sample("cursor-sessionStart"), session_id: sid, conversation_id: sid, workspace_roots: [tmp] }),
+      write: (_before, after) => ({ ...sample("cursor-postToolUse", (p) => p.tool_name === "Write"), session_id: sid, conversation_id: sid, workspace_roots: [tmp], tool_input: { file_path: path.join(tmp, FILE), content: after } }),
+      stop: () => ({ ...sample("cursor-stop"), session_id: sid, conversation_id: sid, workspace_roots: [tmp] }),
+    },
+    {
+      name: "codex", adapter: "host-codex.cjs", holds: true,
+      start: () => ({ ...sample("codex-SessionStart"), cwd: tmp, session_id: sid }),
+      write: () => ({ ...sample("codex-PostToolUse", (p) => p.tool_name === "apply_patch"), cwd: tmp, session_id: sid, tool_input: { command: patch } }),
+      stop: () => ({ ...sample("codex-Stop"), cwd: tmp, session_id: sid, stop_hook_active: false }),
+    },
+    {
+      name: "copilot", adapter: "host-copilot.cjs", holds: true,
+      start: () => ({ ...sample("copilot-SessionStart"), cwd: tmp, session_id: sid }),
+      write: () => ({ ...sample("copilot-PostToolUse", (p) => p.tool_name === "Edit"), cwd: tmp, session_id: sid, tool_input: `${patch}\n` }),
+      stop: () => ({ ...sample("copilot-Stop"), cwd: tmp, session_id: sid, stop_hook_active: false }),
+    },
+    // OpenCode and Kilo send no stdin: their generated bridge builds this payload from the plugin hook's arguments.
+    ...["opencode", "kilo"].map((name) => ({
+      name, adapter: "host-bridge.cjs", holds: true,
+      start: () => ({ hook_event_name: "SessionStart", session_id: sid, cwd: tmp }),
+      write: () => ({ hook_event_name: "PostToolUse", session_id: sid, cwd: tmp, tool_name: "apply_patch", tool_input: { patchText: patch } }),
+      stop: () => ({ hook_event_name: "Stop", session_id: sid, cwd: tmp }),
+    })),
+  ];
+
+  for (const host of HOSTS) {
+    describe(host.name, () => {
+      let hooks;
+      /** The plugin's hooks with this host's adapter as lib/host.cjs, run on one payload. */
+      const run = (payload) => {
+        const result = spawnSync(process.execPath, [path.join(hooks, "aidd-ui.cjs"), "hook"], { input: JSON.stringify(payload), encoding: "utf8", cwd: tmp });
+        return { code: result.status, out: result.stdout, err: result.stderr };
+      };
+
+      beforeEach(() => {
+        hooks = path.join(tmp, "..", `${path.basename(tmp)}-hooks`);
+        fs.cpSync(HOOKS, hooks, { recursive: true });
+        fs.copyFileSync(path.join(RUNTIME, host.adapter), path.join(hooks, "lib", "host.cjs"));
+      });
+
+      afterEach(() => {
+        fs.rmSync(hooks, { recursive: true, force: true });
+      });
+
+      it("names the colour literal a write added", () => {
+        run(host.start());
+        const before = fs.readFileSync(path.join(tmp, FILE), "utf8");
+        fs.appendFileSync(path.join(tmp, FILE), `${LITERAL}\n`);
+        const answered = run(host.write(before, fs.readFileSync(path.join(tmp, FILE), "utf8")));
+        assert.equal(answered.err, "");
+        assert.ok(answered.out.includes(FINDING), answered.out);
+      });
+
+      it(host.holds ? "holds the turn on that literal at Stop" : "leaves the turn alone at Stop, the write not saying what it replaced", () => {
+        run(host.start());
+        const before = fs.readFileSync(path.join(tmp, FILE), "utf8");
+        fs.appendFileSync(path.join(tmp, FILE), `${LITERAL}\n`);
+        run(host.write(before, fs.readFileSync(path.join(tmp, FILE), "utf8")));
+        const stopped = run(host.stop());
+        if (host.holds) assert.ok(stopped.out.includes(FINDING), stopped.out);
+        else assert.equal(stopped.out, "");
+      });
+    });
+  }
 });

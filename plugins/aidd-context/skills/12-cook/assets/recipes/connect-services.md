@@ -8,6 +8,26 @@ Connect CLI, MCP, API or SDK access so your AI assistant can work with your team
 
 Project memory records which services your team uses, and how, in `ecosystem.md`; `/aidd-context:02-project-memory` builds it.
 
+```mermaid
+flowchart LR
+    Assistant["🤖 AI assistant"] -->|reads| Agents["📄 AGENTS.md"]
+    Agents -->|loads| Memory["🧠 aidd_docs/memory/"]
+    Memory --> Vcs["🔀 vcs.md"]
+    Memory --> Backlog["🎫 backlog.md"]
+    Memory --> Ecosystem["📚 ecosystem.md"]
+    Memory --> Testing["🌐 testing.md"]
+    Memory --> Ui["🎨 ui.md"]
+    Memory --> Deployment["🚨 🚀 deployment.md"]
+    Memory --> Database["🗄️ database.md"]
+    Vcs -->|CLI or MCP| VcsServices["GitHub · GitLab · Bitbucket"]
+    Backlog -->|CLI or MCP| TicketServices["GitHub Issues · Jira · Linear"]
+    Ecosystem -->|CLI or MCP| DocServices["Confluence · Notion · Google Workspace"]
+    Testing -->|CLI or MCP| BrowserServices["Playwright · Chrome · Cursor Browser"]
+    Ui -->|MCP| DesignServices["Figma"]
+    Deployment -->|CLI or MCP| OpsServices["Sentry · Vercel"]
+    Database -->|CLI or MCP| DbServices["PostgreSQL · MongoDB · Supabase"]
+```
+
 ## CLI, MCP, API or SDK?
 
 Reuse an existing connection that covers your task. Prefer CLI when it covers the task and follows official recommendations.
@@ -44,7 +64,7 @@ Memory links open the AIDD templates for the corresponding files in your project
 
 #### 🔀 Version control
 
-> Work with repositories, pull requests and CI runs. Project conventions: [vcs.md](https://github.com/ai-driven-dev/framework/blob/next/plugins/aidd-context/skills/02-project-memory/assets/templates/memory/core/vcs.md).
+> Work with repositories, pull requests and CI runs. Project conventions: [vcs.md](https://github.com/ai-driven-dev/framework/blob/next/plugins/aidd-context/skills/02-project-memory/assets/templates/memory/vcs.md).
 
 | Service | CLI | MCP or native tool |
 | --- | --- | --- |
@@ -54,7 +74,7 @@ Memory links open the AIDD templates for the corresponding files in your project
 
 #### 🎫 Ticketing
 
-> Find, create and update tickets. Team workflow: [backlog.md](https://github.com/ai-driven-dev/framework/blob/next/plugins/aidd-context/skills/02-project-memory/assets/templates/memory/backlog/backlog.md).
+> Find, create and update tickets. Team workflow: [backlog.md](https://github.com/ai-driven-dev/framework/blob/next/plugins/aidd-context/skills/02-project-memory/assets/templates/memory/backlog.md).
 
 | Service | CLI | MCP or native tool |
 | --- | --- | --- |
@@ -64,7 +84,7 @@ Memory links open the AIDD templates for the corresponding files in your project
 
 #### 📚 Documentation and workspace
 
-> Access team documents, files, email and calendars. Connected tools: [ecosystem.md](https://github.com/ai-driven-dev/framework/blob/next/plugins/aidd-context/skills/02-project-memory/assets/templates/memory/ecosystem/ecosystem.md).
+> Access team documents, files, email and calendars. Connected tools: [ecosystem.md](https://github.com/ai-driven-dev/framework/blob/next/plugins/aidd-context/skills/02-project-memory/assets/templates/memory/ecosystem.md).
 
 | Service | CLI | MCP or native tool |
 | --- | --- | --- |
@@ -74,7 +94,7 @@ Memory links open the AIDD templates for the corresponding files in your project
 
 #### 🌐 Browser
 
-> Open the application and check its behavior in a browser. Test instructions: [testing.md](https://github.com/ai-driven-dev/framework/blob/next/plugins/aidd-context/skills/02-project-memory/assets/templates/memory/core/testing.md).
+> Open the application and check its behavior in a browser. Test instructions: [testing.md](https://github.com/ai-driven-dev/framework/blob/next/plugins/aidd-context/skills/02-project-memory/assets/templates/memory/testing.md).
 
 | Service | CLI | MCP or native tool |
 | --- | --- | --- |
@@ -84,7 +104,7 @@ Memory links open the AIDD templates for the corresponding files in your project
 
 #### 🎨 Design
 
-> Read designs and follow the project's design system. UI guidelines: [design.md](https://github.com/ai-driven-dev/framework/blob/next/plugins/aidd-context/skills/02-project-memory/assets/templates/memory/ui/design.md).
+> Read designs and follow the project's design system. UI guidelines: [ui.md](https://github.com/ai-driven-dev/framework/blob/next/plugins/aidd-context/skills/02-project-memory/assets/templates/memory/ui.md).
 
 | Service | CLI | MCP or native tool |
 | --- | --- | --- |
@@ -92,7 +112,7 @@ Memory links open the AIDD templates for the corresponding files in your project
 
 #### 🚨 Monitoring
 
-> Read application errors and investigate failures. Monitoring configuration: [deployment.md](https://github.com/ai-driven-dev/framework/blob/next/plugins/aidd-context/skills/02-project-memory/assets/templates/memory/deployment/deployment.md).
+> Read application errors and investigate failures. Monitoring configuration: [deployment.md](https://github.com/ai-driven-dev/framework/blob/next/plugins/aidd-context/skills/02-project-memory/assets/templates/memory/deployment.md).
 
 | Service | CLI | MCP or native tool |
 | --- | --- | --- |
@@ -100,7 +120,7 @@ Memory links open the AIDD templates for the corresponding files in your project
 
 #### 🚀 Deployment
 
-> Deploy the application and inspect deployment logs. Deployment instructions: [deployment.md](https://github.com/ai-driven-dev/framework/blob/next/plugins/aidd-context/skills/02-project-memory/assets/templates/memory/deployment/deployment.md).
+> Deploy the application and inspect deployment logs. Deployment instructions: [deployment.md](https://github.com/ai-driven-dev/framework/blob/next/plugins/aidd-context/skills/02-project-memory/assets/templates/memory/deployment.md).
 
 | Service | CLI | MCP or native tool |
 | --- | --- | --- |
@@ -108,7 +128,7 @@ Memory links open the AIDD templates for the corresponding files in your project
 
 #### 🗄️ Database
 
-> Explore the database and run migrations. Database conventions: [database.md](https://github.com/ai-driven-dev/framework/blob/next/plugins/aidd-context/skills/02-project-memory/assets/templates/memory/database/database.md).
+> Explore the database and run migrations. Database conventions: [database.md](https://github.com/ai-driven-dev/framework/blob/next/plugins/aidd-context/skills/02-project-memory/assets/templates/memory/database.md).
 
 | Service | CLI | MCP or native tool |
 | --- | --- | --- |

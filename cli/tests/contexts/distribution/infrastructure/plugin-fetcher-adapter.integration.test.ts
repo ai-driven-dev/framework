@@ -1,34 +1,31 @@
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
+import { PluginFetchError } from "../../../../src/contexts/distribution/contract/distribution.error.js";
+import { GitCloner } from "../../../../src/contexts/distribution/infrastructure/git-cloner-adapter.js";
+import { GitSourceFetcher } from "../../../../src/contexts/distribution/infrastructure/git-source-fetcher.js";
+import { NpmSourceFetcher } from "../../../../src/contexts/distribution/infrastructure/npm-source-fetcher.js";
 import { PluginFetcherAdapter } from "../../../../src/contexts/distribution/infrastructure/plugin-fetcher-adapter.js";
-import { PluginFetchError } from "../../../../src/kernel/errors.js";
-import { FileAdapter } from "../../../../src/runtime/filesystem/file-adapter.js";
-import { HasherAdapter } from "../../../../src/runtime/filesystem/hasher-adapter.js";
+import { PnpmInstallerAdapter } from "../../../../src/contexts/distribution/infrastructure/pnpm-installer-adapter.js";
+import { FileAdapter } from "../../../../src/shared/infrastructure/file-adapter.js";
+import { GitAdapter, gitEnvironment } from "../../../../src/shared/infrastructure/git-adapter.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
+import { FakeNpmInstaller } from "../testing/npm-installer.fake.js";
 
 const execFileAsync = promisify(execFile);
-const FIXTURE_DIR = join(process.cwd(), "tests/fixtures/plugins");
-
-const GIT_ENV_VARS = [
-  "GIT_DIR",
-  "GIT_WORK_TREE",
-  "GIT_INDEX_FILE",
-  "GIT_COMMON_DIR",
-  "GIT_OBJECT_DIRECTORY",
-];
 
 function gitEnv(): NodeJS.ProcessEnv {
-  const env = { ...process.env };
-  for (const k of GIT_ENV_VARS) delete env[k];
-  env.GIT_AUTHOR_NAME = "Test";
-  env.GIT_AUTHOR_EMAIL = "test@example.com";
-  env.GIT_COMMITTER_NAME = "Test";
-  env.GIT_COMMITTER_EMAIL = "test@example.com";
-  return env;
+  return {
+    ...gitEnvironment(process.env, { userConfig: true }),
+    GIT_AUTHOR_NAME: "Test",
+    GIT_AUTHOR_EMAIL: "test@example.com",
+    GIT_COMMITTER_NAME: "Test",
+    GIT_COMMITTER_EMAIL: "test@example.com",
+  };
 }
 
 async function setupBareRepoWithPlugin(repoPath: string, workPath: string): Promise<void> {
@@ -52,47 +49,16 @@ async function setupBareRepoWithPlugin(repoPath: string, workPath: string): Prom
 }
 
 function makeAdapter(): PluginFetcherAdapter {
-  return new PluginFetcherAdapter(new FileAdapter(new HasherAdapter()));
+  const fs = new FileAdapter();
+  return new PluginFetcherAdapter(
+    fs,
+    new GitSourceFetcher(fs, new GitCloner(new GitAdapter(process.env))),
+    new NpmSourceFetcher(fs, new PnpmInstallerAdapter())
+  );
 }
 
-describe("PluginFetcherAdapter", () => {
-  describe("local source", () => {
-    it("returns absolute path for existing local plugin", async () => {
-      const adapter = makeAdapter();
-      const pluginPath = join(FIXTURE_DIR, "claude-format/sample-plugin");
-      const result = await adapter.fetch({ kind: "local", path: pluginPath }, "/tmp/cache");
-      expect(result).toBe(pluginPath);
-    });
-
-    it("throws PluginFetchError for non-existent local path", async () => {
-      const adapter = makeAdapter();
-      await expect(
-        adapter.fetch({ kind: "local", path: "/nonexistent/path/to/plugin" }, "/tmp/cache")
-      ).rejects.toThrow(PluginFetchError);
-    });
-  });
-
+describe("fetching a plugin source", () => {
   describe("url source (file:// remote)", () => {
-    it("clones a bare git repo and returns the cache path", async () => {
-      const sandbox = await mkdtemp(join(tmpdir(), "aidd-fetcher-url-"));
-      const repoPath = join(sandbox, "remote.git");
-      const workPath = join(sandbox, "work");
-      const cacheDir = join(sandbox, "cache");
-      try {
-        await mkdir(workPath, { recursive: true });
-        await setupBareRepoWithPlugin(repoPath, workPath);
-        const adapter = makeAdapter();
-        const localPath = await adapter.fetch(
-          { kind: "url", url: `file://${repoPath}`, ref: "main" },
-          cacheDir
-        );
-        expect(existsSync(join(localPath, ".claude-plugin/plugin.json"))).toBe(true);
-        expect(existsSync(join(localPath, "commands/hello.md"))).toBe(true);
-      } finally {
-        await rm(sandbox, { recursive: true, force: true });
-      }
-    });
-
     it("returns cached path on second fetch (skips re-clone)", async () => {
       const sandbox = await mkdtemp(join(tmpdir(), "aidd-fetcher-cache-"));
       const repoPath = join(sandbox, "remote.git");
@@ -106,7 +72,7 @@ describe("PluginFetcherAdapter", () => {
           { kind: "url", url: `file://${repoPath}`, ref: "main" },
           cacheDir
         );
-        await rm(repoPath, { recursive: true, force: true });
+        await removeTree(repoPath);
         const second = await adapter.fetch(
           { kind: "url", url: `file://${repoPath}`, ref: "main" },
           cacheDir
@@ -114,69 +80,46 @@ describe("PluginFetcherAdapter", () => {
         expect(second).toBe(first);
         expect(existsSync(join(second, ".claude-plugin/plugin.json"))).toBe(true);
       } finally {
-        await rm(sandbox, { recursive: true, force: true });
-      }
-    });
-
-    it("forceRefresh busts cache and re-clones", async () => {
-      const sandbox = await mkdtemp(join(tmpdir(), "aidd-fetcher-refresh-"));
-      const repoPath = join(sandbox, "remote.git");
-      const workPath = join(sandbox, "work");
-      const cacheDir = join(sandbox, "cache");
-      try {
-        await mkdir(workPath, { recursive: true });
-        await setupBareRepoWithPlugin(repoPath, workPath);
-        const adapter = makeAdapter();
-        await adapter.fetch({ kind: "url", url: `file://${repoPath}`, ref: "main" }, cacheDir);
-        const local = await adapter.fetch(
-          { kind: "url", url: `file://${repoPath}`, ref: "main" },
-          cacheDir,
-          { forceRefresh: true }
-        );
-        expect(existsSync(join(local, ".claude-plugin/plugin.json"))).toBe(true);
-      } finally {
-        await rm(sandbox, { recursive: true, force: true });
+        await removeTree(sandbox);
       }
     });
   });
 
-  describe("git-subdir source", () => {
-    it("sparse-checkouts a subdirectory from a bare repo", async () => {
-      const sandbox = await mkdtemp(join(tmpdir(), "aidd-fetcher-subdir-"));
-      const repoPath = join(sandbox, "remote.git");
-      const workPath = join(sandbox, "work");
-      const cacheDir = join(sandbox, "cache");
+  describe("refresh option", () => {
+    it("reaches the npm fetcher, which wipes a package left in the cache", async () => {
+      const sandbox = await mkdtemp(join(tmpdir(), "aidd-fetcher-npm-"));
       try {
-        const env = gitEnv();
-        await mkdir(repoPath, { recursive: true });
-        await execFileAsync("git", ["init", "--bare", "-b", "main", repoPath], { env });
-        await mkdir(join(workPath, "plugins/my-plugin/.claude-plugin"), { recursive: true });
-        await writeFile(
-          join(workPath, "plugins/my-plugin/.claude-plugin/plugin.json"),
-          '{ "name": "my-plugin", "version": "1.0.0" }'
+        const fs = new FileAdapter();
+        const stale = join(sandbox, "node_modules", "@acme", "plugin", "removed-upstream.js");
+        await mkdir(join(stale, ".."), { recursive: true });
+        await writeFile(stale, "");
+        const adapter = new PluginFetcherAdapter(
+          fs,
+          new GitSourceFetcher(fs, new GitCloner(new GitAdapter(process.env))),
+          new NpmSourceFetcher(fs, new FakeNpmInstaller(fs, ["@acme/plugin"]))
         );
-        await mkdir(join(workPath, "plugins/my-plugin/commands"), { recursive: true });
-        await writeFile(join(workPath, "plugins/my-plugin/commands/cmd.md"), "Hi.\n");
-        await execFileAsync("git", ["init", "-b", "main"], { cwd: workPath, env });
-        await execFileAsync("git", ["add", "."], { cwd: workPath, env });
-        await execFileAsync("git", ["commit", "-m", "init"], { cwd: workPath, env });
-        await execFileAsync("git", ["push", repoPath, "main"], { cwd: workPath, env });
 
-        const adapter = makeAdapter();
-        const localPath = await adapter.fetch(
-          {
-            kind: "git-subdir",
-            url: `file://${repoPath}`,
-            path: "plugins/my-plugin",
-            ref: "main",
-          },
-          cacheDir
-        );
-        expect(existsSync(join(localPath, ".claude-plugin/plugin.json"))).toBe(true);
-        expect(existsSync(join(localPath, "commands/cmd.md"))).toBe(true);
+        await adapter.fetch({ kind: "npm", package: "@acme/plugin" }, sandbox, {
+          forceRefresh: true,
+        });
+
+        expect(existsSync(stale)).toBe(false);
       } finally {
-        await rm(sandbox, { recursive: true, force: true });
+        await removeTree(sandbox);
       }
+    });
+  });
+
+  describe("local source", () => {
+    it("names the path it resolved, not the one that was typed", async () => {
+      const adapter = makeAdapter();
+
+      await expect(adapter.fetch({ kind: "local", path: "./missing" }, "/unused")).rejects.toThrow(
+        PluginFetchError
+      );
+      await expect(adapter.fetch({ kind: "local", path: "./missing" }, "/unused")).rejects.toThrow(
+        expect.objectContaining({ detail: expect.stringContaining(process.cwd()) })
+      );
     });
   });
 });

@@ -5,24 +5,16 @@ const { describe, it } = require("node:test");
 
 const ROOT = path.resolve(__dirname, "../..");
 
-/**
- * `smoke-real.sh` cannot call into the built CLI to read `NativeActivation.pluginCacheDir`
- * back out, so it names the cache paths as bash literals — a second home of the same fact
- * each profile declares. Unpinned, the profile's path could drift and every "the cache is
- * gone" assertion in the script would watch the wrong directory in silence.
- */
+/** `smoke-real.sh` cannot read `pluginCacheDir`: its bash literals, unpinned, could drift. */
 
 function pluginCacheDirSegments(profileFile) {
-  const text = fs.readFileSync(path.join(ROOT, "cli/src/contexts/tools/domain/profiles", profileFile), "utf8");
-  const match = text.match(/pluginCacheDir:\s*\(h\)\s*=>\s*join\(h,\s*([^)]+)\)/u);
+  const text = fs.readFileSync(path.join(ROOT, "cli/src/composition/tool-profiles", profileFile), "utf8");
+  const match = text.match(/pluginCacheDir:\s*"\{home\}\/([^"]+)"/u);
   assert.ok(
     match,
     `${profileFile} no longer declares pluginCacheDir the way this guard expects`
   );
-  return match[1]
-    .split(",")
-    .map((segment) => segment.trim().replace(/^"|"$/gu, ""))
-    .join("/");
+  return match[1];
 }
 
 function smokeRealScript() {
@@ -30,21 +22,21 @@ function smokeRealScript() {
 }
 
 describe("smoke-real.sh names the same cache path each profile declares", () => {
-  it("claude's literal path matches claude/profile.ts's own pluginCacheDir", () => {
-    const expected = pluginCacheDirSegments("claude/profile.ts");
+  it("claude's literal path matches claude.ts's own pluginCacheDir", () => {
+    const expected = pluginCacheDirSegments("claude.ts");
     assert.equal(expected, ".claude/plugins/cache");
     assert.ok(
       smokeRealScript().includes(expected),
-      `smoke-real.sh does not contain the literal path segment '${expected}' claude/profile.ts declares`
+      `smoke-real.sh does not contain the literal path segment '${expected}' claude.ts declares`
     );
   });
 
-  it("codex's literal path matches codex/profile.ts's own pluginCacheDir", () => {
-    const expected = pluginCacheDirSegments("codex/profile.ts");
+  it("codex's literal path matches codex.ts's own pluginCacheDir", () => {
+    const expected = pluginCacheDirSegments("codex.ts");
     assert.equal(expected, ".codex/plugins/cache");
     assert.ok(
       smokeRealScript().includes(expected),
-      `smoke-real.sh does not contain the literal path segment '${expected}' codex/profile.ts declares`
+      `smoke-real.sh does not contain the literal path segment '${expected}' codex.ts declares`
     );
   });
 });

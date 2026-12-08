@@ -8,14 +8,20 @@ const SYSTEM_FILE = "system.md";
 const TOKENS_FILE = "tokens.json";
 const RESOLVER_FILE = "tokens.resolver.json";
 const CSS_FILE = "tokens.css";
-const HISTORY_FILE = `${UI_DIR}/history.md`; // the engine's: one row per version of each record, no record itself
-const CODE_DEBT_FILE = `${UI_DIR}/code-debt.json`; // the colour literals the code held when the system started, by file
+// The engine's: one row per record version.
+const HISTORY_FILE = `${UI_DIR}/history.md`;
+// The engine's: the variants each kept choice set aside.
+const CHOICES_FILE = `${UI_DIR}/choices.md`;
+// The colour literals the code held when the system started, by file.
+const CODE_DEBT_FILE = `${UI_DIR}/code-debt.json`;
 const SHOWCASE_DIR = "showcase";
+const DRAFTS_DIR = "drafts"; // the sets of variants being compared: not the design system yet
 const RECORD_EXTENSION = ".md";
 const RENDER_EXTENSION = ".html";
 const PATH_SEPARATOR = "/";
 const UNREADABLE = "unreadable";
-const ENGINE_REF = "<engine>"; // where a fix names the engine: the reader knows the path from the skill that points here
+// Where a fix names the engine; the reader knows the path from the skill.
+const ENGINE_REF = "<engine>";
 const ERROR = "error"; // blocks the end of a turn
 const WARNING = "warning"; // informs, never blocks
 
@@ -26,7 +32,7 @@ const WINDOWS_LINE_ENDING = /\r\n/g;
 /** A request the engine declines, with the reason, before it writes anything. */
 class Refusal extends Error {}
 
-const NO_DESIGN_SYSTEM = `no design system under ${UI_DIR}`;
+const NO_UI_FOLDER = `no ${UI_DIR} folder at this root. Run from the project root, after writing a record.`;
 
 /** A path relative to the project root, with forward slashes on every platform. */
 const relative = (root, file) => path.relative(root, file).split(path.sep).join(PATH_SEPARATOR);
@@ -43,8 +49,7 @@ function isUnder(file, prefix) {
   return file === folder || file.startsWith(`${folder}${PATH_SEPARATOR}`);
 }
 
-/** Every file under `dir`, sorted, minus the folders `skip` names; [] when it is no directory.
- * A folder that cannot be listed goes to `unlisted`, never a crash. */
+/** Every file under `dir`, sorted; a folder that cannot be listed goes to `unlisted`, no crash. */
 function walk(dir, skip = () => false, unlisted = () => {}) {
   let entries;
   try {
@@ -62,11 +67,10 @@ function walk(dir, skip = () => false, unlisted = () => {}) {
     });
 }
 
-/** A text without a byte order mark and with `\n` line ends, as Windows editors may write otherwise. */
+/** A text without a byte order mark, with `\n` line ends, whatever a Windows editor wrote. */
 const clean = (content) => content.replace(BYTE_ORDER_MARK, "").replace(WINDOWS_LINE_ENDING, LINE_BREAK);
 
-/** A file's text, read once per run, cleaned; null when it cannot be read, which `unreadable`
- * reports. */
+/** Read once per run; null when it cannot be read, which `unreadable` reports. */
 function text(project, file) {
   if (!project.texts.has(file)) {
     let content = null;
@@ -80,8 +84,6 @@ function text(project, file) {
   return project.texts.get(file);
 }
 
-/** A check that runs each rule of `rules`, an object keyed by rule id, through `run`: every
- * problem carries its rule, and is an error unless the rule says it is a warning. */
 const checkOf = (rules, run = (find, project) => find(project)) => (project) =>
   Object.entries(rules).flatMap(([rule, find]) => run(find, project).map((problem) => ({ rule, severity: ERROR, ...problem })));
 
@@ -89,7 +91,6 @@ const checkOf = (rules, run = (find, project) => find(project)) => (project) =>
 const unreadable = (project) =>
   [...project.texts].filter(([, content]) => content === null).map(([file]) => ({ rule: "U1", severity: ERROR, file, message: UNREADABLE, fix: "make it readable, or remove it" }));
 
-/** A record with its file, folder under `aidd_docs/ui/`, name, front matter and sections; none when unreadable. */
 function readRecord(project, file) {
   const content = text(project, file);
   if (content === null) return [];
@@ -107,14 +108,21 @@ function readRecord(project, file) {
 function load(root) {
   const uiDir = path.join(root, UI_DIR);
   if (!fs.existsSync(uiDir) || !fs.statSync(uiDir).isDirectory()) return null;
-  const showcase = path.join(uiDir, SHOWCASE_DIR);
+  const skipped = [SHOWCASE_DIR, DRAFTS_DIR].map((name) => path.join(uiDir, name));
   const project = { root, texts: new Map(), tokensFile: `${UI_DIR}/${TOKENS_FILE}` };
   const unlisted = (dir) => project.texts.set(relative(root, dir), null);
-  const files = walk(uiDir, (dir) => dir === showcase, unlisted).map((file) => relative(root, file));
-  project.records = files.filter((file) => file.endsWith(RECORD_EXTENSION) && file !== HISTORY_FILE).flatMap((file) => readRecord(project, file));
+  const files = walk(uiDir, (dir) => skipped.includes(dir), unlisted).map((file) => relative(root, file));
+  project.records = files.filter((file) => file.endsWith(RECORD_EXTENSION) && file !== HISTORY_FILE && file !== CHOICES_FILE).flatMap((file) => readRecord(project, file));
   project.history = files.includes(HISTORY_FILE) ? table({ lines: (text(project, HISTORY_FILE) ?? "").split(LINE_BREAK) }) : [];
   project.renders = files.filter((file) => file.endsWith(RENDER_EXTENSION));
   return project;
 }
 
-module.exports = { Refusal, NO_DESIGN_SYSTEM, load, walk, text, clean, unreadable, relative, isUnder, withoutTrailingSeparators, besideTokens, checkOf, UI_DIR, SYSTEM_FILE, TOKENS_FILE, RESOLVER_FILE, CSS_FILE, HISTORY_FILE, CODE_DEBT_FILE, RENDER_EXTENSION, ERROR, WARNING, ENGINE_REF };
+/** The design system under `root`; a refusal when the project has none. */
+function required(root) {
+  const project = load(root);
+  if (project === null) throw new Refusal(NO_UI_FOLDER);
+  return project;
+}
+
+module.exports = { Refusal, NO_UI_FOLDER, load, required, walk, text, clean, unreadable, relative, isUnder, withoutTrailingSeparators, besideTokens, checkOf, UI_DIR, SYSTEM_FILE, TOKENS_FILE, RESOLVER_FILE, CSS_FILE, HISTORY_FILE, CHOICES_FILE, CODE_DEBT_FILE, RENDER_EXTENSION, SHOWCASE_DIR, DRAFTS_DIR, ERROR, WARNING, ENGINE_REF };

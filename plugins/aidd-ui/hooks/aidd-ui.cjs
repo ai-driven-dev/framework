@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// The design system engine every skill and the hook call, one command per job; usage is in `main` and the *_USAGE constants.
+// The design system engine every skill and the hook call; `node aidd-ui.cjs help` lists commands.
 const fs = require("node:fs");
 const path = require("node:path");
-const { Refusal, load, unreadable, UI_DIR, WARNING, ERROR, ENGINE_REF } = require("./lib/project.cjs");
+const { Refusal, load, required, unreadable, walk, relative, UI_DIR, SHOWCASE_DIR, DRAFTS_DIR, WARNING, ERROR, ENGINE_REF } = require("./lib/project.cjs");
 const { formatFindings } = require("./lib/common-rules.cjs");
 const records = require("./lib/records.cjs");
 const history = require("./lib/history.cjs");
@@ -12,7 +12,11 @@ const renders = require("./lib/renders.cjs");
 const code = require("./lib/code.cjs");
 const { usages } = require("./lib/graph.cjs");
 const extraction = require("./lib/extract.cjs");
+const drafts = require("./lib/drafts.cjs");
+const { showcaseOf, languageOf } = require("./lib/showcase.cjs");
 const { bump, publish, validate: validateElements } = require("./lib/bump.cjs");
+const { HELP, commandList, helpText } = require("./lib/help.cjs");
+const { ROOT_FLAG, FORCE_FLAG, TASK_FLAG, CHANGE_FLAG, BREAKING_FLAG, CREATED_FLAG, REMOVED_FLAG, LANG_FLAG, IMPACT_USAGE, EXTRACT_USAGE, BUMP_USAGE, PUBLISH_USAGE, KEEP_USAGE, SHOWCASE_USAGE, HELP_USAGE } = require("./lib/cli.cjs");
 
 const CHECKS = { records, history, tokens, renders, code, extraction };
 const VERDICT_VALID = "VALID";
@@ -25,9 +29,7 @@ const TOKENS_RULE = "T10";
 // A message that opens with the line it is about; the line moves to the file.
 const LINE_PREFIX = /^line (\d+): /;
 
-/** Every problem of a loaded project, check by check, then each file no check could read. A
- * check that throws is one problem naming it, so the others still speak. A design system
- * written for another format is that one problem alone. */
+/** A check that throws is one problem naming it, so the others still speak. */
 function problemsOf(project, checks = CHECKS) {
   const otherFormat = records.formatProblem(project);
   if (otherFormat) return [otherFormat];
@@ -46,8 +48,6 @@ function problemsOf(project, checks = CHECKS) {
 /** Whether a problem blocks: anything a rule does not call a warning. */
 const isError = (problem) => problem.severity !== WARNING;
 
-/** A problem as the shared formatter reads it: the line a message opens with becomes its `line`
- * field, and leaves the message. */
 function findingOf(problem) {
   const [, line] = problem.message.match(LINE_PREFIX) ?? [];
   const { file, rule, fix, excerpt, message } = problem;
@@ -63,49 +63,33 @@ function findingsOf(problems) {
 const formatAll = (problems) => formatFindings(PLUGIN, findingsOf(problems), { warningsCap: Infinity });
 
 function validate([root = process.cwd()]) {
-  const project = load(root);
-  if (project === null) return EXIT_VALID;
-  const problems = problemsOf(project);
-  console.log(problems.length ? formatAll(problems) : VERDICT_VALID);
-  return problems.some(isError) ? EXIT_INVALID : EXIT_VALID;
+  return refusing(() => {
+    const problems = problemsOf(required(root));
+    console.log(problems.length ? formatAll(problems) : VERDICT_VALID);
+    return problems.some(isError) ? EXIT_INVALID : EXIT_VALID;
+  });
 }
 
-/** Writes the Resolver from system.md and the context files, then regenerates the stylesheet the
- * renders load. A token with an error, or a composite token with no raw CSS, leaves the stylesheet
- * untouched: the problems are printed instead. */
+/** A token error, or a composite token with no raw CSS, leaves the stylesheet untouched. */
 function generateTokens([root = process.cwd()]) {
-  const first = load(root);
-  if (first === null) return EXIT_VALID;
-  writeResolver(first);
-  const project = load(root); // read again: the checks below read the Resolver just written
-  const blocked = tokens.blockers(project);
-  const { css, problems } = blocked.length ? { css: null, problems: blocked } : tokens.generate(project);
-  const ruled = problems.map((problem) => ({ rule: TOKENS_RULE, ...problem })); // a composite without raw CSS is T10's
-  if (css === null) {
-    console.log(formatAll(ruled));
-    return EXIT_INVALID;
-  }
-  const file = tokens.cssFileOf(project);
-  fs.writeFileSync(path.join(root, file), css);
-  console.log(file);
-  return EXIT_VALID;
+  return refusing(() => {
+    writeResolver(required(root));
+    const project = load(root); // read again: the checks below read the Resolver just written
+    const blocked = tokens.blockers(project);
+    const { css, problems } = blocked.length ? { css: null, problems: blocked } : tokens.generate(project);
+    const ruled = problems.map((problem) => ({ rule: TOKENS_RULE, ...problem }));
+    if (css === null) {
+      console.log(formatAll(ruled));
+      return EXIT_INVALID;
+    }
+    const file = tokens.cssFileOf(project);
+    fs.writeFileSync(path.join(root, file), css);
+    console.log(file);
+    return EXIT_VALID;
+  });
 }
 
-const ROOT_FLAG = "--root";
-const FORCE_FLAG = "--force";
-const IMPACT_USAGE = `node aidd-ui.cjs impact <id or token>… [${ROOT_FLAG} <dir>]`;
-const TASK_FLAG = "--task";
-const CHANGE_FLAG = "--change";
-const BREAKING_FLAG = "--breaking";
-const CREATED_FLAG = "--created";
-const REMOVED_FLAG = "--removed";
-const BUMP_USAGE = `node aidd-ui.cjs bump ${TASK_FLAG} <aidd_docs/tasks/…> (${CHANGE_FLAG} "<text>" [${BREAKING_FLAG}] | ${CREATED_FLAG} | ${REMOVED_FLAG}) <token or id>… [${ROOT_FLAG} <dir>]`;
-const PUBLISH_USAGE = `node aidd-ui.cjs publish ([${BREAKING_FLAG}] | <id>…) [${ROOT_FLAG} <dir>]`;
-const EXTRACT_USAGE = `node aidd-ui.cjs extract [${FORCE_FLAG}] [${ROOT_FLAG} <dir>]`;
-
-/** `args` as `{values, flags, rest}`: `values` holds each of `options` given with its value, `flags`
- * the set of `flags` given, `rest` every other argument in order. An option last on the line has no
- * value: `error` names it. */
+/** An option last on the line has no value: `error` names it. */
 function parse(args, { options = [], flags = [] }) {
   const values = {};
   const given = new Set();
@@ -127,15 +111,15 @@ function impact(args) {
     console.error(`usage: ${IMPACT_USAGE}`);
     return EXIT_USAGE;
   }
-  const project = load(values[ROOT_FLAG] ?? process.cwd());
-  if (project === null) return EXIT_VALID;
-  const { unknown, ...report } = usages(project, rest);
-  if (unknown) {
-    for (const ref of unknown) console.error(`aidd-ui: no token or element named "${ref}"`);
-    return EXIT_USAGE;
-  }
-  console.log(JSON.stringify(report, null, 2));
-  return EXIT_VALID;
+  return refusing(() => {
+    const { unknown, ...report } = usages(required(values[ROOT_FLAG] ?? process.cwd()), rest);
+    if (unknown) {
+      for (const ref of unknown) console.error(`aidd-ui: no token or element named "${ref}"`);
+      return EXIT_USAGE;
+    }
+    console.log(JSON.stringify(report, null, 2));
+    return EXIT_VALID;
+  });
 }
 
 /** Runs a command that refuses with a message and an exit code instead of printing a result. */
@@ -180,8 +164,6 @@ function bumpVersions(args) {
   });
 }
 
-/** Writes the system's next publication, or with ids validates those elements, as the versions
- * rules say. */
 function publishSystem(args) {
   const { values, flags, rest, error } = parse(args, { options: [ROOT_FLAG], flags: [BREAKING_FLAG] });
   if (error || (rest.length && flags.has(BREAKING_FLAG))) {
@@ -195,17 +177,82 @@ function publishSystem(args) {
   });
 }
 
+/** Makes one variant of a set the design system's own, and deletes the set. */
+function keepVariant(args) {
+  const { values, rest, error } = parse(args, { options: [ROOT_FLAG] });
+  if (error || rest.length !== 2) {
+    console.error(`usage: ${KEEP_USAGE}`);
+    return EXIT_USAGE;
+  }
+  return refusing(() => {
+    console.log(JSON.stringify(drafts.keep(values[ROOT_FLAG] ?? process.cwd(), ...rest), null, 2));
+    return EXIT_VALID;
+  });
+}
+
+/** The design system folder's png captures, relative to it. */
+function capturesOf(root) {
+  const base = path.join(root, UI_DIR);
+  const skipped = [SHOWCASE_DIR, DRAFTS_DIR].map((name) => path.join(base, name));
+  return new Set(walk(base, (dir) => skipped.includes(dir)).filter((file) => file.endsWith(".png")).map((file) => relative(base, file)));
+}
+
+/** A set with problems shows them on its page, and the command prints them and exits 1. */
+function writeShowcase(args) {
+  const { values, rest, error } = parse(args, { options: [ROOT_FLAG, LANG_FLAG] });
+  if (error || rest.length) {
+    console.error(`usage: ${SHOWCASE_USAGE}`);
+    return EXIT_USAGE;
+  }
+  return refusing(() => {
+    const root = values[ROOT_FLAG] ?? process.cwd();
+    const project = required(root);
+    const lang = languageOf(values[LANG_FLAG]);
+    const stylesheet = path.join(root, tokens.cssFileOf(project));
+    const sets = drafts.setsOf(root);
+    const pages = showcaseOf({ project, tokens: fs.existsSync(stylesheet) ? fs.readFileSync(stylesheet, "utf8") : null, captures: capturesOf(root), lang, sets });
+    const dir = path.join(root, UI_DIR, SHOWCASE_DIR);
+    const leaving = Object.keys(pages).filter((name) => path.basename(name) !== name);
+    if (leaving.length) throw new Refusal(`${leaving.join(", ")} would be written outside ${SHOWCASE_DIR}/: make each record's id its file name (validate names it), then run showcase`);
+    fs.rmSync(dir, { recursive: true, force: true });
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, ".gitignore"), "*\n");
+    for (const [name, html] of Object.entries(pages)) fs.writeFileSync(path.join(dir, name), html);
+    if (fs.existsSync(path.join(root, UI_DIR, DRAFTS_DIR))) fs.writeFileSync(path.join(root, UI_DIR, DRAFTS_DIR, drafts.IGNORE_FILE), drafts.IGNORE_ALL);
+    console.log(JSON.stringify({ page: `${UI_DIR}/${SHOWCASE_DIR}/index.html`, pages: Object.keys(pages).length, lang }, null, 2));
+    const refused = sets.flatMap((set) => set.problems);
+    if (!refused.length) return EXIT_VALID;
+    console.log(formatAll(refused));
+    return EXIT_INVALID;
+  });
+}
+
 // The hook needs this file loaded first, for the checks: it is required when it runs.
 const runHook = () => require("./lib/hook.cjs").hook();
 
-const COMMANDS = { validate, tokens: generateTokens, hook: runHook, impact, extract: extractTokens, bump: bumpVersions, publish: publishSystem };
-
-function main([command, ...args]) {
-  if (Object.hasOwn(COMMANDS, command)) return COMMANDS[command](args);
-  console.error(`usage: node aidd-ui.cjs <validate|tokens> [project-root]\n       node aidd-ui.cjs hook < <host event>\n       ${IMPACT_USAGE}\n       ${EXTRACT_USAGE}\n       ${BUMP_USAGE}\n       ${PUBLISH_USAGE}`);
+/** The command list on stderr, under the usage of `help`. */
+function unknownCommand() {
+  console.error(`usage: ${HELP_USAGE}\n${commandList()}`);
   return EXIT_USAGE;
 }
 
-module.exports = { problemsOf, findingOf, isError };
+/** Prints the help of the command named, or the list of commands when none is. */
+function help([name]) {
+  if (name === undefined) {
+    console.log(commandList());
+    return EXIT_VALID;
+  }
+  if (!Object.hasOwn(HELP, name)) return unknownCommand();
+  console.log(helpText(name));
+  return EXIT_VALID;
+}
+
+const COMMANDS = { validate, tokens: generateTokens, hook: runHook, impact, extract: extractTokens, bump: bumpVersions, publish: publishSystem, keep: keepVariant, showcase: writeShowcase, help };
+
+function main([command, ...args]) {
+  return Object.hasOwn(COMMANDS, command) ? COMMANDS[command](args) : unknownCommand();
+}
+
+module.exports = { problemsOf, findingOf, isError, COMMANDS };
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

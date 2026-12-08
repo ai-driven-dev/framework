@@ -39,8 +39,7 @@ function currentBranchOf(headRef) {
   return after(HEADS, headRef);
 }
 
-/** working | default | detached. The default is where the remote's head points, else main or
- * master. Only a working branch is ever bound. */
+/** The default is the remote's head, else main or master; only a working branch is bound. */
 function branchRoleOf(headRef, originHeadRef) {
   const branch = currentBranchOf(headRef);
   if (branch === null) return "detached";
@@ -56,9 +55,7 @@ const FIELDS = {
   declared_at: ".aidddeclaredat",
 };
 
-/** `git config --local -z --get-regexp` output for one branch. git lists the variable part of
- * a key in lower case and the branch name keeps its case; the branch name may hold dots, so
- * the known suffix is cut off the end. */
+/** git lowercases a key's variable part, a branch keeps case and dots: cut the known suffix. */
 function parseBranchConfig(output, branch) {
   const held = { task: null, ticket: null, declared_for: null, declared_at: null, listed_twice: false };
   const seen = new Set();
@@ -80,17 +77,13 @@ function parseBranchConfig(output, branch) {
   return held;
 }
 
-/** Only the command declares, and it writes `aiddDeclaredAt` last: a key without it was set by
- * hand or cut short. A stamp naming another branch was carried here by `git branch -c` or
- * `-m`. A key listed twice mixes the declaration copied by `-C` or `-M` with the branch's own:
- * neither is whole. A declaration with no stamp was written before stamping existed and still
- * counts. */
+/** The command writes `aiddDeclaredAt` last: a key without it, doubled or copied is foreign. */
+/** A declaration with no `aiddDeclaredFor` stamp predates stamping and still counts. */
 function declaredByTheCommand(held, branch) {
   return !held.listed_twice && held.declared_at !== null && (held.declared_for ?? branch) === branch;
 }
 
-/** The branch's declaration ({task, ticket, declared_at}) when the command made it on this
- * branch, else null. */
+/** Null unless the command made the declaration on this branch. */
 function branchDeclaration(cwd, branch, env) {
   const run = git(cwd, ["config", "--local", "-z", "--get-regexp", "^branch\\..*\\.aidd(task|ticket|declaredfor|declaredat)$"], env);
   if (run.status !== 0) return null;
@@ -105,4 +98,4 @@ function headOf(cwd, env) {
   return { branch: currentBranchOf(head), role: branchRoleOf(head, originHead) };
 }
 
-module.exports = { git, branchRoleOf, currentBranchOf, parseBranchConfig, branchDeclaration, headOf, cleanEnv };
+module.exports = { git, branchRoleOf, parseBranchConfig, branchDeclaration, headOf, cleanEnv };
