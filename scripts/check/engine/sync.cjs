@@ -54,7 +54,7 @@ function sync({ root = ROOT, write = false } = {}) {
 
 // The flow runtime records a run and refuses an undrawn route; a skill never reaches outside itself, so each flow holding it gets a copy.
 const RUNTIME_SKILL = path.join("plugins", "aidd-context", "skills", "14-flow-generate");
-const RUNTIME_FILES = ["flow-state.cjs", path.join("custom", "flow-graph.cjs")];
+const { RUNTIME_FILES } = require(path.join(ROOT, RUNTIME_SKILL, "scripts", "scaffold-flow.cjs"));
 
 /** Flow runtime copies not byte-identical to their source, in every skill that already holds flow-state.cjs; with `write`, rewrites them. */
 function syncRuntime({ root = ROOT, write = false } = {}) {

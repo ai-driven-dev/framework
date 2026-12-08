@@ -255,6 +255,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [02-decide.md](skills/14-flow-generate/actions/02-decide.md) | - |
 | `actions` | [03-write.md](skills/14-flow-generate/actions/03-write.md) | - |
 | `actions` | [04-verify.md](skills/14-flow-generate/actions/04-verify.md) | - |
+| `assets` | [contract-template.md](skills/14-flow-generate/assets/contract-template.md) | - |
 | `assets` | [flow-template.md](skills/14-flow-generate/assets/flow-template.md) | `{{description}}` |
 | `assets` | [phase-template.md](skills/14-flow-generate/assets/phase-template.md) | - |
 | `references` | [flow-authoring.md](skills/14-flow-generate/references/flow-authoring.md) | - |
@@ -262,6 +263,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [runtime-validation.md](skills/14-flow-generate/references/runtime-validation.md) | - |
 | `scripts` | [contract.json](skills/14-flow-generate/scripts/contract.json) | - |
 | `scripts` | [flow-state.cjs](skills/14-flow-generate/scripts/flow-state.cjs) | - |
+| `scripts` | [scaffold-flow.cjs](skills/14-flow-generate/scripts/scaffold-flow.cjs) | - |
 | `scripts` | [validate-flow.cjs](skills/14-flow-generate/scripts/validate-flow.cjs) | - |
 | `-` | [SKILL.md](skills/14-flow-generate/SKILL.md) | `Creates or revises flows when the user wants to orchestrate skills or agents.` |
 

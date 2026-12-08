@@ -1,0 +1,169 @@
+const assert = require("node:assert/strict");
+const { spawnSync } = require("node:child_process");
+const fs = require("node:fs");
+const path = require("node:path");
+const { it } = require("node:test");
+const { scratchRoot } = require("./helpers.js");
+
+const SKILL = path.resolve(__dirname, "../../../plugins/aidd-context/skills/14-flow-generate");
+const SCAFFOLD = path.join(SKILL, "scripts/scaffold-flow.cjs");
+const VALIDATOR = path.join(SKILL, "scripts/validate-flow.cjs");
+const RUNTIME = ["flow-state.cjs", "custom/flow-graph.cjs"];
+
+const PLAN = {
+  name: "check-project",
+  description: "Checks a project when asked to verify its setup.",
+  request: "Project root",
+  phases: [
+    { slug: "inspect", title: "Inspect", input: "The project root.", routes: { ready: "done", broken: "repair" } },
+    { slug: "repair", title: "Repair", input: "The broken setup.", routes: { fixed: "inspect", blocked: "stuck" } },
+  ],
+  ends: [
+    { id: "done", label: "Verified" },
+    { id: "stuck", label: "Missing input" },
+  ],
+  rules: ["Report the observed result."],
+};
+
+/** A scratch root, the flow folder inside it, and runners for the scaffold and for the node scripts. */
+function fixture() {
+  const { root, at } = scratchRoot("scaffold-flow-");
+  const flow = at("skills/check-project");
+  const node = (...args) => {
+    const result = spawnSync(process.execPath, args, { encoding: "utf8" });
+    return { status: result.status, out: result.stdout, err: result.stderr };
+  };
+  const scaffold = (plan, folder = flow) => {
+    const result = spawnSync(process.execPath, [SCAFFOLD, "-", folder], { encoding: "utf8", input: JSON.stringify(plan) });
+    return { status: result.status, out: result.stdout, err: result.stderr };
+  };
+  return { root, flow, at, node, scaffold, read: (rel) => fs.readFileSync(path.join(flow, rel), "utf8") };
+}
+
+function withFixture(test) {
+  const made = fixture();
+  try {
+    test(made);
+  } finally {
+    fs.rmSync(made.root, { recursive: true, force: true });
+  }
+}
+
+/** What the model does after the scaffold: one trivial step per phase, drawn to each of its outcomes, and no Rules. */
+function fillPhases(flow, plan = PLAN) {
+  plan.phases.forEach((phase, index) => {
+    const file = path.join(flow, "actions", `${String(index + 1).padStart(2, "0")}-${phase.slug}.md`);
+    const edges = ["entry --> work", ...Object.keys(phase.routes).map((outcome) => `work -->|${outcome}| ${outcome}`)];
+    const text = fs
+      .readFileSync(file, "utf8")
+      .replace("{{steps}}", () => 'work["Do the work"]')
+      .replace("{{edges}}", () => edges.join("\n  "))
+      .replace(/\n## Rules[\s\S]*$/u, "");
+    fs.writeFileSync(file, text);
+  });
+}
+
+it("scaffolds a flow that validates and runs once the model fills the steps and edges", () =>
+  withFixture(({ flow, root, node, scaffold }) => {
+    const result = scaffold(PLAN);
+    assert.equal(result.status, 0, result.err);
+    assert.deepEqual(
+      result.out.trim().split("\n"),
+      [
+        ...["SKILL.md", "actions/01-inspect.md", "actions/02-repair.md"].map((file) => `created ${path.join(flow, file)}`),
+        ...RUNTIME.map((file) => `copied ${path.join(flow, "scripts", file)}`),
+      ],
+    );
+    fillPhases(flow);
+    assert.deepEqual(node(VALIDATOR, flow), { status: 0, out: "", err: "" });
+    const task = path.join(root, "task");
+    fs.mkdirSync(task);
+    const state = (...args) => node(path.join(flow, "scripts/flow-state.cjs"), task, ...args);
+    assert.equal(state("start", "auto").out.trim(), "started at inspect");
+    assert.equal(state("route", "broken").out.trim(), "broken => repair");
+  }));
+
+it("draws the root from the plan and pre-declares each phase outcome", () =>
+  withFixture(({ read, scaffold }) => {
+    scaffold(PLAN);
+    const root = read("SKILL.md");
+    assert.match(root, /^ {2}entry\(\["Project root"\]\)$/mu);
+    assert.match(root, /^ {2}inspect\["actions\/01-inspect\.md"\]$/mu);
+    assert.match(root, /^ {2}done\(\[Verified\]\)$/mu);
+    assert.match(root, /^ {2}entry --> inspect$/mu);
+    assert.match(root, /^ {2}repair -->\|blocked\| stuck$/mu);
+    assert.match(root, /^- Report the observed result\.$/mu);
+    assert.doesNotMatch(root, /\{\{shared|> Fill/u);
+    const phase = read("actions/02-repair.md");
+    assert.match(phase, /^# 02 - Repair$/mu);
+    assert.match(phase, /^ {2}entry\(\["The broken setup\."\]\)\n {2}\{\{steps\}\}\n {2}fixed\(\[fixed\]\)\n {2}blocked\(\[blocked\]\)\n {2}\{\{edges\}\}$/mu);
+  }));
+
+it("drops the shared rule line when the plan has no rules", () =>
+  withFixture(({ read, scaffold }) => {
+    scaffold({ ...PLAN, rules: undefined });
+    assert.doesNotMatch(read("SKILL.md"), /shared rule|Report the observed/u);
+  }));
+
+it("refuses a plan, naming every reason, and writes nothing", () =>
+  withFixture(({ flow, scaffold }) => {
+    const result = scaffold({
+      name: "Bad_Name",
+      description: "d",
+      request: "r",
+      phases: [
+        { slug: "Do It", title: "T", input: "I", routes: { go: "nowhere" } },
+        { slug: "idle", title: "T", input: "I", routes: {} },
+      ],
+      ends: [{ id: "lost", label: "L" }],
+    });
+    assert.equal(result.status, 1);
+    for (const reason of ["Bad_Name: write it in kebab-case", "Do It: write it in kebab-case", "Do It: no phase or end is named nowhere", "idle: give it a route", "lost: no route reaches it"]) {
+      assert.ok(result.err.includes(reason), `${reason}\n${result.err}`);
+    }
+    assert.equal(fs.existsSync(flow), false);
+  }));
+
+it("refuses a plan with no name, description, request or phase", () =>
+  withFixture(({ scaffold }) => {
+    const result = scaffold({});
+    assert.equal(result.status, 1);
+    assert.match(result.err, /give the plan a name, a description and a request/u);
+    assert.match(result.err, /give the plan at least one phase/u);
+  }));
+
+it("refuses an unreadable plan", () =>
+  withFixture(({ flow }) => {
+    const result = spawnSync(process.execPath, [SCAFFOLD, "-", flow], { encoding: "utf8", input: "{" });
+    assert.equal(result.status, 1);
+  }));
+
+it("keeps an existing skill file and reports it", () =>
+  withFixture(({ flow, scaffold }) => {
+    scaffold(PLAN);
+    fs.writeFileSync(path.join(flow, "SKILL.md"), "edited");
+    const result = scaffold(PLAN);
+    assert.equal(result.status, 0);
+    assert.match(result.out, new RegExp(`kept ${path.join(flow, "SKILL.md")}`, "u"));
+    assert.equal(fs.readFileSync(path.join(flow, "SKILL.md"), "utf8"), "edited");
+  }));
+
+it("overwrites a stale runtime copy", () =>
+  withFixture(({ flow, scaffold }) => {
+    scaffold(PLAN);
+    for (const file of RUNTIME) fs.writeFileSync(path.join(flow, "scripts", file), "stale");
+    const result = scaffold(PLAN);
+    assert.equal(result.status, 0);
+    for (const file of RUNTIME) {
+      assert.ok(fs.readFileSync(path.join(flow, "scripts", file)).equals(fs.readFileSync(path.join(SKILL, "scripts", file))));
+      assert.match(result.out, new RegExp(`copied ${path.join(flow, "scripts", file)}`, "u"));
+    }
+  }));
+
+it("exits 2 on a wrong argument count", () => {
+  for (const args of [[], ["-"], ["-", "a", "b"]]) {
+    const result = spawnSync(process.execPath, [SCAFFOLD, ...args], { encoding: "utf8" });
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /usage: scaffold-flow\.cjs/u);
+  }
+});

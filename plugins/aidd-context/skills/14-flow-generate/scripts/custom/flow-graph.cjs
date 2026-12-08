@@ -132,9 +132,8 @@ function checkSteps(graph, hit) {
   }
 }
 
-/** The root graph as routes: each phase's drawn outcomes and where they lead, the first phase, and which nodes are phases. */
 /**
- * Reads the routes between phases of a flow's root graph.
+ * Reads the root graph as routes: each phase's drawn outcomes and where they lead, the first phase, and which nodes are phases.
  * @param {string} text
  * @returns {{ first?: string, routes: Map<string, Map<string, string>>, phases: Set<string>, problem?: string }}
  */

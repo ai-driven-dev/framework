@@ -60,20 +60,19 @@ function withFlow(test, name) {
 it("starts a run at the phase the entry routes to", () =>
   withFlow(({ run, state }) => {
     assert.equal(run("start", "auto").status, 0);
-    assert.deepEqual(state(), { flow: "check-project", mode: "auto", at: "inspect", route: [], sha: null });
+    assert.deepEqual(state(), { flow: "check-project", mode: "auto", at: "inspect", route: [] });
   }));
 
-it("advances along a drawn route and records it with its SHA", () =>
+it("advances along a drawn route and records it", () =>
   withFlow(({ run, state }) => {
     run("start", "auto");
     assert.equal(run("route", "broken").status, 0);
-    assert.equal(run("route", "repaired", "--sha", "3ddb9eb").status, 0);
+    assert.equal(run("route", "repaired").status, 0);
     const now = state();
     assert.equal(now.at, "inspect");
-    assert.equal(now.sha, "3ddb9eb");
     assert.deepEqual(now.route, [
       { phase: "inspect", outcome: "broken" },
-      { phase: "repair", outcome: "repaired", sha: "3ddb9eb" },
+      { phase: "repair", outcome: "repaired" },
     ]);
   }));
 
@@ -122,7 +121,7 @@ it("fails on a corrupt flow.json without a stack trace", () =>
 it("refuses a malformed route call as usage, with exit 2", () =>
   withFlow(({ run }) => {
     run("start", "auto");
-    for (const args of [["route"], ["route", "ready", "extra"], ["route", "ready", "--sha"], ["route", "ready", "--sha", "nothex!"], ["start", "auto", "extra"], ["jump"]]) {
+    for (const args of [["route"], ["route", "ready", "extra"], ["start", "auto", "extra"], ["jump"]]) {
       const result = run(...args);
       assert.equal(result.status, 2, args.join(" "));
       assert.match(result.err, /usage: flow-state\.cjs/u);
@@ -147,7 +146,7 @@ it("starts a new run after an ended one, so a stopped run can be run again", () 
 
 it("refuses a task folder holding another flow's unfinished run and leaves it untouched", () =>
   withFlow(({ task, run }) => {
-    const foreign = `${JSON.stringify({ flow: "01-sdlc", mode: "auto", at: "inspect", route: [], sha: null })}\n`;
+    const foreign = `${JSON.stringify({ flow: "01-sdlc", mode: "auto", at: "inspect", route: [] })}\n`;
     fs.writeFileSync(path.join(task, "flow.json"), foreign);
     const result = run("start", "auto");
     assert.equal(result.status, 1);
@@ -157,6 +156,6 @@ it("refuses a task folder holding another flow's unfinished run and leaves it un
 
 it("resumes its own run whatever host prefix the flow folder carries", () =>
   withFlow(({ task, run }) => {
-    fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: "03-check-project", mode: "auto", at: "repair", route: [], sha: null }));
+    fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: "03-check-project", mode: "auto", at: "repair", route: [] }));
     assert.deepEqual(run("start", "auto"), { status: 0, out: "resumed at repair, keeping mode auto\n", err: "" });
   }, "aidd-orchestrator-03-check-project"));

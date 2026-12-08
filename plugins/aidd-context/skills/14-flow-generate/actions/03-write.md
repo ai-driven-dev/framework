@@ -8,11 +8,12 @@ The defined flow contract and target folder, or a structural finding to repair.
 
 1. Verify that the target is writable inside the workspace.
    - Unavailable target: report the blocker and stop.
-2. Fill [flow-template.md](../assets/flow-template.md) per [mermaid-format.md](../references/mermaid-format.md).
-3. Fill [phase-template.md](../assets/phase-template.md) once per phase.
+2. Run [scaffold-flow.cjs](../scripts/scaffold-flow.cjs) with the plan JSON on stdin: `node scaffold-flow.cjs - <target>`.
+   - Plan shape: the header of the script.
+   - Refused plan: fix it and rerun.
+3. Fill `{{steps}}` and `{{edges}}` in each phase action per [mermaid-format.md](../references/mermaid-format.md), and fill or delete its Rules.
 4. Write the mode reference if required by [flow-authoring.md](../references/flow-authoring.md).
-5. Copy [flow-state.cjs](../scripts/flow-state.cjs) and [flow-graph.cjs](../scripts/custom/flow-graph.cjs) into the target's `scripts/` and `scripts/custom/`.
-6. Read [verify](04-verify.md).
+5. Read [verify](04-verify.md).
 
 ## Output
 

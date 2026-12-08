@@ -9,18 +9,16 @@ const { readRoot } = require("./custom/flow-graph.cjs");
 
 /**
  * @typedef {"auto" | "interactive"} Mode
- * @typedef {{ phase: string, outcome: string, sha?: string }} Step
- * @typedef {{ flow: string, mode: Mode, at: string, route: Step[], sha: string | null }} Run
+ * @typedef {{ phase: string, outcome: string }} Step
+ * @typedef {{ flow: string, mode: Mode, at: string, route: Step[] }} Run
  * @typedef {{ first: string, routes: Map<string, Map<string, string>>, ends: Set<string> }} Root
  */
 
-const USAGE = "usage: flow-state.cjs <task-folder> start <auto|interactive> | route <outcome> [--sha <sha>] | show";
+const USAGE = "usage: flow-state.cjs <task-folder> start <auto|interactive> | route <outcome> | show";
 const EXIT_REFUSED = 1;
 const EXIT_USAGE = 2;
 /** @type {readonly Mode[]} */
 const MODES = ["auto", "interactive"];
-const SHA = /^[0-9a-f]{7,40}$/u;
-const SHA_FLAG = "--sha";
 const STATE_FILE = "flow.json";
 const JSON_INDENT = 2;
 const FLOW = path.resolve(__dirname, "..");
@@ -95,23 +93,14 @@ function start(file, run, args) {
   const own = flowName(path.basename(FLOW));
   if (run && flowName(run.flow) !== own) refuse(`this folder holds a run of ${run.flow}: give ${own} its own task folder`);
   if (run && !hasEnded(run, root)) return say(`resumed at ${run.at}, keeping mode ${run.mode}`);
-  saveRun(file, { flow: own, mode: /** @type {Mode} */ (mode), at: root.first, route: [], sha: null });
+  saveRun(file, { flow: own, mode: /** @type {Mode} */ (mode), at: root.first, route: [] });
   say(`started at ${root.first}`);
-}
-
-/** @param {string[]} args @returns {{ outcome: string, sha?: string }} */
-function parseRouteArgs(args) {
-  const [outcome, flag, sha] = args;
-  const plain = args.length === 1;
-  const withSha = args.length === 3 && flag === SHA_FLAG;
-  if (!outcome || (!plain && !withSha)) misuse(`route takes one outcome, optionally followed by ${SHA_FLAG} <sha>`);
-  if (withSha && !SHA.test(sha)) misuse(`pass the commit as ${SHA_FLAG} <7 to 40 hex characters>`);
-  return withSha ? { outcome, sha } : { outcome };
 }
 
 /** @param {string} file @param {Run | null} run @param {string[]} args */
 function route(file, run, args) {
-  const { outcome, sha } = parseRouteArgs(args);
+  const [outcome] = args;
+  if (args.length !== 1) misuse("route takes one outcome");
   if (!run) refuse("start the run first");
   const root = readFlowRoot();
   if (hasEnded(run, root)) refuse(`the run ended at ${run.at}`);
@@ -119,8 +108,7 @@ function route(file, run, args) {
   if (!drawn) refuse(`the recorded phase ${run.at} is not in the graph`);
   const next = drawn.get(outcome);
   if (next === undefined) refuse(`${outcome} is not a route of ${run.at}: use ${[...drawn.keys()].join(", ")}`);
-  run.route.push(sha ? { phase: run.at, outcome, sha } : { phase: run.at, outcome });
-  if (sha) run.sha = sha;
+  run.route.push({ phase: run.at, outcome });
   run.at = next;
   saveRun(file, run);
   say(`${outcome} => ${next}`);

@@ -17,6 +17,3 @@
 
 - Write one declaration or edge per line.
 - Draw every skill or agent the flow calls as a call node, never inside a step.
-- Call skills and agents only, never another flow.
-- Match each root edge label to a terminal ID in its phase.
-- Put constraints outside the diagram only when they apply beyond one step.
