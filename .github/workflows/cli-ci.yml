@@ -851,6 +851,7 @@ jobs:
       - cli-architecture
       - cli-coverage
       - cli-smoke
+      - cli-upgrade
       - cli-kilo-runtime
       - cli-build
       - cli-knip
@@ -876,6 +877,7 @@ jobs:
             "${{ needs.cli-architecture.result }}" \
             "${{ needs.cli-coverage.result }}" \
             "${{ needs.cli-smoke.result }}" \
+            "${{ needs.cli-upgrade.result }}" \
             "${{ needs.cli-kilo-runtime.result }}" \
             "${{ needs.cli-build.result }}" \
             "${{ needs.cli-knip.result }}" \
