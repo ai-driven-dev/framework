@@ -23,19 +23,20 @@ setup:
           exit 1
         }
         claude plugin marketplace add ai-driven-dev/framework
-        # aidd-ui/telemetry/qa (alpha/beta/unproven) stay out — opt in by name.
+        # aidd-telemetry (opt-in) and aidd-qa (needs ffmpeg and a browser) stay out.
         for plugin in \
           aidd-context \
           aidd-refine \
           aidd-dev \
           aidd-vcs \
           aidd-pm \
-          aidd-orchestrator
+          aidd-orchestrator \
+          aidd-ui
         do
           claude plugin install "${plugin}@aidd-framework"
         done
       user: "1000"
-      description: "Install the AIDD marketplace and its recommended plugins"
+      description: "Install the AIDD marketplace, its recommended plugins and aidd-ui"
 
     # `claude plugin install` writes ~/.claude/settings.json, but the sandbox
     # runtime overwrites that file at every session start. Mirror the install
@@ -67,7 +68,8 @@ agentInstructions:
       plan → implement → validate → review → challenge → ship.
     - Single steps live in `aidd-dev` (`01-plan`, `02-implement`, `05-review`,
       `08-debug`, …), `aidd-context` (project onboarding and context artifacts),
-      `aidd-pm` (backlog, user stories), `aidd-vcs` (commit, pull-request).
+      `aidd-pm` (backlog, user stories), `aidd-vcs` (commit, pull-request),
+      `aidd-ui` (screen design, from `01-journeys` to `06-review`).
 
     Prefer these skills over an ad-hoc approach when the user asks for AIDD, a
     structured SDLC, or names one of the steps above. Run `/plugin` to list
