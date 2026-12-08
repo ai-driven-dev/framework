@@ -10,11 +10,11 @@ const REMOTE = "memory://marketplaces";
 /** Absolute on every platform: the use case resolves the plugin directories, and on Windows that adds a drive. */
 const DIR = resolve("/build/claude").replaceAll("\\", "/");
 
-async function publishing(redirect?: GitRedirect) {
+async function publishing(redirect?: GitRedirect, variant?: "models") {
   const fs = new InMemoryFileAdapter();
   await aBuiltCatalog(fs, DIR);
   const remote = new InMemoryCatalogRemote(fs);
-  return { remote, ...aPublicationRun(fs, remote, REMOTE, DIR, redirect) };
+  return { remote, ...aPublicationRun(fs, remote, REMOTE, DIR, redirect, variant) };
 }
 
 /** The decisions are held by `publication-decision.unit.test.ts` and, on a real remote, by
@@ -32,6 +32,22 @@ describe("when a tagged release is advanced to the stable branch", () => {
         ref: "refs/heads/claude",
         mode: "fast-forward",
         commit: remote.refCommit(REMOTE, "refs/tags/claude-v1.0.0"),
+      },
+    ]);
+  });
+
+  it("pushes the commit of the variant tag to the variant branch of the tool", async () => {
+    const { remote, tagged, advance } = await publishing(undefined, "models");
+    await tagged("v1.0.0");
+    remote.pushes.length = 0;
+
+    await advance("v1.0.0");
+
+    expect(remote.pushes).toEqual([
+      {
+        ref: "refs/heads/claude-models",
+        mode: "fast-forward",
+        commit: remote.refCommit(REMOTE, "refs/tags/claude-models-v1.0.0"),
       },
     ]);
   });

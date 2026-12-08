@@ -15,25 +15,25 @@ export type AdvanceDecision =
   | { readonly kind: "built-on-older-history" };
 
 export interface TagQuestion {
-  readonly tool: string;
+  readonly channel: string;
   readonly refs: CatalogRefs;
   readonly tree: string;
   readonly version: string;
 }
 
 export interface AdvanceQuestion {
-  readonly tool: string;
+  readonly channel: string;
   readonly refs: CatalogRefs;
   readonly version: string;
 }
 
 /** A replay is answered before the served tip is read: it must not fail on history it never touches. */
-export function tagDecision({ tool, refs, tree, version }: TagQuestion): TagDecision {
+export function tagDecision({ channel, refs, tree, version }: TagQuestion): TagDecision {
   if (refs.release !== undefined) {
     return { kind: refs.release.tree === tree ? "already-tagged" : "conflict" };
   }
   if (refs.stable === undefined) return { kind: "tag" };
-  const served = stableVersionOf(tool, refs);
+  const served = stableVersionOf(channel, refs);
   if (served === undefined) return { kind: "untagged-tip" };
   // An older release is a root commit: it must not sit above a newer one on the stable history.
   return isNewerRelease(version, served)
@@ -41,11 +41,11 @@ export function tagDecision({ tool, refs, tree, version }: TagQuestion): TagDeci
     : { kind: "tag" };
 }
 
-export function advanceDecision({ tool, refs, version }: AdvanceQuestion): AdvanceDecision {
+export function advanceDecision({ channel, refs, version }: AdvanceQuestion): AdvanceDecision {
   const { release, stable } = refs;
   if (release === undefined) return { kind: "tag-missing" };
   if (stable === undefined) return { kind: "advance", commit: release.commit };
-  const served = stableVersionOf(tool, refs);
+  const served = stableVersionOf(channel, refs);
   if (served === undefined) return { kind: "untagged-tip" };
   if (version === served) return { kind: "current" };
   if (!isNewerRelease(version, served)) return { kind: "stale" };

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { AGENT_MODELS } from "../../../../../src/contexts/tools/domain/models/agent-models.js";
 import { ModelsSection } from "../../../../../src/contexts/tools/domain/sections/models-section.js";
 import type { ToolBuildContract } from "../../../../../src/shared/domain/materialization/build-contract.js";
 import type { AiToolId } from "../../../../../src/shared/domain/tool.js";
@@ -100,7 +101,7 @@ Review.
 
 describe("the main session's settings", () => {
   it.each([
-    [TOOL.claude, "anthropic", { model: "claude-sonnet-5-5", effortLevel: "medium" }],
+    [TOOL.claude, "anthropic", { model: "sonnet", effortLevel: "medium" }],
     // OpenCode's root `model` keeps no variant, so no effort is written.
     [TOOL.opencode, "mistral", { model: "mistral/mistral-large-4" }],
   ] as const)(
@@ -127,5 +128,42 @@ describe("a models section", () => {
     expect(() => new ModelsSection({ providers: ["bogus"] })).toThrow(
       '"bogus" is no provider AGENT_MODELS defines.'
     );
+  });
+
+  it("refuses aliases over a provider whose tiers carry none", () => {
+    expect(() => new ModelsSection({ providers: ["openai"], aliases: true })).toThrow(
+      'Provider "openai" has no alias for every tier.'
+    );
+  });
+
+  it("refuses a hosted variant over a provider the tool does not run", () => {
+    expect(() => new ModelsSection({ providers: ["openai"], hostedVariant: "anthropic" })).toThrow(
+      'Hosted variant provider "anthropic" is not among the providers the tool runs.'
+    );
+  });
+});
+
+describe("the hosted model variant", () => {
+  it.each([
+    [TOOL.claude, "anthropic"],
+    [TOOL.codex, "openai"],
+    [TOOL.copilot, undefined],
+  ] as const)("answers for %s: %s", (host, provider) => {
+    expect(registeredAiProfile(host).agentModels()?.hostedVariant()).toBe(provider);
+  });
+});
+
+describe("a Claude build", () => {
+  it("names each role's model by the tier's alias, keeping the table's effort", () => {
+    const contract = withAgentModels(TOOL.claude, "anthropic");
+    for (const [role, tier] of Object.entries(AGENT_MODELS.roles)) {
+      const { alias, effort } = AGENT_MODELS.providers.anthropic[tier];
+      expect(write(contract, `${role}.md`)).toContain(`model: '${alias}'\neffort: '${effort}'`);
+    }
+    const roles = registeredAiProfile(TOOL.claude)
+      .agentModels()
+      ?.roleModels("anthropic")
+      .flatMap((group) => group.roles);
+    expect(roles?.sort()).toEqual(Object.keys(AGENT_MODELS.roles).sort());
   });
 });

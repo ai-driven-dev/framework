@@ -23,6 +23,7 @@ function record(path: string, tag = "r"): MainModelRecord {
 function models(schema?: string): AgentModelAnswers {
   return {
     providers: () => [],
+    hostedVariant: () => undefined,
     supportedProvider: (provider) => provider,
     mainModel: () => ({ model: "x" }),
     roleModels: () => [],

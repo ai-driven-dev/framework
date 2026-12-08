@@ -162,7 +162,7 @@ const CODEX_CAPABILITIES = {
     manifestRelativePath: OUTPUT_CODEX_MANIFEST_RELATIVE,
     pluginRootToken: hooksSupport.rootToken,
   }),
-  models: new ModelsSection({ providers: ["openai"] }),
+  models: new ModelsSection({ providers: ["openai"], hostedVariant: "openai" }),
 } satisfies DeclaredSections;
 
 export const codexSpec = {

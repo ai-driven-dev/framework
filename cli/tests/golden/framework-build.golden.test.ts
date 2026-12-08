@@ -1,6 +1,6 @@
 /**
  * Keyed `<target>` or `<target>:flat` → { relative-path → SHA-256 }, so it holds on any
- * machine. Re-baselining a cell is deliberate.
+ * machine. `<target>:models` holds only the files its model variant changes in `<target>`. Re-baselining a cell is deliberate.
  */
 
 import { createHash } from "node:crypto";
@@ -17,7 +17,7 @@ import { foldFilesOf } from "../contexts/translate/testing/build-only-folds.buil
 import { buildTree } from "../contexts/translate/testing/build-tree.builder.js";
 import { distributionOf } from "../contexts/translate/testing/framework-real-distribution.builder.js";
 import { CapturingLogger } from "../shared/testing/capturing-logger.fake.js";
-import { catalogOf } from "../shared/testing/catalog-of.builder.js";
+import { catalogOf, targetsWithHostedVariant } from "../shared/testing/catalog-of.builder.js";
 import { InMemoryFileAdapter } from "../shared/testing/in-memory-file-adapter.fake.js";
 import { registeredTools } from "../shared/testing/registered-tools.builder.js";
 import { seedFromDirectory } from "../shared/testing/seed-from-directory.builder.js";
@@ -36,12 +36,20 @@ function storedBaseline(): GoldenSnapshot {
 
 const MARKETPLACE_TARGETS = ["copilot", "codex", "claude", "cursor", "antigravity"] as const;
 const FLAT_TARGETS = catalogOf().idsInCanonicalOrder("ai");
-const CELL_COUNT = MARKETPLACE_TARGETS.length + FLAT_TARGETS.length;
+/** The marketplace targets whose tool hosts a model variant: built with its provider's models pinned on each agent. */
+const VARIANT_TARGETS = targetsWithHostedVariant(MARKETPLACE_TARGETS);
+const CELL_COUNT = MARKETPLACE_TARGETS.length + VARIANT_TARGETS.length + FLAT_TARGETS.length;
 
 const FROZEN_CELLS = new Set<string>([
   ...MARKETPLACE_TARGETS,
+  ...VARIANT_TARGETS.map((target) => `${target}:models`),
   ...FLAT_TARGETS.map((target) => `${target}:flat`),
 ]);
+
+/** What a variant changes against its default build: the files whose hash differs, or that only it has. */
+function changedBy(variant: TargetSnapshot, base: TargetSnapshot): TargetSnapshot {
+  return Object.fromEntries(Object.entries(variant).filter(([file, hash]) => base[file] !== hash));
+}
 
 function canonical(snapshot: TargetSnapshot): string {
   return JSON.stringify(
@@ -71,7 +79,8 @@ const OUT = resolve("/aidd-golden-out").replaceAll("\\", "/");
 async function captureInMemory(
   seeded: InMemoryFileAdapter,
   target: string,
-  mode: FrameworkBuildMode
+  mode: FrameworkBuildMode,
+  variant = false
 ): Promise<TargetSnapshot> {
   const tools = registeredTools();
   const fs = new InMemoryFileAdapter();
@@ -79,7 +88,9 @@ async function captureInMemory(
   await fs.createDirectory(OUT);
   const id = tools.aiToolId(target);
   if (id === null) throw new Error(`${target} is not an AI tool`);
-  const contract = tools.aiProfile(id).buildContract(mode);
+  const profile = tools.aiProfile(id);
+  const provider = variant ? profile.agentModels()?.hostedVariant() : undefined;
+  const contract = profile.buildContract(mode, provider);
   if (contract === null) throw new Error(`no ${mode} contract for ${target}`);
   const assets = new BundledAssetProviderAdapter(tools);
   const build = buildTree(
@@ -110,6 +121,12 @@ async function captureAllCells(seeded: InMemoryFileAdapter): Promise<GoldenSnaps
   const captured: GoldenSnapshot = {};
   for (const target of MARKETPLACE_TARGETS) {
     captured[target] = await captureInMemory(seeded, target, "marketplace");
+  }
+  for (const target of VARIANT_TARGETS) {
+    captured[`${target}:models`] = changedBy(
+      await captureInMemory(seeded, target, "marketplace", true),
+      captured[target]
+    );
   }
   for (const target of FLAT_TARGETS) {
     captured[`${target}:flat`] = await captureInMemory(seeded, target, "flat");
@@ -161,6 +178,29 @@ describe.concurrent(`Framework build golden - ${CELL_COUNT}-cell matrix`, () => 
     }
   );
 
+  it.each(VARIANT_TARGETS)(
+    "%s models variant built in memory changes its default marketplace as stored",
+    async (target) => {
+      const variant = await captureInMemory(seeded, target, "marketplace", true);
+      expect(changedBy(variant, storedBaseline()[target])).toStrictEqual(
+        storedBaseline()[`${target}:models`]
+      );
+    }
+  );
+
+  it.each(VARIANT_TARGETS)(
+    "%s models variant differs from its default marketplace in the agents only",
+    async (target) => {
+      const variant = await captureInMemory(seeded, target, "marketplace", true);
+      const stored = storedBaseline()[target];
+      const changed = Object.keys(variant).filter((file) => variant[file] !== stored[file]);
+
+      expect(Object.keys(variant).sort()).toEqual(Object.keys(stored).sort());
+      expect(changed.length).toBeGreaterThan(0);
+      expect(changed.every((file) => /^plugins\/[^/]+\/(codex-)?agents\//.test(file))).toBe(true);
+    }
+  );
+
   it("snapshot is deterministic (two captures of each target are byte-identical)", async () => {
     const [snap1, snap2] = [await captureAllCells(seeded), await captureAllCells(seeded)];
     expect(snap1).toStrictEqual(snap2);
@@ -171,7 +211,7 @@ describe.concurrent(`Framework build golden - ${CELL_COUNT}-cell matrix`, () => 
 
     await expectGolden(SNAPSHOT_FILE, captured, {
       compare: (stored) => {
-        const expectedCells = [...MARKETPLACE_TARGETS, ...FLAT_TARGETS.map((t) => `${t}:flat`)];
+        const expectedCells = [...FROZEN_CELLS];
         for (const key of expectedCells) {
           expect(stored[key], `stored snapshot missing cell: ${key}`).toBeDefined();
           expect(Object.keys(stored[key]).length, `cell ${key} must have files`).toBeGreaterThan(0);
@@ -195,7 +235,7 @@ describe.concurrent(`Framework build golden - ${CELL_COUNT}-cell matrix`, () => 
 
   it("the stored baseline holds a cell for every tool the CLI builds for, and nothing else", () => {
     const stored = storedBaseline();
-    const expectedCells = [...MARKETPLACE_TARGETS, ...FLAT_TARGETS.map((t) => `${t}:flat`)];
+    const expectedCells = [...FROZEN_CELLS];
     expect(Object.keys(stored).sort()).toEqual([...expectedCells].sort());
     for (const key of expectedCells) {
       expect(Object.keys(stored[key]).length, `cell ${key} must have files`).toBeGreaterThan(0);

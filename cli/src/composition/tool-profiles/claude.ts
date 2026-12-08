@@ -188,6 +188,8 @@ export const claude = defineAiTool({
     // Its main session reads the model from the user settings file `nativeActivation` names.
     models: new ModelsSection({
       providers: ["anthropic"],
+      aliases: true,
+      hostedVariant: "anthropic",
       main: { settingsFile: "settings.json", effortKey: "effortLevel" },
     }),
   },

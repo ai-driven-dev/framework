@@ -12,8 +12,8 @@ describe("when a catalog is published to a real git remote", () => {
     for (const world of worlds.splice(0)) await world.dispose();
   });
 
-  async function given(catalog?: Parameters<typeof aGitPublication>[0]) {
-    const world = await aGitPublication(catalog);
+  async function given(catalog?: Parameters<typeof aGitPublication>[0], variant?: "models") {
+    const world = await aGitPublication(catalog, variant);
     worlds.push(world);
     return world;
   }
@@ -26,6 +26,29 @@ describe("when a catalog is published to a real git remote", () => {
 
     expect(bare.refNames().sort()).toEqual([BRANCH, tagRef("v1.0.0")]);
     expect(bare.refCommit(BRANCH)).toBe(bare.refCommit(tagRef("v1.0.0")));
+  });
+
+  it("serves the default catalog and its variant on branches and tags of their own, advanced independently", async () => {
+    const { bare, tagged, advance, variant } = await given(undefined, "models");
+
+    await tagged("v1.0.0");
+    await advance("v1.0.0");
+    await variant.tagged("v1.0.0");
+    await variant.advance("v1.0.0");
+    await tagged("v1.1.0");
+    await advance("v1.1.0");
+
+    expect(bare.refNames().sort()).toEqual([
+      BRANCH,
+      "refs/heads/claude-models",
+      "refs/tags/claude-models-v1.0.0",
+      tagRef("v1.0.0"),
+      tagRef("v1.1.0"),
+    ]);
+    expect(bare.refCommit("refs/heads/claude-models")).toBe(
+      bare.refCommit("refs/tags/claude-models-v1.0.0")
+    );
+    expect(bare.refCommit(BRANCH)).toBe(bare.refCommit(tagRef("v1.1.0")));
   });
 
   it("builds the next release on the commit the branch served, and fast-forwards the branch to it", async () => {

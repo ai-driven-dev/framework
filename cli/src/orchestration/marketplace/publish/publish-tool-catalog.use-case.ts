@@ -12,7 +12,7 @@ import type { GitRedirect } from "../../../shared/domain/git/git-redirect.js";
 import type { AiToolId } from "../../../shared/domain/tool.js";
 import type { TemporaryDirectory } from "../../../shared/ports/file-writer.js";
 import type { MarketplaceBuild } from "../../ports/marketplace-build.js";
-import type { HostedCatalog } from "./hosted-catalog.js";
+import { channelOf, type HostedCatalog } from "./hosted-catalog.js";
 import { type PublicationProgress, ToolPublicationFailure } from "./tool-publication.error.js";
 
 export interface PublishToolCatalogRequest {
@@ -22,6 +22,7 @@ export interface PublishToolCatalogRequest {
   readonly remote: string;
   /** A remote read as another one, by the hosts' git as by the CLI's. */
   readonly redirect?: GitRedirect;
+  /** Its `variant` set, the tool's model variant is published instead of its default catalog. */
   readonly catalog: HostedCatalog;
 }
 
@@ -61,11 +62,19 @@ export class PublishToolCatalog {
     progress: { reached: PublicationProgress }
   ): Promise<AdvanceStableCatalogResult> {
     const { tool, release, remote, redirect, catalog } = request;
-    await this.build.build({ tool, sourceDir: request.sourceDir, outDir: catalogDir });
+    const { variant } = catalog;
+    const channel = channelOf(catalog);
+    await this.build.build({
+      tool,
+      sourceDir: request.sourceDir,
+      outDir: catalogDir,
+      ...(variant === undefined ? {} : { provider: variant.provider }),
+    });
     const tagged = await this.tagRelease.execute({
       remote,
       redirect,
       tool,
+      ...channel,
       version: release,
       catalogDir,
       catalogFile: catalog.file,
@@ -82,6 +91,6 @@ export class PublishToolCatalog {
       redirect,
     });
     progress.reached = "verified";
-    return this.advanceStable.execute({ remote, redirect, tool, version: release });
+    return this.advanceStable.execute({ remote, redirect, tool, ...channel, version: release });
   }
 }

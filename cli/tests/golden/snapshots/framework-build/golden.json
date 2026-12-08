@@ -102,7 +102,8 @@
     "plugins/aidd-context/skills/06-discovery/SKILL.md": "28f82e034ed5707ad6e59b012680a94ff5935bc7f8a0b5407caeea20ccb2667a",
     "plugins/aidd-context/skills/06-discovery/actions/01-find-skill.md": "600caf7822017bfe75d40773e1673ada784227b98f5b88d4ba98a57822fa0dcf",
     "plugins/aidd-dev/.mcp.json": "39d66899223270ca6dd92d874f819d8d357472566657dec87592b7ec8c7bd92c",
-    "plugins/aidd-dev/.plugin/plugin.json": "db6f0de594a2a9bffff3397fc8863f6d67a2833b50e344c1ae797c7665077b0a",
+    "plugins/aidd-dev/.plugin/plugin.json": "cb916947e5e60e3d1892d6f38a832b01024773b6d92e79528947516b8f4b566c",
+    "plugins/aidd-dev/agents/explorer.agent.md": "3fef74c3dec1120ce949758073876654e123b764bb991081981ecf055a14d93f",
     "plugins/aidd-dev/agents/implementer.agent.md": "8b44fe63e07439e62bc19a9dde3880d3b69326f10217704258e797ae97ad6ffa",
     "plugins/aidd-dev/agents/planner.agent.md": "9b50b2ac01662012894e3074a008f2b2015ac8714bfc1e097a2eb10bbfda418b",
     "plugins/aidd-dev/agents/reviewer.agent.md": "d0bf4b81cf2f16f57c722da201e38db1bbbcf96f64c4fe97ed3cf59bc38fa636",
@@ -303,6 +304,7 @@
     "plugins/aidd-context/skills/06-discovery/actions/01-find-skill.md": "600caf7822017bfe75d40773e1673ada784227b98f5b88d4ba98a57822fa0dcf",
     "plugins/aidd-dev/.codex-plugin/plugin.json": "20aed94921aed1aaa0dfcd83528601273582558f72ed33f23077605197dba94d",
     "plugins/aidd-dev/.mcp.json": "39d66899223270ca6dd92d874f819d8d357472566657dec87592b7ec8c7bd92c",
+    "plugins/aidd-dev/codex-agents/explorer.toml": "ec9c16a10b92df501d0ea69ed4233007acd337f10603ad4d6e4c508983122325",
     "plugins/aidd-dev/codex-agents/implementer.toml": "d1cb0353bb91cc5d0c5ffaada12b063c7d5491e94ea33eb08277783aa4c7f493",
     "plugins/aidd-dev/codex-agents/planner.toml": "2b37cea54f1da91c6fe2c781ada91580d36ff4656407cc4453d668bbb2c20f90",
     "plugins/aidd-dev/codex-agents/reviewer.toml": "7b86256d9b872d3358828a4aa74338b6d6056aced63e9b70cad88b548dc89dbd",
@@ -501,8 +503,9 @@
     "plugins/aidd-context/skills/05-learn/assets/decision-template.md": "1e6229157fd0a07c090ce0bd159336a13554975e146966b306bf25665a179938",
     "plugins/aidd-context/skills/06-discovery/SKILL.md": "28f82e034ed5707ad6e59b012680a94ff5935bc7f8a0b5407caeea20ccb2667a",
     "plugins/aidd-context/skills/06-discovery/actions/01-find-skill.md": "600caf7822017bfe75d40773e1673ada784227b98f5b88d4ba98a57822fa0dcf",
-    "plugins/aidd-dev/.claude-plugin/plugin.json": "6e892c043c48fdc258cf7d13f1feba463483a91543686da3b30b260296235334",
+    "plugins/aidd-dev/.claude-plugin/plugin.json": "01aa09b022adc6bf2c694fb134800f0dd32c3bee3d18f124d0c278ab174006a6",
     "plugins/aidd-dev/.mcp.json": "39d66899223270ca6dd92d874f819d8d357472566657dec87592b7ec8c7bd92c",
+    "plugins/aidd-dev/agents/explorer.md": "7a42b5803925aa73d11ee8872c6439682f20d9a284f38108310f34befd351842",
     "plugins/aidd-dev/agents/implementer.md": "61b4531baa060e9b77c41cf1938c6c6433482dfdfe5eb3a774453d45cfe8b092",
     "plugins/aidd-dev/agents/planner.md": "de6efeda286fe33a5245a9ed3cf9e60b78946575a5bd66b359b2428adac51ba5",
     "plugins/aidd-dev/agents/reviewer.md": "bc5ffdc650d701c73b5da1e5eba904419e33346aac5c68bffdcd53b1e0476432",
@@ -701,7 +704,8 @@
     "plugins/aidd-context/skills/05-learn/assets/decision-template.md": "1e6229157fd0a07c090ce0bd159336a13554975e146966b306bf25665a179938",
     "plugins/aidd-context/skills/06-discovery/SKILL.md": "28f82e034ed5707ad6e59b012680a94ff5935bc7f8a0b5407caeea20ccb2667a",
     "plugins/aidd-context/skills/06-discovery/actions/01-find-skill.md": "600caf7822017bfe75d40773e1673ada784227b98f5b88d4ba98a57822fa0dcf",
-    "plugins/aidd-dev/.cursor-plugin/plugin.json": "0a0f494e6c730b9fefde0c5291a0596c07e2b0e7ede334063732f5f94fbdb53f",
+    "plugins/aidd-dev/.cursor-plugin/plugin.json": "5fea498bf5ab1eb6244a39fd23a433c49314d70d012d44df22ddf0cff7b9f9c2",
+    "plugins/aidd-dev/agents/explorer.md": "111cc05396e566327ec791cd87940dfe5d6e994007cc4e4da89c6b6113245af4",
     "plugins/aidd-dev/agents/implementer.md": "9db35e43a843976a649c871307db136d0e47e60b8ec54f1f71dcfe1b6a93568a",
     "plugins/aidd-dev/agents/planner.md": "9a78f099ceffb40cdba3de0774d3d6ba827865e549807172a41070903693d901",
     "plugins/aidd-dev/agents/reviewer.md": "62ec6a3eea3116d90f55853bd8ee5c95b19db2ac813eb9cb083e33f1e326ca69",
@@ -901,11 +905,12 @@
     "plugins/aidd-context/skills/05-learn/assets/decision-template.md": "1e6229157fd0a07c090ce0bd159336a13554975e146966b306bf25665a179938",
     "plugins/aidd-context/skills/06-discovery/SKILL.md": "28f82e034ed5707ad6e59b012680a94ff5935bc7f8a0b5407caeea20ccb2667a",
     "plugins/aidd-context/skills/06-discovery/actions/01-find-skill.md": "600caf7822017bfe75d40773e1673ada784227b98f5b88d4ba98a57822fa0dcf",
+    "plugins/aidd-dev/agents/explorer.md": "aed513e0a853005195ddb27803a4c8ecf0ba793936572ee3eceb47380b7b54cd",
     "plugins/aidd-dev/agents/implementer.md": "d6ab53973c661704e735798973141d9065612ce3d0552e0bbbe607c4d48f5e84",
     "plugins/aidd-dev/agents/planner.md": "23a4566f39c6bf3af966e679320bca136e61d63330c829ac1dd54a074ee474e9",
     "plugins/aidd-dev/agents/reviewer.md": "48059c50adbb072f4024ec2c46a441cdc42f1502a6f5df181ee989d3ce732ab1",
     "plugins/aidd-dev/mcp_config.json": "39d66899223270ca6dd92d874f819d8d357472566657dec87592b7ec8c7bd92c",
-    "plugins/aidd-dev/plugin.json": "7489a668669012614dc142a68ebea42648b1c5fb96b3f21ad913e59feacb1ec3",
+    "plugins/aidd-dev/plugin.json": "1969d76ab9ed76a96da05d8a6bc795a9632242a766cc93b2d4d0a0ba8671aa04",
     "plugins/aidd-dev/skills/00-sdlc/SKILL.md": "19bd4a8cf8c6531a6db232c31855e39475c71e2b58c91b439832d813ff594b78",
     "plugins/aidd-dev/skills/01-plan/SKILL.md": "fc0bdfe637e61fc2fd1f430e6840340c3843813a32510e61f4d597172af4379a",
     "plugins/aidd-dev/skills/01-plan/actions/01-plan.md": "c480fc1cffe39f117003b5aeea23e10f808952a0eeea067dbc0ab44c0af992ff",
@@ -999,8 +1004,15 @@
     "plugins/aidd-vcs/skills/04-issue-create/assets/issue-template.md": "66b4ef6090208512205fce0bb16edbbcf0ffb19009eae76dc317d738c7a10cdc",
     "plugins/aidd-vcs/skills/04-issue-create/evals/scenarios.json": "d113c62aae4867e425737948c39c9f687f56c3d37234eca345a2f65f1a234c30"
   },
+  "codex:models": {
+    "plugins/aidd-dev/codex-agents/explorer.toml": "d4b456b96332ae34797317a74c2339141ee502c8b7094404fcc48be5001f2f31"
+  },
+  "claude:models": {
+    "plugins/aidd-dev/agents/explorer.md": "e1682bd1673cd97c9e2b6cdd61ddada6b14322e436bc6a883a233da82e33297e"
+  },
   "claude:flat": {
     ".claude/agents/aidd-async-dev-async-orchestrator.md": "5ca31d8117dcc4800265ab04093432090485fdda1de8a867b29c3d3e55d30e3d",
+    ".claude/agents/aidd-dev-explorer.md": "3eea1e6957bb1f4393bc10a1a444bd42b9a9dc6b9e631fdd4244cef609795b5f",
     ".claude/agents/aidd-dev-implementer.md": "3447d0684155742c21a8692cf95057dd4f90019298e9e5cb6c4e613993393365",
     ".claude/agents/aidd-dev-planner.md": "074147c1268518db93623ed1c88681e78bfabdf57bcc51e23a19c306aa8f7394",
     ".claude/agents/aidd-dev-reviewer.md": "7d501f19569f48a2bfa04e134b26323645ab08987f88ae8a59ed6e65992a9d3d",
@@ -1192,6 +1204,7 @@
   },
   "cursor:flat": {
     ".cursor/agents/aidd-async-dev-async-orchestrator.md": "a429bcfadb7fcc036536fc693b8b5a844bdba3706617ce720166ab204957d5cd",
+    ".cursor/agents/aidd-dev-explorer.md": "111cc05396e566327ec791cd87940dfe5d6e994007cc4e4da89c6b6113245af4",
     ".cursor/agents/aidd-dev-implementer.md": "9db35e43a843976a649c871307db136d0e47e60b8ec54f1f71dcfe1b6a93568a",
     ".cursor/agents/aidd-dev-planner.md": "9a78f099ceffb40cdba3de0774d3d6ba827865e549807172a41070903693d901",
     ".cursor/agents/aidd-dev-reviewer.md": "62ec6a3eea3116d90f55853bd8ee5c95b19db2ac813eb9cb083e33f1e326ca69",
@@ -1383,6 +1396,7 @@
   },
   "copilot:flat": {
     ".github/agents/aidd-async-dev-async-orchestrator.agent.md": "c4344007eca9cda67e25d1eb48cc92b7534d57ac5892dd8b6fce4d5bcf0ff71e",
+    ".github/agents/aidd-dev-explorer.agent.md": "a3f0d3ef132fc0cf856bc75b54d2897de1f2589cbe06d13dea00d06237a61a20",
     ".github/agents/aidd-dev-implementer.agent.md": "a2a774069d23b4f5ebcb4d74a647d24f54e7bab7e6240f4dc3ae755b048fefa7",
     ".github/agents/aidd-dev-planner.agent.md": "dac052786941de29f0e1703a195dbc9cb4dfeb954efd47b09f9171fd0f60aa58",
     ".github/agents/aidd-dev-reviewer.agent.md": "2ba11f06588fb88b5979e8fcbacc93fa19594153b30f7636cd47dcf3004752c6",
@@ -1575,6 +1589,7 @@
   },
   "opencode:flat": {
     ".opencode/agents/aidd-async-dev-async-orchestrator.md": "cff54df5e690a947431982b41ea4172bb4a1306df11fb6a5953491112fcd0ea7",
+    ".opencode/agents/aidd-dev-explorer.md": "7cf34261b3d59e155dbff3d8b751e493fcceb0ee33cf33b9a52f80b49dbe6e8f",
     ".opencode/agents/aidd-dev-implementer.md": "ec7bd170333d20033679ffdab1976a810067c415dd98b985154f907e2bce78b3",
     ".opencode/agents/aidd-dev-planner.md": "c832e2830e5148d9cd44daa408636e3e93b914570ea579ee6fc40ec562143495",
     ".opencode/agents/aidd-dev-reviewer.md": "58b25536395be2be05f14a6213b667011dd16f94fca689cedfc46cda7438e2b9",
@@ -1767,6 +1782,7 @@
   },
   "kilo:flat": {
     ".kilo/agents/aidd-async-dev-async-orchestrator.md": "cff54df5e690a947431982b41ea4172bb4a1306df11fb6a5953491112fcd0ea7",
+    ".kilo/agents/aidd-dev-explorer.md": "7cf34261b3d59e155dbff3d8b751e493fcceb0ee33cf33b9a52f80b49dbe6e8f",
     ".kilo/agents/aidd-dev-implementer.md": "ec7bd170333d20033679ffdab1976a810067c415dd98b985154f907e2bce78b3",
     ".kilo/agents/aidd-dev-planner.md": "c832e2830e5148d9cd44daa408636e3e93b914570ea579ee6fc40ec562143495",
     ".kilo/agents/aidd-dev-reviewer.md": "58b25536395be2be05f14a6213b667011dd16f94fca689cedfc46cda7438e2b9",
@@ -2140,6 +2156,7 @@
     ".agents/skills/aidd-vcs-04-issue-create/assets/issue-template.md": "66b4ef6090208512205fce0bb16edbbcf0ffb19009eae76dc317d738c7a10cdc",
     ".agents/skills/aidd-vcs-04-issue-create/evals/scenarios.json": "d113c62aae4867e425737948c39c9f687f56c3d37234eca345a2f65f1a234c30",
     ".codex/agents/aidd-async-dev-async-orchestrator.toml": "8212b724fdacd2a20f35a2c11782c7d50b717b742f59f1a9ae08c0d831e42b4a",
+    ".codex/agents/aidd-dev-explorer.toml": "ec9c16a10b92df501d0ea69ed4233007acd337f10603ad4d6e4c508983122325",
     ".codex/agents/aidd-dev-implementer.toml": "d1cb0353bb91cc5d0c5ffaada12b063c7d5491e94ea33eb08277783aa4c7f493",
     ".codex/agents/aidd-dev-planner.toml": "2b37cea54f1da91c6fe2c781ada91580d36ff4656407cc4453d668bbb2c20f90",
     ".codex/agents/aidd-dev-reviewer.toml": "7b86256d9b872d3358828a4aa74338b6d6056aced63e9b70cad88b548dc89dbd",
@@ -2149,6 +2166,7 @@
   },
   "antigravity:flat": {
     ".agents/agents/aidd-async-dev-async-orchestrator/agent.md": "7c4e15efbb3dd6eed657b29402bc62752ce6f6035a226d637ec3e476b3fcb5a5",
+    ".agents/agents/aidd-dev-explorer/agent.md": "aed513e0a853005195ddb27803a4c8ecf0ba793936572ee3eceb47380b7b54cd",
     ".agents/agents/aidd-dev-implementer/agent.md": "d6ab53973c661704e735798973141d9065612ce3d0552e0bbbe607c4d48f5e84",
     ".agents/agents/aidd-dev-planner/agent.md": "23a4566f39c6bf3af966e679320bca136e61d63330c829ac1dd54a074ee474e9",
     ".agents/agents/aidd-dev-reviewer/agent.md": "48059c50adbb072f4024ec2c46a441cdc42f1502a6f5df181ee989d3ce732ab1",
@@ -2340,6 +2358,7 @@
   },
   "kiro:flat": {
     ".kiro/agents/aidd-async-dev-async-orchestrator.md": "a80433e592b74cb761cc8e9b8818ad576ec6c38ab710d4246621709974d8767a",
+    ".kiro/agents/aidd-dev-explorer.md": "6543a711eda1c0a8a5fa273de8e8a6bf2e22ad2414d55267f32dcf83a45b9446",
     ".kiro/agents/aidd-dev-implementer.md": "5213af7c281b8c7b7685e4a871acfc68d95818e2df2417e4c8a1d2db1981804b",
     ".kiro/agents/aidd-dev-planner.md": "6050d60deb108821ee7c9f6a0c901bbe01c8ace28c99a285afc0f79180b72c2b",
     ".kiro/agents/aidd-dev-reviewer.md": "eef052238ea40ca9011ba78f333f5dbeedab432f5de21a9305e0c5389a065a85",
@@ -2713,6 +2732,7 @@
     ".agents/skills/aidd-vcs-04-issue-create/assets/issue-template.md": "66b4ef6090208512205fce0bb16edbbcf0ffb19009eae76dc317d738c7a10cdc",
     ".agents/skills/aidd-vcs-04-issue-create/evals/scenarios.json": "d113c62aae4867e425737948c39c9f687f56c3d37234eca345a2f65f1a234c30",
     ".kimi-code/agents/aidd-async-dev-async-orchestrator.md": "5ca31d8117dcc4800265ab04093432090485fdda1de8a867b29c3d3e55d30e3d",
+    ".kimi-code/agents/aidd-dev-explorer.md": "3eea1e6957bb1f4393bc10a1a444bd42b9a9dc6b9e631fdd4244cef609795b5f",
     ".kimi-code/agents/aidd-dev-implementer.md": "ae86fb9aa52a65f76c200fde226e5f23e88d66aef16cf1606d204afa3b2fe292",
     ".kimi-code/agents/aidd-dev-planner.md": "1af575bcd00fbfcdb2dbc1759f5454f386dbe4d2a4632b522fef2409a3d0eeab",
     ".kimi-code/agents/aidd-dev-reviewer.md": "5e4b954a7636948ac910abc887c535dffbc9ab788e6e5aa290d6f6a09ddf8735",

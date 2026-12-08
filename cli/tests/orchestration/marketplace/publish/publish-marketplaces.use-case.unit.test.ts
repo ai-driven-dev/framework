@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { InvalidReleaseVersionError } from "../../../../src/contexts/distribution/contract/distribution.error.js";
 import type { UnattendedGitCatalog } from "../../../../src/contexts/host-registration/contract/native-registration-spec.js";
+import { ModelsSection } from "../../../../src/contexts/tools/domain/sections/models-section.js";
 import { PublishMarketplaces } from "../../../../src/orchestration/marketplace/publish/publish-marketplaces.use-case.js";
 import type { PublishToolCatalogRequest } from "../../../../src/orchestration/marketplace/publish/publish-tool-catalog.use-case.js";
 import { ToolPublicationFailure } from "../../../../src/orchestration/marketplace/publish/tool-publication.error.js";
@@ -26,6 +27,15 @@ const HOSTED_B = syntheticNativeTool(
   "syntheticb",
   { unattendedGitCatalog: git("local-source") },
   marketplace
+);
+/** Runs its agents on a provider whose models a hosted variant pins. */
+const WITH_VARIANT = syntheticNativeTool(
+  "syntheticv",
+  { unattendedGitCatalog: git("plugin-root") },
+  {
+    ...marketplace,
+    models: new ModelsSection({ providers: ["anthropic"], hostedVariant: "anthropic" }),
+  }
 );
 /** Its host needs a login to add a Git catalog. */
 const NEEDS_LOGIN = syntheticNativeTool("syntheticd", {}, marketplace);
@@ -118,5 +128,58 @@ describe("publishing the marketplace of every hosted tool", () => {
     });
 
     await expect(none.execute(REQUEST)).rejects.toBeInstanceOf(NoHostedCatalogToolError);
+  });
+
+  describe("a tool with a hosted model variant", () => {
+    const withVariant = (failures: Record<string, unknown> = {}) => {
+      const asked: PublishToolCatalogRequest[] = [];
+      const useCase = new PublishMarketplaces(catalogOf([HOSTED_A, WITH_VARIANT]), {
+        execute: async (request) => {
+          asked.push(request);
+          const failure =
+            failures[request.catalog.variant === undefined ? request.tool : "variant"];
+          if (failure !== undefined) throw failure;
+          return { outcome: "advanced" };
+        },
+      });
+      return { useCase, asked };
+    };
+
+    it("publishes its default catalog, then its variant, and none for a tool with no variant", async () => {
+      const { useCase, asked } = withVariant();
+
+      const result = await useCase.execute(REQUEST);
+
+      expect(asked.map(({ tool, catalog }) => [tool, catalog.variant?.provider])).toEqual([
+        [HOSTED_A.toolId, undefined],
+        [WITH_VARIANT.toolId, undefined],
+        [WITH_VARIANT.toolId, "anthropic"],
+      ]);
+      expect(result.tools).toEqual([
+        { tool: HOSTED_A.toolId, status: "advanced" },
+        { tool: WITH_VARIANT.toolId, status: "advanced" },
+        { tool: WITH_VARIANT.toolId, variant: "models", status: "advanced" },
+      ]);
+    });
+
+    it("leaves the default catalog and the other tools published when the variant fails, and names it", async () => {
+      const cause = new Error("verify failed");
+      const { useCase } = withVariant({ variant: new ToolPublicationFailure("tagged", cause) });
+
+      const result = await useCase.execute(REQUEST);
+
+      expect(result.tools).toEqual([
+        { tool: HOSTED_A.toolId, status: "advanced" },
+        { tool: WITH_VARIANT.toolId, status: "advanced" },
+        {
+          tool: WITH_VARIANT.toolId,
+          variant: "models",
+          status: "failed",
+          reached: "tagged",
+          error: cause,
+        },
+      ]);
+      expect(result.failedCount).toBe(1);
+    });
   });
 });
