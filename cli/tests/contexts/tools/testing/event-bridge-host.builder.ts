@@ -51,8 +51,11 @@ export function recordingScript(tail: string): string {
 
 // A script that exits without ever reading its stdin.
 export const DEAF = "process.exit(0);";
-// Outlasts the 5 s timeout, ends after 8 s: an unbounded synchronous run would block that long.
-export const HANG = `require("node:fs").writeFileSync(require("node:path").resolve(__dirname, "../../hang.pid"), String(process.pid)); setTimeout(() => process.exit(0), 8000);`;
+// Never ends on its own: only the bridge's timeout stops it, however slow the machine is.
+export const HANG = `require("node:fs").writeFileSync(require("node:path").resolve(__dirname, "../../hang.pid"), String(process.pid)); setInterval(() => {}, 1000);`;
+
+/** The longest a test waits for a child process, which a loaded machine starts late. */
+export const CHILD_PROCESS_WAIT_MS = 30_000;
 
 export interface Server {
   event: (input: { event: unknown }) => Promise<void>;
@@ -117,13 +120,15 @@ export interface Call {
 export async function open(
   host: BridgedHost,
   hooksJson = REFERENCE_HOOKS,
-  inputDirectory: (directory: string) => string = (directory) => directory
+  inputDirectory: (directory: string) => string = (directory) => directory,
+  hookLimitMs?: number
 ) {
   const recording = Object.entries(SCRIPTS).map(([name, tail]) => [name, recordingScript(tail)]);
   const { dir: directory, module } = await placeBridge({
     prefix: "aidd-event-bridge-",
     plugin: "probe",
     bridge: host.generate(hooksJson, "probe") ?? "",
+    hookLimitMs,
     scripts: { ...Object.fromEntries(recording), "deaf.cjs": DEAF, "hang.cjs": HANG },
     // A stand-in for the shipped events adapter, so a test sees what the descriptor hands it.
     eventsAdapter: "export function setupOpencodeEvents(ctx, server) { return { ctx, server }; }\n",

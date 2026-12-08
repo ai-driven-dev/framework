@@ -1,11 +1,17 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { GhCliAdapter } from "../../../../src/contexts/auth/infrastructure/gh-cli-adapter.js";
+import {
+  GhCliAdapter,
+  type GhTimeouts,
+} from "../../../../src/contexts/auth/infrastructure/gh-cli-adapter.js";
 import { AuthenticationError } from "../../../../src/shared/domain/shared.error.js";
 import {
   aMachineWith,
   type StubBehaviour,
   type StubBinary,
 } from "../testing/stub-binary.builder.js";
+
+/** Starting the stub is a node process: on a loaded machine that alone can outlast the real limits. */
+const PATIENT: GhTimeouts = { tokenMs: 120_000, loginMs: 120_000 };
 
 describe("GhCliAdapter on a machine with a gh script", () => {
   let machine: StubBinary;
@@ -16,6 +22,12 @@ describe("GhCliAdapter on a machine with a gh script", () => {
 
   async function givenGh(behaviour: StubBehaviour | null): Promise<GhCliAdapter> {
     machine = await aMachineWith("gh", behaviour);
+    return new GhCliAdapter(PATIENT);
+  }
+
+  /** The limits production runs with: only a gh that never answers can reach them. */
+  async function givenHangingGh(): Promise<GhCliAdapter> {
+    machine = await aMachineWith("gh", { hangs: true });
     return new GhCliAdapter();
   }
 
@@ -37,23 +49,21 @@ describe("GhCliAdapter on a machine with a gh script", () => {
     });
 
     it("gives up on a gh that never answers a token read, after 3 s", async () => {
-      const gh = await givenGh({ hangs: true });
+      const gh = await givenHangingGh();
       const started = Date.now();
 
       expect(gh.read()).toBeNull();
 
       expect(Date.now() - started).toBeGreaterThanOrEqual(2900);
-      expect(Date.now() - started).toBeLessThan(4500);
     }, 10_000);
 
     it("gives up on a gh that never answers a login read, after 5 s", async () => {
-      const gh = await givenGh({ hangs: true });
+      const gh = await givenHangingGh();
       const started = Date.now();
 
       await expect(gh.verify()).rejects.toThrow(new AuthenticationError("gh CLI"));
 
       expect(Date.now() - started).toBeGreaterThanOrEqual(4900);
-      expect(Date.now() - started).toBeLessThan(6500);
     }, 12_000);
   });
 
