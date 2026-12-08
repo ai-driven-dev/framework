@@ -1,8 +1,4 @@
-/**
- * The memory hook as `agy` runs it: the plugin's hooks written as its own `hooks.json`, its
- * scripts installed with Antigravity's host adapter, and the command run from the plugin's
- * directory on the SessionStart payload `agy` was seen sending.
- */
+/** The command runs from the plugin's directory on the payload `agy` was seen sending. */
 import { spawnSync } from "node:child_process";
 import {
   cpSync,
@@ -11,7 +7,6 @@ import {
   readdirSync,
   readFileSync,
   realpathSync,
-  rmSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -21,6 +16,7 @@ import { antigravity } from "../../../../../../src/composition/tool-profiles/ant
 import { posixRelative } from "../../../../../../src/shared/domain/paths.model.js";
 import { nativeOf } from "../../../../../shared/testing/native-plugin-answers.builder.js";
 import { present } from "../../../../../shared/testing/present.builder.js";
+import { removeTreeSync } from "../../../../../shared/testing/remove-tree.builder.js";
 import { REPOSITORY_ROOT } from "../../../../../shared/testing/repository-root.builder.js";
 import { supported } from "../../../testing/build-artifacts.builder.js";
 import { sample } from "../../../testing/hooks-runtime-host.builder.js";
@@ -59,7 +55,7 @@ describe("the memory hook under Antigravity", () => {
     writeFileSync(join(root, "AGENTS.md"), `# Project\n\n${OPEN}\n${CLOSE}\n`);
   });
 
-  afterEach(() => rmSync(root, { recursive: true, force: true }));
+  afterEach(() => removeTreeSync(root));
 
   /** Installs the plugin's hooks as `plugin install` does, and returns its SessionStart command. */
   function install(): string {
@@ -76,8 +72,7 @@ describe("the memory hook under Antigravity", () => {
     return first.command;
   }
 
-  /** The payload captured from a plugin's own `hooks.json`, its scrubbed project path pointed at
-   * this project. */
+  /** The payload captured from a plugin's `hooks.json`, its project path pointed here. */
   function payload(): string {
     return JSON.stringify({
       ...sample("antigravity-SessionStart.json", PLUGIN_ROUTE_SAMPLE).payload,

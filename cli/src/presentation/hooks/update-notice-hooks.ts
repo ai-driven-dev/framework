@@ -4,7 +4,6 @@ import type { RefreshUpdateCheck } from "../../contexts/update/application/refre
 import { type ContainerFactory, outputOf } from "../controllers/menu/global-options.controller.js";
 import { render } from "../errors/error-translator.presenter.js";
 
-/** What the hooks read of the container. */
 export interface UpdateNoticeContainer {
   shared: { logger: { warn(message: string): void; debug(message: string): void } };
   update: {
@@ -13,8 +12,7 @@ export interface UpdateNoticeContainer {
   };
 }
 
-// Commands already paying for network I/O, so the update-check refresh rides one of them.
-// `marketplace remove` is offline and `update` already resolves the latest version itself.
+// Commands already paying for network I/O carry the refresh; `marketplace remove` is offline.
 const ONLINE_COMMAND_PATHS = new Set([
   "marketplace refresh",
   "marketplace check",
@@ -23,7 +21,7 @@ const ONLINE_COMMAND_PATHS = new Set([
   "sync",
 ]);
 
-/** The container a hook reads, or nothing when it cannot be built: a hook never fails the command. */
+/** A hook never fails the command. */
 function containerBuilt(program: Command, containerOf: ContainerFactory<UpdateNoticeContainer>) {
   const { verbose } = program.opts<{ verbose?: boolean }>();
   // biome-ignore lint/plugin: a hook never fails the command
@@ -32,7 +30,6 @@ function containerBuilt(program: Command, containerOf: ContainerFactory<UpdateNo
   );
 }
 
-/** The lines that tell a person a newer release exists and what to run. */
 export function describeUpdateNotice({
   current,
   latest,
@@ -53,8 +50,7 @@ export function registerUpdateNoticeHooks(
     if (resolveCommandPath(actionCommand).startsWith("telemetry")) return;
     const container = await containerBuilt(program, containerOf);
     if (!container) return;
-    // A bare verb with no subject means "the CLI itself" (Claude Code/Codex convention):
-    // `update` resolves the latest version on its own, so the generic check is redundant.
+    // A bare verb means "the CLI itself": `update` resolves the latest version, so no check.
     if (actionCommand.name() === "update") return;
     await container.update.printUpdateNotice
       .execute()
@@ -68,10 +64,7 @@ export function registerUpdateNoticeHooks(
   });
 
   program.hook("postAction", async (_thisCommand, actionCommand) => {
-    // The refresh asks GitHub what the latest release is and caches the answer, so any
-    // run that performs it produces output depending on what has been published since.
-    // A test suite that captures output cannot afford that: every release would rewrite
-    // its expectations. Same switch shape as AIDD_SKIP_MARKETPLACE_REFRESH, same reason.
+    // The refresh asks GitHub for the latest release: captured test output would change by release.
     if (process.env.AIDD_SKIP_UPDATE_CHECK === "1") return;
     if (!ONLINE_COMMAND_PATHS.has(resolveCommandPath(actionCommand))) return;
     const container = await containerBuilt(program, containerOf);

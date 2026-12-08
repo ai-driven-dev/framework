@@ -9,10 +9,7 @@ export function isV8Manifest(document: unknown): document is Record<string, unkn
   return asPlainObject(document)?.version === V8_MANIFEST_VERSION;
 }
 
-/** A v8 document split into its tool entries and the host registration each one carried, kept
- * opaque as it came. The dependents a plugin entry carried leave it for the record's claims, one
- * `{plugin, dependents}` claim each, after the claims the record already held. A tool key no tool
- * resolves to is left to the manifest's own reading to refuse. */
+/** A tool key no tool resolves to is left to the manifest's own reading to refuse. */
 export function splitV8Manifest(
   document: Record<string, unknown>,
   resolveToolId: ToolIdResolver
@@ -32,8 +29,6 @@ export function splitV8Manifest(
   return { tools, records };
 }
 
-/** One tool's entry without its record and the dependents of its plugins, and a record when it
- * carried one or its plugins carried dependents. */
 function splitEntry(
   key: string,
   value: unknown

@@ -9,14 +9,14 @@ const ROOT = path.resolve(__dirname, "../../..");
 const CONTRACT = path.join(ROOT, "scripts/check/contracts/repo.json");
 const PIECES = ["plugins", "docs", "README.md", ".claude-plugin", "release-please-config.json", ".github/workflows/ci.yml"];
 
-/** The anchor-file rules only: REPO-04 to REPO-08, REPO-10 and REPO-11 read git's tracked files, which a copy has none of. */
+/** The anchor-file rules only: REPO-04 to 08, 10 and 11 read git's tracked files. */
 function anchorFindings(target) {
   const contract = engine.loadContract(CONTRACT);
   for (const id of Object.keys(contract.rules)) if (/^REPO-(0[45678]|1[01])$/u.test(id)) delete contract.rules[id];
   return engine.check(contract, target);
 }
 
-/** A copy of the repository's anchor files, made once; each test's mutated file is restored after it. */
+/** A copy of the anchor files, made once; each test restores the file it mutated. */
 let copy;
 const originals = new Map();
 before(() => {

@@ -30,7 +30,6 @@ import { lenientSourceReferences } from "../contexts/machine-claims.js";
 import type { Base } from "../shared.js";
 import { userConfigDir } from "../user-config-dir.js";
 
-/** Registering the built marketplace's plugins with the hosts that load them natively. */
 function nativeActivationOf(
   base: Base,
   inst: Installation,
@@ -72,7 +71,6 @@ interface SyncSources {
   recordSourceReference: RecordSourceReference;
 }
 
-/** The shared settings files of every tool, synced against the project's marketplaces. */
 function settingsFilesOf(
   base: Base,
   inst: Installation,
@@ -85,13 +83,10 @@ function settingsFilesOf(
   );
 }
 
-/** The settings sync of a project, held under the machine manifest's lock. */
 function syncSettingsOf(base: Base, inst: Installation, sources: SyncSources): SyncSettings {
   return new SyncSettings(runSettingsSyncOf(base, inst, sources), base.userManifestRepo);
 }
 
-/** One settings sync: its context, its files, its native activation and its claims. */
-/** The claims a sync checks host registrations against, read where machine claims keep them. */
 function claimsSourceOf(base: Base, inst: Installation): ClaimsSource {
   const { manifestRepo, userManifestRepo } = base;
   return {
@@ -142,7 +137,6 @@ function runSettingsSyncOf(base: Base, inst: Installation, sources: SyncSources)
   });
 }
 
-/** Syncing a project's settings and native activation against its marketplaces. */
 export function wireMarketplaceSync(base: Base, inst: Installation) {
   const { tools, fs, logger, currentVersion } = base;
   const { ensureBuiltMarketplaceUseCase } = inst;

@@ -4,8 +4,7 @@ import type {
   LeftOutStore,
 } from "../../../../src/contexts/telemetry/ports/usage-ledger.js";
 
-/** What was measured and left out, as the text each thing is named by, unhashed. Shares its
- * ledger's events: `left-out` when counted, `left-out-add` when added to. */
+/** Shares its ledger's events: `left-out` when counted, `left-out-add` when added to. */
 export class InMemoryLeftOut implements LeftOutStore {
   readonly lines = new Set<string>();
   /** Things handed to `add`, kept or not. */

@@ -207,8 +207,7 @@ describe("clean: native registration refusals", () => {
       expect(activator.uninstalledPlugins).toEqual([]);
       expect(activator.removedMarketplaces).toEqual([]);
       expect(logger.warnMessages.join("\n")).toContain("no canonical machine claim");
-      // The message must name all three survivors: the host's own registration,
-      // `userConfigDir()/marketplaces.json`, and the tool's own plugin cache.
+      // Names all three survivors: registration, `marketplaces.json` and the plugin cache.
       const message = logger.warnMessages.find(
         (m) => m.includes(MARKETPLACE) && m.includes("shared by every project")
       );

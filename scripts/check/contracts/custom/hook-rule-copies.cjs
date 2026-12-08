@@ -1,6 +1,5 @@
 "use strict";
-// The shared hook library of each plugin stays one library, and a copy no hook of its plugin requires is named. Anchor: marketplace.json.
-// Each plugin ships its own copy under its hooks folder, because a plugin never reaches outside itself. The host adapter is not checked here: sync.cjs writes it.
+// Each plugin ships its own copy under its hooks folder, as a plugin never reaches outside itself.
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -32,7 +31,7 @@ function scriptsUnder(dir) {
   });
 }
 
-/** Whether a script under the plugin's hooks folder requires the library, from `hooks/` or `hooks/lib/`. */
+/** Whether a hooks script requires the library, from `hooks/` or `hooks/lib/`. */
 function requiresLibrary(pluginDir, library) {
   const name = path.basename(library).replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
   const pattern = new RegExp(`require\\(\\s*["']\\./(?:lib/)?${name}["']\\s*\\)`, "u");

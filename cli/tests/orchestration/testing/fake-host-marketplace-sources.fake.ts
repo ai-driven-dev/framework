@@ -3,7 +3,7 @@ import type { NativeMarketplaceSourceReading } from "../../../src/contexts/host-
 import type { HostMarketplaceSources } from "../../../src/contexts/host-registration/ports/host-marketplace-sources.js";
 import type { FakeHostActions } from "../../shared/testing/fake-host-actions.fake.js";
 
-/** A fake host listing, not an ownership oracle: initial host state and add-result names are explicit. */
+/** Not an ownership oracle: host state and add-result names are explicit. */
 export class FakeHostMarketplaceSources implements HostMarketplaceSources {
   private readonly entries: Map<string, NativeMarketplaceSource | null>;
   private seenAdds = 0;

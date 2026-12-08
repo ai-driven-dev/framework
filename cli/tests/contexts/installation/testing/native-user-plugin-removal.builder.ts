@@ -90,8 +90,6 @@ function catalogueSourcesOf(toolId: AiToolId, refs: readonly string[], mismatch:
   };
 }
 
-/** A machine that claims native plugin refs on one host, with the host's registry, its catalogue
- * sources and its uninstall answering as the options say. */
 export function nativeUserPluginRemoval(toolId: AiToolId, options: NativeRemovalOptions = {}) {
   const refs = options.refs ?? [NATIVE_REF];
   const { machine, records } = claimedMachine(toolId, refs, options);

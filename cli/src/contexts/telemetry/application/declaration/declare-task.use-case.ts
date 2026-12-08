@@ -44,10 +44,8 @@ interface DeclareTaskDeps {
   readonly now: () => Date;
 }
 
-/** Binds what a person works on to a task: the running session from now on, and the working
- * branch for good. The session line is appended under the bindings lock, and the snapshot that
- * follows a branch declaration takes it for itself: never the ledger's lock, which an ingest
- * holds for as long as it reads, and a person is waiting on this. */
+/** The snapshot takes the bindings lock, never the ledger's: a person is waiting on this. */
+/** An ingest holds the ledger's lock for as long as it reads transcripts. */
 export class DeclareTask {
   constructor(private readonly deps: DeclareTaskDeps) {}
 

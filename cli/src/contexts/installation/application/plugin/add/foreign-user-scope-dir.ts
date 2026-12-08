@@ -36,8 +36,7 @@ export async function foreignUserScopeDir(lookup: {
   return present.length > 0 ? dir : undefined;
 }
 
-/** Whether the plugin's user-scope directory belongs to the machine's install of it. A tool that
- * installs per project has no such directory to share. */
+/** A tool that installs per project has no such directory to share. */
 export function machineOwnsUserScopeDir(
   command: Pick<PlacePluginRequest, "dist" | "machine">,
   tool: AiToolProfile

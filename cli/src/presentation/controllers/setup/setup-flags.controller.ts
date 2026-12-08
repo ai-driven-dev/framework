@@ -71,8 +71,7 @@ export function parsePluginsFlag(
   return { mode: "named", names };
 }
 
-/** `--ide` takes every tool, AI assistants and editors alike; `--ai`, its former spelling,
- * still takes AI tools alone. Each id lands in the list its category decides. */
+/** `--ai`, the former spelling of `--ide`, still takes AI tools alone. */
 export function parseToolIds(
   cmdOptions: SetupCmdOptions,
   tools: ToolCatalog
@@ -82,7 +81,6 @@ export function parseToolIds(
   return selectTools(aiIds, ids, tools);
 }
 
-/** A catalog whose AI profiles say whether their own CLI, or their own server, takes plugins. */
 export type SetupCatalog = ToolCatalog<
   AiToolProfile & { nativeActivation(): object | undefined; pluginServer(): object | undefined }
 >;
@@ -93,7 +91,6 @@ export function activatesAtUserScope<A extends AiToolProfile>(
   return profile.kind === "ai" && profile.supportsUserScopeActivation();
 }
 
-/** What `--global` does for each registered tool, read from its profile. */
 export function globalSetupHelp(catalog: SetupCatalog): string {
   const global = catalog
     .sortedIds()
@@ -122,7 +119,6 @@ export function globalSetupHelp(catalog: SetupCatalog): string {
   ].join("\n");
 }
 
-/** The options `setup` takes, with the help each one carries. */
 export function declareSetupOptions(command: Command, catalog: ToolCatalog): Command {
   return command
     .option("--source <mode>", "Framework source: remote or local")

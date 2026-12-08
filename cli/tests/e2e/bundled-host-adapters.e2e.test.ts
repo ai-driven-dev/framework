@@ -6,7 +6,7 @@ import { cliPath } from "../shared/testing/cli-sandbox.builder.js";
 
 const RUNTIME = resolve(import.meta.dirname, "..", "..", "assets", "hooks-runtime");
 
-/** Every way a string literal of the bundle can spell `text`: in backticks, double or single quotes. */
+/** Backticks, double or single quotes. */
 function spellings(text: string): string[] {
   const quoted = (quote: string) =>
     text.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replaceAll(quote, `\\${quote}`);

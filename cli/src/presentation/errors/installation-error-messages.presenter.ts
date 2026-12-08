@@ -1,8 +1,8 @@
+import { binaryAbsentReason } from "../../contexts/host-registration/contract/binary-absent.js";
 import type { InstallationOwners, MessagesOf } from "./error-messages.types.js";
 
 const REINSTALL = { project: "aidd setup", user: "aidd setup --global" } as const;
 
-/** The words of the errors of installing, registering and orchestrating tools and plugins. */
 export const INSTALLATION: MessagesOf<InstallationOwners> = {
   "unproven-install-digest": (e) =>
     `${e.toolId}: '${e.pluginName}' file '${e.relativePath}' has an unproven install digest; removal refused.`,
@@ -67,6 +67,22 @@ export const INSTALLATION: MessagesOf<InstallationOwners> = {
   "marketplace-source-conflict": (error) =>
     `${error.detail} Reconcile the host source manually before retrying \`aidd sync\`.`,
   "native-plugin-cli": (error) => error.detail,
+  "host-binary-missing": (error) =>
+    `${error.tool}: ${binaryAbsentReason(error.tool)}, so an install from its catalog cannot be proven. ` +
+    `Install ${error.tool} or put it on the PATH, then run the command again.`,
+  "catalog-install-mismatch": (error) =>
+    [
+      "The host did not install what the catalog declares.",
+      error.missing.length === 0 ? "" : `Missing: ${error.missing.join(", ")}.`,
+      error.mismatched.length === 0
+        ? ""
+        : `Wrong version: ${error.mismatched
+            .map((m) => `${m.ref} (expected ${m.expected}, listed ${m.listed})`)
+            .join(", ")}.`,
+      "Check the catalog at that tag, then run the command again.",
+    ]
+      .filter((part) => part !== "")
+      .join(" "),
   "native-registration-config": (error) => error.detail,
   "registration-refused": (error) => error.detail,
   "unreadable-built-catalog": (error) =>
@@ -78,6 +94,8 @@ export const INSTALLATION: MessagesOf<InstallationOwners> = {
   "invalid-plugin-mode-config": (error) => error.detail,
   "invalid-setup-tool-id": (error) =>
     `Invalid tool ID: "${error.id}". Valid IDs: ${error.validIds.join(", ")}`,
+  "no-hosted-catalog-tool": () =>
+    "No tool adds a Git catalog without a login, so there is nothing to publish. Declare it in a tool profile first.",
   "no-marketplaces-registered": () =>
     "No marketplaces registered. Use `aidd marketplace add <name> <source>` first.",
   "agent-plugin-activation": (error, words) =>

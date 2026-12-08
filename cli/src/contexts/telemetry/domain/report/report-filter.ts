@@ -12,9 +12,7 @@ import { compareText } from "../text-order.js";
 import type { Attribution } from "./attribution.js";
 import { axisValueOf, rowKeyOf } from "./usage-report.js";
 
-/** What each flag given asks the call's axis to be, as a row of that axis holds it, in the
- * order the flags are printed. An unattributed call is unattributed on task and ticket alike,
- * so its task alone is asked. */
+/** An unattributed call is unattributed on task and ticket alike, so its task alone is asked. */
 export function selectorsOf(filters: ReportFilters): (readonly [ReportAxis, Selector])[] {
   const selectors: (readonly [ReportAxis, Selector])[] = FILTER_AXES.flatMap((axis) => {
     const value = filters[axis];
@@ -28,16 +26,14 @@ export function selectorsOf(filters: ReportFilters): (readonly [ReportAxis, Sele
   return selectors;
 }
 
-/** The axes a flag selects on. Work with no task has neither task nor ticket, so
- * `--unattributed` selects on both. */
+/** Work with no task has neither task nor ticket, so `--unattributed` selects on both. */
 function axesOf(filters: ReportFilters, flag: FilterFlag): readonly ReportAxis[] {
   if (flag === "absent") return ABSENT_AXES.filter((axis) => axis === filters.absent);
   if (filters[flag] === null) return [];
   return flag === "unattributed" ? ["task", "ticket"] : [flag];
 }
 
-/** Pairs of flags given that select on the same axis, in the order the flags are printed:
- * two selectors on one axis keep nothing, so they are refused rather than answered. */
+/** Two selectors on one axis keep nothing, so they are refused rather than answered. */
 export function conflictsOf(filters: ReportFilters): (readonly [FilterFlag, FilterFlag])[] {
   return FILTER_FLAGS.flatMap((flag, index) =>
     FILTER_FLAGS.slice(index + 1)
@@ -54,8 +50,6 @@ function selects(selector: Selector, value: AxisValue): boolean {
     : rowKeyOf(selector) === rowKeyOf(value);
 }
 
-/** Whether every flag given keeps the call: its axis is, by the function that builds the rows,
- * exactly what the flag names. A filter and a row cannot then disagree on a call. */
 export function matchesFilter({
   filters,
   record,
@@ -77,8 +71,6 @@ export type ResolvedId =
   | { readonly kind: "ambiguous"; readonly ids: readonly string[] }
   | { readonly kind: "none" };
 
-/** An id typed in full or by its start, among the values an axis has: the value equal to it,
- * else the one value it starts. */
 export function resolveId(typed: string, values: Iterable<string>): ResolvedId {
   const known = new Set(values);
   if (known.has(typed)) return { kind: "found", id: typed };

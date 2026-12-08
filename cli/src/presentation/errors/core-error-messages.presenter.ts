@@ -1,7 +1,6 @@
 import { MAX_IDENTITY_LENGTH } from "../../contexts/telemetry/contract/identity-limit.js";
 import type { MessagesOf, SharedOwners } from "./error-messages.types.js";
 
-/** The words of the errors every command can raise: transport, authentication, update and telemetry. */
 export const CORE: MessagesOf<SharedOwners> = {
   "asset-not-found": (error) => `Bundled asset not found: '${error.assetName}'`,
   authentication: (error) =>

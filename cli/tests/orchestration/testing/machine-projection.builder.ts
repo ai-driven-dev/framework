@@ -167,7 +167,7 @@ export function wireSync(w: SyncWiring) {
   });
 }
 
-/** One project-scope catalogue on a list-command host, `local-catalog` locally and `real-catalog` on the host. */
+/** One project-scope catalogue: `local-catalog` locally, `real-catalog` on the host. */
 export async function singleListedCatalog(o: {
   readonly tools: RegisteredCatalog;
   readonly tool: AiToolId;

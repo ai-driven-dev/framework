@@ -16,18 +16,12 @@ interface DirectoryResolverDeps {
   readonly now: () => Date;
 }
 
-/** Decides, for a billed call, whether it is stored: the rule is in the usage contract. The
- * directory it was made in must have been seen alive, in a clone, and that clone must have had
- * an open consent interval at the call's time. A clone is told from another made at the same
- * path by its identity, never by its path or its remote. The clone's own key is not asked at
- * the call: the intervals are the truth, and an interval is closed as soon as anything sees the
- * key stop naming it. */
+/** A clone is told from another at the same path by its identity, never its path or remote. */
+/** Its key is not asked at the call: the intervals decide, closed once the key stops naming one. */
 export class DirectoryResolver {
   constructor(private readonly deps: DirectoryResolverDeps) {}
 
-  /** One run, under the ledger's lock: `work` asks it for verdicts, and what it learned is kept
-   * once `work` is done. Every open interval is looked at first, so that a clone that stopped
-   * consenting, or went, is closed whether or not a call of it is read. */
+  /** Every open interval is looked at first, so a clone that stopped consenting is closed. */
   async execute<T>(work: (run: ResolutionRun) => Promise<T>): Promise<T> {
     const remembered = new RememberedResolutions(await this.deps.store.load());
     const { consents, unreadable } = await this.observeOpenConsents();
@@ -37,11 +31,7 @@ export class DirectoryResolver {
     return done;
   }
 
-  /** Closes, at this moment, the earliest anyone knows, every open interval whose clone is
-   * another directory now, or no longer names the interval's token in its key. A clone with
-   * nothing at its path is left open: it may only be out of reach, and a directory made at its
-   * path since is seen as another one. A clone whose git config could not be read is neither
-   * kept nor closed. */
+  /** A path with nothing stays open; an unreadable git config is neither kept nor closed. */
   private async observeOpenConsents(): Promise<{
     consents: ConsentLog;
     unreadable: ReadonlySet<string>;

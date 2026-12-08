@@ -29,8 +29,6 @@ export type AddPluginResult = { skipped: ReadonlySkipList; written?: number };
 /** Places one plugin from its marketplace's built tree, or flat when none is registered. */
 export type PlaceBuiltTree = (request: AddPluginRequest) => Promise<AddPluginResult>;
 
-/** What placing an installed plugin again reaches: the home its user scope sits in, the
- * translation a source without a built tree takes, and the built-tree placement. */
 export interface BuiltPlacement {
   readonly homedir: () => string;
   readonly translate: PluginTranslation;

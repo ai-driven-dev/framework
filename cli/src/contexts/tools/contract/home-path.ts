@@ -1,7 +1,5 @@
 import { join } from "node:path";
 
-/** A path under the home directory, declared as data: a template, or a directory an environment
- * variable names, with a template to fall back on, and the file name under it. */
 export type HomePath =
   | HomeTemplate
   | { readonly env: string; readonly fallback: HomeTemplate; readonly fileName: string };

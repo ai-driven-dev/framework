@@ -18,9 +18,6 @@ export interface LoadSyncContextRequest {
   marketplaceNames?: readonly string[];
 }
 
-/** What one sync run works on: the loaded manifest and the records kept beside it, the
- * marketplaces it covers, the tools it touches, and the way to persist both to the repository
- * they were read from. */
 export interface SyncContext {
   manifest: Manifest;
   records: ToolRecords;
@@ -38,8 +35,7 @@ export interface SyncScope {
 /** The manifest repository and records a sync run on a scope works on. */
 export type SyncScopes = (scope: Scope) => SyncScope;
 
-/** `"user"` works on the machine's scope, anything else on the project's; without a machine
- * scope, the user scope works on the project's. */
+/** `"user"` works on the machine's scope; without a machine scope it works on the project's. */
 export function syncScopesOf(project: SyncScope, user?: SyncScope): SyncScopes {
   return (scope) => (scope === "user" ? (user ?? project) : project);
 }
@@ -49,8 +45,7 @@ export interface LoadSyncContextDeps {
   readonly marketplaceRegistry: InstallationMarketplaceRegistry;
   /** The name the framework marketplace is registered under. */
   readonly frameworkMarketplaceName: string;
-  /** Re-registers the shared machine-scope source when this run finds no marketplace at all.
-   * Absent keeps the silent no-op instead of guessing what to register. */
+  /** Absent keeps the silent no-op instead of guessing what to register. */
   readonly marketplaceRegisterFrameworkUseCase?: FrameworkMarketplaceRegistrar;
 }
 
@@ -87,13 +82,7 @@ export class LoadSyncContext {
     };
   }
 
-  /**
-   * Only ever called when `recreateFrameworkIfMissing` is set: every other caller reaching an
-   * empty registry is reading a deliberate choice to have no marketplace at all. A project-scope
-   * `aidd-framework` entry is retired to the machine-scope one here, carrying forward its own
-   * `pluginSource`: the register use case's default would silently replace a project installed
-   * from GitHub or a custom path with `{ kind: "local", path: "." }`.
-   */
+  /** Only on `recreateFrameworkIfMissing`; keeps a project entry's own source, never `.`. */
   private async ensureFrameworkRegistered(
     projectRoot: string,
     marketplaces: readonly DeclaredMarketplace[]

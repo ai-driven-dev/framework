@@ -1,6 +1,5 @@
 "use strict";
-// docs/ARCHITECTURE.md holds one row per plugin of plugins/, in its Plugin and Owns table. Anchor: README.md.
-// The Owns column is written by hand, so the table cannot be generated: the roster is what is checked.
+// The Owns column is written by hand, so the table is not generated: the roster is what is checked.
 const fs = require("node:fs");
 const path = require("node:path");
 

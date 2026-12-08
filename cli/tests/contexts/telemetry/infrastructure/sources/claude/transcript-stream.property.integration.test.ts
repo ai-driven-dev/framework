@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as fc from "fast-check";
@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { TranscriptPosition } from "../../../../../../src/contexts/telemetry/domain/transcript-position.js";
 import { ClaudeUsageSourceAdapter } from "../../../../../../src/contexts/telemetry/infrastructure/sources/claude/claude-usage-source-adapter.js";
 import type { UsageSource } from "../../../../../../src/contexts/telemetry/ports/usage-source.js";
+import { removeTree } from "../../../../../shared/testing/remove-tree.builder.js";
 import { WholeTranscriptReader } from "../../../testing/whole-transcript-reader.fake.js";
 
 const EVERYTHING = Number.NEGATIVE_INFINITY;
@@ -16,11 +17,10 @@ beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), "aidd-transcript-stream-"));
 });
 afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
+  await removeTree(root);
 });
 
-/** Bytes where a block boundary hurts: newlines, carriage returns, a BOM, characters of two to
- * four bytes, bytes that are no UTF-8, and plain text. */
+/** Newlines, carriage returns, a BOM, two to four byte characters, non UTF-8 bytes. */
 const piece = fc.oneof(
   fc.constantFrom(
     ...["\n", "\r", "\r\n", "\uFEFF", "é", "€", "𝄞", "a", "{}", ""].map((text) =>

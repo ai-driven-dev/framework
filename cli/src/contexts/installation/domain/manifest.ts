@@ -132,7 +132,7 @@ export class Manifest {
     else this.addPlugin(toolId, plugin);
   }
 
-  /** Drops the plugin of that name. There is nothing to drop when the plugin or its tool is absent. */
+  /** Drops the plugin of that name; nothing to drop when it or its tool is absent. */
   withoutPlugin(toolId: ToolId, name: string): void {
     if (this.getPlugins(toolId).some((p) => p.name === name)) this.removePlugin(toolId, name);
   }

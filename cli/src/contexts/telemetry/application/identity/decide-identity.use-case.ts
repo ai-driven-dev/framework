@@ -10,8 +10,6 @@ export interface DecideIdentityRequest {
   readonly anonymous: boolean;
 }
 
-/** Who the clone is measured as, or the question to put to the person, with the identifier to
- * offer first (`null` when there is none). */
 export type IdentityDecision =
   | IdentityChoice
   | { readonly ask: { readonly proposal: string | null } };
@@ -21,8 +19,7 @@ interface DecideIdentityDeps {
   readonly proposeIdentity: Pick<ProposeIdentity, "execute">;
 }
 
-/** Who the clone is measured as: a flag's answer, the identity already set, or a question for
- * the person. Refused when `--yes` leaves none of them. */
+/** Refused when `--yes` leaves no answer. */
 export class DecideIdentity {
   constructor(private readonly deps: DecideIdentityDeps) {}
 

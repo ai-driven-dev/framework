@@ -16,14 +16,14 @@ import { catalogOf } from "../shared/testing/catalog-of.builder.js";
 import { FakeHostActions } from "../shared/testing/fake-host-actions.fake.js";
 import { hostRecord } from "../shared/testing/host-record-reading.builder.js";
 import { TOOL } from "../shared/testing/registered-tools.builder.js";
+import { removeTree } from "../shared/testing/remove-tree.builder.js";
 import {
   containerOf,
   SAMPLE_MARKETPLACE,
   stubMachineEnv,
 } from "./testing/container-graph.builder.js";
 
-// A host records the real location of a source it was given, never a symlinked temp path:
-// the native resolution, which also expands a Windows short name the way `fs.realpath` does.
+// A host records a source's real location, never a symlinked temp path.
 class RealpathHostActions extends FakeHostActions {
   override addMarketplace(source: string, scope?: unknown): HostRefusal {
     return super.addMarketplace(realpathSync.native(source), scope);
@@ -66,7 +66,7 @@ describe("the settings sync a container wires", () => {
 
   afterEach(async () => {
     vi.unstubAllEnvs();
-    await rm(root, { recursive: true, force: true });
+    await removeTree(root);
   });
 
   it("purges this project's pre-migration copy once sync finds the framework at user scope", async () => {

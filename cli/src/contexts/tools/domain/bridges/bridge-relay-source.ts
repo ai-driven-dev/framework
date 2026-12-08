@@ -1,12 +1,4 @@
-/**
- * The module source of every event a bridge relays: the session's start, the tool calls before
- * and after it, the user's message and the turn's end, and `bridgeHooks`, the hooks object that
- * wires them to the host's events. Written once, so a host's template holds only the names its
- * own events carry and where its directory comes from.
- */
-
-/** A hook's `tools` are its matcher's names, split and lowercased when the module is written:
- * the hosts name their tools in lowercase. Absent, every tool matches. */
+/** Hosts name their tools in lowercase; absent, every tool matches. */
 export const MATCHES_TOOL_SOURCE = `function matchesTool(tools, tool) {
   return !tools || tools.includes(tool.toLowerCase());
 }`;
@@ -15,9 +7,7 @@ export const MATCHES_TOOL_SOURCE = `function matchesTool(tools, tool) {
 const TOOL_INPUT_SOURCE =
   'const toolInput = typeof args.filePath === "string" ? { ...args, file_path: args.filePath } : args;';
 
-/** The calls of a tool use, before and after it runs. A PreToolUse script refuses the call it is
- * told of by exiting 2: its stderr is the reason the model reads. A script that fails to run, or
- * exits any other way, is reported and refuses nothing. A PostToolUse answer joins the tool's own output. */
+/** A PreToolUse script exiting 2 refuses the call, stderr its reason; other failures do not. */
 export const TOOL_USE_SOURCE = `${MATCHES_TOOL_SOURCE}
 
 /** Pure: a tool call -> every hook of one event whose matcher allows its tool. */
@@ -81,8 +71,7 @@ async function addToolAnswers(call, output, directory, client, show) {
   }
 }`;
 
-/** A UserPromptSubmit script's answer joins the user's message as a part of its own. A prompt a
- * bridge sent itself is no prompt of the user's: it carries a mark, and is read by no script. */
+/** A prompt a bridge sent itself carries a mark and is read by no script. */
 export function userPromptSource(plugin: string): string {
   return `/** Pure: the user's message -> every UserPromptSubmit hook's call, none for a prompt a bridge
  * sent. The text is the user's own: a part another hook added is not. */
@@ -124,10 +113,8 @@ async function addPromptContext(input, output, directory) {
 }`;
 }
 
-/** SessionStart runs once per session, on its first event; the map is module-level because the host
- * re-creates the plugin. A child session (it names a parent) runs neither SessionStart nor Stop.
- *
- * Limit: a SessionStart exit 2 lands in the system prompt; a session's entry is never cleared. */
+/** `sessions` is module-level, as the host re-creates the plugin: SessionStart runs once each. */
+/** Limit: a SessionStart exit 2 lands in the system prompt; a session's entry is never cleared. */
 export const SESSION_START_SOURCE = `const sessions = new Map();
 const childSessions = new Set();
 
@@ -168,10 +155,8 @@ async function addSessionContext(input, output, show) {
   show?.(person);
 }`;
 
-/** A Stop follow-up is told apart by its mark, never cleared: two plugins' follow-ups idle the host
- * between their turns.
- *
- * Limit: one Stop hook per plugin blocks; the ones after it are told the turn continues. */
+/** Follow-ups are marked, never cleared: two plugins' follow-ups idle the host between turns. */
+/** Limit: one Stop hook per plugin blocks; the ones after it are told the turn continues. */
 export const TURN_END_SOURCE = `const continuedTurns = new Set();
 
 /** An idle session's Stop calls; \`runStop\` adds \`stop_hook_active\` to each payload. */
@@ -206,10 +191,7 @@ function runStop(sessionId, directory, { client, method, show }) {
   return sends;
 }`;
 
-/** The hooks every bridge hands its host, over the host's own client.
- *
- * Limit: a hook throws only on input no capture shows (a message with no part).
- * Limit: every idle is a turn end. */
+/** Limit: a hook throws only on input no capture shows; every idle is a turn end. */
 export const BRIDGE_HOOKS_SOURCE = `function bridgeHooks({ directory, client, followUp, show, track }) {
   const folderOf = (sessionId) => sessionDirectory(sessionId, directory);
   return {

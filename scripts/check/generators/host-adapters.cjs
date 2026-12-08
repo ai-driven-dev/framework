@@ -1,7 +1,5 @@
 "use strict";
-// cli/assets/hooks-runtime/host-<tool>.cjs, from cli/assets/hooks-runtime/parts/ by the rules cli/scripts/host-adapter-parts.mjs
-// owns. The adapters stay committed and standalone: sync.cjs copies host-claude.cjs into the plugins. Written by
-// `run.cjs --fix`, from the pre-commit hook.
+// The adapters stay committed and standalone: sync.cjs copies host-claude.cjs into the plugins.
 const fs = require("node:fs");
 const path = require("node:path");
 const { adapterFile, isTemplate, partFile, partNamesIn, partText, splitTemplate } = require("../../../cli/scripts/host-adapter-parts.mjs");
@@ -10,7 +8,7 @@ const RUNTIME = path.join("cli", "assets", "hooks-runtime");
 
 const rel = (file) => file.split(path.sep).join("/");
 
-/** The adapter the template `name` generates, or `{ problem }` naming the first part it names that no file holds. */
+/** The adapter template `name` generates, or `{ problem }` naming the first part no file holds. */
 function generate(root, name) {
   const template = path.join(RUNTIME, partFile(name));
   const pieces = splitTemplate(fs.readFileSync(path.join(root, template), "utf8"));

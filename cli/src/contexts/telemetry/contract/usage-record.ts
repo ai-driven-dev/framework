@@ -4,8 +4,7 @@ export type UsageTool = (typeof USAGE_TOOLS)[number];
 export const USAGE_AGENTS = ["main", "subagent", "advisor"] as const;
 export type UsageAgent = (typeof USAGE_AGENTS)[number];
 
-/** One billed model call. Facts only, in the tool's own terms; an unknown value is `null`,
- * never `0`. `(tool, key)` is stable across re-reads, so storing it is idempotent. */
+/** An unknown value is `null`, never `0`; `(tool, key)` is stable, so storing is idempotent. */
 export interface UsageRecord {
   readonly tool: UsageTool;
   readonly tool_version: string | null;

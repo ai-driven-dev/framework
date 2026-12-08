@@ -14,8 +14,6 @@ import type {
   ProvenMarketplaceRemoval,
 } from "./withdraw/withdrawal.js";
 
-/** Proves a catalogue removable before any host change: the host CLI and registry answer, the
- * source is AIDD's, no foreign ref sits on it, and every claimed ref is still enabled. */
 export async function proveMarketplaceRemoval(
   ports: HostPorts,
   request: ProveMarketplaceRemovalRequest

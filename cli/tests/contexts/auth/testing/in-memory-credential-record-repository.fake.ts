@@ -5,8 +5,7 @@ import {
 } from "../../../../src/contexts/auth/domain/credential-record.js";
 import type { CredentialRecordRepository } from "../../../../src/contexts/auth/ports/credential-record-repository.js";
 
-/** Keeps one record per level, as records, never as text: an unreadable file is the file
- * adapter's case, not the port's. */
+/** Keeps records, never text: an unreadable file is the file adapter's case, not the port's. */
 export class InMemoryCredentialRecordRepository implements CredentialRecordRepository {
   private readonly records = new Map<AuthLevel, CredentialRecord>();
   /** Every level read, in order, so a test can see which records a caller reached. */

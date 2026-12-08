@@ -17,8 +17,6 @@ export interface RemoveUserMarketplaceDeps {
   readonly remove: Pick<RemoveMarketplace, "execute">;
 }
 
-/** Removes a user-scope marketplace: finds it, and under the machine lock proves it is unchanged,
- * purges what the machine holds for it, then forgets it. */
 export class RemoveUserMarketplace {
   constructor(private readonly deps: RemoveUserMarketplaceDeps) {}
 

@@ -9,7 +9,7 @@ const yaml = require("js-yaml");
 const root = path.resolve(__dirname, "../..");
 const hook = yaml.load(fs.readFileSync(path.join(root, "lefthook.yml"), "utf8"))["pre-commit"].commands["framework-content"].run;
 
-// Run from a git hook, an inherited GIT_DIR or GIT_INDEX_FILE would point this repo's git at the real one.
+// From a git hook, an inherited GIT_DIR or GIT_INDEX_FILE would point git at the real repository.
 const CLEAN_ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_")));
 
 // The hook restages what --fix regenerated; a hand edit left unstaged must stay unstaged.
@@ -37,7 +37,7 @@ test("framework-content stages the files --fix rewrote, not an unstaged hand edi
   assert.equal(sh("git diff --name-only").trim(), "README.md");
 });
 
-// The aidd-ui engine copies are generated too: a new, changed or deleted copy follows its source into the commit.
+// The aidd-ui engine copies are generated too: a copy's change follows its source into the commit.
 test("framework-content stages the aidd-ui engine copies --fix wrote, removed or created", (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aidd-hook-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));

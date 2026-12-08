@@ -1,17 +1,13 @@
 #!/usr/bin/env node
-/* Runs the telemetry tests with the clock far from UTC and the locale far from English, so code
- * that reads the machine's zone or language fails here instead of passing wherever CI runs. A
- * test that compares across zones sets `TZ` itself; this catches the ones that do not, and the
- * locale, which a process cannot change once started. */
+/* The locale is fixed at process start: run with the clock far from UTC and a foreign locale. */
 import { spawnSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { foreignClockProblem, TELEMETRY_TESTS, unmatchedTestFilters } from "./foreign-clock.mjs";
 
 const CLI_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-/** UTC+14, the farthest ahead: a call before 10:00 UTC is on the next local day. */
+/** UTC+14: a call before 10:00 UTC is on the next local day. */
 const ZONE = "Pacific/Kiritimati";
-/** Arabic digits and separators, right to left. */
 const LOCALE = "ar_SA.UTF-8";
 
 // A filter that names no file selects nothing: vitest would run fewer tests and still pass.

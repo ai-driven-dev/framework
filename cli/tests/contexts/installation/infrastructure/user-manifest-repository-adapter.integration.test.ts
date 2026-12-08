@@ -1,11 +1,12 @@
 import { existsSync } from "node:fs";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Manifest } from "../../../../src/contexts/installation/domain/manifest.js";
 import { UserManifestRepositoryAdapter } from "../../../../src/contexts/installation/infrastructure/user-manifest-repository-adapter.js";
 import { TOOL } from "../../../shared/testing/registered-tools.builder.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import { manifestFileDeps } from "../testing/manifest-file-deps.builder.js";
 
 describe("storing the user manifest on disk", () => {
@@ -21,7 +22,7 @@ describe("storing the user manifest on disk", () => {
   });
 
   afterEach(async () => {
-    await rm(userConfigDir, { recursive: true, force: true });
+    await removeTree(userConfigDir);
   });
 
   describe("a save the atomic writer fails", () => {
@@ -58,8 +59,7 @@ describe("storing the user manifest on disk", () => {
     it("never removes the user config dir itself - auth.json, marketplaces.json and references.json live there too", async () => {
       const manifest = Manifest.create();
       await adapter.save(manifest);
-      // A neighbour this adapter must never touch, standing in for everything else living
-      // directly under userConfigDir.
+      // A neighbour this adapter must never touch under userConfigDir.
       const neighbour = join(userConfigDir, "marketplaces.json");
       await writeFile(neighbour, "{}");
 

@@ -5,8 +5,7 @@ import type { FileReader } from "../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../shared/ports/file-writer.js";
 import type { AgentModelStore, AgentProviders, MainModels } from "../ports/agent-model-store.js";
 
-/** The providers and the main models written, as two JSON files in aidd's user configuration
- * directory. A missing file reads as empty; an empty one is deleted rather than written. */
+/** A missing file reads as empty; an empty one is deleted rather than written. */
 export class AgentModelStoreAdapter implements AgentModelStore {
   constructor(
     private readonly fs: FileReader & FileWriter,

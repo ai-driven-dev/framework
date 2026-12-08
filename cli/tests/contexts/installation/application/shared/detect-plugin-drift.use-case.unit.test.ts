@@ -37,8 +37,7 @@ function makeFs(missing: Set<string>): FileReader {
     realpath: async (path: string) => path,
     readFileIfReadable: async () => "",
     realpathIfResolvable: async (path: string) => path,
-    // Present files always match their own manifest hash: this fixture is about which
-    // files are missing, not about hash mismatches, which the other unit tests cover.
+    // Present files match their own manifest hash: this fixture is about missing ones.
     readFileHash: async (p: string) => new FileHash(p.endsWith("two.md") ? HASH_B : HASH_A),
     readFile: async () => "",
     listDirectory: async () => [],
@@ -157,8 +156,7 @@ describe("DetectPluginDrift - the manifest's recorded scope wins over the profil
     expect(checkedPaths.some((p) => p.includes(".cursor"))).toBe(false);
   });
 
-  // The `notInstalledOnMachine` collapse exists for a user-scope directory a fresh machine
-  // has not populated; what it measures is the manifest's recorded scope, not the profile's.
+  // The `notInstalledOnMachine` collapse reads the manifest's recorded scope, not the profile's.
   it("reports real per-file drift, not a collapsed not-installed entry, for a cursor plugin recorded scope: project", async () => {
     const manifest = aManifest()
       .withTool(TOOL.cursor, [])

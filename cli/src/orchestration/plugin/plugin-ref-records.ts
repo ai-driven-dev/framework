@@ -2,8 +2,7 @@ import type { RegistrationRecordRules } from "../../contexts/host-registration/c
 import type { RecordedPluginRef } from "../../contexts/installation/application/removal/project-plugin-withdrawal.js";
 import type { ScopeRecords } from "../../contexts/installation/contract/records/scope-records.js";
 
-/** A plugin's ref in its record, as the host registration reads and drops it: the ref sits under
- * the marketplace the plugin came from. The records are read and written through whoever keeps them. */
+/** The ref sits under the marketplace the plugin came from. */
 export function pluginRefRecords(
   records: Pick<RegistrationRecordRules, "refOf" | "withoutRef"> & ScopeRecords
 ): RecordedPluginRef {

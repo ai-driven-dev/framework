@@ -3,7 +3,6 @@ import type { SelfUpdate } from "../../contexts/update/application/self-update.u
 import { printSelfUpdateResult } from "../presenters/update.presenter.js";
 import { type ContainerFactory, parseGlobalOptions } from "./menu/global-options.controller.js";
 
-/** What this command reads of the container. */
 export interface UpdateContainer {
   update: { selfUpdate: Pick<SelfUpdate, "execute"> };
 }
@@ -16,9 +15,7 @@ interface UpdateCmdOptions {
   force: boolean;
 }
 
-/** A bare verb with no subject means the CLI itself, the convention Claude Code and Codex
- * share. The project-wide sweep lives at `framework update`, `plugin update` and
- * `marketplace refresh`. */
+/** A bare verb with no subject means the CLI itself, the convention Claude Code and Codex share. */
 async function runUpdateAction(
   program: Command,
   containerOf: Factory,

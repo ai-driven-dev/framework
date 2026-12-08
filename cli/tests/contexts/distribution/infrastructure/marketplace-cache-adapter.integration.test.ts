@@ -1,12 +1,12 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { MARKETPLACE_CACHE_SUBDIR } from "../../../../src/contexts/distribution/domain/marketplace-cache-paths.model.js";
 import { MarketplaceCacheAdapter } from "../../../../src/contexts/distribution/infrastructure/marketplace-cache-adapter.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 
-// What clearing promises whatever holds the cache is in `ports/marketplace-cache.contract`;
-// what stays here is a cache directory that is not there.
+// The port's cases run in `marketplace-cache.contract`; here, a cache directory that is not there.
 describe("clearing a marketplace cache", () => {
   let projectRoot: string;
 
@@ -16,17 +16,17 @@ describe("clearing a marketplace cache", () => {
   });
 
   afterEach(async () => {
-    await rm(projectRoot, { recursive: true, force: true });
+    await removeTree(projectRoot);
   });
 
   it("does not throw when cache directory does not exist", async () => {
-    await rm(join(projectRoot, MARKETPLACE_CACHE_SUBDIR), { recursive: true, force: true });
+    await removeTree(join(projectRoot, MARKETPLACE_CACHE_SUBDIR));
 
     await expect(new MarketplaceCacheAdapter(projectRoot).clear()).resolves.not.toThrow();
   });
 
   it("refuses a cache directory it cannot read instead of reading it as empty", async () => {
-    await rm(join(projectRoot, MARKETPLACE_CACHE_SUBDIR), { recursive: true, force: true });
+    await removeTree(join(projectRoot, MARKETPLACE_CACHE_SUBDIR));
     await writeFile(join(projectRoot, MARKETPLACE_CACHE_SUBDIR), "not a directory");
 
     await expect(new MarketplaceCacheAdapter(projectRoot).clear()).rejects.toMatchObject({

@@ -56,8 +56,6 @@ export function toTypedMcpSection(content: string): string {
   return JSON.stringify({ mcp: typedServers(content) }, null, 2);
 }
 
-/** The typed servers of every built plugin that ships an mcp file, a later plugin overriding an
- * earlier one of the same name. */
 export function collectTypedMcp(
   builtPlugins: readonly string[],
   pluginMcp: ReadonlyMap<string, string>

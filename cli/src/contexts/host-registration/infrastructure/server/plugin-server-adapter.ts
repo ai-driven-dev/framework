@@ -19,8 +19,7 @@ import {
 
 const STOP_GRACE_MS = 5000;
 
-/** Starts a host's own server for the length of one piece of work and stops it after, so nothing
- * is left listening. Everything that differs between hosts comes from the declared spec. */
+/** Stops the server after one piece of work so nothing is left listening. */
 export class PluginServerAdapter implements HostPluginServer {
   constructor(private readonly spec: PluginServerSpec) {}
 
@@ -46,9 +45,7 @@ function refusal(spec: PluginServerSpec, reason: string): RegistrationRefusedErr
   return new RegistrationRefusedError(`${spec.binary} server ${reason}.`);
 }
 
-/** Where the server listens, once its banner is whole. What it prints is read for its endpoint and
- * kept nowhere, because that is where the token is. Refused when the process ends or the wait runs
- * out first. */
+/** What it prints is kept nowhere, the token being there; refused if the process ends first. */
 function endpointOf(child: ChildProcess, spec: PluginServerSpec): Promise<ServerEndpoint> {
   return new Promise((resolve, reject) => {
     let output = "";

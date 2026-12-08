@@ -10,8 +10,7 @@ export interface RestoreAgentProvidersRequest {
   readonly dryRun?: boolean;
 }
 
-/** Puts the recorded providers back to a given state and returns the hosts that no longer have
- * one; a host saved on none had no provider to lose. */
+/** A host saved on none had no provider to lose. */
 export class RestoreAgentProviders {
   constructor(private readonly store: Pick<AgentModelStore, "loadProviders" | "saveProviders">) {}
 

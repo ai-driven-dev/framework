@@ -81,12 +81,7 @@ interface UninstallRequest {
   readonly projectRoot: string;
 }
 
-/**
- * Tries every scope `resolveUninstallScopeOrder` names, in order, stopping at the first the
- * host's own CLI accepts: a real `claude` binary refuses a mismatched-scope uninstall outright,
- * so a manifest whose recorded scope disagrees with what was registered gets a corrective
- * attempt rather than silently leaving the entry behind.
- */
+/** A real `claude` refuses a mismatched-scope uninstall, so each scope is tried in order. */
 async function uninstallViaActivator(
   deps: WithdrawalDeps,
   request: UninstallRequest

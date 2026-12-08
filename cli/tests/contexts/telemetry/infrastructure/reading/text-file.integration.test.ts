@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, symlink, utimes, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, symlink, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -7,13 +7,14 @@ import {
   namesIfPresent,
   readTextIfPresent,
 } from "../../../../../src/contexts/telemetry/infrastructure/reading/text-file.js";
+import { removeTree } from "../../../../shared/testing/remove-tree.builder.js";
 
 let dir: string;
 beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), "aidd-text-file-"));
 });
 afterEach(async () => {
-  await rm(dir, { recursive: true, force: true });
+  await removeTree(dir);
 });
 
 describe("reading a file that may not be there", () => {

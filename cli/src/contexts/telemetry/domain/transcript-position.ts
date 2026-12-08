@@ -2,8 +2,6 @@ import { asPlainObject, plainObjectIn } from "../../../shared/domain/reading/pla
 import { isCount } from "./read-back.js";
 import { compareText } from "./text-order.js";
 
-/** What a transcript line that is no usage line names of where and when it was written, so it
- * can be tied to a clone's consent. */
 export interface LineNames {
   readonly cwd: string | null;
   readonly at: string | null;
@@ -24,8 +22,7 @@ export interface TranscriptStat {
   readonly identity: string;
 }
 
-/** Where to read from. A file that shrank or changed identity is no longer the one the
- * position describes, so it is read whole. */
+/** A file that shrank or changed identity is read whole. */
 export function resumeOffset(
   since: TranscriptPosition | null,
   now: TranscriptStat
@@ -44,8 +41,7 @@ function isPosition(value: unknown): value is TranscriptPosition {
   return isCount(offset) && isCount(size) && typeof identity === "string";
 }
 
-/** Where each transcript was read up to. Text that cannot be read is no positions at all,
- * which only means every transcript is read whole: the ledger takes a call once. */
+/** Unreadable text gives no positions: every transcript is read whole, a call is stored once. */
 export function parsePositions(text: string | null): Map<string, TranscriptPosition> {
   const positions = new Map<string, TranscriptPosition>();
   for (const [path, position] of Object.entries(plainObjectIn(text) ?? {})) {

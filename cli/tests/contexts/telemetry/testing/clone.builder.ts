@@ -9,8 +9,7 @@ export function cloneOf(path: string, overrides: Partial<CloneIdentity> = {}): C
   return { path, dev: "1", ino: "7", birthtimeMs: 1_000, ...overrides };
 }
 
-/** The token of the interval a test opens for `clone`: one per clone, since a token names one
- * interval. */
+/** One token per clone, since a token names one interval. */
 export function tokenOf(clone: CloneIdentity): string {
   return `token-${cloneKey(clone)}`;
 }

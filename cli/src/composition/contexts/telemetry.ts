@@ -39,7 +39,6 @@ import { ReadCloneConsent } from "../../contexts/telemetry/application/switch/re
 import { ReadTranscriptRetention } from "../../contexts/telemetry/application/switch/read-transcript-retention.use-case.js";
 import { RememberOwnRoot } from "../../contexts/telemetry/application/switch/remember-own-root.use-case.js";
 import { WithdrawConsent } from "../../contexts/telemetry/application/switch/withdraw-consent.use-case.js";
-import { environmentWithoutGitVariables } from "../../contexts/telemetry/domain/resolution/git-environment.js";
 import { GitBranchBindingSourceAdapter } from "../../contexts/telemetry/infrastructure/git/git-branch-binding-source-adapter.js";
 import { GitBranchBindingStoreAdapter } from "../../contexts/telemetry/infrastructure/git/git-branch-binding-store-adapter.js";
 import { GitConsentAdapter } from "../../contexts/telemetry/infrastructure/git/git-consent-adapter.js";
@@ -74,9 +73,10 @@ import { ChooseIdentity } from "../../orchestration/telemetry/choose-identity.us
 import { EnvironmentAdapter } from "../../shared/infrastructure/environment-adapter.js";
 import { PrivateStorageAdapter } from "../../shared/infrastructure/private-storage-adapter.js";
 import type { PrivateStorage } from "../../shared/ports/private-storage.js";
+import { gitRunner } from "../shared.js";
 import { MACHINE_PRIVATE_STORAGE_HOST, userConfigDirOf } from "../user-config-dir.js";
 
-/** The requests a command checks before anything is wired: no file, no process, only the clock. */
+/** Only the clock: no file, no process. */
 export function wireTelemetryRequests() {
   return {
     parseTaskFlags: new ParseTaskFlags(),
@@ -87,8 +87,7 @@ export function wireTelemetryRequests() {
   };
 }
 
-/** Where a person's measurement lives. `AIDD_TELEMETRY_DIR` moves it outright; otherwise it is
- * a subdirectory of the user configuration, apart from the files that live at its root. */
+/** `AIDD_TELEMETRY_DIR` moves it outright; else a subdirectory of the user configuration. */
 export function telemetryDirOf(
   env: NodeJS.ProcessEnv,
   home: string,
@@ -104,7 +103,7 @@ export function telemetryDir(): string {
   return telemetryDirOf(process.env, homedir());
 }
 
-/** The session a declaration binds: Claude Code's. An empty variable is no session. */
+/** An empty variable is no session. */
 export function declaringSessionOf(env: NodeJS.ProcessEnv): string | null {
   return env.CLAUDE_CODE_SESSION_ID || null;
 }
@@ -114,8 +113,7 @@ export function caseInsensitiveFileSystem(platform: NodeJS.Platform): boolean {
   return platform === "darwin" || platform === "win32";
 }
 
-/** The lock on `.lock` in `dir`; it names what it guards in the error of a lock that stays held,
- * the ledger when it names nothing. */
+/** Names what it guards in the error of a held lock; the ledger when it names nothing. */
 function directoryLock(dir: string, storage: PrivateStorage, name?: string): DirectoryLock {
   return new DirectoryLock({
     dir,
@@ -124,7 +122,6 @@ function directoryLock(dir: string, storage: PrivateStorage, name?: string): Dir
   });
 }
 
-/** What lives on disk: the ledger, the bindings, the consents and the person's identity. */
 function wireStores(root: string) {
   const ledgerDir = join(root, "ledger");
   const bindingsDir = join(root, "bindings");
@@ -148,18 +145,15 @@ type Stores = ReturnType<typeof wireStores>;
 
 const processEnvironment = new EnvironmentAdapter(process.env);
 
-/** What git answers: the repositories, their consents and the branch a task is declared on. */
 function wireGit(stores: Stores) {
-  const gitEnv = environmentWithoutGitVariables(process.env);
-  const locator = new GitRepositoryLocatorAdapter(gitEnv);
-  const consents = new GitConsentAdapter(gitEnv);
-  const branchSource = new GitBranchBindingSourceAdapter(gitEnv);
+  const locator = new GitRepositoryLocatorAdapter(gitRunner);
+  const consents = new GitConsentAdapter(gitRunner);
+  const branchSource = new GitBranchBindingSourceAdapter(gitRunner);
   return {
-    gitEnv,
     locator,
     consents,
     branchSource,
-    branchStore: new GitBranchBindingStoreAdapter(gitEnv),
+    branchStore: new GitBranchBindingStoreAdapter(gitRunner),
     repositories: new FindConsentedRepository(
       locator,
       consents,
@@ -182,7 +176,6 @@ const environment = {
   now: () => new Date(),
 };
 
-/** Declaring the task a person works on, and reading which one is declared. */
 function wireDeclaration(stores: Stores, git: Git) {
   const session = { sessionId: declaringSessionOf(process.env), now: () => new Date() };
   return {
@@ -202,7 +195,6 @@ function wireDeclaration(stores: Stores, git: Git) {
   };
 }
 
-/** Counting the tokens the measured tools consumed, and reporting them. */
 function wireMeasurement(stores: Stores, git: Git, homedir: () => string) {
   // The measured tools, registered once: a tool is one source here and nowhere else.
   const usageSources: readonly UsageSource[] = [
@@ -237,10 +229,10 @@ function wireMeasurement(stores: Stores, git: Git, homedir: () => string) {
 }
 
 /** Naming the person the measurement is attributed to. */
-function wireIdentity(stores: Stores, git: Git, prompter: Prompter) {
+function wireIdentity(stores: Stores, prompter: Prompter) {
   const manageIdentity = new ManageIdentity(stores.identity);
   const proposeIdentity = new ProposeIdentity(
-    new GitUserSourceAdapter(git.gitEnv),
+    new GitUserSourceAdapter(gitRunner),
     processEnvironment
   );
   return {
@@ -255,17 +247,16 @@ function wireIdentity(stores: Stores, git: Git, prompter: Prompter) {
 }
 
 /** Forgetting what was measured: the stores and every remembered clone. */
-function forgetTelemetryOf(stores: Stores, git: Git) {
+function forgetTelemetryOf(stores: Stores) {
   const { resolutionStore, consentHistory, ledger } = stores;
   return new ForgetTelemetry({
     erasure: new MeasurementErasureAdapter(stores.root),
-    declarations: new RepositoryDeclarationsAdapter(git.gitEnv),
+    declarations: new RepositoryDeclarationsAdapter(gitRunner),
     remembered: new ReadRememberedClones(resolutionStore, consentHistory, stores.snapshotStore),
     ledger,
   });
 }
 
-/** Turning measurement on and off for a repository, and forgetting what was measured. */
 function wireConsent(stores: Stores, git: Git, homedir: () => string) {
   const { locator, consents } = git;
   const { ledger, resolutionStore, consentHistory } = stores;
@@ -298,7 +289,7 @@ function wireConsent(stores: Stores, git: Git, homedir: () => string) {
         now: environment.now,
       })
     ),
-    forgetTelemetry: forgetTelemetryOf(stores, git),
+    forgetTelemetry: forgetTelemetryOf(stores),
   };
 }
 
@@ -308,7 +299,7 @@ export function wireTelemetry(homedir: () => string, prompter: Prompter) {
   return {
     ...wireDeclaration(stores, git),
     ...wireMeasurement(stores, git, homedir),
-    ...wireIdentity(stores, git, prompter),
+    ...wireIdentity(stores, prompter),
     ...wireConsent(stores, git, homedir),
   };
 }

@@ -166,8 +166,7 @@ describe("InstallConfig - MCP config", () => {
     2
   );
 
-  /** The mcp file a registered tool declares: cursor's takes the user's entries first, opencode's
-   * writes the framework's over them. */
+  /** Cursor's mcp file takes the user's entries first; opencode's, the framework's. */
   function mcpCapability(toolId: typeof TOOL.cursor | typeof TOOL.opencode | typeof TOOL.codex) {
     const capability = registeredTools().aiProfile(toolId).mcpConfig();
     if (capability === null) throw new Error(`${toolId} declares no mcp file`);

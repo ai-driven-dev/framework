@@ -26,7 +26,6 @@ import type { RegisteredCatalog } from "../contexts/tools.js";
 
 type Files = FileReader & FileWriter;
 
-/** What placing a plugin again reaches, bound once over the build it reads. */
 export function builtPlacementOf(fs: Files, built: BuiltMaterializationDeps): BuiltPlacement {
   return {
     homedir: built.homedir,
@@ -35,7 +34,6 @@ export function builtPlacementOf(fs: Files, built: BuiltMaterializationDeps): Bu
   };
 }
 
-/** What placing from a built tree reaches, with the project hooks built over `fs`. */
 export function placementDepsOf(fs: Files, built: BuiltMaterializationDeps): PlacementDeps {
   const { homedir, translate, marketplaceRegistry, ensureBuilt, platform } = built;
   const projectHooks = projectHooksMaterializerOf(fs);
@@ -48,7 +46,6 @@ export function placementDepsOf(fs: Files, built: BuiltMaterializationDeps): Pla
   };
 }
 
-/** Placing an added plugin's files for each tool, over the build it reads. */
 export function placePluginOf(
   deps: Pick<PlacePluginDeps, "logger" | "pluginRuntime"> & {
     readonly fs: Files;
@@ -67,7 +64,6 @@ export function placePluginOf(
   );
 }
 
-/** Writing a plugin's machine-scope files from the build it was fetched into. */
 export function pluginMaterializerOf(deps: {
   readonly fs: Files;
   readonly loadDistribution: LoadDistribution;

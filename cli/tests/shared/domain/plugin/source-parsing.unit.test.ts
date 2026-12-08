@@ -72,8 +72,7 @@ describe("reading a plugin source", () => {
     });
 
     it("keeps the ref and the sha through a round trip", () => {
-      // `InstalledPlugin.create` serializes then re-parses this in memory, never through
-      // JSON, and dropping `ref` unpins the plugin: the default branch, not the version asked for.
+      // `create` re-parses in memory; dropping `ref` unpins the plugin to the default branch.
       const raw = {
         kind: "git-subdir",
         url: "https://github.com/org/repo.git",
@@ -179,8 +178,7 @@ describe("reading a plugin source", () => {
   });
 
   describe("a source recorded as a plain string", () => {
-    // A manifest may record a source as a string rather than an object. Read wrong, the
-    // plugin is fetched from the wrong place - or a valid record is refused on load.
+    // A source recorded as a string: read wrong, it is fetched wrongly or refused.
     it("reads a bare owner/repo as a github source", () => {
       expect(parsePluginSource("ai-driven-dev/framework")).toEqual({
         kind: "github",
@@ -256,10 +254,7 @@ describe("reading a plugin source", () => {
   });
 });
 
-/**
- * A manifest field of the wrong type must be refused, not coerced: a source silently
- * accepted here is a fetch that fails much later, with an error naming the wrong thing.
- */
+/** A wrong-typed field is refused, not coerced: accepted here, a fetch fails much later. */
 describe("a manifest field of the wrong type", () => {
   it("refuses a non-string optional field", () => {
     expect(() => parsePluginSource({ kind: "github", repo: "owner/repo", ref: 3 })).toThrow(

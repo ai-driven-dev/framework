@@ -4,8 +4,7 @@ import type {
   NativeActivationAnswers,
 } from "../contract/native-registration-spec.js";
 
-// Each shape is the part of a tool one reader asks for. The tools context owns the profile, and
-// the caller hands over the real one, which satisfies every shape here.
+// The tools context owns the profile; the real one satisfies every shape here.
 export type CatalogProbeTool =
   | { readonly kind: "ide" }
   | {

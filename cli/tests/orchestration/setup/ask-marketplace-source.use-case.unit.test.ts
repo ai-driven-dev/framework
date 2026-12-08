@@ -128,8 +128,7 @@ describe("asking for a marketplace source", () => {
       const result = await uc.execute({ projectRoot: PROJECT_ROOT, interactive: true });
 
       expect(result.kind).toBe("local");
-      // resolve() fills in the current drive letter on Windows for a rootless absolute path,
-      // so the expectation has to be resolved the same way to name the same location.
+      // resolve() adds the drive letter on Windows: resolve the expectation the same way.
       expect(result).toMatchObject({ path: resolve("/abs/framework") });
     });
   });

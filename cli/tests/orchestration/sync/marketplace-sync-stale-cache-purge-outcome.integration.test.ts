@@ -67,8 +67,7 @@ describe("SyncSettings - purging this project's own pre-migration cache", () => 
     expect(fs.has(OLD_CACHE_FILE)).toBe(false);
   });
 
-  // A tool whose binary is off `PATH` never reaches `activateTool`, so its host registration gets
-  // no chance to move off this project's pre-migration cache; purging it would leave it dangling.
+  // A tool off `PATH` never reaches `activateTool`: purging its cache would leave it dangling.
   it("keeps the stale built tree in place, and warns, when a requested tool's binary is off PATH", async () => {
     const registry = new InMemoryMarketplaceRegistry();
     await registry.save(
@@ -111,8 +110,7 @@ describe("SyncSettings - purging this project's own pre-migration cache", () => 
     );
   });
 
-  // A build that fails is warned about and skipped, never an error, so the host's registration is
-  // left where it was. Same hazard as a missing binary, same answer.
+  // A failed build is warned and skipped: the registration stays, same hazard as no binary.
   it("keeps the stale built tree in place, and warns, when a requested tool's build failed", async () => {
     const registry = new InMemoryMarketplaceRegistry();
     await registry.save(
@@ -166,8 +164,7 @@ describe("SyncSettings - purging this project's own pre-migration cache", () => 
       available: true,
       crashOnAddMarketplace: false,
     });
-    // No catalog seeded at the built dir, so `registerMarketplace` throws
-    // `UnreadableBuiltCatalogError`, which `activateNativeTools` collects as a genuine error.
+    // No catalog at the built dir: `registerMarketplace` throws `UnreadableBuiltCatalogError`.
     const fs = fsAt(PROJECT_ROOT, { [OLD_CACHE_FILE]: "stale content" });
     const useCase = marketplaceSync({
       tools: syntheticSyncCatalog(),

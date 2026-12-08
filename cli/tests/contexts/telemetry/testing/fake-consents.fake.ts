@@ -14,8 +14,7 @@ export class FakeConsents implements ConsentSource {
   /** Roots whose git config cannot be read. */
   readonly unreadable = new Set<string>();
   readonly reads: string[] = [];
-  /** The value of `aidd.telemetry` by clone (`cloneKey`); a clone not listed has nothing at its
-   * path, one mapped to `null` has the key unset. */
+  /** A clone not listed has nothing at its path; one mapped to `null` has the key unset. */
   readonly clones = new Map<string, string | null>();
   /** Clones with another directory at their path now, by `cloneKey`. */
   readonly replacedClones = new Set<string>();

@@ -149,7 +149,6 @@ test("tagsFromOutputs: no paths released is an empty list", () => {
 });
 
 // --- the merge-commit-body-duplicate safety net --------------------------
-// Why credit() also drops a merge commit's spurious twin:
 
 // Real twin pair from aidd-context-v1.0.1: 7f57ec9 (merge) duplicates 5594ec8.
 const TWIN_TEXT = "* **aidd-context:** document seven artifacts and tool-agnostic wording";
@@ -272,7 +271,6 @@ test("creditReleases: a tag whose body changes is written exactly once, with the
 });
 
 // --- who() / isMerge() / prCredit() on the gh api replies' actual shape --
-// Regression:
 
 test("who: a commit with a login is credited as @login", () => {
   assert.equal(who('{"login":"blafourcade","name":"Baptiste Lafourcade","parents":1}'), "@blafourcade");
@@ -361,7 +359,6 @@ test("takenOver: a bot's superseded pull request is never credited", () => {
 });
 
 // --- CLI entry: a bad or missing RELEASE_OUTPUTS fails loud, not silent --
-// Regression:
 const SCRIPT = path.join(root, "scripts/credit-release-authors.cjs");
 
 function runScript(env) {

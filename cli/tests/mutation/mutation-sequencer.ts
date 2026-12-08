@@ -13,16 +13,8 @@ function rankOf(project: string): number {
   return rank === -1 ? PROJECT_ORDER.length : rank;
 }
 
-/**
- * The order a mutant runs its covering test files in: unit, then contract, then integration, then the
- * smallest file first, then by path.
- *
- * Stryker stops a mutant at its first failing test, so what a mutant costs is the time spent
- * before the test that kills it. Vitest's own order is the opposite: projects by name, so
- * `integration` before `unit`, then the longest file first. A file's size stands in for its
- * duration because it is the same on every machine and in every sandbox, where no duration
- * cache exists. The order changes which covering test fails first, never which tests run.
- */
+/** Order: unit, contract, integration, smallest first; a mutant stops at its first failing test. */
+/** File size stands in for duration: the same everywhere, and no sandbox has a duration cache. */
 export function mutationOrder<T extends Ordered>(
   specs: readonly T[],
   sizeOf: (path: string) => number = (path) => statSync(path).size

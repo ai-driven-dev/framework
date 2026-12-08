@@ -1,5 +1,5 @@
 "use strict";
-// Every tracked Claude settings file conforms to the official schema stored in schemas/official. Anchor: marketplace.json.
+// Every tracked Claude settings file conforms to the official schema stored in schemas/official.
 const fs = require("node:fs");
 const path = require("node:path");
 const { validateJson } = require("../../engine/ops.cjs");

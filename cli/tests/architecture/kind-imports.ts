@@ -1,19 +1,11 @@
-/**
- * The import rules of the kind gate: what a file may import, judged edge by edge against the kind
- * table and the context map. `kinds.arch.test.ts` holds the tree to them, with no violation
- * tolerated.
- *
- * Written limits: an import is read by the one extractor in `source-graph.ts`, so a specifier quoted in
- * a comment counts; an import that resolves to no file of the tree is not judged.
- */
+/** A specifier quoted in a comment counts; an unresolved import is not judged. */
 import { present } from "../shared/testing/present.builder.js";
 import { ALLOWED } from "./allowed-edges.js";
 import { KINDS, KIT_FOLDER, type Kind, SETUP_FOLDER } from "./kind-table.js";
 import { anyOf, article, contextOfSource, isInCatalog, soleKind, type Violation } from "./kinds.js";
 import { INTERNAL_IMPORT, matchesGlob, resolveImportTarget } from "./source-graph.js";
 
-/** The import reader of `source-graph.ts` takes relative and `@/` specifiers. This one takes the rest,
- * from import and export statements only, so `Array.from(", ")` and a quoted sentence do not count. */
+/** The other specifiers, from import and export statements only: not `Array.from(", ")`. */
 const EXTERNAL_IMPORT =
   /^\s*(?:import|export)\b[^"';]*?\bfrom\s*["']([^"']+)["']|^\s*import\s*["']([^"']+)["']|\bimport\(\s*["']([^"']+)["']\s*\)/gm;
 const TOOL_FILE =
@@ -26,9 +18,7 @@ const kitOwner = (path: string): string | undefined => {
   return at < 0 ? undefined : path.slice(0, at);
 };
 
-/** The tests of a context and the shared kit, which could hand a kit out, import their
- * own kit and the shared one. Orchestration, presentation, composition, e2e and golden tests compose
- * contexts and may import any kit. */
+/** Context tests and the shared kit import their own kit and the shared one; others any kit. */
 const KIT_BOUND = /^tests\/(?:contexts\/[^/]+|shared)\//;
 
 const CONTEXT_KIT = /^tests\/contexts\/[^/]+\/testing\//;
@@ -43,8 +33,6 @@ const profileOf = (path: string): string | undefined => {
   return match ? (match[1] ?? match[2]) : undefined;
 };
 
-/** The layer a source file belongs to: a context by name, `shared`, or one of the three layers a
- * context never reaches back into. */
 function layerOf(path: string): string | undefined {
   const inContext = contextOfSource(path);
   if (inContext) return inContext;
@@ -54,9 +42,6 @@ function layerOf(path: string): string | undefined {
   );
 }
 
-/** The edge an import draws from a context or `shared` to another layer, when the context map
- * (`ALLOWED`) does not admit it. Presentation, composition and orchestration may reach down, and
- * everything may reach `shared`. */
 function forbiddenEdge(file: string, target: string): string | undefined {
   const from = layerOf(file);
   const to = layerOf(target);

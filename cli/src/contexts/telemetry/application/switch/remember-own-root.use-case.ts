@@ -6,11 +6,8 @@ import type { UsageLedger } from "../../ports/usage-ledger.js";
 import type { ResolutionEnvironment } from "../resolution-run.js";
 import type { Located } from "./read-clone-consent.use-case.js";
 
-/** Remembers the root `on` ran in, seen alive in its clone, so a declaration made there is
- * known to belong to a repository `forget` can find, though no session ever ran there. A
- * repository with neither a remote nor a commit has nothing to be named by, and a clone the
- * platform cannot identify cannot be remembered: neither is. It runs under the ledger's lock,
- * which every writer of `roots.json` holds. */
+/** So `forget` finds the repository a declaration was made in, though no session ran there. */
+/** Under the ledger's lock; a repository with no remote and no commit is not remembered. */
 export class RememberOwnRoot {
   constructor(
     private readonly ledger: UsageLedger,

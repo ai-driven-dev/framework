@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 "use strict";
-// Usage: node validate-rule.cjs <aidd_docs/rules/...md>...  Applies ./contract.json; see ./lib/engine.cjs.
+// Usage: node validate-rule.cjs <rule.md>...
 const path = require("node:path");
 const { run } = require("./lib/engine.cjs");
 

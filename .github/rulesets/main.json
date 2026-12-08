@@ -32,7 +32,8 @@
         "required_status_checks": [
           {"context": "lefthook (framework-local checks)"},
           {"context": "Commitlint"},
-          {"context": "cli / gate"}
+          {"context": "cli / gate"},
+          {"context": "Marketplace rehearsal"}
         ]
       }
     },

@@ -1,10 +1,11 @@
-import { appendFile, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { appendFile, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { CloneIdentity } from "../../../../../../src/contexts/telemetry/domain/consent/clone-identity.js";
 import { ConsentHistoryAdapter } from "../../../../../../src/contexts/telemetry/infrastructure/storage/consent/consent-history-adapter.js";
 import { machinePrivateStorage } from "../../../../../shared/testing/machine-private-storage.builder.js";
+import { removeTree } from "../../../../../shared/testing/remove-tree.builder.js";
 import { FailingPrivateStorage } from "../../../testing/failing-private-storage.fake.js";
 
 let root: string;
@@ -12,7 +13,7 @@ beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), "aidd-resolutions-"));
 });
 afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
+  await removeTree(root);
 });
 
 const CLONE: CloneIdentity = {

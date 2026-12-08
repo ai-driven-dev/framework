@@ -1,8 +1,7 @@
 import { CategoryMismatchError } from "./errors/tools.error.js";
 import type { ToolCatalog } from "./tool-catalog.js";
 
-/** The tools of this run, each filed under the list its category decides. `--ai` ids must be AI
- * tools; `--ide` ids may be any. */
+/** `--ai` ids must be AI tools; `--ide` ids may be any. */
 export function selectTools(
   aiIds: readonly string[],
   ids: readonly string[],

@@ -42,7 +42,7 @@ export function seedMarketplaceFile(
 
 export type InstallationDeps = Awaited<ReturnType<typeof buildInstallationDeps>>;
 
-/** How a test builds the plugin installation the use case delegates to, over the deps and registry it is given. */
+/** How a test builds the plugin installation the use case delegates to. */
 export type AddPluginFor = (
   deps: InstallationDeps,
   registry: InMemoryMarketplaceRegistry

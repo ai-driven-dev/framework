@@ -12,18 +12,16 @@ import { wireClean } from "./orchestration/clean.js";
 import { wireDoctor } from "./orchestration/doctor.js";
 import { wireGlobal } from "./orchestration/global.js";
 import { wireMarketplace } from "./orchestration/marketplace.js";
+import { wireMarketplacePublish } from "./orchestration/marketplace-publish.js";
 import { wirePlugin } from "./orchestration/plugin.js";
 import { wireAgentModels, wireSetup } from "./orchestration/setup.js";
 import { type BaseOptions, wireBase } from "./shared.js";
 
-/** Each context's wiring is built the first time it is read, then handed back unchanged. */
 function memoized<T extends object>(build: () => T): () => T {
   let built: T | undefined;
   return () => (built ??= build());
 }
 
-/** The wirings the others build on: the shared adapters, installation, and the marketplace and
- * plugin areas. */
 function foundationOf({ projectRoot, verbose, token, output, tools }: BaseOptions) {
   const shared = memoized(() => wireBase({ projectRoot, verbose, token, output, tools }));
   const installation = memoized(() => wireInstallation(shared()));
@@ -45,7 +43,6 @@ function foundationOf({ projectRoot, verbose, token, output, tools }: BaseOption
 
 type Foundation = ReturnType<typeof foundationOf>;
 
-/** The wirings of the scenarios a command runs, built over the foundation. */
 function scenariosOf({ shared, installation, marketplace, plugin }: Foundation) {
   const global = memoized(() =>
     wireGlobal({
@@ -79,8 +76,7 @@ function scenariosOf({ shared, installation, marketplace, plugin }: Foundation) 
   return { global, setup, agentModels, doctor, clean, recipes, telemetry };
 }
 
-/** The wiring of one project root and token. Every context is a getter that builds it on first
- * read, so a command pays only for the contexts it reads and two containers share nothing. */
+/** Each context is a getter built on first read: a command pays only for what it reads. */
 export class Container {
   private readonly foundation: Foundation;
   private readonly scenarios: ReturnType<typeof scenariosOf>;
@@ -105,6 +101,10 @@ export class Container {
   get plugin() {
     return this.foundation.plugin();
   }
+  /** Publishing each tool's marketplace, a maintainer's command. */
+  get publish() {
+    return wireMarketplacePublish(this.shared, this.installation.assetProvider);
+  }
   get global() {
     return this.scenarios.global();
   }
@@ -126,8 +126,6 @@ export class Container {
   get recipes() {
     return this.scenarios.recipes();
   }
-  /** The build of a marketplace or a flat tree for a target, or undefined when the target
-   * declares no build for the mode. */
   get translate() {
     const { fs, logger } = this.shared;
     const deps = { fs, logger, assetProvider: this.installation.assetProvider };
@@ -136,7 +134,6 @@ export class Container {
     return { frameworkBuild };
   }
 
-  /** The menu loop of this project, given the terminal the loop runs commands on and the menu it offers. */
   menu(terminal: { runner: CommandRunner; pause: Pause }, nodes: readonly MenuNode[]): MenuLoop {
     const { prompter, manifestRepo } = this.shared;
     const menu = new BuildMenu(projectSetupOf(manifestRepo), prompter, nodes);
@@ -148,7 +145,6 @@ export function createContainer(options: BaseOptions): Container {
   return new Container(options);
 }
 
-/** The factory commands receive: each call builds the container of one run. */
 export function containerFactory(tools: BaseOptions["tools"]) {
   return async (
     projectRoot: string,

@@ -1,5 +1,3 @@
-/** How much model a piece of work needs, from `smart` down to `light`; `AGENT_MODELS` describes
- * each and says which one the main session and each agent role run on. */
 export type ModelTier = "smart" | "standard" | "light";
 
 /** One tier at one provider, in the provider's own model id. */
@@ -17,9 +15,7 @@ export interface AgentModels {
   readonly providers: Readonly<Record<string, Readonly<Record<ModelTier, ModelProfile>>>>;
 }
 
-/** The model ids each provider runs a tier on. When a provider ships or retires a model, update
- * this table, the one in the agent guide, and the tests that name the ids. Which providers a
- * tool runs is its profile's to declare. */
+/** When a provider changes a model, update this table, the agent guide, and the tests. */
 export const AGENT_MODELS: AgentModels = {
   tiers: {
     smart: "Judgment a fresh context must get right on its own: reviewing finished work.",

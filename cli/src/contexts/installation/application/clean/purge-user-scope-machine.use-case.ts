@@ -27,10 +27,7 @@ export class PurgeUserScopeMachine {
     await this.deps.purgeMachineState.purge();
   }
 
-  /** The one tree this whitelist purges outside `userConfigDir()` itself: a user-scope plugin's
-   * own files, listed by the user manifest and never deleted without the containment check a
-   * `..` segment a corrupted entry carries, or a plugin directory that became a symlink after
-   * install, is left in place and named. */
+  /** A `..` segment, or a plugin directory turned symlink after install, is left and named. */
   private async purgeUserPluginFiles(manifest: Manifest, projectRoot: string): Promise<void> {
     const home = this.deps.homeDir();
     for (const { toolId, plugin } of userPluginsOf(manifest, this.tools)) {

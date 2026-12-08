@@ -208,8 +208,7 @@ describe("placing a hook script beside a loader entry", () => {
   });
 
   it("does not match the loader entry's name for a nested script of the same basename", () => {
-    // "hooks/lib/opencode-plugin.js" is not "hooks/opencode-plugin.js": the exception
-    // matches the top-level script only, not anything sharing its leaf name deeper down.
+    // "hooks/lib/opencode-plugin.js" is not "hooks/opencode-plugin.js": top-level only.
     const loaderEntry = { dir: ".opencode/plugin/", baseName: "opencode-plugin.js" };
     expect(
       flatHooksPathWithLoaderEntry({

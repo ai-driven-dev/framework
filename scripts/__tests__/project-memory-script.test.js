@@ -16,7 +16,7 @@ const CLOSE = "<!-- aidd_project_memory:end -->";
 const POINTER = "Project memory: [AGENTS.md](../AGENTS.md).";
 const COPILOT = ".github/copilot-instructions.md";
 const ALWAYS = ["project-brief.md", "architecture.md", "codebase-map.md", "coding-assertions.md", "testing.md", "vcs.md", "ecosystem.md"];
-// A hook runs with GIT_DIR and GIT_INDEX_FILE set: a git that inherits them acts on the repository being committed.
+// A hook sets GIT_DIR and GIT_INDEX_FILE: inherited, git acts on the committed repository.
 const OUTSIDE_GIT = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
 const GIT_ENV = { ...OUTSIDE_GIT, GIT_CONFIG_NOSYSTEM: "1", GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" };
 

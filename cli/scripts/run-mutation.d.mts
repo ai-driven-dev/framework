@@ -1,10 +1,8 @@
 export interface MutationScope {
   readonly mutate: string | readonly string[];
-  /** The floor the score must hold; a scope without one never fails on its score. */
+  /** A scope without one never fails on its score. */
   readonly break?: number;
-  /** CI legs the scope is split into; one when absent. */
   readonly shards?: number;
-  /** Test paths whose change runs the scope per change, like its source. */
   readonly tests?: readonly string[];
 }
 

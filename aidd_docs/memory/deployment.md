@@ -12,6 +12,8 @@
 
 - Weekly: `promote.yml` opens the `next` to `main` pull request and auto-merges it; release-please tags `main`; `back-merge.yml` folds `main` back into `next`.
 - Tags: umbrella `v<semver>`, `cli-v<semver>`, `<plugin>-v<semver>`; `publish-cli` runs when `cli` is in `paths_released`, never on a tag.
+- After publication, `aidd marketplace publish` pushes each tool's hosted catalog to <https://github.com/ai-driven-dev/marketplaces>: the immutable version tag first, the stable branch only once the tool's real client installed from it. It runs while `AIDD_PUBLISH_MARKETPLACES` is `true`; `marketplace-dry-run.yml` rehearses it on every pull request, as a required check.
+- Host client versions are pinned in `.github/marketplace-clients/`, which Dependabot watches.
 
 ## Monitoring
 

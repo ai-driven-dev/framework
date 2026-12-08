@@ -23,14 +23,9 @@ import {
   mergeAntigravityHooks,
 } from "./antigravity-hooks.model.js";
 
-/** The agy name of each Claude tool an agent may declare; a Claude tool absent from it has no agy
- * equivalent. */
 export type AntigravityAgentTools = ReadonlyMap<string, string>;
 
-/** An agy subagent holds only the tools its `tools` list names, and an unknown name may hang it.
- * No declared list means every tool, as on Claude, so it gets each name the map holds. A declared
- * Claude tool with no agy name is dropped, which narrows the grant and never widens it. Written
- * inline so an empty list stays `[]`, not a null key. */
+/** A tool with no agy name is dropped (an unknown one may hang agy); inline so empty stays `[]`. */
 function agyTools(declared: string[] | undefined, byClaudeTool: AntigravityAgentTools): string {
   const claudeTools = declared ?? [...byClaudeTool.keys()];
   return JSON.stringify(hostToolNames(claudeTools, byClaudeTool));
@@ -93,11 +88,7 @@ export interface AntigravityPluginFiles {
   readonly marketplace: string;
 }
 
-/** A plugin as `agy` loads it from its own directory: the tree the plugin ships, its hooks
- * rewritten into the named group `agy` reads at the plugin's root, and an event `agy` never fires
- * reported by the build. No catalog is read, so the one written is the shared shape. Limit: the
- * plugin's `hooks.json` belongs to aidd, like every file of its directory: a later install or sync
- * rewrites it, so a group's `enabled` flag a person set there does not survive. */
+/** Limit: a later install or sync rewrites `hooks.json`, losing a person's `enabled` flags. */
 export function buildAntigravityPluginTreeContract(
   hooks: AntigravityHooks,
   files: AntigravityPluginFiles,

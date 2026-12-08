@@ -13,9 +13,6 @@ export interface CheckTelemetryOnRequest {
   readonly interactive: boolean;
 }
 
-/** What a request to turn measurement on can be told before anything is wired: it names the
- * person and nobody at once, names them with an identifier that cannot, or asks where nobody
- * can answer. Each is refused. */
 export class CheckTelemetryOn {
   constructor(private readonly checkIdentity: Pick<CheckIdentity, "execute">) {}
 

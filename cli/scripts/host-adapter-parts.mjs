@@ -1,6 +1,4 @@
-// A host adapter, `assets/hooks-runtime/host-<tool>.cjs`, is its template, the part `host-<tool>`, with every
-// `// @part <name>` line replaced by the part `<name>`. The repository's host-adapters generator writes the
-// committed adapters from these rules; the bundle joins the same parts at load, so each part ships once.
+// An adapter is its template with each `// @part <name>` line replaced by that part.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -9,22 +7,17 @@ const PARTS = "parts";
 const PART_SUFFIX = ".js.txt";
 const ADAPTER_SUFFIX = ".cjs";
 
-/** Where the part `name` lives, relative to the hooks runtime directory. */
 export const partFile = (name) => `${PARTS}/${name}${PART_SUFFIX}`;
 
-/** Whether the part `name` is a host's template, the one part an adapter is generated from. */
 export const isTemplate = (name) => name.startsWith("host-");
 
-/** The adapter the template `name` generates, relative to the hooks runtime directory. */
 export const adapterFile = (name) => `${name}${ADAPTER_SUFFIX}`;
 
-/** The template the file `file` is the adapter of, or undefined when it is none. */
 export function templateOf(file) {
   const name = path.basename(file, ADAPTER_SUFFIX);
   return adapterFile(name) === path.basename(file) && isTemplate(name) ? name : undefined;
 }
 
-/** The name of every part the hooks runtime directory `runtime` holds, sorted; none without its parts. */
 export function partNamesIn(runtime) {
   const parts = path.join(runtime, PARTS);
   if (!fs.existsSync(parts)) return [];
@@ -35,12 +28,11 @@ export function partNamesIn(runtime) {
     .sort();
 }
 
-/** A template cut at its part lines: even entries are its own text, odd entries the names of the parts. */
 export function splitTemplate(text) {
   return text.split(PART_LINE);
 }
 
-/** A part as an adapter holds it: the line break that closed the template's part line closes it. */
+/** A part keeps the line break that closed the template's part line. */
 export function partText(content) {
   return content.replace(/\n$/u, "");
 }
@@ -48,7 +40,6 @@ export function partText(content) {
 const RUNTIME_FILE = /[\\/]hooks-runtime[\\/][^\\/]+$/;
 const PART_FILE = /[\\/]hooks-runtime[\\/]parts[\\/][^\\/]+$/;
 
-/** The esbuild plugin that loads each adapter as its template joined to its parts, one module per part. */
 export const joinedHostAdapters = {
   name: "joined-host-adapters",
   setup(build) {

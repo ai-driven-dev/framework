@@ -1,7 +1,5 @@
 import type { IssueSeverity } from "../../../shared/domain/issue/issue-severity.js";
 
-/** What a person does about a registration issue: a sentence naming no command, or a code and its
- * facts that presentation words. */
 export type RegistrationFix =
   | { readonly code: "sync-reregister" }
   | { readonly code: "sync-update-plugin" }

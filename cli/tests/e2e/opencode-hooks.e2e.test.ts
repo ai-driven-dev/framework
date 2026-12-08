@@ -1,10 +1,4 @@
-/**
- * What OpenCode's own loader does with a translate output tree, which is only observable in a real
- * build. The fixture plugin is extended in a private copy of the source, never in the checked-in
- * one other suites share. OpenCode's plugin loader imports every file one level under
- * `.opencode/plugin/` in-process, so a script calling `process.exit` there kills the host
- * uncatchably.
- */
+/** Private fixture copy; OpenCode imports `.opencode/plugin/` in-process: `process.exit` kills. */
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { cp, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
@@ -27,14 +21,12 @@ import {
 
 const execFileAsync = promisify(execFile);
 
-// Imports its one argument as a module in THIS process, under a non-empty `process.argv`:
-// the same shape a real host provides, inherited by what the import evaluates.
+// Imports its argument as a module in THIS process, under a non-empty `process.argv`.
 const IMPORT_HARNESS =
   'import(process.argv[2]).then(() => { console.log("HOST ALIVE"); process.exit(0); })' +
   ".catch((err) => { console.error(String(err)); process.exit(1); });\n";
 
-// A `process.exit` at module scope, no export: OpenCode's loader catches a thrown error,
-// never a process exit.
+// OpenCode's loader catches a thrown error, never a process exit.
 const HOSTILE_SCRIPT = "(() => {\n  process.exit(1);\n})();\n";
 
 // A well-formed OpenCode plugin module: a function export, nothing else.
@@ -66,8 +58,7 @@ process.stdin.on("end", () => {
   process.exitCode = 2;
 });\n`;
 
-// Concatenated, since biome reads a plain string holding "${...}" as a forgotten template
-// literal.
+// Concatenated, since biome reads a plain string holding "${...}" as a forgotten template literal.
 const ROOT = "$" + "{CLAUDE_PLUGIN_ROOT}";
 
 async function waitForFile(path: string, timeoutMs: number): Promise<boolean> {
@@ -85,9 +76,7 @@ const POST_TOOL_USE = {
   v2: { tool_name: "bash", tool_input: { command: "echo hi" } },
 };
 
-/** What OpenCode was captured sending, as JSON for the driver: the session's creation, then its
- * idle, and a finished shell call. The creation names the folder the hooks run in, so it names
- * `directory`. */
+/** The creation names the folder the hooks run in, so it names `directory`. */
 function capturedCalls(directory: string): { events: string; shell: string } {
   const log = capturedRunOf("opencode", "log", directory);
   const shell = capturedSample<{ tool: string }>(
@@ -153,8 +142,7 @@ describe("opencode's generated event bridge, against the real build", () => {
       expect(stdout).toContain("HOST ALIVE");
       expect(existsSync(join(outDir, "marker.jsonl"))).toBe(false);
 
-      // Driven in its own child, so the marker file lands relative to a cwd this test
-      // controls.
+      // Driven in its own child, so the marker file lands relative to a cwd this test controls.
       const driverPath = join(tempDir, "drive-session-idle.mjs");
       await writeFile(
         driverPath,
@@ -194,8 +182,7 @@ describe("opencode's generated event bridge, against the real build", () => {
       for (const host of ["v1", "v2"] as const) {
         const directory = join(outDir, host);
         await mkdir(directory);
-        // Only what OpenCode was captured sending: the session's creation, then its idle. The
-        // creation names the folder the hooks run in, so it names this one.
+        // The creation names the folder the hooks run in, so it names this one.
         const { events, shell } = capturedCalls(directory);
         await execFileAsync(process.execPath, [driverPath, directory, host, events, shell], {
           timeout: 5000,
@@ -250,8 +237,7 @@ describe("opencode flat build: nothing hostile lands where the loader imports it
       expect(existsSync(join(outDir, ".opencode", "hooks", "aidd-test", "hostile.js"))).toBe(true);
       expect(existsSync(join(outDir, ".opencode", "plugin", "hostile.js"))).toBe(false);
 
-      // (b) exactly the renamed loader entry remains, not zero files, which would make the
-      // import loop below pass over nothing, and it survives import with a live argv.
+      // (b) exactly the renamed loader entry remains: zero files would pass the loop vacuously.
       const pluginDir = join(outDir, ".opencode", "plugin");
       const remaining = existsSync(pluginDir) ? await readdir(pluginDir) : [];
       expect(remaining).toEqual(["aidd-test.js"]);

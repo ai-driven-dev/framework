@@ -1,5 +1,4 @@
-/** git writes `Branch: renamed` or `Branch: copied`; libgit2, behind many git clients,
- * `branch: renamed`. */
+/** git writes `Branch: renamed` or `Branch: copied`; libgit2 writes `branch: renamed`. */
 const TOOK_NAME = /^branch: (renamed|copied) /i;
 
 function selectorTime(selector: string): string | null {
@@ -9,11 +8,7 @@ function selectorTime(selector: string): string | null {
   return Number.isNaN(instant) ? null : new Date(instant).toISOString();
 }
 
-/** When the branch took its name, from `git reflog show --date=iso-strict --format=%gd%x09%gs`:
- * newest first, each `<selector>@{<time>}`, a tab, the entry's subject. A copy or a rename
- * (`git branch -c`, `-m`, `-C`, `-M`) brings the source's reflog along, so the newest entry
- * where the branch arrived under this name is its start; otherwise the oldest entry is its
- * creation. A name used before keeps its earlier work apart from what came after. */
+/** A copy or rename brings the reflog along: take the newest entry where it got this name. */
 export function branchCreatedAt(output: string, branch: string): string | null {
   const lines = output.split("\n").filter((line) => line !== "");
   const arrived = ` to refs/heads/${branch}`;

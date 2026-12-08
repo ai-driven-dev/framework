@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,6 +10,7 @@ import {
 import { createTelemetrySandbox } from "../contexts/telemetry/testing/telemetry-sandbox.builder.js";
 import { git } from "../shared/testing/git-sandbox.builder.js";
 import { runInProcess } from "../shared/testing/in-process-cli.builder.js";
+import { removeTree } from "../shared/testing/remove-tree.builder.js";
 
 const FRAMEWORK_REAL = join(import.meta.dirname, "..", "fixtures", "framework-real");
 const HOST_BINARIES = ["claude", "codex", "copilot", "cursor-agent", "opencode"];
@@ -28,7 +29,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   vi.doUnmock("../../src/presentation/controllers/setup/clean.controller.js");
-  await rm(root, { recursive: true, force: true });
+  await removeTree(root);
 });
 
 const SETUP = [
@@ -211,7 +212,7 @@ describe("running a command in process", () => {
       expect(git(repository, sandbox.gitEnv, "config", "--local", "aidd.telemetry")).toMatch(/^2:/);
       expect(runnerConfig()).toBe(runnerBefore);
     } finally {
-      await rm(sandbox.root, { recursive: true, force: true });
+      await removeTree(sandbox.root);
     }
   });
 

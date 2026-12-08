@@ -1,8 +1,3 @@
-/**
- * The readings of CI and hook YAML that `automation-calls-real-scripts.arch.test.ts` holds the
- * repository to: the `run:` bodies of a file, the `pnpm` calls a body makes against a directory,
- * the jobs of a workflow, and the packages a script of this package reaches.
- */
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { present } from "../shared/testing/present.builder.js";
@@ -24,11 +19,7 @@ function blockEnd(lines: readonly string[], from: number, keyIndent: number): nu
   return end;
 }
 
-/**
- * A `run: value` is a body of one line; `run: |` opens a block scalar whose body is every
- * line indented further than the `run:` key, ending at the first line back at or above that
- * indentation rather than at the next blank line.
- */
+/** The block ends at the first line at or above the `run:` key's indentation. */
 export function runBodies(text: string): string[][] {
   const lines = text.split("\n");
   const bodies: string[][] = [];
@@ -53,11 +44,7 @@ export function runBodies(text: string): string[][] {
 const CHANGE_DIRECTORY = /^cd\s+(\S+)/;
 const PNPM_CALL = /^pnpm\s+([a-z][\w:.-]*)/;
 
-/**
- * Tracked line by line the way the shell runs the block: a `cd` governs every later `pnpm`
- * call in the same body, and the state does not survive into the next `run:`, which is its
- * own shell process.
- */
+/** A `cd` governs every later `pnpm` call in its body, not the next `run:`. */
 export function pnpmCallsAgainst(dir: string, body: readonly string[]): string[] {
   let cwd: string | undefined;
   const calls: string[] = [];
@@ -111,8 +98,7 @@ const INSTALL = /cd cli && pnpm install\b/;
 /** `node cli/scripts/x.mjs` from the root, or `node scripts/x.mjs` after `cd cli &&`. */
 const SCRIPT_CALL = /(?:node cli\/scripts\/|cd cli && node scripts\/)([\w.-]+\.m?js)\b/;
 
-/** The scripts of this package a job calls on its lines before it installs the dependencies. The
- * line that installs is already past the point where a script needs them. */
+/** The line that installs is already past the point where a script needs the dependencies. */
 export function scriptsCalledBeforeInstall(lines: readonly string[]): string[] {
   const installAt = lines.findIndex((line) => INSTALL.test(line));
   const before = installAt < 0 ? lines : lines.slice(0, installAt);

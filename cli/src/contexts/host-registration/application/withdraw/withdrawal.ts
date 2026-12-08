@@ -78,8 +78,6 @@ export interface WithdrawalDeps {
   readonly ports: HostPorts;
 }
 
-/** A catalogue proven removable, with the refs this machine claims on it and the scope the host
- * holds each at, held until the removal acts. */
 export interface ProvenMarketplaceRemoval {
   readonly hostName: string;
   readonly activator: HostActions;
@@ -99,7 +97,7 @@ export interface ProjectCleanFacts {
   readonly projectRoot: string;
   /** The scope each marketplace is registered at, by this project's own alias. */
   readonly marketplaceScopes: ReadonlyMap<string, Scope>;
-  /** The shared machine-scope source this project references, and who else does; absent when none. */
+  /** The shared machine-scope source this project references, and who else does. */
   readonly sharedSource:
     | { readonly alias: string; readonly otherProjects: readonly string[] }
     | undefined;
@@ -121,8 +119,6 @@ export interface ProjectCleanFacts {
   readonly resolveCacheCandidate: CacheCandidateResolver;
 }
 
-/** Every question a withdrawal answers, told apart by `kind`: the proofs refuse before any host
- * change, the withdrawals act. */
 export type WithdrawalRequest =
   | {
       readonly kind: "prove-marketplace-removal";

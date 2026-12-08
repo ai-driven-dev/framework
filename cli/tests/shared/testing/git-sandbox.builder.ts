@@ -1,17 +1,15 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
-import { environmentWithoutGitVariables } from "../../../src/contexts/telemetry/domain/resolution/git-environment.js";
+import { GitAdapter, gitEnvironment } from "../../../src/shared/infrastructure/git-adapter.js";
+import type { GitOptions, GitRunner } from "../../../src/shared/ports/git-runner.js";
 
-/** git told to read no configuration of the machine running the test: a global `insteadOf`,
- * a signing key or a default branch name must not change what a test sees. */
+/** A global `insteadOf`, signing key or default branch name must not change what a test sees. */
 export function sandboxGitEnv(home: string, extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   return {
-    ...environmentWithoutGitVariables(process.env),
+    ...gitEnvironment(process.env),
     HOME: home,
     USERPROFILE: home,
     XDG_CONFIG_HOME: home,
-    GIT_CONFIG_NOSYSTEM: "1",
-    GIT_CONFIG_GLOBAL: "/dev/null",
     ...extra,
   };
 }
@@ -34,4 +32,18 @@ export function initRepository(
   git(dir, env, "init", "-q", "-b", "main");
   if (options.remote !== undefined) git(dir, env, "remote", "add", "origin", options.remote);
   if (options.commit !== false) git(dir, env, "commit", "-q", "--allow-empty", "-m", "first");
+}
+
+/** The runner a test gives an adapter: the real one, with `env` added over what it runs under
+ * (a redirect of the machine's configuration, fixed commit dates). A call's own `env` wins. */
+export function sandboxGitRunner(env: NodeJS.ProcessEnv): GitRunner {
+  const git = new GitAdapter(process.env);
+  const under = (options: GitOptions = {}): GitOptions => ({
+    ...options,
+    env: { ...env, ...options.env },
+  });
+  return {
+    runSync: (cwd, args, options) => git.runSync(cwd, args, under(options)),
+    run: (cwd, args, options) => git.run(cwd, args, under(options)),
+  };
 }

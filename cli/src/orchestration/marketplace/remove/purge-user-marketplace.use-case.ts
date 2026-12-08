@@ -11,7 +11,6 @@ import type {
 import type { ScopeRecords } from "../../../contexts/installation/contract/records/scope-records.js";
 import type { RecordClaimRules } from "../../../contexts/machine-claims/contract/record-claim-rules.js";
 
-/** The two steps of a catalogue removal on a host: prove it, then act on the proof. */
 export interface MarketplaceRemovalHost {
   execute(command: ProveMarketplaceRemovalRequest): Promise<ProvenMarketplaceRemoval>;
   execute(
@@ -22,7 +21,6 @@ export interface MarketplaceRemovalHost {
 export interface PurgeUserMarketplaceRequest {
   marketplace: string;
   projectRoot: string;
-  /** Proves, under the machine lock, that the marketplace is unchanged. */
   whileLocked: () => Promise<void>;
   forget: () => Promise<void>;
 }
@@ -39,7 +37,6 @@ export interface PurgeUserMarketplaceDeps {
     ScopeRecords;
 }
 
-/** A catalogue's place in a tool's record, as the host registration reads and drops it. */
 function marketplaceRecordsOf(records: PurgeUserMarketplaceDeps["records"]): MarketplaceRecords {
   return {
     holdersOf: records.holdersOf,
@@ -52,8 +49,7 @@ function marketplaceRecordsOf(records: PurgeUserMarketplaceDeps["records"]): Mar
   };
 }
 
-/** Purges what the machine holds for a user-scope marketplace: its plugins and its host
- * registrations, the host removal proven first and then acted on. Returns the plugins removed. */
+/** The host removal is proven first and then acted on. */
 export class PurgeUserMarketplace {
   constructor(private readonly deps: PurgeUserMarketplaceDeps) {}
 

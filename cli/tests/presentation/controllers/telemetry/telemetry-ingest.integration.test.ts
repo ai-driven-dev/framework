@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { writeUsageTranscripts } from "../../../contexts/telemetry/testing/claude-usage-transcripts.builder.js";
@@ -10,6 +10,7 @@ import {
 import { backdateConsent } from "../../../shared/testing/cli-sandbox.builder.js";
 import { git } from "../../../shared/testing/git-sandbox.builder.js";
 import { runInProcess } from "../../../shared/testing/in-process-cli.builder.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 
 const FIXTURES = join(
   import.meta.dirname,
@@ -38,7 +39,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await rm(box.root, { recursive: true, force: true });
+  await removeTree(box.root);
 });
 
 function cli(args: string[], extra: Record<string, string> = {}, cwd = repoA) {
@@ -118,7 +119,7 @@ describe("ingesting the transcripts of an opted-in clone", () => {
     expect((await cli(["ingest", "--quiet"])).exitCode).toBe(0);
     expect(await ledgerLines()).toHaveLength(3);
 
-    await rm(repoA, { recursive: true, force: true });
+    await removeTree(repoA);
     await cp(
       join(FIXTURES, "proj-a", "s-1", "subagents"),
       join(box.claude, "projects", "proj-a", "s-1", "subagents"),
@@ -144,7 +145,7 @@ describe("ingesting the transcripts of an opted-in clone", () => {
 
   it("stores nothing for a clone whose key was set by hand, though it says 2", async () => {
     await writeTranscripts();
-    await rm(box.telemetry, { recursive: true, force: true });
+    await removeTree(box.telemetry);
     git(repoA, box.gitEnv, "config", "--local", "--unset", "aidd.telemetry");
     git(repoA, box.gitEnv, "config", "--local", "aidd.telemetry", "2");
     const run = await cli(["ingest"]);
@@ -163,9 +164,7 @@ describe("ingesting the transcripts of an opted-in clone", () => {
     expect(JSON.parse(text.trim())).toMatchObject({ branch: "feat/a", task: "checkout-fix" });
   });
 
-  // Limit: this runs `ingest --quiet` in process, the command the ingest hook starts, not the
-  // hook. The hook alone is proven by scripts/__tests__/aidd-telemetry-hooks.test.js; no test
-  // runs the hook against a built binary.
+  // Limit: runs `ingest --quiet` in process, not the hook; no test runs the hook built.
   it("keeps nothing of a clone that never opted in, and reports what it measured and could not store", async () => {
     const elsewhere = box.repository("elsewhere");
     git(elsewhere, box.gitEnv, "remote", "set-url", "origin", "git@github.com:acme/other.git");

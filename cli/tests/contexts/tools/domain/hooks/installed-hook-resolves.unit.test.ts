@@ -20,10 +20,7 @@ import type { WithSections } from "../../testing/with-sections.builder.js";
 const TOML = new SmolTomlCodec();
 const codex = defineAiTool(codexSpec, { toml: TOML });
 
-/**
- * A hook command pointing at nothing installs clean and does nothing, so the command is read
- * back out of what was installed and the file it names is looked for.
- */
+/** A hook command pointing at nothing installs clean and does nothing: look for its file. */
 
 const PLUGIN = "aidd-telemetry";
 const SOURCE_TOKEN = nativeOf(claude.plugins()).rootToken() ?? "";
@@ -55,8 +52,7 @@ function distribution(): PluginDistribution {
   });
 }
 
-/** Every path a hook command names, as the tool would resolve it: its own plugin-root
- * variable and a leading `./` both mean the plugin's own directory. */
+/** Its own plugin-root variable and a leading `./` both mean the plugin's own directory. */
 function commandTargets(manifest: string, tool: AiTool<WithSections<"layout">>): string[] {
   const token = nativeOf(tool.plugins()).rootToken() ?? "";
   const kept = tool.projectHooksDelivery()?.format.scriptDir(PLUGIN);
@@ -67,8 +63,7 @@ function commandTargets(manifest: string, tool: AiTool<WithSections<"layout">>):
     .map((word) => inPlugin(word, kept));
 }
 
-/** A tool keeping its hooks in the project lays a plugin's scripts out under its own directory
- * there; the plugin's own file is what remains once that directory is read as `hooks/`. */
+/** The plugin's own file is what remains once the tool's directory is read as `hooks/`. */
 function inPlugin(path: string, projectScriptDir: string | undefined): string {
   return projectScriptDir !== undefined && path.startsWith(projectScriptDir)
     ? `hooks/${path.slice(projectScriptDir.length)}`
@@ -93,8 +88,7 @@ describe("a hook that was installed", () => {
       const { paths, manifest } = installed(tool);
       const targets = commandTargets(manifest, tool);
 
-      // An installed hook that names nothing would pass every assertion below by never
-      // reaching them, which is the failure shape this whole file exists to catch.
+      // A hook naming nothing would pass every assertion below by never reaching them.
       expect(targets, `${tool.toolId} installed no hook command to check`).not.toHaveLength(0);
       for (const target of targets) {
         expect(
@@ -124,8 +118,7 @@ describe("a hook that was installed", () => {
   });
 });
 
-/** The two routes write different layouts by design - one a bundle, the other a tool's own
- * directory - so what has to agree is the plugin's own file the command names. */
+/** The routes write different layouts: what must agree is the plugin's file the command names. */
 const BUILT_BY: ReadonlyArray<
   [AiTool<WithSections<"layout">>, () => { pluginRootToken?: string | null }]
 > = [

@@ -38,8 +38,7 @@ export function dependentsRecorded(
   return holdersRead(pluginClaimsRecorded(registrations, [plugin]));
 }
 
-/** A manifest's registrations as the host reads them, for a test that asserts on their fields:
- * the manifest holds them opaque, so only the host's reading gives them a shape. */
+/** The manifest holds registrations opaque, so only the host's reading gives them a shape. */
 export function hostRecord(registrations: ToolRecord | undefined): ClaimedRecord | undefined {
   const record = readRegistrationRecord(registrations);
   if (record === undefined) return undefined;

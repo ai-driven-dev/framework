@@ -1,4 +1,4 @@
-import { chmod, mkdir, mkdtemp, readFile, rename, rm, symlink, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, rename, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,9 +10,9 @@ vi.mock("node:fs/promises", async (importOriginal) => {
 
 import { FileAdapter } from "../../../src/shared/infrastructure/file-adapter.js";
 import { CapturingLogger } from "../testing/capturing-logger.fake.js";
+import { removeTree } from "../testing/remove-tree.builder.js";
 
-// What the file port contract cannot observe stays here: the rename step, the stop at a
-// directory the filesystem refuses to remove, and what the adapter tells its logger.
+// What the port contract cannot observe: the rename step, the removal stop, the logger.
 describe("working with files on disk", () => {
   let tempDir: string;
   let fs: FileAdapter;
@@ -23,12 +23,11 @@ describe("working with files on disk", () => {
   });
 
   afterEach(async () => {
-    await rm(tempDir, { recursive: true, force: true });
+    await removeTree(tempDir);
   });
 
   describe("writing a file", () => {
-    // A crash mid-write must never leave a truncated file at `path`, and two concurrent `aidd
-    // setup` runs both write `references.json`: `rename` is the one POSIX-atomic step.
+    // A crash mid-write must not truncate `path`; concurrent `setup` runs: `rename` is atomic.
     it("writes through a temporary file and renames it into place", async () => {
       const path = join(tempDir, "atomic.txt");
       await writeFile(path, "old content", "utf-8");
@@ -57,7 +56,7 @@ describe("FileAdapter, at the edges", () => {
   });
 
   afterEach(async () => {
-    await rm(tempDir, { recursive: true, force: true });
+    await removeTree(tempDir);
   });
 
   describe("listing files under a directory", () => {
@@ -71,8 +70,7 @@ describe("FileAdapter, at the edges", () => {
   });
 
   describe("listing a tree with a directory it cannot read", () => {
-    // Only an absent directory lists as empty. A directory that is there but refused must fail the
-    // walk, or install, build and translate copy a partial tree and exit 0.
+    // Only an absent directory lists empty; a refused one must fail, or a partial copy exits 0.
     it.runIf(process.platform !== "win32" && process.getuid?.() !== 0)(
       "fails instead of skipping a directory it is denied",
       async () => {

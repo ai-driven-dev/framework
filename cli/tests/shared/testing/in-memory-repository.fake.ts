@@ -1,8 +1,7 @@
 import { expect } from "vitest";
 import type { Lock } from "../../../src/shared/ports/lock.js";
 
-/** A repository holding one record in memory, counting its saves. Exclusive access runs one
- * action at a time, in the order asked. */
+/** Exclusive access runs one action at a time, in the order asked. */
 export class InMemoryRepository<Held> implements Lock {
   saveCount = 0;
   protected record: Held | null;
@@ -32,8 +31,7 @@ export class InMemoryRepository<Held> implements Lock {
   }
 }
 
-/** The repository's `load` and `withExclusiveAccess`, `load` failing any call made outside the
- * exclusive access. */
+/** `load` fails any call made outside the exclusive access. */
 export function loadsOnlyUnderLock<Held>(
   repo: InMemoryRepository<Held>
 ): Pick<InMemoryRepository<Held>, "load" | "withExclusiveAccess"> {

@@ -1,17 +1,13 @@
 import type { FrameworkSource } from "../../contexts/distribution/contract/framework-source.js";
 import type { SetupFlow } from "./setup-flow.model.js";
 
-/** Settles which framework source a setup registers, asking when someone can answer. The question
- * is not the setup's own: composition hands it in. */
 export type ResolveFrameworkSource = (options: {
   projectRoot: string;
   sourceFromCli?: FrameworkSource;
   interactive: boolean;
 }) => Promise<FrameworkSource>;
 
-/** Resolves `flow`'s framework source, when it asks for one at all. Called before a caller's own
- * manifest is initialized: a non-interactive run with no `--source` must reject before writing
- * anything. */
+/** Runs before the manifest exists: a non-interactive run with no `--source` rejects first. */
 export class ResolveSetupSource {
   constructor(private readonly resolveSource: ResolveFrameworkSource) {}
 

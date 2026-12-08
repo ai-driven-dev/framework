@@ -1,9 +1,10 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pluginClaimsFile } from "../../../../src/composition/contexts/machine-claims.js";
 import { atomicWriteFile } from "../../../../src/shared/infrastructure/atomic-write.js";
 import { resolveRegisteredToolId } from "../../../shared/testing/registered-tools.builder.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import { InMemoryPluginClaims } from "../testing/in-memory-plugin-claims.fake.js";
 import {
   describePluginClaimsContract,
@@ -25,6 +26,6 @@ describePluginClaimsContract("in a file on a temp dir", async (): Promise<Plugin
       atomicWriter: atomicWriteFile,
       resolveToolId: resolveRegisteredToolId,
     }),
-    dispose: () => rm(dir, { recursive: true, force: true }),
+    dispose: () => removeTree(dir),
   };
 });

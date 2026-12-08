@@ -12,12 +12,7 @@ import type {
 import { pluginRootFolders } from "../../../shared/domain/materialization/plugin-root-path-rewrite.js";
 import type { OutputFile } from "./output-file.js";
 
-/**
- * The generated hooks bridge of a flat install, whether it is built to disk or translated for an
- * install, and what it leaves out of the plugin's hooks, told by the one reading of them.
- * `sourceShipsItsOwn` is whether the plugin's own hooks already carry the file the bridge would
- * replace. Nothing of either when it does; no file when no event in the hooks maps to the bridge.
- */
+/** `sourceShipsItsOwn`: the hooks already carry the bridge's file; none when no event maps. */
 export function flatHooksBridge({
   bridge,
   rawHooksJson,
@@ -43,9 +38,7 @@ export function sourceShipsHooksBridge(
   return hooks.some((file) => basename(file.relativePath) === bridge.skipIfSourceHas);
 }
 
-/** Where an agent lands, whatever folder under `agents/` holds it: the one path its writer, a
- * command naming it and a link to it all resolve to. A nested agent lands by its file name; real
- * data has none. */
+/** A nested agent lands by its file name; real data has none. */
 export function flatAgentPath(
   artifact: SupportedArtifact,
   pluginName: string,
@@ -54,8 +47,6 @@ export function flatAgentPath(
   return artifactPath(artifact, pluginName, `agents/${basename(agentFile)}`);
 }
 
-/** Where the tool places a path inside a plugin: agents, skills, commands and hooks move. Nothing for any
- * other folder, which the tool has no place for. */
 function placedPluginSuffix(
   contract: ToolBuildContract,
   suffix: string,
@@ -77,8 +68,6 @@ function placedPluginSuffix(
   return null;
 }
 
-/** Where a path inside a plugin lands in the flat layout: agents, skills, commands and hooks move, anything
- * else stays where it is. */
 export function flatPathOfPluginSuffix(
   contract: ToolBuildContract,
   suffix: string,
@@ -87,15 +76,12 @@ export function flatPathOfPluginSuffix(
   return placedPluginSuffix(contract, suffix, pluginName) ?? suffix;
 }
 
-/** Where a path a shipped command names lands: where the tool places it, else in a folder of the
- * plugin's own name, so two plugins never share one. */
+/** Where the tool places it, else a folder named for the plugin, so two plugins never share one. */
 function flatCommandPath(contract: ToolBuildContract, suffix: string, pluginName: string): string {
   const placed = placedPluginSuffix(contract, suffix, pluginName);
   return placed ?? (suffix.includes("/") ? `${pluginName}/${suffix}` : suffix);
 }
 
-/** The folders the commands in `content` name that the tool has no place for: the ones a build
- * copies to `<plugin>/<folder>/`. */
 export function flatCommandFolders(
   contract: ToolBuildContract,
   content: string,
@@ -110,9 +96,6 @@ type FlatHooksFile = NonNullable<
   Extract<ToolBuildContract["artifacts"]["hooks"], { supported: true }>["hooksFile"]
 >;
 
-/** A plugin's hooks manifest folded into a tool's hooks file, every path it names placed where the
- * flat layout puts it: the one merge a build writes, whether into a file of the plugin's own or
- * one every plugin shares. */
 export function mergeFlatHooks(
   { file, contract }: { file: FlatHooksFile; contract: ToolBuildContract },
   existing: string | null,
@@ -127,7 +110,7 @@ export function mergeFlatHooks(
   });
 }
 
-/** Where a markdown link's target lands in the flat layout: only agents, skills and commands move. */
+/** Where a markdown link's target lands in the flat layout: only agents, skills, commands move. */
 export function flatLinkTarget(
   contract: ToolBuildContract,
   pluginName: string,
@@ -138,10 +121,7 @@ export function flatLinkTarget(
     : flatPathOfPluginSuffix(contract, pluginRelPath, pluginName);
 }
 
-/** A plugin-root reference resolved into the output a flat build writes. "/"-joined and
- * separator-normalized: this value is embedded into written JSON content, and on Windows
- * `outDir` is backslash-native: JSON.stringify then escapes each backslash, so a reader
- * comparing against the plain outDir string never finds it as a substring. */
+/** "/"-joined: it is embedded in written JSON, where a Windows backslash is escaped. */
 export function flatPluginRootAbsolute(
   target: { readonly contract: ToolBuildContract; readonly outDir: string },
   suffix: string,

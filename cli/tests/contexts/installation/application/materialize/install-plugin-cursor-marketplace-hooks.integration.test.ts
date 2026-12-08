@@ -1,5 +1,4 @@
-/** A marketplace-sourced Cursor install must deliver hooks where a local-source one does:
- * a built tree's plugin-scoped `hooks/hooks.json` lands in a directory Cursor never reads. */
+/** A built tree's plugin-scoped `hooks/hooks.json` lands in a directory Cursor never reads. */
 
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";

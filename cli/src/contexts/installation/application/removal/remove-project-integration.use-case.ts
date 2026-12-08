@@ -14,7 +14,7 @@ export interface RemoveProjectIntegrationDeps {
   readonly enablement: Pick<RemoveEnabledPlugin, "execute">;
 }
 
-/** Takes a plugin's MCP servers, hooks, listed rules and enabled entry out of the project files of one tool. */
+/** Takes a plugin's MCP servers, hooks, listed rules and enabled entry out of a tool's files. */
 export class RemoveProjectIntegration {
   constructor(private readonly deps: RemoveProjectIntegrationDeps) {}
 

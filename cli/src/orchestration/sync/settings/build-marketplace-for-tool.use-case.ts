@@ -7,8 +7,6 @@ import type { ToolCatalog } from "../../../contexts/tools/contract/tool-catalog.
 import type { ToolId } from "../../../shared/domain/tool.js";
 import type { Logger } from "../../../shared/ports/logger.js";
 
-/** Builds the tree a native activation points a tool at. A tree that cannot be built is warned
- * about and left out, so one marketplace never stops the activation of the others. */
 export class BuildMarketplaceForTool {
   constructor(
     private readonly ensureBuilt: BuiltMarketplaceEnsurer,
@@ -16,8 +14,7 @@ export class BuildMarketplaceForTool {
     private readonly tools: ToolCatalog
   ) {}
 
-  /** The built tree. `null` when the tool is not an AI tool (it has no tree to build), or after
-   * a warning when the build failed. */
+  /** `null` when the tool is not an AI tool, or after a warning when the build failed. */
   async execute(
     toolId: ToolId,
     marketplace: MarketplaceToBuild,

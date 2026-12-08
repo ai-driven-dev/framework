@@ -7,13 +7,10 @@ export interface RemovedPlugin {
   readonly plugin: { readonly name: string; readonly scope: Scope };
 }
 
-/** What removed plugins left claimed outside the installation record: the host's plugin
- * references, by tool, and the plugins themselves. */
 export interface PluginClaims {
   readonly nativeRefs: ReadonlyMap<ToolId, readonly string[]>;
   readonly plugins: readonly RemovedPlugin[];
 }
 
-/** Lets go of the claims removed plugins held. The claims belong to another context, so the
- * installation is handed this and never reaches them itself. */
+/** The claims belong to another context: installation is handed this, never reaches them. */
 export type DetachPluginClaims = (projectRoot: string, claims: PluginClaims) => Promise<void>;

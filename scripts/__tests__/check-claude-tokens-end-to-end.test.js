@@ -84,8 +84,6 @@ describe("the report of a real claude run, judged against what the API billed", 
 
 const DECLARED = "00000000-0000-4000-8000-00000000000a";
 
-/** What a person's session left when it held: the first call billed before the declaration, and
- * the declaration made by the command. */
 function attended(overrides = {}) {
   return {
     billedBeforeDeclaring: 1,

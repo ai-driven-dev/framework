@@ -1,14 +1,11 @@
-/**
- * A `describe` names a situation ("when the manifest is missing"), not a bare identifier. No title
- * of the suite is one identifier; the fixtures under `tests/fixtures/` are data, not the suite.
- */
+/** A `describe` names a situation, not a bare identifier. */
 import { describe, expect, it } from "vitest";
 import { read, tsFilesUnder } from "./source-graph.js";
 
 const THIS_FILE = "tests/architecture/describe-titles.arch.test.ts";
 const DESCRIBE_TITLE = /\bdescribe(?:\.[a-zA-Z]+)?\(\s*(?:"([^"]*)"|'([^']*)'|`([^`]*)`)/g;
 
-/** The titles of the `describe` calls in a text that hold no whitespace: one identifier, no situation. */
+/** Titles holding no whitespace: one identifier, no situation. */
 function bareTitles(text: string): string[] {
   return [...text.matchAll(DESCRIBE_TITLE)]
     .map((match) => match[1] ?? match[2] ?? match[3] ?? "")

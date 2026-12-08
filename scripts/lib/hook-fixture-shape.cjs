@@ -1,7 +1,4 @@
-/**
- * Compares what a host sends a hook now with what the committed hook-payload fixtures hold,
- * by shape: keys and types, never values. Pure, so the comparison is tested without a host.
- */
+/** Compares a host's hook payloads with the committed fixtures by shape: keys and types only. */
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -16,8 +13,7 @@ function typeOf(value) {
   return value === null ? "null" : typeof value;
 }
 
-/** The shape of a JSON value. An array is the sorted set of its elements' shapes, so its length
- * and the order of its elements do not count. */
+/** An array is the sorted set of its elements' shapes: its length and order do not count. */
 function shapeOf(value) {
   if (Array.isArray(value)) {
     const shapes = new Set(value.map((item) => JSON.stringify(shapeOf(item))));
@@ -58,9 +54,7 @@ function diffShapes(was, now, path = "") {
   return lines;
 }
 
-/** Judges one moment: the committed fixture file against every payload a fresh run delivered.
- * Each fresh shape must equal the shape of some committed sample; otherwise it is judged against
- * the closest one. */
+/** Each fresh shape must equal some committed sample's, else it is judged against the closest. */
 function compareMoment(fixture, freshPayloads) {
   if (freshPayloads.length === 0) return { status: "not-fired", differences: [] };
   const known = fixture.samples.map((sample) => shapeOf(sample.payload));
@@ -77,10 +71,7 @@ function compareMoment(fixture, freshPayloads) {
   return { status: differences.length === 0 ? "match" : "drift", differences };
 }
 
-/** Puts a captured payload in the committed form: the home and project paths (and the project
- * path a host folds into a folder name), every session id,
- * the account email and every ISO timestamp or dated session-file name replaced by the
- * placeholders the fixtures README names. A timestamp that is a bare number is left alone. */
+/** A timestamp that is a bare number is left alone. */
 function scrub(value, { home, project }) {
   if (typeof value === "string") {
     return value
@@ -111,9 +102,7 @@ function readHostFixtures(dir, host) {
     .map((name) => ({ file: name, ...JSON.parse(fs.readFileSync(path.join(dir, name), "utf8")) }));
 }
 
-/** The fixture with each fresh payload whose shape no committed sample has, added once as a
- * logged sample. Nothing committed is removed: the samples that carry an answer or a refusal were
- * captured by hand and no run reproduces them. */
+/** Nothing committed is removed: hand-captured answer and refusal samples no run reproduces. */
 function withFreshSamples(fixture, payloads) {
   const seen = new Set(fixture.samples.map((sample) => JSON.stringify(shapeOf(sample.payload))));
   const added = [];

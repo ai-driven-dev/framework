@@ -1,12 +1,13 @@
 import { execFile } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
 import { cliPath, failedRunOf } from "../shared/testing/cli-sandbox.builder.js";
+import { removeTree } from "../shared/testing/remove-tree.builder.js";
 
 const execFileAsync = promisify(execFile);
 const FAKE_TAG = "v999.0.0"; // current CLI is 4.6.x → always outdated against this
@@ -17,10 +18,7 @@ interface FakeRelease {
   close: () => Promise<void>;
 }
 
-/**
- * Local stand-in for both upstreams the updater queries: npm (the version) and GitHub
- * (best-effort changelog). Counts every hit.
- */
+/** Stands in for npm (the version) and GitHub (changelog); counts every hit. */
 function startFakeRelease(tag: string): Promise<FakeRelease> {
   let hits = 0;
   const server: Server = createServer((req, res) => {
@@ -67,8 +65,7 @@ async function setupEnv(prefix: string): Promise<TestEnv> {
   const server = await startFakeRelease(FAKE_TAG);
   return {
     projectDir,
-    // Under `cache/`, beside the other disposable things, rather than loose among the files
-    // a person chose.
+    // Under `cache/`, beside the other disposable things, not loose among the files a person chose.
     cachePath: join(configDir, "cache", "update-check.json"),
     env: {
       HOME: tempDir,
@@ -80,7 +77,7 @@ async function setupEnv(prefix: string): Promise<TestEnv> {
     server,
     cleanup: async () => {
       await server.close();
-      await rm(tempDir, { recursive: true, force: true });
+      await removeTree(tempDir);
     },
   };
 }
@@ -126,8 +123,7 @@ describe("update-check piggyback", () => {
         "utf-8"
       );
 
-      // `update` is excluded from the preAction nag (it resolves the latest version
-      // itself), so any other command exercises the generic cache-only path.
+      // `update` skips the preAction nag, so any other command exercises the cache-only path.
       const { stderr } = await runCli(["doctor"], t.projectDir, t.env);
 
       expect(stderr).toContain("CLI update available");
@@ -140,8 +136,7 @@ describe("update-check piggyback", () => {
   it("online command refreshes the cache via postAction (the regression guard)", async () => {
     const t = await setupEnv("refresh");
     try {
-      // Cold cache, and `marketplace list` IS an online command → postAction must fetch and
-      // persist BEFORE the process exits.
+      // Cold cache and an online command: postAction must fetch and persist before exit.
       const { exitCode } = await runCli(["marketplace", "list"], t.projectDir, t.env);
 
       expect(exitCode).toBe(0);

@@ -29,7 +29,7 @@ function tempDir(prefix) {
   return dir;
 }
 
-/** A plugin's generated hooks folder with one host's adapter where the build puts it, as each tool receives it. */
+/** A plugin's generated hooks folder with one host's adapter where the build puts it. */
 const installed = new Map();
 function install(plugin, host, dir) {
   fs.cpSync(path.join(REPO, "plugins", plugin, "hooks"), dir, { recursive: true });
@@ -71,7 +71,7 @@ function writePayload(host, root, rel) {
   return payload;
 }
 
-/** A PostToolUse running a shell command, the captured one unless `command` is given: no file in it. */
+/** A PostToolUse running a shell command (the captured one unless `command` is given): no file. */
 function shellPayload(host, root, command) {
   if (BRIDGED.has(host)) return { hook_event_name: "PostToolUse", session_id: SESSION, cwd: root, tool_name: "bash", tool_input: { command: command ?? "node write.cjs" } };
   const payload = captured(FILES[host].post, 1, root);
@@ -91,7 +91,7 @@ function stopPayload(host, root, { active = false } = {}) {
 
 /** One hook run in its own system temp folder: nothing a run leaves there may reach another. */
 function run(plugin, host, goal, payload, { tmp, cwd = os.tmpdir(), dir = hookFor(plugin, host), env = {} }) {
-  // aidd-context has one Stop entry: memory.cjs answers the turn end and carries the artifacts' findings.
+  // aidd-context has one Stop entry: memory.cjs answers the turn end and carries the findings.
   const args = plugin === "aidd-context" && goal === "check" ? ["memory.cjs", "sync"] : ["artifacts.cjs", goal];
   const result = spawnSync(process.execPath, [path.join(dir, args[0]), args[1]], {
     input: typeof payload === "string" ? payload : JSON.stringify(payload),
@@ -102,7 +102,7 @@ function run(plugin, host, goal, payload, { tmp, cwd = os.tmpdir(), dir = hookFo
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
-/** A session in a fresh project: `files` (project-relative) written over it; each step is one hook run. */
+/** A session in a fresh project: `files` written over it; each step is one hook run. */
 function session(plugin, host, files = {}, env = {}) {
   const root = tempDir("artifact-project-");
   const tmp = tempDir("artifact-state-");
@@ -128,7 +128,7 @@ function session(plugin, host, files = {}, env = {}) {
   };
 }
 
-/** The finding lines a Stop answered, after its fix hint, whatever the host's shape; null when it printed nothing. */
+/** The finding lines a Stop answered after its fix hint, whatever the host; null if none. */
 function lines(stdout) {
   const { answer: text } = readHookOutput(stdout);
   if (text === "") return null;
@@ -150,7 +150,7 @@ const PLAN = "aidd_docs/tasks/x/plan.md";
 const SKIPPED_TEMPLATE = "plugins/aidd-dev/skills/01-plan/assets/plan-template.md";
 const past = (file, seconds) => fs.utimesSync(file, new Date(Date.now() - seconds * 1000), new Date(Date.now() - seconds * 1000));
 
-// ---- every host: the write, then the turn end -----------------------------------------------------
+// ---- every host: the write, then the turn end ----
 
 for (const host of HOSTS) {
   test(`${host}: a broken phase is answered once at the turn end as file:line rule fix`, () => {
@@ -183,7 +183,7 @@ for (const host of ["codex", "cursor", "opencode"]) {
   });
 }
 
-// ---- silent rows -----------------------------------------------------------------------------------
+// ---- silent rows ----
 
 test("silent: a conforming story, a file no contract claims, a phase with no plan.md above it, a Stop with no write", () => {
   const s = session("aidd-pm", "claude", { [STORY]: GOOD_STORY, "src/a.md": "# x\n" });
@@ -242,7 +242,7 @@ test("a Stop with no PostToolUse, garbage stdin, an unknown event and an unwrita
   }
 });
 
-// ---- shell writes: found by mtime ------------------------------------------------------------------
+// ---- shell writes: found by mtime ----
 
 test("a shell turn answers the in-scope files modified after the session start, never older ones", () => {
   const s = session("aidd-pm", "claude", { [STORY]: BROKEN_STORY, "aidd_docs/backlog/stories/old.md": BROKEN_STORY });
@@ -428,7 +428,7 @@ test("a custom check that throws on a file names the file, the contract and the 
   }
 });
 
-/** Hook runs of one session, sharing one project and one system temp folder, in installs placed by `dirs` (plugin to folder). */
+/** Hook runs of one session sharing a project and a temp folder, in installs placed by `dirs`. */
 function shared(dirs) {
   const root = tempDir("artifact-project-");
   const tmp = tempDir("artifact-state-");
@@ -460,7 +460,7 @@ for (const [layout, place] of Object.entries(LAYOUTS)) {
   }
 }
 
-/** One hook run that does not block the test: parallel tool calls run their hooks at the same time. */
+/** One hook run that does not block the test: parallel tool calls run their hooks at once. */
 function runAsync(plugin, goal, payload, tmp) {
   return new Promise((resolve) => {
     const child = spawn(process.execPath, [path.join(hookFor(plugin, "claude"), "artifacts.cjs"), goal], { cwd: os.tmpdir(), env: { ...ENV, TMPDIR: tmp, TEMP: tmp, TMP: tmp } });
@@ -478,7 +478,7 @@ test("marks written by parallel tool calls are all judged", async () => {
   for (const rel of names) assert.ok(found.some((line) => line.startsWith(`${rel}:`)), rel);
 });
 
-// ---- a broken contract, the state folder ------------------------------------------------------------
+// ---- a broken contract, the state folder ----
 
 test("a copied contract made invalid is one line naming it, exit 0", () => {
   const s = session("aidd-pm", "claude", { [STORY]: GOOD_STORY });
@@ -532,7 +532,7 @@ test("a turn end with no write creates no state folder", () => {
   assert.deepEqual(fs.readdirSync(s.tmp), []);
 });
 
-// ---- aidd-context: artifacts ride memory's single Stop entry -------------------------------------------
+// ---- aidd-context: artifacts ride memory's single Stop entry ----
 
 const MEMORY_FILES = ["project-brief.md", "architecture.md", "coding-assertions.md", "testing.md", "vcs.md", "ecosystem.md"];
 const CONTEXT = {

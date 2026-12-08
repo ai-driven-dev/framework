@@ -19,7 +19,7 @@ const SCREEN = (id, wireframe) => record([`id: ${id}`, "kind: screen", "status: 
 const WIREFRAME = (id) => record([`id: ${id}`, "kind: wireframe", "status: proposed", "version: 1", "states: [default]"], `# ${id}`);
 const JOURNEY = (id) => record([`id: ${id}`, "kind: journey", "status: proposed", "version: 1"], `# ${id}`, "## Steps\n\n| Screen | Action |\n| --- | --- |\n| home | opens |");
 
-/** Two screens dressing a wireframe each, one wireframe alone, and a journey still proposed, beside the fixture's own screen. */
+/** Two screens each dressing a wireframe, one wireframe alone, and a proposed journey. */
 const crowd = () => {
   for (const [screen, wireframe] of [["start-screen", "start"], ["other-screen", "other"]]) {
     put(tmp, `${UI}/wireframes/${wireframe}.md`, WIREFRAME(wireframe));

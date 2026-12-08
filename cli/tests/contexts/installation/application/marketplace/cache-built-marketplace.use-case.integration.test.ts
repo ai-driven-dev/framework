@@ -65,8 +65,6 @@ function freshStagingDirectory(): () => Promise<string> {
   return async () => join(TMP, `aidd-built-${++count}`);
 }
 
-/** The use case as production wires it: a resolver in front of the cache, the user cache and the
- * version fixed. */
 function buildEnsurer(
   fs: InMemoryFileAdapter,
   resolveMarketplace: Pick<ResolveMarketplace, "execute">,
@@ -83,15 +81,13 @@ function buildEnsurer(
   return new EnsureBuiltMarketplace(resolveMarketplace, cache);
 }
 
-// outDir here is always builtMarketplaceDir(), an aidd-owned disposable cache, so a collision
-// only means a previous build is still there. A real flat sink catches force flipping.
+// outDir is an aidd-owned disposable cache: a collision means a previous build.
 describe("force behavior at the cache-rebuild path", () => {
   it("overwrites a colliding file already present in the build cache instead of throwing FlatTargetExistsError", async () => {
     const memFs = new InMemoryFileAdapter();
     await seedFromDirectory(memFs, FIXTURE_DIR, { useAbsolutePaths: true });
 
-    // resolve(): the seeded "stale cache" file must sit at the same key the resolved builtDir is
-    // passed as outDir, or the in-memory fs's prefix check never finds it on win32.
+    // The seeded stale file must sit at the resolved key, or win32 misses the prefix.
     const builtDir = resolve(builtMarketplaceDir(PROJECT, "aidd-framework", "copilot"));
     const agentPath = `${builtDir}/.github/agents/${PLUGIN}-code-reviewer.agent.md`;
     memFs.setFile(agentPath, "stale cache content from a previous build");

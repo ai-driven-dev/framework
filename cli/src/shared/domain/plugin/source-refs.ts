@@ -1,7 +1,5 @@
 import type { PluginName } from "./plugin-name.js";
 
-/** Minimal reference to the source marketplace catalog, shared by tools' build contract and
- * translate. */
 export interface SourceMarketplaceRef {
   readonly name: string;
   readonly version?: string;

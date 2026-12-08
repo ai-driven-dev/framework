@@ -1,8 +1,7 @@
 import { plainObjectIn } from "../../../../shared/domain/reading/plain-object.js";
 import { hasOnly, isFilledText, isInstant, isListed, isNullableText } from "../read-back.js";
 
-/** The declarers a stored line may name. `hook-intercept` is read from old data: no hook writes
- * it anymore. */
+/** `hook-intercept` is read from old data: no hook writes it anymore. */
 const DECLARED_BY = ["command", "hook-intercept"] as const;
 type DeclaredBy = (typeof DECLARED_BY)[number];
 
@@ -10,15 +9,12 @@ export type DeclarationRequest =
   | { readonly kind: "task"; readonly task: string; readonly ticket: string | null }
   | { readonly kind: "none" };
 
-/** Text as a person typed it, trimmed; `null` when nothing is left. A report filter is trimmed
- * the same way, so it compares with what was stored. */
 export function textOrNull(value: string | null | undefined): string | null {
   const trimmed = value?.trim() ?? "";
   return trimmed === "" ? null : trimmed;
 }
 
-/** A task name and ticket as a person typed them, trimmed: the ticket is free text, never
- * parsed or checked against a forge. `null` when there is no name to declare. */
+/** The ticket is free text, never parsed or checked against a forge. */
 export function requestOf(
   name: string | undefined,
   ticket: string | undefined
@@ -27,8 +23,6 @@ export function requestOf(
   return task === null ? null : { kind: "task", task, ticket: textOrNull(ticket) };
 }
 
-/** What a person declared a piece of work to be: a task, a ticket kept as typed, or that it
- * has no task. */
 export interface TaskDeclaration {
   readonly task: string | null;
   readonly ticket: string | null;

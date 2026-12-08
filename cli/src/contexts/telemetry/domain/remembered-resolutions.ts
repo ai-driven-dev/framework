@@ -15,16 +15,13 @@ export interface Sighting {
   readonly at: string;
 }
 
-/** The sightings of a directory in a clone that a run holds. `changed` says whether any is new
- * or differs from what was loaded, so that only a run that learned something writes back. */
+/** `changed` is whether any is new or differs from what was loaded, so only learning writes. */
 export class RememberedResolutions {
   constructor(
     readonly sightings: ReadonlyMap<string, RepositoryResolution>,
     readonly changed = false
   ) {}
 
-  /** Keeps the first sighting of a directory in a clone, and what it was found to be since:
-   * `seen` is the sighting as kept, `remembered` the sightings with it. */
   remember(sighting: Sighting): {
     readonly seen: RepositoryResolution;
     readonly remembered: RememberedResolutions;

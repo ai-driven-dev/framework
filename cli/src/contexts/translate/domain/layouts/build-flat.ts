@@ -20,7 +20,7 @@ import { flatHooks } from "./build-flat-hooks.js";
 import { flatRules } from "./build-flat-rules.js";
 import { agentFiles, namedByFolder } from "./build-shared.js";
 
-/** A flat build's files and its bridge's warnings; the sink merges its MCP servers and hooks file. */
+/** A flat build's files and its bridge's warnings; the sink merges its MCP and hooks file. */
 export function buildFlatPlans(canon: PluginDistribution, contract: ToolBuildContract) {
   const { agents, commands, hooks, rules, skills } = contract.artifacts;
   const hookPlans = hooks.supported ? flatHooks(canon, hooks) : { plans: [], warnings: [] };
@@ -37,8 +37,7 @@ export function buildFlatPlans(canon: PluginDistribution, contract: ToolBuildCon
   };
 }
 
-/** The folders a plugin's hook and MCP commands name that the tool has no place for, copied whole
- * under the plugin's name: only those, never every extra folder. */
+/** Only the folders a command names, never every extra folder. */
 function flatCommandFiles(canon: PluginDistribution, contract: ToolBuildContract): ComponentPlan[] {
   const { hooks } = contract.artifacts;
   const plugin = canon.manifest.name;
@@ -94,14 +93,14 @@ function flatAgents(
   }));
 }
 
-/** An agent in a flat layout, placed, linked and shaped the one way a build and an install share. */
+/** An agent in a flat layout, placed, linked and shaped as a build and an install share. */
 export function flatAgentPlan(
   { relativePath, content }: PluginComponentFile,
   at: {
     plugin: string;
     contract: ToolBuildContract;
     artifact: SupportedArtifact;
-    /** What an agent the tool does not reshape goes through: a build rewrites its links, an install carries it. */
+    /** An agent the tool does not reshape: a build rewrites its links, an install carries it. */
     unshaped: "links" | "carry";
   }
 ): ComponentPlan {

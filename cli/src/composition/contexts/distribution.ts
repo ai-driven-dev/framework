@@ -2,6 +2,8 @@ import type { TokenProvider } from "../../contexts/auth/contract/token-provider.
 import { FetchMarketplaceSource } from "../../contexts/distribution/application/fetch-marketplace-source.use-case.js";
 import { ListMarketplaces } from "../../contexts/distribution/application/list-marketplaces.use-case.js";
 import { LoadPluginDistribution } from "../../contexts/distribution/application/plugin-source/load-plugin-distribution.use-case.js";
+import { AdvanceStableCatalog } from "../../contexts/distribution/application/publish/advance-stable-catalog.use-case.js";
+import { TagCatalogRelease } from "../../contexts/distribution/application/publish/tag-catalog-release.use-case.js";
 import { ListMarketplacesToRefresh } from "../../contexts/distribution/application/refresh/list-marketplaces-to-refresh.use-case.js";
 import { RefreshMarketplace } from "../../contexts/distribution/application/refresh/refresh-marketplace.use-case.js";
 import { RegisterFrameworkMarketplace } from "../../contexts/distribution/application/register-framework-marketplace.use-case.js";
@@ -19,6 +21,7 @@ import {
 } from "../../contexts/distribution/infrastructure/plugin-distribution-reader-adapter.js";
 import { PluginFetcherAdapter } from "../../contexts/distribution/infrastructure/plugin-fetcher-adapter.js";
 import { PnpmInstallerAdapter } from "../../contexts/distribution/infrastructure/pnpm-installer-adapter.js";
+import { GitCatalogRemoteAdapter } from "../../contexts/distribution/infrastructure/publish/git-catalog-remote-adapter.js";
 import type { MarketplaceCachePort } from "../../contexts/distribution/ports/marketplace-cache.js";
 import type { MarketplaceRegistry } from "../../contexts/distribution/ports/marketplace-registry.js";
 import type { MarketplaceTrustStore } from "../../contexts/distribution/ports/marketplace-trust-store.js";
@@ -28,11 +31,13 @@ import type { RawCatalogFetcher } from "../../contexts/distribution/ports/raw-ca
 import type { RepositoryVisibility } from "../../contexts/distribution/ports/repository-visibility.js";
 import type { LoadDistribution } from "../../contexts/installation/ports/plugin/load-plugin-distribution.js";
 import { atomicWriteFile } from "../../shared/infrastructure/atomic-write.js";
+import { makeTemporaryDirectory } from "../../shared/infrastructure/file-adapter.js";
 import { GitHubAdapter } from "../../shared/infrastructure/github-adapter.js";
 import type { HttpClient } from "../../shared/infrastructure/http-client.js";
 import { PrivateStorageAdapter } from "../../shared/infrastructure/private-storage-adapter.js";
 import type { FileReader } from "../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../shared/ports/file-writer.js";
+import type { GitRunner } from "../../shared/ports/git-runner.js";
 import type { Logger } from "../../shared/ports/logger.js";
 import type { ReleaseLister } from "../../shared/ports/release-lister.js";
 import { MACHINE_PRIVATE_STORAGE_HOST, userConfigDir } from "../user-config-dir.js";
@@ -41,6 +46,7 @@ export interface DistributionWiringShared {
   fs: FileReader & FileWriter;
   http: HttpClient;
   tokenProvider: TokenProvider;
+  git: GitRunner;
   logger: Logger;
   projectRoot: string;
   manifestProbes: readonly ManifestProbe[];
@@ -57,6 +63,8 @@ export interface DistributionDeps {
   marketplacesToRefresh: ListMarketplacesToRefresh;
   refreshMarketplaceUseCase: RefreshMarketplace;
   registerFrameworkMarketplace: RegisterFrameworkMarketplace;
+  tagCatalogRelease: TagCatalogRelease;
+  advanceStableCatalog: AdvanceStableCatalog;
 }
 
 interface MarketplaceUseCaseInputs {
@@ -114,9 +122,17 @@ function marketplaceUseCasesOf(inputs: MarketplaceUseCaseInputs): MarketplaceUse
 function pluginFetcherOf(shared: DistributionWiringShared): PluginFetcher {
   return new PluginFetcherAdapter(
     shared.fs,
-    new GitSourceFetcher(shared.fs, new GitCloner(), shared.tokenProvider),
+    new GitSourceFetcher(shared.fs, new GitCloner(shared.git), shared.tokenProvider),
     new NpmSourceFetcher(shared.fs, new PnpmInstallerAdapter())
   );
+}
+
+function publicationUseCasesOf(shared: DistributionWiringShared) {
+  const catalogRemote = new GitCatalogRemoteAdapter(shared.git, makeTemporaryDirectory);
+  return {
+    tagCatalogRelease: new TagCatalogRelease(shared.fs, catalogRemote),
+    advanceStableCatalog: new AdvanceStableCatalog(catalogRemote),
+  };
 }
 
 export function wireDistribution(shared: DistributionWiringShared): DistributionDeps {
@@ -150,5 +166,6 @@ export function wireDistribution(shared: DistributionWiringShared): Distribution
     marketplaceTrustStore,
     releaseResolver,
     ...useCases,
+    ...publicationUseCasesOf(shared),
   };
 }

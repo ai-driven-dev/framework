@@ -59,8 +59,7 @@ describe("adding a plugin per tool install strategy", () => {
       it("fetches and materializes flat files", async () => {
         const deps = await buildInstallationDeps({ tools: registeredTools() });
         await initAndInstall(deps, PROJECT_ROOT, opencode);
-        // OpenCode copies its per-target flat BUILT tree (skills nested under
-        // <plugin>/, agents namespaced <plugin>-<name>).
+        // OpenCode copies its flat BUILT tree: skills under <plugin>/, agents <plugin>-<name>.
         deps.fs.setFile(
           "/built/opencode/.opencode/skills/sample-plugin/demo/SKILL.md",
           "# Demo skill"

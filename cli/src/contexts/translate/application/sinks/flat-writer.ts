@@ -13,7 +13,7 @@ import type { BuiltPlugin } from "../../ports/plugin-tree-sink.js";
 import { writeFlatHooks } from "./flat-hooks-writer.js";
 import { writeFlatMcp } from "./flat-mcp-writer.js";
 
-/** Writes a built plugin into one flat tool directory, merging into the files other plugins share. */
+/** Writes a built plugin into one flat tool directory, merging into shared files. */
 export class FlatWriter implements FlatPluginWriter {
   constructor(
     private readonly fs: FileReader & FileWriter,

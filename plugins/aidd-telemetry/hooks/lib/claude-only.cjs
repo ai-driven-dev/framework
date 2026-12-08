@@ -1,6 +1,4 @@
-// Codex delivers the same event names, and a Codex started inside Claude inherits Claude's
-// session variable. Only a payload whose id equals the variable AND whose transcript lives
-// in a Claude `projects` directory is Claude's own.
+// Codex in Claude inherits its session variable: the id must match AND the transcript be Claude's.
 const { CODEX_ROLLOUT } = require("./codex-session-file.cjs");
 const CLAUDE_TRANSCRIPT = /(?:^|\/)projects\/.+\.jsonl$/u;
 

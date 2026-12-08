@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -11,12 +11,9 @@ import { UnregisteredToolError } from "../../src/shared/domain/shared.error.js";
 import { listContractOf } from "../contexts/host-registration/testing/list-command-contract.builder.js";
 import { catalogOf, registeredConfig } from "../shared/testing/catalog-of.builder.js";
 import { TOOL } from "../shared/testing/registered-tools.builder.js";
+import { removeTree } from "../shared/testing/remove-tree.builder.js";
 
-/**
- * What the host-registration derivation produces today, per native tool: the map keys, the
- * file each registry is read from, the kind of reader behind it and the kind of source a list
- * answers. Written before the derivation moves, so a path or a kind that drifts goes red here.
- */
+/** Written before the derivation moves, so a path or a kind that drifts goes red here. */
 const PROJECT = "/repo/mine";
 
 let home: string;
@@ -26,7 +23,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await rm(home, { recursive: true, force: true });
+  await removeTree(home);
 });
 
 async function write(relative: string, content: string): Promise<void> {

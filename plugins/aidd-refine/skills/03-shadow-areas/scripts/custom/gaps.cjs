@@ -1,5 +1,5 @@
 "use strict";
-// A section holds only gaps and their quotes, and each gap is one question; a `?` inside a quoted label is not a second question.
+// A section holds only gaps and their quotes; each gap is one question, a quoted `?` aside.
 const { report } = require("./report-model.cjs");
 
 const QUOTED = /"[^"\n]*"|“[^”\n]*”|«[^»\n]*»/gu;

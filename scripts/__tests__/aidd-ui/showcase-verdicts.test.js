@@ -219,9 +219,7 @@ describe("the verdicts beside the state tabs", () => {
       node.querySelector = (selector) => (node.below[selector] ?? [])[0] ?? null;
       return node;
     };
-    // A record page as the script sees it: one review of home at version 1 with two tabs, the drawer holding the
-    // row of `empty` only, as a state already settled has none there.
-    // A drawer item with one state not settled, naming the screen that dresses it when it is a wireframe.
+    // A drawer item with one state not settled, naming the screen dressing it when a wireframe.
     const pending = (record, dressedBy, href) => {
       const row = element({ state: "default", current: "pending" }, { below: { ".verdict": ["ok", "revise"].map((verdict) => element({ verdict })), ".comment": [element()], ".pick": [element()] } });
       const own = element({ record, version: "1", ...(dressedBy ? { dressedBy } : {}), ...(href ? { href } : {}) }, { below: { "li.pstate": [row], ".done": [element()] } });
@@ -229,6 +227,7 @@ describe("the verdicts beside the state tabs", () => {
       own.closest = () => ({ dataset: { step: "screens" } });
       return own;
     };
+    // Home's page at version 1, two tabs: the drawer holds `empty` only, a settled state has none.
     const open = (memory = {}, { drawerHoldsIt = true, beside = [], itemData = {}, known, decisions = false, steps = false, order, extra = () => undefined, folder = "/one/aidd_docs/ui/showcase/" } = {}) => {
       const script = scriptOf(pagesOf()["index.html"]);
       const tabs = [["default", "pending"], ["empty", "pending"]].map(([state, current]) => element({ tab: state, current }));
@@ -340,7 +339,7 @@ describe("the verdicts beside the state tabs", () => {
         text: unescapedText(html.match(/<p class="lede"[^>]* data-next=[^>]*>([^<]*)<\/p>/)[1]),
         start: html.match(/<p class="start-row"><a class="start" href="([^"]*)"/)?.[1] ?? null,
       });
-      // Only the screens step, which the stand-in page holds, has work: the elements step is left out.
+      // Only the screens step, held by the stand-in page, has work; the elements step is left out.
       const homeOnly = (lang) => {
         const project = load(tmp);
         return showcaseOf({ project: { ...project, records: project.records.filter((each) => ["brand", "system", "screen", "wireframe", "journey", "review"].includes(each.frontMatter.kind)) }, tokens: null, captures: new Set(), lang })["index.html"];

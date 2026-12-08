@@ -24,18 +24,7 @@ export interface InstallUserPluginsDeps {
   readonly logger: Logger;
 }
 
-/**
- * Copies each chosen plugin's files into the tool's user configuration directory (OpenCode's and
- * Kilo's skills and agents, Codex's agents) or user plugins directory (Cursor), recording them in
- * the machine manifest as user-scope plugins so `plugin update --scope user`, `sync --scope user`
- * and `clean --scope user` own them. A first install is a rebuild of a plugin that owns no file
- * yet, so both go through one writer. A tool that enables plugins through its own CLI is left to
- * the caller.
- *
- * Every plan is checked before the first write, and the manifest is saved after each plugin, so a
- * run that stops part way still owns what it wrote and a later update can replace it. The caller
- * holds the machine lock.
- */
+/** The caller holds the machine lock; a first install is a rebuild of a plugin owning no file. */
 export class InstallUserPlugins {
   constructor(
     private readonly deps: InstallUserPluginsDeps,
@@ -58,6 +47,7 @@ export class InstallUserPlugins {
     for (const plan of plans) {
       const next = await this.deps.materializer.applyUpdate(plan, this.deps.logger);
       manifest.withPlugin(plan.tool.toolId, next);
+      // Saved per plugin: a run cut short still owns what it wrote, so a later update replaces it.
       await this.deps.repo.save(manifest);
       copied.set(plan.tool.toolId, [...(copied.get(plan.tool.toolId) ?? []), next.plugin.name]);
     }

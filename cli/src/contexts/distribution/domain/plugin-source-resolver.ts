@@ -4,13 +4,13 @@ import type { PluginCatalogEntry } from "../contract/catalog.js";
 import type { PluginSourceMatch } from "../contract/plugin-source-match.js";
 import type { Marketplace } from "./marketplace.js";
 
-/** Where a marketplace is checked out on this machine, and the platform whose path rules spell it. */
+/** Where a marketplace is checked out on this machine, and the platform spelling its path. */
 export interface MarketplaceCheckout {
   readonly path: string;
   readonly platform: string;
 }
 
-/** `entry` of `marketplace`'s catalog, read from `checkout`, with the source an installer fetches it from. */
+/** `entry` of `marketplace`'s catalog, read from `checkout`, and where an installer fetches it. */
 export function pluginSourceMatch(
   marketplace: Marketplace,
   checkout: MarketplaceCheckout,

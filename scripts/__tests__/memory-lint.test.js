@@ -11,7 +11,7 @@ const { RULES } = require("../../plugins/aidd-context/skills/02-project-memory/s
 const MEMORY = "aidd_docs/memory";
 const words = (count, word = "word") => Array(count).fill(word).join(" ");
 
-/** A throwaway project: `memory` maps a name under the bank to its text, `files` to anything else. */
+/** A throwaway project: `memory` maps a name under the bank to its text, `files` anything else. */
 function project(memory, files = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "memory-lint-"));
   for (const [name, text] of Object.entries(memory)) write(root, `${MEMORY}/${name}`, text);
@@ -25,7 +25,7 @@ function write(root, name, text) {
   fs.writeFileSync(full, text);
 }
 
-/** The first question of the template named `name`, as a project leaves it when it never answers it. */
+/** The first question of the template `name`, as a project leaves it when it never answers. */
 function slotOf(name, index = 0) {
   const templates = path.resolve(__dirname, "../../plugins/aidd-context/skills/02-project-memory/assets/templates/memory");
   return [...fs.readFileSync(path.join(templates, name), "utf8").matchAll(/\{\{[^{}\n]*\}\}/gu)][index][0];
@@ -140,8 +140,7 @@ test("an excerpt over 40 characters is cut with an ellipsis", () => {
   assert.equal(lint(`# T\n\nSee \`src/${long}.cfg\`.\n`, { "src/here.cfg": "" })[0].message, `\`src/${"x".repeat(35)}…\` names nothing on disk`);
 });
 
-// Counts and time words as observed in real banks, in any language: telling a count that goes
-// stale from a business constant needs judgment, so the reader rules own them, not the engine.
+// Counts and time words as seen in real banks: a stale count versus a constant needs judgment.
 const COUNTS_AND_TIME_WORDS = [
   "9 plugins ship, 3 off the curated install path",
   "Config: `release-please-config.json`, eleven packages.",

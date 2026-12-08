@@ -4,7 +4,7 @@ What a host (Claude Code, Codex, Copilot, Kimi) says it has registered, and the 
 
 ## Ports
 
-- `HostPluginRegistry`, `HostMarketplaceRegistry`, `HostMarketplaceSources` read what the host holds; `HostActions` drives its CLI.
+- `HostPluginRegistry`, `HostMarketplaceRegistry`, `HostMarketplaceSources` read what the host holds; `HostActions` drives its CLI, and is unchanged by verification. `CatalogInstallHost` and `IsolatedHostProfiles` (`ports/verify/`) prove an install from a Git catalog in a profile of its own.
 
 ## Suppliers
 

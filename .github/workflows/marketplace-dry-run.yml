@@ -1,0 +1,64 @@
+name: Marketplace distribution rehearsal
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Required on `next` and `main`, so it is one job that always runs: it reports on every pull
+  # request, and does its host work only when a rehearsed path changed. A client bump therefore
+  # merges only after the real hosts rehearsed it, and a plugin change does not wait on them,
+  # since the release installs from the tag before it advances a branch.
+  rehearsal:
+    name: Marketplace rehearsal
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Decide whether a rehearsed path changed
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            echo "rehearse=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed=$(git diff --name-only "$BASE...$HEAD")
+          if grep -Eq '^(cli/src/contexts/(distribution|host-registration|translate|tools)/|cli/src/orchestration/marketplace/|cli/src/composition/|cli/src/shared/domain/git/|cli/src/shared/infrastructure/(git|file)-adapter\.ts$|cli/src/presentation/(.*/)?marketplace[^/]*$|\.github/actions/marketplace-[a-z]+/|\.github/marketplace-clients/|\.github/workflows/marketplace-dry-run\.yml$)' <<<"$changed"; then
+            echo "rehearse=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "rehearse=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: ./.github/actions/marketplace-tooling
+        if: steps.scope.outputs.rehearse == 'true'
+      - uses: ./.github/actions/marketplace-token
+        id: distribution
+        if: steps.scope.outputs.rehearse == 'true'
+        with:
+          app-id: ${{ github.event_name == 'workflow_dispatch' && secrets.AIDD_BOT_APP_ID || '' }}
+          private-key: ${{ github.event_name == 'workflow_dispatch' && secrets.AIDD_BOT_PRIVATE_KEY || '' }}
+      - name: Check the token can write to the distribution repository
+        if: steps.scope.outputs.rehearse == 'true' && github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ steps.distribution.outputs.token }}
+          OWNER: ${{ steps.distribution.outputs.owner }}
+          REPO: ${{ steps.distribution.outputs.repo }}
+        run: |
+          gh auth setup-git --hostname github.com
+          git push --dry-run "https://github.com/$OWNER/$REPO.git" HEAD:refs/heads/dry-run-write-check
+      - name: Publish and install from a throwaway Git remote
+        if: steps.scope.outputs.rehearse == 'true'
+        env:
+          OWNER: ${{ steps.distribution.outputs.owner }}
+          REPO: ${{ steps.distribution.outputs.repo }}
+        run: |
+          git init --bare "$RUNNER_TEMP/marketplace.git"
+          node cli/dist/cli.js marketplace publish --release v0.0.1 --remote "https://github.com/$OWNER/$REPO.git" --redirect "$RUNNER_TEMP/marketplace.git"

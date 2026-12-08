@@ -107,8 +107,7 @@ describe("the shared source's own reference, recorded by sync", () => {
     expect(await userSourceReferences.listAllReferencingProjects()).toContain(PROJECT_ROOT);
   });
 
-  // `references.json` is a help, not an authority: a corrupted copy must never block `sync`,
-  // which does not depend on it.
+  // `references.json` is a help, not an authority: corruption must never block `sync`.
   it("warns and still completes sync when references.json is corrupted", async () => {
     const fs = new InMemoryFileAdapter({});
     fs.setFile(`${PROJECT_ROOT}/marker`, "");
@@ -182,8 +181,7 @@ describe("the shared source's own reference, recorded by sync", () => {
     expect(await userSourceReferences.listAllReferencingProjects()).not.toContain(PROJECT_ROOT);
   });
 
-  // A clone whose committed manifest predates this machine's own copy of the registry finds
-  // `marketplaces` empty, and nothing about a fresh clone ever populates that registry.
+  // A clone whose manifest predates this machine's registry finds `marketplaces` empty.
   it("recreates the framework marketplace when this machine's registry holds nothing at all", async () => {
     const fs = new InMemoryFileAdapter({});
     fs.setFile(`${PROJECT_ROOT}/marker`, "");
@@ -262,8 +260,7 @@ describe("the shared source's own reference, recorded by sync", () => {
     });
   });
 
-  // Every marketplace and plugin command reaches this same `execute`, where an empty registry is
-  // a deliberate choice, never a fresh clone: recreating it would undo a `marketplace remove`.
+  // An empty registry here is deliberate: recreating it would undo `marketplace remove`.
   it("does not recreate the framework marketplace unless the caller asks for it", async () => {
     const fs = new InMemoryFileAdapter({});
     fs.setFile(`${PROJECT_ROOT}/marker`, "");

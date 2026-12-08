@@ -1,16 +1,16 @@
-import { chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MarketplaceTrustStoreAdapter } from "../../../../src/contexts/distribution/infrastructure/marketplace-trust-store-adapter.js";
 import type { PluginSource } from "../../../../src/shared/domain/plugin/source.js";
 import { machinePrivateStorage } from "../../../shared/testing/machine-private-storage.builder.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 
 const githubSource: PluginSource = { kind: "github", repo: "owner/repo" };
 const posix = process.platform === "win32" ? it.skip : it;
 
-// What trust promises whatever holds it is in `ports/marketplace-trust-store.contract`;
-// what stays here is the file it is written to.
+// The port's cases run in `marketplace-trust-store.contract`; here, the file it is written to.
 describe("storing trusted marketplace sources", () => {
   let projectRoot: string;
   let store: MarketplaceTrustStoreAdapter;
@@ -26,7 +26,7 @@ describe("storing trusted marketplace sources", () => {
   });
 
   afterEach(async () => {
-    await rm(projectRoot, { recursive: true, force: true });
+    await removeTree(projectRoot);
   });
 
   it("creates the cache directory and persists the trust file", async () => {

@@ -1,5 +1,4 @@
-/** What a hook printed, read as Copilot reads it: progress lines are shown to the person and
- * dropped, then what is left is the answer. Other hosts print no progress line, so it is the whole output. */
+/** What a hook printed, as Copilot reads it: progress lines are dropped, the rest is the answer. */
 function readHookOutput(stdout) {
   const progress = [];
   const kept = [];

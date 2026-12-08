@@ -1,5 +1,5 @@
 "use strict";
-// The skill's capabilities.md names in its File column exactly the templates of assets/templates/memory. Anchor: references/capabilities.md.
+// The skill's capabilities.md File column names exactly the templates of assets/templates/memory.
 const fs = require("node:fs");
 const path = require("node:path");
 

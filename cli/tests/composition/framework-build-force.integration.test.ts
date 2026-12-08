@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -13,6 +13,7 @@ import { CapturingLogger } from "../shared/testing/capturing-logger.fake.js";
 import { catalogOf } from "../shared/testing/catalog-of.builder.js";
 import { InMemoryFileAdapter } from "../shared/testing/in-memory-file-adapter.fake.js";
 import { TOOL } from "../shared/testing/registered-tools.builder.js";
+import { removeTree } from "../shared/testing/remove-tree.builder.js";
 import { seedFromDirectory } from "../shared/testing/seed-from-directory.builder.js";
 
 const FIXTURE_DIR = resolve(process.cwd(), "tests/fixtures/framework");
@@ -36,14 +37,13 @@ describe("createFrameworkBuildUseCase threads the caller's --force through to th
     outDir = await mkdtemp(join(tmpdir(), "aidd-force-wiring-"));
     fs = new InMemoryFileAdapter();
     await seedFromDirectory(fs, FIXTURE_DIR, { useAbsolutePaths: true });
-    // outDir must exist for both the in-memory fs (fileExists) and the real disk
-    // (the flat sink's directory guard).
+    // outDir must exist for both the in-memory fs and the real disk.
     fs.setFile(`${outDir}/.keep`, "");
     fs.setFile(`${outDir}/${COLLIDING_RELATIVE_PATH}`, STALE_CONTENT);
   });
 
   afterEach(async () => {
-    await rm(outDir, { recursive: true, force: true });
+    await removeTree(outDir);
   });
 
   function flatCopilot(force: boolean) {

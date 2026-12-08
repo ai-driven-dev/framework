@@ -3,8 +3,6 @@ import { isErrnoException } from "../../../../shared/domain/reading/json-file.js
 
 const ABSENT: ReadonlySet<string | undefined> = new Set(["ENOENT", "ENOTDIR"]);
 
-/** Whether a failure only says there is nothing at the path, or something there is no
- * directory. */
 export function isAbsent(error: unknown): boolean {
   return isErrnoException(error) && ABSENT.has(error.code);
 }
@@ -24,8 +22,7 @@ export async function namesIfPresent(dir: string): Promise<string[]> {
   }
 }
 
-/** A file's text, or `null` when there is no such file. Any other failure is thrown: a file
- * that cannot be read is not a file that is absent. */
+/** Any other failure is thrown: a file that cannot be read is not absent. */
 export async function readTextIfPresent(path: string): Promise<string | null> {
   try {
     return await readFile(path, "utf8");

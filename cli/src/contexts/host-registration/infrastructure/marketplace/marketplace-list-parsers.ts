@@ -77,10 +77,7 @@ function nameSourceRow(
   ];
 }
 
-/**
- * `[{ name, source, isDefault }]`, `source` reading `Local: <path>` or `GitHub: <owner/repo>`.
- * Only a local source is proven; any other stays named but unproven.
- */
+/** Only a local source is proven; any other stays named but unproven. */
 export const parseNameSourceRows: MarketplaceListParser = (hostLabel, output) => {
   const parsed: unknown = JSON.parse(output);
   if (!Array.isArray(parsed)) throw new Error(`unexpected ${hostLabel} JSON shape`);

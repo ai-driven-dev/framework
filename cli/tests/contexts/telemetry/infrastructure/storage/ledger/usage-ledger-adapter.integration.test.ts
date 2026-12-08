@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -6,6 +6,7 @@ import type { StoredUsage } from "../../../../../../src/contexts/telemetry/domai
 import type { UsageLedgerAdapter } from "../../../../../../src/contexts/telemetry/infrastructure/storage/ledger/usage-ledger-adapter.js";
 import type { PrivateStorageAdapter } from "../../../../../../src/shared/infrastructure/private-storage-adapter.js";
 import { machinePrivateStorage } from "../../../../../shared/testing/machine-private-storage.builder.js";
+import { removeTree } from "../../../../../shared/testing/remove-tree.builder.js";
 import { ledgerOver } from "../../../testing/ledger-adapters.builder.js";
 import { aUsageRecord } from "../../../testing/usage-record.builder.js";
 
@@ -21,13 +22,13 @@ beforeEach(async () => {
   ledger = ledgerOver(dir, storage);
 });
 afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
+  await removeTree(root);
 });
 
 const stored = (overrides: Partial<StoredUsage> = {}): StoredUsage =>
   aUsageRecord().with(overrides).build();
 
-/** The files written from now on: the one thing a rewritten partition shows that no file system hides. */
+/** What a rewritten partition shows that no file system hides. */
 const writtenFrom = (): (() => string[]) => {
   const replace = vi.spyOn(storage, "replace");
   return () => replace.mock.calls.map(([path]) => path).sort();
@@ -69,7 +70,7 @@ describe("the ledger on disk", () => {
     const c = stored({ key: "c", at: "2026-10-07T03:00:00Z" });
     await ledger.save([c, a, b]);
     const first = await readFile(join(dir, "2026-10-07.jsonl"), "utf8");
-    await rm(dir, { recursive: true });
+    await removeTree(dir);
     await ledger.save([b, c, a]);
     expect(await readFile(join(dir, "2026-10-07.jsonl"), "utf8")).toBe(first);
   });

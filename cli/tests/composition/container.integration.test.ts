@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -13,6 +13,7 @@ import type { Scope } from "../../src/shared/domain/scope.js";
 import { manifestFileDeps } from "../contexts/installation/testing/manifest-file-deps.builder.js";
 import { catalogOf } from "../shared/testing/catalog-of.builder.js";
 import { registeredTools, TOOL } from "../shared/testing/registered-tools.builder.js";
+import { removeTree } from "../shared/testing/remove-tree.builder.js";
 
 const containerOf = (
   projectRoot: string,
@@ -30,7 +31,7 @@ describe("the container a command is handed", () => {
   });
 
   afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await removeTree(root);
   });
 
   it("logs through the output it was handed", async () => {
@@ -41,7 +42,7 @@ describe("the container a command is handed", () => {
         output
       );
     } finally {
-      await rm(withOutput, { recursive: true, force: true });
+      await removeTree(withOutput);
     }
   });
 

@@ -25,8 +25,7 @@ import {
 import type { AiToolSpec, IdeToolSpec } from "./tool-spec.js";
 import { ToolSuffix } from "./tool-suffix.js";
 
-/** Only `defineAiTool` and `defineIdeTool` can produce one: an object literal lacks the private
- * field, so a profile cannot skip the factory's refusals. */
+/** An object literal lacks the private field, so a profile cannot skip the factory's refusals. */
 export declare class ProfileBrand {
   private readonly profileBrand: true;
 }

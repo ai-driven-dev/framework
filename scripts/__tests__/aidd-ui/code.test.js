@@ -5,9 +5,7 @@ const path = require("node:path");
 const { describe, it, beforeEach, afterEach } = require("node:test");
 const { fixLedger, UI, PATHS, LIB, makeTmp, removeTmp, writeProject, edit, put } = require("../fixtures/aidd-ui/project.js");
 
-// Each rule has one mutation of the valid project, and the test asserts the whole problem
-// list: dropping the rule turns its own test red and leaves every other one green. Link
-// mutations land on search-field: it owns no file and is not coded, so none orphans a file.
+// Link mutations land on search-field: it owns no file and is not coded, so none orphans a file.
 const { load } = require(path.join(LIB, "project.cjs"));
 const code = require(path.join(LIB, "code.cjs"));
 
@@ -136,7 +134,7 @@ describe("aidd-ui code link", () => {
 
   describe("C3 coverage", () => {
     it("reads, in a repository, only the files git does not ignore, untracked ones included", () => {
-      // A hook runs with no git variable of its own; one a caller sets must not point git elsewhere.
+      // A hook runs with no git variable of its own; a caller's must not point git elsewhere.
       const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")));
       assert.equal(spawnSync("git", ["-C", tmp, "init", "-q"], { env }).status, 0);
       put(tmp, ".gitignore", "node_modules/\n");
@@ -415,7 +413,7 @@ describe("aidd-ui code link", () => {
       } finally {
         [fs.openSync, fs.readFileSync] = [openSync, readFileSync];
       }
-      // A record's code link is read for its export, whatever the scope: only a file nothing links is left unopened.
+      // A record's code link is read whatever the scope: only an unlinked file stays unopened.
       assert.equal(opened.includes(path.join(tmp, "src/ui/Other.tsx")), false);
       assert.equal(opened.includes(path.join(tmp, "src/ui/Button.tsx")), true);
     });
@@ -447,7 +445,7 @@ describe("aidd-ui code link", () => {
     const MOBILE_LINK = `${MOBILE}#Button@1`;
     const PACKAGE = "package:@radix-ui/react-dialog#Root@1";
 
-    /** Web and mobile, one root each; the button is linked on both, the dialog's package link names its platform. */
+    /** Web and mobile, one root each; the button is linked on both, the dialog on one platform. */
     function twoPlatforms() {
       edit(tmp, SYSTEM, "platforms: [web]", "platforms: [web, mobile]");
       edit(tmp, SYSTEM, "code-roots: [src/ui]", "code-roots: [web=src/ui, mobile=src/mobile]");
@@ -592,8 +590,7 @@ describe("aidd-ui code link", () => {
   });
 });
 
-// Every rule case above notes the problems it saw; each carries a fix, and this table pins the rule, message, excerpt
-// and fix of all of them (`-` for no excerpt). It reads what the cases before it saw, so it runs with the whole file.
+// Reads what the cases before it saw, so it runs with the whole file.
 const FIXES = [
   "C1 | code \"package:@radix-ui/react-dialog\" lacks its version, @<version> | \"package:@radix-ui/react-dialog\" | add @<version> to the link",
   "C1 | code \"package:@radix-ui/react-dialog#Root\" lacks its version, @<version> | \"package:@radix-ui/react-dialog#Root\" | add @<version> to the link",

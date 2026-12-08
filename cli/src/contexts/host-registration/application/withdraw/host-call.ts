@@ -1,5 +1,4 @@
-/** What every withdrawal step shares: the host call, the host's own names, and what survives a skip.
- * A step imports this and `withdrawal.ts`, never another step. */
+/** A step imports this and `withdrawal.ts`, never another step. */
 import { join } from "node:path";
 import type { HintedMessage } from "../../../../shared/domain/describe-error.js";
 import type { Scope } from "../../../../shared/domain/scope.js";
@@ -49,8 +48,7 @@ export function survivingCachePath(hostName: string, cacheRoot: string | undefin
   return cacheRoot === undefined ? "" : `, and its cache at: ${join(cacheRoot, hostName)}`;
 }
 
-/** Named for the "not on the PATH" warning: the cache a skipped tool would have had purged
- * survives silently unless this names it. */
+/** A skipped tool's cache survives silently unless this names it. */
 export function survivingCachePaths(
   cacheRoot: string | undefined,
   registrations: RegistrationRecord
@@ -60,8 +58,7 @@ export function survivingCachePaths(
   return paths.length === 0 ? "" : ` Its cache survives at: ${paths.join(", ")}.`;
 }
 
-/** What survives a shared registration this run left in place, plus which other projects still
- * claim the shared source: purging it is a machine-scope decision, not one project's `clean`. */
+/** Purging a shared registration is a machine-scope decision, not one project's `clean`. */
 export function describeSharedSourceSurvival(
   hostName: string,
   cacheRoot: string | undefined,
@@ -82,8 +79,7 @@ export function describeSharedSourceSurvival(
   };
 }
 
-/** The host's own name for `alias`; `undefined` when `registrations` is absent or names no entry
- * for it. `alias` is aidd's own key into this project's registry, never what a host learns. */
+/** `alias` is aidd's own key into this project's registry, never what a host learns. */
 export function hostNameFor(
   registrations: RegistrationRecord | undefined,
   alias: string
@@ -91,7 +87,7 @@ export function hostNameFor(
   return registrations?.marketplaces.find((m) => m.alias === alias)?.hostName;
 }
 
-/** The host's refs on `hostName` and the first no project or machine claim owns, or why they cannot be read. */
+/** The host's refs on `hostName` and the first no claim owns, or why they cannot be read. */
 export async function inspectProjectRefs(
   deps: WithdrawalDeps,
   held: {

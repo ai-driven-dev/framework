@@ -21,8 +21,7 @@ export interface CheckStatusDeps {
   readonly cliProviders: ReadonlyMap<string, CliAuthProvider>;
 }
 
-/** Verifies the credential this project would use, the one a token on the command line does
- * not replace. The order of the sources is `domain/credential-sources.ts`. */
+/** Verifies the credential the project would use, not the command-line token. */
 export class CheckStatus {
   constructor(private readonly deps: CheckStatusDeps) {}
 

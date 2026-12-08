@@ -426,7 +426,7 @@ test("a described event is exactly an accepted event", (t) => {
   }
 });
 
-// Facts that cite a capture are pinned against the file, recorded through the route the writer writes.
+// Facts citing a capture are pinned against the file, recorded through the writer's route.
 const dotted = (value, field) => field.split(".").reduce((node, key) => (node === null || typeof node !== "object" ? undefined : node[key]), value);
 const capture = (source) => {
   const file = path.join(CAPTURES, source.slice("capture:".length));

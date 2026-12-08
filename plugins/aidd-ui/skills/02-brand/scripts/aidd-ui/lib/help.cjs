@@ -1,4 +1,4 @@
-// What `node aidd-ui.cjs help <command>` prints: each command's usage, effects, output and exit codes, written once.
+// What `aidd-ui.cjs help <command>` prints: usage, effects, output and exit codes.
 const { VALIDATE_USAGE, TOKENS_USAGE, HOOK_USAGE, IMPACT_USAGE, EXTRACT_USAGE, BUMP_USAGE, PUBLISH_USAGE, KEEP_USAGE, SHOWCASE_USAGE, HELP_USAGE } = require("./cli.cjs");
 
 const COUNT_LINE = "aidd-ui: <n> error(s), <m> warning(s)";
@@ -8,7 +8,7 @@ const GROUPED_LINE = '<rule> ×<count> in <file>|<folder>/* ["<excerpt>"] => <fi
 
 const REFUSED = "2 a request refused with a message, nothing written.";
 
-/** One entry per command: `summary` for the list, then `usage` lines, `effects`, `output` and `exits`. */
+/** One entry per command: `summary` for the list, then `usage`, `effects`, `output` and `exits`. */
 const HELP = {
   validate: {
     summary: "Check the design system and print its problems.",

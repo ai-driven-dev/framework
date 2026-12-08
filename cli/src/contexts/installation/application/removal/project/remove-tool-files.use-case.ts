@@ -20,8 +20,7 @@ export interface ToolRemoval {
   readonly projectRoot: string;
 }
 
-/** What removing a tool deletes from a project: its files, its merged keys and its plugins'
- * files. What other tools still being installed own is left in place. */
+/** What other installed tools own is left in place. */
 export class RemoveToolFiles {
   constructor(
     private readonly fs: FileReader & FileWriter,

@@ -15,8 +15,7 @@ export function renderPersonIdentity(personId: string): string {
   return `${JSON.stringify({ person_id: personId })}\n`;
 }
 
-/** The identifier an `identity.json` holds, or `null` when it is not exactly the file this
- * version writes. A file of another shape is never carried over. */
+/** A file of another shape is never carried over. */
 export function parsePersonIdentity(text: string | null): string | null {
   const object = plainObjectIn(text);
   if (object === null || Object.keys(object).length !== 1) return null;

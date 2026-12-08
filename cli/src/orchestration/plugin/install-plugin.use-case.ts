@@ -26,7 +26,6 @@ export interface InstallPluginResult {
   installed: readonly string[];
 }
 
-/** Picking a plugin interactively, as the install command needs it: ask, get a choice back. */
 export interface PickPlugin {
   execute(options: {
     toolIds: AiToolId[] | "all";
@@ -43,7 +42,6 @@ export interface InstallPluginDeps {
   readonly trustPluginSource: Pick<ConfirmPluginSourceTrust, "execute">;
 }
 
-/** Installs a plugin the way `plugin install` was asked: picked, from a source, or by name. */
 export class InstallPlugin {
   constructor(private readonly deps: InstallPluginDeps) {}
 
@@ -61,9 +59,7 @@ export class InstallPlugin {
   }
 
   private isSourceArg(arg: string): boolean {
-    // `isAbsolute` also catches a Windows-rooted path (`C:\...`, `\\server\share`), which
-    // `startsWith("/")` never does - without it, a local Windows source falls through to
-    // the marketplace branch below and is looked up as a package name instead.
+    // `isAbsolute` also catches Windows-rooted paths (`C:\...`) that `startsWith("/")` misses.
     return arg.includes("://") || arg.startsWith("./") || isAbsolute(arg);
   }
 

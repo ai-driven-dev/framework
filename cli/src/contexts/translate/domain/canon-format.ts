@@ -9,8 +9,7 @@ export const PLUGIN_SKILL_ENTRY_FILE = "SKILL.md";
 /** Subdirectory names a build warns about and skips. */
 export const OUT_OF_SCOPE_PLUGIN_SECTIONS: readonly ["commands", "rules"] = ["commands", "rules"];
 
-/** A plugin's `.mcp.json` as JSON, `undefined` when it declares none. The one reader of it, so a
- * malformed file is refused by plugin name wherever it is read. */
+/** `undefined` when the plugin declares none; a malformed file is refused by plugin name. */
 export function parsedMcpDeclaration(canon: PluginDistribution): unknown {
   const [file] = canon.components.mcp;
   if (file === undefined) return undefined;

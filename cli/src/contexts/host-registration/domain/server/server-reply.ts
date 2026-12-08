@@ -5,8 +5,7 @@ export type ServerReply =
   | { readonly kind: "answered"; readonly data: unknown }
   | { readonly kind: "refused"; readonly code: number; readonly detail: string };
 
-/** The reply to one call. The server answers `{ code, msg, data }` and a zero code is success, on
- * an HTTP 200 as often as not, so the body decides and the status only names a reply with none. */
+/** A zero `code` is success; the body decides, the HTTP status only names a reply with none. */
 export function serverReplyOf(status: number, body: string): ServerReply {
   const reply = plainObjectIn(body);
   if (reply === null || typeof reply.code !== "number") {

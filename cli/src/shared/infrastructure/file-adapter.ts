@@ -1,12 +1,28 @@
 import { constants } from "node:fs";
-import { access, mkdir, readdir, readFile, realpath, rm, rmdir, stat } from "node:fs/promises";
+import {
+  access,
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  realpath,
+  rm,
+  rmdir,
+  stat,
+} from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { FileHash } from "../domain/file-hash.js";
 import { whenAbsent } from "../domain/reading/json-file.js";
 import type { FileReader } from "../ports/file-reader.js";
-import type { FileWriter } from "../ports/file-writer.js";
+import type { FileWriter, MakeTemporaryDirectory } from "../ports/file-writer.js";
 import type { Logger } from "../ports/logger.js";
 import { atomicWriteFile } from "./atomic-write.js";
+
+export const makeTemporaryDirectory: MakeTemporaryDirectory = async (prefix) => {
+  const path = await mkdtemp(join(tmpdir(), prefix));
+  return { path, dispose: () => rm(path, { recursive: true, force: true }) };
+};
 
 export class FileAdapter implements FileReader, FileWriter {
   async isDirectory(path: string): Promise<boolean> {
@@ -40,8 +56,7 @@ export class FileAdapter implements FileReader, FileWriter {
     try {
       await rm(path);
     } catch {
-      // Absence and a refusal to delete something that is there are both swallowed: neither
-      // may fail an uninstall midway.
+      // Absence and a refused delete are both swallowed: neither may fail an uninstall midway.
     }
   }
 

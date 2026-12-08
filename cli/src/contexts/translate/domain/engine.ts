@@ -21,9 +21,7 @@ import type {
   TranslateProfile,
 } from "./translate-profile.js";
 
-/** Where a translation lands: one tool's install, or one tool's build. The rules are the same;
- * the layout chooses where each file goes. `manifestPaths` is every place a host keeps a plugin
- * manifest, built once by composition from the registered profiles. */
+/** `manifestPaths` is every place a host keeps a plugin manifest, built by composition. */
 export type TranslateLayout =
   | {
       readonly kind: "install";
@@ -37,13 +35,10 @@ export type TranslateLayout =
       readonly outDir: string;
     };
 
-/** What one plugin translates into. `files` is the plugin's own, a hooks file it owns included;
- * `hooks` and `mcp` are what a flat build folds into files other plugins share, handed over so
- * the sink never reads the plugin's source again. */
+/** `hooks` and `mcp` are what a flat build folds into shared files, so the sink never rereads. */
 export interface Translation {
   readonly files: OutputFile[];
-  /** The canon file each of `files` is written from, by its path. A file the layout generates has
-   * none, so an install and a build of one plugin can be read against each other. */
+  /** A file the layout generates has no canon file. */
   readonly sources: ReadonlyMap<string, string>;
   readonly componentPaths: ReadonlyMap<string, string>;
   readonly flatHookPaths: ReadonlySet<string>;
@@ -52,15 +47,11 @@ export interface Translation {
   /** The plugin's hooks manifest, as a flat build merges it into the tool's shared file. */
   readonly hooks: string | null;
   readonly mcp: PluginMcp | null;
-  /** The plugin's MCP declaration in the shape the tool's own config holds, for an install to
-   * merge into that file. Null when the plugin declares none or the tool's plugins carry their own. */
+  /** Null when the plugin declares none or the tool's plugins carry their own. */
   readonly installedMcp: string | null;
-  /** The plugin's hooks as a tool that keeps them in the project takes them, for an install to
-   * merge and place. Empty for a tool whose plugins carry their own, which `files` then holds. */
+  /** Empty for a tool whose plugins carry their own hooks, which `files` then holds. */
   readonly projectHooks: ProjectHooks;
-  /** Whether an install leaves out a file of the plugin's built tree, by its path from the plugin's
-   * root: the plugin's hooks, when the tool keeps them in the project and `projectHooks` places
-   * them there. */
+  /** True for the plugin's hooks when the tool keeps them in the project. */
   readonly dropsBuiltFile: (relativePath: string) => boolean;
   /** What merging the plugin's hooks into its own file reported. */
   readonly warnings: readonly string[];
@@ -76,8 +67,6 @@ function compareText(a: string, b: string): number {
   return a < b ? -1 : 1;
 }
 
-/** The one translation both sinks call: a plugin's canon, laid out for an install or a build. A
- * layout plans each file as data, and `applyPlan` runs the rules, so a rule is written once. */
 export function translate(dist: PluginDistribution, layout: TranslateLayout): Translation {
   const { plans, ...rest } = planLayout(dist, layout);
   const applied = plans.map(applyPlan);

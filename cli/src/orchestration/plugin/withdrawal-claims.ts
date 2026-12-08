@@ -2,8 +2,6 @@ import type { WithdrawalClaimsView } from "../../contexts/host-registration/cont
 import type { PluginRemovalClaims } from "../../contexts/machine-claims/contract/plugin-removal-claims.js";
 import type { AiToolId } from "../../shared/domain/tool.js";
 
-/** What a host withdrawal is checked against for one tool of one project: the machine's claims,
- * narrowed to the tool and the project being removed. */
 export function withdrawalClaimsOf(
   claims: PluginRemovalClaims,
   target: {

@@ -9,14 +9,14 @@ const engine = require("../../check/engine/engine.cjs");
 const CONTRACT = path.resolve(__dirname, "../../check/contracts/repo.json");
 const LIBRARY = "module.exports = { rules: true };\n";
 
-/** The contract with only the content rules: the others read anchor files a scratch repository does not hold. */
+/** The contract with only the content rules: the others read anchor files a scratch repo lacks. */
 function contentContract() {
   const contract = engine.loadContract(CONTRACT);
   for (const id of Object.keys(contract.rules)) if (!/^REPO-(0[45678]|09|1[01])$/u.test(id)) delete contract.rules[id];
   return contract;
 }
 
-/** Inside a git hook GIT_DIR and GIT_INDEX_FILE point at this repository: a scratch repo must not inherit them. */
+/** In a git hook GIT_DIR and GIT_INDEX_FILE point here: a scratch repo must not inherit them. */
 const CLEAN_ENV = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
 
 const PLUGIN = { name: "a", source: "./plugins/a", description: "d", strict: true, metadata: { recommended: true } };

@@ -1,8 +1,4 @@
-/**
- * A file escaping mutation is silent: the score does not drop, because the mutants that would
- * have died were never generated. `mutation-scopes.json` declares the globs, the floor each
- * scope must hold, and what is left out, so a directory belonging to neither fails by name.
- */
+/** The mutants that would have died are never generated, so the score holds. */
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -100,11 +96,11 @@ describe("mutation covers every source file", () => {
     expect(twice, "narrow one scope with a ! glob").toEqual([]);
   });
 
-  it("only telemetry and shared hold a blocking floor", () => {
+  it("only telemetry, shared and distribution hold a blocking floor", () => {
     const floored = Object.entries(declaration().scopes)
       .filter(([, scope]) => scope.break !== undefined)
       .map(([name]) => name);
-    expect(floored.sort()).toEqual(["shared", "telemetry"]);
+    expect(floored.sort()).toEqual(["distribution", "shared", "telemetry"]);
     for (const name of floored) {
       const floor = declaration().scopes[name]?.break;
       expect(

@@ -3,8 +3,7 @@ import { isRefOnHost } from "../../../src/contexts/host-registration/domain/reco
 import type { HostActions } from "../../../src/contexts/host-registration/ports/host-actions.js";
 import type { Scope } from "../../../src/shared/domain/scope.js";
 
-/** Records native plugin CLI calls instead of shelling out. Two measured shapes: a real
- * `claude` refuses a mismatched-scope uninstall, and a plain `Error` no adapter produces. */
+/** Records calls instead of shelling out; measured: scope-mismatch refusal, plain `Error`. */
 export class FakeHostActions implements HostActions {
   available: boolean;
   readonly addedMarketplaces: string[] = [];

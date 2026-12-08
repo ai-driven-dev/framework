@@ -1,11 +1,4 @@
-/**
- * Everything the kanban commands need from their host CLI.
- *
- * The kanban source is a folder inside the framework, not a standalone package: it
- * never reaches for the host's modules itself. The host builds this object and hands
- * it over at registration time, so the docs directory name and the output channel
- * stay owned by whoever mounts the commands.
- */
+/** What the kanban commands need from their host CLI; kanban never imports a host module. */
 export interface KanbanOutput {
   print(message: string): void;
 }

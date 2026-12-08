@@ -17,11 +17,7 @@ interface RegistryFile {
   marketplaces: MarketplaceData[];
 }
 
-/** A registry file that exists but cannot be read as one is never read as an empty
- * registry. `save()` reads this same list, appends to it and writes the whole file back, so
- * a silent empty read would not merely hide the marketplaces a person registered - it would
- * delete them on the very next write. A file that is simply absent is a different answer and
- * keeps its own: no file, no marketplaces, nothing to lose. */
+/** An unreadable registry is never read as empty: `save()` would delete the marketplaces. */
 function unreadable(path: string, reason: string): never {
   throw new UnreadableMarketplaceRegistryError(path, reason);
 }

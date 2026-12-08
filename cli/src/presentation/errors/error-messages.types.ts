@@ -12,17 +12,15 @@ import type * as shared from "../../shared/domain/shared.error.js";
 import type { AiddError } from "../../shared/domain/shared.error.js";
 import type * as presentation from "../presentation.error.js";
 
-/** The words of a nested cause, so a message can name what failed beneath it. */
 export type CauseWords = (cause: unknown) => string;
 
-/** One entry says what its own error class carries; a method signature lets the table widen to any code. */
+/** A method signature lets the table widen to any code. */
 export interface Words {
   say(error: AiddError, words: CauseWords): string;
 }
 
 type Classes<Module> = Extract<Module[keyof Module], new (...args: never[]) => AiddError>;
 
-/** The words of each error of the owners, keyed by the code the error carries. */
 export type MessagesOf<Errors extends AiddError> = {
   [Error in Errors as Error["code"]]: (error: Error, words: CauseWords) => string;
 };

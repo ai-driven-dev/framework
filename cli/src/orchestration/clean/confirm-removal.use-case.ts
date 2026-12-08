@@ -6,8 +6,6 @@ export interface ConfirmRemovalRequest {
   question: string;
 }
 
-/** Whether a removal goes ahead: `--force` always, an interactive run when the person agrees,
- * anything else is a dry run. */
 export class ConfirmRemoval {
   constructor(private readonly prompter?: Prompter) {}
 

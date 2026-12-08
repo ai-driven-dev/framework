@@ -3,8 +3,7 @@ interface ParsedSemver {
   readonly major: number;
   readonly minor: number;
   readonly patch: number;
-  /** Empty for a release version. A non-empty list always orders below the same
-   * release with none: semver.org's own precedence rule. */
+  /** A non-empty list always orders below the same release with none. */
   readonly prerelease: readonly string[];
 }
 
@@ -22,8 +21,7 @@ function parseSemver(v: string): ParsedSemver | undefined {
   };
 }
 
-/** Anchored end to end: anything past the three numeric components and an optional
- * pre-release/build suffix is not semver, not a loosely-matched prefix of one. */
+/** Anchored end to end: not a loosely-matched prefix of a semver. */
 export function isSemver(s: string): boolean {
   return parseSemver(s) !== undefined;
 }
@@ -33,8 +31,7 @@ function compareOrdered<T extends number | string>(a: T, b: T): -1 | 0 | 1 {
 }
 
 export function compareSemver(a: string, b: string): -1 | 0 | 1 {
-  // Two unparseable strings compare equal rather than throwing: a caller gating on `<= 0`
-  // must see "no drift decided here", never a crash.
+  // Two unparseable strings compare equal, not throw: a `<= 0` gate must see "no drift".
   const zero: ParsedSemver = { major: 0, minor: 0, patch: 0, prerelease: [] };
   const pa = parseSemver(a) ?? zero;
   const pb = parseSemver(b) ?? zero;
@@ -45,10 +42,7 @@ export function compareSemver(a: string, b: string): -1 | 0 | 1 {
   return comparePrerelease(pa.prerelease, pb.prerelease);
 }
 
-/** semver.org's own precedence rule: no pre-release outranks any pre-release; between
- * two, each dot-separated identifier compares numerically when both sides are
- * digits-only, lexically otherwise, and the shorter list loses a tie on a shared
- * prefix. */
+/** No pre-release outranks any; digit identifiers compare numerically; a shorter list loses. */
 function comparePrerelease(a: readonly string[], b: readonly string[]): -1 | 0 | 1 {
   const releaseOrder = compareOrdered(Number(a.length === 0), Number(b.length === 0));
   if (releaseOrder !== 0) return releaseOrder;

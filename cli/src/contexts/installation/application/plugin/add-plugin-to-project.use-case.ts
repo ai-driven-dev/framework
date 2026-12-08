@@ -26,14 +26,14 @@ interface SupersedingTargets extends AddTargets {
   readonly previous?: PreviousInstall;
 }
 
-/** What placing an added plugin collaborates with. The tool catalog is the constructor's second argument. */
+/** What placing an added plugin collaborates with; the tool catalog is the second argument. */
 export interface AddPluginToProjectDeps {
   readonly assertIntegration: Pick<AssertProjectIntegrationRemovable, "execute">;
   readonly source: Pick<ResolveAddedPluginSource, "execute">;
   readonly place: Pick<PlacePlugin, "execute">;
 }
 
-/** Resolves the plugin an add names and places it for the targeted tools, replacing what it supersedes. */
+/** Resolves the plugin an add names and places it for the targeted tools, superseding old ones. */
 export class AddPluginToProject {
   constructor(
     private readonly deps: AddPluginToProjectDeps,

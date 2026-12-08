@@ -4,7 +4,6 @@ import type { ValidateRecipes } from "../../contexts/recipes/application/validat
 import { recipeValidationReport } from "../presenters/recipes.presenter.js";
 import { type ContainerFactory, parseGlobalOptions } from "./menu/global-options.controller.js";
 
-/** What this command reads of the container. */
 export interface RecipesContainer {
   recipes: { validateRecipes: Pick<ValidateRecipes, "execute"> };
 }

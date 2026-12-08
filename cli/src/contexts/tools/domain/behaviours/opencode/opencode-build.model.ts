@@ -1,7 +1,3 @@
-/**
- * Opencode's build contract: flat only: opencode has no marketplace mode.
- */
-
 import {
   agentsIn,
   commandsIn,
@@ -30,8 +26,6 @@ import { collectTypedMcp } from "../../formats/mcp/typed-mcp-section.js";
 import { chooseOutputPath, type McpOutputPathCandidates } from "../../sections/mcp-section.js";
 import { generateOpencodeHooksBridge } from "./opencode-hooks-bridge.model.js";
 
-/** OpenCode's hooks as the profile declares them: a loader with no hooks file, and the runtime
- * its bridges import. */
 type OpencodeHooks = HooksRouting & {
   readonly file?: never;
   readonly flat: FlatHooksRoute & { readonly loaderEntry: FlatHooksLoaderEntry };
@@ -41,7 +35,7 @@ type OpencodeHooks = HooksRouting & {
 /** The bundled base configuration, by its asset name. */
 const CONFIG_ASSET = "opencode.json";
 
-/** What the profile declares for a flat build: its agent and command markdown and its config candidates. */
+/** What the profile declares for a flat build: agent and command markdown, config candidates. */
 interface OpencodeFlatData {
   readonly agentMarkdown: AgentMarkdown;
   readonly commandMarkdown: CommandMarkdown;

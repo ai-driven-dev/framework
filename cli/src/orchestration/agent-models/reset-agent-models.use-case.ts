@@ -3,7 +3,6 @@ import type { RestoreAgentProviders } from "../../contexts/installation/applicat
 import type { RestoreMainSessionModels } from "../../contexts/installation/application/agents/restore-main-session-models.use-case.js";
 
 export interface ResetAgentModelsResult extends MainSessionModelsResult {
-  /** The hosts whose agents' provider was forgotten. */
   readonly providers: readonly string[];
 }
 
@@ -12,8 +11,7 @@ export interface ResetAgentModelsDeps {
   readonly restoreMainSessions: Pick<RestoreMainSessionModels, "execute">;
 }
 
-/** `clean --global`: forgets every host's provider and gives each main session back what it
- * held before aidd, machine-wide. `dryRun` says what it would restore and changes nothing. */
+/** `dryRun` reports what it would restore and changes nothing. */
 export class ResetAgentModels {
   constructor(private readonly deps: ResetAgentModelsDeps) {}
 

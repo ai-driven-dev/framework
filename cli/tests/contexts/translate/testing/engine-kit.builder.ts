@@ -11,7 +11,7 @@ import { registeredTools, TOOL } from "../../../shared/testing/registered-tools.
 
 const manifestPaths = manifestPathsOf(registeredTools());
 
-/** The engine's functions with the registered manifest places filled in, as the composition hands them. */
+/** With the registered manifest places filled in, as the composition hands them. */
 export const translator = {
   translate: (dist: PluginDistribution, tool: ToolProfile) =>
     translate(dist, { kind: "install", tool, manifestPaths }).files,

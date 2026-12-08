@@ -14,9 +14,10 @@ import { reportNativeActivation } from "../../presenters/setup/sync.presenter.js
 import type { Output } from "../../terminal/output.model.js";
 import { type ContainerFactory, parseGlobalOptions } from "../menu/global-options.controller.js";
 import type { MenuChoice } from "../menu/group-menu.controller.js";
+import type { MarketplacePublishContainer } from "./marketplace-publish.controller.js";
 
 /** What this command reads of the container. */
-export interface MarketplaceContainer {
+export interface MarketplaceContainer extends MarketplacePublishContainer {
   shared: {
     prompter: {
       input(message: string): Promise<string>;
@@ -42,13 +43,11 @@ export interface AddOptions {
   readonly token?: string;
 }
 
-/** The command `add` belongs to, and how it builds its container. */
 interface AddEnvironment {
   readonly program: Command;
   readonly containerOf: ContainerFactory<MarketplaceContainer>;
 }
 
-/** What the person typed for the marketplace, before any prompt fills the gap. */
 interface AddArguments {
   readonly name: string | undefined;
   readonly source: string | undefined;

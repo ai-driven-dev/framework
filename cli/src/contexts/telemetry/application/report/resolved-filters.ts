@@ -13,8 +13,7 @@ export interface AmbiguousStart {
   readonly ids: readonly string[];
 }
 
-/** A session or repository typed in full or by its start, among the ids of the period's calls.
- * A start that names none is kept as typed, and keeps no call. */
+/** A start that names none is kept as typed, and keeps no call. */
 function resolvedIn(
   records: readonly StoredUsage[],
   flag: PrefixFlag,
@@ -30,9 +29,7 @@ function resolvedIn(
   return { id: found.kind === "found" ? found.id : typed };
 }
 
-/** The filters of the report: a session or repository typed as a start is resolved among the
- * ids of the period's calls. `.` names one repository in full: it is never the start of
- * another. */
+/** `.` names one repository in full: it is never the start of another. */
 export function resolvedFilters(
   records: readonly StoredUsage[],
   asked: ReportFilters,

@@ -17,7 +17,7 @@ const USER_ROOT = resolve("/user-config");
 const VERSION = "1.2.3";
 const TOOL_ID = SYNTHETIC_TOOL;
 
-/** What the in-memory `realpath` answers: `resolve`d, spelled with "/" as the fake spells every path. */
+/** `resolve`d, spelled with "/" as the fake spells every path. */
 function virtual(path: string): string {
   return resolve(path).replaceAll("\\", "/");
 }

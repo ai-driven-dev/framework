@@ -56,7 +56,7 @@ export async function registryWithAlias(root: string, scope: Scope = "project") 
   return registry;
 }
 
-/** A filesystem holding the built catalogue of a tool and the directories two projects and a foreign one occupy. */
+/** A filesystem with a tool's built catalogue and the directories of three projects. */
 export function catalogueFilesystem(catalogueFile: string, extra: Record<string, string> = {}) {
   return new InMemoryFileAdapter(
     {
@@ -183,7 +183,7 @@ export function codexSourceAfterAdd(
   };
 }
 
-/** A sync of one project for one tool, whose host answers with the source and plugin listings given. */
+/** One project, one tool, whose host answers with the given source and plugin listings. */
 export function syncOfDeclaredPlugin(options: {
   tools: RegisteredCatalog;
   toolId: AiToolId;

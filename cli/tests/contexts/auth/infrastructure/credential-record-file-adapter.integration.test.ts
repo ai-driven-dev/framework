@@ -1,14 +1,12 @@
-import { chmod, mkdtemp, readFile, rm, stat } from "node:fs/promises";
+import { chmod, mkdtemp, readFile, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { CredentialRecordFileAdapter } from "../../../../src/contexts/auth/infrastructure/credential-record-file-adapter.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import { aMachineWith, type StubBinary } from "../testing/stub-binary.builder.js";
 
-/**
- * `process.platform` is a plain value property, so it is redefined rather than spied on; the
- * win32 branch alone shells out, and it needs `USERNAME`, which no POSIX session has.
- */
+/** `process.platform` is redefined, not spied on; the win32 branch needs `USERNAME`. */
 async function asWin32<T>(run: () => Promise<T>, account: string | null = "tester"): Promise<T> {
   const platform = Object.getOwnPropertyDescriptor(process, "platform");
   const username = process.env.USERNAME;
@@ -46,7 +44,7 @@ describe("storing a credential record in a file", () => {
 
   afterEach(async () => {
     for (const machine of machines.splice(0)) await machine.dispose();
-    await rm(root, { recursive: true, force: true });
+    await removeTree(root);
   });
 
   describe("where the records live", () => {
@@ -146,8 +144,7 @@ describe("storing a credential record in a file", () => {
     );
 
     it("passes a path carrying shell metacharacters as one verbatim argument", async () => {
-      // No `"`: the file is really written to disk, and that is illegal on NTFS. `&`, the
-      // space, `;` and `$` are legal there and still split under a real shell.
+      // No `"`: illegal on NTFS; `&`, space, `;` and `$` still split under a real shell.
       userDir = join(root, "a & echo pwned; $HOME & b");
       const machine = await givenIcacls();
 

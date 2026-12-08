@@ -9,12 +9,7 @@ import type {
   MainSessionSettings,
 } from "../ports/main-session-settings.js";
 
-/**
- * Sets the main model in `path`, recording what each key held before, and leaves the rest of the
- * file as it is, comments included. A key the person changed since aidd wrote it is theirs again,
- * so its current value becomes the one to restore. Refuses a key holding no string. `schema`
- * heads a file this creates.
- */
+/** A key the person changed since aidd wrote it is theirs again; `schema` heads a created file. */
 export function planMainModelInstall(request: MainModelInstall): {
   content: string;
   record: MainModelRecord;
@@ -36,8 +31,6 @@ export function planMainModelInstall(request: MainModelInstall): {
   };
 }
 
-/** What to restore for a key: the value as it stands now, unless aidd wrote it and the person has
- * not touched it since, then what aidd replaced. */
 function valueToRestore(
   key: string,
   current: string | null,
@@ -47,8 +40,6 @@ function valueToRestore(
   return ours && current === record.written[key] ? (record.previous[key] ?? null) : current;
 }
 
-/** What each key held before aidd wrote it: the value it replaced, or, for a key the person
- * changed since, that new value. Refuses a key holding no string. */
 function previousValues(
   settings: Record<string, unknown>,
   values: Record<string, string>,
@@ -65,9 +56,7 @@ function previousValues(
   return previous;
 }
 
-/** Restores the keys aidd's values still hold; leaves a key the person changed as it is.
- * `null` content means the file is to be deleted. Throws on a file it cannot read, so the
- * record survives for a later run. */
+/** `null` content means delete the file; an unreadable file throws, keeping the record. */
 export function planMainModelRemoval(
   content: string | null,
   record: MainModelRecord
@@ -83,8 +72,7 @@ export function planMainModelRemoval(
   return record.created && holdsOnlyWhatAiddCreated(next) ? null : next;
 }
 
-/** The main-session settings file, edited through jsonc-parser so comments and trailing commas
- * survive. A file either plan refuses is answered as a refusal naming why. */
+/** Edited through jsonc-parser so comments and trailing commas survive. */
 export const jsoncMainSessionSettings: MainSessionSettings = {
   planInstall: (request) => refusedUnless(() => planMainModelInstall(request)),
   planRemoval: (content, record) =>
@@ -114,7 +102,7 @@ function readSettings(content: string | null): Record<string, unknown> {
   return settings;
 }
 
-// Twin of the tools context's `JsoncWriter`, kept apart: sharing it would force a port into `shared` that neither context needs.
+// Twin of the tools context's `JsoncWriter`, kept apart so `shared` gains no port.
 /** Sets each key, or removes it when `undefined`, touching nothing else in the file. */
 function edit(content: string, changes: Record<string, string | undefined>): string {
   let text = content.trim() === "" ? "{}" : content;

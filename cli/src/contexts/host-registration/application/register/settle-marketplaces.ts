@@ -37,9 +37,7 @@ interface Scene<M extends RegistrationSubject> {
   readonly settling: Settling;
 }
 
-// Every known marketplace, never only the ones a plugin points at: declaring a marketplace
-// and installing a plugin from it are two acts. Measured against the real `claude` binary -
-// a project with two registered marketplaces and no plugin was told about neither.
+// Every marketplace, not only those a plugin points at: declaring is not installing (measured).
 export async function settleMarketplaces<M extends RegistrationSubject>(
   run: RegistrationRun,
   request: SettleRequest<M>
@@ -90,8 +88,7 @@ function keepClaim(
   if (claim.addedThisRun === true) settling.addedHostNames.add(claim.hostName);
 }
 
-/** A marketplace this run did not register keeps what the project recorded for it, unless the
- * host's proof now refuses it. */
+/** A marketplace this run did not register keeps what is recorded, unless the host refuses it. */
 async function keepEarlier<M extends RegistrationSubject>(
   run: RegistrationRun,
   alias: string,

@@ -1,14 +1,23 @@
 import { describe, expect, it } from "vitest";
 import {
+  CatalogRefRaceError,
+  CatalogRemoteError,
+  CatalogTagConflictError,
+  CatalogTagMissingError,
   ComponentReleaseTagError,
+  HostedCatalogNameError,
   InvalidMarketplaceScopeError,
+  InvalidReleaseVersionError,
   MalformedMarketplaceCatalogError,
   MarketplaceAlreadyRegisteredError,
   MarketplaceNotFoundError,
   PluginFetchError,
   PluginNotInMarketplaceError,
+  PluginVersionMissingError,
+  ReleaseBuiltOnOlderHistoryError,
   SharedMarketplaceRemovalError,
   UnreadableMarketplaceRegistryError,
+  UntaggedStableTipError,
 } from "../../../src/contexts/distribution/contract/distribution.error.js";
 import {
   CapabilityConfigError,
@@ -34,7 +43,7 @@ import {
 } from "../../../src/contexts/translate/contract/translate.error.js";
 import { render } from "../../../src/presentation/errors/error-translator.presenter.js";
 
-/** Every error of marketplaces, builds and tool profiles, built with fixed arguments, and the exact words it shows. */
+/** Marketplace, build and tool-profile errors, with fixed arguments and their exact words. */
 const cases: [() => Error, string][] = [
   [
     () => new ComponentReleaseTagError("cli-v5.9.0"),
@@ -79,6 +88,43 @@ const cases: [() => Error, string][] = [
     () => new UnreadableMarketplaceRegistryError("/p/r.json", "bad"),
     "Cannot read the marketplace registry at /p/r.json: bad. Repair the file, or delete it to start from an empty registry.",
   ],
+  [
+    () => new InvalidReleaseVersionError("1.2.0"),
+    '"1.2.0" is not a release version. Use vMAJOR.MINOR.PATCH, for example v1.2.0.',
+  ],
+  [
+    () => new HostedCatalogNameError("other"),
+    'A hosted catalog must be named "aidd-framework", this one is named "other". Fix the catalog name in the build; nothing was published.',
+  ],
+  [
+    () => new HostedCatalogNameError(undefined),
+    'A hosted catalog must be named "aidd-framework", this one has no name. Fix the catalog name in the build; nothing was published.',
+  ],
+  [
+    () => new PluginVersionMissingError("aidd-dev"),
+    "Plugin 'aidd-dev' has no version in its manifest, so its release cannot be checked. Add one and build again; nothing was published.",
+  ],
+  [
+    () => new CatalogTagConflictError("claude-v1.0.0"),
+    "Tag 'claude-v1.0.0' already holds different content. A version tag is never moved: publish a new version instead.",
+  ],
+  [
+    () => new CatalogTagMissingError("claude-v1.0.0"),
+    "Tag 'claude-v1.0.0' does not exist, so there is nothing to serve. Tag the release first.",
+  ],
+  [
+    () => new UntaggedStableTipError("claude"),
+    "The stable branch 'claude' ends on a commit that carries no single release tag. Nothing was published: repair that branch by hand.",
+  ],
+  [
+    () => new CatalogRefRaceError("refs/heads/claude"),
+    "Another run changed 'refs/heads/claude' while this one was publishing. Nothing was overwritten: run the release again.",
+  ],
+  [
+    () => new ReleaseBuiltOnOlderHistoryError("claude-v1.2.0", "claude"),
+    "Tag 'claude-v1.2.0' was built on a history that the stable branch 'claude' no longer ends on, and retrying cannot change that. Nothing was moved: publish a new version instead.",
+  ],
+  [() => new CatalogRemoteError("push refused"), "The catalog remote failed: push refused"],
   [
     () => new FlatMergeTargetNotJsonError("a.json", "bad"),
     "a.json is not valid JSON (bad); left untouched.",

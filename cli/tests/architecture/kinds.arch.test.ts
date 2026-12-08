@@ -1,7 +1,3 @@
-/**
- * The file-kind gate. `kinds.ts` is the table; this file holds the tree to it and holds each rule
- * to the case it names. No violation is tolerated: the tree holds every rule.
- */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import {

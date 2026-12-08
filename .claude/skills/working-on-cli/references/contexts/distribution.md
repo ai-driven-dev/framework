@@ -5,6 +5,7 @@ Where a plugin's content comes from: which marketplaces are registered, trusted 
 ## Ports
 
 - `MarketplaceRegistry`, `MarketplaceTrustStore`, `MarketplaceCachePort`, `PluginFetcher`, `RawCatalogFetcher`: each contract kit in `tests/contexts/distribution/testing/` runs on the fake and the real adapter.
+- `CatalogRemote`: its contract kit (`catalog-remote.contract.ts`) runs on the in-memory fake and the git adapter; a session is made, used and removed per execution.
 - `RepositoryVisibility`, `PluginDistributionReader`, `PluginCatalogRepository`: no contract kit yet.
 - `updateVersion` has a caller (`RefreshMarketplace`) and no contract case. The registry case "keeps one user entry for every project" has no one-line plant: `userPath()` takes no project argument.
 
@@ -12,7 +13,7 @@ Where a plugin's content comes from: which marketplaces are registered, trusted 
 
 ## Suppliers
 
-- `auth/contract/token-provider.ts` for a private source (edge `distribution->auth`); `simple-git` in the plugin fetcher adapter.
+- `auth/contract/token-provider.ts` for a private source (edge `distribution->auth`); the shared git runner (`shared/infrastructure/git-adapter.ts`, which owns the environment of every git call) in the plugin fetcher adapter.
 - `shared/`: errors, `Logger`, `aidd-layout`, the source value, scope, tool, `FileReader`, `FileWriter`, `ReleaseLister`, `PrivateStorage`, `FileHash`.
 
 ## Never

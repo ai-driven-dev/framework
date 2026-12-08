@@ -2,7 +2,7 @@ import type { MarketplaceTrustStore } from "../../../src/contexts/distribution/p
 import type { PluginSource } from "../../../src/shared/domain/plugin/source.js";
 import { serializePluginSource } from "../../../src/shared/domain/plugin/source.js";
 
-/** Pure in-memory MarketplaceTrustStore, one set per project, keyed by the canonical serialized source. */
+/** One set per project, keyed by the canonical serialized source. */
 export class InMemoryMarketplaceTrustStore implements MarketplaceTrustStore {
   private readonly trusted = new Set<string>();
 

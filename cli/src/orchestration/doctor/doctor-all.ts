@@ -12,16 +12,13 @@ export interface DoctorAllResult {
   ide: DoctorReport | null;
   /** Plugin issues only. Plugins hang off AI tools, so the ai scope already carries them all. */
   pluginIssues: DoctorReport["pluginIssues"];
-  /** The doctor's verdict, narrowed to the named plugin's issues when one is given. */
   healthy: boolean;
   errors: GlobalExecutionError[];
 }
 
-/** The doctor over every category, as a command asks for it. */
 export type DoctorAll = (projectRoot: string, pluginName?: string) => Promise<DoctorAllResult>;
 
-/** Runs the doctor once per category and reports both, so one category that cannot be checked
- * never hides the other. */
+/** One category that cannot be checked never hides the other. */
 export async function doctorAll(
   doctor: Pick<RunDoctor, "execute">,
   projectRoot: string,

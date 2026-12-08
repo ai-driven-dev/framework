@@ -1,9 +1,10 @@
-import { mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { UserSourceReferencesAdapter } from "../../../../src/contexts/machine-claims/infrastructure/user-source-references-adapter.js";
 import { FileAdapter } from "../../../../src/shared/infrastructure/file-adapter.js";
 import { InMemoryFileAdapter } from "../../../shared/testing/in-memory-file-adapter.fake.js";
+import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 import {
   describeUserSourceReferencesContract,
   type UserSourceReferencesSubject,
@@ -41,8 +42,8 @@ describeUserSourceReferencesContract(
         await mkdir(root, { recursive: true });
         return root;
       },
-      vanish: (root) => rm(root, { recursive: true, force: true }),
-      dispose: () => rm(base, { recursive: true, force: true }),
+      vanish: (root) => removeTree(root),
+      dispose: () => removeTree(base),
     };
   }
 );
