@@ -13,7 +13,6 @@ JSON
 node "$writer" --project "$project_root" --tools "$host_ids" --input - <<'JSON'
 $request
 JSON
-node "$validator" "$project_root/aidd_docs/rules/$category/$slug.md"
 ```
 
 ## Variables
@@ -21,12 +20,13 @@ node "$validator" "$project_root/aidd_docs/rules/$category/$slug.md"
 | Variable | Value |
 | --- | --- |
 | `$writer` | the absolute path of `scripts/write-rule.cjs`, next to the loaded `SKILL.md` |
-| `$validator` | the absolute path of `scripts/validate-rule.cjs`, next to the loaded `SKILL.md`; it prints one `path:line RULE-nn fix` per finding, nothing when clean |
 | `$project_root` | the absolute path of the working directory, copied as the session reports it |
 | `$host_ids` | the confirmed IDs from `hosts.md`, comma-separated |
 | `$request` | the request below, as one JSON line; the quoted `JSON` markers keep the shell from changing it |
 
 ## Request
+
+Fill it from the draft: each front matter key is a field, and `body` is the draft from its `# <title>` line.
 
 `{"category":"01-standards","slug":"1-naming","description":"When naming code.","body":"# Naming\n- ...","nativeOptions":{"copilot":{"excludeAgent":"code-review"}}}`
 
@@ -48,7 +48,7 @@ node "$validator" "$project_root/aidd_docs/rules/$category/$slug.md"
 | `--tools` | Adds hosts to a source's `targets`, never removes one. |
 | `--kilo-config <file>`, `--opencode-config <file>` | Names the project-relative config to edit when several of that host lack the glob; ask the user which, and pass it to both preview and apply. |
 | `--plan` | Writes nothing; lists each file with `create`, `update` or `delete`. |
-| `--force` | Overwrites each copy the plan lists in `conflicts`; without it, the writer refuses. |
+| `--force` | Pass it when the approved plan lists `conflicts`: overwrites those copies; without it, the writer refuses. |
 
 With no Kilo config, the writer creates `.kilo/kilo.jsonc` with the `.kilo/rules/**/*.md` glob.
 
@@ -58,5 +58,6 @@ With no Kilo config, the writer creates `.kilo/kilo.jsonc` with the `.kilo/rules
 | --- | --- |
 | `files` | each path and its operation |
 | `conflicts` | each copy the writer did not produce |
-| `error` | `{code, message}`; `code` is `USAGE`, `REFUSED`, `FILESYSTEM` or `INTERNAL` |
+| `error` | `{code, message}`; `code` is `USAGE`, `REFUSED`, `FILESYSTEM` or `INTERNAL`; a request that breaks the rule contract lists each finding as `path:line RULE-nn fix` |
 | exit | `0` done, `1` refusal, `2` usage error, `3` filesystem error, `4` writer bug; any non-zero exit comes with `error` |
+| non-zero exit | quote `error.message` to the user, then stop unless the action names another step |

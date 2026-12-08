@@ -4,9 +4,12 @@
 // Tool ids: claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi.
 // Writes a rule source under aidd_docs/rules and publishes it to each host it targets.
 // Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error, 4 writer bug. Prints one JSON object on stdout.
+const path = require("node:path");
 const { UsageError, refuse, parseOptions, runWriter } = require("./lib/cli.cjs");
 const { HOSTS, TOOLS, renderCopy, copyTools, isIndexed } = require("./rule-hosts.cjs");
 const { selectTools } = require("./lib/request-fields.cjs");
+const { refuseBrokenContract } = require("./lib/contract-check.cjs");
+const engine = require("./lib/engine.cjs");
 const { SOURCE_DIR, SOURCE_EXTENSION, validateRule, readRequest, sourcePath, renderSource, loadSources } = require("./rule-source.cjs");
 const { isLegacySigned } = require("./legacy-formats.cjs");
 const { AGENTS, INDEX_PRESENT, indexLines, reindexAgents } = require("./agents-index.cjs");
@@ -45,7 +48,9 @@ function itemFromRequest(file, tools, sources) {
   if (!rule.body.startsWith(TITLE_PREFIX)) refuse("Body must start with a `# <title>` line.");
   const prior = sources.get(sourcePath(rule));
   const targets = selectTools([...(prior ? prior.targets : []), ...tools], TOOLS);
-  return { rule: { ...rule, body: withFinalNewline(rule.body), targets, nativeOptions: { ...prior?.nativeOptions, ...rule.nativeOptions } }, prior };
+  const written = { ...rule, body: withFinalNewline(rule.body), targets, nativeOptions: { ...prior?.nativeOptions, ...rule.nativeOptions } };
+  refuseBrokenContract(engine, path.join(__dirname, "contract.json"), sourcePath(written), renderSource(written));
+  return { rule: written, prior };
 }
 
 function itemFromRemoval(identity, sources) {

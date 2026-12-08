@@ -15,7 +15,7 @@ const agent = {
   effort: "high",
   tools: "Read, Grep",
   color: "blue",
-  body: "# Role\n\nReview the diff.\n",
+  body: "# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
 };
 
 function fixture(t) {
@@ -118,7 +118,7 @@ test("renders each host's native file from the CLI mapping", (t) => {
   const { run, read } = fixture(t);
   const r = run();
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  const body = "# Role\n\nReview the diff.\n";
+  const body = "# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n";
   const desc = "Reviews a diff for defects. Use to check a change before merge.";
   assert.equal(read(".claude/agents/code-reviewer.md"), `---\nname: code-reviewer\ndescription: ${desc}\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n${body}`);
   assert.equal(read(".cursor/agents/code-reviewer.md"), `---\nname: code-reviewer\ndescription: ${desc}\nmodel: "sonnet[effort=high]"\n---\n\n${body}`);
@@ -159,27 +159,27 @@ test("reports what Kiro and Kimi cannot carry", (t) => {
 
 test("a Kimi agent declaring no tools writes none, and Kiro grants every tool", (t) => {
   const { run, read } = fixture(t);
-  const r = run({ name: "scout", description: "Finds files. Use to locate code.", body: "x\n" }, "kiro,kimi");
+  const r = run({ name: "scout", description: "Finds files. Use to locate code.", body: "# Role\n\n# Behavior\n\n# Output\n" }, "kiro,kimi");
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.equal(read(".kimi-code/agents/scout.md"), "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\nx\n");
-  assert.equal(read(".kiro/agents/scout.md"), '---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - "*"\n---\n\nx\n');
+  assert.equal(read(".kimi-code/agents/scout.md"), "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\n# Role\n\n# Behavior\n\n# Output\n");
+  assert.equal(read(".kiro/agents/scout.md"), '---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - "*"\n---\n\n# Role\n\n# Behavior\n\n# Output\n');
 });
 
 test("a Kimi agent lists Kimi's own tool names and loses a tool Kimi has no name for", (t) => {
   const { run, read } = fixture(t);
-  const r = run({ name: "scout", description: "Finds files. Use to locate code.", tools: "Read, WebFetch, Task, NotebookEdit", body: "x\n" }, "kimi");
+  const r = run({ name: "scout", description: "Finds files. Use to locate code.", tools: "Read, WebFetch, Task, NotebookEdit", body: "# Role\n\n# Behavior\n\n# Output\n" }, "kimi");
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.equal(read(".kimi-code/agents/scout.md"), "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - Read\n  - FetchURL\n  - Agent\n---\n\nx\n");
+  assert.equal(read(".kimi-code/agents/scout.md"), "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - Read\n  - FetchURL\n  - Agent\n---\n\n# Role\n\n# Behavior\n\n# Output\n");
 });
 
 test("a Kimi agent whose tools none map writes an empty list, never none, and keeps an MCP tool", (t) => {
   const { run, read } = fixture(t);
   const head = "---\nname: nb\ndescription: Edits notebooks. Use to change one.\n";
-  const base = { name: "nb", description: "Edits notebooks. Use to change one.", body: "x\n" };
+  const base = { name: "nb", description: "Edits notebooks. Use to change one.", body: "# Role\n\n# Behavior\n\n# Output\n" };
   assert.equal(run({ ...base, tools: "NotebookEdit" }, "kimi").status, 0);
-  assert.equal(read(".kimi-code/agents/nb.md"), `${head}tools: []\n---\n\nx\n`);
+  assert.equal(read(".kimi-code/agents/nb.md"), `${head}tools: []\n---\n\n# Role\n\n# Behavior\n\n# Output\n`);
   assert.equal(run({ ...base, tools: "NotebookEdit, mcp__github__get_issue" }, "kimi", ["--force"]).status, 0);
-  assert.equal(read(".kimi-code/agents/nb.md"), `${head}tools:\n  - mcp__github__get_issue\n---\n\nx\n`);
+  assert.equal(read(".kimi-code/agents/nb.md"), `${head}tools:\n  - mcp__github__get_issue\n---\n\n# Role\n\n# Behavior\n\n# Output\n`);
 });
 
 test("the Kimi tool table equals the one the CLI's Kimi profile holds", () => {
@@ -204,9 +204,9 @@ test("the Antigravity tool table equals the one the CLI's Antigravity profile ho
 test("an Antigravity agent lists agy names, drops a tool with none, and lists every mapped tool when it declares none", (t) => {
   const { run, read } = fixture(t);
   const listed = () => read(".agents/agents/scout/agent.md").match(/tools:\n((?:  - .+\n)+)/)[1].trimEnd().split("\n").map((line) => line.slice(4));
-  assert.equal(run({ name: "scout", description: "Finds files. Use to locate code.", tools: "Read, Glob, Bash, mcp__x__y, Read", body: "x\n" }, "antigravity").status, 0);
+  assert.equal(run({ name: "scout", description: "Finds files. Use to locate code.", tools: "Read, Glob, Bash, mcp__x__y, Read", body: "# Role\n\n# Behavior\n\n# Output\n" }, "antigravity").status, 0);
   assert.deepEqual(listed(), ["view_file", "run_command"]);
-  assert.equal(run({ name: "scout", description: "Finds files. Use to locate code.", body: "x\n" }, "antigravity", ["--force"]).status, 0);
+  assert.equal(run({ name: "scout", description: "Finds files. Use to locate code.", body: "# Role\n\n# Behavior\n\n# Output\n" }, "antigravity", ["--force"]).status, 0);
   assert.deepEqual(listed(), ["view_file", "grep_search", "replace_file_content", "write_file", "run_command"]);
 });
 
@@ -218,7 +218,7 @@ test("a Kimi agent lists the tools the CLI's Kimi build lists for the same decla
   const declared = declaredMatch[1];
   const expected = JSON.parse(expectedMatch[1]);
   const { run, read } = fixture(t);
-  assert.equal(run({ name: "tooled", description: "Declares Claude tools.", tools: declared, body: "x\n" }, "kimi").status, 0);
+  assert.equal(run({ name: "tooled", description: "Declares Claude tools. Use to test tool mapping.", tools: declared, body: "# Role\n\n# Behavior\n\n# Output\n" }, "kimi").status, 0);
   const written = read(".kimi-code/agents/tooled.md").match(/tools:\n((?:  - .+\n)+)/)[1];
   const items = written.trimEnd().split("\n").map((line) => line.replace(/^ {2}- /, "").replace(/^"(.*)"$/, "$1"));
   assert.deepEqual(items, expected);
@@ -226,46 +226,46 @@ test("a Kimi agent lists the tools the CLI's Kimi build lists for the same decla
 
 test("a Kimi agent names a tool once when two Claude tools map to it", (t) => {
   const { run, read } = fixture(t);
-  assert.equal(run({ name: "scout", description: "Finds files. Use to locate code.", tools: "Task, Agent", body: "x\n" }, "kimi").status, 0);
-  assert.equal(read(".kimi-code/agents/scout.md"), "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - Agent\n---\n\nx\n");
+  assert.equal(run({ name: "scout", description: "Finds files. Use to locate code.", tools: "Task, Agent", body: "# Role\n\n# Behavior\n\n# Output\n" }, "kimi").status, 0);
+  assert.equal(read(".kimi-code/agents/scout.md"), "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - Agent\n---\n\n# Role\n\n# Behavior\n\n# Output\n");
 });
 
 test("keeps the Claude-only keys of an existing agent", (t) => {
   const { run, read } = fixture(t);
-  const r = run({ name: "scout", description: "Finds files. Use to locate code.", permissionMode: "plan", disallowedTools: "Write", body: "x\n" }, "claude");
+  const r = run({ name: "scout", description: "Finds files. Use to locate code.", permissionMode: "plan", disallowedTools: "Write", body: "# Role\n\n# Behavior\n\n# Output\n" }, "claude");
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.equal(read(".claude/agents/scout.md"), "---\nname: scout\ndescription: Finds files. Use to locate code.\npermissionMode: plan\ndisallowedTools: Write\n---\n\nx\n");
+  assert.equal(read(".claude/agents/scout.md"), "---\nname: scout\ndescription: Finds files. Use to locate code.\npermissionMode: plan\ndisallowedTools: Write\n---\n\n# Role\n\n# Behavior\n\n# Output\n");
   assert.deepEqual(json(r).dropped, []);
 });
 
 test("reports an effort a host cannot carry without a model", (t) => {
   const { run } = fixture(t);
-  const r = run({ name: "scout", description: "Finds files. Use to locate code.", effort: "high", body: "x\n" }, "cursor,opencode,kilo");
+  const r = run({ name: "scout", description: "Finds files. Use to locate code.", effort: "high", body: "# Role\n\n# Behavior\n\n# Output\n" }, "cursor,opencode,kilo");
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.deepEqual(json(r).dropped, [{ tool: "cursor", field: "effort" }, { tool: "opencode", field: "effort" }]);
 });
 
 test("a minimal agent carries only name and description", (t) => {
   const { run, read } = fixture(t);
-  const r = run({ name: "scout", description: "Finds files. Use to locate code.", body: "Find it.\n" }, "claude,copilot");
+  const r = run({ name: "scout", description: "Finds files. Use to locate code.", body: "# Role\n\n# Behavior\n\n# Output\n" }, "claude,copilot");
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.equal(read(".claude/agents/scout.md"), "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\nFind it.\n");
-  assert.equal(read(".github/agents/scout.agent.md"), "---\nname: scout\ndescription: Finds files. Use to locate code.\ninclude-custom-instructions: true\n---\n\nFind it.\n");
+  assert.equal(read(".claude/agents/scout.md"), "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\n# Role\n\n# Behavior\n\n# Output\n");
+  assert.equal(read(".github/agents/scout.agent.md"), "---\nname: scout\ndescription: Finds files. Use to locate code.\ninclude-custom-instructions: true\n---\n\n# Role\n\n# Behavior\n\n# Output\n");
   assert.deepEqual(json(r).dropped, []);
 });
 
 test("quotes a value YAML would misread, with double quotes", (t) => {
   const { run, read } = fixture(t);
-  const r = run({ name: "scout", description: "Finds files: fast. Use to locate code.", body: "x\n" }, "cursor");
+  const r = run({ name: "scout", description: "Finds files: fast. Use to locate code.", body: "# Role\n\n# Behavior\n\n# Output\n" }, "cursor");
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(read(".cursor/agents/scout.md"), /^description: "Finds files: fast\. Use to locate code\."$/m);
 });
 
 test("escapes a TOML string and keeps a body without a trailing newline", (t) => {
   const { run, read } = fixture(t);
-  const r = run({ name: "scout", description: 'Says "hi" \\ there. Use to greet.', body: "Line" }, "codex");
+  const r = run({ name: "scout", description: 'Says "hi" \\ there. Use to greet.', body: "# Role\n\n# Behavior\n\n# Output" }, "codex");
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.equal(read(".codex/agents/scout.toml"), `name = "scout"\ndescription = "Says \\"hi\\" \\\\ there. Use to greet."\ndeveloper_instructions = '''\nLine'''\n`);
+  assert.equal(read(".codex/agents/scout.toml"), `name = "scout"\ndescription = "Says \\"hi\\" \\\\ there. Use to greet."\ndeveloper_instructions = '''\n# Role\n\n# Behavior\n\n# Output'''\n`);
 });
 
 test("plan writes nothing and names each operation", (t) => {

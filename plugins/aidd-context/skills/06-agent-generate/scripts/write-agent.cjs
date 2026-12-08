@@ -4,8 +4,10 @@
 // Tool ids: claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi.
 // Renders one canonical agent as each host's native file, with the key mapping of the aidd CLI.
 // Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error, 4 writer bug. Prints one JSON object on stdout.
+const path = require("node:path");
 const { refuse, runWriter } = require("./lib/cli.cjs");
 const { hostFileWriter } = require("./lib/host-file-writer.cjs");
+const engine = require("./lib/engine.cjs");
 const { IDENTITY_FIELDS, isObject, validateIdentity, refuseUnmappedFields } = require("./lib/request-fields.cjs");
 const { yamlField, nativeYamlField, frontmatterDocument } = require("./lib/yaml.cjs");
 const { validateNativeOptions, nativeFieldsOf } = require("./lib/native-options.cjs");
@@ -179,7 +181,7 @@ function droppedFields(tool, agent) {
 
 // ---------- command line ----------
 
-const main = hostFileWriter({ hosts: HOSTS, validate, render, droppedFields });
+const main = hostFileWriter({ hosts: HOSTS, contract: { engine, file: path.join(__dirname, "contract.json") }, validate, render, droppedFields });
 
 if (require.main === module) runWriter(main);
 

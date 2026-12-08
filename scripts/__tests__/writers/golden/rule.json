@@ -737,6 +737,41 @@
       "tree": {}
     }
   ],
+  "refuses a rule breaking its contract": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"The request breaks the rule contract; fix it, then write again:\\naidd_docs/rules/01-standards/1-naming.md:11 RULE-01 placeholder left, fill it or omit its section \\\"- {{requirement}}\\\"\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "previews a rule breaking its contract": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT",
+        "--plan"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"The request breaks the rule contract; fix it, then write again:\\naidd_docs/rules/01-standards/1-naming.md:11 RULE-01 placeholder left, fill it or omit its section \\\"- {{requirement}}\\\"\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
   "refuses a body that is not a string": [
     {
       "args": [

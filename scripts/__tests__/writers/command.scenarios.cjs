@@ -38,6 +38,8 @@ module.exports = [
   refusal("refuses an empty description", { ...command, description: " " }),
   refusal("refuses a multi-line description", { ...command, description: "One.\nTwo." }),
   refusal("refuses an empty body", { ...command, body: "  " }),
+  refusal("refuses a command breaking its contract", { ...command, body: "Tag version $ARGUMENTS.\n" }),
+  { name: "previews a command breaking its contract", steps: [write({ ...command, body: "Tag version $ARGUMENTS.\n" }, ALL, "--plan")] },
   refusal("refuses a field with a number", { ...command, context: 1 }),
   refusal("refuses a field with a line break", { ...command, model: "a\nb" }),
   refusal("refuses a non-boolean disable-model-invocation", { ...command, "disable-model-invocation": "yes" }),

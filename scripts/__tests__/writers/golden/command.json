@@ -341,6 +341,41 @@
       "tree": {}
     }
   ],
+  "refuses a command breaking its contract": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"The request breaks the command contract; fix it, then write again:\\n.claude/commands/ship-release.md:1 COMMAND-01 title must start with \\\"#\\\" \\\"\\\"\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "previews a command breaking its contract": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT",
+        "--plan"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"The request breaks the command contract; fix it, then write again:\\n.claude/commands/ship-release.md:1 COMMAND-01 title must start with \\\"#\\\" \\\"\\\"\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
   "refuses a field with a number": [
     {
       "args": [

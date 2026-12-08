@@ -85,6 +85,8 @@ module.exports = [
   refusal("refuses a description with a carriage return", { ...rule, description: "a\rb" }),
   refusal("refuses a description that is not a string", { ...rule, description: 3 }),
   refusal("refuses an empty body", { ...rule, body: "  \n" }),
+  refusal("refuses a rule breaking its contract", { ...rule, body: "# Naming\n\n- {{requirement}}\n" }),
+  { name: "previews a rule breaking its contract", steps: [write({ ...rule, body: "# Naming\n\n- {{requirement}}\n" }, "claude", "--plan")] },
   refusal("refuses a body that is not a string", { ...rule, body: 3 }),
   refusal("refuses a body without a title heading", { ...rule, body: "Keep names clear.\n" }),
   refusal("refuses paths that are not an array", { ...rule, paths: "src/**" }),

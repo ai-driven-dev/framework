@@ -7,9 +7,9 @@ const agent = {
   effort: "high",
   tools: "Read, Grep",
   color: "blue",
-  body: "# Role\n\nReview the diff.\n",
+  body: "# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
 };
-const bare = { name: "scout", description: "Finds files. Use to locate code.", body: "x\n" };
+const bare = { name: "scout", description: "Finds files. Use to locate code.", body: "# Role\n\n# Behavior\n\n# Output\n" };
 const write = (input, tools = ALL, ...extra) => ({ input, args: ["--project", "$PROJECT", "--tools", tools, "--input", "$INPUT", ...extra] });
 const args = (...list) => ({ args: list });
 const refusal = (name, input, tools = ALL) => ({ name, steps: [write(input, tools)] });
@@ -50,6 +50,8 @@ module.exports = [
   refusal("refuses a description with a carriage return", { ...agent, description: "One.\rTwo." }),
   refusal("refuses a missing body", { ...agent, body: undefined }),
   refusal("refuses an empty body", { ...agent, body: "  " }),
+  refusal("refuses an agent breaking its contract", { ...agent, description: "Reviews a diff for defects." }),
+  { name: "previews an agent breaking its contract", steps: [write({ ...agent, description: "Reviews a diff for defects." }, ALL, "--plan")] },
   refusal("refuses a body with the TOML delimiter", { ...agent, body: "has ''' inside" }),
   refusal("refuses a body with the TOML delimiter for Claude only", { ...agent, body: "has ''' inside" }, "claude"),
   refusal("refuses a field with a number", { ...agent, model: 3 }),
@@ -115,9 +117,9 @@ module.exports = [
   ...ALL.split(",").map((tool) => one(`writes ${tool} alone`, agent, tool)),
   { name: "previews without writing", steps: [write(agent, ALL, "--plan")] },
   { name: "orders and deduplicates the tools", steps: [write(agent, "kimi,claude,kimi,codex")] },
-  one("adds a final newline to the body", { ...agent, body: "# Role\n\nGo." }, "claude,codex,kilo"),
-  one("keeps a body that already ends with a newline", { ...agent, body: "Go.\n\n" }, "claude,codex"),
-  one("keeps CRLF inside the body", { ...agent, body: "Line one\r\nLine two\r\n" }, "claude,codex"),
+  one("adds a final newline to the body", { ...agent, body: "# Role\n\n# Behavior\n\n# Output\n\nGo." }, "claude,codex,kilo"),
+  one("keeps a body that already ends with a newline", { ...agent, body: "# Role\n\n# Behavior\n\n# Output\n\nGo.\n\n" }, "claude,codex"),
+  one("keeps CRLF inside the body", { ...agent, body: "# Role\r\n\r\n# Behavior\r\n\r\n# Output\r\nLine two\r\n" }, "claude,codex"),
   one("writes a minimal agent", bare, ALL),
   one("writes include-custom-instructions false", { ...agent, "include-custom-instructions": false }, "copilot"),
   one("writes include-custom-instructions true", { ...agent, "include-custom-instructions": true }, "copilot,claude"),
@@ -174,14 +176,14 @@ module.exports = [
     ["unicode", "Revoit les diffs, écrit en français"],
     ["a tab", "a\tb"],
     ["a trailing newline escape", "ends: "],
-  ].map(([label, value]) => one(`quotes ${label} in a description and a model`, { ...bare, description: value.includes("\n") ? "x" : value, model: value, color: value }, "claude,cursor")),
+  ].map(([label, value]) => one(`quotes ${label} in a description and a model`, { ...bare, description: value.includes(". Use to ") ? value : `${value}. Use to x`, model: value, color: value }, "claude,cursor")),
   one("quotes tool names in a list", { ...bare, tools: ["a: b", "true", "plain"] }, "claude,kimi"),
   one("quotes an item with a keyword in a list", { ...bare, tools: ["mcp__a__b", "yes"] }, "claude"),
-  one("quotes the name-less hosts' description", { ...bare, description: "Finds: it" }, "opencode,kilo"),
+  one("quotes the name-less hosts' description", { ...bare, description: "Finds: it. Use to find." }, "opencode,kilo"),
 
   // TOML
-  one("escapes a TOML string", { ...bare, description: 'Says "hi" \\ there. Use to greet.', body: "Line" }, "codex"),
-  one("keeps unicode and tabs in a TOML string", { ...bare, description: "tab\there é", model: "m\tx" }, "codex"),
+  one("escapes a TOML string", { ...bare, description: 'Says "hi" \\ there. Use to greet.', body: "# Role\n\n# Behavior\n\n# Output" }, "codex"),
+  one("keeps unicode and tabs in a TOML string", { ...bare, description: "tab\there é. Use to test.", model: "m\tx" }, "codex"),
 
   // Dropped fields
   one("reports fields a host drops", agent, "claude,antigravity,kiro,kimi"),
@@ -194,7 +196,7 @@ module.exports = [
   { name: "leaves an identical file unchanged", steps: [write(agent), write(agent)] },
   {
     name: "treats a CRLF checkout as the same file",
-    setup: { ".claude/agents/scout.md": "---\r\nname: scout\r\ndescription: Finds files. Use to locate code.\r\n---\r\n\r\nx\r\n" },
+    setup: { ".claude/agents/scout.md": "---\r\nname: scout\r\ndescription: Finds files. Use to locate code.\r\n---\r\n\r\n# Role\r\n\r\n# Behavior\r\n\r\n# Output\r\n" },
     steps: [write(bare, "claude")],
   },
   {

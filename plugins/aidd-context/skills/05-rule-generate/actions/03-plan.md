@@ -10,9 +10,7 @@ The candidate and its findings, or the source to remove or publish.
 
 1. Add or update: write the candidate's fields to the request per [writer.md](../references/writer.md).
 2. Run the writer with `--plan` per [writer.md](../references/writer.md).
-   - Non-zero exit: quote the writer's output.
    - Non-zero exit on add or update: read [draft](02-draft.md) to revise the candidate.
-   - Non-zero exit on remove or publish: stop.
 3. Fill [rule-plan.md](../assets/rule-plan.md).
    - Conflict on add or update: offer to keep the copy's hand-written lines in the candidate, or to overwrite them.
 4. End the turn and wait for the user's own answer.
@@ -27,3 +25,4 @@ The approved request, paths and conflicts, or the cancellation.
 ## Rules
 
 - Write nothing in the project.
+- Count only an answer given after the plan as its approval.

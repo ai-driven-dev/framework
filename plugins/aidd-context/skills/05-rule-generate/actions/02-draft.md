@@ -12,8 +12,6 @@ The confirmed operation, hosts and topic, the revision asked in plan, or the sou
    - Update: start from the existing source, keeping the meaning of each line the request does not change.
    - Add after a rename or host drop: start from the source read in frame.
 2. Shape the draft on [rule-template.md](../assets/rule-template.md).
-   - Description, paths and targets: request fields.
-   - Body: the template after its front matter, from its `# <title>` line.
 3. Find the policies per [policy-discovery.md](../references/policy-discovery.md).
 4. Label the candidate against each found policy per [rule-assessment.md](../references/rule-assessment.md).
    - Hand-written rule on the same topic: offer to import it as the source, naming the original for the user to remove.

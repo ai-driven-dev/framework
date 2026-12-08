@@ -52,7 +52,7 @@ node "$writer" --project "$project_root" --remove "$name"
 | --- | --- |
 | `--describe` | Writes nothing; prints per host its doc, moments, effects, shell tool and its command argument, cwd, trust and the other hosts' hooks it also runs, each fact with its source. |
 | `--plan` | Writes nothing; lists each path with `create`, `update`, `unchanged` or `delete`. |
-| `--force` | Overwrites each path the plan lists as `update`; without it, the writer refuses. |
+| `--force` | Pass it when the approved plan lists an `update`: overwrites those paths; without it, the writer refuses. |
 
 ## Result
 
@@ -62,3 +62,4 @@ node "$writer" --project "$project_root" --remove "$name"
 | `changes` | each path and its operation |
 | `error` | `{code, message}`; `code` is `USAGE`, `REFUSED`, `FILESYSTEM` or `INTERNAL` |
 | exit | `0` done, `1` refusal, `2` usage error, `3` filesystem error, `4` writer bug; any non-zero exit comes with `error` |
+| non-zero exit | quote `error.message` to the user, then stop unless the action names another step |

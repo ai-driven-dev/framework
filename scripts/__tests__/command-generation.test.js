@@ -114,15 +114,15 @@ test("reports every field a host drops", (t) => {
 
 test("keeps the Claude-only keys of an existing command", (t) => {
   const { run, read } = fixture(t);
-  const r = run({ name: "status", description: "Shows the repository status.", "allowed-tools": "Bash(git status:*)", "disable-model-invocation": true, body: "!`git status`\n" }, "claude");
+  const r = run({ name: "status", description: "Shows the repository status.", "allowed-tools": "Bash(git status:*)", "disable-model-invocation": true, body: "# Status\n\n!`git status`\n" }, "claude");
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.equal(read(".claude/commands/status.md"), "---\ndescription: Shows the repository status.\nallowed-tools: \"Bash(git status:*)\"\ndisable-model-invocation: true\n---\n\n!`git status`\n");
+  assert.equal(read(".claude/commands/status.md"), "---\ndescription: Shows the repository status.\nallowed-tools: \"Bash(git status:*)\"\ndisable-model-invocation: true\n---\n\n# Status\n\n!`git status`\n");
   assert.deepEqual(json(r).dropped, []);
 });
 
 test("quotes a value YAML would misread, with double quotes", (t) => {
   const { run, read } = fixture(t);
-  const r = run({ name: "scout", description: "Finds files: fast.", body: "x\n" }, "opencode");
+  const r = run({ name: "scout", description: "Finds files: fast.", body: "# Scout\n\nx\n" }, "opencode");
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(read(".opencode/commands/scout.md"), /^description: "Finds files: fast\."$/m);
 });

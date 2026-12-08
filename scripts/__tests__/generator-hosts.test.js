@@ -26,7 +26,7 @@ for (const [skill, writer] of [
 for (const reference of [
   "00-onboard/references/state/detection.md",
   "02-project-memory/references/tools.md",
-  "04-skill-generate/references/tool-detect.md",
+  "04-skill-generate/references/hosts.md",
   "05-rule-generate/references/hosts.md",
   "06-agent-generate/references/hosts.md",
   "07-command-generate/references/hosts.md",

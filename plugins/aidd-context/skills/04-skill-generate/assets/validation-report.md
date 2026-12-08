@@ -2,7 +2,7 @@
 
 | File:line | Breach | Fix |
 | --- | --- | --- |
-| {{path:line}} | {{what the rule asks}} ({{rule id}}) | {{fix made, or the blocker}} |
+| {{path:line}} | {{what the rule asks}} | {{fix made, or the blocker}} |
 
 - Clean: {{each file with no breach, or none}}
 - Runtime: {{trial evidence, or why runtime is unverified}}

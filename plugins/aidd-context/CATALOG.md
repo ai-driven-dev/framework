@@ -112,12 +112,12 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `assets` | [skill-plan.md](skills/04-skill-generate/assets/skill-plan.md) | - |
 | `assets` | [skill-template.md](skills/04-skill-generate/assets/skill-template.md) | `{{description}}` |
 | `assets` | [validation-report.md](skills/04-skill-generate/assets/validation-report.md) | - |
+| `references` | [hosts.md](skills/04-skill-generate/references/hosts.md) | - |
 | `references` | [naming.md](skills/04-skill-generate/references/naming.md) | - |
 | `references` | [runtime-validation.md](skills/04-skill-generate/references/runtime-validation.md) | - |
 | `references` | [skill-authoring.md](skills/04-skill-generate/references/skill-authoring.md) | - |
 | `references` | [skill-tree.md](skills/04-skill-generate/references/skill-tree.md) | - |
-| `references` | [tool-detect.md](skills/04-skill-generate/references/tool-detect.md) | - |
-| `references` | [tool-write.md](skills/04-skill-generate/references/tool-write.md) | - |
+| `references` | [writer.md](skills/04-skill-generate/references/writer.md) | - |
 | `scripts` | [contract.json](skills/04-skill-generate/scripts/contract.json) | - |
 | `scripts` | [scaffold-skill.cjs](skills/04-skill-generate/scripts/scaffold-skill.cjs) | - |
 | `scripts` | [validate-skill.cjs](skills/04-skill-generate/scripts/validate-skill.cjs) | - |

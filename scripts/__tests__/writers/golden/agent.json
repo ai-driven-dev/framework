@@ -168,7 +168,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
         "link": "<symlink real>",
         "real/": "<empty dir>"
       }
@@ -186,7 +186,7 @@
       "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"--project must be an absolute real directory.\"\n  }\n}\n",
       "stderr": "",
       "tree": {
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
         "link": "<symlink real>",
         "real/": "<empty dir>"
       }
@@ -207,7 +207,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n"
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     },
     {
@@ -223,7 +223,7 @@
       "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/agents/code-reviewer.md\",\n      \"operation\": \"unchanged\"\n    }\n  ],\n  \"dropped\": []\n}\n",
       "stderr": "",
       "tree": {
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n"
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -493,6 +493,41 @@
       ],
       "exit": 1,
       "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Body must be non-empty.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses an agent breaking its contract": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"The request breaks the agent contract; fix it, then write again:\\n.claude/agents/code-reviewer.md:3 AGENT-03 end the description with `Use to <when>` \\\"Reviews a diff for defects.\\\"\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "previews an agent breaking its contract": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi",
+        "--input",
+        "$INPUT",
+        "--plan"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"The request breaks the agent contract; fix it, then write again:\\n.claude/agents/code-reviewer.md:3 AGENT-03 end the description with `Use to <when>` \\\"Reviews a diff for defects.\\\"\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -1057,15 +1092,15 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\nmainAgent: false\n---\n\n# Role\n\nReview the diff.\n",
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\nmaxTurns: 5\n---\n\n# Role\n\nReview the diff.\n",
-        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\nfeatures = { \"shell_tool\" = false }\nsandbox_mode = \"read-only\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n",
-        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\nreadonly: true\n---\n\n# Role\n\nReview the diff.\n",
-        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\ninfer: false\n---\n\n# Role\n\nReview the diff.\n",
-        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\ntemperature: 0.25\npermission: {\"edit\":\"deny\",\"bash\":{\"*\":\"deny\",\"git status\":\"allow\"}}\n---\n\n# Role\n\nReview the diff.\n",
-        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\noverride: false\n---\n\n# Role\n\nReview the diff.\n",
-        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\nresources: [\"file://README.md\"]\n---\n\n# Role\n\nReview the diff.\n",
-        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\nhidden: true\n---\n\n# Role\n\nReview the diff.\n"
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\nmainAgent: false\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\nmaxTurns: 5\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\nfeatures = { \"shell_tool\" = false }\nsandbox_mode = \"read-only\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n'''\n",
+        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\nreadonly: true\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\ninfer: false\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\ntemperature: 0.25\npermission: {\"edit\":\"deny\",\"bash\":{\"*\":\"deny\",\"git status\":\"allow\"}}\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\noverride: false\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\nresources: [\"file://README.md\"]\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\nhidden: true\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -1084,7 +1119,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\noff: null\nlist: [1,\"a\",null,{\"b\":[]}]\nempty: {}\ntext: \"a \\\"b\\\"\\n---\\n\"\nzero: 0\nneg: -1.5\n---\n\n# Role\n\nReview the diff.\n"
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\noff: null\nlist: [1,\"a\",null,{\"b\":[]}]\nempty: {}\ntext: \"a \\\"b\\\"\\n---\\n\"\nzero: 0\nneg: -1.5\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -1103,7 +1138,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\nlist = [1, \"a\", true, [2, 3], { \"k\" = \"v\" }]\nempty = {}\nnone = []\nnested = { \"a\" = { \"b\" = { \"c\" = 1 } } }\nwith-dash = 1.5\ntext = \"q\\\"uote\\\\ \\n\"\nflag = false\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n"
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\nlist = [1, \"a\", true, [2, 3], { \"k\" = \"v\" }]\nempty = {}\nnone = []\nnested = { \"a\" = { \"b\" = { \"c\" = 1 } } }\nwith-dash = 1.5\ntext = \"q\\\"uote\\\\ \\n\"\nflag = false\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n'''\n"
       }
     }
   ],
@@ -1122,8 +1157,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
-        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -1142,7 +1177,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n"
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -1161,8 +1196,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\nvariant: \"x\"\nreasoningEffort: \"low\"\n---\n\n# Role\n\nReview the diff.\n",
-        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\ncolor: \"red\"\n---\n\n# Role\n\nReview the diff.\n"
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\nvariant: \"x\"\nreasoningEffort: \"low\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\ncolor: \"red\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -1181,15 +1216,15 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n",
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
-        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n",
-        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n",
-        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n",
-        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n",
-        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n",
-        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n",
-        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n'''\n",
+        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -1208,7 +1243,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n"
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -1227,7 +1262,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n"
+        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -1246,7 +1281,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n"
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -1265,7 +1300,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n"
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -1284,7 +1319,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n"
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n'''\n"
       }
     }
   ],
@@ -1303,7 +1338,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -1322,7 +1357,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -1341,7 +1376,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n"
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -1360,7 +1395,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n"
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -1397,9 +1432,9 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
-        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n",
-        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n"
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n'''\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -1418,9 +1453,9 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nGo.\n",
-        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nGo.'''\n",
-        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nGo.\n"
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\n# Behavior\n\n# Output\n\nGo.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\n# Behavior\n\n# Output\n\nGo.'''\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\n# Behavior\n\n# Output\n\nGo.\n"
       }
     }
   ],
@@ -1439,8 +1474,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\nGo.\n\n",
-        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\nGo.\n\n'''\n"
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\n# Behavior\n\n# Output\n\nGo.\n\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\n# Behavior\n\n# Output\n\nGo.\n\n'''\n"
       }
     }
   ],
@@ -1459,8 +1494,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\nLine one\r\nLine two\r\n",
-        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\nLine one\r\nLine two\r\n'''\n"
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\r\n\r\n# Behavior\r\n\r\n# Output\r\nLine two\r\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\r\n\r\n# Behavior\r\n\r\n# Output\r\nLine two\r\n'''\n"
       }
     }
   ],
@@ -1479,15 +1514,15 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".agents/agents/scout/agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n  - replace_file_content\n  - write_file\n  - run_command\n---\n\nx\n",
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\nx\n",
-        ".codex/agents/scout.toml": "name = \"scout\"\ndescription = \"Finds files. Use to locate code.\"\ndeveloper_instructions = '''\nx\n'''\n",
-        ".cursor/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\nx\n",
-        ".github/agents/scout.agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ninclude-custom-instructions: true\n---\n\nx\n",
-        ".kilo/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmode: subagent\n---\n\nx\n",
-        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\nx\n",
-        ".kiro/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - \"*\"\n---\n\nx\n",
-        ".opencode/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmode: subagent\n---\n\nx\n"
+        ".agents/agents/scout/agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n  - replace_file_content\n  - write_file\n  - run_command\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".codex/agents/scout.toml": "name = \"scout\"\ndescription = \"Finds files. Use to locate code.\"\ndeveloper_instructions = '''\n# Role\n\n# Behavior\n\n# Output\n'''\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".github/agents/scout.agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ninclude-custom-instructions: true\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".kilo/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmode: subagent\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".kiro/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - \"*\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".opencode/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmode: subagent\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -1506,7 +1541,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: false\n---\n\n# Role\n\nReview the diff.\n"
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: false\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -1525,8 +1560,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
-        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n"
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -1545,8 +1580,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ncolor: red\npermissionMode: plan\ndisallowedTools: Write\n---\n\nx\n",
-        ".kilo/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmode: subagent\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ncolor: red\npermissionMode: plan\ndisallowedTools: Write\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".kilo/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmode: subagent\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -1565,9 +1600,9 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n",
-        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n",
-        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n"
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -1586,7 +1621,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".cursor/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: \"opus[effort=low]\"\n---\n\nx\n"
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: \"opus[effort=low]\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -1605,7 +1640,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".opencode/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: \"opus#low\"\nmode: subagent\n---\n\nx\n"
+        ".opencode/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: \"opus#low\"\nmode: subagent\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -1624,7 +1659,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".kilo/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: opus\nvariant: low\nmode: subagent\n---\n\nx\n"
+        ".kilo/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: opus\nvariant: low\nmode: subagent\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -1643,7 +1678,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".github/agents/scout.agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: opus\nreasoningEffort: low\ninclude-custom-instructions: true\n---\n\nx\n"
+        ".github/agents/scout.agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: opus\nreasoningEffort: low\ninclude-custom-instructions: true\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -1662,7 +1697,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".codex/agents/scout.toml": "name = \"scout\"\ndescription = \"Finds files. Use to locate code.\"\nmodel = \"opus\"\nmodel_reasoning_effort = \"low\"\ndeveloper_instructions = '''\nx\n'''\n"
+        ".codex/agents/scout.toml": "name = \"scout\"\ndescription = \"Finds files. Use to locate code.\"\nmodel = \"opus\"\nmodel_reasoning_effort = \"low\"\ndeveloper_instructions = '''\n# Role\n\n# Behavior\n\n# Output\n'''\n"
       }
     }
   ],
@@ -1681,7 +1716,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: opus\neffort: low\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: opus\neffort: low\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -1700,7 +1735,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".cursor/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\nx\n"
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -1719,7 +1754,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".opencode/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmode: subagent\n---\n\nx\n"
+        ".opencode/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmode: subagent\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -1738,7 +1773,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".kilo/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nvariant: low\nmode: subagent\n---\n\nx\n"
+        ".kilo/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nvariant: low\nmode: subagent\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -1757,7 +1792,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".github/agents/scout.agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nreasoningEffort: low\ninclude-custom-instructions: true\n---\n\nx\n"
+        ".github/agents/scout.agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nreasoningEffort: low\ninclude-custom-instructions: true\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -1776,7 +1811,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".codex/agents/scout.toml": "name = \"scout\"\ndescription = \"Finds files. Use to locate code.\"\nmodel_reasoning_effort = \"low\"\ndeveloper_instructions = '''\nx\n'''\n"
+        ".codex/agents/scout.toml": "name = \"scout\"\ndescription = \"Finds files. Use to locate code.\"\nmodel_reasoning_effort = \"low\"\ndeveloper_instructions = '''\n# Role\n\n# Behavior\n\n# Output\n'''\n"
       }
     }
   ],
@@ -1795,7 +1830,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\neffort: low\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\neffort: low\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -1814,12 +1849,12 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: opus\n---\n\nx\n",
-        ".codex/agents/scout.toml": "name = \"scout\"\ndescription = \"Finds files. Use to locate code.\"\nmodel = \"opus\"\ndeveloper_instructions = '''\nx\n'''\n",
-        ".cursor/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: opus\n---\n\nx\n",
-        ".github/agents/scout.agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: opus\ninclude-custom-instructions: true\n---\n\nx\n",
-        ".kilo/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: opus\nmode: subagent\n---\n\nx\n",
-        ".opencode/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: opus\nmode: subagent\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: opus\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".codex/agents/scout.toml": "name = \"scout\"\ndescription = \"Finds files. Use to locate code.\"\nmodel = \"opus\"\ndeveloper_instructions = '''\n# Role\n\n# Behavior\n\n# Output\n'''\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: opus\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".github/agents/scout.agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: opus\ninclude-custom-instructions: true\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".kilo/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: opus\nmode: subagent\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".opencode/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: opus\nmode: subagent\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -1838,9 +1873,9 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".cursor/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: opus\n---\n\nx\n",
-        ".kilo/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: opus\nvariant: \"\"\nmode: subagent\n---\n\nx\n",
-        ".opencode/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: opus\nmode: subagent\n---\n\nx\n"
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: opus\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".kilo/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: opus\nvariant: \"\"\nmode: subagent\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".opencode/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: opus\nmode: subagent\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -1859,9 +1894,9 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".cursor/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: \"\"\n---\n\nx\n",
-        ".kilo/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: \"\"\nvariant: high\nmode: subagent\n---\n\nx\n",
-        ".opencode/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: \"\"\nmode: subagent\n---\n\nx\n"
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: \"\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".kilo/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: \"\"\nvariant: high\nmode: subagent\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".opencode/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: \"\"\nmode: subagent\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -1880,11 +1915,11 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".codex/agents/scout.toml": "name = \"scout\"\ndescription = \"Finds files. Use to locate code.\"\nmodel = \"gpt-5.5\"\nmodel_reasoning_effort = \"x-high\"\ndeveloper_instructions = '''\nx\n'''\n",
-        ".cursor/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: \"gpt-5.5[effort=x-high]\"\n---\n\nx\n",
-        ".github/agents/scout.agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: gpt-5.5\nreasoningEffort: x-high\ninclude-custom-instructions: true\n---\n\nx\n",
-        ".kilo/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: gpt-5.5\nvariant: x-high\nmode: subagent\n---\n\nx\n",
-        ".opencode/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: \"gpt-5.5#x-high\"\nmode: subagent\n---\n\nx\n"
+        ".codex/agents/scout.toml": "name = \"scout\"\ndescription = \"Finds files. Use to locate code.\"\nmodel = \"gpt-5.5\"\nmodel_reasoning_effort = \"x-high\"\ndeveloper_instructions = '''\n# Role\n\n# Behavior\n\n# Output\n'''\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: \"gpt-5.5[effort=x-high]\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".github/agents/scout.agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: gpt-5.5\nreasoningEffort: x-high\ninclude-custom-instructions: true\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".kilo/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: gpt-5.5\nvariant: x-high\nmode: subagent\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".opencode/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmodel: \"gpt-5.5#x-high\"\nmode: subagent\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -1903,7 +1938,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - Read\n  - FetchURL\n  - Agent\n  - TodoList\n  - Skill\n---\n\nx\n"
+        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - Read\n  - FetchURL\n  - Agent\n  - TodoList\n  - Skill\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -1922,7 +1957,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - Read\n  - Grep\n  - Bash\n---\n\nx\n"
+        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - Read\n  - Grep\n  - Bash\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -1941,7 +1976,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - Read\n  - Write\n  - Edit\n  - Grep\n  - Glob\n  - Bash\n  - FetchURL\n  - WebSearch\n  - Agent\n  - TodoList\n  - AskUserQuestion\n  - Skill\n  - ExitPlanMode\n  - TaskOutput\n  - TaskStop\n---\n\nx\n"
+        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - Read\n  - Write\n  - Edit\n  - Grep\n  - Glob\n  - Bash\n  - FetchURL\n  - WebSearch\n  - Agent\n  - TodoList\n  - AskUserQuestion\n  - Skill\n  - ExitPlanMode\n  - TaskOutput\n  - TaskStop\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -1960,7 +1995,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\nx\n"
+        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -1979,7 +2014,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\nx\n"
+        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -1998,7 +2033,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\nx\n"
+        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2017,7 +2052,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\nx\n"
+        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2036,7 +2071,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools: []\n---\n\nx\n"
+        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools: []\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2055,7 +2090,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - mcp__github__get_issue\n---\n\nx\n"
+        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - mcp__github__get_issue\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2074,7 +2109,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - Agent\n---\n\nx\n"
+        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - Agent\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2093,7 +2128,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - Read\n  - FetchURL\n  - Agent\n---\n\nx\n"
+        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - Read\n  - FetchURL\n  - Agent\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2112,7 +2147,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".agents/agents/scout/agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: inherit\ntools:\n  - view_file\n  - run_command\n---\n\nx\n"
+        ".agents/agents/scout/agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: inherit\ntools:\n  - view_file\n  - run_command\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2131,7 +2166,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".agents/agents/scout/agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: inherit\ntools:\n  - view_file\n  - replace_file_content\n  - write_file\n  - grep_search\n---\n\nx\n"
+        ".agents/agents/scout/agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: inherit\ntools:\n  - view_file\n  - replace_file_content\n  - write_file\n  - grep_search\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2150,7 +2185,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".agents/agents/scout/agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n  - replace_file_content\n  - write_file\n  - run_command\n---\n\nx\n"
+        ".agents/agents/scout/agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n  - replace_file_content\n  - write_file\n  - run_command\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2169,7 +2204,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".agents/agents/scout/agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n  - replace_file_content\n  - write_file\n  - run_command\n---\n\nx\n"
+        ".agents/agents/scout/agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n  - replace_file_content\n  - write_file\n  - run_command\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2188,7 +2223,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".agents/agents/scout/agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n  - replace_file_content\n  - write_file\n  - run_command\n---\n\nx\n"
+        ".agents/agents/scout/agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n  - replace_file_content\n  - write_file\n  - run_command\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2207,7 +2242,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".agents/agents/scout/agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: inherit\ntools: []\n---\n\nx\n"
+        ".agents/agents/scout/agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nmodel: inherit\ntools: []\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2226,7 +2261,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - Read\n  - Grep\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2245,7 +2280,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools: []\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools: []\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2264,7 +2299,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools: \"\"\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools: \"\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2283,7 +2318,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".kiro/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - \"*\"\n---\n\nx\n"
+        ".kiro/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - \"*\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2302,8 +2337,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"Finds files: fast. Use to locate code.\"\nmodel: \"Finds files: fast. Use to locate code.\"\ncolor: \"Finds files: fast. Use to locate code.\"\n---\n\nx\n",
-        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"Finds files: fast. Use to locate code.\"\nmodel: \"Finds files: fast. Use to locate code.\"\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"Finds files: fast. Use to locate code.\"\nmodel: \"Finds files: fast. Use to locate code.\"\ncolor: \"Finds files: fast. Use to locate code.\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"Finds files: fast. Use to locate code.\"\nmodel: \"Finds files: fast. Use to locate code.\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2322,8 +2357,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"true\"\nmodel: \"true\"\ncolor: \"true\"\n---\n\nx\n",
-        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"true\"\nmodel: \"true\"\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: true. Use to x\nmodel: \"true\"\ncolor: \"true\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: true. Use to x\nmodel: \"true\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2342,8 +2377,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"Null\"\nmodel: \"Null\"\ncolor: \"Null\"\n---\n\nx\n",
-        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"Null\"\nmodel: \"Null\"\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Null. Use to x\nmodel: \"Null\"\ncolor: \"Null\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: Null. Use to x\nmodel: \"Null\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2362,8 +2397,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"OFF\"\nmodel: \"OFF\"\ncolor: \"OFF\"\n---\n\nx\n",
-        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"OFF\"\nmodel: \"OFF\"\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: OFF. Use to x\nmodel: \"OFF\"\ncolor: \"OFF\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: OFF. Use to x\nmodel: \"OFF\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2382,8 +2417,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"trailing \"\nmodel: \"trailing \"\ncolor: \"trailing \"\n---\n\nx\n",
-        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"trailing \"\nmodel: \"trailing \"\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: trailing . Use to x\nmodel: \"trailing \"\ncolor: \"trailing \"\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: trailing . Use to x\nmodel: \"trailing \"\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2402,8 +2437,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"#hash\"\nmodel: \"#hash\"\ncolor: \"#hash\"\n---\n\nx\n",
-        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"#hash\"\nmodel: \"#hash\"\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"#hash. Use to x\"\nmodel: \"#hash\"\ncolor: \"#hash\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"#hash. Use to x\"\nmodel: \"#hash\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2422,8 +2457,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"-dash\"\nmodel: \"-dash\"\ncolor: \"-dash\"\n---\n\nx\n",
-        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"-dash\"\nmodel: \"-dash\"\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"-dash. Use to x\"\nmodel: \"-dash\"\ncolor: \"-dash\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"-dash. Use to x\"\nmodel: \"-dash\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2442,8 +2477,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: \" lead\"\nmodel: \" lead\"\ncolor: \" lead\"\n---\n\nx\n",
-        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \" lead\"\nmodel: \" lead\"\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: \" lead. Use to x\"\nmodel: \" lead\"\ncolor: \" lead\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \" lead. Use to x\"\nmodel: \" lead\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2462,8 +2497,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"say \\\"hi\\\"\"\nmodel: \"say \\\"hi\\\"\"\ncolor: \"say \\\"hi\\\"\"\n---\n\nx\n",
-        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"say \\\"hi\\\"\"\nmodel: \"say \\\"hi\\\"\"\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"say \\\"hi\\\". Use to x\"\nmodel: \"say \\\"hi\\\"\"\ncolor: \"say \\\"hi\\\"\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"say \\\"hi\\\". Use to x\"\nmodel: \"say \\\"hi\\\"\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2482,8 +2517,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"back\\\\slash\"\nmodel: \"back\\\\slash\"\ncolor: \"back\\\\slash\"\n---\n\nx\n",
-        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"back\\\\slash\"\nmodel: \"back\\\\slash\"\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"back\\\\slash. Use to x\"\nmodel: \"back\\\\slash\"\ncolor: \"back\\\\slash\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"back\\\\slash. Use to x\"\nmodel: \"back\\\\slash\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2502,8 +2537,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: it's fine\nmodel: it's fine\ncolor: it's fine\n---\n\nx\n",
-        ".cursor/agents/scout.md": "---\nname: scout\ndescription: it's fine\nmodel: it's fine\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: it's fine. Use to x\nmodel: it's fine\ncolor: it's fine\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: it's fine. Use to x\nmodel: it's fine\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2522,8 +2557,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: 3 reasons\nmodel: 3 reasons\ncolor: 3 reasons\n---\n\nx\n",
-        ".cursor/agents/scout.md": "---\nname: scout\ndescription: 3 reasons\nmodel: 3 reasons\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: 3 reasons. Use to x\nmodel: 3 reasons\ncolor: 3 reasons\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: 3 reasons. Use to x\nmodel: 3 reasons\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2542,8 +2577,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: Use (a/b), c.d-e\nmodel: Use (a/b), c.d-e\ncolor: Use (a/b), c.d-e\n---\n\nx\n",
-        ".cursor/agents/scout.md": "---\nname: scout\ndescription: Use (a/b), c.d-e\nmodel: Use (a/b), c.d-e\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Use (a/b), c.d-e. Use to x\nmodel: Use (a/b), c.d-e\ncolor: Use (a/b), c.d-e\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: Use (a/b), c.d-e. Use to x\nmodel: Use (a/b), c.d-e\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2562,8 +2597,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"*\"\nmodel: \"*\"\ncolor: \"*\"\n---\n\nx\n",
-        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"*\"\nmodel: \"*\"\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"*. Use to x\"\nmodel: \"*\"\ncolor: \"*\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"*. Use to x\"\nmodel: \"*\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2582,8 +2617,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"Revoit les diffs, écrit en français\"\nmodel: \"Revoit les diffs, écrit en français\"\ncolor: \"Revoit les diffs, écrit en français\"\n---\n\nx\n",
-        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"Revoit les diffs, écrit en français\"\nmodel: \"Revoit les diffs, écrit en français\"\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"Revoit les diffs, écrit en français. Use to x\"\nmodel: \"Revoit les diffs, écrit en français\"\ncolor: \"Revoit les diffs, écrit en français\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"Revoit les diffs, écrit en français. Use to x\"\nmodel: \"Revoit les diffs, écrit en français\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2602,8 +2637,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"a\\tb\"\nmodel: \"a\\tb\"\ncolor: \"a\\tb\"\n---\n\nx\n",
-        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"a\\tb\"\nmodel: \"a\\tb\"\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"a\\tb. Use to x\"\nmodel: \"a\\tb\"\ncolor: \"a\\tb\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"a\\tb. Use to x\"\nmodel: \"a\\tb\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2622,8 +2657,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"ends: \"\nmodel: \"ends: \"\ncolor: \"ends: \"\n---\n\nx\n",
-        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"ends: \"\nmodel: \"ends: \"\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: \"ends: . Use to x\"\nmodel: \"ends: \"\ncolor: \"ends: \"\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: \"ends: . Use to x\"\nmodel: \"ends: \"\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2642,8 +2677,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - \"a: b\"\n  - \"true\"\n  - plain\n---\n\nx\n",
-        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools: []\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - \"a: b\"\n  - \"true\"\n  - plain\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".kimi-code/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools: []\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2662,7 +2697,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - mcp__a__b\n  - \"yes\"\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - mcp__a__b\n  - \"yes\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2681,8 +2716,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".kilo/agents/scout.md": "---\ndescription: \"Finds: it\"\nmode: subagent\n---\n\nx\n",
-        ".opencode/agents/scout.md": "---\ndescription: \"Finds: it\"\nmode: subagent\n---\n\nx\n"
+        ".kilo/agents/scout.md": "---\ndescription: \"Finds: it. Use to find.\"\nmode: subagent\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".opencode/agents/scout.md": "---\ndescription: \"Finds: it. Use to find.\"\nmode: subagent\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2701,7 +2736,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".codex/agents/scout.toml": "name = \"scout\"\ndescription = \"Says \\\"hi\\\" \\\\ there. Use to greet.\"\ndeveloper_instructions = '''\nLine'''\n"
+        ".codex/agents/scout.toml": "name = \"scout\"\ndescription = \"Says \\\"hi\\\" \\\\ there. Use to greet.\"\ndeveloper_instructions = '''\n# Role\n\n# Behavior\n\n# Output'''\n"
       }
     }
   ],
@@ -2720,7 +2755,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".codex/agents/scout.toml": "name = \"scout\"\ndescription = \"tab\\there é\"\nmodel = \"m\\tx\"\ndeveloper_instructions = '''\nx\n'''\n"
+        ".codex/agents/scout.toml": "name = \"scout\"\ndescription = \"tab\\there é. Use to test.\"\nmodel = \"m\\tx\"\ndeveloper_instructions = '''\n# Role\n\n# Behavior\n\n# Output\n'''\n"
       }
     }
   ],
@@ -2739,10 +2774,10 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n",
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
-        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n",
-        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n"
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -2761,15 +2796,15 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n",
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\npermissionMode: plan\ndisallowedTools: Write\n---\n\n# Role\n\nReview the diff.\n",
-        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n",
-        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n",
-        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: false\n---\n\n# Role\n\nReview the diff.\n",
-        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n",
-        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n",
-        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n",
-        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\npermissionMode: plan\ndisallowedTools: Write\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n'''\n",
+        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: false\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -2788,11 +2823,11 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".codex/agents/scout.toml": "name = \"scout\"\ndescription = \"Finds files. Use to locate code.\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\nx\n'''\n",
-        ".cursor/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\nx\n",
-        ".github/agents/scout.agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\nx\n",
-        ".kilo/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nvariant: high\nmode: subagent\n---\n\nx\n",
-        ".opencode/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmode: subagent\n---\n\nx\n"
+        ".codex/agents/scout.toml": "name = \"scout\"\ndescription = \"Finds files. Use to locate code.\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\n# Behavior\n\n# Output\n'''\n",
+        ".cursor/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".github/agents/scout.agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".kilo/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nvariant: high\nmode: subagent\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".opencode/agents/scout.md": "---\ndescription: Finds files. Use to locate code.\nmode: subagent\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2811,8 +2846,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\na: 1\n---\n\nx\n",
-        ".kiro/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - \"*\"\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\na: 1\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".kiro/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ntools:\n  - \"*\"\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2831,9 +2866,9 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\nx\n",
-        ".codex/agents/scout.toml": "name = \"scout\"\ndescription = \"Finds files. Use to locate code.\"\ndeveloper_instructions = '''\nx\n'''\n",
-        ".github/agents/scout.agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ninclude-custom-instructions: true\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\n# Role\n\n# Behavior\n\n# Output\n",
+        ".codex/agents/scout.toml": "name = \"scout\"\ndescription = \"Finds files. Use to locate code.\"\ndeveloper_instructions = '''\n# Role\n\n# Behavior\n\n# Output\n'''\n",
+        ".github/agents/scout.agent.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\ninclude-custom-instructions: true\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2852,15 +2887,15 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n",
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
-        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n",
-        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n",
-        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n",
-        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n",
-        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n",
-        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n",
-        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n'''\n",
+        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     },
     {
@@ -2877,15 +2912,15 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n",
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
-        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n",
-        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n",
-        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n",
-        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n",
-        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n",
-        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n",
-        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n'''\n",
+        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -2904,7 +2939,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\r\nname: scout\r\ndescription: Finds files. Use to locate code.\r\n---\r\n\r\nx\r\n"
+        ".claude/agents/scout.md": "---\r\nname: scout\r\ndescription: Finds files. Use to locate code.\r\n---\r\n\r\n# Role\r\n\r\n# Behavior\r\n\r\n# Output\r\n"
       }
     }
   ],
@@ -2941,7 +2976,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\nx\n"
+        ".claude/agents/scout.md": "---\nname: scout\ndescription: Finds files. Use to locate code.\n---\n\n# Role\n\n# Behavior\n\n# Output\n"
       }
     }
   ],
@@ -2960,15 +2995,15 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n",
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
-        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n",
-        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n",
-        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n",
-        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n",
-        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n",
-        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n",
-        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n'''\n",
+        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     },
     {
@@ -2985,15 +3020,15 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n",
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
-        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n",
-        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n",
-        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n",
-        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n",
-        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n",
-        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n",
-        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n'''\n",
+        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -3012,15 +3047,15 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n",
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
-        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n",
-        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n",
-        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n",
-        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n",
-        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n",
-        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n",
-        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n'''\n",
+        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     },
     {
@@ -3038,15 +3073,15 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n",
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: opus\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
-        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"opus\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n",
-        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"opus[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n",
-        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: opus\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n",
-        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: opus\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n",
-        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n",
-        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n",
-        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"opus#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: opus\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"opus\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n'''\n",
+        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"opus[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: opus\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: opus\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"opus#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -3065,15 +3100,15 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n",
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
-        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n",
-        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n",
-        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n",
-        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n",
-        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n",
-        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n",
-        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n'''\n",
+        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     },
     {
@@ -3091,15 +3126,15 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n",
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
-        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n",
-        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n",
-        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n",
-        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n",
-        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n",
-        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n",
-        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n'''\n",
+        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -3118,15 +3153,15 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n",
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
-        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n",
-        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n",
-        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n",
-        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n",
-        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n",
-        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n",
-        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n'''\n",
+        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     },
     {
@@ -3145,15 +3180,15 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n",
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
-        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n",
-        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n",
-        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n",
-        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n",
-        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n",
-        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n",
-        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+        ".agents/agents/code-reviewer/agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: inherit\ntools:\n  - view_file\n  - grep_search\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n'''\n",
+        ".cursor/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet[effort=high]\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".github/agents/code-reviewer.agent.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nreasoningEffort: high\ninclude-custom-instructions: true\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kimi-code/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - Read\n  - Grep\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kiro/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\ntools:\n  - \"*\"\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".opencode/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: \"sonnet#high\"\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -3192,8 +3227,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
-        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n'''\n"
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".codex/agents/code-reviewer.toml": "name = \"code-reviewer\"\ndescription = \"Reviews a diff for defects. Use to check a change before merge.\"\nmodel = \"sonnet\"\nmodel_reasoning_effort = \"high\"\ndeveloper_instructions = '''\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n'''\n"
       }
     }
   ],
@@ -3212,7 +3247,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n"
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     },
     {
@@ -3230,7 +3265,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n"
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -3249,8 +3284,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
-        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     },
     {
@@ -3268,8 +3303,8 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: low\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
-        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: low\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n"
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: low\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
+        ".kilo/agents/code-reviewer.md": "---\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\nvariant: low\nmode: subagent\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -3289,7 +3324,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n"
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -3309,7 +3344,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n"
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n"
       }
     }
   ],
@@ -3566,7 +3601,7 @@
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n",
+        ".claude/agents/code-reviewer.md": "---\nname: code-reviewer\ndescription: Reviews a diff for defects. Use to check a change before merge.\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n# Role\n\nReview the diff.\n\n# Behavior\n\nRead only.\n\n# Output\n\nFindings.\n",
         ".kilo/agents/": "<empty dir>"
       }
     }

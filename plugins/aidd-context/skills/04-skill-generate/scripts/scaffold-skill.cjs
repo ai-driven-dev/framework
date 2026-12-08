@@ -40,7 +40,7 @@ function shapeRefusal(plan) {
   return action ? `${action.slug}: write next as a list of edges` : null;
 }
 
-/** Every reason the plan cannot be drawn as R5 asks, one per line. */
+/** Every reason the plan cannot draw every path, one per line. */
 function refusals(plan) {
   const shape = shapeRefusal(plan);
   if (shape) return [shape];

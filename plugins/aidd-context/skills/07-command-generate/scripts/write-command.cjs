@@ -4,8 +4,10 @@
 // Tool ids: claude,cursor,copilot,opencode,kilo.
 // Renders one canonical command as each host's native file.
 // Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error, 4 writer bug. Prints one JSON object on stdout.
+const path = require("node:path");
 const { runWriter } = require("./lib/cli.cjs");
 const { hostFileWriter } = require("./lib/host-file-writer.cjs");
+const engine = require("./lib/engine.cjs");
 const { BODY, NATIVE_OPTIONS, IDENTITY_FIELDS, isSingleLine, validateIdentity, refuseUnmappedFields } = require("./lib/request-fields.cjs");
 const { yamlField, nativeYamlField, frontmatterDocument } = require("./lib/yaml.cjs");
 const { validateNativeOptions, nativeFieldsOf } = require("./lib/native-options.cjs");
@@ -59,7 +61,7 @@ function droppedFields(tool, command) {
 
 // ---------- command line ----------
 
-const main = hostFileWriter({ hosts: HOSTS, hint: " A host without project commands takes a skill instead.", validate, render, droppedFields });
+const main = hostFileWriter({ hosts: HOSTS, contract: { engine, file: path.join(__dirname, "contract.json") }, hint: " A host without project commands takes a skill instead.", validate, render, droppedFields });
 
 if (require.main === module) runWriter(main);
 
