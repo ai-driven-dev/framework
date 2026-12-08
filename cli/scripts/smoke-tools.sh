@@ -13,6 +13,9 @@
 
 set -uo pipefail
 
+# A git hook exports these; kept, every scratch `git init` below would reuse the caller's repository.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CLI="$ROOT/dist/cli.js"
 FRAMEWORK_FIXTURE="$ROOT/tests/fixtures/framework"

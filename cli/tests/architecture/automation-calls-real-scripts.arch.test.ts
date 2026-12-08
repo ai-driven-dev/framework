@@ -165,6 +165,17 @@ describe("the gate before a commit", () => {
   });
 });
 
+describe("the smoke script run from a git hook", () => {
+  it("drops the repository variables a hook exports, so its scratch repos stay scratch", () => {
+    const script = readFileSync(join(CLI_ROOT, "scripts", "smoke-tools.sh"), "utf8");
+
+    expect(
+      script,
+      "under pre-push GIT_DIR points at this repository: the script's `git init` and `git commit` then land in it, leaving a stray commit and branch"
+    ).toMatch(/^unset\b.*\bGIT_DIR\b/m);
+  });
+});
+
 describe("the call guard itself", () => {
   it("names a script the manifest lost and stays silent on one it still declares", () => {
     const workflow = ["      - run: |", "          cd cli", "          pnpm gone", ""].join("\n");
