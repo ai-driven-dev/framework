@@ -28,7 +28,6 @@ import { catalogReaders, settingsDeclaration } from "../contexts/host-registrati
 import { type Installation, recordsOf } from "../contexts/installation.js";
 import { lenientSourceReferences } from "../contexts/machine-claims.js";
 import type { Base } from "../shared.js";
-import { userConfigDir } from "../user-config-dir.js";
 
 function nativeActivationOf(
   base: Base,
@@ -54,7 +53,7 @@ function nativeActivationOf(
     }),
     buildMarketplace: build,
     logger,
-    marketplace: { userCacheRoot: userConfigDir },
+    marketplace: { userCacheRoot: base.userConfigDir },
     planRefs: new PlanRefsToEnable({ frameworkName: FRAMEWORK_MARKETPLACE_NAME, claimedRefs }),
   });
   return new ActivateHostTools({

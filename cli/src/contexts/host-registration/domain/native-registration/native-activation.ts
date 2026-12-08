@@ -1,8 +1,4 @@
-import {
-  type EnvironmentReader,
-  resolveHomePath,
-  resolveHomeTemplate,
-} from "../../../tools/contract/home-path.js";
+import { type EnvironmentReader, resolveHomePath } from "../../../tools/contract/home-path.js";
 import { NativeRegistrationConfigError } from "../../contract/host-registration.error.js";
 import type {
   MarketplaceRegistryLayout,
@@ -73,20 +69,24 @@ export class NativeActivation implements NativeActivationAnswers {
   }
 
   /** Where the host's plugin registry sits for this home and how it is read, if measured. */
-  pluginRegistryAt(home: string): HostRegistryPlacement<PluginRegistryLayout> | undefined {
+  pluginRegistryAt(
+    home: string,
+    env: EnvironmentReader
+  ): HostRegistryPlacement<PluginRegistryLayout> | undefined {
     const declared = this.#spec.pluginRegistry;
     return (
-      declared && { path: resolveHomeTemplate(declared.location, home), layout: declared.layout }
+      declared && { path: resolveHomePath(declared.location, home, env), layout: declared.layout }
     );
   }
 
   /** Where the host's marketplace registry sits for this home and how it is read, if kept. */
   marketplaceRegistryAt(
-    home: string
+    home: string,
+    env: EnvironmentReader
   ): HostRegistryPlacement<MarketplaceRegistryLayout> | undefined {
     const declared = this.#spec.marketplaceRegistry;
     return (
-      declared && { path: resolveHomeTemplate(declared.location, home), layout: declared.layout }
+      declared && { path: resolveHomePath(declared.location, home, env), layout: declared.layout }
     );
   }
 
@@ -111,9 +111,9 @@ export class NativeActivation implements NativeActivationAnswers {
   }
 
   /** Where the host leaves its plugin cache after an uninstall, undefined when none. */
-  pluginCacheRoot(home: string): string | undefined {
+  pluginCacheRoot(home: string, env: EnvironmentReader): string | undefined {
     const root = this.#spec.pluginCacheDir;
-    return root === undefined ? undefined : resolveHomeTemplate(root, home);
+    return root === undefined ? undefined : resolveHomePath(root, home, env);
   }
 
   /** The host's own user-scope settings file, or undefined when none is declared. */

@@ -75,6 +75,8 @@ const hooks = declareHooks(
 
 const hooksSupport = nativeHooksSupport(hooks);
 
+export const CLAUDE_STATE_DIR = { env: "CLAUDE_CONFIG_DIR", fallback: "{home}/.claude" } as const;
+
 // The command rewrites `.claude/settings.json` after hashing; `--scope local` is untracked.
 const CLAUDE_ACTIVATION: NativeActivationSpec = {
   binary: "claude",
@@ -99,23 +101,19 @@ const CLAUDE_ACTIVATION: NativeActivationSpec = {
   // name-stealing re-add before driving `marketplace add` at all. Declared here alone,
   // which is what keeps that guard claude-only by declaration.
   marketplaceRegistry: {
-    location: "{home}/.claude/plugins/known_marketplaces.json",
+    location: { ...CLAUDE_STATE_DIR, relative: "plugins/known_marketplaces.json" },
     layout: "install-locations-by-name",
   },
   marketplaceSources: { from: "marketplace-registry" },
   // One entry per scope a ref was installed at, a project-scope entry also naming its project.
   pluginRegistry: {
-    location: "{home}/.claude/plugins/installed_plugins.json",
+    location: { ...CLAUDE_STATE_DIR, relative: "plugins/installed_plugins.json" },
     layout: "plugin-entries-by-scope",
   },
   // `clean` purges once `marketplaceRegistry` stops naming it: claude marks orphans, never deletes.
-  pluginCacheDir: "{home}/.claude/plugins/cache",
+  pluginCacheDir: { ...CLAUDE_STATE_DIR, relative: "plugins/cache" },
   // Measured: under `CLAUDE_CONFIG_DIR` when set; aidd writes only the main session's model there.
-  userSettingsPath: {
-    env: "CLAUDE_CONFIG_DIR",
-    fallback: "{home}/.claude",
-    fileName: "settings.json",
-  },
+  userSettingsPath: { ...CLAUDE_STATE_DIR, relative: "settings.json" },
 };
 
 const CLAUDE_MARKETPLACE_SETTINGS: MarketplaceSettings = {

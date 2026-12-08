@@ -1,6 +1,6 @@
 import type { CatalogFormat } from "../../../shared/domain/plugin/catalog-format.js";
 import type { Scope } from "../../../shared/domain/scope.js";
-import type { EnvironmentReader, HomePath, HomeTemplate } from "../../tools/contract/home-path.js";
+import type { EnvironmentReader, HomePath } from "../../tools/contract/home-path.js";
 import type { CatalogAnswering } from "../../tools/contract/tool-catalog.js";
 import type { MarketplaceSettingsInput } from "../../tools/contract/tool-vocabulary.js";
 
@@ -36,7 +36,7 @@ export interface UnattendedGitCatalog {
 
 /** Where a host's registry lives under the home directory, and the layout its file is read as. */
 export interface HostRegistryDeclaration<Layout extends string> {
-  readonly location: HomeTemplate;
+  readonly location: HomePath;
   readonly layout: Layout;
 }
 
@@ -92,7 +92,7 @@ export interface NativeActivationSpec {
   /** Omit and no source witness exists; `from: "marketplace-registry"` requires the registry. */
   marketplaceSources?: MarketplaceSourcesDeclaration;
   /** Declared only where the host leaves something after `clean`; no path is invented otherwise. */
-  pluginCacheDir?: HomeTemplate;
+  pluginCacheDir?: HomePath;
   /** Never written by aidd, read by a diagnostic alone. */
   userSettingsPath?: HomePath;
 }
@@ -131,8 +131,8 @@ export interface NativeActivationAnswers {
   refreshesOnePlugin(): boolean;
   /** Whether the host keeps a registry of marketplaces that this CLI can read. */
   keepsMarketplaceRegistry(): boolean;
-  /** Where the host leaves its plugin cache under `home`, or undefined when it declares none. */
-  pluginCacheRoot(home: string): string | undefined;
+  /** Where the host leaves its plugin cache, or undefined when it declares none. */
+  pluginCacheRoot(home: string, env: EnvironmentReader): string | undefined;
   /** The host's own user-scope settings file under `home`, or undefined when none is declared. */
   userSettingsFile(home: string, env: EnvironmentReader): string | undefined;
 }

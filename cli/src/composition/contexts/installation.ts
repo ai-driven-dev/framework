@@ -72,7 +72,6 @@ import type { FileReader } from "../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../shared/ports/file-writer.js";
 import type { Logger } from "../../shared/ports/logger.js";
 import type { Base } from "../shared.js";
-import { userConfigDir } from "../user-config-dir.js";
 import type { RegisteredCatalog } from "./tools.js";
 import {
   createFrameworkBuildUseCase,
@@ -241,12 +240,12 @@ function wireBuiltMarketplace(base: Base, assetProvider: BundledAssetProviderAda
     assetProvider,
     logger: debugOnly(logger),
   });
-  const agentModelStore = new AgentModelStoreAdapter(fs, userConfigDir);
+  const agentModelStore = new AgentModelStoreAdapter(fs, base.userConfigDir);
   const cacheBuiltMarketplace = new CacheBuiltMarketplace({
     fs,
     builds: frameworkBuildsOf(tools, frameworkBuildFor, agentModelStore),
     version: currentVersion,
-    userCacheRoot: userConfigDir,
+    userCacheRoot: base.userConfigDir,
     createStagingDirectory: async () => (await makeTemporaryDirectory("aidd-built-")).path,
   });
   const ensureBuiltMarketplaceUseCase = new EnsureBuiltMarketplace(
@@ -267,7 +266,7 @@ export function wireInstallation(base: Base) {
   const builtMaterializationDeps: BuiltMaterializationDeps = {
     ensureBuilt: ensureBuiltMarketplaceUseCase,
     marketplaceRegistry,
-    homedir: base.homedir,
+    homedir: base.location.home,
     translate: createPluginTranslation(tools),
     platform: process.platform,
   };
@@ -283,7 +282,7 @@ export function wireInstallation(base: Base) {
     listPlugins: new ListPlugins(manifestRepo, tools),
     builtMaterializationDeps,
     projectIntegration: projectIntegrationOf(fs, sharedSettings),
-    detectPluginDriftUseCase: new DetectPluginDrift(fs, tools, base.homedir),
+    detectPluginDriftUseCase: new DetectPluginDrift(fs, tools, base.location.home),
     registrationRecordRules,
   };
 }
