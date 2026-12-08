@@ -7,7 +7,7 @@ const test = require("node:test");
 const yaml = require("js-yaml");
 
 const root = path.resolve(__dirname, "../..");
-const specPath = path.join(root, "kits/aidd/spec.yaml");
+const specPath = path.join(root, "kits/aidd-sbx-claude/spec.yaml");
 
 const INSTALLED_PLUGINS = [
   "aidd-context",
