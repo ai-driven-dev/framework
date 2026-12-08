@@ -180,7 +180,7 @@ flowchart TD
   end
   subgraph publish["Publish: draft pull request"]
     direction TB
-    reports["/aidd-vcs:01-commit<br/>the reports"] --> pr["/aidd-vcs:02-pull-request"] --> approveDraft(["approve the draft"])
+    reports["/aidd-vcs:01-commit<br/>the reports"] --> pr["/aidd-vcs:02-pull-request"]
   end
   diagnose --> plan --> implement --> check --> publish
   check -. "cause refuted" .-> diagnose
@@ -189,7 +189,7 @@ flowchart TD
   classDef skill fill:#e9ddff,stroke:#8250df,color:#3b1d78
   classDef you fill:#fff8c5,stroke:#9a6700,color:#633c01
   class debug,devPlan,executor,commit,assert,validate,review,reports,pr skill
-  class approvePlan,approveDraft you
+  class approvePlan you
   style diagnose fill:none,stroke:#8c959f
   style plan fill:none,stroke:#8c959f
   style implement fill:none,stroke:#8c959f

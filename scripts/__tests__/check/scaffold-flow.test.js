@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { it } = require("node:test");
 const { scratchRoot } = require("./helpers.js");
+const { template } = require(path.resolve(__dirname, "../../../plugins/aidd-context/skills/14-flow-generate/scripts/scaffold-flow.cjs"));
 
 const SKILL = path.resolve(__dirname, "../../../plugins/aidd-context/skills/14-flow-generate");
 const SCAFFOLD = path.join(SKILL, "scripts/scaffold-flow.cjs");
@@ -19,7 +20,7 @@ const PLAN = {
     { slug: "repair", title: "Repair", input: "The broken setup.", routes: { fixed: "inspect", blocked: "stuck" } },
   ],
   ends: [
-    { id: "done", label: "Verified" },
+    { id: "done", label: "Done (verified)" },
     { id: "stuck", label: "Missing input" },
   ],
   rules: ["Report the observed result."],
@@ -89,7 +90,7 @@ it("draws the root from the plan and pre-declares each phase outcome", () =>
     const root = read("SKILL.md");
     assert.match(root, /^ {2}entry\(\["Project root"\]\)$/mu);
     assert.match(root, /^ {2}inspect\["actions\/01-inspect\.md"\]$/mu);
-    assert.match(root, /^ {2}done\(\[Verified\]\)$/mu);
+    assert.match(root, /^ {2}done\(\["Done \(verified\)"\]\)$/mu);
     assert.match(root, /^ {2}entry --> inspect$/mu);
     assert.match(root, /^ {2}repair -->\|blocked\| stuck$/mu);
     assert.match(root, /^- Report the observed result\.$/mu);
@@ -167,3 +168,48 @@ it("exits 2 on a wrong argument count", () => {
     assert.match(result.stderr, /usage: scaffold-flow\.cjs/u);
   }
 });
+
+/** A valid plan with one field changed by `edit`, which receives a deep copy. */
+const planWith = (edit) => {
+  const plan = structuredClone(PLAN);
+  edit(plan);
+  return plan;
+};
+
+const REFUSED = [
+  ["phases is not a list", (plan) => (plan.phases = {}), "phases: give a list"],
+  ["ends is not a list", (plan) => (plan.ends = "done"), "ends: give a list"],
+  ["a phase is not an object", (plan) => plan.phases.push(null), "phases[2]: give an object"],
+  ["a phase slug repeats", (plan) => plan.phases.push({ ...plan.phases[0] }), "inspect: use each phase slug and end id once"],
+  ["a phase slug is an end id", (plan) => (plan.ends[0].id = "repair"), "repair: use each phase slug and end id once"],
+  ["entry is a phase slug", (plan) => (plan.phases[1].slug = "entry"), "entry: reserved for the start of the flow"],
+  ["entry is an end id", (plan) => (plan.ends[1].id = "entry"), "entry: reserved for the start of the flow"],
+  ["entry is an outcome", (plan) => (plan.phases[0].routes.entry = "done"), "entry: reserved for the start of the flow"],
+  ["an end has no label", (plan) => delete plan.ends[0].label, "done: give it a label"],
+  ["an end label has a quote", (plan) => (plan.ends[0].label = 'Say "hi"'), 'Say "hi": write it without " or ]'],
+  ["a phase title has a quote", (plan) => (plan.phases[0].title = 'The "one"'), 'The "one": write it without " or ]'],
+  ["a phase input has a quote", (plan) => (plan.phases[0].input = 'A "root"'), 'A "root": write it without " or ]'],
+  ["the request has a quote", (plan) => (plan.request = 'The "root"'), 'The "root": write it without " or ]'],
+  ["a label has a closing bracket", (plan) => (plan.ends[0].label = "List [a]"), "List [a]: write it without \" or ]"],
+  ["a phase is unreachable", (plan) => plan.phases.push({ slug: "orphan", title: "T", input: "I", routes: { done: "done" } }), "orphan: no route reaches it from inspect"],
+  ["a phase has no title or input", (plan) => ((plan.phases[0].title = ""), delete plan.phases[0].input), "inspect: give it a title and an input"],
+  ["an outcome is not kebab-case", (plan) => (plan.phases[0].routes.Not_Kebab = "done"), "Not_Kebab: write it in kebab-case"],
+];
+
+for (const [name, edit, reason] of REFUSED) {
+  it(`refuses a plan where ${name}`, () =>
+    withFixture(({ flow, scaffold }) => {
+      const result = scaffold(planWith(edit));
+      assert.equal(result.status, 1, result.out);
+      assert.ok(result.err.includes(reason), `${reason}\n${result.err}`);
+      assert.doesNotMatch(result.err, /\n\s+at /u);
+      assert.equal(fs.existsSync(flow), false);
+    }));
+}
+
+it("names the slot a template lacks", () =>
+  withFixture(({ root }) => {
+    fs.writeFileSync(path.join(root, "t.md"), "{{a}}");
+    assert.equal(template("t.md", ["{{a}}"], root), "{{a}}");
+    assert.throws(() => template("t.md", ["{{a}}", "{{b}}"], root), /t\.md lacks the slot \{\{b\}\}/u);
+  }));

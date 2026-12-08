@@ -17,3 +17,4 @@
 
 - Write one declaration or edge per line.
 - Draw every skill or agent the flow calls as a call node, never inside a step.
+- Call skills and agents only, never another flow.

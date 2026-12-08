@@ -25,6 +25,9 @@ const ASSETS = path.join(__dirname, "../assets");
 const NUMBER_WIDTH = 2;
 const INDENT = "  ";
 const KEBAB = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
+const ENTRY = "entry";
+/** A character that ends a quoted Mermaid label early, or that the flow validator's node patterns cannot hold. */
+const UNSAFE_TEXT = /["\]\n]/u;
 const STEPS_SLOT = "{{steps}}";
 const FLOW_SLOTS = ["{{name}}", "{{description}}", "{{title}}", "{{accepted request}}", "{{phase and terminal declarations}}", "{{edges}}", "{{shared rule if needed}}"];
 const PHASE_SLOTS = ["{{NN}}", "{{phase title}}", "{{input}}", "{{step and outcome declarations}}", "{{edges}}"];
@@ -34,16 +37,31 @@ const RUNTIME_FILES = ["flow-state.cjs", path.join("custom", "flow-graph.cjs")];
 /** @param {unknown} error */
 const messageOf = (error) => (error instanceof Error ? error.message : String(error));
 
-/** @param {string} name @param {string[]} slots */
-function template(name, slots) {
-  const text = fs.readFileSync(path.join(ASSETS, name), "utf8").replace(/\r\n?/gu, "\n");
+/** @param {string} name @param {string[]} slots @param {string} [dir] */
+function template(name, slots, dir = ASSETS) {
+  const text = fs.readFileSync(path.join(dir, name), "utf8").replace(/\r\n?/gu, "\n");
   const missing = slots.filter((slot) => !text.includes(slot));
   if (missing.length > 0) throw new Error(`${name} lacks the slot ${missing.join(", ")}`);
   return text;
 }
 
+/** @param {unknown} value @returns {value is Record<string, unknown>} */
+const isRecord = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+
 /** @param {unknown} name */
 const isKebab = (name) => typeof name === "string" && KEBAB.test(name);
+
+/** What stops the plan from being read at all; checked before every other rule. @param {Record<string, unknown>} plan */
+function shapeProblems(plan) {
+  return ["phases", "ends"].flatMap((key) => {
+    const list = plan[key];
+    if (list === undefined) return [];
+    if (!Array.isArray(list)) return [`${key}: give a list`];
+    const items = list.flatMap((item, index) => (isRecord(item) ? [] : [`${key}[${index}]: give an object`]));
+    const routes = key === "phases" ? list.filter((item) => isRecord(item) && item.routes !== undefined && !isRecord(item.routes)).map((item) => `${item.slug}: give routes as an object`) : [];
+    return [...items, ...routes];
+  });
+}
 
 /** @param {Partial<Plan>} plan */
 function missingFields(plan) {
@@ -77,8 +95,43 @@ function incompletePhases(phases) {
   return phases.filter((phase) => !phase.title || !phase.input).map((phase) => `${phase.slug}: give it a title and an input`);
 }
 
+/** @param {Phase[]} phases @param {End[]} ends */
+function repeatedIds(phases, ends) {
+  const ids = [...phases.map((phase) => phase.slug), ...ends.map((end) => end.id)];
+  return [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))].map((id) => `${id}: use each phase slug and end id once`);
+}
+
+/** @param {Phase[]} phases @param {End[]} ends */
+function reservedIds(phases, ends) {
+  const ids = [...phases.flatMap((phase) => [phase.slug, ...Object.keys(phase.routes ?? {})]), ...ends.map((end) => end.id)];
+  return ids.includes(ENTRY) ? [`${ENTRY}: reserved for the start of the flow`] : [];
+}
+
+/** @param {End[]} ends */
+function unlabeledEnds(ends) {
+  return ends.filter((end) => !end.label).map((end) => `${end.id}: give it a label`);
+}
+
+/** @param {Partial<Plan>} plan */
+function unsafeTexts(plan) {
+  const texts = [plan.request, ...(plan.phases ?? []).flatMap((phase) => [phase.title, phase.input]), ...(plan.ends ?? []).map((end) => end.label)];
+  return texts.filter((text) => typeof text === "string" && UNSAFE_TEXT.test(text)).map((text) => `${text}: write it without " or ]`);
+}
+
+/** @param {Phase[]} phases */
+function unreachedPhases(phases) {
+  if (phases.length === 0) return [];
+  const reached = new Set([phases[0].slug]);
+  for (const slug of reached) {
+    for (const target of Object.values(phases.find((phase) => phase.slug === slug)?.routes ?? {})) reached.add(target);
+  }
+  return phases.filter((phase) => !reached.has(phase.slug)).map((phase) => `${phase.slug}: no route reaches it from ${phases[0].slug}`);
+}
+
 /** Every reason the plan cannot be written, one per line. @param {Partial<Plan>} plan */
 function refusals(plan) {
+  const shape = shapeProblems(plan);
+  if (shape.length > 0) return shape;
   const phases = plan.phases ?? [];
   const ends = plan.ends ?? [];
   return [
@@ -88,6 +141,11 @@ function refusals(plan) {
     ...incompletePhases(phases),
     ...routeProblems(phases, ends),
     ...unreachedEnds(phases, ends),
+    ...unreachedPhases(phases),
+    ...repeatedIds(phases, ends),
+    ...reservedIds(phases, ends),
+    ...unlabeledEnds(ends),
+    ...unsafeTexts(plan),
   ];
 }
 
@@ -108,7 +166,7 @@ const titleOf = (name) => {
 
 /** @param {Plan} plan */
 function declarations({ phases, ends }) {
-  return asLines([...phases.map((phase, index) => `${phase.slug}["actions/${phaseFile(phases, index)}"]`), ...ends.map((end) => `${end.id}([${end.label}])`)]);
+  return asLines([...phases.map((phase, index) => `${phase.slug}["actions/${phaseFile(phases, index)}"]`), ...ends.map((end) => `${end.id}(["${end.label}"])`)]);
 }
 
 /** @param {Plan} plan */
@@ -208,6 +266,6 @@ function main(args) {
   return EXIT_WRITTEN;
 }
 
-module.exports = { RUNTIME_FILES };
+module.exports = { RUNTIME_FILES, template };
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

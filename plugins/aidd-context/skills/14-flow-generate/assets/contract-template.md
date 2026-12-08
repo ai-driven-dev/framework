@@ -10,4 +10,8 @@
 | --- | --- | --- | --- |
 | {{phase}} | {{step}} | {{skill call, agent call, human wait or plain step}} | {{why this kind, the fresh context for an agent}} |
 
+| Phase | Outcome | Next phase or end |
+| --- | --- | --- |
+| {{phase}} | {{observable outcome}} | {{next phase, or end with its label}} |
+
 Confirm, or name what to change.

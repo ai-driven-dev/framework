@@ -6,11 +6,11 @@ The written orchestration skill and its flow contract.
 
 ## Process
 
-1. Run `validate-skill.cjs` from `aidd-context:04-skill-generate` when its script path is available.
+1. Run the skill validation of `aidd-context:04-skill-generate` when installed.
    - Structural finding: go to step 6.
 2. Run `node <generator-folder>/scripts/validate-flow.cjs <flow-folder>`.
    - Structural finding: go to step 6.
-3. List each written file's breaches of `references/skill-authoring.md` of `aidd-context:04-skill-generate` and of [flow-authoring.md](../references/flow-authoring.md).
+3. List each written file's breaches of [flow-authoring.md](../references/flow-authoring.md).
    - Any breach: go to step 6.
 4. Compare each phase and completion outcome with the defined contract.
    - Revision: compare decisions, handoffs, side effects and failure paths with the source.
