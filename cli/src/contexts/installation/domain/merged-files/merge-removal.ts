@@ -99,7 +99,7 @@ function subtractValue(existing: unknown, shipped: unknown): unknown {
 }
 
 function subtractArray(existing: readonly unknown[], shipped: readonly unknown[]): unknown {
-  const shippedKeys = new Set(shipped.map((v) => JSON.stringify(v)));
-  const left = existing.filter((v) => !shippedKeys.has(JSON.stringify(v)));
+  const shippedKeys = new Set(shipped.map(itemKey));
+  const left = existing.filter((v) => !shippedKeys.has(itemKey(v)));
   return left.length === 0 ? undefined : left;
 }

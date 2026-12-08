@@ -80,7 +80,7 @@ function mergeValue(existing: unknown, value: unknown, incomingWins: boolean): u
   if (Array.isArray(value) && Array.isArray(existing)) {
     // A JSON-serialized key, so objects deduplicate as well as primitives.
     const combined = [...existing, ...value];
-    return [...new Map(combined.map((v) => [JSON.stringify(v), v])).values()];
+    return [...new Map(combined.map((v) => [itemKey(v), v])).values()];
   }
   if (isPlainObject(value) && isPlainObject(existing)) {
     return deepMerge(existing, value, incomingWins);

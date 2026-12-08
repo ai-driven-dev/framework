@@ -85,6 +85,18 @@ describe("removing what a bundle shipped from a JSON file", () => {
     });
   });
 
+  it("knows a bundled list item by what it holds, whatever order its keys are written in", () => {
+    const json = JSON.stringify({ list: [{ b: 2, a: 1 }, { mine: true }] });
+    expect(
+      JSON.parse(
+        removeInstalled(file(json), null, {
+          recorded: {},
+          bundled: JSON.stringify({ list: [{ a: 1, b: 2 }] }),
+        })
+      )
+    ).toEqual({ list: [{ mine: true }] });
+  });
+
   it("drops a key left empty, at every depth", () => {
     const json = JSON.stringify({
       respectGitignore: false,

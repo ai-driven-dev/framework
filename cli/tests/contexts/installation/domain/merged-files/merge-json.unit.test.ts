@@ -90,9 +90,9 @@ describe("merging the shipped content into what a file holds", () => {
     ).toStrictEqual([{ key: "mine" }, { key: "shared" }, { key: "new" }]);
   });
 
-  it("does not repeat an object item the file already holds", () => {
+  it("does not repeat an object item the file holds, whatever order its keys are written in", () => {
     expect(
-      mergedWith("user-prime", { list: [{ a: 1, b: 2 }] })('{"list":[{"a":1,"b":2}]}')
+      mergedWith("user-prime", { list: [{ a: 1, b: 2 }] })('{"list":[{"b":2,"a":1}]}')
     ).toStrictEqual({ list: [{ a: 1, b: 2 }] });
   });
 

@@ -101,20 +101,16 @@ export function hashJsonEntries(entries: Record<string, unknown>): Record<string
 }
 
 export function isMergeContentEmpty(content: string, sectionKey: string | null): boolean {
-  // biome-ignore lint/plugin: content that does not parse is not empty, so the file is kept
-  try {
-    const value: unknown = JSON.parse(content);
-    if (Array.isArray(value)) return sectionKey === null && value.length === 0;
-    const parsed = asPlainObject(value);
-    if (parsed === null) return false;
-    if (sectionKey === null) return Object.keys(parsed).length === 0;
-    const otherKeys = Object.keys(parsed).filter((k) => k !== sectionKey);
-    if (otherKeys.length > 0) return false;
-    const section = parsed[sectionKey];
-    return !section || Object.keys(section).length === 0;
-  } catch {
-    return false;
-  }
+  const value = tryParseJson(content);
+  if (!value.ok) return false;
+  if (Array.isArray(value.value)) return sectionKey === null && value.value.length === 0;
+  const parsed = asPlainObject(value.value);
+  if (parsed === null) return false;
+  if (sectionKey === null) return Object.keys(parsed).length === 0;
+  const otherKeys = Object.keys(parsed).filter((k) => k !== sectionKey);
+  if (otherKeys.length > 0) return false;
+  const section = parsed[sectionKey];
+  return !section || Object.keys(section).length === 0;
 }
 
 /** Comments allowed, as in the settings files people edit; a file that does not parse is refused by name. */

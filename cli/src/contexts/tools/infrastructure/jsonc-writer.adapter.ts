@@ -1,5 +1,5 @@
 import { applyEdits, modify, parse } from "jsonc-parser";
-import { canonicalJson } from "../../../shared/domain/reading/canonical-json.js";
+import { itemKey } from "../../../shared/domain/merge.js";
 import { asPlainObject } from "../../../shared/domain/reading/plain-object.js";
 import type { JsonWriter } from "../domain/formats/json-writer.js";
 
@@ -39,16 +39,16 @@ export class JsoncWriter implements JsonWriter {
 
 /** A list edited item by item, an item known by what it holds: the person's keep their place. */
 function itemEdits(before: readonly unknown[], next: readonly unknown[]): Edit[] {
-  const kept = new Set(next.map(canonicalJson));
-  const had = new Set(before.map(canonicalJson));
+  const kept = new Set(next.map(itemKey));
+  const had = new Set(before.map(itemKey));
   const removed = before
     .flatMap((item, index): Edit[] =>
-      kept.has(canonicalJson(item)) ? [] : [{ path: [index], value: undefined }]
+      kept.has(itemKey(item)) ? [] : [{ path: [index], value: undefined }]
     )
     .reverse();
   let length = before.length - removed.length;
   const added = next
-    .filter((item) => !had.has(canonicalJson(item)))
+    .filter((item) => !had.has(itemKey(item)))
     .map((item): Edit => ({ path: [length++], value: item, insert: true }));
   return [...removed, ...added];
 }
