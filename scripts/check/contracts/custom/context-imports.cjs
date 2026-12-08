@@ -61,7 +61,7 @@ module.exports = (ctx) =>
       file: path.relative(ctx.root, file).split(path.sep).join("/"),
       line: h.line,
       offending: h.import,
-      fix: `import inside the HTML block opened line ${h.openedBy.line} by ${h.openedBy.text}, add a blank line after the opening line or move the imports out`,
+      values: { opened: h.openedBy.line, text: h.openedBy.text },
     })),
   );
 module.exports.findHiddenImports = findHiddenImports;

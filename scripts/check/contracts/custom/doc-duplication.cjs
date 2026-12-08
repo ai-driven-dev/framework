@@ -117,7 +117,7 @@ function duplicatesIn(root) {
 /** One finding in each carrier, naming the others. */
 module.exports = (ctx) =>
   duplicatesIn(ctx.root).flatMap(({ sentence, files, lines }) =>
-    files.map((file, i) => ({ file, line: lines[i], offending: sentence, fix: `the same sentence is also in ${files.filter((f) => f !== file).join(", ")}, keep it in one home and point the others at it` })),
+    files.map((file, i) => ({ file, line: lines[i], offending: sentence, values: { others: files.filter((f) => f !== file).join(", ") } })),
   );
 module.exports.sentencesOf = sentencesOf;
 module.exports.sentenceLines = sentenceLines;

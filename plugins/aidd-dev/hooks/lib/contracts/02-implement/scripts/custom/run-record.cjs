@@ -27,7 +27,7 @@ module.exports = (ctx) => {
   const { planStatus, phases } = readState(ctx.root);
   if (planStatus !== "implemented") return [];
   const file = "run.md";
-  const missing = { file, line: 1, fix: 'no "## Run" recorded, append one' };
+  const missing = { file, line: 1, case: "no-run" };
   if (!fs.existsSync(path.join(ctx.root, file))) return [missing];
   const text = readText(path.join(ctx.root, file));
   const starts = [...text.matchAll(/^## Run\b/gmu)].map((match) => text.slice(0, match.index).split("\n").length);
@@ -35,17 +35,16 @@ module.exports = (ctx) => {
   const blocks = text.split(/^(?=## Run\b)/mu).slice(1);
   const found = [];
   blocks.forEach((block, index) => {
-    const label = `run ${index + 1}`;
-    const say = (fix) => found.push({ file, line: starts[index], fix: `${label}: ${fix}` });
+    const say = (name, values = {}) => found.push({ file, line: starts[index], case: name, values: { run: index + 1, ...values } });
     const head = block.match(HEAD_LINE)?.[1];
-    if (!head) say('"Head:" needs a commit sha');
-    else if (isCommit(ctx.root, head) === false) say(`head ${head} is not a commit`);
-    if (!resultRows(block).some((row) => row.every(Boolean))) say('needs a "Task | Validation | Result" table with a row');
-    if (!LEFT_LINE.test(block)) say('"Left:" missing');
+    if (!head) say("head-missing");
+    else if (isCommit(ctx.root, head) === false) say("head-unknown", { head });
+    if (!resultRows(block).some((row) => row.every(Boolean))) say("table-missing");
+    if (!LEFT_LINE.test(block)) say("left-missing");
   });
   const covered = new Set(resultRows(blocks.at(-1)).map((row) => row[0]));
   for (const task of phases.flatMap((phase) => phase.tasks).filter((name) => !covered.has(name))) {
-    found.push({ file, line: starts.at(-1), fix: `run ${blocks.length} has no row for task ${task}` });
+    found.push({ file, line: starts.at(-1), case: "task-uncovered", values: { run: blocks.length, task } });
   }
   return found;
 };
