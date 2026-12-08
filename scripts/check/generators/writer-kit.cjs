@@ -33,6 +33,16 @@ function closure(kitDir, names) {
   return { needed, problems };
 }
 
+/** The file's bytes, or null when it does not exist: one read, so no check can go stale before it. */
+function readIfPresent(file) {
+  try {
+    return fs.readFileSync(file);
+  } catch (error) {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  }
+}
+
 module.exports = {
   name: "writer-kit",
   watch: ["scripts/writer-kit/**", "plugins/*/skills/*/scripts/*.cjs", "plugins/*/skills/*/scripts/lib/*.cjs"],
@@ -52,14 +62,15 @@ module.exports = {
       const lib = path.join(scripts, "lib");
       for (const name of [...kitFiles].sort()) {
         const copy = path.join(lib, name);
+        const current = readIfPresent(copy);
         if (!needed.has(name)) {
-          if (!fs.existsSync(copy)) continue;
+          if (current === null) continue;
           stale.push(rel(path.relative(root, copy)));
-          if (write) fs.rmSync(copy);
+          if (write) fs.rmSync(copy, { force: true });
           continue;
         }
         const source = fs.readFileSync(path.join(kitDir, name));
-        if (fs.existsSync(copy) && fs.readFileSync(copy).equals(source)) continue;
+        if (current?.equals(source)) continue;
         stale.push(rel(path.relative(root, copy)));
         if (write) {
           fs.mkdirSync(lib, { recursive: true });
