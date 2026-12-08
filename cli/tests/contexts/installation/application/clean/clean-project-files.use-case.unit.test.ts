@@ -16,7 +16,7 @@ const ROOT = "/test-project";
 function cleanOverEmptyProject(): CleanProjectFiles {
   const fs = new InMemoryFileAdapter();
   const manifestRepo = new InMemoryManifestRepository(null, ROOT);
-  const asks = { homeDir: () => "/home", assertMcpRemovable: async () => undefined };
+  const asks = { assertMcpRemovable: async () => undefined };
   return new CleanProjectFiles({
     assertProjectRemovable: new AssertProjectRemovable(
       {
@@ -27,7 +27,7 @@ function cleanOverEmptyProject(): CleanProjectFiles {
       registeredTools()
     ),
     planProjectClean: new PlanProjectClean(
-      { manifestRepo, asks, readEnvironment: NO_ENVIRONMENT },
+      { manifestRepo, location: { home: () => "/home", env: NO_ENVIRONMENT } },
       registeredTools()
     ),
     removeProjectFiles: removeProjectFilesOver({

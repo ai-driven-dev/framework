@@ -21,7 +21,7 @@ function planOver(
 ) {
   const manifestRepo = new InMemoryManifestRepository(manifest, "/test-project", records);
   const plan = new PlanProjectClean(
-    { manifestRepo, asks: { homeDir: () => "/home" }, readEnvironment },
+    { manifestRepo, location: { home: () => "/home", env: readEnvironment } },
     registeredTools()
   );
   return { execute: () => plan.execute(recordsOf(manifestRepo)) };

@@ -40,7 +40,7 @@ import type { FileWriter } from "../../shared/ports/file-writer.js";
 import type { GitRunner } from "../../shared/ports/git-runner.js";
 import type { Logger } from "../../shared/ports/logger.js";
 import type { ReleaseLister } from "../../shared/ports/release-lister.js";
-import { MACHINE_PRIVATE_STORAGE_HOST, userConfigDir } from "../user-config-dir.js";
+import { MACHINE_PRIVATE_STORAGE_HOST } from "../user-config-dir.js";
 
 export interface DistributionWiringShared {
   fs: FileReader & FileWriter;
@@ -49,6 +49,7 @@ export interface DistributionWiringShared {
   git: GitRunner;
   logger: Logger;
   projectRoot: string;
+  userConfigDir: () => string;
   manifestProbes: readonly ManifestProbe[];
 }
 
@@ -95,13 +96,13 @@ function marketplaceUseCasesOf(inputs: MarketplaceUseCaseInputs): MarketplaceUse
   const resolveMarketplaceUseCase = new ResolveMarketplace(
     fetchMarketplaceSource,
     inputs.pluginCatalogRepository,
-    userConfigDir
+    shared.userConfigDir
   );
   const listMarketplaces = new ListMarketplaces(marketplaceRegistry);
   const refreshMarketplaceUseCase = new RefreshMarketplace({
     registry: marketplaceRegistry,
     resolveMarketplace: resolveMarketplaceUseCase,
-    userConfigDir,
+    userConfigDir: shared.userConfigDir,
     logger: shared.logger,
     fs: shared.fs,
   });
@@ -138,7 +139,7 @@ function publicationUseCasesOf(shared: DistributionWiringShared) {
 export function wireDistribution(shared: DistributionWiringShared): DistributionDeps {
   const pluginCatalogRepository = new PluginCatalogRepositoryAdapter(shared.fs);
   const marketplaceCache = new MarketplaceCacheAdapter(shared.projectRoot);
-  const marketplaceRegistry = new MarketplaceRegistryAdapter(userConfigDir, atomicWriteFile);
+  const marketplaceRegistry = new MarketplaceRegistryAdapter(shared.userConfigDir, atomicWriteFile);
   const marketplaceTrustStore = new MarketplaceTrustStoreAdapter(
     new PrivateStorageAdapter(MACHINE_PRIVATE_STORAGE_HOST)
   );

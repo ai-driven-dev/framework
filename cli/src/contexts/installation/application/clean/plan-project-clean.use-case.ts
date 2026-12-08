@@ -1,6 +1,6 @@
 import type { Scope } from "../../../../shared/domain/scope.js";
 import type { AiToolId, ToolId } from "../../../../shared/domain/tool.js";
-import type { EnvironmentReader } from "../../../tools/contract/home-path.js";
+import type { HostLocation } from "../../../tools/contract/home-path.js";
 import type { ToolRecord, ToolRecords } from "../../contract/records/scope-records.js";
 import type { Manifest } from "../../domain/manifest.js";
 import type { RecordedPlugin } from "../../domain/plugins/recorded-plugin.js";
@@ -16,8 +16,7 @@ import type {
 /** What PlanProjectClean is built from. */
 export interface PlanProjectCleanDeps {
   readonly manifestRepo: ManifestRepository;
-  readonly asks: { readonly homeDir: () => string };
-  readonly readEnvironment: EnvironmentReader;
+  readonly location: HostLocation;
 }
 
 /** The scope of each plugin the host registered, keyed by its ref. */
@@ -55,7 +54,7 @@ export class PlanProjectClean {
     const installed: Installed = {
       manifest,
       registered: await records.loadRecords(),
-      home: this.deps.asks.homeDir(),
+      home: this.deps.location.home(),
     };
     const toolFiles = manifest.getInstalledToolIds().map((toolId) => ({
       toolId,
@@ -107,7 +106,7 @@ export class PlanProjectClean {
         {
           tool,
           registrations,
-          cacheRoot: tool.nativeActivation()?.pluginCacheRoot(home, this.deps.readEnvironment),
+          cacheRoot: tool.nativeActivation()?.pluginCacheRoot(home, this.deps.location.env),
           refScopes: refScopesOf(manifest.getRecordedPlugins(toolId), registrations, records),
         },
       ];
@@ -126,7 +125,7 @@ export class PlanProjectClean {
         ? this.tools
             .aiProfile(toolId)
             .nativeActivation()
-            ?.pluginCacheRoot(home, this.deps.readEnvironment)
+            ?.pluginCacheRoot(home, this.deps.location.env)
         : undefined;
       preview.push({
         toolId,

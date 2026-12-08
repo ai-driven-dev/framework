@@ -3,14 +3,13 @@ import { InspectUserScopeFiles } from "../../../../../src/contexts/installation/
 import { ProveUserScopeWithdrawals } from "../../../../../src/contexts/installation/application/clean/prove-user-scope-withdrawals.use-case.js";
 import { PurgeUserScopeFiles } from "../../../../../src/contexts/installation/application/clean/purge-user-scope-files.js";
 import { PurgeUserScopeMachine } from "../../../../../src/contexts/installation/application/clean/purge-user-scope-machine.use-case.js";
-import { NO_ENVIRONMENT } from "../../../../shared/testing/no-environment.fake.js";
 import { userScopeParts } from "../../testing/user-scope-purge.builder.js";
 
 const ROOT = "/project";
 
 function fixture() {
   const { deps, tools, ...doubles } = userScopeParts();
-  const { userManifestRepo, claims, purgeMachineState, homeDir, userScopePluginFiles } = deps;
+  const { userManifestRepo, claims, purgeMachineState, location, userScopePluginFiles } = deps;
   const purge = new PurgeUserScopeFiles({
     userManifestRepo,
     inspection: new InspectUserScopeFiles({ userManifestRepo, claims, purgeMachineState }, tools),
@@ -18,13 +17,13 @@ function fixture() {
       {
         userManifestRepo,
         claims,
-        userHome: { dir: homeDir, readEnvironment: NO_ENVIRONMENT },
+        location,
         userScopePluginFiles,
       },
       tools
     ),
     machinePurge: new PurgeUserScopeMachine(
-      { userManifestRepo, purgeMachineState, homeDir, userScopePluginFiles },
+      { userManifestRepo, purgeMachineState, location, userScopePluginFiles },
       tools
     ),
   });

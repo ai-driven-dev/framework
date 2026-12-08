@@ -45,11 +45,10 @@ import {
   userScopeFilesSafeToDelete,
 } from "../contexts/machine-claims.js";
 import type { Base } from "../shared.js";
-import { userConfigDir } from "../user-config-dir.js";
 import { builtPlacementOf, placePluginOf, pluginMaterializerOf } from "./built-placement.js";
 
-export function pluginCacheDir(): string {
-  return join(userConfigDir(), "cache", "plugin-cache");
+export function pluginCacheDirOf(userConfigDir: () => string): () => string {
+  return () => join(userConfigDir(), "cache", "plugin-cache");
 }
 
 export function withinUserScope(
@@ -102,7 +101,7 @@ function wireUserPluginRemoval(base: Base) {
   );
   return underMachineHome(
     new RemoveMachinePlugin(removal, recordsOf(userManifestRepo), base.removeServerPlugins),
-    base.homedir()
+    base.location.home()
   );
 }
 
@@ -111,7 +110,6 @@ function wirePluginRemoval(base: Base, inst: Installation) {
   const removalClaims = pluginRemovalClaims(
     {
       ...machineOwnership(userManifestRepo, fs),
-      home: base.homedir(),
       resolveCacheCandidate: purgeCandidateResolverOf(new ResolvePurgeCandidate(fs, logger)),
     },
     {
@@ -137,7 +135,7 @@ function wirePluginRemoval(base: Base, inst: Installation) {
       tools
     ),
     withdrawFromHost,
-    readEnvironment: base.readEnvironment,
+    location: base.location,
     claims: removalClaims,
     records: recordsOf(manifestRepo),
   });
@@ -151,7 +149,7 @@ function machinePluginMaterializer(base: Base, inst: Installation) {
     loadDistribution: base.loadDistribution,
     guard: userScopeFileGuard,
     builtDeps: inst.builtMaterializationDeps,
-    globalCacheDir: pluginCacheDir,
+    globalCacheDir: pluginCacheDirOf(base.userConfigDir),
   });
 }
 

@@ -31,7 +31,7 @@ export function registryHome() {
     },
     readerFor(tool: AiToolId) {
       const reader = wireHostRegistration(registeredTools(), {
-        home: scratch.dir,
+        home: () => scratch.dir,
         env: NO_ENVIRONMENT,
       }).pluginRegistries.get(tool);
       if (reader === undefined) throw new Error(`no reader declared for ${tool}`);

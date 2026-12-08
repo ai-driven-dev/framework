@@ -8,7 +8,7 @@ import type {
   RemovePlugin as RemoveProjectPluginFiles,
 } from "../../contexts/installation/application/removal/remove-plugin.use-case.js";
 import type { PluginRemovalClaims } from "../../contexts/machine-claims/contract/plugin-removal-claims.js";
-import type { EnvironmentReader } from "../../contexts/tools/contract/home-path.js";
+import type { HostLocation } from "../../contexts/tools/contract/home-path.js";
 import { pluginRefRecords } from "./plugin-ref-records.js";
 import { withdrawalClaimsOf } from "./withdrawal-claims.js";
 
@@ -16,7 +16,7 @@ export interface RemovePluginDeps {
   readonly remove: Pick<RemoveProjectPluginFiles, "execute">;
   readonly withdrawFromHost: Pick<WithdrawFromHost, "execute">;
   readonly claims: PluginRemovalClaims;
-  readonly readEnvironment: EnvironmentReader;
+  readonly location: HostLocation;
   readonly records: Parameters<typeof pluginRefRecords>[0];
 }
 
@@ -33,7 +33,7 @@ export class RemovePlugin {
   execute(request: Omit<RemovePluginRequest, "home" | "withdrawal">): Promise<void> {
     return this.deps.remove.execute({
       ...request,
-      home: this.deps.claims.home,
+      home: this.deps.location.home(),
       withdrawal: this.withdrawal(),
     });
   }
@@ -76,7 +76,7 @@ export class RemovePlugin {
       registrations,
       pluginCacheRoot: tool
         .nativeActivation()
-        ?.pluginCacheRoot(this.deps.claims.home, this.deps.readEnvironment),
+        ?.pluginCacheRoot(this.deps.location.home(), this.deps.location.env),
       claims: withdrawalClaimsOf(this.deps.claims, { toolId: tool.toolId, tool, projectRoot }),
     });
   }

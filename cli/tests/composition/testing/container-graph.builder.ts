@@ -1,6 +1,8 @@
 import { join } from "node:path";
 import { vi } from "vitest";
 import { containerFactory } from "../../../src/composition/container.js";
+import { nativeRegistrationsOf } from "../../../src/composition/contexts/host-registration.js";
+import { REGISTERED_PROFILES } from "../../../src/composition/tool-profiles/index.js";
 import { RecordedPlugin } from "../../../src/contexts/installation/domain/plugins/recorded-plugin.js";
 import type { Output } from "../../../src/presentation/terminal/output.model.js";
 import type { Scope } from "../../../src/shared/domain/scope.js";
@@ -19,9 +21,24 @@ export const SAMPLE_MARKETPLACE = join(
   "tests/fixtures/framework/marketplace-sample"
 );
 
+export function declaredHostVariables(): readonly string[] {
+  const asked = new Set<string>();
+  const record = (name: string) => {
+    asked.add(name);
+    return undefined;
+  };
+  for (const activation of nativeRegistrationsOf(REGISTERED_PROFILES).values()) {
+    activation.pluginRegistryAt("/home", record);
+    activation.marketplaceRegistryAt("/home", record);
+    activation.pluginCacheRoot("/home", record);
+    activation.userSettingsFile("/home", record);
+  }
+  return [...asked];
+}
+
 export const machineEnvironment = (): NodeJS.ProcessEnv => ({
   ...process.env,
-  CLAUDE_CONFIG_DIR: undefined,
+  ...Object.fromEntries(declaredHostVariables().map((name) => [name, undefined])),
 });
 
 // `HOME` alone only sandboxes POSIX; Windows reads `USERPROFILE` and `APPDATA`.

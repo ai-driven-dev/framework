@@ -21,7 +21,6 @@ import { RunUserScopeDoctor } from "../../orchestration/doctor/run-user-scope-do
 import { catalogReaders } from "../contexts/host-registration.js";
 import { type Installation, recordsOf } from "../contexts/installation.js";
 import type { Base } from "../shared.js";
-import { userConfigDir } from "../user-config-dir.js";
 
 /** A binary no activator drives is not reachable. */
 export function hostBinaryAvailableIn(
@@ -40,7 +39,7 @@ function registrationCheckOver(base: Base, manifests: ManifestRepository & Scope
       new ResolveBuiltMarketplaces({
         fs,
         registry: base.marketplaceRegistry,
-        userCacheRoot: userConfigDir,
+        userCacheRoot: base.userConfigDir,
         currentVersion: base.currentVersion,
       }),
       tools
@@ -89,9 +88,7 @@ export function wireDoctor(base: Base, inst: Installation) {
   const userSettingsFileOf = (toolId: string): string | undefined => {
     const profile = tools.profile(toolId);
     return profile.kind === "ai"
-      ? profile
-          .nativeActivation()
-          ?.userSettingsFile(base.homedir(), (name) => base.environment.get(name))
+      ? profile.nativeActivation()?.userSettingsFile(base.location.home(), base.location.env)
       : undefined;
   };
   const doctorEveryPlugin = {

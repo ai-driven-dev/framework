@@ -28,7 +28,10 @@ describe("the proof of an install from a Git catalog", () => {
   it("runs for the tools whose host takes a Git catalog with no login, and for no other", async () => {
     process.env.PATH = home;
     const tools = catalogOf();
-    const { verifyCatalogInstall } = wireHostRegistration(tools, { home, env: NO_ENVIRONMENT });
+    const { verifyCatalogInstall } = wireHostRegistration(tools, {
+      home: () => home,
+      env: NO_ENVIRONMENT,
+    });
 
     const refused = await Promise.all(
       tools.inHelpOrder("ai").map(async (tool) => {

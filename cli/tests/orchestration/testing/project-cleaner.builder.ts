@@ -57,7 +57,6 @@ export function projectCleanerDeps(parts: ProjectCleanerParts): CleanProjectDeps
   const purgeCache = new ResolvePurgeCandidate(parts.fs, parts.logger);
   const integration = projectIntegrationOver(parts.fs);
   const asks: ProjectCleanAsks = {
-    homeDir: parts.homeDir ?? homedir,
     assertMcpRemovable: (plugin, tool, projectRoot) =>
       integration.assertMcpRemovable.execute({ plugin, tool, projectRoot }),
   };
@@ -71,7 +70,10 @@ export function projectCleanerDeps(parts: ProjectCleanerParts): CleanProjectDeps
       parts.tools
     ),
     planProjectClean: new PlanProjectClean(
-      { manifestRepo: parts.manifestRepo, asks, readEnvironment: NO_ENVIRONMENT },
+      {
+        manifestRepo: parts.manifestRepo,
+        location: { home: parts.homeDir ?? homedir, env: NO_ENVIRONMENT },
+      },
       parts.tools
     ),
     removeProjectFiles: new RemoveProjectFiles({

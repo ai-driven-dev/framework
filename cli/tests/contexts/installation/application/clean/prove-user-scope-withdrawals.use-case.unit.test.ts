@@ -15,13 +15,13 @@ function fixture(
   readEnvironment = NO_ENVIRONMENT
 ) {
   const { deps, tools } = userScopeParts(options);
-  const { userManifestRepo, claims, homeDir, userScopePluginFiles } = deps;
+  const { userManifestRepo, claims, location, userScopePluginFiles } = deps;
   return {
     prove: new ProveUserScopeWithdrawals(
       {
         userManifestRepo,
         claims,
-        userHome: { dir: homeDir, readEnvironment },
+        location: { home: location.home, env: readEnvironment },
         userScopePluginFiles,
       },
       tools

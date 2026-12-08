@@ -28,12 +28,14 @@ function foundationOf({ projectRoot, verbose, token, output, tools, environment 
   );
   const installation = memoized(() => wireInstallation(shared()));
   const update = memoized(() => {
-    const { logger, http, fs, environment, tokenProvider, currentVersion } = shared();
+    const { logger, http, fs, environment, userConfigDir, tokenProvider, currentVersion } =
+      shared();
     return wireUpdate({
       logger,
       http,
       fs,
       environment,
+      userConfigDir,
       tokenProvider,
       version: currentVersion,
     });
@@ -74,7 +76,7 @@ function scenariosOf({ shared, installation, marketplace, plugin }: Foundation) 
   const doctor = memoized(() => wireDoctor(shared(), installation()));
   const clean = memoized(() => wireClean(shared(), installation()));
   const recipes = memoized(() => wireRecipes());
-  const telemetry = memoized(() => wireTelemetry(shared().homedir, shared().prompter));
+  const telemetry = memoized(() => wireTelemetry(shared().location, shared().prompter));
   return { global, setup, agentModels, doctor, clean, recipes, telemetry };
 }
 

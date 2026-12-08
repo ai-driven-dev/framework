@@ -81,8 +81,7 @@ export function userScopeCleanerDeps(parts: UserScopeCleanerParts): CleanUserSco
     userManifestRepo: parts.repo,
     claims: recordsOf(parts.repo),
     purgeMachineState: new PurgeMachineState({ fs, logger, guards }),
-    homeDir,
-    userHome: { dir: homeDir, readEnvironment: NO_ENVIRONMENT },
+    location: { home: homeDir, env: NO_ENVIRONMENT },
     userScopePluginFiles: userScopePluginFilesOf(fs, (plugin, tool, home) =>
       userScopeFilesSafeToDelete({ fs, logger, home }, plugin, tool)
     ),

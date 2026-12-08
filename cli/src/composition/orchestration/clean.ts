@@ -37,10 +37,12 @@ import { UninstallProjectTools } from "../../orchestration/clean/uninstall-proje
 import { type Installation, recordsOf, userScopePluginFilesOf } from "../contexts/installation.js";
 import { machineOwnership, userScopeFilesSafeToDelete } from "../contexts/machine-claims.js";
 import type { Base } from "../shared.js";
-import { userConfigDir } from "../user-config-dir.js";
 import { wireCleanClaims } from "./clean-claims.js";
 
-function machineStateGuardsOf(purgeCache: ResolvePurgeCandidate): MachineStateGuards {
+function machineStateGuardsOf(
+  purgeCache: ResolvePurgeCandidate,
+  userConfigDir: () => string
+): MachineStateGuards {
   return {
     userConfigDir,
     resolveCacheCandidate: (cacheRoot, segments, label) =>
@@ -61,10 +63,9 @@ function wireCleanUserScope(
     purgeMachineState: new PurgeMachineState({
       fs,
       logger,
-      guards: machineStateGuardsOf(purgeCache),
+      guards: machineStateGuardsOf(purgeCache, base.userConfigDir),
     }),
-    homeDir: base.homedir,
-    userHome: { dir: base.homedir, readEnvironment: base.readEnvironment },
+    location: base.location,
     userScopePluginFiles: userScopePluginFilesOf(fs, (plugin, tool, home) =>
       userScopeFilesSafeToDelete({ fs, logger, home }, plugin, tool)
     ),
@@ -104,14 +105,13 @@ export function wireCleanMachine(base: Base) {
 
 export function wireProjectCleanPlan(base: Base, inst: Installation) {
   const asks: ProjectCleanAsks = {
-    homeDir: base.homedir,
     assertMcpRemovable: (plugin, tool, projectRoot) =>
       inst.projectIntegration.assertMcpRemovable.execute({ plugin, tool, projectRoot }),
   };
   return {
     asks,
     plan: new PlanProjectClean(
-      { manifestRepo: base.manifestRepo, asks, readEnvironment: base.readEnvironment },
+      { manifestRepo: base.manifestRepo, location: base.location },
       base.tools
     ),
   };
@@ -133,7 +133,10 @@ function wireCleanProjectFiles(base: Base, inst: Installation) {
     planProjectClean: plan,
     removeProjectFiles: new RemoveProjectFiles({
       manifestRepo,
-      trackedFiles: new DeleteTrackedProjectFiles({ fs, logger, homedir: base.homedir }, tools),
+      trackedFiles: new DeleteTrackedProjectFiles(
+        { fs, logger, homedir: base.location.home },
+        tools
+      ),
       machineLocalFiles: new RemoveMachineLocalFiles(fs, tools, projectIntegration.removeHooks),
       aiddTraces: new RemoveAiddTraces({ fs, manifestRepo, logger, updateGitignore }, tools),
     }),
@@ -172,7 +175,7 @@ export function wireClean(base: Base, inst: Installation) {
           ownership.detachNativePluginRefs,
           ownership.detachUserPlugin
         ),
-        removeToolFiles: new RemoveToolFiles(fs, logger, tools, base.homedir),
+        removeToolFiles: new RemoveToolFiles(fs, logger, tools, base.location.home),
       },
       tools
     ),

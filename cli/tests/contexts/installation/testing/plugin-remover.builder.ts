@@ -14,7 +14,6 @@ import {
   claimedRefWithdrawal,
   underMachineHome,
 } from "../../../../src/composition/orchestration/plugin.js";
-import { homeDirResolver } from "../../../../src/composition/user-config-dir.js";
 import { FRAMEWORK_MARKETPLACE_NAME } from "../../../../src/contexts/distribution/contract/marketplace.js";
 import { hostPortsOver } from "../../../../src/contexts/host-registration/application/host-ports-over.js";
 import { WithdrawFromHost } from "../../../../src/contexts/host-registration/application/withdraw/withdraw-from-host.use-case.js";
@@ -31,6 +30,7 @@ import type { FileReader } from "../../../../src/shared/ports/file-reader.js";
 import type { FileWriter } from "../../../../src/shared/ports/file-writer.js";
 import type { Lock } from "../../../../src/shared/ports/lock.js";
 import type { Logger } from "../../../../src/shared/ports/logger.js";
+import { ambientLocation } from "../../../shared/testing/ambient-machine.builder.js";
 import { CapturingLogger } from "../../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../../shared/testing/in-memory-file-adapter.fake.js";
 import { NO_ENVIRONMENT } from "../../../shared/testing/no-environment.fake.js";
@@ -75,7 +75,6 @@ export function pluginRemover(parts: PluginRemoverParts) {
   const removalClaims = pluginRemovalClaims(
     {
       ...machineOwnership(parts.userManifestRepo, fs),
-      home: homeDirResolver()(),
       resolveCacheCandidate: (cacheRoot, relativeSegments, label) =>
         new ResolvePurgeCandidate(fs, logger).execute(cacheRoot, relativeSegments, label),
     },
@@ -100,7 +99,7 @@ export function pluginRemover(parts: PluginRemoverParts) {
     ),
     withdrawFromHost: withdrawing({ ...parts, logger }, fs),
     claims: removalClaims,
-    readEnvironment: NO_ENVIRONMENT,
+    location: { home: ambientLocation().home, env: NO_ENVIRONMENT },
     records: { ...recordsOf(parts.manifestRepo), ...parts.records },
   });
 }
@@ -125,6 +124,6 @@ export function userPluginRemover(
   );
   return underMachineHome(
     new RemoveMachinePlugin(removal, { ...recordsOf(parts.userManifestRepo), ...parts.records }),
-    homeDirResolver()()
+    ambientLocation().home()
   );
 }

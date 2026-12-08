@@ -42,7 +42,7 @@ import type {
 } from "../../contexts/host-registration/ports/server/plugin-server-hosts.js";
 import type { ServerPluginLedger } from "../../contexts/host-registration/ports/server/server-plugin-ledger.js";
 import { DuplicateToolIdError } from "../../contexts/tools/contract/errors/tools.error.js";
-import type { EnvironmentReader } from "../../contexts/tools/contract/home-path.js";
+import type { HostLocation } from "../../contexts/tools/contract/home-path.js";
 import type { SettingsDeclarationRules } from "../../orchestration/sync/settings/sync-tool-settings-files.use-case.js";
 import { asPlainObject } from "../../shared/domain/reading/plain-object.js";
 import { UnregisteredToolError } from "../../shared/domain/shared.error.js";
@@ -139,7 +139,7 @@ export function wireHostRegistration(
     if (tools.aiProfile(aiId).nativeActivation() === undefined) continue;
     const activation = registrations.get(aiId);
     if (activation === undefined) throw new UnregisteredToolError(aiId);
-    wireHost({ aiId, activation, ...location }, wiring);
+    wireHost({ aiId, activation, location }, wiring);
   }
   const { isolatedHosts, ...wired } = wiring;
   const profiles = new IsolatedHostProfileAdapter(
@@ -157,26 +157,21 @@ function isolatedHostOf(activation: NativeActivation): IsolatedHostSpec | undefi
   return shape === undefined ? undefined : { binary: activation.hostBinary(), shape };
 }
 
-/** Where a host keeps its files: the home it defaults to and the variables that relocate it. */
-export interface HostLocation {
-  home: string;
-  env: EnvironmentReader;
-}
-
-interface HostToWire extends HostLocation {
+interface HostToWire {
   aiId: AiToolId;
   activation: NativeActivation;
+  location: HostLocation;
 }
 
-function wireHost({ aiId, activation, home, env }: HostToWire, wiring: MutableWiring): void {
+function wireHost({ aiId, activation, location }: HostToWire, wiring: MutableWiring): void {
   const binary = activation.hostBinary();
   wiring.hostActions.set(binary, new HostCliAdapter(binary, activation.cliShape()));
   const isolated = isolatedHostOf(activation);
   if (isolated !== undefined) wiring.isolatedHosts.set(aiId, isolated);
-  const pluginRegistry = activation.pluginRegistryAt(home, env);
+  const pluginRegistry = activation.pluginRegistryAt(location.home(), location.env);
   if (pluginRegistry !== undefined)
     wiring.pluginRegistries.set(aiId, PLUGIN_READERS[pluginRegistry.layout](pluginRegistry.path));
-  const registry = marketplaceRegistryOf({ aiId, activation, home, env }, wiring);
+  const registry = marketplaceRegistryOf({ aiId, activation, location }, wiring);
   const sources = activation.marketplaceSourcesDeclaration();
   if (sources?.from === "marketplace-registry" && registry !== undefined)
     wiring.marketplaceSources.set(aiId, new HostRegistryMarketplaceSourceReaderAdapter(registry));
@@ -188,10 +183,10 @@ function wireHost({ aiId, activation, home, env }: HostToWire, wiring: MutableWi
 }
 
 function marketplaceRegistryOf(
-  { aiId, activation, home, env }: HostToWire,
+  { aiId, activation, location }: HostToWire,
   wiring: MutableWiring
 ): HostMarketplaceRegistry | undefined {
-  const declared = activation.marketplaceRegistryAt(home, env);
+  const declared = activation.marketplaceRegistryAt(location.home(), location.env);
   if (declared === undefined) return undefined;
   const registry = MARKETPLACE_READERS[declared.layout](declared.path);
   wiring.marketplaceRegistries.set(aiId, registry);

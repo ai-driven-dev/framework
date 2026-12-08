@@ -75,7 +75,7 @@ const hooks = declareHooks(
 
 const hooksSupport = nativeHooksSupport(hooks);
 
-const CLAUDE_STATE_DIR = { env: "CLAUDE_CONFIG_DIR", fallback: "{home}/.claude" } as const;
+export const CLAUDE_STATE_DIR = { env: "CLAUDE_CONFIG_DIR", fallback: "{home}/.claude" } as const;
 
 // The command rewrites `.claude/settings.json` after hashing; `--scope local` is untracked.
 const CLAUDE_ACTIVATION: NativeActivationSpec = {

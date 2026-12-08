@@ -31,7 +31,7 @@ async function write(content: string): Promise<void> {
 
 function reader() {
   const found = wireHostRegistration(registeredTools(), {
-    home,
+    home: () => home,
     env: NO_ENVIRONMENT,
   }).marketplaceRegistries.get(TOOL.claude);
   if (found === undefined) throw new Error("no reader declared for claude");
@@ -114,7 +114,7 @@ describe("which hosts declare a marketplace registry to read", () => {
   it("is claude alone, read off the profiles rather than a list", () => {
     expect([
       ...wireHostRegistration(registeredTools(), {
-        home,
+        home: () => home,
         env: NO_ENVIRONMENT,
       }).marketplaceRegistries.keys(),
     ]).toStrictEqual(["claude"]);

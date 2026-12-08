@@ -58,7 +58,6 @@ async function stepsOf(
 ) {
   const host = new RecordingHost();
   const claims: RemovePluginDeps["claims"] = {
-    home: HOME,
     isMachineOwned: async (toolId, ref) => owned(toolId, ref),
     guardMessage: async () => undefined,
     resolveCacheCandidate: async () => null,
@@ -82,7 +81,7 @@ async function stepsOf(
     withdrawFromHost: host,
     claims,
     records,
-    readEnvironment,
+    location: { home: () => HOME, env: readEnvironment },
   }).execute({
     pluginName: "aidd-dev",
     toolIds: "all",

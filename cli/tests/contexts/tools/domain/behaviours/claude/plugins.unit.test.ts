@@ -36,19 +36,13 @@ describe("claude plugins", () => {
       );
     });
 
-    it("keeps every registry and the plugin cache under CLAUDE_CONFIG_DIR when it is set", () => {
+    it("keeps its plugin cache under CLAUDE_CONFIG_DIR when it is set", () => {
       const activation = registeredAiConfig(TOOL.claude).nativeActivation();
       const relocated = (name: string) =>
         name === "CLAUDE_CONFIG_DIR" ? "/sandbox/cfg" : undefined;
-      expect({
-        marketplaces: activation?.marketplaceRegistryAt("/home/tester", relocated)?.path,
-        plugins: activation?.pluginRegistryAt("/home/tester", relocated)?.path,
-        cache: activation?.pluginCacheRoot("/home/tester", relocated),
-      }).toStrictEqual({
-        marketplaces: join("/sandbox/cfg", "plugins", "known_marketplaces.json"),
-        plugins: join("/sandbox/cfg", "plugins", "installed_plugins.json"),
-        cache: join("/sandbox/cfg", "plugins", "cache"),
-      });
+      expect(activation?.pluginCacheRoot("/home/tester", relocated)).toBe(
+        join("/sandbox/cfg", "plugins", "cache")
+      );
     });
 
     it("declares where claude's own user-scope settings file lives, for --scope user", () => {
