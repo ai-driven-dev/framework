@@ -246,7 +246,7 @@ describe("marketplace sync recovery preserves public ownership and failure outco
     const { activator, result, useCase, repo, fs, manifest } = await recovery({
       ...REAL,
       settings: JSON.stringify({
-        enabledPlugins: { [`review@${ALIAS}`]: true },
+        enabledPlugins: { [`review@${HOST}`]: true },
         permissions: { allow: ["Read"] },
       }),
     });
@@ -271,7 +271,7 @@ describe("marketplace sync recovery preserves public ownership and failure outco
     async (settings) => {
       const { fs, result, logger } = await recovery({ ...REAL, settings });
       const content = await fs.readFile(resolve(ROOT, `.${tool}/settings.json`));
-      expect(JSON.parse(content)).toEqual({ enabledPlugins: { [`review@${ALIAS}`]: true } });
+      expect(JSON.parse(content)).toEqual({ enabledPlugins: { [`review@${HOST}`]: true } });
       expect(logger.warnMessages).toEqual([RECLAIM]);
       expect(result.errors).toEqual([]);
     }
@@ -289,7 +289,11 @@ describe("marketplace sync recovery preserves public ownership and failure outco
     const content = await fs.readFile(resolve(ROOT, `.${tool}/settings.json`));
     expect(JSON.parse(content)).toEqual({
       permissions: { allow: ["Read"] },
-      enabledPlugins: { [`review@${ALIAS}`]: false, "personal@external": true },
+      enabledPlugins: {
+        [`review@${ALIAS}`]: false,
+        [`review@${HOST}`]: true,
+        "personal@external": true,
+      },
     });
     expect(result.errors).toEqual([]);
   });

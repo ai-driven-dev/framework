@@ -48,7 +48,7 @@ const claude = syntheticNativeTool(
       settingsKey: "extraKnownMarketplaces",
       marketplacesSettingsPath: HOST_LOCAL_SETTINGS,
       enabledPluginsKey: "enabledPlugins",
-      toEntryKey: ({ name }) => name,
+      declaresMarketplace: () => true,
     },
     models: new ModelsSection({
       providers: ["anthropic"],

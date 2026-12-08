@@ -90,7 +90,7 @@ describe("claude plugins", () => {
         settingsKey: settings?.marketplacesKey(),
         marketplacesSettingsPath: settings?.machineLocalFiles()[0] ?? null,
         enabledPluginsKey: settings?.enabledPluginsKey(),
-        entryKey: settings?.entryKeyFor({
+        declares: settings?.declaresMarketplace({
           name: "aidd-framework",
           source: { kind: "local", path: "/abs/cache" },
         }),
@@ -99,7 +99,7 @@ describe("claude plugins", () => {
         settingsKey: "extraKnownMarketplaces",
         marketplacesSettingsPath: ".claude/settings.local.json",
         enabledPluginsKey: "enabledPlugins",
-        entryKey: "aidd-framework",
+        declares: true,
       });
     });
   });

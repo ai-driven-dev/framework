@@ -85,8 +85,7 @@ describe("removing a plugin and its marketplace", () => {
 
   it("leaves no enabled-plugin entry once the plugin is removed", async () => {
     const before = JSON.parse(await readFile(join(project, SETTINGS), "utf8"));
-    expect(before.enabledPlugins).toHaveProperty("aidd-test@local");
-
+    expect(before.enabledPlugins).toHaveProperty("aidd-test@aidd-framework");
     await container.plugin.removePlugin.execute({
       pluginName: "aidd-test",
       toolIds: "all",
@@ -94,7 +93,7 @@ describe("removing a plugin and its marketplace", () => {
     });
 
     const content = await readFile(join(project, SETTINGS), "utf8");
-    expect(JSON.parse(content).enabledPlugins ?? {}).not.toHaveProperty("aidd-test@local");
+    expect(JSON.parse(content).enabledPlugins ?? {}).not.toHaveProperty("aidd-test@aidd-framework");
     // Co-owned with the person, the file is never pinned to one hash that a later edit would break.
     const manifest = await container.shared.manifestRepo.load();
     expect(manifest?.getToolFiles(TOOL.claude).map((f) => f.relativePath)).not.toContain(SETTINGS);

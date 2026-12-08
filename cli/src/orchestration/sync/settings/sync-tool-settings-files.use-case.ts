@@ -1,12 +1,18 @@
 import type { HostRegistrationOutcome } from "../../../contexts/host-registration/application/register/registration-outcome.js";
 import type {
+  EnabledPluginRefs,
   MarketplaceRegistrationAnswers,
   NativeHostCatalog,
 } from "../../../contexts/host-registration/contract/native-registration-spec.js";
 import type { TrackedSharedSettings } from "../../../contexts/installation/application/sync/tracked-shared-settings.js";
 import type { AiToolId, ToolId } from "../../../shared/domain/tool.js";
 import type { BuildMarketplaceForTool } from "./build-marketplace-for-tool.use-case.js";
-import type { RefRules, SyncedManifest, SyncedMarketplaces } from "./plugin-refs-run.js";
+import type {
+  RefRules,
+  SettingsDeclarationRules,
+  SyncedManifest,
+  SyncedMarketplaces,
+} from "./plugin-refs-run.js";
 
 interface SyncRun {
   readonly projectRoot: string;
@@ -26,25 +32,6 @@ export type SyncToolSettingsFilesRequest =
       readonly kind: "proven-plugins";
       readonly outcomes: ReadonlyMap<ToolId, HostRegistrationOutcome>;
     });
-
-export interface SettingsDeclarationRules {
-  readonly withoutMarketplaces: (
-    shared: Record<string, unknown>,
-    settingsKey: string
-  ) => Record<string, unknown> | null;
-  readonly withEnabledPlugins: (
-    shared: Record<string, unknown>,
-    enabledPluginsKey: string | null,
-    refs: readonly string[]
-  ) => Record<string, unknown> | null;
-  readonly registersBySettingsFile: (settings: MarketplaceRegistrationAnswers) => boolean;
-  readonly registersByProvenRefs: (settings: MarketplaceRegistrationAnswers) => boolean;
-  readonly declaredRefs: (
-    recorded: readonly { plugin: string; marketplace?: string | null }[],
-    marketplaces: SyncedMarketplaces,
-    entryKeyOf: (marketplace: SyncedMarketplaces[number]) => string | null
-  ) => string[];
-}
 
 export interface SyncToolSettingsFilesDeps {
   readonly tracked: TrackedSharedSettings;
@@ -89,7 +76,10 @@ export class SyncToolSettingsFiles {
         [],
         outcome.marketplaces.map((entry) => entry.hostName)
       );
-      if (provenRefs.length > 0 && (await this.enablePlugins({ ...run, ...target }, provenRefs)))
+      if (
+        provenRefs.length > 0 &&
+        (await this.enablePlugins({ ...run, ...target }, { add: provenRefs, drop: [] }))
+      )
         declarativeChanged = true;
     }
     return declarativeChanged;
@@ -106,16 +96,26 @@ export class SyncToolSettingsFiles {
   }
 
   private async syncToolSettings(target: ToolSettings): Promise<boolean> {
-    const marketplaceChanged = await this.syncMarketplaces(target);
-    const pluginsChanged = await this.enablePlugins(target);
+    const hostNames = await this.buildMarketplaces(target);
+    const marketplaceChanged = await this.evictMarketplaces(target);
+    const pluginsChanged = await this.enablePlugins(target, this.refsToEnable(target, hostNames));
     return marketplaceChanged || pluginsChanged;
   }
 
-  private async syncMarketplaces(target: ToolSettings): Promise<boolean> {
-    // Building the tree is this CLI's job whoever registers it: an absent tool may appear later.
-    for (const m of target.marketplaces)
-      await this.deps.buildMarketplace.execute({ ...target, marketplace: m });
-    return this.evictMarketplaces(target);
+  // Building the tree is this CLI's job whoever registers it: an absent tool may appear later.
+  // Keyed by the name the host registers a catalog under, never aidd's alias for it.
+  private async buildMarketplaces(target: ToolSettings): Promise<Map<string, string>> {
+    const { marketplaces, settings } = target;
+    const hostNames = new Map<string, string>();
+    for (const m of marketplaces) {
+      // No `held`, so the answer is a tree this CLI built, never a hosted catalog.
+      const built = await this.deps.buildMarketplace.execute({ ...target, marketplace: m });
+      const hostName =
+        typeof built === "string" &&
+        (await this.deps.declaration.hostNameOf(target.toolId, m.name, built));
+      if (hostName && settings.declaresMarketplace(m)) hostNames.set(m.name, hostName);
+    }
+    return hostNames;
   }
 
   // The key kept an absolute path in a committed file: remove it and re-hash so projects follow.
@@ -129,28 +129,29 @@ export class SyncToolSettingsFiles {
     return true;
   }
 
-  private async enablePlugins(
-    target: ToolSettings,
-    provenRefs?: readonly string[]
-  ): Promise<boolean> {
+  private async enablePlugins(target: ToolSettings, refs: EnabledPluginRefs): Promise<boolean> {
     const enabled = this.deps.declaration.withEnabledPlugins(
       await this.read(target),
       target.settings.enabledPluginsKey(),
-      provenRefs ?? this.refsToEnable(target)
+      refs
     );
     if (enabled === null) return false;
     await this.write(target, enabled);
     return true;
   }
 
-  private refsToEnable(target: ToolSettings): readonly string[] {
-    const { settings, toolId, manifest, marketplaces } = target;
+  private refsToEnable(
+    { toolId, manifest, marketplaces }: ToolSettings,
+    hostNames: ReadonlyMap<string, string>
+  ): EnabledPluginRefs {
+    const { declaredRefs, supersededRefs } = this.deps.declaration;
     const recorded = manifest
       .getRecordedPlugins(toolId)
       .map((r) => ({ plugin: r.plugin.name, marketplace: r.marketplace }));
-    return this.deps.declaration.declaredRefs(recorded, marketplaces, (m) =>
-      settings.entryKeyFor(m)
-    );
+    return {
+      add: declaredRefs(recorded, marketplaces, (m) => hostNames.get(m.name) ?? null),
+      drop: supersededRefs(recorded, hostNames),
+    };
   }
 
   private read({ projectRoot, settings }: ToolSettings): Promise<Record<string, unknown>> {

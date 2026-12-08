@@ -1,4 +1,9 @@
 import { join } from "node:path";
+import {
+  type CatalogHostName,
+  catalogHostNameOf,
+  warnedHostNameOf,
+} from "../../contexts/host-registration/application/catalog-host-name.js";
 import { CheckMarketplaceSource } from "../../contexts/host-registration/application/check-marketplace-source.use-case.js";
 import type { CatalogReaders } from "../../contexts/host-registration/application/register/registration-run.js";
 import { VerifyCatalogInstall } from "../../contexts/host-registration/application/verify/verify-catalog-install.use-case.js";
@@ -13,6 +18,7 @@ import {
   declaredSettingsRefs,
   registersByProvenRefs,
   registersBySettingsFile,
+  supersededSettingsRefs,
   withEnabledPlugins,
   withoutMarketplaces,
 } from "../../contexts/host-registration/domain/settings-declaration.js";
@@ -48,7 +54,8 @@ import type {
 import type { ServerPluginLedger } from "../../contexts/host-registration/ports/server/server-plugin-ledger.js";
 import { DuplicateToolIdError } from "../../contexts/tools/contract/errors/tools.error.js";
 import type { HostLocation } from "../../contexts/tools/contract/home-path.js";
-import type { SettingsDeclarationRules } from "../../orchestration/sync/settings/sync-tool-settings-files.use-case.js";
+import type { ToolCatalog } from "../../contexts/tools/contract/tool-catalog.js";
+import type { SettingsDeclarationRules } from "../../orchestration/sync/settings/plugin-refs-run.js";
 import { asPlainObject } from "../../shared/domain/reading/plain-object.js";
 import { UnregisteredToolError } from "../../shared/domain/shared.error.js";
 import type { AiToolId, ToolId } from "../../shared/domain/tool.js";
@@ -58,16 +65,32 @@ import {
   type ToolKeyedJsonFileDeps,
 } from "../../shared/infrastructure/tool-keyed-json-file.js";
 import type { FileReader } from "../../shared/ports/file-reader.js";
+import type { Logger } from "../../shared/ports/logger.js";
 import { REGISTERED_PROFILES, type RegisteredProfile } from "../tool-profiles/index.js";
 import type { RegisteredCatalog } from "./tools.js";
 
-export const settingsDeclaration: SettingsDeclarationRules = {
-  withoutMarketplaces,
-  withEnabledPlugins,
-  registersBySettingsFile,
-  registersByProvenRefs,
-  declaredRefs: declaredSettingsRefs,
-};
+export function catalogHostNamesOf(
+  fs: FileReader,
+  tools: Pick<ToolCatalog, "aiProfile">
+): CatalogHostName {
+  return catalogHostNameOf(catalogReaders(fs).identities, (toolId) => tools.aiProfile(toolId));
+}
+
+export function settingsDeclarationOf(deps: {
+  readonly fs: FileReader;
+  readonly tools: Pick<ToolCatalog, "aiProfile">;
+  readonly logger: Logger;
+}): SettingsDeclarationRules {
+  return {
+    withoutMarketplaces,
+    withEnabledPlugins,
+    supersededRefs: supersededSettingsRefs,
+    registersBySettingsFile,
+    registersByProvenRefs,
+    declaredRefs: declaredSettingsRefs,
+    hostNameOf: warnedHostNameOf(catalogHostNamesOf(deps.fs, deps.tools), deps.logger),
+  };
+}
 
 export function catalogReaders(fs: FileReader): CatalogReaders {
   const identities = catalogIdentityReader(fs);

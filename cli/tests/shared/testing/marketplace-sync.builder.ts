@@ -1,4 +1,4 @@
-import { settingsDeclaration } from "../../../src/composition/contexts/host-registration.js";
+import { settingsDeclarationOf } from "../../../src/composition/contexts/host-registration.js";
 import { registrationRecordRules } from "../../../src/composition/contexts/installation.js";
 import { lenientSourceReferences } from "../../../src/composition/contexts/machine-claims.js";
 import type { RegisteredCatalog } from "../../../src/composition/contexts/tools.js";
@@ -96,7 +96,7 @@ export function marketplaceSync(parts: MarketplaceSyncParts): SyncSettings {
         {
           tracked: trackedSharedSettings({ fs: mergingFiles(parts.fs) }),
           buildMarketplace: build,
-          declaration: settingsDeclaration,
+          declaration: settingsDeclarationOf(parts),
           refs: registrationRecordRules,
         },
         parts.tools

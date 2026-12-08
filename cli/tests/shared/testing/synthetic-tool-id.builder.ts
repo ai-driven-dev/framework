@@ -4,7 +4,7 @@ import type {
   NativeActivationSpec,
 } from "../../../src/contexts/host-registration/contract/native-registration-spec.js";
 import { withNativeRegistration } from "../../../src/contexts/host-registration/domain/native-registration/native-host-profile.js";
-import { sharedMarketplaceKey } from "../../../src/contexts/tools/domain/marketplace-entry.js";
+import { declaresSharedMarketplace } from "../../../src/contexts/tools/domain/marketplace-entry.js";
 import {
   defineAiTool,
   defineIdeTool,
@@ -261,7 +261,7 @@ function sourcedSettings(
     marketplacesSettingsPath: registry ? `.${id}/settings.local.json` : null,
     enabledPluginsKey: "enabledPlugins",
     declarativePluginActivationRequiresNativeProof: !registry,
-    toEntryKey: sharedMarketplaceKey,
+    declaresMarketplace: declaresSharedMarketplace,
   };
 }
 

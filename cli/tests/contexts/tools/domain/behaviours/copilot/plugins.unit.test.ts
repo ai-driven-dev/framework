@@ -44,36 +44,19 @@ describe("copilot plugins", () => {
       expect(ms?.enabledPluginsKey()).toBe("enabledPlugins");
     });
 
-    describe("the key a marketplace is recorded under", () => {
-      it("keys a github marketplace by its name", () => {
-        expect(
-          ms?.entryKeyFor({
-            name: "aidd-framework",
-            source: { kind: "github", repo: "ai-driven-dev/framework" },
-          })
-        ).toBe("aidd-framework");
+    describe("whether a marketplace is recorded", () => {
+      it.each([
+        ["github", { kind: "github", repo: "ai-driven-dev/framework" }],
+        ["local", { kind: "local", path: "/dev/aidd" }],
+      ] as const)("records a %s marketplace", (_, source) => {
+        expect(ms?.declaresMarketplace({ name: "aidd-framework", source })).toBe(true);
       });
 
-      it("keys a local marketplace by its name too - the source decides only whether there is a key", () => {
-        expect(
-          ms?.entryKeyFor({ name: "my-marketplace", source: { kind: "local", path: "/dev/aidd" } })
-        ).toBe("my-marketplace");
-      });
-
-      it("returns null for unsupported source kind (npm)", () => {
-        const result = ms?.entryKeyFor({
-          name: "my-plugin",
-          source: { kind: "npm", package: "my-plugin" },
-        });
-        expect(result).toBeNull();
-      });
-
-      it("returns null for unsupported source kind (url)", () => {
-        const result = ms?.entryKeyFor({
-          name: "my-plugin",
-          source: { kind: "url", url: "https://example.com/plugin.zip" },
-        });
-        expect(result).toBeNull();
+      it.each([
+        ["npm", { kind: "npm", package: "my-plugin" }],
+        ["url", { kind: "url", url: "https://example.com/plugin.zip" }],
+      ] as const)("records no %s marketplace", (_, source) => {
+        expect(ms?.declaresMarketplace({ name: "my-plugin", source })).toBe(false);
       });
     });
   });

@@ -139,7 +139,13 @@ describe("SyncSettings - when the stale cache is purged and what it says", () =>
     const registry = projectWithMigratableEntry();
     const useCase = marketplaceSync({
       tools: syntheticSyncCatalog(),
-      fs: fsAt(PROJECT_ROOT, { [OLD_CACHE_FILE]: "stale content" }),
+      fs: fsAt(PROJECT_ROOT, {
+        [OLD_CACHE_FILE]: "stale content",
+        [`${CLAUDE_BUILT_DIR}/${CATALOG_RELATIVE}`]: JSON.stringify({
+          name: FRAMEWORK_MARKETPLACE_NAME,
+          plugins: [],
+        }),
+      }),
       manifestRepo: new InMemoryManifestRepository(manifestWithClaude(SYNTHETIC_NATIVE_TOOL)),
       marketplaceRegistry: registry,
       logger,

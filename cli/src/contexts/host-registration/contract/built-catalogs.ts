@@ -1,3 +1,5 @@
+import type { AiToolId } from "../../../shared/domain/tool.js";
+
 /** A catalog a host clones from Git, pinned at a ref. */
 export interface HostedCatalog {
   readonly url: string;
@@ -11,3 +13,10 @@ export type BuiltCatalogs<Catalog> = (
   catalog: Catalog,
   held: () => Promise<HostedCatalog | undefined>
 ) => Promise<string | HostedCatalog | null>;
+
+/** The name a built catalog declares, the one its host registers it under; `undefined` if unreadable. */
+export type BuiltCatalogHostName = (
+  toolId: AiToolId,
+  alias: string,
+  builtDir: string
+) => Promise<string | undefined>;

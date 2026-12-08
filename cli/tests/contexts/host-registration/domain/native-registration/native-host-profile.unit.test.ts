@@ -18,7 +18,7 @@ function settingsAt(path: string | null): MarketplaceSettings {
     settingsPath: ".fake/settings.json",
     settingsKey: "k",
     marketplacesSettingsPath: path,
-    toEntryKey: () => null,
+    declaresMarketplace: () => false,
   };
 }
 

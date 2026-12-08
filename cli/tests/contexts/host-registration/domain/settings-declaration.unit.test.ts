@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   declaredSettingsRefs,
-  enabledEntryRef,
   registersByProvenRefs,
   registersBySettingsFile,
+  supersededSettingsRefs,
   withEnabledPlugins,
   withoutEnabledPlugin,
   withoutMarketplaces,
@@ -29,28 +29,58 @@ describe("the plugins a parsed shared file enables", () => {
   it("adds the refs not yet enabled to a copy, the file the caller holds left as it was", () => {
     const shared = { [ENABLED]: { "old@m": false }, keep: 1 };
 
-    expect(withEnabledPlugins(shared, ENABLED, ["old@m", "new@m"])).toStrictEqual({
+    expect(
+      withEnabledPlugins(shared, ENABLED, { add: ["old@m", "new@m"], drop: [] })
+    ).toStrictEqual({
       [ENABLED]: { "old@m": false, "new@m": true },
       keep: 1,
     });
     expect(shared).toStrictEqual({ [ENABLED]: { "old@m": false }, keep: 1 });
   });
 
+  it("drops a superseded ref aidd enabled, and keeps one the person disabled", () => {
+    const shared = { [ENABLED]: { "a@alias": true, "b@alias": false } };
+
+    expect(
+      withEnabledPlugins(shared, ENABLED, { add: ["a@host"], drop: ["a@alias", "b@alias"] })
+    ).toStrictEqual({ [ENABLED]: { "b@alias": false, "a@host": true } });
+  });
+
   it("answers null when every ref is already enabled", () => {
-    expect(withEnabledPlugins({ [ENABLED]: { "a@m": true } }, ENABLED, ["a@m"])).toBeNull();
+    expect(
+      withEnabledPlugins({ [ENABLED]: { "a@m": true } }, ENABLED, { add: ["a@m"], drop: [] })
+    ).toBeNull();
   });
 
   it("answers null for a tool that enables no plugin in the shared file", () => {
-    expect(withEnabledPlugins({}, null, ["new@m"])).toBeNull();
+    expect(withEnabledPlugins({}, null, { add: ["new@m"], drop: [] })).toBeNull();
   });
 
   it.each([
     ["null", null],
     ["a list", ["x"]],
   ])("starts from an empty map when the value is %s", (_name, value) => {
-    expect(withEnabledPlugins({ [ENABLED]: value }, ENABLED, ["p"])).toStrictEqual({
+    expect(
+      withEnabledPlugins({ [ENABLED]: value }, ENABLED, { add: ["p"], drop: [] })
+    ).toStrictEqual({
       [ENABLED]: { p: true },
     });
+  });
+});
+
+describe("the refs a catalog's host name supersedes", () => {
+  const recorded = [
+    { plugin: "a", marketplace: "alias" },
+    { plugin: "b", marketplace: "same" },
+    { plugin: "c", marketplace: "unbuilt" },
+  ];
+  const hostNames = new Map([
+    ["alias", "host"],
+    ["same", "same"],
+  ]);
+
+  it("are the alias refs of a catalog whose host name differs from its alias", () => {
+    expect(supersededSettingsRefs(recorded, hostNames)).toStrictEqual(["a@alias"]);
   });
 });
 
@@ -116,19 +146,5 @@ describe("the entry a plugin has in a parsed shared file", () => {
     expect(withoutEnabledPlugin({ [ENABLED]: { "b@m": true } }, ENABLED, entry)).toBeNull();
     expect(withoutEnabledPlugin({ keep: 1 }, ENABLED, entry)).toBeNull();
     expect(withoutEnabledPlugin({ [ENABLED]: { "a@m": true } }, null, entry)).toBeNull();
-  });
-});
-
-describe("the entry that enables a plugin, as its tool wrote it", () => {
-  const plugin = { name: "a", marketplace: "alias" };
-  const answering = (proof: boolean) => ({ requiresNativeProof: () => proof });
-
-  it("is the ref the host proved for a tool that enables only proven refs", () => {
-    expect(enabledEntryRef(answering(true), plugin, "a@hosted")).toBe("a@hosted");
-    expect(enabledEntryRef(answering(true), plugin, undefined)).toBeUndefined();
-  });
-
-  it("is the plugin on the marketplace's own key for a tool that registers by its settings file", () => {
-    expect(enabledEntryRef(answering(false), plugin, "a@hosted")).toBe("a@alias");
   });
 });
