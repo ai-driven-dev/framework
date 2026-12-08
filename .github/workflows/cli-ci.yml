@@ -346,6 +346,31 @@ jobs:
       # token and no network. `smoke:full` adds the remote-fetch section on demand.
       - run: cd cli && pnpm smoke
 
+  # A person's upgrade: the newest published cli installs, the person edits the config files it
+  # wrote, then this build runs over them. Hostless and tokenless: the framework is the local fixture.
+  # Cases that still lose content are listed in cli/scripts/smoke-upgrade.known-losses.txt.
+  cli-upgrade:
+    name: cli / Upgrade from the published cli
+    needs: [changes]
+    if: needs.changes.outputs.relevant == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install pnpm
+        run: corepack enable
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+      - name: Cache pnpm store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.local/share/pnpm/store
+          key: pnpm-${{ runner.os }}-${{ hashFiles('cli/pnpm-lock.yaml') }}
+          restore-keys: pnpm-${{ runner.os }}-
+      - run: cd cli && pnpm install --frozen-lockfile
+      - run: cd cli && pnpm smoke:upgrade
+
   # Weekly and on demand only. Installs the newest host binary and replays the recorded host
   # behaviour against it, in a throwaway HOME over local marketplaces: no model, no login, no
   # secret. A red run means a host changed its word, so tests/fixtures/hosts needs a new recording:
