@@ -147,6 +147,24 @@ describe("the gate before a push", () => {
   });
 });
 
+describe("the gate before a commit", () => {
+  const hooks = readFileSync(join(REPO_ROOT, "lefthook.yml"), "utf8");
+  const preCommit = hooks.slice(hooks.indexOf("pre-commit:"), hooks.indexOf("\npre-push:"));
+  const scriptsTests = /\n {4}scripts-tests:\n([\s\S]*?)(?=\n {4}\S)/.exec(preCommit)?.[1] ?? "";
+
+  it("runs the scripts specs on every commit, never behind a file glob", () => {
+    expect(scriptsTests, "pre-commit lacks the scripts-tests command").not.toBe("");
+    expect(
+      scriptsTests,
+      "a glob here is a hand-kept list of inputs: the specs also read workflows, lefthook.yml and cli sources, and a commit touching only those ran no guard"
+    ).not.toMatch(/^ {6}(glob|files):/m);
+  });
+
+  it("picks the specs by the paths their text names", () => {
+    expect(scriptsTests).toContain("scripts/test-changed.mjs --specs-only {staged_files}");
+  });
+});
+
 describe("the call guard itself", () => {
   it("names a script the manifest lost and stays silent on one it still declares", () => {
     const workflow = ["      - run: |", "          cd cli", "          pnpm gone", ""].join("\n");
