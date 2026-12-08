@@ -1,7 +1,7 @@
-import { relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { jsoncMainSessionSettings } from "../../src/contexts/installation/infrastructure/jsonc-main-session-settings.js";
 import { mergesIntoFile } from "../../src/shared/domain/merge.js";
+import { posixRelative } from "../../src/shared/domain/paths.model.js";
 import {
   buildInstallationDeps,
   initAndInstall,
@@ -54,7 +54,7 @@ describe.each(TOOLS.idsInCanonicalOrder())("%s's config files", (toolId) => {
 
     const written = deps.fs
       .listAll()
-      .map((path) => relative(PROJECT_ROOT, path))
+      .map((path) => posixRelative(PROJECT_ROOT, path, process.platform))
       .filter(
         (path) => !path.startsWith("..") && !path.startsWith(".aidd/") && path !== ".gitignore"
       );

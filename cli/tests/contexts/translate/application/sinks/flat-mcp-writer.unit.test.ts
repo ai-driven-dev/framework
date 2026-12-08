@@ -1,4 +1,4 @@
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { writeFlatMcp } from "../../../../../src/contexts/translate/application/sinks/flat-mcp-writer.js";
 import { FlatTargetExistsError } from "../../../../../src/contexts/translate/contract/translate.error.js";
@@ -32,6 +32,17 @@ describe("writing mcp servers into a flat config", () => {
 
     await expect(writeFlatMcp(fs, stepOf())).resolves.toBe(1);
     expect(JSON.parse(fs.getFile(`${OUT}/.tool/mcp.json`) ?? "{}")).toEqual({ servers: SERVERS });
+  });
+
+  it("names a refused file by the path the platform joins", async () => {
+    const joined = join(OUT, "other", ".tool", "mcp.json");
+    const fs = new InMemoryFileAdapter({
+      [joined]: JSON.stringify({ servers: { "plug-db": { command: "old" } } }),
+    });
+
+    await expect(
+      writeFlatMcp(fs, stepOf({ outDir: `${OUT}/sub/../other/.` }))
+    ).rejects.toMatchObject({ targetPath: joined });
   });
 
   it("keeps what the file already held", async () => {
