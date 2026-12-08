@@ -43,6 +43,6 @@ flowchart TD
 - Give an agent call to the installed agent of that role, else the same brief to the host's default subagent.
 - Record the run with this flow's `scripts/flow-state.cjs <task-folder>`: `start <mode>` once the task folder exists, then `route <outcome>` at each phase end, following only the route it accepts.
 - Run auto unless the request's first word is interactive, and in auto skip every approval wait.
-- Commit only the task folder after Check approves, and change remote Git state only in Publish.
+- Commit the task folder only after Check approves, and change remote Git state only in Publish.
 - Keep ticket state unchanged.
 - End every run with the draft URL when opened, and each report of the task folder as its path or the reason it is missing.

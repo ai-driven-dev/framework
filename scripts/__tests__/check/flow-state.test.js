@@ -30,9 +30,9 @@ flowchart TD
 `;
 
 /** A flow folder holding the shipped runtime, and an empty task folder. */
-function fixture() {
+function fixture(name = "check-project") {
   const { root } = scratchRoot("flow-state-");
-  const flow = path.join(root, "skills", "check-project");
+  const flow = path.join(root, "skills", name);
   fs.mkdirSync(path.join(flow, "scripts", "custom"), { recursive: true });
   fs.writeFileSync(path.join(flow, "SKILL.md"), ROOT);
   fs.copyFileSync(path.join(SCRIPTS, "flow-state.cjs"), path.join(flow, "scripts", "flow-state.cjs"));
@@ -48,8 +48,8 @@ function fixture() {
 }
 
 /** Runs `test` against a fresh flow and task folder, then removes both. */
-function withFlow(test) {
-  const made = fixture();
+function withFlow(test, name) {
+  const made = fixture(name);
   try {
     test(made);
   } finally {
@@ -144,3 +144,19 @@ it("starts a new run after an ended one, so a stopped run can be run again", () 
     assert.equal(run("start", "interactive").status, 0);
     assert.deepEqual([state().mode, state().at, state().route], ["interactive", "inspect", []]);
   }));
+
+it("refuses a task folder holding another flow's unfinished run and leaves it untouched", () =>
+  withFlow(({ task, run }) => {
+    const foreign = `${JSON.stringify({ flow: "01-sdlc", mode: "auto", at: "inspect", route: [], sha: null })}\n`;
+    fs.writeFileSync(path.join(task, "flow.json"), foreign);
+    const result = run("start", "auto");
+    assert.equal(result.status, 1);
+    assert.match(result.err, /01-sdlc/u);
+    assert.equal(fs.readFileSync(path.join(task, "flow.json"), "utf8"), foreign);
+  }));
+
+it("resumes its own run whatever host prefix the flow folder carries", () =>
+  withFlow(({ task, run }) => {
+    fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: "03-check-project", mode: "auto", at: "repair", route: [], sha: null }));
+    assert.deepEqual(run("start", "auto"), { status: 0, out: "resumed at repair, keeping mode auto\n", err: "" });
+  }, "aidd-orchestrator-03-check-project"));

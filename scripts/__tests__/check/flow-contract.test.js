@@ -36,11 +36,11 @@ function validateFlow(folder, validator = VALIDATOR) {
   return { status: run.status, out: run.stdout, err: run.stderr };
 }
 
-function trial(graph, protocol, validator = VALIDATOR) {
+function trial(graph, phaseAction, validator = VALIDATOR) {
   const fixture = scratchRoot("flow-contract-");
   try {
     fixture.write("skills/check-project/SKILL.md", graph);
-    if (protocol !== undefined) fixture.write("skills/check-project/actions/01-inspect.md", protocol);
+    if (phaseAction !== undefined) fixture.write("skills/check-project/actions/01-inspect.md", phaseAction);
     return validateFlow(fixture.at("skills/check-project"), validator);
   } finally {
     fs.rmSync(fixture.root, { recursive: true, force: true });
@@ -61,10 +61,10 @@ it("accepts a phase with a repair loop and a terminal outcome", () => {
   assert.deepEqual(trial(flow, phase, SKILL_VALIDATOR), { status: 0, out: "", err: "" });
 });
 
-it("reports a missing phase protocol", () => {
+it("reports a missing phase action", () => {
   const result = trial(flow);
   assert.equal(result.status, 1);
-  assert.match(result.out, /FLOW-01 .*write the phase protocol/u);
+  assert.match(result.out, /FLOW-01 .*write the phase action/u);
 });
 
 it("reports a transition without a matching phase outcome", () => {

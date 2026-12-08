@@ -16,7 +16,7 @@ The defined flow contract and target folder, or a structural finding to repair.
 
 ## Output
 
-The orchestration skill and its phase protocols.
+The flow skill and its phase actions.
 
 ## Rules
 

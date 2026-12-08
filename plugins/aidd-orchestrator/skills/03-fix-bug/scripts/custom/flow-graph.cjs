@@ -169,7 +169,7 @@ const check = (ctx) => {
     }
     usedFiles.add(file);
     if (!ctx.files.includes(file)) {
-      hit(line, `write the phase protocol at ${file}`);
+      hit(line, `write the phase action at ${file}`);
       continue;
     }
     /** @type {Hit} */

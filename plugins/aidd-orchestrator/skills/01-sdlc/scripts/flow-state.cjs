@@ -24,6 +24,8 @@ const SHA_FLAG = "--sha";
 const STATE_FILE = "flow.json";
 const JSON_INDENT = 2;
 const FLOW = path.resolve(__dirname, "..");
+// A host may prefix the skill folder with its plugin, so a flow is known by its numbered name.
+const FLOW_NAME = /\d{2}-[a-z0-9-]+$/u;
 
 /** @param {string} message @returns {never} */
 function refuse(message) {
@@ -75,6 +77,11 @@ function saveRun(file, run) {
   }
 }
 
+/** @param {string} folder */
+function flowName(folder) {
+  return folder.match(FLOW_NAME)?.[0] ?? folder;
+}
+
 /** @param {Run} run @param {Root} root */
 function hasEnded(run, root) {
   return root.ends.has(run.at);
@@ -85,8 +92,10 @@ function start(file, run, args) {
   const [mode] = args;
   if (args.length !== 1 || !MODES.includes(/** @type {Mode} */ (mode))) misuse("start takes one mode, auto or interactive");
   const root = readFlowRoot();
+  const own = flowName(path.basename(FLOW));
+  if (run && flowName(run.flow) !== own) refuse(`this folder holds a run of ${run.flow}: give ${own} its own task folder`);
   if (run && !hasEnded(run, root)) return say(`resumed at ${run.at}, keeping mode ${run.mode}`);
-  saveRun(file, { flow: path.basename(FLOW), mode: /** @type {Mode} */ (mode), at: root.first, route: [], sha: null });
+  saveRun(file, { flow: own, mode: /** @type {Mode} */ (mode), at: root.first, route: [], sha: null });
   say(`started at ${root.first}`);
 }
 

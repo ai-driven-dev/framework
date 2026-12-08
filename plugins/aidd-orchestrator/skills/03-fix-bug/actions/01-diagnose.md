@@ -3,7 +3,7 @@
 ```mermaid
 flowchart TD
   entry(["Report or issue, prior evidence and any review finding."])
-  resolve["Resolve the issue reference if present"]
+  resolve["Resolve the issue reference"]
   prepare["Reuse or create the task folder and capture the review base"]
   debug[["/aidd-dev:08-debug with the symptom, evidence and task folder"]]
   judge["Judge whether the correction fits a small fix"]
@@ -12,6 +12,7 @@ flowchart TD
   blocked([Diagnostic prerequisite or evidence missing])
   entry --> resolve
   resolve -->|available| prepare
+  resolve -->|no-issue| prepare
   resolve -->|unavailable| blocked
   prepare --> debug
   debug -->|diagnosed| judge
