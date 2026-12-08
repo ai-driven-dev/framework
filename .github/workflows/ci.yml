@@ -348,16 +348,14 @@ jobs:
           sudo install docker-sbx/sbx /usr/local/bin/sbx
 
       - name: Log in to GitHub Container Registry
-        # A dedicated PAT, not GITHUB_TOKEN: pushing a brand-new OCI artifact package via
-        # `sbx kit push` 403s on write_package with GITHUB_TOKEN, even though the same token
-        # pushes a container image fine elsewhere — GHCR's package-creation check does not
-        # extend to GITHUB_TOKEN the same way for a non-container OCI artifact. A PAT with the
-        # `write:packages` scope, stored as the GHCR_PACKAGES_TOKEN secret, sidesteps it.
+        # GITHUB_TOKEN can only write a package that is linked to this repository, and
+        # `sbx kit push` cannot set the source label that creates the link. The package is
+        # created once by hand and granted to this repository — see docs/MAINTAINERS.md.
         uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.GHCR_PACKAGES_TOKEN }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Push the kit
         # `sbx kit push` reads from the Docker credential store docker/login-action just
