@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import pkg from "../../package.json" with { type: "json" };
 import { hostPortsOver } from "../contexts/host-registration/application/host-ports-over.js";
+import type { CatalogSwitchPolicy } from "../contexts/host-registration/application/register/registration-run.js";
 import { HeldServerPlugins } from "../contexts/host-registration/application/server/held-server-plugins.use-case.js";
 import { RemoveServerPlugins } from "../contexts/host-registration/application/server/remove-server-plugins.use-case.js";
 import { SyncServerPlugins } from "../contexts/host-registration/application/server/sync-server-plugins.use-case.js";
@@ -9,6 +10,7 @@ import { ConfigFileMergerAdapter } from "../contexts/installation/infrastructure
 import { ManifestRepositoryAdapter } from "../contexts/installation/infrastructure/manifest-repository-adapter.js";
 import { PlatformAdapter } from "../contexts/installation/infrastructure/platform-adapter.js";
 import { UserManifestRepositoryAdapter } from "../contexts/installation/infrastructure/user-manifest-repository-adapter.js";
+import type { HostLocation } from "../contexts/tools/contract/home-path.js";
 import { JsoncWriter } from "../contexts/tools/infrastructure/jsonc-writer.adapter.js";
 import { pluginManifestProbes } from "../contexts/translate/domain/plugin-format.js";
 import { InquirerPrompterAdapter } from "../presentation/terminal/inquirer-prompter.adapter.js";
@@ -35,7 +37,7 @@ import {
   wireMachineClaims,
 } from "./contexts/machine-claims.js";
 import type { RegisteredCatalog } from "./contexts/tools.js";
-import { homeDirResolver, userConfigDir } from "./user-config-dir.js";
+import { hostLocationOf, userConfigDirOf } from "./user-config-dir.js";
 
 /** The one runner of every git call of the CLI, under the environment of the process. */
 export const gitRunner = new GitAdapter(process.env);
@@ -60,8 +62,12 @@ export interface BaseOptions {
   projectRoot: string;
   verbose: boolean;
   token?: string;
+  /** Whether a host's catalog may be switched where that loses plugin data: asked, granted, or
+   * by default refused. */
+  catalogSwitch?: CatalogSwitchPolicy;
   output?: Output;
   tools: RegisteredCatalog;
+  environment?: NodeJS.ProcessEnv;
 }
 
 function terminalPrompter() {
@@ -73,9 +79,9 @@ function wireHost(parts: {
   tools: RegisteredCatalog;
   fs: ConfigFileMergerAdapter;
   logger: Output;
-  home: string;
+  location: HostLocation;
 }) {
-  const { tools, fs, logger, home } = parts;
+  const { tools, fs, logger, location } = parts;
   const {
     hostActions: nativePluginActivators,
     marketplaceRegistries: hostMarketplaceRegistries,
@@ -83,7 +89,7 @@ function wireHost(parts: {
     pluginRegistries: hostPluginRegistries,
     pluginServers,
     verifyCatalogInstall,
-  } = wireHostRegistration(tools, home);
+  } = wireHostRegistration(tools, location);
   const nativeHostPorts = hostPortsOver({
     activators: nativePluginActivators,
     pluginRegistries: hostPluginRegistries,
@@ -105,7 +111,11 @@ function wireHost(parts: {
 
 type Logging = ReturnType<typeof createOutput>;
 
-function wireStorage({ projectRoot, tools }: BaseOptions, logger: Logging) {
+function wireStorage(
+  { projectRoot, tools }: BaseOptions,
+  logger: Logging,
+  userConfigDir: () => string
+) {
   const fs = new ConfigFileMergerAdapter(new FileAdapter(logger), new JsoncWriter(), logger);
   const resolveToolId = (raw: string) => tools.toolId(raw);
   const files = { atomicWriter: atomicWriteFile, resolveToolId, coOwned: coOwnedIn(tools) };
@@ -125,11 +135,17 @@ function wireStorage({ projectRoot, tools }: BaseOptions, logger: Logging) {
 
 function wireRemote(
   { projectRoot, token, tools }: BaseOptions,
-  { logger, fs }: { logger: Logging; fs: MergingFileSystem }
+  { logger, fs, environment, userConfigDir }: RemoteInputs
 ) {
   const http = new HttpClient();
-  const environment = new EnvironmentAdapter(process.env);
-  const auth = wireAuth({ projectRoot, logger, http, environment, explicitToken: token });
+  const auth = wireAuth({
+    projectRoot,
+    logger,
+    http,
+    environment,
+    userConfigDir,
+    explicitToken: token,
+  });
   const distribution = wireDistribution({
     fs,
     http,
@@ -137,6 +153,7 @@ function wireRemote(
     git: gitRunner,
     logger,
     projectRoot,
+    userConfigDir,
     manifestProbes: pluginManifestProbes(tools),
   });
   return { http, environment, ...auth, ...distribution };
@@ -144,15 +161,24 @@ function wireRemote(
 
 type MergingFileSystem = ReturnType<typeof wireStorage>["fs"];
 
+interface RemoteInputs {
+  logger: Logging;
+  fs: MergingFileSystem;
+  environment: EnvironmentAdapter;
+  userConfigDir: () => string;
+}
+
 export function wireBase(options: BaseOptions) {
   const { projectRoot, verbose, output, tools } = options;
   const logger = output ?? createOutput(verbose);
-  const storage = wireStorage(options, logger);
-  const remote = wireRemote(options, { logger, fs: storage.fs });
-  const homedir = homeDirResolver();
-  const host = wireHost({ tools, fs: storage.fs, logger, home: homedir() });
+  const environment = new EnvironmentAdapter(options.environment ?? process.env);
+  const location = hostLocationOf((name) => environment.get(name));
+  const userConfigDir = () => userConfigDirOf(location.env, location.home());
+  const storage = wireStorage(options, logger, userConfigDir);
+  const remote = wireRemote(options, { logger, fs: storage.fs, environment, userConfigDir });
+  const host = wireHost({ tools, fs: storage.fs, logger, location });
   // Built before every use case reading a shared-source claim: it needs only `fs`, `userConfigDir`.
-  const { userSourceReferences } = wireMachineClaims(storage.fs);
+  const { userSourceReferences } = wireMachineClaims(storage.fs, userConfigDir);
   const serverPlugins = { hosts: host.pluginServerHosts, ledger: storage.serverPluginLedger };
   return {
     ...host,
@@ -161,7 +187,8 @@ export function wireBase(options: BaseOptions) {
     heldServerPlugins: new HeldServerPlugins(storage.serverPluginLedger),
     ...remote,
     ...storage,
-    homedir,
+    location,
+    userConfigDir,
     tools,
     projectRoot,
     logger,
@@ -169,6 +196,7 @@ export function wireBase(options: BaseOptions) {
     platform: new PlatformAdapter(),
     prompter: terminalPrompter(),
     userSourceReferences,
+    catalogSwitch: options.catalogSwitch,
   };
 }
 

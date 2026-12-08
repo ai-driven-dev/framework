@@ -133,9 +133,11 @@ const CODEX_ACTIVATION: NativeActivationSpec = {
     hostLabel: "Codex",
     unavailableMessage: "Codex marketplace list --json unavailable; inspect the host CLI and retry",
     unverifiedMessage: "Codex marketplace list --json output shape is not verified",
+    // Measured: `$CODEX_HOME/config.toml` keeps `[marketplaces.<name>] ref`, the list does not.
+    gitRefsInUserSettings: "toml-marketplace-tables",
   },
   // `$CODEX_HOME/config.toml` else `~/.codex/config.toml`; aidd never writes it.
-  userSettingsPath: { env: "CODEX_HOME", fallback: "{home}/.codex", fileName: "config.toml" },
+  userSettingsPath: { env: "CODEX_HOME", fallback: "{home}/.codex", relative: "config.toml" },
 };
 
 const CODEX_LAYOUT = nativeLayout({
@@ -167,7 +169,7 @@ const CODEX_CAPABILITIES = {
     manifestRelativePath: OUTPUT_CODEX_MANIFEST_RELATIVE,
     pluginRootToken: hooksSupport.rootToken,
   }),
-  models: new ModelsSection({ providers: ["openai"] }),
+  models: new ModelsSection({ providers: ["openai"], hostedVariant: "openai" }),
 } satisfies DeclaredSections;
 
 export const codexSpec = {

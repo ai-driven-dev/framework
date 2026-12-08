@@ -19,7 +19,7 @@ import {
   wireMarketplace,
 } from "../../src/composition/orchestration/marketplace.js";
 import {
-  pluginCacheDir,
+  pluginCacheDirOf,
   purgeCandidateResolverOf,
   withinUserScope,
 } from "../../src/composition/orchestration/plugin.js";
@@ -162,14 +162,10 @@ describe("the user marketplace removal the composition binds", () => {
 });
 
 describe("locating the plugin cache", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   it("sits under the user configuration directory", () => {
-    vi.stubEnv("AIDD_USER_CONFIG_DIR", join("/config", "aidd"));
-
-    expect(pluginCacheDir()).toBe(join("/config", "aidd", "cache", "plugin-cache"));
+    expect(pluginCacheDirOf(() => join("/config", "aidd"))()).toBe(
+      join("/config", "aidd", "cache", "plugin-cache")
+    );
   });
 });
 

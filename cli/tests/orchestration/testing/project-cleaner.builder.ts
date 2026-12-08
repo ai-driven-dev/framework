@@ -33,6 +33,7 @@ import { PreviewProjectClean } from "../../../src/orchestration/clean/preview-pr
 import { RemoveProjectInOrder } from "../../../src/orchestration/clean/remove-project-in-order.use-case.js";
 import { InMemoryManifestRepository } from "../../shared/testing/in-memory-manifest-repository.fake.js";
 import { InMemoryMarketplaceRegistry } from "../../shared/testing/in-memory-marketplace-registry.fake.js";
+import { NO_ENVIRONMENT } from "../../shared/testing/no-environment.fake.js";
 import { projectIntegrationOver } from "../../shared/testing/project-integration.builder.js";
 
 const homedir = (): string => "/home/dev";
@@ -57,7 +58,6 @@ export function projectCleanerDeps(parts: ProjectCleanerParts): CleanProjectDeps
   const purgeCache = new ResolvePurgeCandidate(parts.fs, parts.logger);
   const integration = projectIntegrationOver(parts.fs);
   const asks: ProjectCleanAsks = {
-    homeDir: parts.homeDir ?? homedir,
     assertMcpRemovable: (plugin, tool, projectRoot) =>
       integration.assertMcpRemovable.execute({ plugin, tool, projectRoot }),
   };
@@ -70,7 +70,13 @@ export function projectCleanerDeps(parts: ProjectCleanerParts): CleanProjectDeps
       },
       parts.tools
     ),
-    planProjectClean: new PlanProjectClean({ manifestRepo: parts.manifestRepo, asks }, parts.tools),
+    planProjectClean: new PlanProjectClean(
+      {
+        manifestRepo: parts.manifestRepo,
+        location: { home: parts.homeDir ?? homedir, env: NO_ENVIRONMENT },
+      },
+      parts.tools
+    ),
     removeProjectFiles: new RemoveProjectFiles({
       manifestRepo: parts.manifestRepo,
       trackedFiles: new DeleteTrackedProjectFiles(

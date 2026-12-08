@@ -11,4 +11,7 @@ export interface CatalogRemote {
     work: (session: CatalogSession) => Promise<Result>,
     redirect?: GitRedirect
   ): Promise<Result>;
+  /** Whether `remote` holds the tag; a remote that cannot be reached is thrown, never read as
+   * holding none. */
+  holdsTag(remote: string, tag: string): Promise<boolean>;
 }

@@ -13,6 +13,21 @@ export class GitCatalogRemoteAdapter implements CatalogRemote {
     private readonly makeTemporaryDirectory: MakeTemporaryDirectory
   ) {}
 
+  /** The machine's git configuration applies, so an `insteadOf` it declares is followed. */
+  async holdsTag(remote: string, tag: string): Promise<boolean> {
+    const scratch = await this.makeTemporaryDirectory("aidd-catalog-");
+    try {
+      const listed = await runCatalogGit(this.git, {
+        cwd: scratch.path,
+        args: ["ls-remote", "--tags", remote, `refs/tags/${tag}`],
+        userConfig: true,
+      });
+      return listed !== "";
+    } finally {
+      await scratch.dispose();
+    }
+  }
+
   async session<Result>(
     remote: string,
     work: (session: CatalogSession) => Promise<Result>,

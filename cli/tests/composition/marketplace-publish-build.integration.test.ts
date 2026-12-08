@@ -98,4 +98,32 @@ describe("the marketplace build a publication runs", () => {
       expect(await filesOf(pinned)).not.toEqual(await filesOf(translated));
     }
   );
+
+  it.each([
+    ["claude", TOOL.claude],
+    ["codex", TOOL.codex],
+  ])("pins the %s agents of a variant build to the provider it is given", async (_name, tool) => {
+    const { tools, deps } = dependencies();
+    const source = await sourceWithTieredAgent();
+    const published = await emptyDir();
+    const pinned = await emptyDir();
+    const provider = tools.aiProfile(tool).agentModels()?.hostedVariant();
+
+    await marketplaceBuildOf(tools, deps).build({
+      tool,
+      sourceDir: source,
+      outDir: published,
+      provider,
+    });
+    await createFrameworkBuildUseCase(tools, deps, {
+      target: tool,
+      mode: "marketplace",
+      outDir: pinned,
+      force: false,
+      provider,
+    })?.execute({ sourceDir: source, outDir: pinned, target: tool, mode: "marketplace" });
+
+    expect(provider).toBeDefined();
+    expect(await filesOf(published)).toEqual(await filesOf(pinned));
+  });
 });

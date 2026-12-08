@@ -76,6 +76,8 @@ const hooks = declareHooks(
 
 const hooksSupport = nativeHooksSupport(hooks);
 
+export const CLAUDE_STATE_DIR = { env: "CLAUDE_CONFIG_DIR", fallback: "{home}/.claude" } as const;
+
 // The command rewrites `.claude/settings.json` after hashing; `--scope local` is untracked.
 const CLAUDE_ACTIVATION: NativeActivationSpec = {
   binary: "claude",
@@ -89,6 +91,7 @@ const CLAUDE_ACTIVATION: NativeActivationSpec = {
   // `--yes` gates a prune prompt never asked, but a headless stdin answers no prompt at all.
   pluginArgs: ["--yes"],
   pluginListLayout: "id-scope-rows",
+  removalDropsPluginData: true,
   // Measured on 2.1.332: `marketplace add <url>#<ref>` pins a ref with no login, and
   // `CLAUDE_CONFIG_DIR` relocates every file it writes.
   unattendedGitCatalog: {
@@ -100,23 +103,19 @@ const CLAUDE_ACTIVATION: NativeActivationSpec = {
   // name-stealing re-add before driving `marketplace add` at all. Declared here alone,
   // which is what keeps that guard claude-only by declaration.
   marketplaceRegistry: {
-    location: "{home}/.claude/plugins/known_marketplaces.json",
+    location: { ...CLAUDE_STATE_DIR, relative: "plugins/known_marketplaces.json" },
     layout: "install-locations-by-name",
   },
   marketplaceSources: { from: "marketplace-registry" },
   // One entry per scope a ref was installed at, a project-scope entry also naming its project.
   pluginRegistry: {
-    location: "{home}/.claude/plugins/installed_plugins.json",
+    location: { ...CLAUDE_STATE_DIR, relative: "plugins/installed_plugins.json" },
     layout: "plugin-entries-by-scope",
   },
   // `clean` purges once `marketplaceRegistry` stops naming it: claude marks orphans, never deletes.
-  pluginCacheDir: "{home}/.claude/plugins/cache",
+  pluginCacheDir: { ...CLAUDE_STATE_DIR, relative: "plugins/cache" },
   // Measured: under `CLAUDE_CONFIG_DIR` when set; aidd writes only the main session's model there.
-  userSettingsPath: {
-    env: "CLAUDE_CONFIG_DIR",
-    fallback: "{home}/.claude",
-    fileName: "settings.json",
-  },
+  userSettingsPath: { ...CLAUDE_STATE_DIR, relative: "settings.json" },
 };
 
 const CLAUDE_SETTINGS_CONFIG = coOwnedSettings(".claude/settings.json", "settings.json");
@@ -192,6 +191,8 @@ export const claude = defineAiTool({
     // Its main session reads the model from the user settings file `nativeActivation` names.
     models: new ModelsSection({
       providers: ["anthropic"],
+      aliases: true,
+      hostedVariant: "anthropic",
       main: { settingsFile: "settings.json", effortKey: "effortLevel" },
     }),
   },

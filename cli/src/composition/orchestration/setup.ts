@@ -6,10 +6,12 @@ import { RestoreAgentProviders } from "../../contexts/installation/application/a
 import { RestoreMainSessionModels } from "../../contexts/installation/application/agents/restore-main-session-models.use-case.js";
 import { InitProject } from "../../contexts/installation/application/init-project.use-case.js";
 import { jsoncMainSessionSettings } from "../../contexts/installation/infrastructure/jsonc-main-session-settings.js";
+import { InstallWithAgentModels } from "../../orchestration/agent-models/install-with-agent-models.use-case.js";
 import { RefreshAgentPlugins } from "../../orchestration/agent-models/refresh-agent-plugins.use-case.js";
 import { ResetAgentModels } from "../../orchestration/agent-models/reset-agent-models.use-case.js";
 import { SetAgentModels } from "../../orchestration/agent-models/set-agent-models.use-case.js";
 import { RunSetup } from "../../orchestration/setup/run-setup.use-case.js";
+import { ChooseAgentModels } from "../../orchestration/setup/steps/choose-agent-models.use-case.js";
 import { ChoosePlugins } from "../../orchestration/setup/steps/choose-plugins.use-case.js";
 import { ChooseTools } from "../../orchestration/setup/steps/choose-tools.use-case.js";
 import { InstallSetupTools } from "../../orchestration/setup/steps/install-setup-tools.use-case.js";
@@ -39,7 +41,7 @@ export function wireAgentModels({
     store: agentModelStore,
     settings: jsoncMainSessionSettings,
     mainSessionLocator: new LocateMainSession(
-      { fs, homedir: base.homedir, environment },
+      { fs, homedir: base.location.home, environment },
       base.tools
     ),
   });
@@ -50,12 +52,20 @@ export function wireAgentModels({
     syncSettings: m.syncSettings,
   });
   const restoreProviders = new RestoreAgentProviders(agentModelStore);
+  const recordProviders = new RecordAgentProviders(agentModelStore, base.tools);
   return {
-    setAgentModels: new SetAgentModels({
-      recordProviders: new RecordAgentProviders(agentModelStore, base.tools),
+    installWithAgentModels: new InstallWithAgentModels({
+      choose: new ChooseAgentModels(base.prompter, base.tools, {
+        providers: () => agentModelStore.loadChoices().then(({ providers }) => providers),
+      }),
+      recordProviders,
       restoreProviders,
-      mainSessions,
-      refresh,
+      setAgentModels: new SetAgentModels({
+        recordProviders,
+        restoreProviders,
+        mainSessions,
+        refresh,
+      }),
     }),
     resetAgentModels: new ResetAgentModels({
       restoreProviders,

@@ -74,7 +74,10 @@ function claimsSourceOver(project: ScopeRecords, machine: ScopeRecords | undefin
 }
 
 export function marketplaceSync(parts: MarketplaceSyncParts): SyncSettings {
-  const build = new BuildMarketplaceForTool(parts.ensureBuilt, parts.logger, parts.tools);
+  const build = new BuildMarketplaceForTool(parts.ensureBuilt, parts.logger, parts.tools, {
+    choices: { variant: async () => undefined, overrides: async () => undefined },
+    locate: { execute: async () => ({ missing: "none" }) },
+  });
   return new SyncSettings(
     new RunSettingsSync({
       loadContext: new LoadSyncContext({
@@ -115,7 +118,10 @@ export function marketplaceSync(parts: MarketplaceSyncParts): SyncSettings {
         }),
         buildMarketplace: build,
         logger: parts.logger,
-        marketplace: { userCacheRoot: parts.userCacheRoot ?? (() => "") },
+        marketplace: {
+          userCacheRoot: parts.userCacheRoot ?? (() => ""),
+          consentToSwitch: async () => false,
+        },
         planRefs: new PlanRefsToEnable({
           frameworkName: FRAMEWORK_MARKETPLACE_NAME,
           claimedRefs: registrationRecordRules.claimedRefs,

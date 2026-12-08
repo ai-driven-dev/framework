@@ -7,6 +7,7 @@ import { CapturingLogger } from "../../../../shared/testing/capturing-logger.fak
 import { InMemoryFileAdapter } from "../../../../shared/testing/in-memory-file-adapter.fake.js";
 import { InMemoryManifestRepository } from "../../../../shared/testing/in-memory-manifest-repository.fake.js";
 import { mergingFiles } from "../../../../shared/testing/merging-files.builder.js";
+import { NO_ENVIRONMENT } from "../../../../shared/testing/no-environment.fake.js";
 import { projectIntegrationOver } from "../../../../shared/testing/project-integration.builder.js";
 import { registeredTools } from "../../../../shared/testing/registered-tools.builder.js";
 import { removeProjectFilesOver } from "../../testing/remove-project-files.builder.js";
@@ -16,7 +17,7 @@ const ROOT = "/test-project";
 function cleanOverEmptyProject(): CleanProjectFiles {
   const fs = new InMemoryFileAdapter();
   const manifestRepo = new InMemoryManifestRepository(null, ROOT);
-  const asks = { homeDir: () => "/home", assertMcpRemovable: async () => undefined };
+  const asks = { assertMcpRemovable: async () => undefined };
   return new CleanProjectFiles({
     assertProjectRemovable: new AssertProjectRemovable(
       {
@@ -26,7 +27,10 @@ function cleanOverEmptyProject(): CleanProjectFiles {
       },
       registeredTools()
     ),
-    planProjectClean: new PlanProjectClean({ manifestRepo, asks }, registeredTools()),
+    planProjectClean: new PlanProjectClean(
+      { manifestRepo, location: { home: () => "/home", env: NO_ENVIRONMENT } },
+      registeredTools()
+    ),
     removeProjectFiles: removeProjectFilesOver({
       fs: mergingFiles(fs),
       manifestRepo,

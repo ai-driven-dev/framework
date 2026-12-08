@@ -23,7 +23,6 @@ async function guard(options: {
   const claims = pluginRemovalClaims(
     {
       ...machineOwnership(undefined, fs),
-      home: "/home/u",
       resolveCacheCandidate: async () => null,
     },
     {

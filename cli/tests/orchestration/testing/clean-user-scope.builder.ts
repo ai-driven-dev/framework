@@ -80,6 +80,9 @@ export class RecordingActivator implements HostActions {
   addMarketplace(): HostRefusal {
     return undefined;
   }
+  addGitMarketplace(): HostRefusal {
+    return undefined;
+  }
   removeMarketplace(name: string, scope: Scope): HostRefusal {
     this.order.push(`removeMarketplace:${name}`);
     this.removedMarketplaces.push(name);

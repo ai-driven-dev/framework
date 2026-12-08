@@ -1,10 +1,10 @@
 import { join, resolve, sep } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import {
-  CacheBuiltMarketplace,
-  type FrameworkBuild,
-  type FrameworkBuilds,
-} from "../../../../../src/contexts/installation/application/marketplace/cache-built-marketplace.use-case.js";
+import { CacheBuiltMarketplace } from "../../../../../src/contexts/installation/application/marketplace/cache-built-marketplace.use-case.js";
+import type {
+  FrameworkBuild,
+  FrameworkBuilds,
+} from "../../../../../src/contexts/installation/application/marketplace/framework-builds.js";
 import type {
   EnsureBuiltMarketplaceRequest,
   EnsureBuiltMarketplaceResult,
@@ -52,8 +52,17 @@ function fakeResolve(localPath: string, version: string | undefined) {
 type BuildFor = FrameworkBuilds["buildFor"];
 
 /** Every target's build, with no variant unless one is named. */
-function buildsOf(buildFor: BuildFor, variant?: string): FrameworkBuilds {
-  return { variant: async () => variant, buildFor };
+function buildsOf(
+  buildFor: BuildFor,
+  variant?: string,
+  overrides?: Record<string, string>
+): FrameworkBuilds {
+  return {
+    variant: async () => variant,
+    tiers: ["light", "standard", "smart"],
+    overrides: async () => overrides,
+    buildFor,
+  };
 }
 
 const USER_CACHE_ROOT = "/user-cache";
@@ -140,6 +149,8 @@ describe("caching a built marketplace", () => {
     const variants: (string | undefined)[] = [];
     const uc = buildEnsurer(fs, fakeResolve("/src/framework", "1.0.0"), {
       variant: async (target) => (target === TOOL.codex ? "openai" : undefined),
+      tiers: ["light", "standard", "smart"],
+      overrides: async () => undefined,
       buildFor: (request) => {
         variants.push(request.variant);
         return buildFor(request);
@@ -153,6 +164,44 @@ describe("caching a built marketplace", () => {
     });
     expect(variants).toStrictEqual(["openai"]);
     expect(fs.getFile(join(r.builtDir, ".build-version"))).toBe("5.0.0:1.0.0:openai");
+  });
+
+  it("keys the cache on the tier overrides, in tier order, and builds with them", async () => {
+    const seen: (Record<string, string> | undefined)[] = [];
+    const uc = buildEnsurer(fs, fakeResolve("/src/framework", "1.0.0"), {
+      ...buildsOf(buildFor, "openai", { smart: "b", light: "a" }),
+      buildFor: (request) => {
+        seen.push(request.overrides);
+        return buildFor(request);
+      },
+    });
+    const r = await uc.execute({
+      projectRoot: PROJECT,
+      marketplace: makeRemoteMarketplace(),
+      target: TOOL.codex,
+      mode: "marketplace",
+    });
+    expect(seen).toStrictEqual([{ smart: "b", light: "a" }]);
+    expect(fs.getFile(join(r.builtDir, ".build-version"))).toBe(
+      "5.0.0:1.0.0:openai+light=a,smart=b"
+    );
+  });
+
+  it("rebuilds a published source once its tier overrides changed", async () => {
+    const builtDir = resolve(builtMarketplaceDir(PROJECT, "aidd-framework", TOOL.codex));
+    fs.setFile(join(builtDir, ".build-version"), "5.0.0:1.0.0:openai");
+    const uc = buildEnsurer(
+      fs,
+      fakeResolve("/src/framework", "1.0.0"),
+      buildsOf(buildFor, "openai", { light: "a" })
+    );
+    const r = await uc.execute({
+      projectRoot: PROJECT,
+      marketplace: makeRemoteMarketplace(),
+      target: TOOL.codex,
+      mode: "marketplace",
+    });
+    expect(r.rebuilt).toBe(true);
   });
 
   it("rebuilds a published source once its agents' provider changed", async () => {

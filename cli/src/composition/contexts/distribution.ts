@@ -3,6 +3,7 @@ import { FetchMarketplaceSource } from "../../contexts/distribution/application/
 import { ListMarketplaces } from "../../contexts/distribution/application/list-marketplaces.use-case.js";
 import { LoadPluginDistribution } from "../../contexts/distribution/application/plugin-source/load-plugin-distribution.use-case.js";
 import { AdvanceStableCatalog } from "../../contexts/distribution/application/publish/advance-stable-catalog.use-case.js";
+import { LocateHostedVariant } from "../../contexts/distribution/application/publish/locate-hosted-variant.use-case.js";
 import { TagCatalogRelease } from "../../contexts/distribution/application/publish/tag-catalog-release.use-case.js";
 import { ListMarketplacesToRefresh } from "../../contexts/distribution/application/refresh/list-marketplaces-to-refresh.use-case.js";
 import { RefreshMarketplace } from "../../contexts/distribution/application/refresh/refresh-marketplace.use-case.js";
@@ -40,7 +41,7 @@ import type { FileWriter } from "../../shared/ports/file-writer.js";
 import type { GitRunner } from "../../shared/ports/git-runner.js";
 import type { Logger } from "../../shared/ports/logger.js";
 import type { ReleaseLister } from "../../shared/ports/release-lister.js";
-import { MACHINE_PRIVATE_STORAGE_HOST, userConfigDir } from "../user-config-dir.js";
+import { MACHINE_PRIVATE_STORAGE_HOST } from "../user-config-dir.js";
 
 export interface DistributionWiringShared {
   fs: FileReader & FileWriter;
@@ -49,6 +50,7 @@ export interface DistributionWiringShared {
   git: GitRunner;
   logger: Logger;
   projectRoot: string;
+  userConfigDir: () => string;
   manifestProbes: readonly ManifestProbe[];
 }
 
@@ -64,6 +66,7 @@ export interface DistributionDeps {
   refreshMarketplaceUseCase: RefreshMarketplace;
   registerFrameworkMarketplace: RegisterFrameworkMarketplace;
   tagCatalogRelease: TagCatalogRelease;
+  locateHostedVariant: LocateHostedVariant;
   advanceStableCatalog: AdvanceStableCatalog;
 }
 
@@ -95,13 +98,13 @@ function marketplaceUseCasesOf(inputs: MarketplaceUseCaseInputs): MarketplaceUse
   const resolveMarketplaceUseCase = new ResolveMarketplace(
     fetchMarketplaceSource,
     inputs.pluginCatalogRepository,
-    userConfigDir
+    shared.userConfigDir
   );
   const listMarketplaces = new ListMarketplaces(marketplaceRegistry);
   const refreshMarketplaceUseCase = new RefreshMarketplace({
     registry: marketplaceRegistry,
     resolveMarketplace: resolveMarketplaceUseCase,
-    userConfigDir,
+    userConfigDir: shared.userConfigDir,
     logger: shared.logger,
     fs: shared.fs,
   });
@@ -132,13 +135,14 @@ function publicationUseCasesOf(shared: DistributionWiringShared) {
   return {
     tagCatalogRelease: new TagCatalogRelease(shared.fs, catalogRemote),
     advanceStableCatalog: new AdvanceStableCatalog(catalogRemote),
+    locateHostedVariant: new LocateHostedVariant(catalogRemote),
   };
 }
 
 export function wireDistribution(shared: DistributionWiringShared): DistributionDeps {
   const pluginCatalogRepository = new PluginCatalogRepositoryAdapter(shared.fs);
   const marketplaceCache = new MarketplaceCacheAdapter(shared.projectRoot);
-  const marketplaceRegistry = new MarketplaceRegistryAdapter(userConfigDir, atomicWriteFile);
+  const marketplaceRegistry = new MarketplaceRegistryAdapter(shared.userConfigDir, atomicWriteFile);
   const marketplaceTrustStore = new MarketplaceTrustStoreAdapter(
     new PrivateStorageAdapter(MACHINE_PRIVATE_STORAGE_HOST)
   );

@@ -31,14 +31,16 @@ import type { FileReader } from "../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../shared/ports/file-writer.js";
 import type { Lock } from "../../shared/ports/lock.js";
 import type { Logger } from "../../shared/ports/logger.js";
-import { userConfigDir } from "../user-config-dir.js";
 import { registrationRecordFile } from "./host-registration.js";
 
 export interface MachineClaimsDeps {
   userSourceReferences: UserSourceReferences;
 }
 
-export function wireMachineClaims(fs: FileReader & FileWriter): MachineClaimsDeps {
+export function wireMachineClaims(
+  fs: FileReader & FileWriter,
+  userConfigDir: () => string
+): MachineClaimsDeps {
   return { userSourceReferences: new UserSourceReferencesAdapter(fs, userConfigDir) };
 }
 

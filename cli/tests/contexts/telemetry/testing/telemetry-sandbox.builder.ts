@@ -1,7 +1,14 @@
 import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, sep } from "node:path";
+import type { HostLocation } from "../../../../src/contexts/tools/contract/home-path.js";
 import { initRepository, sandboxGitEnv } from "../../../shared/testing/git-sandbox.builder.js";
+
+/** The sandbox home, with the variables the run stubbed into the process. */
+export const sandboxLocation = (box: TelemetrySandbox): HostLocation => ({
+  home: () => box.home,
+  env: (name) => process.env[name],
+});
 
 /** `forget` deletes: every path it can be pointed at is checked inside the temp directory. */
 export interface TelemetrySandbox {
