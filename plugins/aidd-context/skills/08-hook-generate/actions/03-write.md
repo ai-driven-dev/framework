@@ -11,7 +11,7 @@ The approved request and paths.
 1. Run the writer per [writer.md](../references/writer.md), without `--plan`.
    - Planned `update`: add `--force`.
    - Non-zero exit: quote the writer's output, then stop.
-2. Report each path written with its operation, one per line.
+2. Remove: fill [hook-report.md](../assets/hook-report.md) with the paths only, then stop.
 3. Add or update: read [verify](04-verify.md).
 
 ## Output

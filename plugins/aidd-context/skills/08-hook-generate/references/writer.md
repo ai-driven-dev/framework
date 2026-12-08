@@ -6,6 +6,11 @@ Run `scripts/write-hook.cjs` to describe each host, then to write or remove one 
 
 ```sh
 node "$writer" --describe --hosts "$host_ids"
+# Preview, writing nothing
+node "$writer" --project "$project_root" --plan --input - <<'JSON'
+$request
+JSON
+# Apply, once the user approves
 node "$writer" --project "$project_root" --input - <<'JSON'
 $request
 JSON

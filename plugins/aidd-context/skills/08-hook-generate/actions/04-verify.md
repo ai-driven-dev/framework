@@ -14,7 +14,7 @@ The paths written.
 2. End the turn and wait for the user's answer.
    - Approved: run the trial.
    - Declined: mark each host not run as run not verified.
-3. Report each host's status, verified only when its trial was observed.
+3. Fill [hook-report.md](../assets/hook-report.md), verified only when a trial was observed.
 4. On a trial failure, quote what the host did, then read [plan](02-plan.md).
 
 ## Output

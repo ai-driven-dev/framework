@@ -21,11 +21,16 @@ Where a skill tree is written, per host.
 
 ## Writer
 
-Write the skill once, at the first target's root or the existing skill's folder: the source.
-Its `SKILL.md` frontmatter holds only `name` and `description`, the two fields of the [Agent Skills](https://agentskills.io/specification) standard every host reads.
-Then run `scripts/write-skill.cjs` to publish the source to every target root.
+- Source: the existing skill's folder, else the first target's root.
+- Source frontmatter: `name` and `description` only, per [Agent Skills](https://agentskills.io/specification).
+- Publish the source with `scripts/write-skill.cjs`.
 
 ```sh
+# Preview, writing nothing
+node "$writer" --project "$project_root" --tools "$host_ids" --plan --input - <<'JSON'
+$request
+JSON
+# Apply, once the user approves
 node "$writer" --project "$project_root" --tools "$host_ids" --input - <<'JSON'
 $request
 JSON

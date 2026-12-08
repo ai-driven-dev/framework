@@ -13,10 +13,7 @@ The frame, or the trial failure verify sends back.
 2. Add or update: write the request per [writer.md](../references/writer.md).
 3. Run the writer with `--plan` per [writer.md](../references/writer.md).
    - Non-zero exit: quote the writer's output, then read [frame](01-frame.md).
-4. Present the plan.
-   - Each handler in full.
-   - Each path with its operation.
-   - Per host: where it falls short, what a teammate grants before it runs, another host's hook it also runs, and whether it blocks this session's own tool, with the remove command.
+4. Fill [hook-plan.md](../assets/hook-plan.md).
 5. End the turn and wait for the user's answer.
    - Revision: read [frame](01-frame.md).
    - Cancel: stop, cancelled.

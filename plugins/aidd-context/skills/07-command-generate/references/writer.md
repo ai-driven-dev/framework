@@ -5,6 +5,11 @@ Run `scripts/write-command.cjs` to render one command as every confirmed host's 
 ## Command
 
 ```sh
+# Preview, writing nothing
+node "$writer" --project "$project_root" --tools "$host_ids" --plan --input - <<'JSON'
+$request
+JSON
+# Apply, once the user approves
 node "$writer" --project "$project_root" --tools "$host_ids" --input - <<'JSON'
 $request
 JSON

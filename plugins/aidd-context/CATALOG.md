@@ -109,7 +109,9 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [04-validate.md](skills/04-skill-generate/actions/04-validate.md) | - |
 | `assets` | [action-template.md](skills/04-skill-generate/assets/action-template.md) | - |
 | `assets` | [scope-frame.md](skills/04-skill-generate/assets/scope-frame.md) | - |
+| `assets` | [skill-plan.md](skills/04-skill-generate/assets/skill-plan.md) | - |
 | `assets` | [skill-template.md](skills/04-skill-generate/assets/skill-template.md) | `{{description}}` |
+| `assets` | [validation-report.md](skills/04-skill-generate/assets/validation-report.md) | - |
 | `references` | [naming.md](skills/04-skill-generate/references/naming.md) | - |
 | `references` | [runtime-validation.md](skills/04-skill-generate/references/runtime-validation.md) | - |
 | `references` | [skill-authoring.md](skills/04-skill-generate/references/skill-authoring.md) | - |
@@ -130,6 +132,8 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [02-draft.md](skills/05-rule-generate/actions/02-draft.md) | - |
 | `actions` | [03-plan.md](skills/05-rule-generate/actions/03-plan.md) | - |
 | `actions` | [04-write.md](skills/05-rule-generate/actions/04-write.md) | - |
+| `assets` | [rule-plan.md](skills/05-rule-generate/assets/rule-plan.md) | - |
+| `assets` | [rule-report.md](skills/05-rule-generate/assets/rule-report.md) | - |
 | `assets` | [rule-template.md](skills/05-rule-generate/assets/rule-template.md) | `{{when the rule applies, one line}}` |
 | `references` | [hosts.md](skills/05-rule-generate/references/hosts.md) | - |
 | `references` | [policy-discovery.md](skills/05-rule-generate/references/policy-discovery.md) | - |
@@ -154,6 +158,8 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [01-frame.md](skills/06-agent-generate/actions/01-frame.md) | - |
 | `actions` | [02-plan.md](skills/06-agent-generate/actions/02-plan.md) | - |
 | `actions` | [03-write.md](skills/06-agent-generate/actions/03-write.md) | - |
+| `assets` | [agent-plan.md](skills/06-agent-generate/assets/agent-plan.md) | - |
+| `assets` | [agent-report.md](skills/06-agent-generate/assets/agent-report.md) | - |
 | `assets` | [agent-template.md](skills/06-agent-generate/assets/agent-template.md) | `{{what it does}}. Use to {{when to call it}}.` |
 | `references` | [agent-authoring.md](skills/06-agent-generate/references/agent-authoring.md) | - |
 | `references` | [hosts.md](skills/06-agent-generate/references/hosts.md) | - |
@@ -170,6 +176,8 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [01-frame.md](skills/07-command-generate/actions/01-frame.md) | - |
 | `actions` | [02-plan.md](skills/07-command-generate/actions/02-plan.md) | - |
 | `actions` | [03-write.md](skills/07-command-generate/actions/03-write.md) | - |
+| `assets` | [command-plan.md](skills/07-command-generate/assets/command-plan.md) | - |
+| `assets` | [command-report.md](skills/07-command-generate/assets/command-report.md) | - |
 | `assets` | [command-template.md](skills/07-command-generate/assets/command-template.md) | `{{what the command does, one line}}` |
 | `references` | [command-authoring.md](skills/07-command-generate/references/command-authoring.md) | - |
 | `references` | [hosts.md](skills/07-command-generate/references/hosts.md) | - |
@@ -187,6 +195,8 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [02-plan.md](skills/08-hook-generate/actions/02-plan.md) | - |
 | `actions` | [03-write.md](skills/08-hook-generate/actions/03-write.md) | - |
 | `actions` | [04-verify.md](skills/08-hook-generate/actions/04-verify.md) | - |
+| `assets` | [hook-plan.md](skills/08-hook-generate/assets/hook-plan.md) | - |
+| `assets` | [hook-report.md](skills/08-hook-generate/assets/hook-report.md) | - |
 | `references` | [hook-authoring.md](skills/08-hook-generate/references/hook-authoring.md) | - |
 | `references` | [hosts.md](skills/08-hook-generate/references/hosts.md) | - |
 | `references` | [writer.md](skills/08-hook-generate/references/writer.md) | - |

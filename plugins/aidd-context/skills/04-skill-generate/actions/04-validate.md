@@ -21,13 +21,8 @@ The files written and the write commands used.
 5. Run the approved trial in a subagent and inspect its evidence.
    - Failure: fix the source, run the writer again, and repeat from step 1.
    - Trial scope changed: propose it again first.
-6. Report the findings and the runtime status, even when clean.
+6. Fill [validation-report.md](../assets/validation-report.md), even when clean.
 
 ## Output
 
-The report: each written file's breaches and fixes, and the trial evidence or why runtime is unverified.
-
-## Rules
-
-- Name each breach by what its rule asks, its id and its `file:line`.
-- Report a clean file in one line.
+The filled validation report.
