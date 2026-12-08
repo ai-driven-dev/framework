@@ -80,8 +80,8 @@ it("scaffolds a flow that validates and runs once the model fills the steps and 
     const task = path.join(root, "task");
     fs.mkdirSync(task);
     const state = (...args) => node(path.join(flow, "scripts/flow-state.cjs"), task, ...args);
-    assert.equal(state("start", "auto").out.trim(), "started at inspect");
-    assert.equal(state("route", "broken").out.trim(), "broken => repair");
+    assert.equal(state("start", "auto").out, "started at inspect\nRead actions/01-inspect.md.\n");
+    assert.equal(state("route", "broken").out.split("\n")[0], "broken => repair");
   }));
 
 it("draws the root from the plan and pre-declares each phase outcome", () =>
@@ -197,6 +197,7 @@ const REFUSED = [
   ["a phase has no slug", (plan) => delete plan.phases[1].slug, "phases[1]: give it a slug"],
   ["a phase gives routes as a list", (plan) => (plan.phases[0].routes = ["done"]), "inspect: give routes as an object"],
   ["a phase input spans lines", (plan) => (plan.phases[0].input = "Line one\nline two"), "write it without \" or ]"],
+  ["the description holds a colon", (plan) => (plan.description = "Checks setup: fast."), "Checks setup: fast.: write it without a colon"],
   ["the description spans lines", (plan) => (plan.description = "Checks.\nfoo: bar"), "write it without \" or ]"],
 ];
 

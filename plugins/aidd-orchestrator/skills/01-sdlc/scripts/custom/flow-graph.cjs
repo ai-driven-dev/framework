@@ -135,18 +135,30 @@ function checkSteps(graph, hit) {
 /**
  * Reads the root graph as routes: each phase's drawn outcomes and where they lead, the first phase, and which nodes are phases.
  * @param {string} text
- * @returns {{ first?: string, routes: Map<string, Map<string, string>>, phases: Set<string>, problem?: string }}
+ * @returns {{ first?: string, routes: Map<string, Map<string, string>>, phases: Set<string>, files: Map<string, string>, problem?: string }}
  */
 function readRoot(text) {
   /** @type {string[]} */
   const problems = [];
   const graph = readGraph(text, { phase: PHASE }, (line, fix) => problems.push(`line ${line}: ${fix}`));
-  if (!graph) return { routes: new Map(), phases: new Set(), problem: problems[0] ?? "no root graph" };
+  if (!graph) return { routes: new Map(), phases: new Set(), files: new Map(), problem: problems[0] ?? "no root graph" };
   /** @type {Map<string, Map<string, string>>} */
   const routes = new Map();
   for (const { from, outcome, to } of graph.edges) routes.set(from, (routes.get(from) ?? new Map()).set(outcome ?? "", to));
-  const phases = new Set([...graph.nodes].filter(([, node]) => node.kind === "phase").map(([id]) => id));
-  return { first: routes.get("entry")?.get(""), routes, phases, problem: problems[0] };
+  const phaseNodes = [...graph.nodes].filter(([, node]) => node.kind === "phase" && node.value);
+  const files = new Map(phaseNodes.map(([id, node]) => [id, /** @type {string} */ (node.value)]));
+  return { first: routes.get("entry")?.get(""), routes, phases: new Set(files.keys()), files, problem: problems[0] };
+}
+
+/**
+ * Lists the skill and agent calls a phase draws, in declaration order.
+ * @param {string} text
+ * @returns {string[]}
+ */
+function readCalls(text) {
+  const graph = readGraph(text, { step: STEP, call: CALL, wait: WAIT }, () => {});
+  if (!graph) return [];
+  return [...graph.nodes.values()].filter((node) => node.kind === "call" && node.value).map((node) => /** @type {string} */ (node.value));
 }
 
 /** @param {Context} ctx */
@@ -192,4 +204,4 @@ const check = (ctx) => {
   return hits;
 };
 
-module.exports = Object.assign(check, { readRoot });
+module.exports = Object.assign(check, { readRoot, readCalls });

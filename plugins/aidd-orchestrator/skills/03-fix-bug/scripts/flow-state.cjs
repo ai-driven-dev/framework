@@ -5,13 +5,13 @@
 // One caller at a time: two concurrent route calls can both read then both write, and one of them is lost.
 const fs = require("node:fs");
 const path = require("node:path");
-const { readRoot } = require("./custom/flow-graph.cjs");
+const { readRoot, readCalls } = require("./custom/flow-graph.cjs");
 
 /**
  * @typedef {"auto" | "interactive"} Mode
  * @typedef {{ phase: string, outcome: string }} Step
  * @typedef {{ flow: string, mode: Mode, at: string, route: Step[] }} Run
- * @typedef {{ first: string, routes: Map<string, Map<string, string>>, ends: Set<string> }} Root
+ * @typedef {{ first: string, routes: Map<string, Map<string, string>>, ends: Set<string>, files: Map<string, string> }} Root
  */
 
 const USAGE = "usage: flow-state.cjs <task-folder> start <auto|interactive> | route <outcome> | show";
@@ -49,7 +49,7 @@ function readFlowRoot() {
   const graph = readRoot(fs.readFileSync(file, "utf8"));
   if (graph.problem || !graph.first) refuse(`${file}: ${graph.problem ?? "no route from entry"}`);
   const targets = [...graph.routes.values()].flatMap((drawn) => [...drawn.values()]);
-  return { first: graph.first, routes: graph.routes, ends: new Set(targets.filter((id) => !graph.phases.has(id))) };
+  return { first: graph.first, routes: graph.routes, ends: new Set(targets.filter((id) => !graph.phases.has(id))), files: graph.files };
 }
 
 /** @param {string} file @returns {Run | null} */
@@ -80,6 +80,14 @@ function flowName(folder) {
   return folder.match(FLOW_NAME)?.[0] ?? folder;
 }
 
+/** What to read and run on entering a phase, so a model sees each drawn call before acting. @param {Root} root @param {string} phase */
+function phaseBrief(root, phase) {
+  const file = root.files.get(phase);
+  if (!file || !fs.existsSync(path.join(FLOW, file))) return [];
+  const calls = readCalls(fs.readFileSync(path.join(FLOW, file), "utf8"));
+  return calls.length ? [`Read ${file}, then run each of these calls on the route you take:`, ...calls.map((call) => `- ${call}`)] : [`Read ${file}.`];
+}
+
 /** @param {Run} run @param {Root} root */
 function hasEnded(run, root) {
   return root.ends.has(run.at);
@@ -94,7 +102,7 @@ function start(file, run, args) {
   if (run && flowName(run.flow) !== own) refuse(`this folder holds a run of ${run.flow}: give ${own} its own task folder`);
   if (run && !hasEnded(run, root)) return say(`resumed at ${run.at}, keeping mode ${run.mode}`);
   saveRun(file, { flow: own, mode: /** @type {Mode} */ (mode), at: root.first, route: [] });
-  say(`started at ${root.first}`);
+  [`started at ${root.first}`, ...phaseBrief(root, root.first)].forEach(say);
 }
 
 /** @param {string} file @param {Run | null} run @param {string[]} args */
@@ -111,7 +119,7 @@ function route(file, run, args) {
   run.route.push({ phase: run.at, outcome });
   run.at = next;
   saveRun(file, run);
-  say(`${outcome} => ${next}`);
+  [`${outcome} => ${next}`, ...phaseBrief(root, next)].forEach(say);
 }
 
 /** @param {Run | null} run @param {string[]} args */

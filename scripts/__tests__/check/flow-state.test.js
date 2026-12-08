@@ -44,7 +44,11 @@ function fixture(name = "check-project") {
     return { status: result.status, out: result.stdout, err: result.stderr };
   };
   const state = () => JSON.parse(fs.readFileSync(path.join(task, "flow.json"), "utf8"));
-  return { root, task, run, state };
+  const writePhase = (file, text) => {
+    fs.mkdirSync(path.join(flow, "actions"), { recursive: true });
+    fs.writeFileSync(path.join(flow, file), text);
+  };
+  return { root, task, run, state, writePhase };
 }
 
 /** Runs `test` against a fresh flow and task folder, then removes both. */
@@ -159,3 +163,41 @@ it("resumes its own run whatever host prefix the flow folder carries", () =>
     fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: "03-check-project", mode: "auto", at: "repair", route: [] }));
     assert.deepEqual(run("start", "auto"), { status: 0, out: "resumed at repair, keeping mode auto\n", err: "" });
   }, "aidd-orchestrator-03-check-project"));
+
+const REPAIR = `# 02 - Repair
+
+\`\`\`mermaid
+flowchart TD
+  entry(["Broken setup"])
+  fix[["executor agent runs /aidd-dev:02-implement on the findings"]]
+  read["Read the executor's result"]
+  repaired([repaired])
+  entry --> fix
+  fix --> read
+  read --> repaired
+\`\`\`
+`;
+
+it("names the phase a route enters and each call it draws", () =>
+  withFlow(({ run, writePhase }) => {
+    writePhase("actions/02-repair.md", REPAIR);
+    run("start", "auto");
+    assert.deepEqual(run("route", "broken"), {
+      status: 0,
+      out: "broken => repair\nRead actions/02-repair.md, then run each of these calls on the route you take:\n- executor agent runs /aidd-dev:02-implement on the findings\n",
+      err: "",
+    });
+  }));
+
+it("names the first phase and its calls when a run starts", () =>
+  withFlow(({ run, writePhase }) => {
+    writePhase("actions/01-inspect.md", REPAIR.replace("# 02 - Repair", "# 01 - Inspect"));
+    assert.equal(run("start", "auto").out, "started at inspect\nRead actions/01-inspect.md, then run each of these calls on the route you take:\n- executor agent runs /aidd-dev:02-implement on the findings\n");
+  }));
+
+it("names only the phase file when the phase draws no call", () =>
+  withFlow(({ run, writePhase }) => {
+    writePhase("actions/02-repair.md", REPAIR.replace('  fix[["executor agent runs /aidd-dev:02-implement on the findings"]]\n', '  fix["Fix the setup"]\n'));
+    run("start", "auto");
+    assert.equal(run("route", "broken").out, "broken => repair\nRead actions/02-repair.md.\n");
+  }));

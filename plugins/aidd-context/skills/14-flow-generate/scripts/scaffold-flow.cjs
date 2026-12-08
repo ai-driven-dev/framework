@@ -117,6 +117,11 @@ function unlabeledEnds(ends) {
   return ends.filter((end) => !end.label).map((end) => `${end.id}: give it a label`);
 }
 
+/** A colon breaks the description's frontmatter line. @param {Partial<Plan>} plan */
+function colonDescription(plan) {
+  return typeof plan.description === "string" && plan.description.includes(":") ? [`${plan.description}: write it without a colon`] : [];
+}
+
 /** @param {Partial<Plan>} plan */
 function unsafeTexts(plan) {
   const texts = [plan.description, plan.request, ...(plan.phases ?? []).flatMap((phase) => [phase.title, phase.input]), ...(plan.ends ?? []).map((end) => end.label)];
@@ -152,6 +157,7 @@ function refusals(plan) {
     ...reservedIds(phases, ends),
     ...unlabeledEnds(ends),
     ...unsafeTexts(plan),
+    ...colonDescription(plan),
   ];
 }
 
