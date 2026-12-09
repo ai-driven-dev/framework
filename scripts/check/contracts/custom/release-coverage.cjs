@@ -25,8 +25,8 @@ module.exports = (ctx) => {
   const found = [];
   const at = (rel) => path.relative(ctx.root, path.join(root, rel));
   const compare = (names, where, file) => {
-    for (const name of listed) if (!names.includes(name)) found.push({ file: at(file), line: 1, offending: name, fix: `${name} is listed in the marketplace but not in ${where}` });
-    for (const name of names) if (!listed.includes(name)) found.push({ file: at(file), line: 1, offending: name, fix: `${name} is in ${where} but not listed in the marketplace` });
+    for (const name of listed) if (!names.includes(name)) found.push({ file: at(file), line: 1, offending: name, case: "not-in-source", values: { name, where } });
+    for (const name of names) if (!listed.includes(name)) found.push({ file: at(file), line: 1, offending: name, case: "not-in-marketplace", values: { name, where } });
   };
   compare(built, "the build-plugin matrix of ci.yml", ".github/workflows/ci.yml");
   compare(versioned, "the packages of release-please-config.json", "release-please-config.json");

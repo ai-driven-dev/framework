@@ -8,5 +8,5 @@ module.exports = function name(ctx) {
   const file = path.basename(abs);
   const expected = file === "agent.md" ? path.basename(path.dirname(abs)) : file.replace(/(?:\.agent)?\.md$/u, "");
   const value = (ctx.fm.fields.name ?? "").replace(/^["']|["']$/gu, "");
-  return value === expected ? [] : [{ line: ctx.fm.fieldLine.name ?? 1, offending: value, fix: `set name to ${expected}` }];
+  return value === expected ? [] : [{ line: ctx.fm.fieldLine.name ?? 1, offending: value, values: { expected } }];
 };
