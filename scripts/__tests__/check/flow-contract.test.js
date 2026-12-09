@@ -215,3 +215,9 @@ it("flags a call node that opens with neither a skill nor an agent, so no run co
   assert.equal(result.status, 1);
   assert.match(result.out, /01-inspect\.md:\d+ FLOW-05 open the call node with \/<plugin>:<skill>, \/<skill> or <name> agent/u);
 });
+
+it("requires the root graph to end its success route at done", () => {
+  const result = trial(flow.replaceAll("done", "verified"), phase);
+  assert.equal(result.status, 1);
+  assert.match(result.out, /SKILL\.md:\d+ FLOW-06 end the success route at a root end with the id done/u);
+});

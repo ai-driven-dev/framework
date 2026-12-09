@@ -53,12 +53,14 @@ function writtenFiles(tool, input, cwd, response) {
 const CALL_KINDS = ["skill", "agent"];
 const SKILLS = new Set(["Skill"]);
 const AGENTS = new Set(["Agent", "Task"]);
+// The subagent Claude Code spawns when a call names none.
+const DEFAULT_AGENTS = new Set(["general-purpose"]);
 
 /** A subagent's own calls carry its `agent_id`: they prove nothing of the session that spawned it. */
 function capabilityCalls(tool, input, raw) {
   if (typeof raw.agent_id === "string") return [];
   if (SKILLS.has(tool)) return skillCall(input?.skill);
-  if (AGENTS.has(tool)) return agentCall(input?.subagent_type, "general-purpose");
+  if (AGENTS.has(tool)) return agentCall(input?.subagent_type, DEFAULT_AGENTS);
   return SHELLS.has(tool) ? skillsReadBy(input?.command) : [];
 }
 

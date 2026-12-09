@@ -41,10 +41,12 @@ const CALL_KINDS = ["skill", "agent"];
  * what it loads in `tool_input.name`; an installed plugin skill is named `<plugin>-<skill>`. */
 const SKILLS = new Set(["disclose_context"]);
 const AGENTS = new Set(["invoke_sub_agent"]);
+// No Kiro default subagent name was captured: only a spawn naming no agent is the default.
+const DEFAULT_AGENTS = new Set();
 
 function capabilityCalls(tool, input) {
   if (SKILLS.has(tool)) return skillCall(input?.name);
-  return AGENTS.has(tool) ? agentCall(input?.name, "default") : [];
+  return AGENTS.has(tool) ? agentCall(input?.name, DEFAULT_AGENTS) : [];
 }
 
 // @part calls-of

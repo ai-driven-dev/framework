@@ -49,11 +49,13 @@ function writtenFiles(tool, input, cwd) {
 const CALL_KINDS = ["skill", "agent"];
 const SKILLS = new Set(["skill"]);
 const AGENTS = new Set(["task"]);
+// The subagent OpenCode and Kilo spawn for a general task.
+const DEFAULT_AGENTS = new Set(["general"]);
 
 /** A skill is named with or without its plugin; an agent by its `subagent_type`. */
 function capabilityCalls(tool, input) {
   if (SKILLS.has(tool)) return skillCall(input?.name);
-  return AGENTS.has(tool) ? agentCall(input?.subagent_type, "general") : [];
+  return AGENTS.has(tool) ? agentCall(input?.subagent_type, DEFAULT_AGENTS) : [];
 }
 
 // @part calls-of

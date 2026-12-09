@@ -7,6 +7,7 @@
 // Exit 0 written, 1 refused plan or template, 2 usage.
 const fs = require("node:fs");
 const path = require("node:path");
+const { SUCCESS_END } = require("./custom/flow-graph.cjs");
 
 /**
  * @typedef {{ slug: string, title: string, input: string, routes: Record<string, string> }} Phase
@@ -112,6 +113,11 @@ function reservedIds(phases, ends) {
   return ids.includes(ENTRY) ? [`${ENTRY}: reserved for the start of the flow`] : [];
 }
 
+/** The runtime proves calls only on the route to `done`, so the plan must name it. @param {End[]} ends */
+function missingSuccessEnd(ends) {
+  return ends.some((end) => end.id === SUCCESS_END) ? [] : ["give the success route the end id done"];
+}
+
 /** @param {End[]} ends */
 function unlabeledEnds(ends) {
   return ends.filter((end) => !end.label).map((end) => `${end.id}: give it a label`);
@@ -156,6 +162,7 @@ function refusals(plan) {
     ...repeatedIds(phases, ends),
     ...reservedIds(phases, ends),
     ...unlabeledEnds(ends),
+    ...missingSuccessEnd(ends),
     ...unsafeTexts(plan),
     ...colonDescription(plan),
   ];

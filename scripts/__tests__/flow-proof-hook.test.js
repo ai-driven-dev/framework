@@ -8,6 +8,8 @@ const test = require("node:test");
 const REPO = path.resolve(__dirname, "../..");
 const RUNTIME = path.join(REPO, "cli/assets/hooks-runtime");
 const FLOW_SCRIPTS = path.join(REPO, "plugins/aidd-context/skills/14-flow-generate/scripts");
+// A flow aidd-orchestrator ships: its runtime carries the plugin's name as its owner.
+const SHIPPED_SCRIPTS = path.join(REPO, "plugins/aidd-orchestrator/skills/01-sdlc/scripts");
 const { RUNTIME_FILES } = require(path.join(FLOW_SCRIPTS, "scaffold-flow.cjs"));
 const PAYLOADS = path.join(__dirname, "fixtures/hook-payloads");
 const SCRUBBED_PROJECT = "/Users/user/project";
@@ -61,20 +63,19 @@ flowchart TD
 \`\`\`
 `;
 
-/** A flow holding the shipped runtime at `flow`. */
-function writeFlow(flow) {
+/** A flow holding the runtime copied from `scripts` at `flow`. */
+function writeFlow(flow, scripts) {
   fs.mkdirSync(path.join(flow, "actions"), { recursive: true });
   fs.writeFileSync(path.join(flow, "SKILL.md"), ROOT_GRAPH);
   fs.writeFileSync(path.join(flow, "actions", "01-inspect.md"), INSPECT);
   for (const file of RUNTIME_FILES) {
     fs.mkdirSync(path.dirname(path.join(flow, "scripts", file)), { recursive: true });
-    fs.copyFileSync(path.join(FLOW_SCRIPTS, file), path.join(flow, "scripts", file));
+    fs.copyFileSync(path.join(scripts, file), path.join(flow, "scripts", file));
   }
 }
 
-/** A plugin's shipped hooks with one host's adapter where the build puts it, under `root`. */
-function installHooks(plugin, host, root) {
-  const dir = path.join(root, "hooks");
+/** A plugin's shipped hooks with one host's adapter where the build puts it, at `dir`. */
+function installHooks(plugin, host, dir) {
   fs.cpSync(path.join(REPO, "plugins", plugin, "hooks"), dir, { recursive: true });
   const adapter = BRIDGED.has(host)
     ? fs.readFileSync(path.join(RUNTIME, "host-bridge.cjs"), "utf8").replace('const HOST = "unstamped";', `const HOST = "${host}";`)
@@ -83,18 +84,23 @@ function installHooks(plugin, host, root) {
   return dir;
 }
 
-/** A git project with a task folder, an orchestrator plugin install holding a flow, and a project flow. */
-function setup(host = "claude") {
+/**
+ * A git project with a task folder, aidd-orchestrator holding a flow, aidd-context, and a project flow. The marketplace
+ * layout installs each plugin in its own folder; the flat one puts every plugin's hooks and skills in the project, the way
+ * Kiro, Cursor and Codex flat builds do.
+ */
+function setup(host = "claude", layout = "marketplace") {
   const base = tempDir("flow-proof-");
   const project = path.join(base, "project");
   fs.mkdirSync(path.join(project, "task"), { recursive: true });
   spawnSync("git", ["init", "-q", project], { env: ENV });
-  const orchestrator = path.join(base, "install", "aidd-orchestrator");
-  const context = path.join(base, "install", "aidd-context");
-  const hooks = { orchestrator: installHooks("aidd-orchestrator", host, orchestrator), context: installHooks("aidd-context", host, context) };
-  const flows = { plugin: path.join(orchestrator, "skills", "01-check"), project: path.join(project, ".claude", "skills", "check-project") };
-  writeFlow(flows.plugin);
-  writeFlow(flows.project);
+  const flat = path.join(project, ".kiro");
+  const hookDir = (plugin) => (layout === "flat" ? path.join(flat, "hooks", plugin) : path.join(base, "install", plugin, "hooks"));
+  const hooks = { orchestrator: installHooks("aidd-orchestrator", host, hookDir("aidd-orchestrator")), context: installHooks("aidd-context", host, hookDir("aidd-context")) };
+  const plugin = layout === "flat" ? path.join(flat, "skills", "aidd-orchestrator-01-check") : path.join(base, "install", "aidd-orchestrator", "skills", "01-check");
+  const flows = { plugin, project: path.join(project, layout === "flat" ? ".kiro" : ".claude", "skills", "check-project") };
+  writeFlow(flows.plugin, SHIPPED_SCRIPTS);
+  writeFlow(flows.project, FLOW_SCRIPTS);
   const task = path.join(project, "task");
   const state = () => JSON.parse(fs.readFileSync(path.join(task, "flow.json"), "utf8"));
   const flowState = (owner, ...args) => spawnSync(process.execPath, [path.join(flows[owner], "scripts", "flow-state.cjs"), task, ...args], { encoding: "utf8", env: ENV });
@@ -127,7 +133,7 @@ const shellPayload = (root, command) => ({ ...captured("claude-PostToolUse.json"
 const HOST_CASES = [
   { host: "claude", file: "claude-PostToolUse.json", from: 3, calls: [{ kind: "skill", id: "aidd-dev:05-review" }, { kind: "agent", id: "reviewer" }] },
   { host: "codex", file: "codex-PostToolUse.json", from: 2, calls: [{ kind: "skill", id: "aidd-dev:05-review" }, { kind: "agent", id: "aidd-orchestrator-reviewer" }] },
-  { host: "opencode", file: "opencode-tool.execute.after.json", from: 2, calls: [{ kind: "skill", id: "aidd-dev:05-review" }, { kind: "agent", id: "general" }] },
+  { host: "opencode", file: "opencode-tool.execute.after.json", from: 2, calls: [{ kind: "skill", id: "aidd-dev:05-review" }, { kind: "agent", id: "", fallback: true }] },
   { host: "kilo", file: "kilo-tool.execute.after.json", from: 2, calls: [{ kind: "skill", id: "probe-skill" }, { kind: "agent", id: "probe-reviewer" }] },
   { host: "kiro", file: "kiro-PostToolUse.json", from: 2, calls: [{ kind: "skill", id: "probe-skill" }, { kind: "agent", id: "probe-reviewer" }] },
 ];
@@ -142,8 +148,8 @@ for (const { host, file, from, calls } of HOST_CASES) {
       assert.equal(hook(s.hooks.orchestrator, "record", payload, s.project), "");
     }
     const run = s.state();
-    assert.deepEqual(run.calls.map(({ kind, id }) => ({ kind, id })), calls);
-    assert.deepEqual(run.seen, { host, kinds: ["skill", "agent"] });
+    assert.deepEqual(run.calls.map(({ at: _at, phase: _phase, ...call }) => call), calls);
+    assert.deepEqual(run.seen, { kinds: ["skill", "agent"] });
     assert.ok(run.calls.every((call) => call.phase === "inspect"));
   });
 }
@@ -168,7 +174,7 @@ test("the runtime's own shell command stamps what the host shows, so a run that 
   const s = setup("claude");
   s.flowState("plugin", "start", "auto");
   hook(s.hooks.orchestrator, "record", shellPayload(s.project, `node "${s.flows.plugin}/scripts/flow-state.cjs" task start auto`), s.project);
-  assert.deepEqual(s.state().seen, { host: "claude", kinds: ["skill", "agent"] });
+  assert.deepEqual(s.state().seen, { kinds: ["skill", "agent"] });
   const refused = s.flowState("plugin", "route", "ready");
   assert.equal(refused.status, 1);
   assert.match(refused.stderr, /ready needs a proof of the call: reviewer agent runs/u);
@@ -258,4 +264,55 @@ test("ignores and removes the pointer of a run idle for a day, at the next tool 
   const skill = captured("claude-PostToolUse.json", lastSamples("claude-PostToolUse.json") - 3, s.project);
   hook(s.hooks.orchestrator, "record", skill, s.project);
   assert.equal(s.state().calls, undefined);
+});
+
+for (const layout of ["marketplace", "flat"]) {
+  test(`${layout}: each copy proves only the runs its plugin owns, by name`, () => {
+    const s = setup("kiro", layout);
+    const skill = captured("kiro-PostToolUse.json", lastSamples("kiro-PostToolUse.json") - 2, s.project);
+    assert.equal(s.flowState("plugin", "start", "auto").status, 0);
+    hook(s.hooks.context, "record", skill, s.project, "project");
+    assert.equal(s.state().calls, undefined, "aidd-context took the orchestrator's run");
+    hook(s.hooks.orchestrator, "record", skill, s.project);
+    assert.deepEqual(s.state().calls.map(({ id }) => id), ["probe-skill"]);
+    fs.rmSync(path.join(s.task, "flow.json"));
+    assert.equal(s.flowState("project", "start", "auto").status, 0);
+    hook(s.hooks.orchestrator, "record", skill, s.project);
+    assert.equal(s.state().calls, undefined, "the orchestrator took the project's run");
+    hook(s.hooks.context, "record", skill, s.project, "project");
+    assert.deepEqual(s.state().calls.map(({ id }) => id), ["probe-skill"]);
+  });
+}
+
+test("holds a turn end once per phase on a host that never marks a continued turn end", () => {
+  const s = setup("kiro");
+  const stop = captured("kiro-Stop.json", 0, s.project);
+  s.flowState("plugin", "start", "auto");
+  assert.match(hook(s.hooks.orchestrator, "stop", stop, s.project), /is open at inspect/u);
+  assert.equal(hook(s.hooks.orchestrator, "stop", stop, s.project), "");
+  assert.equal(hook(s.hooks.orchestrator, "stop", stop, s.project), "");
+});
+
+test("holds again once the run enters a new phase", () => {
+  const s = setup("claude");
+  s.flowState("plugin", "start", "auto");
+  hook(s.hooks.orchestrator, "stop", stopPayload(s.project), s.project);
+  const { since } = s.state();
+  fs.writeFileSync(path.join(s.task, "flow.json"), JSON.stringify({ ...s.state(), since: new Date(Date.parse(since) + 1000).toISOString() }));
+  assert.match(hook(s.hooks.orchestrator, "stop", stopPayload(s.project), s.project), /is open at inspect/u);
+});
+
+test("claude: an Agent spawn of the host's own subagent is recorded as the default, not by its name", () => {
+  const s = setup("claude");
+  s.flowState("plugin", "start", "auto");
+  const spawnPayload = captured("claude-PostToolUse.json", lastSamples("claude-PostToolUse.json") - 2, s.project);
+  hook(s.hooks.orchestrator, "record", { ...spawnPayload, tool_input: { ...spawnPayload.tool_input, subagent_type: "general-purpose" } }, s.project);
+  assert.deepEqual(s.state().calls.map(({ kind, id, fallback }) => ({ kind, id, fallback })), [{ kind: "agent", id: "", fallback: true }]);
+});
+
+test("a turn end the host already continued does not use up the phase's hold", () => {
+  const s = setup("claude");
+  s.flowState("plugin", "start", "auto");
+  assert.equal(hook(s.hooks.orchestrator, "stop", stopPayload(s.project, true), s.project), "");
+  assert.match(hook(s.hooks.orchestrator, "stop", stopPayload(s.project), s.project), /is open at inspect/u);
 });

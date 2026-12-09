@@ -52,11 +52,13 @@ function skillCall(name) {
     : [];
 }
 
-/** An agent a call spawned, by its name without the plugin a host prefixes as `<plugin>:`; the host's own
- * subagent when the call names no type. */
-function agentCall(type, fallback) {
-  const named = typeof type === "string" && type !== "" ? type : fallback;
-  return [{ kind: "agent", id: named.slice(named.lastIndexOf(":") + 1) }];
+/** An agent a call spawned, by its name without the plugin a host prefixes as `<plugin>:`. A spawn naming no
+ * type, or one of the host's own `defaults`, is the host's default subagent: marked, never named. */
+function agentCall(type, defaults) {
+  if (typeof type !== "string" || type === "" || defaults.has(type)) {
+    return [{ kind: "agent", id: "", fallback: true }];
+  }
+  return [{ kind: "agent", id: type.slice(type.lastIndexOf(":") + 1) }];
 }
 
 const CALL_KINDS = ["skill", "agent"];
@@ -64,10 +66,12 @@ const CALL_KINDS = ["skill", "agent"];
  * what it loads in `tool_input.name`; an installed plugin skill is named `<plugin>-<skill>`. */
 const SKILLS = new Set(["disclose_context"]);
 const AGENTS = new Set(["invoke_sub_agent"]);
+// No Kiro default subagent name was captured: only a spawn naming no agent is the default.
+const DEFAULT_AGENTS = new Set();
 
 function capabilityCalls(tool, input) {
   if (SKILLS.has(tool)) return skillCall(input?.name);
-  return AGENTS.has(tool) ? agentCall(input?.name, "default") : [];
+  return AGENTS.has(tool) ? agentCall(input?.name, DEFAULT_AGENTS) : [];
 }
 
 /** After a tool ran: the skills it loaded and the agents it spawned, and which of those kinds this host

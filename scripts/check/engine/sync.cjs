@@ -34,8 +34,8 @@ function contractSkills(root = ROOT) {
 /** The copies of `pairs` ({ source, copy }) not byte-identical to their source, as root-relative paths; with `write`, rewrites them. */
 function refresh(root, pairs, write) {
   const stale = [];
-  for (const { source, copy } of pairs) {
-    const bytes = fs.readFileSync(source);
+  for (const { source, copy, transform } of pairs) {
+    const bytes = transform ? Buffer.from(transform(fs.readFileSync(source, "utf8"))) : fs.readFileSync(source);
     if (readOrNull(copy)?.equals(bytes)) continue;
     stale.push(path.relative(root, copy).split(path.sep).join("/"));
     if (write) {
@@ -65,9 +65,19 @@ function syncRuntime({ root = ROOT, write = false } = {}) {
   const stateAge = path.join("lib", STATE_AGE);
   /** @param {string} name */
   const sourceOf = (name) => (name === stateAge ? STATE_AGE_SOURCE : path.join(runtime, "scripts", name));
-  const pairs = [runtime, ...flows].flatMap((flow) => RUNTIME_FILES.map((name) => ({ source: sourceOf(name), copy: path.join(flow, "scripts", name) })));
+  // A flow a plugin ships is proved by that plugin's hook, so its runtime names the plugin as its owner.
+  /** @param {string} flow @param {string} name */
+  const transformOf = (flow, name) => (name === RUNTIME_FILES[0] && flow !== runtime ? stampOwner(RUNTIME_OWNER, path.basename(path.resolve(flow, "..", ".."))) : undefined);
+  const pairs = [runtime, ...flows].flatMap((flow) => RUNTIME_FILES.map((name) => ({ source: sourceOf(name), copy: path.join(flow, "scripts", name), transform: transformOf(flow, name) })));
   return refresh(root, pairs.filter(({ source, copy }) => source !== copy), write);
 }
+
+// The owner line each copy carries: the runtime's default for a scaffolded project flow, the hook's before sync stamps it.
+const RUNTIME_OWNER = 'const OWNER = "project";';
+const HOOK_OWNER = 'const OWNER = "unstamped";';
+
+/** A copy whose owner line names `plugin`. @param {string} line @param {string} plugin @returns {(text: string) => string} */
+const stampOwner = (line, plugin) => (text) => text.replace(line, `const OWNER = ${JSON.stringify(plugin)};`);
 
 /** The line that names a stale flow runtime copy. */
 const describeRuntime = (copy) => `${copy} differs from the flow runtime, run node scripts/check/engine/sync.cjs`;
@@ -139,7 +149,7 @@ function syncHooks({ root = ROOT, write = false } = {}) {
     const copies = wanted.get(plugin) ?? new Map();
     const scoped = copies.size > 0;
     const provesFlows = ownsFlows(plugin);
-    if (provesFlows) for (const [copy, source] of flowProof) copies.set(copy, source);
+    if (provesFlows) for (const [copy, source] of flowProof) copies.set(copy, copy === FLOW_PROOF_COPY ? { ...source, transform: stampOwner(HOOK_OWNER, name) } : source);
     for (const copy of [...flowProof.keys(), STATE_AGE_COPY]) {
       if (copies.has(copy) || !fs.existsSync(path.join(plugin, copy))) continue;
       found.push({ path: rel(path.join(plugin, copy)), kind: "orphan" });
@@ -179,6 +189,7 @@ function syncHooks({ root = ROOT, write = false } = {}) {
 
 // A plugin owns flows when one of its skills holds the flow runtime: the flows it ships, or, for the generator, the flows it writes into projects.
 const FLOW_PROOF_SOURCE = path.join(__dirname, "flow-proof.cjs");
+const FLOW_PROOF_COPY = path.join("hooks", "flow-proof.cjs");
 const FLOW_RUN = "flow-run.cjs";
 
 /** Whether a skill of the plugin holds the flow runtime. @param {string} plugin */
@@ -193,7 +204,7 @@ const skillsOf = (plugin) => {
 /** The files every plugin owning flows gets: the proof hook and the run helper it shares with the flow runtime. @param {string} root */
 function flowProofCopies(root) {
   const copies = new Map([
-    [path.join("hooks", "flow-proof.cjs"), { file: FLOW_PROOF_SOURCE }],
+    [FLOW_PROOF_COPY, { file: FLOW_PROOF_SOURCE }],
     [STATE_AGE_COPY, { file: STATE_AGE_SOURCE }],
   ]);
   const runHelper = path.join(root, RUNTIME_SKILL, "scripts", FLOW_RUN);

@@ -5,18 +5,18 @@
 // and, where a hook proves the calls, refuses an outcome while a call every path to it draws has no proof since the phase began.
 const fs = require("node:fs");
 const path = require("node:path");
-const { readRoot, readCalls, callOf, requiredCalls, drawsWait } = require("./custom/flow-graph.cjs");
-const { STATE_FILE, openRun, pointAt, releaseRun, updateRun, readRun } = require("./flow-run.cjs");
+const { SUCCESS_END, readRoot, readCalls, callOf, requiredCalls, drawsWait } = require("./custom/flow-graph.cjs");
+const { STATE_FILE, JSON_INDENT, repositoryOf, readPointer, dropPointer, pointAt, updateRun, readRun } = require("./flow-run.cjs");
 
 /**
- * @typedef {"auto" | "interactive"} Mode
- * @typedef {{ phase: string, outcome: string }} Step
- * @typedef {{ kind: "skill" | "agent", id: string }} Call
- * @typedef {Call & { at: string, phase: string }} Proof
- * @typedef {{ host: string, kinds: Call["kind"][] }} Seen
- * @typedef {{ flow: string, mode: Mode, at: string, since: string, route: Step[], calls?: Proof[], seen?: Seen, waiting?: boolean }} Run
- * @typedef {{ first: string, routes: Map<string, Map<string, string>>, ends: Set<string>, stops: Set<string>, files: Map<string, string> }} Root
+ * @typedef {import("./flow-run.cjs").Mode} Mode
+ * @typedef {import("./flow-run.cjs").Call} Call
+ * @typedef {import("./flow-run.cjs").Run} Run
+ * @typedef {import("./flow-run.cjs").Pointer} Pointer
+ * @typedef {import("./flow-run.cjs").Repository} Repository
+ * @typedef {{ first: string, routes: Map<string, Map<string, string>>, ends: Set<string>, files: Map<string, string> }} Root
  * @typedef {{ missing: string[], unproven: string[] }} Audit
+ * @typedef {{ task: string, file: string, repository?: Repository, holder?: Pointer, idle: boolean }} Context What a command knows of its run and of the worktree's pointer.
  */
 
 const USAGE = "usage: flow-state.cjs <task-folder> start <auto|interactive> | route <outcome> | wait | next | show";
@@ -24,13 +24,14 @@ const EXIT_REFUSED = 1;
 const EXIT_USAGE = 2;
 /** @type {readonly Mode[]} */
 const MODES = ["auto", "interactive"];
-const JSON_INDENT = 2;
 const FLOW = path.resolve(__dirname, "..");
 const SCRIPT = __filename;
 // A host may prefix the skill folder with its plugin, so a flow is known by its numbered name.
 const FLOW_NAME = /\d{2}-[a-z0-9-]+$/u;
-// The host's own subagent, which standard rule 2 hands a missing agent's brief: it proves any agent call, whatever brief it carried.
-const DEFAULT_AGENTS = new Set(["general", "general-purpose", "default", "worker"]);
+// Who proves this flow's runs: sync stamps the plugin that ships the flow, a flow the generator scaffolds keeps project.
+const OWNER = "project";
+// A framework plugin's agent a host names `<plugin>-<name>`, such as `aidd-orchestrator-reviewer`.
+const PLUGIN_AGENT = /^aidd-[a-z0-9]+-/u;
 
 class Refusal extends Error {}
 
@@ -50,33 +51,18 @@ function say(line) {
   process.stdout.write(`${line}\n`);
 }
 
-/** @returns {Root} */
-function readFlowRoot() {
-  const file = path.join(FLOW, "SKILL.md");
+/** @param {string} [flow] @returns {Root} */
+function readFlowRoot(flow = FLOW) {
+  const file = path.join(flow, "SKILL.md");
   if (!fs.existsSync(file)) refuse(`${file}: missing, run the copy inside a flow's scripts folder`);
   const graph = readRoot(fs.readFileSync(file, "utf8"));
   if (graph.problem || !graph.first) refuse(`${file}: ${graph.problem ?? "no route from entry"}`);
   const targets = [...graph.routes.values()].flatMap((drawn) => [...drawn.values()]);
-  const ends = new Set(targets.filter((id) => !graph.phases.has(id)));
-  return { first: graph.first, routes: graph.routes, ends, stops: stoppingEnds(graph.first, graph.routes, ends), files: graph.files };
+  return { first: graph.first, routes: graph.routes, ends: new Set(targets.filter((id) => !graph.phases.has(id))), files: graph.files };
 }
 
-/**
- * The ends a run may reach with no proof, so it can always stop honestly. The success end is the one the run reaches
- * last: the end whose fewest phases from entry are the most. Every other end stops the run. Ends tied for the most
- * keep their proofs: the graph cannot tell them apart.
- * @param {string} first @param {Map<string, Map<string, string>>} routes @param {Set<string>} ends
- */
-function stoppingEnds(first, routes, ends) {
-  /** @type {Map<string, number>} */
-  const depth = new Map([[first, 1]]);
-  for (const [id, phases] of depth) {
-    if (ends.has(id)) continue;
-    for (const next of routes.get(id)?.values() ?? []) if (!depth.has(next)) depth.set(next, phases + (ends.has(next) ? 0 : 1));
-  }
-  const deepest = Math.max(...[...ends].map((end) => depth.get(end) ?? 0));
-  return new Set([...ends].filter((end) => (depth.get(end) ?? 0) < deepest));
-}
+/** Whether a route to `target` stops the run: any end but the success end. @param {Root} root @param {string | undefined} target */
+const stopsAt = (root, target) => target !== undefined && target !== SUCCESS_END && root.ends.has(target);
 
 /** @param {string} folder */
 function flowName(folder) {
@@ -119,16 +105,14 @@ function skillParts(id) {
  * @param {Call} wanted @param {Call} recorded
  */
 function proves(wanted, recorded) {
-  if (wanted.kind !== recorded.kind) return false;
-  if (wanted.kind === "agent") return recorded.id === wanted.id || recorded.id.endsWith(`-${wanted.id}`) || recorded.id.endsWith(`:${wanted.id}`);
+  if (wanted.kind !== recorded.kind || recorded.fallback) return false;
+  if (wanted.kind === "agent") return [recorded.id, recorded.id.replace(PLUGIN_AGENT, ""), recorded.id.slice(recorded.id.indexOf(":") + 1)].includes(wanted.id);
   const want = skillParts(wanted.id);
   const got = skillParts(recorded.id);
   if (got.plugin !== undefined) return got.folder === want.folder && (want.plugin === undefined || want.plugin === got.plugin);
-  return got.folder === want.folder || (want.plugin !== undefined && got.folder === `${want.plugin}-${want.folder}`);
+  if (got.folder === want.folder) return true;
+  return want.plugin === undefined ? got.folder.endsWith(`-${want.folder}`) : got.folder === `${want.plugin}-${want.folder}`;
 }
-
-/** @param {Call} recorded */
-const isDefaultAgent = (recorded) => recorded.kind === "agent" && DEFAULT_AGENTS.has(recorded.id);
 
 /**
  * Each required call node takes one proof of its own: a named proof first, then a default subagent for an agent call.
@@ -139,9 +123,7 @@ const isDefaultAgent = (recorded) => recorded.kind === "agent" && DEFAULT_AGENTS
  */
 function audit(required, run) {
   const kinds = new Set(run.seen?.kinds ?? []);
-  // A run recorded before phases had an entry time counts every proof of its phase.
-  const since = run.since ?? "";
-  const left = (run.calls ?? []).filter((proof) => proof.phase === run.at && proof.at >= since);
+  const left = (run.calls ?? []).filter((proof) => proof.phase === run.at && proof.at >= run.since);
   /** @type {Audit} */
   const found = { missing: [], unproven: [] };
   for (const text of required) {
@@ -151,8 +133,8 @@ function audit(required, run) {
       found.unproven.push(text);
       continue;
     }
-    const named = left.findIndex((proof) => !isDefaultAgent(proof) && proves(wanted, proof));
-    const taken = named >= 0 ? named : left.findIndex((proof) => wanted.kind === "agent" && isDefaultAgent(proof));
+    const named = left.findIndex((proof) => proves(wanted, proof));
+    const taken = named >= 0 ? named : left.findIndex((proof) => wanted.kind === "agent" && proof.kind === "agent" && proof.fallback === true);
     if (taken >= 0) left.splice(taken, 1);
     else found.missing.push(text);
   }
@@ -161,7 +143,7 @@ function audit(required, run) {
 
 /** A route to a stopping end needs no proof. @param {Root} root @param {Run} run @param {string} outcome @returns {Audit} */
 function auditOutcome(root, run, outcome) {
-  if (root.stops.has(root.routes.get(run.at)?.get(outcome) ?? "")) return { missing: [], unproven: [] };
+  if (stopsAt(root, root.routes.get(run.at)?.get(outcome))) return { missing: [], unproven: [] };
   const text = phaseText(root, run.at);
   return audit(text === undefined ? [] : requiredCalls(text, outcome), run);
 }
@@ -169,24 +151,59 @@ function auditOutcome(root, run, outcome) {
 /** @param {string[]} unproven */
 const unprovenLine = (unproven) => `calls unproven on this host: ${unproven.join("; ")}`;
 
-/** @param {string} file @param {string[]} args @param {string} task */
-function start(file, args, task) {
+/** The outcomes of the run's phase that stop it, as the route command of its own runtime. @param {Pointer} holder @param {Run} run @param {Root} root */
+function stopCommand(holder, run, root) {
+  const stops = [...(root.routes.get(run.at) ?? [])].filter(([, target]) => stopsAt(root, target)).map(([outcome]) => outcome);
+  const script = path.join(holder.flow, "scripts", "flow-state.cjs");
+  return stops.length ? `node "${script}" "${holder.task}" route <${stops.join("|")}>` : `node "${script}" "${holder.task}" next`;
+}
+
+/** Refuses while another task's open run holds the worktree: two runs would prove each other's calls. @param {Context} ctx */
+function refuseIfHeld(ctx) {
+  const holder = ctx.holder;
+  if (!holder || holder.task === ctx.task) return;
+  let run;
+  let root;
+  try {
+    run = readRun(path.join(holder.task, STATE_FILE));
+    root = readFlowRoot(holder.flow);
+  } catch {
+    return;
+  }
+  // An ended run released the pointer on its terminal route.
+  if (!run) return;
+  refuse(`${holder.task} holds this worktree's open ${run.flow} run at ${run.at}: finish it, or stop it with ${stopCommand(holder, run, root)}`);
+}
+
+/** Points the worktree at this run unless another task's run holds it. @param {Context} ctx */
+function claim(ctx) {
+  if (ctx.repository && (!ctx.holder || ctx.holder.task === ctx.task)) pointAt(ctx.repository, { task: ctx.task, flow: FLOW, owner: OWNER });
+}
+
+/** Releases the worktree when this run holds it. @param {Context} ctx */
+function release(ctx) {
+  if (ctx.repository && ctx.holder?.task === ctx.task) dropPointer(ctx.repository);
+}
+
+/** @param {Context} ctx @param {string[]} args */
+function start(ctx, args) {
   const [mode] = args;
   if (args.length !== 1 || !MODES.includes(/** @type {Mode} */ (mode))) misuse("start takes one mode, auto or interactive");
   const root = readFlowRoot();
   const own = flowName(path.basename(FLOW));
+  refuseIfHeld(ctx);
   let resumed = false;
   const run = /** @type {Run} */ (
-    updateRun(file, (/** @type {Run | undefined} */ found) => {
+    updateRun(ctx.file, (found) => {
       if (found && flowName(found.flow) !== own) refuse(`this folder holds a run of ${found.flow}: give ${own} its own task folder`);
       resumed = Boolean(found && !hasEnded(found, root));
       if (found && resumed) return { ...found, waiting: undefined };
       return { flow: own, mode: /** @type {Mode} */ (mode), at: root.first, since: new Date().toISOString(), route: [] };
     })
   );
-  pointAt({ task, flow: FLOW });
+  claim(ctx);
   if (resumed) say(`resumed at ${run.at}, keeping mode ${run.mode}`);
-  else [`started at ${root.first}`, ...phaseBrief(root, root.first, task)].forEach(say);
+  else [`started at ${root.first}`, ...phaseBrief(root, root.first, ctx.task)].forEach(say);
 }
 
 /** @param {Run | undefined} run @returns {asserts run is Run} */
@@ -194,15 +211,15 @@ function requireRun(run) {
   if (!run) refuse("start the run first");
 }
 
-/** @param {string} file @param {string[]} args @param {string} task */
-function route(file, args, task) {
+/** @param {Context} ctx @param {string[]} args */
+function route(ctx, args) {
   const [outcome] = args;
   if (args.length !== 1) misuse("route takes one outcome");
   const root = readFlowRoot();
   /** @type {string[]} */
   let unproven = [];
   const run = /** @type {Run} */ (
-    updateRun(file, (/** @type {Run | undefined} */ found) => {
+    updateRun(ctx.file, (found) => {
       requireRun(found);
       if (hasEnded(found, root)) refuse(`the run ended at ${found.at}`);
       const drawn = root.routes.get(found.at);
@@ -215,16 +232,16 @@ function route(file, args, task) {
       return { ...found, at: next, since: new Date().toISOString(), route: [...found.route, { phase: found.at, outcome }], waiting: undefined };
     })
   );
-  if (hasEnded(run, root)) releaseRun(task);
-  [...(unproven.length ? [unprovenLine(unproven)] : []), `${outcome} => ${run.at}`, ...phaseBrief(root, run.at, task)].forEach(say);
+  if (hasEnded(run, root)) release(ctx);
+  [...(unproven.length ? [unprovenLine(unproven)] : []), `${outcome} => ${run.at}`, ...phaseBrief(root, run.at, ctx.task)].forEach(say);
 }
 
-/** @param {string} file @param {string[]} args */
-function wait(file, args) {
+/** @param {Context} ctx @param {string[]} args */
+function wait(ctx, args) {
   if (args.length) misuse("wait takes no argument");
   const root = readFlowRoot();
   const run = /** @type {Run} */ (
-    updateRun(file, (/** @type {Run | undefined} */ found) => {
+    updateRun(ctx.file, (found) => {
       requireRun(found);
       if (hasEnded(found, root)) refuse(`the run ended at ${found.at}`);
       const text = phaseText(root, found.at);
@@ -235,8 +252,10 @@ function wait(file, args) {
   say(`waiting for the user at ${run.at}; the next route or start resumes the run`);
 }
 
-/** What the run still needs before its turn may end: the phase, each outcome's missing calls, and the command to run. @param {Run | undefined} run @param {string[]} args @param {string} task */
-function next(run, args, task) {
+/** What the run still needs before its turn may end: the phase, each outcome's missing calls, and the command to run. @param {Context} ctx @param {string[]} args */
+function next(ctx, args) {
+  const run = readRun(ctx.file);
+  const task = ctx.task;
   if (args.length) misuse("next takes no argument");
   requireRun(run);
   const root = readFlowRoot();
@@ -251,15 +270,13 @@ function next(run, args, task) {
   [`The ${run.flow} run is open at ${run.at}: finish the phase before ending the turn.`, ...needs, `Next: ${command(task, `route <${outcomes.join("|")}>`)} once the phase reaches that outcome${waitHint}.`].forEach(say);
 }
 
-/** @param {Run | undefined} run @param {string[]} args */
-function show(run, args) {
+/** @param {Context} ctx @param {string[]} args */
+function show(ctx, args) {
+  const run = readRun(ctx.file);
   if (args.length) misuse("show takes no argument");
   requireRun(run);
   say(JSON.stringify(run, null, JSON_INDENT));
 }
-
-/** @param {string} file */
-const loadRun = (file) => /** @type {Run | undefined} */ (readRun(file));
 
 /** What the caller is told when a command cannot complete, never a stack trace. @param {unknown} error @param {string} file */
 function refusalOf(error, file) {
@@ -269,23 +286,51 @@ function refusalOf(error, file) {
   return `${file}: cannot write, ${reason}`;
 }
 
+/** The run's task and the worktree's pointer, an idle one dropped before this command counts as activity. @param {string} task @returns {Context} */
+function contextOf(task) {
+  const repository = repositoryOf(task);
+  const pointed = repository && readPointer(repository);
+  if (repository && pointed?.idle) dropPointer(repository);
+  return { task, file: path.join(task, STATE_FILE), repository, holder: pointed && !pointed.idle ? pointed.pointer : undefined, idle: Boolean(pointed?.idle && pointed.pointer.task === task) };
+}
+
+/** An open run of this task takes the worktree back when it is free, so its calls are proved again. @param {Context} ctx */
+function reclaim(ctx) {
+  try {
+    const run = readRun(ctx.file);
+    if (run && !hasEnded(run, readFlowRoot())) claim(ctx);
+  } catch {
+    // the command itself names what is wrong with the run
+  }
+}
+
+/** The resume command a refusal adds once the run sat idle past the state age. @param {Context} ctx */
+function resumeHint(ctx) {
+  if (!ctx.idle) return "";
+  let mode = "auto";
+  try {
+    mode = readRun(ctx.file)?.mode ?? mode;
+  } catch {
+    // an unreadable run keeps the default mode in the hint
+  }
+  return `\nThis run sat idle for over a day; resume it with ${command(ctx.task, `start ${mode}`)}`;
+}
+
+/** @type {Record<string, (ctx: Context, args: string[]) => void>} */
+const COMMANDS = { start, route, wait, next, show };
+const RECLAIMING = new Set(["route", "wait", "next"]);
+
 function main() {
   const [folder, name, ...args] = process.argv.slice(2);
   if (!folder || !name) misuse("missing arguments");
   if (!fs.existsSync(folder) || !fs.statSync(folder).isDirectory()) misuse(`not a folder: ${folder}`);
-  const task = fs.realpathSync(folder);
-  const file = path.join(task, STATE_FILE);
-  // Expires an idle run's pointer before this command counts as activity.
-  openRun(task);
+  if (!Object.hasOwn(COMMANDS, name)) misuse(`unknown command: ${name}`);
+  const ctx = contextOf(fs.realpathSync(folder));
   try {
-    if (name === "start") start(file, args, task);
-    else if (name === "route") route(file, args, task);
-    else if (name === "wait") wait(file, args);
-    else if (name === "next") next(loadRun(file), args, task);
-    else if (name === "show") show(loadRun(file), args);
-    else misuse(`unknown command: ${name}`);
+    if (RECLAIMING.has(name)) reclaim(ctx);
+    COMMANDS[name](ctx, args);
   } catch (error) {
-    process.stderr.write(`${refusalOf(error, file)}\n`);
+    process.stderr.write(`${refusalOf(error, ctx.file)}${error instanceof Refusal ? resumeHint(ctx) : ""}\n`);
     process.exitCode = EXIT_REFUSED;
   }
 }

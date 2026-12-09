@@ -1,6 +1,6 @@
 # Define a flow
 
-- Give the flow one outcome and define its evidence.
+- Give the flow one outcome and define its evidence, and end its success route at the root end `done`.
 - Group calls by handoff and load a phase when its route is taken.
 - Leave execution to the capability that owns it, called by name when installed, never searched at run time.
 - Label branches with observable conditions and give loops a way out.
@@ -39,6 +39,6 @@
 - A spawn of the host's default subagent proves any agent call, without showing which brief it carried.
 - A call of a kind the host does not show is reported unproven, and the route is accepted.
 - A call that fails leaves no proof, so a route that needs it stays refused until the call succeeds.
-- A route to an end that stops the run needs no proof: every end except the one reached through the most phases.
+- A route to an end other than `done` stops the run and needs no proof.
 - An open run idle for a day no longer holds the turn.
-- The turn may end on an open run only after `wait`, run right before asking the user at a wait node.
+- A turn end on an open run is held once per phase, unless `wait` ran right before asking the user at a wait node.

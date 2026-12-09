@@ -28,6 +28,8 @@ const callsOf = (host: string, payload: unknown) => {
 };
 
 const BOTH = ["skill", "agent"];
+/** A spawn of the host's own subagent: marked, so no name a user gives an agent stands for it. */
+const DEFAULT_SPAWN = { kind: "agent", id: "", fallback: true };
 
 describe("capability calls", () => {
   it("Claude Code: a Skill call is its skill, an Agent spawn its type without the plugin", () => {
@@ -48,9 +50,13 @@ describe("capability calls", () => {
   it("Claude Code: an Agent spawn naming no type is the host's default subagent (derived from the captured spawn)", () => {
     const payload = objectOf(fromEnd("claude-PostToolUse.json", 2));
     const { subagent_type: _dropped, ...input } = objectOf(payload.tool_input);
+    const spawned = (subagent: unknown) =>
+      callsOf("claude", { ...payload, tool_input: { ...input, subagent_type: subagent } }).calls;
     expect(callsOf("claude", { ...payload, tool_input: input }).calls).toStrictEqual([
-      { kind: "agent", id: "general-purpose" },
+      DEFAULT_SPAWN,
     ]);
+    expect(spawned("general-purpose")).toStrictEqual([DEFAULT_SPAWN]);
+    expect(spawned("general")).toStrictEqual([{ kind: "agent", id: "general" }]);
   });
 
   it("Codex: a shell read of a cached plugin SKILL.md is that skill, a spawn its agent type", () => {
@@ -60,6 +66,12 @@ describe("capability calls", () => {
     expect(callsOf("codex", fromEnd("codex-PostToolUse.json", 1)).calls).toStrictEqual([
       { kind: "agent", id: "aidd-orchestrator-reviewer" },
     ]);
+    const spawn = objectOf(fromEnd("codex-PostToolUse.json", 1));
+    const typed = {
+      ...spawn,
+      tool_input: { ...objectOf(spawn.tool_input), agent_type: "default" },
+    };
+    expect(callsOf("codex", typed).calls).toStrictEqual([DEFAULT_SPAWN]);
   });
 
   it("Codex: a project skill read from a dot folder has no plugin, and a plain shell call loads nothing (derived from the captured read)", () => {
@@ -82,7 +94,7 @@ describe("capability calls", () => {
       { kind: "skill", id: "aidd-dev:05-review" },
     ]);
     expect(callsOf("bridge", relayed("opencode-tool.execute.after.json", 1)).calls).toStrictEqual([
-      { kind: "agent", id: "general" },
+      DEFAULT_SPAWN,
     ]);
     expect(callsOf("bridge", relayed("kilo-tool.execute.after.json", 2)).calls).toStrictEqual([
       { kind: "skill", id: "probe-skill" },

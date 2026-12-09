@@ -8,8 +8,14 @@ const { spawnSync } = require("node:child_process");
 const { STATE_MAX_AGE_MS } = require("./lib/state-age.cjs");
 
 /**
- * @typedef {{ task: string, flow: string }} Pointer
+ * @typedef {"auto" | "interactive"} Mode
+ * @typedef {{ phase: string, outcome: string }} Step
+ * @typedef {{ kind: "skill" | "agent", id: string, fallback?: true }} Call A skill or agent a call node draws or a host showed; `fallback` marks the host's own subagent.
+ * @typedef {Call & { at: string, phase: string }} Proof
+ * @typedef {{ flow: string, mode: Mode, at: string, since: string, route: Step[], calls?: Proof[], seen?: { kinds: Call["kind"][] }, waiting?: boolean, heldAt?: string }} Run
+ * @typedef {{ task: string, flow: string, owner: string }} Pointer The open run: its task folder, its flow folder, and who proves it.
  * @typedef {{ gitDir: string, top: string }} Repository
+ * @typedef {{ pointer: Pointer, idle: boolean }} Pointed
  */
 
 const STATE_FILE = "flow.json";
@@ -19,7 +25,10 @@ const JSON_INDENT = 2;
 const GIT_BUDGET_MS = 1000;
 const LOCK_ATTEMPTS = 50;
 const LOCK_WAIT_MS = 20;
-/** A lock older than this was left by a writer that died: it is taken over. */
+/**
+ * A lock older than this was left by a writer that died, and is taken over. Two writers finding the same dead lock at
+ * once can both take it: a writer holds it for milliseconds, so that needs a crash and a race within one wait.
+ */
 const LOCK_STALE_MS = 5000;
 
 /** The worktree's git dir and top folder, or undefined outside git or past the budget. @param {string} cwd @returns {Repository | undefined} */
@@ -44,23 +53,30 @@ function lastActivity(pointer, file) {
   return 0;
 }
 
-/** The open run of the worktree holding `cwd`, or undefined; a pointer idle past the state age is removed. @param {string} cwd @returns {{ pointer: Pointer, repository: Repository } | undefined} */
-function openRun(cwd) {
-  const repository = repositoryOf(cwd);
-  if (!repository) return undefined;
+/** The pointer of the worktree, and whether its run sat idle past the state age. @param {Repository} repository @returns {Pointed | undefined} */
+function readPointer(repository) {
   const file = pointerFile(repository);
-  let pointer;
   try {
-    pointer = JSON.parse(fs.readFileSync(file, "utf8"));
+    const pointer = JSON.parse(fs.readFileSync(file, "utf8"));
+    if (typeof pointer?.task !== "string" || typeof pointer?.flow !== "string" || typeof pointer?.owner !== "string") return undefined;
+    return { pointer, idle: Date.now() - lastActivity(pointer, file) > STATE_MAX_AGE_MS };
   } catch {
     return undefined;
   }
-  if (typeof pointer?.task !== "string" || typeof pointer?.flow !== "string") return undefined;
-  if (Date.now() - lastActivity(pointer, file) > STATE_MAX_AGE_MS) {
-    fs.rmSync(file, { force: true });
-    return undefined;
-  }
-  return { pointer, repository };
+}
+
+/** Removes the pointer. @param {Repository} repository */
+function dropPointer(repository) {
+  fs.rmSync(pointerFile(repository), { force: true });
+}
+
+/** The live open run of the worktree holding `cwd`; an idle pointer is removed. @param {string} cwd @returns {{ pointer: Pointer, repository: Repository } | undefined} */
+function openRun(cwd) {
+  const repository = repositoryOf(cwd);
+  const pointed = repository && readPointer(repository);
+  if (!repository || !pointed) return undefined;
+  if (pointed.idle) return void dropPointer(repository);
+  return { pointer: pointed.pointer, repository };
 }
 
 /** Writes beside the file then renames over it, so a reader never sees half a file. @param {string} file @param {unknown} value */
@@ -75,18 +91,9 @@ function writeJson(file, value) {
   }
 }
 
-/** Points the worktree holding `pointer.task` at this run; false outside git. @param {Pointer} pointer */
-function pointAt(pointer) {
-  const repository = repositoryOf(pointer.task);
-  if (!repository) return false;
+/** Points the worktree at this run. @param {Repository} repository @param {Pointer} pointer */
+function pointAt(repository, pointer) {
   writeJson(pointerFile(repository), pointer);
-  return true;
-}
-
-/** Clears the pointer when it still names `task`. @param {string} task */
-function releaseRun(task) {
-  const open = openRun(task);
-  if (open && path.resolve(open.pointer.task) === path.resolve(task)) fs.rmSync(pointerFile(open.repository), { force: true });
 }
 
 /** @param {number} ms */
@@ -114,10 +121,9 @@ function takeLock(lock) {
 /**
  * Runs `change` on the run in `file` while no other writer holds it, and writes what it returns; `undefined` writes nothing.
  * The flow runtime and the hook both write the run, so every write goes through here.
- * @template T
  * @param {string} file
- * @param {(run: T | undefined) => T | undefined} change
- * @returns {T | undefined}
+ * @param {(run: Run | undefined) => Run | undefined} change
+ * @returns {Run | undefined}
  */
 function updateRun(file, change) {
   const lock = `${file}.lock`;
@@ -131,10 +137,10 @@ function updateRun(file, change) {
   }
 }
 
-/** The run in `file`, undefined when it is missing; invalid JSON throws. @param {string} file */
+/** The run in `file`, undefined when it is missing; invalid JSON throws. @param {string} file @returns {Run | undefined} */
 function readRun(file) {
   if (!fs.existsSync(file)) return undefined;
   return JSON.parse(fs.readFileSync(file, "utf8"));
 }
 
-module.exports = { STATE_FILE, openRun, pointAt, releaseRun, updateRun, readRun };
+module.exports = { STATE_FILE, JSON_INDENT, repositoryOf, readPointer, dropPointer, openRun, pointAt, updateRun, readRun };

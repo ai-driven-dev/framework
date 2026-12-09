@@ -24,6 +24,8 @@ const ENDPOINT = new RegExp(`^${ID}\\(\\[([^\\]]+)\\]\\)$`, "u");
 const EDGE = new RegExp(`^${ID} -->(?:\\|${ID}\\|)? ${ID}$`, "u");
 const PHASE_FILE = new RegExp(`^${PHASE_PATH}$`, "u");
 const SLOT = /\{\{[^}\n]+\}\}/u;
+// The root end a flow reaches on success; every other end stops the run.
+const SUCCESS_END = "done";
 const PHASE_KINDS = { step: STEP, call: CALL, wait: WAIT };
 const NAME = "[a-z0-9]+(?:-[a-z0-9]+)*";
 // A call node opens with what it calls, so a run can prove it: /plugin:skill or /skill, or <name> agent.
@@ -223,9 +225,7 @@ const check = (ctx) => {
   /** @type {{ line: number, fix: string }[]} */
   const hits = [];
   /** @type {Hit} */
-  const hit = (line, fix) => {
-    hits.push({ line, fix });
-  };
+  const hit = (line, fix) => hits.push({ line, fix });
   const root = readGraph(ctx.text, { phase: PHASE }, hit);
   if (!root) return hits;
   checkRoutes(root, true, hit);
@@ -263,4 +263,4 @@ const check = (ctx) => {
   return hits;
 };
 
-module.exports = Object.assign(check, { readRoot, readCalls, callNodes, callOf, requiredCalls, drawsWait });
+module.exports = Object.assign(check, { SUCCESS_END, readRoot, readCalls, callNodes, callOf, requiredCalls, drawsWait });

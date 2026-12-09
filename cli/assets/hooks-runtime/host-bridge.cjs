@@ -92,22 +92,26 @@ function skillCall(name) {
     : [];
 }
 
-/** An agent a call spawned, by its name without the plugin a host prefixes as `<plugin>:`; the host's own
- * subagent when the call names no type. */
-function agentCall(type, fallback) {
-  const named = typeof type === "string" && type !== "" ? type : fallback;
-  return [{ kind: "agent", id: named.slice(named.lastIndexOf(":") + 1) }];
+/** An agent a call spawned, by its name without the plugin a host prefixes as `<plugin>:`. A spawn naming no
+ * type, or one of the host's own `defaults`, is the host's default subagent: marked, never named. */
+function agentCall(type, defaults) {
+  if (typeof type !== "string" || type === "" || defaults.has(type)) {
+    return [{ kind: "agent", id: "", fallback: true }];
+  }
+  return [{ kind: "agent", id: type.slice(type.lastIndexOf(":") + 1) }];
 }
 
 // OpenCode's and Kilo's captures show the same skill and task tools.
 const CALL_KINDS = ["skill", "agent"];
 const SKILLS = new Set(["skill"]);
 const AGENTS = new Set(["task"]);
+// The subagent OpenCode and Kilo spawn for a general task.
+const DEFAULT_AGENTS = new Set(["general"]);
 
 /** A skill is named with or without its plugin; an agent by its `subagent_type`. */
 function capabilityCalls(tool, input) {
   if (SKILLS.has(tool)) return skillCall(input?.name);
-  return AGENTS.has(tool) ? agentCall(input?.subagent_type, "general") : [];
+  return AGENTS.has(tool) ? agentCall(input?.subagent_type, DEFAULT_AGENTS) : [];
 }
 
 /** After a tool ran: the skills it loaded and the agents it spawned, and which of those kinds this host

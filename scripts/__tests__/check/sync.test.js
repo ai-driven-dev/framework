@@ -78,7 +78,8 @@ describe("contract sync", () => {
     assert.equal(run.status, 1);
     assert.match(run.stdout, /plugins\/p\/hooks\/hooks\.json does not call flow-proof\.cjs record \(PostToolUse\)/u);
     assert.match(run.stdout, /plugins\/p\/hooks\/hooks\.json does not call flow-proof\.cjs stop \(Stop\)/u);
-    assert.ok(fs.readFileSync(path.join(hooks, "flow-proof.cjs")).equals(fs.readFileSync(path.resolve(__dirname, "../../check/engine/flow-proof.cjs"))));
+    const hookSource = fs.readFileSync(path.resolve(__dirname, "../../check/engine/flow-proof.cjs"), "utf8");
+    assert.equal(fs.readFileSync(path.join(hooks, "flow-proof.cjs"), "utf8"), hookSource.replace('const OWNER = "unstamped";', 'const OWNER = "p";'));
     assert.equal(fs.readFileSync(path.join(hooks, "flow-run.cjs"), "utf8"), "// flow-run.cjs\n");
     assert.ok(fs.readFileSync(path.join(hooks, "lib", "state-age.cjs")).equals(fs.readFileSync(path.resolve(__dirname, "../../check/engine/state-age.cjs"))));
     assert.ok(fs.readFileSync(path.join(flow, "lib", "state-age.cjs")).equals(fs.readFileSync(path.resolve(__dirname, "../../check/engine/state-age.cjs"))));
@@ -168,5 +169,22 @@ describe("contract sync", () => {
       assert.equal(fs.existsSync(path.join(plugin(), "hooks", "artifacts.cjs")), false);
       assert.equal(fs.existsSync(path.join(plugin(), "hooks", "lib", "contracts")), false);
     });
+  });
+});
+
+describe("flow owner stamps", () => {
+  it("names the plugin that ships a flow in its runtime, keeps the generator's own copy unstamped, and names a copy that lost its stamp", () => {
+    const source = path.join(root, "plugins", "aidd-context", "skills", "14-flow-generate", "scripts");
+    fs.mkdirSync(path.join(source, "custom"), { recursive: true });
+    fs.writeFileSync(path.join(source, "flow-state.cjs"), 'const OWNER = "project";\n');
+    for (const file of ["custom/flow-graph.cjs", "flow-run.cjs"]) fs.writeFileSync(path.join(source, file), `// ${file}\n`);
+    const flow = path.join(root, "plugins", "p", "skills", "none", "scripts");
+    fs.mkdirSync(flow, { recursive: true });
+    fs.writeFileSync(path.join(flow, "flow-state.cjs"), "// old\n");
+    sync();
+    assert.equal(fs.readFileSync(path.join(flow, "flow-state.cjs"), "utf8"), 'const OWNER = "p";\n');
+    assert.equal(fs.readFileSync(path.join(source, "flow-state.cjs"), "utf8"), 'const OWNER = "project";\n');
+    fs.writeFileSync(path.join(flow, "flow-state.cjs"), 'const OWNER = "project";\n');
+    assert.match(sync("--check").stdout, /skills\/none\/scripts\/flow-state\.cjs differs from the flow runtime/u);
   });
 });

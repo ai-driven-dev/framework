@@ -73,11 +73,13 @@ function filesOf(event, files) {
   return event === "PreToolUse" ? files.map(({ path }) => ({ path })) : files;
 }
 
-/** An agent a call spawned, by its name without the plugin a host prefixes as `<plugin>:`; the host's own
- * subagent when the call names no type. */
-function agentCall(type, fallback) {
-  const named = typeof type === "string" && type !== "" ? type : fallback;
-  return [{ kind: "agent", id: named.slice(named.lastIndexOf(":") + 1) }];
+/** An agent a call spawned, by its name without the plugin a host prefixes as `<plugin>:`. A spawn naming no
+ * type, or one of the host's own `defaults`, is the host's default subagent: marked, never named. */
+function agentCall(type, defaults) {
+  if (typeof type !== "string" || type === "" || defaults.has(type)) {
+    return [{ kind: "agent", id: "", fallback: true }];
+  }
+  return [{ kind: "agent", id: type.slice(type.lastIndexOf(":") + 1) }];
 }
 
 // A skill file read from a plugin (`<plugin>/[<version>/]skills/<skill>/SKILL.md`) or from a skills folder.
@@ -95,11 +97,13 @@ function skillsReadBy(command) {
 
 const CALL_KINDS = ["skill", "agent"];
 const SPAWNS = new Set(["collaborationspawn_agent"]);
+// Codex's own agent types, which carry no framework brief.
+const DEFAULT_AGENTS = new Set(["default", "worker"]);
 
 /** Codex has no skill tool: a skill loads as a shell read of its SKILL.md. A spawned agent's type is
  * `<plugin>-<name>` for a plugin agent. */
 function capabilityCalls(tool, input) {
-  if (SPAWNS.has(tool)) return agentCall(input?.agent_type, "default");
+  if (SPAWNS.has(tool)) return agentCall(input?.agent_type, DEFAULT_AGENTS);
   return SHELLS.has(tool) ? skillsReadBy(input?.command) : [];
 }
 

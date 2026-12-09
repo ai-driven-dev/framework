@@ -64,11 +64,13 @@ function skillCall(name) {
     : [];
 }
 
-/** An agent a call spawned, by its name without the plugin a host prefixes as `<plugin>:`; the host's own
- * subagent when the call names no type. */
-function agentCall(type, fallback) {
-  const named = typeof type === "string" && type !== "" ? type : fallback;
-  return [{ kind: "agent", id: named.slice(named.lastIndexOf(":") + 1) }];
+/** An agent a call spawned, by its name without the plugin a host prefixes as `<plugin>:`. A spawn naming no
+ * type, or one of the host's own `defaults`, is the host's default subagent: marked, never named. */
+function agentCall(type, defaults) {
+  if (typeof type !== "string" || type === "" || defaults.has(type)) {
+    return [{ kind: "agent", id: "", fallback: true }];
+  }
+  return [{ kind: "agent", id: type.slice(type.lastIndexOf(":") + 1) }];
 }
 
 // A skill file read from a plugin (`<plugin>/[<version>/]skills/<skill>/SKILL.md`) or from a skills folder.
@@ -87,12 +89,14 @@ function skillsReadBy(command) {
 const CALL_KINDS = ["skill", "agent"];
 const SKILLS = new Set(["Skill"]);
 const AGENTS = new Set(["Agent", "Task"]);
+// The subagent Claude Code spawns when a call names none.
+const DEFAULT_AGENTS = new Set(["general-purpose"]);
 
 /** A subagent's own calls carry its `agent_id`: they prove nothing of the session that spawned it. */
 function capabilityCalls(tool, input, raw) {
   if (typeof raw.agent_id === "string") return [];
   if (SKILLS.has(tool)) return skillCall(input?.skill);
-  if (AGENTS.has(tool)) return agentCall(input?.subagent_type, "general-purpose");
+  if (AGENTS.has(tool)) return agentCall(input?.subagent_type, DEFAULT_AGENTS);
   return SHELLS.has(tool) ? skillsReadBy(input?.command) : [];
 }
 

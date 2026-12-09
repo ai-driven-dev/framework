@@ -35,11 +35,13 @@ function writtenFiles(_tool, input, cwd) {
 
 const CALL_KINDS = ["skill", "agent"];
 const SPAWNS = new Set(["collaborationspawn_agent"]);
+// Codex's own agent types, which carry no framework brief.
+const DEFAULT_AGENTS = new Set(["default", "worker"]);
 
 /** Codex has no skill tool: a skill loads as a shell read of its SKILL.md. A spawned agent's type is
  * `<plugin>-<name>` for a plugin agent. */
 function capabilityCalls(tool, input) {
-  if (SPAWNS.has(tool)) return agentCall(input?.agent_type, "default");
+  if (SPAWNS.has(tool)) return agentCall(input?.agent_type, DEFAULT_AGENTS);
   return SHELLS.has(tool) ? skillsReadBy(input?.command) : [];
 }
 
