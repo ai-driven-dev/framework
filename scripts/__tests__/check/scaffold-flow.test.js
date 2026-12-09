@@ -145,7 +145,7 @@ it("keeps an existing skill file and reports it", () =>
     fs.writeFileSync(path.join(flow, "SKILL.md"), "edited");
     const result = scaffold(PLAN);
     assert.equal(result.status, 0);
-    assert.match(result.out, new RegExp(`kept ${path.join(flow, "SKILL.md")}`, "u"));
+    assert.ok(result.out.includes(`kept ${path.join(flow, "SKILL.md")}`), result.out);
     assert.equal(fs.readFileSync(path.join(flow, "SKILL.md"), "utf8"), "edited");
   }));
 
@@ -157,7 +157,7 @@ it("overwrites a stale runtime copy", () =>
     assert.equal(result.status, 0);
     for (const file of RUNTIME) {
       assert.ok(fs.readFileSync(path.join(flow, "scripts", file)).equals(fs.readFileSync(path.join(SKILL, "scripts", file))));
-      assert.match(result.out, new RegExp(`copied ${path.join(flow, "scripts", file)}`, "u"));
+      assert.ok(result.out.includes(`copied ${path.join(flow, "scripts", file)}`), result.out);
     }
   }));
 
