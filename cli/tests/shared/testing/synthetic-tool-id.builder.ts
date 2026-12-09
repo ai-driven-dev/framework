@@ -88,7 +88,11 @@ export const SYNTHETIC_IDE_CONFIG = defineIdeTool({
   capabilities: {
     config: IDE_FILES.map(
       (file) =>
-        new ConfigSection({ outputPath: `${IDE_DIRECTORY}${file.name}`, mergeStrategy: file.merge })
+        new ConfigSection({
+          outputPath: `${IDE_DIRECTORY}${file.name}`,
+          mergeStrategy: file.merge,
+          staticContentAssetFile: file.name,
+        })
     ),
   },
   configAssets: IDE_FILES.map((file) => ({

@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import type { InstallationFile } from "../../../../shared/domain/installation-file.js";
-import type { AiToolId } from "../../../../shared/domain/tool.js";
+import type { ToolId } from "../../../../shared/domain/tool.js";
 import type { AssetProvider } from "../../../../shared/ports/asset-provider.js";
 import type { FileReader } from "../../../../shared/ports/file-reader.js";
 import type { ConfigWrite } from "../../../tools/contract/tool-profile.js";
@@ -9,7 +9,7 @@ interface InstallConfigRequest {
   writes: readonly ConfigWrite[];
   projectRoot: string;
   assetProvider?: AssetProvider;
-  toolId?: AiToolId;
+  toolId?: ToolId;
 }
 
 export class InstallConfig {

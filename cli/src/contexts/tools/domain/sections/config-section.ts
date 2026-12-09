@@ -1,18 +1,19 @@
 import { InstallationFile } from "../../../../shared/domain/installation-file.js";
 import { keepsPersonsValues, type MergeStrategy } from "../../../../shared/domain/merge.js";
 import type { ConfigAsset } from "../../../../shared/domain/reading/config-asset.js";
-import { CapabilityConfigError } from "../../contract/errors/tools.error.js";
 import type { ConfigFilePlace } from "../../contract/tool-profile.js";
 import { presentUpToFirstTier } from "../formats/mcp/present-up-to-first-tier.js";
 import { chooseOutputPath, type McpOutputPathCandidates } from "./mcp-section.js";
 
-type ConfigSectionParams = {
+type SectionContent =
+  | { staticContent: string; staticContentAssetFile?: never }
+  | { staticContentAssetFile: string; staticContent?: never };
+
+type ConfigSectionParams = SectionContent & {
   outputPath: string;
   /** Where a project already keeps the file, when it may live under another name. */
   outputPathCandidates?: McpOutputPathCandidates;
   mergeStrategy: MergeStrategy;
-  staticContent?: string;
-  staticContentAssetFile?: string;
   requiresTool?: string;
 };
 
@@ -21,18 +22,6 @@ export class ConfigSection {
 
   constructor(params: ConfigSectionParams) {
     this.#params = params;
-    if (params.staticContent !== undefined && params.staticContentAssetFile !== undefined) {
-      throw new CapabilityConfigError(
-        "ConfigSection: set either 'staticContent' or 'staticContentAssetFile', not both."
-      );
-    }
-    const hasStaticForm =
-      params.staticContent !== undefined || params.staticContentAssetFile !== undefined;
-    if (params.requiresTool !== undefined && !hasStaticForm) {
-      throw new CapabilityConfigError(
-        "ConfigSection: 'requiresTool' is only meaningful with 'staticContent'."
-      );
-    }
   }
 
   appliesWith(installed: (toolId: string) => boolean): boolean {
@@ -46,10 +35,10 @@ export class ConfigSection {
   }
 
   resolveStaticContent(loadAsset?: (fileName: string) => ConfigAsset): string | null {
-    const { staticContent, staticContentAssetFile } = this.#params;
-    if (staticContent !== undefined) return staticContent;
-    if (staticContentAssetFile === undefined || loadAsset === undefined) return null;
-    const asset = loadAsset(staticContentAssetFile);
+    const params = this.#params;
+    if (params.staticContent !== undefined) return params.staticContent;
+    if (loadAsset === undefined) return null;
+    const asset = loadAsset(params.staticContentAssetFile);
     return typeof asset === "string" ? asset : JSON.stringify(asset, null, 2);
   }
 
