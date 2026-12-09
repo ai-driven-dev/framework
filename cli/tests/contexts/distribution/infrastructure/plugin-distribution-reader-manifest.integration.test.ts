@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { PluginDistributionReaderAdapter } from "../../../../src/contexts/distribution/infrastructure/plugin-distribution-reader-adapter.js";
 import type { PluginDistribution } from "../../../../src/shared/domain/plugin/plugin-distribution.js";
@@ -5,6 +6,7 @@ import {
   InvalidPluginManifestError,
   InvalidPluginNameError,
   InvalidPluginVersionError,
+  JsonParseError,
 } from "../../../../src/shared/domain/shared.error.js";
 import { InMemoryFileAdapter } from "../../../shared/testing/in-memory-file-adapter.fake.js";
 import {
@@ -103,10 +105,11 @@ describe("PluginDistributionReaderAdapter manifest", () => {
   });
 
   describe("a manifest it refuses", () => {
-    it("names invalid JSON", async () => {
-      await expect(readInMemory("{ not json")).rejects.toThrow(
-        new InvalidPluginManifestError("plugin.json is not valid JSON")
-      );
+    it("names invalid JSON, with the manifest path", async () => {
+      const failure = await readInMemory("{ not json").catch((error) => error);
+
+      expect(failure).toBeInstanceOf(JsonParseError);
+      expect(failure).toMatchObject({ path: join(IN_MEMORY_ROOT, IN_MEMORY_MANIFEST) });
     });
 
     it.each([

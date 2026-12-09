@@ -1,5 +1,6 @@
 import { readFile, realpath } from "node:fs/promises";
 import { describeError } from "../../../../shared/domain/describe-error.js";
+import { tryParseJson } from "../../../../shared/domain/reading/json-file.js";
 import { asPlainObject, plainObjectIn } from "../../../../shared/domain/reading/plain-object.js";
 import type { FileReader } from "../../../../shared/ports/file-reader.js";
 import type { HostMarketplaceRegistryReading } from "../../domain/reading/marketplace-registry-reading.js";
@@ -22,13 +23,9 @@ export class InstallLocationsByNameReader implements HostMarketplaceRegistry {
       if (described === "ENOENT") return { location: this.path, absent: true };
       return { location: this.path, unreadable: described };
     }
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(content);
-    } catch (error) {
-      return { location: this.path, unreadable: describeError(error) };
-    }
-    const registry = asPlainObject(parsed);
+    const parsed = tryParseJson(content);
+    if (!parsed.ok) return { location: this.path, unreadable: describeError(parsed.error) };
+    const registry = asPlainObject(parsed.value);
     if (registry === null) {
       return { location: this.path, unreadable: "not a JSON object" };
     }

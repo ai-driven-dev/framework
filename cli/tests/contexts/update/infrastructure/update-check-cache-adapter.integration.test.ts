@@ -18,4 +18,12 @@ describe("caching the update check", () => {
       '{"checkedAt":7,"latest":"2.0.0"}'
     );
   });
+
+  it("reads a cache file that is not valid JSON as a miss", async () => {
+    const fs = new InMemoryFileAdapter({
+      [join("/cfg", "cache", "update-check.json")]: "{ not json",
+    });
+
+    expect(await new UpdateCheckCacheAdapter(fs, () => "/cfg").read()).toBeNull();
+  });
 });

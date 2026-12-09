@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { tryParseJson } from "../../../shared/domain/reading/json-file.js";
 import { asPlainObject } from "../../../shared/domain/reading/plain-object.js";
 import type { PluginListLayout } from "../contract/native-registration-spec.js";
 import { isRefOnHost, refOnHostName } from "../domain/record/host-ref.js";
@@ -57,7 +58,8 @@ function catalogVersionOf(source: unknown, manifestPath: string | undefined): st
   if (manifestPath === undefined || kind !== "local" || typeof path !== "string") return undefined;
   // biome-ignore lint/plugin: a manifest that cannot be read leaves the catalogue's version unknown
   try {
-    const manifest = asPlainObject(JSON.parse(readFileSync(join(path, manifestPath), "utf-8")));
+    const parsed = tryParseJson(readFileSync(join(path, manifestPath), "utf-8"));
+    const manifest = parsed.ok ? asPlainObject(parsed.value) : null;
     return typeof manifest?.version === "string" ? manifest.version : undefined;
   } catch {
     return undefined;

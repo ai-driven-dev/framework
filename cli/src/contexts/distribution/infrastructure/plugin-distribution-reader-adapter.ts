@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { invalidJsonReason } from "../../../shared/domain/describe-error.js";
 import {
   type PluginComponentFile,
   type PluginComponents,
@@ -7,10 +8,12 @@ import {
 } from "../../../shared/domain/plugin/plugin-distribution.js";
 import { parsePluginName } from "../../../shared/domain/plugin/plugin-name.js";
 import { isSemver } from "../../../shared/domain/plugin/semver.js";
+import { tryParseJson } from "../../../shared/domain/reading/json-file.js";
 import { asPlainObject } from "../../../shared/domain/reading/plain-object.js";
 import {
   InvalidPluginManifestError,
   InvalidPluginVersionError,
+  JsonParseError,
 } from "../../../shared/domain/shared.error.js";
 import type { AiToolId } from "../../../shared/domain/tool.js";
 import type { FileReader } from "../../../shared/ports/file-reader.js";
@@ -56,13 +59,9 @@ export class PluginDistributionReaderAdapter implements PluginDistributionReader
   }
 
   private async readManifest(manifestPath: string): Promise<PluginManifestFields> {
-    let raw: unknown;
-    try {
-      raw = JSON.parse(await this.fs.readFile(manifestPath));
-    } catch {
-      throw new InvalidPluginManifestError("plugin.json is not valid JSON");
-    }
-    return validateManifest(raw);
+    const parsed = tryParseJson(await this.fs.readFile(manifestPath));
+    if (!parsed.ok) throw new JsonParseError(manifestPath, invalidJsonReason(parsed.error));
+    return validateManifest(parsed.value);
   }
 
   private async collectFiles(

@@ -1,11 +1,14 @@
 /** Pure text in, text out; the caller reads and writes. */
 
+import { invalidJsonReason } from "../../../../shared/domain/describe-error.js";
 import type { ShippedHooks } from "../../../../shared/domain/materialization/build-contract.js";
 import { genericFlatHooksScriptPath } from "../../../../shared/domain/materialization/flat-paths.js";
 import {
   escapeRegExp,
   rewritePluginRootInJson,
 } from "../../../../shared/domain/materialization/plugin-root-path-rewrite.js";
+import { tryParseJson } from "../../../../shared/domain/reading/json-file.js";
+import { JsonParseError } from "../../../../shared/domain/shared.error.js";
 import { type HookEventMap, PLUGIN_HOOKS_SOURCE } from "../formats/hooks/descriptor.js";
 import { type Entry, type HooksFileFormat, shapeEntries } from "./hooks-entry-shape.js";
 import { holdsKeyBesides } from "./hooks-file-keys.js";
@@ -27,6 +30,15 @@ export interface HooksMergeTarget {
 export const SCRIPTS = `${PLUGIN_HOOKS_SOURCE.scriptDir}/`;
 
 type HooksFile = Record<string, unknown> & { hooks?: Record<string, Entry[]> };
+
+/** The person's file as it was read, or refused by name when it does not parse. */
+export function readableHooksFile(existing: string | null, path: string): string | null {
+  const parsed = tryParseJson(existing);
+  if (existing !== null && !parsed.ok) {
+    throw new JsonParseError(path, invalidJsonReason(parsed.error));
+  }
+  return existing;
+}
 
 /** No other plugin's or person's entry names it, so it finds the plugin's own entries again. */
 export function pluginScriptDir(scriptsDir: string, plugin: string): string {
