@@ -10,32 +10,45 @@ const ROOT = path.resolve(__dirname, "../..");
  * A literal repeated per use would let one edit leave the rest on the old root.
  */
 
-/** `"{home}/a/b"`, or `{ ...BASE, relative: "a/b" }` with BASE's own `fallback: "{home}/x"`. */
-function pluginCacheDirSegments(profileFile) {
+/**
+ * The cache root as the shell must spell it. `"{home}/a/b"` is `$HOME/a/b`. `{ ...BASE, relative }`
+ * is `$BASE/<relative>`, and the script derives BASE once from the same `env` and `fallback`.
+ */
+function pluginCacheDir(profileFile) {
   const text = fs.readFileSync(path.join(ROOT, "cli/src/composition/tool-profiles", profileFile), "utf8");
   const literal = text.match(/pluginCacheDir:\s*"\{home\}\/([^"]+)"/u);
-  if (literal) return literal[1];
+  if (literal) return { root: `$HOME/${literal[1]}`, homeLiteral: `$HOME/${literal[1]}` };
   const spread = text.match(/pluginCacheDir:\s*\{\s*\.\.\.(\w+),\s*relative:\s*"([^"]+)"/u);
   assert.ok(
     spread,
     `${profileFile} no longer declares pluginCacheDir the way this guard expects`
   );
+  const [, variable, relative] = spread;
   const base = text.match(
-    new RegExp(`const ${spread[1]}\\s*=\\s*\\{[^}]*fallback:\\s*"\\{home\\}/([^"]+)"`, "u")
+    new RegExp(
+      `const ${variable}\\s*=\\s*\\{\\s*(?:env:\\s*"(\\w+)",\\s*)?fallback:\\s*"\\{home\\}/([^"]+)"`,
+      "u"
+    )
   );
   assert.ok(
     base,
-    `${profileFile} no longer declares ${spread[1]}'s fallback the way this guard expects`
+    `${profileFile} no longer declares ${variable}'s fallback the way this guard expects`
   );
-  return `${base[1]}/${spread[2]}`;
+  const [, env, fallback] = base;
+  const homeLiteral = `$HOME/${fallback}`;
+  return {
+    root: `$${variable}/${relative}`,
+    homeLiteral,
+    stateDir: { variable, value: env ? `\${${env}:-${homeLiteral}}` : homeLiteral },
+  };
 }
 
 function smokeRealScript() {
   return fs.readFileSync(path.join(ROOT, "cli/scripts/smoke-real.sh"), "utf8");
 }
 
-/** The one assignment `$HOME/<segment>` a cache variable gets, on its own line. */
-function deriveCacheRoot(script, variable) {
+/** The one value a variable is assigned, on its own line. */
+function derivedValue(script, variable) {
   const assignments = script
     .split("\n")
     .filter((line) => new RegExp(`^${variable}="`, "u").test(line));
@@ -44,12 +57,7 @@ function deriveCacheRoot(script, variable) {
     1,
     `smoke-real.sh must derive ${variable} once, not ${assignments.length} time(s)`
   );
-  const match = assignments[0].match(/="\$HOME\/([^"]+)"/u);
-  assert.ok(
-    match,
-    `smoke-real.sh no longer derives ${variable} as "$HOME/<path>": ${assignments[0]}`
-  );
-  return match[1];
+  return assignments[0].slice(variable.length + 2, -1);
 }
 
 /** The root segment each cache directory reference uses, in the order they appear. */
@@ -59,15 +67,20 @@ function cacheRootReferences(script, variable) {
   );
 }
 
+const PROFILES = [
+  ["CLAUDE_PLUGIN_CACHE", "claude.ts"],
+  ["CODEX_PLUGIN_CACHE", "codex.ts"],
+];
+
 describe("smoke-real.sh derives each cache root once, as its profile declares it", () => {
-  for (const [variable, profile] of [
-    ["CLAUDE_PLUGIN_CACHE", "claude.ts"],
-    ["CODEX_PLUGIN_CACHE", "codex.ts"],
-  ]) {
+  for (const [variable, profile] of PROFILES) {
     it(`${variable} matches ${profile}'s own pluginCacheDir`, () => {
-      const expected = pluginCacheDirSegments(profile);
       const script = smokeRealScript();
-      assert.equal(deriveCacheRoot(script, variable), expected);
+      const declared = pluginCacheDir(profile);
+      assert.equal(derivedValue(script, variable), declared.root);
+      if (declared.stateDir) {
+        assert.equal(derivedValue(script, declared.stateDir.variable), declared.stateDir.value);
+      }
       assert.ok(
         cacheRootReferences(script, variable).length > 0,
         `smoke-real.sh derives ${variable} but never uses it`
@@ -75,16 +88,20 @@ describe("smoke-real.sh derives each cache root once, as its profile declares it
     });
   }
 
-  it("names no host cache root outside those two definitions", () => {
+  it("names no host's home-relative root outside its single definition", () => {
     const script = smokeRealScript();
-    for (const segment of [pluginCacheDirSegments("claude.ts"), pluginCacheDirSegments("codex.ts")]) {
+    const declared = PROFILES.map(([variable, profile]) => ({ variable, ...pluginCacheDir(profile) }));
+    const defined = declared.flatMap((d) => (d.stateDir ? [d.variable, d.stateDir.variable] : [d.variable]));
+    const definition = new RegExp(`^(${defined.join("|")})="`, "u");
+    for (const { homeLiteral } of declared) {
+      const uses = ["/", '"', "}"].map((end) => `${homeLiteral}${end}`);
       const literalUses = script
         .split("\n")
-        .filter((line) => line.includes(segment) && !/^(CLAUDE|CODEX)_PLUGIN_CACHE="/u.test(line));
+        .filter((line) => uses.some((use) => line.includes(use)) && !definition.test(line));
       assert.deepEqual(
         literalUses,
         [],
-        `smoke-real.sh repeats '${segment}' outside its single definition: one edit there would leave these behind`
+        `smoke-real.sh repeats '${homeLiteral}' outside its single definition: one edit there would leave these behind`
       );
     }
   });

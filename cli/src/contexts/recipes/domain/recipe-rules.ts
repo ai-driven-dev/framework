@@ -1,4 +1,5 @@
 import { errorMessage } from "../../../shared/domain/describe-error.js";
+import { tryParseJson } from "../../../shared/domain/reading/json-file.js";
 import { findAnglePlaceholders, maskAngleSyntaxBlocks } from "./angle-placeholders.js";
 import type { Fence, Report } from "./fence-scan.js";
 import { headingAnchors } from "./heading-anchors.js";
@@ -78,10 +79,9 @@ function checkSections(recipe: ScannedRecipe, report: Report): void {
 
 function checkJsonExamples(blocks: Fence[], report: Report): void {
   for (const block of blocks.filter((candidate) => candidate.language === "json")) {
-    try {
-      JSON.parse(block.body);
-    } catch (error) {
-      report(block.start + 1, "json-syntax", `Fix the JSON example: ${errorMessage(error)}`);
+    const parsed = tryParseJson(block.body);
+    if (!parsed.ok) {
+      report(block.start + 1, "json-syntax", `Fix the JSON example: ${errorMessage(parsed.error)}`);
     }
   }
 }

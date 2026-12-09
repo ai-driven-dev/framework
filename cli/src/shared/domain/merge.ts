@@ -1,7 +1,7 @@
 import { invalidJsonReason } from "./describe-error.js";
 import { FileHash } from "./file-hash.js";
 import { canonicalJson } from "./reading/canonical-json.js";
-import { tryParseJson } from "./reading/json-file.js";
+import { parseJsonOrRefuse, tryParseJson } from "./reading/json-file.js";
 import { stripJsonComments } from "./reading/jsonc.js";
 import { asPlainObject } from "./reading/plain-object.js";
 import { JsonParseError } from "./shared.error.js";
@@ -115,7 +115,5 @@ export function isMergeContentEmpty(content: string, sectionKey: string | null):
 
 /** Comments allowed, as in the settings files people edit; a file that does not parse is refused by name. */
 export function parseJsonFile(content: string, path: string): unknown {
-  const parsed = tryParseJson(stripJsonComments(content));
-  if (!parsed.ok) throw new JsonParseError(path, invalidJsonReason(parsed.error));
-  return parsed.value;
+  return parseJsonOrRefuse(stripJsonComments(content), path);
 }
