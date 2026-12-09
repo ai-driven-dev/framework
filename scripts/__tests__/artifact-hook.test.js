@@ -102,10 +102,11 @@ function run(plugin, host, goal, payload, { tmp, cwd = os.tmpdir(), dir = hookFo
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
-/** A session in a fresh project: `files` written over it; each step is one hook run. */
-function session(plugin, host, files = {}, env = {}) {
+/** A session in a fresh project, a git repository unless `git` is false: `files` written over it; each step is one hook run. */
+function session(plugin, host, files = {}, { env = {}, git = true } = {}) {
   const root = tempDir("artifact-project-");
   const tmp = tempDir("artifact-state-");
+  if (git) fixtureGit(root, "init", "--quiet");
   const put = (rel, text) => {
     fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
     fs.writeFileSync(path.join(root, rel), text);
@@ -242,7 +243,7 @@ test("a Stop with no PostToolUse, garbage stdin, an unknown event and an unwrita
   }
 });
 
-// ---- shell writes: found by mtime ----
+// ---- shell writes: what git sees changed since the reference ----
 
 test("a shell turn answers the in-scope files modified after the session start, never older ones", () => {
   const s = session("aidd-pm", "claude", { [STORY]: BROKEN_STORY, "aidd_docs/backlog/stories/old.md": BROKEN_STORY });
@@ -264,6 +265,140 @@ test("a file written, then touched by the same turn's shell, is reported once", 
   assert.equal(new Set(found).size, found.length);
 });
 
+/**
+ * The Stop of session `s` run in this process, so `spies` can count fs calls: each key names an
+ * fs function, each value is called with that call's first argument before it runs.
+ */
+function stopInProcess(plugin, s, spies = {}, cwd = s.root) {
+  const { atStop } = require(path.join(hookFor(plugin, "claude"), "artifacts.cjs"));
+  const originals = Object.fromEntries(Object.keys(spies).map((name) => [name, fs[name]]));
+  // os.tmpdir() reads TMPDIR on POSIX, TEMP/TMP on Windows
+  const TEMP_VARS = ["TMPDIR", "TEMP", "TMP"];
+  const before = TEMP_VARS.map((name) => process.env[name]);
+  for (const [name, spy] of Object.entries(spies)) {
+    fs[name] = (...args) => {
+      spy(args[0]);
+      return originals[name](...args);
+    };
+  }
+  for (const name of TEMP_VARS) process.env[name] = s.tmp;
+  try {
+    return atStop({ sessionId: stopPayload("claude", s.root).session_id, cwd, stopActive: false });
+  } finally {
+    Object.assign(fs, originals);
+    TEMP_VARS.forEach((name, i) => {
+      if (before[i] === undefined) delete process.env[name];
+      else process.env[name] = before[i];
+    });
+  }
+}
+
+/** The finding lines of an in-process Stop answer, after its fix hint; null if none. */
+function findingsOf(answer) {
+  if (answer === "") return null;
+  const [hint, ...found] = answer.split("\n");
+  assert.match(hint, /^These files break their AIDD contract\. /u);
+  return found;
+}
+
+/** Spies counting every fs call that reads a path below `dir`. */
+function readsBelow(dir) {
+  const counter = { count: 0, spies: {} };
+  for (const name of ["readdirSync", "opendirSync", "statSync", "lstatSync"]) {
+    counter.spies[name] = (target) => {
+      if (typeof target === "string" && (target === dir || target.startsWith(dir + path.sep))) counter.count += 1;
+    };
+  }
+  return counter;
+}
+
+test("a shell turn in a git repository with a large untracked tree and no aidd_docs reads none of it", () => {
+  const s = session("aidd-refine", "claude");
+  const vendor = path.join(s.root, "vendor");
+  for (let i = 0; i < 2000; i++) s.put(`vendor/p${i % 100}/f${i}.md`, "x");
+  s.start();
+  s.shell("ls");
+  const reads = readsBelow(vendor);
+  assert.equal(stopInProcess("aidd-refine", s, reads.spies), "");
+  assert.equal(reads.count, 0, `${reads.count} reads below vendor/`);
+});
+
+test("a shadow report a shell command wrote anywhere in the project is judged", () => {
+  const report = "docs/deep/x-shadow-report.md";
+  const s = session("aidd-refine", "claude");
+  s.start();
+  s.put(report, "# nope\n");
+  past(path.join(s.root, report), -60);
+  s.shell("node write-report.cjs");
+  assert.ok(lines(s.stop())?.some((line) => line.startsWith(`${report}:`)));
+});
+
+test("a file another writer changed in scope, unmarked, is judged after a shell turn", () => {
+  const s = session("aidd-pm", "claude", { "aidd_docs/backlog/stories/t.md": GOOD_STORY });
+  s.start();
+  s.wrote("aidd_docs/backlog/stories/t.md");
+  // a subagent writes straight to disk: no PostToolUse of this session names the file
+  s.put(STORY, BROKEN_STORY);
+  past(path.join(s.root, STORY), -60);
+  s.shell("echo done");
+  assert.ok(lines(s.stop())?.every((line) => line.startsWith(`${STORY}:`)));
+});
+
+test("a Stop from a folder below the repository root judges the shell-written files under it", () => {
+  const s = session("aidd-pm", "claude");
+  const cwd = path.join(s.root, "packages/app");
+  s.start();
+  s.put(`packages/app/${STORY}`, BROKEN_STORY);
+  past(path.join(cwd, STORY), -60);
+  s.shell("node write.cjs");
+  const result = s.raw("check", stopPayload("claude", cwd));
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(lines(result.stdout)?.every((line) => line.startsWith(`${STORY}:`)));
+});
+
+test("outside a git repository a shell turn judges only the marked files and reads no folder", () => {
+  const marked = "aidd_docs/x/a-shadow-report.md";
+  const unmarked = "docs/b-shadow-report.md";
+  const s = session("aidd-refine", "claude", { [marked]: "# nope\n", [unmarked]: "# nope\n" }, { git: false });
+  assert.notEqual(spawnSync("git", ["rev-parse", "--git-dir"], { cwd: s.root, env: ENV }).status, 0, "the project is outside git");
+  s.start();
+  for (const rel of [marked, unmarked]) past(path.join(s.root, rel), -60);
+  s.wrote(marked);
+  s.shell("node write-report.cjs");
+  let walked = 0;
+  const found = findingsOf(stopInProcess("aidd-refine", s, { readdirSync: (dir) => (String(dir).startsWith(s.root) ? (walked += 1) : 0) }));
+  assert.ok(found?.some((line) => line.startsWith(`${marked}:`)));
+  assert.ok(found.every((line) => !line.startsWith(`${unmarked}:`)));
+  assert.equal(walked, 0, `${walked} folders read`);
+});
+
+test("a git that hangs is given up on: the marked files are still judged, in time", { skip: process.platform === "win32" }, () => {
+  const marked = "aidd_docs/x/a-shadow-report.md";
+  const unmarked = "docs/b-shadow-report.md";
+  const bin = tempDir("artifact-slow-git-");
+  fs.writeFileSync(path.join(bin, "git"), "#!/bin/sh\nexec sleep 10\n", { mode: 0o755 });
+  const s = session("aidd-refine", "claude", { [marked]: "# nope\n", [unmarked]: "# nope\n" }, { env: { PATH: `${bin}${path.delimiter}${process.env.PATH}` } });
+  s.start();
+  for (const rel of [marked, unmarked]) past(path.join(s.root, rel), -60);
+  s.wrote(marked);
+  s.shell("node write-report.cjs");
+  const began = Date.now();
+  const found = lines(s.stop());
+  assert.ok(Date.now() - began < 8000, `the Stop took ${Date.now() - began} ms`);
+  assert.ok(found?.some((line) => line.startsWith(`${marked}:`)));
+  assert.ok(found.every((line) => !line.startsWith(`${unmarked}:`)));
+});
+
+test("a GIT_DIR left in the hook's environment does not hide the project's changes", () => {
+  const report = "docs/x-shadow-report.md";
+  const s = session("aidd-refine", "claude", {}, { env: { GIT_DIR: path.join(os.tmpdir(), "no-such-git-dir") } });
+  s.start();
+  s.put(report, "# nope\n");
+  past(path.join(s.root, report), -60);
+  s.shell("node write-report.cjs");
+  assert.ok(lines(s.stop())?.some((line) => line.startsWith(`${report}:`)));
+});
+
 test("a shell turn reads each in-scope file once, however deep, though two contracts share the scope", () => {
   const s = session("aidd-dev", "claude");
   const files = 200;
@@ -271,26 +406,9 @@ test("a shell turn reads each in-scope file once, however deep, though two contr
   for (const rel of tree) s.put(rel, "x");
   s.start();
   s.shell();
-  const { atStop } = require(path.join(hookFor("aidd-dev", "claude"), "artifacts.cjs"));
-  const statSync = fs.statSync;
-  // os.tmpdir() reads TMPDIR on POSIX, TEMP/TMP on Windows
-  const TEMP_VARS = ["TMPDIR", "TEMP", "TMP"];
-  const before = TEMP_VARS.map((name) => process.env[name]);
   let stats = 0;
-  fs.statSync = (...args) => {
-    stats += 1;
-    return statSync(...args);
-  };
-  for (const name of TEMP_VARS) process.env[name] = s.tmp;
-  try {
-    assert.equal(atStop({ sessionId: stopPayload("claude", s.root).session_id, cwd: s.root, stopActive: false }), "");
-  } finally {
-    fs.statSync = statSync;
-    TEMP_VARS.forEach((name, i) => {
-      if (before[i] === undefined) delete process.env[name];
-      else process.env[name] = before[i];
-    });
-  }
+  const answer = stopInProcess("aidd-dev", s, { statSync: () => (stats += 1) });
+  assert.equal(answer, "");
   assert.ok(stats >= files, `the scan ran: ${stats} stats`);
   // scope globs re-check folders, never files: a per-file re-read would double the count
   assert.ok(stats < 2 * files, `${stats} stats for ${files} files`);
@@ -520,7 +638,7 @@ test("a state folder that is not a folder is neither written nor replaced", { sk
 test("a state folder this user does not own is neither written nor read", { skip: process.platform === "win32" }, () => {
   const preload = path.join(tempDir("artifact-preload-"), "other-user.cjs");
   fs.writeFileSync(preload, "const real = process.getuid;\nprocess.getuid = () => real.call(process) + 1;\n");
-  const s = session("aidd-pm", "claude", { [STORY]: BROKEN_STORY }, { NODE_OPTIONS: `--require ${preload}` });
+  const s = session("aidd-pm", "claude", { [STORY]: BROKEN_STORY }, { env: { NODE_OPTIONS: `--require ${preload}` } });
   s.start();
   s.wrote(STORY);
   assert.equal(s.stop(), "");
