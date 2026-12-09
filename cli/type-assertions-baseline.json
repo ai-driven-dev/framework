@@ -19,7 +19,6 @@
   "src/contexts/tools/domain/hooks/wrapped-command-hooks-merge.ts": 1,
   "src/contexts/tools/domain/marketplace-catalog.ts": 2,
   "src/contexts/tools/domain/profile/define-tool.ts": 4,
-  "src/contexts/tools/domain/sections/models-section.ts": 1,
   "src/contexts/translate/application/build-native-tree.use-case.ts": 2,
   "src/contexts/translate/domain/additive-mcp-merge.ts": 2,
   "src/contexts/translate/infrastructure/schema-validator.ts": 2,

@@ -87,7 +87,7 @@ function wireUserMarketplaceRemoval(base: Base) {
         tools
       ),
       host: base.withdrawFromHost,
-      home: base.homedir(),
+      home: base.location.home(),
       records: recordsOf(userManifestRepo),
     }),
     remove: new RemoveMarketplace(marketplaceRegistry),

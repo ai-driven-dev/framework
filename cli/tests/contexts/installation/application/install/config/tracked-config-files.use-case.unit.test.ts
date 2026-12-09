@@ -7,6 +7,7 @@ import { InstallationFile } from "../../../../../../src/shared/domain/installati
 import { extractMergeEntries } from "../../../../../../src/shared/domain/merge.js";
 import { CapturingLogger } from "../../../../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../../../../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../../../../../shared/testing/merging-files.builder.js";
 import { TOOL } from "../../../../../shared/testing/registered-tools.builder.js";
 
 const ROOT = "/project";
@@ -14,7 +15,7 @@ const ROOT = "/project";
 function setup(seed: Record<string, string> = {}) {
   const fs = new InMemoryFileAdapter(seed);
   const logger = new CapturingLogger();
-  return { fs, logger, files: new TrackedConfigFiles(fs, logger) };
+  return { fs, logger, files: new TrackedConfigFiles(mergingFiles(fs), logger) };
 }
 
 describe("TrackedConfigFiles is-user-owned", () => {
@@ -112,13 +113,14 @@ describe("TrackedConfigFiles write-and-track", () => {
 });
 
 describe("TrackedConfigFiles merge-and-track", () => {
-  it("merges into the file on disk and answers the entries the merged file holds", async () => {
+  it("merges into the file on disk and answers only the keys the bundled content provides", async () => {
     const { files, fs } = setup({ [join(ROOT, "s.json")]: '{"user":1}' });
 
     const entries = await files.execute({
       kind: "merge-and-track",
       files: [InstallationFile.hashing("s.json", '{"framework":2}', "framework-prime")],
       projectRoot: ROOT,
+      recorded: [],
     });
 
     const merged = await fs.readFile(join(ROOT, "s.json"));
@@ -127,8 +129,68 @@ describe("TrackedConfigFiles merge-and-track", () => {
       {
         relativePath: "s.json",
         sectionKey: null,
-        entries: extractMergeEntries(merged, null, "s.json"),
+        entries: { framework: extractMergeEntries(merged, null, "s.json").framework },
       },
     ]);
+  });
+
+  it("says it merges into a file the person already had, naming it", async () => {
+    const { files, logger } = setup({ [join(ROOT, "s.json")]: '{"user":1}' });
+    const shipped = InstallationFile.hashing("s.json", '{"framework":2}', "user-prime");
+
+    await files.execute({
+      kind: "merge-and-track",
+      files: [shipped],
+      projectRoot: ROOT,
+      recorded: [],
+    });
+    expect(logger.infoMessages).toStrictEqual([
+      "Merged into s.json, which you already had: what you set stays.",
+    ]);
+
+    const recorded = [{ relativePath: "s.json", sectionKey: null, entries: {} }];
+    await files.execute({ kind: "merge-and-track", files: [shipped], projectRoot: ROOT, recorded });
+    expect(logger.infoMessages).toHaveLength(1);
+  });
+
+  it("says nothing when it writes a file the project did not have", async () => {
+    const { files, logger } = setup();
+    const shipped = InstallationFile.hashing("s.json", '{"framework":2}', "user-prime");
+
+    await files.execute({
+      kind: "merge-and-track",
+      files: [shipped],
+      projectRoot: ROOT,
+      recorded: [],
+    });
+
+    expect(logger.infoMessages).toStrictEqual([]);
+  });
+
+  it.each(["", "  \n"])(
+    "says nothing over a file holding nothing (%j), read as no file",
+    async (blank) => {
+      const { files, logger } = setup({ [join(ROOT, "s.json")]: blank });
+      const shipped = InstallationFile.hashing("s.json", '{"framework":2}', "user-prime");
+
+      await files.execute({
+        kind: "merge-and-track",
+        files: [shipped],
+        projectRoot: ROOT,
+        recorded: [],
+      });
+
+      expect(logger.infoMessages).toStrictEqual([]);
+    }
+  );
+
+  it("says nothing over a file it cannot read, the refusal naming it instead", async () => {
+    const { files, logger } = setup({ [join(ROOT, "s.json")]: '{ "cut": ' });
+    const shipped = InstallationFile.hashing("s.json", '{"framework":2}', "user-prime");
+
+    await expect(
+      files.execute({ kind: "merge-and-track", files: [shipped], projectRoot: ROOT, recorded: [] })
+    ).rejects.toThrow();
+    expect(logger.infoMessages).toStrictEqual([]);
   });
 });

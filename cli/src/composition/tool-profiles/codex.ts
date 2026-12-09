@@ -32,6 +32,7 @@ import { defineAiTool } from "../../contexts/tools/domain/profile/define-tool.js
 import { singlePythonRepo } from "../../contexts/tools/domain/profile/recommendation.js";
 import type { AiToolSpec } from "../../contexts/tools/domain/profile/tool-spec.js";
 import { installUnder } from "../../contexts/tools/domain/profile/tool-suffix.js";
+import { coOwnedSettings } from "../../contexts/tools/domain/sections/config-section.js";
 import { nativeLayout } from "../../contexts/tools/domain/sections/layout-section.js";
 import { manifestSection } from "../../contexts/tools/domain/sections/manifest-section.js";
 import { acceptedPluginMcp } from "../../contexts/tools/domain/sections/mcp-section.js";
@@ -85,12 +86,15 @@ const hooks = declareHooks(
 
 const hooksSupport = nativeHooksSupport(hooks);
 
+const TOML = new SmolTomlCodec();
+
+// Shipped as the JSON it parses to: the merge works on JSON, the file stays TOML.
 const CODEX_CONFIG_ASSETS: readonly ShippedConfig[] = [
   {
     name: "config.toml",
-    content: codexConfigToml,
-    destination: ".codex/config.toml",
-    delivery: "install",
+    content: TOML.parse(codexConfigToml),
+    destination: CODEX_FLAT.configPath,
+    delivery: "section",
   },
 ];
 
@@ -129,9 +133,11 @@ const CODEX_ACTIVATION: NativeActivationSpec = {
     hostLabel: "Codex",
     unavailableMessage: "Codex marketplace list --json unavailable; inspect the host CLI and retry",
     unverifiedMessage: "Codex marketplace list --json output shape is not verified",
+    // Measured: `$CODEX_HOME/config.toml` keeps `[marketplaces.<name>] ref`, the list does not.
+    gitRefsInUserSettings: "toml-marketplace-tables",
   },
   // `$CODEX_HOME/config.toml` else `~/.codex/config.toml`; aidd never writes it.
-  userSettingsPath: { env: "CODEX_HOME", fallback: "{home}/.codex", fileName: "config.toml" },
+  userSettingsPath: { env: "CODEX_HOME", fallback: "{home}/.codex", relative: "config.toml" },
 };
 
 const CODEX_LAYOUT = nativeLayout({
@@ -150,6 +156,7 @@ const MCP_CONFIG: McpTomlDeclaration = {
 const CODEX_CAPABILITIES = {
   agents: { format: "toml", frontmatter: tomlAgentFrontmatter },
   skills: { agentsSkillsDirectory: true },
+  config: [coOwnedSettings(CODEX_FLAT.configPath, "config.toml")],
   rules: {
     buildInstallPath: installUnder(DIRECTORY, TOOL_SUFFIX, CODEX_INSTRUCTIONS_DIR),
     convertFrontmatter: descriptionOnlyRule,
@@ -162,7 +169,7 @@ const CODEX_CAPABILITIES = {
     manifestRelativePath: OUTPUT_CODEX_MANIFEST_RELATIVE,
     pluginRootToken: hooksSupport.rootToken,
   }),
-  models: new ModelsSection({ providers: ["openai"] }),
+  models: new ModelsSection({ providers: ["openai"], hostedVariant: "openai" }),
 } satisfies DeclaredSections;
 
 export const codexSpec = {
@@ -188,6 +195,6 @@ export const codexSpec = {
   linkSyntax: LINK_SYNTAX,
 } satisfies AiToolSpec<typeof CODEX_CAPABILITIES>;
 
-export const codex = defineAiTool(codexSpec, { toml: new SmolTomlCodec() });
+export const codex = defineAiTool(codexSpec, { toml: TOML });
 
 export const codexNativeRegistration: NativeRegistrationSection = { activation: CODEX_ACTIVATION };

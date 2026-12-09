@@ -288,6 +288,180 @@
         "cx-one/p/1.0.0/skills/s",
         "cx-one/p/1.0.0/skills/s/SKILL.md"
       ]
+    },
+    {
+      "id": "marketplace-list-after-git-add",
+      "args": [
+        "plugin",
+        "marketplace",
+        "list",
+        "--json"
+      ],
+      "status": 0,
+      "stdout": "{\n  \"marketplaces\": [\n    {\n      \"name\": \"cx-one\",\n      \"root\": \"<home>/.codex/.tmp/marketplaces/cx-one\",\n      \"marketplaceSource\": {\n        \"sourceType\": \"git\",\n        \"source\": \"http://127.0.0.1:<port>/catalog.git\"\n      }\n    }\n  ]\n}\n",
+      "stderr": "",
+      "files": {
+        ".codex/config.toml": "[marketplaces.cx-one]\nsource_type = \"git\"\nsource = \"http://127.0.0.1:<port>/catalog.git\"\nref = \"v1.0.0\"\n\n[plugins.\"p@cx-one\"]\nenabled = true\n"
+      },
+      "tree": [
+        "cx-one",
+        "cx-one/p",
+        "cx-one/p/1.0.0",
+        "cx-one/p/1.0.0/.codex-plugin",
+        "cx-one/p/1.0.0/.codex-plugin/plugin.json",
+        "cx-one/p/1.0.0/skills",
+        "cx-one/p/1.0.0/skills/s",
+        "cx-one/p/1.0.0/skills/s/SKILL.md"
+      ]
+    },
+    {
+      "id": "remove-git-marketplace",
+      "args": [
+        "plugin",
+        "marketplace",
+        "remove",
+        "cx-one"
+      ],
+      "status": 0,
+      "stdout": "Removed marketplace `cx-one`.\nRemoved installed marketplace root: <home>/.codex/.tmp/marketplaces/cx-one\n",
+      "stderr": "",
+      "files": {
+        ".codex/config.toml": "\n[plugins.\"p@cx-one\"]\nenabled = true\n"
+      },
+      "tree": [
+        "cx-one",
+        "cx-one/p",
+        "cx-one/p/1.0.0",
+        "cx-one/p/1.0.0/.codex-plugin",
+        "cx-one/p/1.0.0/.codex-plugin/plugin.json",
+        "cx-one/p/1.0.0/skills",
+        "cx-one/p/1.0.0/skills/s",
+        "cx-one/p/1.0.0/skills/s/SKILL.md"
+      ]
+    },
+    {
+      "id": "plugin-list-after-git-remove",
+      "args": [
+        "plugin",
+        "list",
+        "--json"
+      ],
+      "status": 0,
+      "stdout": "{\n  \"installed\": [],\n  \"available\": []\n}\n",
+      "stderr": "",
+      "files": {
+        ".codex/config.toml": "\n[plugins.\"p@cx-one\"]\nenabled = true\n"
+      },
+      "tree": [
+        "cx-one",
+        "cx-one/p",
+        "cx-one/p/1.0.0",
+        "cx-one/p/1.0.0/.codex-plugin",
+        "cx-one/p/1.0.0/.codex-plugin/plugin.json",
+        "cx-one/p/1.0.0/skills",
+        "cx-one/p/1.0.0/skills/s",
+        "cx-one/p/1.0.0/skills/s/SKILL.md"
+      ]
+    },
+    {
+      "id": "add-git-at-other-ref",
+      "args": [
+        "plugin",
+        "marketplace",
+        "add",
+        "http://127.0.0.1:<port>/catalog.git",
+        "--ref",
+        "v2.0.0"
+      ],
+      "status": 0,
+      "stdout": "Added marketplace `cx-one` from http://127.0.0.1:<port>/catalog.git#v2.0.0.\nInstalled marketplace root: <home>/.codex/.tmp/marketplaces/cx-one\n",
+      "stderr": "",
+      "files": {
+        ".codex/config.toml": "\n[plugins.\"p@cx-one\"]\nenabled = true\n\n[marketplaces.cx-one]\nsource_type = \"git\"\nsource = \"http://127.0.0.1:<port>/catalog.git\"\nref = \"v2.0.0\"\n"
+      },
+      "tree": [
+        "cx-one",
+        "cx-one/p",
+        "cx-one/p/1.0.0",
+        "cx-one/p/1.0.0/.codex-plugin",
+        "cx-one/p/1.0.0/.codex-plugin/plugin.json",
+        "cx-one/p/1.0.0/skills",
+        "cx-one/p/1.0.0/skills/s",
+        "cx-one/p/1.0.0/skills/s/SKILL.md"
+      ]
+    },
+    {
+      "id": "marketplace-list-after-ref-switch",
+      "args": [
+        "plugin",
+        "marketplace",
+        "list",
+        "--json"
+      ],
+      "status": 0,
+      "stdout": "{\n  \"marketplaces\": [\n    {\n      \"name\": \"cx-one\",\n      \"root\": \"<home>/.codex/.tmp/marketplaces/cx-one\",\n      \"marketplaceSource\": {\n        \"sourceType\": \"git\",\n        \"source\": \"http://127.0.0.1:<port>/catalog.git\"\n      }\n    }\n  ]\n}\n",
+      "stderr": "",
+      "files": {
+        ".codex/config.toml": "\n[plugins.\"p@cx-one\"]\nenabled = true\n\n[marketplaces.cx-one]\nsource_type = \"git\"\nsource = \"http://127.0.0.1:<port>/catalog.git\"\nref = \"v2.0.0\"\n"
+      },
+      "tree": [
+        "cx-one",
+        "cx-one/p",
+        "cx-one/p/1.0.0",
+        "cx-one/p/1.0.0/.codex-plugin",
+        "cx-one/p/1.0.0/.codex-plugin/plugin.json",
+        "cx-one/p/1.0.0/skills",
+        "cx-one/p/1.0.0/skills/s",
+        "cx-one/p/1.0.0/skills/s/SKILL.md"
+      ]
+    },
+    {
+      "id": "reinstall-after-ref-switch",
+      "args": [
+        "plugin",
+        "add",
+        "p@cx-one"
+      ],
+      "status": 0,
+      "stdout": "Added plugin `p` from marketplace `cx-one`.\nInstalled plugin root: <home>/.codex/plugins/cache/cx-one/p/2.0.0\n",
+      "stderr": "",
+      "files": {
+        ".codex/config.toml": "\n[plugins.\"p@cx-one\"]\nenabled = true\n\n[marketplaces.cx-one]\nsource_type = \"git\"\nsource = \"http://127.0.0.1:<port>/catalog.git\"\nref = \"v2.0.0\"\n"
+      },
+      "tree": [
+        "cx-one",
+        "cx-one/p",
+        "cx-one/p/2.0.0",
+        "cx-one/p/2.0.0/.codex-plugin",
+        "cx-one/p/2.0.0/.codex-plugin/plugin.json",
+        "cx-one/p/2.0.0/skills",
+        "cx-one/p/2.0.0/skills/s",
+        "cx-one/p/2.0.0/skills/s/SKILL.md"
+      ]
+    },
+    {
+      "id": "plugin-list-after-ref-switch",
+      "args": [
+        "plugin",
+        "list",
+        "--json"
+      ],
+      "status": 0,
+      "stdout": "{\n  \"installed\": [\n    {\n      \"pluginId\": \"p@cx-one\",\n      \"name\": \"p\",\n      \"marketplaceName\": \"cx-one\",\n      \"version\": \"2.0.0\",\n      \"installed\": true,\n      \"enabled\": true,\n      \"source\": {\n        \"source\": \"local\",\n        \"path\": \"<home>/.codex/.tmp/marketplaces/cx-one/plugins/p\"\n      },\n      \"marketplaceSource\": {\n        \"sourceType\": \"git\",\n        \"source\": \"http://127.0.0.1:<port>/catalog.git\"\n      },\n      \"installPolicy\": \"AVAILABLE\",\n      \"authPolicy\": \"ON_USE\"\n    }\n  ],\n  \"available\": []\n}\n",
+      "stderr": "",
+      "files": {
+        ".codex/config.toml": "\n[plugins.\"p@cx-one\"]\nenabled = true\n\n[marketplaces.cx-one]\nsource_type = \"git\"\nsource = \"http://127.0.0.1:<port>/catalog.git\"\nref = \"v2.0.0\"\n"
+      },
+      "tree": [
+        "cx-one",
+        "cx-one/p",
+        "cx-one/p/2.0.0",
+        "cx-one/p/2.0.0/.codex-plugin",
+        "cx-one/p/2.0.0/.codex-plugin/plugin.json",
+        "cx-one/p/2.0.0/skills",
+        "cx-one/p/2.0.0/skills/s",
+        "cx-one/p/2.0.0/skills/s/SKILL.md"
+      ]
     }
   ]
 }

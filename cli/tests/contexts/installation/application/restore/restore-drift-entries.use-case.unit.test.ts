@@ -55,6 +55,17 @@ describe("restoring the drifted entries", () => {
     expect(leaf.written).toStrictEqual(["gone.md"]);
   });
 
+  it("restores without asking a modified file whose restore keeps the person's change", async () => {
+    const leaf = leafOver([{ ...modified, overwrites: false }]);
+
+    const result = await new RestoreDriftEntries(new ScriptedPrompter([])).execute(leaf, {
+      force: false,
+      interactive: false,
+    });
+
+    expect(result).toStrictEqual({ restored: ["edited.md"], kept: [], unrestorable: [] });
+  });
+
   it("overwrites a modified file when forced", async () => {
     const leaf = leafOver([modified]);
 
@@ -99,7 +110,10 @@ describe("restoring the drifted entries", () => {
         interactive: false,
       })
     ).rejects.toThrow(
-      new InputRequiredError("Use --force to overwrite modified files in non-interactive mode.")
+      new InputRequiredError(
+        "edited.md was changed since aidd wrote it. Run again with --force to overwrite it " +
+          "with the shipped version, or in a terminal to choose."
+      )
     );
     expect(leaf.written).toStrictEqual([]);
   });

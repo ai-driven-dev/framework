@@ -3,11 +3,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { UpdateGitignore } from "../../../src/contexts/installation/application/update-gitignore.use-case.js";
+import { ConfigFileMergerAdapter } from "../../../src/contexts/installation/infrastructure/config-file-merger-adapter.js";
 import type { CleanProject } from "../../../src/orchestration/clean/clean-project.use-case.js";
 import { FileAdapter } from "../../../src/shared/infrastructure/file-adapter.js";
 import { aManifest } from "../../contexts/installation/testing/manifest.builder.js";
 import { CapturingLogger } from "../../shared/testing/capturing-logger.fake.js";
 import { InMemoryManifestRepository } from "../../shared/testing/in-memory-manifest-repository.fake.js";
+import { KEEPING_COMMENTS } from "../../shared/testing/keeping-comments.builder.js";
 import { removeTree } from "../../shared/testing/remove-tree.builder.js";
 import {
   SYNTHETIC_IDE_TOOL,
@@ -27,7 +29,7 @@ afterEach(async () => {
 });
 
 function buildUseCase(logger: CapturingLogger): CleanProject {
-  const fs = new FileAdapter(logger);
+  const fs = new ConfigFileMergerAdapter(new FileAdapter(logger), KEEPING_COMMENTS, logger);
   const manifest = aManifest()
     .withTool(SYNTHETIC_TOOL, [])
     .withTool(SYNTHETIC_IDE_TOOL, [])

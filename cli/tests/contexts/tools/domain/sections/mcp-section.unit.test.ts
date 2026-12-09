@@ -17,18 +17,6 @@ const existingJson = JSON.stringify({
 });
 
 describe("an mcp config part", () => {
-  describe("outputPath / accepts", () => {
-    it("accepts the exact output path", () => {
-      const cap = new McpConfigPart({ outputPath: ".claude/mcp.json", format: "json" });
-      expect(cap.accepts(".claude/mcp.json")).toBe(true);
-    });
-
-    it("rejects paths that do not match exactly", () => {
-      const cap = new McpConfigPart({ outputPath: ".claude/mcp.json", format: "json" });
-      expect(cap.accepts(".claude/other.json")).toBe(false);
-    });
-  });
-
   describe("when its config is transformed", () => {
     it("returns JSON as-is when format is json", () => {
       const cap = new McpConfigPart({ outputPath: ".claude/mcp.json", format: "json" });
@@ -140,33 +128,6 @@ describe("McpConfigPart fileOf", () => {
       new McpConfigPart({ ...base, mergeStrategy: "framework-prime" }).isFrameworkPrime()
     ).toBe(true);
     expect(new McpConfigPart(base).isFrameworkPrime()).toBe(false);
-  });
-});
-
-describe("McpSection isFrameworkPrimeJson", () => {
-  const json = { outputPath: "opencode.json", format: "json" as const };
-  const prime = { ...json, mergeStrategy: "framework-prime" as const };
-
-  it("names the one JSON file whose framework half is written over the person's", () => {
-    const cap = new McpConfigPart(prime);
-    expect(cap.isFrameworkPrimeJson("opencode.json")).toBe(true);
-    expect(cap.isFrameworkPrimeJson("other.json")).toBe(false);
-  });
-
-  it("refuses a file merged the other way", () => {
-    expect(
-      new McpConfigPart({ ...json, mergeStrategy: "user-prime" }).isFrameworkPrimeJson(
-        "opencode.json"
-      )
-    ).toBe(false);
-  });
-
-  it("refuses a file that is not JSON", () => {
-    expect(
-      new McpConfigPart({ ...prime, format: "toml", toml: TOML }).isFrameworkPrimeJson(
-        "opencode.json"
-      )
-    ).toBe(false);
   });
 });
 

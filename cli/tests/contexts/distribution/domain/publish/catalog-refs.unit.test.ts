@@ -1,9 +1,19 @@
 import { describe, expect, it } from "vitest";
 import {
+  catalogChannel,
   isNewerRelease,
   releaseTagName,
   stableVersionOf,
 } from "../../../../../src/contexts/distribution/domain/publish/catalog-refs.js";
+
+describe("when the channel of a catalog is named", () => {
+  it("is the tool for the default catalog and the tool with its variant otherwise", () => {
+    expect([catalogChannel("claude"), catalogChannel("claude", "models")]).toEqual([
+      "claude",
+      "claude-models",
+    ]);
+  });
+});
 
 describe("when a release is named", () => {
   it("tags it with the tool and the version", () => {
@@ -46,5 +56,16 @@ describe("when the version a stable branch serves is read", () => {
     ["a tip carrying two release tags", tip("claude-v1.0.0", "claude-v1.0.1")],
   ])("reads none from %s", (_case, refs) => {
     expect(stableVersionOf("claude", refs)).toBeUndefined();
+  });
+
+  it("reads none from a variant tag on a default tip, and none from a default tag on a variant tip", () => {
+    expect([
+      stableVersionOf("claude", tip("claude-models-v1.0.0")),
+      stableVersionOf("claude-models", tip("claude-v1.0.0")),
+    ]).toEqual([undefined, undefined]);
+  });
+
+  it("reads the version off the variant tag on a variant tip", () => {
+    expect(stableVersionOf("claude-models", tip("claude-models-v1.0.0"))).toBe("v1.0.0");
   });
 });

@@ -7,15 +7,17 @@ import type { AssetProvider } from "../../shared/ports/asset-provider.js";
 import { createFrameworkBuildUseCase, type FrameworkBuildDeps } from "../contexts/translate.js";
 import type { Base } from "../shared.js";
 
-/** The marketplace tree of a tool, built as `aidd translate` builds it, with no agent model pinned. */
+/** The marketplace tree of a tool, built as `aidd translate` builds it: with no agent model pinned,
+ * unless a provider is given. */
 export function marketplaceBuildOf(tools: ToolCatalog, deps: FrameworkBuildDeps): MarketplaceBuild {
   return {
-    build: async ({ tool, sourceDir, outDir }) => {
+    build: async ({ tool, sourceDir, outDir, provider }) => {
       await createFrameworkBuildUseCase(tools, deps, {
         target: tool,
         mode: "marketplace",
         outDir,
         force: false,
+        provider,
       })?.execute({ sourceDir, outDir, target: tool, mode: "marketplace" });
     },
   };

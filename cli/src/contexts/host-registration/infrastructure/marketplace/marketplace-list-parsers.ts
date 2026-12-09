@@ -12,6 +12,7 @@ type Sources = ReadonlyMap<string, NativeMarketplaceSource | null>;
 export type MarketplaceListParser = (hostLabel: string, output: string) => Sources;
 
 const LOCAL_SOURCE_PREFIX = "Local: ";
+const GIT_SOURCE_TYPE = "git";
 
 function object(value: unknown): Record<string, unknown> | undefined {
   return asPlainObject(value) ?? undefined;
@@ -35,6 +36,9 @@ function withSourceRow(
   const sourceRow = object(row.marketplaceSource);
   if (!isText(sourceRow?.sourceType) || !isText(sourceRow.source))
     throw new Error(`unproven ${hostLabel} marketplace source shape`);
+  // Its list names no ref; the reader adds the one the host's config keeps.
+  if (sourceRow.sourceType === GIT_SOURCE_TYPE)
+    return [row.name, { kind: "git", source: sourceRow.source }];
   return [
     row.name,
     {
@@ -88,6 +92,16 @@ export const parseNameSourceRows: MarketplaceListParser = (hostLabel, output) =>
   }
   return entries;
 };
+
+/** Each Git row with the ref kept for it elsewhere, where one is kept. */
+export function withGitRefs(entries: Sources, refs: ReadonlyMap<string, string>): Sources {
+  return new Map(
+    [...entries].map(([name, source]) => {
+      const ref = refs.get(name);
+      return [name, source?.kind === "git" && ref !== undefined ? { ...source, ref } : source];
+    })
+  );
+}
 
 const LIST_PARSERS = {
   "marketplaces-with-source": parseMarketplacesWithSource,

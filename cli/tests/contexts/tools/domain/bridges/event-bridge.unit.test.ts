@@ -57,6 +57,14 @@ describe.each([
     expect(text).not.toMatch(/\.(ts|md)\b|skipHooksJson|hooks-bridge|\bF\d+\b|hooks\/hooks\.json/);
   });
 
+  it("gives a hook script 5 s unless the generator is handed another limit", () => {
+    const hooks = hooksOf("Stop", `node ${ROOT}/hooks/a.cjs`);
+    const timeoutOf = (limit?: number) =>
+      /timeout: (\d+)/.exec(generate(hooks, "aidd-test", limit).content ?? "")?.[1];
+
+    expect([timeoutOf(), timeoutOf(45_000)]).toStrictEqual(["5000", "45000"]);
+  });
+
   it("declares no function it never calls", () => {
     const source = generate(hooksOf("Stop", `node ${ROOT}/hooks/a.cjs`), "aidd-test").content ?? "";
     // An exposed property such as `Plugin.name = name;` is a reference nobody reads.

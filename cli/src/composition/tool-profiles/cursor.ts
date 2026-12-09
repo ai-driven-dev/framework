@@ -18,6 +18,7 @@ import { asMdc, globsScopedRule } from "../../contexts/tools/domain/formats/rule
 import { contract } from "../../contexts/tools/domain/profile/contract-builders.js";
 import { defineAiTool } from "../../contexts/tools/domain/profile/define-tool.js";
 import { installUnder } from "../../contexts/tools/domain/profile/tool-suffix.js";
+import { coOwnedSettings } from "../../contexts/tools/domain/sections/config-section.js";
 import { nativeLayout } from "../../contexts/tools/domain/sections/layout-section.js";
 import { manifestSection } from "../../contexts/tools/domain/sections/manifest-section.js";
 import {
@@ -38,6 +39,8 @@ const AGENT_FRONTMATTER = agentFrontmatterOf({
 });
 
 const PLUGIN_MCP = acceptedPluginMcp("mcp.json");
+
+const CURSOR_SETTINGS_PATH = ".cursor/settings.json";
 
 const CURSOR_AGENT_MARKDOWN: AgentMarkdown = {
   frontmatter: AGENT_FRONTMATTER,
@@ -110,8 +113,8 @@ export const cursor = defineAiTool({
     {
       name: "settings.json",
       content: cursorSettings,
-      destination: ".cursor/settings.json",
-      delivery: "install",
+      destination: CURSOR_SETTINGS_PATH,
+      delivery: "section",
     },
   ],
   hooks,
@@ -128,6 +131,7 @@ export const cursor = defineAiTool({
       quote: "double",
     },
     skills: {},
+    config: [coOwnedSettings(CURSOR_SETTINGS_PATH, "settings.json")],
     commands: {
       buildInstallPath: aiddCommandsUnder(DIRECTORY),
       convertFrontmatter: convertCommandFrontmatter,

@@ -112,7 +112,7 @@ export async function workspace(
   return { dir, project, record, host, module };
 }
 
-const RECORD_TIMEOUT_MS = 10_000;
+const RECORD_TIMEOUT_MS = 30_000;
 
 export async function recorded(ws: Workspace, count: number): Promise<readonly Recorded[]> {
   // A deadline, not an attempt count: a loaded machine takes as long as it takes.

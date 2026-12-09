@@ -19,10 +19,11 @@ import {
 } from "./bridge-relay-source.js";
 import {
   ANSWER_OF_SOURCE,
+  DEFAULT_HOOK_LIMIT_MS,
   hooksDirDeclaration,
   NODE_IMPORTS_SOURCE,
-  RUN_CAPTURE_SOURCE,
   reportHookFailureSource,
+  runCaptureSource,
   SEND_PROMPT_SOURCE,
   STOP_REASON_OF_SOURCE,
 } from "./bridge-source.js";
@@ -46,10 +47,10 @@ function callTableDeclarations(table: BridgeHookTable): string {
 }
 
 /** The runtime every bridged host's module shares. */
-function sharedRuntimeSource(label: string, plugin: string): string {
+function sharedRuntimeSource(label: string, plugin: string, hookLimitMs: number): string {
   return [
     reportHookFailureSource(label),
-    RUN_CAPTURE_SOURCE,
+    runCaptureSource(hookLimitMs),
     ANSWER_OF_SOURCE,
     STOP_REASON_OF_SOURCE,
     SEND_PROMPT_SOURCE,
@@ -80,7 +81,7 @@ export function generateBridge(
     render(parts: BridgeParts): string;
   },
   rawHooksJson: string,
-  plugin: string
+  { plugin, hookLimitMs = DEFAULT_HOOK_LIMIT_MS }: { plugin: string; hookLimitMs?: number }
 ): GeneratedBridge {
   const table = parseHooksJsonForBridge(rawHooksJson);
   if (replaysNothing(table)) return { content: null, unrelayed: table.unrelayed };
@@ -94,7 +95,7 @@ export function generateBridge(
         NODE_IMPORTS_SOURCE,
         hooksDirDeclaration(plugin),
         callTableDeclarations(table),
-        sharedRuntimeSource(host.label, plugin),
+        sharedRuntimeSource(host.label, plugin, hookLimitMs),
       ].join("\n\n"),
     }),
   };

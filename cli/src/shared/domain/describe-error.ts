@@ -23,3 +23,8 @@ export function describeError(error: unknown): string {
 export function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
+
+/** The reason a JSON file is refused when the parser rejects it. */
+export function invalidJsonReason(error: unknown): string {
+  return `not valid JSON (${errorMessage(error)})`;
+}

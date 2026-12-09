@@ -10,13 +10,14 @@ import { BundledAssetProviderAdapter } from "../../src/shared/infrastructure/ass
 import { CapturingLogger } from "../shared/testing/capturing-logger.fake.js";
 import { catalogOf } from "../shared/testing/catalog-of.builder.js";
 import { InMemoryFileAdapter } from "../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../shared/testing/merging-files.builder.js";
 
 const ALL_TARGETS: readonly FrameworkBuildTarget[] = catalogOf().idsInCanonicalOrder("ai");
 const ALL_MODES: readonly FrameworkBuildMode[] = ["marketplace", "flat"];
 
 function makeDeps() {
   return {
-    fs: new InMemoryFileAdapter(),
+    fs: mergingFiles(new InMemoryFileAdapter()),
     assetProvider: new BundledAssetProviderAdapter(wireTools()),
     logger: new CapturingLogger(),
   };

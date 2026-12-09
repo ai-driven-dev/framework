@@ -65,6 +65,29 @@ describe("publishing the release of one tool", () => {
     });
   });
 
+  it("builds the default catalog with no provider and tags and advances it with no variant", async () => {
+    const { useCase, calls } = aRun();
+
+    await useCase.execute(REQUEST);
+
+    expect(calls.build).not.toHaveProperty("provider");
+    expect(calls.tag).not.toHaveProperty("variant");
+    expect(calls.advance).not.toHaveProperty("variant");
+  });
+
+  it("builds a variant with its provider, then tags and advances it as the models channel", async () => {
+    const { useCase, calls } = aRun();
+
+    await useCase.execute({
+      ...REQUEST,
+      catalog: { ...REQUEST.catalog, variant: { provider: "anthropic" } },
+    });
+
+    expect(calls.build).toMatchObject({ provider: "anthropic" });
+    expect(calls.tag).toMatchObject({ variant: "models" });
+    expect(calls.advance).toMatchObject({ variant: "models" });
+  });
+
   it.each(["tag", "verify", "advance"])(
     "hands the redirect to the %s step, so a rehearsal never reaches the real remote",
     async (step) => {

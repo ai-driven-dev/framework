@@ -24,7 +24,7 @@ export interface BridgedHost {
   readonly id: BridgedHostId;
   /** Its name in what its bridge logs. */
   readonly label: string;
-  readonly generate: (hooksJson: string, plugin: string) => string | null;
+  readonly generate: (hooksJson: string, plugin: string, hookLimitMs?: number) => string | null;
   /** What the host loads of the descriptor. */
   readonly descriptorKeys: readonly string[];
   /** The client call its bridge sends a Stop follow-up through. */
@@ -35,14 +35,16 @@ export const BRIDGED_HOSTS: readonly BridgedHost[] = [
   {
     id: "opencode",
     label: "OpenCode",
-    generate: (hooksJson, plugin) => generateOpencodeHooksBridge(hooksJson, plugin).content,
+    generate: (hooksJson, plugin, hookLimitMs = PATIENT_HOOK_LIMIT_MS) =>
+      generateOpencodeHooksBridge(hooksJson, plugin, hookLimitMs).content,
     descriptorKeys: ["id", "server", "setup"],
     followUp: "prompt",
   },
   {
     id: "kilo",
     label: "Kilo",
-    generate: (hooksJson, plugin) => generateKiloHooksBridge(hooksJson, plugin).content,
+    generate: (hooksJson, plugin, hookLimitMs = PATIENT_HOOK_LIMIT_MS) =>
+      generateKiloHooksBridge(hooksJson, plugin, hookLimitMs).content,
     descriptorKeys: ["id", "server"],
     followUp: "promptAsync",
   },
@@ -112,6 +114,9 @@ export async function jsonLines<T>(path: string): Promise<T[]> {
     .filter(Boolean)
     .map((line): T => JSON.parse(line));
 }
+
+/** A script's node start alone can outlast the shipped limit on a loaded machine; a case not about the limit generates a patient one. */
+const PATIENT_HOOK_LIMIT_MS = 45_000;
 
 /** Writes the bridge where a build puts it, beside the events adapter OpenCode's module imports. */
 export async function placeBridge({

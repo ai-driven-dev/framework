@@ -60,7 +60,7 @@ export const vscode = defineIdeTool({
       }),
       new ConfigSection({
         outputPath: KEYBINDINGS_PATH,
-        mergeStrategy: "none",
+        mergeStrategy: "user-prime",
         consumes: [VSCODE_KEYBINDINGS_REF],
       }),
       new ConfigSection({

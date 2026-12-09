@@ -110,6 +110,88 @@ export function describeHostBehaviorContract(
       timeoutMs
     );
 
+    it.skipIf(skipHost("claude"))(
+      "claude: its registry keeps the ref a Git catalog was added at, and the new one after a switch",
+      () => {
+        const recording = recordingOf("claude");
+        const sourceAfter = (id: string): unknown =>
+          JSON.parse(
+            stepOf(recording, id).files[".claude/plugins/known_marketplaces.json"] ?? "{}"
+          )["mk-one"]?.source;
+
+        expect(sourceAfter("add-git-at-ref")).toEqual({
+          source: "git",
+          url: "http://127.0.0.1:<port>/catalog.git",
+          ref: "v1.0.0",
+        });
+        expect(sourceAfter("add-git-at-other-ref")).toMatchObject({ ref: "v2.0.0" });
+      },
+      timeoutMs
+    );
+
+    it.skipIf(skipHost("codex"))(
+      "codex: its config keeps the ref a Git catalog was added at, and the new one after a switch",
+      () => {
+        const recording = recordingOf("codex");
+        const refAfter = (id: string): string | undefined =>
+          /\[marketplaces\.cx-one\][^[]*ref = "([^"]+)"/.exec(
+            stepOf(recording, id).files[".codex/config.toml"] ?? ""
+          )?.[1];
+
+        expect(refAfter("add-git-at-ref")).toBe("v1.0.0");
+        expect(refAfter("add-git-at-other-ref")).toBe("v2.0.0");
+      },
+      timeoutMs
+    );
+
+    it.skipIf(skipHost("claude"))(
+      "claude: removing a Git catalog uninstalls its plugins and says their options and data go",
+      () => {
+        const recording = recordingOf("claude");
+
+        expect(stepOf(recording, "remove-git-marketplace").stdout).toContain(
+          "deletes their saved options, secrets and data"
+        );
+        expect(
+          JSON.parse(stepOf(recording, "plugin-list-after-git-remove").stdout).filter(
+            (plugin: { id: string }) => plugin.id.endsWith("@mk-one")
+          )
+        ).toEqual([]);
+      },
+      timeoutMs
+    );
+
+    it.skipIf(skipHost("codex"))(
+      "codex: removing a Git catalog keeps its plugin cached, and a reinstall at the other ref replaces it",
+      () => {
+        const recording = recordingOf("codex");
+
+        expect(stepOf(recording, "remove-git-marketplace").tree).toContain("cx-one/p/1.0.0");
+        const reinstalled = stepOf(recording, "reinstall-after-ref-switch").tree ?? [];
+        expect(reinstalled).toContain("cx-one/p/2.0.0");
+        expect(reinstalled).not.toContain("cx-one/p/1.0.0");
+      },
+      timeoutMs
+    );
+
+    it.skipIf(skipHost("claude"))(
+      "claude: a Git catalog added at project scope is declared in the local settings at its ref",
+      () => {
+        const settings = JSON.parse(
+          stepOf(recordingOf("claude"), "add-git-at-project-scope").files[
+            "<proj>/.claude/settings.local.json"
+          ] ?? "{}"
+        );
+
+        expect(settings.extraKnownMarketplaces?.["mk-one"]?.source).toEqual({
+          source: "git",
+          url: "http://127.0.0.1:<port>/catalog.git",
+          ref: "v1.0.0",
+        });
+      },
+      timeoutMs
+    );
+
     it.skipIf(skipHost("copilot"))(
       "copilot: a marketplace update exits 1 on a local path that is gone, and 0 while it resolves",
       () => {

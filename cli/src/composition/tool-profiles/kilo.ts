@@ -16,6 +16,7 @@ import { contract } from "../../contexts/tools/domain/profile/contract-builders.
 import type { McpJsonDeclaration } from "../../contexts/tools/domain/profile/declared-sections.js";
 import { defineAiTool } from "../../contexts/tools/domain/profile/define-tool.js";
 import { installUnder } from "../../contexts/tools/domain/profile/tool-suffix.js";
+import { coOwnedSettings } from "../../contexts/tools/domain/sections/config-section.js";
 import {
   flatGlobalFilePath,
   flatPlacement,
@@ -92,8 +93,8 @@ export const kilo = defineAiTool(
       {
         name: "kilo.json",
         content: kiloJson,
-        destination: ".kilo/kilo.jsonc",
-        delivery: "install",
+        destination: KILO_PROJECT_CONFIG_JSONC,
+        delivery: "section",
       },
     ],
     hooks,
@@ -110,6 +111,9 @@ export const kilo = defineAiTool(
         frontmatter: AGENT_FRONTMATTER,
       },
       skills: {},
+      config: [
+        coOwnedSettings(KILO_PROJECT_CONFIG_JSONC, "kilo.json", KILO_OUTPUT_PATH_CANDIDATES),
+      ],
       commands: {
         buildInstallPath: aiddCommandsUnder(KILO_DIRECTORY),
         convertFrontmatter: convertCommandFrontmatterNoHint,
