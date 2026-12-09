@@ -1,6 +1,5 @@
 // biome-ignore lint/correctness/noUnresolvedImports: a source text the bundler inlines, never run here
 import adapter from "../../../assets/hooks-runtime/host-antigravity.cjs";
-import { MCP_CONFIG_REF } from "../../contexts/tools/contract/config-refs.js";
 import {
   antigravityAgentFrontmatter,
   buildAntigravityFlatContract,
@@ -123,7 +122,6 @@ export const antigravity = defineAiTool({
       config: new McpConfigPart({
         outputPath: MCP_PATH,
         format: "json",
-        consumes: [MCP_CONFIG_REF],
       }),
       plugin: PLUGIN_MCP,
     },

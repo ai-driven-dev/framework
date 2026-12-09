@@ -96,8 +96,6 @@ describe("propagating AI tool settings to an IDE", () => {
     const profile = tools.aiProfile(TOOL.copilot);
     const [forVscode] = profile.settingsFiles();
     const forOtherIde: SettingsFileAnswers = {
-      consumes: () => false,
-      consumedRefs: () => [],
       writes: () => false,
       appliesWith: (installed) => installed("other-ide"),
       requires: (toolId) => toolId === "other-ide",
@@ -126,8 +124,6 @@ describe("propagating AI tool settings to an IDE", () => {
     const profile = tools.aiProfile(TOOL.copilot);
     const [first] = profile.settingsFiles();
     const second: SettingsFileAnswers = {
-      consumes: () => false,
-      consumedRefs: () => [],
       writes: () => false,
       appliesWith: () => true,
       requires: (toolId) => toolId === TOOL.vscode,

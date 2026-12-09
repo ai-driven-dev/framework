@@ -1,7 +1,6 @@
 import { InstallationFile } from "../../../../shared/domain/installation-file.js";
 import { keepsPersonsValues, type MergeStrategy } from "../../../../shared/domain/merge.js";
 import type { ConfigAsset } from "../../../../shared/domain/reading/config-asset.js";
-import type { ConfigRef } from "../../contract/config-refs.js";
 import { CapabilityConfigError } from "../../contract/errors/tools.error.js";
 import type { ConfigFilePlace } from "../../contract/tool-profile.js";
 import { presentUpToFirstTier } from "../formats/mcp/present-up-to-first-tier.js";
@@ -12,7 +11,6 @@ type ConfigSectionParams = {
   /** Where a project already keeps the file, when it may live under another name. */
   outputPathCandidates?: McpOutputPathCandidates;
   mergeStrategy: MergeStrategy;
-  consumes?: readonly ConfigRef[];
   staticContent?: string;
   staticContentAssetFile?: string;
   requiresTool?: string;
@@ -30,25 +28,11 @@ export class ConfigSection {
     }
     const hasStaticForm =
       params.staticContent !== undefined || params.staticContentAssetFile !== undefined;
-    if (params.consumes?.length && hasStaticForm) {
-      throw new CapabilityConfigError(
-        "ConfigSection: set either 'consumes' or 'staticContent', not both."
-      );
-    }
     if (params.requiresTool !== undefined && !hasStaticForm) {
       throw new CapabilityConfigError(
         "ConfigSection: 'requiresTool' is only meaningful with 'staticContent'."
       );
     }
-  }
-
-  consumes(configName: string): boolean {
-    return this.#params.consumes?.some((ref) => ref.name === configName) ?? false;
-  }
-
-  /** Every config artifact this section takes in, with where the canonical source keeps it. */
-  consumedRefs(): readonly ConfigRef[] {
-    return (this.#params.consumes ?? []).map((ref) => ({ ...ref }));
   }
 
   appliesWith(installed: (toolId: string) => boolean): boolean {

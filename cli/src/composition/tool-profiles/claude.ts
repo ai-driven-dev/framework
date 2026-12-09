@@ -6,7 +6,6 @@ import type {
   NativeActivationSpec,
   NativeRegistrationSection,
 } from "../../contexts/host-registration/contract/native-registration-spec.js";
-import { MCP_CONFIG_REF } from "../../contexts/tools/contract/config-refs.js";
 import { buildClaudeFlatContract } from "../../contexts/tools/domain/behaviours/claude/claude-flat-build.model.js";
 import { agentFrontmatterOf } from "../../contexts/tools/domain/formats/agents/agent-format.js";
 import {
@@ -176,7 +175,6 @@ export const claude = defineAiTool({
       config: new McpConfigPart({
         outputPath: ".mcp.json",
         format: "json",
-        consumes: [MCP_CONFIG_REF],
       }),
       plugin: PLUGIN_MCP,
     },

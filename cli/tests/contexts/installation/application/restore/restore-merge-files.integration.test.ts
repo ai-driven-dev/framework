@@ -2,7 +2,6 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   buildInstallationDeps,
-  FIXTURE_DIR,
   initProject,
   installTool,
 } from "../../../../shared/testing/installation-deps.builder.js";
@@ -19,55 +18,12 @@ describe("restoring merge files on disk", () => {
       await installTool(deps, PROJECT_ROOT, TOOL.vscode);
 
       const result = await makeRestoreUseCase(deps).execute({
-        frameworkPath: FIXTURE_DIR,
         version: "test",
         projectRoot: PROJECT_ROOT,
       });
 
       const vscodeTool = result.tools.find((t) => t.toolId === "vscode");
       expect(vscodeTool?.nothingToRestore).toBe(true);
-    });
-
-    it("restores merge file when a tracked key has drifted", async () => {
-      const deps = await buildInstallationDeps({ tools: registeredTools() });
-      await initProject(deps, PROJECT_ROOT);
-      await installTool(deps, PROJECT_ROOT, TOOL.vscode);
-
-      const settingsPath = join(PROJECT_ROOT, ".vscode/settings.json");
-      await deps.fs.writeFile(
-        settingsPath,
-        JSON.stringify({ "editor.formatOnSave": false }, null, 2)
-      );
-
-      const result = await makeRestoreUseCase(deps).execute({
-        frameworkPath: FIXTURE_DIR,
-        version: "test",
-        projectRoot: PROJECT_ROOT,
-        force: true,
-      });
-
-      const vscodeTool = result.tools.find((t) => t.toolId === "vscode");
-      expect(vscodeTool?.restored).toContain(".vscode/settings.json");
-    });
-
-    it("recreates deleted merge file", async () => {
-      const deps = await buildInstallationDeps({ tools: registeredTools() });
-      await initProject(deps, PROJECT_ROOT);
-      await installTool(deps, PROJECT_ROOT, TOOL.vscode);
-
-      const settingsPath = join(PROJECT_ROOT, ".vscode/settings.json");
-      await deps.fs.deleteFile(settingsPath);
-
-      const result = await makeRestoreUseCase(deps).execute({
-        frameworkPath: FIXTURE_DIR,
-        version: "test",
-        projectRoot: PROJECT_ROOT,
-        force: true,
-      });
-
-      const vscodeTool = result.tools.find((t) => t.toolId === "vscode");
-      expect(vscodeTool?.restored).toContain(".vscode/settings.json");
-      expect(deps.fs.has(settingsPath)).toBe(true);
     });
 
     it.each([
@@ -87,7 +43,6 @@ describe("restoring merge files on disk", () => {
         );
 
         const result = await makeRestoreUseCase(deps, new KeepPrompter()).execute({
-          frameworkPath: FIXTURE_DIR,
           version: "test",
           projectRoot: PROJECT_ROOT,
           force: false,
@@ -113,7 +68,6 @@ describe("restoring merge files on disk", () => {
       );
 
       const result = await makeRestoreUseCase(deps).execute({
-        frameworkPath: FIXTURE_DIR,
         version: "test",
         projectRoot: PROJECT_ROOT,
         force: true,

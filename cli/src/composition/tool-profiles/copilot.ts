@@ -8,7 +8,6 @@ import type {
   NativeActivationSpec,
   NativeRegistrationSection,
 } from "../../contexts/host-registration/contract/native-registration-spec.js";
-import { MCP_CONFIG_REF } from "../../contexts/tools/contract/config-refs.js";
 import { buildCopilotMarketplaceContract } from "../../contexts/tools/domain/behaviours/copilot/copilot-build.model.js";
 import {
   agentsHandler,
@@ -152,7 +151,6 @@ const COPILOT_MCP = {
   config: new McpConfigPart({
     outputPath: ".vscode/mcp.json",
     format: "json",
-    consumes: [MCP_CONFIG_REF],
     transformContent: serversKeyed,
   }),
   plugin: PLUGIN_MCP,

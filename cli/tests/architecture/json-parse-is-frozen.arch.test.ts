@@ -20,7 +20,7 @@ const FROZEN: Readonly<Record<string, number>> = {
   "src/contexts/tools/domain/bridges/bridge-hook-table.ts": 1,
   "src/contexts/tools/domain/bridges/bridge-source.ts": 1,
   "src/contexts/tools/domain/formats/json-writer.ts": 1,
-  "src/contexts/tools/domain/formats/mcp/mcp-format.ts": 4,
+  "src/contexts/tools/domain/formats/mcp/mcp-format.ts": 1,
   "src/contexts/tools/domain/formats/mcp/servers-keyed.ts": 1,
   "src/contexts/tools/domain/formats/mcp/typed-instructions.ts": 1,
   "src/contexts/tools/domain/formats/mcp/typed-mcp-merge.ts": 4,
