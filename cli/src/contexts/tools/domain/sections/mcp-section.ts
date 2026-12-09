@@ -1,9 +1,8 @@
 import { InstallationFile } from "../../../../shared/domain/installation-file.js";
-import type { ConfigRef } from "../../contract/config-refs.js";
 import { DualConfigError } from "../../contract/errors/tools.error.js";
 import type { ConfigFilePlace } from "../../contract/tool-profile.js";
 import { type JsonWriter, keepingComments } from "../formats/json-writer.js";
-import { mcpJsonToToml, transformMcpForWin32 } from "../formats/mcp/mcp-format.js";
+import { mcpJsonToToml } from "../formats/mcp/mcp-format.js";
 import { presentUpToFirstTier } from "../formats/mcp/present-up-to-first-tier.js";
 import { addTypedInstruction, removeTypedInstruction } from "../formats/mcp/typed-instructions.js";
 import { mergeTypedMcp, unmergeTypedMcp } from "../formats/mcp/typed-mcp-merge.js";
@@ -37,7 +36,6 @@ export type McpConfigParams = ({ format: "json" } | { format: "toml"; toml: Toml
   mergeStrategy?: "user-prime" | "framework-prime" | "none";
   transformContent?: (content: string) => string;
   outputPathCandidates?: McpOutputPathCandidates;
-  consumes?: readonly ConfigRef[];
   /** Rewrites the config in place, keeping what a person wrote; plain JSON when absent. */
   writer?: JsonWriter;
 };
@@ -48,15 +46,6 @@ export class McpConfigPart {
 
   constructor(params: McpConfigParams) {
     this.#params = params;
-  }
-
-  consumes(configName: string): boolean {
-    return this.#params.consumes?.some((ref) => ref.name === configName) ?? false;
-  }
-
-  /** Every config artifact this file takes in, with where the canonical source keeps it. */
-  consumedRefs(): readonly ConfigRef[] {
-    return (this.#params.consumes ?? []).map((ref) => ({ ...ref }));
   }
 
   fileOf(content: string, place: ConfigFilePlace = {}): InstallationFile {
@@ -75,10 +64,6 @@ export class McpConfigPart {
       : mcpJson;
     if (this.#params.format === "toml") return mcpJsonToToml(this.#params.toml, afterTransform);
     return afterTransform;
-  }
-
-  launchTransformFor(platform: string): ((content: string) => string) | undefined {
-    return platform === "win32" ? transformMcpForWin32 : undefined;
   }
 
   async resolveOutputPath(exists: (relativePath: string) => Promise<boolean>): Promise<string> {

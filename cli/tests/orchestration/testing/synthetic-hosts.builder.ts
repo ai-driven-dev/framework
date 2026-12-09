@@ -1,6 +1,5 @@
 import { nativeRegistrationsOf } from "../../../src/composition/contexts/host-registration.js";
 import type { RegisteredCatalog } from "../../../src/composition/contexts/tools.js";
-import { MCP_CONFIG_REF } from "../../../src/contexts/tools/contract/config-refs.js";
 import { declareHooks } from "../../../src/contexts/tools/domain/formats/hooks/declaration.js";
 import { projectHooksSupport } from "../../../src/contexts/tools/domain/formats/hooks/routes.js";
 import { toTypedMcpSection } from "../../../src/contexts/tools/domain/formats/mcp/typed-mcp-section.js";
@@ -175,7 +174,6 @@ const mcp = defineAiTool({
         format: "json",
         mergeStrategy: "framework-prime",
         transformContent: toTypedMcpSection,
-        consumes: [MCP_CONFIG_REF],
       }),
     },
   },

@@ -4,7 +4,6 @@ import type { FlatArtifactLayout } from "../../../shared/domain/materialization/
 import type { LinkSyntax } from "../../../shared/domain/materialization/link-syntax.js";
 import type { ConfigAsset } from "../../../shared/domain/reading/config-asset.js";
 import type { AiToolId, IdeToolId } from "../../../shared/domain/tool.js";
-import type { ConfigRef } from "./config-refs.js";
 import type { GlobalFiles, ProjectHooksLocation, SignalDirectory } from "./tool-vocabulary.js";
 
 /** How a tool takes plugins, asked and never read: each answer is a method. */
@@ -110,16 +109,10 @@ export interface ConfigFilePlace {
 
 /** A tool's mcp file, as an install asks it. */
 export interface McpConfigAnswers {
-  /** Whether the tool takes the framework config artifact named `configName` into this file. */
-  consumes(configName: string): boolean;
-  /** Every config artifact this file takes in, with where the canonical source keeps it. */
-  consumedRefs(): readonly ConfigRef[];
   /** The file holding `content`, merged the tool's way, at its own path unless `place` says. */
   fileOf(content: string, place?: ConfigFilePlace): InstallationFile;
   /** A plugin's mcp json rewritten to this tool's own shape. */
   transform(mcpJson: string): string;
-  /** Undefined when the platform needs no rewrite. */
-  launchTransformFor(platform: string): ((content: string) => string) | undefined;
   /** What the plugin contributed before is replaced; a user-owned server is a collision. */
   mergePluginServers(
     existing: string | null,
@@ -138,10 +131,6 @@ export interface McpConfigAnswers {
 
 /** A settings file a tool writes, as an install asks it. */
 export interface SettingsFileAnswers {
-  /** Whether the tool takes the framework config artifact named `configName` into this file. */
-  consumes(configName: string): boolean;
-  /** Every config artifact this file takes in, with where the canonical source keeps it. */
-  consumedRefs(): readonly ConfigRef[];
   /** Whether this file applies, `installed` telling which tools are there. */
   appliesWith(installed: (toolId: string) => boolean): boolean;
   /** Whether this file applies only because `toolId` is installed. */
@@ -161,8 +150,6 @@ export interface SettingsFileAnswers {
 
 /** A hooks file a tool writes, as an install asks it. */
 export interface HooksFileAnswers {
-  /** Whether the tool takes the framework config artifact named `configName` into this file. */
-  consumes(configName: string): boolean;
   /** The file holding `content`, merged the tool's way, at its own path unless `place` says. */
   fileOf(content: string, place?: ConfigFilePlace): InstallationFile;
 }
@@ -178,7 +165,6 @@ export interface ShippedConfig {
   readonly delivery: "install" | "runtime" | "section";
 }
 
-/** In claiming order: the first that consumes a config artifact writes it. */
 export type ConfigWrite =
   | { readonly kind: "mcp"; readonly capability: McpConfigAnswers }
   | { readonly kind: "hooks"; readonly capability: HooksFileAnswers }

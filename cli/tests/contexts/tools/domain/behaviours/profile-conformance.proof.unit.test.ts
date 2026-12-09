@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { REGISTERED_PROFILES } from "../../../../../src/composition/tool-profiles/index.js";
-import { MCP_CONFIG_REF } from "../../../../../src/contexts/tools/contract/config-refs.js";
 import type {
   McpConfigAnswers,
   NativePluginAnswers,
@@ -149,8 +148,6 @@ function commandsWith(
 }
 
 const REFUSES_EVERY_TOOL: SettingsFileAnswers = {
-  consumes: () => false,
-  consumedRefs: () => [],
   appliesWith: () => false,
   requires: () => false,
   writes: () => false,
@@ -296,12 +293,6 @@ const BROKEN: Readonly<Record<string, () => ProofSubject>> = {
     subjectOf(withFlatBuild(NATIVE, { pluginRootToken: OTHER_TOKEN })),
   "declares a plugins capability": () =>
     subjectOf({ ...NATIVE, plugins: () => null }, { hooks: undefined }),
-  "feeds its mcp file from the mcp config": () =>
-    subjectOf(
-      withSections(NATIVE, {
-        mcp: { config: new McpConfigPart({ format: "json", outputPath: ".mcp.json" }) },
-      })
-    ),
   "settles several candidate config files as its mcp config declares": () =>
     subjectOf(
       withSections(NATIVE, {
@@ -309,7 +300,6 @@ const BROKEN: Readonly<Record<string, () => ProofSubject>> = {
           config: new McpConfigPart({
             format: "json",
             outputPath: "a.json",
-            consumes: [MCP_CONFIG_REF],
             outputPathCandidates: {
               tiers: [["a.json", "a.jsonc"]],
               fallback: "a.json",

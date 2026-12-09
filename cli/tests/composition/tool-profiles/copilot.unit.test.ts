@@ -1,7 +1,6 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { copilot } from "../../../src/composition/tool-profiles/copilot.js";
-import { CONFIG_MCP } from "../../../src/contexts/tools/contract/config-refs.js";
 import {
   pluginTreeShapeOf,
   SHIPPED_AS_IS,
@@ -29,7 +28,6 @@ describe("copilot declarations the rest of the CLI reads", () => {
       .section("mcp")
       .config?.transform(JSON.stringify({ mcpServers: { a: { command: "node" } } }));
     expect(JSON.parse(written)).toStrictEqual({ servers: { a: { command: "node" } } });
-    expect(copilot.section("mcp").config?.consumes(CONFIG_MCP)).toBe(true);
   });
 
   it("drives its own CLI with the verbs it answers to", () => {

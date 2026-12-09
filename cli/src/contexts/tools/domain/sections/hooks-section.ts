@@ -6,7 +6,6 @@ import type { HookScript, ProjectHooksFormat } from "../../contract/tool-vocabul
 export type HooksConfigParams = {
   outputPath: string;
   mergeStrategy?: "user-prime" | "none";
-  consumes?: readonly string[];
 };
 
 /** The hooks file the framework install writes for a tool, outside any plugin. */
@@ -23,10 +22,6 @@ export class HooksConfigPart {
         `hooks outputPath "${params.outputPath}" must stay in the project.`
       );
     }
-  }
-
-  consumes(configName: string): boolean {
-    return this.#params.consumes?.includes(configName) ?? false;
   }
 
   fileOf(content: string, place: ConfigFilePlace = {}): InstallationFile {

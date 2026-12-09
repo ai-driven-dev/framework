@@ -97,7 +97,6 @@ describe("the hooks file the framework install writes", () => {
       config: {
         outputPath: ".tool/hooks.json",
         mergeStrategy: "none",
-        consumes: ["tool-hooks"],
       },
     });
 
@@ -105,7 +104,6 @@ describe("the hooks file the framework install writes", () => {
       relativePath: ".tool/hooks.json",
       mergeStrategy: "none",
     });
-    expect(capability.consumes("tool-hooks")).toBe(true);
   });
 });
 

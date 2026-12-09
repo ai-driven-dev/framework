@@ -1,7 +1,6 @@
 import kiloJson from "../../../assets/configs/kilo/kilo.json" with { type: "json" };
 // biome-ignore lint/correctness/noUnresolvedImports: a source text the bundler inlines, never run here
 import adapter from "../../../assets/hooks-runtime/host-bridge.cjs";
-import { MCP_CONFIG_REF } from "../../contexts/tools/contract/config-refs.js";
 import { buildKiloFlatContract } from "../../contexts/tools/domain/behaviours/kilo/kilo-build.model.js";
 import { declareBridgeHooks } from "../../contexts/tools/domain/bridges/event-bridge.js";
 import { agentFrontmatterOf } from "../../contexts/tools/domain/formats/agents/agent-format.js";
@@ -76,7 +75,6 @@ const MCP_CONFIG: McpJsonDeclaration = {
   format: "json",
   mergeStrategy: "framework-prime",
   transformContent: toTypedMcpSection,
-  consumes: [MCP_CONFIG_REF],
   keepsComments: true,
   outputPathCandidates: KILO_OUTPUT_PATH_CANDIDATES,
 };

@@ -63,19 +63,6 @@ describe("restoring a whole project", () => {
     });
   });
 
-  // Framework config read here would let the codex MCP writer add keys aidd ships nowhere else.
-  it("restores what the tools ship, reading no framework config into the project", async () => {
-    const { restore, received } = recordingRestore();
-    const open = await new RestoreGlobal(
-      new InMemoryManifestRepository(recordWith("1.4.0")),
-      restore
-    ).execute();
-
-    await open.execute({ ...run, files: undefined });
-
-    expect(received[0]).not.toHaveProperty("frameworkPath");
-  });
-
   it("restores at an unknown version when the record holds no tool", async () => {
     const { restore, received } = recordingRestore();
     const open = await new RestoreGlobal(

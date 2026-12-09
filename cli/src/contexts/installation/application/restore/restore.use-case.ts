@@ -1,17 +1,12 @@
-import { join } from "node:path";
 import type { AiToolId } from "../../../../shared/domain/tool.js";
-import type { FileReader } from "../../../../shared/ports/file-reader.js";
-import type { ConfigRef } from "../../../tools/contract/config-refs.js";
-import type { ToolCatalog } from "../../../tools/contract/tool-catalog.js";
 import type { Manifest } from "../../domain/manifest.js";
 import type { ManifestRepository } from "../../ports/manifest-repository.js";
 import { requireManifest } from "../shared/require-manifest.js";
 import type { RestoreAllPlugins, RestoreAllPluginsResult } from "./restore-all-plugins.use-case.js";
-import { buildFileFilter, configRefsOf } from "./restore-inputs.js";
+import { buildFileFilter } from "./restore-inputs.js";
 import type { RestoreToolFiles, RestoreToolFilesResult } from "./restore-tool-files.use-case.js";
 
 interface RestoreRequest {
-  frameworkPath?: string;
   version?: string;
   projectRoot: string;
   toolIds?: string[];
@@ -24,8 +19,6 @@ interface RestoreRequest {
 
 interface RestoreCtx {
   manifest: Manifest;
-  configRefs: readonly ConfigRef[];
-  contentFiles: Map<string, string>;
   projectRoot: string;
   version: string;
   force: boolean;
@@ -47,17 +40,13 @@ interface RestoreResult {
 
 /** What Restore is built from. */
 export interface RestoreDeps {
-  readonly fs: FileReader;
   readonly manifestRepo: ManifestRepository;
   readonly restoreToolFiles: RestoreToolFiles;
   readonly restoreAllPlugins: RestoreAllPlugins;
 }
 
 export class Restore {
-  constructor(
-    private readonly deps: RestoreDeps,
-    private readonly tools: ToolCatalog
-  ) {}
+  constructor(private readonly deps: RestoreDeps) {}
 
   async execute(options: RestoreRequest): Promise<RestoreResult> {
     const manifest = options.manifest ?? (await requireManifest(this.deps.manifestRepo));
@@ -70,13 +59,8 @@ export class Restore {
     manifest: Manifest
   ): Promise<RestoreCtx> {
     const resolvedVersion = options.version ?? "unknown";
-    const configRefs = configRefsOf(this.tools);
     return {
       manifest,
-      configRefs,
-      contentFiles: options.frameworkPath
-        ? await this.buildContentFiles(options.frameworkPath, configRefs)
-        : new Map(),
       projectRoot: options.projectRoot,
       version: resolvedVersion,
       force: options.force ?? false,
@@ -146,19 +130,5 @@ export class Restore {
       unrestorable: toolResults.flatMap((t) => t.unrestorable),
       nativeOnlyToolIds: pluginResult.nativeOnlyToolIds,
     };
-  }
-
-  private async buildContentFiles(
-    frameworkPath: string,
-    configRefs: readonly ConfigRef[]
-  ): Promise<Map<string, string>> {
-    const contentFiles = new Map<string, string>();
-    for (const ref of configRefs) {
-      const absPath = join(frameworkPath, ref.path);
-      if (await this.deps.fs.fileExists(absPath)) {
-        contentFiles.set(ref.path, await this.deps.fs.readFile(absPath));
-      }
-    }
-    return contentFiles;
   }
 }
