@@ -1,6 +1,7 @@
-// A skill file read from a plugin (`<plugin>/[<version>/]skills/<skill>/SKILL.md`) or from a skills folder.
+// A skill file read from a plugin (`<plugin>/[<version>/]skills/<skill>/SKILL.md`) or from a skills folder,
+// its folders joined by either slash.
 const SKILL_FILE =
-  /(?:\/([a-z0-9]+(?:-[a-z0-9]+)*)(?:\/\d[^/\s"']*)?)?\/skills\/([a-z0-9]+(?:-[a-z0-9]+)*)\/SKILL\.md/gu;
+  /(?:[\\/]([a-z0-9]+(?:-[a-z0-9]+)*)(?:[\\/]\d[^\\/\s"']*)?)?[\\/]skills[\\/]([a-z0-9]+(?:-[a-z0-9]+)*)[\\/]SKILL\.md/gu;
 
 /** Each skill a shell command reads the SKILL.md of, once each: the way a host with no skill tool loads one. */
 function skillsReadBy(command) {

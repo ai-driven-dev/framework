@@ -9,7 +9,7 @@ script, identical to the plugin source
   "hooks": {
     "PostToolUse": [
       {
-        "matcher": "Skill|skill|Agent|Task|task|collaborationspawn_agent|Bash",
+        "matcher": "Skill|Agent|Task|Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
@@ -38,9 +38,6 @@ script, identical to the plugin source
 
 ## project/.claude/plugins/aidd-orchestrator/hooks/lib/host.cjs
 script, identical to the host adapter host-claude.cjs
-
-## project/.claude/plugins/aidd-orchestrator/hooks/lib/state-age.cjs
-script, identical to the plugin source
 
 ## project/.claude/plugins/aidd-telemetry/hooks/hooks.json
 {
@@ -135,12 +132,11 @@ project claude aidd-telemetry scope=project: 13 hook files
   .claude/plugins/aidd-telemetry/hooks/task.cjs
   projectHooks null
   dependents []
-project claude aidd-orchestrator scope=project: 5 hook files
+project claude aidd-orchestrator scope=project: 4 hook files
   .claude/plugins/aidd-orchestrator/hooks/flow-proof.cjs
   .claude/plugins/aidd-orchestrator/hooks/flow-run.cjs
   .claude/plugins/aidd-orchestrator/hooks/hooks.json
   .claude/plugins/aidd-orchestrator/hooks/lib/host.cjs
-  .claude/plugins/aidd-orchestrator/hooks/lib/state-age.cjs
   projectHooks null
   dependents []
 project claude nativeRegistrations pluginRefs null

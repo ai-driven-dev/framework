@@ -7,6 +7,7 @@ import { tomlAgentMarkdownToToml } from "../../formats/agents/toml-agent.js";
 import type { HooksRouting } from "../../formats/hooks/descriptor.js";
 import { pluginTreeHooksArtifact } from "../../formats/hooks/routes.js";
 import type { TomlCodec } from "../../formats/toml.js";
+import { aliasedHooksFile } from "../../hooks/hooks-entry-shape.js";
 import {
   buildCodexManifest,
   buildCodexMarketplace,
@@ -43,7 +44,7 @@ function codexPluginArtifacts(
       source: { kind: "configFile", srcPath: ".mcp.json" },
       placement: { kind: "file", at: ".mcp.json" },
     },
-    hooks: pluginTreeHooksArtifact(hooks),
+    hooks: pluginTreeHooksArtifact(hooks, aliasedHooksFile(hooks.file)),
   };
 }
 

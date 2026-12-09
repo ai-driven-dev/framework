@@ -95,6 +95,14 @@ describe("capability calls", () => {
     expect(read("echo hi")).toStrictEqual([]);
   });
 
+  it("Codex: a SKILL.md read through a Windows path is the same skill", () => {
+    const payload = objectOf(fromEnd("codex-PostToolUse.json", 2));
+    const command = String.raw`Get-Content C:\Users\user\.codex\plugins\cache\aidd\aidd-dev\1.2.0\skills\05-review\SKILL.md`;
+    expect(callsOf("codex", { ...payload, tool_input: { command } }).calls).toStrictEqual([
+      { kind: "skill", id: "aidd-dev:05-review" },
+    ]);
+  });
+
   it("OpenCode and Kilo: the skill tool's name and the task tool's subagent type", () => {
     expect(callsOf("bridge", relayed("opencode-tool.execute.after.json", 2)).calls).toStrictEqual([
       { kind: "skill", id: "aidd-dev:05-review" },

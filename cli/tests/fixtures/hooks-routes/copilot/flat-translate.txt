@@ -23,8 +23,8 @@
       },
       {
         "type": "command",
-        "command": "node \"./.github/hooks/aidd-context/flow-proof.cjs\" record project",
-        "matcher": "Skill|skill|Agent|Task|task|collaborationspawn_agent|Bash",
+        "command": "node \"./.github/hooks/aidd-context/flow-proof.cjs\" record",
+        "matcher": "Skill|Agent|Task|Bash|PowerShell",
         "timeout": 5
       }
     ],
@@ -282,9 +282,6 @@ script, identical to the host adapter host-copilot.cjs
 ## out-flat/.github/hooks/aidd-context/lib/markdown.cjs
 script, identical to the plugin source
 
-## out-flat/.github/hooks/aidd-context/lib/state-age.cjs
-script, identical to the plugin source
-
 ## out-flat/.github/hooks/aidd-context/memory.cjs
 script, identical to the plugin source
 
@@ -296,7 +293,7 @@ script, identical to the plugin source
       {
         "type": "command",
         "command": "node \"./.github/hooks/aidd-orchestrator/flow-proof.cjs\" record",
-        "matcher": "Skill|skill|Agent|Task|task|collaborationspawn_agent|Bash",
+        "matcher": "Skill|Agent|Task|Bash|PowerShell",
         "timeout": 5
       }
     ],
@@ -319,9 +316,6 @@ script, identical to the plugin source
 
 ## out-flat/.github/hooks/aidd-orchestrator/lib/host.cjs
 script, identical to the host adapter host-copilot.cjs
-
-## out-flat/.github/hooks/aidd-orchestrator/lib/state-age.cjs
-script, identical to the plugin source
 
 ## out-flat/.github/hooks/aidd-telemetry.hooks.json
 {

@@ -77,11 +77,11 @@ function capabilityCalls(tool, input) {
 }
 
 /** After a tool ran: the skills it loaded and the agents it spawned, which of those kinds this host shows
- * at all, and whether a subagent's own calls reach the hook. A host that shows none adds no key. */
-function callsOf(event, tool, input, raw) {
-  if (event !== "PostToolUse" || CALL_KINDS.length === 0) return {};
+ * at all, and whether a subagent's own calls reach the hook. */
+function callsOf(event, tool, input) {
+  if (event !== "PostToolUse") return {};
   return {
-    calls: capabilityCalls(tool, input, raw),
+    calls: capabilityCalls(tool, input),
     callKinds: CALL_KINDS,
     subagentCalls: SUBAGENT_CALLS,
   };
@@ -100,7 +100,7 @@ function readEvent() {
     ...(SHELLS.has(raw.tool_name) && typeof raw.tool_input?.command === "string"
       ? { command: raw.tool_input.command }
       : {}),
-    ...callsOf(event, raw.tool_name, raw.tool_input, raw),
+    ...callsOf(event, raw.tool_name, raw.tool_input),
     stopActive: false, // Kiro payloads carry no continuation marker
     sessionId: typeof raw.session_id === "string" ? raw.session_id : null,
     cwd,

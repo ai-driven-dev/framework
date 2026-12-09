@@ -241,9 +241,6 @@ script, identical to the host adapter for kilo
 ## project/.kilo/hooks/aidd-context/lib/markdown.cjs
 script, identical to the plugin source
 
-## project/.kilo/hooks/aidd-context/lib/state-age.cjs
-script, identical to the plugin source
-
 ## project/.kilo/hooks/aidd-context/memory.cjs
 script, identical to the plugin source
 
@@ -255,9 +252,6 @@ script, identical to the plugin source
 
 ## project/.kilo/hooks/aidd-orchestrator/lib/host.cjs
 script, identical to the host adapter for kilo
-
-## project/.kilo/hooks/aidd-orchestrator/lib/state-age.cjs
-script, identical to the plugin source
 
 ## project/.kilo/hooks/aidd-telemetry/ledger.cjs
 script, identical to the plugin source
@@ -308,7 +302,7 @@ import { fileURLToPath } from "node:url";
 const HOOKS_DIR = fileURLToPath(new URL("../hooks/aidd-context/", import.meta.url));
 
 const SESSION_START = [{"script":"memory.cjs","args":["load"]},{"script":"artifacts.cjs","args":["start"]}];
-const POST_TOOL_USE = [{"script":"artifacts.cjs","args":["mark"],"tools":["write","edit","bash","shell","bash","powershell","apply_patch"]},{"script":"flow-proof.cjs","args":["record","project"],"tools":["skill","skill","agent","task","task","collaborationspawn_agent","bash"]}];
+const POST_TOOL_USE = [{"script":"artifacts.cjs","args":["mark"],"tools":["write","edit","bash","shell","bash","powershell","apply_patch"]},{"script":"flow-proof.cjs","args":["record"],"tools":["skill","agent","task","bash","powershell"]}];
 const STOP = [{"script":"memory.cjs","args":["sync"]}];
 const PRE_TOOL_USE = [];
 const USER_PROMPT_SUBMIT = [];
@@ -660,7 +654,7 @@ import { fileURLToPath } from "node:url";
 const HOOKS_DIR = fileURLToPath(new URL("../hooks/aidd-orchestrator/", import.meta.url));
 
 const SESSION_START = [];
-const POST_TOOL_USE = [{"script":"flow-proof.cjs","args":["record"],"tools":["skill","skill","agent","task","task","collaborationspawn_agent","bash"]}];
+const POST_TOOL_USE = [{"script":"flow-proof.cjs","args":["record"],"tools":["skill","agent","task","bash","powershell"]}];
 const STOP = [{"script":"flow-proof.cjs","args":["stop"]}];
 const PRE_TOOL_USE = [];
 const USER_PROMPT_SUBMIT = [];
@@ -1357,7 +1351,7 @@ export default { id: "aidd-telemetry-hooks", server: AiddTelemetryKiloHooks };
 
 
 # recorded
-project kilo aidd-context scope=project: 23 hook files
+project kilo aidd-context scope=project: 22 hook files
   .kilo/hooks/aidd-context/artifacts.cjs
   .kilo/hooks/aidd-context/flow-proof.cjs
   .kilo/hooks/aidd-context/flow-run.cjs
@@ -1378,7 +1372,6 @@ project kilo aidd-context scope=project: 23 hook files
   .kilo/hooks/aidd-context/lib/contracts/lib/ops.cjs
   .kilo/hooks/aidd-context/lib/host.cjs
   .kilo/hooks/aidd-context/lib/markdown.cjs
-  .kilo/hooks/aidd-context/lib/state-age.cjs
   .kilo/hooks/aidd-context/memory.cjs
   .kilo/plugin/aidd-context-hooks.js
   projectHooks null
@@ -1399,11 +1392,10 @@ project kilo aidd-telemetry scope=project: 13 hook files
   .kilo/plugin/aidd-telemetry-hooks.js
   projectHooks null
   dependents []
-project kilo aidd-orchestrator scope=project: 5 hook files
+project kilo aidd-orchestrator scope=project: 4 hook files
   .kilo/hooks/aidd-orchestrator/flow-proof.cjs
   .kilo/hooks/aidd-orchestrator/flow-run.cjs
   .kilo/hooks/aidd-orchestrator/lib/host.cjs
-  .kilo/hooks/aidd-orchestrator/lib/state-age.cjs
   .kilo/plugin/aidd-orchestrator-hooks.js
   projectHooks null
   dependents []

@@ -52,11 +52,11 @@ script, identical to the plugin source
         ]
       },
       {
-        "matcher": "Skill|skill|Agent|Task|task|collaborationspawn_agent|Bash",
+        "matcher": "Skill|Agent|Task|Bash|PowerShell|collaborationspawn_agent",
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${PLUGIN_ROOT}/hooks/flow-proof.cjs\" record project",
+            "command": "node \"${PLUGIN_ROOT}/hooks/flow-proof.cjs\" record",
             "timeout": 5,
             "statusMessage": "AIDD Context: record flow calls"
           }
@@ -313,9 +313,6 @@ script, identical to the host adapter host-codex.cjs
 ## project/.codex/plugins/aidd-context/hooks/lib/markdown.cjs
 script, identical to the plugin source
 
-## project/.codex/plugins/aidd-context/hooks/lib/state-age.cjs
-script, identical to the plugin source
-
 ## project/.codex/plugins/aidd-context/hooks/memory.cjs
 script, identical to the plugin source
 
@@ -335,7 +332,7 @@ script, identical to the plugin source
   "hooks": {
     "PostToolUse": [
       {
-        "matcher": "Skill|skill|Agent|Task|task|collaborationspawn_agent|Bash",
+        "matcher": "Skill|Agent|Task|Bash|PowerShell|collaborationspawn_agent",
         "hooks": [
           {
             "type": "command",
@@ -364,9 +361,6 @@ script, identical to the plugin source
 
 ## project/.codex/plugins/aidd-orchestrator/hooks/lib/host.cjs
 script, identical to the host adapter host-codex.cjs
-
-## project/.codex/plugins/aidd-orchestrator/hooks/lib/state-age.cjs
-script, identical to the plugin source
 
 ## project/.codex/plugins/aidd-telemetry/.codex-plugin/plugin.json
 {
@@ -439,7 +433,7 @@ script, identical to the plugin source
 script, identical to the plugin source
 
 # recorded
-project codex aidd-context scope=project: 23 hook files
+project codex aidd-context scope=project: 22 hook files
   .codex/plugins/aidd-context/hooks/artifacts.cjs
   .codex/plugins/aidd-context/hooks/flow-proof.cjs
   .codex/plugins/aidd-context/hooks/flow-run.cjs
@@ -461,7 +455,6 @@ project codex aidd-context scope=project: 23 hook files
   .codex/plugins/aidd-context/hooks/lib/contracts/lib/ops.cjs
   .codex/plugins/aidd-context/hooks/lib/host.cjs
   .codex/plugins/aidd-context/hooks/lib/markdown.cjs
-  .codex/plugins/aidd-context/hooks/lib/state-age.cjs
   .codex/plugins/aidd-context/hooks/memory.cjs
   projectHooks null
   dependents []
@@ -481,12 +474,11 @@ project codex aidd-telemetry scope=project: 13 hook files
   .codex/plugins/aidd-telemetry/hooks/task.cjs
   projectHooks null
   dependents []
-project codex aidd-orchestrator scope=project: 5 hook files
+project codex aidd-orchestrator scope=project: 4 hook files
   .codex/plugins/aidd-orchestrator/hooks/flow-proof.cjs
   .codex/plugins/aidd-orchestrator/hooks/flow-run.cjs
   .codex/plugins/aidd-orchestrator/hooks/hooks.json
   .codex/plugins/aidd-orchestrator/hooks/lib/host.cjs
-  .codex/plugins/aidd-orchestrator/hooks/lib/state-age.cjs
   projectHooks null
   dependents []
 project codex nativeRegistrations pluginRefs null

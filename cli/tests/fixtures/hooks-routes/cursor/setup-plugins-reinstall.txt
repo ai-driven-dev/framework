@@ -30,13 +30,13 @@ hook files unchanged by the second run: true
         "timeout": 5
       },
       {
-        "command": "node \"./.cursor/hooks/aidd-context/flow-proof.cjs\" record project",
-        "matcher": "Skill|skill|Agent|Task|task|collaborationspawn_agent|Bash",
+        "command": "node \"./.cursor/hooks/aidd-context/flow-proof.cjs\" record",
+        "matcher": "Skill|Agent|Task|Bash|PowerShell",
         "timeout": 5
       },
       {
         "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" record",
-        "matcher": "Skill|skill|Agent|Task|task|collaborationspawn_agent|Bash",
+        "matcher": "Skill|Agent|Task|Bash|PowerShell",
         "timeout": 5
       }
     ],
@@ -307,9 +307,6 @@ script, identical to the host adapter host-cursor.cjs
 ## project/.cursor/hooks/aidd-context/lib/markdown.cjs
 script, identical to the plugin source
 
-## project/.cursor/hooks/aidd-context/lib/state-age.cjs
-script, identical to the plugin source
-
 ## project/.cursor/hooks/aidd-context/memory.cjs
 script, identical to the plugin source
 
@@ -321,9 +318,6 @@ script, identical to the plugin source
 
 ## project/.cursor/hooks/aidd-orchestrator/lib/host.cjs
 script, identical to the host adapter host-cursor.cjs
-
-## project/.cursor/hooks/aidd-orchestrator/lib/state-age.cjs
-script, identical to the plugin source
 
 ## project/.cursor/hooks/aidd-telemetry/ledger.cjs
 script, identical to the plugin source
@@ -405,8 +399,8 @@ project cursor aidd-context scope=user: 0 hook files
     },
     {
       "event": "postToolUse",
-      "command": "node \"./.cursor/hooks/aidd-context/flow-proof.cjs\" record project",
-      "digest": "be0fc5659241cbb3a42ea685629d1d0d"
+      "command": "node \"./.cursor/hooks/aidd-context/flow-proof.cjs\" record",
+      "digest": "d2bc2595da564ad4a06affc5cd26f1af"
     },
     {
       "event": "stop",
@@ -445,7 +439,7 @@ project cursor aidd-orchestrator scope=user: 0 hook files
     {
       "event": "postToolUse",
       "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" record",
-      "digest": "31a46fc1d4a1f37b988fa14b43a3d003"
+      "digest": "5631df8ed97951fd533390e6e23923f0"
     },
     {
       "event": "stop",
@@ -482,8 +476,8 @@ machine cursor aidd-context scope=user: 0 hook files
     },
     {
       "event": "postToolUse",
-      "command": "node \"./.cursor/hooks/aidd-context/flow-proof.cjs\" record project",
-      "digest": "be0fc5659241cbb3a42ea685629d1d0d"
+      "command": "node \"./.cursor/hooks/aidd-context/flow-proof.cjs\" record",
+      "digest": "d2bc2595da564ad4a06affc5cd26f1af"
     },
     {
       "event": "stop",
@@ -522,7 +516,7 @@ machine cursor aidd-orchestrator scope=user: 0 hook files
     {
       "event": "postToolUse",
       "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" record",
-      "digest": "31a46fc1d4a1f37b988fa14b43a3d003"
+      "digest": "5631df8ed97951fd533390e6e23923f0"
     },
     {
       "event": "stop",

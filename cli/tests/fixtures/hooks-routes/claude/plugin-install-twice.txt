@@ -43,11 +43,11 @@ script, identical to the plugin source
         ]
       },
       {
-        "matcher": "Skill|skill|Agent|Task|task|collaborationspawn_agent|Bash",
+        "matcher": "Skill|Agent|Task|Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/flow-proof.cjs\" record project",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/flow-proof.cjs\" record",
             "timeout": 5,
             "statusMessage": "AIDD Context: record flow calls"
           }
@@ -304,9 +304,6 @@ script, identical to the host adapter host-claude.cjs
 ## project/.claude/plugins/aidd-context/hooks/lib/markdown.cjs
 script, identical to the plugin source
 
-## project/.claude/plugins/aidd-context/hooks/lib/state-age.cjs
-script, identical to the plugin source
-
 ## project/.claude/plugins/aidd-context/hooks/memory.cjs
 script, identical to the plugin source
 
@@ -321,7 +318,7 @@ script, identical to the plugin source
   "hooks": {
     "PostToolUse": [
       {
-        "matcher": "Skill|skill|Agent|Task|task|collaborationspawn_agent|Bash",
+        "matcher": "Skill|Agent|Task|Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
@@ -350,9 +347,6 @@ script, identical to the plugin source
 
 ## project/.claude/plugins/aidd-orchestrator/hooks/lib/host.cjs
 script, identical to the host adapter host-claude.cjs
-
-## project/.claude/plugins/aidd-orchestrator/hooks/lib/state-age.cjs
-script, identical to the plugin source
 
 ## project/.claude/plugins/aidd-telemetry/hooks/hooks.json
 {
@@ -431,7 +425,7 @@ script, identical to the plugin source
 }
 
 # recorded
-project claude aidd-context scope=project: 23 hook files
+project claude aidd-context scope=project: 22 hook files
   .claude/plugins/aidd-context/hooks/artifacts.cjs
   .claude/plugins/aidd-context/hooks/flow-proof.cjs
   .claude/plugins/aidd-context/hooks/flow-run.cjs
@@ -453,7 +447,6 @@ project claude aidd-context scope=project: 23 hook files
   .claude/plugins/aidd-context/hooks/lib/contracts/lib/ops.cjs
   .claude/plugins/aidd-context/hooks/lib/host.cjs
   .claude/plugins/aidd-context/hooks/lib/markdown.cjs
-  .claude/plugins/aidd-context/hooks/lib/state-age.cjs
   .claude/plugins/aidd-context/hooks/memory.cjs
   projectHooks null
   dependents []
@@ -473,12 +466,11 @@ project claude aidd-telemetry scope=project: 13 hook files
   .claude/plugins/aidd-telemetry/hooks/task.cjs
   projectHooks null
   dependents []
-project claude aidd-orchestrator scope=project: 5 hook files
+project claude aidd-orchestrator scope=project: 4 hook files
   .claude/plugins/aidd-orchestrator/hooks/flow-proof.cjs
   .claude/plugins/aidd-orchestrator/hooks/flow-run.cjs
   .claude/plugins/aidd-orchestrator/hooks/hooks.json
   .claude/plugins/aidd-orchestrator/hooks/lib/host.cjs
-  .claude/plugins/aidd-orchestrator/hooks/lib/state-age.cjs
   projectHooks null
   dependents []
 project claude nativeRegistrations pluginRefs null

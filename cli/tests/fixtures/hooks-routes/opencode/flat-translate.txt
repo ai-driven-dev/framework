@@ -241,9 +241,6 @@ script, identical to the host adapter for opencode
 ## out-flat/.opencode/hooks/aidd-context/lib/markdown.cjs
 script, identical to the plugin source
 
-## out-flat/.opencode/hooks/aidd-context/lib/state-age.cjs
-script, identical to the plugin source
-
 ## out-flat/.opencode/hooks/aidd-context/memory.cjs
 script, identical to the plugin source
 
@@ -255,9 +252,6 @@ script, identical to the plugin source
 
 ## out-flat/.opencode/hooks/aidd-orchestrator/lib/host.cjs
 script, identical to the host adapter for opencode
-
-## out-flat/.opencode/hooks/aidd-orchestrator/lib/state-age.cjs
-script, identical to the plugin source
 
 ## out-flat/.opencode/hooks/aidd-telemetry/ledger.cjs
 script, identical to the plugin source
@@ -387,7 +381,7 @@ import { fileURLToPath } from "node:url";
 const HOOKS_DIR = fileURLToPath(new URL("../hooks/aidd-context/", import.meta.url));
 
 const SESSION_START = [{"script":"memory.cjs","args":["load"]},{"script":"artifacts.cjs","args":["start"]}];
-const POST_TOOL_USE = [{"script":"artifacts.cjs","args":["mark"],"tools":["write","edit","bash","shell","bash","powershell","apply_patch"]},{"script":"flow-proof.cjs","args":["record","project"],"tools":["skill","skill","agent","task","task","collaborationspawn_agent","bash"]}];
+const POST_TOOL_USE = [{"script":"artifacts.cjs","args":["mark"],"tools":["write","edit","bash","shell","bash","powershell","apply_patch"]},{"script":"flow-proof.cjs","args":["record"],"tools":["skill","agent","task","bash","powershell"]}];
 const STOP = [{"script":"memory.cjs","args":["sync"]}];
 const PRE_TOOL_USE = [];
 const USER_PROMPT_SUBMIT = [];
@@ -778,7 +772,7 @@ import { fileURLToPath } from "node:url";
 const HOOKS_DIR = fileURLToPath(new URL("../hooks/aidd-orchestrator/", import.meta.url));
 
 const SESSION_START = [];
-const POST_TOOL_USE = [{"script":"flow-proof.cjs","args":["record"],"tools":["skill","skill","agent","task","task","collaborationspawn_agent","bash"]}];
+const POST_TOOL_USE = [{"script":"flow-proof.cjs","args":["record"],"tools":["skill","agent","task","bash","powershell"]}];
 const STOP = [{"script":"flow-proof.cjs","args":["stop"]}];
 const PRE_TOOL_USE = [];
 const USER_PROMPT_SUBMIT = [];

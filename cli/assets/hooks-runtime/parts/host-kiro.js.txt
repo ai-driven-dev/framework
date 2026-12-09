@@ -66,7 +66,7 @@ function readEvent() {
     ...(SHELLS.has(raw.tool_name) && typeof raw.tool_input?.command === "string"
       ? { command: raw.tool_input.command }
       : {}),
-    ...callsOf(event, raw.tool_name, raw.tool_input, raw),
+    ...callsOf(event, raw.tool_name, raw.tool_input),
     stopActive: false, // Kiro payloads carry no continuation marker
     sessionId: typeof raw.session_id === "string" ? raw.session_id : null,
     cwd,

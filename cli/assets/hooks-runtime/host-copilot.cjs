@@ -74,23 +74,9 @@ function filesOf(event, files) {
   return event === "PreToolUse" ? files.map(({ path }) => ({ path })) : files;
 }
 
-/** No capability call is read from this host yet: its payloads for a skill load and an agent spawn are not captured. */
-const CALL_KINDS = [];
-const SUBAGENT_CALLS = false;
-
-function capabilityCalls() {
-  return [];
-}
-
-/** After a tool ran: the skills it loaded and the agents it spawned, which of those kinds this host shows
- * at all, and whether a subagent's own calls reach the hook. A host that shows none adds no key. */
-function callsOf(event, tool, input, raw) {
-  if (event !== "PostToolUse" || CALL_KINDS.length === 0) return {};
-  return {
-    calls: capabilityCalls(tool, input, raw),
-    callKinds: CALL_KINDS,
-    subagentCalls: SUBAGENT_CALLS,
-  };
+/** No skill load or agent spawn of this host was captured: its events carry no call. */
+function callsOf() {
+  return {};
 }
 
 function readEvent() {
@@ -106,7 +92,7 @@ function readEvent() {
     event,
     files: filesOf(event, writtenFiles(tool, input, cwd, raw.tool_response)),
     ...(SHELLS.has(tool) && typeof input?.command === "string" ? { command: input.command } : {}),
-    ...callsOf(event, tool, input, raw),
+    ...callsOf(event, tool, input),
     stopActive: raw.stop_hook_active === true,
     sessionId: typeof raw.session_id === "string" ? raw.session_id : null,
     cwd,

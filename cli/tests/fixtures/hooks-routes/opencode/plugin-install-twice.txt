@@ -243,9 +243,6 @@ script, identical to the host adapter for opencode
 ## project/.opencode/hooks/aidd-context/lib/markdown.cjs
 script, identical to the plugin source
 
-## project/.opencode/hooks/aidd-context/lib/state-age.cjs
-script, identical to the plugin source
-
 ## project/.opencode/hooks/aidd-context/memory.cjs
 script, identical to the plugin source
 
@@ -257,9 +254,6 @@ script, identical to the plugin source
 
 ## project/.opencode/hooks/aidd-orchestrator/lib/host.cjs
 script, identical to the host adapter for opencode
-
-## project/.opencode/hooks/aidd-orchestrator/lib/state-age.cjs
-script, identical to the plugin source
 
 ## project/.opencode/hooks/aidd-telemetry/ledger.cjs
 script, identical to the plugin source
@@ -389,7 +383,7 @@ import { fileURLToPath } from "node:url";
 const HOOKS_DIR = fileURLToPath(new URL("../hooks/aidd-context/", import.meta.url));
 
 const SESSION_START = [{"script":"memory.cjs","args":["load"]},{"script":"artifacts.cjs","args":["start"]}];
-const POST_TOOL_USE = [{"script":"artifacts.cjs","args":["mark"],"tools":["write","edit","bash","shell","bash","powershell","apply_patch"]},{"script":"flow-proof.cjs","args":["record","project"],"tools":["skill","skill","agent","task","task","collaborationspawn_agent","bash"]}];
+const POST_TOOL_USE = [{"script":"artifacts.cjs","args":["mark"],"tools":["write","edit","bash","shell","bash","powershell","apply_patch"]},{"script":"flow-proof.cjs","args":["record"],"tools":["skill","agent","task","bash","powershell"]}];
 const STOP = [{"script":"memory.cjs","args":["sync"]}];
 const PRE_TOOL_USE = [];
 const USER_PROMPT_SUBMIT = [];
@@ -780,7 +774,7 @@ import { fileURLToPath } from "node:url";
 const HOOKS_DIR = fileURLToPath(new URL("../hooks/aidd-orchestrator/", import.meta.url));
 
 const SESSION_START = [];
-const POST_TOOL_USE = [{"script":"flow-proof.cjs","args":["record"],"tools":["skill","skill","agent","task","task","collaborationspawn_agent","bash"]}];
+const POST_TOOL_USE = [{"script":"flow-proof.cjs","args":["record"],"tools":["skill","agent","task","bash","powershell"]}];
 const STOP = [{"script":"flow-proof.cjs","args":["stop"]}];
 const PRE_TOOL_USE = [];
 const USER_PROMPT_SUBMIT = [];
@@ -1561,7 +1555,7 @@ export default {
 }
 
 # recorded
-project opencode aidd-context scope=project: 23 hook files
+project opencode aidd-context scope=project: 22 hook files
   .opencode/hooks/aidd-context/artifacts.cjs
   .opencode/hooks/aidd-context/flow-proof.cjs
   .opencode/hooks/aidd-context/flow-run.cjs
@@ -1582,7 +1576,6 @@ project opencode aidd-context scope=project: 23 hook files
   .opencode/hooks/aidd-context/lib/contracts/lib/ops.cjs
   .opencode/hooks/aidd-context/lib/host.cjs
   .opencode/hooks/aidd-context/lib/markdown.cjs
-  .opencode/hooks/aidd-context/lib/state-age.cjs
   .opencode/hooks/aidd-context/memory.cjs
   .opencode/plugin/aidd-context-hooks.js
   projectHooks null
@@ -1603,11 +1596,10 @@ project opencode aidd-telemetry scope=project: 13 hook files
   .opencode/plugin/aidd-telemetry-hooks.js
   projectHooks null
   dependents []
-project opencode aidd-orchestrator scope=project: 5 hook files
+project opencode aidd-orchestrator scope=project: 4 hook files
   .opencode/hooks/aidd-orchestrator/flow-proof.cjs
   .opencode/hooks/aidd-orchestrator/flow-run.cjs
   .opencode/hooks/aidd-orchestrator/lib/host.cjs
-  .opencode/hooks/aidd-orchestrator/lib/state-age.cjs
   .opencode/plugin/aidd-orchestrator-hooks.js
   projectHooks null
   dependents []

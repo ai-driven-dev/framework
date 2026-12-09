@@ -14,7 +14,7 @@ script, identical to the plugin source
   "hooks": {
     "PostToolUse": [
       {
-        "matcher": "Skill|skill|Agent|Task|task|collaborationspawn_agent|Bash",
+        "matcher": "Skill|Agent|Task|Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
@@ -43,9 +43,6 @@ script, identical to the plugin source
 
 ## project/.github/plugins/aidd-orchestrator/hooks/lib/host.cjs
 script, identical to the host adapter host-copilot.cjs
-
-## project/.github/plugins/aidd-orchestrator/hooks/lib/state-age.cjs
-script, identical to the plugin source
 
 ## project/.github/plugins/aidd-telemetry/.plugin/plugin.json
 {
@@ -134,12 +131,11 @@ project copilot aidd-telemetry scope=project: 13 hook files
   .github/plugins/aidd-telemetry/hooks/task.cjs
   projectHooks null
   dependents []
-project copilot aidd-orchestrator scope=project: 5 hook files
+project copilot aidd-orchestrator scope=project: 4 hook files
   .github/plugins/aidd-orchestrator/hooks/flow-proof.cjs
   .github/plugins/aidd-orchestrator/hooks/flow-run.cjs
   .github/plugins/aidd-orchestrator/hooks/hooks.json
   .github/plugins/aidd-orchestrator/hooks/lib/host.cjs
-  .github/plugins/aidd-orchestrator/hooks/lib/state-age.cjs
   projectHooks null
   dependents []
 project copilot nativeRegistrations pluginRefs null

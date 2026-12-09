@@ -41,11 +41,11 @@ script, identical to the plugin source
         ]
       },
       {
-        "matcher": "Skill|skill|Agent|Task|task|collaborationspawn_agent|Bash",
+        "matcher": "Skill|Agent|Task|Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/flow-proof.cjs\" record project",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/flow-proof.cjs\" record",
             "timeout": 5,
             "statusMessage": "AIDD Context: record flow calls"
           }
@@ -302,9 +302,6 @@ script, identical to the host adapter host-claude.cjs
 ## out-marketplace/plugins/aidd-context/hooks/lib/markdown.cjs
 script, identical to the plugin source
 
-## out-marketplace/plugins/aidd-context/hooks/lib/state-age.cjs
-script, identical to the plugin source
-
 ## out-marketplace/plugins/aidd-context/hooks/memory.cjs
 script, identical to the plugin source
 
@@ -319,7 +316,7 @@ script, identical to the plugin source
   "hooks": {
     "PostToolUse": [
       {
-        "matcher": "Skill|skill|Agent|Task|task|collaborationspawn_agent|Bash",
+        "matcher": "Skill|Agent|Task|Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
@@ -348,9 +345,6 @@ script, identical to the plugin source
 
 ## out-marketplace/plugins/aidd-orchestrator/hooks/lib/host.cjs
 script, identical to the host adapter host-claude.cjs
-
-## out-marketplace/plugins/aidd-orchestrator/hooks/lib/state-age.cjs
-script, identical to the plugin source
 
 ## out-marketplace/plugins/aidd-telemetry/hooks/hooks.json
 {

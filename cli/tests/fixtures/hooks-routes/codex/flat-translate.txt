@@ -59,18 +59,18 @@ hooks = true
         ]
       },
       {
-        "matcher": "Skill|skill|Agent|Task|task|collaborationspawn_agent|Bash",
+        "matcher": "Skill|Agent|Task|Bash|PowerShell|collaborationspawn_agent",
         "hooks": [
           {
             "type": "command",
-            "command": "node \"./.codex/hooks/aidd-context/flow-proof.cjs\" record project",
+            "command": "node \"./.codex/hooks/aidd-context/flow-proof.cjs\" record",
             "timeout": 5,
             "statusMessage": "AIDD Context: record flow calls"
           }
         ]
       },
       {
-        "matcher": "Skill|skill|Agent|Task|task|collaborationspawn_agent|Bash",
+        "matcher": "Skill|Agent|Task|Bash|PowerShell|collaborationspawn_agent",
         "hooks": [
           {
             "type": "command",
@@ -350,9 +350,6 @@ script, identical to the host adapter host-codex.cjs
 ## out-flat/.codex/hooks/aidd-context/lib/markdown.cjs
 script, identical to the plugin source
 
-## out-flat/.codex/hooks/aidd-context/lib/state-age.cjs
-script, identical to the plugin source
-
 ## out-flat/.codex/hooks/aidd-context/memory.cjs
 script, identical to the plugin source
 
@@ -364,9 +361,6 @@ script, identical to the plugin source
 
 ## out-flat/.codex/hooks/aidd-orchestrator/lib/host.cjs
 script, identical to the host adapter host-codex.cjs
-
-## out-flat/.codex/hooks/aidd-orchestrator/lib/state-age.cjs
-script, identical to the plugin source
 
 ## out-flat/.codex/hooks/aidd-telemetry/ledger.cjs
 script, identical to the plugin source

@@ -30,9 +30,7 @@ function writtenFiles(_tool, input, cwd) {
 
 // @part files-of
 
-// @part no-capability-calls
-
-// @part calls-of
+// @part no-calls
 
 // @part read-event
 

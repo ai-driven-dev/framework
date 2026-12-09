@@ -48,11 +48,11 @@ script, identical to the plugin source
         ]
       },
       {
-        "matcher": "Skill|skill|Agent|Task|task|collaborationspawn_agent|Bash",
+        "matcher": "Skill|Agent|Task|Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${PLUGIN_ROOT}/hooks/flow-proof.cjs\" record project",
+            "command": "node \"${PLUGIN_ROOT}/hooks/flow-proof.cjs\" record",
             "timeout": 5,
             "statusMessage": "AIDD Context: record flow calls"
           }
@@ -309,9 +309,6 @@ script, identical to the host adapter host-copilot.cjs
 ## project/.github/plugins/aidd-context/hooks/lib/markdown.cjs
 script, identical to the plugin source
 
-## project/.github/plugins/aidd-context/hooks/lib/state-age.cjs
-script, identical to the plugin source
-
 ## project/.github/plugins/aidd-context/hooks/memory.cjs
 script, identical to the plugin source
 
@@ -331,7 +328,7 @@ script, identical to the plugin source
   "hooks": {
     "PostToolUse": [
       {
-        "matcher": "Skill|skill|Agent|Task|task|collaborationspawn_agent|Bash",
+        "matcher": "Skill|Agent|Task|Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
@@ -360,9 +357,6 @@ script, identical to the plugin source
 
 ## project/.github/plugins/aidd-orchestrator/hooks/lib/host.cjs
 script, identical to the host adapter host-copilot.cjs
-
-## project/.github/plugins/aidd-orchestrator/hooks/lib/state-age.cjs
-script, identical to the plugin source
 
 ## project/.github/plugins/aidd-telemetry/.plugin/plugin.json
 {
@@ -435,7 +429,7 @@ script, identical to the plugin source
 script, identical to the plugin source
 
 # recorded
-project copilot aidd-context scope=project: 23 hook files
+project copilot aidd-context scope=project: 22 hook files
   .github/plugins/aidd-context/hooks/artifacts.cjs
   .github/plugins/aidd-context/hooks/flow-proof.cjs
   .github/plugins/aidd-context/hooks/flow-run.cjs
@@ -457,7 +451,6 @@ project copilot aidd-context scope=project: 23 hook files
   .github/plugins/aidd-context/hooks/lib/contracts/lib/ops.cjs
   .github/plugins/aidd-context/hooks/lib/host.cjs
   .github/plugins/aidd-context/hooks/lib/markdown.cjs
-  .github/plugins/aidd-context/hooks/lib/state-age.cjs
   .github/plugins/aidd-context/hooks/memory.cjs
   projectHooks null
   dependents []
@@ -477,12 +470,11 @@ project copilot aidd-telemetry scope=project: 13 hook files
   .github/plugins/aidd-telemetry/hooks/task.cjs
   projectHooks null
   dependents []
-project copilot aidd-orchestrator scope=project: 5 hook files
+project copilot aidd-orchestrator scope=project: 4 hook files
   .github/plugins/aidd-orchestrator/hooks/flow-proof.cjs
   .github/plugins/aidd-orchestrator/hooks/flow-run.cjs
   .github/plugins/aidd-orchestrator/hooks/hooks.json
   .github/plugins/aidd-orchestrator/hooks/lib/host.cjs
-  .github/plugins/aidd-orchestrator/hooks/lib/state-age.cjs
   projectHooks null
   dependents []
 project copilot nativeRegistrations pluginRefs null

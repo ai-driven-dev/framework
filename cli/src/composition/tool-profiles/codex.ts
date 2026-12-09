@@ -71,7 +71,15 @@ const hooks = declareHooks(
       "once in an interactive session, or pass --dangerously-bypass-hook-trust to codex exec " +
       "for a headless run. Until then, none of its hooks run and nothing says why.",
     // Codex trusts a hook by its whole entry; one stripped of `async` blocks its session.
-    file: { wrapper: {}, entries: { shape: "matchers", itemsKept: "commands" } },
+    file: {
+      wrapper: {},
+      entries: {
+        shape: "matchers",
+        itemsKept: "commands",
+        // A captured spawn names its tool `collaborationspawn_agent`; Codex has no `Agent` tool.
+        toolAliases: new Map([["agent", ["collaborationspawn_agent"]]]),
+      },
+    },
     // The variable Codex expands to an installed plugin's directory in a hooks file.
     rootToken: PLUGIN_ROOT_TOKEN,
     flat: { scriptsDir: ".codex/hooks/", sharedFile: ".codex/hooks.json" },

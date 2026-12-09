@@ -22,8 +22,8 @@ machine cursor aidd-context scope=user: 0 hook files
     },
     {
       "event": "postToolUse",
-      "command": "node \"./.cursor/hooks/aidd-context/flow-proof.cjs\" record project",
-      "digest": "be0fc5659241cbb3a42ea685629d1d0d"
+      "command": "node \"./.cursor/hooks/aidd-context/flow-proof.cjs\" record",
+      "digest": "d2bc2595da564ad4a06affc5cd26f1af"
     },
     {
       "event": "stop",
@@ -62,7 +62,7 @@ machine cursor aidd-orchestrator scope=user: 0 hook files
     {
       "event": "postToolUse",
       "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" record",
-      "digest": "31a46fc1d4a1f37b988fa14b43a3d003"
+      "digest": "5631df8ed97951fd533390e6e23923f0"
     },
     {
       "event": "stop",

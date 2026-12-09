@@ -16,9 +16,7 @@ function writtenFiles() {
 
 // @part files-of
 
-// @part no-capability-calls
-
-// @part calls-of
+// @part no-calls
 
 // @part read-event
 

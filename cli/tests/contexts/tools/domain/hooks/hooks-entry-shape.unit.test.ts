@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  aliasedHooksFile,
   type HooksFileFormat,
   shapeEntries,
 } from "../../../../../src/contexts/tools/domain/hooks/hooks-entry-shape.js";
@@ -29,6 +30,39 @@ describe("a plugin's matcher groups are shaped to a tool's hooks file", () => {
       { type: "command", command: "run.sh", matcher: "Bash", timeout: 5 },
       { type: "command", command: "other.sh", matcher: undefined, timeout: undefined },
     ]);
+  });
+
+  it("appends the host tools a matcher's names alias, once, after the plugin's own", () => {
+    const aliased = format({
+      shape: "matchers",
+      itemsKept: "commands",
+      toolAliases: new Map([
+        ["agent", ["spawn_agent"]],
+        ["task", ["spawn_agent"]],
+      ]),
+    });
+    const spawns = [{ matcher: "Skill|Agent|Task", hooks: [{ command: "proof.sh" }] }, ...groups];
+    expect(shapeEntries(spawns, aliased).map((entry) => entry.matcher)).toEqual([
+      "Skill|Agent|Task|spawn_agent",
+      "Bash",
+      "",
+    ]);
+  });
+
+  it("rewrites a plugin's own hooks file with the aliases, a group with no matcher left without one", () => {
+    const toolAliases = new Map([["agent", ["spawn_agent"]]]);
+    const convert = aliasedHooksFile(
+      format({ shape: "matchers", itemsKept: "commands", toolAliases })
+    );
+    const source = {
+      hooks: { PostToolUse: [{ matcher: "Agent", hooks: [] }], Stop: [{ hooks: [] }] },
+    };
+    expect(JSON.parse(convert?.(JSON.stringify(source), "p", false).content ?? "")).toEqual({
+      hooks: { PostToolUse: [{ matcher: "Agent|spawn_agent", hooks: [] }], Stop: [{ hooks: [] }] },
+    });
+    const contract = '{ "rules": {} }';
+    expect(convert?.(contract, "p", false).content).toBe(contract);
+    expect(aliasedHooksFile(format({ shape: "matchers", itemsKept: "commands" }))).toBeUndefined();
   });
 
   it("skips a group with no hooks list unless items are kept whole", () => {

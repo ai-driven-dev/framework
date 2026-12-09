@@ -7,9 +7,6 @@ script, identical to the plugin source
 ## project/.kiro/hooks/aidd-orchestrator/lib/host.cjs
 script, identical to the host adapter host-kiro.cjs
 
-## project/.kiro/hooks/aidd-orchestrator/lib/state-age.cjs
-script, identical to the plugin source
-
 ## project/.kiro/hooks/aidd-telemetry/ledger.cjs
 script, identical to the plugin source
 
