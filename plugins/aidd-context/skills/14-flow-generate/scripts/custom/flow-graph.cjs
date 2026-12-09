@@ -7,6 +7,7 @@
  * @typedef {{ from: string, outcome: string | undefined, to: string, line: number }} Edge
  * @typedef {{ nodes: Map<string, GraphNode>, edges: Edge[], start: number, end: number, lines: string[] }} Graph
  * @typedef {{ text: string, files: string[], view: (file: string) => { text: string } }} Context
+ * @typedef {{ kind: "skill" | "agent", id: string }} Call
  */
 
 const ID = "([a-z][a-z0-9]*(?:-[a-z0-9]+)*)";
@@ -23,6 +24,11 @@ const ENDPOINT = new RegExp(`^${ID}\\(\\[([^\\]]+)\\]\\)$`, "u");
 const EDGE = new RegExp(`^${ID} -->(?:\\|${ID}\\|)? ${ID}$`, "u");
 const PHASE_FILE = new RegExp(`^${PHASE_PATH}$`, "u");
 const SLOT = /\{\{[^}\n]+\}\}/u;
+const PHASE_KINDS = { step: STEP, call: CALL, wait: WAIT };
+const NAME = "[a-z0-9]+(?:-[a-z0-9]+)*";
+// A call node opens with what it calls, so a run can prove it: /plugin:skill or /skill, or <name> agent.
+const SKILL_CALL = new RegExp(`^/(?:(${NAME}):)?(${NAME})(?=\\s|$)`, "u");
+const AGENT_CALL = new RegExp(`^(${NAME}) agent(?=[\\s,]|$)`, "u");
 
 /** @param {string[]} start @param {Map<string, string[]>} routes */
 function reachable(start, routes) {
@@ -150,15 +156,66 @@ function readRoot(text) {
   return { first: routes.get("entry")?.get(""), routes, phases: new Set(files.keys()), files, problem: problems[0] };
 }
 
+/** @param {string} text */
+const readPhase = (text) => readGraph(text, PHASE_KINDS, () => {});
+
+/**
+ * The call nodes a phase draws, in declaration order.
+ * @param {string} text
+ * @returns {{ text: string, line: number }[]}
+ */
+function callNodes(text) {
+  const graph = readPhase(text);
+  if (!graph) return [];
+  return [...graph.nodes.values()].filter((node) => node.kind === "call" && node.value).map((node) => ({ text: /** @type {string} */ (node.value), line: node.line }));
+}
+
 /**
  * Lists the skill and agent calls a phase draws, in declaration order.
  * @param {string} text
  * @returns {string[]}
  */
 function readCalls(text) {
-  const graph = readGraph(text, { step: STEP, call: CALL, wait: WAIT }, () => {});
-  if (!graph) return [];
-  return [...graph.nodes.values()].filter((node) => node.kind === "call" && node.value).map((node) => /** @type {string} */ (node.value));
+  return callNodes(text).map((node) => node.text);
+}
+
+/**
+ * What a call node calls, read from how it opens; undefined when it opens with neither form.
+ * @param {string} text
+ * @returns {Call | undefined}
+ */
+function callOf(text) {
+  const skill = SKILL_CALL.exec(text);
+  if (skill) return { kind: "skill", id: skill[1] ? `${skill[1]}:${skill[2]}` : skill[2] };
+  const agent = AGENT_CALL.exec(text);
+  return agent ? { kind: "agent", id: agent[1] } : undefined;
+}
+
+/**
+ * The call nodes on every path from the phase entry to `outcome`: a call on only some paths is never required.
+ * @param {string} text
+ * @param {string} outcome
+ * @returns {string[]}
+ */
+function requiredCalls(text, outcome) {
+  const graph = readPhase(text);
+  if (!graph || !graph.nodes.has(outcome)) return [];
+  /** @type {Map<string, string[]>} */
+  const forward = new Map();
+  for (const { from, to } of graph.edges) forward.set(from, [...(forward.get(from) ?? []), to]);
+  /** @param {string} [blocked] */
+  const reached = (blocked) => {
+    const seen = new Set(["entry"]);
+    for (const id of seen) for (const next of forward.get(id) ?? []) if (next !== blocked) seen.add(next);
+    return seen.has(outcome);
+  };
+  if (!reached()) return [];
+  return [...graph.nodes].filter(([id, node]) => node.kind === "call" && node.value && !reached(id)).map(([, node]) => /** @type {string} */ (node.value));
+}
+
+/** Whether the phase draws a wait for the user. @param {string} text */
+function drawsWait(text) {
+  return [...(readPhase(text)?.nodes.values() ?? [])].some((node) => node.kind === "wait");
 }
 
 /** @param {Context} ctx */
@@ -166,7 +223,9 @@ const check = (ctx) => {
   /** @type {{ line: number, fix: string }[]} */
   const hits = [];
   /** @type {Hit} */
-  const hit = (line, fix) => hits.push({ line, fix });
+  const hit = (line, fix) => {
+    hits.push({ line, fix });
+  };
   const root = readGraph(ctx.text, { phase: PHASE }, hit);
   if (!root) return hits;
   checkRoutes(root, true, hit);
@@ -185,7 +244,7 @@ const check = (ctx) => {
     }
     /** @type {Hit} */
     const phaseHit = (phaseLine, fix) => hit(line, `${file}:${phaseLine}: ${fix}`);
-    const phase = readGraph(ctx.view(file).text, { step: STEP, call: CALL, wait: WAIT }, phaseHit);
+    const phase = readGraph(ctx.view(file).text, PHASE_KINDS, phaseHit);
     if (!phase) continue;
     const title = phase.lines.slice(0, phase.start).join("\n").trimEnd();
     const rules = phase.lines.slice(phase.end + 1).join("\n").trim();
@@ -204,4 +263,4 @@ const check = (ctx) => {
   return hits;
 };
 
-module.exports = Object.assign(check, { readRoot, readCalls });
+module.exports = Object.assign(check, { readRoot, readCalls, callNodes, callOf, requiredCalls, drawsWait });

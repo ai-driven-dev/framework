@@ -44,6 +44,20 @@ yes: the CLI writes the event to the host's hook file or bridge. no: it drops th
 
 Sources: [Claude Code](https://code.claude.com/docs/en/hooks), [Codex](https://developers.openai.com/codex/hooks), [Copilot](https://docs.github.com/en/copilot/reference/hooks-configuration), [Cursor](https://cursor.com/docs/hooks), [Antigravity](https://antigravity.google/docs/hooks), [Kiro](https://kiro.dev/docs/hooks/), [OpenCode](https://opencode.ai/docs/plugins/), [Kilo](https://kilo.ai/docs/automate/extending/plugins), [Kimi](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html).
 
+## Flow call proof
+
+What each host's hook adapter shows of a flow's calls; how a flow uses it is in `plugins/aidd-context/skills/14-flow-generate/references/flow-authoring.md`.
+
+| Host | Skill load seen as | Agent spawn seen as |
+| --- | --- | --- |
+| Claude Code | the `Skill` tool, or a shell read of a `SKILL.md` | the `Agent` or `Task` tool's `subagent_type`; a subagent's own calls are not counted |
+| Codex | a shell read of a `SKILL.md` | `collaborationspawn_agent`'s `agent_type` |
+| OpenCode, Kilo Code | the `skill` tool's `name`, with or without its plugin | the `task` tool's `subagent_type` |
+| Kiro | `disclose_context`'s `name`, `<plugin>-<skill>` for a plugin skill | `invoke_sub_agent`'s `name` |
+| GitHub Copilot, Cursor, Antigravity, Kimi Code CLI | not shown: no skill or spawn payload was captured (quota, plan or subscription) | not shown, for the same reason |
+
+- On Kiro, the matcher selects the two tools by their exact ids, which its documentation accepts; no live run confirmed it yet.
+
 ## Limits
 
 ### Antigravity CLI

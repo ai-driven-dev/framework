@@ -8,6 +8,12 @@ second install threw DuplicatePluginError: Plugin 'aidd-context' is already inst
 ## project/.github/plugins/aidd-context/hooks/artifacts.cjs
 script, identical to the plugin source
 
+## project/.github/plugins/aidd-context/hooks/flow-proof.cjs
+script, identical to the plugin source
+
+## project/.github/plugins/aidd-context/hooks/flow-run.cjs
+script, identical to the plugin source
+
 ## project/.github/plugins/aidd-context/hooks/hooks.json
 {
   "hooks": {
@@ -38,6 +44,17 @@ script, identical to the plugin source
             "command": "node \"${PLUGIN_ROOT}/hooks/artifacts.cjs\" mark",
             "timeout": 5,
             "statusMessage": "AIDD Context: check written artifacts"
+          }
+        ]
+      },
+      {
+        "matcher": "Skill|skill|Agent|Task|task|collaborationspawn_agent|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/hooks/flow-proof.cjs\" record project",
+            "timeout": 5,
+            "statusMessage": "AIDD Context: record flow calls"
           }
         ]
       }
@@ -292,7 +309,59 @@ script, identical to the host adapter host-copilot.cjs
 ## project/.github/plugins/aidd-context/hooks/lib/markdown.cjs
 script, identical to the plugin source
 
+## project/.github/plugins/aidd-context/hooks/lib/state-age.cjs
+script, identical to the plugin source
+
 ## project/.github/plugins/aidd-context/hooks/memory.cjs
+script, identical to the plugin source
+
+## project/.github/plugins/aidd-orchestrator/.plugin/plugin.json
+{
+  "hooks": "./hooks/hooks.json"
+}
+
+## project/.github/plugins/aidd-orchestrator/hooks/flow-proof.cjs
+script, identical to the plugin source
+
+## project/.github/plugins/aidd-orchestrator/hooks/flow-run.cjs
+script, identical to the plugin source
+
+## project/.github/plugins/aidd-orchestrator/hooks/hooks.json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Skill|skill|Agent|Task|task|collaborationspawn_agent|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/hooks/flow-proof.cjs\" record",
+            "timeout": 5,
+            "statusMessage": "AIDD Orchestrator: record flow calls"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/hooks/flow-proof.cjs\" stop",
+            "timeout": 5,
+            "statusMessage": "AIDD Orchestrator: hold an unfinished flow run"
+          }
+        ]
+      }
+    ]
+  }
+}
+
+
+## project/.github/plugins/aidd-orchestrator/hooks/lib/host.cjs
+script, identical to the host adapter host-copilot.cjs
+
+## project/.github/plugins/aidd-orchestrator/hooks/lib/state-age.cjs
 script, identical to the plugin source
 
 ## project/.github/plugins/aidd-telemetry/.plugin/plugin.json
@@ -366,8 +435,10 @@ script, identical to the plugin source
 script, identical to the plugin source
 
 # recorded
-project copilot aidd-context scope=project: 20 hook files
+project copilot aidd-context scope=project: 23 hook files
   .github/plugins/aidd-context/hooks/artifacts.cjs
+  .github/plugins/aidd-context/hooks/flow-proof.cjs
+  .github/plugins/aidd-context/hooks/flow-run.cjs
   .github/plugins/aidd-context/hooks/hooks.json
   .github/plugins/aidd-context/hooks/lib/contracts/04-skill-generate/scripts/contract.json
   .github/plugins/aidd-context/hooks/lib/contracts/04-skill-generate/scripts/custom/mermaid.cjs
@@ -386,6 +457,7 @@ project copilot aidd-context scope=project: 20 hook files
   .github/plugins/aidd-context/hooks/lib/contracts/lib/ops.cjs
   .github/plugins/aidd-context/hooks/lib/host.cjs
   .github/plugins/aidd-context/hooks/lib/markdown.cjs
+  .github/plugins/aidd-context/hooks/lib/state-age.cjs
   .github/plugins/aidd-context/hooks/memory.cjs
   projectHooks null
   dependents []
@@ -403,6 +475,14 @@ project copilot aidd-telemetry scope=project: 13 hook files
   .github/plugins/aidd-telemetry/hooks/lib/telemetry-dir.cjs
   .github/plugins/aidd-telemetry/hooks/lib/tool.cjs
   .github/plugins/aidd-telemetry/hooks/task.cjs
+  projectHooks null
+  dependents []
+project copilot aidd-orchestrator scope=project: 5 hook files
+  .github/plugins/aidd-orchestrator/hooks/flow-proof.cjs
+  .github/plugins/aidd-orchestrator/hooks/flow-run.cjs
+  .github/plugins/aidd-orchestrator/hooks/hooks.json
+  .github/plugins/aidd-orchestrator/hooks/lib/host.cjs
+  .github/plugins/aidd-orchestrator/hooks/lib/state-age.cjs
   projectHooks null
   dependents []
 project copilot nativeRegistrations pluginRefs null

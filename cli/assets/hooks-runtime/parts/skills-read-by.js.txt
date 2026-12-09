@@ -1,0 +1,12 @@
+// A skill file read from a plugin (`<plugin>/[<version>/]skills/<skill>/SKILL.md`) or from a skills folder.
+const SKILL_FILE =
+  /(?:\/([a-z0-9]+(?:-[a-z0-9]+)*)(?:\/\d[^/\s"']*)?)?\/skills\/([a-z0-9]+(?:-[a-z0-9]+)*)\/SKILL\.md/gu;
+
+/** Each skill a shell command reads the SKILL.md of, once each: the way a host with no skill tool loads one. */
+function skillsReadBy(command) {
+  if (typeof command !== "string") return [];
+  const ids = [...command.matchAll(SKILL_FILE)].map(([, plugin, skill]) =>
+    plugin ? `${plugin}:${skill}` : skill
+  );
+  return [...new Set(ids)].map((id) => ({ kind: "skill", id }));
+}

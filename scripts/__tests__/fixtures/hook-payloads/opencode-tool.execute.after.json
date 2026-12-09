@@ -149,6 +149,51 @@
           "output": "Success. Updated the following files:\nM notes.md\nA added.md\nD old.md"
         }
       }
+    },
+    {
+      "run": "log",
+      "payload": {
+        "call": {
+          "tool": "skill",
+          "sessionID": "00000000-0000-4000-8000-000000000000",
+          "callID": "call_00000000000000000000000a",
+          "args": {
+            "name": "aidd-dev:05-review"
+          }
+        },
+        "output": {
+          "title": "Loaded skill: aidd-dev:05-review",
+          "output": "<skill_content name=\"aidd-dev:05-review\">",
+          "metadata": {
+            "name": "aidd-dev:05-review",
+            "dir": "/Users/user/project/.opencode/skills/05-review",
+            "truncated": false
+          }
+        }
+      }
+    },
+    {
+      "run": "log",
+      "payload": {
+        "call": {
+          "tool": "task",
+          "sessionID": "00000000-0000-4000-8000-000000000000",
+          "callID": "call_00000000000000000000000a",
+          "args": {
+            "description": "Review the candidate",
+            "prompt": "Review the diff.",
+            "subagent_type": "general"
+          }
+        },
+        "output": {
+          "title": "Review the candidate",
+          "metadata": {
+            "sessionId": "00000000-0000-4000-8000-000000000001",
+            "truncated": false
+          },
+          "output": "<task id=\"00000000-0000-4000-8000-000000000001\" state=\"completed\">"
+        }
+      }
     }
   ]
 }

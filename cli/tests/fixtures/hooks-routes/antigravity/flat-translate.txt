@@ -23,6 +23,16 @@
             "timeout": 5
           }
         ]
+      },
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL2hvb2tzL2FpZGQtY29udGV4dC9mbG93LXByb29mLmNqcyIgcmVjb3JkIHByb2plY3Q=",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "Stop": [
@@ -53,11 +63,38 @@
         "timeout": 5
       }
     ]
+  },
+  "aidd-orchestrator": {
+    "PostToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL2hvb2tzL2FpZGQtb3JjaGVzdHJhdG9yL2Zsb3ctcHJvb2YuY2pzIiByZWNvcmQ=",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL2hvb2tzL2FpZGQtb3JjaGVzdHJhdG9yL2Zsb3ctcHJvb2YuY2pzIiBzdG9w",
+        "timeout": 5
+      }
+    ]
   }
 }
 
 
 ## out-flat/.agents/hooks/aidd-context/artifacts.cjs
+script, identical to the plugin source
+
+## out-flat/.agents/hooks/aidd-context/flow-proof.cjs
+script, identical to the plugin source
+
+## out-flat/.agents/hooks/aidd-context/flow-run.cjs
 script, identical to the plugin source
 
 ## out-flat/.agents/hooks/aidd-context/lib/contracts/04-skill-generate/scripts/contract.json
@@ -294,7 +331,22 @@ script, identical to the host adapter host-antigravity.cjs
 ## out-flat/.agents/hooks/aidd-context/lib/markdown.cjs
 script, identical to the plugin source
 
+## out-flat/.agents/hooks/aidd-context/lib/state-age.cjs
+script, identical to the plugin source
+
 ## out-flat/.agents/hooks/aidd-context/memory.cjs
+script, identical to the plugin source
+
+## out-flat/.agents/hooks/aidd-orchestrator/flow-proof.cjs
+script, identical to the plugin source
+
+## out-flat/.agents/hooks/aidd-orchestrator/flow-run.cjs
+script, identical to the plugin source
+
+## out-flat/.agents/hooks/aidd-orchestrator/lib/host.cjs
+script, identical to the host adapter host-antigravity.cjs
+
+## out-flat/.agents/hooks/aidd-orchestrator/lib/state-age.cjs
 script, identical to the plugin source
 
 ## out-flat/.agents/hooks/aidd-telemetry/ledger.cjs

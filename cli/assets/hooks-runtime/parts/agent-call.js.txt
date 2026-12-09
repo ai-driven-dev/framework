@@ -1,0 +1,6 @@
+/** An agent a call spawned, by its name without the plugin a host prefixes as `<plugin>:`; the host's own
+ * subagent when the call names no type. */
+function agentCall(type, fallback) {
+  const named = typeof type === "string" && type !== "" ? type : fallback;
+  return [{ kind: "agent", id: named.slice(named.lastIndexOf(":") + 1) }];
+}

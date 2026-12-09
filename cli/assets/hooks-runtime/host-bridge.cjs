@@ -85,6 +85,38 @@ function filesOf(event, files) {
   return event === "PreToolUse" ? files.map(({ path }) => ({ path })) : files;
 }
 
+/** A skill a call loaded, as `<plugin>:<skill-folder>`, or the bare folder when the host names no plugin. */
+function skillCall(name) {
+  return typeof name === "string" && name !== ""
+    ? [{ kind: "skill", id: name.replace(/^\//u, "") }]
+    : [];
+}
+
+/** An agent a call spawned, by its name without the plugin a host prefixes as `<plugin>:`; the host's own
+ * subagent when the call names no type. */
+function agentCall(type, fallback) {
+  const named = typeof type === "string" && type !== "" ? type : fallback;
+  return [{ kind: "agent", id: named.slice(named.lastIndexOf(":") + 1) }];
+}
+
+// OpenCode's and Kilo's captures show the same skill and task tools.
+const CALL_KINDS = ["skill", "agent"];
+const SKILLS = new Set(["skill"]);
+const AGENTS = new Set(["task"]);
+
+/** A skill is named with or without its plugin; an agent by its `subagent_type`. */
+function capabilityCalls(tool, input) {
+  if (SKILLS.has(tool)) return skillCall(input?.name);
+  return AGENTS.has(tool) ? agentCall(input?.subagent_type, "general") : [];
+}
+
+/** After a tool ran: the skills it loaded and the agents it spawned, and which of those kinds this host
+ * shows at all. A host that shows none adds neither key. */
+function callsOf(event, tool, input, raw) {
+  if (event !== "PostToolUse" || CALL_KINDS.length === 0) return {};
+  return { calls: capabilityCalls(tool, input, raw), callKinds: CALL_KINDS };
+}
+
 function readEvent() {
   current = undefined;
   const raw = readPayload();
@@ -98,6 +130,7 @@ function readEvent() {
     event,
     files: filesOf(event, writtenFiles(tool, input, cwd, raw.tool_response)),
     ...(SHELLS.has(tool) && typeof input?.command === "string" ? { command: input.command } : {}),
+    ...callsOf(event, tool, input, raw),
     stopActive: raw.stop_hook_active === true,
     sessionId: typeof raw.session_id === "string" ? raw.session_id : null,
     cwd,

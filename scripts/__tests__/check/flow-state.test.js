@@ -6,6 +6,9 @@ const { it } = require("node:test");
 const { scratchRoot } = require("./helpers.js");
 
 const SCRIPTS = path.resolve(__dirname, "../../../plugins/aidd-context/skills/14-flow-generate/scripts");
+const { RUNTIME_FILES } = require(path.join(SCRIPTS, "scaffold-flow.cjs"));
+// The repository's own git must never be reached from a scratch project.
+const ENV = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
 
 const ROOT = `---
 name: check-project
@@ -29,31 +32,42 @@ flowchart TD
 \`\`\`
 `;
 
-/** A flow folder holding the shipped runtime, and an empty task folder. */
-function fixture(name = "check-project") {
-  const { root } = scratchRoot("flow-state-");
+/** A flow folder holding the shipped runtime, and an empty task folder, in a git repository unless `git` is false. */
+function fixture(name = "check-project", git = true) {
+  const root = fs.realpathSync(scratchRoot("flow-state-").root);
+  if (git) spawnSync("git", ["init", "-q", root], { env: ENV });
   const flow = path.join(root, "skills", name);
   fs.mkdirSync(path.join(flow, "scripts", "custom"), { recursive: true });
   fs.writeFileSync(path.join(flow, "SKILL.md"), ROOT);
-  fs.copyFileSync(path.join(SCRIPTS, "flow-state.cjs"), path.join(flow, "scripts", "flow-state.cjs"));
-  fs.copyFileSync(path.join(SCRIPTS, "custom", "flow-graph.cjs"), path.join(flow, "scripts", "custom", "flow-graph.cjs"));
+  for (const file of RUNTIME_FILES) {
+    fs.mkdirSync(path.dirname(path.join(flow, "scripts", file)), { recursive: true });
+    fs.copyFileSync(path.join(SCRIPTS, file), path.join(flow, "scripts", file));
+  }
   const task = path.join(root, "task");
   fs.mkdirSync(task);
+  const script = path.join(flow, "scripts", "flow-state.cjs");
   const run = (...args) => {
-    const result = spawnSync(process.execPath, [path.join(flow, "scripts", "flow-state.cjs"), task, ...args], { encoding: "utf8" });
+    const result = spawnSync(process.execPath, [script, task, ...args], { encoding: "utf8", env: ENV });
     return { status: result.status, out: result.stdout, err: result.stderr };
   };
   const state = () => JSON.parse(fs.readFileSync(path.join(task, "flow.json"), "utf8"));
+  /** Writes the run as the hook would: what the host shows and the calls it saw. */
+  const prove = (kinds, ...calls) => {
+    const now = state();
+    const at = new Date(Date.parse(now.since) + 1).toISOString();
+    fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ ...now, seen: { host: "test", kinds }, calls: [...(now.calls ?? []), ...calls.map(([kind, id]) => ({ at, phase: now.at, kind, id }))] }));
+  };
   const writePhase = (file, text) => {
     fs.mkdirSync(path.join(flow, "actions"), { recursive: true });
     fs.writeFileSync(path.join(flow, file), text);
   };
-  return { root, task, run, state, writePhase };
+  const pointer = path.join(root, ".git", "aidd-flow-run.json");
+  return { root, flow, task, script, run, state, prove, writePhase, pointer };
 }
 
 /** Runs `test` against a fresh flow and task folder, then removes both. */
-function withFlow(test, name) {
-  const made = fixture(name);
+function withFlow(test, name, git) {
+  const made = fixture(name, git);
   try {
     test(made);
   } finally {
@@ -64,7 +78,9 @@ function withFlow(test, name) {
 it("starts a run at the phase the entry routes to", () =>
   withFlow(({ run, state }) => {
     assert.equal(run("start", "auto").status, 0);
-    assert.deepEqual(state(), { flow: "check-project", mode: "auto", at: "inspect", route: [] });
+    const { since, ...rest } = state();
+    assert.deepEqual(rest, { flow: "check-project", mode: "auto", at: "inspect", route: [] });
+    assert.ok(Date.parse(since) <= Date.now());
   }));
 
 it("advances along a drawn route and records it", () =>
@@ -200,4 +216,245 @@ it("names only the phase file when the phase draws no call", () =>
     writePhase("actions/02-repair.md", REPAIR.replace('  fix[["executor agent runs /aidd-dev:02-implement on the findings"]]\n', '  fix["Fix the setup"]\n'));
     run("start", "auto");
     assert.equal(run("route", "broken").out, "broken => repair\nRead actions/02-repair.md.\n");
+  }));
+
+const INSPECT = `# 01 - Inspect
+
+\`\`\`mermaid
+flowchart TD
+  entry(["Project root"])
+  ticket[["/aidd-pm:01-ticket-info with the referenced ticket"]]
+  review[["reviewer agent runs /aidd-dev:05-review on the setup"]]
+  challenge[["reviewer agent runs /aidd-refine:02-challenge on the outcome"]]
+  audit[["/aidd-dev:04-audit on the project"]]
+  ask(("Wait for the user's decision"))
+  ready([Verified])
+  broken([Broken])
+  blocked([Missing input])
+  entry -->|ticket| ticket
+  entry -->|no-ticket| audit
+  ticket --> audit
+  audit -->|clean| review
+  audit -->|unsure| ask
+  ask -->|go| review
+  ask -->|stop| blocked
+  review --> challenge
+  challenge -->|trusted| ready
+  challenge -->|findings| broken
+\`\`\`
+`;
+
+it("refuses an outcome while a call every path to it draws has no proof, naming each call", () =>
+  withFlow(({ run, writePhase, prove, state }) => {
+    writePhase("actions/01-inspect.md", INSPECT);
+    run("start", "auto");
+    prove(["skill", "agent"], ["skill", "aidd-dev:04-audit"]);
+    const result = run("route", "ready");
+    assert.equal(result.status, 1);
+    assert.deepEqual(result.err.trim().split("\n"), [
+      "ready needs a proof of the call: reviewer agent runs /aidd-dev:05-review on the setup",
+      "ready needs a proof of the call: reviewer agent runs /aidd-refine:02-challenge on the outcome",
+    ]);
+    assert.equal(state().at, "inspect");
+  }));
+
+it("accepts the outcome once the run holds a proof of each required call, one per call node", () =>
+  withFlow(({ run, writePhase, prove, state }) => {
+    writePhase("actions/01-inspect.md", INSPECT);
+    run("start", "auto");
+    prove(["skill", "agent"], ["skill", "aidd-dev:04-audit"], ["agent", "reviewer"]);
+    assert.equal(run("route", "ready").status, 1);
+    prove(["skill", "agent"], ["agent", "aidd-orchestrator-reviewer"]);
+    assert.equal(run("route", "ready").status, 0);
+    assert.equal(state().at, "done");
+  }));
+
+it("never requires a call drawn on only some paths to the outcome", () =>
+  withFlow(({ run, writePhase, prove }) => {
+    writePhase("actions/01-inspect.md", INSPECT);
+    run("start", "auto");
+    prove(["skill", "agent"], ["skill", "04-audit"], ["agent", "reviewer"], ["agent", "reviewer"]);
+    assert.equal(run("route", "ready").status, 0);
+  }));
+
+it("accepts the host's default subagent for an agent call, never for a skill call", () =>
+  withFlow(({ run, writePhase, prove }) => {
+    writePhase("actions/01-inspect.md", INSPECT);
+    run("start", "auto");
+    prove(["skill", "agent"], ["agent", "general-purpose"], ["agent", "general"]);
+    assert.equal(run("route", "ready").err, "ready needs a proof of the call: /aidd-dev:04-audit on the project\n");
+    prove(["skill", "agent"], ["skill", "aidd-dev-04-audit"]);
+    assert.equal(run("route", "ready").status, 0);
+  }));
+
+it("counts no proof recorded before the phase began", () =>
+  withFlow(({ run, writePhase, prove, task, state }) => {
+    writePhase("actions/01-inspect.md", INSPECT);
+    run("start", "auto");
+    prove(["skill", "agent"], ["skill", "aidd-dev:04-audit"], ["agent", "reviewer"], ["agent", "reviewer"]);
+    const now = state();
+    fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ ...now, since: new Date(Date.parse(now.since) + 60000).toISOString() }));
+    assert.equal(run("route", "ready").status, 1);
+  }));
+
+it("routes as before and says the calls are unproven where the host showed no call kind", () =>
+  withFlow(({ run, writePhase, prove }) => {
+    writePhase("actions/01-inspect.md", INSPECT);
+    run("start", "auto");
+    const result = run("route", "ready");
+    assert.equal(result.status, 0);
+    assert.equal(result.out.split("\n")[0], "calls unproven on this host: reviewer agent runs /aidd-dev:05-review on the setup; reviewer agent runs /aidd-refine:02-challenge on the outcome; /aidd-dev:04-audit on the project");
+  }));
+
+it("leaves unproven, never missing, a call of a kind the host does not show", () =>
+  withFlow(({ run, writePhase, prove }) => {
+    writePhase("actions/01-inspect.md", INSPECT);
+    run("start", "auto");
+    prove(["skill"], ["skill", "aidd-dev:04-audit"]);
+    const result = run("route", "ready");
+    assert.equal(result.status, 0);
+    assert.match(result.out, /^calls unproven on this host: reviewer agent runs \/aidd-dev:05-review on the setup; reviewer agent runs/u);
+  }));
+
+it("points the repository at the open run, and a terminal route clears it", () =>
+  withFlow(({ run, pointer, task, flow }) => {
+    run("start", "auto");
+    assert.deepEqual(JSON.parse(fs.readFileSync(pointer, "utf8")), { task, flow });
+    run("route", "broken");
+    assert.ok(fs.existsSync(pointer));
+    run("route", "repaired");
+    run("route", "ready");
+    assert.equal(fs.existsSync(pointer), false);
+  }));
+
+it("runs outside git, with no pointer to write", () =>
+  withFlow(({ run, root }) => {
+    assert.equal(run("start", "auto").status, 0);
+    assert.equal(run("route", "ready").status, 0);
+    assert.equal(fs.existsSync(path.join(root, ".git")), false);
+  }, undefined, false));
+
+it("marks the run waiting only in a phase that draws a wait, until the next route", () =>
+  withFlow(({ run, writePhase, state }) => {
+    writePhase("actions/01-inspect.md", INSPECT);
+    writePhase("actions/02-repair.md", REPAIR);
+    run("start", "auto");
+    assert.equal(run("wait").status, 0);
+    assert.equal(state().waiting, true);
+    run("route", "broken");
+    assert.equal(state().waiting, undefined);
+    const refused = run("wait");
+    assert.equal(refused.status, 1);
+    assert.match(refused.err, /repair draws no wait for the user/u);
+  }));
+
+it("tells a phase drawing a wait to run wait before asking the user", () =>
+  withFlow(({ run, writePhase, script, task }) => {
+    writePhase("actions/01-inspect.md", INSPECT);
+    const out = run("start", "auto").out.trim().split("\n");
+    assert.equal(out.at(-1), `Right before asking the user, run node "${script}" "${task}" wait.`);
+  }));
+
+it("names, for an open run, what each outcome still needs and the command that ends the phase", () =>
+  withFlow(({ run, writePhase, prove, script, task }) => {
+    writePhase("actions/01-inspect.md", INSPECT);
+    run("start", "auto");
+    prove(["skill", "agent"], ["skill", "aidd-dev:04-audit"]);
+    assert.deepEqual(run("next").out.trim().split("\n"), [
+      "The check-project run is open at inspect: finish the phase before ending the turn.",
+      "- ready still needs: reviewer agent runs /aidd-dev:05-review on the setup; reviewer agent runs /aidd-refine:02-challenge on the outcome",
+      "- broken still needs: reviewer agent runs /aidd-dev:05-review on the setup; reviewer agent runs /aidd-refine:02-challenge on the outcome",
+      `Next: node "${script}" "${task}" route <ready|broken|blocked> once the phase reaches that outcome, or node "${script}" "${task}" wait right before asking the user.`,
+    ]);
+  }));
+
+it("counts every proof of the phase in a run recorded before phases had an entry time", () =>
+  withFlow(({ run, writePhase, task }) => {
+    writePhase("actions/01-inspect.md", INSPECT);
+    const at = new Date().toISOString();
+    const calls = [["skill", "aidd-dev:04-audit"], ["agent", "reviewer"], ["agent", "reviewer"]].map(([kind, id]) => ({ at, phase: "inspect", kind, id }));
+    fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: "check-project", mode: "auto", at: "inspect", route: [], seen: { host: "test", kinds: ["skill", "agent"] }, calls }));
+    assert.equal(run("route", "ready").status, 0);
+  }));
+
+const STAGED = `---
+name: check-project
+description: Checks a project when asked to verify its setup.
+---
+
+# Check project
+
+\`\`\`mermaid
+flowchart TD
+  entry(["Project root"])
+  inspect["actions/01-inspect.md"]
+  verify["actions/02-verify.md"]
+  done([Verified])
+  blocked([Missing input])
+  entry --> inspect
+  inspect -->|ready| verify
+  inspect -->|blocked| blocked
+  verify -->|verified| done
+  verify -->|blocked| blocked
+\`\`\`
+`;
+
+const VERIFY = INSPECT.replace("# 01 - Inspect", "# 02 - Verify").replaceAll("ready", "verified");
+
+/** The staged flow: `done` is reached through both phases, `blocked` from the first. */
+function staged({ flow, writePhase }) {
+  fs.writeFileSync(path.join(flow, "SKILL.md"), STAGED);
+  writePhase("actions/01-inspect.md", INSPECT);
+  writePhase("actions/02-verify.md", VERIFY);
+}
+
+it("lets a run stop at a stopping end with no proof, while its success end keeps every required proof", () =>
+  withFlow((made) => {
+    staged(made);
+    const { run, prove, state } = made;
+    run("start", "auto");
+    prove(["skill", "agent"]);
+    assert.equal(run("route", "ready").status, 1);
+    const stopped = run("route", "blocked");
+    assert.equal(stopped.status, 0, stopped.err);
+    assert.equal(state().at, "blocked");
+  }));
+
+it("keeps gating the success end, reached from the last phase", () =>
+  withFlow((made) => {
+    staged(made);
+    const { run, prove } = made;
+    run("start", "auto");
+    prove(["skill", "agent"], ["skill", "aidd-dev:04-audit"], ["agent", "reviewer"], ["agent", "reviewer"]);
+    assert.equal(run("route", "ready").status, 0);
+    prove(["skill", "agent"]);
+    assert.match(run("route", "verified").err, /verified needs a proof of the call/u);
+    assert.equal(run("route", "blocked").status, 0);
+  }));
+
+it("lists no missing call for an outcome that stops the run", () =>
+  withFlow((made) => {
+    staged(made);
+    const { run, prove } = made;
+    run("start", "auto");
+    prove(["skill", "agent"]);
+    const lines = run("next").out.trim().split("\n");
+    assert.ok(lines.some((line) => line.startsWith("- ready still needs:")));
+    assert.ok(!lines.some((line) => line.startsWith("- blocked")));
+  }));
+
+it("ignores and removes a pointer whose run saw no activity for a day", () =>
+  withFlow(({ run, pointer, task }) => {
+    run("start", "auto");
+    const old = new Date(Date.now() - 25 * 60 * 60 * 1000);
+    fs.utimesSync(path.join(task, "flow.json"), old, old);
+    run("show");
+    assert.equal(fs.existsSync(pointer), false);
+  }));
+
+it("keeps the pointer of a run active within the day", () =>
+  withFlow(({ run, pointer }) => {
+    run("start", "auto");
+    run("show");
+    assert.ok(fs.existsSync(pointer));
   }));

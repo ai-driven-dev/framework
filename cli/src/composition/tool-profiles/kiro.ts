@@ -51,6 +51,9 @@ const MATCHER_TOOLS: ReadonlyMap<string, string> = new Map([
   ["Bash", "shell"], // seen matching execute_bash
   ["Shell", "shell"],
   ["PowerShell", "shell"],
+  // Exact tool ids, which Kiro's matcher accepts (https://kiro.dev/docs/hooks/), as its payloads name them.
+  ["Skill", "disclose_context"],
+  ["Agent", "invoke_sub_agent"],
 ]);
 
 const hooks = declareHooks(

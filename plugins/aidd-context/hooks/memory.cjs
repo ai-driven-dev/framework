@@ -65,7 +65,7 @@ function realish(file) {
   }
 }
 
-/** The turn's one Stop answer: artifact findings, then what memory could not sync. */
+/** The turn's one Stop answer: artifact findings, what memory could not sync, then what an open project flow run still needs. */
 function atTurnEnd(host, event) {
   let artifacts = "";
   try {
@@ -74,9 +74,15 @@ function atTurnEnd(host, event) {
     // a broken artifact check never costs memory its own answer
   }
   if (event.stopActive) return;
+  let flow = "";
+  try {
+    flow = require("./flow-proof.cjs").atStop(event, "project");
+  } catch {
+    // a broken flow proof never costs memory its own answer
+  }
   const root = realish(path.resolve(event.cwd));
   const memory = sync(root, { onlyMissing: true }).map((message) => `${PLUGIN}: ${message}`).join("\n");
-  const text = [artifacts, memory].filter((part) => part !== "").join("\n");
+  const text = [artifacts, memory, flow].filter((part) => part !== "").join("\n");
   if (text !== "") host.answer({ level: 1, text, person: text });
 }
 

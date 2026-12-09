@@ -85,6 +85,39 @@
         "tool_response": "Output:\ndone\n\n\nExit Code: 0"
       },
       "hookAnswer": null
+    },
+    {
+      "run": "log",
+      "payload": {
+        "session_id": "sess_00000000-0000-4000-8000-000000000000",
+        "hook_event_name": "PostToolUse",
+        "cwd": "/Users/user/project",
+        "tool_name": "disclose_context",
+        "tool_input": {
+          "name": "probe-skill"
+        },
+        "tool_response": "Skill directory: /Users/user/project/.kiro/skills/probe-skill\n\n# probe-skill\n"
+      },
+      "hookAnswer": null
+    },
+    {
+      "run": "log",
+      "payload": {
+        "session_id": "sess_00000000-0000-4000-8000-000000000000",
+        "hook_event_name": "PostToolUse",
+        "cwd": "/Users/user/project",
+        "tool_name": "invoke_sub_agent",
+        "tool_input": {
+          "name": "probe-reviewer",
+          "prompt": "Reply OK.",
+          "explanation": "Probe.",
+          "preset": null,
+          "contextFiles": [],
+          "specTask": null
+        },
+        "tool_response": "OK"
+      },
+      "hookAnswer": null
     }
   ]
 }

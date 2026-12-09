@@ -4,6 +4,12 @@ hook files unchanged by the second run: true
 ## project/.kiro/hooks/aidd-context/artifacts.cjs
 script, identical to the plugin source
 
+## project/.kiro/hooks/aidd-context/flow-proof.cjs
+script, identical to the plugin source
+
+## project/.kiro/hooks/aidd-context/flow-run.cjs
+script, identical to the plugin source
+
 ## project/.kiro/hooks/aidd-context/lib/contracts/04-skill-generate/scripts/contract.json
 {
   "kind": "skill",
@@ -238,7 +244,22 @@ script, identical to the host adapter host-kiro.cjs
 ## project/.kiro/hooks/aidd-context/lib/markdown.cjs
 script, identical to the plugin source
 
+## project/.kiro/hooks/aidd-context/lib/state-age.cjs
+script, identical to the plugin source
+
 ## project/.kiro/hooks/aidd-context/memory.cjs
+script, identical to the plugin source
+
+## project/.kiro/hooks/aidd-orchestrator/flow-proof.cjs
+script, identical to the plugin source
+
+## project/.kiro/hooks/aidd-orchestrator/flow-run.cjs
+script, identical to the plugin source
+
+## project/.kiro/hooks/aidd-orchestrator/lib/host.cjs
+script, identical to the host adapter host-kiro.cjs
+
+## project/.kiro/hooks/aidd-orchestrator/lib/state-age.cjs
 script, identical to the plugin source
 
 ## project/.kiro/hooks/aidd-telemetry/ledger.cjs
@@ -320,6 +341,36 @@ script, identical to the plugin source
       "timeout": 5
     },
     {
+      "name": "aidd-context-PostToolUse-flow-proof.cjs-disclose_context",
+      "trigger": "PostToolUse",
+      "matcher": "disclose_context",
+      "action": {
+        "type": "command",
+        "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-context/flow-proof.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- record project"
+      },
+      "timeout": 5
+    },
+    {
+      "name": "aidd-context-PostToolUse-flow-proof.cjs-invoke_sub_agent",
+      "trigger": "PostToolUse",
+      "matcher": "invoke_sub_agent",
+      "action": {
+        "type": "command",
+        "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-context/flow-proof.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- record project"
+      },
+      "timeout": 5
+    },
+    {
+      "name": "aidd-context-PostToolUse-flow-proof.cjs-shell",
+      "trigger": "PostToolUse",
+      "matcher": "shell",
+      "action": {
+        "type": "command",
+        "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-context/flow-proof.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- record project"
+      },
+      "timeout": 5
+    },
+    {
       "name": "aidd-context-Stop-memory.cjs",
       "trigger": "Stop",
       "action": {
@@ -343,6 +394,45 @@ script, identical to the plugin source
       "action": {
         "type": "command",
         "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-telemetry/ledger.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- ingest"
+      },
+      "timeout": 5
+    },
+    {
+      "name": "aidd-orchestrator-PostToolUse-flow-proof.cjs-disclose_context",
+      "trigger": "PostToolUse",
+      "matcher": "disclose_context",
+      "action": {
+        "type": "command",
+        "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-orchestrator/flow-proof.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- record"
+      },
+      "timeout": 5
+    },
+    {
+      "name": "aidd-orchestrator-PostToolUse-flow-proof.cjs-invoke_sub_agent",
+      "trigger": "PostToolUse",
+      "matcher": "invoke_sub_agent",
+      "action": {
+        "type": "command",
+        "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-orchestrator/flow-proof.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- record"
+      },
+      "timeout": 5
+    },
+    {
+      "name": "aidd-orchestrator-PostToolUse-flow-proof.cjs-shell",
+      "trigger": "PostToolUse",
+      "matcher": "shell",
+      "action": {
+        "type": "command",
+        "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-orchestrator/flow-proof.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- record"
+      },
+      "timeout": 5
+    },
+    {
+      "name": "aidd-orchestrator-Stop-flow-proof.cjs",
+      "trigger": "Stop",
+      "action": {
+        "type": "command",
+        "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-orchestrator/flow-proof.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- stop"
       },
       "timeout": 5
     }
@@ -375,6 +465,21 @@ project kiro aidd-context scope=project: 0 hook files
       "digest": "d3c35356e2fd05d8e1bd0132998fb481"
     },
     {
+      "event": "PostToolUse",
+      "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-context/flow-proof.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- record project",
+      "digest": "b9376706de7af0aa7ea6293d244795aa"
+    },
+    {
+      "event": "PostToolUse",
+      "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-context/flow-proof.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- record project",
+      "digest": "73629375cbd8c4c99b4bb4bcb78a89e9"
+    },
+    {
+      "event": "PostToolUse",
+      "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-context/flow-proof.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- record project",
+      "digest": "c415dc351cbe6550ed1908a1ed87b932"
+    },
+    {
       "event": "Stop",
       "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-context/memory.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- sync",
       "digest": "01d030d1784c7768d723849458baef2a"
@@ -395,6 +500,33 @@ project kiro aidd-telemetry scope=project: 0 hook files
       "event": "SessionStart",
       "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-telemetry/ledger.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- ingest",
       "digest": "67b7f1dd05a545cc969252f8716ce35d"
+    }
+  ],
+  "scripts": {}
+}
+  dependents []
+project kiro aidd-orchestrator scope=project: 0 hook files
+  projectHooks {
+  "entries": [
+    {
+      "event": "PostToolUse",
+      "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-orchestrator/flow-proof.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- record",
+      "digest": "dee34620081840b8b8a2c9a30ad56bae"
+    },
+    {
+      "event": "PostToolUse",
+      "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-orchestrator/flow-proof.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- record",
+      "digest": "818076bc54e8f05e14752f75f431c2f6"
+    },
+    {
+      "event": "PostToolUse",
+      "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-orchestrator/flow-proof.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- record",
+      "digest": "d339d251a91f02efd03cf43880720ccc"
+    },
+    {
+      "event": "Stop",
+      "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-orchestrator/flow-proof.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- stop",
+      "digest": "82afbc31784ecb6e143fd0a01c8c4e12"
     }
   ],
   "scripts": {}

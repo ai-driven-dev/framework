@@ -80,6 +80,45 @@
         "tool_use_id": "exec-0bb370a8-9f91-4792-b70e-4fdd872e6c5c"
       },
       "hookAnswer": null
+    },
+    {
+      "run": "log",
+      "payload": {
+        "session_id": "00000000-0000-4000-8000-000000000000",
+        "turn_id": "00000000-0000-4000-8000-000000000002",
+        "transcript_path": "/Users/user/.codex/sessions/1970/01/01/rollout-1970-01-01T00-00-00-00000000-0000-4000-8000-000000000000.jsonl",
+        "cwd": "/Users/user/project",
+        "hook_event_name": "PostToolUse",
+        "model": "gpt-5.6-luna",
+        "permission_mode": "bypassPermissions",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "cat /Users/user/.codex/plugins/cache/aidd-framework/aidd-dev/2.10.0/skills/05-review/SKILL.md"
+        },
+        "tool_use_id": "exec-00000000-0000-4000-8000-00000000000a"
+      },
+      "hookAnswer": null
+    },
+    {
+      "run": "log",
+      "payload": {
+        "session_id": "00000000-0000-4000-8000-000000000000",
+        "turn_id": "00000000-0000-4000-8000-000000000002",
+        "transcript_path": "/Users/user/.codex/sessions/1970/01/01/rollout-1970-01-01T00-00-00-00000000-0000-4000-8000-000000000000.jsonl",
+        "cwd": "/Users/user/project",
+        "hook_event_name": "PostToolUse",
+        "model": "gpt-5.6-luna",
+        "permission_mode": "bypassPermissions",
+        "tool_name": "collaborationspawn_agent",
+        "tool_input": {
+          "agent_type": "aidd-orchestrator-reviewer",
+          "task_name": "ok_reviewer",
+          "fork_turns": "none",
+          "message": "Review the diff."
+        },
+        "tool_use_id": "exec-00000000-0000-4000-8000-00000000000b"
+      },
+      "hookAnswer": null
     }
   ]
 }

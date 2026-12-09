@@ -54,6 +54,7 @@ describe("contract sync", () => {
     fs.mkdirSync(path.join(source, "custom"), { recursive: true });
     fs.writeFileSync(path.join(source, "flow-state.cjs"), "// state\n");
     fs.writeFileSync(path.join(source, "custom", "flow-graph.cjs"), "// graph\n");
+    fs.writeFileSync(path.join(source, "flow-run.cjs"), "// run\n");
     const flow = path.join(root, "plugins", "p", "skills", "none", "scripts");
     fs.mkdirSync(flow, { recursive: true });
     fs.writeFileSync(path.join(flow, "flow-state.cjs"), "// old\n");
@@ -63,7 +64,39 @@ describe("contract sync", () => {
     sync();
     assert.equal(fs.readFileSync(path.join(flow, "custom", "flow-graph.cjs"), "utf8"), "// graph\n");
     assert.equal(fs.existsSync(path.join(root, "plugins", "p", "skills", "a", "scripts", "flow-state.cjs")), false);
+  });
+
+  it("gives every plugin owning flows the proof hook and the run helper, and names one that does not call it", () => {
+    const source = path.join(root, "plugins", "aidd-context", "skills", "14-flow-generate", "scripts");
+    fs.mkdirSync(path.join(source, "custom"), { recursive: true });
+    for (const file of ["flow-state.cjs", "custom/flow-graph.cjs", "flow-run.cjs"]) fs.writeFileSync(path.join(source, file), `// ${file}\n`);
+    const flow = path.join(root, "plugins", "p", "skills", "none", "scripts");
+    fs.mkdirSync(flow, { recursive: true });
+    fs.writeFileSync(path.join(flow, "flow-state.cjs"), "// old\n");
+    const hooks = path.join(root, "plugins", "p", "hooks");
+    const run = sync();
+    assert.equal(run.status, 1);
+    assert.match(run.stdout, /plugins\/p\/hooks\/hooks\.json does not call flow-proof\.cjs record \(PostToolUse\)/u);
+    assert.match(run.stdout, /plugins\/p\/hooks\/hooks\.json does not call flow-proof\.cjs stop \(Stop\)/u);
+    assert.ok(fs.readFileSync(path.join(hooks, "flow-proof.cjs")).equals(fs.readFileSync(path.resolve(__dirname, "../../check/engine/flow-proof.cjs"))));
+    assert.equal(fs.readFileSync(path.join(hooks, "flow-run.cjs"), "utf8"), "// flow-run.cjs\n");
+    assert.ok(fs.readFileSync(path.join(hooks, "lib", "state-age.cjs")).equals(fs.readFileSync(path.resolve(__dirname, "../../check/engine/state-age.cjs"))));
+    assert.ok(fs.readFileSync(path.join(flow, "lib", "state-age.cjs")).equals(fs.readFileSync(path.resolve(__dirname, "../../check/engine/state-age.cjs"))));
+    assert.ok(fs.existsSync(path.join(hooks, "lib", "host.cjs")));
+    fs.writeFileSync(path.join(hooks, "hooks.json"), JSON.stringify(["record", "stop"].map((goal) => `node "\${CLAUDE_PLUGIN_ROOT}/hooks/flow-proof.cjs" ${goal}`)));
+    for (const plugin of ["aidd-context"]) {
+      fs.mkdirSync(path.join(root, "plugins", plugin, "hooks"), { recursive: true });
+      fs.writeFileSync(path.join(root, "plugins", plugin, "hooks", "hooks.json"), JSON.stringify(['node "${CLAUDE_PLUGIN_ROOT}/hooks/flow-proof.cjs" record project']));
+      fs.writeFileSync(path.join(root, "plugins", plugin, "hooks", "memory.cjs"), 'require("./flow-proof.cjs");\n');
+    }
     assert.equal(sync("--check").status, 0);
+    fs.rmSync(path.join(flow, "flow-state.cjs"));
+    const orphans = sync("--check").stdout;
+    assert.match(orphans, /plugins\/p\/hooks\/flow-proof\.cjs has no source/u);
+    assert.match(orphans, /plugins\/p\/hooks\/lib\/state-age\.cjs has no source/u);
+    sync();
+    assert.equal(fs.existsSync(path.join(hooks, "flow-proof.cjs")), false);
+    assert.equal(fs.existsSync(path.join(hooks, "lib", "state-age.cjs")), false);
   });
 
   describe("hook copies", () => {
@@ -88,6 +121,7 @@ describe("contract sync", () => {
       for (const file of ["a/scripts/contract.json", "a/assets/t.md", ...ENGINE_FILES.map((name) => `lib/${name}`)]) assert.ok(fs.existsSync(path.join(hooks, "lib", "contracts", file)), file);
       assert.equal(fs.existsSync(path.join(hooks, "lib", "contracts", "a", "scripts", "lib")), false);
       assert.ok(fs.readFileSync(path.join(hooks, "lib", "host.cjs")).equals(fs.readFileSync(path.resolve(__dirname, "../../../cli/assets/hooks-runtime/host-claude.cjs"))));
+      assert.ok(fs.existsSync(path.join(hooks, "lib", "state-age.cjs")));
       assert.equal(sync("--check").status, 0);
     });
 

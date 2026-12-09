@@ -12,5 +12,8 @@ project codex aidd-context scope=project: 0 hook files
 project codex aidd-telemetry scope=project: 0 hook files
   projectHooks null
   dependents []
+project codex aidd-orchestrator scope=project: 0 hook files
+  projectHooks null
+  dependents []
 project codex nativeRegistrations pluginRefs null
 machine: no manifest

@@ -165,6 +165,58 @@
         "duration_ms": 583
       },
       "hookAnswer": null
+    },
+    {
+      "run": "log",
+      "payload": {
+        "session_id": "00000000-0000-4000-8000-000000000000",
+        "transcript_path": "/Users/user/.claude/projects/-Users-user-project/00000000-0000-4000-8000-000000000000.jsonl",
+        "cwd": "/Users/user/project",
+        "permission_mode": "bypassPermissions",
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Skill",
+        "tool_input": {
+          "skill": "aidd-dev:05-review"
+        },
+        "tool_use_id": "toolu_00000000000000000000000a"
+      },
+      "hookAnswer": null
+    },
+    {
+      "run": "log",
+      "payload": {
+        "session_id": "00000000-0000-4000-8000-000000000000",
+        "transcript_path": "/Users/user/.claude/projects/-Users-user-project/00000000-0000-4000-8000-000000000000.jsonl",
+        "cwd": "/Users/user/project",
+        "permission_mode": "bypassPermissions",
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Agent",
+        "tool_input": {
+          "description": "Review the candidate",
+          "prompt": "Review the diff.",
+          "subagent_type": "aidd-orchestrator:reviewer"
+        },
+        "tool_use_id": "toolu_00000000000000000000000b"
+      },
+      "hookAnswer": null
+    },
+    {
+      "run": "child",
+      "payload": {
+        "session_id": "00000000-0000-4000-8000-000000000000",
+        "transcript_path": "/Users/user/.claude/projects/-Users-user-project/00000000-0000-4000-8000-000000000000.jsonl",
+        "cwd": "/Users/user/project",
+        "permission_mode": "bypassPermissions",
+        "hook_event_name": "PostToolUse",
+        "agent_id": "a0000000000000000",
+        "agent_type": "aidd-orchestrator:executor",
+        "tool_name": "Skill",
+        "tool_input": {
+          "skill": "aidd-vcs:01-commit"
+        },
+        "tool_use_id": "toolu_00000000000000000000000c"
+      },
+      "hookAnswer": null
     }
   ]
 }

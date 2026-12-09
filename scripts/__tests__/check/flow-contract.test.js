@@ -121,10 +121,6 @@ it("accepts a skill and an agent of the user's own ecosystem", () => {
   assert.deepEqual(trial(flow, withStep('check[["security-auditor agent checks the project"]]')), { status: 0, out: "", err: "" });
 });
 
-it("accepts a call that describes its capability in words", () => {
-  assert.deepEqual(trial(flow, withStep('check[["Review the diff in a fresh context"]]')), { status: 0, out: "", err: "" });
-});
-
 it("rejects a call with no description", () => {
   const result = trial(flow, withStep('check[["   "]]'));
   assert.equal(result.status, 1);
@@ -204,4 +200,18 @@ it("reports a flow outside a host skills folder", () => {
       fs.rmSync(fixture.root, { recursive: true, force: true });
     }
   }
+});
+
+it("validates the shipped delivery flow", () => {
+  assert.deepEqual(validateFlow(path.resolve(SKILL, "../../../aidd-orchestrator/skills/01-sdlc")), { status: 0, out: "", err: "" });
+});
+
+it("flags a call node that opens with neither a skill nor an agent, so no run could prove it", () => {
+  const call = (text) => phase.replace('check["Ask for a read-only report"]', `check[["${text}"]]`);
+  for (const text of ["/aidd-dev:05-review the setup", "/check-setup on the root", "reviewer agent runs /aidd-dev:05-review", "explorer agent per module, in parallel, maps its risks"]) {
+    assert.deepEqual(trial(flow, call(text)), { status: 0, out: "", err: "" }, text);
+  }
+  const result = trial(flow, call("Ask the reviewer to run /aidd-dev:05-review"));
+  assert.equal(result.status, 1);
+  assert.match(result.out, /01-inspect\.md:\d+ FLOW-05 open the call node with \/<plugin>:<skill>, \/<skill> or <name> agent/u);
 });

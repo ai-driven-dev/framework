@@ -32,6 +32,23 @@ function writtenFiles(tool, input, cwd) {
 
 // @part files-of
 
+// @part skill-call
+
+// @part agent-call
+
+const CALL_KINDS = ["skill", "agent"];
+/** A capture shows a skill load as `disclose_context` and a spawn as `invoke_sub_agent`, each naming
+ * what it loads in `tool_input.name`; an installed plugin skill is named `<plugin>-<skill>`. */
+const SKILLS = new Set(["disclose_context"]);
+const AGENTS = new Set(["invoke_sub_agent"]);
+
+function capabilityCalls(tool, input) {
+  if (SKILLS.has(tool)) return skillCall(input?.name);
+  return AGENTS.has(tool) ? agentCall(input?.name, "default") : [];
+}
+
+// @part calls-of
+
 function readEvent() {
   current = undefined;
   const raw = readPayload();
@@ -45,6 +62,7 @@ function readEvent() {
     ...(SHELLS.has(raw.tool_name) && typeof raw.tool_input?.command === "string"
       ? { command: raw.tool_input.command }
       : {}),
+    ...callsOf(event, raw.tool_name, raw.tool_input, raw),
     stopActive: false, // Kiro payloads carry no continuation marker
     sessionId: typeof raw.session_id === "string" ? raw.session_id : null,
     cwd,

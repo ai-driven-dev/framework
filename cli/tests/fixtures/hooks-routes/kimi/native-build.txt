@@ -17,6 +17,12 @@
 ## out-marketplace/plugins/aidd-context/hooks/artifacts.cjs
 script, identical to the plugin source
 
+## out-marketplace/plugins/aidd-context/hooks/flow-proof.cjs
+script, identical to the plugin source
+
+## out-marketplace/plugins/aidd-context/hooks/flow-run.cjs
+script, identical to the plugin source
+
 ## out-marketplace/plugins/aidd-context/hooks/lib/contracts/04-skill-generate/scripts/contract.json
 {
   "kind": "skill",
@@ -251,7 +257,22 @@ script, identical to the host adapter host-kimi.cjs
 ## out-marketplace/plugins/aidd-context/hooks/lib/markdown.cjs
 script, identical to the plugin source
 
+## out-marketplace/plugins/aidd-context/hooks/lib/state-age.cjs
+script, identical to the plugin source
+
 ## out-marketplace/plugins/aidd-context/hooks/memory.cjs
+script, identical to the plugin source
+
+## out-marketplace/plugins/aidd-orchestrator/hooks/flow-proof.cjs
+script, identical to the plugin source
+
+## out-marketplace/plugins/aidd-orchestrator/hooks/flow-run.cjs
+script, identical to the plugin source
+
+## out-marketplace/plugins/aidd-orchestrator/hooks/lib/host.cjs
+script, identical to the host adapter host-kimi.cjs
+
+## out-marketplace/plugins/aidd-orchestrator/hooks/lib/state-age.cjs
 script, identical to the plugin source
 
 ## out-marketplace/plugins/aidd-telemetry/.kimi-plugin/plugin.json

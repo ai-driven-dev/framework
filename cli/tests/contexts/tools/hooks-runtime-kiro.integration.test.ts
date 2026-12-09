@@ -37,6 +37,8 @@ describe("reading Kiro hook payloads", () => {
       host: "kiro",
       event: "PostToolUse",
       files: [{ path: at("hello.txt"), written: "hi" }],
+      calls: [],
+      callKinds: ["skill", "agent"],
       stopActive: false,
       sessionId: KIRO_SESSION,
       cwd: CWD,

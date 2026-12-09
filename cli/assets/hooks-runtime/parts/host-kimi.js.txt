@@ -16,6 +16,10 @@ function writtenFiles() {
 
 // @part files-of
 
+// @part no-capability-calls
+
+// @part calls-of
+
 // @part read-event
 
 /** Unverified: whether SessionStart stdout reaches the model, as every model turn was refused. */

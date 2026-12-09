@@ -21,6 +21,11 @@ machine cursor aidd-context scope=user: 0 hook files
       "digest": "438c727541ef3460568301d189c8596e"
     },
     {
+      "event": "postToolUse",
+      "command": "node \"./.cursor/hooks/aidd-context/flow-proof.cjs\" record project",
+      "digest": "be0fc5659241cbb3a42ea685629d1d0d"
+    },
+    {
       "event": "stop",
       "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" sync",
       "digest": "9c472286ef27e03481f87cffe0c4e149"
@@ -46,6 +51,28 @@ machine cursor aidd-telemetry scope=user: 0 hook files
       "event": "sessionStart",
       "command": "node \"./.cursor/hooks/aidd-telemetry/ledger.cjs\" ingest",
       "digest": "e46f4c9a55bda33ceb7c9d12f46bf6e1"
+    }
+  ],
+  "scripts": {}
+}
+  dependents []
+machine cursor aidd-orchestrator scope=user: 0 hook files
+  projectHooks {
+  "entries": [
+    {
+      "event": "postToolUse",
+      "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" record",
+      "digest": "31a46fc1d4a1f37b988fa14b43a3d003"
+    },
+    {
+      "event": "stop",
+      "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" stop",
+      "digest": "e1c6c8c7d12e1fecc1dc773e2538e949"
+    },
+    {
+      "event": "sessionEnd",
+      "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" stop",
+      "digest": "e1c6c8c7d12e1fecc1dc773e2538e949"
     }
   ],
   "scripts": {}

@@ -42,6 +42,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | File |
 |------|
 | [host.cjs](hooks/lib/host.cjs) |
+| [state-age.cjs](hooks/lib/state-age.cjs) |
 
 ### `skills`
 

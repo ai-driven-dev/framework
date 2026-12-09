@@ -31,3 +31,14 @@
 - Propose ending a flow that changes the repository with a draft pull request, and let the user decide.
 - Commit in the phase that makes the change, so the checks judge that commit and the pull request publishes it.
 - Wait for the user before a remote effect the request did not approve.
+
+## Prove the calls
+
+- Where a host's hook shows skill loads and agent spawns, `route` refuses an outcome while a call node on every path to it has no proof since the phase began.
+- A call node on only some paths to the outcome is never required.
+- A spawn of the host's default subagent proves any agent call, without showing which brief it carried.
+- A call of a kind the host does not show is reported unproven, and the route is accepted.
+- A call that fails leaves no proof, so a route that needs it stays refused until the call succeeds.
+- A route to an end that stops the run needs no proof: every end except the one reached through the most phases.
+- An open run idle for a day no longer holds the turn.
+- The turn may end on an open run only after `wait`, run right before asking the user at a wait node.

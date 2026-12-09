@@ -8,6 +8,8 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 
 - [`.claude-plugin`](#claude-plugin)
 - [`agents`](#agents)
+- [`hooks`](#hooks)
+  - [`hooks/lib`](#hookslib)
 - [`skills`](#skills)
   - [`skills/00-async-dev`](#skills00-async-dev)
   - [`skills/01-sdlc`](#skills01-sdlc)
@@ -31,6 +33,21 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | [reviewer.md](agents/reviewer.md) | `Reviews the quality and coherence of finished work. Use to find concrete defects, contradictions, duplication, and unnecessary complexity against project conventions and the real need.` |
 | [validator.md](agents/validator.md) | `Validates that delivered work satisfies the request and acceptance criteria. Use to independently confirm completion and explain failures or missing verification.` |
 
+### `hooks`
+
+| File |
+|------|
+| [flow-proof.cjs](hooks/flow-proof.cjs) |
+| [flow-run.cjs](hooks/flow-run.cjs) |
+| [hooks.json](hooks/hooks.json) |
+
+#### `hooks/lib`
+
+| File |
+|------|
+| [host.cjs](hooks/lib/host.cjs) |
+| [state-age.cjs](hooks/lib/state-age.cjs) |
+
 ### `skills`
 
 #### `skills/00-async-dev`
@@ -49,6 +66,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [03-check.md](skills/01-sdlc/actions/03-check.md) | - |
 | `actions` | [04-publish.md](skills/01-sdlc/actions/04-publish.md) | - |
 | `references` | [mode.md](skills/01-sdlc/references/mode.md) | - |
+| `scripts` | [flow-run.cjs](skills/01-sdlc/scripts/flow-run.cjs) | - |
 | `scripts` | [flow-state.cjs](skills/01-sdlc/scripts/flow-state.cjs) | - |
 | `-` | [SKILL.md](skills/01-sdlc/SKILL.md) | `Orchestrates a request end to end into a draft pull request, autonomous or supervised, isolating implementation, review and outcome challenge.` |
 
@@ -81,6 +99,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [03-implement.md](skills/03-fix-bug/actions/03-implement.md) | - |
 | `actions` | [04-check.md](skills/03-fix-bug/actions/04-check.md) | - |
 | `actions` | [05-publish.md](skills/03-fix-bug/actions/05-publish.md) | - |
+| `scripts` | [flow-run.cjs](skills/03-fix-bug/scripts/flow-run.cjs) | - |
 | `scripts` | [flow-state.cjs](skills/03-fix-bug/scripts/flow-state.cjs) | - |
 | `-` | [SKILL.md](skills/03-fix-bug/SKILL.md) | `Delivers a verified bug fix in a draft pull request when asked to fix a bug or regression.` |
 

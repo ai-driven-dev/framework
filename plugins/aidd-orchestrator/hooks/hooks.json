@@ -1,0 +1,29 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Skill|skill|Agent|Task|task|collaborationspawn_agent|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/flow-proof.cjs\" record",
+            "timeout": 5,
+            "statusMessage": "AIDD Orchestrator: record flow calls"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/flow-proof.cjs\" stop",
+            "timeout": 5,
+            "statusMessage": "AIDD Orchestrator: hold an unfinished flow run"
+          }
+        ]
+      }
+    ]
+  }
+}

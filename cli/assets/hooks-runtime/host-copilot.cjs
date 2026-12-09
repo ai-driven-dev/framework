@@ -74,6 +74,20 @@ function filesOf(event, files) {
   return event === "PreToolUse" ? files.map(({ path }) => ({ path })) : files;
 }
 
+/** No capability call is read from this host yet: its payloads for a skill load and an agent spawn are not captured. */
+const CALL_KINDS = [];
+
+function capabilityCalls() {
+  return [];
+}
+
+/** After a tool ran: the skills it loaded and the agents it spawned, and which of those kinds this host
+ * shows at all. A host that shows none adds neither key. */
+function callsOf(event, tool, input, raw) {
+  if (event !== "PostToolUse" || CALL_KINDS.length === 0) return {};
+  return { calls: capabilityCalls(tool, input, raw), callKinds: CALL_KINDS };
+}
+
 function readEvent() {
   current = undefined;
   const raw = readPayload();
@@ -87,6 +101,7 @@ function readEvent() {
     event,
     files: filesOf(event, writtenFiles(tool, input, cwd, raw.tool_response)),
     ...(SHELLS.has(tool) && typeof input?.command === "string" ? { command: input.command } : {}),
+    ...callsOf(event, tool, input, raw),
     stopActive: raw.stop_hook_active === true,
     sessionId: typeof raw.session_id === "string" ? raw.session_id : null,
     cwd,

@@ -1,0 +1,6 @@
+/** A skill a call loaded, as `<plugin>:<skill-folder>`, or the bare folder when the host names no plugin. */
+function skillCall(name) {
+  return typeof name === "string" && name !== ""
+    ? [{ kind: "skill", id: name.replace(/^\//u, "") }]
+    : [];
+}

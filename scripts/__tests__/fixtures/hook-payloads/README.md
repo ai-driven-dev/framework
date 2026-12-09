@@ -76,6 +76,13 @@ StopFailure, from `kimi` 0.42.0 started with `kimi web` and a plugin installed o
 refused (403), so no tool or Stop payload exists. The host's `session_` prefix on the session id is
 kept.
 
+Skill loads and agent spawns, appended to the PostToolUse files: Claude Code's `Skill` and `Agent`
+tools, and a `Skill` call inside a subagent carrying `agent_id` (`run: child`); Codex's shell read of
+a cached plugin `SKILL.md` and its `collaborationspawn_agent`; Kilo's `skill` and `task` from Kilo
+7.7.5, and Kiro's `disclose_context` and `invoke_sub_agent` from `kiro-cli` 3.6.0. Their
+`tool_response` is trimmed where it was not kept. OpenCode's `skill` and `task` samples follow Kilo's
+captured shape with OpenCode's own names, `output` trimmed.
+
 ## How the harder ones were reached
 
 - Cursor's `stop` fires only in an interactive `cursor-agent`, run under `script` with its input

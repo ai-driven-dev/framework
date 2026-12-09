@@ -43,7 +43,7 @@ Bootstrap, project init, context-artifact generation, diagrams, learning, and ex
 | Event | Runs |
 | --- | --- |
 | `SessionStart` | `hooks/memory.cjs` · `hooks/artifacts.cjs` |
-| `PostToolUse` | `hooks/artifacts.cjs` |
+| `PostToolUse` | `hooks/artifacts.cjs` · `hooks/flow-proof.cjs` |
 | `Stop` | `hooks/memory.cjs` |
 
 <!--extras-aidd-context:end-->
@@ -166,6 +166,13 @@ Runs synchronous feature delivery, optional async issue automation, and the prod
 | `explorer` | Explores a codebase to answer scoped questions |
 | `reviewer` | Reviews the quality and coherence of finished work |
 | `validator` | Validates that delivered work satisfies the request and acceptance criteria |
+
+**Hooks**
+
+| Event | Runs |
+| --- | --- |
+| `PostToolUse` | `hooks/flow-proof.cjs` |
+| `Stop` | `hooks/flow-proof.cjs` |
 
 <!--extras-aidd-orchestrator:end-->
 

@@ -1,3 +1,47 @@
+## project/.claude/plugins/aidd-orchestrator/hooks/flow-proof.cjs
+script, identical to the plugin source
+
+## project/.claude/plugins/aidd-orchestrator/hooks/flow-run.cjs
+script, identical to the plugin source
+
+## project/.claude/plugins/aidd-orchestrator/hooks/hooks.json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Skill|skill|Agent|Task|task|collaborationspawn_agent|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/flow-proof.cjs\" record",
+            "timeout": 5,
+            "statusMessage": "AIDD Orchestrator: record flow calls"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/flow-proof.cjs\" stop",
+            "timeout": 5,
+            "statusMessage": "AIDD Orchestrator: hold an unfinished flow run"
+          }
+        ]
+      }
+    ]
+  }
+}
+
+
+## project/.claude/plugins/aidd-orchestrator/hooks/lib/host.cjs
+script, identical to the host adapter host-claude.cjs
+
+## project/.claude/plugins/aidd-orchestrator/hooks/lib/state-age.cjs
+script, identical to the plugin source
+
 ## project/.claude/plugins/aidd-telemetry/hooks/hooks.json
 {
   "hooks": {
@@ -89,6 +133,14 @@ project claude aidd-telemetry scope=project: 13 hook files
   .claude/plugins/aidd-telemetry/hooks/lib/telemetry-dir.cjs
   .claude/plugins/aidd-telemetry/hooks/lib/tool.cjs
   .claude/plugins/aidd-telemetry/hooks/task.cjs
+  projectHooks null
+  dependents []
+project claude aidd-orchestrator scope=project: 5 hook files
+  .claude/plugins/aidd-orchestrator/hooks/flow-proof.cjs
+  .claude/plugins/aidd-orchestrator/hooks/flow-run.cjs
+  .claude/plugins/aidd-orchestrator/hooks/hooks.json
+  .claude/plugins/aidd-orchestrator/hooks/lib/host.cjs
+  .claude/plugins/aidd-orchestrator/hooks/lib/state-age.cjs
   projectHooks null
   dependents []
 project claude nativeRegistrations pluginRefs null

@@ -17,4 +17,5 @@
 
 - Write one declaration or edge per line.
 - Draw every skill or agent the flow calls as a call node, never inside a step.
+- Open each call node with what it calls, `/plugin:NN-skill`, `/skill` or `<name> agent`, so the run can prove the call.
 - Call skills and agents only, never another flow.

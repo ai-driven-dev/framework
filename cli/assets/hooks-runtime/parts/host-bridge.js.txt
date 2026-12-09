@@ -41,6 +41,23 @@ function writtenFiles(tool, input, cwd) {
 
 // @part files-of
 
+// @part skill-call
+
+// @part agent-call
+
+// OpenCode's and Kilo's captures show the same skill and task tools.
+const CALL_KINDS = ["skill", "agent"];
+const SKILLS = new Set(["skill"]);
+const AGENTS = new Set(["task"]);
+
+/** A skill is named with or without its plugin; an agent by its `subagent_type`. */
+function capabilityCalls(tool, input) {
+  if (SKILLS.has(tool)) return skillCall(input?.name);
+  return AGENTS.has(tool) ? agentCall(input?.subagent_type, "general") : [];
+}
+
+// @part calls-of
+
 // @part read-event
 
 // @part print

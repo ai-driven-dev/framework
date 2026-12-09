@@ -73,6 +73,43 @@ function filesOf(event, files) {
   return event === "PreToolUse" ? files.map(({ path }) => ({ path })) : files;
 }
 
+/** An agent a call spawned, by its name without the plugin a host prefixes as `<plugin>:`; the host's own
+ * subagent when the call names no type. */
+function agentCall(type, fallback) {
+  const named = typeof type === "string" && type !== "" ? type : fallback;
+  return [{ kind: "agent", id: named.slice(named.lastIndexOf(":") + 1) }];
+}
+
+// A skill file read from a plugin (`<plugin>/[<version>/]skills/<skill>/SKILL.md`) or from a skills folder.
+const SKILL_FILE =
+  /(?:\/([a-z0-9]+(?:-[a-z0-9]+)*)(?:\/\d[^/\s"']*)?)?\/skills\/([a-z0-9]+(?:-[a-z0-9]+)*)\/SKILL\.md/gu;
+
+/** Each skill a shell command reads the SKILL.md of, once each: the way a host with no skill tool loads one. */
+function skillsReadBy(command) {
+  if (typeof command !== "string") return [];
+  const ids = [...command.matchAll(SKILL_FILE)].map(([, plugin, skill]) =>
+    plugin ? `${plugin}:${skill}` : skill
+  );
+  return [...new Set(ids)].map((id) => ({ kind: "skill", id }));
+}
+
+const CALL_KINDS = ["skill", "agent"];
+const SPAWNS = new Set(["collaborationspawn_agent"]);
+
+/** Codex has no skill tool: a skill loads as a shell read of its SKILL.md. A spawned agent's type is
+ * `<plugin>-<name>` for a plugin agent. */
+function capabilityCalls(tool, input) {
+  if (SPAWNS.has(tool)) return agentCall(input?.agent_type, "default");
+  return SHELLS.has(tool) ? skillsReadBy(input?.command) : [];
+}
+
+/** After a tool ran: the skills it loaded and the agents it spawned, and which of those kinds this host
+ * shows at all. A host that shows none adds neither key. */
+function callsOf(event, tool, input, raw) {
+  if (event !== "PostToolUse" || CALL_KINDS.length === 0) return {};
+  return { calls: capabilityCalls(tool, input, raw), callKinds: CALL_KINDS };
+}
+
 function readEvent() {
   current = undefined;
   const raw = readPayload();
@@ -86,6 +123,7 @@ function readEvent() {
     event,
     files: filesOf(event, writtenFiles(tool, input, cwd, raw.tool_response)),
     ...(SHELLS.has(tool) && typeof input?.command === "string" ? { command: input.command } : {}),
+    ...callsOf(event, tool, input, raw),
     stopActive: raw.stop_hook_active === true,
     sessionId: typeof raw.session_id === "string" ? raw.session_id : null,
     cwd,
