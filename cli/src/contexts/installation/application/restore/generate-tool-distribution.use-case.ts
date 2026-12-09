@@ -29,6 +29,8 @@ export class GenerateToolDistribution {
     const configFiles = await this.installConfig.execute({
       writes: config.configWrites(),
       projectRoot: options.projectRoot,
+      assetProvider: this.assetProvider,
+      toolId: config.toolId,
     });
     return removeRedundantGitkeeps(configFiles);
   }

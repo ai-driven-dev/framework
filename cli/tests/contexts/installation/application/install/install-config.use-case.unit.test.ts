@@ -14,12 +14,6 @@ function copilotSettings() {
   return settings;
 }
 
-/** A settings file the editor declares, one that only consumes what a framework carries. */
-function consumingSettings() {
-  const [settings] = registeredTools().profile(TOOL.vscode).settingsFiles();
-  return settings;
-}
-
 function buildUseCase() {
   const fs = new InMemoryFileAdapter({});
   return { useCase: new InstallConfig(fs), fs };
@@ -60,20 +54,6 @@ describe("InstallConfig - staticContent", () => {
     expect(parsed).toHaveProperty("chat.tools.global.autoApprove", true);
     expect(parsed).toHaveProperty("github.copilot.chat.cli.mcp.enabled", true);
     expect(parsed).toHaveProperty("accessibility.signals.chatResponseReceived");
-  });
-
-  it("leaves a consumes-only capability alone even with an asset provider at hand", async () => {
-    const { useCase } = buildUseCase();
-    const capability = consumingSettings();
-
-    const results = await useCase.execute({
-      writes: [{ kind: "settings", capability: capability }],
-      projectRoot: PROJECT_ROOT,
-      assetProvider: new BundledAssetProviderAdapter(wireTools()),
-      toolId: TOOL.copilot,
-    });
-
-    expect(results).toStrictEqual([]);
   });
 
   describe("an asset-backed capability", () => {

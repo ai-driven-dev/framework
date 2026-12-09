@@ -5,7 +5,7 @@ import vscodeKeybindings from "../../../assets/configs/vscode/keybindings.json" 
 import vscodeSettings from "../../../assets/configs/vscode/settings.json" with { type: "json" };
 import { defineIdeTool } from "../../contexts/tools/domain/profile/define-tool.js";
 import { typescriptOrMonorepo } from "../../contexts/tools/domain/profile/recommendation.js";
-import { ConfigSection } from "../../contexts/tools/domain/sections/config-section.js";
+import { coOwnedSettings } from "../../contexts/tools/domain/sections/config-section.js";
 
 const DIRECTORY = ".vscode/";
 const EXTENSIONS_PATH = ".vscode/extensions.json";
@@ -39,18 +39,9 @@ export const vscode = defineIdeTool({
   ],
   capabilities: {
     config: [
-      new ConfigSection({
-        outputPath: EXTENSIONS_PATH,
-        mergeStrategy: "user-prime",
-      }),
-      new ConfigSection({
-        outputPath: KEYBINDINGS_PATH,
-        mergeStrategy: "user-prime",
-      }),
-      new ConfigSection({
-        outputPath: SETTINGS_PATH,
-        mergeStrategy: "user-prime",
-      }),
+      coOwnedSettings(EXTENSIONS_PATH, "extensions.json"),
+      coOwnedSettings(KEYBINDINGS_PATH, "keybindings.json"),
+      coOwnedSettings(SETTINGS_PATH, "settings.json"),
     ],
   },
 });

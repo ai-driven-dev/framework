@@ -1,4 +1,4 @@
-import type { AiToolId, ToolId } from "../../../shared/domain/tool.js";
+import type { AiToolId, IdeToolId, ToolId } from "../../../shared/domain/tool.js";
 import type { EnvironmentReader } from "../../tools/contract/home-path.js";
 import type { CatalogAnswering } from "../../tools/contract/tool-catalog.js";
 import type {
@@ -123,7 +123,10 @@ export type ProjectPluginIntegration = PluginPlacement & ProjectHooksSection & F
 export type ReportedTool = ToolFootprint &
   ({ readonly kind: "ide" } | ({ readonly kind: "ai" } & ProjectHooksSection));
 
-export type RestoredIdeTool = { readonly kind: "ide" } & ConfigWritesSection;
+export type RestoredIdeTool = {
+  readonly kind: "ide";
+  readonly toolId: IdeToolId;
+} & ConfigWritesSection;
 
 export type RestoredAiTool = { readonly kind: "ai" } & ConfigWritesSection & ConfigFilesSection;
 
