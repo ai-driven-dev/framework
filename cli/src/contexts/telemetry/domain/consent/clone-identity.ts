@@ -1,36 +1,15 @@
-import { asPlainObject } from "../../../../kernel/reading/plain-object.js";
+import { asPlainObject } from "../../../../shared/domain/reading/plain-object.js";
+import { isCount, isFilledText } from "../read-back.js";
 
-/** A clone, told from every other by its git common dir: where it is, and which directory it
- * really is. The path alone is not enough, because a clone can be deleted and another made at
- * the same path, and neither is the platform's inode alone, which a file system may hand to the
- * next directory it creates.
- *
- * What `fs.stat` reports for a directory, per platform. macOS was observed, and Linux in Docker
- * (ext4 and btrfs, with `statx` and with it refused). Linux and Windows are also read from Node's
- * `fs.Stats` documentation (`birthtime`) and from libuv's `src/unix/fs.c`, `src/unix/linux.c`
- * and `src/win/fs.c` (v1.x); Windows was not run:
- * - macOS (APFS, HFS+): `dev` is the volume, `ino` the inode, `birthtimeMs` the creation time.
- * - Linux: `ino` is the inode. libuv asks `statx` and copies `stx_btime` as the birth time
- *   without looking at `stx_mask`, so a file system that keeps none leaves it as the kernel
- *   gives it, `0` in practice. A birth equal to the change time is a birth: the file clock is
- *   coarse, and a directory made and filled within one of its ticks has both to the
- *   nanosecond. When `statx` is refused (a seccomp filter, a kernel before 4.11) libuv falls
- *   back to `stat` and sets the birth time to the change time, which moves whenever an entry is
- *   added, and the identity moves with it: the clone stops being measured, and `off` still
- *   finds the interval its key names at its path. A residual limit, in the usage contract.
- * - Windows (NTFS): `dev` is the volume serial number, `ino` the 64-bit file index
- *   (`IndexNumber`), which a JavaScript number cannot hold exactly, so the stat is asked in
- *   `bigint` and the index kept as text. `birthtimeMs` is the creation time.
- *
- * Where `birthtimeMs` is `0`, `dev`, `ino` and the path are the identity, and a clone that takes
- * the inode and the path of a deleted one is taken for it: a residual limit, in the usage
- * contract. Where `ino` is `0` there is no identity, and nothing is stored for the clone. */
+/** A clone is told by more than its path (reused by a new clone) or inode (reused by the FS). */
+/** `fs.stat` seen on macOS and Linux (Docker); Windows read from libuv, never run. */
+/** Limit: where `birthtimeMs` is `0`, a deleted clone's inode and path reused is taken for it. */
 export interface CloneIdentity {
   /** The real path of the git common dir. */
   readonly path: string;
   readonly dev: string;
   readonly ino: string;
-  /** Milliseconds since the epoch; `0` when the platform has none. */
+  /** `0` if none; where `statx` is refused it is the change time, so it moves per entry added. */
   readonly birthtimeMs: number;
 }
 
@@ -41,11 +20,15 @@ export interface StatFacts {
   readonly birthtimeMs: bigint;
 }
 
-/** The identity of the directory at `path`, `null` when the platform gives it none. */
-export function identityFromStat(path: string, stat: StatFacts): CloneIdentity | null {
-  if (stat.ino === 0n) return null;
-  const born = stat.birthtimeMs <= 0n ? 0n : stat.birthtimeMs;
-  return { path, dev: String(stat.dev), ino: String(stat.ino), birthtimeMs: Number(born) };
+/** The identity of the directory at `path`, `unidentified` when the platform gives it none. */
+export function identityFromStat(path: string, stat: StatFacts): CloneIdentity | "unidentified" {
+  if (stat.ino === 0n) return "unidentified";
+  return {
+    path,
+    dev: String(stat.dev),
+    ino: String(stat.ino),
+    birthtimeMs: Math.max(0, Number(stat.birthtimeMs)),
+  };
 }
 
 /** A clone as a map key: two identities have one key exactly when they are the same clone. */
@@ -62,10 +45,13 @@ export function parseCloneIdentity(value: unknown): CloneIdentity | null {
   const object = asPlainObject(value);
   if (object === null) return null;
   const { path, dev, ino, birthtimeMs } = object;
-  if (typeof path !== "string" || path === "") return null;
-  if (typeof dev !== "string" || dev === "") return null;
-  if (typeof ino !== "string" || ino === "" || ino === "0") return null;
-  if (typeof birthtimeMs !== "number" || !Number.isFinite(birthtimeMs) || birthtimeMs < 0) {
+  if (
+    !isFilledText(path) ||
+    !isFilledText(dev) ||
+    !isFilledText(ino) ||
+    ino === "0" ||
+    !isCount(birthtimeMs)
+  ) {
     return null;
   }
   return { path, dev, ino, birthtimeMs };

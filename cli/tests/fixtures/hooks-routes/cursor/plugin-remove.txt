@@ -1,0 +1,131 @@
+## project/.cursor/hooks.json
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": "node \"./.cursor/hooks/aidd-telemetry/task.cjs\" remind",
+        "timeout": 5
+      },
+      {
+        "command": "node \"./.cursor/hooks/aidd-telemetry/ledger.cjs\" ingest",
+        "timeout": 5
+      }
+    ]
+  }
+}
+
+
+## project/.cursor/hooks/aidd-telemetry/ledger.cjs
+script, identical to the plugin source
+
+## project/.cursor/hooks/aidd-telemetry/lib/aidd.cjs
+script, identical to the plugin source
+
+## project/.cursor/hooks/aidd-telemetry/lib/claude-only.cjs
+script, identical to the plugin source
+
+## project/.cursor/hooks/aidd-telemetry/lib/codex-session-file.cjs
+script, identical to the plugin source
+
+## project/.cursor/hooks/aidd-telemetry/lib/consent.cjs
+script, identical to the plugin source
+
+## project/.cursor/hooks/aidd-telemetry/lib/context.cjs
+script, identical to the plugin source
+
+## project/.cursor/hooks/aidd-telemetry/lib/git.cjs
+script, identical to the plugin source
+
+## project/.cursor/hooks/aidd-telemetry/lib/host.cjs
+script, identical to the host adapter host-cursor.cjs
+
+## project/.cursor/hooks/aidd-telemetry/lib/jsonl.cjs
+script, identical to the plugin source
+
+## project/.cursor/hooks/aidd-telemetry/lib/telemetry-dir.cjs
+script, identical to the plugin source
+
+## project/.cursor/hooks/aidd-telemetry/lib/tool.cjs
+script, identical to the plugin source
+
+## project/.cursor/hooks/aidd-telemetry/task.cjs
+script, identical to the plugin source
+
+## project/.cursor/settings.json
+{
+  "cursor.cpp.enabledFor": [
+    "*"
+  ],
+  "cursor.chat.smoothStreaming": true
+}
+
+# recorded
+project cursor aidd-telemetry scope=user: 0 hook files
+  projectHooks {
+  "entries": [
+    {
+      "event": "sessionStart",
+      "command": "node \"./.cursor/hooks/aidd-telemetry/task.cjs\" remind",
+      "digest": "05b7cd2a74fcb14f4db1c313666be4f6"
+    },
+    {
+      "event": "sessionStart",
+      "command": "node \"./.cursor/hooks/aidd-telemetry/ledger.cjs\" ingest",
+      "digest": "e46f4c9a55bda33ceb7c9d12f46bf6e1"
+    }
+  ],
+  "scripts": {}
+}
+  dependents []
+project cursor nativeRegistrations pluginRefs null
+machine cursor aidd-context scope=user: 0 hook files
+  projectHooks {
+  "entries": [
+    {
+      "event": "sessionStart",
+      "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" load",
+      "digest": "c1fb5750ee1255101c7dd0e9c95ea08d"
+    },
+    {
+      "event": "sessionStart",
+      "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" start",
+      "digest": "8c0cbde6554d09c26b023c0b87cebbbb"
+    },
+    {
+      "event": "postToolUse",
+      "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" mark",
+      "digest": "438c727541ef3460568301d189c8596e"
+    },
+    {
+      "event": "stop",
+      "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" sync",
+      "digest": "9c472286ef27e03481f87cffe0c4e149"
+    },
+    {
+      "event": "sessionEnd",
+      "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" sync",
+      "digest": "9c472286ef27e03481f87cffe0c4e149"
+    }
+  ],
+  "scripts": {}
+}
+  dependents []
+machine cursor aidd-telemetry scope=user: 0 hook files
+  projectHooks {
+  "entries": [
+    {
+      "event": "sessionStart",
+      "command": "node \"./.cursor/hooks/aidd-telemetry/task.cjs\" remind",
+      "digest": "05b7cd2a74fcb14f4db1c313666be4f6"
+    },
+    {
+      "event": "sessionStart",
+      "command": "node \"./.cursor/hooks/aidd-telemetry/ledger.cjs\" ingest",
+      "digest": "e46f4c9a55bda33ceb7c9d12f46bf6e1"
+    }
+  ],
+  "scripts": {}
+}
+  dependents ["<root>/project"]
+machine cursor nativeRegistrations pluginRefs null

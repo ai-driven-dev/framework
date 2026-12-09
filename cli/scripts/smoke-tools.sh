@@ -13,11 +13,14 @@
 
 set -uo pipefail
 
+# A git hook exports these; kept, every scratch `git init` below would reuse the caller's repository.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CLI="$ROOT/dist/cli.js"
 FRAMEWORK_FIXTURE="$ROOT/tests/fixtures/framework"
 
-AI_TOOLS=(claude cursor copilot codex opencode kilo)
+AI_TOOLS=(claude cursor copilot codex antigravity opencode kilo kiro kimi)
 IDE_TOOLS=(vscode)
 
 # Canonical leaf-command surface. Coverage = exercised / total.
@@ -26,7 +29,7 @@ ALL_COMMANDS=(
   "framework install" "framework update" "framework remove" "framework rules"
   "framework validate-recipes"
   "plugin remove" "plugin list" "plugin install" "plugin search" "plugin update"
-  "marketplace add" "marketplace list" "marketplace remove" "marketplace refresh" "marketplace check"
+  "marketplace add" "marketplace list" "marketplace remove" "marketplace refresh" "marketplace check" "marketplace publish"
   "auth login" "auth logout" "auth status"
   "telemetry on" "telemetry off" "telemetry forget" "telemetry ingest"
   "telemetry task" "telemetry status" "telemetry report" "telemetry identity"
@@ -124,13 +127,14 @@ cache_catalog() { find "$1/.aidd/cache/marketplaces" -path "*marketplace.json" 2
 DRIFT_MARK="SMOKE_DRIFT"
 
 # The file a case damages, picked from the manifest in a fixed order rather than by `find`,
-# so it is the same on every machine — and so it survives a tool whose project directory
-# holds nothing but a settings file its own CLI registered.
+# so it is the same on every machine. Only a file aidd owns whole: a settings file it shares
+# with the person is merged, and one the marker makes unreadable is refused, never overwritten.
 tracked_file() {
   node -e '
     const manifest = JSON.parse(require("fs").readFileSync(process.argv[1], "utf-8"));
     const tools = process.argv[2] ? [manifest.tools[process.argv[2]]] : Object.values(manifest.tools);
-    const files = tools.filter(Boolean).flatMap((t) => t.files.map((f) => f.relativePath)).sort();
+    const files = tools.filter(Boolean).flatMap((t) => t.files.map((f) => f.relativePath)).sort()
+      .filter((path) => !/\.(json|jsonc|toml)$/.test(path));
     if (files[0]) console.log(files[0]);
   ' "$1/.aidd/manifest.json" "${2:-}"
 }
@@ -158,6 +162,14 @@ trap 'rm -rf "$TMPROOT"' EXIT
 TOKEN="${AIDD_TOKEN:-$(gh auth token 2>/dev/null || true)}"
 export AIDD_TOKEN="$TOKEN"
 
+# SMOKE_HOSTLESS=1 runs as CI does: no AI tool's own binary on PATH, only node and the system's.
+# A machine that carries them takes minutes more, driving the real hosts, for coverage CI never has.
+if [[ "${SMOKE_HOSTLESS:-}" == 1 ]]; then
+  mkdir -p "$TMPROOT/bin"
+  ln -s "$(command -v node)" "$TMPROOT/bin/node"
+  export PATH="$TMPROOT/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+fi
+
 # Only now, never earlier: `gh auth token` above reads the REAL home, and moving it first
 # makes every authenticated case silently unauthenticated. Three of the tools looped over
 # below activate plugins through their own CLI, which writes into the user's home and not the
@@ -176,7 +188,7 @@ run "unknown command exits non-zero" 1 "" "$ROOT" -- definitely-not-a-command
 # (version/help are not counted leaves)
 
 section "recipe validation (bundled)"
-run "framework validate-recipes (bundled)" 0 "PASS: 3 recipe(s) validated." "$ROOT" -- \
+run "framework validate-recipes (bundled)" 0 "PASS: 2 recipe(s) validated." "$ROOT" -- \
   framework validate-recipes --bundled "$ROOT/../plugins/aidd-context/skills/12-cook/assets/recipes"
 
 section "translate (local fixture)"
@@ -225,6 +237,13 @@ run "telemetry forget (preview)" 0 "Nothing was removed" "$P_TEL" -- telemetry f
 run "telemetry forget --yes" 0 "Removed" "$P_TEL" -- telemetry forget --yes
 run "telemetry off (after forget)" 0 "Measurement was not on" "$P_TEL" -- telemetry off
 
+# The provider lands in the sandboxed $AIDD_USER_CONFIG_DIR, never the real profile's.
+section "setup --provider (sandboxed profile)"
+P_AGENTS=$(new_project)
+SETUP_OC=(setup --source local --path "$FRAMEWORK_FIXTURE" --ide opencode --plugins none --yes)
+run "setup --provider" 0 "Models on mistral" "$P_AGENTS" -- "${SETUP_OC[@]}" --provider mistral
+run "setup --provider none" 0 "run on the IDE's model again" "$P_AGENTS" -- "${SETUP_OC[@]}" --provider none
+
 section "update --check"
 out=$(cd "$ROOT" && node "$CLI" update --check 2>&1); rc=$?
 if [[ "$rc" -eq 0 || "$rc" -eq 1 ]]; then mark_covered "update"; ok "update --check (exit $rc)"; else bad "update crashed (exit $rc)" "$out"; fi
@@ -254,6 +273,7 @@ run "marketplace add (local)" 0 "" "$P_MKT" -- marketplace add local "$MKT_SRC" 
 run "marketplace list" 0 "" "$P_MKT" -- marketplace list
 run "marketplace check" 0 "" "$P_MKT" -- marketplace check
 run "marketplace refresh" 0 "" "$P_MKT" -- marketplace refresh
+run "marketplace publish (no remote)" 1 "required option '--remote <url>'" "$P_MKT" -- marketplace publish --release v0.0.1
 # `--overwrite` replaces a name already registered; without it the second add must refuse.
 run "marketplace add (duplicate, no --overwrite)" 1 "" "$P_MKT" -- marketplace add local "$MKT_SRC" --yes
 run "marketplace add --overwrite" 0 "" "$P_MKT" -- marketplace add local "$MKT_SRC" --yes --overwrite
@@ -330,10 +350,21 @@ if true; then
   run "setup --release (local source)" 0 "" "$P_REL" -- \
     setup --source local --path "$FRAMEWORK_FIXTURE" --release v1.0.0 --ai claude --plugins none --yes
   for t in "${AI_TOOLS[@]}"; do
-    if [[ "$t" == copilot ]]; then
+    if [[ "$t" == copilot ]] && command -v copilot >/dev/null 2>&1; then
+      # The copilot CLI on PATH registers the catalogue natively, which is the source proof.
+      [[ -d "$BASE/.github" ]] \
+        && ok "copilot declarative settings written after native source proof" \
+        || bad "copilot declarative settings missing after native source proof"
+    elif [[ "$t" == copilot ]]; then
       [[ ! -d "$BASE/.github" ]] \
         && ok "copilot declarative settings absent without native source proof" \
         || bad "copilot declarative settings written without native source proof"
+    elif [[ "$t" == antigravity ]]; then
+      # Reads the shared `.agents/` skills root, not a directory named after itself.
+      [[ -d "$BASE/.agents/skills" ]] && ok "$t dir present" || bad "$t dir missing after --ai all"
+    elif [[ "$t" == kimi ]]; then
+      # Its skills share `.agents/skills`; only Kimi writes `.kimi-code/agents`.
+      [[ -d "$BASE/.kimi-code/agents" ]] && ok "$t dir present" || bad "$t dir missing after --ai all"
     else
       [[ -d "$BASE/.${t}" ]] && ok "$t dir present" || bad "$t dir missing after --ai all"
     fi
@@ -383,10 +414,10 @@ if true; then
   run "framework update (all)" 0 "" "$BASE" -- framework update
   run "framework rules" 0 "" "$BASE" -- framework rules
   run "framework rules --json" 0 "" "$BASE" -- framework rules --json
-  d=$(tracked_file "$BASE" cursor)
+  d=$(tracked_file "$BASE" opencode)
   [[ -n "$d" ]] && d="$BASE/$d" && printf '\n%s\n' "$DRIFT_MARK" >> "$d"
-  run "sync --tool cursor" 0 "" "$BASE" -- sync --tool cursor --force
-  repaired "sync --tool cursor" "$d"
+  run "sync --tool opencode" 0 "" "$BASE" -- sync --tool opencode --force
+  repaired "sync --tool opencode" "$d"
   run "sync --plugin" 0 "" "$BASE" -- sync --force --plugin aidd-test
   for t in "${AI_TOOLS[@]}"; do
     run "framework update --tool $t" 0 "" "$BASE" -- framework update --tool "$t"
@@ -422,6 +453,16 @@ if true; then
     # An absent host permits local removal with a warning; an available host must first
     # prove its native source. Exercise the matching contract, never infer native absence.
     if [[ "$t" == copilot ]] && command -v copilot >/dev/null 2>&1; then
+      # A project holding no claim on the catalogue is the unproven source. The install above
+      # recorded one, so drop it: the host still lists the catalogue, this project proves nothing.
+      node -e '
+        const fs = require("fs");
+        const f = process.argv[1] + "/.aidd/host-registrations.json";
+        const record = JSON.parse(fs.readFileSync(f, "utf-8"));
+        record.copilot.marketplaces = [];
+        record.copilot.pluginRefs = [];
+        fs.writeFileSync(f, JSON.stringify(record, null, 2));
+      ' "$P_PLUG"
       copilot_project_before=$(project_tree_hash "$P_PLUG")
       copilot_home_before=$(project_tree_hash "$HOME")
       run "plugin remove → copilot (unproven source refusal)" 1 \
@@ -456,13 +497,13 @@ if true; then
   # project file, so the project-wide sweep this guards lives at `framework update`.
   section "framework update conflict guard (#286) — modified file blocks, --force overwrites"
   P_GUARD=$(new_project)
-  (cd "$P_GUARD" && node "$CLI" setup --source local --path "$FRAMEWORK_FIXTURE" --ai claude --ide vscode --plugins none --yes >/dev/null 2>&1)
+  (cd "$P_GUARD" && node "$CLI" setup --source local --path "$FRAMEWORK_FIXTURE" --ai claude,opencode --ide vscode --plugins none --yes >/dev/null 2>&1)
   # The blocking half runs outside `run()`: a drift plant must sit directly above the run that
   # repairs it, since the isolation test pairs the two by source position. It keeps its own
   # exit-code and message assertions, plus the check that the file is still drifted.
-  gc=$(tracked_file "$P_GUARD" claude)
+  gc=$(tracked_file "$P_GUARD")
   if [[ -z "$gc" ]]; then
-    bad "no tracked claude file in manifest (#286 guard)"
+    bad "no tracked file in manifest (#286 guard)"
   else
     gcf="$P_GUARD/$gc"
     printf '\n%s\n' "$DRIFT_MARK" >> "$gcf"
@@ -474,32 +515,18 @@ if true; then
     fi
     run "framework update --force overwrites modified file" 0 "" "$P_GUARD" -- framework update --force
     repaired "framework update --force overwrites modified file" "$gcf"
-
-    printf '\n%s\n' "$DRIFT_MARK" >> "$gcf"
-    out=$(cd "$P_GUARD" && node "$CLI" framework update --tool claude 2>&1); rc=$?
-    if [[ "$rc" -eq 1 && "$out" == *"force"* ]] && grep -qF -- "$DRIFT_MARK" "$gcf"; then
-      ok "framework update --tool claude (modified, non-TTY) blocks, file intact"
-    else
-      bad "framework update --tool claude (modified, non-TTY) did not block cleanly (exit $rc)" "$out"
-    fi
-    run "framework update --tool claude --force overwrites modified file" 0 "" "$P_GUARD" -- framework update --tool claude --force
-    repaired "framework update --tool claude --force overwrites modified file" "$gcf"
   fi
-  gv=$(tracked_file "$P_GUARD" vscode)
-  if [[ -z "$gv" ]]; then
-    skip "framework update --tool vscode guard (no tracked vscode file in manifest)"
-  else
-    gvf="$P_GUARD/$gv"
-    printf '\n%s\n' "$DRIFT_MARK" >> "$gvf"
-    out=$(cd "$P_GUARD" && node "$CLI" framework update --tool vscode 2>&1); rc=$?
-    if [[ "$rc" -eq 1 && "$out" == *"force"* ]] && grep -qF -- "$DRIFT_MARK" "$gvf"; then
-      ok "framework update --tool vscode (modified, non-TTY) blocks, file intact"
-    else
-      bad "framework update --tool vscode (modified, non-TTY) did not block cleanly (exit $rc)" "$out"
-    fi
-    run "framework update --tool vscode --force overwrites modified file" 0 "" "$P_GUARD" -- framework update --tool vscode --force
-    repaired "framework update --tool vscode --force overwrites modified file" "$gvf"
-  fi
+  # Claude's settings file is co-owned and merge-tracked, never a whole file: a user key in it
+  # is never a conflict, so update neither blocks nor drops it.
+  gs="$P_GUARD/.claude/settings.json"
+  node -e 'const f=process.argv[1],j=JSON.parse(require("fs").readFileSync(f,"utf-8"));j.userKey=1;require("fs").writeFileSync(f,JSON.stringify(j))' "$gs"
+  run "framework update --tool claude keeps a user key in the merged settings" 0 "" "$P_GUARD" -- framework update --tool claude
+  grep -q '"userKey"' "$gs" && ok "user key survived framework update --tool claude" || bad "user key lost by framework update --tool claude"
+  # VS Code's key bindings are a list co-owned with the person: a binding they add survives.
+  gk="$P_GUARD/.vscode/keybindings.json"
+  node -e 'const f=process.argv[1],j=JSON.parse(require("fs").readFileSync(f,"utf-8"));j.push({key:"ctrl+alt+u",command:"user.cmd"});require("fs").writeFileSync(f,JSON.stringify(j))' "$gk"
+  run "framework update --tool vscode keeps a user key binding" 0 "" "$P_GUARD" -- framework update --tool vscode
+  grep -q '"user.cmd"' "$gk" && ok "user key binding survived framework update --tool vscode" || bad "user key binding lost by framework update --tool vscode"
 
   section "clean"
   P_CLEAN=$(new_project)

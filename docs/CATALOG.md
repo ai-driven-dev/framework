@@ -8,7 +8,7 @@ The exhaustive list of AIDD plugins, skills, and actions. Skills are invoked thr
 - [aidd-refine](#-aidd-refine) - meta-cognition
 - [aidd-vcs](#-aidd-vcs) - version control workflows
 - [aidd-orchestrator](#-aidd-orchestrator) - feature flow, async automation and backlog
-- [aidd-ui](#-aidd-ui) - UI / UX (🚧 alpha, not ready)
+- [aidd-ui](#-aidd-ui) - UI / UX (🧪 beta, off the curated path)
 - [aidd-telemetry](#-aidd-telemetry) - token measurement for Claude Code and Codex (🧪 beta, off the curated path)
 - [aidd-qa](#-aidd-qa) - acceptance QA (🔭 preview, off the curated path)
 
@@ -25,15 +25,15 @@ Bootstrap, project init, context-artifact generation, diagrams, learning, and ex
 | `02-project-memory`    | Give the AI a memory of the project, wired into the tools you use              | `01-scan`, `02-write`, `03-check`, `04-sync`                                                             |
 | `03-context-generate`  | Router that dispatches an artifact-generation request to the dedicated generator below | delegates to `04`–`08` (and plugins / marketplaces)                                            |
 | `04-skill-generate`    | Generate a router-based skill across the host AI tool(s)                       | `01-scope`, `02-plan`, `03-write`, `04-validate`                                                         |
-| `05-rule-generate`     | Generate a coding rule that governs editor and agent behavior                 | `01-capture-rule`, `02-write-rule`                                                                       |
-| `06-agent-generate`    | Generate an agent across the host AI tool(s)                                   | `01-capture-agent`, `02-write-agent`, `03-validate`                                                      |
+| `05-rule-generate`     | Generate a coding rule that governs editor and agent behavior                 | `01-frame`, `02-draft`, `03-plan`, `04-write`                                                            |
+| `06-agent-generate`    | Generate an agent across the host AI tool(s)                                   | `01-frame`, `02-write`, `03-validate`                                                                    |
 | `07-command-generate`  | Generate a flat slash command across the host AI tool(s)                       | `01-capture-command`, `02-write-command`, `03-validate`                                                  |
-| `08-hook-generate`     | Generate a lifecycle hook across the host AI tool(s)                           | `01-capture-hook`, `02-write-hook`, `03-validate`                                                        |
+| `08-hook-generate`     | Generate a lifecycle hook in each host AI tool's native format                 | `01-frame`, `02-plan`, `03-write`, `04-verify`                                                           |
 | `09-mermaid`           | Generate Mermaid diagrams via a plan-validate workflow                        | `01-mermaid`                                                                                             |
 | `10-learn`             | Capture learnings, conventions, and decisions into memory, decisions, rules   | `01-gather`, `02-assess`, `03-write`, `04-sync`                                                          |
 | `11-explore`           | Survey the project across tooling, context, and codebase, then drill into one axis | `01-survey`, `02-drill`                                                                                  |
 | `12-cook`              | Manage and validate technical project or bundled recipes                       | `01-list`, `02-upsert`, `03-research`, `04-apply`, `05-validate`                                         |
-| `13-access-check`      | Check, read-only, that the assistant reaches the services in project memory    | `01-check`                                                                                               |
+| `13-access-check`      | Check, read-only, each service link in project memory against this machine     | `01-check`                                                                                               |
 
 <!--extras-aidd-context:start-->
 
@@ -41,7 +41,9 @@ Bootstrap, project init, context-artifact generation, diagrams, learning, and ex
 
 | Event | Runs |
 | --- | --- |
-| `SessionStart` | `hooks/update_memory.js` |
+| `SessionStart` | `hooks/memory.cjs` · `hooks/artifacts.cjs` |
+| `PostToolUse` | `hooks/artifacts.cjs` |
+| `Stop` | `hooks/memory.cjs` |
 
 <!--extras-aidd-context:end-->
 
@@ -62,6 +64,18 @@ Code transformation: plan, implement, assert, audit, review, test, refactor, deb
 | `09-for-sure`   | Iterative loop that retries until a success condition is met               | `01-init-tracking`, `02-auto-accept`, `03-autonomous-loop`                       |
 | `10-batch`       | Execute independent tasks in parallel and summarize each agent's status and result | `01-batch`                                                            |
 
+<!--extras-aidd-dev:start-->
+
+**Hooks**
+
+| Event | Runs |
+| --- | --- |
+| `SessionStart` | `hooks/artifacts.cjs` |
+| `PostToolUse` | `hooks/artifacts.cjs` |
+| `Stop` | `hooks/artifacts.cjs` |
+
+<!--extras-aidd-dev:end-->
+
 ## 📋 aidd-pm
 
 Product backlog artifacts, refinement, Product Briefs, Epics, User Stories, Tasks, Spikes, Defects, requirements, and specs.
@@ -79,6 +93,19 @@ Product backlog artifacts, refinement, Product Briefs, Epics, User Stories, Task
 | `09-defect`               | Record and manage an observed product mismatch             | `01-capture`, `02-assess`, `03-finalize` |
 | `10-task`                 | Record and manage bounded delivery work                    | `01-frame`, `02-review`, `03-finalize` |
 
+<!--extras-aidd-pm:start-->
+
+**Hooks**
+
+| Event | Runs |
+| --- | --- |
+| `SessionStart` | `hooks/artifacts.cjs` |
+| `PreToolUse` | `hooks/spec-lock.cjs` |
+| `PostToolUse` | `hooks/artifacts.cjs` |
+| `Stop` | `hooks/artifacts.cjs` |
+
+<!--extras-aidd-pm:end-->
+
 ## 🪞 aidd-refine
 
 Meta-cognition: brainstorm, challenge, blind-spot scan, fact-check, conversation review.
@@ -87,9 +114,21 @@ Meta-cognition: brainstorm, challenge, blind-spot scan, fact-check, conversation
 | ------------------ | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | `01-brainstorm`    | Clarify a vague product or technical intent through natural discovery | `01-capture`, `02-probe`, `03-integrate`, `04-finalize` |
 | `02-challenge`     | Rethink prior work to verify correctness against a plan    | `01-challenge`                                                                                |
-| `03-shadow-areas`  | Scan a markdown artifact for blind spots                   | `01-detect`, `02-render-report`, `03-diff`                                                    |
+| `03-shadow-areas`  | Find what a written artifact leaves unsaid, as questions   | `01-scan`, `02-report`                                                                        |
 | `04-fact-check`    | Verify factual claims against sources and cite them        | `01-identify-claims`, `02-verify`, `03-report`                                                |
 | `05-review-conversation` | Review a finished conversation and attribute each cost to its owner | `01-read-conversation`, `02-recommend`, `03-target-edits` |
+
+<!--extras-aidd-refine:start-->
+
+**Hooks**
+
+| Event | Runs |
+| --- | --- |
+| `SessionStart` | `hooks/artifacts.cjs` |
+| `PostToolUse` | `hooks/artifacts.cjs` |
+| `Stop` | `hooks/artifacts.cjs` |
+
+<!--extras-aidd-refine:end-->
 
 ## 🌿 aidd-vcs
 
@@ -103,6 +142,7 @@ Version-control workflows: repo init, commit, pull/merge request, release tag, i
 | `03-release-tag`  | Cut a semver release with annotated tag and notes                              | `01-release-tag`                        |
 | `04-issue-create` | Create an issue in the configured ticketing tool                               | `01-issue-create`                       |
 | `05-resolve-conflict` | Resolve deterministic conflicts or approved choices | `01-resolve` |
+| `06-answer-comments` | Answer review comments, resolve settled threads, summarize pending decisions, and propose learnings | `01-answer-comments` |
 
 ## 🎼 aidd-orchestrator
 
@@ -129,11 +169,16 @@ Runs synchronous feature delivery, optional async issue automation, and the prod
 
 ## 🎨 aidd-ui
 
-🚧 **Alpha — not ready for use.** UI / UX: design, review, and improve frontend interfaces. Currently a smoke-test only.
+🧪 **Beta.** UI / UX: maps journeys and wireframes, lays the brand, tokens and components, dresses screens, then reviews them in a showcase and publishes what you approve.
 
 | Skill      | Role                                      | Actions    |
 | ---------- | ----------------------------------------- | ---------- |
-| `01-hello` | Smoke-test that confirms the plugin loads | `01-greet` |
+| `01-journeys` | Write a persona's journeys and the wireframe of each screen they cross | `01-prepare`, `02-write`, `03-conclude` |
+| `02-brand` | Write a project's brand, from its code or from scratch, or evolve it, by comparing directions | `01-prepare`, `02-propose`, `03-choose`, `04-conclude` |
+| `03-foundations` | Lay the system and tokens, from nothing or from the code, and carry a token change through its impact and versions | `01-prepare`, `02-write`, `03-conclude` |
+| `04-components` | Write components and assets, from nothing or from the code, and carry a component change through its impact and versions | `01-prepare`, `02-write`, `03-conclude` |
+| `05-screens` | Write a screen per wireframe by comparing variants | `01-prepare`, `02-propose`, `03-choose`, `04-conclude` |
+| `06-review` | Review wireframes, screens and components in the showcase, then publish the OK ones | `01-prepare`, `02-propose`, `03-choose`, `04-write`, `05-conclude` |
 
 <!--extras-aidd-ui:start-->
 
@@ -141,9 +186,9 @@ Runs synchronous feature delivery, optional async issue automation, and the prod
 
 | Event | Runs |
 | --- | --- |
-| `SessionStart` | `hooks/ui-hook.cjs` |
-| `PostToolUse` | `hooks/ui-hook.cjs` |
-| `Stop` | `hooks/ui-hook.cjs` |
+| `SessionStart` | `hooks/aidd-ui.cjs` |
+| `PostToolUse` | `hooks/aidd-ui.cjs` |
+| `Stop` | `hooks/aidd-ui.cjs` |
 
 <!--extras-aidd-ui:end-->
 
@@ -162,8 +207,7 @@ Runs synchronous feature delivery, optional async issue automation, and the prod
 
 | Event | Runs |
 | --- | --- |
-| `SessionStart` | `hooks/session-start.cjs` · `hooks/catch-up.cjs` |
-| `UserPromptSubmit` | `hooks/prompt-gate.cjs` |
+| `SessionStart` | `hooks/task.cjs` · `hooks/ledger.cjs` |
 
 <!--extras-aidd-telemetry:end-->
 

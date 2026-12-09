@@ -15,8 +15,8 @@
 # first `aidd` call — per-phase relocation is how a phase added later reaches the real
 # profile instead. The `clean --scope user` whitelist deletes `cache/built/`, the self-update
 # cache and `references.json` outright, none of which may point at a real profile. The
-# variable does not move `identity.json`: `resolveAiddConfigDir()`
-# (`kernel/reading/home-dir.ts`) refuses it on purpose, so identity is read from the real one.
+# variable does not move `identity.json`: `userConfigDir()`
+# (`composition/user-config-dir.ts`) refuses it on purpose, so identity is read from the real one.
 #
 # Every `--scope user` call passes `--no-default-marketplace`; without it `setup --scope user`
 # registers the reserved name machine-wide at every host.
@@ -124,7 +124,7 @@ MKT="aidd-smoke-$(date +%s)-$$"
 MKT_USER="$MKT-user"
 echo "Marketplace/plugin name for this run: $MKT (machine scope: $MKT_USER)"
 
-# `translate-source.ts`'s `buildPlugin`, the path cursor and opencode install by, resolves a
+# `build-native-tree.ts`'s `buildPlugin`, the path cursor and opencode install by, resolves a
 # plugin directory as `plugins/<entry.name>` and never reads `source`, so the directory must
 # be renamed too and `source` kept in step for every resolution path to agree.
 derive_fixture() {
@@ -167,11 +167,12 @@ PROJ_U=$(mktemp -d "$TMPROOT/proj-user.XXXXXX")
 (cd "$PROJ_U" && git init -q)
 
 # `setup --scope user` exits 1 for a tool declaring no machine-wide activation
-# (`registry.ts`'s `supportsUserScopeActivation`; opencode today), before anything is
+# (`registry.ts`'s `supportsUserScopeActivation`; none today), before anything is
 # written — so the machine-scope phases carry their own tool list, never `ai_list`.
+# kilo is listed for parity but never measured: `AI_TOOLS` does not probe for it.
 user_ai_list() {
   local ids=()
-  for t in claude codex copilot cursor; do
+  for t in claude codex copilot cursor kilo opencode; do
     [[ -n "${PRESENT[$t]:-}" ]] && ids+=("$t")
   done
   (IFS=,; echo "${ids[*]}")

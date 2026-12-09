@@ -25,9 +25,23 @@
 
 | Goal | Run |
 | --- | --- |
-| Give the AI a memory of the project | `/aidd-context:02-project-memory setup` |
+| Give the AI a memory of the project, or refresh it | `/aidd-context:02-project-memory` |
 
-What it creates: [Concepts](CONCEPTS.md#project-memory).
+| Case | What happens |
+| --- | --- |
+| No bank yet | sets one up: shows its plan, writes once you answer |
+| A bank exists | reviews every line against the code, shows the changes, writes only what you approve |
+| You answer no | nothing is written, no tool is wired |
+| Files every project gets | `project-brief.md`, `architecture.md`, `codebase-map.md`, `coding-assertions.md`, `testing.md`, `vcs.md`, `ecosystem.md` |
+| Other files | one per capability the scan finds, such as `api.md` or `database.md` |
+| `aidd_docs/README.md` | written when absent: what the AI knows and produces |
+| Tools | each tool you tick gets the memory block in its context file; a refresh shows the wired ones ticked, and ticking another wires it |
+| A file in the wrong place | offered a move to the bank root |
+| A file under an older name, such as a separate design or infrastructure file | kept, and reviewed as its capability's file |
+| A file you added yourself | left alone |
+| Questions you leave unanswered | dropped: nothing is left for the team to fill in |
+| Known limit | with a small model, a large bank may not get a full line-by-line review: use a medium model |
+| More | [Concepts](CONCEPTS.md#project-memory) |
 
 ## 3. Harness engineering
 
@@ -45,7 +59,6 @@ Bundled how-to sheets:
 
 - [Connect your services](../plugins/aidd-context/skills/12-cook/assets/recipes/connect-services.md)
 - [Token optimization](../plugins/aidd-context/skills/12-cook/assets/recipes/token-optimization.md)
-- [The AIDDy mascot in the ChatGPT desktop app](../plugins/aidd-context/skills/12-cook/assets/recipes/install-aiddy-in-codex.md)
 
 ## 4. Flows
 
@@ -265,7 +278,7 @@ flowchart TD
 | --- | --- |
 | Investigate a technical unknown | `/aidd-pm:05-spike`, then `/aidd-pm:10-task` or `/aidd-pm:04-spec` |
 | Sharpen a vague idea | `/aidd-refine:01-brainstorm` |
-| Challenge finished work against its plan | `/aidd-refine:02-challenge` |
+| Challenge finished work and what it was asked to do | `/aidd-refine:02-challenge` |
 | Find gaps in an idea, stories, a PRD or a spec | `/aidd-refine:03-shadow-areas` |
 | Check the facts in a text | `/aidd-refine:04-fact-check` |
 | Audit a codebase, read-only | `/aidd-dev:04-audit` |
@@ -289,8 +302,7 @@ flowchart TD
 
 | Goal | Run |
 | --- | --- |
-| Refresh the project memory | `/aidd-context:02-project-memory refresh` |
-| Wire the memory into another tool | `/aidd-context:02-project-memory rewire` |
+| Refresh the project memory: see [Memory](#2-memory) | `/aidd-context:02-project-memory` |
 | Update the plugins | [Install guide](INSTALL.md#update) |
 
 Every skill is described in the [catalog](CATALOG.md).

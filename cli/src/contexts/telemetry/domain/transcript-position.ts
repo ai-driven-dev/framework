@@ -1,6 +1,11 @@
-import { tryParseJson } from "../../../kernel/reading/json-file.js";
-import { asPlainObject } from "../../../kernel/reading/plain-object.js";
+import { asPlainObject, plainObjectIn } from "../../../shared/domain/reading/plain-object.js";
+import { isCount } from "./read-back.js";
 import { compareText } from "./text-order.js";
+
+export interface LineNames {
+  readonly cwd: string | null;
+  readonly at: string | null;
+}
 
 /** Where a previous read of one transcript stopped, and the file it stopped in. */
 export interface TranscriptPosition {
@@ -17,8 +22,7 @@ export interface TranscriptStat {
   readonly identity: string;
 }
 
-/** Where to read from. A file that shrank or changed identity is no longer the one the
- * position describes, so it is read whole. */
+/** A file that shrank or changed identity is read whole. */
 export function resumeOffset(
   since: TranscriptPosition | null,
   now: TranscriptStat
@@ -32,24 +36,15 @@ export function resumeOffset(
 
 function isPosition(value: unknown): value is TranscriptPosition {
   const object = asPlainObject(value);
-  return (
-    object !== null &&
-    Number.isInteger(object.offset) &&
-    (object.offset as number) >= 0 &&
-    Number.isInteger(object.size) &&
-    (object.size as number) >= 0 &&
-    typeof object.identity === "string"
-  );
+  if (object === null) return false;
+  const { offset, size, identity } = object;
+  return isCount(offset) && isCount(size) && typeof identity === "string";
 }
 
-/** Where each transcript was read up to. Text that cannot be read is no positions at all,
- * which only means every transcript is read whole: the ledger takes a call once. */
+/** Unreadable text gives no positions: every transcript is read whole, a call is stored once. */
 export function parsePositions(text: string | null): Map<string, TranscriptPosition> {
   const positions = new Map<string, TranscriptPosition>();
-  const parsed = tryParseJson(text ?? "");
-  for (const [path, position] of Object.entries(
-    parsed.ok ? (asPlainObject(parsed.value) ?? {}) : {}
-  )) {
+  for (const [path, position] of Object.entries(plainObjectIn(text) ?? {})) {
     if (isPosition(position)) positions.set(path, position);
   }
   return positions;

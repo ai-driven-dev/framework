@@ -1,5 +1,35 @@
 # Changelog
 
+## [2.5.1](https://github.com/ai-driven-dev/framework/compare/aidd-orchestrator-v2.5.0...aidd-orchestrator-v2.5.1) (2026-11-30)
+
+
+### Miscellaneous
+
+* **aidd-ui:** merge next into the compare page branch ([f20b663](https://github.com/ai-driven-dev/framework/commit/f20b663ab54c538cd963e34f45992ade5d0b835f))
+* **aidd-ui:** merge the compare page branch, next included, into the screens branch ([bd32580](https://github.com/ai-driven-dev/framework/commit/bd3258044c50cf203c2c1dbedeb41f68a423058c))
+
+
+### Documentation
+
+* say per host whether a hook's person message reaches the person ([#1399](https://github.com/ai-driven-dev/framework/issues/1399)) ([5a4f63e](https://github.com/ai-driven-dev/framework/commit/5a4f63ee35e2da644f9999420e9409c833eb9c38))
+
+## [2.5.0](https://github.com/ai-driven-dev/framework/compare/aidd-orchestrator-v2.4.0...aidd-orchestrator-v2.5.0) (2026-11-13)
+
+
+### Features
+
+* **framework:** ship generic sub-agents across six hosts ([#1027](https://github.com/ai-driven-dev/framework/issues/1027)) ([7c67ca3](https://github.com/ai-driven-dev/framework/commit/7c67ca37a19dc30b8ba8933f7561f79e91736e2b))
+
+
+### Documentation
+
+* rewrite the documentation set by audience ([#1131](https://github.com/ai-driven-dev/framework/issues/1131)) ([b90bffa](https://github.com/ai-driven-dev/framework/commit/b90bffada166c69f4e3952dd5e56abfcad540264))
+
+
+### Refactoring
+
+* **aidd-dev:** make assert a judge and route sdlc through plan, implement and assert ([#1135](https://github.com/ai-driven-dev/framework/issues/1135)) ([65b54db](https://github.com/ai-driven-dev/framework/commit/65b54dbe0573da5542a20d5bd8abd380cfa70c03))
+
 ## [2.4.0](https://github.com/ai-driven-dev/framework/compare/aidd-orchestrator-v2.3.1...aidd-orchestrator-v2.4.0) (2026-10-16)
 
 

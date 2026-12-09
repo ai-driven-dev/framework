@@ -1,0 +1,67 @@
+/** Build metadata is parsed and then discarded: semver gives it no bearing on precedence. */
+interface ParsedSemver {
+  readonly major: number;
+  readonly minor: number;
+  readonly patch: number;
+  /** A non-empty list always orders below the same release with none. */
+  readonly prerelease: readonly string[];
+}
+
+const SEMVER_PATTERN = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/;
+
+function parseSemver(v: string): ParsedSemver | undefined {
+  const match = v.match(SEMVER_PATTERN);
+  if (!match) return undefined;
+  const [, major, minor, patch, prerelease] = match;
+  return {
+    major: Number(major),
+    minor: Number(minor),
+    patch: Number(patch),
+    prerelease: prerelease === undefined ? [] : prerelease.split("."),
+  };
+}
+
+/** Anchored end to end: not a loosely-matched prefix of a semver. */
+export function isSemver(s: string): boolean {
+  return parseSemver(s) !== undefined;
+}
+
+function compareOrdered<T extends number | string>(a: T, b: T): -1 | 0 | 1 {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+export function compareSemver(a: string, b: string): -1 | 0 | 1 {
+  // Two unparseable strings compare equal, not throw: a `<= 0` gate must see "no drift".
+  const zero: ParsedSemver = { major: 0, minor: 0, patch: 0, prerelease: [] };
+  const pa = parseSemver(a) ?? zero;
+  const pb = parseSemver(b) ?? zero;
+  for (const part of ["major", "minor", "patch"] as const) {
+    const order = compareOrdered(pa[part], pb[part]);
+    if (order !== 0) return order;
+  }
+  return comparePrerelease(pa.prerelease, pb.prerelease);
+}
+
+/** No pre-release outranks any; digit identifiers compare numerically; a shorter list loses. */
+function comparePrerelease(a: readonly string[], b: readonly string[]): -1 | 0 | 1 {
+  const releaseOrder = compareOrdered(Number(a.length === 0), Number(b.length === 0));
+  if (releaseOrder !== 0) return releaseOrder;
+  const shared = Math.min(a.length, b.length);
+  for (let i = 0; i < shared; i++) {
+    const cmp = comparePrereleaseIdentifier(a[i], b[i]);
+    if (cmp !== 0) return cmp;
+  }
+  return compareOrdered(a.length, b.length);
+}
+
+const NUMERIC_IDENTIFIER = /^\d+$/;
+
+function comparePrereleaseIdentifier(a: string, b: string): -1 | 0 | 1 {
+  const aIsNumeric = NUMERIC_IDENTIFIER.test(a);
+  const bIsNumeric = NUMERIC_IDENTIFIER.test(b);
+  if (aIsNumeric && bIsNumeric) {
+    return compareOrdered(Number(a), Number(b));
+  }
+  if (aIsNumeric !== bIsNumeric) return aIsNumeric ? -1 : 1;
+  return compareOrdered(a, b);
+}

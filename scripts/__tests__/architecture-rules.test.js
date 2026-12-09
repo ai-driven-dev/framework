@@ -53,103 +53,12 @@ function sweepPlugins() {
   return { violations, skillsWithActions };
 }
 
-test("a clean skill with no sibling address and a fully-named action yields no violations", () => {
+test("a clean skill with a fully-named action yields no violations", () => {
   const content = fixture("clean-skill/SKILL.md");
   const violations = checkArchitecture(
     "plugins/aidd-fixture-a/skills/01-clean/SKILL.md",
     content,
     ["01-step.md"]
-  );
-  assert.deepEqual(violations, []);
-});
-
-test("a skill addressing a sibling plugin yields a violation naming file, line and owning plugin", () => {
-  const content = fixture("cross-address-skill/SKILL.md");
-  const filePath = "plugins/aidd-fixture-a/skills/02-cross-address/SKILL.md";
-  const violations = checkArchitecture(filePath, content, ["01-step.md"]);
-
-  assert.equal(violations.length, 1);
-  const [violation] = violations;
-  assert.equal(violation.file, filePath);
-  assert.equal(violation.plugin, "aidd-fixture-b");
-  const lines = content.split("\n");
-  assert.equal(lines[violation.line - 1].includes("/aidd-fixture-b:01-noop"), true);
-});
-
-test("an agent's Skills you may invoke list addressing siblings yields no violations", () => {
-  const content = fixture("agent-permission-list.md");
-  const violations = checkArchitecture(
-    "plugins/aidd-fixture-a/agents/reviewer.md",
-    content
-  );
-  assert.deepEqual(violations, []);
-});
-
-test("an orchestrator plugin is exempt from orthogonality alone", () => {
-  const content = fixture("orchestrator-skill/SKILL.md");
-  // No actionFileNames: isolates rule one, since rule two short-circuits on an empty list.
-  const violations = checkArchitecture(
-    "plugins/aidd-orchestrator/skills/99-fixture/SKILL.md",
-    content
-  );
-  assert.deepEqual(violations, []);
-});
-
-test("router coherence still applies to an orchestrator plugin", () => {
-  const content = fixture("orchestrator-incoherent-skill/SKILL.md");
-  const filePath = "plugins/aidd-orchestrator/skills/99-fixture/SKILL.md";
-  const violations = checkArchitecture(filePath, content, ["01-route.md"]);
-
-  assert.equal(violations.length, 1);
-  const [violation] = violations;
-  assert.equal(violation.rule, "router-coherence");
-  assert.equal(violation.plugin, "aidd-orchestrator");
-});
-
-test("a file under assets/ yields no violations regardless of content", () => {
-  const content = fixture("assets-note.md");
-  const violations = checkArchitecture(
-    "plugins/aidd-fixture-a/skills/01-clean/assets/note.md",
-    content
-  );
-  assert.deepEqual(violations, []);
-});
-
-test("an action file nested a level deeper than usual is still governed", () => {
-  const content = fixture("nested-action.md");
-  const filePath = "plugins/aidd-fixture-a/skills/01-clean/actions/group/nested-action.md";
-  const violations = checkArchitecture(filePath, content);
-
-  assert.equal(violations.length, 1);
-  const [violation] = violations;
-  assert.equal(violation.plugin, "aidd-fixture-b");
-});
-
-test("a SKILL.md nested a level deeper than usual is still governed", () => {
-  const content = fixture("nested-skill/SKILL.md");
-  const filePath = "plugins/aidd-fixture-a/skills/01-clean/variant/SKILL.md";
-  const violations = checkArchitecture(filePath, content);
-
-  assert.equal(violations.length, 1);
-  const [violation] = violations;
-  assert.equal(violation.plugin, "aidd-fixture-b");
-});
-
-test("a reference file nested two levels under references/ is still governed", () => {
-  const content = fixture("nested-reference.md");
-  const filePath = "plugins/aidd-fixture-a/skills/01-clean/references/state/nested-reference.md";
-  const violations = checkArchitecture(filePath, content);
-
-  assert.equal(violations.length, 1);
-  const [violation] = violations;
-  assert.equal(violation.plugin, "aidd-fixture-b");
-});
-
-test("a SKILL.md nested under assets/ is ungoverned for that reason alone", () => {
-  const content = fixture("nested-assets-skill/SKILL.md");
-  const violations = checkArchitecture(
-    "plugins/aidd-fixture-a/skills/01-clean/assets/nested/SKILL.md",
-    content
   );
   assert.deepEqual(violations, []);
 });
@@ -168,24 +77,6 @@ test("an action file the Actions section never names yields one violation", () =
   assert.equal(violation.plugin, "aidd-fixture-a");
   const lines = content.split("\n");
   assert.equal(lines[violation.line - 1].trim(), "## Actions");
-});
-
-test("00-onboard's own reference menus are exempt from orthogonality", () => {
-  const content = fixture("onboard-menu.md");
-  const filePath = "plugins/aidd-context/skills/00-onboard/references/order/onboard-menu.md";
-  const violations = checkArchitecture(filePath, content);
-  assert.deepEqual(violations, []);
-});
-
-test("a bare plugin:skill address is caught, but not one embedded in a longer identifier", () => {
-  const content = fixture("bare-address-skill/SKILL.md");
-  const filePath = "plugins/aidd-fixture-a/skills/07-bare-address/SKILL.md";
-  const violations = checkArchitecture(filePath, content, ["01-step.md"]);
-
-  assert.equal(violations.length, 1);
-  const [violation] = violations;
-  assert.equal(violation.plugin, "aidd-fixture-b");
-  assert.match(violation.message, /"aidd-fixture-b:01-noop"/);
 });
 
 test("a stem that is a substring of a sibling action's stem is not mistaken for a mention", () => {
@@ -229,7 +120,7 @@ test("sweeping the repository's own plugins/ tree yields zero violations", () =>
   assert.deepEqual(violations, []);
   // A sweep that never actually exercised a skill with action files would pass the same way —
   // this pins the sweep to the measured count so it cannot go vacuously green.
-  assert.equal(skillsWithActions, 49);
+  assert.equal(skillsWithActions, 55);
 });
 
 test("a table that declares no action column cites nothing, whatever its cells read", () => {
@@ -251,7 +142,7 @@ test("a name in a column other than the action column does not cite that action"
     "",
     "| # | Action | Next |",
     "| --- | --- | --- |",
-    "| 01 | `first` | second |",
+    "| 01 | `01-first.md` | second |",
     "",
     "## Transversal rules",
     "",
@@ -277,6 +168,20 @@ test("a skill holding action files with no Actions section at all is refused", (
   assert.match(violations[0].message, /no "## Actions" section/);
 });
 
+const leanRouterPath = "plugins/aidd-fixture-a/skills/01-lean/SKILL.md";
+const leanRouter = [
+  "# Lean skill",
+  "",
+  "```mermaid",
+  "flowchart LR",
+  '  first["first<br>actions/01-first.md"] --> second["second<br>actions/02-second.md"]',
+  "```",
+  "",
+  "## Transversal rules",
+  "",
+  "- Keep scope.",
+].join("\n");
+
 test("a glossary table before the router does not blind the router's own column", () => {
   const content = [
     "# Two table skill",
@@ -289,7 +194,7 @@ test("a glossary table before the router does not blind the router's own column"
     "",
     "| # | Action | Role |",
     "| --- | --- | --- |",
-    "| 01 | `first` | Do it |",
+    "| 01 | `01-first.md` | Do it |",
     "",
     "## Transversal rules",
     "",
@@ -311,9 +216,9 @@ test("a blank line splitting the router table is refused once, at the rows it cu
     "",
     "| # | Action | Role |",
     "| --- | --- | --- |",
-    "| 01 | `first` | Do it |",
+    "| 01 | `01-first.md` | Do it |",
     "",
-    "| 02 | `second` | Then this |",
+    "| 02 | `02-second.md` | Then this |",
     "",
     "## Transversal rules",
     "",
@@ -336,7 +241,7 @@ test("a glossary with no separator under the router cites nothing", () => {
     "",
     "| Action | When |",
     "| --- | --- |",
-    "| 01-keep | a |",
+    "| `01-keep.md` | a |",
     "",
     "| role | the caller |",
     "| scope | the ask |",
@@ -362,7 +267,7 @@ test("a glossary under the router with its own separator leaves a deleted row un
     "",
     "| Action | When |",
     "| --- | --- |",
-    "| 01-keep | a |",
+    "| `01-keep.md` | a |",
     "",
     "| Term | Meaning |",
     "| --- | --- |",
@@ -389,7 +294,7 @@ test("a two-dash separator row still marks the header it follows", () => {
     "",
     "| # | Action | Does |",
     "| -- | --- | --- |",
-    "| 01 | first | Do it |",
+    "| 01 | `01-first.md` | Do it |",
     "",
     "## Transversal rules",
     "",
@@ -411,7 +316,7 @@ test("a plural Actions header declares the action column too", () => {
     "",
     "| # | Actions | Role |",
     "| --- | --- | --- |",
-    "| 01 | `first` | Do it |",
+    "| 01 | `01-first.md` | Do it |",
     "",
     "## Transversal rules",
     "",
@@ -421,6 +326,43 @@ test("a plural Actions header declares the action column too", () => {
     "plugins/aidd-fixture-a/skills/01-plural/SKILL.md",
     content,
     ["01-first.md"]
+  );
+  assert.deepEqual(violations, []);
+});
+
+function routerWithCell(cell) {
+  return [
+    "# Alias skill",
+    "",
+    "## Actions",
+    "",
+    "| # | Action | Role |",
+    "| --- | --- | --- |",
+    `| 01 | ${cell} | Do it |`,
+    "",
+    "## Transversal rules",
+    "",
+    "- Nothing.",
+  ].join("\n");
+}
+
+test("a bare alias in the action table does not cite the action file", () => {
+  for (const cell of ["collect", "`collect`"]) {
+    const violations = checkArchitecture(
+      "plugins/aidd-fixture-a/skills/01-alias/SKILL.md",
+      routerWithCell(cell),
+      ["01-collect.md"]
+    );
+    assert.equal(violations.length, 1, cell);
+    assert.match(violations[0].message, /never names action file "01-collect\.md"/);
+  }
+});
+
+test("a link to the action file in the action table cites it", () => {
+  const violations = checkArchitecture(
+    "plugins/aidd-fixture-a/skills/01-alias/SKILL.md",
+    routerWithCell("[01-collect.md](actions/01-collect.md)"),
+    ["01-collect.md"]
   );
   assert.deepEqual(violations, []);
 });
@@ -449,7 +391,17 @@ test("two action files sharing a stem are not both covered by one citation", () 
   assert.match(violations[1].message, /never names action file "04-plan\.md"/);
 });
 
-test("two action files sharing a stem are each cited by their numbered name", () => {
+test("a numbered name without its .md extension does not cite the action file", () => {
+  const violations = checkArchitecture(
+    "plugins/aidd-fixture-a/skills/01-alias/SKILL.md",
+    routerWithCell("01-collect"),
+    ["01-collect.md"]
+  );
+  assert.equal(violations.length, 1);
+  assert.match(violations[0].message, /never names action file "01-collect\.md"/);
+});
+
+test("two action files sharing a stem are each cited by their file name", () => {
   const content = [
     "# Shared stem skill",
     "",
@@ -457,8 +409,8 @@ test("two action files sharing a stem are each cited by their numbered name", ()
     "",
     "| Action | Does |",
     "| --- | --- |",
-    "| 01-plan | draft it |",
-    "| 04-plan | revise it |",
+    "| `01-plan.md` | draft it |",
+    "| `04-plan.md` | revise it |",
     "",
     "## Transversal rules",
     "",
@@ -472,19 +424,6 @@ test("two action files sharing a stem are each cited by their numbered name", ()
   assert.deepEqual(violations, []);
 });
 
-test("a sibling address inside a fence is still refused, unlike a fenced router table", () => {
-  const content = [
-    "# Fenced address",
-    "",
-    "```shell",
-    "/aidd-fixture-b:01-thing",
-    "```",
-  ].join("\n");
-  const violations = checkArchitecture("plugins/aidd-fixture-a/skills/01-x/references/teach.md", content, []);
-  assert.equal(violations.length, 1);
-  assert.match(violations[0].message, /:4 addresses sibling plugin "aidd-fixture-b"/);
-});
-
 test("a fenced example table inside the Actions section cites nothing", () => {
   const content = [
     "# Fenced example skill",
@@ -493,12 +432,12 @@ test("a fenced example table inside the Actions section cites nothing", () => {
     "",
     "| # | Action | Role |",
     "| --- | --- | --- |",
-    "| 01 | `first` | Do it |",
+    "| 01 | `01-first.md` | Do it |",
     "",
     "An example of the shape a router takes:",
     "",
     "```md",
-    "| 02 | second | Then this |",
+    "| 02 | `02-second.md` | Then this |",
     "```",
     "",
     "## Transversal rules",
@@ -548,7 +487,7 @@ test("a fenced ## heading inside the Actions section does not end it early", () 
     "",
     "| # | Action | Role |",
     "| --- | --- | --- |",
-    "| 01 | `first` | Do it |",
+    "| 01 | `01-first.md` | Do it |",
     "",
     "## Transversal rules",
     "",
@@ -577,7 +516,7 @@ test("a backticked file name inside a fenced example does not cite", () => {
     "",
     "| Action | When |",
     "| --- | --- |",
-    "| 01-keep | a |",
+    "| `01-keep.md` | a |",
     "",
     "## Transversal rules",
     "",
@@ -601,7 +540,7 @@ test("a fence nobody closed is not read as a fence at all", () => {
     "```md",
     "| # | Action | Role |",
     "| --- | --- | --- |",
-    "| 01 | `first` | Do it |",
+    "| 01 | `01-first.md` | Do it |",
   ].join("\n");
   const violations = checkArchitecture(
     "plugins/aidd-fixture-a/skills/01-unterminated/SKILL.md",
@@ -609,4 +548,22 @@ test("a fence nobody closed is not read as a fence at all", () => {
     ["01-first.md"]
   );
   assert.deepEqual(violations, []);
+});
+
+test("a skill with a preamble flowchart needs no Actions section, only each action file's path", () => {
+  assert.deepEqual(checkArchitecture(leanRouterPath, leanRouter, ["01-first.md", "02-second.md"]), []);
+});
+
+test("a skill with a preamble flowchart is refused for an action file no path names", () => {
+  const violations = checkArchitecture(leanRouterPath, leanRouter, ["01-first.md", "02-second.md", "03-third.md"]);
+  assert.equal(violations.length, 1);
+  assert.match(violations[0].message, /never names action file "03-third\.md" by its actions\/ path/);
+});
+
+test("a skill with a preamble flowchart is refused for a flowchart that names an alias only", () => {
+  const content = leanRouter.replaceAll("actions/01-first.md", "first").replaceAll("actions/02-second.md", "second");
+  const violations = checkArchitecture(leanRouterPath, content, ["01-first.md", "02-second.md"]);
+  assert.equal(violations.length, 2);
+  assert.match(violations[0].message, /never names action file "01-first\.md" by its actions\/ path/);
+  assert.match(violations[1].message, /never names action file "02-second\.md" by its actions\/ path/);
 });

@@ -1,383 +1,849 @@
 {
+  "intro": {},
   "scenes": [
     {
-      "template": "terminal-demo",
-      "pill": "Telemetry",
-      "title": "See what your AI costs,",
-      "accent": "in Codex too.",
+      "template": "logo-row",
+      "pill": "Tools",
+      "title": "Now in 9 AI tools.",
       "surfaces": [
-        "aidd telemetry"
+        "aidd translate",
+        "aidd plugin-change",
+        "aidd-context:00-onboard",
+        "aidd-context:04-skill-generate",
+        "aidd-context:05-rule-generate",
+        "aidd-context:06-agent-generate",
+        "aidd-context:07-command-generate",
+        "aidd-context:08-hook-generate",
+        "aidd-context:11-explore"
       ],
-      "window": {
-        "label": "Codex · ~/acme-app",
-        "rows": [
-          {
-            "prompt": "what did my work cost this week?"
-          },
-          {
-            "text": "$ aidd telemetry report --tool codex --axis task",
-            "tone": "dim"
-          },
-          {
-            "table": {
-              "head": [
-                "Task",
-                "Requests",
-                "Usage"
-              ],
-              "rows": [
-                [
-                  "fix the login bug",
-                  "38",
-                  "120k"
-                ],
-                [
-                  "add dark mode",
-                  "41",
-                  "190k"
-                ],
-                [
-                  "no task declared",
-                  "17",
-                  "100k"
-                ]
-              ]
-            }
-          }
-        ]
-      },
-      "note": "Example figures."
-    },
-    {
-      "template": "terminal-demo",
-      "pill": "Telemetry",
-      "title": "Know which tool",
-      "accent": "costs what.",
-      "surfaces": [
-        "aidd-telemetry:00-init"
+      "captions": [
+        "Kiro and Kimi join the seven."
       ],
-      "window": {
-        "label": "Terminal · ~/acme-app",
-        "rows": [
-          {
-            "text": "$ aidd telemetry report --axis tool"
-          },
-          {
-            "table": {
-              "head": [
-                "Tool",
-                "Requests",
-                "Usage"
-              ],
-              "rows": [
-                [
-                  "Claude Code",
-                  "412",
-                  "1.8M"
-                ],
-                [
-                  "Codex",
-                  "96",
-                  "410k"
-                ]
-              ]
-            }
-          }
-        ]
-      },
-      "note": "Example figures."
-    },
-    {
-      "template": "before-after",
-      "pill": "Brainstorm",
-      "title": "38% leaner Brainstorm",
-      "accent": "for small models.",
-      "before": {
-        "label": "Before · 01-capture.md",
-        "rows": [
-          {
-            "del": "Require. If no idea is present, ask for one and wait."
-          },
-          {
-            "del": "Restate. Capture the idea in short bullets, preserving uncertainty."
-          },
-          {
-            "del": "Scan. Apply interview depth and discovery map silently."
-          },
-          {
-            "del": "Open. Hand the highest-impact open point to probe."
-          }
-        ]
-      },
-      "after": {
-        "label": "After · 01-capture.md",
-        "rows": [
-          {
-            "add": "With no idea, ask for one and stop."
-          },
-          {
-            "add": "Say the idea back briefly, in the user's words, keeping what is still uncertain."
-          },
-          {
-            "add": "Go to explore."
-          }
-        ]
-      }
-    },
-    {
-      "template": "terminal-demo",
-      "pill": "Brainstorm",
-      "title": "See what your AI",
-      "accent": "only guessed.",
-      "surfaces": [
-        "aidd-refine:01-brainstorm"
-      ],
-      "window": {
-        "label": "Claude Code · ~/acme-app",
-        "rows": [
-          {
-            "prompt": "/aidd-refine:01-brainstorm a way to share reports"
-          },
-          {
-            "text": "Who reads these reports, a teammate or a client?",
-            "tone": "amb"
-          },
-          {
-            "text": "Clear: clients read the reports",
-            "tone": "grn"
-          },
-          {
-            "text": "Assumed: a weekly report is enough",
-            "tone": "amb"
-          },
-          {
-            "text": "Open: who owns the data?",
-            "tone": "blu"
-          },
-          {
-            "text": "Approve, correct, or explore more?",
-            "tone": "amb"
-          }
-        ]
-      }
-    },
-    {
-      "template": "before-after",
-      "pill": "Planning",
-      "title": "51% leaner Planning",
-      "accent": "for small models.",
-      "before": {
-        "label": "Before · 01-gather.md",
-        "rows": [
-          {
-            "del": "Find. Identify what the request points to: a file path, a ticket URL or id, or raw text."
-          },
-          {
-            "del": "Pull. Read the file, fetch the ticket, or take the text as given."
-          },
-          {
-            "del": "Restate. Summarize the source in a few bullets: what is asked, and the hard constraints it states."
-          }
-        ]
-      },
-      "after": {
-        "label": "After · 01-capture.md",
-        "rows": [
-          {
-            "add": "With no source to plan from (file, ticket, or text), ask for one and stop."
-          },
-          {
-            "add": "Read it, noting what it asks and the constraints it states."
-          },
-          {
-            "add": "Read explore."
-          }
-        ]
-      }
-    },
-    {
-      "template": "two-panels",
-      "pill": "Planning",
-      "title": "Know what a plan",
-      "accent": "will change.",
-      "panels": [
+      "tools": [
         {
-          "label": "plan.md · Phases",
-          "flex": 1,
-          "rows": [
+          "name": "Claude Code",
+          "logo": "claudecode-color"
+        },
+        {
+          "name": "Cursor",
+          "logo": "cursor"
+        },
+        {
+          "name": "GitHub Copilot",
+          "logo": "githubcopilot"
+        },
+        {
+          "name": "OpenCode",
+          "logo": "opencode"
+        },
+        {
+          "name": "Kilo Code",
+          "logo": "kilocode"
+        },
+        {
+          "name": "Codex",
+          "logo": "codex-color"
+        },
+        {
+          "name": "Antigravity CLI",
+          "logo": "antigravity-color"
+        },
+        {
+          "name": "Kiro",
+          "logo": "kiro-color",
+          "new": true
+        },
+        {
+          "name": "Kimi Code CLI",
+          "logo": "kimi",
+          "new": true
+        }
+      ]
+    },
+    {
+      "template": "gate",
+      "pill": "Hooks",
+      "title": "Checks run while your AI works.",
+      "surfaces": [
+        "aidd-context:02-project-memory",
+        "aidd-dev:01-plan",
+        "aidd-dev:02-implement",
+        "aidd-dev:03-assert",
+        "aidd-dev:04-audit",
+        "aidd-dev:05-review"
+      ],
+      "captions": [
+        "Blocked before a bad write.",
+        "Told what it missed.",
+        "Sent back until it is right."
+      ],
+      "actor": "AI",
+      "gate": "Hook",
+      "target": "Your project",
+      "outcomes": [
+        {
+          "kind": "block",
+          "label": "Blocked",
+          "action": "Edit spec.md",
+          "detail": "spec.md is locked",
+          "file": "spec.md"
+        },
+        {
+          "kind": "inform",
+          "label": "Noted",
+          "action": "Write button.css",
+          "detail": "a colour outside the tokens",
+          "note": "Use the tokens",
+          "file": "button.css"
+        },
+        {
+          "kind": "require",
+          "label": "Fix required",
+          "action": "Write plan.md",
+          "detail": "section \"Impact\" missing",
+          "fixed": "plan.md ✓",
+          "file": "plan.md"
+        }
+      ],
+      "note": "Example run.",
+      "files": [
+        "spec.md",
+        "button.css",
+        "plan.md"
+      ]
+    },
+    {
+      "template": "model-switch",
+      "pill": "Models",
+      "title": "Pick your agents' models.",
+      "surfaces": [
+        "aidd setup-flags"
+      ],
+      "captions": [
+        "On Mistral.",
+        "On OpenAI.",
+        "On Anthropic."
+      ],
+      "terminal": "Terminal · ~/acme-app",
+      "cards": [
+        {
+          "role": "session",
+          "faces": [
             {
-              "table": {
-                "head": [
-                  "Phase",
-                  "Depends on"
-                ],
-                "rows": [
-                  [
-                    "1 safety net",
-                    "none"
-                  ],
-                  [
-                    "2 theme switch",
-                    "1"
-                  ],
-                  [
-                    "3 settings page",
-                    "2"
-                  ]
-                ]
-              }
+              "model": "no model"
+            },
+            {
+              "model": "mistral-large-4",
+              "logo": "mistral-color"
+            },
+            {
+              "model": "gpt-6.1-terra",
+              "logo": "openai"
+            },
+            {
+              "model": "claude-sonnet-5-5",
+              "logo": "anthropic"
+            }
+          ],
+          "kind": "main"
+        },
+        {
+          "role": "reviewer",
+          "faces": [
+            {
+              "model": "no model"
+            },
+            {
+              "model": "mistral-large-4",
+              "logo": "mistral-color"
+            },
+            {
+              "model": "gpt-6.1-sol",
+              "logo": "openai"
+            },
+            {
+              "model": "claude-opus-5-5",
+              "logo": "anthropic"
             }
           ]
         },
         {
-          "label": "plan.md · Impact",
-          "flex": 1,
-          "rows": [
+          "role": "explorer",
+          "faces": [
             {
-              "text": "Runtime: the theme is read at startup",
-              "tone": "grn"
+              "model": "no model"
             },
             {
-              "text": "Regression: print pages stay light",
-              "tone": "amb"
+              "model": "mistral-small-latest",
+              "logo": "mistral-color"
             },
             {
-              "text": "Architecture: one theme provider",
-              "tone": "blu"
+              "model": "gpt-6-luna",
+              "logo": "openai"
             },
             {
-              "text": "Documentation: a settings guide section",
-              "tone": "pnk"
+              "model": "claude-haiku-5-5",
+              "logo": "anthropic"
+            }
+          ]
+        },
+        {
+          "role": "executor",
+          "faces": [
+            {
+              "model": "no model"
+            },
+            {
+              "model": "mistral-small-latest",
+              "logo": "mistral-color"
+            },
+            {
+              "model": "gpt-6-luna",
+              "logo": "openai"
+            },
+            {
+              "model": "claude-haiku-5-5",
+              "logo": "anthropic"
+            }
+          ]
+        },
+        {
+          "role": "validator",
+          "faces": [
+            {
+              "model": "no model"
+            },
+            {
+              "model": "mistral-small-latest",
+              "logo": "mistral-color"
+            },
+            {
+              "model": "gpt-6-luna",
+              "logo": "openai"
+            },
+            {
+              "model": "claude-haiku-5-5",
+              "logo": "anthropic"
+            }
+          ]
+        }
+      ],
+      "runs": [
+        {
+          "command": "aidd setup --provider mistral",
+          "flip": true,
+          "lines": [
+            {
+              "text": "Models on mistral, for every project on this machine:"
+            },
+            {
+              "text": "  opencode main session: mistral/mistral-large-4, written in ~/.config/opencode/opencode.jsonc"
+            },
+            {
+              "text": "  opencode reviewer: mistral/mistral-large-4 (high)"
+            },
+            {
+              "text": "  opencode explorer, executor, validator: mistral/mistral-small-latest (high)"
+            }
+          ]
+        },
+        {
+          "command": "aidd setup --provider openai",
+          "flip": true,
+          "lines": [
+            {
+              "text": "Models on openai, for every project on this machine:"
+            },
+            {
+              "text": "  opencode main session: openai/gpt-6.1-terra, written in ~/.config/opencode/opencode.jsonc"
+            },
+            {
+              "text": "  opencode reviewer: openai/gpt-6.1-sol (high)"
+            },
+            {
+              "text": "  opencode explorer, executor, validator: openai/gpt-6-luna (medium)"
+            }
+          ]
+        },
+        {
+          "command": "aidd setup --provider anthropic",
+          "flip": true,
+          "lines": [
+            {
+              "text": "Models on anthropic, for every project on this machine:"
+            },
+            {
+              "text": "  opencode main session: anthropic/claude-sonnet-5-5, written in ~/.config/opencode/opencode.jsonc"
+            },
+            {
+              "text": "  opencode reviewer: anthropic/claude-opus-5-5 (high)"
+            },
+            {
+              "text": "  opencode explorer, executor, validator: anthropic/claude-haiku-5-5 (medium)"
             }
           ]
         }
       ]
     },
     {
-      "template": "terminal-demo",
-      "pill": "Planning",
-      "title": "Catch plan gaps",
-      "accent": "before you build.",
-      "surfaces": [
-        "aidd-dev:01-plan"
+      "template": "doc-lock",
+      "pill": "Spec",
+      "title": "Approved specs stay as approved.",
+      "surfaces": [],
+      "captions": [
+        "A short spec, four sections.",
+        "Approved, it locks.",
+        "The AI's edit is refused."
       ],
-      "window": {
-        "label": "Claude Code · ~/acme-app",
-        "rows": [
-          {
-            "prompt": "/aidd-dev:01-plan add dark mode"
-          },
-          {
-            "text": "plan written, an independent reader checks it…",
-            "tone": "dim"
-          },
-          {
-            "text": "✗ Reading: the login page was not read",
-            "tone": "amb"
-          },
-          {
-            "text": "✗ Evidence: the settings page impact was assumed",
-            "tone": "amb"
-          },
-          {
-            "text": "Approve, correct, or explore more?",
-            "tone": "amb"
-          }
-        ]
-      }
+      "file": "spec.md",
+      "status": [
+        "status: draft",
+        "status: locked"
+      ],
+      "sections": [
+        {
+          "heading": "Target",
+          "text": "A visitor's theme stays after a reload."
+        },
+        {
+          "heading": "Hard constraints",
+          "text": "No flash of the wrong theme."
+        },
+        {
+          "heading": "Non-goals",
+          "text": "No per-page theme."
+        },
+        {
+          "heading": "Done-when",
+          "text": "Reloading keeps the chosen theme."
+        }
+      ],
+      "attempt": {
+        "action": "Edit spec.md",
+        "refusal": "aidd_docs/tasks/dark-mode/spec.md is locked: only the person who approves it sets its status back to draft. Write nothing to it."
+      },
+      "note": "Example run.",
+      "badge": "Rebuilt lean"
     },
     {
-      "template": "terminal-demo",
-      "pill": "Rules",
-      "title": "Rules that never",
-      "accent": "contradict each other.",
+      "template": "challenge-report",
+      "pill": "Challenge",
+      "title": "Every spec challenged, with proof.",
+      "badge": "Rebuilt lean",
       "surfaces": [
-        "aidd-context:05-rule-generate"
+        "aidd-refine:02-challenge"
       ],
-      "window": {
-        "label": "Claude Code · ~/acme-app",
-        "rows": [
+      "captions": [
+        "The spec, line by line.",
+        "Each finding, with its proof."
+      ],
+      "spec": {
+        "file": "spec.md",
+        "lines": [
           {
-            "prompt": "/aidd-context:05-rule-generate always use named exports"
+            "text": "## Target"
           },
           {
-            "text": "checking your existing rules…",
-            "tone": "dim"
+            "text": "A visitor's theme stays after a reload.",
+            "finding": {
+              "tone": "red",
+              "label": "Deal breaker",
+              "text": "Breaks when storage is blocked",
+              "evidence": "src/theme.ts:14 throws"
+            }
           },
           {
-            "text": "Conflict: another rule allows default exports",
-            "tone": "red"
+            "text": "## Hard constraints"
           },
           {
-            "text": "Which one should win?  1 named exports   2 default exports",
-            "tone": "amb"
+            "text": "The first visit opens light.",
+            "finding": {
+              "tone": "amb",
+              "label": "To decide",
+              "text": "Follow a dark system instead?",
+              "evidence": "spec.md, Target"
+            }
           },
           {
-            "text": "nothing is saved until you decide",
-            "tone": "grn"
+            "text": "A toggle in the header and in settings.",
+            "finding": {
+              "tone": "blu",
+              "label": "Suggestion",
+              "text": "One toggle is enough",
+              "evidence": "Header.tsx, Settings.tsx"
+            }
+          },
+          {
+            "text": "## Done-when"
+          },
+          {
+            "text": "Reloading keeps the chosen theme.",
+            "finding": {
+              "tone": "grn",
+              "label": "Holds",
+              "text": "Survives a reload",
+              "evidence": "e2e theme.spec.ts passes"
+            }
           }
         ]
-      }
+      },
+      "note": "Example run."
     },
     {
-      "template": "contributors",
-      "pill": "Team",
-      "title": "Shipped by",
-      "accent": "3 contributors.",
-      "logins": [
-        "alexsoyes",
-        "blafourcade",
-        "waewoo"
+      "template": "scan-questions",
+      "pill": "Shadow areas",
+      "title": "Find what your story leaves unclear.",
+      "surfaces": [],
+      "captions": [
+        "Unclear meaning, highlighted.",
+        "Each becomes a plain question.",
+        "Answered, the story is clear."
+      ],
+      "file": "story.md",
+      "story": [
+        [
+          "As a visitor, I switch the site to dark mode."
+        ],
+        [
+          "The switch responds ",
+          {
+            "text": "quickly",
+            "fixed": "within 0.1 s",
+            "gap": 3
+          },
+          "."
+        ],
+        [
+          "My choice ",
+          {
+            "text": "is kept",
+            "fixed": "is kept, or I see a warning",
+            "gap": 1
+          },
+          " for ",
+          {
+            "text": "30 days",
+            "fixed": "30 days, then resets",
+            "gap": 2
+          },
+          "."
+        ],
+        [
+          "The theme ",
+          {
+            "text": "is synced",
+            "fixed": "is synced by my account",
+            "gap": 0
+          },
+          " across my devices."
+        ]
+      ],
+      "gaps": [
+        {
+          "category": "missing actor",
+          "question": "Who keeps the theme in sync across devices?",
+          "quote": "The theme is synced across my devices."
+        },
+        {
+          "category": "missing failure mode",
+          "question": "What if the choice can't be saved?",
+          "quote": "My choice is kept for 30 days."
+        },
+        {
+          "category": "missing edge case",
+          "question": "What should day 31 show?",
+          "quote": "kept for 30 days"
+        },
+        {
+          "category": "ambiguous term",
+          "question": "How fast is quickly?",
+          "quote": "The switch responds quickly."
+        }
+      ],
+      "status": [
+        "Open questions: 4",
+        "All answered ✓"
+      ],
+      "note": "Example run.",
+      "badge": "Rebuilt lean"
+    },
+    {
+      "template": "github-pr",
+      "pill": "Review",
+      "surfaces": [
+        "aidd-vcs:06-answer-comments"
+      ],
+      "captions": [
+        "Replies with proof",
+        "Settled threads closed",
+        "Only your decisions left"
+      ],
+      "prompt": "/aidd-vcs:06-answer-comments 128",
+      "pr": {
+        "repo": "acme/acme-app",
+        "number": 128,
+        "title": "Add a dark mode toggle",
+        "author": "alice",
+        "branch": "feat/dark-mode",
+        "base": "next",
+        "checks": [
+          {
+            "name": "ci / test",
+            "state": "pass"
+          },
+          {
+            "name": "ci / lint",
+            "state": "pass"
+          }
+        ]
+      },
+      "threads": [
+        {
+          "file": "src/theme/tokens.ts",
+          "line": 12,
+          "author": "bob",
+          "comment": "Use the tokens here?",
+          "reply": "Moved to the theme tokens. (3f9c2a1b7)",
+          "kind": "done",
+          "resolve": true
+        },
+        {
+          "file": "src/theme/store.ts",
+          "line": 4,
+          "author": "carol",
+          "comment": "Why not a cookie?",
+          "reply": "Only the browser reads it. (src/main.tsx:7)",
+          "kind": "answer",
+          "resolve": true
+        },
+        {
+          "file": "src/components/Toggle.tsx",
+          "line": 1,
+          "author": "bob",
+          "comment": "Clearer name?",
+          "reply": "Renamed to ThemeToggle. (8b1e04c2d)",
+          "kind": "done",
+          "resolve": true
+        },
+        {
+          "file": "src/components/ThemeToggle.tsx",
+          "line": 30,
+          "author": "carol",
+          "comment": "First visit: light or system?",
+          "reply": "Follow the system theme on a first visit?",
+          "kind": "user-call"
+        },
+        {
+          "file": "e2e/theme.spec.ts",
+          "line": 8,
+          "author": "dan",
+          "comment": "Test the reload?",
+          "reply": "Added the reload test. (c47d2e9f0)",
+          "kind": "done",
+          "resolve": true
+        },
+        {
+          "file": "src/components/ThemeToggle.tsx",
+          "line": 22,
+          "author": "dan",
+          "comment": "Accessible name?",
+          "reply": "Add an aria-label to the toggle.",
+          "kind": "todo"
+        }
+      ],
+      "summary": {
+        "kicker": "Your review, summed up by AI",
+        "title": "Review comments",
+        "lines": [
+          "Done: 3 (3f9c2a1b7, 8b1e04c2d, c47d2e9f0). Answered: 1. Decided: 0."
+        ],
+        "sections": [
+          {
+            "heading": "User call",
+            "items": [
+              "Follow the system theme on a first visit?"
+            ]
+          },
+          {
+            "heading": "To do",
+            "list": "bullets",
+            "items": [
+              "Add an aria-label to the toggle."
+            ]
+          },
+          {
+            "heading": "Learnings",
+            "list": "bullets",
+            "items": [
+              "Read colors from the theme tokens, never hard-code them."
+            ]
+          }
+        ]
+      },
+      "note": "Example run.",
+      "title": "Every review comment handled.",
+      "hold": 3
+    },
+    {
+      "template": "chain-cards",
+      "pill": "AIDD UI · Beta",
+      "title": "Create your design system.",
+      "surfaces": [
+        "aidd-ui:01-journeys",
+        "aidd-ui:02-brand",
+        "aidd-ui:03-foundations",
+        "aidd-ui:04-components",
+        "aidd-ui:05-screens",
+        "aidd-ui:06-review"
+      ],
+      "captions": [
+        "Each step builds on the last.",
+        "Reviewed, then published."
+      ],
+      "steps": [
+        {
+          "label": "Journeys",
+          "skill": "aidd-ui:01-journeys",
+          "keywords": [
+            "persona",
+            "steps",
+            "wireframe"
+          ],
+          "visual": "wireframe"
+        },
+        {
+          "label": "Brand",
+          "skill": "aidd-ui:02-brand",
+          "keywords": [
+            "tone",
+            "references",
+            "direction"
+          ],
+          "visual": "direction"
+        },
+        {
+          "label": "Foundations",
+          "skill": "aidd-ui:03-foundations",
+          "keywords": [
+            "tokens",
+            "colours",
+            "type scale",
+            "spacing"
+          ],
+          "visual": "swatches"
+        },
+        {
+          "label": "Components",
+          "skill": "aidd-ui:04-components",
+          "keywords": [
+            "button",
+            "card",
+            "states"
+          ],
+          "visual": "components"
+        },
+        {
+          "label": "Screens",
+          "skill": "aidd-ui:05-screens",
+          "keywords": [
+            "variants",
+            "contrast",
+            "touch targets"
+          ],
+          "visual": "screens"
+        },
+        {
+          "label": "Review",
+          "skill": "aidd-ui:06-review",
+          "keywords": [
+            "OK / Revise",
+            "publish"
+          ],
+          "visual": "verdict",
+          "caption": 1
+        }
       ]
+    },
+    {
+      "template": "panel-sequence",
+      "pill": "CLI",
+      "title": "CLI refactored",
+      "surfaces": [],
+      "captions": [],
+      "panels": [
+        {
+          "kind": "layers",
+          "items": [
+            {
+              "label": "presentation",
+              "detail": "commands, output"
+            },
+            {
+              "label": "orchestration",
+              "detail": "flows"
+            },
+            {
+              "label": "contexts",
+              "detail": "the business"
+            },
+            {
+              "label": "shared",
+              "detail": "kernel"
+            }
+          ],
+          "label": "Clean architecture"
+        },
+        {
+          "kind": "grid",
+          "items": [
+            {
+              "label": "installation"
+            },
+            {
+              "label": "tools"
+            },
+            {
+              "label": "translate"
+            },
+            {
+              "label": "telemetry"
+            },
+            {
+              "label": "distribution"
+            },
+            {
+              "label": "update"
+            },
+            {
+              "label": "auth"
+            },
+            {
+              "label": "host-registration"
+            },
+            {
+              "label": "machine-claims"
+            },
+            {
+              "label": "recipes"
+            }
+          ],
+          "label": "10 bounded contexts"
+        },
+        {
+          "kind": "levels",
+          "items": [
+            {
+              "label": "unit",
+              "detail": "a rule, in memory"
+            },
+            {
+              "label": "integration",
+              "detail": "an adapter, real folder"
+            },
+            {
+              "label": "contract",
+              "detail": "a port, fake and real"
+            },
+            {
+              "label": "e2e",
+              "detail": "the built binary"
+            },
+            {
+              "label": "golden",
+              "detail": "output vs snapshot"
+            }
+          ],
+          "label": "Test strategy"
+        }
+      ],
+      "layout": "row",
+      "hold": 3,
+      "lead": "Rebuilt for reliability: clean architecture, 10 bounded contexts, a test strategy."
+    },
+    {
+      "template": "contributor-wave",
+      "pill": "Thanks",
+      "surfaces": [],
+      "logins": [
+        "waewoo",
+        "tkman59",
+        "BlandineRdl",
+        "blafourcade",
+        "cellou59",
+        "alexsoyes",
+        "dkp-consult",
+        "Prunil62",
+        "rbarlo"
+      ],
+      "title": "Thank you."
     }
   ],
   "skipped": [
     {
-      "surface": "aidd-telemetry:01-usage",
-      "reason": "internal report format change; the command and the answer a user reads are the same"
+      "surface": "aidd-qa:01-acceptance-qa",
+      "reason": "Left out of the 5.15 video by the maintainer; in the release notes."
+    },
+    {
+      "surface": "aidd-refine:01-brainstorm",
+      "reason": "Left out of the 5.15 video by the maintainer; in the release notes."
+    },
+    {
+      "surface": "aidd-pm:02-user-stories",
+      "reason": "A check on the written stories with nothing new to see; in the release notes."
     }
   ],
-  "intro": {
-    "highlights": [
-      "See what Codex costs you",
-      "Lean skills small models follow",
-      "See what your AI guessed",
-      "Catch plan gaps before building",
-      "No more contradicting rules"
-    ]
-  },
   "youtube": {
     "themes": [
-      "Télémétrie",
-      "Plan",
-      "Brainstorm",
-      "Règles"
+      "Outils",
+      "Contrôle",
+      "Modèles",
+      "Design"
     ],
     "programme": [
       {
-        "surface": "aidd telemetry",
-        "theme": "Télémétrie",
-        "text": "compter aussi ce que coûte le travail fait avec Codex, avec le rapport complet."
+        "surface": "aidd setup",
+        "theme": "Outils",
+        "text": "Outils : AIDD dans 9 outils d'IA, Kiro et Kimi compris."
       },
       {
-        "surface": "aidd-telemetry:00-init",
-        "theme": "Télémétrie",
-        "text": "activer la mesure, avec votre accord, du travail fait avec Claude Code et Codex."
+        "surface": "hooks des plugins AIDD",
+        "theme": "Contrôle",
+        "text": "Hooks : bloquer, signaler et faire corriger l'IA pendant qu'elle travaille."
       },
       {
-        "surface": "aidd-dev:01-plan",
-        "theme": "Plan",
-        "text": "alléger le plan de moitié, y lister l'ordre des phases et l'impact, et le faire relire par un juge indépendant."
+        "surface": "aidd setup --provider",
+        "theme": "Modèles",
+        "text": "Modèles : choisir chez quel fournisseur tournent la session principale et les sous-agents."
       },
       {
-        "surface": "aidd-refine:01-brainstorm",
-        "theme": "Brainstorm",
-        "text": "alléger le brainstorm et distinguer ce qui est établi, supposé ou resté ouvert."
+        "surface": "aidd-pm:04-spec",
+        "theme": "Contrôle",
+        "text": "Spec : écrire la spec d'une fonctionnalité, courte, et la garder intacte une fois approuvée."
       },
       {
-        "surface": "aidd-context:05-rule-generate",
-        "theme": "Règles",
-        "text": "vérifier qu'une règle n'en contredit pas une autre, et décider laquelle garder."
+        "surface": "aidd-refine:02-challenge",
+        "theme": "Contrôle",
+        "text": "Challenge : mettre à l'épreuve un travail fini et ce qu'on lui demandait, chaque constat avec sa preuve."
+      },
+      {
+        "surface": "aidd-refine:03-shadow-areas",
+        "theme": "Contrôle",
+        "text": "Shadow areas : voir ce qu'une idée, une story, un PRD ou une spec laisse flou, sous forme de questions."
+      },
+      {
+        "surface": "aidd-vcs:06-answer-comments",
+        "theme": "Contrôle",
+        "text": "Answer comments : faire répondre l'IA aux commentaires de revue, fermer les fils réglés et ne garder que vos décisions."
+      },
+      {
+        "surface": "aidd-ui:01-journeys → 06-review",
+        "theme": "Design",
+        "text": "AIDD UI (bêta) : créer votre design system, de la marque aux écrans revus."
+      },
+      {
+        "surface": "CLI aidd",
+        "theme": "Outils",
+        "text": "CLI : reconstruite pour la fiabilité, testée à chaque niveau."
       }
     ]
   }

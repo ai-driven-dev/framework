@@ -1,6 +1,6 @@
 ---
 name: 13-access-check
-description: Check that the assistant can reach the services recorded in project memory, read-only. Use when the user wants to verify or diagnose service access. Not for installing or configuring services.
+description: Checks read-only each link of the project's ecosystem against this machine's access, when the user wants to verify or diagnose service access.
 argument-hint: tool
 ---
 
@@ -8,21 +8,7 @@ argument-hint: tool
 
 ```mermaid
 flowchart LR
-  start([no argument, or a tool]) --> check --> reported([access report])
-  check -.-> stopped([no memory, or nothing to check])
+  entry([no argument, or a tool]) --> check["actions/01-check.md"]
+  check --> reported((access report))
+  check -->|"no memory, no ecosystem.md, or unknown tool"| stopped((stopped))
 ```
-
-## Actions
-
-Run the flow above, reading the action file first.
-
-| Action | Does                                         |
-| ------ | -------------------------------------------- |
-| check  | probe each access in memory, print the report |
-
-## Transversal rules
-
-- Read-only: no writes, installs, login flows, configuration or memory changes.
-- Never print a secret, a token or a credential file's content.
-- A configured tool never proves access. Only a read matching the intended account and target does.
-- One access failing never stops the others.

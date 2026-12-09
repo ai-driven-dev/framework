@@ -10,8 +10,6 @@ const path = require("node:path");
 const PLAN = path.resolve(__dirname, "../../../../aidd_docs/release-video/scenes.json");
 const MAX_TITLE = 100;
 
-const slash = (surface) => (surface.includes(":") ? `/${surface}` : surface);
-
 function titleOf(plan, version) {
   const { themes } = plan.youtube;
   const list = themes.length > 1 ? `${themes.slice(0, -1).join(", ")} et ${themes.at(-1)}` : themes[0];
@@ -19,33 +17,29 @@ function titleOf(plan, version) {
 }
 
 function youtubeMetadata(plan, { version, tag, repo }) {
-  const logins = plan.scenes.find((scene) => scene.template === "contributors")?.logins ?? [];
+  const logins = plan.scenes.find((scene) => scene.logins)?.logins ?? [];
   const contributors = logins.length;
   const lines = [
     `Les nouveautés du framework AI-Driven Dev ${version}, démontrées de bout en bout.`,
     "",
     "Au programme :",
-    ...plan.youtube.programme.map(({ surface, text }) => `- ${slash(surface)} : ${text}`),
+    ...plan.youtube.programme.map(({ text }) => `- ${text}`),
     "",
   ];
-  if (contributors) lines.push(`Version livrée par ${contributors} contributeurs (crédits dans les notes de version).`, "");
+  if (contributors) lines.push(`Version livrée par ${contributors} contributeurs, merci à eux.`, "");
   lines.push(`Notes de version : https://github.com/${repo}/releases/tag/${tag}`, `Code source : https://github.com/${repo}`);
   const { themes, programme } = plan.youtube;
   return { title: titleOf(plan, version), description: lines.join("\n"), themes, programme, contributors: logins };
 }
 
-/** What a plan lacks to be published: the block, a title that fits, a line for every scene's surface. */
+/** What a plan lacks to be published: the block, a title that fits, a known theme on every line. */
 function youtubeProblems(plan) {
   if (!plan.youtube) return ["youtube: missing"];
   const problems = [];
   const title = titleOf(plan, "0.0");
   if (title.length > MAX_TITLE) problems.push(`title: ${title.length} characters, ${MAX_TITLE} at most`);
-  const covered = new Set(plan.youtube.programme.map((line) => line.surface));
   for (const line of plan.youtube.programme) {
     if (!plan.youtube.themes.includes(line.theme)) problems.push(`youtube programme: ${line.surface} has no theme from themes`);
-  }
-  for (const surface of plan.scenes.flatMap((scene) => scene.surfaces ?? [])) {
-    if (!covered.has(surface)) problems.push(`youtube programme: no line for ${surface}`);
   }
   return problems;
 }

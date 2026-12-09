@@ -1,0 +1,175 @@
+import type { Scope } from "../../../shared/domain/scope.js";
+import type { HostRefusal } from "../domain/native-refusal.js";
+import {
+  type GitCatalogSource,
+  gitCatalogAddArguments,
+} from "../domain/verify/git-catalog-source.js";
+import type { HostActions } from "../ports/host-actions.js";
+import type { HostCliShape } from "../ports/host-cli-shape.js";
+import {
+  type HostProcess,
+  hostHome,
+  hostSucceeds,
+  isHostAvailable,
+  runHost,
+  spawnHost,
+} from "./host-process.js";
+import {
+  enabledPluginsOn,
+  enabledRefsOn,
+  type ListedPlugin,
+  parsePluginList,
+  refsDifferingFromCatalog,
+  usesMarketplaceBeyondUser,
+} from "./plugin-list-parsers.js";
+
+/** A host enabling plugins through a file this CLI writes declares no verbs. */
+export class HostCliAdapter implements HostActions {
+  private readonly host: HostProcess;
+
+  constructor(
+    private readonly binary: string,
+    private readonly shape: HostCliShape,
+    env?: HostProcess["env"]
+  ) {
+    this.host = { binary, env };
+  }
+
+  isAvailable(): boolean {
+    return isHostAvailable(this.host);
+  }
+
+  private run(args: readonly string[], label: string, cwd?: string): HostRefusal {
+    return runHost(this.host, { args, cwd }, label);
+  }
+
+  addMarketplace(source: string, scope: Scope): HostRefusal {
+    return this.run(
+      ["plugin", "marketplace", "add", source, ...this.scopeArgsFor(scope)],
+      `marketplace add ${source}`
+    );
+  }
+
+  /** Adds a Git catalog pinned at its ref, the way the tool declares it reads one. */
+  addGitMarketplace(source: GitCatalogSource, scope: Scope): HostRefusal {
+    const git = this.shape.unattendedGitCatalog;
+    if (git === undefined)
+      throw new Error(`${this.binary} does not declare an unattended Git catalog.`);
+    return this.run(
+      [
+        "plugin",
+        "marketplace",
+        "add",
+        ...gitCatalogAddArguments(source, git.ref),
+        ...this.scopeArgsFor(scope),
+      ],
+      `marketplace add ${source.url}`
+    );
+  }
+
+  removeMarketplace(name: string, scope: Scope, options?: { force?: boolean }): HostRefusal {
+    const force = options?.force === true ? (this.shape.forceRemoveArgs ?? []) : [];
+    const userArgs = scope === "user" ? this.shape.userRemoveArgs : undefined;
+    // Removing from every scope also uninstalls project plugins: only for an unused marketplace.
+    const everywhere = userArgs !== undefined && !this.usedAtAnotherScope(name);
+    return this.run(
+      [
+        "plugin",
+        "marketplace",
+        "remove",
+        name,
+        ...(everywhere ? userArgs : this.scopeArgsFor(scope)),
+        ...force,
+      ],
+      `marketplace remove ${name}`,
+      everywhere ? hostHome(this.host) : undefined
+    );
+  }
+
+  /** A list it cannot read counts as yes, since that keeps the narrower removal. */
+  private usedAtAnotherScope(name: string): boolean {
+    const listed = this.listedPlugins();
+    return listed === undefined || usesMarketplaceBeyondUser(listed, name);
+  }
+
+  refsInstalledFrom(name: string): readonly string[] | undefined {
+    return enabledRefsOn(this.listedPlugins(), name);
+  }
+
+  /** The version of each enabled plugin of this marketplace the host states one for. */
+  installedVersionsFrom(name: string): ReadonlyMap<string, string> | undefined {
+    const enabled = enabledPluginsOn(this.listedPlugins(), name);
+    if (enabled === undefined) return undefined;
+    return new Map(
+      enabled.flatMap((plugin) =>
+        plugin.version === undefined ? [] : [[plugin.ref, plugin.version]]
+      )
+    );
+  }
+
+  refsDifferingFromCatalog(
+    scope: Scope,
+    projectRoot: string
+  ): Promise<readonly string[] | undefined> {
+    return refsDifferingFromCatalog(this.listedPlugins(), this.scopeArgsFor(scope), projectRoot);
+  }
+
+  /** Every plugin the host lists from the home directory; `undefined` when it cannot be read. */
+  private listedPlugins(): readonly ListedPlugin[] | undefined {
+    const layout = this.shape.pluginListLayout;
+    if (layout === undefined) return undefined;
+    const result = spawnHost(this.host, {
+      args: ["plugin", "list", "--json"],
+      stdio: ["ignore", "pipe", "ignore"],
+      cwd: hostHome(this.host),
+    });
+    if (result.error !== undefined || result.status !== 0) return undefined;
+    return parsePluginList(layout, result.stdout, this.shape.catalogManifestPath);
+  }
+
+  /** `"unknown"` keeps callers from taking over a name that may belong to a live project. */
+  registrationState(name: string): "live" | "dead" | "unknown" {
+    const verb = this.shape.sourceCheckVerb;
+    if (verb === undefined) return "unknown";
+    return hostSucceeds(this.host, ["plugin", "marketplace", verb, name]) ? "live" : "dead";
+  }
+
+  upgradeMarketplaces(name: string): HostRefusal {
+    const verb = this.shape.upgradeVerb;
+    if (verb === undefined) return undefined;
+    if (name.length === 0) throw new Error("A named marketplace is required for native refresh.");
+    return this.run(["plugin", "marketplace", verb, name], `marketplace ${verb} ${name}`);
+  }
+
+  enablePlugin(pluginRef: string, scope: Scope = "project"): HostRefusal {
+    return this.runPluginVerb(this.shape.enableVerb, pluginRef, scope);
+  }
+
+  updatePlugin(pluginRef: string, scope: Scope): HostRefusal {
+    const verb = this.shape.updateVerb;
+    if (verb === undefined)
+      throw new Error(`${this.binary} does not support targeted native plugin update.`);
+    return this.run(
+      ["plugin", verb, pluginRef, ...this.scopeArgsFor(scope)],
+      `plugin ${verb} ${pluginRef}`
+    );
+  }
+
+  /** `scope` must match what `enablePlugin` was called with, or its entry is missed. */
+  uninstallPlugin(pluginRef: string, scope: Scope = "project"): HostRefusal {
+    return this.runPluginVerb(this.shape.disableVerb, pluginRef, scope);
+  }
+
+  /** A plugin command at `scope`; nothing when the host names no `verb` for it. */
+  private runPluginVerb(verb: string | undefined, pluginRef: string, scope: Scope): HostRefusal {
+    if (verb === undefined) return undefined;
+    return this.run(
+      ["plugin", verb, pluginRef, ...(this.shape.pluginArgs ?? []), ...this.scopeArgsFor(scope)],
+      `plugin ${verb} ${pluginRef}`
+    );
+  }
+
+  private scopeArgsFor(scope: Scope): readonly string[] {
+    return this.shape.scopeArgs?.[scope] ?? [];
+  }
+}

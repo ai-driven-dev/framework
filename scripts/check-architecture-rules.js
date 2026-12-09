@@ -1,12 +1,8 @@
 #!/usr/bin/env node
 
-/**
- * The two architecture rules of issue #250, at commit time. The write-time hook only ever sees
- * Claude Code; this sees every edit that reaches a commit, whichever tool or person made it.
- *
- * Paths given as arguments are checked; with none, the whole governed tree is.
- * `--root <dir>` moves both, so the refusal can be exercised against another tree.
- */
+/** A SKILL.md with no preamble Mermaid flowchart must cite every action file in "## Actions". */
+
+/** Checks the paths given, else the whole governed tree; `--root <dir>` moves both. */
 
 "use strict";
 

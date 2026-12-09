@@ -1,47 +1,21 @@
 # Codebase Map
 
-The macro layout: the top-level areas and what each holds. A map to navigate, not the full tree.
-
-> Where things live inside the CLI is in [`cli/aidd_docs/memory/codebase-map.md`](../../cli/aidd_docs/memory/codebase-map.md).
-
-```mermaid
-flowchart TD
-    Root["framework/"] --> Plugins["plugins/"]
-    Root --> Cli["cli/"]
-    Root --> Kanban["kanban/"]
-    Root --> Scripts["scripts/"]
-    Root --> Docs["docs/"]
-    Root --> AiddDocs["aidd_docs/"]
-    Root --> Manifest[".claude-plugin/"]
-    Root --> Claude[".claude/"]
-    Root --> GH[".github/"]
-```
-
 ## Areas
 
-| Path | Holds |
-| --- | --- |
-| `plugins/` | the product — one dir per plugin, each with `plugins/<plugin>/.claude-plugin/plugin.json` and `skills/`, optionally `agents/`, `commands/`, `hooks/`, `rules/` |
-| `cli/` | the `aidd` binary. Has its own memory bank and `CLAUDE.md` |
-| `kanban/` | the task board. A private package with its own lockfile, unwired from the CLI |
-| `scripts/` | repository checks and generators, run by lefthook and CI. Tests in `scripts/__tests__/` |
-| `docs/` | durable docs — architecture, plugin authoring, glossary, maintainer runbook. `prompts-documentation.md` is generated |
-| `aidd_docs/` | this memory bank, plus `tasks/`, `runs/`, `product/`, `specs/`, `recipes/`, `brainstorm/` |
-| `.claude-plugin/` | `marketplace.json`, the plugin manifest. Versions live in `.release-please-manifest.json` — see `deployment.md` |
-| `.claude/` | registers this checkout as a local marketplace, so a contributor runs the plugins they edit |
-| `.github/` | workflows, issue templates, rulesets |
+- `plugins/`: the product, one folder per plugin, with `plugins/<plugin>/.claude-plugin/plugin.json` and `skills/`.
+- `cli/`: the `aidd` binary.
+- `kanban/`: the task board, unwired from the CLI.
+- `scripts/`: the repository checks and generators lefthook and CI run.
+- `aidd_docs/`: this memory, the rule sources under `rules/`, tasks, specs and product documents.
+- `.claude/`: registers this checkout as a local marketplace; holds the `working-on-cli` and `release-video` skills.
 
 ## Entry points
 
-| Entry | Path |
-| --- | --- |
-| Binary | `cli/src/cli.ts` → `dist/cli.js`, bin name `aidd` |
-| Workflow | `plugins/<plugin>/skills/<NN>-<name>/SKILL.md` |
-| Memory refresh | `plugins/aidd-context/hooks/update_memory.js`, on `SessionStart` |
+- Binary: `cli/src/cli.ts`, built to `dist/cli.js`; run `cd cli && pnpm build`.
+- Workflow: each plugin's `skills/<NN>-<name>/SKILL.md`.
+- Memory hook: `plugins/aidd-context/hooks/memory.cjs`, `load` on `SessionStart`, `sync` on `Stop`.
 
 ## Packages
 
-| Package | Released |
-| --- | --- |
-| `cli` (`@ai-driven-dev/cli`) | npm, the only published package |
-| `kanban` (`@ai-driven-dev/kanban-source`) | private. Depends on npm packages only, never on `cli/` |
+- `cli` (`@ai-driven-dev/cli`): the only published package.
+- `kanban` (`@ai-driven-dev/kanban-source`): private; depends on npm packages only.

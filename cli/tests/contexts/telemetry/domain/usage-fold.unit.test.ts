@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { foldUsage } from "../../../../src/contexts/telemetry/domain/usage-fold.js";
-import {
-  type UsageRecord,
-  usageTotal,
-} from "../../../../src/contexts/telemetry/domain/usage-record.js";
+import type { UsageRecord } from "../../../../src/contexts/telemetry/contract/usage-record.js";
+import { foldUsage, usageTotal } from "../../../../src/contexts/telemetry/domain/usage-fold.js";
 
 function record(overrides: Partial<UsageRecord> = {}): UsageRecord {
   return {
@@ -86,6 +83,12 @@ describe("the global fold keeps one record per key", () => {
     const low = record({ at: "earlier", session_id: "s-2" });
     expect(foldUsage([high, low]).map((r) => r.at)).toEqual(["earlier"]);
     expect(foldUsage([low, high]).map((r) => r.at)).toEqual(["earlier"]);
+  });
+
+  it("orders a time that parses and one that does not by their text", () => {
+    const parsed = record({ at: "2026-10-01T00:00:00.000Z", session_id: "s-2" });
+    const unparsed = record({ at: "n/a", session_id: "s-1" });
+    expect(foldUsage([unparsed, parsed]).map((r) => r.at)).toEqual(["2026-10-01T00:00:00.000Z"]);
   });
 
   it("falls to the session id when two unparseable times are the same text", () => {

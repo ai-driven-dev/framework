@@ -1,19 +1,15 @@
 # Access Report
 
-<!--
-- One row per Agent edge of ecosystem.md, in its order.
-- Mode is the edge label, such as `cli` or `mcp`.
-- Name the account and the target each read proved, or the ones expected.
-- ✅ the recorded target read, on the recorded account when memory names one.
-- ❌ the read ran and failed. 🔌 the command, server, token or browser tool is missing or signed out.
-- ⚠️ another account than memory records, or no target, or no command for `cli`, in memory.
-- Keep evidence short: the command or tool, and the line that proves it.
-- Name one corrective action for each row that is not ✅.
-- Remove this comment from the report.
--->
+{{link count, then the count per status}}
 
-| Tool | Mode | Account / target | Status | Evidence / next step |
-| --- | --- | --- | --- | --- |
-| | | | | |
+| Link | Mode | Expected target | Credential | Observed | Status | Evidence / next step |
+| --- | --- | --- | --- | --- | --- | --- |
+| {{Agent → tool}} | {{cli, mcp, http or web}} | {{target and account from memory}} | {{keyring, variable name or MCP server}} | {{account and scopes read}} | {{✅, ⛔, ❌, 🔌 or ⚠️}} | {{auth status, then a read-only view of the target}} |
+| {{tool → tool}} | {{trigger}} | {{workflow or bot memory names}} | — | {{last run, or the target's answer}} | {{✅ or ❌, 🔒 when memory keeps the target from the assistant}} | {{run or pull request read}} |
+| {{App → service}} | {{mode}} | {{service from memory}} | — | {{public answer, or the declared variable}} | {{✅ the recorded target answered, else 🔒}} | {{request or file read}} |
+| {{Human → tool}} | {{mode}} | {{tool from memory}} | — | {{what this machine shows}} | 🔒 | — |
+| {{🆕 item}} | {{cli, mcp, env, ssh or plugin}} | — | {{source}} | {{account, or —}} | 🆕 | add it to `ecosystem.md`, or remove it |
 
-✅ Target read · ❌ Read failed · 🔌 Not configured · ⚠️ Unverified
+✅ Target read · ⛔ Answered, a scope missing · ❌ Read failed · 🔌 Missing or signed out · ⚠️ Other account, or memory lacks the target · 🆕 Not in memory · 🔒 Out of the assistant's reach
+
+> Repeat each row kind once per link, `—` in a column that does not apply, one corrective action per row that is neither ✅ nor 🔒; fill every `{{...}}` and delete this line.

@@ -12,8 +12,9 @@ const { existsSync, lstatSync, readFileSync } = require("node:fs");
 const path = require("node:path");
 
 const CLI = path.resolve(__dirname, "..", "..", "cli");
-const WINDOWS = process.platform === "win32";
-const BIOME = path.join(CLI, "node_modules", ".bin", WINDOWS ? "biome.cmd" : "biome");
+// The package's own node launcher: `.bin/biome` is a shell shim, a `.cmd` on Windows, which
+// Node only spawns through a shell.
+const BIOME = path.join(CLI, "node_modules", "@biomejs", "biome", "bin", "biome");
 const CHECKED = /\.(ts|mts|cts|js|mjs|cjs|json|jsonc)$/;
 
 function writtenFile() {
@@ -32,11 +33,8 @@ function main() {
   const relative = path.relative(CLI, path.resolve(file));
   if (relative.startsWith("..") || path.isAbsolute(relative)) return 0;
   if (relative.split(path.sep).includes("node_modules") || !existsSync(BIOME)) return 0;
-  const result = spawnSync(BIOME, ["check", "--write", "--no-errors-on-unmatched", "--diagnostic-level=error", relative], {
-    cwd: CLI,
-    encoding: "utf8",
-    shell: WINDOWS,
-  });
+  const args = ["check", "--write", "--no-errors-on-unmatched", "--diagnostic-level=error", relative];
+  const result = spawnSync(process.execPath, [BIOME, ...args], { cwd: CLI, encoding: "utf8" });
   if (result.status === 0) return 0;
   process.stderr.write(`${result.stdout}${result.stderr}`);
   return 2;
