@@ -1,9 +1,9 @@
 import type {
+  RegisteredMarketplace,
   ScopeRecords,
   ToolRecord,
   ToolRecords,
 } from "../../contract/records/scope-records.js";
-import type { RegisteredMarketplace } from "../sync/record-activation.use-case.js";
 
 /** What forgetting a catalogue asks of a tool's record, the caller's to answer. */
 export interface MarketplaceForgetting {

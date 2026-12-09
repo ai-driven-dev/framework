@@ -2,11 +2,6 @@ import opencodeJson from "../../../assets/configs/opencode/opencode.json" with {
 import opencodeEvents from "../../../assets/configs/opencode/opencode-events.js.txt";
 // biome-ignore lint/correctness/noUnresolvedImports: a source text the bundler inlines, never run here
 import adapter from "../../../assets/hooks-runtime/host-bridge.cjs";
-import {
-  CONFIG_PREFIX,
-  type ConfigRef,
-  MCP_CONFIG_REF,
-} from "../../contexts/tools/contract/config-refs.js";
 import { buildOpencodeFlatContract } from "../../contexts/tools/domain/behaviours/opencode/opencode-build.model.js";
 import { declareBridgeHooks } from "../../contexts/tools/domain/bridges/event-bridge.js";
 import { agentFrontmatterOf } from "../../contexts/tools/domain/formats/agents/agent-format.js";
@@ -21,6 +16,7 @@ import { contract } from "../../contexts/tools/domain/profile/contract-builders.
 import type { McpJsonDeclaration } from "../../contexts/tools/domain/profile/declared-sections.js";
 import { defineAiTool } from "../../contexts/tools/domain/profile/define-tool.js";
 import { installUnder } from "../../contexts/tools/domain/profile/tool-suffix.js";
+import { coOwnedSettings } from "../../contexts/tools/domain/sections/config-section.js";
 import {
   flatGlobalFilePath,
   flatPlacement,
@@ -63,11 +59,6 @@ const FLAT_CONFIG_CANDIDATES = {
   onMultipleCandidates: OUTPUT_PATH_CANDIDATES.onMultipleCandidates,
 };
 
-const OPENCODE_CONFIG_REF: ConfigRef = {
-  name: "opencode",
-  path: `${CONFIG_PREFIX}.opencode/opencode.json`,
-};
-
 const FLAT_PLACEMENT = flatPlacement({
   artifacts: OPENCODE_FLAT_LAYOUT,
   namespacePrefix: "aidd-",
@@ -104,7 +95,6 @@ const MCP_CONFIG: McpJsonDeclaration = {
   format: "json",
   mergeStrategy: "framework-prime",
   transformContent: toTypedMcpSection,
-  consumes: [MCP_CONFIG_REF, OPENCODE_CONFIG_REF],
   keepsComments: true,
   outputPathCandidates: OUTPUT_PATH_CANDIDATES,
 };
@@ -124,7 +114,7 @@ export const opencode = defineAiTool(
         name: "opencode.json",
         content: opencodeJson,
         destination: "opencode.json",
-        delivery: "install",
+        delivery: "section",
       },
       {
         name: hooks.bridgeRuntime.asset,
@@ -149,6 +139,7 @@ export const opencode = defineAiTool(
         frontmatter: AGENT_FRONTMATTER,
       },
       skills: {},
+      config: [coOwnedSettings("opencode.json", "opencode.json", OUTPUT_PATH_CANDIDATES)],
       commands: {
         buildInstallPath: aiddCommandsUnder(DIRECTORY),
         convertFrontmatter: convertCommandFrontmatterNoHint,

@@ -1,9 +1,9 @@
 import { execFileSync } from "node:child_process";
 import { chmod, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { errorMessage } from "../../../shared/domain/describe-error.js";
+import { errorMessage, invalidJsonReason } from "../../../shared/domain/describe-error.js";
 import { AIDD_DIR } from "../../../shared/domain/layout/aidd-layout.js";
-import { isErrnoException } from "../../../shared/domain/reading/json-file.js";
+import { isErrnoException, tryParseJson } from "../../../shared/domain/reading/json-file.js";
 import { AuthStorageError, CredentialRecordUnreadableError } from "../contract/auth.error.js";
 import type { AuthLevel, Credential } from "../contract/credential.js";
 import {
@@ -33,9 +33,12 @@ export class CredentialRecordFileAdapter implements CredentialRecordRepository {
       if (isMissing(err)) return null;
       throw new CredentialRecordUnreadableError(path, errorMessage(err));
     }
+    const parsed = tryParseJson(content);
+    if (!parsed.ok)
+      throw new CredentialRecordUnreadableError(path, invalidJsonReason(parsed.error));
     let record: CredentialRecord | null;
     try {
-      record = parseCredentialRecord(JSON.parse(content));
+      record = parseCredentialRecord(parsed.value);
     } catch (err) {
       throw new CredentialRecordUnreadableError(path, errorMessage(err));
     }

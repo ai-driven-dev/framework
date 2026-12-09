@@ -6,19 +6,21 @@ import {
   buildInstallationDeps,
   initProject,
 } from "../../../../../shared/testing/installation-deps.builder.js";
+import { mergingFiles } from "../../../../../shared/testing/merging-files.builder.js";
 import { registeredTools, TOOL } from "../../../../../shared/testing/registered-tools.builder.js";
 import { StubAssetProvider } from "../../../../../shared/testing/stub-asset-provider.fake.js";
 
 const PROJECT_ROOT = "/test-project";
+const RUNTIME = ".opencode/hooks/opencode-events.js";
 
 async function setup(assetContent: string) {
   const deps = await buildInstallationDeps({ tools: registeredTools() });
   await initProject(deps, PROJECT_ROOT);
   const assets = new StubAssetProvider(
-    { "claude/settings.json": assetContent },
+    { "opencode/opencode-events.js": assetContent },
     deps.assetProvider
   );
-  const trackedConfigFiles = new TrackedConfigFiles(deps.fs, deps.logger);
+  const trackedConfigFiles = new TrackedConfigFiles(mergingFiles(deps.fs), deps.logger);
   return {
     deps,
     manifest: Manifest.create(),
@@ -28,28 +30,26 @@ async function setup(assetContent: string) {
 
 describe("building a tool's config files", () => {
   it("returns the tool's config asset at its output path with its content hashed", async () => {
-    const content = '{ "custom": true }\n';
+    const content = "// runtime\n";
     const { manifest, configDeps } = await setup(content);
 
     const files = await buildConfigFiles(configDeps, registeredTools(), {
-      toolId: TOOL.claude,
+      toolId: TOOL.opencode,
       projectRoot: PROJECT_ROOT,
       manifest,
       force: false,
       version: "1.0.0",
     });
 
-    expect(files.map((f) => [f.relativePath, f.content])).toEqual([
-      [".claude/settings.json", content],
-    ]);
+    expect(files.map((f) => [f.relativePath, f.content])).toEqual([[RUNTIME, content]]);
   });
 
   it("leaves out a config file the user owns", async () => {
     const { deps, manifest, configDeps } = await setup("{}");
-    await deps.fs.writeFile(`${PROJECT_ROOT}/.claude/settings.json`, '{ "mine": true }');
+    await deps.fs.writeFile(`${PROJECT_ROOT}/${RUNTIME}`, "// mine");
 
     const files = await buildConfigFiles(configDeps, registeredTools(), {
-      toolId: TOOL.claude,
+      toolId: TOOL.opencode,
       projectRoot: PROJECT_ROOT,
       manifest,
       force: false,

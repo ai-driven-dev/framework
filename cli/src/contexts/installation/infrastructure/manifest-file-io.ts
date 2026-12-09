@@ -7,7 +7,7 @@ import {
   tryParseJson,
   whenAbsent,
 } from "../../../shared/domain/reading/json-file.js";
-import type { ToolIdResolver } from "../../../shared/domain/tool.js";
+import type { ToolId, ToolIdResolver } from "../../../shared/domain/tool.js";
 import type { AtomicWrite } from "../../../shared/ports/file-writer.js";
 import {
   InvalidManifestDataError,
@@ -26,6 +26,8 @@ import { MANIFEST_VERSION } from "../domain/manifest-serialization.js";
 export interface ManifestFileDeps {
   readonly atomicWriter: AtomicWrite;
   readonly resolveToolId: ToolIdResolver;
+  /** Whether a tool shares the file at this path with the person, so it is never tracked whole. */
+  readonly coOwned: (toolId: ToolId, relativePath: string) => boolean;
   /** Where the scope's records are kept beside the manifest. Saving none removes what was kept. */
   readonly records: {
     load(): Promise<ToolRecords>;
@@ -98,15 +100,23 @@ export abstract class ManifestFile implements ScopeRecords {
       );
     }
     const document = parsed.value;
-    if (!isV8Manifest(document))
-      return { manifest: Manifest.fromJSON(document, this.deps.resolveToolId, context) };
+    if (!isV8Manifest(document)) {
+      return {
+        manifest: this.adopted(Manifest.fromJSON(document, this.deps.resolveToolId, context)),
+      };
+    }
     const { tools, records } = splitV8Manifest(document, this.deps.resolveToolId);
     const manifest = Manifest.fromJSON(
       { ...document, version: MANIFEST_VERSION, tools },
       this.deps.resolveToolId,
       context
     );
-    return { manifest, v8Records: records };
+    return { manifest: this.adopted(manifest), v8Records: records };
+  }
+
+  private adopted(manifest: Manifest): Manifest {
+    manifest.adoptCoOwned(this.deps.coOwned);
+    return manifest;
   }
 
   /** The records a v8 document carries inline; none for any other file. */

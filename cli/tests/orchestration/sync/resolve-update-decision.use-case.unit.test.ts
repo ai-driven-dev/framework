@@ -45,7 +45,9 @@ describe("resolving an update decision", () => {
       });
 
       await expect(run).rejects.toThrow(
-        saying("Use --force to overwrite modified files in non-interactive mode.")
+        saying(
+          "some/file.md was changed since aidd wrote it. Run again with --force to overwrite it"
+        )
       );
     });
 

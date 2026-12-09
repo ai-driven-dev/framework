@@ -26,12 +26,18 @@ describe("the hooks a flat layout writes", () => {
     });
   }
 
+  const merged = (existing: unknown) =>
+    JSON.stringify({ existing, "aidd-test": JSON.parse(hooksJson) });
+
   function fileArtifact(shared: boolean): ArtifactContract {
     return supportedArtifact(STUB_HOOKS, {
       hooksFile: {
         at: shared ? { shared: ".stub/settings.json" } : { own: ".stub/hooks/" },
         merge: (existing, { json, plugin }) => ({
-          content: `${existing ?? "none"}+${plugin}:${json}`,
+          content: JSON.stringify({
+            existing: existing && JSON.parse(existing),
+            [plugin]: JSON.parse(json),
+          }),
           warnings: ["one event has no equivalent"],
         }),
       },
@@ -47,7 +53,7 @@ describe("the hooks a flat layout writes", () => {
     memFs.setFile(`${STUB_OUT}/.stub/hooks/aidd-test.hooks.json`, "stale");
     expect(await stubWrite(memFs, withHooks(fileArtifact(false)), undefined, true)).toBe(2);
     expect(writtenUnder(memFs, STUB_OUT)).toEqual({
-      [`${STUB_OUT}/.stub/hooks/aidd-test.hooks.json`]: `none+aidd-test:${hooksJson}`,
+      [`${STUB_OUT}/.stub/hooks/aidd-test.hooks.json`]: merged(null),
       [`${STUB_OUT}/.stub/hooks/aidd-test/lib/check.sh`]: "#!/bin/sh\n",
     });
   });
@@ -65,14 +71,16 @@ describe("the hooks a flat layout writes", () => {
     memFs.setFile(`${STUB_OUT}/.stub/settings.json`, "{}");
     const logger = new CapturingLogger();
     await stubWrite(memFs, withHooks(fileArtifact(true)), logger);
-    expect(memFs.getFile(`${STUB_OUT}/.stub/settings.json`)).toBe(`{}+aidd-test:${hooksJson}`);
+    expect(JSON.parse(memFs.getFile(`${STUB_OUT}/.stub/settings.json`) ?? "null")).toStrictEqual(
+      JSON.parse(merged({}))
+    );
     expect(logger.warnMessages).toEqual(["one event has no equivalent"]);
   });
 
   it("merges into a shared file not written yet as into nothing", async () => {
     const memFs = hooksFs();
     await stubWrite(memFs, withHooks(fileArtifact(true)));
-    expect(memFs.getFile(`${STUB_OUT}/.stub/settings.json`)).toBe(`none+aidd-test:${hooksJson}`);
+    expect(memFs.getFile(`${STUB_OUT}/.stub/settings.json`)).toBe(merged(null));
   });
 
   it("writes only the scripts for a layout whose tool reads no hooks file", async () => {

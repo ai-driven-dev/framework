@@ -12,18 +12,20 @@
       ],
       "mergeFiles": [
         {
-          "relativePath": ".claude/settings.json",
+          "relativePath": ".mcp.json",
           "sectionKey": "mcpServers",
           "entries": {
             "aidd-server": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
-          }
+          },
+          "ownership": "shipped-value"
         },
         {
           "relativePath": ".claude/config.json",
           "sectionKey": null,
           "entries": {
             "top": "ffffffffffffffffffffffffffffffff"
-          }
+          },
+          "ownership": "shipped-value"
         }
       ]
     }

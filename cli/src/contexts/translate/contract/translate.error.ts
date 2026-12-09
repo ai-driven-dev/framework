@@ -1,15 +1,5 @@
 import { AiddError } from "../../../shared/domain/shared.error.js";
 
-export class FlatMergeTargetNotJsonError extends AiddError {
-  readonly code = "flat-merge-target-not-json";
-  constructor(
-    readonly shownPath: string,
-    readonly parseMessage: string
-  ) {
-    super();
-  }
-}
-
 export class FlatTargetExistsError extends AiddError {
   readonly code = "flat-target-exists";
   constructor(

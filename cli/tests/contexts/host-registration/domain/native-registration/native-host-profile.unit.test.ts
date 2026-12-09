@@ -18,7 +18,7 @@ function settingsAt(path: string | null): MarketplaceSettings {
     settingsPath: ".fake/settings.json",
     settingsKey: "k",
     marketplacesSettingsPath: path,
-    toEntryKey: () => null,
+    declaresMarketplace: () => false,
   };
 }
 
@@ -90,7 +90,7 @@ describe("a content profile assembled with its native-registration section", () 
 
     expect(userFile({})).toBeUndefined();
     expect(
-      userFile({ userSettingsPath: { env: "X", fallback: "{home}", fileName: "settings.json" } })
+      userFile({ userSettingsPath: { env: "X", fallback: "{home}", relative: "settings.json" } })
     ).toBe(join("/home/me", "settings.json"));
   });
 

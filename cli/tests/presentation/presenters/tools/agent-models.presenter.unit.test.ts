@@ -3,6 +3,7 @@ import {
   type AgentModelsReport,
   reportAgentModels,
 } from "../../../../src/presentation/presenters/tools/agent-models.presenter.js";
+import type { AiToolId } from "../../../../src/shared/domain/tool.js";
 import { CapturingOutput } from "../../../shared/testing/capturing-output.fake.js";
 import {
   SECOND_SYNTHETIC_TOOL,
@@ -13,7 +14,11 @@ import {
 
 const OPENAI_CONFIG = syntheticConfig("syntheticopenai", ["openai"]);
 const OPENAI_TOOL = OPENAI_CONFIG.toolId;
-const OPENAI_CATALOG = syntheticMixedCatalog([OPENAI_CONFIG]);
+const PINNED_CONFIG = syntheticConfig("syntheticpinned", ["openai"], {
+  pinRefusedOnSomePlans: true,
+});
+const PINNED_TOOL = PINNED_CONFIG.toolId;
+const OPENAI_CATALOG = syntheticMixedCatalog([OPENAI_CONFIG, PINNED_CONFIG]);
 
 const NO_CHANGE = { reinstalled: [], chosen: new Map<string, string>(), changed: [], skipped: [] };
 
@@ -171,6 +176,54 @@ describe("reporting agent models", () => {
         "Agents installed later get these models too.",
         `Other projects follow at their next install; to update the agents they already have, run \`aidd setup --ide ${SYNTHETIC_TOOL} --provider none --agents-only\` there.`,
       ]);
+    });
+  });
+
+  describe("for tier overrides and plan caveats", () => {
+    function reportedOn(host: AiToolId, overrides?: Record<string, string>): CapturingOutput {
+      const output = new CapturingOutput(false);
+      reportAgentModels({
+        output,
+        catalog: OPENAI_CATALOG,
+        provider: "openai",
+        hosts: [host],
+        main: NO_CHANGE,
+        ...(overrides === undefined ? {} : { overrides }),
+      });
+      return output;
+    }
+
+    it("shows the overridden model with the preset's effort and repeats the run with it", () => {
+      const output = reportedOn(OPENAI_TOOL, { smart: "gpt-6.1-sol" });
+
+      expect(output.lines).toContain(`  ${OPENAI_TOOL} reviewer: gpt-6.1-sol (high)`);
+      expect(output.lines.at(-1)).toContain("--provider openai --model smart=gpt-6.1-sol` there");
+    });
+
+    it("warns, naming the table's ids, of a model outside the table, and installs it", () => {
+      const output = reportedOn(OPENAI_TOOL, { light: "gpt-unknown" });
+
+      expect(output.at("warn")).toStrictEqual([
+        `${OPENAI_TOOL}: gpt-unknown is no light model in the table (gpt-6-luna); it is installed anyway.`,
+      ]);
+      expect(output.lines).toContain(
+        `  ${OPENAI_TOOL} explorer, executor, validator: gpt-unknown (medium)`
+      );
+    });
+
+    it("says a tier the tool takes no model for is ignored", () => {
+      const output = reportedOn(OPENAI_TOOL, { standard: "gpt-x" });
+
+      expect(output.at("warn")).toStrictEqual([
+        `${OPENAI_TOOL}: standard ignored, the main-session model stays yours.`,
+      ]);
+    });
+
+    it("warns that some plans refuse an agent that pins a model, only where one may", () => {
+      expect(reportedOn(PINNED_TOOL).at("warn")).toStrictEqual([
+        `${PINNED_TOOL}: some plans refuse an agent that pins a model. If agents fail with 'model is not supported', run \`aidd setup --ide ${PINNED_TOOL} --provider none\`.`,
+      ]);
+      expect(reportedOn(OPENAI_TOOL).at("warn")).toStrictEqual([]);
     });
   });
 });

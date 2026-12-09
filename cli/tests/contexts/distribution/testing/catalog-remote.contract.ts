@@ -72,6 +72,21 @@ export function describeCatalogRemoteContract(
       return dir;
     }
 
+    it("answers that it holds a release tag pushed to it, and not one never pushed", async () => {
+      const subject = await makeSubject();
+      subjects.push(subject);
+      const { remote, location } = subject;
+      await remote.session(location, async (session) => {
+        const staged = await stepsOf(session).stage(CATALOG);
+        await session.pushRef({ commit: staged.commit, ref: `refs/tags/${TAG}`, mode: "create" });
+      });
+
+      expect([
+        await remote.holdsTag(location, TAG),
+        await remote.holdsTag(location, NEXT_TAG),
+      ]).toEqual([true, false]);
+    });
+
     it("reads nothing from a remote that holds nothing", async () => {
       const { run } = await given();
 

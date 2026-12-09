@@ -237,7 +237,9 @@ describe("the shared fixture of task bindings", () => {
 
   it.each(Object.entries(cases.telemetryDir))("finds the telemetry dir for %s", (name, input) => {
     const joinPath = input.platform === "win32" ? win32.join : posix.join;
-    expect(telemetryDirOf(input.env, input.home, joinPath)).toBe(expected.telemetryDir?.[name]);
+    expect(telemetryDirOf((name) => input.env[name], input.home, joinPath)).toBe(
+      expected.telemetryDir?.[name]
+    );
   });
 
   it("states which tool each hook payload is, well formed, for the hook test to execute", () => {

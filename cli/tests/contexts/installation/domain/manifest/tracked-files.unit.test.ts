@@ -13,17 +13,11 @@ const HASH_A = new FileHash("a".repeat(32));
 const HASH_B = new FileHash("b".repeat(32));
 const HASH_NEW = new FileHash("f".repeat(32));
 
-const installed = (relativePath: string, frameworkPath?: string): InstallationFile =>
-  new InstallationFile({ relativePath, content: "content", hash: HASH_A, frameworkPath });
+const installed = (relativePath: string): InstallationFile =>
+  new InstallationFile({ relativePath, content: "content", hash: HASH_A });
 
 describe("tracked files - one tool's paths and hashes", () => {
   describe("recorded from an installation", () => {
-    it("keeps where a framework-owned file came from", () => {
-      expect(toTrackedFiles([installed(".claude/rules/a.md", "rules/a.md")])).toStrictEqual([
-        { relativePath: ".claude/rules/a.md", hash: HASH_A, frameworkPath: "rules/a.md" },
-      ]);
-    });
-
     it("records no origin for a file that has none", () => {
       expect(toTrackedFiles([installed(".claude/CLAUDE.md")])).toStrictEqual([
         { relativePath: ".claude/CLAUDE.md", hash: HASH_A },

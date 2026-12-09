@@ -29,10 +29,8 @@ pre-commit:
         fi
         node scripts/validate-yaml.mjs {staged_files}
     scripts-tests:
-      glob:
-        - "scripts/**/*.{js,cjs,mjs}"
-        - "plugins/**/*.{js,cjs,mjs}"
-        - "cli/src/**/*.{js,cjs,mjs}"
+      # No glob: the specs read workflows, lefthook.yml, cli sources and scripts, so the specs
+      # are chosen by the paths their own text names (scripts/test-changed.mjs), never a file list here.
       run: |
         if ! command -v node >/dev/null 2>&1; then
           echo 'ℹ️  node not available; skipping scripts-tests'
@@ -47,8 +45,7 @@ pre-commit:
         fi
         # Wrapped: a suite writing into this repository's own .git/hooks passes every
         # assertion and destroys an install nothing can restore — `.git` is in no history.
-        node scripts/check-tests-leave-git-alone.js -- \
-          node --test 'scripts/__tests__/**/*.test.js'
+        node scripts/test-changed.mjs --specs-only
     architecture-rules:
       # Router coherence: every action file is named in the Actions table, or by its actions/ path in a flowchart.
       glob: "plugins/*/skills/*/SKILL.md"
@@ -121,6 +118,11 @@ pre-push:
       run: >-
         node scripts/gate-witness.js cli-test --
         pnpm --dir cli exec vitest run --project=!tooling --project=!architecture
+    # The built binary over every leaf command, hostless as CI's `cli / Smoke` runs it: with the
+    # real hosts on PATH it takes 4.5 min instead of 40 s.
+    cli-smoke:
+      glob: "cli/**"
+      run: node scripts/gate-witness.js cli-smoke -- pnpm --dir cli smoke:hostless
 
 commit-msg:
   commands:

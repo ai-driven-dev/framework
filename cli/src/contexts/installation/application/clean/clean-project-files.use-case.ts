@@ -7,8 +7,6 @@ import type { ProjectCleanPlan, ProjectCleanRecords } from "./project-clean-plan
 
 /** What a project clean asks of the machine, answered where each one lives. */
 export interface ProjectCleanAsks {
-  /** The one resolver for the OS home directory a clean ever calls. */
-  readonly homeDir: () => string;
   /** Read-only proof that a plugin's MCP entries can be removed from the project. */
   readonly assertMcpRemovable: (
     plugin: RecordedPlugin,

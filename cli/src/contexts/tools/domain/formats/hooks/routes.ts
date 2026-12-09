@@ -117,7 +117,7 @@ export function projectHooksSupport(
         merge: (existing, json, plugin) => mergeHooks(existing, { json, plugin }, target),
         unmerge: (existing, plugin) => unmergeHooks(existing, plugin, target),
         contributedEntries: (content, plugin) => pluginEntries(content, plugin, target),
-        isEmpty: isHooksFileEmpty,
+        isEmpty: (content) => isHooksFileEmpty(content, target),
         scriptPath: (plugin, rel) => pluginScriptPath(route.scriptsDir, plugin, rel),
         scriptDir: (plugin) => pluginScriptDir(route.scriptsDir, plugin),
       },

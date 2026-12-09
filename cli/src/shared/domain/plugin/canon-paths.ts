@@ -21,3 +21,5 @@ export const carriesRelease = (
 ): boolean => plugin === RELEASE_OWNER_PLUGIN && shipsHostAdapter(hooks);
 
 export const PLUGIN_MCP_RELATIVE = ".mcp.json";
+
+export const PLUGIN_HOOKS_RELATIVE = "hooks/hooks.json";

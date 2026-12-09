@@ -12,7 +12,6 @@ import { hostPortsOver } from "../../src/contexts/host-registration/application/
 import { WithdrawFromHost } from "../../src/contexts/host-registration/application/withdraw/withdraw-from-host.use-case.js";
 import type { HostRefusal } from "../../src/contexts/host-registration/domain/native-refusal.js";
 import { Manifest } from "../../src/contexts/installation/domain/manifest.js";
-import { FileHash } from "../../src/shared/domain/file-hash.js";
 import type { Scope } from "../../src/shared/domain/scope.js";
 import { FakeHostMarketplaceSources } from "../contexts/host-registration/testing/fake-host-marketplace-sources.fake.js";
 import { FakeHostPluginRegistry } from "../contexts/host-registration/testing/fake-host-plugin-registry.fake.js";
@@ -20,7 +19,11 @@ import { catalogOf } from "../shared/testing/catalog-of.builder.js";
 import { FakeHostActions } from "../shared/testing/fake-host-actions.fake.js";
 import { TOOL } from "../shared/testing/registered-tools.builder.js";
 import { removeTree } from "../shared/testing/remove-tree.builder.js";
-import { containerOf, stubMachineEnv } from "./testing/container-graph.builder.js";
+import {
+  containerOf,
+  machineEnvironment,
+  stubMachineEnv,
+} from "./testing/container-graph.builder.js";
 
 // A host records the real location of a source it was given, never a symlinked temp path.
 class RealpathHostActions extends FakeHostActions {
@@ -82,8 +85,7 @@ describe("removing a plugin and its marketplace", () => {
 
   it("leaves no enabled-plugin entry once the plugin is removed", async () => {
     const before = JSON.parse(await readFile(join(project, SETTINGS), "utf8"));
-    expect(before.enabledPlugins).toHaveProperty("aidd-test@local");
-
+    expect(before.enabledPlugins).toHaveProperty("aidd-test@aidd-framework");
     await container.plugin.removePlugin.execute({
       pluginName: "aidd-test",
       toolIds: "all",
@@ -91,10 +93,10 @@ describe("removing a plugin and its marketplace", () => {
     });
 
     const content = await readFile(join(project, SETTINGS), "utf8");
-    expect(JSON.parse(content).enabledPlugins ?? {}).not.toHaveProperty("aidd-test@local");
+    expect(JSON.parse(content).enabledPlugins ?? {}).not.toHaveProperty("aidd-test@aidd-framework");
+    // Co-owned with the person, the file is never pinned to one hash that a later edit would break.
     const manifest = await container.shared.manifestRepo.load();
-    const tracked = manifest?.getToolFiles(TOOL.claude).find((f) => f.relativePath === SETTINGS);
-    expect(tracked?.hash.toString()).toBe(FileHash.of(content).toString());
+    expect(manifest?.getToolFiles(TOOL.claude).map((f) => f.relativePath)).not.toContain(SETTINGS);
   });
 
   it("leaves no built cache once the marketplace is removed", async () => {
@@ -125,7 +127,12 @@ describe("removing a project marketplace a host declared", () => {
 
   it("withdraws the host's declaration at project scope and forgets it from the record", async () => {
     const host = new RealpathHostActions({ available: true });
-    const base = wireBase({ projectRoot: root, verbose: false, tools: catalogOf() });
+    const base = wireBase({
+      projectRoot: root,
+      verbose: false,
+      tools: catalogOf(),
+      environment: machineEnvironment(),
+    });
     const rules = recordsOf(base.manifestRepo);
     const nativePluginActivators = new Map([["claude", host]]);
     const hostPluginRegistries = new Map([

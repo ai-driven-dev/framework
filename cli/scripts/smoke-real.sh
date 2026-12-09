@@ -37,6 +37,12 @@ declare -A PRESENT=()
 # so they must be declared before `cleanup`'s trap can read them on an early failure.
 CLAUDE_CACHE_BEFORE=""
 CODEX_CACHE_BEFORE=""
+# Each root is derived once, from what the profile declares as `pluginCacheDir` and its base:
+# `smoke-real-plugin-cache-path-parity.test.js` pins these lines, so one edit here for
+# one host cannot leave another use of the same path pointing at the old root.
+CLAUDE_STATE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+CLAUDE_PLUGIN_CACHE="$CLAUDE_STATE_DIR/plugins/cache"
+CODEX_PLUGIN_CACHE="$HOME/.codex/plugins/cache"
 
 PASS=0; FAIL=0; SKIP=0
 FAILURES=()
@@ -103,7 +109,7 @@ fi
 # `--strict` refuses to run at all when the reserved name is already registered here;
 # `allow-existing`, the default, accepts a real daily driver and relies on the unique name.
 preexisting_aidd_framework() {
-  [[ -n "${PRESENT[claude]:-}" ]] && grep -qF '"aidd-framework"' "$HOME/.claude/plugins/installed_plugins.json" 2>/dev/null && return 0
+  [[ -n "${PRESENT[claude]:-}" ]] && grep -qF '"aidd-framework"' "$CLAUDE_STATE_DIR/plugins/installed_plugins.json" 2>/dev/null && return 0
   [[ -n "${PRESENT[codex]:-}" ]] && grep -q '@aidd-framework"\]' "$HOME/.codex/config.toml" 2>/dev/null && return 0
   [[ -n "${PRESENT[copilot]:-}" ]] && grep -qF '@aidd-framework' "$HOME/.copilot/settings.json" 2>/dev/null && return 0
   [[ -n "${PRESENT[cursor]:-}" ]] && compgen -G "$HOME/.cursor/plugins/local/aidd-*" >/dev/null 2>&1 && return 0
@@ -181,7 +187,7 @@ user_ai_list() {
 # Whether any host still names this run's machine-scope marketplace: what decides, in
 # `cleanup`, between "already undone" and "recreate the record and undo it now".
 user_marketplace_still_registered() {
-  grep -qF "\"$MKT_USER\"" "$HOME/.claude/plugins/known_marketplaces.json" 2>/dev/null && return 0
+  grep -qF "\"$MKT_USER\"" "$CLAUDE_STATE_DIR/plugins/known_marketplaces.json" 2>/dev/null && return 0
   grep -qF "[marketplaces.$MKT_USER]" "$HOME/.codex/config.toml" 2>/dev/null && return 0
   grep -qF "\"$MKT_USER\"" "$HOME/.copilot/settings.json" 2>/dev/null && return 0
   [[ -e "$HOME/.cursor/plugins/local/$MKT_USER" ]] && return 0
@@ -302,14 +308,14 @@ cleanup() {
   # Presence of THIS run's unique token, never a byte-for-byte diff: everything else in these
   # registries belongs to real installs and legitimately keeps changing.
   if [[ -n "${PRESENT[claude]:-}" ]]; then
-    if grep -qF "\"$REF\"" "$HOME/.claude/plugins/installed_plugins.json" 2>/dev/null; then
+    if grep -qF "\"$REF\"" "$CLAUDE_STATE_DIR/plugins/installed_plugins.json" 2>/dev/null; then
       bad "claude: installed_plugins.json still names $REF after clean"
     else
       ok "claude: installed_plugins.json carries no trace of $REF"
     fi
     # A scoped `marketplace remove` can fail to find its own declaration when one name was
     # added twice from two sources; this guards that residue out of the global cache.
-    if grep -qF "\"$MKT\"" "$HOME/.claude/plugins/known_marketplaces.json" 2>/dev/null; then
+    if grep -qF "\"$MKT\"" "$CLAUDE_STATE_DIR/plugins/known_marketplaces.json" 2>/dev/null; then
       bad "claude: known_marketplaces.json still carries $MKT after clean"
     else
       ok "claude: known_marketplaces.json carries no trace of $MKT"
@@ -317,7 +323,7 @@ cleanup() {
     # `activateTool` registers every known marketplace, plugin or not, so `clean --force` above
     # already had Phase C2's alias-divergence hostName in nativeRegistrations to unregister.
     if [[ -n "${UPSTREAM_NAME:-}" ]]; then
-      if grep -qF "\"$UPSTREAM_NAME\"" "$HOME/.claude/plugins/known_marketplaces.json" 2>/dev/null; then
+      if grep -qF "\"$UPSTREAM_NAME\"" "$CLAUDE_STATE_DIR/plugins/known_marketplaces.json" 2>/dev/null; then
         bad "claude: known_marketplaces.json still carries $UPSTREAM_NAME after clean"
       else
         ok "claude: known_marketplaces.json carries no trace of $UPSTREAM_NAME"
@@ -328,7 +334,7 @@ cleanup() {
     # `CLAUDE_CACHE_BEFORE`: an absent directory proves nothing unless it was seen present.
     if [[ "$CLAUDE_CACHE_BEFORE" != "present" ]]; then
       bad "claude: plugins/cache/$MKT was never proven present before clean ran"
-    elif [[ -d "$HOME/.claude/plugins/cache/$MKT" ]]; then
+    elif [[ -d "$CLAUDE_PLUGIN_CACHE/$MKT" ]]; then
       bad "claude: plugins/cache/$MKT still exists after clean"
     else
       ok "claude: plugins/cache/$MKT is gone after clean, having been proven present before"
@@ -336,7 +342,7 @@ cleanup() {
     # The same cache root, reached through `marketplace add` alone with no plugin ever
     # installed under this name, so absence-after is all this can honestly assert.
     if [[ -n "${UPSTREAM_NAME:-}" ]]; then
-      if [[ -d "$HOME/.claude/plugins/cache/$UPSTREAM_NAME" ]]; then
+      if [[ -d "$CLAUDE_PLUGIN_CACHE/$UPSTREAM_NAME" ]]; then
         bad "claude: plugins/cache/$UPSTREAM_NAME still exists after clean"
       else
         ok "claude: plugins/cache/$UPSTREAM_NAME carries no trace after clean"
@@ -358,7 +364,7 @@ cleanup() {
     # `CODEX_CACHE_BEFORE` makes an absent directory proven gone, not merely never populated.
     if [[ "$CODEX_CACHE_BEFORE" != "present" ]]; then
       bad "codex: plugins/cache/$MKT was never proven present before clean ran"
-    elif [[ -d "$HOME/.codex/plugins/cache/$MKT" ]]; then
+    elif [[ -d "$CODEX_PLUGIN_CACHE/$MKT" ]]; then
       bad "codex: plugins/cache/$MKT still exists after clean"
     else
       ok "codex: plugins/cache/$MKT is gone after clean, having been proven present before"
@@ -382,10 +388,10 @@ cleanup() {
   # Separate from the block above: `$MKT` is undone by a project's own `clean`, `$MKT_USER`
   # only by `clean --scope user`, and a run where one worked and the other did not must say so.
   if [[ -n "${PRESENT[claude]:-}" ]]; then
-    grep -qF "\"$MKT_USER\"" "$HOME/.claude/plugins/known_marketplaces.json" 2>/dev/null \
+    grep -qF "\"$MKT_USER\"" "$CLAUDE_STATE_DIR/plugins/known_marketplaces.json" 2>/dev/null \
       && bad "claude: known_marketplaces.json still carries $MKT_USER after clean --scope user" \
       || ok "claude: known_marketplaces.json carries no trace of $MKT_USER"
-    grep -qF "\"$REF_USER\"" "$HOME/.claude/plugins/installed_plugins.json" 2>/dev/null \
+    grep -qF "\"$REF_USER\"" "$CLAUDE_STATE_DIR/plugins/installed_plugins.json" 2>/dev/null \
       && bad "claude: installed_plugins.json still names $REF_USER after clean --scope user" \
       || ok "claude: installed_plugins.json carries no trace of $REF_USER"
   fi
@@ -449,7 +455,7 @@ done
 
 section "each host's own registry now names $REF"
 if [[ -n "${PRESENT[claude]:-}" ]]; then
-  grep -qF "\"$REF\"" "$HOME/.claude/plugins/installed_plugins.json" 2>/dev/null \
+  grep -qF "\"$REF\"" "$CLAUDE_STATE_DIR/plugins/installed_plugins.json" 2>/dev/null \
     && ok "claude: installed_plugins.json names $REF" \
     || bad "claude: installed_plugins.json does not name $REF"
 fi
@@ -517,11 +523,10 @@ if [[ -n "${PRESENT[copilot]:-}" ]]; then
 fi
 
 # Without this, `cleanup`'s cache checks are vacuous: an absent directory after `clean` proves
-# nothing unless this run watched it exist first. The path fragments below are literals of what
-# each profile declares as `NativeActivation.pluginCacheDir`, since this script cannot read it
-# back out of the built CLI; `smoke-real-plugin-cache-path-parity.test.js` pins them to it.
+# nothing unless this run watched it exist first. The paths come from the two single definitions
+# at the top, which the parity test pins to each profile's `NativeActivation.pluginCacheDir`.
 if [[ -n "${PRESENT[claude]:-}" ]]; then
-  if [[ -d "$HOME/.claude/plugins/cache/$MKT" ]]; then
+  if [[ -d "$CLAUDE_PLUGIN_CACHE/$MKT" ]]; then
     CLAUDE_CACHE_BEFORE="present"
     ok "claude: plugins/cache/$MKT exists before clean"
   else
@@ -529,7 +534,7 @@ if [[ -n "${PRESENT[claude]:-}" ]]; then
   fi
 fi
 if [[ -n "${PRESENT[codex]:-}" ]]; then
-  if [[ -d "$HOME/.codex/plugins/cache/$MKT" ]]; then
+  if [[ -d "$CODEX_PLUGIN_CACHE/$MKT" ]]; then
     CODEX_CACHE_BEFORE="present"
     ok "codex: plugins/cache/$MKT exists before clean"
   else
@@ -770,11 +775,11 @@ if [[ -n "$USER_AI_LIST" ]]; then
         "$(grep -F "$MKT_USER" "$file")"
     fi
   }
-  [[ -n "${PRESENT[claude]:-}" ]] && registers_under_user_config "claude" "$HOME/.claude/plugins/known_marketplaces.json"
+  [[ -n "${PRESENT[claude]:-}" ]] && registers_under_user_config "claude" "$CLAUDE_STATE_DIR/plugins/known_marketplaces.json"
   [[ -n "${PRESENT[codex]:-}" ]] && registers_under_user_config "codex" "$HOME/.codex/config.toml"
   [[ -n "${PRESENT[copilot]:-}" ]] && registers_under_user_config "copilot" "$HOME/.copilot/settings.json"
   for p in "$PROJ_A" "$PROJ_B"; do
-    grep -qF "$p" "$HOME/.claude/plugins/known_marketplaces.json" 2>/dev/null \
+    grep -qF "$p" "$CLAUDE_STATE_DIR/plugins/known_marketplaces.json" 2>/dev/null \
       && bad "claude: the registration for $MKT_USER points inside $p, not at the machine-scope build" \
       || ok "claude: no registration of $MKT_USER points inside $(basename "$p")"
   done
@@ -807,7 +812,7 @@ if [[ -n "$USER_AI_LIST" ]]; then
 
   section "each host's own registry names $REF_USER for the second project too"
   if [[ -n "${PRESENT[claude]:-}" ]]; then
-    grep -qF "\"$REF_USER\"" "$HOME/.claude/plugins/installed_plugins.json" 2>/dev/null \
+    grep -qF "\"$REF_USER\"" "$CLAUDE_STATE_DIR/plugins/installed_plugins.json" 2>/dev/null \
       && ok "claude: installed_plugins.json names $REF_USER" \
       || bad "claude: installed_plugins.json does not name $REF_USER"
   fi
@@ -852,7 +857,7 @@ if [[ -n "$USER_AI_LIST" && -d "${PROJ_A:-}/.aidd" && -n "${PROJ_B:-}" ]]; then
       && ok "$label: still declares marketplace $MKT_USER after project A's clean" \
       || bad "$label: lost marketplace $MKT_USER to another project's clean" "$(cat "$file")"
   }
-  [[ -n "${PRESENT[claude]:-}" ]] && survives "claude" "$HOME/.claude/plugins/known_marketplaces.json"
+  [[ -n "${PRESENT[claude]:-}" ]] && survives "claude" "$CLAUDE_STATE_DIR/plugins/known_marketplaces.json"
   [[ -n "${PRESENT[codex]:-}" ]] && survives "codex" "$HOME/.codex/config.toml"
   [[ -n "${PRESENT[copilot]:-}" ]] && survives "copilot" "$HOME/.copilot/settings.json"
 

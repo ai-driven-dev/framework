@@ -33,13 +33,6 @@ describe("a hooks config part", () => {
 });
 
 describe("HooksConfigPart declarations", () => {
-  it("consumes nothing unless told otherwise", () => {
-    expect(new HooksConfigPart({ outputPath: "h.json" }).consumes("tool-hooks")).toBe(false);
-    expect(
-      new HooksConfigPart({ outputPath: "h.json", consumes: ["hooks"] }).consumes("hooks")
-    ).toBe(true);
-  });
-
   it("writes its file at its path, the user's file winning unless the tool declares otherwise", () => {
     expect(new HooksConfigPart({ outputPath: "h.json" }).fileOf("{}")).toMatchObject({
       relativePath: "h.json",

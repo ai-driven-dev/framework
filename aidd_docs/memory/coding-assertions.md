@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | `pnpm exec lefthook run pre-commit --all-files` | before commit | content contracts, generated files, rule copies, `scripts/` tests, YAML; with `cli/` changed, its lint, typecheck, architecture and type honesty |
 | `pnpm exec commitlint --edit` | before commit | the message against `commitlint.config.cjs` |
-| `pnpm exec lefthook run pre-push` | before push | with `cli/` changed: knip, duplication and the vitest suite |
+| `pnpm exec lefthook run pre-push` | before push | with `cli/` changed: knip, duplication, the vitest suite and the hostless smoke |
 | `cli-ci.yml`, `validate.yml` | in CI | every `cli` and `kanban` job behind `cli / gate`; the pre-commit over the whole tree |
 
 ## Prerequisites

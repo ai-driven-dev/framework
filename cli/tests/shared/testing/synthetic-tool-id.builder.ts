@@ -4,7 +4,7 @@ import type {
   NativeActivationSpec,
 } from "../../../src/contexts/host-registration/contract/native-registration-spec.js";
 import { withNativeRegistration } from "../../../src/contexts/host-registration/domain/native-registration/native-host-profile.js";
-import { sharedMarketplaceKey } from "../../../src/contexts/tools/domain/marketplace-entry.js";
+import { declaresSharedMarketplace } from "../../../src/contexts/tools/domain/marketplace-entry.js";
 import {
   defineAiTool,
   defineIdeTool,
@@ -15,7 +15,10 @@ import {
   nativeLayout,
 } from "../../../src/contexts/tools/domain/sections/layout-section.js";
 import { manifestSection } from "../../../src/contexts/tools/domain/sections/manifest-section.js";
-import { ModelsSection } from "../../../src/contexts/tools/domain/sections/models-section.js";
+import {
+  type ModelsParams,
+  ModelsSection,
+} from "../../../src/contexts/tools/domain/sections/models-section.js";
 import type { BuiltToolConfig } from "./catalog-of.builder.js";
 import { catalogOf } from "./catalog-of.builder.js";
 import { anEmptyContract } from "./empty-build-contract.builder.js";
@@ -31,7 +34,11 @@ function shippedSettings(name: string, delivery: "install" | "section") {
 }
 
 /** A flat synthetic AI tool under `name`, running the agents on the given providers when any. */
-export function syntheticConfig(name: string, providers: readonly string[] = []) {
+export function syntheticConfig(
+  name: string,
+  providers: readonly string[] = [],
+  models: Omit<ModelsParams, "providers"> = {}
+) {
   return defineAiTool({
     toolId: name,
     directory: `.${name}/`,
@@ -39,7 +46,8 @@ export function syntheticConfig(name: string, providers: readonly string[] = [])
     signalDir: null,
     displayName: name,
     buildContracts: { flat: () => anEmptyContract() },
-    capabilities: providers.length === 0 ? {} : { models: new ModelsSection({ providers }) },
+    capabilities:
+      providers.length === 0 ? {} : { models: new ModelsSection({ providers, ...models }) },
     linkSyntax: [],
     configAssets: [shippedSettings(name, "install")],
   });
@@ -80,7 +88,11 @@ export const SYNTHETIC_IDE_CONFIG = defineIdeTool({
   capabilities: {
     config: IDE_FILES.map(
       (file) =>
-        new ConfigSection({ outputPath: `${IDE_DIRECTORY}${file.name}`, mergeStrategy: file.merge })
+        new ConfigSection({
+          outputPath: `${IDE_DIRECTORY}${file.name}`,
+          mergeStrategy: file.merge,
+          staticContentAssetFile: file.name,
+        })
     ),
   },
   configAssets: IDE_FILES.map((file) => ({
@@ -253,7 +265,7 @@ function sourcedSettings(
     marketplacesSettingsPath: registry ? `.${id}/settings.local.json` : null,
     enabledPluginsKey: "enabledPlugins",
     declarativePluginActivationRequiresNativeProof: !registry,
-    toEntryKey: sharedMarketplaceKey,
+    declaresMarketplace: declaresSharedMarketplace,
   };
 }
 
