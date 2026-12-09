@@ -27,16 +27,35 @@ const MARKETPLACE_NAME = { claude: "mk-one", codex: "cx-one", copilot: "mk-one" 
 const TERMINAL_CODES = new RegExp(`${String.fromCharCode(27)}\\[[0-9;?]*[A-Za-z]`, "g");
 const PLUGIN_REF = (host) => `p@${MARKETPLACE_NAME[host]}`;
 const GIT_CATALOG_REF = "v1.0.0";
+const GIT_CATALOG_OTHER_REF = "v2.0.0";
 
-/** How each host adds the served Git catalog pinned to its first release, and installs from it. */
+/** How each host adds the served Git catalog pinned to a release, and installs from it. A host
+ * with `switchRef` is also recorded moving its registration to the other release. */
 const GIT_CATALOG_STEPS = {
   claude: {
-    add: (url) => ["plugin", "marketplace", "add", `${url}#${GIT_CATALOG_REF}`, "--scope", "user"],
+    add: (url, ref = GIT_CATALOG_REF) => [
+      "plugin",
+      "marketplace",
+      "add",
+      `${url}#${ref}`,
+      "--scope",
+      "user",
+    ],
     install: (ref) => ["plugin", "install", ref, "--scope", "user", "--yes"],
+    switchRef: true,
+    addAtProjectScope: (url) => [
+      "plugin",
+      "marketplace",
+      "add",
+      `${url}#${GIT_CATALOG_REF}`,
+      "--scope",
+      "local",
+    ],
   },
   codex: {
-    add: (url) => ["plugin", "marketplace", "add", url, "--ref", GIT_CATALOG_REF],
+    add: (url, ref = GIT_CATALOG_REF) => ["plugin", "marketplace", "add", url, "--ref", ref],
     install: (ref) => ["plugin", "add", ref],
+    switchRef: true,
   },
   copilot: {
     add: (url) => ["plugin", "marketplace", "add", `${url}#${GIT_CATALOG_REF}`],
@@ -48,6 +67,7 @@ const HOSTS = {
   claude: {
     binary: "claude",
     registryFiles: [".claude/plugins/known_marketplaces.json"],
+    projectFiles: [".claude/settings.local.json"],
     treeRoot: undefined,
   },
   codex: {
@@ -89,14 +109,20 @@ export function createSandbox() {
   const markets = join(work, "markets");
   for (const dir of [home, join(home, ".codex"), proj, markets])
     mkdirSync(dir, { recursive: true });
+  const tmp = join(work, "tmp");
+  mkdirSync(tmp);
   const env = {
     PATH: process.env.PATH ?? "",
     HOME: home,
+    TMPDIR: tmp,
     CLAUDE_CONFIG_DIR: join(home, ".claude"),
     CODEX_HOME: join(home, ".codex"),
     COPILOT_HOME: join(home, ".copilot"),
     COPILOT_CACHE_HOME: join(home, ".cache", "copilot"),
     XDG_CONFIG_HOME: join(home, ".config"),
+    XDG_CACHE_HOME: join(home, ".cache"),
+    XDG_DATA_HOME: join(home, ".local", "share"),
+    XDG_STATE_HOME: join(home, ".local", "state"),
   };
   return { work, home, proj, markets, env, dispose: () => rmSync(work, { recursive: true }) };
 }
@@ -203,6 +229,10 @@ export function recordHost(host) {
         const path = join(sandbox.home, file);
         if (existsSync(path)) files[file] = scrub(readFileSync(path, "utf-8"));
       }
+      for (const file of spec.projectFiles ?? []) {
+        const path = join(sandbox.proj, file);
+        if (existsSync(path)) files[`<proj>/${file}`] = scrub(readFileSync(path, "utf-8"));
+      }
       steps.push({
         id,
         args: args.map(scrub),
@@ -269,16 +299,35 @@ export function recordHost(host) {
 /** Adds a Git catalog pinned to its first release while its second is the branch's tip, installs
  * from it and lists what the host holds: the version listed says which release the ref pinned. */
 function recordGitCatalog({ host, sandbox, step }) {
-  const { add, install } = GIT_CATALOG_STEPS[host];
+  const steps = GIT_CATALOG_STEPS[host];
   const catalog = serveGitCatalog({
     work: sandbox.work,
     writeRelease: (dir, version) => writeMarketplace(host, dir, "p", version),
   });
   try {
-    step("add-git-at-ref", add(catalog.url));
-    step("install-from-git", install(PLUGIN_REF(host)));
+    step("add-git-at-ref", steps.add(catalog.url));
+    step("install-from-git", steps.install(PLUGIN_REF(host)));
     step("plugin-list-from-git", ["plugin", "list", "--json"]);
+    if (steps.switchRef) recordRefSwitch({ host, url: catalog.url, step });
   } finally {
     catalog.stop();
   }
+}
+
+/** How the host lists a Git registration, then the switch to another release: remove, add at the
+ * other ref, what stays installed, and a reinstall. */
+function recordRefSwitch({ host, url, step }) {
+  const { add, install, addAtProjectScope } = GIT_CATALOG_STEPS[host];
+  const name = MARKETPLACE_NAME[host];
+  step("marketplace-list-after-git-add", ["plugin", "marketplace", "list", "--json"]);
+  step("remove-git-marketplace", ["plugin", "marketplace", "remove", name]);
+  step("plugin-list-after-git-remove", ["plugin", "list", "--json"]);
+  step("add-git-at-other-ref", add(url, GIT_CATALOG_OTHER_REF));
+  step("marketplace-list-after-ref-switch", ["plugin", "marketplace", "list", "--json"]);
+  step("reinstall-after-ref-switch", install(PLUGIN_REF(host)));
+  step("plugin-list-after-ref-switch", ["plugin", "list", "--json"]);
+  if (addAtProjectScope === undefined) return;
+  step("remove-git-before-project-scope", ["plugin", "marketplace", "remove", name]);
+  step("add-git-at-project-scope", addAtProjectScope(url));
+  step("marketplace-list-at-project-scope", ["plugin", "marketplace", "list", "--json"]);
 }

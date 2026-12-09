@@ -1,5 +1,6 @@
 import type { Scope } from "../../../shared/domain/scope.js";
 import type { HostRefusal } from "../domain/native-refusal.js";
+import type { GitCatalogSource } from "../domain/verify/git-catalog-source.js";
 
 /** Codex and Copilot load plugins from user-global state their `plugin` verbs populate. */
 export interface HostActions {
@@ -7,6 +8,8 @@ export interface HostActions {
   isAvailable(): boolean;
   /** Registers a marketplace source (local path, `owner/repo[@ref]`, or git URL). Idempotent. */
   addMarketplace(source: string, scope: Scope): HostRefusal;
+  /** Registers a Git catalog pinned at its ref; refuses a name already held. */
+  addGitMarketplace(source: GitCatalogSource, scope: Scope): HostRefusal;
   /** Unregisters a marketplace by name, in the scope it was added to. Refuses when absent. */
   removeMarketplace(name: string, scope: Scope, options?: { force?: boolean }): HostRefusal;
   /** `"unknown"` where the tool cannot tell: left alone, it may belong to a live project. */

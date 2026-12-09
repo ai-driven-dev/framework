@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  FlatMergeTargetNotJsonError,
   FlatTargetExistsError,
   FrameworkPlaceholderInPluginError,
   InvalidBuildPathsError,
@@ -8,29 +7,6 @@ import {
   MarketplaceOutDirNotEmptyError,
   OutDirNotDirectoryError,
 } from "../../../../src/contexts/translate/contract/translate.error.js";
-
-describe("when FlatMergeTargetNotJsonError is raised", () => {
-  it("carries its data and says nothing itself", () => {
-    const error = new FlatMergeTargetNotJsonError("f.json", "Unexpected token");
-    expect({
-      name: error.name,
-      shownPath: error.shownPath,
-      parseMessage: error.parseMessage,
-      message: error.message,
-    }).toStrictEqual({
-      name: "FlatMergeTargetNotJsonError",
-      shownPath: "f.json",
-      parseMessage: "Unexpected token",
-      message: "",
-    });
-  });
-
-  it("carries its stable code", () => {
-    expect(new FlatMergeTargetNotJsonError("f.json", "Unexpected token").code).toBe(
-      "flat-merge-target-not-json"
-    );
-  });
-});
 
 describe("when FlatTargetExistsError is raised", () => {
   it("carries its data and says nothing itself", () => {

@@ -49,3 +49,7 @@ flowchart TD
 - Machine claims change under an inter-process lock, never stolen for age.
 - `git` exports `GIT_*` into every child; strip them before reading a repository.
 - `AIDD_BUILD_OUT_DIR` accepts only `dist` or a folder under `.e2e-build/`: the build empties it.
+
+## Known limits
+
+- A plugin's MCP file gets no Windows launch rewrite (`npx` to `cmd /c npx`). No plugin ships one today, and whether each host needs it is unverified.

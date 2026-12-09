@@ -4,6 +4,7 @@ import type { AiToolProfile } from "../../../../src/contexts/tools/contract/tool
 import { parseFrontmatter } from "../../../../src/shared/domain/markdown.js";
 import { CapturingLogger } from "../../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../../../shared/testing/merging-files.builder.js";
 import { nativeOf } from "../../../shared/testing/native-plugin-answers.builder.js";
 import { registeredTools } from "../../../shared/testing/registered-tools.builder.js";
 import { seedFromDirectory } from "../../../shared/testing/seed-from-directory.builder.js";
@@ -70,7 +71,14 @@ async function writtenByA(tree: InMemoryFileAdapter, tool: AiToolProfile, native
   const contract = tool.buildContract(mode);
   if (contract === null) throw new Error(`no ${mode} contract for ${tool.toolId}`);
   await fs.createDirectory(OUT);
-  const build = buildTree(fs, validator, assets, new CapturingLogger(), contract, mode);
+  const build = buildTree(
+    mergingFiles(fs),
+    validator,
+    assets,
+    new CapturingLogger(),
+    contract,
+    mode
+  );
   await build.execute({ sourceDir: SOURCE, outDir: OUT, target: tool.toolId, mode });
   return new Map(fs.listUnder(OUT).map((p) => [p.replaceAll("\\", "/"), fileAt(fs, p)]));
 }

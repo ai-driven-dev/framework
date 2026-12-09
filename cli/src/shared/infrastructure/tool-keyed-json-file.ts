@@ -1,6 +1,6 @@
 import { mkdir, readFile, rm } from "node:fs/promises";
 import { dirname } from "node:path";
-import { errorMessage } from "../domain/describe-error.js";
+import { invalidJsonReason } from "../domain/describe-error.js";
 import { tryParseJson, whenAbsent } from "../domain/reading/json-file.js";
 import { asPlainObject } from "../domain/reading/plain-object.js";
 import { JsonParseError } from "../domain/shared.error.js";
@@ -47,7 +47,7 @@ export class ToolKeyedJsonFile<V> {
 async function readObject(path: string): Promise<Record<string, unknown>> {
   const raw = await whenAbsent(() => readFile(path, "utf-8"), "{}");
   const parsed = tryParseJson(raw);
-  if (!parsed.ok) throw new JsonParseError(path, errorMessage(parsed.error));
+  if (!parsed.ok) throw new JsonParseError(path, invalidJsonReason(parsed.error));
   const object = asPlainObject(parsed.value);
   if (object === null) throw new JsonParseError(path, "it is not an object keyed by tool");
   return object;

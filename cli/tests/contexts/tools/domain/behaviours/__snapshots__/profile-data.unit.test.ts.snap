@@ -108,9 +108,7 @@ exports[`the data each registered profile declares > claude 1`] = `
     "flat",
     "marketplace",
   ],
-  "configFiles": {
-    "settings.json": ".claude/settings.json",
-  },
+  "configFiles": {},
   "directory": ".claude/",
   "displayName": "Claude Code",
   "distribution": {
@@ -205,6 +203,7 @@ exports[`the data each registered profile declares > claude 1`] = `
     "hooks",
     "layout",
     "manifest",
+    "config",
     "models",
   ],
   "signalDir": ".claude/commands",
@@ -219,9 +218,7 @@ exports[`the data each registered profile declares > codex 1`] = `
     "flat",
     "marketplace",
   ],
-  "configFiles": {
-    "config.toml": ".codex/config.toml",
-  },
+  "configFiles": {},
   "directory": ".codex/",
   "displayName": "Codex",
   "distribution": {
@@ -292,6 +289,7 @@ exports[`the data each registered profile declares > codex 1`] = `
     "hooks",
     "layout",
     "manifest",
+    "config",
     "models",
   ],
   "signalDir": null,
@@ -412,9 +410,7 @@ exports[`the data each registered profile declares > cursor 1`] = `
     "flat",
     "marketplace",
   ],
-  "configFiles": {
-    "settings.json": ".cursor/settings.json",
-  },
+  "configFiles": {},
   "directory": ".cursor/",
   "displayName": "Cursor",
   "distribution": {
@@ -507,6 +503,7 @@ exports[`the data each registered profile declares > cursor 1`] = `
     "hooks",
     "layout",
     "manifest",
+    "config",
     "models",
   ],
   "signalDir": ".cursor/commands",
@@ -520,9 +517,7 @@ exports[`the data each registered profile declares > kilo 1`] = `
   "builds": [
     "flat",
   ],
-  "configFiles": {
-    "kilo.json": ".kilo/kilo.jsonc",
-  },
+  "configFiles": {},
   "directory": ".kilo/",
   "displayName": "Kilo Code",
   "distribution": {
@@ -608,6 +603,7 @@ exports[`the data each registered profile declares > kilo 1`] = `
     "mcp",
     "hooks",
     "layout",
+    "config",
     "models",
   ],
   "signalDir": ".kilo/commands",
@@ -798,7 +794,6 @@ exports[`the data each registered profile declares > opencode 1`] = `
   ],
   "configFiles": {
     "opencode-events.js": ".opencode/hooks/opencode-events.js",
-    "opencode.json": "opencode.json",
   },
   "directory": ".opencode/",
   "displayName": "OpenCode",
@@ -884,6 +879,7 @@ exports[`the data each registered profile declares > opencode 1`] = `
     "mcp",
     "hooks",
     "layout",
+    "config",
     "models",
   ],
   "signalDir": ".opencode/commands",

@@ -52,8 +52,8 @@ export class MarketplaceRegistration implements MarketplaceRegistrationAnswers {
     return sources;
   }
 
-  entryKeyFor(input: MarketplaceSettingsInput): string | null {
-    return this.#settings.toEntryKey(input);
+  declaresMarketplace(input: MarketplaceSettingsInput): boolean {
+    return this.#settings.declaresMarketplace(input);
   }
 
   /** Whether a declarative plugin entry may only be projected once the host proved the ref. */

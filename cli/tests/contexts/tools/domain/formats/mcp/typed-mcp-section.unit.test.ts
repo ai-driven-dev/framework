@@ -41,9 +41,25 @@ describe("turning an mcp server into a typed one", () => {
     );
   });
 
+  it.each([
+    ["is not an object", null],
+    ["gives arguments that are not a list of strings", { command: "npx", args: "-y" }],
+    ["gives an environment whose values are not strings", { command: "npx", env: { KEY: 1 } }],
+    ["gives a command that is not a string", { command: ["npx"] }],
+  ])("refuses a server that %s, naming it", (_case, server) => {
+    expect(() => toTypedMcpSection(JSON.stringify({ mcpServers: { db: server } }))).toThrow(
+      expect.objectContaining({ serverName: "db" })
+    );
+  });
+
+  it("refuses servers that are not keyed by name", () => {
+    expect(() => toTypedMcpSection(JSON.stringify({ mcpServers: ["db"] }))).toThrow(
+      saying("MCP config's mcpServers must be a JSON object")
+    );
+  });
+
   it("refuses a config that is not a JSON object", () => {
     expect(() => toTypedMcpSection("[]")).toThrow(saying("MCP config must be a JSON object"));
-    expect(() => toTypedMcpSection("{ not json")).toThrow(saying(/Cannot parse MCP config/));
   });
 
   it("refuses a config that is null or a bare value", () => {

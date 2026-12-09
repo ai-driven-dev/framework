@@ -8,7 +8,6 @@ import type {
   NativeActivationSpec,
   NativeRegistrationSection,
 } from "../../contexts/host-registration/contract/native-registration-spec.js";
-import { MCP_CONFIG_REF } from "../../contexts/tools/contract/config-refs.js";
 import { buildCopilotMarketplaceContract } from "../../contexts/tools/domain/behaviours/copilot/copilot-build.model.js";
 import {
   agentsHandler,
@@ -28,7 +27,7 @@ import { declareHooks } from "../../contexts/tools/domain/formats/hooks/declarat
 import { nativeHooksSupport } from "../../contexts/tools/domain/formats/hooks/routes.js";
 import { serversKeyed } from "../../contexts/tools/domain/formats/mcp/servers-keyed.js";
 import { PLUGIN_ROOT_TOKEN } from "../../contexts/tools/domain/formats/plugin-root-token.js";
-import { sharedMarketplaceKey } from "../../contexts/tools/domain/marketplace-entry.js";
+import { declaresSharedMarketplace } from "../../contexts/tools/domain/marketplace-entry.js";
 import { contract } from "../../contexts/tools/domain/profile/contract-builders.js";
 import { defineAiTool } from "../../contexts/tools/domain/profile/define-tool.js";
 import { typescriptOrMonorepo } from "../../contexts/tools/domain/profile/recommendation.js";
@@ -141,7 +140,7 @@ const COPILOT_MARKETPLACE_SETTINGS: MarketplaceSettings = {
   marketplacesSettingsPath: null,
   enabledPluginsKey: "enabledPlugins",
   declarativePluginActivationRequiresNativeProof: true,
-  toEntryKey: sharedMarketplaceKey,
+  declaresMarketplace: declaresSharedMarketplace,
 };
 
 const COPILOT_LAYOUT = nativeLayout({
@@ -152,7 +151,6 @@ const COPILOT_MCP = {
   config: new McpConfigPart({
     outputPath: ".vscode/mcp.json",
     format: "json",
-    consumes: [MCP_CONFIG_REF],
     transformContent: serversKeyed,
   }),
   plugin: PLUGIN_MCP,
@@ -160,13 +158,14 @@ const COPILOT_MCP = {
 
 const COPILOT_VSCODE_CONFIG = new ConfigSection({
   outputPath: VSCODE_SETTINGS_PATH,
-  mergeStrategy: "framework-prime",
+  mergeStrategy: "user-prime",
   staticContentAssetFile: VSCODE_SETTINGS_ASSET,
   requiresTool: "vscode",
 });
 
 const COPILOT_MODELS = new ModelsSection({
   providers: ["openai", "anthropic"],
+  pinRefusedOnSomePlans: true,
   nativeModels: {
     "claude-opus-5-5": "claude-opus-5.5",
     "claude-sonnet-5-5": "claude-sonnet-5.5",

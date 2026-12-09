@@ -53,6 +53,9 @@ describe("settings migration: legacy host entries", () => {
         this.hostEntries.set(FRAMEWORK_MARKETPLACE_NAME, source);
         return undefined;
       }
+      addGitMarketplace(): HostRefusal {
+        return undefined;
+      }
       removeMarketplace(): HostRefusal {
         return undefined;
       }

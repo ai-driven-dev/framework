@@ -1,0 +1,3 @@
+# A step that still loses a person's content in a file, one `<step> <file>` per line.
+# The run stays green while a listed case fails and turns red when a listed case passes, so a
+# fix must delete its line. Any case not listed is enforced.

@@ -33,7 +33,6 @@ import {
   UnprovenMcpServerDigestError,
 } from "../../../src/contexts/tools/contract/errors/tools.error.js";
 import {
-  FlatMergeTargetNotJsonError,
   FlatTargetExistsError,
   FrameworkPlaceholderInPluginError,
   InvalidBuildPathsError,
@@ -125,10 +124,6 @@ const cases: [() => Error, string][] = [
     "Tag 'claude-v1.2.0' was built on a history that the stable branch 'claude' no longer ends on, and retrying cannot change that. Nothing was moved: publish a new version instead.",
   ],
   [() => new CatalogRemoteError("push refused"), "The catalog remote failed: push refused"],
-  [
-    () => new FlatMergeTargetNotJsonError("a.json", "bad"),
-    "a.json is not valid JSON (bad); left untouched.",
-  ],
   [
     () => new FlatTargetExistsError("/o/x", "p"),
     "Flat build conflict: '/o/x' already exists (plugin 'p'). Re-run with --force to overwrite.",

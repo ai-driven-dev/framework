@@ -1,20 +1,11 @@
 import { InstallationFile } from "../../../../shared/domain/installation-file.js";
-import type { ConfigRef } from "../../contract/config-refs.js";
 import { DualConfigError } from "../../contract/errors/tools.error.js";
 import type { ConfigFilePlace } from "../../contract/tool-profile.js";
 import { type JsonWriter, keepingComments } from "../formats/json-writer.js";
-import {
-  mcpJsonToToml,
-  mergeJsonUserPrime,
-  transformMcpForWin32,
-} from "../formats/mcp/mcp-format.js";
+import { mcpJsonToToml } from "../formats/mcp/mcp-format.js";
 import { presentUpToFirstTier } from "../formats/mcp/present-up-to-first-tier.js";
 import { addTypedInstruction, removeTypedInstruction } from "../formats/mcp/typed-instructions.js";
-import {
-  buildTypedMcpFlatConfig,
-  mergeTypedMcp,
-  unmergeTypedMcp,
-} from "../formats/mcp/typed-mcp-merge.js";
+import { mergeTypedMcp, unmergeTypedMcp } from "../formats/mcp/typed-mcp-merge.js";
 import type { TomlCodec } from "../formats/toml.js";
 
 /** Refusing several files in one tier is the one declared policy; taking the first is unwritten. */
@@ -43,10 +34,8 @@ export function chooseOutputPath(
 export type McpConfigParams = ({ format: "json" } | { format: "toml"; toml: TomlCodec }) & {
   outputPath: string;
   mergeStrategy?: "user-prime" | "framework-prime" | "none";
-  mergeFn?: (existing: string, incoming: string) => string;
   transformContent?: (content: string) => string;
   outputPathCandidates?: McpOutputPathCandidates;
-  consumes?: readonly ConfigRef[];
   /** Rewrites the config in place, keeping what a person wrote; plain JSON when absent. */
   writer?: JsonWriter;
 };
@@ -59,15 +48,6 @@ export class McpConfigPart {
     this.#params = params;
   }
 
-  consumes(configName: string): boolean {
-    return this.#params.consumes?.some((ref) => ref.name === configName) ?? false;
-  }
-
-  /** Every config artifact this file takes in, with where the canonical source keeps it. */
-  consumedRefs(): readonly ConfigRef[] {
-    return (this.#params.consumes ?? []).map((ref) => ({ ...ref }));
-  }
-
   fileOf(content: string, place: ConfigFilePlace = {}): InstallationFile {
     return InstallationFile.placed(content, place, this.#params);
   }
@@ -77,14 +57,6 @@ export class McpConfigPart {
     return this.#params.mergeStrategy === "framework-prime";
   }
 
-  isFrameworkPrimeJson(fileName: string): boolean {
-    return (
-      this.#params.outputPath === fileName &&
-      this.#params.format === "json" &&
-      this.isFrameworkPrime()
-    );
-  }
-
   /** The tool's own rewrite of the server entries, then the conversion to its file format. */
   transform(mcpJson: string): string {
     const afterTransform = this.#params.transformContent
@@ -92,10 +64,6 @@ export class McpConfigPart {
       : mcpJson;
     if (this.#params.format === "toml") return mcpJsonToToml(this.#params.toml, afterTransform);
     return afterTransform;
-  }
-
-  launchTransformFor(platform: string): ((content: string) => string) | undefined {
-    return platform === "win32" ? transformMcpForWin32 : undefined;
   }
 
   async resolveOutputPath(exists: (relativePath: string) => Promise<boolean>): Promise<string> {
@@ -126,29 +94,6 @@ export class McpConfigPart {
 
   withoutInstruction(existing: string, glob: string): string {
     return keepingComments(this.#params.writer, existing, removeTypedInstruction(existing, glob));
-  }
-
-  /** The tool's framework-owned config merged over what a person already keeps in the file. */
-  frameworkConfigOver(
-    baseConfig: string,
-    existing: string | null,
-    incoming: Record<string, unknown>
-  ): string {
-    return buildTypedMcpFlatConfig({ baseConfig, existing, incoming });
-  }
-
-  merge(existing: string, incoming: string): string {
-    if (this.#params.mergeFn !== undefined) {
-      return this.#params.mergeFn(existing, incoming);
-    }
-    if (this.#params.mergeStrategy === "none") {
-      return incoming;
-    }
-    return mergeJsonUserPrime(existing, incoming);
-  }
-
-  accepts(relativePath: string): boolean {
-    return relativePath === this.#params.outputPath;
   }
 
   equals(other: McpConfigPart): boolean {

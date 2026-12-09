@@ -111,7 +111,9 @@ describe("activating the tools a machine installed plugins for", () => {
     expect(asked).toMatchObject({ toolId: SYNTHETIC_TOOL, names: ["aidd-dev"] });
     expect(build).not.toHaveBeenCalled();
     expect(await asked?.builtDir()).toBe("/built/market");
-    expect(build.mock.calls).toEqual([[SYNTHETIC_TOOL, FRAMEWORK, "/project"]]);
+    expect(build.mock.calls).toEqual([
+      [{ toolId: SYNTHETIC_TOOL, marketplace: FRAMEWORK, projectRoot: "/project" }],
+    ]);
   });
 
   it("never touches the server for a project, whose plugins the user's server does not hold", async () => {

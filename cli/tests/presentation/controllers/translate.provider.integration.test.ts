@@ -59,9 +59,9 @@ describe("aidd translate --provider on a Claude marketplace", () => {
     const agents = join(out, "plugins", "aidd-test", "agents");
     const explorer = await readFile(join(agents, "explorer.md"), "utf-8");
     const reviewer = await readFile(join(agents, "reviewer.md"), "utf-8");
-    expect(explorer).toMatch(/^model: 'claude-haiku-5-5'$/m);
+    expect(explorer).toMatch(/^model: 'haiku'$/m);
     expect(explorer).toMatch(/^effort: 'medium'$/m);
-    expect(reviewer).toMatch(/^model: 'claude-opus-5-5'$/m);
+    expect(reviewer).toMatch(/^model: 'opus'$/m);
     expect(reviewer).toMatch(/^effort: 'high'$/m);
   });
 });
