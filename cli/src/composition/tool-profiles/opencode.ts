@@ -167,6 +167,8 @@ export const opencode = defineAiTool(
       models: new ModelsSection({
         providers: ["openai", "anthropic", "mistral"],
         providerPrefix: true,
+        // OpenCode reaches Claude through Claude Code; its `anthropic` provider needs an API key.
+        providerIds: { anthropic: "claude-code" },
         main: { settingsFile: "opencode.jsonc", schema: "https://opencode.ai/config.json" },
       }),
     },
