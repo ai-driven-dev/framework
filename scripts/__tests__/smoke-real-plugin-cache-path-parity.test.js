@@ -94,10 +94,10 @@ describe("smoke-real.sh derives each cache root once, as its profile declares it
     const defined = declared.flatMap((d) => (d.stateDir ? [d.variable, d.stateDir.variable] : [d.variable]));
     const definition = new RegExp(`^(${defined.join("|")})="`, "u");
     for (const { homeLiteral } of declared) {
-      const use = new RegExp(`${homeLiteral.replace(/[$.]/gu, "\\$&")}[/"}]`, "u");
+      const uses = ["/", '"', "}"].map((end) => `${homeLiteral}${end}`);
       const literalUses = script
         .split("\n")
-        .filter((line) => use.test(line) && !definition.test(line));
+        .filter((line) => uses.some((use) => line.includes(use)) && !definition.test(line));
       assert.deepEqual(
         literalUses,
         [],
