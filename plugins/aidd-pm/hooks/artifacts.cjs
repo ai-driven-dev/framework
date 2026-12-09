@@ -301,9 +301,33 @@ function unitsOf(contract, globs, cwd, rel) {
   return folder === undefined ? [] : [path.join(cwd, folder)];
 }
 
+/**
+ * The installed template a finding's rule asks its file to match, when the rule has one and it exists.
+ * @param {{ dir: string, rules?: Record<string, { template?: string }> }} contract
+ * @param {string} ruleId
+ * @returns {string | null} an absolute path
+ */
+function templateOf(contract, ruleId) {
+  const name = contract.rules?.[ruleId]?.template;
+  if (typeof name !== "string") return null;
+  const file = path.resolve(contract.dir, name);
+  return fs.existsSync(file) ? file : null;
+}
+
+/**
+ * One `<file> template: <absolute path>` line per shown failing file and template, not per finding.
+ * @param {string[]} shown the finding lines of the answer
+ * @param {Map<string, Set<string>>} templates absolute template paths by project-relative file
+ * @returns {string[]}
+ */
+function templateLines(shown, templates) {
+  return [...templates].filter(([rel]) => shown.some((line) => line.startsWith(`${rel}:`))).flatMap(([rel, files]) => [...files].map((file) => `${rel} template: ${file}`));
+}
+
 /** Judges the written files by their contracts; one line per finding, one per broken contract. */
 function judge(cwd, entries, written) {
   const lines = new Set();
+  const templates = new Map();
   const done = new Set();
   for (const file of written) {
     const rel = relative(cwd, file);
@@ -319,7 +343,11 @@ function judge(cwd, entries, written) {
           if (done.has(`${entry.name}\0${target}`)) continue;
           done.add(`${entry.name}\0${target}`);
           for (const found of entry.engine.check(entry.contract, target)) {
-            if (written.has(found.path)) lines.add(`${posix(path.relative(cwd, found.path))}:${found.line} ${found.id} ${found.message}`);
+            if (!written.has(found.path)) continue;
+            const foundRel = posix(path.relative(cwd, found.path));
+            lines.add(`${foundRel}:${found.line} ${found.id} ${found.message}`);
+            const template = templateOf(entry.contract, found.id);
+            if (template !== null) templates.set(foundRel, (templates.get(foundRel) ?? new Set()).add(template));
           }
         }
       } catch (error) {
@@ -330,7 +358,7 @@ function judge(cwd, entries, written) {
   if (lines.size === 0) return "";
   const shown = [...lines].slice(0, MAX_LINES);
   const more = lines.size - shown.length;
-  return [FIX_HINT, ...shown, ...(more > 0 ? [`+${more} more: run the skill's validate script`] : [])].join("\n");
+  return [FIX_HINT, ...shown, ...templateLines(shown, templates), ...(more > 0 ? [`+${more} more: run the skill's validate script`] : [])].join("\n");
 }
 
 /** Consumes the mark, never creates state, renews the reference time; a continued turn is mute. */
