@@ -1,8 +1,8 @@
+import { PLUGIN_HOOKS_RELATIVE } from "../../../../shared/domain/plugin/canon-paths.js";
 import {
   type PluginComponentFile,
   PluginDistribution,
 } from "../../../../shared/domain/plugin/plugin-distribution.js";
-import { PLUGIN_HOOKS_RELATIVE } from "../canon-format.js";
 import type { OutputFile } from "../output-file.js";
 import { PLUGIN_HOOKS_DIR } from "../plugin-paths.js";
 import type { TranslatedProjectHooks } from "../translate-profile.js";

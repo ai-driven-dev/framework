@@ -1,6 +1,8 @@
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { readPluginCanon } from "../../../../../src/contexts/translate/application/sinks/plugin-source-tree-reader.js";
 import { parsePluginName } from "../../../../../src/shared/domain/plugin/plugin-name.js";
+import { JsonParseError } from "../../../../../src/shared/domain/shared.error.js";
 import { InMemoryFileAdapter } from "../../../../shared/testing/in-memory-file-adapter.fake.js";
 import { TOOL } from "../../../../shared/testing/registered-tools.builder.js";
 import { WindowsListingFileAdapter } from "../../../../shared/testing/windows-listing-file-adapter.fake.js";
@@ -45,6 +47,18 @@ describe("reading a plugin's source tree", () => {
     expect(names(canon.components.hooks)).toEqual(["hooks/hooks.json"]);
     expect(names(canon.components.mcp)).toEqual([".mcp.json"]);
   });
+
+  it.each(["hooks/hooks.json", ".mcp.json"])(
+    "names the plugin's own %s when it is not valid JSON, with its path",
+    async (relativePath) => {
+      const failure = await canonOf({ [`${PLUGIN_SRC}/${relativePath}`]: "{ not json" }).catch(
+        (error) => error
+      );
+
+      expect(failure).toBeInstanceOf(JsonParseError);
+      expect(failure).toMatchObject({ path: join(PLUGIN_SRC, relativePath) });
+    }
+  );
 
   it("names a file a Windows listing separates with backslashes with forward slashes", async () => {
     const fs = new WindowsListingFileAdapter({ [`${PLUGIN_SRC}/agents/sub/deep.md`]: "# Deep" });
