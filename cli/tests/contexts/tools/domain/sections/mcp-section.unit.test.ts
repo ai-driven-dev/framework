@@ -10,12 +10,6 @@ const sampleMcpJson = JSON.stringify({
   },
 });
 
-const existingJson = JSON.stringify({
-  mcpServers: {
-    "existing-server": { command: "npx", args: ["existing"] },
-  },
-});
-
 describe("an mcp config part", () => {
   describe("when its config is transformed", () => {
     it("returns JSON as-is when format is json", () => {
@@ -28,37 +22,6 @@ describe("an mcp config part", () => {
       const result = cap.transform(sampleMcpJson);
       expect(result).toContain("my-server");
       expect(result).not.toContain('"mcpServers"');
-    });
-  });
-
-  describe("when its config is merged", () => {
-    it("uses injected mergeFn when provided", () => {
-      const mergeFn = (_existing: string, incoming: string) => incoming;
-      const cap = new McpConfigPart({ outputPath: ".mcp.json", format: "json", mergeFn });
-      expect(cap.merge(existingJson, sampleMcpJson)).toBe(sampleMcpJson);
-    });
-
-    it("returns incoming when mergeStrategy is none", () => {
-      const cap = new McpConfigPart({
-        outputPath: ".mcp.json",
-        format: "json",
-        mergeStrategy: "none",
-      });
-      expect(cap.merge(existingJson, sampleMcpJson)).toBe(sampleMcpJson);
-    });
-
-    it("user-prime: existing keys win over incoming keys", () => {
-      const existing = JSON.stringify({ key: "existing-value", shared: "keep-me" });
-      const incoming = JSON.stringify({ key: "new-value", extra: "added" });
-      const cap = new McpConfigPart({
-        outputPath: ".mcp.json",
-        format: "json",
-        mergeStrategy: "user-prime",
-      });
-      const result = JSON.parse(cap.merge(existing, incoming)) as Record<string, unknown>;
-      expect(result.key).toBe("existing-value");
-      expect(result.extra).toBe("added");
-      expect(result.shared).toBe("keep-me");
     });
   });
 

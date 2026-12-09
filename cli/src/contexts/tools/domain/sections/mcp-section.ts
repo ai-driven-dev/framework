@@ -3,11 +3,7 @@ import type { ConfigRef } from "../../contract/config-refs.js";
 import { DualConfigError } from "../../contract/errors/tools.error.js";
 import type { ConfigFilePlace } from "../../contract/tool-profile.js";
 import { type JsonWriter, keepingComments } from "../formats/json-writer.js";
-import {
-  mcpJsonToToml,
-  mergeJsonUserPrime,
-  transformMcpForWin32,
-} from "../formats/mcp/mcp-format.js";
+import { mcpJsonToToml, transformMcpForWin32 } from "../formats/mcp/mcp-format.js";
 import { presentUpToFirstTier } from "../formats/mcp/present-up-to-first-tier.js";
 import { addTypedInstruction, removeTypedInstruction } from "../formats/mcp/typed-instructions.js";
 import { mergeTypedMcp, unmergeTypedMcp } from "../formats/mcp/typed-mcp-merge.js";
@@ -39,7 +35,6 @@ export function chooseOutputPath(
 export type McpConfigParams = ({ format: "json" } | { format: "toml"; toml: TomlCodec }) & {
   outputPath: string;
   mergeStrategy?: "user-prime" | "framework-prime" | "none";
-  mergeFn?: (existing: string, incoming: string) => string;
   transformContent?: (content: string) => string;
   outputPathCandidates?: McpOutputPathCandidates;
   consumes?: readonly ConfigRef[];
@@ -114,16 +109,6 @@ export class McpConfigPart {
 
   withoutInstruction(existing: string, glob: string): string {
     return keepingComments(this.#params.writer, existing, removeTypedInstruction(existing, glob));
-  }
-
-  merge(existing: string, incoming: string): string {
-    if (this.#params.mergeFn !== undefined) {
-      return this.#params.mergeFn(existing, incoming);
-    }
-    if (this.#params.mergeStrategy === "none") {
-      return incoming;
-    }
-    return mergeJsonUserPrime(existing, incoming);
   }
 
   equals(other: McpConfigPart): boolean {

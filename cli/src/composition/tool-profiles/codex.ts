@@ -8,7 +8,6 @@ import type {
 import { MCP_CONFIG_REF } from "../../contexts/tools/contract/config-refs.js";
 import type { ShippedConfig } from "../../contexts/tools/contract/tool-profile.js";
 import { buildCodexContract } from "../../contexts/tools/domain/behaviours/codex/codex-build.model.js";
-import { mergeCodexConfigToml } from "../../contexts/tools/domain/behaviours/codex/codex-config.model.js";
 import { buildCodexFlatContract } from "../../contexts/tools/domain/behaviours/codex/codex-flat-build.model.js";
 import {
   CODEX_INSTRUCTIONS_DIR,
@@ -148,7 +147,6 @@ const CODEX_LAYOUT = nativeLayout({
 const MCP_CONFIG: McpTomlDeclaration = {
   outputPath: ".codex/config.toml",
   format: "toml",
-  mergeWith: mergeCodexConfigToml,
   consumes: [MCP_CONFIG_REF],
 };
 

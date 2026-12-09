@@ -65,32 +65,6 @@ export function mcpJsonToToml(toml: TomlCodec, json: string): string {
   return toml.stringify({ mcp_servers });
 }
 
-export function mergeJsonUserPrime(existing: string, incoming: string): string {
-  const existingObj = existing.trim() ? (JSON.parse(existing) as Record<string, unknown>) : {};
-  const incomingObj = JSON.parse(incoming) as Record<string, unknown>;
-  return JSON.stringify(deepMerge(incomingObj, existingObj), null, 2);
-}
-
-export function deepMerge(
-  target: Record<string, unknown>,
-  source: Record<string, unknown>
-): Record<string, unknown> {
-  const result: Record<string, unknown> = { ...target };
-  for (const [key, value] of Object.entries(source)) {
-    const existing = result[key];
-    if (isPlainObject(value) && isPlainObject(existing)) {
-      result[key] = deepMerge(existing, value);
-    } else {
-      result[key] = value;
-    }
-  }
-  return result;
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
 interface McpServerWin32 {
   command?: string;
   args?: string[];
