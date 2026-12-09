@@ -87,24 +87,28 @@ function skillsReadBy(command) {
 }
 
 const CALL_KINDS = ["skill", "agent"];
+// A subagent's own tool calls reach the hook, marked with its `agent_id` (captured).
+const SUBAGENT_CALLS = true;
 const SKILLS = new Set(["Skill"]);
 const AGENTS = new Set(["Agent", "Task"]);
 // The subagent Claude Code spawns when a call names none.
 const DEFAULT_AGENTS = new Set(["general-purpose"]);
 
-/** A subagent's own calls carry its `agent_id`: they prove nothing of the session that spawned it. */
-function capabilityCalls(tool, input, raw) {
-  if (typeof raw.agent_id === "string") return [];
+function capabilityCalls(tool, input) {
   if (SKILLS.has(tool)) return skillCall(input?.skill);
   if (AGENTS.has(tool)) return agentCall(input?.subagent_type, DEFAULT_AGENTS);
   return SHELLS.has(tool) ? skillsReadBy(input?.command) : [];
 }
 
-/** After a tool ran: the skills it loaded and the agents it spawned, and which of those kinds this host
- * shows at all. A host that shows none adds neither key. */
+/** After a tool ran: the skills it loaded and the agents it spawned, which of those kinds this host shows
+ * at all, and whether a subagent's own calls reach the hook. A host that shows none adds no key. */
 function callsOf(event, tool, input, raw) {
   if (event !== "PostToolUse" || CALL_KINDS.length === 0) return {};
-  return { calls: capabilityCalls(tool, input, raw), callKinds: CALL_KINDS };
+  return {
+    calls: capabilityCalls(tool, input, raw),
+    callKinds: CALL_KINDS,
+    subagentCalls: SUBAGENT_CALLS,
+  };
 }
 
 function readEvent() {

@@ -47,6 +47,8 @@ function writtenFiles(tool, input, cwd) {
 
 // OpenCode's and Kilo's captures show the same skill and task tools.
 const CALL_KINDS = ["skill", "agent"];
+// No capture shows a child session's own tool call reaching the bridge.
+const SUBAGENT_CALLS = false;
 const SKILLS = new Set(["skill"]);
 const AGENTS = new Set(["task"]);
 // The subagent OpenCode and Kilo spawn for a general task.

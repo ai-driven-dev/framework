@@ -35,10 +35,13 @@
 ## Prove the calls
 
 - Where a host's hook shows skill loads and agent spawns, `route` refuses an outcome while a call node on every path to it has no proof since the phase began.
+- A call node that names its report as `into <file>.md` is proven only once that file is in the task folder, on every host.
 - A call node on only some paths to the outcome is never required.
 - A spawn of the host's default subagent proves any agent call, without showing which brief it carried.
 - A call of a kind the host does not show is reported unproven, and the route is accepted.
 - A call that fails leaves no proof, so a route that needs it stays refused until the call succeeds.
 - A route to an end other than `done` stops the run and needs no proof.
 - An open run idle for a day no longer holds the turn.
-- A turn end on an open run is held once per phase, unless `wait` ran right before asking the user at a wait node.
+- A turn end on an open run is held once per phase, unless `wait` ran right before asking the user: at a wait node, or in any phase of an interactive run.
+- A run enters a phase three times at most, then takes an outcome that stops it, so give each phase on a loop one.
+- Commit the task folder after the last route, so flow.json records the end it reached.

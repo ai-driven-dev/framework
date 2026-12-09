@@ -43,6 +43,12 @@
       "in": "SKILL.md",
       "check": "success-end",
       "why": "a run may stop at any other end without proving its calls"
+    },
+    "FLOW-07": {
+      "op": "custom",
+      "in": "SKILL.md",
+      "check": "loop-exit",
+      "why": "a run that loops is stopped after a few entries, at an outcome the phase must offer"
     }
   }
 }

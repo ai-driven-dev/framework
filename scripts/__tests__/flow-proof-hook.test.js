@@ -103,8 +103,22 @@ function setup(host = "claude", layout = "marketplace") {
   writeFlow(flows.project, FLOW_SCRIPTS);
   const task = path.join(project, "task");
   const state = () => JSON.parse(fs.readFileSync(path.join(task, "flow.json"), "utf8"));
+  const ledgerFile = path.join(project, ".git", "aidd-flow-run.json");
+  /** The worktree's ledger: the open run and the proofs of its phase, or undefined. */
+  const ledger = () => (fs.existsSync(ledgerFile) ? JSON.parse(fs.readFileSync(ledgerFile, "utf8")) : undefined);
   const flowState = (owner, ...args) => spawnSync(process.execPath, [path.join(flows[owner], "scripts", "flow-state.cjs"), task, ...args], { encoding: "utf8", env: ENV });
-  return { base, project, task, hooks, flows, state, flowState };
+  return { base, project, task, hooks, flows, state, flowState, ledger, ledgerFile };
+}
+
+/** The runtime's own shell call on `host`, which tells the ledger what this host shows. */
+function stamp(s, host = "claude", dir = s.hooks.orchestrator, scope) {
+  const command = `node "${s.flows.plugin}/scripts/flow-state.cjs" task start auto`;
+  const payload = host === "kiro"
+    ? { ...captured("kiro-PostToolUse.json", 4, s.project), tool_input: { command } }
+    : BRIDGED.has(host)
+      ? { hook_event_name: "PostToolUse", session_id: SESSION, cwd: s.project, tool_name: "bash", tool_input: { command } }
+      : shellPayload(s.project, command);
+  hook(dir, "record", payload, s.project, scope);
 }
 
 /** One run of a copy of the hook: `plugin` scope for the orchestrator's, `project` for aidd-context's. */
@@ -147,18 +161,25 @@ for (const { host, file, from, calls } of HOST_CASES) {
       const payload = BRIDGED.has(host) ? bridged(file, index, s.project) : captured(file, index, s.project);
       assert.equal(hook(s.hooks.orchestrator, "record", payload, s.project), "");
     }
-    const run = s.state();
-    assert.deepEqual(run.calls.map(({ at: _at, phase: _phase, ...call }) => call), calls);
-    assert.deepEqual(run.seen, { kinds: ["skill", "agent"] });
-    assert.ok(run.calls.every((call) => call.phase === "inspect"));
+    assert.deepEqual(s.ledger().calls, calls);
+    assert.deepEqual(s.ledger().seen, { kinds: ["skill", "agent"], subagents: host === "claude" });
+    assert.deepEqual(Object.keys(s.state()), ["flow", "mode", "at", "route"]);
   });
 }
 
-test("claude: a subagent's own skill load proves nothing of the session that spawned it", () => {
+test("claude: a skill a subagent loaded proves the call, the subagent's own calls reaching the hook", () => {
   const s = setup("claude");
   s.flowState("plugin", "start", "auto");
   hook(s.hooks.orchestrator, "record", captured("claude-PostToolUse.json", lastSamples("claude-PostToolUse.json") - 1, s.project), s.project);
-  assert.deepEqual(s.state().calls ?? [], []);
+  assert.deepEqual(s.ledger().calls, [{ kind: "skill", id: "aidd-vcs:01-commit" }]);
+});
+
+test("keeps the proofs out of the task folder: flow.json holds the flow, mode, phase and route only", () => {
+  const s = setup("claude");
+  s.flowState("plugin", "start", "auto");
+  hook(s.hooks.orchestrator, "record", captured("claude-PostToolUse.json", lastSamples("claude-PostToolUse.json") - 2, s.project), s.project);
+  assert.deepEqual(Object.keys(s.state()), ["flow", "mode", "at", "route"]);
+  assert.deepEqual(s.ledger().calls, [{ kind: "agent", id: "reviewer" }]);
 });
 
 test("a host whose adapter shows no call kind never makes route refuse: the calls stay unproven", () => {
@@ -174,7 +195,7 @@ test("the runtime's own shell command stamps what the host shows, so a run that 
   const s = setup("claude");
   s.flowState("plugin", "start", "auto");
   hook(s.hooks.orchestrator, "record", shellPayload(s.project, `node "${s.flows.plugin}/scripts/flow-state.cjs" task start auto`), s.project);
-  assert.deepEqual(s.state().seen, { kinds: ["skill", "agent"] });
+  assert.deepEqual(s.ledger().seen, { kinds: ["skill", "agent"], subagents: true });
   const refused = s.flowState("plugin", "route", "ready");
   assert.equal(refused.status, 1);
   assert.match(refused.stderr, /ready needs a proof of the call: reviewer agent runs/u);
@@ -206,8 +227,10 @@ test("continues the turn once on an open run, naming the phase, the missing call
 test("lets the turn end while the run waits for the user, and once it ended", () => {
   const s = setup("claude");
   s.flowState("plugin", "start", "auto");
+  stamp(s);
   assert.equal(s.flowState("plugin", "wait").status, 0);
   assert.equal(hook(s.hooks.orchestrator, "stop", stopPayload(s.project), s.project), "");
+  hook(s.hooks.orchestrator, "record", captured("claude-PostToolUse.json", lastSamples("claude-PostToolUse.json") - 2, s.project), s.project);
   assert.equal(s.flowState("plugin", "route", "ready").status, 0);
   assert.equal(hook(s.hooks.orchestrator, "stop", stopPayload(s.project), s.project), "");
 });
@@ -218,19 +241,20 @@ test("each copy acts only on the runs it owns: the plugin's own flows, or a proj
   s.flowState("plugin", "start", "auto");
   assert.equal(hook(s.hooks.context, "record", skill, s.project, "project"), "");
   assert.equal(hook(s.hooks.context, "stop", stopPayload(s.project), s.project, "project"), "");
-  assert.equal(s.state().calls, undefined);
+  assert.deepEqual(s.ledger().calls, []);
   fs.rmSync(path.join(s.task, "flow.json"));
   s.flowState("project", "start", "auto");
   assert.equal(hook(s.hooks.orchestrator, "record", skill, s.project), "");
   assert.equal(hook(s.hooks.orchestrator, "stop", stopPayload(s.project), s.project), "");
-  assert.equal(s.state().calls, undefined);
+  assert.deepEqual(s.ledger().calls, []);
   hook(s.hooks.context, "record", skill, s.project, "project");
-  assert.deepEqual(s.state().calls.map(({ id }) => id), ["aidd-dev:05-review"]);
+  assert.deepEqual(s.ledger().calls.map(({ id }) => id), ["aidd-dev:05-review"]);
 });
 
 test("aidd-context answers an open project run within its one Stop answer", () => {
   const s = setup("claude");
   s.flowState("project", "start", "auto");
+  stamp(s, "claude", s.hooks.context, "project");
   const result = spawnSync(process.execPath, [path.join(s.hooks.context, "memory.cjs"), "sync"], { input: JSON.stringify(stopPayload(s.project)), encoding: "utf8", cwd: s.project, env: ENV });
   const lines = result.stdout.trim().split("\n");
   assert.equal(lines.length, 1);
@@ -250,20 +274,20 @@ test("keeps every call when hooks run at once", async () => {
       child.stdin.end(JSON.stringify(spawnPayload));
     }))
   );
-  assert.equal(s.state().calls.length, parallel);
+  assert.equal(s.ledger().calls.length, parallel);
 });
 
 test("ignores and removes the pointer of a run idle for a day, at the next tool call or turn end", () => {
   const s = setup("claude");
   s.flowState("plugin", "start", "auto");
-  const pointer = path.join(s.project, ".git", "aidd-flow-run.json");
+  stamp(s);
   const old = new Date(Date.now() - 25 * 60 * 60 * 1000);
-  fs.utimesSync(path.join(s.task, "flow.json"), old, old);
+  fs.utimesSync(s.ledgerFile, old, old);
   assert.equal(hook(s.hooks.orchestrator, "stop", stopPayload(s.project), s.project), "");
-  assert.equal(fs.existsSync(pointer), false);
+  assert.equal(s.ledger(), undefined);
   const skill = captured("claude-PostToolUse.json", lastSamples("claude-PostToolUse.json") - 3, s.project);
   hook(s.hooks.orchestrator, "record", skill, s.project);
-  assert.equal(s.state().calls, undefined);
+  assert.equal(s.ledger(), undefined);
 });
 
 for (const layout of ["marketplace", "flat"]) {
@@ -272,15 +296,16 @@ for (const layout of ["marketplace", "flat"]) {
     const skill = captured("kiro-PostToolUse.json", lastSamples("kiro-PostToolUse.json") - 2, s.project);
     assert.equal(s.flowState("plugin", "start", "auto").status, 0);
     hook(s.hooks.context, "record", skill, s.project, "project");
-    assert.equal(s.state().calls, undefined, "aidd-context took the orchestrator's run");
+    assert.deepEqual(s.ledger().calls, [], "aidd-context took the orchestrator's run");
     hook(s.hooks.orchestrator, "record", skill, s.project);
-    assert.deepEqual(s.state().calls.map(({ id }) => id), ["probe-skill"]);
+    assert.deepEqual(s.ledger().calls.map(({ id }) => id), ["probe-skill"]);
     fs.rmSync(path.join(s.task, "flow.json"));
+    fs.rmSync(s.ledgerFile);
     assert.equal(s.flowState("project", "start", "auto").status, 0);
     hook(s.hooks.orchestrator, "record", skill, s.project);
-    assert.equal(s.state().calls, undefined, "the orchestrator took the project's run");
+    assert.deepEqual(s.ledger().calls, [], "the orchestrator took the project's run");
     hook(s.hooks.context, "record", skill, s.project, "project");
-    assert.deepEqual(s.state().calls.map(({ id }) => id), ["probe-skill"]);
+    assert.deepEqual(s.ledger().calls.map(({ id }) => id), ["probe-skill"]);
   });
 }
 
@@ -288,18 +313,10 @@ test("holds a turn end once per phase on a host that never marks a continued tur
   const s = setup("kiro");
   const stop = captured("kiro-Stop.json", 0, s.project);
   s.flowState("plugin", "start", "auto");
+  stamp(s, "kiro");
   assert.match(hook(s.hooks.orchestrator, "stop", stop, s.project), /is open at inspect/u);
   assert.equal(hook(s.hooks.orchestrator, "stop", stop, s.project), "");
   assert.equal(hook(s.hooks.orchestrator, "stop", stop, s.project), "");
-});
-
-test("holds again once the run enters a new phase", () => {
-  const s = setup("claude");
-  s.flowState("plugin", "start", "auto");
-  hook(s.hooks.orchestrator, "stop", stopPayload(s.project), s.project);
-  const { since } = s.state();
-  fs.writeFileSync(path.join(s.task, "flow.json"), JSON.stringify({ ...s.state(), since: new Date(Date.parse(since) + 1000).toISOString() }));
-  assert.match(hook(s.hooks.orchestrator, "stop", stopPayload(s.project), s.project), /is open at inspect/u);
 });
 
 test("claude: an Agent spawn of the host's own subagent is recorded as the default, not by its name", () => {
@@ -307,12 +324,43 @@ test("claude: an Agent spawn of the host's own subagent is recorded as the defau
   s.flowState("plugin", "start", "auto");
   const spawnPayload = captured("claude-PostToolUse.json", lastSamples("claude-PostToolUse.json") - 2, s.project);
   hook(s.hooks.orchestrator, "record", { ...spawnPayload, tool_input: { ...spawnPayload.tool_input, subagent_type: "general-purpose" } }, s.project);
-  assert.deepEqual(s.state().calls.map(({ kind, id, fallback }) => ({ kind, id, fallback })), [{ kind: "agent", id: "", fallback: true }]);
+  assert.deepEqual(s.ledger().calls, [{ kind: "agent", id: "", fallback: true }]);
 });
 
 test("a turn end the host already continued does not use up the phase's hold", () => {
   const s = setup("claude");
   s.flowState("plugin", "start", "auto");
+  stamp(s);
   assert.equal(hook(s.hooks.orchestrator, "stop", stopPayload(s.project, true), s.project), "");
   assert.match(hook(s.hooks.orchestrator, "stop", stopPayload(s.project), s.project), /is open at inspect/u);
+});
+
+for (const { host, post, stop } of [
+  { host: "copilot", post: "copilot-PostToolUse.json", stop: "copilot-Stop.json" },
+  { host: "cursor", post: "cursor-postToolUse.json", stop: "cursor-stop.json" },
+  { host: "antigravity", post: "antigravity-PostToolUse.json", stop: "antigravity-Stop.json" },
+  { host: "kimi", post: "kimi-TurnStarted.json", stop: "kimi-StopFailure.json" },
+]) {
+  test(`${host}: a host that shows no call lets route pass as unproven and never holds a turn end`, () => {
+    const s = setup(host);
+    s.flowState("plugin", "start", "auto");
+    hook(s.hooks.orchestrator, "record", captured(post, 0, s.project), s.project);
+    assert.equal(hook(s.hooks.orchestrator, "stop", captured(stop, 0, s.project), s.project), "");
+    const routed = s.flowState("plugin", "route", "ready");
+    assert.equal(routed.status, 0, routed.stderr);
+    assert.match(routed.stdout, /^calls unproven on this host: reviewer agent runs/u);
+  });
+}
+
+test("opencode: through its bridge payloads, a skipped call is refused and the turn end is held", () => {
+  const s = setup("opencode");
+  s.flowState("plugin", "start", "auto");
+  stamp(s, "opencode");
+  const refused = s.flowState("plugin", "route", "ready");
+  assert.equal(refused.status, 1);
+  assert.match(refused.stderr, /ready needs a proof of the call: reviewer agent runs/u);
+  const stop = { hook_event_name: "Stop", session_id: SESSION, cwd: s.project };
+  assert.match(JSON.parse(hook(s.hooks.orchestrator, "stop", stop, s.project)).reason, /is open at inspect/u);
+  hook(s.hooks.orchestrator, "record", bridged("opencode-tool.execute.after.json", lastSamples("opencode-tool.execute.after.json") - 1, s.project), s.project);
+  assert.equal(s.flowState("plugin", "route", "ready").status, 0);
 });

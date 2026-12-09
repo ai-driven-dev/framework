@@ -31,6 +31,7 @@ interface NeutralEvent {
   readonly command?: string;
   readonly calls?: readonly { readonly kind: "skill" | "agent"; readonly id: string }[];
   readonly callKinds?: readonly ("skill" | "agent")[];
+  readonly subagentCalls?: boolean;
   readonly stopActive: boolean;
   readonly sessionId: string | null;
   readonly cwd: string;

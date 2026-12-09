@@ -26,6 +26,8 @@ const PHASE_FILE = new RegExp(`^${PHASE_PATH}$`, "u");
 const SLOT = /\{\{[^}\n]+\}\}/u;
 // The root end a flow reaches on success; every other end stops the run.
 const SUCCESS_END = "done";
+// A call node names the report it writes as `into <file>.md`, a file of the task folder.
+const REPORT = /\binto ([A-Za-z0-9][A-Za-z0-9._-]*\.md)\b/u;
 const PHASE_KINDS = { step: STEP, call: CALL, wait: WAIT };
 const NAME = "[a-z0-9]+(?:-[a-z0-9]+)*";
 // A call node opens with what it calls, so a run can prove it: /plugin:skill or /skill, or <name> agent.
@@ -215,6 +217,11 @@ function requiredCalls(text, outcome) {
   return [...graph.nodes].filter(([id, node]) => node.kind === "call" && node.value && !reached(id)).map(([, node]) => /** @type {string} */ (node.value));
 }
 
+/** The report a call node declares it writes, or undefined. @param {string} text */
+function reportOf(text) {
+  return REPORT.exec(text)?.[1];
+}
+
 /** Whether the phase draws a wait for the user. @param {string} text */
 function drawsWait(text) {
   return [...(readPhase(text)?.nodes.values() ?? [])].some((node) => node.kind === "wait");
@@ -263,4 +270,4 @@ const check = (ctx) => {
   return hits;
 };
 
-module.exports = Object.assign(check, { SUCCESS_END, readRoot, readCalls, callNodes, callOf, requiredCalls, drawsWait });
+module.exports = Object.assign(check, { SUCCESS_END, readRoot, reportOf, readCalls, callNodes, callOf, requiredCalls, drawsWait });

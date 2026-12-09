@@ -37,6 +37,8 @@ function writtenFiles(tool, input, cwd) {
 // @part agent-call
 
 const CALL_KINDS = ["skill", "agent"];
+// No capture shows a subagent's own tool call reaching Kiro's hook; only its SubagentStop.
+const SUBAGENT_CALLS = false;
 /** A capture shows a skill load as `disclose_context` and a spawn as `invoke_sub_agent`, each naming
  * what it loads in `tool_input.name`; an installed plugin skill is named `<plugin>-<skill>`. */
 const SKILLS = new Set(["disclose_context"]);

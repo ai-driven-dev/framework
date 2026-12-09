@@ -30,3 +30,4 @@ flowchart TD
 ## Rules
 
 - Take still-missing when flow.json already records a missing-report route from Publish.
+- Once `route published` is accepted, commit and push the task folder, so flow.json records the end it reached.

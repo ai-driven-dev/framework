@@ -17,8 +17,8 @@ const flow = fill(template("flow-template.md"), {
   description: "Checks a project when asked to verify its setup.",
   title: "Check project",
   "accepted request": "Project root",
-  "phase and terminal declarations": 'inspect["actions/01-inspect.md"]\n  done([Verified])',
-  edges: "entry --> inspect\n  inspect -->|ready| done\n  inspect -->|retry| inspect",
+  "phase and terminal declarations": 'inspect["actions/01-inspect.md"]\n  done([Verified])\n  blocked([No input])',
+  edges: "entry --> inspect\n  inspect -->|ready| done\n  inspect -->|retry| inspect\n  inspect -->|blocked| blocked",
   "shared rule if needed": "Report the observed result.",
 });
 
@@ -26,8 +26,8 @@ const phase = fill(template("phase-template.md"), {
   NN: "01",
   "phase title": "Inspect",
   input: "The project root.",
-  "step and outcome declarations": 'check["Ask for a read-only report"]\n  ready([Setup verified])\n  retry([User supplied the missing input])',
-  edges: "entry --> check\n  check -->|pass| ready\n  check -->|new-input| retry",
+  "step and outcome declarations": 'check["Ask for a read-only report"]\n  ready([Setup verified])\n  retry([User supplied the missing input])\n  blocked([No input])',
+  edges: "entry --> check\n  check -->|pass| ready\n  check -->|new-input| retry\n  check -->|no-input| blocked",
   "phase rule if needed": "Keep the project files unchanged.",
 });
 
@@ -68,7 +68,7 @@ it("reports a missing phase action", () => {
 });
 
 it("reports a transition without a matching phase outcome", () => {
-  const result = trial(flow, phase.replaceAll("retry", "blocked"));
+  const result = trial(flow, phase.replaceAll("retry", "lost"));
   assert.equal(result.status, 1);
   assert.match(result.out, /FLOW-01 .*match its named root routes/u);
 });
@@ -92,13 +92,13 @@ it("rejects more than one instruction in a phase rule", () => {
 });
 
 it("rejects an internal step that cannot reach a phase outcome", () => {
-  const result = trial(flow, phase.replace("check -->|pass| ready", "check -->|pass| check").replace("check -->|new-input| retry", "check -->|new-input| check"));
+  const result = trial(flow, phase.replace("check -->|pass| ready", "check -->|pass| check").replace("check -->|new-input| retry", "check -->|new-input| check").replace("check -->|no-input| blocked", "check -->|no-input| check"));
   assert.equal(result.status, 1);
   assert.match(result.out, /FLOW-01 .*give check a path to a terminal outcome/u);
 });
 
 it("reports a phase whose retry loop cannot reach an outcome", () => {
-  const result = trial(flow.replace("inspect -->|ready| done", "inspect -->|ready| inspect"), phase);
+  const result = trial(flow.replace("inspect -->|ready| done", "inspect -->|ready| inspect").replace("inspect -->|blocked| blocked", "inspect -->|blocked| inspect"), phase);
   assert.equal(result.status, 1);
   assert.match(result.out, /FLOW-01 .*give inspect a path to a terminal outcome/u);
 });
@@ -220,4 +220,10 @@ it("requires the root graph to end its success route at done", () => {
   const result = trial(flow.replaceAll("done", "verified"), phase);
   assert.equal(result.status, 1);
   assert.match(result.out, /SKILL\.md:\d+ FLOW-06 end the success route at a root end with the id done/u);
+});
+
+it("requires every phase on a loop to offer an outcome that stops the run", () => {
+  const result = trial(flow.replace("  inspect -->|blocked| blocked\n", "").replace("  blocked([No input])\n", ""), phase.replace("  check -->|no-input| blocked\n", "").replace("  blocked([No input])\n", ""));
+  assert.equal(result.status, 1);
+  assert.match(result.out, /SKILL\.md:\d+ FLOW-07 give inspect, on a loop, an outcome that ends the run at a stop end/u);
 });

@@ -1,5 +1,6 @@
 /** No capability call is read from this host yet: its payloads for a skill load and an agent spawn are not captured. */
 const CALL_KINDS = [];
+const SUBAGENT_CALLS = false;
 
 function capabilityCalls() {
   return [];

@@ -1,7 +1,9 @@
 // @ts-check
 "use strict";
-// Where a flow run lives and how it is written, shared by the flow runtime and the hook that proves its calls.
-// The pointer names the one open run of a git working tree; its folder is the worktree's own git dir, never tracked.
+// Where a flow run lives, shared by the flow runtime and the hook that proves its calls.
+// The task folder's flow.json holds the run itself: its flow, mode, phase and route, committed with the task.
+// The ledger holds what proves the current phase: the one open run of a git working tree, its calls and its holds.
+// It lives in the worktree's own git dir, never tracked; a model with a shell can still write it.
 const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
@@ -11,15 +13,15 @@ const { STATE_MAX_AGE_MS } = require("./lib/state-age.cjs");
  * @typedef {"auto" | "interactive"} Mode
  * @typedef {{ phase: string, outcome: string }} Step
  * @typedef {{ kind: "skill" | "agent", id: string, fallback?: true }} Call A skill or agent a call node draws or a host showed; `fallback` marks the host's own subagent.
- * @typedef {Call & { at: string, phase: string }} Proof
- * @typedef {{ flow: string, mode: Mode, at: string, since: string, route: Step[], calls?: Proof[], seen?: { kinds: Call["kind"][] }, waiting?: boolean, heldAt?: string }} Run
- * @typedef {{ task: string, flow: string, owner: string }} Pointer The open run: its task folder, its flow folder, and who proves it.
+ * @typedef {{ flow: string, mode: Mode, at: string, route: Step[] }} Run
+ * @typedef {{ kinds: Call["kind"][], subagents: boolean }} Seen What the host shows: the kinds of call, and whether a subagent's own calls reach the hook.
+ * @typedef {{ task: string, flow: string, owner: string, calls: Call[], seen?: Seen, waiting?: true, held?: true }} Ledger The open run of a worktree, with what proves its current phase.
  * @typedef {{ gitDir: string, top: string }} Repository
- * @typedef {{ pointer: Pointer, idle: boolean }} Pointed
+ * @typedef {{ ledger: Ledger, idle: boolean }} Found
  */
 
 const STATE_FILE = "flow.json";
-const POINTER_FILE = "aidd-flow-run.json";
+const LEDGER_FILE = "aidd-flow-run.json";
 const JSON_INDENT = 2;
 /** A hook runs on every matched tool call: git gets this long to answer, else the run is treated as absent. */
 const GIT_BUDGET_MS = 1000;
@@ -39,44 +41,32 @@ function repositoryOf(cwd) {
 }
 
 /** @param {Repository} repository */
-const pointerFile = (repository) => path.join(repository.gitDir, POINTER_FILE);
+const ledgerFile = (repository) => path.join(repository.gitDir, LEDGER_FILE);
 
-/** When the run last changed: its last route or ledger write, else when it was pointed at. @param {Pointer} pointer @param {string} file */
-function lastActivity(pointer, file) {
-  for (const candidate of [path.join(pointer.task, STATE_FILE), file]) {
-    try {
-      return fs.statSync(candidate).mtimeMs;
-    } catch {
-      // a run with no state yet falls back to its pointer
-    }
-  }
-  return 0;
-}
-
-/** The pointer of the worktree, and whether its run sat idle past the state age. @param {Repository} repository @returns {Pointed | undefined} */
-function readPointer(repository) {
-  const file = pointerFile(repository);
+/** The worktree's ledger, and whether its run sat idle past the state age. @param {Repository} repository @returns {Found | undefined} */
+function readLedger(repository) {
+  const file = ledgerFile(repository);
   try {
-    const pointer = JSON.parse(fs.readFileSync(file, "utf8"));
-    if (typeof pointer?.task !== "string" || typeof pointer?.flow !== "string" || typeof pointer?.owner !== "string") return undefined;
-    return { pointer, idle: Date.now() - lastActivity(pointer, file) > STATE_MAX_AGE_MS };
+    const ledger = JSON.parse(fs.readFileSync(file, "utf8"));
+    if (typeof ledger?.task !== "string" || typeof ledger?.flow !== "string" || typeof ledger?.owner !== "string" || !Array.isArray(ledger?.calls)) return undefined;
+    return { ledger, idle: Date.now() - fs.statSync(file).mtimeMs > STATE_MAX_AGE_MS };
   } catch {
     return undefined;
   }
 }
 
-/** Removes the pointer. @param {Repository} repository */
-function dropPointer(repository) {
-  fs.rmSync(pointerFile(repository), { force: true });
+/** Removes the ledger: the worktree has no open run. @param {Repository} repository */
+function dropLedger(repository) {
+  fs.rmSync(ledgerFile(repository), { force: true });
 }
 
-/** The live open run of the worktree holding `cwd`; an idle pointer is removed. @param {string} cwd @returns {{ pointer: Pointer, repository: Repository } | undefined} */
+/** The live open run of the worktree holding `cwd`; an idle ledger is removed. @param {string} cwd @returns {{ ledger: Ledger, repository: Repository } | undefined} */
 function openRun(cwd) {
   const repository = repositoryOf(cwd);
-  const pointed = repository && readPointer(repository);
-  if (!repository || !pointed) return undefined;
-  if (pointed.idle) return void dropPointer(repository);
-  return { pointer: pointed.pointer, repository };
+  const found = repository && readLedger(repository);
+  if (!repository || !found) return undefined;
+  if (found.idle) return void dropLedger(repository);
+  return { ledger: found.ledger, repository };
 }
 
 /** Writes beside the file then renames over it, so a reader never sees half a file. @param {string} file @param {unknown} value */
@@ -89,11 +79,6 @@ function writeJson(file, value) {
     fs.rmSync(temp, { force: true });
     throw error;
   }
-}
-
-/** Points the worktree at this run. @param {Repository} repository @param {Pointer} pointer */
-function pointAt(repository, pointer) {
-  writeJson(pointerFile(repository), pointer);
 }
 
 /** @param {number} ms */
@@ -119,17 +104,17 @@ function takeLock(lock) {
 }
 
 /**
- * Runs `change` on the run in `file` while no other writer holds it, and writes what it returns; `undefined` writes nothing.
- * The flow runtime and the hook both write the run, so every write goes through here.
+ * Runs `change` on the JSON in `file` while no other writer holds it, and writes what it returns; `undefined` writes nothing.
+ * @template T
  * @param {string} file
- * @param {(run: Run | undefined) => Run | undefined} change
- * @returns {Run | undefined}
+ * @param {(value: T | undefined) => T | undefined} change
+ * @returns {T | undefined}
  */
-function updateRun(file, change) {
+function updateJson(file, change) {
   const lock = `${file}.lock`;
   if (!takeLock(lock)) throw new Error(`${file} is held by another writer`);
   try {
-    const next = change(readRun(file));
+    const next = change(fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : undefined);
     if (next !== undefined) writeJson(file, next);
     return next;
   } finally {
@@ -137,10 +122,16 @@ function updateRun(file, change) {
   }
 }
 
+/** @param {string} file @param {(run: Run | undefined) => Run | undefined} change */
+const updateRun = (file, change) => updateJson(file, change);
+
+/** The hook and the runtime both write the ledger, so every write goes through here. @param {Repository} repository @param {(ledger: Ledger | undefined) => Ledger | undefined} change */
+const updateLedger = (repository, change) => updateJson(ledgerFile(repository), change);
+
 /** The run in `file`, undefined when it is missing; invalid JSON throws. @param {string} file @returns {Run | undefined} */
 function readRun(file) {
   if (!fs.existsSync(file)) return undefined;
   return JSON.parse(fs.readFileSync(file, "utf8"));
 }
 
-module.exports = { STATE_FILE, JSON_INDENT, repositoryOf, readPointer, dropPointer, openRun, pointAt, updateRun, readRun };
+module.exports = { STATE_FILE, JSON_INDENT, repositoryOf, readLedger, dropLedger, openRun, updateRun, updateLedger, readRun };

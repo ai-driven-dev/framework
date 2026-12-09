@@ -5,8 +5,9 @@ flowchart TD
   entry(["Report or issue, prior evidence and any review finding."])
   resolve["Resolve the issue reference"]
   prepare["Reuse or create the task folder and capture the review base"]
-  debug[["/aidd-dev:08-debug with the symptom, evidence and task folder"]]
+  debug[["/aidd-dev:08-debug with the symptom and evidence into debug.md"]]
   judge["Judge whether the correction fits a small fix"]
+  approve(("Wait for cause approval"))
   cause-confirmed([Cause confirmed and fix fits the brief])
   needs-plan([Fix needs a design decision or coordinated work])
   blocked([Diagnostic prerequisite or evidence missing])
@@ -17,8 +18,11 @@ flowchart TD
   prepare --> debug
   debug -->|diagnosed| judge
   debug -->|blocked| blocked
-  judge -->|small-fix| cause-confirmed
+  judge -->|small-fix-auto| cause-confirmed
+  judge -->|small-fix-interactive| approve
   judge -->|needs-design| needs-plan
+  approve -->|approved| cause-confirmed
+  approve -->|refused| debug
 ```
 
 ## Rules

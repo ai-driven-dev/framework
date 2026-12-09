@@ -16,7 +16,7 @@ const PLAN = {
   description: "Checks a project when asked to verify its setup.",
   request: "Project root",
   phases: [
-    { slug: "inspect", title: "Inspect", input: "The project root.", routes: { ready: "done", broken: "repair" } },
+    { slug: "inspect", title: "Inspect", input: "The project root.", routes: { ready: "done", broken: "repair", blocked: "stuck" } },
     { slug: "repair", title: "Repair", input: "The broken setup.", routes: { fixed: "inspect", blocked: "stuck" } },
   ],
   ends: [

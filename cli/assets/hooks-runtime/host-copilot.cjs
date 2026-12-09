@@ -76,16 +76,21 @@ function filesOf(event, files) {
 
 /** No capability call is read from this host yet: its payloads for a skill load and an agent spawn are not captured. */
 const CALL_KINDS = [];
+const SUBAGENT_CALLS = false;
 
 function capabilityCalls() {
   return [];
 }
 
-/** After a tool ran: the skills it loaded and the agents it spawned, and which of those kinds this host
- * shows at all. A host that shows none adds neither key. */
+/** After a tool ran: the skills it loaded and the agents it spawned, which of those kinds this host shows
+ * at all, and whether a subagent's own calls reach the hook. A host that shows none adds no key. */
 function callsOf(event, tool, input, raw) {
   if (event !== "PostToolUse" || CALL_KINDS.length === 0) return {};
-  return { calls: capabilityCalls(tool, input, raw), callKinds: CALL_KINDS };
+  return {
+    calls: capabilityCalls(tool, input, raw),
+    callKinds: CALL_KINDS,
+    subagentCalls: SUBAGENT_CALLS,
+  };
 }
 
 function readEvent() {

@@ -24,7 +24,7 @@ function relayed(file: string, back: number) {
 const callsOf = (host: string, payload: unknown) => {
   const { event } = read(host, payload);
   restoreHostIo();
-  return { calls: event?.calls, callKinds: event?.callKinds };
+  return { calls: event?.calls, callKinds: event?.callKinds, subagentCalls: event?.subagentCalls };
 };
 
 const BOTH = ["skill", "agent"];
@@ -36,15 +36,21 @@ describe("capability calls", () => {
     expect(callsOf("claude", fromEnd("claude-PostToolUse.json", 3))).toStrictEqual({
       calls: [{ kind: "skill", id: "aidd-dev:05-review" }],
       callKinds: BOTH,
+      subagentCalls: true,
     });
     expect(callsOf("claude", fromEnd("claude-PostToolUse.json", 2))).toStrictEqual({
       calls: [{ kind: "agent", id: "reviewer" }],
       callKinds: BOTH,
+      subagentCalls: true,
     });
   });
 
-  it("Claude Code: a call inside a subagent counts for nothing", () => {
-    expect(callsOf("claude", fromEnd("claude-PostToolUse.json", 1)).calls).toStrictEqual([]);
+  it("Claude Code: a call inside a subagent counts, its own calls reaching the hook", () => {
+    expect(callsOf("claude", fromEnd("claude-PostToolUse.json", 1))).toStrictEqual({
+      calls: [{ kind: "skill", id: "aidd-vcs:01-commit" }],
+      callKinds: BOTH,
+      subagentCalls: true,
+    });
   });
 
   it("Claude Code: an Agent spawn naming no type is the host's default subagent (derived from the captured spawn)", () => {
@@ -108,6 +114,7 @@ describe("capability calls", () => {
     expect(callsOf("kiro", fromEnd("kiro-PostToolUse.json", 2))).toStrictEqual({
       calls: [{ kind: "skill", id: "probe-skill" }],
       callKinds: BOTH,
+      subagentCalls: false,
     });
     expect(callsOf("kiro", fromEnd("kiro-PostToolUse.json", 1)).calls).toStrictEqual([
       { kind: "agent", id: "probe-reviewer" },
@@ -122,6 +129,7 @@ describe("capability calls", () => {
       expect(callsOf(host, sample(file, 0).payload), host).toStrictEqual({
         calls: undefined,
         callKinds: undefined,
+        subagentCalls: undefined,
       });
     }
   });
@@ -130,6 +138,7 @@ describe("capability calls", () => {
     expect(callsOf("claude", sample("claude-PreToolUse.json", 0).payload)).toStrictEqual({
       calls: undefined,
       callKinds: undefined,
+      subagentCalls: undefined,
     });
   });
 });

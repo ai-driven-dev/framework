@@ -3,19 +3,20 @@
 "use strict";
 // Generated into every plugin that owns flows by scripts/check/engine/sync.cjs, stamped with that plugin's name; edit the source there.
 // Proves the calls of an open flow run: after a tool runs it records the skills loaded and the agents spawned in the
-// run's flow.json, and at a turn end it holds, once per phase, a run that is neither finished nor waiting for the user.
+// worktree's ledger, and at a turn end it holds, once per phase, a run that is neither finished nor waiting for the user.
 // It acts only on a run whose owner is its plugin, or, with the `project` scope, a run of a project flow.
 // Reads its event only through `lib/host.cjs`, which turns each host's payload into the neutral `calls`; Node built-ins only.
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
-const { STATE_FILE, openRun, updateRun, readRun } = require("./flow-run.cjs");
+const { openRun, updateLedger } = require("./flow-run.cjs");
 
 /**
  * @typedef {import("./flow-run.cjs").Call} Call
- * @typedef {import("./flow-run.cjs").Run} Run
- * @typedef {import("./flow-run.cjs").Pointer} Pointer
- * @typedef {{ event: string, cwd: string, command?: string, calls?: Call[], callKinds?: Call["kind"][], stopActive?: boolean }} HostEvent
+ * @typedef {import("./flow-run.cjs").Ledger} Ledger
+ * @typedef {import("./flow-run.cjs").Repository} Repository
+ * @typedef {{ event: string, cwd: string, command?: string, calls?: Call[], callKinds?: Call["kind"][], subagentCalls?: boolean, stopActive?: boolean }} HostEvent
  * @typedef {"plugin" | "project"} Scope
+ * @typedef {{ ledger: Ledger, repository: Repository }} Owned
  */
 
 // The plugin this copy proves runs for, stamped by sync.
@@ -28,42 +29,35 @@ const NEXT_BUDGET_MS = 3000;
 // The shell command that starts or routes a run: its own tool call shows the hook runs on this host.
 const RUNTIME_COMMAND = /flow-state\.cjs/u;
 
-/** The open run of the worktree at `cwd` when this copy owns it. @param {string} cwd @param {Scope} scope @returns {Pointer | undefined} */
+/** The open run of the worktree at `cwd` when this copy owns it. @param {string} cwd @param {Scope} scope @returns {Owned | undefined} */
 function ownedRun(cwd, scope) {
-  const pointer = openRun(cwd)?.pointer;
-  if (!pointer) return undefined;
-  return pointer.owner === OWNER || (scope === PROJECT && pointer.owner === PROJECT) ? pointer : undefined;
+  const open = openRun(cwd);
+  if (!open) return undefined;
+  return open.ledger.owner === OWNER || (scope === PROJECT && open.ledger.owner === PROJECT) ? open : undefined;
 }
 
 /** Whether a tool call can matter to a run: a capability call, or the runtime's own command. @param {HostEvent} event */
 const mayMatter = (event) => (event.calls?.length ?? 0) > 0 || RUNTIME_COMMAND.test(event.command ?? "");
 
-/** Records what the host shows and each call it saw, in the phase the run is in. @param {HostEvent} event @param {Scope} scope */
+/** Records what the host shows and each call it saw in the ledger of the run's current phase. @param {HostEvent} event @param {Scope} scope */
 function record(event, scope) {
   if (event.event !== "PostToolUse" || !mayMatter(event)) return;
   const owned = ownedRun(event.cwd, scope);
   if (!owned) return;
-  const at = new Date().toISOString();
-  const calls = event.calls ?? [];
-  updateRun(path.join(owned.task, STATE_FILE), (run) => {
-    if (!run) return undefined;
-    const proofs = calls.map((call) => ({ at, phase: run.at, ...call }));
-    return { ...run, seen: { kinds: event.callKinds ?? [] }, calls: [...(run.calls ?? []), ...proofs] };
-  });
+  const seen = { kinds: event.callKinds ?? [], subagents: event.subagentCalls === true };
+  updateLedger(owned.repository, (ledger) => (ledger ? { ...ledger, seen, calls: [...ledger.calls, ...(event.calls ?? [])] } : undefined));
 }
 
 /**
- * What the run still needs, as its own runtime says it, once per phase: the hold marks the phase entry it held for.
- * Empty when the run waits, ended, was held in this phase already, or cannot say.
- * @param {Pointer} owned
+ * What the run still needs, as its own runtime says it, once per phase. Empty when the run waits, was held in this
+ * phase already, runs on a host that showed no call, or its runtime cannot say.
+ * @param {Owned} owned
  */
-function holdOnce(owned) {
-  const file = path.join(owned.task, STATE_FILE);
-  const run = readRun(file);
-  if (!run || run.waiting || run.heldAt === run.since) return "";
-  const asked = spawnSync(process.execPath, [path.join(owned.flow, "scripts", "flow-state.cjs"), owned.task, "next"], { encoding: "utf8", timeout: NEXT_BUDGET_MS });
+function holdOnce({ ledger, repository }) {
+  if (ledger.waiting || ledger.held || !ledger.seen?.kinds.length) return "";
+  const asked = spawnSync(process.execPath, [path.join(ledger.flow, "scripts", "flow-state.cjs"), ledger.task, "next"], { encoding: "utf8", timeout: NEXT_BUDGET_MS });
   const text = asked.status === 0 ? asked.stdout.trim() : "";
-  if (text !== "") updateRun(file, (now) => (now && now.since === run.since ? { ...now, heldAt: now.since } : undefined));
+  if (text !== "") updateLedger(repository, (now) => (now ? { ...now, held: true } : undefined));
   return text;
 }
 

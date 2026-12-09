@@ -10,7 +10,7 @@ flowchart TD
   brainstorm[["/aidd-refine:01-brainstorm seeded with the open gaps, its brief kept in the task folder"]]
   assume["Write one answer per remaining gap under Assumptions in source.md"]
   answer[["/aidd-refine:03-shadow-areas writes the agreed answers into source.md"]]
-  spec[["/aidd-pm:04-spec from source.md into the task folder"]]
+  spec[["/aidd-pm:04-spec from source.md into spec.md"]]
   commit[["/aidd-vcs:01-commit the task folder"]]
   approve(("Wait for contract approval"))
   explain["Show where the contract already carries the refused point"]

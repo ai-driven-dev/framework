@@ -39,6 +39,7 @@ describe("reading Kiro hook payloads", () => {
       files: [{ path: at("hello.txt"), written: "hi" }],
       calls: [],
       callKinds: ["skill", "agent"],
+      subagentCalls: false,
       stopActive: false,
       sessionId: KIRO_SESSION,
       cwd: CWD,
