@@ -64,9 +64,9 @@ describe("McpConfigPart fileOf", () => {
       relativePath: ".mcp.json",
       mergeStrategy: "user-prime",
     });
-    expect(
-      cap.fileOf("{}", { relativePath: ".cursor/mcp.json", frameworkPath: "config/mcp.json" })
-    ).toMatchObject({ relativePath: ".cursor/mcp.json", frameworkPath: "config/mcp.json" });
+    expect(cap.fileOf("{}", { relativePath: ".cursor/mcp.json" })).toMatchObject({
+      relativePath: ".cursor/mcp.json",
+    });
   });
 
   it("answers whether the framework's half is written over the person's", () => {

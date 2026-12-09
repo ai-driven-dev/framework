@@ -158,17 +158,16 @@ describe("a config section", () => {
   });
 
   describe("when its file is produced", () => {
-    it("writes the content at its path, merged its way, from the canonical file named", () => {
+    it("writes the content at its path, merged its way", () => {
       const cap = new ConfigSection({
         outputPath: ".vscode/settings.json",
         mergeStrategy: "user-prime",
       });
-      const file = cap.fileOf("{}", { frameworkPath: "config/s.json" });
+      const file = cap.fileOf("{}");
       expect(file).toMatchObject({
         relativePath: ".vscode/settings.json",
         content: "{}",
         mergeStrategy: "user-prime",
-        frameworkPath: "config/s.json",
       });
       expect(file.hash).toEqual(FileHash.of("{}"));
     });

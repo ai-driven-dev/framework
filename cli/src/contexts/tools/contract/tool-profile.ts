@@ -104,7 +104,6 @@ export interface McpPluginMerge {
 
 export interface ConfigFilePlace {
   readonly relativePath?: string;
-  readonly frameworkPath?: string;
 }
 
 /** A tool's mcp file, as an install asks it. */
