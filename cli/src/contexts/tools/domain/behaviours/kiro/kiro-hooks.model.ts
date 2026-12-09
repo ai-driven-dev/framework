@@ -12,7 +12,7 @@ import type { ProjectHooksFormat } from "../../../contract/tool-vocabulary.js";
 import type { FlatHooksRoute, HookEventMap, HooksRouting } from "../../formats/hooks/descriptor.js";
 import { hostToolNamesMatching, matcherNamesNoToolWarning } from "../../formats/host-tool-names.js";
 import { holdsKeyBesides } from "../../hooks/hooks-file-keys.js";
-import { pluginScriptDir, pluginScriptPath, readableHooksFile } from "../../hooks/hooks-merge.js";
+import { pluginScriptDir, pluginScriptPath } from "../../hooks/hooks-merge.js";
 import { routeEvents } from "../../hooks/hooks-route.js";
 import { unmappedEventWarning } from "../../hooks/hooks-warnings.js";
 import {
@@ -23,7 +23,7 @@ import {
 } from "../../hooks/plugin-hooks-shape.js";
 
 export type KiroHooks = HooksRouting & {
-  readonly flat: FlatHooksRoute & { readonly sharedFile: string };
+  readonly flat: FlatHooksRoute;
   readonly eventMap: HookEventMap;
   readonly toolNames: ReadonlyMap<string, string>;
 };
@@ -168,8 +168,7 @@ export function mergeKiroHooks(
 export function kiroHooksFormat(hooks: KiroHooks): ProjectHooksFormat {
   const scripts = hooks.flat.scriptsDir;
   return {
-    merge: (existing, json, plugin) =>
-      mergeKiroHooks(hooks, readableHooksFile(existing, hooks.flat.sharedFile), { json, plugin }),
+    merge: (existing, json, plugin) => mergeKiroHooks(hooks, existing, { json, plugin }),
     unmerge: (existing, plugin) =>
       serialize(
         existing,

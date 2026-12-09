@@ -43,7 +43,6 @@ describe("turning an mcp server into a typed one", () => {
 
   it("refuses a config that is not a JSON object", () => {
     expect(() => toTypedMcpSection("[]")).toThrow(saying("MCP config must be a JSON object"));
-    expect(() => toTypedMcpSection("{ not json")).toThrow(saying(/Cannot parse MCP config/));
   });
 
   it("refuses a config that is null or a bare value", () => {

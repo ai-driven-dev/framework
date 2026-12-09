@@ -1,11 +1,9 @@
 import { mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { invalidJsonReason } from "../../../shared/domain/describe-error.js";
 import { FileHash } from "../../../shared/domain/file-hash.js";
 import { AIDD_DIR } from "../../../shared/domain/layout/aidd-layout.js";
 import { type PluginSource, pluginSourceIdentity } from "../../../shared/domain/plugin/source.js";
-import { tryParseJson } from "../../../shared/domain/reading/json-file.js";
-import { JsonParseError } from "../../../shared/domain/shared.error.js";
+import { parseJsonOrRefuse } from "../../../shared/domain/reading/json-file.js";
 import type { PrivateStorage } from "../../../shared/ports/private-storage.js";
 import type { MarketplaceTrustStore } from "../ports/marketplace-trust-store.js";
 
@@ -46,9 +44,7 @@ export class MarketplaceTrustStoreAdapter implements MarketplaceTrustStore {
     const path = this.path(projectRoot);
     const raw = await this.storage.read(path);
     if (raw === undefined) return [];
-    const parsed = tryParseJson(raw);
-    if (!parsed.ok) throw new JsonParseError(path, invalidJsonReason(parsed.error));
-    return (parsed.value as TrustStoreFile).trusted;
+    return (parseJsonOrRefuse(raw, path) as TrustStoreFile).trusted;
   }
 
   private async write(projectRoot: string, trusted: readonly string[]): Promise<void> {

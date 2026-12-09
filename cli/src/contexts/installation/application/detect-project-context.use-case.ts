@@ -1,8 +1,6 @@
 import { join } from "node:path";
-import { invalidJsonReason } from "../../../shared/domain/describe-error.js";
-import { tryParseJson } from "../../../shared/domain/reading/json-file.js";
+import { parseJsonOrRefuse } from "../../../shared/domain/reading/json-file.js";
 import { asPlainObject } from "../../../shared/domain/reading/plain-object.js";
-import { JsonParseError } from "../../../shared/domain/shared.error.js";
 import type { FileReader } from "../../../shared/ports/file-reader.js";
 import { ProjectContext, type Stack } from "../contract/project-context.js";
 
@@ -43,9 +41,7 @@ export class DetectProjectContext {
     const pkgPath = join(projectRoot, "package.json");
     if (!(await this.fs.fileExists(pkgPath))) return false;
     const content = await this.fs.readFile(pkgPath);
-    const parsed = tryParseJson(content);
-    if (!parsed.ok) throw new JsonParseError(pkgPath, invalidJsonReason(parsed.error));
-    return asPlainObject(parsed.value)?.workspaces !== undefined;
+    return asPlainObject(parseJsonOrRefuse(content, pkgPath))?.workspaces !== undefined;
   }
 
   private async detectFramework(projectRoot: string): Promise<boolean> {

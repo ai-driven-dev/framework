@@ -15,7 +15,6 @@ import {
   pluginEntries,
   pluginScriptDir,
   pluginScriptPath,
-  readableHooksFile,
   unmergeHooks,
 } from "../../hooks/hooks-merge.js";
 import {
@@ -115,8 +114,7 @@ export function projectHooksSupport(
     project: {
       relativePath: route.sharedFile,
       format: {
-        merge: (existing, json, plugin) =>
-          mergeHooks(readableHooksFile(existing, route.sharedFile), { json, plugin }, target),
+        merge: (existing, json, plugin) => mergeHooks(existing, { json, plugin }, target),
         unmerge: (existing, plugin) => unmergeHooks(existing, plugin, target),
         contributedEntries: (content, plugin) => pluginEntries(content, plugin, target),
         isEmpty: (content) => isHooksFileEmpty(content, target),

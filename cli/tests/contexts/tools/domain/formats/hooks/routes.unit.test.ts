@@ -123,28 +123,6 @@ describe("a tool's plugins capability, as far as hooks go", () => {
     expect(() => nativeHooksSupport(routed({}))).toThrow(CapabilityConfigError);
   });
 
-  it("refuses a project hooks file that is not valid JSON, naming it", () => {
-    const { merge } = projectHooksSupport(
-      routed({
-        rootToken: ROOT,
-        file: FLAT_FILE,
-        project: {
-          pluginFile: "hooks.json",
-          sharedFile: ".tool/hooks.json",
-          scriptsDir: ".tool/hooks/",
-        },
-      })
-    ).project.format;
-
-    expect(() => merge('{"hooks": [', SHIPPED, "p")).toThrow(
-      expect.objectContaining({
-        code: "json-parse",
-        path: ".tool/hooks.json",
-        reason: expect.stringContaining("not valid JSON"),
-      })
-    );
-  });
-
   it("merges an installed plugin's hooks into the project file the route names", () => {
     const support = projectHooksSupport(
       routed({

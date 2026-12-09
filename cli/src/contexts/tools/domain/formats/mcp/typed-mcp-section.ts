@@ -1,4 +1,3 @@
-import { errorMessage } from "../../../../../shared/domain/describe-error.js";
 import { McpConfigError } from "../../../../../shared/domain/shared.error.js";
 import { InvalidMcpServerConfigError } from "../../../contract/errors/tools.error.js";
 
@@ -37,11 +36,7 @@ function convertRawServer(name: string, server: RawServer): TypedServer {
 
 function typedServers(content: string): Record<string, TypedServer> {
   let parsed: { mcpServers?: Record<string, RawServer> };
-  try {
-    parsed = JSON.parse(content);
-  } catch (err) {
-    throw new McpConfigError(`Cannot parse MCP config: ${errorMessage(err)}`);
-  }
+  parsed = JSON.parse(content);
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
     throw new McpConfigError("MCP config must be a JSON object");
   }

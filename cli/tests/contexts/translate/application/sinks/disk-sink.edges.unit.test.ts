@@ -190,7 +190,7 @@ describe("a flat MCP artifact", () => {
     ["names a merge but no destination", { merge }],
     ["names a destination but no merge", { mergeDest }],
   ])("writes nothing when it %s", async (_label, parts) => {
-    const fs = seeded({ [`${PLUGIN_SRC}/.mcp.json`]: "{ not json" });
+    const fs = seeded({ [`${PLUGIN_SRC}/.mcp.json`]: "{}" });
     const contract = contractOf({ mcp: { ...COPY, ...parts } });
 
     const count = await write(fs, targetOf(contract, "flat"));

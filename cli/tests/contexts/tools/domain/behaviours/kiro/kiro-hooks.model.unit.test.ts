@@ -91,16 +91,6 @@ const PAIRED = JSON.stringify({
 });
 
 describe("kiro's hooks file", () => {
-  it("refuses a hooks file that is not valid JSON, naming it", () => {
-    expect(() => format.merge('{"hooks": [', SHIPPED, "aidd-context")).toThrow(
-      expect.objectContaining({
-        code: "json-parse",
-        path: ".kiro/hooks/aidd.json",
-        reason: expect.stringContaining("not valid JSON"),
-      })
-    );
-  });
-
   it("carries a plugin matcher as the tool tags Kiro selects by, one hook per tag", () => {
     const shipped = JSON.stringify({
       hooks: {

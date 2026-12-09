@@ -4,15 +4,12 @@ import type {
   ToolBuildContract,
 } from "../../../../shared/domain/materialization/build-contract.js";
 import { basename } from "../../../../shared/domain/paths.model.js";
+import { PLUGIN_HOOKS_RELATIVE } from "../../../../shared/domain/plugin/canon-paths.js";
 import type {
   PluginComponentFile,
   PluginDistribution,
 } from "../../../../shared/domain/plugin/plugin-distribution.js";
-import {
-  PLUGIN_AGENT_INPUT_EXT,
-  PLUGIN_HOOKS_RELATIVE,
-  PLUGIN_SKILL_ENTRY_FILE,
-} from "../canon-format.js";
+import { PLUGIN_AGENT_INPUT_EXT, PLUGIN_SKILL_ENTRY_FILE } from "../canon-format.js";
 import type { ComponentPlan } from "../rules/component-pipeline.js";
 
 export const isEntry = (relativePath: string): boolean =>

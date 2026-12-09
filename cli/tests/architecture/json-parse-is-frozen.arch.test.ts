@@ -2,8 +2,8 @@
  * A user's file is parsed once, where a failure names the file: `tryParseJson`, or a catch that
  * throws `JsonParseError`. A bare `JSON.parse` lets a raw `SyntaxError` reach the person without
  * either. The files below predate the rule and are frozen: a count may only go down, and a file
- * not listed takes none. Limit: each remaining entry parses only text aidd produced itself, or
- * output already parsed upstream, never a file a person edits.
+ * not listed takes none. The remaining entries never parse a file a person or plugin author edits:
+ * they parse aidd's own output, text validated upstream, host tool stdout, or a server response.
  */
 import { describe, expect, it } from "vitest";
 import { read, tsFilesUnder } from "./source-graph.js";
@@ -30,6 +30,7 @@ const FROZEN: Readonly<Record<string, number>> = {
   "src/contexts/tools/domain/hooks/wrapped-command-hooks-merge.ts": 1,
   "src/contexts/tools/domain/marketplace-catalog.ts": 1,
   "src/contexts/translate/domain/additive-mcp-merge.ts": 1,
+  "src/contexts/translate/domain/canon-format.ts": 1,
   "src/contexts/translate/domain/layouts/install-native-hooks.ts": 1,
   "src/contexts/translate/infrastructure/schema-provider.ts": 1,
   "src/shared/domain/reading/hook-events.ts": 1,

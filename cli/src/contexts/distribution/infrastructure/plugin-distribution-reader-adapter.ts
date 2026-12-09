@@ -1,19 +1,18 @@
 import { join } from "node:path";
-import { invalidJsonReason } from "../../../shared/domain/describe-error.js";
 import {
   type PluginComponentFile,
   type PluginComponents,
   PluginDistribution,
   type PluginManifestFields,
 } from "../../../shared/domain/plugin/plugin-distribution.js";
+import { refuseUnparsablePluginJson } from "../../../shared/domain/plugin/plugin-json-files.js";
 import { parsePluginName } from "../../../shared/domain/plugin/plugin-name.js";
 import { isSemver } from "../../../shared/domain/plugin/semver.js";
-import { tryParseJson } from "../../../shared/domain/reading/json-file.js";
+import { parseJsonOrRefuse } from "../../../shared/domain/reading/json-file.js";
 import { asPlainObject } from "../../../shared/domain/reading/plain-object.js";
 import {
   InvalidPluginManifestError,
   InvalidPluginVersionError,
-  JsonParseError,
 } from "../../../shared/domain/shared.error.js";
 import type { AiToolId } from "../../../shared/domain/tool.js";
 import type { FileReader } from "../../../shared/ports/file-reader.js";
@@ -38,6 +37,7 @@ export class PluginDistributionReaderAdapter implements PluginDistributionReader
     const { format, manifestPath, manifestRelativePath } = await this.probeManifest(pluginRoot);
     const manifest = await this.readManifest(manifestPath);
     const files = await this.collectFiles(pluginRoot, manifestPath, manifestRelativePath);
+    refuseUnparsablePluginJson(files, (relativePath) => join(pluginRoot, relativePath));
     const components = categorize(files);
     return new PluginDistribution({ manifest, format, files, components });
   }
@@ -59,9 +59,7 @@ export class PluginDistributionReaderAdapter implements PluginDistributionReader
   }
 
   private async readManifest(manifestPath: string): Promise<PluginManifestFields> {
-    const parsed = tryParseJson(await this.fs.readFile(manifestPath));
-    if (!parsed.ok) throw new JsonParseError(manifestPath, invalidJsonReason(parsed.error));
-    return validateManifest(parsed.value);
+    return validateManifest(parseJsonOrRefuse(await this.fs.readFile(manifestPath), manifestPath));
   }
 
   private async collectFiles(

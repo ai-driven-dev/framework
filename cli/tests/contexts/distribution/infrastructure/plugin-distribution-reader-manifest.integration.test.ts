@@ -112,6 +112,23 @@ describe("PluginDistributionReaderAdapter manifest", () => {
       expect(failure).toMatchObject({ path: join(IN_MEMORY_ROOT, IN_MEMORY_MANIFEST) });
     });
 
+    it.each(["hooks/hooks.json", ".mcp.json"])(
+      "names the plugin's own %s when it is not valid JSON, with its path",
+      async (relativePath) => {
+        const fs = new InMemoryFileAdapter({
+          [`${IN_MEMORY_ROOT}/${IN_MEMORY_MANIFEST}`]: '{"name":"full","version":"1.0.0"}',
+          [`${IN_MEMORY_ROOT}/${relativePath}`]: "{ not json",
+        });
+
+        const failure = await new PluginDistributionReaderAdapter(fs, MANIFEST_PROBES)
+          .read(IN_MEMORY_ROOT)
+          .catch((error) => error);
+
+        expect(failure).toBeInstanceOf(JsonParseError);
+        expect(failure).toMatchObject({ path: join(IN_MEMORY_ROOT, relativePath) });
+      }
+    );
+
     it.each([
       ["null", "null"],
       ["a list", "[]"],
