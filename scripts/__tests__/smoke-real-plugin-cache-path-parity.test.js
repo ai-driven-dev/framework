@@ -80,7 +80,7 @@ describe("smoke-real.sh derives each cache root once, as its profile declares it
     for (const segment of [pluginCacheDirSegments("claude.ts"), pluginCacheDirSegments("codex.ts")]) {
       const literalUses = script
         .split("\n")
-        .filter((line) => line.includes(segment) && !/^[A-Z_]+="\$HOME\//u.test(line));
+        .filter((line) => line.includes(segment) && !/^(CLAUDE|CODEX)_PLUGIN_CACHE="/u.test(line));
       assert.deepEqual(
         literalUses,
         [],
