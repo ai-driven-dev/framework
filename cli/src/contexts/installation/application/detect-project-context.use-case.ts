@@ -1,4 +1,6 @@
 import { join } from "node:path";
+import { parseJsonOrRefuse } from "../../../shared/domain/reading/json-file.js";
+import { asPlainObject } from "../../../shared/domain/reading/plain-object.js";
 import type { FileReader } from "../../../shared/ports/file-reader.js";
 import { ProjectContext, type Stack } from "../contract/project-context.js";
 
@@ -39,8 +41,7 @@ export class DetectProjectContext {
     const pkgPath = join(projectRoot, "package.json");
     if (!(await this.fs.fileExists(pkgPath))) return false;
     const content = await this.fs.readFile(pkgPath);
-    const parsed = JSON.parse(content) as { workspaces?: unknown };
-    return parsed.workspaces !== undefined;
+    return asPlainObject(parseJsonOrRefuse(content, pkgPath))?.workspaces !== undefined;
   }
 
   private async detectFramework(projectRoot: string): Promise<boolean> {

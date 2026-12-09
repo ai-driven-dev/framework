@@ -5,11 +5,11 @@ import type {
 } from "../../../../shared/domain/materialization/build-contract.js";
 import type { CommandsArtifact } from "../../../../shared/domain/materialization/command-markdown.js";
 import { basename } from "../../../../shared/domain/paths.model.js";
+import { PLUGIN_HOOKS_RELATIVE } from "../../../../shared/domain/plugin/canon-paths.js";
 import type {
   PluginComponentFile,
   PluginDistribution,
 } from "../../../../shared/domain/plugin/plugin-distribution.js";
-import { PLUGIN_HOOKS_RELATIVE } from "../canon-format.js";
 import { flatAgentPath, flatCommandFolders, flatLinkTarget } from "../flat-layout.js";
 import { agentLinks } from "../rules/agent-markdown.js";
 import { flatCommandPlan } from "../rules/command-plan.js";

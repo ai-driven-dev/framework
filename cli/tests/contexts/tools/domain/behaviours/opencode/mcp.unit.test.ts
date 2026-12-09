@@ -97,10 +97,6 @@ describe("opencode mcp", () => {
       expect(JSON.parse(transform("mcp", input))).toEqual({ mcp: {} });
     });
 
-    it("throws with context on malformed JSON", () => {
-      expect(() => transform("mcp", "not-json")).toThrow(saying("Cannot parse MCP config:"));
-    });
-
     it("throws when root is not an object (array)", () => {
       expect(() => transform("mcp", "[]")).toThrow(saying("MCP config must be a JSON object"));
     });

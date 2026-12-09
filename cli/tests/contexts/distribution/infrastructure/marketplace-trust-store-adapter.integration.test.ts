@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MarketplaceTrustStoreAdapter } from "../../../../src/contexts/distribution/infrastructure/marketplace-trust-store-adapter.js";
 import type { PluginSource } from "../../../../src/shared/domain/plugin/source.js";
+import { JsonParseError } from "../../../../src/shared/domain/shared.error.js";
 import { machinePrivateStorage } from "../../../shared/testing/machine-private-storage.builder.js";
 import { removeTree } from "../../../shared/testing/remove-tree.builder.js";
 
@@ -58,6 +59,19 @@ describe("storing trusted marketplace sources", () => {
     expect(replace.mock.calls.map(([path]) => path)).toEqual([trustFile()]);
     expect(read.mock.calls.map(([path]) => path)).toEqual([trustFile(), trustFile()]);
   });
+
+  it.each(["isTrusted", "trust"] as const)(
+    "%s names a trust file that is not valid JSON, with the path",
+    async (action) => {
+      await mkdir(join(projectRoot, ".aidd", "cache"), { recursive: true });
+      await writeFile(trustFile(), "{ not json");
+
+      const failure = await store[action](projectRoot, githubSource).catch((error) => error);
+
+      expect(failure).toBeInstanceOf(JsonParseError);
+      expect(failure).toMatchObject({ path: trustFile() });
+    }
+  );
 
   posix("leaves the trust file readable by its owner alone", async () => {
     await store.trust(projectRoot, githubSource);
