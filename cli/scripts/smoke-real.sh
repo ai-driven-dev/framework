@@ -40,7 +40,7 @@ CODEX_CACHE_BEFORE=""
 # Each cache root is derived once, from what the profile declares as `pluginCacheDir`:
 # `smoke-real-plugin-cache-path-parity.test.js` pins these two lines, so one edit here for
 # one host cannot leave another use of the same path pointing at the old root.
-CLAUDE_PLUGIN_CACHE="$HOME/.claude/plugins/cache"
+CLAUDE_PLUGIN_CACHE="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/cache"
 CODEX_PLUGIN_CACHE="$HOME/.codex/plugins/cache"
 
 PASS=0; FAIL=0; SKIP=0
