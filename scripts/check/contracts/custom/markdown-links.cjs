@@ -320,17 +320,11 @@ function linkChecker(ROOT) {
   return { normalizePathForDisplay, isIgnored, collectMarkdownFiles, extractLinks, problemForTarget, checkFile };
 }
 
-const REASONS = {
-  "cross-repo-relative-link": (p) => `${p.raw} (cross-repo relative link; suggestion: ${p.suggestion})`,
-  "local-path-not-found": (p) => `${p.raw} (local path not found)`,
-  "anchor-not-found": (p) => `${p.raw} (no heading in the target file answers that fragment)`,
-};
-
 module.exports = (ctx) => {
   const core = linkChecker(ctx.root);
   // Skill markdown is SKILL-17's: links resolve from the skill's folder, not a hook's copy.
   const files = core.collectMarkdownFiles(["."], DEFAULT_IGNORES).filter((file) => !/^plugins\/[^/]+\/(?:skills|hooks\/lib\/contracts)\//u.test(core.normalizePathForDisplay(file)));
-  return files.flatMap((file) => core.checkFile(file)).map((p) => ({ file: core.normalizePathForDisplay(p.file), line: p.line, offending: p.raw, fix: REASONS[p.reason](p) }));
+  return files.flatMap((file) => core.checkFile(file)).map((p) => ({ file: core.normalizePathForDisplay(p.file), line: p.line, offending: p.raw, case: p.reason, values: { raw: p.raw, suggestion: p.suggestion } }));
 };
 module.exports.linkChecker = linkChecker;
 module.exports.DEFAULT_IGNORES = DEFAULT_IGNORES;

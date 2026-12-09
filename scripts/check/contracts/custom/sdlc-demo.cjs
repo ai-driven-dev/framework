@@ -12,7 +12,7 @@ module.exports = (ctx) => {
   for (const file of CITED) {
     for (const [index, line] of fs.readFileSync(path.join(root, file), "utf8").split("\n").entries()) {
       for (const [cited, plugin, name] of line.matchAll(SKILL)) {
-        if (!fs.existsSync(path.join(root, "plugins", plugin, "skills", name, "SKILL.md"))) found.push({ file: path.relative(ctx.root, path.join(root, file)), line: index + 1, offending: cited, fix: `names ${cited}, which is not a skill of this repository` });
+        if (!fs.existsSync(path.join(root, "plugins", plugin, "skills", name, "SKILL.md"))) found.push({ file: path.relative(ctx.root, path.join(root, file)), line: index + 1, offending: cited, values: { cited } });
       }
     }
   }

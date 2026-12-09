@@ -37,7 +37,7 @@ describe("json-valid", () => {
   it("flags a duplicate marketplace plugin name", () => {
     const plugin = { name: "a", source: ".", description: "d", strict: true, metadata: { recommended: false } };
     const data = { name: "m", version: "1", description: "d", owner: { name: "o" }, plugins: [plugin, plugin] };
-    assert.deepEqual(problemsOf(dir, ".claude-plugin/marketplace.json", data), ["duplicate plugin name: a"]);
+    assert.deepEqual(problemsOf(dir, ".claude-plugin/marketplace.json", data), [{ case: "duplicate-plugin", values: { name: "a" } }]);
   });
 
   it("holds any other JSON file to syntax only", () => {

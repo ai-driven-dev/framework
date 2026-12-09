@@ -241,6 +241,6 @@ describe("ops", () => {
   it("custom runs the named check of the contract's custom folder", () => {
     fs.mkdirSync(path.join(dir, "custom"));
     fs.writeFileSync(path.join(dir, "custom", "always.cjs"), "module.exports = () => [{ line: 2, offending: 'x' }];\n");
-    assert.deepEqual(lines(findings({ op: "custom", check: "always" }, "a\n")), [2]);
+    assert.deepEqual(lines(findings({ op: "custom", check: "always", fix: "f" }, "a\n")), [2]);
   });
 });

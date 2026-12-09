@@ -26,7 +26,7 @@ module.exports = (ctx) => {
         for (const word of match[1].split(/\s+/u).filter((w) => w.startsWith("../"))) {
           const target = path.posix.normalize(path.posix.join(path.posix.dirname(file), word));
           if (target === skill || target.startsWith(skill + "/")) continue;
-          found.push({ file: path.relative(ctx.root, path.join(root, file)), line: index + 1, fix: `name a path inside the skill, ${word} leaves it` });
+          found.push({ file: path.relative(ctx.root, path.join(root, file)), line: index + 1, values: { word } });
         }
       }
     }
