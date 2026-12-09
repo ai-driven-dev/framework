@@ -531,7 +531,7 @@ it("refuses to start a run while another task's open run holds the worktree, nam
     run("start", "auto");
     const refused = other("start", "auto");
     assert.equal(refused.status, 1);
-    assert.match(refused.err, new RegExp(`${task.replaceAll("/", "\\/")} holds this worktree's open check-project run at inspect`, "u"));
+    assert.ok(refused.err.includes(`${task} holds this worktree's open check-project run at inspect`), refused.err);
     assert.ok(refused.err.includes(`node "${script}" "${task}" route <blocked>`), refused.err);
   }));
 

@@ -128,8 +128,8 @@ function hook(dir, goal, payload, cwd, scope) {
   return result.stdout;
 }
 
-/** A captured payload, its project path pointed at `root`. */
-const captured = (file, index, root) => JSON.parse(JSON.stringify(JSON.parse(fs.readFileSync(path.join(PAYLOADS, file), "utf8")).samples[index].payload).replaceAll(SCRUBBED_PROJECT, root));
+/** A captured payload, its project path pointed at `root`, escaped as JSON text needs a Windows path. */
+const captured = (file, index, root) => JSON.parse(JSON.stringify(JSON.parse(fs.readFileSync(path.join(PAYLOADS, file), "utf8")).samples[index].payload).replaceAll(SCRUBBED_PROJECT, JSON.stringify(root).slice(1, -1)));
 
 /** The captured samples of a file whose tool loads a skill or spawns an agent, by index from its end. */
 const lastSamples = (file) => JSON.parse(fs.readFileSync(path.join(PAYLOADS, file), "utf8")).samples.length;
