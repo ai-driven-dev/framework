@@ -13,10 +13,12 @@ const hooksSection = { config: hooks, delivery: { kind: "plugin-file" } } as con
 const settings = new ConfigSection({
   outputPath: ".claude/settings.json",
   mergeStrategy: "none",
+  staticContent: "{}",
 });
 const extensions = new ConfigSection({
   outputPath: ".vscode/extensions.json",
   mergeStrategy: "user-prime",
+  staticContent: "{}",
 });
 
 function ideTool(declared: ConfigSection[]): IdeToolConfig {

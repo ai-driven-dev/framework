@@ -13,32 +13,6 @@ describe("a config section", () => {
       });
       expect(cap.resolveStaticContent()).toBe('{"key": true}');
     });
-
-    it("throws when both staticContent and staticContentAssetFile are provided", () => {
-      expect(
-        () =>
-          new ConfigSection({
-            outputPath: ".vscode/settings.json",
-            mergeStrategy: "framework-prime",
-            staticContent: '{"key": true}',
-            staticContentAssetFile: "vscode-settings.json",
-          })
-      ).toThrow(
-        expect.objectContaining({
-          detail: expect.stringContaining(
-            "ConfigSection: set either 'staticContent' or 'staticContentAssetFile', not both."
-          ),
-        })
-      );
-    });
-
-    it("accepts neither staticContent nor an asset file (empty capability)", () => {
-      const cap = new ConfigSection({
-        outputPath: ".vscode/settings.json",
-        mergeStrategy: "framework-prime",
-      });
-      expect(cap.resolveStaticContent()).toBeNull();
-    });
   });
 
   describe("the tool it requires", () => {
@@ -63,23 +37,6 @@ describe("a config section", () => {
       expect(cap.appliesWith((toolId) => toolId === TOOL.cursor)).toBe(false);
       expect(cap.requires(TOOL.vscode)).toBe(true);
       expect(cap.requires(TOOL.cursor)).toBe(false);
-    });
-
-    it("throws when requiresTool is set without staticContent", () => {
-      expect(
-        () =>
-          new ConfigSection({
-            outputPath: ".vscode/settings.json",
-            mergeStrategy: "framework-prime",
-            requiresTool: TOOL.vscode,
-          })
-      ).toThrow(
-        expect.objectContaining({
-          detail: expect.stringContaining(
-            "ConfigSection: 'requiresTool' is only meaningful with 'staticContent'."
-          ),
-        })
-      );
     });
 
     it("accepts staticContentAssetFile with requiresTool", () => {
@@ -139,6 +96,7 @@ describe("a config section", () => {
       const cap = new ConfigSection({
         outputPath: ".vscode/settings.json",
         mergeStrategy: "framework-prime",
+        staticContent: "{}",
       });
       expect([cap.writes(".vscode/settings.json"), cap.writes(".vscode/other.json")]).toEqual([
         true,
@@ -152,6 +110,7 @@ describe("a config section", () => {
       const cap = new ConfigSection({
         outputPath: ".vscode/settings.json",
         mergeStrategy: "framework-prime",
+        staticContent: "{}",
       });
       expect(cap.outputPath()).toBe(".vscode/settings.json");
     });
@@ -162,6 +121,7 @@ describe("a config section", () => {
       const cap = new ConfigSection({
         outputPath: ".vscode/settings.json",
         mergeStrategy: "user-prime",
+        staticContent: "{}",
       });
       const file = cap.fileOf("{}");
       expect(file).toMatchObject({
