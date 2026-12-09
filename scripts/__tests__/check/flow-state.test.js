@@ -558,7 +558,8 @@ for (const [held, content] of [["a live writer", String(process.pid)], ["a write
       fs.writeFileSync(lockOf(root), content);
       const refused = run("start", "auto");
       assert.equal(refused.status, 1);
-      assert.ok(refused.err.includes(`${lockOf(root)} is held by another writer`), refused.err);
+      // On Windows git names the git dir by its long path, the scratch root may be its short one.
+      assert.ok(refused.err.includes(`${path.basename(lockOf(root))} is held by another writer`), refused.err);
     }));
 }
 

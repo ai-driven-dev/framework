@@ -71,7 +71,7 @@ describe("contract sync", () => {
     assert.match(run.stdout, /skills\/none\/scripts\/flow-state\.cjs differs from the flow runtime/u);
     assert.match(run.stdout, /skills\/none\/scripts\/custom\/flow-graph\.cjs differs from the flow runtime/u);
     sync();
-    assert.equal(fs.readFileSync(path.join(flow, "custom", "flow-graph.cjs"), "utf8"), "// custom/flow-graph.cjs\n");
+    assert.equal(fs.readFileSync(path.join(flow, "custom", "flow-graph.cjs"), "utf8"), `// ${path.join("custom", "flow-graph.cjs")}\n`);
     assert.equal(fs.existsSync(path.join(root, "plugins", "p", "skills", "a", "scripts", "flow-state.cjs")), false);
   });
 
