@@ -71,7 +71,18 @@ else
   git -C "$work/input/source" config core.symlinks false
   git -C "$work/input/source" config core.hooksPath /dev/null
   git -C "$work/input/source" config core.attributesFile /dev/null
-  jq -r --argjson submission "$submission" '"Title: " + (.title // "") + "\n\nDescription:\n" + (.body // "") + "\n\nSubmitted review:\n" + ($submission.body // "") | gsub("\\u0000"; "[NUL]")' <<<"$pr_data" > "$work/input/review-input/pr-context.txt"
+  jq -r --argjson submission "$submission" '"Title: " + (.title // "") + "\n\nDescription:\n" + (.body // "") + "\n\nSubmitted review #\($submission.id). Inline feedback for this submission has pull_request_review_id == \($submission.id). Answer that feedback; other submissions are background.\n" + ($submission.body // "") | gsub("\\u0000"; "[NUL]")' <<<"$pr_data" > "$work/input/review-input/pr-context.txt"
+
+  gh api --paginate "$root/pulls/$pr/reviews/$review_id/comments?per_page=100" |
+    jq -nr '
+      reduce inputs[] as $c ({text:"", omitted:false};
+        ($c.path + ":" + (($c.line // $c.original_line // "?") | tostring) + " " + ($c.body // "") + "\n") as $line |
+        (.text + $line) as $text |
+        .omitted = (.omitted or ($text | length) > 12000) | .text = $text[:12000])
+      | "\nInline feedback on this submission:\n" + .text +
+        (if .omitted then "\n[Additional feedback omitted here; filter the PR comments by the submitted review ID above.]" else "" end)
+      | gsub("\u0000"; "[NUL]")
+    ' >> "$work/input/review-input/pr-context.txt"
 
   git -C "$work/input/source" --literal-pathspecs diff --no-ext-diff --no-textconv --name-status -z -M "$merge_base" "$head_sha" > "$work/paths"
   while IFS= read -r -d '' status && IFS= read -r -d '' path; do

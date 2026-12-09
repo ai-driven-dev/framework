@@ -97,7 +97,7 @@ jobs:
       - name: Write the prompt
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash .aidd-runtime/scripts/pr-review/conversation-prompt.sh
+        run: python3 .aidd-runtime/scripts/pr-review/conversation-prompt.py
 
       - name: Build the trusted AIDD image
         run: docker build -t aidd-opencode:local .aidd-runtime/docker/aidd-opencode

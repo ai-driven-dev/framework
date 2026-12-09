@@ -44,9 +44,11 @@ while IFS= read -r pr; do
 done < <(jq -r '.[].number' <<<"$prs")
 
 LC_ALL=C sort -t $'\t' -k1,1 -k2,2n -o "$queue" "$queue"
+blocked_prs=' '
 while IFS=$'\t' read -r submitted review pr; do
-  [[ -n $submitted ]] || continue
+  [[ -n $submitted && $blocked_prs != *" $pr "* ]] || continue
   if ! scripts/pr-review/review.sh "$pr" "$review"; then
+    blocked_prs+="$pr "
     echo "::error::Review $review on PR #$pr failed; check the comment and logs."; failed=1
   fi
 done < "$queue"

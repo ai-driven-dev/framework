@@ -22,6 +22,13 @@ if [[ ${1:-} == pr && ${2:-} == view ]]; then
   jq -n --arg branch "${PR_BRANCH:-feature/change}" --argjson fork "${PR_FORK:-false}" '{headRefName:$branch,isCrossRepository:$fork}'
 elif [[ ${1:-} == api && ${2:-} == repos/*/branches/* ]]; then
   [[ ${ISSUE_BRANCH_EXISTS:-false} == true ]]
+elif [[ ${1:-} == api && ${2:-} == --paginate ]]; then
+  case "$3" in
+    */issues/*/comments*) cat "$RUNNER_TEMP/history" ;;
+    */pulls/*/comments*) cat "$RUNNER_TEMP/thread" ;;
+    */reviews*) : ;;
+    *) exit 1 ;;
+  esac
 elif [[ ${1:-} == api && ${2:-} == users/* ]]; then
   printf '123\n'
 elif [[ ${1:-} == pr && ${2:-} == create ]]; then
@@ -107,3 +114,30 @@ for protected in main next; do
   fi
 done
 echo 'Conversation branch checks passed'
+
+# Oversized history must leave room for the request, its parent and replies.
+export GITHUB_EVENT_PATH="$work/event.json" GITHUB_EVENT_NAME=pull_request_review_comment IS_PR=true
+cat > "$GITHUB_EVENT_PATH" <<'EVENT'
+{"pull_request":{"number":77,"title":"Topic","body":"Description"},"comment":{"id":11,"in_reply_to_id":10,"path":"demo.md","body":"/opencode fix this sentence"}}
+EVENT
+cat > "$RUNNER_TEMP/thread" <<'THREAD'
+{"id":10,"path":"demo.md","body":"PARENT: original feedback"}
+{"id":11,"in_reply_to_id":10,"path":"demo.md","body":"/opencode fix this sentence"}
+{"id":12,"in_reply_to_id":10,"path":"demo.md","body":"FOLLOWUP: preserve this detail"}
+THREAD
+python3 - <<'HISTORY' > "$RUNNER_TEMP/history"
+import json
+for i in range(40):
+    print(json.dumps({"id": i, "created_at": str(i).zfill(4), "body": f"entry-{i}: " + "é" * 12000}))
+HISTORY
+python3 "$root/scripts/pr-review/conversation-prompt.py"
+prompt="$RUNNER_TEMP/prompt.md"
+[[ $(wc -c < "$prompt") -le 400000 ]]
+grep -q "PARENT: original feedback" "$prompt"
+grep -q "FOLLOWUP: preserve this detail" "$prompt"
+grep -q "entry-39:" "$prompt"
+! grep -q "entry-0:" "$prompt" || exit 1
+grep -q "omitted" "$prompt"
+[[ $(grep -cF '/opencode fix this sentence' "$prompt") == 1 ]]
+[[ $(tail -n 1 "$prompt") == '/opencode fix this sentence' ]]
+echo 'Oversized discussion preserves the active thread and request'

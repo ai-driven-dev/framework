@@ -31,9 +31,18 @@ case "$endpoint" in
   repos/test/repo/pulls/8)
     jq -n --arg base "$FAKE_BASE" '{state:"open",title:"Example PR",body:"Acceptance criterion",base:{sha:$base,repo:{full_name:"test/repo"}}}' ;;
   'repos/test/repo/pulls?state=open&per_page=100')
-    printf '[{"number":8}]\n' ;;
+    if [[ ${MULTI_QUEUE:-0} == 1 ]]; then echo '[{"number":8},{"number":9}]'; else echo '[{"number":8}]'; fi ;;
   'repos/test/repo/pulls/8/reviews?per_page=100')
+    if [[ ${MULTI_QUEUE:-0} == 1 ]]; then
+      echo '[{"id":109,"user":{"id":7654321},"submitted_at":"2026-01-01T00:00:09Z"},{"id":110,"user":{"id":7654321},"submitted_at":"2026-01-01T00:00:10Z"}]'; exit 0
+    fi
     jq -n --argjson author "${FAKE_AUTHOR:-$OPENCODE_REVIEWER_ID}" '[{id:109,user:{id:$author},submitted_at:"2026-01-01T00:00:09Z"}]' ;;
+  'repos/test/repo/pulls/9/reviews?per_page=100')
+    echo '[{"id":111,"user":{"id":7654321},"submitted_at":"2026-01-01T00:00:11Z"}]' ;;
+  'repos/test/repo/issues/9/comments?per_page=100') echo '[]' ;;
+  repos/test/repo/pulls/8/reviews/*/comments?per_page=100)
+    id=${endpoint%/comments*}; id=${id##*/}
+    jq -n --arg id "$id" '[{path:"a.txt",line:2,body:("inline from submission " + $id)}]' ;;
   repos/test/repo/pulls/8/reviews/*)
     id=${endpoint##*/}
     jq -n --argjson id "$id" --arg commit "${FAKE_HEAD_OVERRIDE:-$FAKE_HEAD}" --arg author "${FAKE_AUTHOR:-$OPENCODE_REVIEWER_ID}" \
@@ -114,6 +123,9 @@ if grep -q 'later-unsubmitted' "$FAKE_STATE/model-diff"; then echo 'A newer bran
 "$review" 8 102
 [[ $(wc -l < "$FAKE_STATE/calls" | tr -d ' ') == 2 ]]
 [[ $(jq 'length' "$FAKE_STATE/manifest") == 0 ]]
+grep -q '^a.txt:2 inline from submission 102$' "$FAKE_STATE/context"
+if grep -q 'inline from submission 101' "$FAKE_STATE/context"; then exit 1; fi
+grep -q 'Submitted review #102.*pull_request_review_id == 102' "$FAKE_STATE/context"
 grep -q 'Please handle my review feedback 102' "$FAKE_STATE/context"
 [[ $(jq 'length' "$FAKE_STATE/comments.json") == 2 ]]
 
@@ -193,4 +205,20 @@ if (cd "$root" && OPENCODE_REVIEWER_ID=0 "$discover"); then echo 'Discovery acce
 (cd "$root" && "$discover")
 [[ $(wc -l < "$FAKE_STATE/calls" | tr -d ' ') == $((before + 1)) ]]
 
+# A failed submission blocks only later reviews on its own PR.
+mkdir -p "$work/queue/scripts/pr-review"
+cat > "$work/queue/scripts/pr-review/review.sh" <<'REVIEW'
+#!/usr/bin/env bash
+echo "$1/$2" >> "$FAKE_STATE/dispatches"
+[[ $2 != 109 || ! -e $FAKE_STATE/block-first ]]
+REVIEW
+chmod +x "$work/queue/scripts/pr-review/review.sh"
+printf '[]\n' > "$FAKE_STATE/comments.json"
+touch "$FAKE_STATE/block-first"
+if (cd "$work/queue" && MULTI_QUEUE=1 "$discover"); then exit 1; fi
+[[ $(cat "$FAKE_STATE/dispatches") == $'8/109\n9/111' ]]
+: > "$FAKE_STATE/dispatches"
+rm "$FAKE_STATE/block-first"
+(cd "$work/queue" && MULTI_QUEUE=1 "$discover")
+[[ $(cat "$FAKE_STATE/dispatches") == $'8/109\n8/110\n9/111' ]]
 echo 'Review orchestration tests passed'
