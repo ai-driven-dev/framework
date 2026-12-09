@@ -330,6 +330,30 @@ script, identical to the plugin source
         ]
       }
     ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"./.claude/hooks/aidd-context/flow-proof.cjs\" notice",
+            "timeout": 5,
+            "statusMessage": "AIDD Context: note what this host shows a flow run"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"./.claude/hooks/aidd-orchestrator/flow-proof.cjs\" notice",
+            "timeout": 5,
+            "statusMessage": "AIDD Orchestrator: note what this host shows a flow run"
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Write|Edit|Bash|Shell|bash|PowerShell",

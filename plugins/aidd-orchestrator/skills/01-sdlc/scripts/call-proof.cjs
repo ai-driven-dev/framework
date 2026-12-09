@@ -18,7 +18,9 @@ function skillParts(id) {
   return colon < 0 ? { name: id } : { plugin: id.slice(0, colon), name: id.slice(colon + 1) };
 }
 
-// A framework plugin's agent a host names `<plugin>-<name>`, such as `aidd-orchestrator-reviewer`.
+// A framework plugin's agent a host names `<plugin>-<name>`, such as `aidd-orchestrator-reviewer`. Limit: neither the
+// call node nor the host's agent id names the plugin apart, so only an `aidd-` prefix is read as one; another plugin's
+// agent named so is refused, never taken for a user agent such as `code-reviewer`.
 const PLUGIN_AGENT = /^aidd-[a-z0-9]+-/u;
 
 /**
@@ -45,12 +47,6 @@ function takeProof(wanted, left) {
 }
 
 /**
- * Whether the host could have missed a skill call: one a subagent loaded, on a host whose hook never sees a subagent's calls.
- * @param {Call} wanted @param {Ledger} ledger
- */
-const hiddenInSubagent = (wanted, ledger) => wanted.kind === "skill" && ledger.seen?.subagents === false && ledger.calls.some((proof) => proof.kind === "agent");
-
-/**
  * Each required call node takes one proof of its own, and its declared report must be in the task folder on every host.
  * A call the host could not show is unproven, never missing.
  * @param {string[]} required call node texts
@@ -59,7 +55,7 @@ const hiddenInSubagent = (wanted, ledger) => wanted.kind === "skill" && ledger.s
  * @returns {Audit}
  */
 function audit(required, ledger, task) {
-  const kinds = new Set(ledger?.seen?.kinds ?? []);
+  const kinds = new Set(ledger?.kinds ?? []);
   const left = [...(ledger?.calls ?? [])];
   /** @type {Audit} */
   const found = { missing: [], unproven: [] };
@@ -68,10 +64,9 @@ function audit(required, ledger, task) {
     if (!wanted) continue;
     const declared = reportOf(text);
     const report = declared !== undefined && !fs.existsSync(path.join(task, declared)) ? declared : undefined;
-    const shown = ledger !== undefined && kinds.has(wanted.kind);
-    const proved = shown && takeProof(wanted, left);
-    const proof = shown && !proved && !hiddenInSubagent(wanted, ledger);
-    if (!proved && !proof) found.unproven.push(text);
+    const shown = kinds.has(wanted.kind);
+    const proof = shown && !takeProof(wanted, left);
+    if (!shown) found.unproven.push(text);
     if (proof || report) found.missing.push({ text, proof, report });
   }
   return found;

@@ -33,6 +33,19 @@ script, identical to the plugin source
         ]
       }
     ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/hooks/flow-proof.cjs\" notice",
+            "timeout": 5,
+            "statusMessage": "AIDD Context: note what this host shows a flow run"
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Write|Edit|Bash|Shell|bash|PowerShell",
@@ -324,6 +337,19 @@ script, identical to the plugin source
 ## out-marketplace/plugins/aidd-orchestrator/hooks/hooks.json
 {
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/hooks/flow-proof.cjs\" notice",
+            "timeout": 5,
+            "statusMessage": "AIDD Orchestrator: note what this host shows a flow run"
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Skill|Agent|Task|Bash|PowerShell",

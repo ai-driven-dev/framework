@@ -24,7 +24,7 @@ function relayed(file: string, back: number) {
 const callsOf = (host: string, payload: unknown) => {
   const { event } = read(host, payload);
   restoreHostIo();
-  return { calls: event?.calls, callKinds: event?.callKinds, subagentCalls: event?.subagentCalls };
+  return { calls: event?.calls, callKinds: event?.callKinds };
 };
 
 const BOTH = ["skill", "agent"];
@@ -36,12 +36,10 @@ describe("capability calls", () => {
     expect(callsOf("claude", fromEnd("claude-PostToolUse.json", 3))).toStrictEqual({
       calls: [{ kind: "skill", id: "aidd-dev:05-review" }],
       callKinds: BOTH,
-      subagentCalls: true,
     });
     expect(callsOf("claude", fromEnd("claude-PostToolUse.json", 2))).toStrictEqual({
       calls: [{ kind: "agent", id: "reviewer" }],
       callKinds: BOTH,
-      subagentCalls: true,
     });
   });
 
@@ -49,7 +47,6 @@ describe("capability calls", () => {
     expect(callsOf("claude", fromEnd("claude-PostToolUse.json", 1))).toStrictEqual({
       calls: [{ kind: "skill", id: "aidd-vcs:01-commit" }],
       callKinds: BOTH,
-      subagentCalls: true,
     });
   });
 
@@ -118,11 +115,10 @@ describe("capability calls", () => {
     ]);
   });
 
-  it("Kiro: disclose_context is a skill load, invoke_sub_agent a spawn", () => {
+  it("Kiro: disclose_context is a skill load, invoke_sub_agent a spawn; it shows spawns only, a subagent's loads never reaching it", () => {
     expect(callsOf("kiro", fromEnd("kiro-PostToolUse.json", 2))).toStrictEqual({
       calls: [{ kind: "skill", id: "probe-skill" }],
-      callKinds: BOTH,
-      subagentCalls: false,
+      callKinds: ["agent"],
     });
     expect(callsOf("kiro", fromEnd("kiro-PostToolUse.json", 1)).calls).toStrictEqual([
       { kind: "agent", id: "probe-reviewer" },
@@ -137,16 +133,24 @@ describe("capability calls", () => {
       expect(callsOf(host, sample(file, 0).payload), host).toStrictEqual({
         calls: undefined,
         callKinds: undefined,
-        subagentCalls: undefined,
       });
     }
   });
 
-  it("names calls only after a tool ran", () => {
+  it("names calls only after a tool ran, and what the host shows before it runs", () => {
     expect(callsOf("claude", sample("claude-PreToolUse.json", 0).payload)).toStrictEqual({
       calls: undefined,
-      callKinds: undefined,
-      subagentCalls: undefined,
+      callKinds: BOTH,
+    });
+  });
+
+  it("Codex: a subagent's shell read of a SKILL.md reaches the parent's hook as that skill", () => {
+    const child = samples("codex-PostToolUse.json").find(
+      ({ payload }) => objectOf(payload).agent_id !== undefined
+    );
+    expect(callsOf("codex", child?.payload)).toStrictEqual({
+      calls: [{ kind: "skill", id: "probe-skill" }],
+      callKinds: BOTH,
     });
   });
 });

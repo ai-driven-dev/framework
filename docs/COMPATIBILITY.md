@@ -51,12 +51,12 @@ What each host's hook adapter shows of a flow's calls; how a flow uses it is in 
 | Host | Skill load seen as | Agent spawn seen as | A subagent's own calls |
 | --- | --- | --- | --- |
 | Claude Code | the `Skill` tool, or a shell read of a `SKILL.md` | the `Agent` or `Task` tool's `subagent_type` | seen, marked with `agent_id` |
-| Codex | a shell read of a `SKILL.md` | `collaborationspawn_agent`'s `agent_type` | not captured |
-| OpenCode, Kilo Code | the `skill` tool's `name`, with or without its plugin | the `task` tool's `subagent_type` | not captured |
-| Kiro | `disclose_context`'s `name`, `<plugin>-<skill>` for a plugin skill | `invoke_sub_agent`'s `name` | not captured, only its `SubagentStop` |
+| Codex | a shell read of a `SKILL.md` | `collaborationspawn_agent`'s `agent_type` | seen, marked with `agent_id` |
+| OpenCode, Kilo Code | the `skill` tool's `name`, with or without its plugin | the `task` tool's `subagent_type` | seen, under the child session (captured on OpenCode) |
+| Kiro | not shown: a subagent's loads never reach the hook, so a skill call stays unproven | `invoke_sub_agent`'s `name` | not captured, only its `SubagentStop` |
 | GitHub Copilot, Cursor, Antigravity, Kimi Code CLI | not shown: no skill or spawn payload was captured (quota, plan or subscription) | not shown, for the same reason | not shown |
 
-- Where a subagent's own calls are not captured, a skill call a subagent may have made comes out unproven once the phase spawned an agent.
+- What a host shows is noted right before each runtime command runs, so a route chained to its start in one shell call is still checked.
 - Where the host shows no call, a run is never held at a turn end.
 - The proofs live in the worktree's git dir, out of the task folder; a model with a shell can still write them, and the hook only removes false refusals, it cannot catch a forged proof.
 - On Kiro, the matcher selects the two tools by their exact ids, which its documentation accepts; no live run confirmed it yet.

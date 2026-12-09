@@ -43,6 +43,7 @@ Bootstrap, project init, context-artifact generation, diagrams, learning, and ex
 | Event | Runs |
 | --- | --- |
 | `SessionStart` | `hooks/memory.cjs` · `hooks/artifacts.cjs` |
+| `PreToolUse` | `hooks/flow-proof.cjs` |
 | `PostToolUse` | `hooks/artifacts.cjs` · `hooks/flow-proof.cjs` |
 | `Stop` | `hooks/memory.cjs` |
 
@@ -171,6 +172,7 @@ Runs synchronous feature delivery, optional async issue automation, and the prod
 
 | Event | Runs |
 | --- | --- |
+| `PreToolUse` | `hooks/flow-proof.cjs` |
 | `PostToolUse` | `hooks/flow-proof.cjs` |
 | `Stop` | `hooks/flow-proof.cjs` |
 

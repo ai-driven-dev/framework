@@ -33,9 +33,8 @@ function writtenFiles(_tool, input, cwd) {
 
 // @part skills-read-by
 
+// A subagent's own shell call reaches the parent's hook, marked with its `agent_id` (captured).
 const CALL_KINDS = ["skill", "agent"];
-// No capture shows a subagent's own tool call reaching Codex's hook.
-const SUBAGENT_CALLS = false;
 const SPAWNS = new Set(["collaborationspawn_agent"]);
 // Codex's own agent types, which carry no framework brief.
 const DEFAULT_AGENTS = new Set(["default", "worker"]);

@@ -12,6 +12,13 @@
         "timeout": 5
       }
     ],
+    "preToolUse": [
+      {
+        "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" notice",
+        "matcher": "Bash|PowerShell",
+        "timeout": 5
+      }
+    ],
     "postToolUse": [
       {
         "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" record",
@@ -110,6 +117,11 @@ project cursor aidd-orchestrator scope=user: 0 hook files
   projectHooks {
   "entries": [
     {
+      "event": "preToolUse",
+      "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" notice",
+      "digest": "287cad25bcf92cc680d585d6a235c571"
+    },
+    {
       "event": "postToolUse",
       "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" record",
       "digest": "5631df8ed97951fd533390e6e23923f0"
@@ -141,6 +153,11 @@ machine cursor aidd-context scope=user: 0 hook files
       "event": "sessionStart",
       "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" start",
       "digest": "8c0cbde6554d09c26b023c0b87cebbbb"
+    },
+    {
+      "event": "preToolUse",
+      "command": "node \"./.cursor/hooks/aidd-context/flow-proof.cjs\" notice",
+      "digest": "5ac484ae1e451e77c85d50914c42909e"
     },
     {
       "event": "postToolUse",
@@ -186,6 +203,11 @@ machine cursor aidd-telemetry scope=user: 0 hook files
 machine cursor aidd-orchestrator scope=user: 0 hook files
   projectHooks {
   "entries": [
+    {
+      "event": "preToolUse",
+      "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" notice",
+      "digest": "287cad25bcf92cc680d585d6a235c571"
+    },
     {
       "event": "postToolUse",
       "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" record",

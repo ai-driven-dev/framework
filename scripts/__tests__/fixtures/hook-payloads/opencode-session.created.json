@@ -159,6 +159,57 @@
         }
       },
       "hookAnswer": null
+    },
+    {
+      "run": "log",
+      "payload": {
+        "id": "evt_1a9d1b1a70025C8IJL4qJuRjnA",
+        "type": "session.created",
+        "properties": {
+          "sessionID": "00000000-0000-4000-8000-000000000001",
+          "info": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "slug": "jolly-engine",
+            "version": "1.19.3",
+            "projectID": "global",
+            "directory": "/Users/user/project",
+            "path": "",
+            "title": "Load probe-skill, report word (@general subagent)",
+            "permission": [
+              {
+                "permission": "question",
+                "pattern": "*",
+                "action": "deny"
+              },
+              {
+                "permission": "plan_enter",
+                "pattern": "*",
+                "action": "deny"
+              },
+              {
+                "permission": "plan_exit",
+                "pattern": "*",
+                "action": "deny"
+              }
+            ],
+            "cost": 0,
+            "tokens": {
+              "input": 0,
+              "output": 0,
+              "reasoning": 0,
+              "cache": {
+                "read": 0,
+                "write": 0
+              }
+            },
+            "time": {
+              "created": 0,
+              "updated": 0
+            },
+            "parentID": "00000000-0000-4000-8000-000000000000"
+          }
+        }
+      }
     }
   ]
 }

@@ -20,6 +20,18 @@
         "timeout": 5
       }
     ],
+    "preToolUse": [
+      {
+        "command": "node \"./.cursor/hooks/aidd-context/flow-proof.cjs\" notice",
+        "matcher": "Bash|PowerShell",
+        "timeout": 5
+      },
+      {
+        "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" notice",
+        "matcher": "Bash|PowerShell",
+        "timeout": 5
+      }
+    ],
     "postToolUse": [
       {
         "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" mark",

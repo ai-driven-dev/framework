@@ -61,9 +61,9 @@ function agentCall(type, defaults) {
   return [{ kind: "agent", id: type.slice(type.lastIndexOf(":") + 1) }];
 }
 
-const CALL_KINDS = ["skill", "agent"];
-// No capture shows a subagent's own tool call reaching Kiro's hook; only its SubagentStop.
-const SUBAGENT_CALLS = false;
+// No capture shows a subagent's own tool call reaching Kiro's hook, only its SubagentStop: a skill a subagent loads
+// would go unseen, so Kiro shows its spawns only and a skill call stays unproven there.
+const CALL_KINDS = ["agent"];
 /** A capture shows a skill load as `disclose_context` and a spawn as `invoke_sub_agent`, each naming
  * what it loads in `tool_input.name`; an installed plugin skill is named `<plugin>-<skill>`. */
 const SKILLS = new Set(["disclose_context"]);
@@ -76,15 +76,12 @@ function capabilityCalls(tool, input) {
   return AGENTS.has(tool) ? agentCall(input?.name, DEFAULT_AGENTS) : [];
 }
 
-/** After a tool ran: the skills it loaded and the agents it spawned, which of those kinds this host shows
- * at all, and whether a subagent's own calls reach the hook. */
+/** Around a tool call: which kinds of call this host shows at all; after it ran, the skills it loaded and the
+ * agents it spawned. */
 function callsOf(event, tool, input) {
+  if (event === "PreToolUse") return { callKinds: CALL_KINDS };
   if (event !== "PostToolUse") return {};
-  return {
-    calls: capabilityCalls(tool, input),
-    callKinds: CALL_KINDS,
-    subagentCalls: SUBAGENT_CALLS,
-  };
+  return { calls: capabilityCalls(tool, input), callKinds: CALL_KINDS };
 }
 
 function readEvent() {

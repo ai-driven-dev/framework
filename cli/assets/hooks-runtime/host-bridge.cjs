@@ -101,10 +101,9 @@ function agentCall(type, defaults) {
   return [{ kind: "agent", id: type.slice(type.lastIndexOf(":") + 1) }];
 }
 
-// OpenCode's and Kilo's captures show the same skill and task tools.
+// OpenCode's and Kilo's captures show the same skill and task tools; a child session's own skill call reaches the
+// bridge under the child's session (captured on OpenCode).
 const CALL_KINDS = ["skill", "agent"];
-// No capture shows a child session's own tool call reaching the bridge.
-const SUBAGENT_CALLS = false;
 const SKILLS = new Set(["skill"]);
 const AGENTS = new Set(["task"]);
 // The subagent OpenCode and Kilo spawn for a general task.
@@ -116,15 +115,12 @@ function capabilityCalls(tool, input) {
   return AGENTS.has(tool) ? agentCall(input?.subagent_type, DEFAULT_AGENTS) : [];
 }
 
-/** After a tool ran: the skills it loaded and the agents it spawned, which of those kinds this host shows
- * at all, and whether a subagent's own calls reach the hook. */
+/** Around a tool call: which kinds of call this host shows at all; after it ran, the skills it loaded and the
+ * agents it spawned. */
 function callsOf(event, tool, input) {
+  if (event === "PreToolUse") return { callKinds: CALL_KINDS };
   if (event !== "PostToolUse") return {};
-  return {
-    calls: capabilityCalls(tool, input),
-    callKinds: CALL_KINDS,
-    subagentCalls: SUBAGENT_CALLS,
-  };
+  return { calls: capabilityCalls(tool, input), callKinds: CALL_KINDS };
 }
 
 function readEvent() {

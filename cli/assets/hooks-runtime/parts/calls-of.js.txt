@@ -1,10 +1,7 @@
-/** After a tool ran: the skills it loaded and the agents it spawned, which of those kinds this host shows
- * at all, and whether a subagent's own calls reach the hook. */
+/** Around a tool call: which kinds of call this host shows at all; after it ran, the skills it loaded and the
+ * agents it spawned. */
 function callsOf(event, tool, input) {
+  if (event === "PreToolUse") return { callKinds: CALL_KINDS };
   if (event !== "PostToolUse") return {};
-  return {
-    calls: capabilityCalls(tool, input),
-    callKinds: CALL_KINDS,
-    subagentCalls: SUBAGENT_CALLS,
-  };
+  return { calls: capabilityCalls(tool, input), callKinds: CALL_KINDS };
 }

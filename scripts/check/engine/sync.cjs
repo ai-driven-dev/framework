@@ -13,18 +13,20 @@ const { readOrNull } = require("../read-or-null.cjs");
 const ENGINE_FILES = ["engine.cjs", "ops.cjs", "markdown.cjs"];
 const ROOT = path.resolve(__dirname, "..", "..", "..");
 
+/** The skill folders of one plugin, sorted. @param {string} plugin */
+function skillsOf(plugin) {
+  const skills = path.join(plugin, "skills");
+  return fs.existsSync(skills) ? fs.readdirSync(skills).sort().map((skill) => path.join(skills, skill)) : [];
+}
+
 /** Every plugin skill folder, sorted. */
 function skillFolders(root) {
   const plugins = path.join(root, "plugins");
-  if (!fs.existsSync(plugins)) return [];
-  return fs
-    .readdirSync(plugins)
-    .sort()
-    .flatMap((plugin) => {
-      const skills = path.join(plugins, plugin, "skills");
-      return fs.existsSync(skills) ? fs.readdirSync(skills).sort().map((skill) => path.join(skills, skill)) : [];
-    });
+  return fs.existsSync(plugins) ? fs.readdirSync(plugins).sort().flatMap((plugin) => skillsOf(path.join(plugins, plugin))) : [];
 }
+
+/** The plugin folder holding a skill folder. @param {string} skill */
+const pluginOf = (skill) => path.resolve(skill, "..", "..");
 
 /** Every plugin skill folder that holds a contract. */
 function contractSkills(root = ROOT) {
@@ -61,14 +63,14 @@ function syncRuntime({ root = ROOT, write = false } = {}) {
   const runtime = path.join(root, RUNTIME_SKILL);
   if (!fs.existsSync(path.join(runtime, "scripts", RUNTIME_FILES[0]))) return [];
   const flows = skillFolders(root).filter((skill) => skill !== runtime && fs.existsSync(path.join(skill, "scripts", RUNTIME_FILES[0])));
-  // A flow a plugin ships is proved by that plugin's hook, so its runtime names the plugin as its owner.
+  // A flow a plugin ships is proved by that plugin's hook, so its run helper names the plugin as its owner.
   /** @param {string} flow @param {string} name */
-  const transformOf = (flow, name) => (name === RUNTIME_FILES[0] ? stampOwner(path.basename(path.resolve(flow, "..", ".."))) : undefined);
+  const transformOf = (flow, name) => (name === FLOW_RUN ? stampOwner(path.basename(pluginOf(flow))) : undefined);
   const pairs = flows.flatMap((flow) => RUNTIME_FILES.map((name) => ({ source: path.join(runtime, "scripts", name), copy: path.join(flow, "scripts", name), transform: transformOf(flow, name) })));
   return refresh(root, pairs, write);
 }
 
-// The owner line of the flow runtime and of the proof hook: a project flow's, until sync stamps a plugin's name.
+// The owner line of the run helper the flow runtime and the proof hook share: a project flow's, until sync stamps a plugin's name.
 const OWNER_LINE = 'const OWNER = "project";';
 
 /** A copy whose owner line names `plugin`; a source that lost the line throws rather than ship unowned. @param {string} plugin @returns {(text: string) => string} */
@@ -132,7 +134,7 @@ function syncHooks({ root = ROOT, write = false } = {}) {
   for (const skill of contractSkills(root)) {
     const contract = readJson(path.join(skill, "scripts", "contract.json"));
     if (!Array.isArray(contract?.scope)) continue;
-    const plugin = path.resolve(skill, "..", "..");
+    const plugin = pluginOf(skill);
     if (!wanted.has(plugin)) wanted.set(plugin, new Map([[path.join("hooks", "artifacts.cjs"), { file: HOOK_SOURCE }], ...ENGINE_FILES.map((name) => [path.join(SHARED, name), { file: path.join(__dirname, name) }])]));
     for (const [copy, source] of contractCopies(skill, contract)) wanted.get(plugin).set(copy, source);
   }
@@ -145,7 +147,7 @@ function syncHooks({ root = ROOT, write = false } = {}) {
     const provesFlows = ownsFlows(plugin);
     // The plugin holding the flow generator proves the flows it writes into projects, so its copy keeps the project owner.
     const owner = path.join(root, RUNTIME_SKILL).startsWith(`${plugin}${path.sep}`) ? undefined : stampOwner(name);
-    if (provesFlows) for (const [copy, source] of flowProof) copies.set(copy, copy === FLOW_PROOF_COPY ? { ...source, transform: owner } : source);
+    if (provesFlows) for (const [copy, source] of flowProof) copies.set(copy, copy === FLOW_RUN_COPY ? { ...source, transform: owner } : source);
     for (const copy of flowProof.keys()) {
       if (copies.has(copy) || !fs.existsSync(path.join(plugin, copy))) continue;
       found.push({ path: rel(path.join(plugin, copy)), kind: "orphan" });
@@ -187,26 +189,21 @@ function syncHooks({ root = ROOT, write = false } = {}) {
 const FLOW_PROOF_SOURCE = path.join(__dirname, "flow-proof.cjs");
 const FLOW_PROOF_COPY = path.join("hooks", "flow-proof.cjs");
 const FLOW_RUN = "flow-run.cjs";
+const FLOW_RUN_COPY = path.join("hooks", FLOW_RUN);
 
 /** Whether a skill of the plugin holds the flow runtime. @param {string} plugin */
 const ownsFlows = (plugin) => skillsOf(plugin).some((skill) => fs.existsSync(path.join(skill, "scripts", RUNTIME_FILES[0])));
-
-/** @param {string} plugin */
-const skillsOf = (plugin) => {
-  const skills = path.join(plugin, "skills");
-  return fs.existsSync(skills) ? fs.readdirSync(skills).map((skill) => path.join(skills, skill)) : [];
-};
 
 /** The files every plugin owning flows gets: the proof hook and the run helper it shares with the flow runtime. @param {string} root */
 function flowProofCopies(root) {
   const copies = new Map([[FLOW_PROOF_COPY, { file: FLOW_PROOF_SOURCE }]]);
   const runHelper = path.join(root, RUNTIME_SKILL, "scripts", FLOW_RUN);
-  if (fs.existsSync(runHelper)) copies.set(path.join("hooks", FLOW_RUN), { file: runHelper });
+  if (fs.existsSync(runHelper)) copies.set(FLOW_RUN_COPY, { file: runHelper });
   return copies;
 }
 
 // The event each flow-proof.cjs goal answers; a Stop may instead run through another hook script that requires it.
-const PROOF_EVENTS = { record: "PostToolUse", stop: "Stop" };
+const PROOF_EVENTS = { notice: "PreToolUse", record: "PostToolUse", stop: "Stop" };
 
 // The event each artifacts.cjs goal answers; a Stop may instead run through another hook script that requires it.
 const GOAL_EVENTS = { start: "SessionStart", mark: "PostToolUse", check: "Stop" };
@@ -241,7 +238,7 @@ function pruneEmpty(dir) {
 
 /** The line that names a stale hook file. */
 const describeHook = ({ path: file, kind, goal, script }) => {
-  if (kind === "unwired" && script) return `${file} does not call ${script} ${goal} (${PROOF_EVENTS[goal]}), copy its entry from plugins/aidd-orchestrator/hooks/hooks.json`;
+  if (kind === "unwired" && script) return `${file} does not call ${script} ${goal}: add a ${PROOF_EVENTS[goal]} entry running node "\${CLAUDE_PLUGIN_ROOT}/hooks/${script}" ${goal}`;
   if (kind === "unwired") return `${file} does not call artifacts.cjs ${goal} (${GOAL_EVENTS[goal]}), copy its entry from plugins/aidd-pm/hooks/hooks.json`;
   return kind === "orphan" ? `${file} has no source in a skill contract, run node scripts/check/engine/sync.cjs` : `${file} differs from its source, run node scripts/check/engine/sync.cjs`;
 };

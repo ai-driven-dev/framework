@@ -14,6 +14,14 @@
         "timeout": 5
       }
     ],
+    "PreToolUse": [
+      {
+        "type": "command",
+        "command": "node \"./.github/hooks/aidd-context/flow-proof.cjs\" notice",
+        "matcher": "Bash|PowerShell",
+        "timeout": 5
+      }
+    ],
     "PostToolUse": [
       {
         "type": "command",
@@ -289,6 +297,14 @@ script, identical to the plugin source
 {
   "version": 1,
   "hooks": {
+    "PreToolUse": [
+      {
+        "type": "command",
+        "command": "node \"./.github/hooks/aidd-orchestrator/flow-proof.cjs\" notice",
+        "matcher": "Bash|PowerShell",
+        "timeout": 5
+      }
+    ],
     "PostToolUse": [
       {
         "type": "command",

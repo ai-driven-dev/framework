@@ -6,7 +6,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { readRoot, stopsAt, stopOutcomes, routeHint, readCalls, requiredCalls, drawsWait } = require("./custom/flow-graph.cjs");
-const { STATE_FILE, JSON_INDENT, repositoryOf, readLedger, dropLedger, updateJson, updateLedger, readRun } = require("./flow-run.cjs");
+const { OWNER, STATE_FILE, JSON_INDENT, DROP, repositoryOf, readLedger, updateJson, updateLedger, takeShown, readRun } = require("./flow-run.cjs");
 const { audit } = require("./call-proof.cjs");
 
 /**
@@ -17,8 +17,7 @@ const { audit } = require("./call-proof.cjs");
  * @typedef {import("./call-proof.cjs").Lack} Lack
  * @typedef {import("./call-proof.cjs").Audit} Audit
  * @typedef {import("./custom/flow-graph.cjs").Root} Root
- * @typedef {{ ledger: Ledger, run: Run, root: Root }} Holder Another task's open run, holding the worktree.
- * @typedef {{ task: string, file: string, repository?: Repository, own?: Ledger, holder?: Holder }} Context What a command knows of its run and of the worktree's ledger.
+ * @typedef {{ task: string, file: string, repository?: Repository, own?: Ledger }} Context What a command knows of its run and of its own ledger.
  */
 
 const USAGE = "usage: flow-state.cjs <task-folder> start <auto|interactive> | route <outcome> | wait | next | show";
@@ -32,8 +31,6 @@ const MAX_PHASE_ENTRIES = 3;
 const FLOW = path.resolve(__dirname, "..");
 // A host may prefix the skill folder with its plugin, so a flow is known by its numbered name.
 const FLOW_NAME = /\d{2}-[a-z0-9-]+$/u;
-// Who proves this flow's runs: sync stamps the plugin that ships the flow, a flow the generator scaffolds keeps project.
-const OWNER = "project";
 
 class Refusal extends Error {}
 class Misuse extends Error {}
@@ -102,28 +99,56 @@ const lacking = (lack) => [...(lack.proof ? ["a proof of the call"] : []), ...(l
 /** @param {string[]} unproven */
 const unprovenLine = (unproven) => `calls unproven on this host: ${unproven.join("; ")}`;
 
-/** Refuses while another task's open run holds the worktree: two runs would prove each other's calls. @param {Context} ctx */
-function refuseIfHeld(ctx) {
-  const { holder } = ctx;
-  if (!holder) return;
-  const stops = stopOutcomes(holder.root, holder.run.at);
-  const stop = command(holder.ledger.task, stops.length ? routeHint(stops) : "next", holder.ledger.flow);
-  refuse(`${holder.ledger.task} holds this worktree's open ${holder.run.flow} run at ${holder.run.at}: finish it, or stop it with ${stop}`);
+/**
+ * Why another task's run still holds the worktree, or undefined once it freed it: its task folder lost flow.json, or
+ * its run ended. A run whose state or flow cannot be read still holds it: two runs would prove each other's calls.
+ * @param {Ledger} ledger @returns {string | undefined}
+ */
+function heldBy(ledger) {
+  const file = path.join(ledger.task, STATE_FILE);
+  if (!fs.existsSync(file)) return undefined;
+  try {
+    const run = /** @type {Run} */ (readRun(file));
+    const root = readFlowRoot(ledger.flow);
+    if (hasEnded(run, root)) return undefined;
+    const stops = stopOutcomes(root, run.at);
+    const stop = command(ledger.task, stops.length ? routeHint(stops) : "next", ledger.flow);
+    return `${ledger.task} holds this worktree's open ${run.flow} run at ${run.at}: finish it, or stop it with ${stop}`;
+  } catch {
+    return `${ledger.task} holds this worktree's open run, which cannot be read here: finish it, or remove ${file}`;
+  }
 }
 
-/** Gives the worktree to this run; `keep` keeps the proofs of a resumed phase. @param {Context} ctx @param {boolean} keep */
+/** Refuses while another task's open run holds the worktree. @param {string} task @param {Ledger | undefined} ledger */
+function refuseIfHeld(task, ledger) {
+  const held = ledger && ledger.task !== task ? heldBy(ledger) : undefined;
+  if (held) refuse(held);
+}
+
+/**
+ * Gives the worktree to this run under its lock, so two starts never both pass, unless another task's open run holds it.
+ * `keep` keeps the proofs of this run's ledger, pointed at the flow as it is now. Takes what the host noted it shows.
+ * @param {Context} ctx @param {boolean} keep
+ */
 function claim(ctx, keep) {
-  if (!ctx.repository) return;
-  /** @type {Ledger} */
-  const fresh = { task: ctx.task, flow: FLOW, owner: OWNER, calls: [] };
-  ctx.own = updateLedger(ctx.repository, (ledger) => (keep && ledger?.task === ctx.task ? { ...ledger, waiting: undefined } : fresh));
+  const { repository } = ctx;
+  if (!repository) return;
+  const kinds = takeShown(repository);
+  ctx.own = updateLedger(repository, (ledger) => {
+    refuseIfHeld(ctx.task, ledger);
+    /** @type {Ledger} */
+    const owned = keep && ledger?.task === ctx.task ? { ...ledger, flow: FLOW, waiting: undefined } : { task: ctx.task, flow: FLOW, owner: OWNER, calls: [] };
+    return kinds ? { ...owned, kinds } : owned;
+  });
 }
 
 /** A new phase starts with no proof; an ended run frees the worktree. @param {Context} ctx @param {boolean} ended */
 function enterPhase(ctx, ended) {
-  if (!ctx.repository || !ctx.own) return;
-  if (ended) dropLedger(ctx.repository);
-  else updateLedger(ctx.repository, (ledger) => (ledger ? { ...ledger, calls: [], waiting: undefined, held: undefined } : undefined));
+  if (!ctx.repository) return;
+  updateLedger(ctx.repository, (ledger) => {
+    if (ledger?.task !== ctx.task) return undefined;
+    return ended ? DROP : { ...ledger, calls: [], waiting: undefined, held: undefined };
+  });
 }
 
 /** @param {Context} ctx @param {string[]} args */
@@ -132,7 +157,7 @@ function start(ctx, args) {
   if (args.length !== 1 || !MODES.includes(/** @type {Mode} */ (mode))) misuse("start takes one mode, auto or interactive");
   const root = readFlowRoot();
   const own = flowName(path.basename(FLOW));
-  refuseIfHeld(ctx);
+  if (ctx.repository) refuseIfHeld(ctx.task, readLedger(ctx.repository));
   let resumed = false;
   const run = /** @type {Run} */ (
     updateJson(ctx.file, ctx.repository, (/** @type {Run | undefined} */ found) => {
@@ -150,6 +175,15 @@ function requireRun(run) {
   if (!run) refuse("start the run first");
 }
 
+/** This task's open run, once the worktree is claimed for it. @param {Context} ctx @param {Root} root @returns {Run} */
+function claimOpen(ctx, root) {
+  const run = readRun(ctx.file);
+  requireRun(run);
+  if (hasEnded(run, root)) refuse(`the run ended at ${run.at}`);
+  claim(ctx, true);
+  return run;
+}
+
 /** How often the run already entered `phase`: each entry but a current one ended with a step out of it. @param {Run} run @param {string} phase */
 const entriesOf = (run, phase) => run.route.filter((step) => step.phase === phase).length + (run.at === phase ? 1 : 0);
 
@@ -165,6 +199,7 @@ function route(ctx, args) {
   const [outcome] = args;
   if (args.length !== 1) misuse("route takes one outcome");
   const root = readFlowRoot();
+  claimOpen(ctx, root);
   /** @type {string[]} */
   let unproven = [];
   const run = /** @type {Run} */ (
@@ -190,17 +225,21 @@ function route(ctx, args) {
 function wait(ctx, args) {
   if (args.length) misuse("wait takes no argument");
   const root = readFlowRoot();
-  const run = readRun(ctx.file);
-  requireRun(run);
-  if (hasEnded(run, root)) refuse(`the run ended at ${run.at}`);
+  const run = claimOpen(ctx, root);
   if (!mayWait(run, phaseText(root, run.at))) refuse(`${run.at} draws no wait for the user: run its calls and route its outcome`);
-  if (ctx.repository && ctx.own) updateLedger(ctx.repository, (ledger) => (ledger ? { ...ledger, waiting: true } : undefined));
-  return [`waiting for the user at ${run.at}; the next route or start resumes the run`];
+  if (ctx.repository) updateLedger(ctx.repository, (ledger) => (ledger?.task === ctx.task ? { ...ledger, waiting: true } : undefined));
+  return [`waiting for the user at ${run.at}; the run's next command resumes it`];
 }
 
-/** What the run still needs before its turn may end: the phase, each outcome's missing calls, and the command to run. @param {Context} ctx @param {string[]} args */
+/** @param {Context} ctx @param {string[]} args */
 function next(ctx, args) {
   if (args.length) misuse("next takes no argument");
+  claimOpen(ctx, readFlowRoot());
+  return needs(ctx);
+}
+
+/** What the run still needs before its turn may end: the phase, each outcome's missing calls, and the command to run. @param {Context} ctx */
+function needs(ctx) {
   const run = readRun(ctx.file);
   requireRun(run);
   const root = readFlowRoot();
@@ -229,31 +268,16 @@ function refusalOf(error, file) {
   return `${file}: ${error instanceof Error ? error.message : String(error)}`;
 }
 
-/** The ledger's run when it is still open; one whose task folder lost its run, or whose run ended, frees the worktree. @param {Ledger} ledger @returns {Holder | undefined} */
-function stillOpen(ledger) {
-  try {
-    const run = readRun(path.join(ledger.task, STATE_FILE));
-    const root = readFlowRoot(ledger.flow);
-    return run && !hasEnded(run, root) ? { ledger, run, root } : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-/** The run's task and the worktree's ledger: this task's own, or another task's open run; a stale ledger is dropped. @param {string} task @returns {Context} */
+/** The run's task and this task's own ledger. @param {string} task @returns {Context} */
 function contextOf(task) {
   const file = path.join(task, STATE_FILE);
   const repository = repositoryOf(task);
   const ledger = repository && readLedger(repository);
-  if (!repository || !ledger) return { task, file, repository };
-  if (ledger.task === task) return { task, file, repository, own: ledger };
-  const holder = stillOpen(ledger);
-  if (!holder) dropLedger(repository);
-  return { task, file, repository, holder };
+  return { task, file, repository, own: ledger?.task === task ? ledger : undefined };
 }
 
 /** What the open run of `task` still needs before its turn may end; throws once the run is gone or ended. @param {string} task */
-const stillNeeded = (task) => next(contextOf(task), []).join("\n");
+const stillNeeded = (task) => needs(contextOf(task)).join("\n");
 
 /** @type {Record<string, (ctx: Context, args: string[]) => string[]>} */
 const COMMANDS = { start, route, wait, next, show };

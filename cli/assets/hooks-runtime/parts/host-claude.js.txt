@@ -50,9 +50,8 @@ function writtenFiles(tool, input, cwd, response) {
 
 // @part skills-read-by
 
-const CALL_KINDS = ["skill", "agent"];
 // A subagent's own tool calls reach the hook, marked with its `agent_id` (captured).
-const SUBAGENT_CALLS = true;
+const CALL_KINDS = ["skill", "agent"];
 const SKILLS = new Set(["Skill"]);
 const AGENTS = new Set(["Agent", "Task"]);
 // The subagent Claude Code spawns when a call names none.

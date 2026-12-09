@@ -83,7 +83,8 @@ function agentCall(type, defaults) {
 }
 
 // A skill file read from a plugin (`<plugin>/[<version>/]skills/<skill>/SKILL.md`) or from a skills folder,
-// its folders joined by either slash.
+// its folders joined by either slash. Limit: a version folder is read as one only when it starts with a digit, as every
+// captured cache path's does.
 const SKILL_FILE =
   /(?:[\\/]([a-z0-9]+(?:-[a-z0-9]+)*)(?:[\\/]\d[^\\/\s"']*)?)?[\\/]skills[\\/]([a-z0-9]+(?:-[a-z0-9]+)*)[\\/]SKILL\.md/gu;
 
@@ -96,9 +97,8 @@ function skillsReadBy(command) {
   return [...new Set(ids)].map((id) => ({ kind: "skill", id }));
 }
 
+// A subagent's own shell call reaches the parent's hook, marked with its `agent_id` (captured).
 const CALL_KINDS = ["skill", "agent"];
-// No capture shows a subagent's own tool call reaching Codex's hook.
-const SUBAGENT_CALLS = false;
 const SPAWNS = new Set(["collaborationspawn_agent"]);
 // Codex's own agent types, which carry no framework brief.
 const DEFAULT_AGENTS = new Set(["default", "worker"]);
@@ -110,15 +110,12 @@ function capabilityCalls(tool, input) {
   return SHELLS.has(tool) ? skillsReadBy(input?.command) : [];
 }
 
-/** After a tool ran: the skills it loaded and the agents it spawned, which of those kinds this host shows
- * at all, and whether a subagent's own calls reach the hook. */
+/** Around a tool call: which kinds of call this host shows at all; after it ran, the skills it loaded and the
+ * agents it spawned. */
 function callsOf(event, tool, input) {
+  if (event === "PreToolUse") return { callKinds: CALL_KINDS };
   if (event !== "PostToolUse") return {};
-  return {
-    calls: capabilityCalls(tool, input),
-    callKinds: CALL_KINDS,
-    subagentCalls: SUBAGENT_CALLS,
-  };
+  return { calls: capabilityCalls(tool, input), callKinds: CALL_KINDS };
 }
 
 function readEvent() {

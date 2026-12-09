@@ -137,7 +137,7 @@ const HOOKS_DIR = fileURLToPath(new URL("../hooks/aidd-orchestrator/", import.me
 const SESSION_START = [];
 const POST_TOOL_USE = [{"script":"flow-proof.cjs","args":["record"],"tools":["skill","agent","task","bash","powershell"]}];
 const STOP = [{"script":"flow-proof.cjs","args":["stop"]}];
-const PRE_TOOL_USE = [];
+const PRE_TOOL_USE = [{"script":"flow-proof.cjs","args":["notice"],"tools":["bash","powershell"]}];
 const USER_PROMPT_SUBMIT = [];
 
 function reportHookFailure(script, error) {

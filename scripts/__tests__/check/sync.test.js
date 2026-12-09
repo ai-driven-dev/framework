@@ -25,13 +25,14 @@ const sync = (...args) => spawnSync(process.execPath, [SYNC, ...args, "--root", 
 
 const OWNER_LINE = 'const OWNER = "project";';
 const { RUNTIME_FILES } = require("../../../plugins/aidd-context/skills/14-flow-generate/scripts/scaffold-flow.cjs");
+const FLOW_RUN = "flow-run.cjs";
 
 /** The flow runtime source under `root`, each file naming itself; flow-state.cjs carries the owner line sync stamps. */
 function writeRuntime() {
   const source = path.join(root, "plugins", "aidd-context", "skills", "14-flow-generate", "scripts");
   for (const file of RUNTIME_FILES) {
     fs.mkdirSync(path.dirname(path.join(source, file)), { recursive: true });
-    fs.writeFileSync(path.join(source, file), file === RUNTIME_FILES[0] ? `${OWNER_LINE}\n` : `// ${file}\n`);
+    fs.writeFileSync(path.join(source, file), file === FLOW_RUN ? `${OWNER_LINE}\n` : `// ${file}\n`);
   }
   return source;
 }
@@ -83,17 +84,18 @@ describe("contract sync", () => {
     const hooks = path.join(root, "plugins", "p", "hooks");
     const run = sync();
     assert.equal(run.status, 1);
-    assert.match(run.stdout, /plugins\/p\/hooks\/hooks\.json does not call flow-proof\.cjs record \(PostToolUse\)/u);
-    assert.match(run.stdout, /plugins\/p\/hooks\/hooks\.json does not call flow-proof\.cjs stop \(Stop\)/u);
+    for (const [goal, event] of [["notice", "PreToolUse"], ["record", "PostToolUse"], ["stop", "Stop"]]) {
+      assert.ok(run.stdout.includes(`plugins/p/hooks/hooks.json does not call flow-proof.cjs ${goal}: add a ${event} entry running node "\${CLAUDE_PLUGIN_ROOT}/hooks/flow-proof.cjs" ${goal}`), goal);
+    }
     const hookSource = fs.readFileSync(path.resolve(__dirname, "../../check/engine/flow-proof.cjs"), "utf8");
-    assert.equal(fs.readFileSync(path.join(hooks, "flow-proof.cjs"), "utf8"), hookSource.replace(OWNER_LINE, 'const OWNER = "p";'));
-    assert.equal(fs.readFileSync(path.join(root, "plugins", "aidd-context", "hooks", "flow-proof.cjs"), "utf8"), hookSource, "the generator's plugin proves project flows");
-    assert.equal(fs.readFileSync(path.join(hooks, "flow-run.cjs"), "utf8"), "// flow-run.cjs\n");
+    assert.equal(fs.readFileSync(path.join(hooks, "flow-proof.cjs"), "utf8"), hookSource);
+    assert.equal(fs.readFileSync(path.join(hooks, FLOW_RUN), "utf8"), 'const OWNER = "p";\n');
+    assert.equal(fs.readFileSync(path.join(root, "plugins", "aidd-context", "hooks", FLOW_RUN), "utf8"), `${OWNER_LINE}\n`, "the generator's plugin proves project flows");
     assert.ok(fs.existsSync(path.join(hooks, "lib", "host.cjs")));
-    fs.writeFileSync(path.join(hooks, "hooks.json"), JSON.stringify(["record", "stop"].map((goal) => `node "\${CLAUDE_PLUGIN_ROOT}/hooks/flow-proof.cjs" ${goal}`)));
+    fs.writeFileSync(path.join(hooks, "hooks.json"), JSON.stringify(["notice", "record", "stop"].map((goal) => `node "\${CLAUDE_PLUGIN_ROOT}/hooks/flow-proof.cjs" ${goal}`)));
     for (const plugin of ["aidd-context"]) {
       fs.mkdirSync(path.join(root, "plugins", plugin, "hooks"), { recursive: true });
-      fs.writeFileSync(path.join(root, "plugins", plugin, "hooks", "hooks.json"), JSON.stringify(['node "${CLAUDE_PLUGIN_ROOT}/hooks/flow-proof.cjs" record']));
+      fs.writeFileSync(path.join(root, "plugins", plugin, "hooks", "hooks.json"), JSON.stringify(["notice", "record"].map((goal) => `node "\${CLAUDE_PLUGIN_ROOT}/hooks/flow-proof.cjs" ${goal}`)));
       fs.writeFileSync(path.join(root, "plugins", plugin, "hooks", "memory.cjs"), 'require("./flow-proof.cjs");\n');
     }
     assert.equal(sync("--check").status, 0);
@@ -176,20 +178,20 @@ describe("contract sync", () => {
 });
 
 describe("flow owner stamps", () => {
-  it("names the plugin that ships a flow in its runtime, keeps the generator's own copy unstamped, and names a copy that lost its stamp", () => {
+  it("names the plugin that ships a flow in its run helper, keeps the generator's own copy unstamped, and names a copy that lost its stamp", () => {
     const source = writeRuntime();
     const flow = path.join(root, "plugins", "p", "skills", "none", "scripts");
     fs.mkdirSync(flow, { recursive: true });
     fs.writeFileSync(path.join(flow, "flow-state.cjs"), "// old\n");
     sync();
-    assert.equal(fs.readFileSync(path.join(flow, "flow-state.cjs"), "utf8"), 'const OWNER = "p";\n');
-    assert.equal(fs.readFileSync(path.join(source, "flow-state.cjs"), "utf8"), 'const OWNER = "project";\n');
-    fs.writeFileSync(path.join(flow, "flow-state.cjs"), 'const OWNER = "project";\n');
-    assert.match(sync("--check").stdout, /skills\/none\/scripts\/flow-state\.cjs differs from the flow runtime/u);
+    assert.equal(fs.readFileSync(path.join(flow, FLOW_RUN), "utf8"), 'const OWNER = "p";\n');
+    assert.equal(fs.readFileSync(path.join(source, FLOW_RUN), "utf8"), 'const OWNER = "project";\n');
+    fs.writeFileSync(path.join(flow, FLOW_RUN), 'const OWNER = "project";\n');
+    assert.match(sync("--check").stdout, /skills\/none\/scripts\/flow-run\.cjs differs from the flow runtime/u);
   });
-  it("refuses to sync a runtime that lost its owner line, rather than ship a flow no hook proves", () => {
+  it("refuses to sync a run helper that lost its owner line, rather than ship a flow no hook proves", () => {
     const source = writeRuntime();
-    fs.writeFileSync(path.join(source, "flow-state.cjs"), "// no owner\n");
+    fs.writeFileSync(path.join(source, FLOW_RUN), "// no owner\n");
     const flow = path.join(root, "plugins", "p", "skills", "none", "scripts");
     fs.mkdirSync(flow, { recursive: true });
     fs.writeFileSync(path.join(flow, "flow-state.cjs"), "// old\n");
