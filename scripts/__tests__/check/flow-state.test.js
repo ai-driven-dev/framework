@@ -73,12 +73,7 @@ function fixture(name = "check-project", git = true) {
     const result = spawnSync(process.execPath, [script, second, ...args], { encoding: "utf8", env: ENV });
     return { status: result.status, out: result.stdout, err: result.stderr, task: second };
   };
-  /** Makes the run look idle for longer than a day. */
-  const age = () => {
-    const old = new Date(Date.now() - 25 * 60 * 60 * 1000);
-    fs.utimesSync(pointer, old, old);
-  };
-  return { root, flow, task, script, run, state, prove, writePhase, pointer, ledger, other, age };
+  return { root, flow, task, script, run, state, prove, writePhase, pointer, ledger, other };
 }
 
 /** Runs `test` against a fresh flow and task folder, then removes both. */
@@ -448,19 +443,31 @@ it("lists no missing call for an outcome that stops the run", () =>
     assert.ok(!lines.some((line) => line.startsWith("- blocked")));
   }));
 
-it("ignores and removes a pointer whose run saw no activity for a day", () =>
-  withFlow(({ run, pointer, age }) => {
+it("drops the ledger of a run whose task folder is gone, so a new start claims the worktree and proves its calls", () =>
+  withFlow(({ run, other, ledger, prove, writePhase, task }) => {
+    writePhase("actions/01-inspect.md", INSPECT);
     run("start", "auto");
-    age();
-    run("show");
-    assert.equal(fs.existsSync(pointer), false);
+    fs.rmSync(task, { recursive: true });
+    const started = other("start", "auto");
+    assert.equal(started.status, 0, started.err);
+    assert.equal(ledger().task, started.task);
+    prove(["skill", "agent"], ["skill", "aidd-dev:04-audit"]);
+    assert.match(other("route", "ready").err, /ready needs a proof of the call: reviewer agent runs \/aidd-dev:05-review/u);
+    prove(["skill", "agent"], ["agent", "reviewer"], ["agent", "reviewer"]);
+    assert.equal(other("route", "ready").status, 0);
   }));
 
-it("keeps the pointer of a run active within the day", () =>
-  withFlow(({ run, pointer }) => {
+it("drops the ledger of another task's run once it ended, so a new start claims the worktree", () =>
+  withFlow(({ run, other, ledger, pointer, state }) => {
     run("start", "auto");
-    run("show");
-    assert.ok(fs.existsSync(pointer));
+    const left = ledger();
+    run("route", "blocked");
+    assert.equal(state().at, "blocked");
+    // A ledger an ended run left behind, as a writer killed before it dropped it would.
+    fs.writeFileSync(pointer, JSON.stringify(left));
+    const started = other("start", "auto");
+    assert.equal(started.status, 0, started.err);
+    assert.equal(ledger().task, started.task);
   }));
 
 it("never takes a user agent named like a host default for a default subagent", () =>
@@ -477,7 +484,7 @@ it("proves an agent call by its exact name or its plugin-qualified name, never b
     run("start", "auto");
     prove(["skill", "agent"], ["skill", "aidd-dev:04-audit"], ["agent", "code-reviewer"], ["agent", "peer-reviewer"]);
     assert.equal(run("route", "ready").status, 1);
-    prove(["skill", "agent"], ["agent", "aidd-orchestrator-reviewer"], ["agent", "aidd-orchestrator:reviewer"]);
+    prove(["skill", "agent"], ["agent", "aidd-orchestrator-reviewer"], ["agent", "reviewer"]);
     assert.equal(run("route", "ready").status, 0);
   }));
 
@@ -535,26 +542,25 @@ it("refuses to start a run while another task's open run holds the worktree, nam
     assert.ok(refused.err.includes(`node "${script}" "${task}" route <blocked>`), refused.err);
   }));
 
-it("points the worktree back at this run when route, wait or next runs after a day idle", () =>
-  withFlow(({ run, writePhase, pointer, task, age }) => {
-    writePhase("actions/01-inspect.md", INSPECT);
-    for (const command of [["next"], ["wait"], ["route", "broken"]]) {
-      run("start", "auto");
-      age();
-      run(...command);
-      assert.deepEqual(JSON.parse(fs.readFileSync(pointer, "utf8")).task, task, command.join(" "));
-    }
+/** The lock every flow write of the worktree takes, in its git dir so a crash never leaves it in the task folder. @param {string} root */
+const lockOf = (root) => path.join(root, ".git", "aidd-flow-run.lock");
+
+it("takes over a lock whose writer died", () =>
+  withFlow(({ run, root }) => {
+    const dead = spawnSync(process.execPath, ["-e", ""]).pid;
+    fs.writeFileSync(lockOf(root), String(dead));
+    assert.equal(run("start", "auto").status, 0);
   }));
 
-it("names the exact start command when a refusal follows a day idle", () =>
-  withFlow(({ run, writePhase, age, script, task }) => {
-    writePhase("actions/01-inspect.md", REPORTED);
-    run("start", "auto");
-    age();
-    const refused = run("route", "ready");
-    assert.equal(refused.status, 1);
-    assert.ok(refused.err.includes(`resume it with node "${script}" "${task}" start auto`), refused.err);
-  }));
+for (const [held, content] of [["a live writer", String(process.pid)], ["a writer still taking it", ""]]) {
+  it(`waits on a lock held by ${held}, then refuses naming it`, () =>
+    withFlow(({ run, root }) => {
+      fs.writeFileSync(lockOf(root), content);
+      const refused = run("start", "auto");
+      assert.equal(refused.status, 1);
+      assert.ok(refused.err.includes(`${lockOf(root)} is held by another writer`), refused.err);
+    }));
+}
 
 const REPORTED = INSPECT.replace("reviewer agent runs /aidd-dev:05-review on the setup", "reviewer agent runs /aidd-dev:05-review on the setup into review.md");
 

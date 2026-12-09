@@ -5,10 +5,10 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const host = require("./lib/host.cjs");
-const { STATE_MAX_AGE_MS } = require("./lib/state-age.cjs");
 
 const CONTRACTS = path.join(__dirname, "lib", "contracts");
 const SAFE_SESSION_ID = /^[A-Za-z0-9_-]{1,128}$/u;
+const STATE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const SKIPPED_DIRS = new Set([".git", "node_modules"]);
 const WILDCARD = /[*{]/u;
 const REF_SUFFIX = ".ref";

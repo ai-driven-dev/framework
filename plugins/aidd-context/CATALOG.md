@@ -50,7 +50,6 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 |------|
 | [host.cjs](hooks/lib/host.cjs) |
 | [markdown.cjs](hooks/lib/markdown.cjs) |
-| [state-age.cjs](hooks/lib/state-age.cjs) |
 
 ### `skills`
 
@@ -263,6 +262,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [flow-authoring.md](skills/14-flow-generate/references/flow-authoring.md) | - |
 | `references` | [mermaid-format.md](skills/14-flow-generate/references/mermaid-format.md) | - |
 | `references` | [runtime-validation.md](skills/14-flow-generate/references/runtime-validation.md) | - |
+| `scripts` | [call-proof.cjs](skills/14-flow-generate/scripts/call-proof.cjs) | - |
 | `scripts` | [contract.json](skills/14-flow-generate/scripts/contract.json) | - |
 | `scripts` | [flow-run.cjs](skills/14-flow-generate/scripts/flow-run.cjs) | - |
 | `scripts` | [flow-state.cjs](skills/14-flow-generate/scripts/flow-state.cjs) | - |

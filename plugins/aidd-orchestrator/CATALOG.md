@@ -46,7 +46,6 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | File |
 |------|
 | [host.cjs](hooks/lib/host.cjs) |
-| [state-age.cjs](hooks/lib/state-age.cjs) |
 
 ### `skills`
 
@@ -66,6 +65,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [03-check.md](skills/01-sdlc/actions/03-check.md) | - |
 | `actions` | [04-publish.md](skills/01-sdlc/actions/04-publish.md) | - |
 | `references` | [mode.md](skills/01-sdlc/references/mode.md) | - |
+| `scripts` | [call-proof.cjs](skills/01-sdlc/scripts/call-proof.cjs) | - |
 | `scripts` | [flow-run.cjs](skills/01-sdlc/scripts/flow-run.cjs) | - |
 | `scripts` | [flow-state.cjs](skills/01-sdlc/scripts/flow-state.cjs) | - |
 | `-` | [SKILL.md](skills/01-sdlc/SKILL.md) | `Orchestrates a request end to end into a draft pull request, autonomous or supervised, isolating implementation, review and outcome challenge.` |
@@ -99,6 +99,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [03-implement.md](skills/03-fix-bug/actions/03-implement.md) | - |
 | `actions` | [04-check.md](skills/03-fix-bug/actions/04-check.md) | - |
 | `actions` | [05-publish.md](skills/03-fix-bug/actions/05-publish.md) | - |
+| `scripts` | [call-proof.cjs](skills/03-fix-bug/scripts/call-proof.cjs) | - |
 | `scripts` | [flow-run.cjs](skills/03-fix-bug/scripts/flow-run.cjs) | - |
 | `scripts` | [flow-state.cjs](skills/03-fix-bug/scripts/flow-state.cjs) | - |
 | `-` | [SKILL.md](skills/03-fix-bug/SKILL.md) | `Delivers a verified bug fix in a draft pull request when asked to fix a bug or regression.` |

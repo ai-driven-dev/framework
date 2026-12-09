@@ -76,7 +76,7 @@ function atTurnEnd(host, event) {
   if (event.stopActive) return;
   let flow = "";
   try {
-    flow = require("./flow-proof.cjs").atStop(event, "project");
+    flow = require("./flow-proof.cjs").atStop(event);
   } catch {
     // a broken flow proof never costs memory its own answer
   }

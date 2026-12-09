@@ -22,6 +22,19 @@ beforeEach(() => {
 afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
 
 const sync = (...args) => spawnSync(process.execPath, [SYNC, ...args, "--root", root], { encoding: "utf8" });
+
+const OWNER_LINE = 'const OWNER = "project";';
+const { RUNTIME_FILES } = require("../../../plugins/aidd-context/skills/14-flow-generate/scripts/scaffold-flow.cjs");
+
+/** The flow runtime source under `root`, each file naming itself; flow-state.cjs carries the owner line sync stamps. */
+function writeRuntime() {
+  const source = path.join(root, "plugins", "aidd-context", "skills", "14-flow-generate", "scripts");
+  for (const file of RUNTIME_FILES) {
+    fs.mkdirSync(path.dirname(path.join(source, file)), { recursive: true });
+    fs.writeFileSync(path.join(source, file), file === RUNTIME_FILES[0] ? `${OWNER_LINE}\n` : `// ${file}\n`);
+  }
+  return source;
+}
 const copy = (skill, name = "engine.cjs") => path.join(root, "plugins", "p", "skills", skill, "scripts", "lib", name);
 
 describe("contract sync", () => {
@@ -50,11 +63,7 @@ describe("contract sync", () => {
   });
 
   it("refreshes the flow runtime only in a flow that already holds it", () => {
-    const source = path.join(root, "plugins", "aidd-context", "skills", "14-flow-generate", "scripts");
-    fs.mkdirSync(path.join(source, "custom"), { recursive: true });
-    fs.writeFileSync(path.join(source, "flow-state.cjs"), "// state\n");
-    fs.writeFileSync(path.join(source, "custom", "flow-graph.cjs"), "// graph\n");
-    fs.writeFileSync(path.join(source, "flow-run.cjs"), "// run\n");
+    writeRuntime();
     const flow = path.join(root, "plugins", "p", "skills", "none", "scripts");
     fs.mkdirSync(flow, { recursive: true });
     fs.writeFileSync(path.join(flow, "flow-state.cjs"), "// old\n");
@@ -62,14 +71,12 @@ describe("contract sync", () => {
     assert.match(run.stdout, /skills\/none\/scripts\/flow-state\.cjs differs from the flow runtime/u);
     assert.match(run.stdout, /skills\/none\/scripts\/custom\/flow-graph\.cjs differs from the flow runtime/u);
     sync();
-    assert.equal(fs.readFileSync(path.join(flow, "custom", "flow-graph.cjs"), "utf8"), "// graph\n");
+    assert.equal(fs.readFileSync(path.join(flow, "custom", "flow-graph.cjs"), "utf8"), "// custom/flow-graph.cjs\n");
     assert.equal(fs.existsSync(path.join(root, "plugins", "p", "skills", "a", "scripts", "flow-state.cjs")), false);
   });
 
   it("gives every plugin owning flows the proof hook and the run helper, and names one that does not call it", () => {
-    const source = path.join(root, "plugins", "aidd-context", "skills", "14-flow-generate", "scripts");
-    fs.mkdirSync(path.join(source, "custom"), { recursive: true });
-    for (const file of ["flow-state.cjs", "custom/flow-graph.cjs", "flow-run.cjs"]) fs.writeFileSync(path.join(source, file), `// ${file}\n`);
+    writeRuntime();
     const flow = path.join(root, "plugins", "p", "skills", "none", "scripts");
     fs.mkdirSync(flow, { recursive: true });
     fs.writeFileSync(path.join(flow, "flow-state.cjs"), "// old\n");
@@ -79,25 +86,22 @@ describe("contract sync", () => {
     assert.match(run.stdout, /plugins\/p\/hooks\/hooks\.json does not call flow-proof\.cjs record \(PostToolUse\)/u);
     assert.match(run.stdout, /plugins\/p\/hooks\/hooks\.json does not call flow-proof\.cjs stop \(Stop\)/u);
     const hookSource = fs.readFileSync(path.resolve(__dirname, "../../check/engine/flow-proof.cjs"), "utf8");
-    assert.equal(fs.readFileSync(path.join(hooks, "flow-proof.cjs"), "utf8"), hookSource.replace('const OWNER = "unstamped";', 'const OWNER = "p";'));
+    assert.equal(fs.readFileSync(path.join(hooks, "flow-proof.cjs"), "utf8"), hookSource.replace(OWNER_LINE, 'const OWNER = "p";'));
+    assert.equal(fs.readFileSync(path.join(root, "plugins", "aidd-context", "hooks", "flow-proof.cjs"), "utf8"), hookSource, "the generator's plugin proves project flows");
     assert.equal(fs.readFileSync(path.join(hooks, "flow-run.cjs"), "utf8"), "// flow-run.cjs\n");
-    assert.ok(fs.readFileSync(path.join(hooks, "lib", "state-age.cjs")).equals(fs.readFileSync(path.resolve(__dirname, "../../check/engine/state-age.cjs"))));
-    assert.ok(fs.readFileSync(path.join(flow, "lib", "state-age.cjs")).equals(fs.readFileSync(path.resolve(__dirname, "../../check/engine/state-age.cjs"))));
     assert.ok(fs.existsSync(path.join(hooks, "lib", "host.cjs")));
     fs.writeFileSync(path.join(hooks, "hooks.json"), JSON.stringify(["record", "stop"].map((goal) => `node "\${CLAUDE_PLUGIN_ROOT}/hooks/flow-proof.cjs" ${goal}`)));
     for (const plugin of ["aidd-context"]) {
       fs.mkdirSync(path.join(root, "plugins", plugin, "hooks"), { recursive: true });
-      fs.writeFileSync(path.join(root, "plugins", plugin, "hooks", "hooks.json"), JSON.stringify(['node "${CLAUDE_PLUGIN_ROOT}/hooks/flow-proof.cjs" record project']));
+      fs.writeFileSync(path.join(root, "plugins", plugin, "hooks", "hooks.json"), JSON.stringify(['node "${CLAUDE_PLUGIN_ROOT}/hooks/flow-proof.cjs" record']));
       fs.writeFileSync(path.join(root, "plugins", plugin, "hooks", "memory.cjs"), 'require("./flow-proof.cjs");\n');
     }
     assert.equal(sync("--check").status, 0);
     fs.rmSync(path.join(flow, "flow-state.cjs"));
     const orphans = sync("--check").stdout;
     assert.match(orphans, /plugins\/p\/hooks\/flow-proof\.cjs has no source/u);
-    assert.match(orphans, /plugins\/p\/hooks\/lib\/state-age\.cjs has no source/u);
     sync();
     assert.equal(fs.existsSync(path.join(hooks, "flow-proof.cjs")), false);
-    assert.equal(fs.existsSync(path.join(hooks, "lib", "state-age.cjs")), false);
   });
 
   describe("hook copies", () => {
@@ -122,7 +126,6 @@ describe("contract sync", () => {
       for (const file of ["a/scripts/contract.json", "a/assets/t.md", ...ENGINE_FILES.map((name) => `lib/${name}`)]) assert.ok(fs.existsSync(path.join(hooks, "lib", "contracts", file)), file);
       assert.equal(fs.existsSync(path.join(hooks, "lib", "contracts", "a", "scripts", "lib")), false);
       assert.ok(fs.readFileSync(path.join(hooks, "lib", "host.cjs")).equals(fs.readFileSync(path.resolve(__dirname, "../../../cli/assets/hooks-runtime/host-claude.cjs"))));
-      assert.ok(fs.existsSync(path.join(hooks, "lib", "state-age.cjs")));
       assert.equal(sync("--check").status, 0);
     });
 
@@ -174,10 +177,7 @@ describe("contract sync", () => {
 
 describe("flow owner stamps", () => {
   it("names the plugin that ships a flow in its runtime, keeps the generator's own copy unstamped, and names a copy that lost its stamp", () => {
-    const source = path.join(root, "plugins", "aidd-context", "skills", "14-flow-generate", "scripts");
-    fs.mkdirSync(path.join(source, "custom"), { recursive: true });
-    fs.writeFileSync(path.join(source, "flow-state.cjs"), 'const OWNER = "project";\n');
-    for (const file of ["custom/flow-graph.cjs", "flow-run.cjs"]) fs.writeFileSync(path.join(source, file), `// ${file}\n`);
+    const source = writeRuntime();
     const flow = path.join(root, "plugins", "p", "skills", "none", "scripts");
     fs.mkdirSync(flow, { recursive: true });
     fs.writeFileSync(path.join(flow, "flow-state.cjs"), "// old\n");
@@ -186,5 +186,15 @@ describe("flow owner stamps", () => {
     assert.equal(fs.readFileSync(path.join(source, "flow-state.cjs"), "utf8"), 'const OWNER = "project";\n');
     fs.writeFileSync(path.join(flow, "flow-state.cjs"), 'const OWNER = "project";\n');
     assert.match(sync("--check").stdout, /skills\/none\/scripts\/flow-state\.cjs differs from the flow runtime/u);
+  });
+  it("refuses to sync a runtime that lost its owner line, rather than ship a flow no hook proves", () => {
+    const source = writeRuntime();
+    fs.writeFileSync(path.join(source, "flow-state.cjs"), "// no owner\n");
+    const flow = path.join(root, "plugins", "p", "skills", "none", "scripts");
+    fs.mkdirSync(flow, { recursive: true });
+    fs.writeFileSync(path.join(flow, "flow-state.cjs"), "// old\n");
+    const run = sync();
+    assert.notEqual(run.status, 0);
+    assert.match(run.stderr, /no line const OWNER = "project"; to stamp p into/u);
   });
 });

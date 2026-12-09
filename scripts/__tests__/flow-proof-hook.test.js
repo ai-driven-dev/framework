@@ -111,20 +111,21 @@ function setup(host = "claude", layout = "marketplace") {
 }
 
 /** The runtime's own shell call on `host`, which tells the ledger what this host shows. */
-function stamp(s, host = "claude", dir = s.hooks.orchestrator, scope) {
+function stamp(s, host = "claude", dir = s.hooks.orchestrator) {
   const command = `node "${s.flows.plugin}/scripts/flow-state.cjs" task start auto`;
   const payload = host === "kiro"
     ? { ...captured("kiro-PostToolUse.json", 4, s.project), tool_input: { command } }
     : BRIDGED.has(host)
       ? { hook_event_name: "PostToolUse", session_id: SESSION, cwd: s.project, tool_name: "bash", tool_input: { command } }
       : shellPayload(s.project, command);
-  hook(dir, "record", payload, s.project, scope);
+  hook(dir, "record", payload, s.project);
 }
 
-/** One run of a copy of the hook: `plugin` scope for the orchestrator's, `project` for aidd-context's. */
-function hook(dir, goal, payload, cwd, scope) {
-  const result = spawnSync(process.execPath, [path.join(dir, "flow-proof.cjs"), goal, ...(scope ? [scope] : [])], { input: JSON.stringify(payload), encoding: "utf8", cwd, env: ENV });
+/** One run of a copy of the hook: the orchestrator's proves its own flows, aidd-context's the project's. */
+function hook(dir, goal, payload, cwd) {
+  const result = spawnSync(process.execPath, [path.join(dir, "flow-proof.cjs"), goal], { input: JSON.stringify(payload), encoding: "utf8", cwd, env: ENV });
   assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, "", "the hook writes nothing but its answer");
   return result.stdout;
 }
 
@@ -239,22 +240,22 @@ test("each copy acts only on the runs it owns: the plugin's own flows, or a proj
   const s = setup("claude");
   const skill = captured("claude-PostToolUse.json", lastSamples("claude-PostToolUse.json") - 3, s.project);
   s.flowState("plugin", "start", "auto");
-  assert.equal(hook(s.hooks.context, "record", skill, s.project, "project"), "");
-  assert.equal(hook(s.hooks.context, "stop", stopPayload(s.project), s.project, "project"), "");
+  assert.equal(hook(s.hooks.context, "record", skill, s.project), "");
+  assert.equal(hook(s.hooks.context, "stop", stopPayload(s.project), s.project), "");
   assert.deepEqual(s.ledger().calls, []);
   fs.rmSync(path.join(s.task, "flow.json"));
   s.flowState("project", "start", "auto");
   assert.equal(hook(s.hooks.orchestrator, "record", skill, s.project), "");
   assert.equal(hook(s.hooks.orchestrator, "stop", stopPayload(s.project), s.project), "");
   assert.deepEqual(s.ledger().calls, []);
-  hook(s.hooks.context, "record", skill, s.project, "project");
+  hook(s.hooks.context, "record", skill, s.project);
   assert.deepEqual(s.ledger().calls.map(({ id }) => id), ["aidd-dev:05-review"]);
 });
 
 test("aidd-context answers an open project run within its one Stop answer", () => {
   const s = setup("claude");
   s.flowState("project", "start", "auto");
-  stamp(s, "claude", s.hooks.context, "project");
+  stamp(s, "claude", s.hooks.context);
   const result = spawnSync(process.execPath, [path.join(s.hooks.context, "memory.cjs"), "sync"], { input: JSON.stringify(stopPayload(s.project)), encoding: "utf8", cwd: s.project, env: ENV });
   const lines = result.stdout.trim().split("\n");
   assert.equal(lines.length, 1);
@@ -277,25 +278,12 @@ test("keeps every call when hooks run at once", async () => {
   assert.equal(s.ledger().calls.length, parallel);
 });
 
-test("ignores and removes the pointer of a run idle for a day, at the next tool call or turn end", () => {
-  const s = setup("claude");
-  s.flowState("plugin", "start", "auto");
-  stamp(s);
-  const old = new Date(Date.now() - 25 * 60 * 60 * 1000);
-  fs.utimesSync(s.ledgerFile, old, old);
-  assert.equal(hook(s.hooks.orchestrator, "stop", stopPayload(s.project), s.project), "");
-  assert.equal(s.ledger(), undefined);
-  const skill = captured("claude-PostToolUse.json", lastSamples("claude-PostToolUse.json") - 3, s.project);
-  hook(s.hooks.orchestrator, "record", skill, s.project);
-  assert.equal(s.ledger(), undefined);
-});
-
 for (const layout of ["marketplace", "flat"]) {
   test(`${layout}: each copy proves only the runs its plugin owns, by name`, () => {
     const s = setup("kiro", layout);
     const skill = captured("kiro-PostToolUse.json", lastSamples("kiro-PostToolUse.json") - 2, s.project);
     assert.equal(s.flowState("plugin", "start", "auto").status, 0);
-    hook(s.hooks.context, "record", skill, s.project, "project");
+    hook(s.hooks.context, "record", skill, s.project);
     assert.deepEqual(s.ledger().calls, [], "aidd-context took the orchestrator's run");
     hook(s.hooks.orchestrator, "record", skill, s.project);
     assert.deepEqual(s.ledger().calls.map(({ id }) => id), ["probe-skill"]);
@@ -304,7 +292,7 @@ for (const layout of ["marketplace", "flat"]) {
     assert.equal(s.flowState("project", "start", "auto").status, 0);
     hook(s.hooks.orchestrator, "record", skill, s.project);
     assert.deepEqual(s.ledger().calls, [], "the orchestrator took the project's run");
-    hook(s.hooks.context, "record", skill, s.project, "project");
+    hook(s.hooks.context, "record", skill, s.project);
     assert.deepEqual(s.ledger().calls.map(({ id }) => id), ["probe-skill"]);
   });
 }

@@ -8,6 +8,7 @@
  * @typedef {{ nodes: Map<string, GraphNode>, edges: Edge[], start: number, end: number, lines: string[] }} Graph
  * @typedef {{ text: string, files: string[], view: (file: string) => { text: string } }} Context
  * @typedef {{ kind: "skill" | "agent", id: string }} Call
+ * @typedef {{ first?: string, routes: Map<string, Map<string, string>>, phases: Set<string>, ends: Set<string>, files: Map<string, string>, problem?: string }} Root
  */
 
 const ID = "([a-z][a-z0-9]*(?:-[a-z0-9]+)*)";
@@ -143,22 +144,34 @@ function checkSteps(graph, hit) {
 }
 
 /**
- * Reads the root graph as routes: each phase's drawn outcomes and where they lead, the first phase, and which nodes are phases.
+ * Reads the root graph as routes: each phase's drawn outcomes and where they lead, the first phase, which nodes are
+ * phases, and the ends the routes reach.
  * @param {string} text
- * @returns {{ first?: string, routes: Map<string, Map<string, string>>, phases: Set<string>, files: Map<string, string>, problem?: string }}
+ * @returns {Root}
  */
 function readRoot(text) {
   /** @type {string[]} */
   const problems = [];
   const graph = readGraph(text, { phase: PHASE }, (line, fix) => problems.push(`line ${line}: ${fix}`));
-  if (!graph) return { routes: new Map(), phases: new Set(), files: new Map(), problem: problems[0] ?? "no root graph" };
+  if (!graph) return { routes: new Map(), phases: new Set(), ends: new Set(), files: new Map(), problem: problems[0] ?? "no root graph" };
   /** @type {Map<string, Map<string, string>>} */
   const routes = new Map();
   for (const { from, outcome, to } of graph.edges) routes.set(from, (routes.get(from) ?? new Map()).set(outcome ?? "", to));
   const phaseNodes = [...graph.nodes].filter(([, node]) => node.kind === "phase" && node.value);
   const files = new Map(phaseNodes.map(([id, node]) => [id, /** @type {string} */ (node.value)]));
-  return { first: routes.get("entry")?.get(""), routes, phases: new Set(files.keys()), files, problem: problems[0] };
+  const phases = new Set(files.keys());
+  const ends = new Set([...routes.values()].flatMap((drawn) => [...drawn.values()]).filter((id) => !phases.has(id)));
+  return { first: routes.get("entry")?.get(""), routes, phases, ends, files, problem: problems[0] };
 }
+
+/** Whether a route to `target` stops the run: any end but the success end. @param {Root} root @param {string | undefined} target */
+const stopsAt = (root, target) => target !== undefined && target !== SUCCESS_END && root.ends.has(target);
+
+/** The outcomes of `phase` that stop the run. @param {Root} root @param {string} phase */
+const stopOutcomes = (root, phase) => [...(root.routes.get(phase) ?? [])].filter(([, target]) => stopsAt(root, target)).map(([outcome]) => outcome);
+
+/** The command words that route a run out of a phase by one of `outcomes`. @param {string[]} outcomes */
+const routeHint = (outcomes) => `route <${outcomes.join("|")}>`;
 
 /** @param {string} text */
 const readPhase = (text) => readGraph(text, PHASE_KINDS, () => {});
@@ -204,14 +217,12 @@ function callOf(text) {
 function requiredCalls(text, outcome) {
   const graph = readPhase(text);
   if (!graph || !graph.nodes.has(outcome)) return [];
-  /** @type {Map<string, string[]>} */
-  const forward = new Map();
-  for (const { from, to } of graph.edges) forward.set(from, [...(forward.get(from) ?? []), to]);
-  /** @param {string} [blocked] */
+  /** Whether `outcome` is reached from the phase entry without passing `blocked`. @param {string} [blocked] */
   const reached = (blocked) => {
-    const seen = new Set(["entry"]);
-    for (const id of seen) for (const next of forward.get(id) ?? []) if (next !== blocked) seen.add(next);
-    return seen.has(outcome);
+    /** @type {Map<string, string[]>} */
+    const forward = new Map();
+    for (const { from, to } of graph.edges) if (to !== blocked) forward.set(from, [...(forward.get(from) ?? []), to]);
+    return reachable(["entry"], forward).has(outcome);
   };
   if (!reached()) return [];
   return [...graph.nodes].filter(([id, node]) => node.kind === "call" && node.value && !reached(id)).map(([, node]) => /** @type {string} */ (node.value));
@@ -270,4 +281,4 @@ const check = (ctx) => {
   return hits;
 };
 
-module.exports = Object.assign(check, { SUCCESS_END, readRoot, reportOf, readCalls, callNodes, callOf, requiredCalls, drawsWait });
+module.exports = Object.assign(check, { SUCCESS_END, readRoot, stopsAt, stopOutcomes, routeHint, reachable, reportOf, readCalls, callNodes, callOf, requiredCalls, drawsWait });
