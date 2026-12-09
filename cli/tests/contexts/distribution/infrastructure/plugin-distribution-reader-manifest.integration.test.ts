@@ -104,14 +104,7 @@ describe("PluginDistributionReaderAdapter manifest", () => {
     });
   });
 
-  describe("a manifest it refuses", () => {
-    it("names invalid JSON, with the manifest path", async () => {
-      const failure = await readInMemory("{ not json").catch((error) => error);
-
-      expect(failure).toBeInstanceOf(JsonParseError);
-      expect(failure).toMatchObject({ path: join(IN_MEMORY_ROOT, IN_MEMORY_MANIFEST) });
-    });
-
+  describe("a plugin file it refuses", () => {
     it.each(["hooks/hooks.json", ".mcp.json"])(
       "names the plugin's own %s when it is not valid JSON, with its path",
       async (relativePath) => {
@@ -128,6 +121,15 @@ describe("PluginDistributionReaderAdapter manifest", () => {
         expect(failure).toMatchObject({ path: join(IN_MEMORY_ROOT, relativePath) });
       }
     );
+  });
+
+  describe("a manifest it refuses", () => {
+    it("names invalid JSON, with the manifest path", async () => {
+      const failure = await readInMemory("{ not json").catch((error) => error);
+
+      expect(failure).toBeInstanceOf(JsonParseError);
+      expect(failure).toMatchObject({ path: join(IN_MEMORY_ROOT, IN_MEMORY_MANIFEST) });
+    });
 
     it.each([
       ["null", "null"],
