@@ -37,6 +37,11 @@ declare -A PRESENT=()
 # so they must be declared before `cleanup`'s trap can read them on an early failure.
 CLAUDE_CACHE_BEFORE=""
 CODEX_CACHE_BEFORE=""
+# Each cache root is derived once, from what the profile declares as `pluginCacheDir`:
+# `smoke-real-plugin-cache-path-parity.test.js` pins these two lines, so one edit here for
+# one host cannot leave another use of the same path pointing at the old root.
+CLAUDE_PLUGIN_CACHE="$HOME/.claude/plugins/cache"
+CODEX_PLUGIN_CACHE="$HOME/.codex/plugins/cache"
 
 PASS=0; FAIL=0; SKIP=0
 FAILURES=()
@@ -328,7 +333,7 @@ cleanup() {
     # `CLAUDE_CACHE_BEFORE`: an absent directory proves nothing unless it was seen present.
     if [[ "$CLAUDE_CACHE_BEFORE" != "present" ]]; then
       bad "claude: plugins/cache/$MKT was never proven present before clean ran"
-    elif [[ -d "$HOME/.claude/plugins/cache/$MKT" ]]; then
+    elif [[ -d "$CLAUDE_PLUGIN_CACHE/$MKT" ]]; then
       bad "claude: plugins/cache/$MKT still exists after clean"
     else
       ok "claude: plugins/cache/$MKT is gone after clean, having been proven present before"
@@ -336,7 +341,7 @@ cleanup() {
     # The same cache root, reached through `marketplace add` alone with no plugin ever
     # installed under this name, so absence-after is all this can honestly assert.
     if [[ -n "${UPSTREAM_NAME:-}" ]]; then
-      if [[ -d "$HOME/.claude/plugins/cache/$UPSTREAM_NAME" ]]; then
+      if [[ -d "$CLAUDE_PLUGIN_CACHE/$UPSTREAM_NAME" ]]; then
         bad "claude: plugins/cache/$UPSTREAM_NAME still exists after clean"
       else
         ok "claude: plugins/cache/$UPSTREAM_NAME carries no trace after clean"
@@ -358,7 +363,7 @@ cleanup() {
     # `CODEX_CACHE_BEFORE` makes an absent directory proven gone, not merely never populated.
     if [[ "$CODEX_CACHE_BEFORE" != "present" ]]; then
       bad "codex: plugins/cache/$MKT was never proven present before clean ran"
-    elif [[ -d "$HOME/.codex/plugins/cache/$MKT" ]]; then
+    elif [[ -d "$CODEX_PLUGIN_CACHE/$MKT" ]]; then
       bad "codex: plugins/cache/$MKT still exists after clean"
     else
       ok "codex: plugins/cache/$MKT is gone after clean, having been proven present before"
@@ -517,11 +522,10 @@ if [[ -n "${PRESENT[copilot]:-}" ]]; then
 fi
 
 # Without this, `cleanup`'s cache checks are vacuous: an absent directory after `clean` proves
-# nothing unless this run watched it exist first. The path fragments below are literals of what
-# each profile declares as `NativeActivation.pluginCacheDir`, since this script cannot read it
-# back out of the built CLI; `smoke-real-plugin-cache-path-parity.test.js` pins them to it.
+# nothing unless this run watched it exist first. The paths come from the two single definitions
+# at the top, which the parity test pins to each profile's `NativeActivation.pluginCacheDir`.
 if [[ -n "${PRESENT[claude]:-}" ]]; then
-  if [[ -d "$HOME/.claude/plugins/cache/$MKT" ]]; then
+  if [[ -d "$CLAUDE_PLUGIN_CACHE/$MKT" ]]; then
     CLAUDE_CACHE_BEFORE="present"
     ok "claude: plugins/cache/$MKT exists before clean"
   else
@@ -529,7 +533,7 @@ if [[ -n "${PRESENT[claude]:-}" ]]; then
   fi
 fi
 if [[ -n "${PRESENT[codex]:-}" ]]; then
-  if [[ -d "$HOME/.codex/plugins/cache/$MKT" ]]; then
+  if [[ -d "$CODEX_PLUGIN_CACHE/$MKT" ]]; then
     CODEX_CACHE_BEFORE="present"
     ok "codex: plugins/cache/$MKT exists before clean"
   else
