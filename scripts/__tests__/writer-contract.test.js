@@ -40,15 +40,23 @@ const tree = (dir) => fs.readdirSync(dir, { recursive: true }).sort();
 for (const [kind, spec] of Object.entries(WRITERS)) {
   describe(`${kind} writer contract`, () => {
     let project;
-    let before;
+    let temp;
     beforeEach(() => {
       project = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), `aidd-contract-${kind}-`)));
-      before = new Set(fs.readdirSync(os.tmpdir()));
+      temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), `aidd-contract-temp-${kind}-`)));
     });
-    afterEach(() => fs.rmSync(project, { recursive: true, force: true }));
+    afterEach(() => {
+      fs.rmSync(project, { recursive: true, force: true });
+      fs.rmSync(temp, { recursive: true, force: true });
+    });
 
     const run = (request, ...extra) => {
-      const result = spawnSync(process.execPath, [path.join(SKILLS, spec.script), "--project", project, "--tools", spec.tools, "--input", "-", ...extra], { input: JSON.stringify(request), encoding: "utf8" });
+      const result = spawnSync(process.execPath, [path.join(SKILLS, spec.script), "--project", project, "--tools", spec.tools, "--input", "-", ...extra], {
+        input: JSON.stringify(request),
+        encoding: "utf8",
+        // A private temporary folder: other test files render into the shared one at the same time.
+        env: { ...process.env, TMPDIR: temp, TEMP: temp, TMP: temp },
+      });
       return { code: result.status, out: JSON.parse(result.stdout) };
     };
 
@@ -59,9 +67,9 @@ for (const [kind, spec] of Object.entries(WRITERS)) {
         assert.equal(out.error.code, "REFUSED");
         assert.ok(out.error.message.startsWith(`The request breaks the ${kind} contract; fix it, then write again:\n`), out.error.message);
         assert.match(out.error.message, spec.finding);
-        assert.ok(!out.error.message.includes(os.tmpdir()), "no temporary path");
+        assert.ok(!out.error.message.includes(temp), "no temporary path");
         assert.deepEqual(tree(project), []);
-        assert.deepEqual(fs.readdirSync(os.tmpdir()).filter((name) => name.startsWith("aidd-contract-check-") && !before.has(name)), [], "temporary render removed");
+        assert.deepEqual(fs.readdirSync(temp), [], "temporary render removed");
       });
     }
 
