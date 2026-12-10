@@ -6,7 +6,7 @@
 // One caller at a time: two concurrent commands can both read then both write, and one of them is lost.
 const fs = require("node:fs");
 const path = require("node:path");
-const { SUCCESS_END, NO_SUCCESS_END, readRoot, stopsAt, stopOutcomes, routeHint, readCalls, requiredCalls, reportOf } = require("./custom/flow-graph.cjs");
+const { SUCCESS_END, readRoot, stopsAt, stopOutcomes, routeHint, readCalls, requiredCalls, reportOf } = require("./custom/flow-graph.cjs");
 const { OWNER, STATE_FILE, JSON_INDENT, repositoryOf, flowOf, readPointer, writePointer, dropPointer, writeJson, readRun } = require("./flow-run.cjs");
 
 /**
@@ -51,7 +51,7 @@ function readFlowRoot(flow = FLOW) {
   const root = readRoot(fs.readFileSync(file, "utf8"));
   if (root.problem || !root.first) refuse(`${file}: ${root.problem ?? "no route from entry"}`);
   // Any end but the success one stops a run without proof, so a graph without it would never be gated.
-  if (!root.ends.has(SUCCESS_END)) refuse(`${file}: ${NO_SUCCESS_END}`);
+  if (!root.ends.has(SUCCESS_END)) refuse(`${file}: no-success-end`);
   return root;
 }
 

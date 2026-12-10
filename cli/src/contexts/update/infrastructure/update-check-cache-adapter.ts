@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { tryParseJson } from "../../../shared/domain/reading/json-file.js";
 import type { FileReader } from "../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../shared/ports/file-writer.js";
 import type { CheckEntry } from "../domain/update-notice.js";
@@ -36,7 +37,8 @@ export class UpdateCheckCacheAdapter implements UpdateCheckCache {
     if (!(await this.fs.fileExists(path))) return null;
     // biome-ignore lint/plugin: a cache that cannot be read is a miss, rewritten by the next check
     try {
-      return JSON.parse(await this.fs.readFile(path)) as CheckEntry;
+      const parsed = tryParseJson(await this.fs.readFile(path));
+      return parsed.ok ? (parsed.value as CheckEntry) : null;
     } catch {
       return null;
     }

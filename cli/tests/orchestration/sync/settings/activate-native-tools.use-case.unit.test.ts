@@ -69,7 +69,7 @@ function activatorOf(register: Register["execute"]) {
     registerPluginWithHost: { execute: register },
     buildMarketplace: { execute: vi.fn() },
     logger,
-    marketplace: { userCacheRoot: () => "/cache" },
+    marketplace: { userCacheRoot: () => "/cache", consentToSwitch: async () => false },
     planRefs,
   });
   return { useCase, logger, planRefs };

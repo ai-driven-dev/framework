@@ -51,6 +51,7 @@ export class PropagateAiSettingsToIde {
         kind: "merge-and-track",
         files: [cap.fileOf(this.resolveCapabilityContent(cap, aiId))],
         projectRoot,
+        recorded: entries,
       });
       entries = this.replacing(entries, entry);
       manifest.updateToolMergeFiles(aiId, entries);

@@ -202,3 +202,18 @@ export class UserScopeUnsupportedAiToolsError extends AiddError {
     super();
   }
 }
+
+/** Tier models were named for a host that runs no provider: they have nothing to apply to. */
+export class ModelsWithoutProviderError extends AiddError {
+  readonly code = "models-without-provider";
+  constructor(readonly host: string) {
+    super();
+  }
+}
+
+export class UnsupportedAgentProviderError extends AiddError {
+  readonly code = "unsupported-agent-provider";
+  constructor(readonly host: string) {
+    super();
+  }
+}

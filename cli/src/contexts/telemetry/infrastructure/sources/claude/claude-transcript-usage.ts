@@ -1,3 +1,4 @@
+import { tryParseJson } from "../../../../../shared/domain/reading/json-file.js";
 import { asPlainObject } from "../../../../../shared/domain/reading/plain-object.js";
 import type { UsageRecord } from "../../../contract/usage-record.js";
 import { counter, text } from "../../../domain/read-back.js";
@@ -23,13 +24,9 @@ function unrecognised(reason: string, root?: Json): ClaudeUsageLine {
 
 /** The line as an object, or the reason it is not one. */
 function parseObject(line: string): Json | string {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(line);
-  } catch {
-    return "a complete line is not JSON";
-  }
-  return asPlainObject(parsed) ?? "a line is not an object";
+  const parsed = tryParseJson(line);
+  if (!parsed.ok) return "a complete line is not JSON";
+  return asPlainObject(parsed.value) ?? "a line is not an object";
 }
 
 export function readClaudeUsageLine(line: string): ClaudeUsageLine {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { AGENT_MODELS } from "../../../../../src/contexts/tools/domain/models/agent-models.js";
 import { ModelsSection } from "../../../../../src/contexts/tools/domain/sections/models-section.js";
 import type { ToolBuildContract } from "../../../../../src/shared/domain/materialization/build-contract.js";
 import type { AiToolId } from "../../../../../src/shared/domain/tool.js";
@@ -7,8 +8,12 @@ import { registeredAiProfile } from "../../../../shared/testing/catalog-of.build
 import { TOOL } from "../../../../shared/testing/registered-tools.builder.js";
 
 /** The tool's flat build, its agents on the provider's models. */
-function withAgentModels(tool: AiToolId, provider: string): ToolBuildContract {
-  const contract = registeredAiProfile(tool).buildContract("flat", provider);
+function withAgentModels(
+  tool: AiToolId,
+  provider: string,
+  overrides?: Record<string, string>
+): ToolBuildContract {
+  const contract = registeredAiProfile(tool).buildContract("flat", provider, overrides);
   if (contract === null) throw new Error("no flat build");
   return contract;
 }
@@ -100,7 +105,7 @@ Review.
 
 describe("the main session's settings", () => {
   it.each([
-    [TOOL.claude, "anthropic", { model: "claude-sonnet-5-5", effortLevel: "medium" }],
+    [TOOL.claude, "anthropic", { model: "sonnet", effortLevel: "medium" }],
     // OpenCode's root `model` keeps no variant, so no effort is written.
     [TOOL.opencode, "mistral", { model: "mistral/mistral-large-4" }],
   ] as const)(
@@ -127,5 +132,138 @@ describe("a models section", () => {
     expect(() => new ModelsSection({ providers: ["bogus"] })).toThrow(
       '"bogus" is no provider AGENT_MODELS defines.'
     );
+  });
+
+  it("refuses aliases over a provider whose tiers carry none", () => {
+    expect(() => new ModelsSection({ providers: ["openai"], aliases: true })).toThrow(
+      'Provider "openai" has no alias for every tier.'
+    );
+  });
+
+  it("refuses a hosted variant over a provider the tool does not run", () => {
+    expect(() => new ModelsSection({ providers: ["openai"], hostedVariant: "anthropic" })).toThrow(
+      'Hosted variant provider "anthropic" is not among the providers the tool runs.'
+    );
+  });
+});
+
+describe("the hosted model variant", () => {
+  it.each([
+    [TOOL.claude, "anthropic"],
+    [TOOL.codex, "openai"],
+    [TOOL.copilot, undefined],
+  ] as const)("answers for %s: %s", (host, provider) => {
+    expect(registeredAiProfile(host).agentModels()?.hostedVariant()).toBe(provider);
+  });
+});
+
+describe("a Claude build", () => {
+  it("names each role's model by the tier's alias, keeping the table's effort", () => {
+    const contract = withAgentModels(TOOL.claude, "anthropic");
+    for (const [role, tier] of Object.entries(AGENT_MODELS.roles)) {
+      const { alias, effort } = AGENT_MODELS.providers.anthropic[tier];
+      expect(write(contract, `${role}.md`)).toContain(`model: '${alias}'\neffort: '${effort}'`);
+    }
+    const roles = registeredAiProfile(TOOL.claude)
+      .agentModels()
+      ?.roleModels("anthropic")
+      .flatMap((group) => group.roles);
+    expect(roles?.sort()).toEqual(Object.keys(AGENT_MODELS.roles).sort());
+  });
+});
+
+describe("a tier override", () => {
+  it("replaces the tier's model and keeps the preset's effort", () => {
+    const contract = withAgentModels(TOOL.codex, "openai", { smart: "gpt-9" });
+    expect(write(contract, "reviewer.md")).toContain(
+      'model = "gpt-9"\nmodel_reasoning_effort = "high"'
+    );
+    expect(write(contract, "explorer.md")).toContain('model = "gpt-6-luna"');
+  });
+
+  it("wins over a Claude alias, and moves the main session on the standard tier", () => {
+    const contract = withAgentModels(TOOL.claude, "anthropic", { light: "claude-haiku-9" });
+    expect(write(contract, "explorer.md")).toContain("model: 'claude-haiku-9'\neffort: 'medium'");
+    const models = registeredAiProfile(TOOL.claude).agentModels();
+    expect(models?.mainSettingsValues("anthropic", { standard: "claude-sonnet-9" })).toStrictEqual({
+      model: "claude-sonnet-9",
+      effortLevel: "medium",
+    });
+    expect(models?.roleModels("anthropic", { smart: "claude-opus-9" })[0]).toStrictEqual({
+      roles: ["reviewer"],
+      model: "claude-opus-9",
+      effort: "high",
+    });
+  });
+});
+
+describe("the tiers a host asks about", () => {
+  it("lists each tier with its preset model, its roles and the ids the table knows", () => {
+    expect(registeredAiProfile(TOOL.claude).agentModels()?.tierChoices("anthropic")).toStrictEqual([
+      {
+        tier: "light",
+        model: "haiku",
+        roles: ["explorer", "executor", "validator"],
+        known: ["claude-haiku-5-5", "haiku"],
+      },
+      { tier: "standard", model: "sonnet", roles: [], known: ["claude-sonnet-5-5", "sonnet"] },
+      { tier: "smart", model: "opus", roles: ["reviewer"], known: ["claude-opus-5-5", "opus"] },
+    ]);
+  });
+
+  it("pre-fills a prefixing host's model without the provider prefix", () => {
+    const smart = registeredAiProfile(TOOL.opencode)
+      .agentModels()
+      ?.tierChoices("anthropic")
+      .find(({ tier }) => tier === "smart");
+    expect(smart?.model).toBe("claude-opus-5-5");
+  });
+
+  it("does not prefix again a model that already names its provider", () => {
+    const models = registeredAiProfile(TOOL.opencode).agentModels();
+    expect(models?.roleModels("anthropic", { smart: "anthropic/claude-opus-5-5" })).toContainEqual({
+      roles: ["reviewer"],
+      model: "anthropic/claude-opus-5-5",
+      effort: "high",
+    });
+  });
+
+  it("keeps a chosen model that names another provider of the tool", () => {
+    const models = registeredAiProfile(TOOL.opencode).agentModels();
+    expect(
+      models?.roleModels("anthropic", { smart: "claude-code/claude-opus-5-5" })
+    ).toContainEqual({
+      roles: ["reviewer"],
+      model: "claude-code/claude-opus-5-5",
+      effort: "high",
+    });
+  });
+
+  it("knows a tool's own spelling of a model beside the table's id", () => {
+    const smart = registeredAiProfile(TOOL.copilot)
+      .agentModels()
+      ?.tierChoices("anthropic")
+      .find(({ tier }) => tier === "smart");
+    expect(smart?.known).toStrictEqual(["claude-opus-5-5", "claude-opus-5.5"]);
+  });
+
+  it("knows the Claude alias only for a host that names tiers by alias", () => {
+    const known = (tool: AiToolId) =>
+      registeredAiProfile(tool)
+        .agentModels()
+        ?.tierChoices("anthropic")
+        .find(({ tier }) => tier === "smart")?.known;
+    expect(known(TOOL.opencode)).toStrictEqual(["claude-opus-5-5"]);
+    expect(known(TOOL.claude)).toStrictEqual(["claude-opus-5-5", "opus"]);
+  });
+
+  it("never asks Codex the standard tier, whose main session is the person's", () => {
+    const tiers = registeredAiProfile(TOOL.codex).agentModels()?.tierChoices("openai");
+    expect(tiers?.map(({ tier }) => tier)).toStrictEqual(["light", "smart"]);
+  });
+
+  it("says which hosts may see a pinned model refused", () => {
+    expect(registeredAiProfile(TOOL.copilot).agentModels()?.pinRefusedOnSomePlans()).toBe(true);
+    expect(registeredAiProfile(TOOL.claude).agentModels()?.pinRefusedOnSomePlans()).toBe(false);
   });
 });

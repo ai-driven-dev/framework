@@ -17,5 +17,5 @@ module.exports = (ctx) => {
   const line = ctx.lines.indexOf("## Transversal rules") + 1 || 1;
   return bullets(template)
     .filter((rule) => !rule.includes("{{") && !present.has(rule))
-    .map((rule) => ({ line, fix: `keep the standard rule: ${rule}` }));
+    .map((rule) => ({ line, values: { rule } }));
 };

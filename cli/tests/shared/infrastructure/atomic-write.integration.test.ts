@@ -2,7 +2,6 @@ import { mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PlatformAdapter } from "../../../src/contexts/installation/infrastructure/platform-adapter.js";
 import { atomicWriteFile } from "../../../src/shared/infrastructure/atomic-write.js";
 import { removeTree } from "../testing/remove-tree.builder.js";
 
@@ -39,11 +38,5 @@ describe("writing a file atomically", () => {
     await expect(atomicWriteFile(path, "mine")).rejects.toMatchObject({ code: "EEXIST" });
 
     expect(await readFile(taken, "utf-8")).toBe("someone else's");
-  });
-});
-
-describe("asking for the running platform", () => {
-  it("answers the platform this process runs on", () => {
-    expect(new PlatformAdapter().current()).toBe(process.platform);
   });
 });

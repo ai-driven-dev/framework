@@ -1,4 +1,5 @@
 import { isAbsolute } from "node:path";
+import { tryParseJson } from "../reading/json-file.js";
 import { asPlainObject } from "../reading/plain-object.js";
 import { InvalidPluginSourceError } from "../shared.error.js";
 import {
@@ -141,12 +142,9 @@ function gitLabSourceOf(raw: string): PluginSourceUrl {
 }
 
 function parseJsonSource(raw: string): PluginSource {
-  try {
-    return parsePluginSource(JSON.parse(raw));
-  } catch (err) {
-    if (err instanceof InvalidPluginSourceError) throw err;
-    throw new InvalidPluginSourceError(`unrecognized source format: "${raw}"`);
-  }
+  const parsed = tryParseJson(raw);
+  if (!parsed.ok) throw new InvalidPluginSourceError(`unrecognized source format: "${raw}"`);
+  return parsePluginSource(parsed.value);
 }
 
 function parseObjectPluginSource(obj: Record<string, unknown>): PluginSource {

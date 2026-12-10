@@ -1,5 +1,6 @@
 import { readFile, realpath } from "node:fs/promises";
 import { describeError } from "../../../../shared/domain/describe-error.js";
+import { tryParseJson } from "../../../../shared/domain/reading/json-file.js";
 import { asPlainObject, plainObjectIn } from "../../../../shared/domain/reading/plain-object.js";
 import type { FileReader } from "../../../../shared/ports/file-reader.js";
 import type { HostMarketplaceRegistryReading } from "../../domain/reading/marketplace-registry-reading.js";
@@ -22,29 +23,44 @@ export class InstallLocationsByNameReader implements HostMarketplaceRegistry {
       if (described === "ENOENT") return { location: this.path, absent: true };
       return { location: this.path, unreadable: described };
     }
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(content);
-    } catch (error) {
-      return { location: this.path, unreadable: describeError(error) };
-    }
-    const registry = asPlainObject(parsed);
+    const parsed = tryParseJson(content);
+    if (!parsed.ok) return { location: this.path, unreadable: describeError(parsed.error) };
+    const registry = asPlainObject(parsed.value);
     if (registry === null) {
       return { location: this.path, unreadable: "not a JSON object" };
     }
-    const entries = new Map<string, string>();
-    for (const [name, value] of Object.entries(registry)) {
-      const installLocation = installLocationOf(value);
-      if (installLocation === undefined) continue;
-      entries.set(name, await resolvedPath(installLocation));
-    }
-    return { location: this.path, entries };
+    return { location: this.path, ...(await entriesOf(registry)) };
   }
+}
+
+async function entriesOf(
+  registry: Record<string, unknown>
+): Promise<Required<Pick<HostMarketplaceRegistryReading, "entries" | "gitSources">>> {
+  const entries = new Map<string, string>();
+  const gitSources = new Map<string, { url: string; ref?: string }>();
+  for (const [name, value] of Object.entries(registry)) {
+    const installLocation = installLocationOf(value);
+    if (installLocation === undefined) continue;
+    entries.set(name, await resolvedPath(installLocation));
+    const git = gitSourceOf(value);
+    if (git !== undefined) gitSources.set(name, git);
+  }
+  return { entries, gitSources };
 }
 
 function installLocationOf(value: unknown): string | undefined {
   const installLocation = asPlainObject(value)?.installLocation;
   return typeof installLocation === "string" ? installLocation : undefined;
+}
+
+/** `source: { source: "git", url, ref? }`, as claude records a catalog it clones. */
+function gitSourceOf(value: unknown): { url: string; ref?: string } | undefined {
+  const source = asPlainObject(asPlainObject(value)?.source);
+  if (source?.source !== "git" || typeof source.url !== "string" || source.url === "")
+    return undefined;
+  return typeof source.ref === "string"
+    ? { url: source.url, ref: source.ref }
+    : { url: source.url };
 }
 
 /** Both sides go through `realpath`; an unresolvable path falls back to itself. */

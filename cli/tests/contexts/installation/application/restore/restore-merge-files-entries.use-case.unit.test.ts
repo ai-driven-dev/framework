@@ -6,6 +6,7 @@ import { FileHash } from "../../../../../src/shared/domain/file-hash.js";
 import { InstallationFile } from "../../../../../src/shared/domain/installation-file.js";
 import type { MergeFileEntry } from "../../../../../src/shared/domain/merge.js";
 import { buildInstallationDeps } from "../../../../shared/testing/installation-deps.builder.js";
+import { mergingFiles } from "../../../../shared/testing/merging-files.builder.js";
 import { registeredTools } from "../../../../shared/testing/registered-tools.builder.js";
 import {
   KeepPrompter,
@@ -39,7 +40,10 @@ describe("restoreMergeFiles - the entries it hands back", () => {
     const deps = await buildDeps();
     const prompter = new OverwritePrompter();
 
-    const result = await new RestoreMergeFiles(deps.fs, new RestoreDriftEntries(prompter)).execute({
+    const result = await new RestoreMergeFiles(
+      mergingFiles(deps.fs),
+      new RestoreDriftEntries(prompter)
+    ).execute({
       mergeFiles: [
         {
           relativePath: "settings.json",
@@ -73,7 +77,10 @@ describe("restoreMergeFiles - the entries it hands back", () => {
     };
     const prompter = new KeepPrompter();
 
-    const result = await new RestoreMergeFiles(deps.fs, new RestoreDriftEntries(prompter)).execute({
+    const result = await new RestoreMergeFiles(
+      mergingFiles(deps.fs),
+      new RestoreDriftEntries(prompter)
+    ).execute({
       mergeFiles: [tracked],
       distMap: distMapFor(),
       projectRoot: PROJECT_ROOT,

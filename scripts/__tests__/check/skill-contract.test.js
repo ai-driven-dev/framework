@@ -93,6 +93,14 @@ describe("skill check", () => {
     assert.deepEqual(run(), { code: 0, out: "", err: "" });
   });
 
+  it("asks a skill with no diagram and no action to move its steps into an action file", () => {
+    fs.rmSync(path.join(root, "actions"), { recursive: true });
+    write({ "SKILL.md": ["---", "name: demo", "description: Demonstrates a skill, when the user wants a demo.", "---", "", "Reply with the request.", ""].join("\n") });
+    const { code, out } = run();
+    assert.equal(code, 1, out);
+    assert.match(out, / SKILL-06 move the steps into actions\/<NN>-<slug>\.md/u);
+  });
+
   it("refuses a folder with no SKILL.md with exit 2, so a usage error never reads as findings", () => {
     const { code, err } = run(path.join(root, "actions"));
     assert.equal(code, 2);

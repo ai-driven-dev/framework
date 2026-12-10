@@ -2,7 +2,7 @@
 "use strict";
 
 /**
- * @typedef {(line: number, fix: string) => void} Hit
+ * @typedef {(line: number, problem: string, values?: Record<string, string>) => void} Hit
  * @typedef {{ kind: string | undefined, value: string | undefined, line: number, routes: Map<string | undefined, string> }} GraphNode
  * @typedef {{ from: string, outcome: string | undefined, to: string, line: number }} Edge
  * @typedef {{ nodes: Map<string, GraphNode>, edges: Edge[], start: number, end: number, lines: string[] }} Graph
@@ -26,8 +26,6 @@ const PHASE_FILE = new RegExp(`^${PHASE_PATH}$`, "u");
 const SLOT = /\{\{[^}\n]+\}\}/u;
 // The root end a flow reaches on success; every other end stops the run.
 const SUCCESS_END = "done";
-// What a root graph lacking the success end is told, by the contract and by the runtime refusing to run it.
-const NO_SUCCESS_END = `end the success route at a root end with the id ${SUCCESS_END}`;
 // A call node names the report it writes as `into <file>.md`, a file of the task folder.
 const REPORT = /\binto ([A-Za-z0-9][A-Za-z0-9._-]*\.md)\b/u;
 const PHASE_KINDS = { step: STEP, call: CALL, wait: WAIT };
@@ -52,10 +50,10 @@ function readGraph(text, kinds, hit) {
   const start = lines.indexOf("```mermaid");
   const end = lines.indexOf("```", start + 1);
   if (start < 0 || end < 0 || lines[start + 1]?.trim() !== "flowchart TD") {
-    hit(1, "write a Mermaid flowchart TD");
+    hit(1, "not-flowchart-td");
     return;
   }
-  if (SLOT.test(text)) hit(start + 1, "fill the remaining template slots");
+  if (SLOT.test(text)) hit(start + 1, "unfilled-slot");
 
   /** @type {Map<string, GraphNode>} */
   const nodes = new Map();
@@ -73,11 +71,11 @@ function readGraph(text, kinds, hit) {
     const kind = Object.keys(kinds).find((name) => kinds[name].test(row));
     const node = kind ? kinds[kind].exec(row) : ENDPOINT.exec(row);
     if (!node) {
-      hit(index + 1, "use a node or edge from the template");
+      hit(index + 1, "unknown-row");
       continue;
     }
     const [, id, value] = node;
-    if (nodes.has(id)) hit(index + 1, `declare ${id} only once`);
+    if (nodes.has(id)) hit(index + 1, "duplicate-node", { id });
     else nodes.set(id, { kind, value: kind ? value : undefined, line: index + 1, routes: new Map() });
   }
   return { nodes, edges, start, end, lines };
@@ -87,7 +85,7 @@ function readGraph(text, kinds, hit) {
 function checkRoutes(graph, root, hit) {
   const { nodes, edges, start } = graph;
   const entry = nodes.get("entry");
-  if (!entry || entry.value) hit(start + 1, "declare entry as an endpoint");
+  if (!entry || entry.value) hit(start + 1, "no-entry");
   /** @type {Map<string, string[]>} */
   const forward = new Map();
   /** @type {Map<string, string[]>} */
@@ -96,15 +94,16 @@ function checkRoutes(graph, root, hit) {
     const source = nodes.get(from);
     const target = nodes.get(to);
     if (!source || !target) {
-      hit(line, "declare both ends of this route");
+      hit(line, "undeclared-end");
       continue;
     }
     if (to === "entry" || (from === "entry" && (outcome || !target.value)) || (from !== "entry" && (!source.value || (root && !outcome)))) {
-      hit(line, "route from entry to a step, or from a step to its next node");
+      hit(line, "misplaced-route");
       continue;
     }
     if (source.routes.has(outcome)) {
-      hit(line, `give ${from} only one route for ${outcome ?? "the default"}`);
+      if (outcome === undefined) hit(line, "duplicate-default-route", { from });
+      else hit(line, "duplicate-route", { from, outcome });
       continue;
     }
     source.routes.set(outcome, to);
@@ -115,8 +114,8 @@ function checkRoutes(graph, root, hit) {
   const fromEntry = reachable(["entry"], forward);
   const toTerminal = reachable(terminals, backward);
   for (const [id, { line }] of nodes) {
-    if (!fromEntry.has(id)) hit(line, `make ${id} reachable from entry`);
-    if (!toTerminal.has(id)) hit(line, `give ${id} a path to a terminal outcome`);
+    if (!fromEntry.has(id)) hit(line, "unreachable", { id });
+    if (!toTerminal.has(id)) hit(line, "no-terminal-path", { id });
   }
   return terminals;
 }
@@ -126,17 +125,17 @@ function checkSteps(graph, hit) {
   for (const [id, { kind, value, line, routes }] of graph.nodes) {
     const text = value ?? "";
     const named = [...text.matchAll(CAPABILITY)];
-    if (kind === "step") for (const [, , ref] of named) hit(line, `draw the call to ${ref} as a call node`);
+    if (kind === "step") for (const [, , ref] of named) hit(line, "step-calls-capability", { ref });
     const role = kind === "step" && ROLE.exec(text);
-    if (role) hit(line, `draw the delegation to the ${role[1]} as a call node`);
+    if (role) hit(line, "step-delegates", { role: role[1] });
     if (kind === "call") {
-      if (text.trim() === "") hit(line, `name or describe the capability ${id} calls`);
+      if (text.trim() === "") hit(line, "unnamed-call", { id });
       for (const [, slash, ref] of named) {
-        if (!slash) hit(line, `address ${ref} as /${ref}`);
-        if (ref.startsWith(`${FLOWS}:`)) hit(line, "call a skill or an agent, never another flow");
+        if (!slash) hit(line, "unaddressed-capability", { ref });
+        if (ref.startsWith(`${FLOWS}:`)) hit(line, "calls-flow");
       }
     }
-    if (kind === "wait" && (routes.size < 2 || routes.has(undefined))) hit(line, `give ${id} one labeled route per answer, at least two`);
+    if (kind === "wait" && (routes.size < 2 || routes.has(undefined))) hit(line, "wait-routes", { id });
   }
 }
 
@@ -149,7 +148,7 @@ function checkSteps(graph, hit) {
 function readRoot(text) {
   /** @type {string[]} */
   const problems = [];
-  const graph = readGraph(text, { phase: PHASE }, (line, fix) => problems.push(`line ${line}: ${fix}`));
+  const graph = readGraph(text, { phase: PHASE }, (line, problem) => problems.push(`line ${line}: ${problem}`));
   if (!graph) return { routes: new Map(), phases: new Set(), ends: new Set(), files: new Map(), problem: problems[0] ?? "no root graph" };
   /** @type {Map<string, Map<string, string>>} */
   const routes = new Map();
@@ -211,10 +210,10 @@ function reportOf(text) {
 
 /** @param {Context} ctx */
 const check = (ctx) => {
-  /** @type {{ line: number, fix: string }[]} */
+  /** @type {{ file?: string, line: number, case: string, values?: Record<string, string> }[]} */
   const hits = [];
   /** @type {Hit} */
-  const hit = (line, fix) => hits.push({ line, fix });
+  const hit = (line, problem, values) => hits.push({ line, case: problem, values });
   const root = readGraph(ctx.text, { phase: PHASE }, hit);
   if (!root) return hits;
   checkRoutes(root, true, hit);
@@ -223,33 +222,33 @@ const check = (ctx) => {
   for (const { value: file, line, routes } of root.nodes.values()) {
     if (!file) continue;
     if (usedFiles.has(file)) {
-      hit(line, `give ${file} exactly one phase node`);
+      hit(line, "duplicate-phase", { file });
       continue;
     }
     usedFiles.add(file);
     if (!ctx.files.includes(file)) {
-      hit(line, `write the phase action at ${file}`);
+      hit(line, "missing-phase", { file });
       continue;
     }
     /** @type {Hit} */
-    const phaseHit = (phaseLine, fix) => hit(line, `${file}:${phaseLine}: ${fix}`);
+    const phaseHit = (phaseLine, problem, values) => hits.push({ file, line: phaseLine, case: problem, values });
     const phase = readGraph(ctx.view(file).text, PHASE_KINDS, phaseHit);
     if (!phase) continue;
     const title = phase.lines.slice(0, phase.start).join("\n").trimEnd();
     const rules = phase.lines.slice(phase.end + 1).join("\n").trim();
     if (!/^# [^\n]+$/u.test(title) || (rules && !/^## Rules\n\n- \S[^\n]*(?:\n- \S[^\n]*)*$/u.test(rules))) {
-      phaseHit(1, "use a title, the phase Mermaid and optional Rules bullets");
+      phaseHit(1, "phase-shape");
     }
     const outcomes = checkRoutes(phase, false, phaseHit);
     checkSteps(phase, phaseHit);
     if (outcomes.length !== routes.size || outcomes.some((name) => !routes.has(name))) {
-      hit(line, `make the terminal IDs in ${file} match its named root routes`);
+      hit(line, "outcome-mismatch", { file });
     }
   }
   for (const file of ctx.files.filter((name) => PHASE_FILE.test(name))) {
-    if (!usedFiles.has(file)) hit(root.start + 1, `give ${file} a phase node`);
+    if (!usedFiles.has(file)) hit(root.start + 1, "orphan-phase", { file });
   }
   return hits;
 };
 
-module.exports = Object.assign(check, { SUCCESS_END, NO_SUCCESS_END, readRoot, stopsAt, stopOutcomes, routeHint, reachable, reportOf, readCalls, requiredCalls });
+module.exports = Object.assign(check, { SUCCESS_END, readRoot, stopsAt, stopOutcomes, routeHint, reachable, reportOf, readCalls, requiredCalls });

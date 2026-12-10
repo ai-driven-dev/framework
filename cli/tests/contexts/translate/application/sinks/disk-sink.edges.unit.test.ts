@@ -1,9 +1,6 @@
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import {
-  FlatMergeTargetNotJsonError,
-  FrameworkPlaceholderInPluginError,
-} from "../../../../../src/contexts/translate/contract/translate.error.js";
+import { FrameworkPlaceholderInPluginError } from "../../../../../src/contexts/translate/contract/translate.error.js";
 import type { JsonSchemaValidator } from "../../../../../src/contexts/translate/ports/json-schema-validator.js";
 import type { DiskTarget } from "../../../../../src/contexts/translate/ports/plugin-tree-sink.js";
 import { skillsIn } from "../../../../../src/shared/domain/materialization/artifact-path.js";
@@ -14,10 +11,12 @@ import type {
 import { flatArtifactLayout } from "../../../../../src/shared/domain/materialization/flat-paths.js";
 import { posixRelative } from "../../../../../src/shared/domain/paths.model.js";
 import { parsePluginName } from "../../../../../src/shared/domain/plugin/plugin-name.js";
+import { JsonParseError } from "../../../../../src/shared/domain/shared.error.js";
 import type { AssetProvider } from "../../../../../src/shared/ports/asset-provider.js";
 import { buildContractOf } from "../../../../shared/testing/build-contract-of.builder.js";
 import { CapturingLogger } from "../../../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../../../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../../../../shared/testing/merging-files.builder.js";
 import { registeredTools, TOOL } from "../../../../shared/testing/registered-tools.builder.js";
 import { WindowsListingFileAdapter } from "../../../../shared/testing/windows-listing-file-adapter.fake.js";
 import { aDiskSink } from "../../testing/disk-sink.builder.js";
@@ -103,7 +102,7 @@ async function write(
   logger = new CapturingLogger()
 ): Promise<number> {
   const platform = fs instanceof WindowsListingFileAdapter ? "win32" : process.platform;
-  const sink = aDiskSink(fs, validator, ASSETS, logger, openSchemas, platform);
+  const sink = aDiskSink(mergingFiles(fs), validator, ASSETS, logger, openSchemas, platform);
   if (target.mode === "flat") fs.setFile(`${target.outDir}/.keep`, "");
   await sink.prepare(target);
   const { files, declaredMcp } = await sink.writePlugin(target, PLUGIN, PLUGIN_SRC);
@@ -191,7 +190,7 @@ describe("a flat MCP artifact", () => {
     ["names a merge but no destination", { merge }],
     ["names a destination but no merge", { mergeDest }],
   ])("writes nothing when it %s", async (_label, parts) => {
-    const fs = seeded({ [`${PLUGIN_SRC}/.mcp.json`]: "{ not json" });
+    const fs = seeded({ [`${PLUGIN_SRC}/.mcp.json`]: "{}" });
     const contract = contractOf({ mcp: { ...COPY, ...parts } });
 
     const count = await write(fs, targetOf(contract, "flat"));
@@ -293,7 +292,7 @@ describe("a source path a Windows host reports with backslashes", () => {
     expect(failure).toMatchObject({ relativePath: "agents/sub/bad.md" });
   });
 
-  it("names a shared hooks file that is not JSON by its forward-slash path", async () => {
+  it("names a shared hooks file that is not JSON by its path on the host", async () => {
     const fs = seeded({ [`${PLUGIN_SRC}/hooks/hooks.json`]: "{}" });
     fs.setFile(`${OUT}/cfg/hooks.json`, "not json");
     const contract = contractOf({
@@ -308,8 +307,21 @@ describe("a source path a Windows host reports with backslashes", () => {
 
     const failure = await write(fs, targetOf(contract, "flat")).catch((error: unknown) => error);
 
-    expect(failure).toBeInstanceOf(FlatMergeTargetNotJsonError);
-    expect(failure).toMatchObject({ shownPath: "cfg/hooks.json" });
+    expect(failure).toBeInstanceOf(JsonParseError);
+    expect(failure).toMatchObject({ path: expect.stringMatching(/cfg[\\/]hooks\.json$/) });
+  });
+
+  it("names a source plugin manifest that is not JSON by its path", async () => {
+    const fs = seeded({ [`${PLUGIN_SRC}/.claude-plugin/plugin.json`]: "{ not json" });
+
+    const failure = await write(fs, targetOf(contractOf({}), "marketplace")).catch(
+      (error: unknown) => error
+    );
+
+    expect(failure).toBeInstanceOf(JsonParseError);
+    expect(failure).toMatchObject({
+      path: expect.stringMatching(/\.claude-plugin[\\/]plugin\.json$/),
+    });
   });
 });
 
@@ -338,7 +350,7 @@ describe("a flat hooks file that names a script the plugin ships", () => {
         hooksFile: {
           at: { shared: "hooks-out.json" },
           merge: (_existing, { locate }) => ({
-            content: locate?.("hooks/run.js") ?? "",
+            content: JSON.stringify({ command: locate?.("hooks/run.js") }),
             warnings: [],
           }),
         },
@@ -347,7 +359,9 @@ describe("a flat hooks file that names a script the plugin ships", () => {
 
     await write(fs, targetOf(contract, "flat"));
 
-    expect(fs.getFile(`${OUT}/hooks-out.json`)).toBe(`./${COPY_DIR}hooks/${PLUGIN}/run.js`);
+    expect(JSON.parse(fs.getFile(`${OUT}/hooks-out.json`) ?? "null")).toStrictEqual({
+      command: `./${COPY_DIR}hooks/${PLUGIN}/run.js`,
+    });
   });
 });
 

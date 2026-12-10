@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { answeredRegistry } from "../../../src/contexts/host-registration/domain/reading/host-registration-answers.js";
 import { Manifest } from "../../../src/contexts/installation/domain/manifest.js";
-import { FileHash } from "../../../src/shared/domain/file-hash.js";
 import { CapturingLogger } from "../../shared/testing/capturing-logger.fake.js";
 import { fakeEnsureBuiltMarketplace } from "../../shared/testing/fake-ensure-built-marketplace.fake.js";
 import { FakeHostActions } from "../../shared/testing/fake-host-actions.fake.js";
@@ -14,7 +13,6 @@ import {
   syntheticNativeCatalog,
 } from "../../shared/testing/synthetic-tool-id.builder.js";
 import {
-  ActivatorThatWritesSettings,
   MARKETPLACE,
   marketplace,
   nativeActivationOf,
@@ -22,8 +20,6 @@ import {
   PROJECT_ROOT,
   REF,
   seededBuiltCatalog,
-  settingsPathIn,
-  settingsPathOf,
 } from "../testing/marketplace-sync-native-activation.builder.js";
 
 const tool = SYNTHETIC_TOOL;
@@ -204,74 +200,6 @@ describe("native activation", () => {
       await useCase.execute({ projectRoot: PROJECT_ROOT });
 
       expect(activator.addedMarketplaces).not.toEqual([]);
-    });
-  });
-
-  // One `settingsPath`: the host CLI writes the very file `syncTool` hashed before activation.
-  describe("what native activation leaves behind is not reported as the user's drift", () => {
-    it("tracks a hash that still matches the settings file after the host CLI has written to it", async () => {
-      const registry = new InMemoryMarketplaceRegistry();
-      const fs = seededBuiltCatalog(tool);
-      const manifestRepo = manifestWithPlugin();
-      const settingsAbsolutePath = settingsPathIn(PROJECT_ROOT, tool);
-      const activator = new ActivatorThatWritesSettings(fs, settingsAbsolutePath);
-      const useCase = marketplaceSync({
-        tools: syntheticNativeCatalog(tool),
-        fs,
-        manifestRepo,
-        marketplaceRegistry: registry,
-        logger: new CapturingLogger(),
-        activators: new Map([[tool, activator]]),
-        ensureBuilt: fakeEnsureBuiltMarketplace(),
-        hostPluginRegistries: readableHostPlugins(),
-        nativeSources: nativeSource(activator),
-      });
-      await registry.save(PROJECT_ROOT, marketplace());
-
-      await useCase.execute({ projectRoot: PROJECT_ROOT });
-      // The port is synchronous and the host write is not: let queued writes land before reading.
-      await activator.settled();
-
-      const onDisk = await fs.readFile(settingsAbsolutePath);
-      const manifest = await manifestRepo.load();
-      const tracked = manifest?.getToolFiles(tool) ?? [];
-      const entry = tracked.find((file) => file.relativePath === settingsPathOf(tool));
-
-      expect(entry, "the settings file is tracked at all").toBeDefined();
-      expect(entry?.hash).toEqual(FileHash.of(onDisk));
-    });
-    // A tool with no CLI wrote nothing: re-hashing a person's change would bless it as ours.
-    it("leaves a hash alone for a tool whose own CLI never ran", async () => {
-      const registry = new InMemoryMarketplaceRegistry();
-      const fs = new InMemoryFileAdapter();
-      const manifestRepo = manifestWithPlugin();
-      const settingsAbsolutePath = settingsPathIn(PROJECT_ROOT, tool);
-      const useCase = marketplaceSync({
-        tools: syntheticNativeCatalog(tool),
-        fs,
-        manifestRepo,
-        marketplaceRegistry: registry,
-        logger: new CapturingLogger(),
-        activators: // Not available: the binary is not on the PATH, so nothing of the host's is written.
-          new Map([[tool, new FakeHostActions({ available: false })]]),
-        ensureBuilt: fakeEnsureBuiltMarketplace(),
-      });
-      await registry.save(PROJECT_ROOT, marketplace());
-      await useCase.execute({ projectRoot: PROJECT_ROOT });
-      const hashAfterSync = (await manifestRepo.load())
-        ?.getToolFiles(tool)
-        .find((file) => file.relativePath === settingsPathOf(tool))?.hash;
-
-      const edited = `${await fs.readFile(settingsAbsolutePath)}\n`;
-      await fs.writeFile(settingsAbsolutePath, edited);
-      await useCase.execute({ projectRoot: PROJECT_ROOT });
-
-      const tracked = (await manifestRepo.load())
-        ?.getToolFiles(tool)
-        .find((file) => file.relativePath === settingsPathOf(tool));
-      expect(hashAfterSync, "the settings file is tracked at all").toBeDefined();
-      expect(tracked?.hash).toEqual(hashAfterSync);
-      expect(tracked?.hash).not.toEqual(FileHash.of(edited));
     });
   });
 

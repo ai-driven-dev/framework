@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { parseJsonFile } from "../../../../shared/domain/merge.js";
 import { whenAbsent } from "../../../../shared/domain/reading/json-file.js";
 import type { FileReader } from "../../../../shared/ports/file-reader.js";
 import type { McpConfigAnswers } from "../../../tools/contract/tool-profile.js";
@@ -39,6 +40,8 @@ export class PlanProjectMcpRemoval {
     await this.withinRoot.execute(projectRoot, output);
     const existing = await whenAbsent(() => this.fs.readFile(output), undefined);
     if (existing === undefined) return undefined;
+    // Parsed first so a file cut short is refused by name, not by the parser's bare message.
+    parseJsonFile(existing, output);
     const content = withoutPlugin(mcp, existing, {
       entries: plugin.provenance.mcpEntries,
       rulesGlob: tool.flatRulesPlacement(plugin.plugin.name)?.glob ?? null,

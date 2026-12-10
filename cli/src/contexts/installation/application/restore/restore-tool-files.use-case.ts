@@ -3,7 +3,6 @@ import { InstallationFile } from "../../../../shared/domain/installation-file.js
 import type { MergeFileEntry } from "../../../../shared/domain/merge.js";
 import type { ToolId } from "../../../../shared/domain/tool.js";
 import type { Logger } from "../../../../shared/ports/logger.js";
-import type { ConfigRef } from "../../../tools/contract/config-refs.js";
 import type { ToolCatalog } from "../../../tools/contract/tool-catalog.js";
 import type { Manifest } from "../../domain/manifest.js";
 import type { RestoredTool } from "../../ports/tool-sections.js";
@@ -15,8 +14,6 @@ export interface RestoreToolFilesRequest {
   /** Unvalidated text: the restore refuses one no profile declares. */
   toolId: string;
   manifest: Manifest;
-  configRefs: readonly ConfigRef[];
-  contentFiles: Map<string, string>;
   projectRoot: string;
   version: string;
   force: boolean;
@@ -83,12 +80,9 @@ export class RestoreToolFiles {
     options: RestoreToolFilesRequest,
     config: RestoredTool
   ): Promise<Map<string, InstallationFile>> {
-    const { configRefs, contentFiles, projectRoot } = options;
     const distribution = await this.deps.generateToolDistribution.execute({
       config,
-      configRefs,
-      contentFiles,
-      projectRoot,
+      projectRoot: options.projectRoot,
     });
     return new Map(distribution.map((f) => [f.relativePath, f]));
   }

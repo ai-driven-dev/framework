@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { FileHash } from "../../../shared/domain/file-hash.js";
 import { AIDD_DIR } from "../../../shared/domain/layout/aidd-layout.js";
 import { type PluginSource, pluginSourceIdentity } from "../../../shared/domain/plugin/source.js";
+import { parseJsonOrRefuse } from "../../../shared/domain/reading/json-file.js";
 import type { PrivateStorage } from "../../../shared/ports/private-storage.js";
 import type { MarketplaceTrustStore } from "../ports/marketplace-trust-store.js";
 
@@ -40,10 +41,10 @@ export class MarketplaceTrustStoreAdapter implements MarketplaceTrustStore {
   }
 
   private async read(projectRoot: string): Promise<string[]> {
-    const raw = await this.storage.read(this.path(projectRoot));
+    const path = this.path(projectRoot);
+    const raw = await this.storage.read(path);
     if (raw === undefined) return [];
-    const parsed = JSON.parse(raw) as TrustStoreFile;
-    return parsed.trusted;
+    return (parseJsonOrRefuse(raw, path) as TrustStoreFile).trusted;
   }
 
   private async write(projectRoot: string, trusted: readonly string[]): Promise<void> {

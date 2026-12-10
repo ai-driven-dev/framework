@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { HostActions } from "../../../../src/contexts/host-registration/ports/host-actions.js";
 
+const GIT_CATALOG = { url: "https://example.test/catalogs.git", ref: "v1.2.3" };
+
 /** How the host's CLI behaves: not installed, installed and accepting, installed and refusing. */
 export type HostActionsScenario = "absent" | "accepting" | "refusing";
 
@@ -44,12 +46,14 @@ export function describeHostActionsContract(
         actions.uninstallPlugin("p@m", "project"),
         actions.upgradeMarketplaces("m"),
         actions.removeMarketplace("m", "project"),
-      ]).toEqual([undefined, undefined, undefined, undefined, undefined]);
+        actions.addGitMarketplace(GIT_CATALOG, "project"),
+      ]).toEqual([undefined, undefined, undefined, undefined, undefined, undefined]);
     });
 
     it.each([
       ["adding a marketplace", (a: HostActions) => a.addMarketplace("/srv/aidd/market", "project")],
       ["removing a marketplace", (a: HostActions) => a.removeMarketplace("m", "project")],
+      ["adding a Git catalog", (a: HostActions) => a.addGitMarketplace(GIT_CATALOG, "project")],
       ["enabling a plugin", (a: HostActions) => a.enablePlugin("p@m", "project")],
       ["uninstalling a plugin", (a: HostActions) => a.uninstallPlugin("p@m", "project")],
     ])("returns the typed refusal when a refusing host is asked for %s", async (_label, call) => {

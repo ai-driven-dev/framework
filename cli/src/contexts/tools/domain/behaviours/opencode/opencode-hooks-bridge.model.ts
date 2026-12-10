@@ -61,6 +61,10 @@ export default {
 `,
 };
 
-export function generateOpencodeHooksBridge(rawHooksJson: string, plugin: string): GeneratedBridge {
-  return generateBridge(OPENCODE_HOST, rawHooksJson, plugin);
+export function generateOpencodeHooksBridge(
+  rawHooksJson: string,
+  plugin: string,
+  hookLimitMs?: number
+): GeneratedBridge {
+  return generateBridge(OPENCODE_HOST, rawHooksJson, { plugin, hookLimitMs });
 }

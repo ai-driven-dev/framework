@@ -113,7 +113,7 @@ A contract states the shape of the files a skill writes, so a script judges it, 
 | `custom` | `scripts/custom/<check>.cjs` returns hits: a judgment no op states |
 
 - A shared op covers a check two contracts need; one contract's own judgment is `custom`.
-- A custom check gets the file's `lines`, `prose` and front matter, may call `shape` from `lib/ops.cjs`, and returns `{ line, offending, fix }` per hit.
+- A custom check gets the file's `lines`, `prose` and front matter, may call `shape` from `lib/ops.cjs`, and returns `{ line, case, values, offending }` per hit. It holds no message: the rule's `fix` does, a string or an object of messages by kebab-case `case`, with `{name}` slots filled from `values`.
 - A contract loads only when each template, custom check and schema it names exists, each `optional` name is in its template, each `extraKeys` a list of names the template does not hold, and each `regex` compiles.
 - A test fails on a rule no fixture makes fire, and on a custom script no rule reaches.
 - A contract stays in the skill that writes the kind. Add one: copy `plugins/aidd-pm/skills/02-user-stories/scripts/`, then run `node scripts/check/engine/sync.cjs`.

@@ -15,13 +15,19 @@
         "claude": {
           "toolId": "claude",
           "version": "<VERSION>",
-          "files": [
+          "files": [],
+          "mergeFiles": [
             {
               "relativePath": ".claude/settings.json",
+              "sectionKey": null,
+              "entries": {
+                "respectGitignore": "68934a3e9455fa72420237eb05902327",
+                "permissions": "2d67e5fbd5ae43f8c2473ba75f4f70ec"
+              },
+              "ownership": "shipped-value",
               "hash": "0e55cf920e5a903c80a10fa7034d48c2"
             }
-          ],
-          "mergeFiles": []
+          ]
         }
       }
     }
@@ -38,13 +44,19 @@
         "claude": {
           "toolId": "claude",
           "version": "<VERSION>",
-          "files": [
+          "files": [],
+          "mergeFiles": [
             {
               "relativePath": ".claude/settings.json",
+              "sectionKey": null,
+              "entries": {
+                "respectGitignore": "68934a3e9455fa72420237eb05902327",
+                "permissions": "2d67e5fbd5ae43f8c2473ba75f4f70ec"
+              },
+              "ownership": "shipped-value",
               "hash": "0e55cf920e5a903c80a10fa7034d48c2"
             }
-          ],
-          "mergeFiles": []
+          ]
         }
       }
     },
@@ -87,13 +99,19 @@
         "claude": {
           "toolId": "claude",
           "version": "<VERSION>",
-          "files": [
+          "files": [],
+          "mergeFiles": [
             {
               "relativePath": ".claude/settings.json",
+              "sectionKey": null,
+              "entries": {
+                "respectGitignore": "68934a3e9455fa72420237eb05902327",
+                "permissions": "2d67e5fbd5ae43f8c2473ba75f4f70ec"
+              },
+              "ownership": "shipped-value",
               "hash": "0e55cf920e5a903c80a10fa7034d48c2"
             }
-          ],
-          "mergeFiles": []
+          ]
         }
       }
     }
@@ -101,7 +119,7 @@
   {
     "command": "doctor",
     "exitCode": 0,
-    "stdout": "\nAI tools:\n  claude (v<VERSION>): 1 files, 0 merge files\n\nDrift:\nAI tools:\n  claude (v<VERSION>): in sync\nIDE tools:\n  (none installed)\nPlugins:\n  (all in sync)\n\nInstallation is healthy\n",
+    "stdout": "\nAI tools:\n  claude (v<VERSION>): 0 files, 1 merge files\n\nDrift:\nAI tools:\n  claude (v<VERSION>): in sync\nIDE tools:\n  (none installed)\nPlugins:\n  (all in sync)\n\nInstallation is healthy\n",
     "stderr": "",
     "filesWritten": [],
     "manifest": {
@@ -110,13 +128,19 @@
         "claude": {
           "toolId": "claude",
           "version": "<VERSION>",
-          "files": [
+          "files": [],
+          "mergeFiles": [
             {
               "relativePath": ".claude/settings.json",
+              "sectionKey": null,
+              "entries": {
+                "respectGitignore": "68934a3e9455fa72420237eb05902327",
+                "permissions": "2d67e5fbd5ae43f8c2473ba75f4f70ec"
+              },
+              "ownership": "shipped-value",
               "hash": "0e55cf920e5a903c80a10fa7034d48c2"
             }
-          ],
-          "mergeFiles": []
+          ]
         }
       }
     }
@@ -133,13 +157,19 @@
         "claude": {
           "toolId": "claude",
           "version": "<VERSION>",
-          "files": [
+          "files": [],
+          "mergeFiles": [
             {
               "relativePath": ".claude/settings.json",
+              "sectionKey": null,
+              "entries": {
+                "respectGitignore": "68934a3e9455fa72420237eb05902327",
+                "permissions": "2d67e5fbd5ae43f8c2473ba75f4f70ec"
+              },
+              "ownership": "shipped-value",
               "hash": "0e55cf920e5a903c80a10fa7034d48c2"
             }
-          ],
-          "mergeFiles": []
+          ]
         }
       }
     }
@@ -156,13 +186,19 @@
         "claude": {
           "toolId": "claude",
           "version": "<VERSION>",
-          "files": [
+          "files": [],
+          "mergeFiles": [
             {
               "relativePath": ".claude/settings.json",
+              "sectionKey": null,
+              "entries": {
+                "respectGitignore": "68934a3e9455fa72420237eb05902327",
+                "permissions": "2d67e5fbd5ae43f8c2473ba75f4f70ec"
+              },
+              "ownership": "shipped-value",
               "hash": "0e55cf920e5a903c80a10fa7034d48c2"
             }
-          ],
-          "mergeFiles": []
+          ]
         }
       }
     }
@@ -179,13 +215,19 @@
         "claude": {
           "toolId": "claude",
           "version": "<VERSION>",
-          "files": [
+          "files": [],
+          "mergeFiles": [
             {
               "relativePath": ".claude/settings.json",
+              "sectionKey": null,
+              "entries": {
+                "respectGitignore": "68934a3e9455fa72420237eb05902327",
+                "permissions": "2d67e5fbd5ae43f8c2473ba75f4f70ec"
+              },
+              "ownership": "shipped-value",
               "hash": "267dba9c9c9dbe2190d91ae84213c77b"
             }
           ],
-          "mergeFiles": [],
           "plugins": [
             {
               "name": "aidd-test",
@@ -216,13 +258,19 @@
         "claude": {
           "toolId": "claude",
           "version": "<VERSION>",
-          "files": [
+          "files": [],
+          "mergeFiles": [
             {
               "relativePath": ".claude/settings.json",
+              "sectionKey": null,
+              "entries": {
+                "respectGitignore": "68934a3e9455fa72420237eb05902327",
+                "permissions": "2d67e5fbd5ae43f8c2473ba75f4f70ec"
+              },
+              "ownership": "shipped-value",
               "hash": "267dba9c9c9dbe2190d91ae84213c77b"
             }
           ],
-          "mergeFiles": [],
           "plugins": [
             {
               "name": "aidd-test",
@@ -258,13 +306,19 @@
         "claude": {
           "toolId": "claude",
           "version": "<VERSION>",
-          "files": [
+          "files": [],
+          "mergeFiles": [
             {
               "relativePath": ".claude/settings.json",
+              "sectionKey": null,
+              "entries": {
+                "respectGitignore": "68934a3e9455fa72420237eb05902327",
+                "permissions": "2d67e5fbd5ae43f8c2473ba75f4f70ec"
+              },
+              "ownership": "shipped-value",
               "hash": "267dba9c9c9dbe2190d91ae84213c77b"
             }
           ],
-          "mergeFiles": [],
           "plugins": [
             {
               "name": "aidd-test",
@@ -283,13 +337,19 @@
         "cursor": {
           "toolId": "cursor",
           "version": "<VERSION>",
-          "files": [
+          "files": [],
+          "mergeFiles": [
             {
               "relativePath": ".cursor/settings.json",
+              "sectionKey": null,
+              "entries": {
+                "cursor.cpp.enabledFor": "07e75d37dfdb1fad1b23e74888c041b4",
+                "cursor.chat.smoothStreaming": "b326b5062b2f0e69046810717534cb09"
+              },
+              "ownership": "shipped-value",
               "hash": "07616ffa7dc41a282ca2179f6a2394d3"
             }
           ],
-          "mergeFiles": [],
           "plugins": [
             {
               "name": "aidd-test",
@@ -329,7 +389,7 @@
   {
     "command": "doctor",
     "exitCode": 0,
-    "stdout": "\nAI tools:\n  claude (v<VERSION>): 1 files, 0 merge files\n  cursor (v<VERSION>): 1 files, 0 merge files\n\nDrift:\nAI tools:\n  claude (v<VERSION>): in sync\n  cursor (v<VERSION>): in sync\nIDE tools:\n  (none installed)\nPlugins:\n  (all in sync)\n\nAI:\n\nInstallation is healthy\n",
+    "stdout": "\nAI tools:\n  claude (v<VERSION>): 0 files, 1 merge files\n  cursor (v<VERSION>): 0 files, 1 merge files\n\nDrift:\nAI tools:\n  claude (v<VERSION>): in sync\n  cursor (v<VERSION>): in sync\nIDE tools:\n  (none installed)\nPlugins:\n  (all in sync)\n\nAI:\n\nInstallation is healthy\n",
     "stderr": "Warning:   <HOME>/.claude/plugins/installed_plugins.json could not be read — ENOENT\n    Fix: The plugin does not load until claude's own CLI has run and answered this.\n",
     "filesWritten": [],
     "manifest": {
@@ -338,13 +398,19 @@
         "claude": {
           "toolId": "claude",
           "version": "<VERSION>",
-          "files": [
+          "files": [],
+          "mergeFiles": [
             {
               "relativePath": ".claude/settings.json",
+              "sectionKey": null,
+              "entries": {
+                "respectGitignore": "68934a3e9455fa72420237eb05902327",
+                "permissions": "2d67e5fbd5ae43f8c2473ba75f4f70ec"
+              },
+              "ownership": "shipped-value",
               "hash": "267dba9c9c9dbe2190d91ae84213c77b"
             }
           ],
-          "mergeFiles": [],
           "plugins": [
             {
               "name": "aidd-test",
@@ -363,13 +429,19 @@
         "cursor": {
           "toolId": "cursor",
           "version": "<VERSION>",
-          "files": [
+          "files": [],
+          "mergeFiles": [
             {
               "relativePath": ".cursor/settings.json",
+              "sectionKey": null,
+              "entries": {
+                "cursor.cpp.enabledFor": "07e75d37dfdb1fad1b23e74888c041b4",
+                "cursor.chat.smoothStreaming": "b326b5062b2f0e69046810717534cb09"
+              },
+              "ownership": "shipped-value",
               "hash": "07616ffa7dc41a282ca2179f6a2394d3"
             }
           ],
-          "mergeFiles": [],
           "plugins": [
             {
               "name": "aidd-test",
@@ -409,8 +481,8 @@
   {
     "command": "doctor",
     "exitCode": 1,
-    "stdout": "\nAI tools:\n  claude (v<VERSION>): 1 files, 0 merge files\n  cursor (v<VERSION>): 1 files, 0 merge files\n\nDrift:\nAI tools:\n  claude (v<VERSION>):\n    ~ .claude/settings.json\n  1 modified, 0 deleted, 0 added\n  cursor (v<VERSION>): in sync\nIDE tools:\n  (none installed)\nPlugins:\n  (all in sync)\n\nAI:\n",
-    "stderr": "Warning:   <HOME>/.claude/plugins/installed_plugins.json could not be read — ENOENT\n    Fix: The plugin does not load until claude's own CLI has run and answered this.\nWarning:   Modified tracked file: .claude/settings.json\n    Fix: Run `aidd sync --force` to revert to the framework version.\n",
+    "stdout": "\nAI tools:\n  claude (v<VERSION>): 0 files, 1 merge files\n  cursor (v<VERSION>): 0 files, 1 merge files\n\nDrift:\nAI tools:\n  claude (v<VERSION>):\n    - .claude/settings.json > respectGitignore\n    - .claude/settings.json > permissions\n  0 modified, 2 deleted, 0 added\n  cursor (v<VERSION>): in sync\nIDE tools:\n  (none installed)\nPlugins:\n  (all in sync)\n\nAI:\n",
+    "stderr": "Warning:   <HOME>/.claude/plugins/installed_plugins.json could not be read — ENOENT\n    Fix: The plugin does not load until claude's own CLI has run and answered this.\nError:   Missing key in .claude/settings.json > respectGitignore\n    Fix: Run `aidd sync --force` to restore managed keys.\nError:   Missing key in .claude/settings.json > permissions\n    Fix: Run `aidd sync --force` to restore managed keys.\n",
     "filesWritten": [],
     "manifest": {
       "version": 9,
@@ -418,13 +490,19 @@
         "claude": {
           "toolId": "claude",
           "version": "<VERSION>",
-          "files": [
+          "files": [],
+          "mergeFiles": [
             {
               "relativePath": ".claude/settings.json",
+              "sectionKey": null,
+              "entries": {
+                "respectGitignore": "68934a3e9455fa72420237eb05902327",
+                "permissions": "2d67e5fbd5ae43f8c2473ba75f4f70ec"
+              },
+              "ownership": "shipped-value",
               "hash": "8a80554c91d9fca8acb82f023de02f11"
             }
           ],
-          "mergeFiles": [],
           "plugins": [
             {
               "name": "aidd-test",
@@ -443,13 +521,19 @@
         "cursor": {
           "toolId": "cursor",
           "version": "<VERSION>",
-          "files": [
+          "files": [],
+          "mergeFiles": [
             {
               "relativePath": ".cursor/settings.json",
+              "sectionKey": null,
+              "entries": {
+                "cursor.cpp.enabledFor": "07e75d37dfdb1fad1b23e74888c041b4",
+                "cursor.chat.smoothStreaming": "b326b5062b2f0e69046810717534cb09"
+              },
+              "ownership": "shipped-value",
               "hash": "07616ffa7dc41a282ca2179f6a2394d3"
             }
           ],
-          "mergeFiles": [],
           "plugins": [
             {
               "name": "aidd-test",
@@ -498,13 +582,19 @@
         "claude": {
           "toolId": "claude",
           "version": "<VERSION>",
-          "files": [
+          "files": [],
+          "mergeFiles": [
             {
               "relativePath": ".claude/settings.json",
-              "hash": "267dba9c9c9dbe2190d91ae84213c77b"
+              "sectionKey": null,
+              "entries": {
+                "respectGitignore": "68934a3e9455fa72420237eb05902327",
+                "permissions": "2d67e5fbd5ae43f8c2473ba75f4f70ec"
+              },
+              "ownership": "shipped-value",
+              "hash": "a7a8c4c36e4f5d8d5c0f332462e772c0"
             }
           ],
-          "mergeFiles": [],
           "plugins": [
             {
               "name": "aidd-test",
@@ -523,13 +613,19 @@
         "cursor": {
           "toolId": "cursor",
           "version": "<VERSION>",
-          "files": [
+          "files": [],
+          "mergeFiles": [
             {
               "relativePath": ".cursor/settings.json",
+              "sectionKey": null,
+              "entries": {
+                "cursor.cpp.enabledFor": "07e75d37dfdb1fad1b23e74888c041b4",
+                "cursor.chat.smoothStreaming": "b326b5062b2f0e69046810717534cb09"
+              },
+              "ownership": "shipped-value",
               "hash": "07616ffa7dc41a282ca2179f6a2394d3"
             }
           ],
-          "mergeFiles": [],
           "plugins": [
             {
               "name": "aidd-test",
@@ -569,7 +665,7 @@
   {
     "command": "doctor",
     "exitCode": 0,
-    "stdout": "\nAI tools:\n  claude (v<VERSION>): 1 files, 0 merge files\n  cursor (v<VERSION>): 1 files, 0 merge files\n\nDrift:\nAI tools:\n  claude (v<VERSION>): in sync\n  cursor (v<VERSION>): in sync\nIDE tools:\n  (none installed)\nPlugins:\n  (all in sync)\n\nAI:\n\nInstallation is healthy\n",
+    "stdout": "\nAI tools:\n  claude (v<VERSION>): 0 files, 1 merge files\n  cursor (v<VERSION>): 0 files, 1 merge files\n\nDrift:\nAI tools:\n  claude (v<VERSION>): in sync\n  cursor (v<VERSION>): in sync\nIDE tools:\n  (none installed)\nPlugins:\n  (all in sync)\n\nAI:\n\nInstallation is healthy\n",
     "stderr": "Warning:   <HOME>/.claude/plugins/installed_plugins.json could not be read — ENOENT\n    Fix: The plugin does not load until claude's own CLI has run and answered this.\n",
     "filesWritten": [],
     "manifest": {
@@ -578,13 +674,19 @@
         "claude": {
           "toolId": "claude",
           "version": "<VERSION>",
-          "files": [
+          "files": [],
+          "mergeFiles": [
             {
               "relativePath": ".claude/settings.json",
-              "hash": "267dba9c9c9dbe2190d91ae84213c77b"
+              "sectionKey": null,
+              "entries": {
+                "respectGitignore": "68934a3e9455fa72420237eb05902327",
+                "permissions": "2d67e5fbd5ae43f8c2473ba75f4f70ec"
+              },
+              "ownership": "shipped-value",
+              "hash": "a7a8c4c36e4f5d8d5c0f332462e772c0"
             }
           ],
-          "mergeFiles": [],
           "plugins": [
             {
               "name": "aidd-test",
@@ -603,13 +705,19 @@
         "cursor": {
           "toolId": "cursor",
           "version": "<VERSION>",
-          "files": [
+          "files": [],
+          "mergeFiles": [
             {
               "relativePath": ".cursor/settings.json",
+              "sectionKey": null,
+              "entries": {
+                "cursor.cpp.enabledFor": "07e75d37dfdb1fad1b23e74888c041b4",
+                "cursor.chat.smoothStreaming": "b326b5062b2f0e69046810717534cb09"
+              },
+              "ownership": "shipped-value",
               "hash": "07616ffa7dc41a282ca2179f6a2394d3"
             }
           ],
-          "mergeFiles": [],
           "plugins": [
             {
               "name": "aidd-test",
@@ -658,24 +766,36 @@
         "claude": {
           "toolId": "claude",
           "version": "<VERSION>",
-          "files": [
+          "files": [],
+          "mergeFiles": [
             {
               "relativePath": ".claude/settings.json",
-              "hash": "654dabd6e807c9104f72ab8d2ba3ffe7"
+              "sectionKey": null,
+              "entries": {
+                "respectGitignore": "68934a3e9455fa72420237eb05902327",
+                "permissions": "2d67e5fbd5ae43f8c2473ba75f4f70ec"
+              },
+              "ownership": "shipped-value",
+              "hash": "d4819deb18fa24ddc889104b713a4017"
             }
-          ],
-          "mergeFiles": []
+          ]
         },
         "cursor": {
           "toolId": "cursor",
           "version": "<VERSION>",
-          "files": [
+          "files": [],
+          "mergeFiles": [
             {
               "relativePath": ".cursor/settings.json",
+              "sectionKey": null,
+              "entries": {
+                "cursor.cpp.enabledFor": "07e75d37dfdb1fad1b23e74888c041b4",
+                "cursor.chat.smoothStreaming": "b326b5062b2f0e69046810717534cb09"
+              },
+              "ownership": "shipped-value",
               "hash": "07616ffa7dc41a282ca2179f6a2394d3"
             }
-          ],
-          "mergeFiles": []
+          ]
         }
       }
     }

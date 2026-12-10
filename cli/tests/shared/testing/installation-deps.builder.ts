@@ -26,6 +26,7 @@ import { InMemoryFileAdapter } from "./in-memory-file-adapter.fake.js";
 import { InMemoryManifestRepository } from "./in-memory-manifest-repository.fake.js";
 import { InMemoryMarketplaceRegistry } from "./in-memory-marketplace-registry.fake.js";
 import { manifestProbesOf } from "./manifest-probes-of.builder.js";
+import { mergingFiles } from "./merging-files.builder.js";
 import { seedFromDirectory } from "./seed-from-directory.builder.js";
 
 const FIXTURE_DIR = resolve(process.cwd(), "tests/fixtures/framework");
@@ -51,7 +52,8 @@ export async function buildInstallationDeps({
   const marketplaceRegistry = new InMemoryMarketplaceRegistry();
   const updateGitignore = new UpdateGitignore(fs);
   const runPostInstallPipeline = new RunPostInstallPipeline(manifestRepo, updateGitignore, tools);
-  const trackedConfigFiles = new TrackedConfigFiles(fs, logger);
+  const merger = mergingFiles(fs);
+  const trackedConfigFiles = new TrackedConfigFiles(merger, logger);
   const installRuntimeConfigUseCase = new InstallRuntimeConfig(
     { trackedConfigFiles, fs, assets: assetProvider, runPostInstallPipeline },
     tools
@@ -67,6 +69,7 @@ export async function buildInstallationDeps({
   return {
     tools,
     fs,
+    merger,
     manifestRepo,
     userManifestRepo,
     registrationRecordRules,

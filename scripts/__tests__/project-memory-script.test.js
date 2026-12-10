@@ -184,8 +184,10 @@ test("wire creates an absent context file from the template, which carries the m
 
 test("wire adds the marker pair once to a context file holding none, and keeps its content", () => {
   within({ "AGENTS.md": "# Team rules\n\n- Keep this.\n" }, (root) => {
-    run(root, "wire", "codex", "cursor");
-    run(root, "wire", "opencode");
+    const shared = run(root, "wire", "kilo", "codex", "cursor");
+    assert.equal(shared.status, 0, shared.stderr);
+    assert.equal(shared.stdout.trim().split("\n").length, 1);
+    assert.equal(run(root, "wire", "opencode").status, 0);
     assert.equal(read(root, "AGENTS.md"), `# Team rules\n\n- Keep this.\n\n${OPEN}\n${CLOSE}\n`);
   });
 });

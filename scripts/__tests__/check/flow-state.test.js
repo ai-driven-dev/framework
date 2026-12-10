@@ -173,6 +173,14 @@ it("refuses a malformed route call as usage, with exit 2", () =>
     }
   }));
 
+it("refuses a root graph that breaks its contract, naming the line and the FLOW-01 case", () =>
+  withFlow(({ root, run }) => {
+    fs.writeFileSync(path.join(root, "skills", "check-project", "SKILL.md"), ROOT.replace("flowchart TD", "flowchart LR"));
+    const result = run("start", "auto");
+    assert.notEqual(result.status, 0);
+    assert.match(result.err, /SKILL\.md: line 1: not-flowchart-td/u);
+  }));
+
 it("names a recorded phase the graph no longer draws", () =>
   withFlow(({ run, task }) => {
     run("start", "auto");
@@ -592,7 +600,7 @@ it("refuses to run a flow whose root graph has no done end, so a success route n
     fs.writeFileSync(path.join(flow, "SKILL.md"), ROOT.replaceAll("done", "shipped"));
     const refused = run("start", "auto");
     assert.equal(refused.status, 1);
-    assert.match(refused.err, /SKILL\.md: end the success route at a root end with the id done\n$/u);
+    assert.match(refused.err, /SKILL\.md: no-success-end\n$/u);
   }));
 
 // A case-folding file system (macOS, Windows) lets one task folder be named in two spellings.

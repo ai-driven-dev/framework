@@ -8,6 +8,12 @@
       "op": "custom",
       "in": "references/memory-rules.md",
       "check": "memory-rules-table",
+      "fix": {
+        "missing-row": "{id} is in the engine and missing from the table, add its row",
+        "wrong-severity": "{id} is {severity} in the engine, write {severity}",
+        "wrong-limit": "{id} has the limit {limit} in the engine, write it",
+        "unknown-rule": "{id} is not a rule of the engine, delete the row"
+      },
       "why": "a rule the table omits or states differently is a limit the writer follows wrongly"
     },
     "MEMORY-02": {
@@ -23,6 +29,11 @@
       "op": "custom",
       "in": ["assets/templates/README.md", "assets/templates/memory/*.md"],
       "check": "memory-template-lint",
+      "fix": {
+        "readme-error": "{rule}: {message}",
+        "template-error": "{rule}: {message}, only a {{question}} may raise an error",
+        "no-question": "the template asks no {{question}}, add the questions the writer answers"
+      },
       "why": "a template is copied into a project as it is, and must raise no error besides its questions"
     },
     "MEMORY-05": {
@@ -37,6 +48,11 @@
       "op": "custom",
       "in": "references/capabilities.md",
       "check": "memory-capabilities",
+      "fix": {
+        "no-file-column": "the first table has no File column, name each template file in it",
+        "missing-template": "{file} has no template under {templates}, add it or drop the name",
+        "unnamed-template": "{file} belongs to no row, name it in the File column"
+      },
       "why": "a template no capability names is never written, and a name with no template is written from nothing"
     },
     "MEMORY-07": {

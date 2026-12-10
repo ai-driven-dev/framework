@@ -8,7 +8,31 @@
       "op": "custom",
       "in": "SKILL.md",
       "check": "flow-graph",
-      "why": "a flow can only follow declared routes with matching phase outcomes"
+      "why": "a flow can only follow declared routes with matching phase outcomes",
+      "fix": {
+        "not-flowchart-td": "write a Mermaid flowchart TD",
+        "unfilled-slot": "fill the remaining template slots",
+        "unknown-row": "use a node or edge from the template",
+        "duplicate-node": "declare {id} only once",
+        "no-entry": "declare entry as an endpoint",
+        "undeclared-end": "declare both ends of this route",
+        "misplaced-route": "route from entry to a step, or from a step to its next node",
+        "duplicate-route": "give {from} only one route for {outcome}",
+        "duplicate-default-route": "give {from} only one default route",
+        "unreachable": "make {id} reachable from entry",
+        "no-terminal-path": "give {id} a path to a terminal outcome",
+        "step-calls-capability": "draw the call to {ref} as a call node",
+        "step-delegates": "draw the delegation to the {role} as a call node",
+        "unnamed-call": "name or describe the capability {id} calls",
+        "unaddressed-capability": "address {ref} as /{ref}",
+        "calls-flow": "call a skill or an agent, never another flow",
+        "wait-routes": "give {id} one labeled route per answer, at least two",
+        "duplicate-phase": "give {file} exactly one phase node",
+        "missing-phase": "write the phase action at {file}",
+        "phase-shape": "use a title, the phase Mermaid and optional Rules bullets",
+        "outcome-mismatch": "make the terminal IDs in {file} match its named root routes",
+        "orphan-phase": "give {file} a phase node"
+      }
     },
     "FLOW-02": {
       "op": "oneSentence",
@@ -24,25 +48,28 @@
       "in": "SKILL.md",
       "check": "standard-rules",
       "why": "every flow runs its route and its capabilities the same way",
-      "fix": "copy the standard rules of flow-template.md"
+      "fix": "keep the standard rule of flow-template.md: {rule}"
     },
     "FLOW-04": {
       "op": "custom",
       "in": "SKILL.md",
       "check": "skill-root",
-      "why": "a host loads a skill only from under its skills folder"
+      "why": "a host loads a skill only from under its skills folder",
+      "fix": "move the flow under a host skills folder, such as .agents/skills/<name>/"
     },
     "FLOW-06": {
       "op": "custom",
       "in": "SKILL.md",
       "check": "success-end",
-      "why": "a run may stop at any other end without the reports its calls declare"
+      "why": "a run may stop at any other end without the reports its calls declare",
+      "fix": "end the success route at a root end with the id {end}"
     },
     "FLOW-07": {
       "op": "custom",
       "in": "SKILL.md",
       "check": "loop-exit",
-      "why": "a run that loops is stopped after a few entries, at an outcome the phase must offer"
+      "why": "a run that loops is stopped after a few entries, at an outcome the phase must offer",
+      "fix": "give {phase}, on a loop, an outcome that ends the run at a stop end"
     }
   }
 }

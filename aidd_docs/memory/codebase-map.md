@@ -5,7 +5,7 @@
 - `plugins/`: the product, one folder per plugin, with `plugins/<plugin>/.claude-plugin/plugin.json` and `skills/`.
 - `cli/`: the `aidd` binary.
 - `kanban/`: the task board, unwired from the CLI.
-- `scripts/`: the repository checks and generators lefthook and CI run.
+- `scripts/`: the repository checks and generators lefthook and CI run. `scripts/writer-kit/` holds the code the generator writers share, copied into each skill.
 - `aidd_docs/`: this memory, the rule sources under `rules/`, tasks, specs and product documents.
 - `.claude/`: registers this checkout as a local marketplace; holds the `working-on-cli` and `release-video` skills.
 

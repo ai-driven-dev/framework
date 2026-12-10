@@ -5,18 +5,25 @@ import {
 } from "node:child_process";
 import { errorMessage } from "../../../../shared/domain/describe-error.js";
 import type { NativeMarketplaceSourceReading } from "../../domain/record/native-marketplace-source-reading.js";
-import type { HostMarketplaceSources } from "../../ports/host-marketplace-sources.js";
+import type {
+  HostMarketplaceGitRefs,
+  HostMarketplaceSources,
+} from "../../ports/host-marketplace-sources.js";
 import {
   hostExecutableLookup,
   resolveExecutableOnPath,
   runsThroughShell,
   windowsCommandLine,
 } from "../executable-on-path.js";
+import { withGitRefs } from "./marketplace-list-parsers.js";
 import type { NativeMarketplaceSourceListContract } from "./native-marketplace-source-list-contract.js";
 
 /** Uses only a host's structured, effective listing with the requesting project's CWD. */
 export class NativeMarketplaceSourceReaderAdapter implements HostMarketplaceSources {
-  constructor(private readonly contract: NativeMarketplaceSourceListContract) {}
+  constructor(
+    private readonly contract: NativeMarketplaceSourceListContract,
+    private readonly gitRefs?: HostMarketplaceGitRefs
+  ) {}
 
   async read(projectRoot: string): Promise<NativeMarketplaceSourceReading> {
     const { binary, args } = this.contract;
@@ -26,7 +33,16 @@ export class NativeMarketplaceSourceReaderAdapter implements HostMarketplaceSour
       const detail = result.error?.message ?? result.stderr?.trim() ?? "unknown failure";
       return { location, unreadable: `${this.contract.unavailableMessage}: ${detail}` };
     }
-    return { location, ...this.parsed(result.stdout ?? "") };
+    const parsed = this.parsed(result.stdout ?? "");
+    if (parsed.entries === undefined) return { location, ...parsed };
+    const gitRefs = await this.gitRefs?.read();
+    if (gitRefs === undefined) return { location, entries: parsed.entries };
+    if (gitRefs.refs === undefined)
+      return {
+        location,
+        unreadable: `${gitRefs.location} could not be read: ${gitRefs.unreadable}`,
+      };
+    return { location, entries: withGitRefs(parsed.entries, gitRefs.refs) };
   }
 
   private parsed(stdout: string): Pick<NativeMarketplaceSourceReading, "entries" | "unreadable"> {

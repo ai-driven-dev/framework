@@ -9,6 +9,7 @@ import type { PluginTreeSink } from "../../../../src/contexts/translate/ports/pl
 import { buildContractOf } from "../../../shared/testing/build-contract-of.builder.js";
 import { CapturingLogger } from "../../../shared/testing/capturing-logger.fake.js";
 import type { InMemoryFileAdapter } from "../../../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../../../shared/testing/merging-files.builder.js";
 import { registeredTools, TOOL } from "../../../shared/testing/registered-tools.builder.js";
 import {
   makeAssetProvider,
@@ -34,7 +35,7 @@ describe("building a native tree on disk", () => {
       const v = makeValidator(true);
       const ap = makeAssetProvider();
       const uc = buildTree(
-        fs,
+        mergingFiles(fs),
         v,
         ap,
         logger,
@@ -227,7 +228,7 @@ describe("building a native tree on disk", () => {
       const v = makeValidator();
       const ap = makeAssetProvider();
       const uc = buildTree(
-        fs,
+        mergingFiles(fs),
         v,
         ap,
         logger,
@@ -295,7 +296,7 @@ describe("building a native tree on disk", () => {
       const v = makeValidator();
       const ap = makeAssetProvider();
       const uc = buildTree(
-        fs,
+        mergingFiles(fs),
         v,
         ap,
         logger,

@@ -8,6 +8,7 @@ import {
 } from "../../../../../src/contexts/installation/application/status/tool-file-drift.js";
 import { FileHash } from "../../../../../src/shared/domain/file-hash.js";
 import { InMemoryFileAdapter } from "../../../../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../../../../shared/testing/merging-files.builder.js";
 
 const ROOT = "/project";
 
@@ -47,7 +48,7 @@ describe("comparing a merge file with the disk", () => {
   it("refuses a file that cannot be parsed, naming it", async () => {
     const fs = new InMemoryFileAdapter({ "/project/.tool/mcp.json": "{ not json" }, [ROOT]);
 
-    await expect(mergeFileDrift(fs, [mergeFile], ROOT)).rejects.toMatchObject({
+    await expect(mergeFileDrift(mergingFiles(fs), [mergeFile], ROOT)).rejects.toMatchObject({
       code: "json-parse",
       path: join(ROOT, ".tool/mcp.json"),
     });
@@ -56,7 +57,7 @@ describe("comparing a merge file with the disk", () => {
   it("reports every key of an absent file as deleted", async () => {
     const fs = new InMemoryFileAdapter({}, [ROOT]);
 
-    expect(await mergeFileDrift(fs, [mergeFile], ROOT)).toEqual([
+    expect(await mergeFileDrift(mergingFiles(fs), [mergeFile], ROOT)).toEqual([
       { relativePath: ".tool/mcp.json > srv", status: "deleted" },
     ]);
   });
@@ -66,7 +67,7 @@ describe("comparing a merge file with the disk", () => {
     const fs = new InMemoryFileAdapter({ "/project/.tool/mcp.json": changed }, [ROOT]);
     const two = { ...mergeFile, entries: { ...mergeFile.entries, gone: FileHash.of("x") } };
 
-    expect(await mergeFileDrift(fs, [two], ROOT)).toEqual([
+    expect(await mergeFileDrift(mergingFiles(fs), [two], ROOT)).toEqual([
       { relativePath: ".tool/mcp.json > srv", status: "modified" },
       { relativePath: ".tool/mcp.json > gone", status: "deleted" },
     ]);

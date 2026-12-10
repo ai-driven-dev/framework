@@ -12,5 +12,5 @@ module.exports = (ctx) => {
   const onCycle = (phase) => reachable(targets.get(phase) ?? [], targets).has(phase);
   return [...root.phases]
     .filter((phase) => onCycle(phase) && stopOutcomes(root, phase).length === 0)
-    .map((phase) => ({ line: ctx.lines.findIndex((line) => line.trim().startsWith(`${phase}["`)) + 1 || 1, fix: `give ${phase}, on a loop, an outcome that ends the run at a stop end` }));
+    .map((phase) => ({ line: ctx.lines.findIndex((line) => line.trim().startsWith(`${phase}["`)) + 1 || 1, values: { phase } }));
 };

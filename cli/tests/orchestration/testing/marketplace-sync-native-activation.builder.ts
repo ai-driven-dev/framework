@@ -1,7 +1,5 @@
-import { resolve } from "node:path";
 import type { RegisteredCatalog } from "../../../src/composition/contexts/tools.js";
 import { Marketplace } from "../../../src/contexts/distribution/domain/marketplace.js";
-import type { HostRefusal } from "../../../src/contexts/host-registration/domain/native-refusal.js";
 import type { HostPluginRegistryReading } from "../../../src/contexts/host-registration/domain/reading/plugin-registry-reading.js";
 import type { HostPluginRegistry } from "../../../src/contexts/host-registration/ports/host-plugin-registry.js";
 import { Manifest } from "../../../src/contexts/installation/domain/manifest.js";
@@ -9,11 +7,10 @@ import { RecordedPlugin } from "../../../src/contexts/installation/domain/plugin
 import type { AiToolId } from "../../../src/shared/domain/tool.js";
 import { CapturingLogger } from "../../shared/testing/capturing-logger.fake.js";
 import { fakeEnsureBuiltMarketplace } from "../../shared/testing/fake-ensure-built-marketplace.fake.js";
-import { FakeHostActions } from "../../shared/testing/fake-host-actions.fake.js";
+import type { FakeHostActions } from "../../shared/testing/fake-host-actions.fake.js";
 import { InMemoryFileAdapter } from "../../shared/testing/in-memory-file-adapter.fake.js";
 import { InMemoryManifestRepository } from "../../shared/testing/in-memory-manifest-repository.fake.js";
 import { InMemoryMarketplaceRegistry } from "../../shared/testing/in-memory-marketplace-registry.fake.js";
-import { parseJsonRecord } from "../../shared/testing/json-value.builder.js";
 import { marketplaceSync } from "../../shared/testing/marketplace-sync.builder.js";
 import { FakeHostMarketplaceSources } from "./fake-host-marketplace-sources.fake.js";
 import { FakeHostPluginRegistry } from "./fake-host-plugin-registry.fake.js";
@@ -148,51 +145,6 @@ function buildSyncOf(
       nativeSources: nativeSourceOf(host, { activator }),
     }),
   };
-}
-
-export function settingsPathOf(tool: AiToolId): string {
-  return `.${tool}/settings.json`;
-}
-
-/** `resolve` as `syncMarketplacesFile` does: on Windows the key is under `C:\\test-project`. */
-export function settingsPathIn(projectRoot: string, tool: AiToolId): string {
-  return resolve(projectRoot, settingsPathOf(tool));
-}
-
-/** The host CLI writes into the file `syncTool` just hashed; the fake stands in for that write. */
-export class ActivatorThatWritesSettings extends FakeHostActions {
-  constructor(
-    private readonly fs: InMemoryFileAdapter,
-    private readonly settingsAbsolutePath: string
-  ) {
-    super({ available: true });
-  }
-
-  private readonly writes: Promise<void>[] = [];
-
-  async settled(): Promise<void> {
-    await Promise.all(this.writes);
-  }
-
-  private async appendHostState(): Promise<void> {
-    const before = await this.fs.readFile(this.settingsAbsolutePath).catch(() => "{}");
-    const json = parseJsonRecord(before);
-    // Not a key this code writes: the point is content only the host could have put there.
-    json.installedPluginsBookkeeping = { [REF]: { installedAt: "2026-09-05T00:00:00Z" } };
-    await this.fs.writeFile(this.settingsAbsolutePath, JSON.stringify(json, null, 2));
-  }
-
-  override addMarketplace(source: string): HostRefusal {
-    super.addMarketplace(source);
-    this.writes.push(this.appendHostState());
-    return undefined;
-  }
-
-  override enablePlugin(pluginRef: string): HostRefusal {
-    super.enablePlugin(pluginRef);
-    this.writes.push(this.appendHostState());
-    return undefined;
-  }
 }
 
 export function hostReadingOf(refs: readonly string[], enabled = true): HostPluginRegistryReading {
