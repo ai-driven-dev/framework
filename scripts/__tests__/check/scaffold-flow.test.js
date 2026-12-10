@@ -100,7 +100,7 @@ it("draws the root from the plan and pre-declares each phase outcome", () =>
     assert.match(root, /^ {2}repair -\.->\|blocked\| stuck$/mu);
     assert.match(root, /^ {2}repair -->\|fixed\| inspect$/mu);
     assert.match(root, /^- Report the observed result\.$/mu);
-    assert.doesNotMatch(root, /\{\{shared|> Fill/u);
+    assert.doesNotMatch(root, /\{\{shared/u);
     const phase = read("actions/02-repair.md");
     assert.match(phase, /^# 02 - Repair$/mu);
     assert.match(phase, /^ {2}entry\(\["The broken setup\."\]\)\n {2}subgraph \{\{box id\}\}\["\{\{box title\}\}"\]\n {4}direction TB\n {4}\{\{steps\}\}\n {2}end\n {2}fixed\(\[fixed\]\)\n {2}blocked\(\[blocked\]\)\n {2}\{\{edges\}\}$/mu);

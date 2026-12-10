@@ -44,4 +44,3 @@
 - Any later command of the run but `wait` ends the wait.
 - Give each phase an outcome that stops the run: an open run holds its worktree until it ends, and the runtime caps how often a run enters a phase, then refuses a route back into it.
 - The cap counts one attempt: `start` after a stop opens a new attempt with a fresh count, so the user can answer a stop and resume; a model can use the same restart to pass the cap.
-- Commit the task folder after the last route, so flow.json records the end it reached.

@@ -20,6 +20,6 @@ flowchart TD
 - Stop the run when a called skill is missing.
 - Record the run with this flow's `scripts/flow-state.cjs <task-folder>`: `start <mode>` once the task folder exists, then `route <outcome>` at each phase end, following only the route it accepts.
 - Report an outcome reached before the task folder exists without recording it.
+- Run `auto` unless the request's first whole word is `interactive`, never a word of the source.
+- Once the route to `done` is accepted, commit and push the task folder, so flow.json records the end it reached.
 - {{shared rule if needed}}
-
-> Fill every slot and delete this line. Use a single sentence of at most 150 characters for the description and one instruction per rule. Keep the first five rules verbatim and omit the optional rule when unused.

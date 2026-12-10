@@ -270,8 +270,7 @@ function renderRoot(text, plan) {
     .replace("{{phase and terminal declarations}}", () => declarations(plan))
     .replace("{{edges}}", () => edges(plan))
     .replace("{{classes}}", () => rootClasses(plan))
-    .replace(/^- \{\{shared rule if needed\}\}\n/mu, () => rules)
-    .replace(/\n+> Fill .*\n?$/u, "\n");
+    .replace(/^- \{\{shared rule if needed\}\}\n/mu, () => rules);
 }
 
 /** @param {string} text @param {Phase} phase @param {number} index @param {Set<string>} stops the ends that stop the run */

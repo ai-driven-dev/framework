@@ -50,7 +50,9 @@ flowchart TD
 - Stop the run when a called skill is missing.
 - Record the run with this flow's `scripts/flow-state.cjs <task-folder>`: `start <mode>` once the task folder exists, then `route <outcome>` at each phase end, following only the route it accepts.
 - Report an outcome reached before the task folder exists without recording it.
-- Decide the mode with [mode](references/mode.md) before Frame and keep it for the whole run.
+- Run `auto` unless the request's first whole word is `interactive`, never a word of the source.
+- Once the route to `done` is accepted, commit and push the task folder, so flow.json records the end it reached.
+- In either mode, withhold an action that spends money, is irreversible or needs user authority.
 - Pass the request, spec.md and the task folder to every call, so each report lands in that folder.
 - At a stopped or decision outcome, say what was withheld and what would resume the run.
 - End every run by listing each artifact of the task folder as its path or the reason it is missing.

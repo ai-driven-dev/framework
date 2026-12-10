@@ -64,7 +64,6 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [02-deliver.md](skills/01-sdlc/actions/02-deliver.md) | - |
 | `actions` | [03-check.md](skills/01-sdlc/actions/03-check.md) | - |
 | `actions` | [04-publish.md](skills/01-sdlc/actions/04-publish.md) | - |
-| `references` | [mode.md](skills/01-sdlc/references/mode.md) | - |
 | `scripts` | [flow-contract.json](skills/01-sdlc/scripts/flow-contract.json) | - |
 | `scripts` | [flow-run.cjs](skills/01-sdlc/scripts/flow-run.cjs) | - |
 | `scripts` | [flow-state.cjs](skills/01-sdlc/scripts/flow-state.cjs) | - |

@@ -53,7 +53,8 @@ flowchart TD
 - Stop the run when a called skill is missing.
 - Record the run with this flow's `scripts/flow-state.cjs <task-folder>`: `start <mode>` once the task folder exists, then `route <outcome>` at each phase end, following only the route it accepts.
 - Report an outcome reached before the task folder exists without recording it.
-- Run auto unless the request's first word is interactive.
+- Run `auto` unless the request's first whole word is `interactive`, never a word of the source.
+- Once the route to `done` is accepted, commit and push the task folder, so flow.json records the end it reached.
 - Commit the task folder only after Check approves.
 - Change remote Git state only in Publish.
 - Keep ticket state unchanged.
