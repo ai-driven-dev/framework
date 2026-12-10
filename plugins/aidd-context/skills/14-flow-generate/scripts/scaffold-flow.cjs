@@ -41,12 +41,14 @@ const LINE_BREAK = "<br/>";
 const PHASE_CLASSES = ["input", "step", "skill", "agent", "wait", "success", "stop"];
 /** The kind the flow validator gives a root phase node. */
 const PHASE_KIND = "phase";
+/** This skill's contract, which the runtime copy carries as CONTRACT_COPY. */
+const CONTRACT = "contract.json";
 /** The contract checks a written root graph must pass for the runtime to run it, by name under custom/. */
 const RUN_CHECKS = ["success-end", "phase-stop"];
 /** The flow runtime, by its path under a flow's scripts folder; the one list the sync check reads too. */
 const RUNTIME_FILES = ["flow-state.cjs", path.join("custom", "flow-graph.cjs"), "flow-run.cjs", path.join("lib", "message.cjs"), CONTRACT_COPY];
 /** Where a runtime file comes from under this scripts folder: the contract only travels under another name. @param {string} file */
-const runtimeSource = (file) => (file === CONTRACT_COPY ? "contract.json" : file);
+const runtimeSource = (file) => (file === CONTRACT_COPY ? CONTRACT : file);
 
 /** @param {unknown} error */
 const messageOf = (error) => (error instanceof Error ? error.message : String(error));
@@ -178,7 +180,7 @@ function refusals(plan) {
 /** What the runtime would refuse in the rendered root graph, as the contract words it. @param {string} text */
 function runRefusals(text) {
   const lines = text.split("\n");
-  return RUN_CHECKS.flatMap((check) => require(`./custom/${check}.cjs`)({ text, lines }).map((/** @type {{ values: Record<string, string> }} */ hit) => sentenceOfCheck(path.join(__dirname, "contract.json"), check, hit)));
+  return RUN_CHECKS.flatMap((check) => require(`./custom/${check}.cjs`)({ text, lines }).map((/** @type {{ values: Record<string, string> }} */ hit) => sentenceOfCheck(path.join(__dirname, CONTRACT), check, hit)));
 }
 
 /** @param {number} index */
