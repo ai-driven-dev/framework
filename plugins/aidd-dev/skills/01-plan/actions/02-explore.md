@@ -17,8 +17,8 @@ The source from capture.
 
 ## Output
 
-The findings: files to modify, create, and delete, the impact, the rules, and the docs checked.
+The findings: modules touched, the impact, the rules, and the docs checked.
 
 ## Rules
 
-- Name a file to modify or delete only after reading it.
+- Name a module only after reading its code, and place a new one only where the project's placement guards and architecture rules admit it.

@@ -8,22 +8,12 @@ status: pending
 
 ## Architecture projection
 
-> Tree of the final files from the project root, each folder ending in `/`. ✅ create · ✏️ modify · ❌ delete
+> Tree of the modules touched from the project root, folders only, each once, with its responsibility. ✅ new · ✏️ changed · ❌ removed
 
 ```txt
 .
+└── {{module/}} {{mark}}  {{what it becomes responsible for}}
 ```
-
-## Test Scope
-
-<!-- Required for every phase. One edge case row per known trigger; Teardown only when a scenario changes state. -->
-
-| Scenario     | Action                  | Observable outcome   | Actor                           |
-| ------------ | ----------------------- | -------------------- | ------------------------------- |
-| Setup        | {{prepare fixture}}       | {{ready state}}        | {{browser, api, cli, or system}}  |
-| Happy path   | {{action}}                | {{observable outcome}} | {{browser, api, cli, or system}}  |
-| Edge case    | {{trigger and action}}    | {{observable outcome}} | {{browser, api, cli, or system}}  |
-| Teardown     | {{cleanup}}               | {{baseline restored}}  | {{browser, api, cli, or system}}  |
 
 ## Wireframe
 
@@ -35,16 +25,14 @@ status: pending
 
 ## Tasks to do
 
-### `{{number}})` {{name}}
+### `{{number}})` {{behaviour change}}
 
-> {{straight to point goal}}
+> {{module}}: {{one-line intent}}
 
-1. {{ultra concise step}}
+## Test Scope
 
-## Test acceptance criteria
+<!-- One row per behaviour to prove, each once, mapped to its task; observed by its actor only (a user role, a browser journey, an API or CLI caller), never a test layer. -->
 
-<!-- Each row maps to a task of this phase; each criterion is an observable behavior. -->
-
-| Task | Acceptance criteria              |
-| ---- | -------------------------------- |
-| 1... | {{observable behavior of the task}} |
+| Task | Behaviour to prove      | Observed by   |
+| ---- | ----------------------- | ------------- |
+| 1    | {{observable behaviour}} | {{actor}} |
