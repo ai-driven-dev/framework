@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 "use strict";
-/** Keeps no state and reads its event only through `lib/host.cjs`; Node built-ins only. */
+/** Keeps no state of its own: the flow hold it relays keeps its marker in the git dir. Reads its event only through `lib/host.cjs`; Node built-ins only. */
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -74,14 +74,15 @@ function atTurnEnd(host, event) {
     // a broken artifact check never costs memory its own answer
   }
   if (event.stopActive) return;
+  const root = realish(path.resolve(event.cwd));
+  const memory = sync(root, { onlyMissing: true }).map((message) => `${PLUGIN}: ${message}`).join("\n");
+  // After the sync: a sync that throws must not use up the phase's hold.
   let flow = "";
   try {
     flow = require("./flow-hold.cjs").atStop(event);
   } catch {
     // a broken flow hold never costs memory its own answer
   }
-  const root = realish(path.resolve(event.cwd));
-  const memory = sync(root, { onlyMissing: true }).map((message) => `${PLUGIN}: ${message}`).join("\n");
   const text = [artifacts, memory, flow].filter((part) => part !== "").join("\n");
   if (text !== "") host.answer({ level: 1, text, person: text });
 }

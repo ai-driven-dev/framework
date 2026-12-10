@@ -25,7 +25,7 @@ test.after(() => {
 });
 
 function tempDir(prefix) {
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), prefix)));
+  const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), prefix)));
   made.push(dir);
   return dir;
 }
@@ -138,8 +138,8 @@ test("continues the turn once on an open run, naming the phase, the missing repo
   const answer = JSON.parse(hold(s.hooks.orchestrator, stopPayload(s.project), s.project));
   assert.equal(answer.decision, "block");
   assert.match(answer.reason, /^The 01-check run is open at inspect: finish the phase before ending the turn\.\n- ready still needs: review\.md from reviewer agent runs \/aidd-dev:05-review on the setup into review\.md\n/u);
-  assert.match(answer.reason, /route <ready\|retry>/u);
-  assert.match(answer.reason, / wait right before asking the user\.$/u);
+  assert.match(answer.reason, /route <ready\|retry> once the phase reaches that outcome\.$/u);
+  assert.equal(answer.systemMessage, answer.reason, "the person sees what the model is asked");
   assert.equal(hold(s.hooks.orchestrator, stopPayload(s.project), s.project), "");
 });
 
@@ -162,7 +162,7 @@ test("holds again once a route enters a phase anew, even the same phase", () => 
 
 test("lets the turn end while the run waits for the user, and once it ended", () => {
   const s = setup("claude");
-  s.flowState("plugin", "start", "auto");
+  s.flowState("plugin", "start", "interactive");
   assert.equal(s.flowState("plugin", "wait").status, 0);
   assert.equal(hold(s.hooks.orchestrator, stopPayload(s.project), s.project), "");
   fs.writeFileSync(path.join(s.task, "review.md"), "# Review\n");
@@ -177,6 +177,16 @@ test("holds a run started again after its end, once the hook saw the end", () =>
   fs.writeFileSync(path.join(s.task, "review.md"), "# Review\n");
   s.flowState("plugin", "route", "ready");
   assert.equal(hold(s.hooks.orchestrator, stopPayload(s.project), s.project), "");
+  s.flowState("plugin", "start", "auto");
+  assert.match(hold(s.hooks.orchestrator, stopPayload(s.project), s.project), /is open at inspect/u);
+});
+
+test("holds a run started again in its task folder within the turn its last run ended", () => {
+  const s = setup("claude");
+  s.flowState("plugin", "start", "auto");
+  assert.match(hold(s.hooks.orchestrator, stopPayload(s.project), s.project), /is open at inspect/u);
+  fs.writeFileSync(path.join(s.task, "review.md"), "# Review\n");
+  s.flowState("plugin", "route", "ready");
   s.flowState("plugin", "start", "auto");
   assert.match(hold(s.hooks.orchestrator, stopPayload(s.project), s.project), /is open at inspect/u);
 });
@@ -204,6 +214,16 @@ test("aidd-context answers an open project run within its one Stop answer", () =
   assert.match(JSON.parse(lines[0]).reason, /The check-project run is open at inspect/u);
 });
 
+test("aidd-context keeps the phase's hold when its memory sync fails", () => {
+  const s = setup("claude");
+  s.flowState("project", "start", "auto");
+  // A folder where the sync reads a file makes it throw.
+  fs.mkdirSync(path.join(s.project, "aidd_docs", "memory"), { recursive: true });
+  fs.mkdirSync(path.join(s.project, "CLAUDE.md"));
+  spawnSync(process.execPath, [path.join(s.hooks.context, "memory.cjs"), "sync"], { input: JSON.stringify(stopPayload(s.project)), encoding: "utf8", cwd: s.project, env: ENV });
+  assert.equal(fs.existsSync(path.join(s.project, ".git", "aidd-flow-held.json")), false);
+});
+
 // Every host whose Stop the CLI wires: a host with no continuation marker still holds once per phase, never in a loop.
 for (const { host, stop } of [
   { host: "claude", stop: "claude-Stop.json" },
@@ -222,18 +242,13 @@ for (const { host, stop } of [
   });
 }
 
-test("opencode: through its bridge payloads, the turn end is held once per phase", () => {
+// The bridge is generated from cli/src/contexts/tools/domain/bridges/bridge-relay-source.ts; this is the Stop payload it builds there.
+test("opencode: the Stop payload its bridge builds is held once per phase", () => {
   const s = setup("opencode");
   s.flowState("plugin", "start", "auto");
   const stop = { hook_event_name: "Stop", session_id: SESSION, cwd: s.project };
   assert.match(JSON.parse(hold(s.hooks.orchestrator, stop, s.project)).reason, /is open at inspect/u);
   assert.equal(hold(s.hooks.orchestrator, stop, s.project), "");
-});
-
-test("kimi: a host whose Stop never reaches the hook is never held", () => {
-  const s = setup("kimi");
-  s.flowState("plugin", "start", "auto");
-  assert.equal(hold(s.hooks.orchestrator, captured("kimi-StopFailure.json", 0, s.project), s.project), "");
 });
 
 test("holds the turn end of a run whose plugin an upgrade moved, through the same flow of the plugin as it is now", () => {

@@ -7,13 +7,13 @@
 // the flow generator owns project flows. Reads its event only through `lib/host.cjs`; Node built-ins only.
 const fs = require("node:fs");
 const path = require("node:path");
-const { OWNER, STATE_FILE, repositoryOf, readJsonOrUndefined, readPointer, writeJson, readRun } = require("./flow-run.cjs");
+const { OWNER, STATE_FILE, repositoryOf, flowOf, readJsonOrUndefined, readPointer, writeJson, readRun } = require("./flow-run.cjs");
 
 /**
  * @typedef {import("./flow-run.cjs").Pointer} Pointer
  * @typedef {import("./flow-run.cjs").Repository} Repository
  * @typedef {{ event: string, cwd: string, stopActive?: boolean }} HostEvent
- * @typedef {{ task: string, flow: string, step: number }} PhaseEntry Which entry of which run's phase a hold names: a route moves the step.
+ * @typedef {{ task: string, flow: string, start?: number, step: number }} PhaseEntry Which entry of which run's phase a hold names: a restart moves the start, a route the step.
  */
 
 const EXIT_OK = 0;
@@ -31,14 +31,11 @@ const heldFile = (repository) => path.join(repository.gitDir, HELD_FILE);
 /** Whether the hook already held this phase entry. @param {Repository} repository @param {PhaseEntry} entry */
 function heldAlready(repository, entry) {
   const held = /** @type {Partial<PhaseEntry> | undefined} */ (readJsonOrUndefined(heldFile(repository)));
-  return held?.task === entry.task && held.flow === entry.flow && held.step === entry.step;
+  return held?.task === entry.task && held.flow === entry.flow && held.start === entry.start && held.step === entry.step;
 }
 
-/** The runtime of the pointer's flow; once a plugin upgrade moved that flow, the same flow in this copy's plugin. @param {Pointer} pointer */
-function runtimeOf(pointer) {
-  const recorded = path.join(pointer.flow, "scripts", RUNTIME);
-  return require(fs.existsSync(recorded) ? recorded : path.join(__dirname, "..", "skills", path.basename(pointer.flow), "scripts", RUNTIME));
-}
+/** The runtime of the pointer's flow, resolved among this copy's plugin skills once an upgrade moved it. @param {Pointer} pointer */
+const runtimeOf = (pointer) => require(path.join(flowOf(pointer, path.join(__dirname, "..", "skills")), "scripts", RUNTIME));
 
 /**
  * What the open run still needs, as its own runtime says it, once per phase entry. Empty when the worktree has no open
@@ -55,7 +52,7 @@ function holdOnce(repository) {
   const run = readRun(path.join(pointer.task, STATE_FILE));
   if (!run) return "";
   /** @type {PhaseEntry} */
-  const entry = { task: pointer.task, flow: pointer.flow, step: run.route.length };
+  const entry = { task: pointer.task, flow: pointer.flow, start: run.start, step: run.route.length };
   if (heldAlready(repository, entry)) return "";
   const text = runtimeOf(pointer).stillNeeded(pointer.task);
   writeJson(heldFile(repository), entry);
@@ -80,7 +77,8 @@ function hook(goal) {
   const event = /** @type {HostEvent | undefined} */ (host.readEvent());
   if (event === undefined) return;
   const text = GOALS[goal](event);
-  if (text) host.continueTurn(text);
+  // The person sees what the model is asked, as aidd-context's relay of this hold shows it.
+  if (text) host.continueTurn(text, text);
 }
 
 /** @param {string[]} args */

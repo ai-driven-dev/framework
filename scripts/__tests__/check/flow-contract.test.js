@@ -47,14 +47,21 @@ function trial(graph, phaseAction, validator = VALIDATOR) {
   }
 }
 
-it("validates the shipped bug flow", () => {
-  assert.deepEqual(validateFlow(path.resolve(SKILL, "../../../aidd-orchestrator/skills/03-fix-bug")), { status: 0, out: "", err: "" });
-});
+// Every flow a plugin ships: a skill holding the flow runtime.
+const SHIPPED = path.resolve(SKILL, "../../../aidd-orchestrator/skills");
+const shippedFlows = fs.readdirSync(SHIPPED).filter((name) => fs.existsSync(path.join(SHIPPED, name, "scripts/flow-state.cjs")));
 
-it("lets a shipped flow route through its state script instead of read-next links", () => {
-  const bugFlow = path.resolve(SKILL, "../../../aidd-orchestrator/skills/03-fix-bug");
-  assert.deepEqual(validateFlow(bugFlow, SKILL_VALIDATOR), { status: 0, out: "", err: "" });
-});
+it("finds the shipped flows", () => assert.deepEqual(shippedFlows, ["01-sdlc", "03-fix-bug"]));
+
+for (const name of shippedFlows) {
+  it(`validates the shipped flow ${name} as a flow`, () => {
+    assert.deepEqual(validateFlow(path.join(SHIPPED, name)), { status: 0, out: "", err: "" });
+  });
+
+  it(`lets the shipped flow ${name} route through its state script instead of read-next links`, () => {
+    assert.deepEqual(validateFlow(path.join(SHIPPED, name), SKILL_VALIDATOR), { status: 0, out: "", err: "" });
+  });
+}
 
 it("accepts a phase with a repair loop and a terminal outcome", () => {
   assert.deepEqual(trial(flow, phase), { status: 0, out: "", err: "" });
@@ -204,10 +211,6 @@ it("reports a flow outside a host skills folder", () => {
       fs.rmSync(fixture.root, { recursive: true, force: true });
     }
   }
-});
-
-it("validates the shipped delivery flow", () => {
-  assert.deepEqual(validateFlow(path.resolve(SKILL, "../../../aidd-orchestrator/skills/01-sdlc")), { status: 0, out: "", err: "" });
 });
 
 it("requires the root graph to end its success route at done", () => {

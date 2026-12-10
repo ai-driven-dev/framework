@@ -39,6 +39,7 @@
 - A route to an end other than `done` stops the run and needs no report.
 - The report's own plugin judges its content; the route checks only that it exists.
 - An open run holds its worktree until it ends or its task folder loses flow.json; another task's start then takes the worktree.
-- A turn end on an open run is held once per phase, unless `wait` ran right before asking the user: at a wait node, or in any phase of an interactive run.
-- A run enters a phase three times at most, then takes an outcome that stops it, so give each phase on a loop one.
+- A turn end on an open run is held once per phase, unless `wait` ran right before asking the user; only an interactive run may wait, so draw each wait behind an interactive edge.
+- Any later command of the run but `wait` ends the wait.
+- The runtime caps how often a run enters a phase, then only an outcome that stops it is accepted, so give each phase on a loop one.
 - Commit the task folder after the last route, so flow.json records the end it reached.

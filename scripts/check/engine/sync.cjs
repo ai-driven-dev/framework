@@ -186,6 +186,8 @@ function syncHooks({ root = ROOT, write = false } = {}) {
 }
 
 // A plugin owns flows when one of its skills holds the flow runtime: the flows it ships, or, for the generator, the flows it writes into projects.
+// The hold's source sits beside hook.cjs, the other generated hook; the run helper it shares stays in the flow generator,
+// since scaffold-flow ships it into each project flow and a skill never reaches outside itself.
 const FLOW_HOLD = "flow-hold.cjs";
 const FLOW_HOLD_SOURCE = path.join(__dirname, FLOW_HOLD);
 const FLOW_HOLD_COPY = path.join("hooks", FLOW_HOLD);

@@ -35,7 +35,8 @@ flowchart TD
 
 /** A flow folder holding the shipped runtime, and an empty task folder, in a git repository unless `git` is false. */
 function fixture(name = "check-project", git = true) {
-  const root = fs.realpathSync(scratchRoot("flow-state-").root);
+  // The runtime knows a task by its canonical path: on Windows the long, cased form of the scratch root.
+  const root = fs.realpathSync.native(scratchRoot("flow-state-").root);
   if (git) spawnSync("git", ["init", "-q", root], { env: ENV });
   const flow = path.join(root, "skills", name);
   fs.mkdirSync(path.join(flow, "scripts", "custom"), { recursive: true });
@@ -84,7 +85,7 @@ function withFlow(test, name, git) {
 it("starts a run at the phase the entry routes to", () =>
   withFlow(({ run, state }) => {
     assert.equal(run("start", "auto").status, 0);
-    assert.deepEqual(state(), { flow: "check-project", mode: "auto", at: "inspect", route: [] });
+    assert.deepEqual(state(), { flow: "check-project", mode: "auto", at: "inspect", route: [], start: 1 });
   }));
 
 it("advances along a drawn route and records it", () =>
@@ -175,7 +176,7 @@ it("starts a new run after an ended one, so a stopped run can be run again", () 
     run("start", "auto");
     run("route", "blocked");
     assert.equal(run("start", "interactive").status, 0);
-    assert.deepEqual([state().mode, state().at, state().route], ["interactive", "inspect", []]);
+    assert.deepEqual([state().mode, state().at, state().route, state().start], ["interactive", "inspect", [], 2]);
   }));
 
 it("refuses a task folder holding another flow's unfinished run and leaves it untouched", () =>
@@ -330,7 +331,17 @@ it("keeps holding the worktree for another task's run whose flow it cannot read"
     fs.writeFileSync(pointer, JSON.stringify({ ...pointed(), flow: path.join(flow, "..", "gone") }));
     const refused = other("start", "auto");
     assert.equal(refused.status, 1);
-    assert.match(refused.err, /holds this worktree's open run/u);
+    assert.match(refused.err, /holds this worktree's open run, which cannot be read here: finish it, or stop it with node ".+" route <an outcome that stops it>/u);
+    assert.doesNotMatch(refused.err, /remove/u);
+  }));
+
+it("names the stop route of another task's run whose plugin an upgrade moved, through the flow of the same name here", () =>
+  withFlow(({ run, other, pointed, pointer, root, script, task }) => {
+    run("start", "auto");
+    fs.writeFileSync(pointer, JSON.stringify({ ...pointed(), flow: path.join(root, "moved", "skills", "check-project") }));
+    const refused = other("start", "auto");
+    assert.equal(refused.status, 1);
+    assert.ok(refused.err.includes(`open check-project run at inspect: finish it, or stop it with node "${script}" "${task}" route <blocked>`), refused.err);
   }));
 
 it("points the repository at the open run, and a terminal route clears it", () =>
@@ -351,26 +362,37 @@ it("runs outside git, with no pointer to write", () =>
     assert.equal(fs.existsSync(path.join(root, ".git")), false);
   }, undefined, false));
 
-it("marks the run waiting only in a phase that draws a wait, until the next route", () =>
-  withFlow(({ run, writePhase, pointed, report }) => {
+it("never lets an auto run wait, even in a phase drawing a wait, and never offers it", () =>
+  withFlow(({ run, writePhase, pointed }) => {
     writePhase("actions/01-inspect.md", INSPECT);
-    writePhase("actions/02-repair.md", REPAIR);
-    run("start", "auto");
-    assert.equal(run("wait").status, 0);
-    assert.equal(pointed().waiting, true);
-    report("review.md", "challenge.md");
-    run("route", "broken");
-    assert.equal(pointed().waiting, undefined);
+    assert.doesNotMatch(run("start", "auto").out, /wait/u);
+    assert.doesNotMatch(run("next").out, /wait/u);
     const refused = run("wait");
     assert.equal(refused.status, 1);
-    assert.match(refused.err, /repair draws no wait for the user/u);
+    assert.equal(refused.err, "an auto run never waits for the user: run the phase's calls and route its outcome\n");
+    assert.equal(pointed().waiting, undefined);
   }));
 
-it("tells a phase drawing a wait to run wait before asking the user", () =>
-  withFlow(({ run, writePhase, script, task }) => {
-    writePhase("actions/01-inspect.md", INSPECT);
-    const out = run("start", "auto").out.trim().split("\n");
-    assert.equal(out.at(-1), `Right before asking the user, run node "${script}" "${task}" wait.`);
+for (const args of [["route", "broken"], ["next"], ["show"]]) {
+  it(`ends the wait of an interactive run at its next ${args[0]}`, () =>
+    withFlow(({ run, pointed }) => {
+      run("start", "interactive");
+      assert.match(run("wait").out, /until its next command but wait/u);
+      assert.equal(pointed().waiting, true);
+      assert.equal(run(...args).status, 0);
+      assert.equal(pointed().waiting, undefined);
+    }));
+}
+
+it("leaves the wait of another task's run alone on show", () =>
+  withFlow(({ run, other, pointed, task }) => {
+    run("start", "interactive");
+    fs.renameSync(task, `${task}.away`);
+    other("start", "interactive");
+    other("wait");
+    fs.renameSync(`${task}.away`, task);
+    assert.equal(run("show").status, 0);
+    assert.equal(pointed().waiting, true);
   }));
 
 it("names, for an open run, the reports each outcome still needs and the command that ends the phase", () =>
@@ -382,7 +404,7 @@ it("names, for an open run, the reports each outcome still needs and the command
       "The check-project run is open at inspect: finish the phase before ending the turn.",
       "- ready still needs: challenge.md from reviewer agent runs /aidd-refine:02-challenge on the outcome into challenge.md",
       "- broken still needs: challenge.md from reviewer agent runs /aidd-refine:02-challenge on the outcome into challenge.md",
-      `Next: node "${script}" "${task}" route <ready|broken|blocked> once the phase reaches that outcome, or node "${script}" "${task}" wait right before asking the user.`,
+      `Next: node "${script}" "${task}" route <ready|broken|blocked> once the phase reaches that outcome.`,
     ]);
   }));
 
@@ -542,4 +564,35 @@ it("refuses entering a phase a fourth time, naming the outcome that stops the ru
     const refused = run("route", "repaired");
     assert.equal(refused.status, 1);
     assert.equal(refused.err, "inspect was entered 3 times: stop the run with route <gave-up>\n");
+  }));
+
+it("offers no outcome the loop cap would refuse", () =>
+  withFlow(({ run, script, task }) => {
+    run("start", "auto");
+    for (let round = 0; round < 2; round++) {
+      run("route", "broken");
+      run("route", "repaired");
+    }
+    run("route", "broken");
+    assert.equal(run("next").out.trim().split("\n").at(-1), `Next: node "${script}" "${task}" route <gave-up> once the phase reaches that outcome.`);
+  }));
+
+it("refuses to run a flow whose root graph has no done end, so a success route never goes unchecked", () =>
+  withFlow(({ flow, run }) => {
+    fs.writeFileSync(path.join(flow, "SKILL.md"), ROOT.replaceAll("done", "shipped"));
+    const refused = run("start", "auto");
+    assert.equal(refused.status, 1);
+    assert.match(refused.err, /SKILL\.md: end the success route at a root end with the id done\n$/u);
+  }));
+
+// A case-folding file system (macOS, Windows) lets one task folder be named in two spellings.
+const FOLDS_CASE = fs.existsSync(__filename.toUpperCase());
+
+it("knows its own run under a task path spelled in another case", { skip: !FOLDS_CASE && "this file system is case-sensitive" }, () =>
+  withFlow(({ run, script, task, pointer }) => {
+    run("start", "auto");
+    const respelled = (...args) => spawnSync(process.execPath, [script, path.join(path.dirname(task), "TASK"), ...args], { encoding: "utf8", env: ENV });
+    assert.equal(respelled("route", "broken").status, 0, respelled("show").stderr);
+    assert.equal(respelled("route", "gave-up").status, 0);
+    assert.equal(fs.existsSync(pointer), false);
   }));

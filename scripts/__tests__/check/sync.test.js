@@ -27,7 +27,7 @@ const OWNER_LINE = 'const OWNER = "project";';
 const { RUNTIME_FILES } = require("../../../plugins/aidd-context/skills/14-flow-generate/scripts/scaffold-flow.cjs");
 const FLOW_RUN = "flow-run.cjs";
 
-/** The flow runtime source under `root`, each file naming itself; flow-state.cjs carries the owner line sync stamps. */
+/** The flow runtime source under `root`, each file naming itself; flow-run.cjs carries the owner line sync stamps. */
 function writeRuntime() {
   const source = path.join(root, "plugins", "aidd-context", "skills", "14-flow-generate", "scripts");
   for (const file of RUNTIME_FILES) {

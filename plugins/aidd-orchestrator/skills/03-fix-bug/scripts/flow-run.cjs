@@ -11,7 +11,7 @@ const { spawnSync } = require("node:child_process");
 /**
  * @typedef {"auto" | "interactive"} Mode
  * @typedef {{ phase: string, outcome: string }} Step
- * @typedef {{ flow: string, mode: Mode, at: string, route: Step[] }} Run
+ * @typedef {{ flow: string, mode: Mode, at: string, route: Step[], start?: number }} Run `start` counts the runs its task folder started, so a restart is a new run.
  * @typedef {{ task: string, flow: string, owner: string, waiting?: true }} Pointer The open run of a worktree: its task folder, its flow folder, the plugin whose hook holds it, and whether it waits for the user.
  * @typedef {{ gitDir: string }} Repository
  */
@@ -22,7 +22,11 @@ const STATE_FILE = "flow.json";
 const POINTER_FILE = "aidd-flow-run.json";
 const JSON_INDENT = 2;
 
-/** The worktree's git dir, or undefined outside git. @param {string} cwd @returns {Repository | undefined} */
+/**
+ * The worktree's git dir, or undefined outside git. Git resolves it, since a linked worktree's `.git` is a file naming its
+ * own git dir and GIT_DIR may move it: the run is per worktree, so its pointer lives there, never in the common dir.
+ * @param {string} cwd @returns {Repository | undefined}
+ */
 function repositoryOf(cwd) {
   const asked = spawnSync("git", ["rev-parse", "--absolute-git-dir"], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
   const gitDir = asked.status === 0 ? asked.stdout.trim() : "";
@@ -70,10 +74,19 @@ const writePointer = (repository, pointer) => writeJson(pointerFile(repository),
 /** Frees the worktree. @param {Repository} repository */
 const dropPointer = (repository) => fs.rmSync(pointerFile(repository), { force: true });
 
+/**
+ * The pointer's flow folder; once a plugin upgrade moved it, the flow of the same name in `skills`, the caller's own
+ * skills folder.
+ * @param {Pointer} pointer @param {string} skills
+ */
+function flowOf(pointer, skills) {
+  return fs.existsSync(pointer.flow) ? pointer.flow : path.join(skills, path.basename(pointer.flow));
+}
+
 /** The run in `file`, undefined when it is missing; invalid JSON throws. @param {string} file @returns {Run | undefined} */
 function readRun(file) {
   if (!fs.existsSync(file)) return undefined;
   return JSON.parse(fs.readFileSync(file, "utf8"));
 }
 
-module.exports = { OWNER, STATE_FILE, JSON_INDENT, repositoryOf, readJsonOrUndefined, readPointer, writePointer, dropPointer, writeJson, readRun };
+module.exports = { OWNER, STATE_FILE, JSON_INDENT, repositoryOf, flowOf, readJsonOrUndefined, readPointer, writePointer, dropPointer, writeJson, readRun };

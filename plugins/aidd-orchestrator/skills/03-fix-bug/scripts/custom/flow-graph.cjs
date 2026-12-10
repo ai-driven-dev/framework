@@ -26,6 +26,8 @@ const PHASE_FILE = new RegExp(`^${PHASE_PATH}$`, "u");
 const SLOT = /\{\{[^}\n]+\}\}/u;
 // The root end a flow reaches on success; every other end stops the run.
 const SUCCESS_END = "done";
+// What a root graph lacking the success end is told, by the contract and by the runtime refusing to run it.
+const NO_SUCCESS_END = `end the success route at a root end with the id ${SUCCESS_END}`;
 // A call node names the report it writes as `into <file>.md`, a file of the task folder.
 const REPORT = /\binto ([A-Za-z0-9][A-Za-z0-9._-]*\.md)\b/u;
 const PHASE_KINDS = { step: STEP, call: CALL, wait: WAIT };
@@ -207,11 +209,6 @@ function reportOf(text) {
   return REPORT.exec(text)?.[1];
 }
 
-/** Whether the phase draws a wait for the user. @param {string} text */
-function drawsWait(text) {
-  return [...(readPhase(text)?.nodes.values() ?? [])].some((node) => node.kind === "wait");
-}
-
 /** @param {Context} ctx */
 const check = (ctx) => {
   /** @type {{ line: number, fix: string }[]} */
@@ -255,4 +252,4 @@ const check = (ctx) => {
   return hits;
 };
 
-module.exports = Object.assign(check, { SUCCESS_END, readRoot, stopsAt, stopOutcomes, routeHint, reachable, reportOf, readCalls, requiredCalls, drawsWait });
+module.exports = Object.assign(check, { SUCCESS_END, NO_SUCCESS_END, readRoot, stopsAt, stopOutcomes, routeHint, reachable, reportOf, readCalls, requiredCalls });

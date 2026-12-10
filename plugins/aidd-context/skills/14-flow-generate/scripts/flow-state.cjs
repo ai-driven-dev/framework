@@ -6,8 +6,8 @@
 // One caller at a time: two concurrent commands can both read then both write, and one of them is lost.
 const fs = require("node:fs");
 const path = require("node:path");
-const { readRoot, stopsAt, stopOutcomes, routeHint, readCalls, requiredCalls, reportOf, drawsWait } = require("./custom/flow-graph.cjs");
-const { OWNER, STATE_FILE, JSON_INDENT, repositoryOf, readPointer, writePointer, dropPointer, writeJson, readRun } = require("./flow-run.cjs");
+const { SUCCESS_END, NO_SUCCESS_END, readRoot, stopsAt, stopOutcomes, routeHint, readCalls, requiredCalls, reportOf } = require("./custom/flow-graph.cjs");
+const { OWNER, STATE_FILE, JSON_INDENT, repositoryOf, flowOf, readPointer, writePointer, dropPointer, writeJson, readRun } = require("./flow-run.cjs");
 
 /**
  * @typedef {import("./flow-run.cjs").Mode} Mode
@@ -50,6 +50,8 @@ function readFlowRoot(flow = FLOW) {
   if (!fs.existsSync(file)) refuse(`${file}: missing, run the copy inside a flow's scripts folder`);
   const root = readRoot(fs.readFileSync(file, "utf8"));
   if (root.problem || !root.first) refuse(`${file}: ${root.problem ?? "no route from entry"}`);
+  // Any end but the success one stops a run without proof, so a graph without it would never be gated.
+  if (!root.ends.has(SUCCESS_END)) refuse(`${file}: ${NO_SUCCESS_END}`);
   return root;
 }
 
@@ -67,8 +69,8 @@ function phaseText(root, phase) {
 /** A flow's runtime on a task, as a command the model can paste. @param {string} task @param {string} args @param {string} [flow] */
 const command = (task, args, flow = FLOW) => `node "${path.join(flow, "scripts", path.basename(__filename))}" "${task}" ${args}`;
 
-/** Whether the model may run `wait` in this phase: any phase of an interactive run, else a phase that draws one. @param {Run} run @param {string | undefined} text */
-const mayWait = (run, text) => run.mode === INTERACTIVE || (text !== undefined && drawsWait(text));
+/** Whether the model may run `wait`: only an interactive run waits for the user, since every shipped wait sits behind its interactive edge. @param {Run} run */
+const mayWait = (run) => run.mode === INTERACTIVE;
 
 /** What to read and run on entering a phase, so a model sees each drawn call before acting. @param {Root} root @param {Run} run @param {string} task */
 function phaseBrief(root, run, task) {
@@ -77,7 +79,7 @@ function phaseBrief(root, run, task) {
   const file = root.files.get(run.at);
   const calls = readCalls(text);
   const read = calls.length ? [`Read ${file}, then run each of these calls on the route you take:`, ...calls.map((call) => `- ${call}`)] : [`Read ${file}.`];
-  return mayWait(run, text) ? [...read, `Right before asking the user, run ${command(task, "wait")}.`] : read;
+  return mayWait(run) ? [...read, `Right before asking the user, run ${command(task, "wait")}.`] : read;
 }
 
 /** @param {Run} run @param {Root} root */
@@ -106,15 +108,15 @@ function missingReports(root, run, outcome, task) {
 function heldBy(pointer) {
   const file = path.join(pointer.task, STATE_FILE);
   if (!fs.existsSync(file)) return undefined;
+  const flow = flowOf(pointer, path.dirname(FLOW));
   try {
     const run = /** @type {Run} */ (readRun(file));
-    const root = readFlowRoot(pointer.flow);
+    const root = readFlowRoot(flow);
     if (hasEnded(run, root)) return undefined;
     const stops = stopOutcomes(root, run.at);
-    const stop = command(pointer.task, stops.length ? routeHint(stops) : "next", pointer.flow);
-    return `${pointer.task} holds this worktree's open ${run.flow} run at ${run.at}: finish it, or stop it with ${stop}`;
+    return `${pointer.task} holds this worktree's open ${run.flow} run at ${run.at}: finish it, or stop it with ${command(pointer.task, stops.length ? routeHint(stops) : "next", flow)}`;
   } catch {
-    return `${pointer.task} holds this worktree's open run, which cannot be read here: finish it, or remove ${file}`;
+    return `${pointer.task} holds this worktree's open run, which cannot be read here: finish it, or stop it with ${command(pointer.task, "route <an outcome that stops it>", flow)}`;
   }
 }
 
@@ -128,6 +130,12 @@ function refuseIfHeld(ctx) {
 /** Points the worktree at this task's open run, so the turn-end hook finds it. @param {Context} ctx @param {Pick<Pointer, "waiting">} [state] */
 function point(ctx, state = {}) {
   if (ctx.repository) writePointer(ctx.repository, { task: ctx.task, flow: FLOW, owner: OWNER, ...state });
+}
+
+/** Ends this task's wait for the user: any command of its run but `wait` means the user answered. @param {Context} ctx */
+function resume(ctx) {
+  const pointer = ctx.repository && readPointer(ctx.repository);
+  if (pointer?.task === ctx.task && pointer.waiting) point(ctx);
 }
 
 /** Frees the worktree once this task's run ended. @param {Context} ctx */
@@ -147,7 +155,7 @@ function start(ctx, args) {
   point(ctx);
   if (found && !hasEnded(found, root)) return [`resumed at ${found.at}, keeping mode ${found.mode}`];
   /** @type {Run} */
-  const run = { flow: own, mode: /** @type {Mode} */ (mode), at: /** @type {string} */ (root.first), route: [] };
+  const run = { flow: own, mode: /** @type {Mode} */ (mode), at: /** @type {string} */ (root.first), route: [], start: (found?.start ?? 0) + 1 };
   writeJson(ctx.file, run);
   return [`started at ${root.first}`, ...phaseBrief(root, run, ctx.task)];
 }
@@ -169,9 +177,12 @@ function openRun(ctx, root) {
 /** How often the run already entered `phase`: each entry but a current one ended with a step out of it. @param {Run} run @param {string} phase */
 const entriesOf = (run, phase) => run.route.filter((step) => step.phase === phase).length + (run.at === phase ? 1 : 0);
 
+/** Whether the run entered `next` as often as allowed, so a route into it is refused. @param {Root} root @param {Run} run @param {string | undefined} next */
+const capped = (root, run, next) => next !== undefined && !root.ends.has(next) && entriesOf(run, next) >= MAX_PHASE_ENTRIES;
+
 /** Refuses a route into a phase the run already entered as often as allowed, naming the stop outcomes. @param {Root} root @param {Run} run @param {string} next */
 function refuseLoop(root, run, next) {
-  if (root.ends.has(next) || entriesOf(run, next) < MAX_PHASE_ENTRIES) return;
+  if (!capped(root, run, next)) return;
   const stops = stopOutcomes(root, run.at);
   refuse(`${next} was entered ${MAX_PHASE_ENTRIES} times: stop the run with ${stops.length ? routeHint(stops) : "a stop outcome"}`);
 }
@@ -202,16 +213,18 @@ function wait(ctx, args) {
   if (args.length) misuse("wait takes no argument");
   const root = readFlowRoot();
   const run = openRun(ctx, root);
-  if (!mayWait(run, phaseText(root, run.at))) refuse(`${run.at} draws no wait for the user: run its calls and route its outcome`);
+  if (!mayWait(run)) refuse("an auto run never waits for the user: run the phase's calls and route its outcome");
   point(ctx, { waiting: true });
-  return [`waiting for the user at ${run.at}; the run's next command resumes it`];
+  return [`waiting for the user at ${run.at} until its next command but wait`];
 }
 
 /** @param {Context} ctx @param {string[]} args */
 function next(ctx, args) {
   if (args.length) misuse("next takes no argument");
-  openRun(ctx, readFlowRoot());
-  return needs(ctx);
+  refuseIfHeld(ctx);
+  const lines = needs(ctx);
+  point(ctx);
+  return lines;
 }
 
 /** What the run still needs before its turn may end: the phase, each outcome's missing reports, and the command to run. @param {Context} ctx */
@@ -220,12 +233,12 @@ function needs(ctx) {
   requireRun(run);
   const root = readFlowRoot();
   if (hasEnded(run, root)) refuse(`the run ended at ${run.at}`);
-  const outcomes = [...(root.routes.get(run.at)?.keys() ?? [])];
+  const outcomes = [...(root.routes.get(run.at) ?? [])].filter(([, target]) => !capped(root, run, target)).map(([outcome]) => outcome);
   const needs = outcomes.flatMap((outcome) => {
     const missing = missingReports(root, run, outcome, ctx.task);
     return missing.length ? [`- ${outcome} still needs: ${missing.map(({ call, report }) => `${report} from ${call}`).join("; ")}`] : [];
   });
-  const waitHint = mayWait(run, phaseText(root, run.at)) ? `, or ${command(ctx.task, "wait")} right before asking the user` : "";
+  const waitHint = mayWait(run) ? `, or ${command(ctx.task, "wait")} right before asking the user` : "";
   return [`The ${run.flow} run is open at ${run.at}: finish the phase before ending the turn.`, ...needs, `Next: ${command(ctx.task, routeHint(outcomes))} once the phase reaches that outcome${waitHint}.`];
 }
 
@@ -234,6 +247,7 @@ function show(ctx, args) {
   if (args.length) misuse("show takes no argument");
   const run = readRun(ctx.file);
   requireRun(run);
+  resume(ctx);
   return [JSON.stringify(run, null, JSON_INDENT)];
 }
 
@@ -244,8 +258,8 @@ function refusalOf(error, file) {
   return `${file}: ${error instanceof Error ? error.message : String(error)}`;
 }
 
-/** The run's task folder, its state file and its worktree. @param {string} task @returns {Context} */
-const contextOf = (task) => ({ task, file: path.join(task, STATE_FILE), repository: repositoryOf(task) });
+/** The run's task folder, its state file and, in git, its worktree. @param {string} task @param {Repository} [repository] @returns {Context} */
+const contextOf = (task, repository) => ({ task, file: path.join(task, STATE_FILE), repository });
 
 /** What the open run of `task` still needs before its turn may end; throws once the run is gone or ended. @param {string} task */
 const stillNeeded = (task) => needs(contextOf(task)).join("\n");
@@ -260,7 +274,9 @@ function main() {
     if (!folder || !name) misuse("missing arguments");
     if (!fs.existsSync(folder) || !fs.statSync(folder).isDirectory()) misuse(`not a folder: ${folder}`);
     if (!Object.hasOwn(COMMANDS, name)) misuse(`unknown command: ${name}`);
-    const ctx = contextOf(fs.realpathSync(folder));
+    // The canonical path, so a task folder spelled in another case or by its Windows short name is still one task.
+    const task = fs.realpathSync.native(folder);
+    const ctx = contextOf(task, repositoryOf(task));
     file = ctx.file;
     process.stdout.write(`${COMMANDS[name](ctx, args).join("\n")}\n`);
   } catch (error) {
