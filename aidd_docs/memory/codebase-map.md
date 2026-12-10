@@ -5,6 +5,7 @@
 - `plugins/`: the product, one folder per plugin, with `plugins/<plugin>/.claude-plugin/plugin.json` and `skills/`.
 - `cli/`: the `aidd` binary.
 - `kanban/`: the task board, unwired from the CLI.
+- `kits/`: Docker Sandbox kits that install the framework through the sandbox's own `claude plugin` CLI, no `aidd` dependency.
 - `scripts/`: the repository checks and generators lefthook and CI run.
 - `aidd_docs/`: this memory, the rule sources under `rules/`, tasks, specs and product documents.
 - `.claude/`: registers this checkout as a local marketplace; holds the `working-on-cli` and `release-video` skills.
