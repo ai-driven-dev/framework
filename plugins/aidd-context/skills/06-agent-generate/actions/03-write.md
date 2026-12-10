@@ -14,7 +14,3 @@ The approved draft, request and paths.
 ## Output
 
 The files written.
-
-## Rules
-
-- Leave host files to the writer, never edit one by hand.

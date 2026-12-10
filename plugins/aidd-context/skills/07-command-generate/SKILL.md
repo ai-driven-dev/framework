@@ -23,4 +23,5 @@ flowchart LR
 ## Transversal rules
 
 - If a cited reference cannot be read, stop and report the missing file.
+- Write nothing before the user approves the plan, then write host files only through the writer, never by hand.
 - Keep the meaning of each line of an existing command, unless the request changes it.
