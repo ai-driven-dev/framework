@@ -1,7 +1,7 @@
 // @ts-check
 "use strict";
 // A reader tells a route that stops the run by its dotted line: a route into a stop end is dotted, every other route solid.
-const { PHASE, readGraph, phaseGraphs, readRoot, stopsAt, stopOutcomes } = require("./flow-graph.cjs");
+const { PHASE, readGraph, phaseGraphs, readRoot, stopsOf } = require("./flow-graph.cjs");
 
 /**
  * @typedef {import("./flow-graph.cjs").Graph} Graph
@@ -21,6 +21,5 @@ module.exports = (ctx) => {
   const graph = readGraph(ctx.text, { phase: PHASE });
   if (!graph) return [];
   const root = readRoot(ctx.text);
-  const rootStops = new Set([...root.ends].filter((end) => stopsAt(root, end)));
-  return [...findings(graph, rootStops), ...phaseGraphs(graph, ctx).flatMap(({ id, file, graph: drawn }) => findings(drawn, new Set(stopOutcomes(root, id)), file))];
+  return [...findings(graph, stopsOf(root)), ...phaseGraphs(graph, ctx).flatMap(({ id, file, graph: drawn }) => findings(drawn, stopsOf(root, id), file))];
 };

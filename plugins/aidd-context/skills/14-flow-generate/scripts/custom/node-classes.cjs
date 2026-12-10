@@ -1,7 +1,7 @@
 // @ts-check
 "use strict";
 // A reader tells a node's kind by its color, so every node of the root and of each phase carries the palette class of its kind.
-const { PALETTE, PHASE, readGraph, phaseGraphs, classOf } = require("./flow-graph.cjs");
+const { PALETTE, PHASE, readGraph, readRoot, phaseGraphs, classOf, stopsOf } = require("./flow-graph.cjs");
 
 /**
  * @typedef {import("./flow-graph.cjs").Graph} Graph
@@ -9,8 +9,8 @@ const { PALETTE, PHASE, readGraph, phaseGraphs, classOf } = require("./flow-grap
  * @typedef {{ text: string, files: string[], view: (file: string) => { text: string } }} Context
  */
 
-/** @param {Graph} graph @param {boolean} root @param {string} [file] @returns {Finding[]} */
-function findings(graph, root, file) {
+/** @param {Graph} graph @param {Set<string>} stops the ends of `graph` that stop the run @param {string} [file] @returns {Finding[]} */
+function findings(graph, stops, file) {
   /** @type {Finding[]} */
   const found = [];
   /** @param {number} line @param {string} problem @param {Record<string, string>} values */
@@ -20,7 +20,7 @@ function findings(graph, root, file) {
     else if (style !== PALETTE[name]) hit(line, "off-palette", { name, style: PALETTE[name] });
   }
   for (const [id, { kind, value, line }] of graph.nodes) {
-    const expected = classOf(id, kind, root, value);
+    const expected = classOf(id, kind, stops, value);
     const given = graph.classes.get(id) ?? [];
     if (given.length !== 1 || given[0] !== expected) hit(line, "unclassed-node", { id, class: expected });
   }
@@ -32,7 +32,8 @@ function findings(graph, root, file) {
 
 /** @param {Context} ctx @returns {Finding[]} */
 module.exports = (ctx) => {
-  const root = readGraph(ctx.text, { phase: PHASE });
-  if (!root) return [];
-  return [...findings(root, true), ...phaseGraphs(root, ctx).flatMap(({ file, graph }) => findings(graph, false, file))];
+  const graph = readGraph(ctx.text, { phase: PHASE });
+  if (!graph) return [];
+  const root = readRoot(ctx.text);
+  return [...findings(graph, stopsOf(root)), ...phaseGraphs(graph, ctx).flatMap(({ id, file, graph: drawn }) => findings(drawn, stopsOf(root, id), file))];
 };

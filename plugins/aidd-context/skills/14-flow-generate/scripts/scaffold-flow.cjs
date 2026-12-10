@@ -38,7 +38,7 @@ const PHASE_SLOTS = ["{{NN}}", "{{phase title}}", "{{input}}", "{{step declarati
 const LABEL_WIDTH = 32;
 const LINE_BREAK = "<br/>";
 /** The classes a phase may need: the model draws its steps after the scaffold. */
-const PHASE_CLASSES = ["input", "step", "skill", "agent", "wait", "stop"];
+const PHASE_CLASSES = ["input", "step", "skill", "agent", "wait", "success", "stop"];
 /** The kind the flow validator gives a root phase node. */
 const PHASE_KIND = "phase";
 /** The contract checks a written root graph must pass for the runtime to run it, by name under custom/. */
@@ -213,12 +213,15 @@ function classRows(names, members) {
   return [...names.map((name) => `classDef ${name} ${PALETTE[name]}`), ...[...members].map(([name, ids]) => `class ${ids.join(",")} ${name}`)];
 }
 
-/** The nodes of each class, in the order the nodes come. @param {[string, string | undefined][]} nodes id and kind pairs @param {boolean} root */
-function membersOf(nodes, root) {
+/** The ends of the plan that stop the run: every one but the success end. @param {Plan} plan */
+const stopEnds = ({ ends }) => new Set(ends.map(({ id }) => id).filter((id) => id !== SUCCESS_END));
+
+/** The nodes of each class, in the order the nodes come. @param {[string, string | undefined][]} nodes id and kind pairs @param {Set<string>} stops the ends that stop the run */
+function membersOf(nodes, stops) {
   /** @type {Map<string, string[]>} */
   const members = new Map();
   for (const [id, kind] of nodes) {
-    const name = classOf(id, kind, root);
+    const name = classOf(id, kind, stops);
     members.set(name, [...(members.get(name) ?? []), id]);
   }
   return members;
@@ -230,23 +233,26 @@ function declarations({ phases, ends }) {
 }
 
 /** @param {Plan} plan */
-function rootClasses({ phases, ends }) {
+function rootClasses(plan) {
+  const { phases, ends } = plan;
   /** @type {[string, string | undefined][]} */
   const nodes = [[ENTRY, undefined], ...phases.map((phase) => /** @type {[string, string]} */ ([phase.slug, PHASE_KIND])), ...ends.map((end) => /** @type {[string, undefined]} */ ([end.id, undefined]))];
-  const members = membersOf(nodes, true);
+  const members = membersOf(nodes, stopEnds(plan));
   return asLines(classRows([...members.keys()], members));
 }
 
-/** The classes of a phase's entry and outcomes, then the slot for the steps the model draws. @param {Phase} phase */
-function phaseClasses(phase) {
+/** The classes of a phase's entry and outcomes, then the slot for the steps the model draws. @param {Phase} phase @param {Set<string>} stops the ends that stop the run */
+function phaseClasses(phase, stops) {
   /** @type {[string, undefined][]} */
   const nodes = [[ENTRY, undefined], ...Object.keys(phase.routes).map((outcome) => /** @type {[string, undefined]} */ ([outcome, undefined]))];
-  return asLines([...classRows(PHASE_CLASSES, membersOf(nodes, false)), STEP_CLASSES_SLOT]);
+  const stopping = new Set(Object.keys(phase.routes).filter((outcome) => stops.has(phase.routes[outcome])));
+  return asLines([...classRows(PHASE_CLASSES, membersOf(nodes, stopping)), STEP_CLASSES_SLOT]);
 }
 
 /** @param {Plan} plan */
-function edges({ phases, ends }) {
-  const stops = new Set(ends.map(({ id }) => id).filter((id) => id !== SUCCESS_END));
+function edges(plan) {
+  const { phases } = plan;
+  const stops = stopEnds(plan);
   /** A route into a stop end is dotted. @param {string} target */
   const arrow = (target) => (stops.has(target) ? "-.->" : "-->");
   const routes = phases.flatMap((phase) => Object.entries(phase.routes).map(([outcome, target]) => `${phase.slug} ${arrow(target)}|${outcome}| ${target}`));
@@ -268,8 +274,8 @@ function renderRoot(text, plan) {
     .replace(/\n+> Fill .*\n?$/u, "\n");
 }
 
-/** @param {string} text @param {Phase} phase @param {number} index */
-function renderPhase(text, phase, index) {
+/** @param {string} text @param {Phase} phase @param {number} index @param {Set<string>} stops the ends that stop the run */
+function renderPhase(text, phase, index, stops) {
   const outcomes = Object.keys(phase.routes).map((outcome) => `${outcome}([${outcome}])`);
   return text
     .replace("{{NN}}", () => number(index))
@@ -277,13 +283,13 @@ function renderPhase(text, phase, index) {
     .replace("{{input}}", () => wrapLabel(phase.input))
     .replace("{{step declarations}}", () => STEPS_SLOT)
     .replace("{{outcome declarations}}", () => asLines(outcomes))
-    .replace("{{classes}}", () => phaseClasses(phase));
+    .replace("{{classes}}", () => phaseClasses(phase, stops));
 }
 
 /** The skill files of the plan, by path under the flow folder. @param {Plan} plan @param {string} rootText @param {string} phaseText */
 function skillFiles(plan, rootText, phaseText) {
   const files = new Map([["SKILL.md", renderRoot(rootText, plan)]]);
-  plan.phases.forEach((phase, index) => files.set(path.join("actions", phaseFile(plan.phases, index)), renderPhase(phaseText, phase, index)));
+  plan.phases.forEach((phase, index) => files.set(path.join("actions", phaseFile(plan.phases, index)), renderPhase(phaseText, phase, index, stopEnds(plan))));
   return files;
 }
 

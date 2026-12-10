@@ -238,14 +238,14 @@ function readRoot(text) {
 
 /**
  * The class a node carries: the flow's entry is its input, a root phase is a phase, a call is an agent or a skill call
- * by its label, another phase step keeps its kind, and an end stops the run unless it is the root's success end.
- * @param {string} id @param {string | undefined} kind @param {boolean} root @param {string} [label]
+ * by its label, another phase step keeps its kind, and an end stops the run when it is one of `stops`, else succeeds.
+ * @param {string} id @param {string | undefined} kind @param {Set<string>} stops @param {string} [label]
  */
-function classOf(id, kind, root, label = "") {
+function classOf(id, kind, stops, label = "") {
   if (id === "entry") return "input";
   if (kind === "call") return AGENT_CALL.test(label) ? "agent" : "skill";
   if (kind) return CLASS_OF_KIND[/** @type {keyof typeof CLASS_OF_KIND} */ (kind)];
-  return root && id === SUCCESS_END ? "success" : "stop";
+  return stops.has(id) ? "stop" : "success";
 }
 
 /** Whether a route to `target` stops the run: any end but the success end. @param {Root} root @param {string | undefined} target */
@@ -253,6 +253,9 @@ const stopsAt = (root, target) => target !== undefined && target !== SUCCESS_END
 
 /** The outcomes of `phase` that stop the run. @param {Root} root @param {string} phase */
 const stopOutcomes = (root, phase) => [...(root.routes.get(phase) ?? [])].filter(([, target]) => stopsAt(root, target)).map(([outcome]) => outcome);
+
+/** The ends that stop the run: the root's, or the outcomes of `phase` when given. @param {Root} root @param {string} [phase] */
+const stopsOf = (root, phase) => new Set(phase === undefined ? [...root.ends].filter((end) => stopsAt(root, end)) : stopOutcomes(root, phase));
 
 /** The phases with no outcome that stops the run. @param {Root} root */
 const stoplessPhases = (root) => [...root.phases].filter((phase) => stopOutcomes(root, phase).length === 0);
@@ -349,4 +352,4 @@ const check = (ctx) => {
   return hits;
 };
 
-module.exports = Object.assign(check, { SUCCESS_END, PALETTE, PHASE, PHASE_KINDS, readGraph, phaseGraphs, classOf, readRoot, stopsAt, stopOutcomes, stoplessPhases, routeHint, reachable, reportOf, readCalls, requiredCalls });
+module.exports = Object.assign(check, { SUCCESS_END, PALETTE, PHASE, PHASE_KINDS, readGraph, phaseGraphs, classOf, readRoot, stopsAt, stopOutcomes, stopsOf, stoplessPhases, routeHint, reachable, reportOf, readCalls, requiredCalls });

@@ -34,11 +34,13 @@ flowchart TD
   classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
   classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
   classDef skill fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
+  classDef success fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
   class entry input
   class artifacts,verify step
   class commit,pr skill
-  class published,candidate-changed,frame-report-missing,deliver-report-missing,check-report-missing,stopped stop
+  class published,candidate-changed,frame-report-missing,deliver-report-missing,check-report-missing success
+  class stopped stop
 ```
 
 ## Rules

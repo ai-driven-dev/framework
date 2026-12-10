@@ -16,8 +16,7 @@ const fill = (source, values) =>
 // The class each node shape draws, first match wins: the oracle the validator's own mapping is checked against.
 const SHAPES = [
   [/^ +(entry)\(\[/u, "input"],
-  [/^ +(done)\(\[/u, "success"],
-  [/^ +([a-z][a-z0-9-]*)\(\[/u, "stop"],
+  [/^ +([a-z][a-z0-9-]*)\(\[/u, "end"],
   [/^ +([a-z][a-z0-9-]*)\["actions\//u, "phase"],
   [/^ +([a-z][a-z0-9-]*)\[\["[a-z][a-z0-9-]* agent\b/u, "agent"],
   [/^ +([a-z][a-z0-9-]*)\[\[/u, "skill"],
@@ -25,16 +24,18 @@ const SHAPES = [
   [/^ +([a-z][a-z0-9-]*)\["/u, "step"],
 ];
 
-/** The graph with its class rows replaced by one per node, drawn from its shape, and the palette it uses; `done` succeeds only in a root graph. */
+/** The graph with its class rows replaced by one per node, drawn from its shape, and the palette it uses; an end stops the run when its route is dotted, else succeeds. */
 function colored(text) {
   const rows = text.split("\n").filter((row) => !/^ {2}class(?:Def)? /u.test(row));
-  const root = rows.some((row) => /\["actions\//u.test(row));
+  const stops = new Set(rows.flatMap((row) => / -\.->(?:\|[^|]+\|)? ([a-z][a-z0-9-]*)$/u.exec(row)?.slice(1) ?? []));
   /** @type {Map<string, string[]>} */
   const classes = new Map();
   for (const row of rows) {
-    const shape = SHAPES.find(([pattern, name]) => pattern.test(row) && (root || name !== "success"));
-    const [pattern, name] = shape ?? [];
-    if (pattern) classes.set(name, [...(classes.get(name) ?? []), pattern.exec(row)[1]]);
+    const [pattern, shape] = SHAPES.find(([candidate]) => candidate.test(row)) ?? [];
+    if (!pattern) continue;
+    const id = pattern.exec(row)[1];
+    const name = shape === "end" ? (stops.has(id) ? "stop" : "success") : shape;
+    classes.set(name, [...(classes.get(name) ?? []), id]);
   }
   const added = [...classes].flatMap(([name, ids]) => [`  classDef ${name} ${PALETTE[name]}`, `  class ${ids.join(",")} ${name}`]);
   const end = rows.lastIndexOf("```");
@@ -281,6 +282,8 @@ it("requires every node to carry only the class of its kind", () => {
   assert.match(miscast.out, /01-inspect\.md:\d+ FLOW-08 give check only the class step/u);
   const rootMiscast = trial(colored(flow).replace("class done success", "class done stop"), PAINTED, VALIDATOR, false);
   assert.match(rootMiscast.out, /SKILL\.md:\d+ FLOW-08 give done only the class success/u);
+  const onwardMiscast = trial(flow, PAINTED.replace("class ready,retry success", "class ready success\n  class retry stop"), VALIDATOR, false);
+  assert.match(onwardMiscast.out, /01-inspect\.md:\d+ FLOW-08 give retry only the class success/u);
 });
 
 it("requires every class definition to match the palette", () => {

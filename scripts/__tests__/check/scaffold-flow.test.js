@@ -113,8 +113,8 @@ it("colors each node by its kind, with the palette defined for each class it use
     for (const row of ["class entry input", "class inspect,repair phase", "class done success", "class stuck stop"]) assert.match(root, new RegExp(`^ {2}${row}$`, "mu"));
     for (const name of ["input", "phase", "success", "stop"]) assert.match(root, new RegExp(`^ {2}classDef ${name} ${PALETTE[name]}$`, "mu"));
     const phase = read("actions/01-inspect.md");
-    for (const row of ["class entry input", "class ready,broken,blocked stop", "{{step classes}}"]) assert.ok(phase.includes(`\n  ${row}\n`), row);
-    for (const name of ["input", "step", "skill", "agent", "wait", "stop"]) assert.match(phase, new RegExp(`^ {2}classDef ${name} ${PALETTE[name]}$`, "mu"));
+    for (const row of ["class entry input", "class ready,broken success", "class blocked stop", "{{step classes}}"]) assert.ok(phase.includes(`\n  ${row}\n`), row);
+    for (const name of ["input", "step", "skill", "agent", "wait", "success", "stop"]) assert.match(phase, new RegExp(`^ {2}classDef ${name} ${PALETTE[name]}$`, "mu"));
   }));
 
 it("wraps a long label at word boundaries, keeping its words", () =>
