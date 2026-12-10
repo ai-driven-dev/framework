@@ -8,12 +8,12 @@ const path = require("node:path");
 // `.agents/skills/` alone signals no host. Every host reads AGENTS.md, so it signals none.
 const SIGNALS = {
   claude: [".claude/", "CLAUDE.md"],
-  cursor: [".cursor/"],
+  cursor: [".cursor/", ".cursorrules"],
   opencode: [".opencode/", "opencode.json", "opencode.jsonc"],
   copilot: [".github/copilot-instructions.md", ".github/instructions/", ".github/agents/", ".github/skills/", ".github/prompts/", ".github/hooks/"],
   codex: [".codex/"],
   kilo: [".kilo/", ".kilocode/", "kilo.json", "kilo.jsonc"],
-  antigravity: [".agents/agents/", ".agents/rules/", ".agent/rules/", ".agent/skills/", ".agents/hooks.json"],
+  antigravity: [".agents/agents/", ".agents/rules/", ".agent/rules/", ".agent/skills/", ".agents/hooks.json", ".agents/plugins/"],
   kiro: [".kiro/"],
   kimi: [".kimi-code/"],
 };

@@ -2,21 +2,21 @@
 
 Which AI tools the project uses, and whether each has its memory wired. For the state block's AI-tools line.
 
-A tool is used when its own dir exists, or when a file only that tool reads exists. A file several tools read (`AGENTS.md`) is a wiring target, never a detection signal.
+The tools used: from the project root, run the skill's `scripts/detect-hosts.cjs` with node. A file several tools read (`AGENTS.md`) is a wiring target, never a detection signal.
 
 For shared `.agents/` paths, resolve the host from declared tools or the AIDD manifest; otherwise ask.
 
-| Tool     | Used when                                                                            | Wired when this file has the block |
-| -------- | ------------------------------------------------------------------------------------ | ---------------------------------- |
-| claude   | `.claude/` or `CLAUDE.md`                                                            | `CLAUDE.md`                        |
-| codex    | `.codex/`                                                                            | `AGENTS.md`                        |
-| cursor   | `.cursor/` or `.cursorrules`                                                         | `AGENTS.md`                        |
-| opencode | `.opencode/`                                                                         | `AGENTS.md`                        |
-| kilo     | `.kilo/`, `.kilocode/`, `kilo.json` or `kilo.jsonc`                                                | `AGENTS.md`                        |
-| kiro     | `.kiro/`                                                                             | `AGENTS.md`                        |
-| kimi     | `.kimi-code/`                                                                        | `AGENTS.md`                        |
-| antigravity | `.agents/agents/`, `.agents/rules/`, `.agents/hooks.json` or `.agents/plugins/`   | `AGENTS.md`                        |
-| copilot  | `.github/copilot-instructions.md` or `.github/{instructions,agents,skills,prompts}/` | `AGENTS.md`                        |
+| Tool | Wired when this file has the block |
+| --- | --- |
+| claude | `CLAUDE.md` |
+| codex | `AGENTS.md` |
+| cursor | `AGENTS.md` |
+| opencode | `AGENTS.md` |
+| kilo | `AGENTS.md` |
+| kiro | `AGENTS.md` |
+| kimi | `AGENTS.md` |
+| antigravity | `AGENTS.md` |
+| copilot | `AGENTS.md` |
 
 - Detected tools only. An unused optional tool is omitted, never crossed.
 - No tool detected at all: the row reads `none yet`, uncrossed. The memory row's `❌` already carries the gap.

@@ -121,6 +121,14 @@ test("changes never rewrites the git index, so it cannot race the person's own g
 
 // ---- scaffold ----
 
+test("detect lists the installed tools, never one only AGENTS.md names", () => {
+  const root = project({ "AGENTS.md": "# Agents\n", ".cursorrules": "x\n", "kilo.json": "{}\n" });
+  fs.mkdirSync(path.join(root, ".claude"));
+  const result = run(root, "detect");
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), { hosts: ["claude", "cursor", "kilo"] });
+});
+
 test("scaffold lays out an empty project: on-demand folders, the docs README, every always file and the named ones", () => {
   within({}, (root) => {
     const result = run(root, "scaffold", "api.md");
@@ -345,7 +353,7 @@ test("an unknown subcommand prints the usage and fails", () => {
   within({}, (root) => {
     const result = run(root, "nope");
     assert.equal(result.status, 1);
-    assert.equal(result.stderr, "usage: project-memory.cjs changes | scaffold [file...] | wire <tool...> | check\n");
+    assert.equal(result.stderr, "usage: project-memory.cjs changes | detect | scaffold [file...] | wire <tool...> | check\n");
   });
 });
 
@@ -371,8 +379,8 @@ test("the script's row files, always files and accepted names are the capability
 
 test("the script's tool map is the tools table's", () => {
   const { TOOL_FILES } = require(SCRIPT);
-  const rows = tableRows("tools.md").filter((cells) => cells.length === 5 && cells[1] !== "Tool");
-  assert.deepEqual(TOOL_FILES, Object.fromEntries(rows.map((cells) => [cells[1], namesIn(cells[3])[0]])));
+  const rows = tableRows("tools.md").filter((cells) => cells.length === 4 && cells[1] !== "Tool");
+  assert.deepEqual(TOOL_FILES, Object.fromEntries(rows.map((cells) => [cells[1], namesIn(cells[2])[0]])));
 });
 
 test("the script and the hook spell the markers and the copilot pointer alike", () => {

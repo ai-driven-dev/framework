@@ -1,16 +1,18 @@
 # Tools
 
-| Tool | Detected when | Context file |
-| --- | --- | --- |
-| claude | `.claude/` or `CLAUDE.md` | `CLAUDE.md` |
-| codex | `.codex/` | `AGENTS.md` |
-| cursor | `.cursor/` or `.cursorrules` | `AGENTS.md` |
-| opencode | `.opencode/` | `AGENTS.md` |
-| kilo | `.kilo/`, `.kilocode/`, `kilo.json` or `kilo.jsonc` | `AGENTS.md` |
-| kiro | `.kiro/` | `AGENTS.md` |
-| kimi | `.kimi-code/` | `AGENTS.md` |
-| antigravity | `.agents/agents/`, `.agents/rules/`, `.agents/hooks.json` or `.agents/plugins/` | `AGENTS.md` |
-| copilot | `.github/copilot-instructions.md` or `.github/{instructions,agents,skills,prompts}/` | `AGENTS.md` |
+The installed tools: from the project root, run the skill's `scripts/project-memory.cjs detect` with node.
+
+| Tool | Context file |
+| --- | --- |
+| claude | `CLAUDE.md` |
+| codex | `AGENTS.md` |
+| cursor | `AGENTS.md` |
+| opencode | `AGENTS.md` |
+| kilo | `AGENTS.md` |
+| kiro | `AGENTS.md` |
+| kimi | `AGENTS.md` |
+| antigravity | `AGENTS.md` |
+| copilot | `AGENTS.md` |
 
 - A shared `AGENTS.md` is a wiring target, never a detection signal.
 - Shared `.agents/` paths resolve from declared tools or the AIDD manifest, else ask which host.

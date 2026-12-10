@@ -41,6 +41,11 @@ test("detects each host whose own signal exists, writing nothing", () => {
   assert.deepEqual(fs.readdirSync(dir).sort(), [".agents", ".claude", ".codex", ".cursor", ".github", ".kimi-code", ".kiro", "kilo.jsonc", "opencode.json"]);
 });
 
+test("a legacy folder or file still signals its host", () => {
+  const dir = project([".kilocode/", ".cursorrules", ".agents/plugins/"]);
+  assert.deepEqual(detect("skill", dir).json, { hosts: ["cursor", "kilo", "antigravity"] });
+});
+
 test("a parent folder alone signals no host", () => {
   assert.deepEqual(detect("skill", project([".agents/skills/", ".github/"])).json, { hosts: [] });
   assert.deepEqual(detect("skill", project([".agent/"])).json, { hosts: [] });

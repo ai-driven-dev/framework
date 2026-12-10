@@ -7,6 +7,7 @@ const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 const { ERROR, rootFiles, lintFile, formatFindings } = require("./lib/memory-lint.cjs");
+const { detectHosts } = require("./lib/detect.cjs");
 
 const MEMORY_DIR = "aidd_docs/memory";
 const DOCS_README = "aidd_docs/README.md";
@@ -45,7 +46,7 @@ const COPILOT_FILE = ".github/copilot-instructions.md";
 const COPILOT_POINTER = "Project memory: [AGENTS.md](../AGENTS.md).";
 const MARKERS = [BLOCK_OPEN, BLOCK_CLOSE, LEGACY_BLOCK_OPEN, LEGACY_BLOCK_CLOSE];
 
-const USAGE = "usage: project-memory.cjs changes | scaffold [file...] | wire <tool...> | check";
+const USAGE = "usage: project-memory.cjs changes | detect | scaffold [file...] | wire <tool...> | check";
 
 class UsageError extends Error {}
 
@@ -183,7 +184,12 @@ function check(root) {
   return { lines: formatFindings("check", found), status: found.some((finding) => finding.severity === ERROR) ? 1 : 0 };
 }
 
-const COMMANDS = { changes, scaffold, wire, check };
+/** The host AI tools installed in the project. */
+function detect(root) {
+  return [JSON.stringify({ hosts: detectHosts(root) })];
+}
+
+const COMMANDS = { changes, detect, scaffold, wire, check };
 
 function main(argv) {
   const [command, ...args] = argv;

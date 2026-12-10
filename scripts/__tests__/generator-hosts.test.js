@@ -23,22 +23,6 @@ for (const [skill, writer] of [
   });
 }
 
-for (const reference of [
-  "00-onboard/references/state/detection.md",
-  "02-project-memory/references/tools.md",
-]) {
-  test(`${reference} detects legacy Kilo without treating it as an output path`, () => {
-    const table = fs.readFileSync(path.join(skills, reference), "utf8");
-    const rows = table.split("\n").filter((line) => line.startsWith("|"));
-    const kilo = rows.map((line) => line.split("|")).find(([, host]) => /^kilo(?:\s|$)/iu.test(host.trim()));
-    assert.ok(kilo, "the Kilo row is present");
-    assert.match(kilo[2], /`\.kilocode\/`/u);
-    assert.match(kilo[2], /`\.kilo\/`/u);
-    assert.doesNotMatch(kilo[2], /`opencode\.jsonc?`/u);
-    assert.doesNotMatch(kilo.slice(3).join(""), /\.kilocode\//u);
-  });
-}
-
 test("the writers detect legacy Kilo without treating it as an output path or as OpenCode", () => {
   const { SIGNALS } = require("../writer-kit/detect.cjs");
   assert.ok(SIGNALS.kilo.includes(".kilocode/") && SIGNALS.kilo.includes(".kilo/"));
