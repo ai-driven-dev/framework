@@ -37,7 +37,7 @@ Fill it from the draft: each front matter key is a field, and `body` is the draf
 | `name`, `description`, `body` | the command, required |
 | `argument-hint`, `model`, `agent`, `allowed-tools` | each one the command keeps |
 | `disable-model-invocation` | a boolean, when the command keeps it |
-| `nativeOptions.<host>` | any other field from the host docs in `hosts.md`, e.g. `{"kilo":{"subtask":true}}` |
+| `nativeOptions.<host>` | any other field from the host docs in `hosts.md`, keyed `plugin` for a plugin source, e.g. `{"kilo":{"subtask":true}}` |
 
 ## Options
 

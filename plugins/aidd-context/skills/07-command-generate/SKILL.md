@@ -10,7 +10,7 @@ argument-hint: goal
 flowchart LR
   entry([request]) --> frame["actions/01-frame.md"]
   frame <-->|"part to ask"| user((user answers))
-  frame -->|"breaches C1 or only Codex or Antigravity"| skill((use a skill))
+  frame -->|"breaches C1 or no host keeps commands"| skill((use a skill))
   frame --> plan["actions/02-plan.md"]
   plan <-->|"plan to approve"| user
   plan -->|"cancelled"| cancelled((cancelled))

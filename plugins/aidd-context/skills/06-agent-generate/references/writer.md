@@ -38,7 +38,7 @@ Fill it from the draft: each front matter key is a field, and `body` is the draf
 | `model`, `effort`, `tools` | each one the agent keeps |
 | `color`, `permissionMode`, `disallowedTools` | Claude Code only |
 | `include-custom-instructions` | Copilot only |
-| `nativeOptions.<host>` | any other field from the host docs in `hosts.md`, e.g. `{"kilo":{"temperature":0.25}}` |
+| `nativeOptions.<host>` | any other field from the host docs in `hosts.md`, keyed `plugin` for a plugin source, e.g. `{"kilo":{"temperature":0.25}}` |
 
 ## Options
 

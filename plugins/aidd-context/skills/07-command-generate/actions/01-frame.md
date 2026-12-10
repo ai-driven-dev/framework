@@ -12,7 +12,7 @@ A request for a new command, or an existing command file to refactor.
    - Empty list: confirm the host with the user.
    - Existing command file: read it as the source.
    - Existing command file: keep its host as a target.
-   - Only Codex or Antigravity: recommend a skill, made by the skill generator with its own plan, then stop.
+   - No detected host listed in [hosts.md](../references/hosts.md): recommend a skill, made by the skill generator with its own plan, then stop.
 2. Draft the command per [command-authoring.md](../references/command-authoring.md).
    - Breaches C1: recommend a skill, made by the skill generator with its own plan, then stop.
 3. Propose one name per [command-authoring.md](../references/command-authoring.md).

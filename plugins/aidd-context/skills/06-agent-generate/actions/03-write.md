@@ -8,9 +8,8 @@ The approved draft, request and paths.
 
 ## Process
 
-1. Plugin source: run the writer per [writer.md](../references/writer.md) with `--project` set to the plugin root and `--tools plugin`.
-2. Hosts: run the writer per [writer.md](../references/writer.md) with the plan's options, without `--plan`.
-3. Fill [agent-report.md](../assets/agent-report.md).
+1. Run the writer per [writer.md](../references/writer.md) with the plan's options, without `--plan`.
+2. Fill [agent-report.md](../assets/agent-report.md).
 
 ## Output
 
