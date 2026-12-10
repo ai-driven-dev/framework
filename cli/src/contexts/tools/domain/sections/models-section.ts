@@ -115,8 +115,10 @@ export class ModelsSection {
       chosen === undefined
         ? this.presetModel(provider, tier)
         : (this.#params.nativeModels?.[chosen] ?? chosen);
+    // A chosen id that names its provider, like OpenCode's `claude-code/…`, is kept as given.
+    const named = chosen !== undefined && model.includes("/");
     return {
-      model: model.startsWith(prefix) ? model : `${prefix}${model}`,
+      model: named || model.startsWith(prefix) ? model : `${prefix}${model}`,
       effort: profile.effort,
     };
   }

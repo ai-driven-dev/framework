@@ -228,6 +228,17 @@ describe("the tiers a host asks about", () => {
     });
   });
 
+  it("keeps a chosen model that names another provider of the tool", () => {
+    const models = registeredAiProfile(TOOL.opencode).agentModels();
+    expect(
+      models?.roleModels("anthropic", { smart: "claude-code/claude-opus-5-5" })
+    ).toContainEqual({
+      roles: ["reviewer"],
+      model: "claude-code/claude-opus-5-5",
+      effort: "high",
+    });
+  });
+
   it("knows a tool's own spelling of a model beside the table's id", () => {
     const smart = registeredAiProfile(TOOL.copilot)
       .agentModels()
