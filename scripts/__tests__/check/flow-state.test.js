@@ -626,6 +626,14 @@ it("refuses to run a flow with a phase no outcome stops, so no open run can trap
     assert.match(refused.err, /SKILL\.md: give inspect an outcome that ends the run at a stop end\n$/u);
   }));
 
+it("refuses to run a flow whose entry routes nowhere", () =>
+  withFlow(({ flow, run }) => {
+    fs.writeFileSync(path.join(flow, "SKILL.md"), ROOT.replace("  entry --> inspect\n", ""));
+    const refused = run("start", "auto");
+    assert.equal(refused.status, 1);
+    assert.match(refused.err, /SKILL\.md: no route from entry\n$/u);
+  }));
+
 // A case-folding file system (macOS, Windows) lets one task folder be named in two spellings.
 const FOLDS_CASE = fs.existsSync(__filename.toUpperCase());
 

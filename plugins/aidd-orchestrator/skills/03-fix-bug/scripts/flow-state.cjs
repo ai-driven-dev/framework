@@ -67,7 +67,6 @@ const sentence = (check, hit) => sentenceOfCheck(path.join(__dirname, CONTRACT_C
 /** @param {string} [flow] @returns {Root} */
 function readFlowRoot(flow = FLOW) {
   const file = path.join(flow, "SKILL.md");
-  if (!fs.existsSync(file)) refuse(`${file}: missing, run the copy inside a flow's scripts folder`);
   const root = readRoot(fs.readFileSync(file, "utf8"));
   if (root.problem) refuse(`${file}: line ${root.problem.line}: ${sentence(GRAPH_CHECK, root.problem)}`);
   if (!root.first) refuse(`${file}: no route from entry`);
