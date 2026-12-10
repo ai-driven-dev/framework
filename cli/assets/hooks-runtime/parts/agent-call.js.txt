@@ -1,8 +1,0 @@
-/** An agent a call spawned, by its name without the plugin a host prefixes as `<plugin>:`. A spawn naming no
- * type, or one of the host's own `defaults`, is the host's default subagent: marked, never named. */
-function agentCall(type, defaults) {
-  if (typeof type !== "string" || type === "" || defaults.has(type)) {
-    return [{ kind: "agent", id: "", fallback: true }];
-  }
-  return [{ kind: "agent", id: type.slice(type.lastIndexOf(":") + 1) }];
-}

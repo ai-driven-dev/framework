@@ -18,19 +18,6 @@
         ]
       }
     ],
-    "PreToolUse": [
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/flow-proof.cjs\" notice",
-            "timeout": 5,
-            "statusMessage": "AIDD Context: note what this host shows a flow run"
-          }
-        ]
-      }
-    ],
     "PostToolUse": [
       {
         "matcher": "Write|Edit|Bash|Shell|bash|PowerShell",
@@ -40,17 +27,6 @@
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/artifacts.cjs\" mark",
             "timeout": 5,
             "statusMessage": "AIDD Context: check written artifacts"
-          }
-        ]
-      },
-      {
-        "matcher": "Skill|Agent|Task|Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/flow-proof.cjs\" record",
-            "timeout": 5,
-            "statusMessage": "AIDD Context: record flow calls"
           }
         ]
       }

@@ -32,17 +32,11 @@
       "check": "skill-root",
       "why": "a host loads a skill only from under its skills folder"
     },
-    "FLOW-05": {
-      "op": "custom",
-      "in": "actions/*.md",
-      "check": "call-grammar",
-      "why": "a run proves a call by what its node opens with"
-    },
     "FLOW-06": {
       "op": "custom",
       "in": "SKILL.md",
       "check": "success-end",
-      "why": "a run may stop at any other end without proving its calls"
+      "why": "a run may stop at any other end without the reports its calls declare"
     },
     "FLOW-07": {
       "op": "custom",

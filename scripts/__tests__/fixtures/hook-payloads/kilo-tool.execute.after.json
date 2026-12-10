@@ -221,52 +221,6 @@
         }
       },
       "hookAnswer": null
-    },
-    {
-      "run": "log",
-      "payload": {
-        "call": {
-          "tool": "skill",
-          "sessionID": "00000000-0000-4000-8000-000000000000",
-          "callID": "call_00000000000000000000000a",
-          "args": {
-            "name": "probe-skill"
-          }
-        },
-        "output": {
-          "title": "Loaded skill: probe-skill",
-          "output": "<skill_content name=\"probe-skill\">",
-          "metadata": {
-            "name": "probe-skill",
-            "dir": "/Users/user/project/.kilo/skills/probe-skill",
-            "truncated": false
-          }
-        }
-      }
-    },
-    {
-      "run": "log",
-      "payload": {
-        "call": {
-          "tool": "task",
-          "sessionID": "00000000-0000-4000-8000-000000000000",
-          "callID": "call_00000000000000000000000a",
-          "args": {
-            "description": "probe-reviewer reply OK",
-            "prompt": "reply OK",
-            "subagent_type": "probe-reviewer"
-          }
-        },
-        "output": {
-          "title": "probe-reviewer reply OK",
-          "metadata": {
-            "parentSessionId": "00000000-0000-4000-8000-000000000000",
-            "sessionId": "00000000-0000-4000-8000-000000000001",
-            "truncated": false
-          },
-          "output": "<task id=\"00000000-0000-4000-8000-000000000001\" state=\"completed\">"
-        }
-      }
     }
   ]
 }

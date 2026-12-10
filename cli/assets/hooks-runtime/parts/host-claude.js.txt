@@ -44,27 +44,6 @@ function writtenFiles(tool, input, cwd, response) {
 
 // @part files-of
 
-// @part skill-call
-
-// @part agent-call
-
-// @part skills-read-by
-
-// A subagent's own tool calls reach the hook, marked with its `agent_id` (captured).
-const CALL_KINDS = ["skill", "agent"];
-const SKILLS = new Set(["Skill"]);
-const AGENTS = new Set(["Agent", "Task"]);
-// The subagent Claude Code spawns when a call names none.
-const DEFAULT_AGENTS = new Set(["general-purpose"]);
-
-function capabilityCalls(tool, input) {
-  if (SKILLS.has(tool)) return skillCall(input?.skill);
-  if (AGENTS.has(tool)) return agentCall(input?.subagent_type, DEFAULT_AGENTS);
-  return SHELLS.has(tool) ? skillsReadBy(input?.command) : [];
-}
-
-// @part calls-of
-
 // @part read-event
 
 // @part print

@@ -7,7 +7,6 @@
  * @typedef {{ from: string, outcome: string | undefined, to: string, line: number }} Edge
  * @typedef {{ nodes: Map<string, GraphNode>, edges: Edge[], start: number, end: number, lines: string[] }} Graph
  * @typedef {{ text: string, files: string[], view: (file: string) => { text: string } }} Context
- * @typedef {{ kind: "skill" | "agent", id: string }} Call
  * @typedef {{ first?: string, routes: Map<string, Map<string, string>>, phases: Set<string>, ends: Set<string>, files: Map<string, string>, problem?: string }} Root
  */
 
@@ -30,10 +29,6 @@ const SUCCESS_END = "done";
 // A call node names the report it writes as `into <file>.md`, a file of the task folder.
 const REPORT = /\binto ([A-Za-z0-9][A-Za-z0-9._-]*\.md)\b/u;
 const PHASE_KINDS = { step: STEP, call: CALL, wait: WAIT };
-const NAME = "[a-z0-9]+(?:-[a-z0-9]+)*";
-// A call node opens with what it calls, so a run can prove it: /plugin:skill or /skill, or <name> agent.
-const SKILL_CALL = new RegExp(`^/(?:(${NAME}):)?(${NAME})(?=\\s|$)`, "u");
-const AGENT_CALL = new RegExp(`^(${NAME}) agent(?=[\\s,]|$)`, "u");
 
 /** @param {string[]} start @param {Map<string, string[]>} routes */
 function reachable(start, routes) {
@@ -177,35 +172,14 @@ const routeHint = (outcomes) => `route <${outcomes.join("|")}>`;
 const readPhase = (text) => readGraph(text, PHASE_KINDS, () => {});
 
 /**
- * The call nodes a phase draws, in declaration order.
- * @param {string} text
- * @returns {{ text: string, line: number }[]}
- */
-function callNodes(text) {
-  const graph = readPhase(text);
-  if (!graph) return [];
-  return [...graph.nodes.values()].filter((node) => node.kind === "call" && node.value).map((node) => ({ text: /** @type {string} */ (node.value), line: node.line }));
-}
-
-/**
  * Lists the skill and agent calls a phase draws, in declaration order.
  * @param {string} text
  * @returns {string[]}
  */
 function readCalls(text) {
-  return callNodes(text).map((node) => node.text);
-}
-
-/**
- * What a call node calls, read from how it opens; undefined when it opens with neither form.
- * @param {string} text
- * @returns {Call | undefined}
- */
-function callOf(text) {
-  const skill = SKILL_CALL.exec(text);
-  if (skill) return { kind: "skill", id: skill[1] ? `${skill[1]}:${skill[2]}` : skill[2] };
-  const agent = AGENT_CALL.exec(text);
-  return agent ? { kind: "agent", id: agent[1] } : undefined;
+  const graph = readPhase(text);
+  if (!graph) return [];
+  return [...graph.nodes.values()].filter((node) => node.kind === "call" && node.value).map((node) => /** @type {string} */ (node.value));
 }
 
 /**
@@ -281,4 +255,4 @@ const check = (ctx) => {
   return hits;
 };
 
-module.exports = Object.assign(check, { SUCCESS_END, readRoot, stopsAt, stopOutcomes, routeHint, reachable, reportOf, readCalls, callNodes, callOf, requiredCalls, drawsWait });
+module.exports = Object.assign(check, { SUCCESS_END, readRoot, stopsAt, stopOutcomes, routeHint, reachable, reportOf, readCalls, requiredCalls, drawsWait });

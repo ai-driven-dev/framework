@@ -1,7 +1,7 @@
 ## out-flat/.claude/hooks/aidd-context/artifacts.cjs
 script, identical to the plugin source
 
-## out-flat/.claude/hooks/aidd-context/flow-proof.cjs
+## out-flat/.claude/hooks/aidd-context/flow-hold.cjs
 script, identical to the plugin source
 
 ## out-flat/.claude/hooks/aidd-context/flow-run.cjs
@@ -244,7 +244,7 @@ script, identical to the plugin source
 ## out-flat/.claude/hooks/aidd-context/memory.cjs
 script, identical to the plugin source
 
-## out-flat/.claude/hooks/aidd-orchestrator/flow-proof.cjs
+## out-flat/.claude/hooks/aidd-orchestrator/flow-hold.cjs
 script, identical to the plugin source
 
 ## out-flat/.claude/hooks/aidd-orchestrator/flow-run.cjs
@@ -330,30 +330,6 @@ script, identical to the plugin source
         ]
       }
     ],
-    "PreToolUse": [
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"./.claude/hooks/aidd-context/flow-proof.cjs\" notice",
-            "timeout": 5,
-            "statusMessage": "AIDD Context: note what this host shows a flow run"
-          }
-        ]
-      },
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"./.claude/hooks/aidd-orchestrator/flow-proof.cjs\" notice",
-            "timeout": 5,
-            "statusMessage": "AIDD Orchestrator: note what this host shows a flow run"
-          }
-        ]
-      }
-    ],
     "PostToolUse": [
       {
         "matcher": "Write|Edit|Bash|Shell|bash|PowerShell",
@@ -363,28 +339,6 @@ script, identical to the plugin source
             "command": "node \"./.claude/hooks/aidd-context/artifacts.cjs\" mark",
             "timeout": 5,
             "statusMessage": "AIDD Context: check written artifacts"
-          }
-        ]
-      },
-      {
-        "matcher": "Skill|Agent|Task|Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"./.claude/hooks/aidd-context/flow-proof.cjs\" record",
-            "timeout": 5,
-            "statusMessage": "AIDD Context: record flow calls"
-          }
-        ]
-      },
-      {
-        "matcher": "Skill|Agent|Task|Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"./.claude/hooks/aidd-orchestrator/flow-proof.cjs\" record",
-            "timeout": 5,
-            "statusMessage": "AIDD Orchestrator: record flow calls"
           }
         ]
       }
@@ -404,7 +358,7 @@ script, identical to the plugin source
         "hooks": [
           {
             "type": "command",
-            "command": "node \"./.claude/hooks/aidd-orchestrator/flow-proof.cjs\" stop",
+            "command": "node \"./.claude/hooks/aidd-orchestrator/flow-hold.cjs\" stop",
             "timeout": 5,
             "statusMessage": "AIDD Orchestrator: hold an unfinished flow run"
           }

@@ -1,4 +1,0 @@
-/** No skill load or agent spawn of this host was captured: its events carry no call. */
-function callsOf() {
-  return {};
-}

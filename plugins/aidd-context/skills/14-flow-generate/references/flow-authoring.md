@@ -32,15 +32,12 @@
 - Commit in the phase that makes the change, so the checks judge that commit and the pull request publishes it.
 - Wait for the user before a remote effect the request did not approve.
 
-## Prove the calls
+## Prove the work
 
-- Where a host's hook shows skill loads and agent spawns, `route` refuses an outcome while a call node on every path to it has no proof since the phase began.
-- A call node that names its report as `into <file>.md` is proven only once that file is in the task folder, on every host.
+- `route` refuses an outcome while a call node on every path to it names a report as `into <file>.md` and that file is not in the task folder, on every host.
 - A call node on only some paths to the outcome is never required.
-- A spawn of the host's default subagent proves any agent call, without showing which brief it carried.
-- A call of a kind the host does not show is reported unproven, and the route is accepted.
-- A call that fails leaves no proof, so a route that needs it stays refused until the call succeeds.
-- A route to an end other than `done` stops the run and needs no proof.
+- A route to an end other than `done` stops the run and needs no report.
+- The report's own plugin judges its content; the route checks only that it exists.
 - An open run holds its worktree until it ends or its task folder loses flow.json; another task's start then takes the worktree.
 - A turn end on an open run is held once per phase, unless `wait` ran right before asking the user: at a wait node, or in any phase of an interactive run.
 - A run enters a phase three times at most, then takes an outcome that stops it, so give each phase on a loop one.

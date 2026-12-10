@@ -20,32 +20,10 @@
         "timeout": 5
       }
     ],
-    "preToolUse": [
-      {
-        "command": "node \"./.cursor/hooks/aidd-context/flow-proof.cjs\" notice",
-        "matcher": "Bash|PowerShell",
-        "timeout": 5
-      },
-      {
-        "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" notice",
-        "matcher": "Bash|PowerShell",
-        "timeout": 5
-      }
-    ],
     "postToolUse": [
       {
         "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" mark",
         "matcher": "Write|Edit|Bash|Shell|bash|PowerShell",
-        "timeout": 5
-      },
-      {
-        "command": "node \"./.cursor/hooks/aidd-context/flow-proof.cjs\" record",
-        "matcher": "Skill|Agent|Task|Bash|PowerShell",
-        "timeout": 5
-      },
-      {
-        "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" record",
-        "matcher": "Skill|Agent|Task|Bash|PowerShell",
         "timeout": 5
       }
     ],
@@ -55,7 +33,7 @@
         "timeout": 5
       },
       {
-        "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" stop",
+        "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-hold.cjs\" stop",
         "timeout": 5
       }
     ],
@@ -65,7 +43,7 @@
         "timeout": 5
       },
       {
-        "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" stop",
+        "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-hold.cjs\" stop",
         "timeout": 5
       }
     ]
@@ -76,7 +54,7 @@
 ## out-flat/.cursor/hooks/aidd-context/artifacts.cjs
 script, identical to the plugin source
 
-## out-flat/.cursor/hooks/aidd-context/flow-proof.cjs
+## out-flat/.cursor/hooks/aidd-context/flow-hold.cjs
 script, identical to the plugin source
 
 ## out-flat/.cursor/hooks/aidd-context/flow-run.cjs
@@ -319,7 +297,7 @@ script, identical to the plugin source
 ## out-flat/.cursor/hooks/aidd-context/memory.cjs
 script, identical to the plugin source
 
-## out-flat/.cursor/hooks/aidd-orchestrator/flow-proof.cjs
+## out-flat/.cursor/hooks/aidd-orchestrator/flow-hold.cjs
 script, identical to the plugin source
 
 ## out-flat/.cursor/hooks/aidd-orchestrator/flow-run.cjs

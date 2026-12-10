@@ -9,7 +9,7 @@ const { template } = require(path.resolve(__dirname, "../../../plugins/aidd-cont
 const SKILL = path.resolve(__dirname, "../../../plugins/aidd-context/skills/14-flow-generate");
 const SCAFFOLD = path.join(SKILL, "scripts/scaffold-flow.cjs");
 const VALIDATOR = path.join(SKILL, "scripts/validate-flow.cjs");
-const RUNTIME = ["flow-state.cjs", "custom/flow-graph.cjs", "flow-run.cjs", "call-proof.cjs"];
+const RUNTIME = ["flow-state.cjs", "custom/flow-graph.cjs", "flow-run.cjs"];
 
 const PLAN = {
   name: "check-project",

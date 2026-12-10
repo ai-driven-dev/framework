@@ -6,7 +6,7 @@
 ## out-marketplace/plugins/aidd-context/hooks/artifacts.cjs
 script, identical to the plugin source
 
-## out-marketplace/plugins/aidd-context/hooks/flow-proof.cjs
+## out-marketplace/plugins/aidd-context/hooks/flow-hold.cjs
 script, identical to the plugin source
 
 ## out-marketplace/plugins/aidd-context/hooks/flow-run.cjs
@@ -33,19 +33,6 @@ script, identical to the plugin source
         ]
       }
     ],
-    "PreToolUse": [
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${CURSOR_PLUGIN_ROOT}/hooks/flow-proof.cjs\" notice",
-            "timeout": 5,
-            "statusMessage": "AIDD Context: note what this host shows a flow run"
-          }
-        ]
-      }
-    ],
     "PostToolUse": [
       {
         "matcher": "Write|Edit|Bash|Shell|bash|PowerShell",
@@ -55,17 +42,6 @@ script, identical to the plugin source
             "command": "node \"${CURSOR_PLUGIN_ROOT}/hooks/artifacts.cjs\" mark",
             "timeout": 5,
             "statusMessage": "AIDD Context: check written artifacts"
-          }
-        ]
-      },
-      {
-        "matcher": "Skill|Agent|Task|Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${CURSOR_PLUGIN_ROOT}/hooks/flow-proof.cjs\" record",
-            "timeout": 5,
-            "statusMessage": "AIDD Context: record flow calls"
           }
         ]
       }
@@ -328,7 +304,7 @@ script, identical to the plugin source
   "hooks": "./hooks/hooks.json"
 }
 
-## out-marketplace/plugins/aidd-orchestrator/hooks/flow-proof.cjs
+## out-marketplace/plugins/aidd-orchestrator/hooks/flow-hold.cjs
 script, identical to the plugin source
 
 ## out-marketplace/plugins/aidd-orchestrator/hooks/flow-run.cjs
@@ -337,38 +313,12 @@ script, identical to the plugin source
 ## out-marketplace/plugins/aidd-orchestrator/hooks/hooks.json
 {
   "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${CURSOR_PLUGIN_ROOT}/hooks/flow-proof.cjs\" notice",
-            "timeout": 5,
-            "statusMessage": "AIDD Orchestrator: note what this host shows a flow run"
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Skill|Agent|Task|Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${CURSOR_PLUGIN_ROOT}/hooks/flow-proof.cjs\" record",
-            "timeout": 5,
-            "statusMessage": "AIDD Orchestrator: record flow calls"
-          }
-        ]
-      }
-    ],
     "Stop": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CURSOR_PLUGIN_ROOT}/hooks/flow-proof.cjs\" stop",
+            "command": "node \"${CURSOR_PLUGIN_ROOT}/hooks/flow-hold.cjs\" stop",
             "timeout": 5,
             "statusMessage": "AIDD Orchestrator: hold an unfinished flow run"
           }

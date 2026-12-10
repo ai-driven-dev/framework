@@ -2,22 +2,21 @@
 // @ts-check
 "use strict";
 // Records a run of the flow holding this script in <task-folder>/flow.json, refuses any outcome its root graph does not draw,
-// and refuses an outcome while a call every path to it draws lacks its report, or, where a hook proves the calls, its proof.
+// and refuses an outcome while a report that a call on every path to it declares is missing from the task folder.
+// One caller at a time: two concurrent commands can both read then both write, and one of them is lost.
 const fs = require("node:fs");
 const path = require("node:path");
-const { readRoot, stopsAt, stopOutcomes, routeHint, readCalls, requiredCalls, drawsWait } = require("./custom/flow-graph.cjs");
-const { OWNER, STATE_FILE, JSON_INDENT, DROP, repositoryOf, readLedger, updateJson, updateLedger, takeShown, readRun } = require("./flow-run.cjs");
-const { audit } = require("./call-proof.cjs");
+const { readRoot, stopsAt, stopOutcomes, routeHint, readCalls, requiredCalls, reportOf, drawsWait } = require("./custom/flow-graph.cjs");
+const { OWNER, STATE_FILE, JSON_INDENT, repositoryOf, readPointer, writePointer, dropPointer, writeJson, readRun } = require("./flow-run.cjs");
 
 /**
  * @typedef {import("./flow-run.cjs").Mode} Mode
  * @typedef {import("./flow-run.cjs").Run} Run
- * @typedef {import("./flow-run.cjs").Ledger} Ledger
+ * @typedef {import("./flow-run.cjs").Pointer} Pointer
  * @typedef {import("./flow-run.cjs").Repository} Repository
- * @typedef {import("./call-proof.cjs").Lack} Lack
- * @typedef {import("./call-proof.cjs").Audit} Audit
  * @typedef {import("./custom/flow-graph.cjs").Root} Root
- * @typedef {{ task: string, file: string, repository?: Repository, own?: Ledger }} Context What a command knows of its run and of its own ledger.
+ * @typedef {{ task: string, file: string, repository?: Repository }} Context What a command knows of its run.
+ * @typedef {{ call: string, report: string }} Missing A call node whose declared report the task folder lacks.
  */
 
 const USAGE = "usage: flow-state.cjs <task-folder> start <auto|interactive> | route <outcome> | wait | next | show";
@@ -86,69 +85,54 @@ function hasEnded(run, root) {
   return root.ends.has(run.at);
 }
 
-/** A route to a stopping end needs nothing. @param {Root} root @param {Run} run @param {string} outcome @param {Context} ctx @returns {Audit} */
-function auditOutcome(root, run, outcome, ctx) {
-  if (stopsAt(root, root.routes.get(run.at)?.get(outcome))) return { missing: [], unproven: [] };
+/**
+ * The reports the calls on every path to `outcome` declare and the task folder lacks. A route to a stopping end needs none.
+ * @param {Root} root @param {Run} run @param {string} outcome @param {string} task @returns {Missing[]}
+ */
+function missingReports(root, run, outcome, task) {
+  if (stopsAt(root, root.routes.get(run.at)?.get(outcome))) return [];
   const text = phaseText(root, run.at);
-  return audit(text === undefined ? [] : requiredCalls(text, outcome), ctx.own, ctx.task);
+  return (text === undefined ? [] : requiredCalls(text, outcome)).flatMap((call) => {
+    const report = reportOf(call);
+    return report !== undefined && !fs.existsSync(path.join(task, report)) ? [{ call, report }] : [];
+  });
 }
-
-/** What a refused call lacks, in words. @param {Lack} lack */
-const lacking = (lack) => [...(lack.proof ? ["a proof of the call"] : []), ...(lack.report ? [`its report ${lack.report} in the task folder`] : [])].join(" and ");
-
-/** @param {string[]} unproven */
-const unprovenLine = (unproven) => `calls unproven on this host: ${unproven.join("; ")}`;
 
 /**
  * Why another task's run still holds the worktree, or undefined once it freed it: its task folder lost flow.json, or
- * its run ended. A run whose state or flow cannot be read still holds it: two runs would prove each other's calls.
- * @param {Ledger} ledger @returns {string | undefined}
+ * its run ended. A run whose state or flow cannot be read still holds it: the turn-end hold would follow the wrong run.
+ * @param {Pointer} pointer @returns {string | undefined}
  */
-function heldBy(ledger) {
-  const file = path.join(ledger.task, STATE_FILE);
+function heldBy(pointer) {
+  const file = path.join(pointer.task, STATE_FILE);
   if (!fs.existsSync(file)) return undefined;
   try {
     const run = /** @type {Run} */ (readRun(file));
-    const root = readFlowRoot(ledger.flow);
+    const root = readFlowRoot(pointer.flow);
     if (hasEnded(run, root)) return undefined;
     const stops = stopOutcomes(root, run.at);
-    const stop = command(ledger.task, stops.length ? routeHint(stops) : "next", ledger.flow);
-    return `${ledger.task} holds this worktree's open ${run.flow} run at ${run.at}: finish it, or stop it with ${stop}`;
+    const stop = command(pointer.task, stops.length ? routeHint(stops) : "next", pointer.flow);
+    return `${pointer.task} holds this worktree's open ${run.flow} run at ${run.at}: finish it, or stop it with ${stop}`;
   } catch {
-    return `${ledger.task} holds this worktree's open run, which cannot be read here: finish it, or remove ${file}`;
+    return `${pointer.task} holds this worktree's open run, which cannot be read here: finish it, or remove ${file}`;
   }
 }
 
-/** Refuses while another task's open run holds the worktree. @param {string} task @param {Ledger | undefined} ledger */
-function refuseIfHeld(task, ledger) {
-  const held = ledger && ledger.task !== task ? heldBy(ledger) : undefined;
+/** Refuses while another task's open run holds the worktree. @param {Context} ctx */
+function refuseIfHeld(ctx) {
+  const pointer = ctx.repository && readPointer(ctx.repository);
+  const held = pointer && pointer.task !== ctx.task ? heldBy(pointer) : undefined;
   if (held) refuse(held);
 }
 
-/**
- * Gives the worktree to this run under its lock, so two starts never both pass, unless another task's open run holds it.
- * `keep` keeps the proofs of this run's ledger, pointed at the flow as it is now. Takes what the host noted it shows.
- * @param {Context} ctx @param {boolean} keep
- */
-function claim(ctx, keep) {
-  const { repository } = ctx;
-  if (!repository) return;
-  const kinds = takeShown(repository);
-  ctx.own = updateLedger(repository, (ledger) => {
-    refuseIfHeld(ctx.task, ledger);
-    /** @type {Ledger} */
-    const owned = keep && ledger?.task === ctx.task ? { ...ledger, flow: FLOW, waiting: undefined } : { task: ctx.task, flow: FLOW, owner: OWNER, calls: [] };
-    return kinds ? { ...owned, kinds } : owned;
-  });
+/** Points the worktree at this task's open run, so the turn-end hook finds it. @param {Context} ctx @param {Pick<Pointer, "waiting">} [state] */
+function point(ctx, state = {}) {
+  if (ctx.repository) writePointer(ctx.repository, { task: ctx.task, flow: FLOW, owner: OWNER, ...state });
 }
 
-/** A new phase starts with no proof; an ended run frees the worktree. @param {Context} ctx @param {boolean} ended */
-function enterPhase(ctx, ended) {
-  if (!ctx.repository) return;
-  updateLedger(ctx.repository, (ledger) => {
-    if (ledger?.task !== ctx.task) return undefined;
-    return ended ? DROP : { ...ledger, calls: [], waiting: undefined, held: undefined };
-  });
+/** Frees the worktree once this task's run ended. @param {Context} ctx */
+function release(ctx) {
+  if (ctx.repository && readPointer(ctx.repository)?.task === ctx.task) dropPointer(ctx.repository);
 }
 
 /** @param {Context} ctx @param {string[]} args */
@@ -157,17 +141,15 @@ function start(ctx, args) {
   if (args.length !== 1 || !MODES.includes(/** @type {Mode} */ (mode))) misuse("start takes one mode, auto or interactive");
   const root = readFlowRoot();
   const own = flowName(path.basename(FLOW));
-  if (ctx.repository) refuseIfHeld(ctx.task, readLedger(ctx.repository));
-  let resumed = false;
-  const run = /** @type {Run} */ (
-    updateJson(ctx.file, ctx.repository, (/** @type {Run | undefined} */ found) => {
-      if (found && flowName(found.flow) !== own) refuse(`this folder holds a run of ${found.flow}: give ${own} its own task folder`);
-      resumed = Boolean(found && !hasEnded(found, root));
-      return found && resumed ? found : { flow: own, mode: /** @type {Mode} */ (mode), at: /** @type {string} */ (root.first), route: [] };
-    })
-  );
-  claim(ctx, resumed);
-  return resumed ? [`resumed at ${run.at}, keeping mode ${run.mode}`] : [`started at ${root.first}`, ...phaseBrief(root, run, ctx.task)];
+  refuseIfHeld(ctx);
+  const found = readRun(ctx.file);
+  if (found && flowName(found.flow) !== own) refuse(`this folder holds a run of ${found.flow}: give ${own} its own task folder`);
+  point(ctx);
+  if (found && !hasEnded(found, root)) return [`resumed at ${found.at}, keeping mode ${found.mode}`];
+  /** @type {Run} */
+  const run = { flow: own, mode: /** @type {Mode} */ (mode), at: /** @type {string} */ (root.first), route: [] };
+  writeJson(ctx.file, run);
+  return [`started at ${root.first}`, ...phaseBrief(root, run, ctx.task)];
 }
 
 /** @param {Run | undefined} run @returns {asserts run is Run} */
@@ -175,12 +157,12 @@ function requireRun(run) {
   if (!run) refuse("start the run first");
 }
 
-/** This task's open run, once the worktree is claimed for it. @param {Context} ctx @param {Root} root @returns {Run} */
-function claimOpen(ctx, root) {
+/** This task's open run, unless another task's open run holds the worktree. @param {Context} ctx @param {Root} root @returns {Run} */
+function openRun(ctx, root) {
   const run = readRun(ctx.file);
   requireRun(run);
   if (hasEnded(run, root)) refuse(`the run ended at ${run.at}`);
-  claim(ctx, true);
+  refuseIfHeld(ctx);
   return run;
 }
 
@@ -199,46 +181,40 @@ function route(ctx, args) {
   const [outcome] = args;
   if (args.length !== 1) misuse("route takes one outcome");
   const root = readFlowRoot();
-  claimOpen(ctx, root);
-  /** @type {string[]} */
-  let unproven = [];
-  const run = /** @type {Run} */ (
-    updateJson(ctx.file, ctx.repository, (/** @type {Run | undefined} */ found) => {
-      requireRun(found);
-      if (hasEnded(found, root)) refuse(`the run ended at ${found.at}`);
-      const drawn = root.routes.get(found.at);
-      if (!drawn) refuse(`the recorded phase ${found.at} is not in the graph`);
-      const next = drawn.get(outcome);
-      if (next === undefined) refuse(`${outcome} is not a route of ${found.at}: use ${[...drawn.keys()].join(", ")}`);
-      refuseLoop(root, found, next);
-      const checked = auditOutcome(root, found, outcome, ctx);
-      if (checked.missing.length) refuse(checked.missing.map((lack) => `${outcome} needs ${lacking(lack)}: ${lack.text}`).join("\n"));
-      unproven = checked.unproven;
-      return { ...found, at: next, route: [...found.route, { phase: found.at, outcome }] };
-    })
-  );
-  enterPhase(ctx, hasEnded(run, root));
-  return [...(unproven.length ? [unprovenLine(unproven)] : []), `${outcome} => ${run.at}`, ...phaseBrief(root, run, ctx.task)];
+  const found = openRun(ctx, root);
+  const drawn = root.routes.get(found.at);
+  if (!drawn) refuse(`the recorded phase ${found.at} is not in the graph`);
+  const next = drawn.get(outcome);
+  if (next === undefined) refuse(`${outcome} is not a route of ${found.at}: use ${[...drawn.keys()].join(", ")}`);
+  refuseLoop(root, found, next);
+  const missing = missingReports(root, found, outcome, ctx.task);
+  if (missing.length) refuse(missing.map(({ call, report }) => `${outcome} needs ${report} in the task folder: ${call}`).join("\n"));
+  /** @type {Run} */
+  const run = { ...found, at: next, route: [...found.route, { phase: found.at, outcome }] };
+  writeJson(ctx.file, run);
+  if (hasEnded(run, root)) release(ctx);
+  else point(ctx);
+  return [`${outcome} => ${run.at}`, ...phaseBrief(root, run, ctx.task)];
 }
 
 /** @param {Context} ctx @param {string[]} args */
 function wait(ctx, args) {
   if (args.length) misuse("wait takes no argument");
   const root = readFlowRoot();
-  const run = claimOpen(ctx, root);
+  const run = openRun(ctx, root);
   if (!mayWait(run, phaseText(root, run.at))) refuse(`${run.at} draws no wait for the user: run its calls and route its outcome`);
-  if (ctx.repository) updateLedger(ctx.repository, (ledger) => (ledger?.task === ctx.task ? { ...ledger, waiting: true } : undefined));
+  point(ctx, { waiting: true });
   return [`waiting for the user at ${run.at}; the run's next command resumes it`];
 }
 
 /** @param {Context} ctx @param {string[]} args */
 function next(ctx, args) {
   if (args.length) misuse("next takes no argument");
-  claimOpen(ctx, readFlowRoot());
+  openRun(ctx, readFlowRoot());
   return needs(ctx);
 }
 
-/** What the run still needs before its turn may end: the phase, each outcome's missing calls, and the command to run. @param {Context} ctx */
+/** What the run still needs before its turn may end: the phase, each outcome's missing reports, and the command to run. @param {Context} ctx */
 function needs(ctx) {
   const run = readRun(ctx.file);
   requireRun(run);
@@ -246,8 +222,8 @@ function needs(ctx) {
   if (hasEnded(run, root)) refuse(`the run ended at ${run.at}`);
   const outcomes = [...(root.routes.get(run.at)?.keys() ?? [])];
   const needs = outcomes.flatMap((outcome) => {
-    const { missing } = auditOutcome(root, run, outcome, ctx);
-    return missing.length ? [`- ${outcome} still needs: ${missing.map((lack) => (lack.report ? `${lack.text} (${lacking(lack)})` : lack.text)).join("; ")}`] : [];
+    const missing = missingReports(root, run, outcome, ctx.task);
+    return missing.length ? [`- ${outcome} still needs: ${missing.map(({ call, report }) => `${report} from ${call}`).join("; ")}`] : [];
   });
   const waitHint = mayWait(run, phaseText(root, run.at)) ? `, or ${command(ctx.task, "wait")} right before asking the user` : "";
   return [`The ${run.flow} run is open at ${run.at}: finish the phase before ending the turn.`, ...needs, `Next: ${command(ctx.task, routeHint(outcomes))} once the phase reaches that outcome${waitHint}.`];
@@ -268,13 +244,8 @@ function refusalOf(error, file) {
   return `${file}: ${error instanceof Error ? error.message : String(error)}`;
 }
 
-/** The run's task and this task's own ledger. @param {string} task @returns {Context} */
-function contextOf(task) {
-  const file = path.join(task, STATE_FILE);
-  const repository = repositoryOf(task);
-  const ledger = repository && readLedger(repository);
-  return { task, file, repository, own: ledger?.task === task ? ledger : undefined };
-}
+/** The run's task folder, its state file and its worktree. @param {string} task @returns {Context} */
+const contextOf = (task) => ({ task, file: path.join(task, STATE_FILE), repository: repositoryOf(task) });
 
 /** What the open run of `task` still needs before its turn may end; throws once the run is gone or ended. @param {string} task */
 const stillNeeded = (task) => needs(contextOf(task)).join("\n");

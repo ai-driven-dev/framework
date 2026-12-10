@@ -13,18 +13,6 @@
         "timeout": 5
       }
     ],
-    "PreToolUse": [
-      {
-        "matcher": "run_command",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write(JSON.stringify({decision:'allow'}));process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1jb250ZXh0L2hvb2tzL2Zsb3ctcHJvb2YuY2pzIiBub3RpY2U=",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
     "PostToolUse": [
       {
         "matcher": "write_file|edit_file|run_command",
@@ -32,16 +20,6 @@
           {
             "type": "command",
             "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1jb250ZXh0L2hvb2tzL2FydGlmYWN0cy5janMiIG1hcms=",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "matcher": "run_command",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1jb250ZXh0L2hvb2tzL2Zsb3ctcHJvb2YuY2pzIiByZWNvcmQ=",
             "timeout": 5
           }
         ]
@@ -68,7 +46,7 @@
 ## out-marketplace/plugins/aidd-context/hooks/artifacts.cjs
 script, identical to the plugin source
 
-## out-marketplace/plugins/aidd-context/hooks/flow-proof.cjs
+## out-marketplace/plugins/aidd-context/hooks/flow-hold.cjs
 script, identical to the plugin source
 
 ## out-marketplace/plugins/aidd-context/hooks/flow-run.cjs
@@ -167,34 +145,10 @@ script, identical to the plugin source
 ## out-marketplace/plugins/aidd-orchestrator/hooks.json
 {
   "aidd-orchestrator": {
-    "PreToolUse": [
-      {
-        "matcher": "run_command",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write(JSON.stringify({decision:'allow'}));process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1vcmNoZXN0cmF0b3IvaG9va3MvZmxvdy1wcm9vZi5janMiIG5vdGljZQ==",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "run_command",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1vcmNoZXN0cmF0b3IvaG9va3MvZmxvdy1wcm9vZi5janMiIHJlY29yZA==",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
     "Stop": [
       {
         "type": "command",
-        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1vcmNoZXN0cmF0b3IvaG9va3MvZmxvdy1wcm9vZi5janMiIHN0b3A=",
+        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1vcmNoZXN0cmF0b3IvaG9va3MvZmxvdy1ob2xkLmNqcyIgc3RvcA==",
         "timeout": 5
       }
     ]
@@ -202,7 +156,7 @@ script, identical to the plugin source
 }
 
 
-## out-marketplace/plugins/aidd-orchestrator/hooks/flow-proof.cjs
+## out-marketplace/plugins/aidd-orchestrator/hooks/flow-hold.cjs
 script, identical to the plugin source
 
 ## out-marketplace/plugins/aidd-orchestrator/hooks/flow-run.cjs

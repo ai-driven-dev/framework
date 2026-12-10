@@ -29,8 +29,6 @@ interface NeutralEvent {
   readonly event: string;
   readonly files: readonly { readonly path: string; readonly content?: string }[];
   readonly command?: string;
-  readonly calls?: readonly { readonly kind: "skill" | "agent"; readonly id: string }[];
-  readonly callKinds?: readonly ("skill" | "agent")[];
   readonly stopActive: boolean;
   readonly sessionId: string | null;
   readonly cwd: string;

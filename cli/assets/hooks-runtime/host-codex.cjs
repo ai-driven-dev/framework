@@ -73,51 +73,6 @@ function filesOf(event, files) {
   return event === "PreToolUse" ? files.map(({ path }) => ({ path })) : files;
 }
 
-/** An agent a call spawned, by its name without the plugin a host prefixes as `<plugin>:`. A spawn naming no
- * type, or one of the host's own `defaults`, is the host's default subagent: marked, never named. */
-function agentCall(type, defaults) {
-  if (typeof type !== "string" || type === "" || defaults.has(type)) {
-    return [{ kind: "agent", id: "", fallback: true }];
-  }
-  return [{ kind: "agent", id: type.slice(type.lastIndexOf(":") + 1) }];
-}
-
-// A skill file read from a plugin (`<plugin>/[<version>/]skills/<skill>/SKILL.md`) or from a skills folder,
-// its folders joined by either slash. Limit: a version folder is read as one only when it starts with a digit, as every
-// captured cache path's does.
-const SKILL_FILE =
-  /(?:[\\/]([a-z0-9]+(?:-[a-z0-9]+)*)(?:[\\/]\d[^\\/\s"']*)?)?[\\/]skills[\\/]([a-z0-9]+(?:-[a-z0-9]+)*)[\\/]SKILL\.md/gu;
-
-/** Each skill a shell command reads the SKILL.md of, once each: the way a host with no skill tool loads one. */
-function skillsReadBy(command) {
-  if (typeof command !== "string") return [];
-  const ids = [...command.matchAll(SKILL_FILE)].map(([, plugin, skill]) =>
-    plugin ? `${plugin}:${skill}` : skill
-  );
-  return [...new Set(ids)].map((id) => ({ kind: "skill", id }));
-}
-
-// A subagent's own shell call reaches the parent's hook, marked with its `agent_id` (captured).
-const CALL_KINDS = ["skill", "agent"];
-const SPAWNS = new Set(["collaborationspawn_agent"]);
-// Codex's own agent types, which carry no framework brief.
-const DEFAULT_AGENTS = new Set(["default", "worker"]);
-
-/** Codex has no skill tool: a skill loads as a shell read of its SKILL.md. A spawned agent's type is
- * `<plugin>-<name>` for a plugin agent. */
-function capabilityCalls(tool, input) {
-  if (SPAWNS.has(tool)) return agentCall(input?.agent_type, DEFAULT_AGENTS);
-  return SHELLS.has(tool) ? skillsReadBy(input?.command) : [];
-}
-
-/** Around a tool call: which kinds of call this host shows at all; after it ran, the skills it loaded and the
- * agents it spawned. */
-function callsOf(event, tool, input) {
-  if (event === "PreToolUse") return { callKinds: CALL_KINDS };
-  if (event !== "PostToolUse") return {};
-  return { calls: capabilityCalls(tool, input), callKinds: CALL_KINDS };
-}
-
 function readEvent() {
   current = undefined;
   const raw = readPayload();
@@ -131,7 +86,6 @@ function readEvent() {
     event,
     files: filesOf(event, writtenFiles(tool, input, cwd, raw.tool_response)),
     ...(SHELLS.has(tool) && typeof input?.command === "string" ? { command: input.command } : {}),
-    ...callsOf(event, tool, input),
     stopActive: raw.stop_hook_active === true,
     sessionId: typeof raw.session_id === "string" ? raw.session_id : null,
     cwd,

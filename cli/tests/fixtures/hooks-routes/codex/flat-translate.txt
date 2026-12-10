@@ -46,30 +46,6 @@ hooks = true
         ]
       }
     ],
-    "PreToolUse": [
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"./.codex/hooks/aidd-context/flow-proof.cjs\" notice",
-            "timeout": 5,
-            "statusMessage": "AIDD Context: note what this host shows a flow run"
-          }
-        ]
-      },
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"./.codex/hooks/aidd-orchestrator/flow-proof.cjs\" notice",
-            "timeout": 5,
-            "statusMessage": "AIDD Orchestrator: note what this host shows a flow run"
-          }
-        ]
-      }
-    ],
     "PostToolUse": [
       {
         "matcher": "Write|Edit|Bash|Shell|bash|PowerShell",
@@ -79,28 +55,6 @@ hooks = true
             "command": "node \"./.codex/hooks/aidd-context/artifacts.cjs\" mark",
             "timeout": 5,
             "statusMessage": "AIDD Context: check written artifacts"
-          }
-        ]
-      },
-      {
-        "matcher": "Skill|Agent|Task|Bash|PowerShell|collaborationspawn_agent",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"./.codex/hooks/aidd-context/flow-proof.cjs\" record",
-            "timeout": 5,
-            "statusMessage": "AIDD Context: record flow calls"
-          }
-        ]
-      },
-      {
-        "matcher": "Skill|Agent|Task|Bash|PowerShell|collaborationspawn_agent",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"./.codex/hooks/aidd-orchestrator/flow-proof.cjs\" record",
-            "timeout": 5,
-            "statusMessage": "AIDD Orchestrator: record flow calls"
           }
         ]
       }
@@ -120,7 +74,7 @@ hooks = true
         "hooks": [
           {
             "type": "command",
-            "command": "node \"./.codex/hooks/aidd-orchestrator/flow-proof.cjs\" stop",
+            "command": "node \"./.codex/hooks/aidd-orchestrator/flow-hold.cjs\" stop",
             "timeout": 5,
             "statusMessage": "AIDD Orchestrator: hold an unfinished flow run"
           }
@@ -134,7 +88,7 @@ hooks = true
 ## out-flat/.codex/hooks/aidd-context/artifacts.cjs
 script, identical to the plugin source
 
-## out-flat/.codex/hooks/aidd-context/flow-proof.cjs
+## out-flat/.codex/hooks/aidd-context/flow-hold.cjs
 script, identical to the plugin source
 
 ## out-flat/.codex/hooks/aidd-context/flow-run.cjs
@@ -377,7 +331,7 @@ script, identical to the plugin source
 ## out-flat/.codex/hooks/aidd-context/memory.cjs
 script, identical to the plugin source
 
-## out-flat/.codex/hooks/aidd-orchestrator/flow-proof.cjs
+## out-flat/.codex/hooks/aidd-orchestrator/flow-hold.cjs
 script, identical to the plugin source
 
 ## out-flat/.codex/hooks/aidd-orchestrator/flow-run.cjs

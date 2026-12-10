@@ -17,6 +17,5 @@
 
 - Write one declaration or edge per line.
 - Draw every skill or agent the flow calls as a call node, never inside a step.
-- Open each call node with what it calls, `/plugin:NN-skill`, `/skill` or `<name> agent`, so the run can prove the call.
-- Name the report a call writes as `into <file>.md`, so the run can find it in the task folder.
+- Name the report a call writes as `into <file>.md`, so the run refuses to route on until it is in the task folder.
 - Call skills and agents only, never another flow.

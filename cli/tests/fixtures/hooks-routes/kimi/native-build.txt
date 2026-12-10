@@ -17,7 +17,7 @@
 ## out-marketplace/plugins/aidd-context/hooks/artifacts.cjs
 script, identical to the plugin source
 
-## out-marketplace/plugins/aidd-context/hooks/flow-proof.cjs
+## out-marketplace/plugins/aidd-context/hooks/flow-hold.cjs
 script, identical to the plugin source
 
 ## out-marketplace/plugins/aidd-context/hooks/flow-run.cjs
@@ -260,7 +260,7 @@ script, identical to the plugin source
 ## out-marketplace/plugins/aidd-context/hooks/memory.cjs
 script, identical to the plugin source
 
-## out-marketplace/plugins/aidd-orchestrator/hooks/flow-proof.cjs
+## out-marketplace/plugins/aidd-orchestrator/hooks/flow-hold.cjs
 script, identical to the plugin source
 
 ## out-marketplace/plugins/aidd-orchestrator/hooks/flow-run.cjs

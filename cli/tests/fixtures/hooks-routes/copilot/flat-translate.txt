@@ -14,25 +14,11 @@
         "timeout": 5
       }
     ],
-    "PreToolUse": [
-      {
-        "type": "command",
-        "command": "node \"./.github/hooks/aidd-context/flow-proof.cjs\" notice",
-        "matcher": "Bash|PowerShell",
-        "timeout": 5
-      }
-    ],
     "PostToolUse": [
       {
         "type": "command",
         "command": "node \"./.github/hooks/aidd-context/artifacts.cjs\" mark",
         "matcher": "Write|Edit|Bash|Shell|bash|PowerShell",
-        "timeout": 5
-      },
-      {
-        "type": "command",
-        "command": "node \"./.github/hooks/aidd-context/flow-proof.cjs\" record",
-        "matcher": "Skill|Agent|Task|Bash|PowerShell",
         "timeout": 5
       }
     ],
@@ -50,7 +36,7 @@
 ## out-flat/.github/hooks/aidd-context/artifacts.cjs
 script, identical to the plugin source
 
-## out-flat/.github/hooks/aidd-context/flow-proof.cjs
+## out-flat/.github/hooks/aidd-context/flow-hold.cjs
 script, identical to the plugin source
 
 ## out-flat/.github/hooks/aidd-context/flow-run.cjs
@@ -297,26 +283,10 @@ script, identical to the plugin source
 {
   "version": 1,
   "hooks": {
-    "PreToolUse": [
-      {
-        "type": "command",
-        "command": "node \"./.github/hooks/aidd-orchestrator/flow-proof.cjs\" notice",
-        "matcher": "Bash|PowerShell",
-        "timeout": 5
-      }
-    ],
-    "PostToolUse": [
-      {
-        "type": "command",
-        "command": "node \"./.github/hooks/aidd-orchestrator/flow-proof.cjs\" record",
-        "matcher": "Skill|Agent|Task|Bash|PowerShell",
-        "timeout": 5
-      }
-    ],
     "Stop": [
       {
         "type": "command",
-        "command": "node \"./.github/hooks/aidd-orchestrator/flow-proof.cjs\" stop",
+        "command": "node \"./.github/hooks/aidd-orchestrator/flow-hold.cjs\" stop",
         "timeout": 5
       }
     ]
@@ -324,7 +294,7 @@ script, identical to the plugin source
 }
 
 
-## out-flat/.github/hooks/aidd-orchestrator/flow-proof.cjs
+## out-flat/.github/hooks/aidd-orchestrator/flow-hold.cjs
 script, identical to the plugin source
 
 ## out-flat/.github/hooks/aidd-orchestrator/flow-run.cjs

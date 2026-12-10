@@ -1,0 +1,244 @@
+const assert = require("node:assert/strict");
+const { spawnSync } = require("node:child_process");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const test = require("node:test");
+
+const REPO = path.resolve(__dirname, "../..");
+const RUNTIME = path.join(REPO, "cli/assets/hooks-runtime");
+const FLOW_SCRIPTS = path.join(REPO, "plugins/aidd-context/skills/14-flow-generate/scripts");
+// A flow aidd-orchestrator ships: its runtime carries the plugin's name as its owner.
+const SHIPPED_SCRIPTS = path.join(REPO, "plugins/aidd-orchestrator/skills/01-sdlc/scripts");
+const { RUNTIME_FILES } = require(path.join(FLOW_SCRIPTS, "scaffold-flow.cjs"));
+const PAYLOADS = path.join(__dirname, "fixtures/hook-payloads");
+const SCRUBBED_PROJECT = "/Users/user/project";
+const SESSION = "00000000-0000-4000-8000-000000000000";
+const BRIDGED = new Set(["opencode", "kilo"]);
+
+// The project's own git must never be reached from a temp project.
+const ENV = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_") && key !== "CLAUDE_PROJECT_DIR"));
+
+const made = [];
+test.after(() => {
+  for (const dir of made) fs.rmSync(dir, { recursive: true, force: true });
+});
+
+function tempDir(prefix) {
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), prefix)));
+  made.push(dir);
+  return dir;
+}
+
+const ROOT_GRAPH = `---
+name: check-project
+description: Checks a project when asked to verify its setup.
+---
+
+# Check project
+
+\`\`\`mermaid
+flowchart TD
+  entry(["Project root"])
+  inspect["actions/01-inspect.md"]
+  done([Verified])
+  entry --> inspect
+  inspect -->|ready| done
+  inspect -->|retry| inspect
+\`\`\`
+`;
+
+const INSPECT = `# 01 - Inspect
+
+\`\`\`mermaid
+flowchart TD
+  entry(["Project root"])
+  review[["reviewer agent runs /aidd-dev:05-review on the setup into review.md"]]
+  ask(("Wait for the user's go"))
+  ready([Verified])
+  retry([Retry])
+  entry --> review
+  review -->|clean| ready
+  review -->|unsure| ask
+  ask -->|go| ready
+  ask -->|stop| retry
+\`\`\`
+`;
+
+/** A flow holding the runtime copied from `scripts` at `flow`. */
+function writeFlow(flow, scripts) {
+  fs.mkdirSync(path.join(flow, "actions"), { recursive: true });
+  fs.writeFileSync(path.join(flow, "SKILL.md"), ROOT_GRAPH);
+  fs.writeFileSync(path.join(flow, "actions", "01-inspect.md"), INSPECT);
+  for (const file of RUNTIME_FILES) {
+    fs.mkdirSync(path.dirname(path.join(flow, "scripts", file)), { recursive: true });
+    fs.copyFileSync(path.join(scripts, file), path.join(flow, "scripts", file));
+  }
+}
+
+/** A plugin's shipped hooks with one host's adapter where the build puts it, at `dir`. */
+function installHooks(plugin, host, dir) {
+  fs.cpSync(path.join(REPO, "plugins", plugin, "hooks"), dir, { recursive: true });
+  const adapter = BRIDGED.has(host)
+    ? fs.readFileSync(path.join(RUNTIME, "host-bridge.cjs"), "utf8").replace('const HOST = "unstamped";', `const HOST = "${host}";`)
+    : fs.readFileSync(path.join(RUNTIME, `host-${host}.cjs`), "utf8");
+  fs.writeFileSync(path.join(dir, "lib/host.cjs"), adapter);
+  return dir;
+}
+
+/**
+ * A git project with a task folder, aidd-orchestrator holding a flow, aidd-context, and a project flow. The marketplace
+ * layout installs each plugin in its own folder; the flat one puts every plugin's hooks and skills in the project, the way
+ * Kiro, Cursor and Codex flat builds do.
+ */
+function setup(host = "claude", layout = "marketplace") {
+  const base = tempDir("flow-hold-");
+  const project = path.join(base, "project");
+  fs.mkdirSync(path.join(project, "task"), { recursive: true });
+  spawnSync("git", ["init", "-q", project], { env: ENV });
+  const flat = path.join(project, ".kiro");
+  const hookDir = (plugin) => (layout === "flat" ? path.join(flat, "hooks", plugin) : path.join(base, "install", plugin, "hooks"));
+  const hooks = { orchestrator: installHooks("aidd-orchestrator", host, hookDir("aidd-orchestrator")), context: installHooks("aidd-context", host, hookDir("aidd-context")) };
+  const plugin = layout === "flat" ? path.join(flat, "skills", "aidd-orchestrator-01-check") : path.join(base, "install", "aidd-orchestrator", "skills", "01-check");
+  const flows = { plugin, project: path.join(project, layout === "flat" ? ".kiro" : ".claude", "skills", "check-project") };
+  writeFlow(flows.plugin, SHIPPED_SCRIPTS);
+  writeFlow(flows.project, FLOW_SCRIPTS);
+  const task = path.join(project, "task");
+  const state = () => JSON.parse(fs.readFileSync(path.join(task, "flow.json"), "utf8"));
+  const pointerFile = path.join(project, ".git", "aidd-flow-run.json");
+  const pointer = () => JSON.parse(fs.readFileSync(pointerFile, "utf8"));
+  const flowState = (owner, ...args) => spawnSync(process.execPath, [path.join(flows[owner], "scripts", "flow-state.cjs"), task, ...args], { encoding: "utf8", env: ENV });
+  return { base, project, task, hooks, flows, state, flowState, pointer, pointerFile };
+}
+
+/** One run of a copy of the hook at a turn end: the orchestrator's holds its own flows, aidd-context's the project's. */
+function hold(dir, payload, cwd) {
+  const result = spawnSync(process.execPath, [path.join(dir, "flow-hold.cjs"), "stop"], { input: JSON.stringify(payload), encoding: "utf8", cwd, env: ENV });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, "", "the hook writes nothing but its answer");
+  return result.stdout;
+}
+
+/** A captured payload, its project path pointed at `root`, escaped as JSON text needs a Windows path. */
+const captured = (file, index, root) => JSON.parse(JSON.stringify(JSON.parse(fs.readFileSync(path.join(PAYLOADS, file), "utf8")).samples[index].payload).replaceAll(SCRUBBED_PROJECT, JSON.stringify(root).slice(1, -1)));
+
+const stopPayload = (root, active = false) => ({ ...captured("claude-Stop.json", 0, root), stop_hook_active: active });
+
+test("stays silent and writes nothing without an open run, and outside git", () => {
+  const s = setup("claude");
+  assert.equal(hold(s.hooks.orchestrator, stopPayload(s.project), s.project), "");
+  assert.deepEqual(fs.readdirSync(path.join(s.project, ".git")).filter((name) => name.startsWith("aidd-")), []);
+  const outside = tempDir("flow-hold-outside-");
+  assert.equal(hold(s.hooks.orchestrator, stopPayload(outside), outside), "");
+});
+
+test("continues the turn once on an open run, naming the phase, the missing reports and the next command", () => {
+  const s = setup("claude");
+  s.flowState("plugin", "start", "auto");
+  const answer = JSON.parse(hold(s.hooks.orchestrator, stopPayload(s.project), s.project));
+  assert.equal(answer.decision, "block");
+  assert.match(answer.reason, /^The 01-check run is open at inspect: finish the phase before ending the turn\.\n- ready still needs: review\.md from reviewer agent runs \/aidd-dev:05-review on the setup into review\.md\n/u);
+  assert.match(answer.reason, /route <ready\|retry>/u);
+  assert.match(answer.reason, / wait right before asking the user\.$/u);
+  assert.equal(hold(s.hooks.orchestrator, stopPayload(s.project), s.project), "");
+});
+
+test("a turn end the host already continued does not use up the phase's hold", () => {
+  const s = setup("claude");
+  s.flowState("plugin", "start", "auto");
+  assert.equal(hold(s.hooks.orchestrator, stopPayload(s.project, true), s.project), "");
+  assert.match(hold(s.hooks.orchestrator, stopPayload(s.project), s.project), /is open at inspect/u);
+});
+
+test("holds again once a route enters a phase anew, even the same phase", () => {
+  const s = setup("claude");
+  s.flowState("plugin", "start", "auto");
+  assert.match(hold(s.hooks.orchestrator, stopPayload(s.project), s.project), /is open at inspect/u);
+  fs.writeFileSync(path.join(s.task, "review.md"), "# Review\n");
+  assert.equal(s.flowState("plugin", "route", "retry").status, 0);
+  assert.match(hold(s.hooks.orchestrator, stopPayload(s.project), s.project), /is open at inspect/u);
+  assert.equal(hold(s.hooks.orchestrator, stopPayload(s.project), s.project), "");
+});
+
+test("lets the turn end while the run waits for the user, and once it ended", () => {
+  const s = setup("claude");
+  s.flowState("plugin", "start", "auto");
+  assert.equal(s.flowState("plugin", "wait").status, 0);
+  assert.equal(hold(s.hooks.orchestrator, stopPayload(s.project), s.project), "");
+  fs.writeFileSync(path.join(s.task, "review.md"), "# Review\n");
+  assert.equal(s.flowState("plugin", "route", "ready").status, 0);
+  assert.equal(hold(s.hooks.orchestrator, stopPayload(s.project), s.project), "");
+});
+
+test("holds a run started again after its end, once the hook saw the end", () => {
+  const s = setup("claude");
+  s.flowState("plugin", "start", "auto");
+  assert.match(hold(s.hooks.orchestrator, stopPayload(s.project), s.project), /is open at inspect/u);
+  fs.writeFileSync(path.join(s.task, "review.md"), "# Review\n");
+  s.flowState("plugin", "route", "ready");
+  assert.equal(hold(s.hooks.orchestrator, stopPayload(s.project), s.project), "");
+  s.flowState("plugin", "start", "auto");
+  assert.match(hold(s.hooks.orchestrator, stopPayload(s.project), s.project), /is open at inspect/u);
+});
+
+for (const layout of ["marketplace", "flat"]) {
+  test(`${layout}: each copy holds only the runs its plugin owns, by name`, () => {
+    const s = setup("kiro", layout);
+    const stop = captured("kiro-Stop.json", 0, s.project);
+    assert.equal(s.flowState("plugin", "start", "auto").status, 0);
+    assert.equal(hold(s.hooks.context, stop, s.project), "", "aidd-context held the orchestrator's run");
+    assert.match(hold(s.hooks.orchestrator, stop, s.project), /The 01-check run is open/u);
+    fs.rmSync(path.join(s.task, "flow.json"));
+    assert.equal(s.flowState("project", "start", "auto").status, 0);
+    assert.equal(hold(s.hooks.orchestrator, stop, s.project), "", "the orchestrator held the project's run");
+    assert.match(hold(s.hooks.context, stop, s.project), /The check-project run is open/u);
+  });
+}
+
+test("aidd-context answers an open project run within its one Stop answer", () => {
+  const s = setup("claude");
+  s.flowState("project", "start", "auto");
+  const result = spawnSync(process.execPath, [path.join(s.hooks.context, "memory.cjs"), "sync"], { input: JSON.stringify(stopPayload(s.project)), encoding: "utf8", cwd: s.project, env: ENV });
+  const lines = result.stdout.trim().split("\n");
+  assert.equal(lines.length, 1);
+  assert.match(JSON.parse(lines[0]).reason, /The check-project run is open at inspect/u);
+});
+
+// Every host whose Stop the CLI wires: a host with no continuation marker still holds once per phase, never in a loop.
+for (const { host, stop } of [
+  { host: "claude", stop: "claude-Stop.json" },
+  { host: "codex", stop: "codex-Stop.json" },
+  { host: "copilot", stop: "copilot-Stop.json" },
+  { host: "cursor", stop: "cursor-stop.json" },
+  { host: "antigravity", stop: "antigravity-Stop.json" },
+  { host: "kiro", stop: "kiro-Stop.json" },
+]) {
+  test(`${host}: holds a turn end on an open run once per phase`, () => {
+    const s = setup(host);
+    const payload = captured(stop, 0, s.project);
+    s.flowState("plugin", "start", "auto");
+    assert.match(hold(s.hooks.orchestrator, payload, s.project), /is open at inspect/u);
+    assert.equal(hold(s.hooks.orchestrator, payload, s.project), "");
+  });
+}
+
+test("opencode: through its bridge payloads, the turn end is held once per phase", () => {
+  const s = setup("opencode");
+  s.flowState("plugin", "start", "auto");
+  const stop = { hook_event_name: "Stop", session_id: SESSION, cwd: s.project };
+  assert.match(JSON.parse(hold(s.hooks.orchestrator, stop, s.project)).reason, /is open at inspect/u);
+  assert.equal(hold(s.hooks.orchestrator, stop, s.project), "");
+});
+
+test("kimi: a host whose Stop never reaches the hook is never held", () => {
+  const s = setup("kimi");
+  s.flowState("plugin", "start", "auto");
+  assert.equal(hold(s.hooks.orchestrator, captured("kimi-StopFailure.json", 0, s.project), s.project), "");
+});
+
+test("holds the turn end of a run whose plugin an upgrade moved, through the same flow of the plugin as it is now", () => {
+  const s = setup("claude");
+  s.flowState("plugin", "start", "auto");
+  fs.writeFileSync(s.pointerFile, JSON.stringify({ ...s.pointer(), flow: path.join(s.base, "gone", "skills", path.basename(s.flows.plugin)) }));
+  assert.match(JSON.parse(hold(s.hooks.orchestrator, stopPayload(s.project), s.project)).reason, /is open at inspect/u);
+});

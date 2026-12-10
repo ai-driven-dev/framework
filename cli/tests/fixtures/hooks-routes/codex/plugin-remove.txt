@@ -7,7 +7,7 @@ approval_policy = "on-request"
   "hooks": "./hooks/hooks.json"
 }
 
-## project/.codex/plugins/aidd-orchestrator/hooks/flow-proof.cjs
+## project/.codex/plugins/aidd-orchestrator/hooks/flow-hold.cjs
 script, identical to the plugin source
 
 ## project/.codex/plugins/aidd-orchestrator/hooks/flow-run.cjs
@@ -16,38 +16,12 @@ script, identical to the plugin source
 ## project/.codex/plugins/aidd-orchestrator/hooks/hooks.json
 {
   "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${PLUGIN_ROOT}/hooks/flow-proof.cjs\" notice",
-            "timeout": 5,
-            "statusMessage": "AIDD Orchestrator: note what this host shows a flow run"
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Skill|Agent|Task|Bash|PowerShell|collaborationspawn_agent",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${PLUGIN_ROOT}/hooks/flow-proof.cjs\" record",
-            "timeout": 5,
-            "statusMessage": "AIDD Orchestrator: record flow calls"
-          }
-        ]
-      }
-    ],
     "Stop": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${PLUGIN_ROOT}/hooks/flow-proof.cjs\" stop",
+            "command": "node \"${PLUGIN_ROOT}/hooks/flow-hold.cjs\" stop",
             "timeout": 5,
             "statusMessage": "AIDD Orchestrator: hold an unfinished flow run"
           }
@@ -149,7 +123,7 @@ project codex aidd-telemetry scope=project: 13 hook files
   projectHooks null
   dependents []
 project codex aidd-orchestrator scope=project: 4 hook files
-  .codex/plugins/aidd-orchestrator/hooks/flow-proof.cjs
+  .codex/plugins/aidd-orchestrator/hooks/flow-hold.cjs
   .codex/plugins/aidd-orchestrator/hooks/flow-run.cjs
   .codex/plugins/aidd-orchestrator/hooks/hooks.json
   .codex/plugins/aidd-orchestrator/hooks/lib/host.cjs

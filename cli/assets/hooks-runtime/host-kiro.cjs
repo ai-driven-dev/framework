@@ -45,45 +45,6 @@ function filesOf(event, files) {
   return event === "PreToolUse" ? files.map(({ path }) => ({ path })) : files;
 }
 
-/** A skill a call loaded, as `<plugin>:<skill-folder>`, or the bare folder when the host names no plugin. */
-function skillCall(name) {
-  return typeof name === "string" && name !== ""
-    ? [{ kind: "skill", id: name.replace(/^\//u, "") }]
-    : [];
-}
-
-/** An agent a call spawned, by its name without the plugin a host prefixes as `<plugin>:`. A spawn naming no
- * type, or one of the host's own `defaults`, is the host's default subagent: marked, never named. */
-function agentCall(type, defaults) {
-  if (typeof type !== "string" || type === "" || defaults.has(type)) {
-    return [{ kind: "agent", id: "", fallback: true }];
-  }
-  return [{ kind: "agent", id: type.slice(type.lastIndexOf(":") + 1) }];
-}
-
-// No capture shows a subagent's own tool call reaching Kiro's hook, only its SubagentStop: a skill a subagent loads
-// would go unseen, so Kiro shows its spawns only and a skill call stays unproven there.
-const CALL_KINDS = ["agent"];
-/** A capture shows a skill load as `disclose_context` and a spawn as `invoke_sub_agent`, each naming
- * what it loads in `tool_input.name`; an installed plugin skill is named `<plugin>-<skill>`. */
-const SKILLS = new Set(["disclose_context"]);
-const AGENTS = new Set(["invoke_sub_agent"]);
-// No Kiro default subagent name was captured: only a spawn naming no agent is the default.
-const DEFAULT_AGENTS = new Set();
-
-function capabilityCalls(tool, input) {
-  if (SKILLS.has(tool)) return skillCall(input?.name);
-  return AGENTS.has(tool) ? agentCall(input?.name, DEFAULT_AGENTS) : [];
-}
-
-/** Around a tool call: which kinds of call this host shows at all; after it ran, the skills it loaded and the
- * agents it spawned. */
-function callsOf(event, tool, input) {
-  if (event === "PreToolUse") return { callKinds: CALL_KINDS };
-  if (event !== "PostToolUse") return {};
-  return { calls: capabilityCalls(tool, input), callKinds: CALL_KINDS };
-}
-
 function readEvent() {
   current = undefined;
   const raw = readPayload();
@@ -97,7 +58,6 @@ function readEvent() {
     ...(SHELLS.has(raw.tool_name) && typeof raw.tool_input?.command === "string"
       ? { command: raw.tool_input.command }
       : {}),
-    ...callsOf(event, raw.tool_name, raw.tool_input),
     stopActive: false, // Kiro payloads carry no continuation marker
     sessionId: typeof raw.session_id === "string" ? raw.session_id : null,
     cwd,

@@ -85,44 +85,6 @@ function filesOf(event, files) {
   return event === "PreToolUse" ? files.map(({ path }) => ({ path })) : files;
 }
 
-/** A skill a call loaded, as `<plugin>:<skill-folder>`, or the bare folder when the host names no plugin. */
-function skillCall(name) {
-  return typeof name === "string" && name !== ""
-    ? [{ kind: "skill", id: name.replace(/^\//u, "") }]
-    : [];
-}
-
-/** An agent a call spawned, by its name without the plugin a host prefixes as `<plugin>:`. A spawn naming no
- * type, or one of the host's own `defaults`, is the host's default subagent: marked, never named. */
-function agentCall(type, defaults) {
-  if (typeof type !== "string" || type === "" || defaults.has(type)) {
-    return [{ kind: "agent", id: "", fallback: true }];
-  }
-  return [{ kind: "agent", id: type.slice(type.lastIndexOf(":") + 1) }];
-}
-
-// OpenCode's and Kilo's captures show the same skill and task tools; a child session's own skill call reaches the
-// bridge under the child's session (captured on OpenCode).
-const CALL_KINDS = ["skill", "agent"];
-const SKILLS = new Set(["skill"]);
-const AGENTS = new Set(["task"]);
-// The subagent OpenCode and Kilo spawn for a general task.
-const DEFAULT_AGENTS = new Set(["general"]);
-
-/** A skill is named with or without its plugin; an agent by its `subagent_type`. */
-function capabilityCalls(tool, input) {
-  if (SKILLS.has(tool)) return skillCall(input?.name);
-  return AGENTS.has(tool) ? agentCall(input?.subagent_type, DEFAULT_AGENTS) : [];
-}
-
-/** Around a tool call: which kinds of call this host shows at all; after it ran, the skills it loaded and the
- * agents it spawned. */
-function callsOf(event, tool, input) {
-  if (event === "PreToolUse") return { callKinds: CALL_KINDS };
-  if (event !== "PostToolUse") return {};
-  return { calls: capabilityCalls(tool, input), callKinds: CALL_KINDS };
-}
-
 function readEvent() {
   current = undefined;
   const raw = readPayload();
@@ -136,7 +98,6 @@ function readEvent() {
     event,
     files: filesOf(event, writtenFiles(tool, input, cwd, raw.tool_response)),
     ...(SHELLS.has(tool) && typeof input?.command === "string" ? { command: input.command } : {}),
-    ...callsOf(event, tool, input),
     stopActive: raw.stop_hook_active === true,
     sessionId: typeof raw.session_id === "string" ? raw.session_id : null,
     cwd,

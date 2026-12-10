@@ -74,11 +74,6 @@ function filesOf(event, files) {
   return event === "PreToolUse" ? files.map(({ path }) => ({ path })) : files;
 }
 
-/** No skill load or agent spawn of this host was captured: its events carry no call. */
-function callsOf() {
-  return {};
-}
-
 function readEvent() {
   current = undefined;
   const raw = readPayload();
@@ -92,7 +87,6 @@ function readEvent() {
     event,
     files: filesOf(event, writtenFiles(tool, input, cwd, raw.tool_response)),
     ...(SHELLS.has(tool) && typeof input?.command === "string" ? { command: input.command } : {}),
-    ...callsOf(event, tool, input),
     stopActive: raw.stop_hook_active === true,
     sessionId: typeof raw.session_id === "string" ? raw.session_id : null,
     cwd,

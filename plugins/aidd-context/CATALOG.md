@@ -39,7 +39,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | File |
 |------|
 | [artifacts.cjs](hooks/artifacts.cjs) |
-| [flow-proof.cjs](hooks/flow-proof.cjs) |
+| [flow-hold.cjs](hooks/flow-hold.cjs) |
 | [flow-run.cjs](hooks/flow-run.cjs) |
 | [hooks.json](hooks/hooks.json) |
 | [memory.cjs](hooks/memory.cjs) |
@@ -262,7 +262,6 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [flow-authoring.md](skills/14-flow-generate/references/flow-authoring.md) | - |
 | `references` | [mermaid-format.md](skills/14-flow-generate/references/mermaid-format.md) | - |
 | `references` | [runtime-validation.md](skills/14-flow-generate/references/runtime-validation.md) | - |
-| `scripts` | [call-proof.cjs](skills/14-flow-generate/scripts/call-proof.cjs) | - |
 | `scripts` | [contract.json](skills/14-flow-generate/scripts/contract.json) | - |
 | `scripts` | [flow-run.cjs](skills/14-flow-generate/scripts/flow-run.cjs) | - |
 | `scripts` | [flow-state.cjs](skills/14-flow-generate/scripts/flow-state.cjs) | - |

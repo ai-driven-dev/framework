@@ -13,18 +13,6 @@
         "timeout": 5
       }
     ],
-    "PreToolUse": [
-      {
-        "matcher": "run_command",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write(JSON.stringify({decision:'allow'}));process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL2hvb2tzL2FpZGQtY29udGV4dC9mbG93LXByb29mLmNqcyIgbm90aWNl",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
     "PostToolUse": [
       {
         "matcher": "write_file|edit_file|run_command",
@@ -32,16 +20,6 @@
           {
             "type": "command",
             "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL2hvb2tzL2FpZGQtY29udGV4dC9hcnRpZmFjdHMuY2pzIiBtYXJr",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "matcher": "run_command",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL2hvb2tzL2FpZGQtY29udGV4dC9mbG93LXByb29mLmNqcyIgcmVjb3Jk",
             "timeout": 5
           }
         ]
@@ -77,34 +55,10 @@
     ]
   },
   "aidd-orchestrator": {
-    "PreToolUse": [
-      {
-        "matcher": "run_command",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write(JSON.stringify({decision:'allow'}));process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL2hvb2tzL2FpZGQtb3JjaGVzdHJhdG9yL2Zsb3ctcHJvb2YuY2pzIiBub3RpY2U=",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "run_command",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL2hvb2tzL2FpZGQtb3JjaGVzdHJhdG9yL2Zsb3ctcHJvb2YuY2pzIiByZWNvcmQ=",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
     "Stop": [
       {
         "type": "command",
-        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL2hvb2tzL2FpZGQtb3JjaGVzdHJhdG9yL2Zsb3ctcHJvb2YuY2pzIiBzdG9w",
+        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL2hvb2tzL2FpZGQtb3JjaGVzdHJhdG9yL2Zsb3ctaG9sZC5janMiIHN0b3A=",
         "timeout": 5
       }
     ]
@@ -115,7 +69,7 @@
 ## out-flat/.agents/hooks/aidd-context/artifacts.cjs
 script, identical to the plugin source
 
-## out-flat/.agents/hooks/aidd-context/flow-proof.cjs
+## out-flat/.agents/hooks/aidd-context/flow-hold.cjs
 script, identical to the plugin source
 
 ## out-flat/.agents/hooks/aidd-context/flow-run.cjs
@@ -358,7 +312,7 @@ script, identical to the plugin source
 ## out-flat/.agents/hooks/aidd-context/memory.cjs
 script, identical to the plugin source
 
-## out-flat/.agents/hooks/aidd-orchestrator/flow-proof.cjs
+## out-flat/.agents/hooks/aidd-orchestrator/flow-hold.cjs
 script, identical to the plugin source
 
 ## out-flat/.agents/hooks/aidd-orchestrator/flow-run.cjs

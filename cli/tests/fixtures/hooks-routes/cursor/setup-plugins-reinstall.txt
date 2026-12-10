@@ -1,5 +1,5 @@
 setup over installed plugins resolved
-hook files unchanged by the second run: true
+hook files unchanged by the second run: false
 
 ## project/.cursor/hooks.json
 {
@@ -23,42 +23,13 @@ hook files unchanged by the second run: true
         "timeout": 5
       }
     ],
-    "preToolUse": [
-      {
-        "command": "node \"./.cursor/hooks/aidd-context/flow-proof.cjs\" notice",
-        "matcher": "Bash|PowerShell",
-        "timeout": 5
-      },
-      {
-        "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" notice",
-        "matcher": "Bash|PowerShell",
-        "timeout": 5
-      }
-    ],
-    "postToolUse": [
-      {
-        "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" mark",
-        "matcher": "Write|Edit|Bash|Shell|bash|PowerShell",
-        "timeout": 5
-      },
-      {
-        "command": "node \"./.cursor/hooks/aidd-context/flow-proof.cjs\" record",
-        "matcher": "Skill|Agent|Task|Bash|PowerShell",
-        "timeout": 5
-      },
-      {
-        "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" record",
-        "matcher": "Skill|Agent|Task|Bash|PowerShell",
-        "timeout": 5
-      }
-    ],
     "stop": [
       {
         "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" sync",
         "timeout": 5
       },
       {
-        "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" stop",
+        "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-hold.cjs\" stop",
         "timeout": 5
       }
     ],
@@ -68,7 +39,14 @@ hook files unchanged by the second run: true
         "timeout": 5
       },
       {
-        "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" stop",
+        "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-hold.cjs\" stop",
+        "timeout": 5
+      }
+    ],
+    "postToolUse": [
+      {
+        "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" mark",
+        "matcher": "Write|Edit|Bash|Shell|bash|PowerShell",
         "timeout": 5
       }
     ]
@@ -79,7 +57,7 @@ hook files unchanged by the second run: true
 ## project/.cursor/hooks/aidd-context/artifacts.cjs
 script, identical to the plugin source
 
-## project/.cursor/hooks/aidd-context/flow-proof.cjs
+## project/.cursor/hooks/aidd-context/flow-hold.cjs
 script, identical to the plugin source
 
 ## project/.cursor/hooks/aidd-context/flow-run.cjs
@@ -322,7 +300,7 @@ script, identical to the plugin source
 ## project/.cursor/hooks/aidd-context/memory.cjs
 script, identical to the plugin source
 
-## project/.cursor/hooks/aidd-orchestrator/flow-proof.cjs
+## project/.cursor/hooks/aidd-orchestrator/flow-hold.cjs
 script, identical to the plugin source
 
 ## project/.cursor/hooks/aidd-orchestrator/flow-run.cjs
@@ -405,21 +383,6 @@ project cursor aidd-context scope=user: 0 hook files
       "digest": "8c0cbde6554d09c26b023c0b87cebbbb"
     },
     {
-      "event": "preToolUse",
-      "command": "node \"./.cursor/hooks/aidd-context/flow-proof.cjs\" notice",
-      "digest": "5ac484ae1e451e77c85d50914c42909e"
-    },
-    {
-      "event": "postToolUse",
-      "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" mark",
-      "digest": "438c727541ef3460568301d189c8596e"
-    },
-    {
-      "event": "postToolUse",
-      "command": "node \"./.cursor/hooks/aidd-context/flow-proof.cjs\" record",
-      "digest": "d2bc2595da564ad4a06affc5cd26f1af"
-    },
-    {
       "event": "stop",
       "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" sync",
       "digest": "9c472286ef27e03481f87cffe0c4e149"
@@ -428,6 +391,11 @@ project cursor aidd-context scope=user: 0 hook files
       "event": "sessionEnd",
       "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" sync",
       "digest": "9c472286ef27e03481f87cffe0c4e149"
+    },
+    {
+      "event": "postToolUse",
+      "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" mark",
+      "digest": "438c727541ef3460568301d189c8596e"
     }
   ],
   "scripts": {}
@@ -454,24 +422,14 @@ project cursor aidd-orchestrator scope=user: 0 hook files
   projectHooks {
   "entries": [
     {
-      "event": "preToolUse",
-      "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" notice",
-      "digest": "287cad25bcf92cc680d585d6a235c571"
-    },
-    {
-      "event": "postToolUse",
-      "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" record",
-      "digest": "5631df8ed97951fd533390e6e23923f0"
-    },
-    {
       "event": "stop",
-      "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" stop",
-      "digest": "e1c6c8c7d12e1fecc1dc773e2538e949"
+      "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-hold.cjs\" stop",
+      "digest": "7524172712d65a22098440066caa4c26"
     },
     {
       "event": "sessionEnd",
-      "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" stop",
-      "digest": "e1c6c8c7d12e1fecc1dc773e2538e949"
+      "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-hold.cjs\" stop",
+      "digest": "7524172712d65a22098440066caa4c26"
     }
   ],
   "scripts": {}
@@ -492,19 +450,9 @@ machine cursor aidd-context scope=user: 0 hook files
       "digest": "8c0cbde6554d09c26b023c0b87cebbbb"
     },
     {
-      "event": "preToolUse",
-      "command": "node \"./.cursor/hooks/aidd-context/flow-proof.cjs\" notice",
-      "digest": "5ac484ae1e451e77c85d50914c42909e"
-    },
-    {
       "event": "postToolUse",
       "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" mark",
       "digest": "438c727541ef3460568301d189c8596e"
-    },
-    {
-      "event": "postToolUse",
-      "command": "node \"./.cursor/hooks/aidd-context/flow-proof.cjs\" record",
-      "digest": "d2bc2595da564ad4a06affc5cd26f1af"
     },
     {
       "event": "stop",
@@ -541,24 +489,14 @@ machine cursor aidd-orchestrator scope=user: 0 hook files
   projectHooks {
   "entries": [
     {
-      "event": "preToolUse",
-      "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" notice",
-      "digest": "287cad25bcf92cc680d585d6a235c571"
-    },
-    {
-      "event": "postToolUse",
-      "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" record",
-      "digest": "5631df8ed97951fd533390e6e23923f0"
-    },
-    {
       "event": "stop",
-      "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" stop",
-      "digest": "e1c6c8c7d12e1fecc1dc773e2538e949"
+      "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-hold.cjs\" stop",
+      "digest": "7524172712d65a22098440066caa4c26"
     },
     {
       "event": "sessionEnd",
-      "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-proof.cjs\" stop",
-      "digest": "e1c6c8c7d12e1fecc1dc773e2538e949"
+      "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-hold.cjs\" stop",
+      "digest": "7524172712d65a22098440066caa4c26"
     }
   ],
   "scripts": {}

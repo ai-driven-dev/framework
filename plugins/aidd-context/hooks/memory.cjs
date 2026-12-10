@@ -76,9 +76,9 @@ function atTurnEnd(host, event) {
   if (event.stopActive) return;
   let flow = "";
   try {
-    flow = require("./flow-proof.cjs").atStop(event);
+    flow = require("./flow-hold.cjs").atStop(event);
   } catch {
-    // a broken flow proof never costs memory its own answer
+    // a broken flow hold never costs memory its own answer
   }
   const root = realish(path.resolve(event.cwd));
   const memory = sync(root, { onlyMissing: true }).map((message) => `${PLUGIN}: ${message}`).join("\n");

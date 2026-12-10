@@ -1,7 +1,7 @@
 ## project/.kilo/hooks/aidd-context/artifacts.cjs
 script, identical to the plugin source
 
-## project/.kilo/hooks/aidd-context/flow-proof.cjs
+## project/.kilo/hooks/aidd-context/flow-hold.cjs
 script, identical to the plugin source
 
 ## project/.kilo/hooks/aidd-context/flow-run.cjs
@@ -244,7 +244,7 @@ script, identical to the plugin source
 ## project/.kilo/hooks/aidd-context/memory.cjs
 script, identical to the plugin source
 
-## project/.kilo/hooks/aidd-orchestrator/flow-proof.cjs
+## project/.kilo/hooks/aidd-orchestrator/flow-hold.cjs
 script, identical to the plugin source
 
 ## project/.kilo/hooks/aidd-orchestrator/flow-run.cjs
@@ -302,9 +302,9 @@ import { fileURLToPath } from "node:url";
 const HOOKS_DIR = fileURLToPath(new URL("../hooks/aidd-context/", import.meta.url));
 
 const SESSION_START = [{"script":"memory.cjs","args":["load"]},{"script":"artifacts.cjs","args":["start"]}];
-const POST_TOOL_USE = [{"script":"artifacts.cjs","args":["mark"],"tools":["write","edit","bash","shell","bash","powershell","apply_patch"]},{"script":"flow-proof.cjs","args":["record"],"tools":["skill","agent","task","bash","powershell"]}];
+const POST_TOOL_USE = [{"script":"artifacts.cjs","args":["mark"],"tools":["write","edit","bash","shell","bash","powershell","apply_patch"]}];
 const STOP = [{"script":"memory.cjs","args":["sync"]}];
-const PRE_TOOL_USE = [{"script":"flow-proof.cjs","args":["notice"],"tools":["bash","powershell"]}];
+const PRE_TOOL_USE = [];
 const USER_PROMPT_SUBMIT = [];
 
 function reportHookFailure(script, error) {
@@ -654,9 +654,9 @@ import { fileURLToPath } from "node:url";
 const HOOKS_DIR = fileURLToPath(new URL("../hooks/aidd-orchestrator/", import.meta.url));
 
 const SESSION_START = [];
-const POST_TOOL_USE = [{"script":"flow-proof.cjs","args":["record"],"tools":["skill","agent","task","bash","powershell"]}];
-const STOP = [{"script":"flow-proof.cjs","args":["stop"]}];
-const PRE_TOOL_USE = [{"script":"flow-proof.cjs","args":["notice"],"tools":["bash","powershell"]}];
+const POST_TOOL_USE = [];
+const STOP = [{"script":"flow-hold.cjs","args":["stop"]}];
+const PRE_TOOL_USE = [];
 const USER_PROMPT_SUBMIT = [];
 
 function reportHookFailure(script, error) {
@@ -1353,7 +1353,7 @@ export default { id: "aidd-telemetry-hooks", server: AiddTelemetryKiloHooks };
 # recorded
 project kilo aidd-context scope=project: 22 hook files
   .kilo/hooks/aidd-context/artifacts.cjs
-  .kilo/hooks/aidd-context/flow-proof.cjs
+  .kilo/hooks/aidd-context/flow-hold.cjs
   .kilo/hooks/aidd-context/flow-run.cjs
   .kilo/hooks/aidd-context/lib/contracts/04-skill-generate/scripts/contract.json
   .kilo/hooks/aidd-context/lib/contracts/04-skill-generate/scripts/custom/mermaid.cjs
@@ -1393,7 +1393,7 @@ project kilo aidd-telemetry scope=project: 13 hook files
   projectHooks null
   dependents []
 project kilo aidd-orchestrator scope=project: 4 hook files
-  .kilo/hooks/aidd-orchestrator/flow-proof.cjs
+  .kilo/hooks/aidd-orchestrator/flow-hold.cjs
   .kilo/hooks/aidd-orchestrator/flow-run.cjs
   .kilo/hooks/aidd-orchestrator/lib/host.cjs
   .kilo/plugin/aidd-orchestrator-hooks.js

@@ -3,7 +3,7 @@ second install threw DuplicatePluginError: Plugin 'aidd-context' is already inst
 ## project/.claude/plugins/aidd-context/hooks/artifacts.cjs
 script, identical to the plugin source
 
-## project/.claude/plugins/aidd-context/hooks/flow-proof.cjs
+## project/.claude/plugins/aidd-context/hooks/flow-hold.cjs
 script, identical to the plugin source
 
 ## project/.claude/plugins/aidd-context/hooks/flow-run.cjs
@@ -30,19 +30,6 @@ script, identical to the plugin source
         ]
       }
     ],
-    "PreToolUse": [
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/flow-proof.cjs\" notice",
-            "timeout": 5,
-            "statusMessage": "AIDD Context: note what this host shows a flow run"
-          }
-        ]
-      }
-    ],
     "PostToolUse": [
       {
         "matcher": "Write|Edit|Bash|Shell|bash|PowerShell",
@@ -52,17 +39,6 @@ script, identical to the plugin source
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/artifacts.cjs\" mark",
             "timeout": 5,
             "statusMessage": "AIDD Context: check written artifacts"
-          }
-        ]
-      },
-      {
-        "matcher": "Skill|Agent|Task|Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/flow-proof.cjs\" record",
-            "timeout": 5,
-            "statusMessage": "AIDD Context: record flow calls"
           }
         ]
       }
@@ -320,7 +296,7 @@ script, identical to the plugin source
 ## project/.claude/plugins/aidd-context/hooks/memory.cjs
 script, identical to the plugin source
 
-## project/.claude/plugins/aidd-orchestrator/hooks/flow-proof.cjs
+## project/.claude/plugins/aidd-orchestrator/hooks/flow-hold.cjs
 script, identical to the plugin source
 
 ## project/.claude/plugins/aidd-orchestrator/hooks/flow-run.cjs
@@ -329,38 +305,12 @@ script, identical to the plugin source
 ## project/.claude/plugins/aidd-orchestrator/hooks/hooks.json
 {
   "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/flow-proof.cjs\" notice",
-            "timeout": 5,
-            "statusMessage": "AIDD Orchestrator: note what this host shows a flow run"
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Skill|Agent|Task|Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/flow-proof.cjs\" record",
-            "timeout": 5,
-            "statusMessage": "AIDD Orchestrator: record flow calls"
-          }
-        ]
-      }
-    ],
     "Stop": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/flow-proof.cjs\" stop",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/flow-hold.cjs\" stop",
             "timeout": 5,
             "statusMessage": "AIDD Orchestrator: hold an unfinished flow run"
           }
@@ -453,7 +403,7 @@ script, identical to the plugin source
 # recorded
 project claude aidd-context scope=project: 22 hook files
   .claude/plugins/aidd-context/hooks/artifacts.cjs
-  .claude/plugins/aidd-context/hooks/flow-proof.cjs
+  .claude/plugins/aidd-context/hooks/flow-hold.cjs
   .claude/plugins/aidd-context/hooks/flow-run.cjs
   .claude/plugins/aidd-context/hooks/hooks.json
   .claude/plugins/aidd-context/hooks/lib/contracts/04-skill-generate/scripts/contract.json
@@ -493,7 +443,7 @@ project claude aidd-telemetry scope=project: 13 hook files
   projectHooks null
   dependents []
 project claude aidd-orchestrator scope=project: 4 hook files
-  .claude/plugins/aidd-orchestrator/hooks/flow-proof.cjs
+  .claude/plugins/aidd-orchestrator/hooks/flow-hold.cjs
   .claude/plugins/aidd-orchestrator/hooks/flow-run.cjs
   .claude/plugins/aidd-orchestrator/hooks/hooks.json
   .claude/plugins/aidd-orchestrator/hooks/lib/host.cjs

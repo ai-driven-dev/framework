@@ -15,18 +15,6 @@ second install threw DuplicatePluginError: Plugin 'aidd-context' is already inst
         "timeout": 5
       }
     ],
-    "PreToolUse": [
-      {
-        "matcher": "run_command",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write(JSON.stringify({decision:'allow'}));process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1jb250ZXh0L2hvb2tzL2Zsb3ctcHJvb2YuY2pzIiBub3RpY2U=",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
     "PostToolUse": [
       {
         "matcher": "write_file|edit_file|run_command",
@@ -34,16 +22,6 @@ second install threw DuplicatePluginError: Plugin 'aidd-context' is already inst
           {
             "type": "command",
             "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1jb250ZXh0L2hvb2tzL2FydGlmYWN0cy5janMiIG1hcms=",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "matcher": "run_command",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1jb250ZXh0L2hvb2tzL2Zsb3ctcHJvb2YuY2pzIiByZWNvcmQ=",
             "timeout": 5
           }
         ]
@@ -70,7 +48,7 @@ second install threw DuplicatePluginError: Plugin 'aidd-context' is already inst
 ## project/.agents/plugins/aidd-context/hooks/artifacts.cjs
 script, identical to the plugin source
 
-## project/.agents/plugins/aidd-context/hooks/flow-proof.cjs
+## project/.agents/plugins/aidd-context/hooks/flow-hold.cjs
 script, identical to the plugin source
 
 ## project/.agents/plugins/aidd-context/hooks/flow-run.cjs
@@ -316,34 +294,10 @@ script, identical to the plugin source
 ## project/.agents/plugins/aidd-orchestrator/hooks.json
 {
   "aidd-orchestrator": {
-    "PreToolUse": [
-      {
-        "matcher": "run_command",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write(JSON.stringify({decision:'allow'}));process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1vcmNoZXN0cmF0b3IvaG9va3MvZmxvdy1wcm9vZi5janMiIG5vdGljZQ==",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "run_command",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1vcmNoZXN0cmF0b3IvaG9va3MvZmxvdy1wcm9vZi5janMiIHJlY29yZA==",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
     "Stop": [
       {
         "type": "command",
-        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1vcmNoZXN0cmF0b3IvaG9va3MvZmxvdy1wcm9vZi5janMiIHN0b3A=",
+        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1vcmNoZXN0cmF0b3IvaG9va3MvZmxvdy1ob2xkLmNqcyIgc3RvcA==",
         "timeout": 5
       }
     ]
@@ -351,7 +305,7 @@ script, identical to the plugin source
 }
 
 
-## project/.agents/plugins/aidd-orchestrator/hooks/flow-proof.cjs
+## project/.agents/plugins/aidd-orchestrator/hooks/flow-hold.cjs
 script, identical to the plugin source
 
 ## project/.agents/plugins/aidd-orchestrator/hooks/flow-run.cjs
@@ -419,7 +373,7 @@ script, identical to the plugin source
 project antigravity aidd-context scope=project: 22 hook files
   .agents/plugins/aidd-context/hooks.json
   .agents/plugins/aidd-context/hooks/artifacts.cjs
-  .agents/plugins/aidd-context/hooks/flow-proof.cjs
+  .agents/plugins/aidd-context/hooks/flow-hold.cjs
   .agents/plugins/aidd-context/hooks/flow-run.cjs
   .agents/plugins/aidd-context/hooks/lib/contracts/04-skill-generate/scripts/contract.json
   .agents/plugins/aidd-context/hooks/lib/contracts/04-skill-generate/scripts/custom/mermaid.cjs
@@ -459,7 +413,7 @@ project antigravity aidd-telemetry scope=project: 13 hook files
   dependents []
 project antigravity aidd-orchestrator scope=project: 4 hook files
   .agents/plugins/aidd-orchestrator/hooks.json
-  .agents/plugins/aidd-orchestrator/hooks/flow-proof.cjs
+  .agents/plugins/aidd-orchestrator/hooks/flow-hold.cjs
   .agents/plugins/aidd-orchestrator/hooks/flow-run.cjs
   .agents/plugins/aidd-orchestrator/hooks/lib/host.cjs
   projectHooks null

@@ -32,27 +32,6 @@ function writtenFiles(tool, input, cwd) {
 
 // @part files-of
 
-// @part skill-call
-
-// @part agent-call
-
-// No capture shows a subagent's own tool call reaching Kiro's hook, only its SubagentStop: a skill a subagent loads
-// would go unseen, so Kiro shows its spawns only and a skill call stays unproven there.
-const CALL_KINDS = ["agent"];
-/** A capture shows a skill load as `disclose_context` and a spawn as `invoke_sub_agent`, each naming
- * what it loads in `tool_input.name`; an installed plugin skill is named `<plugin>-<skill>`. */
-const SKILLS = new Set(["disclose_context"]);
-const AGENTS = new Set(["invoke_sub_agent"]);
-// No Kiro default subagent name was captured: only a spawn naming no agent is the default.
-const DEFAULT_AGENTS = new Set();
-
-function capabilityCalls(tool, input) {
-  if (SKILLS.has(tool)) return skillCall(input?.name);
-  return AGENTS.has(tool) ? agentCall(input?.name, DEFAULT_AGENTS) : [];
-}
-
-// @part calls-of
-
 function readEvent() {
   current = undefined;
   const raw = readPayload();
@@ -66,7 +45,6 @@ function readEvent() {
     ...(SHELLS.has(raw.tool_name) && typeof raw.tool_input?.command === "string"
       ? { command: raw.tool_input.command }
       : {}),
-    ...callsOf(event, raw.tool_name, raw.tool_input),
     stopActive: false, // Kiro payloads carry no continuation marker
     sessionId: typeof raw.session_id === "string" ? raw.session_id : null,
     cwd,
