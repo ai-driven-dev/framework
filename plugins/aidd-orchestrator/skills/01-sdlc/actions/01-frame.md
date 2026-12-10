@@ -3,17 +3,26 @@
 ```mermaid
 flowchart TD
   entry(["Request, and any refusal or<br/>product finding handed back"])
-  source["Take the request without its<br/>mode word"]
-  ticket[["/aidd-pm:01-ticket-info with the<br/>referenced ticket"]]
-  save["Save the resolved source, with<br/>every refusal and finding handed<br/>back, as source.md in the task<br/>folder"]
-  shadow[["/aidd-refine:03-shadow-areas on<br/>source.md"]]
-  brainstorm[["/aidd-refine:01-brainstorm<br/>seeded with the open gaps, its<br/>brief kept in the task folder"]]
-  assume["Write one answer per remaining<br/>gap under Assumptions in<br/>source.md"]
-  answer[["/aidd-refine:03-shadow-areas<br/>writes the agreed answers into<br/>source.md"]]
-  spec[["/aidd-pm:04-spec from source.md<br/>into spec.md"]]
-  commit[["/aidd-vcs:01-commit the task<br/>folder"]]
-  approve(("Wait for contract approval"))
-  explain["Show where the contract already<br/>carries the refused point"]
+  subgraph source-stage["Resolve the source"]
+    direction TB
+    source["Take the request without its<br/>mode word"]
+    ticket[["/aidd-pm:01-ticket-info with the<br/>referenced ticket"]]
+    save["Save the resolved source, with<br/>every refusal and finding handed<br/>back, as source.md in the task<br/>folder"]
+  end
+  subgraph frame-stage["Frame the contract when needed"]
+    direction TB
+    shadow[["/aidd-refine:03-shadow-areas on<br/>source.md"]]
+    brainstorm[["/aidd-refine:01-brainstorm<br/>seeded with the open gaps, its<br/>brief kept in the task folder"]]
+    assume["Write one answer per remaining<br/>gap under Assumptions in<br/>source.md"]
+    answer[["/aidd-refine:03-shadow-areas<br/>writes the agreed answers into<br/>source.md"]]
+    spec[["/aidd-pm:04-spec from source.md<br/>into spec.md"]]
+  end
+  subgraph handoff-stage["Hand off the contract"]
+    direction TB
+    commit[["/aidd-vcs:01-commit the task<br/>folder"]]
+    approve(("Wait for contract approval"))
+    explain["Show where the contract already<br/>carries the refused point"]
+  end
   contract-ready([spec.md committed in the task<br/>folder])
   stopped([Empty request, unavailable<br/>ticket, blocking or unassumable<br/>gaps in auto with their<br/>questions, or uncommittable<br/>contract])
   entry --> source
@@ -45,11 +54,13 @@ flowchart TD
   classDef capability fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
   classDef wait fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
+  classDef box fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
   class entry input
   class source,save,assume,explain step
   class ticket,shadow,brainstorm,answer,spec,commit capability
   class approve wait
   class contract-ready,stopped stop
+  class source-stage,frame-stage,handoff-stage box
 ```
 
 ## Rules

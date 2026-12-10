@@ -3,10 +3,16 @@
 ```mermaid
 flowchart TD
   entry(["Trusted outcome, its notes, the<br/>candidate SHA, the branch and<br/>the task folder"])
-  artifacts["Check that the task folder holds<br/>source.md, spec.md, plan.md,<br/>assert.md, review.md and<br/>challenge.md for the candidate<br/>SHA"]
-  commit[["/aidd-vcs:01-commit the task<br/>folder and push the branch"]]
-  verify["Check that the pushed tip is the<br/>candidate SHA plus only task<br/>folder commits"]
-  pr[["/aidd-vcs:02-pull-request opens<br/>the draft with the notes, the<br/>assumptions of source.md and the<br/>artifact list, approved in<br/>advance in auto"]]
+  subgraph reports-stage["Check the reports"]
+    direction TB
+    artifacts["Check that the task folder holds<br/>source.md, spec.md, plan.md,<br/>assert.md, review.md and<br/>challenge.md for the candidate<br/>SHA"]
+  end
+  subgraph ship-stage["Ship the reviewed candidate"]
+    direction TB
+    commit[["/aidd-vcs:01-commit the task<br/>folder and push the branch"]]
+    verify["Check that the pushed tip is the<br/>candidate SHA plus only task<br/>folder commits"]
+    pr[["/aidd-vcs:02-pull-request opens<br/>the draft with the notes, the<br/>assumptions of source.md and the<br/>artifact list, approved in<br/>advance in auto"]]
+  end
   published([Draft pull request URL for the<br/>checked candidate])
   candidate-changed([Pushed tip changes code after<br/>the candidate SHA])
   frame-report-missing([source.md or spec.md missing])
@@ -29,10 +35,12 @@ flowchart TD
   classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
   classDef capability fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
+  classDef box fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
   class entry input
   class artifacts,verify step
   class commit,pr capability
   class published,candidate-changed,frame-report-missing,deliver-report-missing,check-report-missing,stopped stop
+  class reports-stage,ship-stage box
 ```
 
 ## Rules

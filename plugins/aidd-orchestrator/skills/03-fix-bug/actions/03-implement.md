@@ -3,8 +3,14 @@
 ```mermaid
 flowchart TD
   entry(["Task folder, debug.md, review<br/>base, any plan and any findings."])
-  brief["Set the expected behavior, scope<br/>and proof in a brief"]
-  implement[["executor agent captures the<br/>failing regression check,<br/>applies the plan or the smallest<br/>correction, commits it with<br/>/aidd-vcs:01-commit and runs<br/>/aidd-dev:03-assert on that SHA<br/>until it passes, into assert.md"]]
+  subgraph brief-stage["Brief the fix"]
+    direction TB
+    brief["Set the expected behavior, scope<br/>and proof in a brief"]
+  end
+  subgraph fix-stage["Fix and prove"]
+    direction TB
+    implement[["executor agent captures the<br/>failing regression check,<br/>applies the plan or the smallest<br/>correction, commits it with<br/>/aidd-vcs:01-commit and runs<br/>/aidd-dev:03-assert on that SHA<br/>until it passes, into assert.md"]]
+  end
   candidate-ready([Committed SHA with regression<br/>proof and passing assert.md])
   diagnosis-invalidated([Evidence contradicts the cause])
   needs-plan([Correction exceeds the brief])
@@ -19,10 +25,12 @@ flowchart TD
   classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
   classDef capability fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
+  classDef box fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
   class entry input
   class brief step
   class implement capability
   class candidate-ready,diagnosis-invalidated,needs-plan,blocked stop
+  class brief-stage,fix-stage box
 ```
 
 ## Rules

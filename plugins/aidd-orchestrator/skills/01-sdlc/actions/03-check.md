@@ -3,15 +3,27 @@
 ```mermaid
 flowchart TD
   entry(["spec.md, plan.md, assert.md,<br/>candidate SHA and task folder"])
-  validate[["validator agent confirms<br/>assert.md passes for the<br/>candidate SHA, then checks the<br/>candidate against spec.md, its<br/>criteria and the mandatory<br/>checks"]]
-  review[["reviewer agent runs<br/>/aidd-dev:05-review on the code<br/>and relevancy axes with the<br/>acceptance evidence, into<br/>review.md"]]
-  challenge[["reviewer agent runs<br/>/aidd-refine:02-challenge on the<br/>outcome and the request, into<br/>challenge.md"]]
-  reopen["Keep a finding only when the<br/>candidate contradicts the<br/>contract, else carry it onto the<br/>request as a note or an<br/>assumption"]
-  repeat["Hold a finding an earlier<br/>round's report already lists for<br/>the user's authority"]
-  route["Route each finding by what it is<br/>about"]
-  outcome["Gather the outcome with its<br/>notes"]
-  approve(("Wait for outcome approval"))
-  explain["Show where the outcome already<br/>carries the refused point"]
+  subgraph review-stage["Review independently"]
+    direction TB
+    validate[["validator agent confirms<br/>assert.md passes for the<br/>candidate SHA, then checks the<br/>candidate against spec.md, its<br/>criteria and the mandatory<br/>checks"]]
+    review[["reviewer agent runs<br/>/aidd-dev:05-review on the code<br/>and relevancy axes with the<br/>acceptance evidence, into<br/>review.md"]]
+  end
+  subgraph challenge-stage["Challenge the outcome"]
+    direction TB
+    challenge[["reviewer agent runs<br/>/aidd-refine:02-challenge on the<br/>outcome and the request, into<br/>challenge.md"]]
+    reopen["Keep a finding only when the<br/>candidate contradicts the<br/>contract, else carry it onto the<br/>request as a note or an<br/>assumption"]
+  end
+  subgraph route-stage["Route the result"]
+    direction TB
+    repeat["Hold a finding an earlier<br/>round's report already lists for<br/>the user's authority"]
+    route["Route each finding by what it is<br/>about"]
+  end
+  subgraph approve-stage["Approve the outcome"]
+    direction TB
+    outcome["Gather the outcome with its<br/>notes"]
+    approve(("Wait for outcome approval"))
+    explain["Show where the outcome already<br/>carries the refused point"]
+  end
   outcome-trusted([Trusted outcome with its notes])
   product-findings([Product or contract findings for<br/>Frame])
   implementation-findings([Implementation findings for<br/>Deliver])
@@ -47,11 +59,13 @@ flowchart TD
   classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
   classDef wait fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
+  classDef box fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
   class entry input
   class validate,review,challenge capability
   class reopen,repeat,route,outcome,explain step
   class approve wait
   class outcome-trusted,product-findings,implementation-findings,decision-needed,stopped stop
+  class review-stage,challenge-stage,route-stage,approve-stage box
 ```
 
 ## Rules

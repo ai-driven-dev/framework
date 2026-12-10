@@ -3,10 +3,16 @@
 ```mermaid
 flowchart TD
   entry(["Task folder, review base,<br/>candidate SHA, regression proof<br/>and assert.md."])
-  validate[["validator agent confirms<br/>assert.md holds a<br/>/aidd-dev:03-assert round for<br/>the candidate SHA, reruns the<br/>mandatory checks and the<br/>regression"]]
-  review[["reviewer agent runs<br/>/aidd-dev:05-review from the<br/>review base to the candidate<br/>SHA, into review.md"]]
-  match["Match the approval in review.md<br/>to the validated SHA"]
-  approve(("Wait for outcome approval"))
+  subgraph review-stage["Review independently"]
+    direction TB
+    validate[["validator agent confirms<br/>assert.md holds a<br/>/aidd-dev:03-assert round for<br/>the candidate SHA, reruns the<br/>mandatory checks and the<br/>regression"]]
+    review[["reviewer agent runs<br/>/aidd-dev:05-review from the<br/>review base to the candidate<br/>SHA, into review.md"]]
+  end
+  subgraph approve-stage["Approve the reviewed SHA"]
+    direction TB
+    match["Match the approval in review.md<br/>to the validated SHA"]
+    approve(("Wait for outcome approval"))
+  end
   approved([Review approves the validated<br/>SHA])
   correction-needed([A check finds a defect or the<br/>SHA changed])
   diagnosis-invalidated([Independent evidence contradicts<br/>the cause])
@@ -31,11 +37,13 @@ flowchart TD
   classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
   classDef wait fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
+  classDef box fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
   class entry input
   class validate,review capability
   class match step
   class approve wait
   class approved,correction-needed,diagnosis-invalidated,blocked stop
+  class review-stage,approve-stage box
 ```
 
 ## Rules
