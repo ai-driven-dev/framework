@@ -1,22 +1,20 @@
 # Hosts
 
-Where each host AI tool keeps a project's agents, and how to tell it is installed.
+Where each host AI tool keeps a project's agents.
 
-| Host / ID | Detected when | Agent file |
-| --- | --- | --- |
-| Claude Code / `claude` | `.claude/` or `CLAUDE.md` | `.claude/agents/<name>.md` |
-| Cursor / `cursor` | `.cursor/` | `.cursor/agents/<name>.md` |
-| GitHub Copilot / `copilot` | `.github/copilot-instructions.md` or `.github/{instructions,agents,skills,prompts}/` | `.github/agents/<name>.agent.md` |
-| Antigravity / `antigravity` | `.agents/agents/`, `.agents/rules/`, `.agent/rules/` or `.agents/hooks.json` | `.agents/agents/<name>/agent.md` |
-| Codex CLI / `codex` | `.codex/` | `.codex/agents/<name>.toml` |
-| OpenCode / `opencode` | `.opencode/`, `opencode.json` or `opencode.jsonc` | `.opencode/agents/<name>.md` |
-| Kilo Code / `kilo` | `.kilo/`, `.kilocode/`, `kilo.json` or `kilo.jsonc` | `.kilo/agents/<name>.md` |
-| Kiro / `kiro` | `.kiro/` | `.kiro/agents/<name>.md` |
-| Kimi Code CLI / `kimi` | `.kimi-code/` | `.kimi-code/agents/<name>.md` |
+| Host / ID | Agent file |
+| --- | --- |
+| Claude Code / `claude` | `.claude/agents/<name>.md` |
+| Cursor / `cursor` | `.cursor/agents/<name>.md` |
+| GitHub Copilot / `copilot` | `.github/agents/<name>.agent.md` |
+| Antigravity / `antigravity` | `.agents/agents/<name>/agent.md` |
+| Codex CLI / `codex` | `.codex/agents/<name>.toml` |
+| OpenCode / `opencode` | `.opencode/agents/<name>.md` |
+| Kilo Code / `kilo` | `.kilo/agents/<name>.md` |
+| Kiro / `kiro` | `.kiro/agents/<name>.md` |
+| Kimi Code CLI / `kimi` | `.kimi-code/agents/<name>.md` |
 
-Every host reads `AGENTS.md`, so it signals none. Test each listed path itself, never its parent: `.agents/skills/` alone signals no host. When no signal matches, confirm the host.
-
-A plugin source is one canonical agent: the draft as one file in the Claude Code format, at `agents/<name>.md` under the plugin root, with no per-host copy.
+A plugin source is one canonical agent: the draft as one file in the Claude Code format, at `agents/<name>.md` under the plugin root, with no per-host copy. The writer's `plugin` target writes it.
 
 Facts the writer cannot enforce:
 

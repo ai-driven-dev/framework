@@ -183,7 +183,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Unknown tool; expected claude,cursor,copilot,opencode,kilo. A host without project commands takes a skill instead.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Unknown tool; expected claude,cursor,copilot,opencode,kilo,plugin. A host without project commands takes a skill instead.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}

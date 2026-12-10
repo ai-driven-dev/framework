@@ -15,7 +15,3 @@ The approved request, paths and conflicts.
 ## Output
 
 The files written.
-
-## Rules
-
-- Leave rule sources and copies to the writer, never edit one by hand.

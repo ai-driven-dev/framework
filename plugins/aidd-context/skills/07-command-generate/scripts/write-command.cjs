@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 "use strict";
 // Usage: node write-command.cjs --project <abs dir> --tools <ids> --input <command.json> [--plan] [--force]
-// Tool ids: claude,cursor,copilot,opencode,kilo.
+// Tool ids: claude,cursor,copilot,opencode,kilo, and plugin (the Claude Code file at commands/<name>.md of a plugin root).
 // Renders one canonical command as each host's native file.
 // Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error, 4 writer bug. Prints one JSON object on stdout.
 const path = require("node:path");
@@ -26,6 +26,8 @@ const HOSTS = {
   opencode: { path: (name) => `.opencode/commands/${name}.md`, keys: ["description", "agent", "model"] },
   kilo: { path: (name) => `.kilo/commands/${name}.md`, keys: ["description", "agent", "model"] },
 };
+// A plugin source is the Claude Code file at the plugin root, not a host: `--project` is the plugin root.
+HOSTS.plugin = { ...HOSTS.claude, path: (name) => `commands/${name}.md` };
 const TOOLS = Object.keys(HOSTS);
 
 // ---------- request ----------

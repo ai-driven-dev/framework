@@ -8,7 +8,8 @@ A request for a new agent, or an existing agent file to refactor.
 
 ## Process
 
-1. Detect the installed tools per [hosts.md](../references/hosts.md).
+1. Detect the installed hosts with the writer's `--detect` per [writer.md](../references/writer.md).
+   - Empty list: confirm the host with the user.
    - Existing agent file: read it as the source.
    - Existing agent file: keep its host as a target.
 2. Draft the role, behavior and output per [agent-authoring.md](../references/agent-authoring.md).

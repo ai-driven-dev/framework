@@ -5,6 +5,8 @@ Run `scripts/write-hook.cjs` to describe each host, then to write or remove one 
 ## Command
 
 ```sh
+# Detect the installed hosts, writing nothing
+node "$writer" --detect --project "$project_root"
 node "$writer" --describe --hosts "$host_ids"
 # Preview, writing nothing
 node "$writer" --project "$project_root" --plan --input - <<'JSON'
@@ -58,7 +60,7 @@ node "$writer" --project "$project_root" --remove "$name"
 
 | Output | Meaning |
 | --- | --- |
-| `hosts` | the description |
+| `hosts` | after `--detect`, every installed host, supported here or not, `[]` when none; after `--describe`, the description |
 | `changes` | each path and its operation |
 | `error` | `{code, message}`; `code` is `USAGE`, `REFUSED`, `FILESYSTEM` or `INTERNAL` |
 | exit | `0` done, `1` refusal, `2` usage error, `3` filesystem error, `4` writer bug; any non-zero exit comes with `error` |
