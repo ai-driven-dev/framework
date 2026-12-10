@@ -11,8 +11,7 @@ const FLOW_SCRIPTS = path.join(REPO, "plugins/aidd-context/skills/14-flow-genera
 // A flow aidd-orchestrator ships: its runtime carries the plugin's name as its owner.
 const SHIPPED_SCRIPTS = path.join(REPO, "plugins/aidd-orchestrator/skills/01-sdlc/scripts");
 const { RUNTIME_FILES, runtimeSource } = require(path.join(FLOW_SCRIPTS, "scaffold-flow.cjs"));
-const PAYLOADS = path.join(__dirname, "fixtures/hook-payloads");
-const SCRUBBED_PROJECT = "/Users/user/project";
+const { captured } = require("../lib/captured-payload.cjs");
 const SESSION = "00000000-0000-4000-8000-000000000000";
 const BRIDGED = new Set(["opencode", "kilo"]);
 
@@ -120,7 +119,6 @@ function hold(dir, payload, cwd) {
 }
 
 /** A captured payload, its project path pointed at `root`, escaped as JSON text needs a Windows path. */
-const captured = (file, index, root) => JSON.parse(JSON.stringify(JSON.parse(fs.readFileSync(path.join(PAYLOADS, file), "utf8")).samples[index].payload).replaceAll(SCRUBBED_PROJECT, JSON.stringify(root).slice(1, -1)));
 
 const stopPayload = (root, active = false) => ({ ...captured("claude-Stop.json", 0, root), stop_hook_active: active });
 

@@ -6,15 +6,14 @@ const path = require("node:path");
 const test = require("node:test");
 
 const { readHookOutput } = require("../lib/hook-output.cjs");
+const { samplesOf: samples, captured } = require("../lib/captured-payload.cjs");
 
 const REPO = path.resolve(__dirname, "../..");
 const HOOKS = path.join(REPO, "plugins/aidd-context/hooks");
 const ENTRY = "memory.cjs";
 const RUNTIME = path.join(REPO, "cli/assets/hooks-runtime");
-const PAYLOADS = path.join(__dirname, "fixtures/hook-payloads");
 const HOSTS = ["claude", "codex", "copilot", "cursor", "opencode", "kilo"];
 const MEMORY = "aidd_docs/memory";
-const SCRUBBED_PROJECT = "/Users/user/project";
 const ALWAYS = ["project-brief.md", "architecture.md", "coding-assertions.md", "testing.md", "vcs.md", "ecosystem.md"];
 
 // The project's own git must never be reached from a temp project, and a session's project dir never redirects one.
@@ -70,16 +69,7 @@ function write(root, name, text) {
   fs.writeFileSync(full, text);
 }
 
-function samples(file) {
-  return JSON.parse(fs.readFileSync(path.join(PAYLOADS, file), "utf8")).samples;
-}
 
-/** A captured sample, the scrubbed project pointed at `root`. */
-function captured(file, index, root) {
-  // Replaced inside the JSON text, so the value goes in JSON-escaped: a Windows path's backslashes.
-  const text = JSON.stringify(samples(file)[index].payload).replaceAll(SCRUBBED_PROJECT, JSON.stringify(root).slice(1, -1));
-  return JSON.parse(text);
-}
 
 const SESSION_START = { claude: "claude-SessionStart.json", codex: "codex-SessionStart.json", copilot: "copilot-SessionStart.json", cursor: "cursor-sessionStart.json" };
 const STOP = { claude: "claude-Stop.json", codex: "codex-Stop.json", copilot: "copilot-Stop.json", cursor: "cursor-stop.json" };

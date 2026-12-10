@@ -6,13 +6,12 @@ const path = require("node:path");
 const test = require("node:test");
 
 const { readHookOutput } = require("../lib/hook-output.cjs");
+const { PAYLOADS, captured } = require("../lib/captured-payload.cjs");
 
 const REPO = path.resolve(__dirname, "../..");
 const RUNTIME = path.join(REPO, "cli/assets/hooks-runtime");
-const PAYLOADS = path.join(__dirname, "fixtures/hook-payloads");
 const HOSTS = ["claude", "codex", "copilot", "cursor", "opencode"];
 const BRIDGED = new Set(["opencode"]);
-const SCRUBBED_PROJECT = "/Users/user/project";
 const SESSION = "00000000-0000-4000-8000-000000000000";
 
 // The project's own git must never be reached from a temp project.
@@ -45,8 +44,6 @@ function hookFor(plugin, host) {
   return installed.get(key);
 }
 
-const captured = (file, index, root) =>
-  JSON.parse(JSON.stringify(JSON.parse(fs.readFileSync(path.join(PAYLOADS, file), "utf8")).samples[index].payload).replaceAll(SCRUBBED_PROJECT, JSON.stringify(root).slice(1, -1)));
 
 const FILES = {
   claude: { start: "claude-SessionStart.json", post: "claude-PostToolUse.json", stop: "claude-Stop.json" },

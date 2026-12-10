@@ -6,11 +6,10 @@ const path = require("node:path");
 const test = require("node:test");
 
 const { fill } = require("./check/helpers.js");
+const { samplesOf, inProject } = require("../lib/captured-payload.cjs");
 
 const REPO = path.resolve(__dirname, "../..");
 const RUNTIME = path.join(REPO, "cli/assets/hooks-runtime");
-const PAYLOADS = path.join(__dirname, "fixtures/hook-payloads");
-const CAPTURED_ROOT = "/Users/user/project";
 const CAPTURED_SHELL = "echo done";
 const SESSION = "00000000-0000-4000-8000-000000000000";
 const TASK = "aidd_docs/tasks/2026_12/2026_12_01_cart";
@@ -64,13 +63,13 @@ function project(files) {
   return root;
 }
 
-const samples = (host) => JSON.parse(fs.readFileSync(path.join(PAYLOADS, CAPTURED[host]), "utf8")).samples;
+const samples = (host) => samplesOf(CAPTURED[host]);
 
 /** The host's captured shell call before it runs, `command` in place of the captured one. */
 function shellCall(host, root, command) {
   if (host === BRIDGED) return { hook_event_name: "PreToolUse", session_id: SESSION, cwd: root, tool_name: "bash", tool_input: { command } };
-  const text = JSON.stringify(samples(host).find((sample) => JSON.stringify(sample.payload).includes(`"${CAPTURED_SHELL}"`)).payload);
-  return JSON.parse(text.replaceAll(CAPTURED_ROOT, JSON.stringify(root).slice(1, -1)).replace(`"${CAPTURED_SHELL}"`, JSON.stringify(command)));
+  const sample = samples(host).find((each) => JSON.stringify(each.payload).includes(`"${CAPTURED_SHELL}"`));
+  return JSON.parse(JSON.stringify(inProject(sample.payload, root)).replace(`"${CAPTURED_SHELL}"`, JSON.stringify(command)));
 }
 
 /** The host's refusal with its reason replaced by a placeholder, as captured for spec-lock. */
