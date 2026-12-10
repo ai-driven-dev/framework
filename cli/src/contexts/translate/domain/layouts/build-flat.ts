@@ -12,7 +12,7 @@ import type {
 } from "../../../../shared/domain/plugin/plugin-distribution.js";
 import { flatAgentPath, flatCommandFolders, flatLinkTarget } from "../flat-layout.js";
 import { agentLinks } from "../rules/agent-markdown.js";
-import { flatCommandPlan } from "../rules/command-plan.js";
+import { commandSource, flatCommandPlan } from "../rules/command-plan.js";
 import { agentShape, type ComponentPlan } from "../rules/component-pipeline.js";
 import { foldsFlatMcp } from "../rules/flat-mcp.js";
 import { relativeLinks } from "../rules/links.js";
@@ -70,9 +70,11 @@ function flatSlashCommands(
   return canon.components.commands.map((file) =>
     flatCommandPlan(file, {
       plugin,
-      path: artifactPath(artifact, plugin, file.relativePath),
+      path: artifactPath(artifact, plugin, commandSource(file.relativePath, commandMarkdown)),
       prefix: commandMarkdown.namePrefix,
       linkSyntax: commandMarkdown.linkSyntax,
+      unnamed: commandMarkdown.unnamed,
+      asSkill: commandMarkdown.asSkill,
       target: (rel) => flatLinkTarget(contract, plugin, rel),
     })
   );

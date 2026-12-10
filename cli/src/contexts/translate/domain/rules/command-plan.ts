@@ -27,6 +27,25 @@ function stripCommandPrefix(name: string): string {
   return name.slice(name.lastIndexOf(":") + 1);
 }
 
+function withoutName(content: string): string {
+  return reshapeFrontmatter(content, {
+    frontmatter: ({ name: _name, ...rest }) => rest,
+  });
+}
+
+/** A command written as a skill sits where the tool's skills do, in a folder named for the command. */
+export function commandSource(source: string, { asSkill }: { asSkill?: true }): string {
+  if (!asSkill) return source;
+  return `skills/${basename(source).replace(/\.md$/, "")}/SKILL.md`;
+}
+
+/** A skill is named by its folder and carries only what a skill reads. */
+export function asSkillFrontmatter(content: string): string {
+  return reshapeFrontmatter(content, {
+    frontmatter: ({ description }) => ({ description }),
+  });
+}
+
 /** Limit: a command's file name is its place, so same-named commands in two folders collide. */
 export function flatCommandPlan(
   { relativePath: source, content }: PluginComponentFile,
@@ -35,10 +54,12 @@ export function flatCommandPlan(
     path: string;
     prefix: string;
     linkSyntax: LinkSyntax;
+    unnamed?: true;
+    asSkill?: true;
     target?: (pluginRelPath: string) => string;
   }
 ): ComponentPlan {
-  const { plugin, path, prefix, linkSyntax, target } = at;
+  const { plugin, path, prefix, linkSyntax, unnamed, asSkill, target } = at;
   return {
     source,
     path,
@@ -47,7 +68,13 @@ export function flatCommandPlan(
       { kind: "tool", syntax: linkSyntax },
       target === undefined ? undefined : relativeLinks(path, target)
     ),
-    shape: (text) => prefixCommandName(text, { source, prefix, pluginName: plugin }),
+    shape: (text) => {
+      if (asSkill) return asSkillFrontmatter(text);
+      return unnamed
+        ? withoutName(text)
+        : prefixCommandName(text, { source, prefix, pluginName: plugin });
+    },
+    ...(asSkill && { namedAfterFolder: true as const }),
   };
 }
 
@@ -62,9 +89,13 @@ export function installedCommandPlan(
   const carried = built?.supported ? built.commandMarkdown : null;
   return flatCommandPlan(file, {
     plugin: pluginName,
-    path: tool.flatInstallPath("commands", pluginName, file.relativePath),
+    path: carried?.asSkill
+      ? tool.flatInstallPath("skills", pluginName, commandSource(file.relativePath, carried))
+      : tool.flatInstallPath("commands", pluginName, file.relativePath),
     prefix: carried?.namePrefix ?? prefix,
     linkSyntax: carried?.linkSyntax ?? tool.linkSyntax,
+    unnamed: carried?.unnamed,
+    asSkill: carried?.asSkill,
     target:
       contract !== null && built?.supported
         ? (rel) => flatLinkTarget(contract, pluginName, rel)

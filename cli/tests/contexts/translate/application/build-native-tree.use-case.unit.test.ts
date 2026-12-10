@@ -112,7 +112,7 @@ describe("building a native tree", () => {
     await expect(run()).rejects.toThrow(saying(/plugin 'ghost' not found/));
   });
 
-  it("warns about the sections it leaves out and reports them", async () => {
+  it("warns about the sections its tool does not carry and reports them", async () => {
     const { run, logger } = buildOver({
       [CATALOG]: catalogOf("a"),
       [join(SOURCE, "plugins/a/commands/c.md")]: "",
@@ -121,10 +121,7 @@ describe("building a native tree", () => {
 
     const result = await run();
 
-    expect(result.plugins[0]?.skippedSections).toEqual(["commands", "rules"]);
-    expect(logger.warnMessages).toEqual([
-      "Skipping commands/ in plugin 'a' (out of scope for MVP1).",
-      "Skipping rules/ in plugin 'a' (out of scope for MVP1).",
-    ]);
+    expect(result.plugins[0]?.skippedSections).toEqual(["rules"]);
+    expect(logger.warnMessages).toEqual(["Skipping rules/ in plugin 'a' (out of scope for MVP1)."]);
   });
 });

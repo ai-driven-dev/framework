@@ -53,7 +53,8 @@ const OUTPUT_PLUGIN_TREE = {
   marketplaceRelative: ".cursor-plugin/marketplace.json",
   agentMarkdown: CURSOR_AGENT_MARKDOWN,
   mcpRelative: PLUGIN_MCP.relativePath,
-};
+  commands: true,
+} as const;
 
 const CURSOR_FLAT_LAYOUT: FlatArtifactLayout = flatArtifactLayout(".cursor/", {
   skills: "single-level",

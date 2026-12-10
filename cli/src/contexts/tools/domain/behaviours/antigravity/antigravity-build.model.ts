@@ -2,6 +2,8 @@
 
 import {
   agentsIn,
+  commandsAsSkills,
+  commandsAsSkillsIn,
   flatMcpFileArtifact,
   rulesArtifact,
   skillsIn,
@@ -66,6 +68,7 @@ export function buildAntigravityFlatContract(
         agentMarkdown: antigravityAgentMarkdown(agentTools),
       },
       rules: rulesArtifact(layout, { frontmatter: activationTriggersRule, quote: "double" }),
+      commands: commandsAsSkillsIn(layout),
       mcp: flatMcpFileArtifact(mcpPath),
       hooks: flatHooksArtifact(hooks, { tool: "antigravity" }, (existing, shipped) =>
         mergeAntigravityHooks(hooks, existing, shipped)
@@ -94,14 +97,17 @@ export function buildAntigravityPluginTreeContract(
   files: AntigravityPluginFiles,
   agentTools: AntigravityAgentTools
 ): ToolBuildContract {
+  const tree = pluginTreeContract(hooks, {
+    manifestRelative: files.manifest,
+    marketplaceRelative: files.marketplace,
+    agentMarkdown: antigravityAgentMarkdown(agentTools),
+    mcpRelative: files.mcp,
+    hooksConversion: antigravityPluginHooks(hooks, files.pluginsDir),
+  });
   return {
-    ...pluginTreeContract(hooks, {
-      manifestRelative: files.manifest,
-      marketplaceRelative: files.marketplace,
-      agentMarkdown: antigravityAgentMarkdown(agentTools),
-      mcpRelative: files.mcp,
-      hooksConversion: antigravityPluginHooks(hooks, files.pluginsDir),
-    }),
+    ...tree,
     pluginRootToken: files.rootVariable,
+    // `agy plugin validate`: a plugin loads no commands, so each is a skill in `skills/`.
+    artifacts: { ...tree.artifacts, commands: commandsAsSkills({ kind: "relative" }) },
   };
 }

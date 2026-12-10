@@ -12,9 +12,9 @@ What each AI tool receives from the framework.
 | OpenCode | `.opencode/` | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | Some events | ✅ | ✅ | unverified |
 | Kilo Code | `.kilo/` | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | Some events | ✅ | ✅ | unverified |
 | Codex | `.codex/` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 0.172.0 |
-| Antigravity CLI | `.agents/` | Plugin directory `.agents/plugins/` | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | unverified |
+| Antigravity CLI | `.agents/` | Plugin directory `.agents/plugins/` | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | unverified |
 | Kiro | `.kiro/` | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | unverified |
-| Kimi Code CLI | `.kimi-code/` | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | Marketplace only | ✅ | Marketplace only | unverified |
+| Kimi Code CLI | `.kimi-code/` | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | Marketplace only | ✅ | ✅ | unverified |
 
 <!--support:end-->
 
@@ -49,6 +49,8 @@ Sources: [Claude Code](https://code.claude.com/docs/en/hooks), [Codex](https://d
 
 ### Antigravity CLI
 
+A command ships as a skill, `agy` loading no command file: a flat build writes `.agents/skills/<plugin>-<command>/SKILL.md` and a plugin build `skills/<plugin>-<command>/SKILL.md`, invoked as `/<plugin>-<command>` ([skills](https://antigravity.google/docs/skills)). Its `argument-hint` is dropped.
+
 | Limit | What it means for you |
 | --- | --- |
 | A hook matcher takes only the tools Write, Edit and Bash, renamed to `agy`'s own | Any other tool name is dropped from the matcher |
@@ -56,9 +58,10 @@ Sources: [Claude Code](https://code.claude.com/docs/en/hooks), [Codex](https://d
 | A level 2 `PostToolUse` answer reaches the model at its next call; probed on `gemini-4-hydrogen-low` and `-medium` only, and on the plugin route with a probe plugin | `aidd-context` alone releases it, one release spawn per model call; a plugin installed without `aidd-context`, or any source other than the framework marketplace, holds answers nothing releases; how `agy` combines several `PreInvocation` answers is unverified |
 | A silent `PreToolUse` script answers `allow` | Print a refusal to block; silence never does |
 | A subagent's `tools` list keeps only tools with a name on the host | A Claude tool with no host name is dropped from its agent |
-| <!--limit:antigravity:commands--> A plugin loads no `commands/` folder, and `.agents/workflows/` is deprecated for skills ([plugins](https://antigravity.google/docs/plugins); `agy plugin validate` in `agy` 1.5.27 warns that plugins do not load `commands/` or `workflows/`) | Ship the command as a skill: `agy` invokes it as `/<skill-name>` |
 
 ### Kimi Code CLI
+
+A flat build ships a command as a skill, `.agents/skills/<plugin>-<command>/SKILL.md`, invoked as `/skill:<plugin>-<command>` ([skills](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills.html)); the marketplace plugin carries it as a command. Its `argument-hint` is dropped.
 
 | Limit | What it means for you |
 | --- | --- |
@@ -67,7 +70,6 @@ Sources: [Claude Code](https://code.claude.com/docs/en/hooks), [Codex](https://d
 | `UserPromptSubmit` carries `prompt` as a list of text parts | A script reading it as a string breaks |
 | A subagent's `tools` list keeps only tools with a name on the host | A Claude tool with no host name is dropped from its agent |
 | <!--limit:kimi:hooks--> Hooks live only in the user `config.toml` and in a local plugin, with no project-level hook file ([hooks](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html)) | A flat build ships no hooks; the marketplace plugin carries them |
-| <!--limit:kimi:commands--> Kimi documents a custom command only as a plugin's `commands` manifest field ([plugins](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/plugins.html)) | A flat build ships no commands; the marketplace plugin carries them |
 
 ### Cursor
 
@@ -98,7 +100,7 @@ Sources: [Claude Code](https://code.claude.com/docs/en/hooks), [Codex](https://d
 | Limit | What it means for you |
 | --- | --- |
 | A hook is skipped silently until a person trusts it | Approve it once in an interactive session, or pass `--dangerously-bypass-hook-trust` to `codex exec` |
-| <!--limit:codex:commands--> Custom prompts are deprecated in favour of skills, live in the user's Codex home, and a plugin bundles none ([custom prompts](https://learn.chatgpt.com/docs/custom-prompts), [plugins](https://developers.openai.com/codex/plugins/build)) | Ship the command as a skill, which Codex invokes explicitly or implicitly |
+| <!--limit:codex:commands--> Custom prompts are deprecated in favour of skills, live in the user's Codex home, and a plugin bundles none; a skill is invoked with `$` or `/skills`, never as `/<name>` ([custom prompts](https://learn.chatgpt.com/docs/custom-prompts), [plugins](https://developers.openai.com/codex/plugins/build), [skills](https://learn.chatgpt.com/docs/build-skills)) | No command is shipped: write it as a skill |
 | A plugin installed from a marketplace registers no agent | Agents load from `~/.codex/agents` (`aidd setup --global`) or the project's `.codex/agents` (flat build) |
 
 ### Kiro

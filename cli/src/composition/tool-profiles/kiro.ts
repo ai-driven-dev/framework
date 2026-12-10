@@ -26,7 +26,7 @@ import {
 const DIRECTORY = ".kiro/";
 const TOOL_SUFFIX = ".kiro.md";
 const STEERING = "steering/";
-/** Kiro reads `/<file stem>` from the top of `.kiro/prompts/`, never from a subfolder. */
+/** Kiro lists a prompt of `.kiro/prompts/` as `/<file stem>`; its docs document no frontmatter. */
 const PROMPTS = `${DIRECTORY}prompts/`;
 const MCP_PATH = `${DIRECTORY}settings/mcp.json`;
 
@@ -49,6 +49,8 @@ const KIRO_FLAT_LAYOUT: FlatArtifactLayout = flatArtifactLayout(DIRECTORY, {
   commandsDir: PROMPTS,
   agent: { ext: ".md" },
 });
+
+const FLAT_PLACEMENT = flatPlacement({ namespacePrefix: "aidd-", artifacts: KIRO_FLAT_LAYOUT });
 
 /** `Delete` and `PowerShell` rest on vendor docs alone; each tag gets its own hook, no regex. */
 const MATCHER_TOOLS: ReadonlyMap<string, string> = new Map([
@@ -99,7 +101,11 @@ export const kiro = defineAiTool({
       {
         layout: KIRO_FLAT_LAYOUT,
         mcpPath: MCP_PATH,
-        commandMarkdown: { namePrefix: "aidd-", linkSyntax: [] },
+        commandMarkdown: {
+          namePrefix: FLAT_PLACEMENT.namespacePrefix,
+          unnamed: true,
+          linkSyntax: [],
+        },
       },
       AGENT_MARKDOWN
     ),
@@ -113,11 +119,11 @@ export const kiro = defineAiTool({
       convertFrontmatter: inclusionModesRule,
     },
     commands: {
-      buildInstallPath: topLevelCommandsUnder(PROMPTS, "aidd-"),
+      buildInstallPath: topLevelCommandsUnder(PROMPTS, FLAT_PLACEMENT.namespacePrefix),
       convertFrontmatter: convertCommandFrontmatter,
     },
     hooks: { delivery: hooksDelivery },
-    layout: flatPlacement({ namespacePrefix: "aidd-", artifacts: KIRO_FLAT_LAYOUT }),
+    layout: FLAT_PLACEMENT,
   },
 
   linkSyntax: [],

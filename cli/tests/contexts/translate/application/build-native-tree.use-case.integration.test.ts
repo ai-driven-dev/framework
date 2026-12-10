@@ -224,7 +224,7 @@ describe("building a native tree on disk", () => {
   });
 
   describe("out-of-scope sections", () => {
-    it("logs a warning for commands/ and rules/ directories and lists them in skippedSections", async () => {
+    it("logs a warning for the rules/ directory its tool does not carry and lists them in skippedSections", async () => {
       const v = makeValidator();
       const ap = makeAssetProvider();
       const uc = buildTree(
@@ -241,9 +241,8 @@ describe("building a native tree on disk", () => {
         target: TOOL.copilot,
       });
       const [plugin] = result.plugins;
-      expect(plugin.skippedSections).toEqual(["commands", "rules"]);
+      expect(plugin.skippedSections).toEqual(["rules"]);
       expect(logger.warnMessages).toEqual([
-        "Skipping commands/ in plugin 'aidd-test' (out of scope for MVP1).",
         "Skipping rules/ in plugin 'aidd-test' (out of scope for MVP1).",
       ]);
     });
@@ -351,7 +350,7 @@ describe("what a build reports having written", () => {
     expect(result).toEqual({
       outDir: OUT_DIR,
       totalFiles: 63,
-      plugins: [{ name: "aidd-test", filesWritten: 31, skippedSections: ["commands", "rules"] }],
+      plugins: [{ name: "aidd-test", filesWritten: 31, skippedSections: ["rules"] }],
     });
   });
 

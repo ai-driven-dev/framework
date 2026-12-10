@@ -27,6 +27,8 @@ async function buildFlat(
     | typeof TOOL.kilo
     | typeof TOOL.opencode
     | typeof TOOL.kimi
+    | typeof TOOL.kiro
+    | typeof TOOL.antigravity
     | typeof TOOL.codex = TOOL.kilo,
   existing: Record<string, string> = {},
   force = false
@@ -102,6 +104,38 @@ describe("a flat build of the commands of a plugin for OpenCode", () => {
     expect(again.fs.getFile(COMMAND)).toBe(first.fs.getFile(COMMAND));
   });
 });
+
+describe("a flat build of the commands of a plugin for Kiro, which invokes a prompt by its file name", () => {
+  const PROMPT = `${OUT}/.kiro/prompts/aidd-test-implement.md`;
+
+  it("writes the prompt at the top of the prompts folder with no name of its own to contradict the file's", async () => {
+    const { fs, logger } = await buildFlat(TOOL.kiro);
+
+    expect(fs.getFile(PROMPT)).toContain("Implement the feature described in $ARGUMENTS.");
+    expect(fs.getFile(PROMPT)).not.toContain("name:");
+    expect(logger.warnMessages.filter((line) => line.includes("commands/"))).toEqual([]);
+  });
+});
+
+describe.each([
+  { tool: TOOL.kimi, invoked: "/skill:aidd-test-implement" },
+  { tool: TOOL.antigravity, invoked: "/aidd-test-implement" },
+])(
+  "a flat build of the commands of a plugin for $tool, which loads no command file but invokes $invoked",
+  ({ tool }) => {
+    const SKILL = `${OUT}/.agents/skills/aidd-test-implement/SKILL.md`;
+
+    it("writes the command as a skill named for its folder, with its prompt as the body, and does not warn it skipped it", async () => {
+      const { fs, logger } = await buildFlat(tool);
+      const written = fs.getFile(SKILL) ?? "";
+
+      expect(written).toContain("name: 'aidd-test-implement'");
+      expect(written).toContain("description: 'Implement a feature from a plan.'");
+      expect(written).toContain("Implement the feature described in $ARGUMENTS.");
+      expect(logger.warnMessages.filter((line) => line.includes("commands/"))).toEqual([]);
+    });
+  }
+);
 
 describe("a flat build of the rules of a plugin", () => {
   let kilo: Awaited<ReturnType<typeof buildFlat>>;

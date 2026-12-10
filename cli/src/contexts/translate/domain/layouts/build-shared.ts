@@ -3,14 +3,20 @@ import type {
   SupportedArtifact,
   ToolBuildContract,
 } from "../../../../shared/domain/materialization/build-contract.js";
+import type { CommandsArtifact } from "../../../../shared/domain/materialization/command-markdown.js";
 import { basename } from "../../../../shared/domain/paths.model.js";
-import { PLUGIN_HOOKS_RELATIVE } from "../../../../shared/domain/plugin/canon-paths.js";
+import {
+  PLUGIN_HOOKS_RELATIVE,
+  PLUGIN_MCP_RELATIVE,
+} from "../../../../shared/domain/plugin/canon-paths.js";
 import type {
   PluginComponentFile,
   PluginDistribution,
 } from "../../../../shared/domain/plugin/plugin-distribution.js";
 import { PLUGIN_AGENT_INPUT_EXT, PLUGIN_SKILL_ENTRY_FILE } from "../canon-format.js";
+import { asSkillFrontmatter, commandSource } from "../rules/command-plan.js";
 import type { ComponentPlan } from "../rules/component-pipeline.js";
+import { relativeLinks } from "../rules/links.js";
 
 export const isEntry = (relativePath: string): boolean =>
   basename(relativePath) === PLUGIN_SKILL_ENTRY_FILE;
@@ -53,4 +59,50 @@ export function convertedHooksFile(
       ? (text: string) => transform(text, plugin, basename(relativePath))
       : undefined;
   return { content, shape, warnings: [] };
+}
+
+/** A plugin tree loads its commands from where it ships them, or as the skills they are written as. */
+export function marketplaceCommands(
+  canon: PluginDistribution,
+  artifact: CommandsArtifact
+): ComponentPlan[] {
+  const plugin = canon.manifest.name;
+  const { asSkill } = artifact.commandMarkdown;
+  return canon.components.commands.map(({ relativePath, content }) => {
+    const place = (source: string) => `plugins/${plugin}/${artifactPath(artifact, plugin, source)}`;
+    if (!asSkill) {
+      return {
+        source: relativePath,
+        path: place(relativePath),
+        content,
+        links: relativeLinks(relativePath),
+      };
+    }
+    const skill = commandSource(`${plugin}-${basename(relativePath)}`, { asSkill });
+    return {
+      source: relativePath,
+      path: place(skill),
+      content,
+      links: relativeLinks(skill),
+      shape: asSkillFrontmatter,
+      namedAfterFolder: true,
+    };
+  });
+}
+
+export function marketplaceMcp(
+  canon: PluginDistribution,
+  artifact: SupportedArtifact,
+  rootToken: string | undefined
+): ComponentPlan[] {
+  const plugin = canon.manifest.name;
+  return canon.components.mcp.map(({ relativePath, content }) => ({
+    source: relativePath,
+    path: `plugins/${plugin}/${artifactPath(artifact, plugin, PLUGIN_MCP_RELATIVE)}`,
+    content,
+    shape: artifact.transform
+      ? (text) => artifact.transform?.(text, plugin, PLUGIN_MCP_RELATIVE) ?? text
+      : undefined,
+    rootToken,
+  }));
 }

@@ -33,6 +33,15 @@ interface FlatAt {
   readonly pluginName: string;
 }
 
+/** Through a commands section of its own, or as the skills its build writes them as. */
+function installsCommands(tool: TranslatedAiTool): boolean {
+  const built = tool.buildContract("flat")?.artifacts.commands;
+  return (
+    tool.markdownSection("commands") !== null ||
+    (built?.supported && built.commandMarkdown.asSkill) === true
+  );
+}
+
 /** A plugin's files delivered into the tool's own folders, namespaced per plugin. */
 export function flatInstallPlan(
   dist: PluginDistribution,
@@ -41,7 +50,7 @@ export function flatInstallPlan(
   const pluginName = dist.manifest.name;
   const at = { tool, pluginName };
   const { namespacePrefix } = plugins.flatLayout();
-  const commands = tool.markdownSection("commands") === null ? [] : dist.components.commands;
+  const commands = installsCommands(tool) ? dist.components.commands : [];
   const hooksArtifact = flatHooksArtifact(tool);
   const { plans: hooks, warnings: bridgeWarnings } = flatHookPlans(dist, {
     place: (relativePath) =>

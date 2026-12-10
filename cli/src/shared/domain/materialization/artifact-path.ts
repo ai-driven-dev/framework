@@ -28,6 +28,19 @@ export const rulesIn = (layout: Extract<ArtifactPlacement, { kind: "layout" }>["
 export const commandsIn = (layout: Extract<ArtifactPlacement, { kind: "layout" }>["layout"]) =>
   ({ kind: "layout", layout, of: "command" }) as const;
 
+/** A tool that loads no command file but invokes a skill by name: each command is written as one. */
+export const commandsAsSkills = (placement: ArtifactPlacement) =>
+  ({
+    supported: true,
+    source: { kind: "fullTree", srcDir: "commands" },
+    placement,
+    commandMarkdown: { namePrefix: "", linkSyntax: [], asSkill: true },
+  }) as const;
+
+export const commandsAsSkillsIn = (
+  layout: Extract<ArtifactPlacement, { kind: "layout" }>["layout"]
+) => commandsAsSkills(skillsIn(layout));
+
 /** Their frontmatter is kept as shipped unless `ruleMarkdown` converts it. */
 export const rulesArtifact = (
   layout: Extract<ArtifactPlacement, { kind: "layout" }>["layout"],

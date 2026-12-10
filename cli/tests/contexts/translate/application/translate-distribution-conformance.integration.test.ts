@@ -2,6 +2,7 @@ import { join, resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { AiToolProfile } from "../../../../src/contexts/tools/contract/tool-profile.js";
 import { parseFrontmatter } from "../../../../src/shared/domain/markdown.js";
+import { artifactPath } from "../../../../src/shared/domain/materialization/artifact-path.js";
 import { CapturingLogger } from "../../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../../shared/testing/in-memory-file-adapter.fake.js";
 import { mergingFiles } from "../../../shared/testing/merging-files.builder.js";
@@ -231,9 +232,14 @@ describe("path B writes the commands of a plugin as path A does, for a tool whos
   const COMMAND = join(SOURCE, "plugins", "aidd-dev", "commands", "04_code", "implement.md");
   const carriers = registeredTools()
     .idsInCanonicalOrder("ai")
-    .filter(
-      (id) => registeredTools().aiProfile(id).buildContract("flat")?.artifacts.commands?.supported
-    );
+    .filter((id) => {
+      const tool = registeredTools().aiProfile(id);
+      // A tool that installs through its own plugin directory never installs flat.
+      return (
+        tool.plugins()?.kind !== "native" &&
+        tool.buildContract("flat")?.artifacts.commands?.supported
+      );
+    });
   let tree: InMemoryFileAdapter;
   beforeAll(async () => {
     tree = new InMemoryFileAdapter();
@@ -253,12 +259,13 @@ describe("path B writes the commands of a plugin as path A does, for a tool whos
     const written = await writtenByA(tree, tool, false);
 
     const result = await compareTool(tree, tool, false);
+    const built = tool.buildContract("flat")?.artifacts.commands;
+    const landing =
+      built?.supported && built.commandMarkdown.asSkill
+        ? artifactPath(built, "aidd-dev", "skills/implement/SKILL.md")
+        : tool.flatInstallPath("commands", "aidd-dev", "implement.md");
 
-    expect(
-      [...written.keys()].some((path) =>
-        path.endsWith(`/${tool.flatInstallPath("commands", "aidd-dev", "implement.md")}`)
-      )
-    ).toBe(true);
+    expect([...written.keys()].some((path) => path.endsWith(`/${landing}`))).toBe(true);
     expect(result.unexplained).toEqual([]);
   });
 });

@@ -62,7 +62,10 @@ const OUTPUT_PLUGIN_TREE = {
   marketplaceRelative: ".plugin/marketplace.json",
   agentMarkdown: { frontmatter: AGENT_FRONTMATTER },
   agentExt: EXT_AGENT,
-};
+  /** A legacy plugin loads commands only from the path its manifest names. */
+  commands: true,
+  commandsField: true,
+} as const;
 
 const COPILOT_FLAT_LAYOUT: FlatArtifactLayout = flatArtifactLayout(".github/", {
   skills: "single-level",

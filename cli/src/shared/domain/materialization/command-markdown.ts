@@ -3,6 +3,10 @@ import type { LinkSyntax } from "./link-syntax.js";
 
 export interface CommandMarkdown {
   readonly namePrefix: string;
+  /** The tool names a command by its file, so a `name` in the file would only contradict it. */
+  readonly unnamed?: true;
+  /** The tool loads no command file but invokes a skill by name, so a command is written as one. */
+  readonly asSkill?: true;
   readonly linkSyntax: LinkSyntax;
 }
 

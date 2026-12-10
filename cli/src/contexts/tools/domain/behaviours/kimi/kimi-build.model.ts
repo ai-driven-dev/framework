@@ -2,6 +2,7 @@
 
 import {
   agentsIn,
+  commandsAsSkillsIn,
   flatMcpFileArtifact,
   rulesArtifact,
   skillsIn,
@@ -80,6 +81,7 @@ function kimiFlatArtifacts({
       agentMarkdown: kimiAgentMarkdown(agentTools),
     },
     rules: rulesArtifact(layout),
+    commands: commandsAsSkillsIn(layout),
     mcp: flatMcpFileArtifact(mcpPath),
     hooks: { supported: false, reason: hooksReason },
   };
