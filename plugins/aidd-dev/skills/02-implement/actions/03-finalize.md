@@ -8,7 +8,9 @@ The plan, every phase `done`.
 
 ## Process
 
-1. Run the project's agent checks (the `Agent` gates of `aidd_docs/memory/coding-assertions.md`, else the narrowest checks) on every changed file, starting the runtime when needed.
+1. Prove every changed file:
+   - a file changed since the last phase closed: run the agent checks of `aidd_docs/memory/coding-assertions.md`, else the narrowest checks, on those files, starting the runtime when needed;
+   - none: reuse the phase results.
 2. If one fails, fix it and go back to step 1. If it needs a human or another scope, stop at once: follow [stop](../references/stop.md).
 3. Append a run to `run.md` beside the plan, from the [run template](../assets/run-template.md).
 4. Mark the plan `implemented`.

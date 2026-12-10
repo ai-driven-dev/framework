@@ -2,7 +2,7 @@
 
 ## Gates
 
-An agent runs only the `Agent` rows, and reads the `Hooks` and `CI` results.
+The agent checks are the `Agent` rows, else the narrowest checks covering the changed files. An agent runs only them, on the files it changed, and reads the `Hooks` and `CI` results, never runs them.
 
 ### Agent
 

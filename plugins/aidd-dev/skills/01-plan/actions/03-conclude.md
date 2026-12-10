@@ -25,4 +25,3 @@ The feature folder with `plan.md` and its phase files, then the ✗ lines.
 ## Rules
 
 - Delete every comment.
-- A task or criterion names a behaviour and its module, never a file, signature, pseudo-code, or check command: project memory owns the how.
