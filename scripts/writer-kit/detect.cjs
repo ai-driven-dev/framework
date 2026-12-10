@@ -18,6 +18,25 @@ const SIGNALS = {
   kimi: [".kimi-code/"],
 };
 
+// The file each host reads the project memory from, and the markers of the memory block in it.
+// Spelled as the memory hook spells them; a test holds them equal.
+const CONTEXT_FILES = Object.freeze({
+  claude: "CLAUDE.md",
+  codex: "AGENTS.md",
+  cursor: "AGENTS.md",
+  opencode: "AGENTS.md",
+  kilo: "AGENTS.md",
+  kiro: "AGENTS.md",
+  kimi: "AGENTS.md",
+  antigravity: "AGENTS.md",
+  copilot: "AGENTS.md",
+});
+const BLOCK_OPEN = "<!-- aidd_project_memory:start -->";
+const BLOCK_CLOSE = "<!-- aidd_project_memory:end -->";
+const LEGACY_BLOCK_OPEN = "<aidd_project_memory>";
+const LEGACY_BLOCK_CLOSE = "</aidd_project_memory>";
+const MARKERS = Object.freeze([BLOCK_OPEN, BLOCK_CLOSE, LEGACY_BLOCK_OPEN, LEGACY_BLOCK_CLOSE]);
+
 function exists(project, signal) {
   try {
     const stat = fs.statSync(path.join(project, signal));
@@ -32,4 +51,20 @@ function detectHosts(project) {
   return Object.keys(SIGNALS).filter((id) => SIGNALS[id].some((signal) => exists(project, signal)));
 }
 
-module.exports = { SIGNALS, detectHosts };
+/** A host is wired when its context file holds a marker of the memory block, the legacy tag included. */
+function wired(project, id) {
+  try {
+    const text = fs.readFileSync(path.join(project, CONTEXT_FILES[id]), "utf8");
+    return MARKERS.some((marker) => text.includes(marker));
+  } catch {
+    return false;
+  }
+}
+
+/** The installed hosts, and those among them whose context file lacks the memory block. */
+function hostsReport(project) {
+  const hosts = detectHosts(project);
+  return { hosts, unwired: hosts.filter((id) => !wired(project, id)) };
+}
+
+module.exports = { SIGNALS, CONTEXT_FILES, BLOCK_OPEN, BLOCK_CLOSE, LEGACY_BLOCK_OPEN, LEGACY_BLOCK_CLOSE, MARKERS, detectHosts, hostsReport };

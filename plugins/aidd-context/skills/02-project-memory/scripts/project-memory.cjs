@@ -7,7 +7,7 @@ const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 const { ERROR, rootFiles, lintFile, formatFindings } = require("./lib/memory-lint.cjs");
-const { detectHosts } = require("./lib/detect.cjs");
+const { CONTEXT_FILES: TOOL_FILES, BLOCK_OPEN, BLOCK_CLOSE, LEGACY_BLOCK_OPEN, LEGACY_BLOCK_CLOSE, MARKERS, hostsReport } = require("./lib/detect.cjs");
 
 const MEMORY_DIR = "aidd_docs/memory";
 const DOCS_README = "aidd_docs/README.md";
@@ -24,27 +24,8 @@ const ACCEPTED_NAMES = Object.freeze({
   "ui.md": ["design.md", "forms.md", "navigation.md"],
 });
 
-// The tool table of `references/tools.md`; a test holds them equal.
-const TOOL_FILES = Object.freeze({
-  claude: "CLAUDE.md",
-  codex: "AGENTS.md",
-  cursor: "AGENTS.md",
-  opencode: "AGENTS.md",
-  kilo: "AGENTS.md",
-  kiro: "AGENTS.md",
-  kimi: "AGENTS.md",
-  antigravity: "AGENTS.md",
-  copilot: "AGENTS.md",
-});
-
-// Spelled as the memory hook spells them; a test holds them equal.
-const BLOCK_OPEN = "<!-- aidd_project_memory:start -->";
-const BLOCK_CLOSE = "<!-- aidd_project_memory:end -->";
-const LEGACY_BLOCK_OPEN = "<aidd_project_memory>";
-const LEGACY_BLOCK_CLOSE = "</aidd_project_memory>";
 const COPILOT_FILE = ".github/copilot-instructions.md";
 const COPILOT_POINTER = "Project memory: [AGENTS.md](../AGENTS.md).";
-const MARKERS = [BLOCK_OPEN, BLOCK_CLOSE, LEGACY_BLOCK_OPEN, LEGACY_BLOCK_CLOSE];
 
 const USAGE = "usage: project-memory.cjs changes | detect | scaffold [file...] | wire <tool...> | check";
 
@@ -184,9 +165,9 @@ function check(root) {
   return { lines: formatFindings("check", found), status: found.some((finding) => finding.severity === ERROR) ? 1 : 0 };
 }
 
-/** The host AI tools installed in the project. */
+/** The host AI tools installed in the project, and those not wired to its memory. */
 function detect(root) {
-  return [JSON.stringify({ hosts: detectHosts(root) })];
+  return [JSON.stringify(hostsReport(root))];
 }
 
 const COMMANDS = { changes, detect, scaffold, wire, check };

@@ -107,3 +107,12 @@ for (const [writer, request, folder] of [["agent", AGENT, "agents"], ["command",
     assert.deepEqual(fs.readdirSync(dir), []);
   });
 }
+
+test("onboard prints the installed tools and those whose context file lacks the memory block", () => {
+  const dir = project([".claude/", ".cursor/", ".kiro/"]);
+  fs.writeFileSync(path.join(dir, "CLAUDE.md"), "# Claude\n\n<!-- aidd_project_memory:start -->\n<!-- aidd_project_memory:end -->\n");
+  fs.writeFileSync(path.join(dir, "AGENTS.md"), "# Agents\n");
+  const result = spawnSync(process.execPath, [path.join(SKILLS, "00-onboard/scripts/detect-hosts.cjs")], { cwd: dir, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), { hosts: ["claude", "cursor", "kiro"], unwired: ["cursor", "kiro"] });
+});
