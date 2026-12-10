@@ -91,7 +91,7 @@ describe("a flat build of the commands of a plugin for OpenCode", () => {
   it("writes the command in its plugin's folder, and does not warn it skipped it", async () => {
     const { fs, logger } = await buildFlat(TOOL.opencode);
 
-    expect(fs.getFile(COMMAND)).toContain("name: 'aidd-aidd-test:implement'");
+    expect(fs.getFile(COMMAND)).not.toContain("name:");
     expect(logger.warnMessages.filter((line) => line.includes("commands/"))).toEqual([]);
   });
 

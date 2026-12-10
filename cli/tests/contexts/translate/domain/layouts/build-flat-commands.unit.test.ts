@@ -32,12 +32,10 @@ function built(plugin: string, files: Record<string, string>, tool = opencodeToo
 }
 
 describe("the commands of a flat build for OpenCode", () => {
-  it("lands a command in a folder of its plugin's name, named by its plugin", () => {
+  it("lands a command in a folder of its plugin's name, which OpenCode names it by", () => {
     const files = built("aidd-craft", FILES);
 
-    expect(files[".opencode/commands/aidd-craft/implement.md"]).toContain(
-      "name: 'aidd-aidd-craft:implement'"
-    );
+    expect(files[".opencode/commands/aidd-craft/implement.md"]).not.toContain("name:");
   });
 
   it("writes the same bytes at the same path as an install of the same commands", () => {
