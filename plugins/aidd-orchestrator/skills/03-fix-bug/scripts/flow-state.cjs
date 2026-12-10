@@ -117,6 +117,12 @@ function missingReports(root, run, outcome, task) {
   });
 }
 
+/** The command words that stop a run at `phase`, or undefined when no route from it stops the run. @param {Root} root @param {string} phase */
+function stopHint(root, phase) {
+  const stops = stopOutcomes(root, phase);
+  return stops.length ? routeHint(stops) : undefined;
+}
+
 /**
  * Why another task's run still holds the worktree, or undefined once it freed it: its task folder lost flow.json, or
  * its run ended. A run whose state or flow cannot be read still holds it: the turn-end hold would follow the wrong run.
@@ -130,8 +136,7 @@ function heldBy(pointer) {
     const run = /** @type {Run} */ (readRun(file));
     const root = readFlowRoot(flow);
     if (hasEnded(run, root)) return undefined;
-    const stops = stopOutcomes(root, run.at);
-    return `${pointer.task} holds this worktree's open ${run.flow} run at ${run.at}: finish it, or stop it with ${command(pointer.task, stops.length ? routeHint(stops) : "next", flow)}`;
+    return `${pointer.task} holds this worktree's open ${run.flow} run at ${run.at}: finish it, or stop it with ${command(pointer.task, stopHint(root, run.at) ?? "next", flow)}`;
   } catch {
     return `${pointer.task} holds this worktree's open run, which cannot be read here: finish it, or stop it with ${command(pointer.task, "route <an outcome that stops it>", flow)}`;
   }
@@ -203,8 +208,7 @@ const capped = (root, run, next) => next !== undefined && !root.ends.has(next) &
 /** Refuses a route into a phase the run already entered as often as allowed, naming the stop outcomes. @param {Root} root @param {Run} run @param {string} next */
 function refuseLoop(root, run, next) {
   if (!capped(root, run, next)) return;
-  const stops = stopOutcomes(root, run.at);
-  refuse(`${next} was entered ${MAX_PHASE_ENTRIES} times: stop the run with ${stops.length ? routeHint(stops) : "a stop outcome"}`);
+  refuse(`${next} was entered ${MAX_PHASE_ENTRIES} times: stop the run with ${stopHint(root, run.at) ?? "a stop outcome"}`);
 }
 
 /** @param {Context} ctx @param {string[]} args */
@@ -247,7 +251,7 @@ function next(ctx, args) {
   return lines;
 }
 
-/** What the run still needs before its turn may end: the phase, each outcome's missing reports, and the command to run. @param {Context} ctx */
+/** What the run still needs before its turn may end: the phase, each outcome's missing reports, the command to run, and the one that stops a run the user moved on from. @param {Context} ctx */
 function needs(ctx) {
   const run = readRun(ctx.file);
   requireRun(run);
@@ -259,7 +263,15 @@ function needs(ctx) {
     return missing.length ? [`- ${outcome} still needs: ${missing.map(({ call, report }) => `${report} from ${call}`).join("; ")}`] : [];
   });
   const waitHint = mayWait(run) ? `, or ${command(ctx.task, "wait")} right before asking the user` : "";
-  return [`The ${run.flow} run is open at ${run.at}: finish the phase before ending the turn.`, ...needs, `Next: ${command(ctx.task, routeHint(outcomes))} once the phase reaches that outcome${waitHint}.`];
+  const stop = stopHint(root, run.at);
+  const orStop = stop ? ", or stop the run if the user moved on," : "";
+  const stopLine = stop ? [`Stop: ${command(ctx.task, stop)} if the user moved on from this run.`] : [];
+  return [
+    `The ${run.flow} run is open at ${run.at}: finish the phase${orStop} before ending the turn.`,
+    ...needs,
+    `Next: ${command(ctx.task, routeHint(outcomes))} once the phase reaches that outcome${waitHint}.`,
+    ...stopLine,
+  ];
 }
 
 /** @param {Context} ctx @param {string[]} args */

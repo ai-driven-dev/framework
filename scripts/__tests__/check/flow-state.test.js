@@ -432,10 +432,11 @@ it("names, for an open run, the reports each outcome still needs and the command
     run("start", "auto");
     report("review.md");
     assert.deepEqual(run("next").out.trim().split("\n"), [
-      "The check-project run is open at inspect: finish the phase before ending the turn.",
+      "The check-project run is open at inspect: finish the phase, or stop the run if the user moved on, before ending the turn.",
       "- ready still needs: challenge.md from reviewer agent runs /aidd-refine:02-challenge on the outcome into challenge.md",
       "- broken still needs: challenge.md from reviewer agent runs /aidd-refine:02-challenge on the outcome into challenge.md",
       `Next: node "${script}" "${task}" route <ready|broken|blocked> once the phase reaches that outcome.`,
+      `Stop: node "${script}" "${task}" route <blocked> if the user moved on from this run.`,
     ]);
   }));
 
@@ -605,7 +606,7 @@ it("offers no outcome the loop cap would refuse", () =>
       run("route", "repaired");
     }
     run("route", "broken");
-    assert.equal(run("next").out.trim().split("\n").at(-1), `Next: node "${script}" "${task}" route <gave-up> once the phase reaches that outcome.`);
+    assert.equal(run("next").out.trim().split("\n").at(-2), `Next: node "${script}" "${task}" route <gave-up> once the phase reaches that outcome.`);
   }));
 
 it("refuses to run a flow whose root graph has no done end, so a success route never goes unchecked", () =>
