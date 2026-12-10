@@ -8,14 +8,14 @@ argument-hint: request | interactive request
 
 ```mermaid
 flowchart TD
-  entry(["Request, with interactive as its first word for a supervised run"])
+  entry(["Request, with interactive as its<br/>first word for a supervised run"])
   frame["actions/01-frame.md"]
   deliver["actions/02-deliver.md"]
   check["actions/03-check.md"]
   publish["actions/04-publish.md"]
-  done([Draft pull request for the trusted outcome])
+  done([Draft pull request for the<br/>trusted outcome])
   decision([Decision requested from the user])
-  stopped([Run stopped with what would resume it])
+  stopped([Run stopped with what would<br/>resume it])
   entry --> frame
   frame -->|contract-ready| deliver
   frame -->|stopped| stopped
@@ -33,6 +33,14 @@ flowchart TD
   publish -->|deliver-report-missing| deliver
   publish -->|check-report-missing| check
   publish -->|stopped| stopped
+  classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  classDef phase fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+  classDef success fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
+  class entry input
+  class frame,deliver,check,publish phase
+  class done success
+  class decision,stopped stop
 ```
 
 ## Transversal rules

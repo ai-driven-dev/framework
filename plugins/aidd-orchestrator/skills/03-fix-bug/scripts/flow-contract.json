@@ -70,6 +70,18 @@
       "check": "loop-exit",
       "why": "a run that loops is stopped after a few entries, at an outcome the phase must offer",
       "fix": "give {phase}, on a loop, an outcome that ends the run at a stop end"
+    },
+    "FLOW-08": {
+      "op": "custom",
+      "in": "SKILL.md",
+      "check": "node-classes",
+      "why": "a reader tells a node's kind by its color",
+      "fix": {
+        "unclassed-node": "give {id} only the class {class}",
+        "off-palette": "define {name} as {style}",
+        "unknown-class": "define only the palette classes, not {name}",
+        "undefined-class": "define the class {name} with classDef"
+      }
     }
   }
 }

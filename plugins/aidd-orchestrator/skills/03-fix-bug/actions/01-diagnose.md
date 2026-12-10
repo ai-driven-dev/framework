@@ -2,15 +2,15 @@
 
 ```mermaid
 flowchart TD
-  entry(["Report or issue, prior evidence and any review finding."])
+  entry(["Report or issue, prior evidence<br/>and any review finding."])
   resolve["Resolve the issue reference"]
-  prepare["Reuse or create the task folder and capture the review base"]
-  debug[["/aidd-dev:08-debug with the symptom and evidence into debug.md"]]
-  judge["Judge whether the correction fits a small fix"]
+  prepare["Reuse or create the task folder<br/>and capture the review base"]
+  debug[["/aidd-dev:08-debug with the<br/>symptom and evidence into<br/>debug.md"]]
+  judge["Judge whether the correction<br/>fits a small fix"]
   approve(("Wait for cause approval"))
-  cause-confirmed([Cause confirmed and fix fits the brief])
-  needs-plan([Fix needs a design decision or coordinated work])
-  blocked([Diagnostic prerequisite or evidence missing])
+  cause-confirmed([Cause confirmed and fix fits the<br/>brief])
+  needs-plan([Fix needs a design decision or<br/>coordinated work])
+  blocked([Diagnostic prerequisite or<br/>evidence missing])
   entry --> resolve
   resolve -->|available| prepare
   resolve -->|no-issue| prepare
@@ -23,6 +23,16 @@ flowchart TD
   judge -->|needs-design| needs-plan
   approve -->|approved| cause-confirmed
   approve -->|refused| debug
+  classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+  classDef capability fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
+  classDef wait fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
+  class entry input
+  class resolve,prepare,judge step
+  class debug capability
+  class approve wait
+  class cause-confirmed,needs-plan,blocked stop
 ```
 
 ## Rules

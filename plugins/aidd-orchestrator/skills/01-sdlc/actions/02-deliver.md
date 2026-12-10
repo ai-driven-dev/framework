@@ -2,16 +2,16 @@
 
 ```mermaid
 flowchart TD
-  entry(["spec.md, task folder, and any implementation findings or refused outcome"])
-  triage["Route the entry by what it carries"]
-  plan[["/aidd-dev:01-plan from spec.md into plan.md"]]
+  entry(["spec.md, task folder, and any<br/>implementation findings or<br/>refused outcome"])
+  triage["Route the entry by what it<br/>carries"]
+  plan[["/aidd-dev:01-plan from spec.md<br/>into plan.md"]]
   approve(("Wait for plan approval"))
-  explain["Show where the plan already carries the refused point"]
-  batch[["/aidd-dev:10-batch repairs the independent findings in parallel"]]
-  executor[["executor agent runs /aidd-dev:02-implement on plan.md or the findings still open, repairs until /aidd-dev:03-assert passes on the committed SHA, written into assert.md, runs /aidd-dev:06-test last when the plan calls for a journey, and commits and pushes with /aidd-vcs:01-commit"]]
-  candidate-committed([Pushed candidate SHA with plan.md and a passing assert.md for it])
-  contract-gap([spec.md cannot be planned or built as written])
-  stopped([Required check, commit or push unavailable])
+  explain["Show where the plan already<br/>carries the refused point"]
+  batch[["/aidd-dev:10-batch repairs the<br/>independent findings in parallel"]]
+  executor[["executor agent runs<br/>/aidd-dev:02-implement on<br/>plan.md or the findings still<br/>open, repairs until<br/>/aidd-dev:03-assert passes on<br/>the committed SHA, written into<br/>assert.md, runs<br/>/aidd-dev:06-test last when the<br/>plan calls for a journey, and<br/>commits and pushes with<br/>/aidd-vcs:01-commit"]]
+  candidate-committed([Pushed candidate SHA with<br/>plan.md and a passing assert.md<br/>for it])
+  contract-gap([spec.md cannot be planned or<br/>built as written])
+  stopped([Required check, commit or push<br/>unavailable])
   entry --> triage
   triage -->|new-spec| plan
   triage -->|independent-findings| batch
@@ -27,6 +27,16 @@ flowchart TD
   executor -->|committed| candidate-committed
   executor -->|contract-gap| contract-gap
   executor -->|blocked| stopped
+  classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+  classDef capability fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
+  classDef wait fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
+  class entry input
+  class triage,explain step
+  class plan,batch,executor capability
+  class approve wait
+  class candidate-committed,contract-gap,stopped stop
 ```
 
 ## Rules

@@ -5,6 +5,7 @@ flowchart TD
   entry(["{{input}}"])
   {{step and outcome declarations}}
   {{edges}}
+  {{classes}}
 ```
 
 ## Rules

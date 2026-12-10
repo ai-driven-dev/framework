@@ -4,7 +4,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { it } = require("node:test");
 const { scratchRoot } = require("./helpers.js");
-const { template, runtimeSource } = require(path.resolve(__dirname, "../../../plugins/aidd-context/skills/14-flow-generate/scripts/scaffold-flow.cjs"));
+const { template, runtimeSource, LABEL_WIDTH } = require(path.resolve(__dirname, "../../../plugins/aidd-context/skills/14-flow-generate/scripts/scaffold-flow.cjs"));
+const { PALETTE } = require(path.resolve(__dirname, "../../../plugins/aidd-context/skills/14-flow-generate/scripts/custom/flow-graph.cjs"));
 
 const SKILL = path.resolve(__dirname, "../../../plugins/aidd-context/skills/14-flow-generate");
 const SCAFFOLD = path.join(SKILL, "scripts/scaffold-flow.cjs");
@@ -59,6 +60,7 @@ function fillPhases(flow, plan = PLAN) {
       .readFileSync(file, "utf8")
       .replace("{{steps}}", () => 'work["Do the work"]')
       .replace("{{edges}}", () => edges.join("\n  "))
+      .replace("{{step classes}}", () => "class work step")
       .replace(/\n## Rules[\s\S]*$/u, "");
     fs.writeFileSync(file, text);
   });
@@ -98,6 +100,29 @@ it("draws the root from the plan and pre-declares each phase outcome", () =>
     const phase = read("actions/02-repair.md");
     assert.match(phase, /^# 02 - Repair$/mu);
     assert.match(phase, /^ {2}entry\(\["The broken setup\."\]\)\n {2}\{\{steps\}\}\n {2}fixed\(\[fixed\]\)\n {2}blocked\(\[blocked\]\)\n {2}\{\{edges\}\}$/mu);
+  }));
+
+it("colors each node by its kind, with the palette defined for each class it uses", () =>
+  withFixture(({ read, scaffold }) => {
+    scaffold(PLAN);
+    const root = read("SKILL.md");
+    for (const row of ["class entry input", "class inspect,repair phase", "class done success", "class stuck stop"]) assert.match(root, new RegExp(`^ {2}${row}$`, "mu"));
+    for (const name of ["input", "phase", "success", "stop"]) assert.match(root, new RegExp(`^ {2}classDef ${name} ${PALETTE[name]}$`, "mu"));
+    const phase = read("actions/01-inspect.md");
+    for (const row of ["class entry input", "class ready,broken,blocked stop", "{{step classes}}"]) assert.ok(phase.includes(`\n  ${row}\n`), row);
+    for (const name of ["input", "step", "capability", "wait", "stop"]) assert.match(phase, new RegExp(`^ {2}classDef ${name} ${PALETTE[name]}$`, "mu"));
+  }));
+
+it("wraps a long label at word boundaries, keeping its words", () =>
+  withFixture(({ read, scaffold, flow, node }) => {
+    const request = "Project root with every package that its workspace file declares, read from the checkout";
+    scaffold({ ...PLAN, request });
+    const label = /^ {2}entry\(\["(.+)"\]\)$/mu.exec(read("SKILL.md"))[1];
+    assert.ok(label.includes("<br/>"), label);
+    assert.equal(label.replaceAll("<br/>", " "), request);
+    for (const line of label.split("<br/>")) assert.ok(line.length <= LABEL_WIDTH, line);
+    fillPhases(flow);
+    assert.deepEqual(node(VALIDATOR, flow), { status: 0, out: "", err: "" });
   }));
 
 it("drops the shared rule line when the plan has no rules", () =>

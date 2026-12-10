@@ -7,14 +7,14 @@ description: Delivers a verified bug fix in a draft pull request when asked to f
 
 ```mermaid
 flowchart TD
-  entry(["Bug report or existing issue, led by interactive for a supervised run"])
+  entry(["Bug report or existing issue,<br/>led by interactive for a<br/>supervised run"])
   diagnose["actions/01-diagnose.md"]
   plan["actions/02-plan.md"]
   implement["actions/03-implement.md"]
   check["actions/04-check.md"]
   publish["actions/05-publish.md"]
   done([Draft pull request and evidence])
-  blocked([Blocking evidence or prerequisite])
+  blocked([Blocking evidence or<br/>prerequisite])
   entry --> diagnose
   diagnose -->|cause-confirmed| implement
   diagnose -->|needs-plan| plan
@@ -34,6 +34,14 @@ flowchart TD
   publish -->|assert-report-missing| implement
   publish -->|review-report-missing| check
   publish -->|blocked| blocked
+  classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  classDef phase fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+  classDef success fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
+  class entry input
+  class diagnose,plan,implement,check,publish phase
+  class done success
+  class blocked stop
 ```
 
 ## Transversal rules

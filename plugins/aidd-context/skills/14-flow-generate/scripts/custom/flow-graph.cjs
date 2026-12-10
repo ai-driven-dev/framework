@@ -5,13 +5,15 @@
  * @typedef {(line: number, problem: string, values?: Record<string, string>) => void} Hit
  * @typedef {{ kind: string | undefined, value: string | undefined, line: number, routes: Map<string | undefined, string> }} GraphNode
  * @typedef {{ from: string, outcome: string | undefined, to: string, line: number }} Edge
- * @typedef {{ nodes: Map<string, GraphNode>, edges: Edge[], start: number, end: number, lines: string[] }} Graph
+ * @typedef {{ style: string, line: number }} ClassDef
+ * @typedef {{ nodes: Map<string, GraphNode>, edges: Edge[], classDefs: Map<string, ClassDef>, classes: Map<string, string[]>, start: number, end: number, lines: string[] }} Graph
  * @typedef {{ text: string, files: string[], view: (file: string) => { text: string } }} Context
  * @typedef {{ line: number, case: string, values?: Record<string, string> }} Finding A case of this check, worded by the contract.
  * @typedef {{ first?: string, routes: Map<string, Map<string, string>>, phases: Set<string>, ends: Set<string>, files: Map<string, string>, problem?: Finding }} Root
  */
 
-const ID = "([a-z][a-z0-9]*(?:-[a-z0-9]+)*)";
+const NAME = "[a-z][a-z0-9]*(?:-[a-z0-9]+)*";
+const ID = `(${NAME})`;
 const PHASE_PATH = "actions/[0-9]{2}-[a-z0-9-]+\\.md";
 const PHASE = new RegExp(`^${ID}\\["(${PHASE_PATH})"\\]$`, "u");
 const STEP = new RegExp(`^${ID}\\["([^"]+)"\\]$`, "u");
@@ -30,6 +32,24 @@ const SUCCESS_END = "done";
 // A call node names the report it writes as `into <file>.md`, a file of the task folder.
 const REPORT = /\binto ([A-Za-z0-9][A-Za-z0-9._-]*\.md)\b/u;
 const PHASE_KINDS = { step: STEP, call: CALL, wait: WAIT };
+const CLASS_DEF = /^classDef ([a-z]+) (\S+)$/u;
+const CLASS = new RegExp(`^class (${NAME}(?:,${NAME})*) ([a-z]+)$`, "u");
+// A long label breaks across lines here; whoever reads it gets one line.
+const LINE_BREAK = /<br\/>/gu;
+const ARTIFACT = "fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px";
+const ZONE = "fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px";
+// A call node's class is named capability, since Mermaid reads `call` as a keyword.
+const CLASS_OF_KIND = { phase: "phase", step: "step", call: "capability", wait: "wait" };
+// The one class each kind of node carries, with its style: what the flow takes and delivers green, its work grey, a call violet, a wait orange, a stop pale.
+const PALETTE = {
+  input: ARTIFACT,
+  success: ARTIFACT,
+  phase: ZONE,
+  step: ZONE,
+  capability: "fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px",
+  wait: "fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px",
+  stop: "fill:#F8FAFC,stroke:#94A3B8,color:#334155",
+};
 
 /** @param {string[]} start @param {Map<string, string[]>} routes */
 function reachable(start, routes) {
@@ -60,9 +80,24 @@ function readGraph(text, kinds, hit) {
   const nodes = new Map();
   /** @type {Edge[]} */
   const edges = [];
+  /** @type {Map<string, ClassDef>} */
+  const classDefs = new Map();
+  /** @type {Map<string, string[]>} */
+  const classes = new Map();
   for (let index = start + 2; index < end; index++) {
     const row = lines[index].trim();
     if (!row) continue;
+    const classDef = CLASS_DEF.exec(row);
+    if (classDef) {
+      classDefs.set(classDef[1], { style: classDef[2], line: index + 1 });
+      continue;
+    }
+    const classRow = CLASS.exec(row);
+    if (classRow) {
+      const [, ids, name] = classRow;
+      for (const id of ids.split(",")) classes.set(id, [...(classes.get(id) ?? []), name]);
+      continue;
+    }
     const edge = EDGE.exec(row);
     if (edge) {
       const [, from, outcome, to] = edge;
@@ -77,9 +112,9 @@ function readGraph(text, kinds, hit) {
     }
     const [, id, value] = node;
     if (nodes.has(id)) hit(index + 1, "duplicate-node", { id });
-    else nodes.set(id, { kind, value: kind ? value : undefined, line: index + 1, routes: new Map() });
+    else nodes.set(id, { kind, value: kind ? value.replace(LINE_BREAK, " ") : undefined, line: index + 1, routes: new Map() });
   }
-  return { nodes, edges, start, end, lines };
+  return { nodes, edges, classDefs, classes, start, end, lines };
 }
 
 /** @param {Graph} graph @param {boolean} root @param {Hit} hit */
@@ -159,6 +194,17 @@ function readRoot(text) {
   const phases = new Set(files.keys());
   const ends = new Set([...routes.values()].flatMap((drawn) => [...drawn.values()]).filter((id) => !phases.has(id)));
   return { first: routes.get("entry")?.get(""), routes, phases, ends, files, problem: problems[0] };
+}
+
+/**
+ * The class a node carries: the flow's entry is its input, a root phase is a phase, a phase step keeps its kind, and an
+ * end stops the run unless it is the root's success end.
+ * @param {string} id @param {string | undefined} kind @param {boolean} root
+ */
+function classOf(id, kind, root) {
+  if (id === "entry") return "input";
+  if (kind) return CLASS_OF_KIND[/** @type {keyof typeof CLASS_OF_KIND} */ (kind)];
+  return root && id === SUCCESS_END ? "success" : "stop";
 }
 
 /** Whether a route to `target` stops the run: any end but the success end. @param {Root} root @param {string | undefined} target */
@@ -252,4 +298,4 @@ const check = (ctx) => {
   return hits;
 };
 
-module.exports = Object.assign(check, { SUCCESS_END, readRoot, stopsAt, stopOutcomes, routeHint, reachable, reportOf, readCalls, requiredCalls });
+module.exports = Object.assign(check, { SUCCESS_END, PALETTE, PHASE, PHASE_KINDS, readGraph, classOf, readRoot, stopsAt, stopOutcomes, routeHint, reachable, reportOf, readCalls, requiredCalls });

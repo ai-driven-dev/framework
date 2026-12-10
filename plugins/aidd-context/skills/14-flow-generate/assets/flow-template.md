@@ -10,6 +10,7 @@ flowchart TD
   entry(["{{accepted request}}"])
   {{phase and terminal declarations}}
   {{edges}}
+  {{classes}}
 ```
 
 ## Transversal rules

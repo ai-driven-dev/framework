@@ -296,6 +296,13 @@ it("refuses an outcome while a report a call on every path to it declares is mis
     assert.equal(state().at, "inspect");
   }));
 
+it("reads a label wrapped across lines as the one line a model is given", () =>
+  withFlow(({ run, writePhase }) => {
+    writePhase("actions/01-inspect.md", INSPECT.replaceAll(" on the setup into review.md", " on the setup<br/>into<br/>review.md"));
+    assert.match(run("start", "auto").out, /\n- reviewer agent runs \/aidd-dev:05-review on the setup into review\.md\n/u);
+    assert.match(run("route", "ready").err, /^ready needs review\.md in the task folder: reviewer agent runs \/aidd-dev:05-review on the setup into review\.md$/mu);
+  }));
+
 it("accepts the outcome once every required report is in the task folder", () =>
   withFlow(({ run, writePhase, report, state }) => {
     writePhase("actions/01-inspect.md", INSPECT);

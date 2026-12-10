@@ -8,6 +8,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { CONTRACT_COPY } = require("./flow-state.cjs");
+const { PALETTE, classOf } = require("./custom/flow-graph.cjs");
 
 /**
  * @typedef {{ slug: string, title: string, input: string, routes: Record<string, string> }} Phase
@@ -30,8 +31,16 @@ const ENTRY = "entry";
 /** A character that ends a quoted Mermaid label early, or that the flow validator's node patterns cannot hold. */
 const UNSAFE_TEXT = /["\]\n]/u;
 const STEPS_SLOT = "{{steps}}";
-const FLOW_SLOTS = ["{{name}}", "{{description}}", "{{title}}", "{{accepted request}}", "{{phase and terminal declarations}}", "{{edges}}", "{{shared rule if needed}}"];
-const PHASE_SLOTS = ["{{NN}}", "{{phase title}}", "{{input}}", "{{step and outcome declarations}}", "{{edges}}"];
+const STEP_CLASSES_SLOT = "{{step classes}}";
+const FLOW_SLOTS = ["{{name}}", "{{description}}", "{{title}}", "{{accepted request}}", "{{phase and terminal declarations}}", "{{edges}}", "{{classes}}", "{{shared rule if needed}}"];
+const PHASE_SLOTS = ["{{NN}}", "{{phase title}}", "{{input}}", "{{step and outcome declarations}}", "{{edges}}", "{{classes}}"];
+/** The widest line of a label, in characters, before it breaks at a word. */
+const LABEL_WIDTH = 32;
+const LINE_BREAK = "<br/>";
+/** The classes a phase may need: the model draws its steps after the scaffold. */
+const PHASE_CLASSES = ["input", "step", "capability", "wait", "stop"];
+/** The kind the flow validator gives a root phase node. */
+const PHASE_KIND = "phase";
 /** The flow runtime, by its path under a flow's scripts folder; the one list the sync check reads too. */
 const RUNTIME_FILES = ["flow-state.cjs", path.join("custom", "flow-graph.cjs"), "flow-run.cjs", path.join("lib", "message.cjs"), CONTRACT_COPY];
 /** Where a runtime file comes from under this scripts folder: the contract only travels under another name. @param {string} file */
@@ -179,9 +188,53 @@ const titleOf = (name) => {
   return words[0].toUpperCase() + words.slice(1);
 };
 
+/** The label broken at word boundaries into lines of at most LABEL_WIDTH characters, a longer word on its own line. @param {string} text */
+function wrapLabel(text) {
+  /** @type {string[]} */
+  const lines = [];
+  for (const word of text.split(" ")) {
+    const last = lines.at(-1);
+    if (last !== undefined && last.length + 1 + word.length <= LABEL_WIDTH) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+  }
+  return lines.join(LINE_BREAK);
+}
+
+/** The classDef of each class, then the nodes carrying it. @param {string[]} names @param {Map<string, string[]>} members */
+function classRows(names, members) {
+  const styles = /** @type {Record<string, string>} */ (PALETTE);
+  return [...names.map((name) => `classDef ${name} ${styles[name]}`), ...[...members].map(([name, ids]) => `class ${ids.join(",")} ${name}`)];
+}
+
+/** The nodes of each class, in the order the nodes come. @param {[string, string | undefined][]} nodes id and kind pairs @param {boolean} root */
+function membersOf(nodes, root) {
+  /** @type {Map<string, string[]>} */
+  const members = new Map();
+  for (const [id, kind] of nodes) {
+    const name = classOf(id, kind, root);
+    members.set(name, [...(members.get(name) ?? []), id]);
+  }
+  return members;
+}
+
 /** @param {Plan} plan */
 function declarations({ phases, ends }) {
-  return asLines([...phases.map((phase, index) => `${phase.slug}["actions/${phaseFile(phases, index)}"]`), ...ends.map((end) => `${end.id}(["${end.label}"])`)]);
+  return asLines([...phases.map((phase, index) => `${phase.slug}["actions/${phaseFile(phases, index)}"]`), ...ends.map((end) => `${end.id}(["${wrapLabel(end.label)}"])`)]);
+}
+
+/** @param {Plan} plan */
+function rootClasses({ phases, ends }) {
+  /** @type {[string, string | undefined][]} */
+  const nodes = [[ENTRY, undefined], ...phases.map((phase) => /** @type {[string, string]} */ ([phase.slug, PHASE_KIND])), ...ends.map((end) => /** @type {[string, undefined]} */ ([end.id, undefined]))];
+  const members = membersOf(nodes, true);
+  return asLines(classRows([...members.keys()], members));
+}
+
+/** The classes of a phase's entry and outcomes, then the slot for the steps the model draws. @param {Phase} phase */
+function phaseClasses(phase) {
+  /** @type {[string, undefined][]} */
+  const nodes = [[ENTRY, undefined], ...Object.keys(phase.routes).map((outcome) => /** @type {[string, undefined]} */ ([outcome, undefined]))];
+  return asLines([...classRows(PHASE_CLASSES, membersOf(nodes, false)), STEP_CLASSES_SLOT]);
 }
 
 /** @param {Plan} plan */
@@ -197,9 +250,10 @@ function renderRoot(text, plan) {
     .replace("{{name}}", () => plan.name)
     .replace("{{description}}", () => plan.description)
     .replace("{{title}}", () => titleOf(plan.name))
-    .replace("{{accepted request}}", () => plan.request)
+    .replace("{{accepted request}}", () => wrapLabel(plan.request))
     .replace("{{phase and terminal declarations}}", () => declarations(plan))
     .replace("{{edges}}", () => edges(plan))
+    .replace("{{classes}}", () => rootClasses(plan))
     .replace(/^- \{\{shared rule if needed\}\}\n/mu, () => rules)
     .replace(/\n+> Fill .*\n?$/u, "\n");
 }
@@ -210,8 +264,9 @@ function renderPhase(text, phase, index) {
   return text
     .replace("{{NN}}", () => number(index))
     .replace("{{phase title}}", () => phase.title)
-    .replace("{{input}}", () => phase.input)
-    .replace("{{step and outcome declarations}}", () => asLines([STEPS_SLOT, ...outcomes]));
+    .replace("{{input}}", () => wrapLabel(phase.input))
+    .replace("{{step and outcome declarations}}", () => asLines([STEPS_SLOT, ...outcomes]))
+    .replace("{{classes}}", () => phaseClasses(phase));
 }
 
 /** The skill files of the plan, by path under the flow folder. @param {Plan} plan @param {string} rootText @param {string} phaseText */
@@ -281,6 +336,6 @@ function main(args) {
   return EXIT_WRITTEN;
 }
 
-module.exports = { RUNTIME_FILES, runtimeSource, template };
+module.exports = { RUNTIME_FILES, LABEL_WIDTH, runtimeSource, template, wrapLabel };
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

@@ -9,8 +9,36 @@ const SKILL = path.resolve(__dirname, "../../../plugins/aidd-context/skills/14-f
 const VALIDATOR = path.join(SKILL, "scripts/validate-flow.cjs");
 const SKILL_VALIDATOR = path.resolve(SKILL, "../04-skill-generate/scripts/validate-skill.cjs");
 const template = (name) => fs.readFileSync(path.join(SKILL, "assets", name), "utf8");
+const { PALETTE } = require(path.join(SKILL, "scripts/custom/flow-graph.cjs"));
 const fill = (source, values) =>
-  source.replace(/\{\{([^}]+)\}\}/gu, (_, slot) => values[slot]).replace(/^> Fill .*\n/mu, "");
+  source.replace(/\{\{([^}]+)\}\}/gu, (_, slot) => values[slot] ?? "").replace(/^> Fill .*\n/mu, "");
+
+// The class each node shape draws, first match wins: the oracle the validator's own mapping is checked against.
+const SHAPES = [
+  [/^ {2}(entry)\(\[/u, "input"],
+  [/^ {2}(done)\(\[/u, "success"],
+  [/^ {2}([a-z][a-z0-9-]*)\(\[/u, "stop"],
+  [/^ {2}([a-z][a-z0-9-]*)\["actions\//u, "phase"],
+  [/^ {2}([a-z][a-z0-9-]*)\[\[/u, "capability"],
+  [/^ {2}([a-z][a-z0-9-]*)\(\(/u, "wait"],
+  [/^ {2}([a-z][a-z0-9-]*)\["/u, "step"],
+];
+
+/** The graph with its class rows replaced by one per node, drawn from its shape, and the palette it uses; `done` succeeds only in a root graph. */
+function colored(text) {
+  const rows = text.split("\n").filter((row) => !/^ {2}class(?:Def)? /u.test(row));
+  const root = rows.some((row) => /\["actions\//u.test(row));
+  /** @type {Map<string, string[]>} */
+  const classes = new Map();
+  for (const row of rows) {
+    const shape = SHAPES.find(([pattern, name]) => pattern.test(row) && (root || name !== "success"));
+    const [pattern, name] = shape ?? [];
+    if (pattern) classes.set(name, [...(classes.get(name) ?? []), pattern.exec(row)[1]]);
+  }
+  const added = [...classes].flatMap(([name, ids]) => [`  classDef ${name} ${PALETTE[name]}`, `  class ${ids.join(",")} ${name}`]);
+  const end = rows.lastIndexOf("```");
+  return [...rows.slice(0, end), ...added, ...rows.slice(end)].join("\n");
+}
 
 const flow = fill(template("flow-template.md"), {
   name: "check-project",
@@ -36,11 +64,13 @@ function validateFlow(folder, validator = VALIDATOR) {
   return { status: run.status, out: run.stdout, err: run.stderr };
 }
 
-function trial(graph, phaseAction, validator = VALIDATOR) {
+/** Validates the flow and its phase, each colored by its shapes unless `paint` is false. */
+function trial(graph, phaseAction, validator = VALIDATOR, paint = true) {
   const fixture = scratchRoot("flow-contract-");
+  const painted = (text) => (paint ? colored(text) : text);
   try {
-    fixture.write("skills/check-project/SKILL.md", graph);
-    if (phaseAction !== undefined) fixture.write("skills/check-project/actions/01-inspect.md", phaseAction);
+    fixture.write("skills/check-project/SKILL.md", painted(graph));
+    if (phaseAction !== undefined) fixture.write("skills/check-project/actions/01-inspect.md", painted(phaseAction));
     return validateFlow(fixture.at("skills/check-project"), validator);
   } finally {
     fs.rmSync(fixture.root, { recursive: true, force: true });
@@ -189,9 +219,9 @@ const shipPhase = fill(template("phase-template.md"), {
 it("accepts a multi-phase flow with parallel delegation, a human wait and a loop back", () => {
   const fixture = scratchRoot("flow-contract-");
   try {
-    fixture.write("skills/check-project/SKILL.md", twoPhaseFlow);
-    fixture.write("skills/check-project/actions/01-inspect.md", phase);
-    fixture.write("skills/check-project/actions/02-ship.md", shipPhase);
+    fixture.write("skills/check-project/SKILL.md", colored(twoPhaseFlow));
+    fixture.write("skills/check-project/actions/01-inspect.md", colored(phase));
+    fixture.write("skills/check-project/actions/02-ship.md", colored(shipPhase));
     assert.deepEqual(validateFlow(fixture.at("skills/check-project")), { status: 0, out: "", err: "" });
   } finally {
     fs.rmSync(fixture.root, { recursive: true, force: true });
@@ -223,4 +253,24 @@ it("requires every phase on a loop to offer an outcome that stops the run", () =
   const result = trial(flow.replace("  inspect -->|blocked| blocked\n", "").replace("  blocked([No input])\n", ""), phase.replace("  check -->|no-input| blocked\n", "").replace("  blocked([No input])\n", ""));
   assert.equal(result.status, 1);
   assert.match(result.out, /SKILL\.md:\d+ FLOW-07 give inspect, on a loop, an outcome that ends the run at a stop end/u);
+});
+
+const PAINTED = colored(phase);
+
+it("requires every node to carry only the class of its kind", () => {
+  const unclassed = trial(flow, PAINTED.replace("  class check step\n", ""), VALIDATOR, false);
+  assert.match(unclassed.out, /01-inspect\.md:\d+ FLOW-08 give check only the class step/u);
+  const miscast = trial(flow, PAINTED.replace("class check step", "class check capability"), VALIDATOR, false);
+  assert.match(miscast.out, /01-inspect\.md:\d+ FLOW-08 give check only the class step/u);
+  const rootMiscast = trial(colored(flow).replace("class done success", "class done stop"), PAINTED, VALIDATOR, false);
+  assert.match(rootMiscast.out, /SKILL\.md:\d+ FLOW-08 give done only the class success/u);
+});
+
+it("requires every class definition to match the palette", () => {
+  const off = trial(flow, PAINTED.replace(`classDef step ${PALETTE.step}`, "classDef step fill:#000000"), VALIDATOR, false);
+  assert.match(off.out, new RegExp(`FLOW-08 define step as ${PALETTE.step}`, "u"));
+  const unknown = trial(flow, PAINTED.replace("  class check step", "  classDef loud fill:#FF0000\n  class check step"), VALIDATOR, false);
+  assert.match(unknown.out, /FLOW-08 define only the palette classes, not loud/u);
+  const undefinedClass = trial(flow, PAINTED.replace(`  classDef step ${PALETTE.step}\n`, ""), VALIDATOR, false);
+  assert.match(undefinedClass.out, /FLOW-08 define the class step with classDef/u);
 });

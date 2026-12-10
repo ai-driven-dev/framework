@@ -2,20 +2,20 @@
 
 ```mermaid
 flowchart TD
-  entry(["spec.md, plan.md, assert.md, candidate SHA and task folder"])
-  validate[["validator agent confirms assert.md passes for the candidate SHA, then checks the candidate against spec.md, its criteria and the mandatory checks"]]
-  review[["reviewer agent runs /aidd-dev:05-review on the code and relevancy axes with the acceptance evidence, into review.md"]]
-  challenge[["reviewer agent runs /aidd-refine:02-challenge on the outcome and the request, into challenge.md"]]
-  reopen["Keep a finding only when the candidate contradicts the contract, else carry it onto the request as a note or an assumption"]
-  repeat["Hold a finding an earlier round's report already lists for the user's authority"]
-  route["Route each finding by what it is about"]
-  outcome["Gather the outcome with its notes"]
+  entry(["spec.md, plan.md, assert.md,<br/>candidate SHA and task folder"])
+  validate[["validator agent confirms<br/>assert.md passes for the<br/>candidate SHA, then checks the<br/>candidate against spec.md, its<br/>criteria and the mandatory<br/>checks"]]
+  review[["reviewer agent runs<br/>/aidd-dev:05-review on the code<br/>and relevancy axes with the<br/>acceptance evidence, into<br/>review.md"]]
+  challenge[["reviewer agent runs<br/>/aidd-refine:02-challenge on the<br/>outcome and the request, into<br/>challenge.md"]]
+  reopen["Keep a finding only when the<br/>candidate contradicts the<br/>contract, else carry it onto the<br/>request as a note or an<br/>assumption"]
+  repeat["Hold a finding an earlier<br/>round's report already lists for<br/>the user's authority"]
+  route["Route each finding by what it is<br/>about"]
+  outcome["Gather the outcome with its<br/>notes"]
   approve(("Wait for outcome approval"))
-  explain["Show where the outcome already carries the refused point"]
+  explain["Show where the outcome already<br/>carries the refused point"]
   outcome-trusted([Trusted outcome with its notes])
-  product-findings([Product or contract findings for Frame])
-  implementation-findings([Implementation findings for Deliver])
-  decision-needed([A finding already acted on awaits the user's decision])
+  product-findings([Product or contract findings for<br/>Frame])
+  implementation-findings([Implementation findings for<br/>Deliver])
+  decision-needed([A finding already acted on<br/>awaits the user's decision])
   stopped([Agent or evidence unavailable])
   entry --> validate
   validate -->|passes| review
@@ -42,6 +42,16 @@ flowchart TD
   approve -->|refused-scope| product-findings
   approve -->|names-what-it-carries| explain
   explain --> approve
+  classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  classDef capability fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
+  classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+  classDef wait fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
+  class entry input
+  class validate,review,challenge capability
+  class reopen,repeat,route,outcome,explain step
+  class approve wait
+  class outcome-trusted,product-findings,implementation-findings,decision-needed,stopped stop
 ```
 
 ## Rules
