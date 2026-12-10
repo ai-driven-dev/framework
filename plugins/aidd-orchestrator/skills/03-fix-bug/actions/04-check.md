@@ -8,6 +8,7 @@ flowchart TD
     validate[["validator agent confirms<br/>assert.md holds a<br/>/aidd-dev:03-assert round for<br/>the candidate SHA, reruns the<br/>mandatory checks and the<br/>regression"]]
     review[["reviewer agent runs<br/>/aidd-dev:05-review from the<br/>review base to the candidate<br/>SHA, into review.md"]]
   end
+  repeat["Hold a finding an earlier<br/>round's report already lists for<br/>the user's authority"]
   subgraph approve-stage["Approve the reviewed SHA"]
     direction TB
     match["Match the approval in review.md<br/>to the validated SHA"]
@@ -15,17 +16,20 @@ flowchart TD
   end
   approved([Review approves the validated<br/>SHA])
   correction-needed([A check finds a defect or the<br/>SHA changed])
+  decision-needed([A finding already acted on<br/>awaits the user's decision])
   diagnosis-invalidated([Independent evidence contradicts<br/>the cause])
   blocked([Agent or required evidence<br/>unavailable])
   entry --> validate
   validate -->|validated| review
-  validate -->|fix-needed| correction-needed
+  validate -->|fix-needed| repeat
   validate -->|cause-refuted| diagnosis-invalidated
   validate -.->|unverified| blocked
   review -->|review-approves| match
-  review -->|fix-needed| correction-needed
+  review -->|fix-needed| repeat
   review -->|cause-refuted| diagnosis-invalidated
   review -.->|cannot-review| blocked
+  repeat -->|new| correction-needed
+  repeat -.->|already-acted-on| decision-needed
   match -->|current-approval-auto| approved
   match -->|current-approval-interactive| approve
   approve -->|approved| approved
@@ -39,9 +43,9 @@ flowchart TD
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
   class entry input
   class validate,review agent
-  class match step
+  class repeat,match step
   class approve wait
-  class approved,correction-needed,diagnosis-invalidated,blocked stop
+  class approved,correction-needed,decision-needed,diagnosis-invalidated,blocked stop
 ```
 
 ## Rules

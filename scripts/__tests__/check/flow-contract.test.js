@@ -97,6 +97,12 @@ for (const name of shippedFlows) {
   });
 }
 
+it("lets the shipped Fix Bug check hand a finding already acted on to the user instead of looping until the cap", () => {
+  const { readRoot, stopOutcomes } = require(path.join(SKILL, "scripts/custom/flow-graph.cjs"));
+  const root = readRoot(fs.readFileSync(path.join(SHIPPED, "03-fix-bug/SKILL.md"), "utf8"));
+  assert.ok(stopOutcomes(root, "check").includes("decision-needed"));
+});
+
 it("accepts a phase with a repair loop and a terminal outcome", () => {
   assert.deepEqual(trial(flow, phase), { status: 0, out: "", err: "" });
   assert.deepEqual(trial(flow, phase, SKILL_VALIDATOR), { status: 0, out: "", err: "" });

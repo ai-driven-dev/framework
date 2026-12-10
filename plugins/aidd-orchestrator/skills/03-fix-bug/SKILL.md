@@ -14,6 +14,7 @@ flowchart TD
   check["actions/04-check.md"]
   publish["actions/05-publish.md"]
   done([Draft pull request and evidence])
+  decision([Decision requested from the user])
   blocked([Blocking evidence or<br/>prerequisite])
   entry --> diagnose
   diagnose -->|cause-confirmed| implement
@@ -28,6 +29,7 @@ flowchart TD
   check -->|approved| publish
   check -->|correction-needed| implement
   check -->|diagnosis-invalidated| diagnose
+  check -.->|decision-needed| decision
   check -.->|blocked| blocked
   publish -->|published| done
   publish -->|debug-report-missing| diagnose
@@ -41,7 +43,7 @@ flowchart TD
   class entry input
   class diagnose,plan,implement,check,publish phase
   class done success
-  class blocked stop
+  class decision,blocked stop
 ```
 
 ## Transversal rules
