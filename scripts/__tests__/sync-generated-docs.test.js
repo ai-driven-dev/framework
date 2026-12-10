@@ -22,7 +22,7 @@ const LIMIT_ROWS = [
   .join("\n");
 
 /** A tree with two tools in the support record, each surface they lack explained, both documents emptied. */
-function scratchTree(limitRows = LIMIT_ROWS) {
+function scratchTree(limitRows = LIMIT_ROWS, matrixHosts = ["claude"]) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "aidd-sync-docs-"));
   const write = (file, content) => {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
@@ -63,6 +63,11 @@ function scratchTree(limitRows = LIMIT_ROWS) {
     `<!--support:start-->\n<!--support:end-->\n\n## Limits\n\n| Limit | What it means for you |\n| --- | --- |\n${limitRows}\n`
   );
   write("README.md", "<!--tools:start-->\n<!--tools:end-->\n");
+  write(
+    ".github/workflows/cli-ci.yml",
+    `jobs:\n  host-contract:\n    strategy:\n      matrix:\n        include:\n${matrixHosts.map((host) => `          - { host: ${host}, package: "pkg-${host}" }`).join("\n")}\n`
+  );
+  for (const fixture of ["claude-2.1.333", "codex-0.172.0"]) write(`cli/tests/fixtures/hosts/${fixture}/observations.json`, "{}");
   return root;
 }
 
@@ -115,6 +120,36 @@ test("a Limits row for a tool, or a surface, other than the missing one does not
   const root = scratchTree(LIMIT_ROWS.replace("limit:codex:commands", "limit:claude:skills"));
   try {
     assert.match(run(["--root", root]).stderr, /Codex: no Limits row for commands/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+const syncedRows = (root) => {
+  run(["--root", root]);
+  return fs.readFileSync(path.join(root, "docs/COMPATIBILITY.md"), "utf8");
+};
+
+test("a host the matrix replays, with a fixture, shows its fixture version; a fixture outside the matrix reads unverified", () => {
+  const root = scratchTree();
+  try {
+    const compatibility = syncedRows(root);
+    assert.match(compatibility, /\| Install verified on \|/);
+    assert.match(compatibility, /\| Claude Code \|.*\| 2\.1\.333 \|\n/);
+    assert.match(compatibility, /\| Codex \|.*\| unverified \|\n/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a matrix host without a fixture reads unverified, and adding the host to the matrix changes the cell on the next sync", () => {
+  const root = scratchTree(LIMIT_ROWS, ["claude", "codex"]);
+  try {
+    fs.rmSync(path.join(root, "cli/tests/fixtures/hosts/codex-0.172.0"), { recursive: true });
+    assert.match(syncedRows(root), /\| Codex \|.*\| unverified \|\n/);
+
+    fs.mkdirSync(path.join(root, "cli/tests/fixtures/hosts/codex-0.172.0"));
+    assert.match(syncedRows(root), /\| Codex \|.*\| 0\.172\.0 \|\n/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

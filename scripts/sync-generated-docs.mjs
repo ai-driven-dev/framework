@@ -1,14 +1,17 @@
 #!/usr/bin/env node
 // Reads the CLI's tool-support record, so it stays outside check/run.cjs (no CLI there).
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { load } from "js-yaml";
 
 const rootFlag = process.argv.indexOf("--root");
 const ROOT =
   rootFlag === -1 ? fileURLToPath(new URL("..", import.meta.url)) : `${process.argv[rootFlag + 1]}/`;
 const COMPATIBILITY = `${ROOT}docs/COMPATIBILITY.md`;
 const README = `${ROOT}README.md`;
+const WORKFLOW = `${ROOT}.github/workflows/cli-ci.yml`;
+const HOST_FIXTURES = `${ROOT}cli/tests/fixtures/hosts`;
 const SUPPORT_RECORD = `${ROOT}cli/tests/golden/snapshots/tool-support/surface.json`;
 
 const SURFACES = [
@@ -41,10 +44,25 @@ function marketplaceCell(tool, { mark, withPath }) {
   return withPath ? `Plugin directory \`${tool.pluginTree}\`` : "Plugin directory";
 }
 
+/** The version a host's recorded fixture names, only for a host the weekly host-contract job replays. */
+function verifiedVersions() {
+  const workflow = load(readFileSync(WORKFLOW, "utf8"));
+  const replayed = workflow.jobs["host-contract"].strategy.matrix.include.map(({ host }) => host);
+  const fixtures = readdirSync(HOST_FIXTURES);
+  return new Map(
+    replayed.flatMap((host) => {
+      const found = fixtures.filter((name) => name.startsWith(`${host}-`));
+      if (found.length > 1) throw new Error(`${host}: one fixture per host, found ${found.join(", ")}`);
+      return found.length === 1 ? [[host, found[0].slice(host.length + 1)]] : [];
+    })
+  );
+}
+
 /** One row per tool: how it installs, then what each surface becomes; no unused columns. */
 function supportTables() {
   const record = JSON.parse(readFileSync(SUPPORT_RECORD, "utf8"));
   const icon = (support) => (support === "no" ? "❌" : support === "bridge" ? "Some events" : "✅");
+  const verified = verifiedVersions();
   const methodLabel = { marketplace: "Marketplace", flat: "Flat files" };
 
   const carried = SURFACES.filter(([key]) =>
@@ -60,7 +78,7 @@ function supportTables() {
   };
 
   return table(
-    ["Tool", "Directory", "Marketplace", "Hosted catalog", "Flat files", ...carried.map(([, label]) => label)],
+    ["Tool", "Directory", "Marketplace", "Hosted catalog", "Flat files", ...carried.map(([, label]) => label), "Install verified on"],
     record.map((tool) => [
       tool.name,
       `\`${tool.directory}\``,
@@ -68,6 +86,7 @@ function supportTables() {
       tool.hostedCatalog ? "✅" : "❌",
       tool.builds.flat ? "✅" : "❌",
       ...carried.map(([key]) => cell(tool, key)),
+      verified.get(tool.id) ?? "unverified",
     ])
   );
 }
