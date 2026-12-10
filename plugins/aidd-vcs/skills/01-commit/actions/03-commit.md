@@ -1,25 +1,30 @@
 # 03 - Commit
 
-Record the commit, safely retry scoped hook fixes, and push when asked.
+Record the commit, and push it when asked.
 
 ## Input
 
-The staged set from `01-collect`, the message from `02-message`, and whether to push (a trailing `push` argument).
-
-## Output
-
-The commit sha, branch, correction count, and push outcome.
+The staged set, the message, and the `push` option, a trailing `push` argument.
 
 ## Process
 
-1. **Commit.** Run `git commit` with the message.
-2. **Retry.** On hook rejection, re-stage and retry only a deterministic correction within the current commit's files. Stop and report the hook and error when it needs judgment, leaves scope, makes no progress, or fails three times.
-3. **Push.** When asked, push the branch. Use `--force-with-lease` only when explicitly required, never `--force`.
-4. **Report.** Return the short sha, subject, file count, correction count, and push outcome.
+1. Run `git commit` with the message.
+   - Hook rejects it: apply a deterministic correction within the commit's files, stage it again, and repeat this step.
+   - Correction needs judgment, leaves those files, makes no progress, or fails three times: leave no commit, report the hook and its error, then stop.
+2. Push the branch only when the `push` option is set.
+   - Push rejected: keep the commit, and report the remote's error as the push outcome.
+3. Check that `git rev-parse HEAD` returns the new sha, fix what fails, and repeat until it passes.
+4. Report the commit.
+   - Short sha, subject and branch.
+   - File count and correction count.
+   - Push outcome.
+5. Read [collect](01-collect.md) while a concern is left to commit.
 
-## Test
+## Output
 
-- `git rev-parse HEAD` returns the new sha and its message matches the project convention.
-- Every correction and re-staged file belongs to the current commit's staged files.
-- An ambiguous, out-of-scope, no-progress, or third failed correction leaves no commit and reports the blocker.
-- When pushed, the remote branch shows the final sha.
+The commit on the branch, pushed when asked, and its report.
+
+## Rules
+
+- Never `--force` push, and use `--force-with-lease` only when explicitly asked.
+- Never broaden the change to make a check pass.

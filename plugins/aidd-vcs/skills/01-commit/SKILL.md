@@ -1,34 +1,29 @@
 ---
 name: 01-commit
-description: Create atomic conventional commits; safely retry scoped hook fixes; optionally push. Use when the user wants to commit changes, optionally pushing the branch. Not for amending, rebasing, opening a pull request, or tagging a release.
+description: Commits changes or writes a commit message per the project's commit rules, and retries a commit a hook rejected, not to amend, rebase or tag.
 argument-hint: paths | auto | push
 ---
 
 # Commit
 
-Stage, message, commit. `01 → 02 → 03`.
-
-## Actions
-
-| #   | Action    | Step                                           |
-| --- | --------- | ---------------------------------------------- |
-| 01  | [01-collect.md](actions/01-collect.md) | Stage one concern                              |
-| 02  | [02-message.md](actions/02-message.md) | Write the conventional message                 |
-| 03  | [03-commit.md](actions/03-commit.md) | Commit, safely retry scoped fixes, push if asked |
-
-Several concerns means several commits: repeat the chain, one concern at a time.
-Before running an action, read its file in `actions/`, not only the table or assets.
+```mermaid
+flowchart LR
+  entry([request]) -->|"commit"| collect["actions/01-collect.md"]
+  entry -->|"message alone"| message["actions/02-message.md"]
+  collect <-->|"split to approve"| user((user answers))
+  collect --> message
+  message -->|"message alone"| returned((message returned))
+  message --> commit["actions/03-commit.md"]
+  commit -->|"hook rejected, correction in scope"| commit
+  commit -->|"correction out of scope, stalled or failed three times"| blocked((blocked))
+  commit -->|"concern left"| collect
+  commit -->|"push option set"| pushed((pushed))
+  commit --> done((committed))
+```
 
 ## Transversal rules
 
-- Follow the project's convention in `aidd_docs/memory/vcs.md` when set, else `assets/commit-template.md`.
-- One concern per commit. Imperative mood. The body says why, not what.
-- Reference the issue in the body when there is one.
-- Never `--force` push; `--force-with-lease` only when explicitly asked.
-- Retry a rejected hook only for deterministic changes within the current commit's files. Never broaden the change to make a check pass.
-- `auto` never prompts. `interactive` confirms before staging and before each split.
-- Commits locally by default; pushes as well only when the push option is set.
-
-## Assets
-
-- `assets/commit-template.md`: Conventional commit format reference.
+- Read the project's commit rules in `aidd_docs/memory/vcs.md` before any step, and follow them throughout.
+- One concern per commit.
+- The mode is `interactive` unless the request says `auto`.
+- `auto` never prompts.
