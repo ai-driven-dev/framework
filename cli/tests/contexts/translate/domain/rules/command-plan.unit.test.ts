@@ -8,6 +8,7 @@ import {
   applyPlan,
   type ComponentPlan,
 } from "../../../../../src/contexts/translate/domain/rules/component-pipeline.js";
+import type { TranslatedAiTool } from "../../../../../src/contexts/translate/domain/translate-profile.js";
 import { CLAUDE_ROOT_TOKEN } from "../../testing/engine-kit.builder.js";
 import { kilo, opencode } from "../../testing/registered-profiles.builder.js";
 
@@ -63,7 +64,17 @@ describe("a command as a tool's install places it", () => {
     relativePath: "commands/04_code/run.md",
     content: "---\nname: run\n---\nSee .TOOL/commands/04_code/run.md\n",
   };
-  const written = (tool: typeof kilo | typeof opencode, root: string): string =>
+  /** A tool whose flat build carries no commands: its install writes them in its own link syntax. */
+  const withoutBuiltCommands = (tool: TranslatedAiTool): TranslatedAiTool => ({
+    ...tool,
+    buildContract: (mode) => {
+      const contract = tool.buildContract(mode);
+      if (contract === null) return null;
+      const { commands: _commands, ...artifacts } = contract.artifacts;
+      return { ...contract, artifacts };
+    },
+  });
+  const written = (tool: TranslatedAiTool, root: string): string =>
     applyPlan(
       installedCommandPlan(
         { ...file, content: file.content.replace(".TOOL", root) },
@@ -73,7 +84,9 @@ describe("a command as a tool's install places it", () => {
     ).content;
 
   it("writes a link in the tool's own syntax when its build carries no commands", () => {
-    expect(written(kilo, ".kilo")).toContain("See .kilo/commands/aidd/04/run.md");
+    expect(written(withoutBuiltCommands(kilo), ".kilo")).toContain(
+      "See .kilo/commands/aidd/04/run.md"
+    );
   });
 
   it("writes a link as its build does when its build carries commands", () => {

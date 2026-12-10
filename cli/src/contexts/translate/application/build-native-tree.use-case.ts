@@ -147,7 +147,6 @@ export class BuildNativeTree {
 
   /** Whether the tool's build writes the section's files, so leaving it out is no skip. */
   private carries(section: (typeof OUT_OF_SCOPE_PLUGIN_SECTIONS)[number]): boolean {
-    const { contract, mode } = this.deps.layout;
-    return mode === "flat" && contract.artifacts[section]?.supported === true;
+    return this.deps.layout.contract.artifacts[section]?.supported === true;
   }
 }

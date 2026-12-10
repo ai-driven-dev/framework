@@ -224,28 +224,68 @@ describe("building a native tree on disk", () => {
   });
 
   describe("out-of-scope sections", () => {
-    it("logs a warning for commands/ and rules/ directories and lists them in skippedSections", async () => {
-      const v = makeValidator();
-      const ap = makeAssetProvider();
+    async function marketplaceBuild(target: typeof TOOL.copilot | typeof TOOL.codex) {
       const uc = buildTree(
         mergingFiles(fs),
-        v,
-        ap,
+        makeValidator(),
+        makeAssetProvider(),
         logger,
-        buildContractOf(registeredTools(), TOOL.copilot, "marketplace"),
+        buildContractOf(registeredTools(), target, "marketplace"),
         "marketplace"
       );
-      const result = await uc.execute({
-        sourceDir: SOURCE_DIR,
-        outDir: OUT_DIR,
-        target: TOOL.copilot,
-      });
+      return uc.execute({ sourceDir: SOURCE_DIR, outDir: OUT_DIR, target });
+    }
+
+    it("logs a warning for rules/ and lists it in skippedSections, for a tool that loads commands", async () => {
+      const result = await marketplaceBuild(TOOL.copilot);
       const [plugin] = result.plugins;
-      expect(plugin.skippedSections).toEqual(["commands", "rules"]);
+      expect(plugin.skippedSections).toEqual(["rules"]);
       expect(logger.warnMessages).toEqual([
-        "Skipping commands/ in plugin 'aidd-test' (out of scope for MVP1).",
         "Skipping rules/ in plugin 'aidd-test' (out of scope for MVP1).",
       ]);
+    });
+
+    it("logs a warning for commands/ for a tool that loads no command file", async () => {
+      const result = await marketplaceBuild(TOOL.codex);
+      expect(result.plugins[0].skippedSections).toEqual(["commands"]);
+      expect(fs.has(`${OUT_DIR}/plugins/aidd-test/commands/04_code/implement.md`)).toBe(false);
+    });
+  });
+
+  describe.each([TOOL.claude, TOOL.cursor, TOOL.copilot, TOOL.kimi])(
+    "the commands of a plugin in a marketplace build for %s",
+    (target) => {
+      it("ships the commands folder as the plugin holds it", async () => {
+        const uc = buildTree(
+          mergingFiles(fs),
+          makeValidator(),
+          makeAssetProvider(),
+          logger,
+          buildContractOf(registeredTools(), target, "marketplace"),
+          "marketplace"
+        );
+        await uc.execute({ sourceDir: SOURCE_DIR, outDir: OUT_DIR, target });
+        expect(fs.has(`${OUT_DIR}/plugins/aidd-test/commands/04_code/implement.md`)).toBe(true);
+      });
+    }
+  );
+
+  describe("the manifest of a marketplace build for a tool loading commands only from a named path", () => {
+    it.each([
+      [TOOL.copilot, ".plugin/plugin.json"],
+      [TOOL.kimi, ".kimi-plugin/plugin.json"],
+    ])("%s names the commands folder", async (target, manifest) => {
+      const uc = buildTree(
+        mergingFiles(fs),
+        makeValidator(),
+        makeAssetProvider(),
+        logger,
+        buildContractOf(registeredTools(), target, "marketplace"),
+        "marketplace"
+      );
+      await uc.execute({ sourceDir: SOURCE_DIR, outDir: OUT_DIR, target });
+      const parsed = JSON.parse(fs.getFile(`${OUT_DIR}/plugins/aidd-test/${manifest}`) ?? "{}");
+      expect(parsed.commands).toBe("./commands/");
     });
   });
 
@@ -351,7 +391,7 @@ describe("what a build reports having written", () => {
     expect(result).toEqual({
       outDir: OUT_DIR,
       totalFiles: 63,
-      plugins: [{ name: "aidd-test", filesWritten: 31, skippedSections: ["commands", "rules"] }],
+      plugins: [{ name: "aidd-test", filesWritten: 31, skippedSections: ["rules"] }],
     });
   });
 

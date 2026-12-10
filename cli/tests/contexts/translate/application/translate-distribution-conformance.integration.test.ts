@@ -231,9 +231,14 @@ describe("path B writes the commands of a plugin as path A does, for a tool whos
   const COMMAND = join(SOURCE, "plugins", "aidd-dev", "commands", "04_code", "implement.md");
   const carriers = registeredTools()
     .idsInCanonicalOrder("ai")
-    .filter(
-      (id) => registeredTools().aiProfile(id).buildContract("flat")?.artifacts.commands?.supported
-    );
+    .filter((id) => {
+      const tool = registeredTools().aiProfile(id);
+      // A tool that installs through its own plugin directory never installs flat.
+      return (
+        tool.plugins()?.kind !== "native" &&
+        tool.buildContract("flat")?.artifacts.commands?.supported
+      );
+    });
   let tree: InMemoryFileAdapter;
   beforeAll(async () => {
     tree = new InMemoryFileAdapter();
@@ -254,7 +259,11 @@ describe("path B writes the commands of a plugin as path A does, for a tool whos
 
     const result = await compareTool(tree, tool, false);
 
-    expect([...written.keys()].some((path) => path.includes("/commands/aidd-dev/"))).toBe(true);
+    expect(
+      [...written.keys()].some((path) =>
+        path.endsWith(`/${tool.flatInstallPath("commands", "aidd-dev", "implement.md")}`)
+      )
+    ).toBe(true);
     expect(result.unexplained).toEqual([]);
   });
 });

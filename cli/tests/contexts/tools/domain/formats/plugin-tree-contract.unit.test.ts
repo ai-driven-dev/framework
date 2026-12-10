@@ -15,6 +15,7 @@ const PRESENCE = {
   hasAgents: false,
   skillsList: [],
   agentsList: [],
+  hasCommands: false,
   hasHooksJson: false,
   hooks: {},
   hasMcpJson: false,

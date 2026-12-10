@@ -62,3 +62,8 @@ export function phasedCommandsUnder(
 export function phasedCommandsLink(dir: string): (match: string, ...groups: string[]) => string {
   return (_match, at = "", phase = "") => `${at}${phasedCommandsDir(dir, phase)}`;
 }
+
+/** A tool reading one folder without descending: every command a file there, its name prefixed. */
+export function topLevelCommandsUnder(dir: string, prefix: string): (fileName: string) => string {
+  return (fileName) => `${dir}${prefix}${fileName.slice(fileName.lastIndexOf("/") + 1)}`;
+}

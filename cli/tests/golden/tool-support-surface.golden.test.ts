@@ -45,6 +45,7 @@ const ONE_SERVER: PluginPresence = {
   hasAgents: false,
   agentsList: [],
   skillsList: [],
+  hasCommands: false,
   hasHooksJson: false,
   hooks: {},
   hasMcpJson: true,

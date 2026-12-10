@@ -23,7 +23,7 @@ describe("where a flat plugin's files are installed", () => {
     ]).toStrictEqual([
       ".kiro/agents/aidd-a.md",
       ".kiro/steering/aidd-r.md",
-      ".kiro/commands/aidd/c.md",
+      ".kiro/prompts/aidd-c.md",
     ]);
   });
 
