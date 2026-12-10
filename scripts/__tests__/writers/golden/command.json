@@ -1,0 +1,1066 @@
+{
+  "usage: no option": [
+    {
+      "args": [],
+      "exit": 2,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"USAGE\",\n    \"message\": \"--project, --tools and --input are required.\"\n  }\n}\n",
+      "stderr": "",
+      "tree": {}
+    }
+  ],
+  "usage: unknown option": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT",
+        "--dry"
+      ],
+      "exit": 2,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"USAGE\",\n    \"message\": \"Bad option: --dry\"\n  }\n}\n",
+      "stderr": "",
+      "tree": {}
+    }
+  ],
+  "usage: repeated option": [
+    {
+      "args": [
+        "--plan",
+        "--plan"
+      ],
+      "exit": 2,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"USAGE\",\n    \"message\": \"Bad option: --plan\"\n  }\n}\n",
+      "stderr": "",
+      "tree": {}
+    }
+  ],
+  "usage: missing value at the end": [
+    {
+      "args": [
+        "--project"
+      ],
+      "exit": 2,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"USAGE\",\n    \"message\": \"Missing value: --project\"\n  }\n}\n",
+      "stderr": "",
+      "tree": {}
+    }
+  ],
+  "usage: value that is an option": [
+    {
+      "args": [
+        "--project",
+        "--tools"
+      ],
+      "exit": 2,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"USAGE\",\n    \"message\": \"Missing value: --project\"\n  }\n}\n",
+      "stderr": "",
+      "tree": {}
+    }
+  ],
+  "usage: missing required option": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo"
+      ],
+      "exit": 2,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"USAGE\",\n    \"message\": \"--project, --tools and --input are required.\"\n  }\n}\n",
+      "stderr": "",
+      "tree": {}
+    }
+  ],
+  "refuses a relative project": [
+    {
+      "args": [
+        "--project",
+        "project",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"--project must be an absolute real directory.\"\n  }\n}\n",
+      "stderr": "",
+      "tree": {}
+    }
+  ],
+  "refuses a missing project": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT/absent",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"--project must be an absolute real directory.\"\n  }\n}\n",
+      "stderr": "",
+      "tree": {}
+    }
+  ],
+  "refuses a project that is a file": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT/file",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"--project must be an absolute real directory.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "file": "x"
+      }
+    }
+  ],
+  "refuses a project reached through a symlink": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/prompts/ship-release.prompt.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/commands/ship-release.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"claude\",\n      \"field\": \"agent\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"description\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"argument-hint\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"agent\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"argument-hint\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"argument-hint\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".cursor/commands/ship-release.md": "# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".github/prompts/ship-release.prompt.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".kilo/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".opencode/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        "link": "<symlink real>",
+        "real/": "<empty dir>"
+      }
+    },
+    {
+      "args": [
+        "--project",
+        "$PROJECT/link",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"--project must be an absolute real directory.\"\n  }\n}\n",
+      "stderr": "",
+      "tree": {
+        ".claude/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".cursor/commands/ship-release.md": "# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".github/prompts/ship-release.prompt.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".kilo/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".opencode/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        "link": "<symlink real>",
+        "real/": "<empty dir>"
+      }
+    }
+  ],
+  "refuses an unknown tool": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,codex",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Unknown tool; expected claude,cursor,copilot,opencode,kilo. A host without project commands takes a skill instead.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses an unreadable input": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$PROJECT/absent.json"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Input must be readable JSON: <reason>\"\n  }\n}\n",
+      "stderr": "",
+      "tree": {}
+    }
+  ],
+  "refuses input that is not JSON": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Input must be readable JSON: <reason>\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses an array request": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Input must be a JSON object.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a null request": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Input must be a JSON object.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a name not kebab-case": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Name must be kebab-case.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a missing name": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Name must be kebab-case.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses an empty description": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Description must be a non-empty single line.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a multi-line description": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Description must be a non-empty single line.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses an empty body": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Body must be non-empty.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a command breaking its contract": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"The request breaks the command contract; fix it, then write again:\\n.claude/commands/ship-release.md:1 COMMAND-01 title must start with \\\"#\\\" \\\"\\\"\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "previews a command breaking its contract": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT",
+        "--plan"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"The request breaks the command contract; fix it, then write again:\\n.claude/commands/ship-release.md:1 COMMAND-01 title must start with \\\"#\\\" \\\"\\\"\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a field with a number": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Field context has an unsupported value; put any other host field in nativeOptions.<host>.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a field with a line break": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Field model has an unsupported value; put any other host field in nativeOptions.<host>.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a non-boolean disable-model-invocation": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Field disable-model-invocation has an unsupported value; put any other host field in nativeOptions.<host>.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses nativeOptions that is not an object": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"nativeOptions must be an object keyed by selected target.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses native options for an unselected tool": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"copilot: native options require a selected target.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses native options that are not an object": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"kilo: native options must be an object.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses native options for Cursor": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"cursor: commands have no native option surface.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses an invalid native key": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"claude: invalid native field \\\"bad key\\\".\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a native key the writer manages": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"kilo: native field body is managed by the writer.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a native number JSON cannot write back": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"kilo: native field steps has an unsupported value.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a nested native number JSON cannot write back": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"kilo: native field limits has an unsupported value.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a native key the host maps": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"kilo: native field model is managed by the writer.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "writes native options only to their host": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/prompts/ship-release.prompt.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/commands/ship-release.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"claude\",\n      \"field\": \"agent\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"description\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"argument-hint\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"agent\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"argument-hint\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"argument-hint\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nmodel: sonnet\ncontext: \"fork\"\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".cursor/commands/ship-release.md": "# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".github/prompts/ship-release.prompt.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nagent: build\nmodel: sonnet\ntools: [\"search/codebase\"]\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".kilo/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: sonnet\nvariant: \"high\"\nsubtask: false\nsteps: 3\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".opencode/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: sonnet\nsubtask: true\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n"
+      }
+    }
+  ],
+  "writes every host": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/prompts/ship-release.prompt.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/commands/ship-release.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"claude\",\n      \"field\": \"agent\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"description\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"argument-hint\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"agent\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"argument-hint\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"argument-hint\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".cursor/commands/ship-release.md": "# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".github/prompts/ship-release.prompt.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".kilo/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".opencode/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n"
+      }
+    }
+  ],
+  "previews without writing": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT",
+        "--plan"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/prompts/ship-release.prompt.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/commands/ship-release.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"claude\",\n      \"field\": \"agent\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"description\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"argument-hint\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"agent\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"argument-hint\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"argument-hint\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "orders and deduplicates the tools": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "kilo,claude,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/commands/ship-release.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"claude\",\n      \"field\": \"agent\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"argument-hint\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".kilo/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n"
+      }
+    }
+  ],
+  "adds a final newline to the body": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/prompts/ship-release.prompt.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/commands/ship-release.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"claude\",\n      \"field\": \"agent\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"description\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"argument-hint\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"agent\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"argument-hint\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"argument-hint\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nmodel: sonnet\n---\n\n# Ship\n\nGo.\n",
+        ".cursor/commands/ship-release.md": "# Ship\n\nGo.\n",
+        ".github/prompts/ship-release.prompt.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nagent: build\nmodel: sonnet\n---\n\n# Ship\n\nGo.\n",
+        ".kilo/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: sonnet\n---\n\n# Ship\n\nGo.\n",
+        ".opencode/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: sonnet\n---\n\n# Ship\n\nGo.\n"
+      }
+    }
+  ],
+  "quotes YAML values that would not read back": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,copilot",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/prompts/ship-release.prompt.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"claude\",\n      \"field\": \"agent\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"disable-model-invocation\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/commands/ship-release.md": "---\ndescription: \"true\"\nargument-hint: \"a: b\"\nmodel: \"trailing \"\ndisable-model-invocation: true\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".github/prompts/ship-release.prompt.md": "---\ndescription: \"true\"\nargument-hint: \"a: b\"\nagent: \"#hash\"\nmodel: \"trailing \"\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n"
+      }
+    }
+  ],
+  "reports fields a host drops": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/prompts/ship-release.prompt.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/commands/ship-release.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"claude\",\n      \"field\": \"agent\"\n    },\n    {\n      \"tool\": \"claude\",\n      \"field\": \"extra\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"description\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"argument-hint\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"agent\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"allowed-tools\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"extra\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"allowed-tools\"\n    },\n    {\n      \"tool\": \"copilot\",\n      \"field\": \"extra\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"argument-hint\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"allowed-tools\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"extra\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"argument-hint\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"allowed-tools\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"extra\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nmodel: sonnet\nallowed-tools: \"Bash(git *)\"\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".cursor/commands/ship-release.md": "# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".github/prompts/ship-release.prompt.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".kilo/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".opencode/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n"
+      }
+    }
+  ],
+  "writes Cursor without frontmatter": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "cursor",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".cursor/commands/ship-release.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"description\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"argument-hint\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"agent\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".cursor/commands/ship-release.md": "# Ship release\n\nTag version $ARGUMENTS.\n"
+      }
+    }
+  ],
+  "leaves an identical file unchanged": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/prompts/ship-release.prompt.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/commands/ship-release.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"claude\",\n      \"field\": \"agent\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"description\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"argument-hint\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"agent\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"argument-hint\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"argument-hint\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".cursor/commands/ship-release.md": "# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".github/prompts/ship-release.prompt.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".kilo/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".opencode/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n"
+      }
+    },
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/commands/ship-release.md\",\n      \"operation\": \"unchanged\"\n    },\n    {\n      \"path\": \".cursor/commands/ship-release.md\",\n      \"operation\": \"unchanged\"\n    },\n    {\n      \"path\": \".github/prompts/ship-release.prompt.md\",\n      \"operation\": \"unchanged\"\n    },\n    {\n      \"path\": \".opencode/commands/ship-release.md\",\n      \"operation\": \"unchanged\"\n    },\n    {\n      \"path\": \".kilo/commands/ship-release.md\",\n      \"operation\": \"unchanged\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"claude\",\n      \"field\": \"agent\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"description\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"argument-hint\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"agent\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"argument-hint\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"argument-hint\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".cursor/commands/ship-release.md": "# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".github/prompts/ship-release.prompt.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".kilo/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".opencode/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n"
+      }
+    }
+  ],
+  "treats a CRLF checkout as the same file": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/commands/ship-release.md\",\n      \"operation\": \"unchanged\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"claude\",\n      \"field\": \"agent\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/commands/ship-release.md": "---\r\ndescription: Cuts a release from the current branch.\r\nargument-hint: version\r\nmodel: sonnet\r\n---\r\n\r\n# Ship release\r\n\r\nTag version $ARGUMENTS.\r\n"
+      }
+    }
+  ],
+  "refuses to overwrite without --force": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/prompts/ship-release.prompt.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/commands/ship-release.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"claude\",\n      \"field\": \"agent\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"description\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"argument-hint\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"agent\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"argument-hint\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"argument-hint\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".cursor/commands/ship-release.md": "# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".github/prompts/ship-release.prompt.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".kilo/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".opencode/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n"
+      }
+    },
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Would overwrite .claude/commands/ship-release.md, .github/prompts/ship-release.prompt.md, .opencode/commands/ship-release.md, .kilo/commands/ship-release.md; rerun with --force once approved.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".cursor/commands/ship-release.md": "# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".github/prompts/ship-release.prompt.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".kilo/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".opencode/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n"
+      }
+    }
+  ],
+  "overwrites with --force": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/prompts/ship-release.prompt.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/commands/ship-release.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"claude\",\n      \"field\": \"agent\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"description\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"argument-hint\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"agent\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"argument-hint\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"argument-hint\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".cursor/commands/ship-release.md": "# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".github/prompts/ship-release.prompt.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".kilo/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".opencode/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n"
+      }
+    },
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT",
+        "--force"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/commands/ship-release.md\",\n      \"operation\": \"update\"\n    },\n    {\n      \"path\": \".cursor/commands/ship-release.md\",\n      \"operation\": \"unchanged\"\n    },\n    {\n      \"path\": \".github/prompts/ship-release.prompt.md\",\n      \"operation\": \"update\"\n    },\n    {\n      \"path\": \".opencode/commands/ship-release.md\",\n      \"operation\": \"update\"\n    },\n    {\n      \"path\": \".kilo/commands/ship-release.md\",\n      \"operation\": \"update\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"claude\",\n      \"field\": \"agent\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"description\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"argument-hint\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"agent\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"argument-hint\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"argument-hint\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nmodel: opus\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".cursor/commands/ship-release.md": "# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".github/prompts/ship-release.prompt.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nagent: build\nmodel: opus\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".kilo/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: opus\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".opencode/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: opus\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n"
+      }
+    }
+  ],
+  "previews an update without --force": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/prompts/ship-release.prompt.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/commands/ship-release.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/commands/ship-release.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"claude\",\n      \"field\": \"agent\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"description\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"argument-hint\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"agent\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"argument-hint\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"argument-hint\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".cursor/commands/ship-release.md": "# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".github/prompts/ship-release.prompt.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".kilo/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".opencode/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n"
+      }
+    },
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,cursor,copilot,opencode,kilo",
+        "--input",
+        "$INPUT",
+        "--plan"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".claude/commands/ship-release.md\",\n      \"operation\": \"update\"\n    },\n    {\n      \"path\": \".cursor/commands/ship-release.md\",\n      \"operation\": \"unchanged\"\n    },\n    {\n      \"path\": \".github/prompts/ship-release.prompt.md\",\n      \"operation\": \"update\"\n    },\n    {\n      \"path\": \".opencode/commands/ship-release.md\",\n      \"operation\": \"update\"\n    },\n    {\n      \"path\": \".kilo/commands/ship-release.md\",\n      \"operation\": \"update\"\n    }\n  ],\n  \"dropped\": [\n    {\n      \"tool\": \"claude\",\n      \"field\": \"agent\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"description\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"argument-hint\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"model\"\n    },\n    {\n      \"tool\": \"cursor\",\n      \"field\": \"agent\"\n    },\n    {\n      \"tool\": \"opencode\",\n      \"field\": \"argument-hint\"\n    },\n    {\n      \"tool\": \"kilo\",\n      \"field\": \"argument-hint\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".cursor/commands/ship-release.md": "# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".github/prompts/ship-release.prompt.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".kilo/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".opencode/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nagent: build\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n"
+      }
+    }
+  ],
+  "refuses a symlink on the way": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Symlink on the way to .claude/commands/ship-release.md.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude": "<symlink elsewhere>",
+        "elsewhere/": "<empty dir>"
+      }
+    }
+  ],
+  "refuses a symlinked target file": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Symlink on the way to .claude/commands/ship-release.md.\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/commands/ship-release.md": "<symlink ../../other.md>",
+        "other.md": "x"
+      }
+    }
+  ],
+  "fails when a folder on the way is a file": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 3,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"ENOTDIR: not a directory, mkdir '<dir>/project/.claude/commands'\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude": "not a folder"
+      }
+    }
+  ],
+  "fails when a folder on the way cannot be searched": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 3,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"EACCES: permission denied, lstat '<dir>/project/.claude/commands'\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/commands/": "<empty dir>"
+      }
+    }
+  ],
+  "fails when the existing file cannot be read": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 3,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"EACCES: permission denied, open '<dir>/project/.claude/commands/ship-release.md'\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/commands/ship-release.md": "x"
+      }
+    }
+  ],
+  "fails when the target folder is read-only": [
+    {
+      "args": [
+        "--project",
+        "$PROJECT",
+        "--tools",
+        "claude,kilo",
+        "--input",
+        "$INPUT"
+      ],
+      "exit": 3,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"FILESYSTEM\",\n    \"message\": \"EACCES: permission denied, open '<dir>/project/.kilo/commands/ship-release.md'\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        ".claude/commands/ship-release.md": "---\ndescription: Cuts a release from the current branch.\nargument-hint: version\nmodel: sonnet\n---\n\n# Ship release\n\nTag version $ARGUMENTS.\n",
+        ".kilo/commands/": "<empty dir>"
+      }
+    }
+  ]
+}

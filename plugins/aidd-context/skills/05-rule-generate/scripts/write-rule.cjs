@@ -1,337 +1,44 @@
 #!/usr/bin/env node
 "use strict";
-// Usage: --project <dir> (--input <f> --tools <ids> | --remove <category>/<slug> | --publish)
-
-// Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error; one JSON object on stdout.
-const fs = require("node:fs");
+// Usage: node write-rule.cjs --project <abs dir> (--input <request.json> --tools <ids> | --remove <category>/<slug> | --publish [--tools <ids>]) [--plan] [--force] [--kilo-config <file>] [--opencode-config <file>]
+// Tool ids: claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi.
+// Writes a rule source under aidd_docs/rules and publishes it to each host it targets.
+// Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error, 4 writer bug. Prints one JSON object on stdout.
 const path = require("node:path");
-const { createHash } = require("node:crypto");
+const { UsageError, refuse, parseOptions, runWriter } = require("./lib/cli.cjs");
+const { HOSTS, TOOLS, renderCopy, copyTools, isIndexed } = require("./rule-hosts.cjs");
+const { selectTools } = require("./lib/request-fields.cjs");
+const { refuseBrokenContract } = require("./lib/contract-check.cjs");
+const engine = require("./lib/engine.cjs");
+const { SOURCE_DIR, SOURCE_EXTENSION, validateRule, readRequest, sourcePath, renderSource, loadSources } = require("./rule-source.cjs");
+const { isLegacySigned } = require("./legacy-formats.cjs");
+const { AGENTS, INDEX_PRESENT, indexLines, reindexAgents } = require("./agents-index.cjs");
+const { planConfig } = require("./instruction-config.cjs");
+const { openProject, planChange, toOperations, applyPlan } = require("./rule-project.cjs");
 
-const EXIT = { OK: 0, REFUSED: 1, USAGE: 2, FILESYSTEM: 3 };
-const FLAGS = ["--publish", "--plan", "--force"];
-const VALUES = ["--project", "--tools", "--input", "--remove"];
+const CONFIG_SELECTION = { kilo: "--kilo-config", opencode: "--opencode-config" };
+const OPTIONS = { flags: ["--publish", "--plan", "--force"], values: ["--project", "--tools", "--input", "--remove", ...Object.values(CONFIG_SELECTION)] };
 const ACTIONS = ["--input", "--remove", "--publish"];
-const REQUEST_KEYS = ["category", "slug", "description", "body", "paths"];
-const CATEGORY_NAMES = ["architecture", "standards", "programming-languages", "frameworks-and-libraries", "tooling", "testing", "design-patterns", "quality", "domain", "other"];
-const CATEGORIES = CATEGORY_NAMES.map((name, index) => `0${index}-${name}`);
-const SLUG = /^\d-[a-z0-9]+(?:[-.@][a-z0-9]+)*$/;
-const SLUG_PREFIX = /^\d-/;
-const LINE_BREAK = /[\r\n]/;
-const CRLF = /\r\n/g;
-const GLOB_FORBIDDEN = /[,\r\n]/;
 const TITLE_PREFIX = "# ";
-const MISSING = ["ENOENT", "ENOTDIR"];
 
-const SOURCE_DIR = "aidd_docs/rules";
-const SOURCE_EXTENSION = ".md";
-const FRONTMATTER_SOURCE = /^---\n([\s\S]*?)\n---\n\n([\s\S]*)$/;
-const SOURCE_LINE = { description: /^description: (.*)$/, glob: /^ {2}- (.*)$/, targets: /^targets: \[(.*)\]$/, paths: /^paths:$/ };
+// ---------- command line ----------
 
-const AGENTS = "AGENTS.md";
-const INDEX_START = "<!-- aidd_rules:start -->";
-const INDEX_END = "<!-- aidd_rules:end -->";
-const INDEX_INTRO = "Before editing a file, read each rule whose scope matches it.";
-const INDEX_MARK = /^<!-- aidd_rules:(start|end)(.*?)-->$/gm;
-const INDEX_PRESENT = /^<!-- aidd_rules:start/m;
-const FENCED_CODE = /^```[\s\S]*?^```/gm;
-const TITLE_LINE = /^# (.+)$/m;
-
-// Formats of earlier releases, converted on their next write.
-const LEGACY_SOURCE = /^<!-- aidd_rule:([^\r\n]+) -->\n/;
-const LEGACY_COPY_TRAILER = /\n<!-- aidd_rule_output:path=(\S+) sha256=([a-f0-9]{64}) -->\n$/;
-const LEGACY_INDEX_SIGNATURE = /^ sha256=([a-f0-9]{64}) separator=([01]) $/;
-const CURRENT_INDEX_SUFFIX = " ";
-
-const quote = (value) => JSON.stringify(value);
-const BRACE_GROUP = /\{([^{}]*,[^{}]*)\}/;
-const isScoped = (rule) => rule.paths.length > 0;
-const yamlList = (globs) => globs.map((glob) => `  - ${quote(glob)}\n`).join("");
-const joinedGlobs = (rule) => quote(rule.paths.join(","));
-const codeList = (globs) => globs.map((glob) => `\`${glob}\``).join(", ");
-
-// A host reads globs with no brace syntax: each `{a,b}` becomes one glob per alternative.
-function expandBraces(glob) {
-  const group = BRACE_GROUP.exec(glob);
-  if (!group) return [glob];
-  const before = glob.slice(0, group.index);
-  const after = glob.slice(group.index + group[0].length);
-  return group[1].split(",").flatMap((alternative) => expandBraces(`${before}${alternative}${after}`));
-}
-
-// Codex and Kimi read an AGENTS.md index line; Kilo and OpenCode load copies via `instructions`.
-
-// Kilo and OpenCode ignore copy frontmatter, so their copies carry none.
-
-// Kilo also reads the OpenCode config: a rule targeting both is published through OpenCode alone.
-const HOSTS = {
-  claude: {
-    path: (rule) => `.claude/rules/${rule.category}/${rule.slug}.md`,
-    frontmatter: (rule) => (isScoped(rule) ? `paths:\n${yamlList(rule.paths)}` : ""),
-  },
-  cursor: {
-    path: (rule) => `.cursor/rules/${rule.category}/${rule.slug}.mdc`,
-    frontmatter: (rule) => `description: ${quote(rule.description)}\n${isScoped(rule) ? `globs: ${rule.paths.join(", ")}\n` : ""}alwaysApply: ${!isScoped(rule)}\n`,
-  },
-  copilot: {
-    path: (rule) => `.github/instructions/${rule.category.split("-")[0]}-${rule.slug.replace(SLUG_PREFIX, "")}.instructions.md`,
-    frontmatter: (rule) => `applyTo: ${isScoped(rule) ? joinedGlobs(rule) : '"**"'}\n`,
-  },
-  antigravity: {
-    path: (rule) => `.agents/rules/${rule.slug}.md`,
-    frontmatter: (rule) => `description: ${quote(rule.description)}\n${isScoped(rule) ? `trigger: glob\nglobs: ${joinedGlobs(rule)}\n` : "trigger: always_on\n"}`,
-    maxBytes: 24000,
-  },
-  codex: { indexed: true },
-  kimi: { indexed: true },
-  opencode: {
-    path: (rule) => `.opencode/rules/${rule.category}-${rule.slug}.md`,
-    config: { glob: ".opencode/rules/*.md", files: ["opencode.json", "opencode.jsonc"] },
-  },
-  kilo: {
-    path: (rule) => `.kilo/rules/${rule.category}-${rule.slug}.md`,
-    config: { glob: ".kilo/rules/*.md", files: ["kilo.jsonc", "kilo.json", ".kilo/kilo.jsonc", ".kilo/kilo.json"] },
-  },
-  kiro: {
-    path: (rule) => `.kiro/steering/${rule.category}-${rule.slug}.md`,
-    frontmatter: (rule) => `inclusion: ${isScoped(rule) ? `fileMatch\nfileMatchPattern: [${rule.paths.map(quote).join(", ")}]` : "always"}\n`,
-  },
-};
-const TOOLS = Object.keys(HOSTS);
-
-class Refusal extends Error {}
-class UsageError extends Error {}
-const refuse = (message) => { throw new Refusal(message); };
-
-// ---------- arguments ----------
-
-function parseArgs(argv) {
-  const options = {};
-  for (let i = 0; i < argv.length; i++) {
-    const name = argv[i];
-    const known = FLAGS.includes(name) || VALUES.includes(name);
-    if (!known || name in options) throw new UsageError(`Bad option: ${name}`);
-    if (FLAGS.includes(name)) {
-      options[name] = true;
-      continue;
-    }
-    const value = argv[++i];
-    if (!value || value.startsWith("--")) throw new UsageError(`Missing value: ${name}`);
-    options[name] = value;
-  }
-  assertOptionsConsistent(options);
-  return options;
-}
-
-function assertOptionsConsistent(options) {
+function readOptions(argv) {
+  const options = parseOptions(argv, OPTIONS);
   if (!options["--project"]) throw new UsageError("--project is required.");
   if (ACTIONS.filter((name) => name in options).length !== 1) throw new UsageError(`Choose exactly one of ${ACTIONS.join(", ")}.`);
   if (options["--input"] && !options["--tools"]) throw new UsageError("--input requires --tools.");
-}
-
-function parseTools(list) {
-  if (!Array.isArray(list) || list.some((tool) => !TOOLS.includes(tool))) refuse(`Unknown tool; expected ${TOOLS.join(",")}.`);
-  return TOOLS.filter((tool) => list.includes(tool));
-}
-
-// ---------- rules ----------
-
-const isSingleLine = (value) => typeof value === "string" && value.trim() !== "" && !LINE_BREAK.test(value);
-const isGlob = (value) => typeof value === "string" && value !== "" && !GLOB_FORBIDDEN.test(value);
-const isGlobRequest = (value) => typeof value === "string" && expandBraces(value).every(isGlob);
-
-function validateRule(rule) {
-  const categoryIndex = CATEGORIES.indexOf(rule.category);
-  const slugMatches = typeof rule.slug === "string" && SLUG.test(rule.slug) && rule.slug[0] === String(categoryIndex);
-  if (categoryIndex < 0 || !slugMatches) refuse("Invalid category or slug.");
-  if (!isSingleLine(rule.description)) refuse("Description must be a non-empty single line.");
-  if (typeof rule.body !== "string" || !rule.body.trim()) refuse("Body must be non-empty.");
-  if (!Array.isArray(rule.paths) || !rule.paths.every(isGlobRequest)) refuse("Paths must be non-empty globs without a comma outside a brace group, or a newline.");
-  return { ...rule, paths: [...new Set(rule.paths.flatMap(expandBraces))], targets: parseTools(rule.targets) };
-}
-
-function parseJson(text, message) {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return refuse(message);
-  }
-}
-
-function readRequest(file) {
-  let text;
-  try {
-    text = fs.readFileSync(path.resolve(file), "utf8");
-  } catch {
-    refuse("Input must be a readable JSON file.");
-  }
-  const request = parseJson(text, "Input must be a readable JSON file.");
-  const isObject = request && typeof request === "object" && !Array.isArray(request);
-  if (!isObject || Object.keys(request).some((key) => !REQUEST_KEYS.includes(key))) refuse(`Request must be an object with ${REQUEST_KEYS.join(", ")}.`);
-  return request;
-}
-
-const sourcePath = (rule) => `${SOURCE_DIR}/${rule.category}/${rule.slug}${SOURCE_EXTENSION}`;
-
-function renderSource(rule) {
-  const paths = isScoped(rule) ? `paths:\n${yamlList(rule.paths)}` : "";
-  return `---\ndescription: ${quote(rule.description)}\n${paths}targets: [${rule.targets.join(", ")}]\n---\n\n${rule.body}`;
-}
-
-function parseLegacySource(match, text, relativePath) {
-  return { ...parseJson(match[1], `Unparseable source: ${relativePath}`), body: text.slice(match[0].length) };
-}
-
-function parseFrontmatterSource(match, relativePath) {
-  const rule = { body: match[2], paths: [], targets: [] };
-  const unparseable = `Unparseable source line in ${relativePath}.`;
-  for (const line of match[1].split("\n")) {
-    const description = SOURCE_LINE.description.exec(line);
-    const glob = SOURCE_LINE.glob.exec(line);
-    const targets = SOURCE_LINE.targets.exec(line);
-    if (description) rule.description = parseJson(description[1], unparseable);
-    else if (glob) rule.paths.push(parseJson(glob[1], unparseable));
-    else if (targets) rule.targets = targets[1] ? targets[1].split(", ") : [];
-    else if (!SOURCE_LINE.paths.test(line)) refuse(unparseable);
-  }
-  [rule.category, rule.slug] = relativePath.slice(SOURCE_DIR.length + 1, -SOURCE_EXTENSION.length).split("/");
-  return rule;
-}
-
-function parseSource(text, relativePath) {
-  const legacy = LEGACY_SOURCE.exec(text);
-  const current = FRONTMATTER_SOURCE.exec(text);
-  let rule;
-  if (legacy) rule = parseLegacySource(legacy, text, relativePath);
-  else if (current) rule = parseFrontmatterSource(current, relativePath);
-  else refuse(`Unrecognized source: ${relativePath}`);
-  const valid = validateRule({ ...rule, paths: rule.paths ?? [], targets: rule.targets ?? [] });
-  if (sourcePath(valid) !== relativePath) refuse(`Source path does not match its identity: ${relativePath}`);
-  return valid;
-}
-
-function renderCopy(rule, tool) {
-  const host = HOSTS[tool];
-  const frontmatter = host.frontmatter ? host.frontmatter(rule) : "";
-  const scopeLine = host.config && isScoped(rule) ? `Applies to files matching ${codeList(rule.paths)}.\n\n` : "";
-  const text = (frontmatter ? `---\n${frontmatter}---\n` : "") + scopeLine + rule.body;
-  if (host.maxBytes && Buffer.byteLength(text) > host.maxBytes) refuse(`The ${tool} rule exceeds ${host.maxBytes} bytes.`);
-  return text;
-}
-
-const copyTools = (rule) => rule.targets.filter((tool) => HOSTS[tool].path && !(tool === "kilo" && rule.targets.includes("opencode")));
-const isIndexed = (rule) => rule.targets.some((tool) => HOSTS[tool].indexed);
-const sha256 = (text) => createHash("sha256").update(text).digest("hex");
-
-// A legacy copy ended with a sha256 trailer; only a valid one proves the writer produced it.
-function isLegacySigned(text, relativePath) {
-  const trailer = LEGACY_COPY_TRAILER.exec(text);
-  return Boolean(trailer) && trailer[1] === relativePath && sha256(text.slice(0, trailer.index)) === trailer[2];
-}
-
-// ---------- AGENTS.md index ----------
-
-function indexLines(sources) {
-  return [...sources]
-    .sort(([a], [b]) => (a < b ? -1 : 1))
-    .filter(([, rule]) => isIndexed(rule))
-    .map(([relativePath, rule]) => {
-      const scope = isScoped(rule) ? codeList(rule.paths) : "all files";
-      const title = TITLE_LINE.exec(rule.body.replace(FENCED_CODE, ""))?.[1].trim() || rule.slug;
-      return `- ${scope}: [${title}](${relativePath})`;
-    });
-}
-
-const indexBlock = (lines) => (lines.length ? `${INDEX_START}\n${INDEX_INTRO}\n\n${lines.join("\n")}\n${INDEX_END}\n` : "");
-
-function separatorBefore(text) {
-  if (!text || text.endsWith("\n\n")) return "";
-  return text.endsWith("\n") ? "\n" : "\n\n";
-}
-
-// Where a signed legacy block begins, or null when its signature does not hold.
-function legacyBlockStart(text, start, end) {
-  const signature = LEGACY_INDEX_SIGNATURE.exec(start[2]);
-  if (!signature) return null;
-  const [, expectedHash, separator] = signature;
-  const payload = text.slice(start.index + start[0].length + 1, end.index);
-  if (sha256(`separator=${separator}\n${payload}`) !== expectedHash) return null;
-  if (separator === "1" && text[start.index - 1] !== "\n") return null;
-  return start.index - Number(separator);
-}
-
-// The AGENTS.md text holding these lines, or null when its existing block cannot be trusted.
-function reindexAgents(text, lines) {
-  const block = indexBlock(lines);
-  const marks = [...text.matchAll(INDEX_MARK)];
-  if (!marks.length) return block ? text + separatorBefore(text) + block : text;
-  const [start, end] = marks;
-  if (marks.length !== 2 || start[1] !== "start" || end[1] !== "end") return null;
-  const markEnd = end.index + end[0].length;
-  const blockEnd = markEnd + (text[markEnd] === "\n" ? 1 : 0);
-  const isLegacy = start[2] !== CURRENT_INDEX_SUFFIX;
-  const blockStart = isLegacy ? legacyBlockStart(text, start, end) : start.index;
-  if (blockStart === null) return null;
-  if (block) return text.slice(0, start.index) + block + text.slice(blockEnd);
-  const prefix = text.slice(0, blockStart);
-  const trimmed = !isLegacy && prefix.endsWith("\n\n") ? prefix.slice(0, -1) : prefix;
-  return trimmed + text.slice(blockEnd);
-}
-
-// ---------- project reads ----------
-
-function openProject(value) {
-  const root = path.resolve(value);
-  const isReal = path.isAbsolute(value) && fs.existsSync(root) && fs.statSync(root).isDirectory() && fs.realpathSync(root) === root;
-  if (!isReal) refuse("--project must be an absolute real directory.");
-
-  function resolve(relativePath) {
-    const parts = relativePath.split("/");
-    if (parts.some((part) => !part || part === "." || part === "..") || relativePath.includes("\\")) refuse(`Unsafe path: ${relativePath}`);
-    let current = root;
-    for (const part of parts) {
-      current = path.join(current, part);
-      if (isSymlink(current)) refuse(`Symlink in path: ${relativePath}`);
-    }
-    return current;
-  }
-
-  // A Windows checkout may turn every line ending into CRLF; the writer reads and writes LF.
-  const read = (relativePath) => orWhenMissing(() => fs.readFileSync(resolve(relativePath), "utf8").replace(CRLF, "\n"), null);
-  const list = (relativePath) => orWhenMissing(() => fs.readdirSync(resolve(relativePath)).sort(), []);
-  return { resolve, read, list };
-}
-
-function orWhenMissing(action, fallback) {
-  try {
-    return action();
-  } catch (error) {
-    if (MISSING.includes(error.code)) return fallback;
-    throw error;
-  }
-}
-
-const isSymlink = (file) => orWhenMissing(() => fs.lstatSync(file).isSymbolicLink(), false);
-
-function loadSources(project) {
-  const sources = new Map();
-  for (const category of project.list(SOURCE_DIR)) {
-    for (const name of project.list(`${SOURCE_DIR}/${category}`)) {
-      if (!name.endsWith(SOURCE_EXTENSION)) continue;
-      const relativePath = `${SOURCE_DIR}/${category}/${name}`;
-      sources.set(relativePath, parseSource(project.read(relativePath), relativePath));
-    }
-  }
-  return sources;
+  return options;
 }
 
 // ---------- planning: decides every write, delete and conflict, touches nothing ----------
 
 // Targets only grow: --tools adds hosts to a rule, never drops one.
 function collectItems(options, sources) {
-  const tools = options["--tools"] ? parseTools(options["--tools"].split(",")) : [];
+  const tools = options["--tools"] ? selectTools(options["--tools"].split(","), TOOLS) : [];
   if (options["--input"]) return [itemFromRequest(options["--input"], tools, sources)];
   if (options["--remove"]) return [itemFromRemoval(options["--remove"], sources)];
-  return [...sources.values()].map((prior) => ({ rule: { ...prior, targets: parseTools([...prior.targets, ...tools]) }, prior }));
+  return [...sources.values()].map((prior) => ({ rule: { ...prior, targets: selectTools([...prior.targets, ...tools], TOOLS) }, prior }));
 }
 
 const withFinalNewline = (text) => (text.endsWith("\n") ? text : `${text}\n`);
@@ -340,8 +47,10 @@ function itemFromRequest(file, tools, sources) {
   const rule = validateRule({ paths: [], ...readRequest(file), targets: tools });
   if (!rule.body.startsWith(TITLE_PREFIX)) refuse("Body must start with a `# <title>` line.");
   const prior = sources.get(sourcePath(rule));
-  const targets = parseTools([...(prior ? prior.targets : []), ...tools]);
-  return { rule: { ...rule, body: withFinalNewline(rule.body), targets }, prior };
+  const targets = selectTools([...(prior ? prior.targets : []), ...tools], TOOLS);
+  const written = { ...rule, body: withFinalNewline(rule.body), targets, nativeOptions: { ...prior?.nativeOptions, ...rule.nativeOptions } };
+  refuseBrokenContract(engine, path.join(__dirname, "contract.json"), sourcePath(written), renderSource(written));
+  return { rule: written, prior };
 }
 
 function itemFromRemoval(identity, sources) {
@@ -355,18 +64,17 @@ function planChanges(project, options) {
   const items = collectItems(options, sources);
   const plan = { writes: new Map(), conflicts: [] };
   const finalSources = planRuleFiles(plan, project, items, sources);
-  for (const host of Object.values(HOSTS).filter((candidate) => candidate.config)) {
-    const targeted = items.some((item) => !item.deleting && copyTools(item.rule).some((tool) => HOSTS[tool] === host));
-    if (targeted) planConfig(plan, project, host.config);
+  for (const [tool, selection] of Object.entries(CONFIG_SELECTION)) {
+    const config = HOSTS[tool].config;
+    const targeted = items.some(({ rule, deleting }) => !deleting && rule.targets.includes(tool));
+    const selected = options[selection];
+    if (selected && !targeted) refuse(`${selection} requires a published ${tool} rule.`);
+    if (targeted) planConfig(plan, project, config, selection, selected);
   }
   // An existing block is rebuilt too, so lines for hosts that now take copies disappear.
   const indexed = items.some((item) => isIndexed(item.rule));
   if (indexed || INDEX_PRESENT.test(project.read(AGENTS) ?? "")) planIndex(plan, project, finalSources, indexed);
   return plan;
-}
-
-function planChange(plan, relativePath, current, wanted) {
-  if (current !== wanted) plan.writes.set(relativePath, { current, wanted });
 }
 
 function planRuleFiles(plan, project, items, sources) {
@@ -380,19 +88,13 @@ function planRuleFiles(plan, project, items, sources) {
       const wanted = deleting ? null : renderCopy(rule, tool);
       const previous = prior && renderCopy(prior, tool);
       planCopy(plan, project, HOSTS[tool].path(rule), wanted, previous);
+      if (HOSTS[tool].legacyPath) planCopy(plan, project, HOSTS[tool].legacyPath(rule), null, previous);
     }
-    if (!deleting) planSupersededKiloCopy(plan, project, rule, prior);
   }
   return finalSources;
 }
 
-// A Kilo copy written before OpenCode was targeted would load twice, so it goes.
-function planSupersededKiloCopy(plan, project, rule, prior) {
-  const superseded = rule.targets.includes("kilo") && !copyTools(rule).includes("kilo");
-  if (superseded && prior?.targets.includes("kilo")) planCopy(plan, project, HOSTS.kilo.path(rule), null, renderCopy(prior, "kilo"));
-}
-
-// A copy is the writer's when absent, legacy-signed or the prior render; any other conflicts.
+// A copy is the writer's when absent, legacy-signed or what the prior source rendered; any other differing copy conflicts.
 function planCopy(plan, project, relativePath, wanted, previous) {
   const current = project.read(relativePath);
   if (current === wanted) return;
@@ -409,95 +111,10 @@ function planIndex(plan, project, finalSources, required) {
   if (next !== null) planChange(plan, AGENTS, current, next || null);
 }
 
-function parseJsonObject(text) {
-  try {
-    const value = JSON.parse(text);
-    return value && typeof value === "object" && !Array.isArray(value) ? value : null;
-  } catch {
-    return null;
-  }
-}
-
-const acceptsInstructions = (config) => Boolean(config) && (config.instructions === undefined || Array.isArray(config.instructions));
-
-// The config is never a conflict and never cleaned up: a glob matching no rule is harmless.
-function planConfig(plan, project, config) {
-  const entry = quote(config.glob);
-  const found = config.files.map((file) => [file, project.read(file)]).filter(([, text]) => text !== null);
-  if (found.some(([, text]) => text.includes(entry))) return;
-  if (!found.length) {
-    planChange(plan, config.files[0], null, `{\n  "instructions": [${entry}]\n}\n`);
-    return;
-  }
-  const parsed = found.length === 1 ? parseJsonObject(found[0][1]) : null;
-  if (!acceptsInstructions(parsed)) refuse(`Add ${entry} to "instructions" in ${found.map(([file]) => file).join(" and ")} by hand, then rerun.`);
-  parsed.instructions = [...(parsed.instructions ?? []), config.glob];
-  planChange(plan, found[0][0], found[0][1], `${JSON.stringify(parsed, null, 2)}\n`);
-}
-
-// ---------- effects ----------
-
-function operationOf({ current, wanted }) {
-  if (wanted === null) return "delete";
-  return current === null ? "create" : "update";
-}
-
-function toOperations(project, writes) {
-  return [...writes].map(([relativePath, change]) => ({ path: relativePath, file: project.resolve(relativePath), operation: operationOf(change), text: change.wanted }));
-}
-
-function nearestExisting(file) {
-  let candidate = file;
-  while (!fs.existsSync(candidate)) candidate = path.dirname(candidate);
-  return candidate;
-}
-
-// Only the parent directory must be writable: a delete needs its own parent, a write the nearest.
-function assertParentWritable(operation) {
-  const parent = path.dirname(operation.file);
-  const directory = operation.operation === "delete" ? parent : nearestExisting(parent);
-  if (!fs.statSync(directory).isDirectory()) throw Object.assign(new Error(`${directory} is not a directory`), { code: "ENOTDIR" });
-  fs.accessSync(directory, fs.constants.W_OK);
-}
-
-// Every path is checked before the first write, so a blocked one fails with nothing written.
-function assertWritable(operations) {
-  const blocked = [];
-  for (const operation of operations) {
-    try {
-      assertParentWritable(operation);
-    } catch (error) {
-      blocked.push({ path: operation.path, code: error.code });
-    }
-  }
-  if (!blocked.length) return;
-  const list = blocked.map((entry) => `${entry.path} (${entry.code})`).join(", ");
-  throw Object.assign(new Error(`Not writable, nothing written: ${list}.`), { code: blocked[0].code });
-}
-
-function perform(operation) {
-  try {
-    if (operation.operation === "delete") {
-      fs.rmSync(operation.file, { force: true });
-      return;
-    }
-    fs.mkdirSync(path.dirname(operation.file), { recursive: true });
-    fs.writeFileSync(operation.file, operation.text);
-  } catch (error) {
-    throw Object.assign(new Error(`${operation.operation} failed on ${operation.path}: ${error.message}`), { code: error.code });
-  }
-}
-
-function applyPlan(operations, conflicts, force) {
-  if (conflicts.length && !force) refuse(`Would overwrite ${conflicts.join(", ")}, which the writer did not produce; rerun with --force once approved.`);
-  assertWritable(operations);
-  for (const operation of operations) perform(operation);
-}
-
 // ---------- output ----------
 
 function main(argv) {
-  const options = parseArgs(argv);
+  const options = readOptions(argv);
   const project = openProject(options["--project"]);
   const plan = planChanges(project, options);
   const operations = toOperations(project, plan.writes);
@@ -505,24 +122,6 @@ function main(argv) {
   return { files: operations.map((operation) => ({ path: operation.path, operation: operation.operation })), conflicts: plan.conflicts };
 }
 
-function failureOf(error) {
-  if (error instanceof UsageError) return { code: EXIT.USAGE, error: { code: "USAGE", message: error.message } };
-  if (error instanceof Refusal) return { code: EXIT.REFUSED, error: { code: "REFUSED", message: error.message } };
-  if (error.code) return { code: EXIT.FILESYSTEM, error: { code: error.code, message: error.message } };
-  throw error;
-}
-
-function run() {
-  try {
-    process.stdout.write(`${JSON.stringify(main(process.argv.slice(2)), null, 2)}\n`);
-    process.exitCode = EXIT.OK;
-  } catch (thrown) {
-    const failure = failureOf(thrown);
-    process.stdout.write(`${JSON.stringify({ error: failure.error }, null, 2)}\n`);
-    process.exitCode = failure.code;
-  }
-}
-
-if (require.main === module) run();
+if (require.main === module) runWriter(main);
 
 module.exports = { TOOLS };
