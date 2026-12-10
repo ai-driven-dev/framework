@@ -70,7 +70,7 @@ const samples = (host) => JSON.parse(fs.readFileSync(path.join(PAYLOADS, CAPTURE
 function shellCall(host, root, command) {
   if (host === BRIDGED) return { hook_event_name: "PreToolUse", session_id: SESSION, cwd: root, tool_name: "bash", tool_input: { command } };
   const text = JSON.stringify(samples(host).find((sample) => JSON.stringify(sample.payload).includes(`"${CAPTURED_SHELL}"`)).payload);
-  return JSON.parse(text.replaceAll(CAPTURED_ROOT, root).replace(`"${CAPTURED_SHELL}"`, JSON.stringify(command)));
+  return JSON.parse(text.replaceAll(CAPTURED_ROOT, JSON.stringify(root).slice(1, -1)).replace(`"${CAPTURED_SHELL}"`, JSON.stringify(command)));
 }
 
 /** The host's refusal with its reason replaced by a placeholder, as captured for spec-lock. */
