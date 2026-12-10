@@ -70,9 +70,9 @@
     "FLOW-07": {
       "op": "custom",
       "in": "SKILL.md",
-      "check": "loop-exit",
-      "why": "a run that loops is stopped after a few entries, at an outcome the phase must offer",
-      "fix": "give {phase}, on a loop, an outcome that ends the run at a stop end"
+      "check": "phase-stop",
+      "why": "an open run holds its worktree until it ends, so every phase must offer a way to stop it",
+      "fix": "give {phase} an outcome that ends the run at a stop end"
     },
     "FLOW-08": {
       "op": "custom",

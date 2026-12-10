@@ -7,7 +7,7 @@
 // Exit 0 written, 1 refused plan or template, 2 usage.
 const fs = require("node:fs");
 const path = require("node:path");
-const { CONTRACT_COPY } = require("./flow-state.cjs");
+const { CONTRACT_COPY, sentenceOfCheck } = require("./flow-state.cjs");
 const { PALETTE, SUCCESS_END, classOf } = require("./custom/flow-graph.cjs");
 
 /**
@@ -41,6 +41,8 @@ const LINE_BREAK = "<br/>";
 const PHASE_CLASSES = ["input", "step", "skill", "agent", "wait", "stop"];
 /** The kind the flow validator gives a root phase node. */
 const PHASE_KIND = "phase";
+/** The contract checks a written root graph must pass for the runtime to run it, by name under custom/. */
+const RUN_CHECKS = ["success-end", "phase-stop"];
 /** The flow runtime, by its path under a flow's scripts folder; the one list the sync check reads too. */
 const RUNTIME_FILES = ["flow-state.cjs", path.join("custom", "flow-graph.cjs"), "flow-run.cjs", path.join("lib", "message.cjs"), CONTRACT_COPY];
 /** Where a runtime file comes from under this scripts folder: the contract only travels under another name. @param {string} file */
@@ -171,6 +173,12 @@ function refusals(plan) {
     ...unsafeTexts(plan),
     ...colonDescription(plan),
   ];
+}
+
+/** What the runtime would refuse in the rendered root graph, as the contract words it. @param {string} text */
+function runRefusals(text) {
+  const lines = text.split("\n");
+  return RUN_CHECKS.flatMap((check) => require(`./custom/${check}.cjs`)({ text, lines }).map((/** @type {{ values: Record<string, string> }} */ hit) => sentenceOfCheck(path.join(__dirname, "contract.json"), check, hit)));
 }
 
 /** @param {number} index */
@@ -333,8 +341,10 @@ function main(args) {
     return refuse(messageOf(error));
   }
   const found = refusals(plan);
-  if (found.length > 0) return refuse(`the plan cannot be written\n${found.join("\n")}`);
-  writeSkillFiles(flow, skillFiles(plan, rootText, phaseText));
+  const files = found.length > 0 ? undefined : skillFiles(plan, rootText, phaseText);
+  const refused = files ? runRefusals(/** @type {string} */ (files.get("SKILL.md"))) : found;
+  if (refused.length > 0) return refuse(`the plan cannot be written\n${refused.join("\n")}`);
+  writeSkillFiles(flow, /** @type {Map<string, string>} */ (files));
   copyRuntime(flow);
   return EXIT_WRITTEN;
 }

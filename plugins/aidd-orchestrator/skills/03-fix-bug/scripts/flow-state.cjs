@@ -6,7 +6,7 @@
 // One caller at a time: two concurrent commands can both read then both write, and one of them is lost.
 const fs = require("node:fs");
 const path = require("node:path");
-const { SUCCESS_END, readRoot, stopsAt, stopOutcomes, routeHint, readCalls, requiredCalls, reportOf } = require("./custom/flow-graph.cjs");
+const { SUCCESS_END, readRoot, stopsAt, stopOutcomes, stoplessPhases, routeHint, readCalls, requiredCalls, reportOf } = require("./custom/flow-graph.cjs");
 const { sentenceOf } = require("./lib/message.cjs");
 const { OWNER, STATE_FILE, JSON_INDENT, repositoryOf, flowOf, readPointer, writePointer, dropPointer, writeJson, readRun } = require("./flow-run.cjs");
 
@@ -35,6 +35,7 @@ const FLOW = path.resolve(__dirname, "..");
 const CONTRACT_COPY = "flow-contract.json";
 const GRAPH_CHECK = "flow-graph";
 const SUCCESS_CHECK = "success-end";
+const STOP_CHECK = "phase-stop";
 // A host may prefix the skill folder with its plugin, so a flow is known by its numbered name.
 const FLOW_NAME = /\d{2}-[a-z0-9-]+$/u;
 
@@ -51,14 +52,17 @@ function misuse(message) {
   throw new Misuse(message);
 }
 
-/** A finding of the contract check named `check`, as its rule words it. @param {string} check @param {Hit} hit */
-function sentence(check, hit) {
+/** A finding of the custom check `check`, as the contract in `contractFile` words it. @param {string} contractFile @param {string} check @param {Hit} hit */
+function sentenceOfCheck(contractFile, check, hit) {
   /** @type {{ rules: Record<string, Rule> }} */
-  const contract = JSON.parse(fs.readFileSync(path.join(__dirname, CONTRACT_COPY), "utf8"));
+  const contract = JSON.parse(fs.readFileSync(contractFile, "utf8"));
   const found = Object.entries(contract.rules).find(([, rule]) => rule.check === check);
-  if (!found) throw new Error(`${CONTRACT_COPY} has no rule for the check ${check}`);
+  if (!found) throw new Error(`${contractFile} has no rule for the check ${check}`);
   return sentenceOf(found[0], found[1], hit);
 }
+
+/** A finding of the contract check named `check`, as the copy beside this runtime words it. @param {string} check @param {Hit} hit */
+const sentence = (check, hit) => sentenceOfCheck(path.join(__dirname, CONTRACT_COPY), check, hit);
 
 /** @param {string} [flow] @returns {Root} */
 function readFlowRoot(flow = FLOW) {
@@ -69,6 +73,9 @@ function readFlowRoot(flow = FLOW) {
   if (!root.first) refuse(`${file}: no route from entry`);
   // Any end but the success one stops a run without proof, so a graph without it would never be gated.
   if (!root.ends.has(SUCCESS_END)) refuse(`${file}: ${sentence(SUCCESS_CHECK, { values: { end: SUCCESS_END } })}`);
+  // A phase no outcome stops would hold the worktree with no way out but deleting flow.json.
+  const [stopless] = stoplessPhases(root);
+  if (stopless) refuse(`${file}: ${sentence(STOP_CHECK, { values: { phase: stopless } })}`);
   return root;
 }
 
@@ -117,11 +124,8 @@ function missingReports(root, run, outcome, task) {
   });
 }
 
-/** The command words that stop a run at `phase`, or undefined when no route from it stops the run. @param {Root} root @param {string} phase */
-function stopHint(root, phase) {
-  const stops = stopOutcomes(root, phase);
-  return stops.length ? routeHint(stops) : undefined;
-}
+/** The command words that stop a run at `phase`. @param {Root} root @param {string} phase */
+const stopHint = (root, phase) => routeHint(stopOutcomes(root, phase));
 
 /**
  * Why another task's run still holds the worktree, or undefined once it freed it: its task folder lost flow.json, or
@@ -136,7 +140,7 @@ function heldBy(pointer) {
     const run = /** @type {Run} */ (readRun(file));
     const root = readFlowRoot(flow);
     if (hasEnded(run, root)) return undefined;
-    return `${pointer.task} holds this worktree's open ${run.flow} run at ${run.at}: finish it, or stop it with ${command(pointer.task, stopHint(root, run.at) ?? "next", flow)}`;
+    return `${pointer.task} holds this worktree's open ${run.flow} run at ${run.at}: finish it, or stop it with ${command(pointer.task, stopHint(root, run.at), flow)}`;
   } catch {
     return `${pointer.task} holds this worktree's open run, which cannot be read here: finish it, or stop it with ${command(pointer.task, "route <an outcome that stops it>", flow)}`;
   }
@@ -208,7 +212,7 @@ const capped = (root, run, next) => next !== undefined && !root.ends.has(next) &
 /** Refuses a route into a phase the run already entered as often as allowed, naming the stop outcomes. @param {Root} root @param {Run} run @param {string} next */
 function refuseLoop(root, run, next) {
   if (!capped(root, run, next)) return;
-  refuse(`${next} was entered ${MAX_PHASE_ENTRIES} times: stop the run with ${stopHint(root, run.at) ?? "a stop outcome"}`);
+  refuse(`${next} was entered ${MAX_PHASE_ENTRIES} times: stop the run with ${stopHint(root, run.at)}`);
 }
 
 /** @param {Context} ctx @param {string[]} args */
@@ -263,14 +267,11 @@ function needs(ctx) {
     return missing.length ? [`- ${outcome} still needs: ${missing.map(({ call, report }) => `${report} from ${call}`).join("; ")}`] : [];
   });
   const waitHint = mayWait(run) ? `, or ${command(ctx.task, "wait")} right before asking the user` : "";
-  const stop = stopHint(root, run.at);
-  const orStop = stop ? ", or stop the run if the user moved on," : "";
-  const stopLine = stop ? [`Stop: ${command(ctx.task, stop)} if the user moved on from this run.`] : [];
   return [
-    `The ${run.flow} run is open at ${run.at}: finish the phase${orStop} before ending the turn.`,
+    `The ${run.flow} run is open at ${run.at}: finish the phase, or stop the run if the user moved on, before ending the turn.`,
     ...needs,
     `Next: ${command(ctx.task, routeHint(outcomes))} once the phase reaches that outcome${waitHint}.`,
-    ...stopLine,
+    `Stop: ${command(ctx.task, stopHint(root, run.at))} if the user moved on from this run.`,
   ];
 }
 
@@ -318,6 +319,6 @@ function main() {
   }
 }
 
-module.exports = { stillNeeded, CONTRACT_COPY };
+module.exports = { stillNeeded, sentenceOfCheck, CONTRACT_COPY };
 
 if (require.main === module) main();

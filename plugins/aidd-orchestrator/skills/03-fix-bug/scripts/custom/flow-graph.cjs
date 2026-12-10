@@ -254,6 +254,9 @@ const stopsAt = (root, target) => target !== undefined && target !== SUCCESS_END
 /** The outcomes of `phase` that stop the run. @param {Root} root @param {string} phase */
 const stopOutcomes = (root, phase) => [...(root.routes.get(phase) ?? [])].filter(([, target]) => stopsAt(root, target)).map(([outcome]) => outcome);
 
+/** The phases with no outcome that stops the run. @param {Root} root */
+const stoplessPhases = (root) => [...root.phases].filter((phase) => stopOutcomes(root, phase).length === 0);
+
 /** The command words that route a run out of a phase by one of `outcomes`. @param {string[]} outcomes */
 const routeHint = (outcomes) => `route <${outcomes.join("|")}>`;
 
@@ -346,4 +349,4 @@ const check = (ctx) => {
   return hits;
 };
 
-module.exports = Object.assign(check, { SUCCESS_END, PALETTE, PHASE, PHASE_KINDS, readGraph, phaseGraphs, classOf, readRoot, stopsAt, stopOutcomes, routeHint, reachable, reportOf, readCalls, requiredCalls });
+module.exports = Object.assign(check, { SUCCESS_END, PALETTE, PHASE, PHASE_KINDS, readGraph, phaseGraphs, classOf, readRoot, stopsAt, stopOutcomes, stoplessPhases, routeHint, reachable, reportOf, readCalls, requiredCalls });

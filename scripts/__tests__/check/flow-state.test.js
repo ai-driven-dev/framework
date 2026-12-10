@@ -544,6 +544,7 @@ flowchart TD
   entry --> inspect
   inspect -->|ready| done
   inspect -->|blocked| verify
+  inspect -->|abandoned| failed
   verify -->|verified| done
   verify -->|blocked| failed
 \`\`\`
@@ -615,6 +616,14 @@ it("refuses to run a flow whose root graph has no done end, so a success route n
     const refused = run("start", "auto");
     assert.equal(refused.status, 1);
     assert.match(refused.err, /SKILL\.md: end the success route at a root end with the id done\n$/u);
+  }));
+
+it("refuses to run a flow with a phase no outcome stops, so no open run can trap its worktree", () =>
+  withFlow(({ flow, run }) => {
+    fs.writeFileSync(path.join(flow, "SKILL.md"), ROOT.replace("  inspect -->|blocked| blocked\n", ""));
+    const refused = run("start", "auto");
+    assert.equal(refused.status, 1);
+    assert.match(refused.err, /SKILL\.md: give inspect an outcome that ends the run at a stop end\n$/u);
   }));
 
 // A case-folding file system (macOS, Windows) lets one task folder be named in two spellings.

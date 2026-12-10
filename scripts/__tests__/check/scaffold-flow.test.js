@@ -228,6 +228,8 @@ const REFUSED = [
   ["a phase input spans lines", (plan) => (plan.phases[0].input = "Line one\nline two"), "write it without \" or ]"],
   ["the description holds a colon", (plan) => (plan.description = "Checks setup: fast."), "Checks setup: fast.: write it without a colon"],
   ["the description spans lines", (plan) => (plan.description = "Checks.\nfoo: bar"), "write it without \" or ]"],
+  ["no route ends at done", (plan) => ((plan.ends[0].id = "verified"), (plan.phases[0].routes.ready = "verified")), "end the success route at a root end with the id done"],
+  ["a phase has no outcome that stops the run", (plan) => delete plan.phases[1].routes.blocked, "give repair an outcome that ends the run at a stop end"],
 ];
 
 for (const [name, edit, reason] of REFUSED) {

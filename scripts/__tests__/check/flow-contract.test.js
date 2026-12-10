@@ -262,10 +262,14 @@ it("requires the root graph to end its success route at done", () => {
   assert.match(result.out, /SKILL\.md:\d+ FLOW-06 end the success route at a root end with the id done/u);
 });
 
-it("requires every phase on a loop to offer an outcome that stops the run", () => {
-  const result = trial(flow.replace("  inspect -.->|blocked| blocked\n", "").replace("  blocked([No input])\n", ""), phase.replace("  check -.->|no-input| blocked\n", "").replace("  blocked([No input])\n", ""));
+it("requires every phase to offer an outcome that stops the run, even off a loop", () => {
+  const linear = flow
+    .replace('inspect["actions/01-inspect.md"]', 'inspect["actions/01-inspect.md"]\n  report["actions/02-report.md"]')
+    .replace("inspect -->|ready| done", "inspect -->|ready| report\n  report -->|ready| done")
+    .replace("  inspect -->|retry| inspect\n", "");
+  const result = trial(linear, phase);
   assert.equal(result.status, 1);
-  assert.match(result.out, /SKILL\.md:\d+ FLOW-07 give inspect, on a loop, an outcome that ends the run at a stop end/u);
+  assert.match(result.out, /SKILL\.md:\d+ FLOW-07 give report an outcome that ends the run at a stop end/u);
 });
 
 const PAINTED = colored(phase);
