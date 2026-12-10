@@ -68,6 +68,8 @@ Fork the repository, or branch from it if you have write access.
 | `make check-hosts` | Tables what each installed tool really loads of the plugins |
 | `make check` | Runs the pre-commit checks |
 
+What each tool receives is in [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md); to support a new tool, follow [Add a tool](cli/ARCHITECTURE.md#add-a-tool).
+
 ### Reload flow
 
 `make reload` builds the checkout's CLI (running `scripts/dev-sync.sh` on an unbuilt checkout falls back to the published CLI, which may predate `--agents-only`), then runs from your home directory for each detected tool:

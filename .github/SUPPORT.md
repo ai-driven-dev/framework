@@ -4,6 +4,7 @@
 | --- | --- |
 | Help using the framework, an idea | [Discussions](https://github.com/ai-driven-dev/framework/discussions) |
 | Real-time chat | [Discord](https://discord.gg/EWySJSpjWs) |
+| Does my tool support X | [Compatibility](../docs/COMPATIBILITY.md) |
 | A bug | [Bug report](https://github.com/ai-driven-dev/framework/issues/new/choose) |
 | Not sure it is a bug | [Discussions](https://github.com/ai-driven-dev/framework/discussions). Support questions opened as issues are moved there |
 | A feature | A feature request, or an idea in Discussions. See [how the roadmap is set](../GOVERNANCE.md#influence-the-roadmap). |
