@@ -1,6 +1,6 @@
 import {
   agentsIn,
-  commandsIn,
+  commandsArtifact,
   rulesArtifact,
   skillsIn,
 } from "../../../../../shared/domain/materialization/artifact-path.js";
@@ -73,15 +73,6 @@ function emitOpencodeConfig(
   const events = assets.get(runtime.asset);
   if (typeof events !== "string") throw new TypeError("OpenCode event adapter must be source text");
   return [config, { path: runtime.path, content: events }];
-}
-
-function commandsArtifact(layout: FlatArtifactLayout, commandMarkdown: CommandMarkdown) {
-  return {
-    supported: true,
-    source: { kind: "fullTree", srcDir: "commands" },
-    placement: commandsIn(layout),
-    commandMarkdown,
-  } as const;
 }
 
 export function buildOpencodeFlatContract(

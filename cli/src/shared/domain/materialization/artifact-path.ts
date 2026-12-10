@@ -5,6 +5,7 @@ import type {
   RuleMarkdown,
   SupportedArtifact,
 } from "./build-contract.js";
+import type { CommandMarkdown } from "./command-markdown.js";
 import {
   belowSection,
   flatAgentFilePath,
@@ -27,6 +28,18 @@ export const rulesIn = (layout: Extract<ArtifactPlacement, { kind: "layout" }>["
 
 export const commandsIn = (layout: Extract<ArtifactPlacement, { kind: "layout" }>["layout"]) =>
   ({ kind: "layout", layout, of: "command" }) as const;
+
+/** A command written as a file, where `commandsIn` the tool's layout places it. */
+export const commandsArtifact = (
+  layout: Extract<ArtifactPlacement, { kind: "layout" }>["layout"],
+  commandMarkdown: CommandMarkdown
+) =>
+  ({
+    supported: true,
+    source: { kind: "fullTree", srcDir: "commands" },
+    placement: commandsIn(layout),
+    commandMarkdown,
+  }) as const;
 
 /** A tool that loads no command file but invokes a skill by name: each command is written as one. */
 export const commandsAsSkills = (placement: ArtifactPlacement) =>

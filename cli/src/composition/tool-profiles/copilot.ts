@@ -62,7 +62,7 @@ const OUTPUT_PLUGIN_TREE = {
   marketplaceRelative: ".plugin/marketplace.json",
   agentMarkdown: { frontmatter: AGENT_FRONTMATTER },
   agentExt: EXT_AGENT,
-  /** A legacy plugin loads commands only from the path its manifest names. */
+  /** The manifest names the commands folder: no default path is documented for a legacy plugin. */
   commands: true,
   commandsField: true,
 } as const;

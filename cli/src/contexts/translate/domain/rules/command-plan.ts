@@ -46,7 +46,10 @@ export function asSkillFrontmatter(content: string): string {
   });
 }
 
-/** Limit: a command's file name is its place, so same-named commands in two folders collide. */
+/**
+ * Limit: a command's file name is its place, so same-named commands in two folders collide, and in a
+ * flat build a command named like a skill collides with it. No plugin ships either.
+ */
 export function flatCommandPlan(
   { relativePath: source, content }: PluginComponentFile,
   at: {

@@ -56,6 +56,8 @@ const AGENT_FRONTMATTER = agentFrontmatterOf({
 
 const TOOL_SUFFIX = ".kilo.md";
 
+const NAMESPACE_PREFIX = "aidd-";
+
 const KILO_FLAT_LAYOUT: FlatArtifactLayout = flatArtifactLayout(KILO_DIRECTORY, {
   skills: "nested",
   rules: "top-level-no-frontmatter",
@@ -99,6 +101,8 @@ export const kilo = defineAiTool(
     buildContracts: {
       flat: contract(buildKiloFlatContract, hooks, KILO_FLAT_LAYOUT, {
         agentMarkdown: { frontmatter: AGENT_FRONTMATTER },
+        // Limit: no plugin ships a command, so no `.kilo/commands/` link is observed.
+        commandMarkdown: { namePrefix: NAMESPACE_PREFIX, linkSyntax: [] },
         config: KILO_OUTPUT_PATH_CANDIDATES,
       }),
     },
@@ -124,7 +128,7 @@ export const kilo = defineAiTool(
       hooks: { delivery: hooksDelivery },
       layout: flatPlacement({
         artifacts: KILO_FLAT_LAYOUT,
-        namespacePrefix: "aidd-",
+        namespacePrefix: NAMESPACE_PREFIX,
         globalFiles: {
           dir: "{home}/.config/kilo",
           map: flatGlobalFilePath(KILO_DIRECTORY),

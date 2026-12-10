@@ -29,7 +29,10 @@ async function buildFlat(
     | typeof TOOL.kimi
     | typeof TOOL.kiro
     | typeof TOOL.antigravity
-    | typeof TOOL.codex = TOOL.kilo,
+    | typeof TOOL.codex
+    | typeof TOOL.claude
+    | typeof TOOL.cursor
+    | typeof TOOL.copilot = TOOL.kilo,
   existing: Record<string, string> = {},
   force = false
 ) {
@@ -104,6 +107,39 @@ describe("a flat build of the commands of a plugin for OpenCode", () => {
     expect(again.fs.getFile(COMMAND)).toBe(first.fs.getFile(COMMAND));
   });
 });
+
+describe.each([
+  {
+    tool: TOOL.claude,
+    command: ".claude/commands/aidd-test/implement.md",
+    name: "aidd-test:implement",
+  },
+  {
+    tool: TOOL.cursor,
+    command: ".cursor/commands/aidd-test/implement.md",
+    name: "aidd-test:implement",
+  },
+  {
+    tool: TOOL.copilot,
+    command: ".github/commands/aidd-test/implement.md",
+    name: "aidd-test:implement",
+  },
+  {
+    tool: TOOL.kilo,
+    command: ".kilo/commands/aidd-test/implement.md",
+    name: "aidd-aidd-test:implement",
+  },
+])(
+  "a flat build of the commands of a plugin for $tool, where an install places them",
+  ({ tool, command, name }) => {
+    it("writes the command in its plugin's folder, and does not warn it skipped it", async () => {
+      const { fs, logger } = await buildFlat(tool);
+
+      expect(fs.getFile(`${OUT}/${command}`)).toContain(`name: '${name}'`);
+      expect(logger.warnMessages.filter((line) => line.includes("commands/"))).toEqual([]);
+    });
+  }
+);
 
 describe("a flat build of the commands of a plugin for Kiro, which invokes a prompt by its file name", () => {
   const PROMPT = `${OUT}/.kiro/prompts/aidd-test-implement.md`;
