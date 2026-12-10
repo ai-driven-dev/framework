@@ -43,6 +43,13 @@ hook files unchanged by the second run: false
         "timeout": 5
       }
     ],
+    "preToolUse": [
+      {
+        "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" gate",
+        "matcher": "Bash|Shell|bash|PowerShell",
+        "timeout": 5
+      }
+    ],
     "postToolUse": [
       {
         "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" mark",
@@ -393,6 +400,11 @@ project cursor aidd-context scope=user: 0 hook files
       "digest": "9c472286ef27e03481f87cffe0c4e149"
     },
     {
+      "event": "preToolUse",
+      "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" gate",
+      "digest": "c17a723585bb86ce6cf2e72cb53effe6"
+    },
+    {
       "event": "postToolUse",
       "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" mark",
       "digest": "438c727541ef3460568301d189c8596e"
@@ -448,6 +460,11 @@ machine cursor aidd-context scope=user: 0 hook files
       "event": "sessionStart",
       "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" start",
       "digest": "8c0cbde6554d09c26b023c0b87cebbbb"
+    },
+    {
+      "event": "preToolUse",
+      "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" gate",
+      "digest": "c17a723585bb86ce6cf2e72cb53effe6"
     },
     {
       "event": "postToolUse",

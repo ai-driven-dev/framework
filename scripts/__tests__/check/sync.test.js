@@ -108,7 +108,7 @@ describe("contract sync", () => {
       fs.writeFileSync(contract, JSON.stringify({ scope: ["x/*.md"], rules: { R: { template: "../assets/t.md" } } }));
       fs.mkdirSync(path.join(plugin(), "skills", "a", "assets"), { recursive: true });
       fs.writeFileSync(path.join(plugin(), "skills", "a", "assets", "t.md"), "# t\n");
-      wire("start", "mark", "check");
+      wire("start", "mark", "check", "gate");
     };
     const wire = (...goals) => {
       fs.mkdirSync(path.join(plugin(), "hooks"), { recursive: true });
@@ -133,7 +133,8 @@ describe("contract sync", () => {
       assert.equal(run.status, 1);
       assert.match(run.stdout, /plugins\/p\/hooks\/hooks\.json does not call artifacts\.cjs mark \(PostToolUse\)/u);
       assert.match(run.stdout, /does not call artifacts\.cjs check \(Stop\)/u);
-      wire("start", "mark");
+      assert.match(run.stdout, /does not call artifacts\.cjs gate \(PreToolUse\)/u);
+      wire("start", "mark", "gate");
       fs.writeFileSync(path.join(plugin(), "hooks", "memory.cjs"), 'require("./artifacts.cjs");\n');
       assert.equal(sync("--check").status, 0);
     });

@@ -43,6 +43,7 @@ Bootstrap, project init, context-artifact generation, diagrams, learning, and ex
 | Event | Runs |
 | --- | --- |
 | `SessionStart` | `hooks/memory.cjs` · `hooks/artifacts.cjs` |
+| `PreToolUse` | `hooks/artifacts.cjs` |
 | `PostToolUse` | `hooks/artifacts.cjs` |
 | `Stop` | `hooks/memory.cjs` |
 
@@ -72,6 +73,7 @@ Code transformation: plan, implement, assert, audit, review, test, refactor, deb
 | Event | Runs |
 | --- | --- |
 | `SessionStart` | `hooks/artifacts.cjs` |
+| `PreToolUse` | `hooks/artifacts.cjs` |
 | `PostToolUse` | `hooks/artifacts.cjs` |
 | `Stop` | `hooks/artifacts.cjs` |
 
@@ -101,7 +103,7 @@ Product backlog artifacts, refinement, Product Briefs, Epics, User Stories, Task
 | Event | Runs |
 | --- | --- |
 | `SessionStart` | `hooks/artifacts.cjs` |
-| `PreToolUse` | `hooks/spec-lock.cjs` |
+| `PreToolUse` | `hooks/spec-lock.cjs` · `hooks/artifacts.cjs` |
 | `PostToolUse` | `hooks/artifacts.cjs` |
 | `Stop` | `hooks/artifacts.cjs` |
 
@@ -126,6 +128,7 @@ Meta-cognition: brainstorm, challenge, blind-spot scan, fact-check, conversation
 | Event | Runs |
 | --- | --- |
 | `SessionStart` | `hooks/artifacts.cjs` |
+| `PreToolUse` | `hooks/artifacts.cjs` |
 | `PostToolUse` | `hooks/artifacts.cjs` |
 | `Stop` | `hooks/artifacts.cjs` |
 

@@ -14,6 +14,8 @@ const WILDCARD = /[*{]/u;
 const REF_SUFFIX = ".ref";
 const MARK_SUFFIX = ".mark";
 const MAX_LINES = 20;
+// A flow run's route, as its runtime prints it: `node "<flow>/scripts/flow-state.cjs" "<task>" route <outcome>`.
+const FLOW_ROUTE = /flow-state\.cjs["']?\s+(?:"([^"]+)"|'([^']+)'|([^\s"']+))\s+route(?=\s|$)/gu;
 
 const posix = (file) => file.split(path.sep).join("/");
 /** One state folder per installed copy: the real path of this hooks folder tells copies apart. */
@@ -301,9 +303,9 @@ function unitsOf(contract, globs, cwd, rel) {
   return folder === undefined ? [] : [path.join(cwd, folder)];
 }
 
-/** Judges the written files by their contracts; one line per finding, one per broken contract. */
-function judge(cwd, entries, written) {
-  const lines = new Set();
+/** Judges the written files by their contracts: each line maps to whether it tells a contract that could not judge. */
+function verdicts(cwd, entries, written) {
+  const lines = new Map();
   const done = new Set();
   for (const file of written) {
     const rel = relative(cwd, file);
@@ -311,7 +313,7 @@ function judge(cwd, entries, written) {
     for (const entry of entries) {
       if (!claims(entry, rel)) continue;
       if (entry.broken) {
-        lines.add(brokenLine(entry, entry.error));
+        lines.set(brokenLine(entry, entry.error), true);
         continue;
       }
       try {
@@ -319,19 +321,27 @@ function judge(cwd, entries, written) {
           if (done.has(`${entry.name}\0${target}`)) continue;
           done.add(`${entry.name}\0${target}`);
           for (const found of entry.engine.check(entry.contract, target)) {
-            if (written.has(found.path)) lines.add(`${posix(path.relative(cwd, found.path))}:${found.line} ${found.id} ${found.message}`);
+            if (written.has(found.path)) lines.set(`${posix(path.relative(cwd, found.path))}:${found.line} ${found.id} ${found.message}`, false);
           }
         }
       } catch (error) {
-        lines.add(`${rel}: ${brokenLine(entry, error)}`);
+        lines.set(`${rel}: ${brokenLine(entry, error)}`, true);
       }
     }
   }
-  if (lines.size === 0) return "";
-  const shown = [...lines].slice(0, MAX_LINES);
-  const more = lines.size - shown.length;
+  return lines;
+}
+
+/** The answer telling the lines, capped, under the fix hint; empty when there is none. */
+function report(lines) {
+  if (lines.length === 0) return "";
+  const shown = lines.slice(0, MAX_LINES);
+  const more = lines.length - shown.length;
   return [FIX_HINT, ...shown, ...(more > 0 ? [`+${more} more: run the skill's validate script`] : [])].join("\n");
 }
+
+/** Judges the written files by their contracts; one line per finding, one per broken contract. */
+const judge = (cwd, entries, written) => report([...verdicts(cwd, entries, written).keys()]);
 
 /** Consumes the mark, never creates state, renews the reference time; a continued turn is mute. */
 function atStop(event) {
@@ -358,6 +368,21 @@ function atStop(event) {
   }
 }
 
+/** Heads a refused route: the run moves on only once its reports hold. */
+const ROUTE_HOLD = "This flow route waits until the task's reports hold their AIDD contract: fix them, then run the route again.";
+
+/** The task folders a shell command routes a flow run of. */
+const routedTasks = (command) => [...command.matchAll(FLOW_ROUTE)].map((match) => match[1] ?? match[2] ?? match[3]);
+
+/** PreToolUse: refuses a flow route while a file of its task folder breaks this plugin's contracts. A contract that cannot judge never refuses. */
+function holdRoute(event) {
+  const tasks = typeof event.command === "string" ? routedTasks(event.command) : [];
+  if (tasks.length === 0) return;
+  const files = new Set(tasks.flatMap((task) => filesBelow(path.resolve(event.cwd, task))).sort());
+  const findings = [...verdicts(event.cwd, contracts(), files)].filter(([, broken]) => !broken).map(([line]) => line);
+  if (findings.length > 0) host.refuse(`${ROUTE_HOLD}\n${report(findings)}`);
+}
+
 function main(goal) {
   try {
     const event = host.readEvent();
@@ -365,6 +390,7 @@ function main(goal) {
     if (goal === "start" && event.event === "SessionStart") start(event);
     else if (goal === "mark" && event.event === "PostToolUse") mark(event);
     else if (goal === "check" && event.event === "Stop") host.continueTurn(atStop(event));
+    else if (goal === "gate" && event.event === "PreToolUse") holdRoute(event);
   } catch {
     // a broken check never fails the turn
   }
@@ -373,6 +399,7 @@ function main(goal) {
 module.exports = { atStop };
 
 if (require.main === module) {
-  main(process.argv[2]);
+  // before the goal: a host refusing by exit code sets its own
   process.exitCode = 0;
+  main(process.argv[2]);
 }

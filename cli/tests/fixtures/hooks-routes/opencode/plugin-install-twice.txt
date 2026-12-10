@@ -385,7 +385,7 @@ const HOOKS_DIR = fileURLToPath(new URL("../hooks/aidd-context/", import.meta.ur
 const SESSION_START = [{"script":"memory.cjs","args":["load"]},{"script":"artifacts.cjs","args":["start"]}];
 const POST_TOOL_USE = [{"script":"artifacts.cjs","args":["mark"],"tools":["write","edit","bash","shell","bash","powershell","apply_patch"]}];
 const STOP = [{"script":"memory.cjs","args":["sync"]}];
-const PRE_TOOL_USE = [];
+const PRE_TOOL_USE = [{"script":"artifacts.cjs","args":["gate"],"tools":["bash","shell","bash","powershell"]}];
 const USER_PROMPT_SUBMIT = [];
 
 function reportHookFailure(script, error) {

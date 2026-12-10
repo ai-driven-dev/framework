@@ -14,6 +14,14 @@
         "timeout": 5
       }
     ],
+    "PreToolUse": [
+      {
+        "type": "command",
+        "command": "node \"./.github/hooks/aidd-context/artifacts.cjs\" gate",
+        "matcher": "Bash|Shell|bash|PowerShell",
+        "timeout": 5
+      }
+    ],
     "PostToolUse": [
       {
         "type": "command",

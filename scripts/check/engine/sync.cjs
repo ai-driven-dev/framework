@@ -209,7 +209,7 @@ function flowHoldCopies(root) {
 const HOLD_EVENTS = { stop: "Stop" };
 
 // The event each artifacts.cjs goal answers; a Stop may instead run through another hook script that requires it.
-const GOAL_EVENTS = { start: "SessionStart", mark: "PostToolUse", check: "Stop" };
+const GOAL_EVENTS = { start: "SessionStart", mark: "PostToolUse", check: "Stop", gate: "PreToolUse" };
 
 /**
  * The goals of `script` the plugin's hooks.json never calls, `events` keyed by goal; the Stop goal may run through another hook script that requires it.
