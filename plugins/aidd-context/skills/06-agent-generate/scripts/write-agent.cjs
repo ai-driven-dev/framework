@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 "use strict";
 // Usage: node write-agent.cjs --project <abs dir> --tools <ids> --input <agent.json> [--plan] [--force]
-// Tool ids: claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi.
+// Tool ids: claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi, and plugin (the Claude Code file at agents/<name>.md of a plugin root).
 // Renders one canonical agent as each host's native file, with the key mapping of the aidd CLI.
 // Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error, 4 writer bug. Prints one JSON object on stdout.
 const path = require("node:path");
@@ -89,6 +89,8 @@ const HOSTS = {
     uses: ["tools"],
   },
 };
+// A plugin source is the Claude Code file at the plugin root, not a host: `--project` is the plugin root.
+HOSTS.plugin = { ...HOSTS.claude, path: (name) => `agents/${name}.md` };
 const TOOLS = Object.keys(HOSTS);
 
 // ---------- request ----------
@@ -183,6 +185,6 @@ function droppedFields(tool, agent) {
 
 const main = hostFileWriter({ hosts: HOSTS, contract: { engine, file: path.join(__dirname, "contract.json") }, validate, render, droppedFields });
 
-if (require.main === module) runWriter(main);
+if (require.main === module) runWriter(main, Object.keys(HOSTS));
 
 module.exports = { TOOLS, KIMI_TOOLS, ANTIGRAVITY_TOOLS };

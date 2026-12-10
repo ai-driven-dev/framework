@@ -108,4 +108,4 @@ function main(argv) {
   return { files: plan.map((file) => ({ path: file.path, operation: file.operation })) };
 }
 
-if (require.main === module) runWriter(main);
+if (require.main === module) runWriter(main, Object.keys(HOSTS));

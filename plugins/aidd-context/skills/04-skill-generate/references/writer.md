@@ -12,6 +12,8 @@ Run `scripts/write-skill.cjs` to publish the source to every other confirmed hos
 ## Command
 
 ```sh
+# Detect the installed hosts, writing nothing
+node "$writer" --detect --project "$project_root"
 # Preview, writing nothing
 node "$writer" --project "$project_root" --tools "$host_ids" --plan --input - <<'JSON'
 $request
@@ -53,6 +55,7 @@ JSON
 
 | Output | Meaning |
 | --- | --- |
+| `hosts` | after `--detect`, the installed hosts this writer supports; `[]` when none |
 | `files` | each path and its operation |
 | `error` | `{code, message}`; `code` is `USAGE`, `REFUSED`, `FILESYSTEM` or `INTERNAL`; a source that breaks the skill contract lists each finding as `path:line SKILL-nn fix` |
 | exit | `0` done, `1` refusal, `2` usage error, `3` filesystem error, `4` writer bug; any non-zero exit comes with `error` |

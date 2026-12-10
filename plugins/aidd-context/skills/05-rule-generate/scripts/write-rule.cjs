@@ -122,6 +122,6 @@ function main(argv) {
   return { files: operations.map((operation) => ({ path: operation.path, operation: operation.operation })), conflicts: plan.conflicts };
 }
 
-if (require.main === module) runWriter(main);
+if (require.main === module) runWriter(main, TOOLS);
 
 module.exports = { TOOLS };

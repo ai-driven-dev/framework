@@ -243,4 +243,4 @@ function main(argv) {
   return { changes: plan.map(({ tool, path, operation }) => ({ tool, path, operation })) };
 }
 
-runWriter(main);
+runWriter(main, TOOLS);

@@ -19,18 +19,13 @@ for (const [skill, writer] of [
 ]) {
   test(`${skill} lists exactly the hosts its writer accepts`, () => {
     const { TOOLS } = require(path.join(skills, skill, "scripts", writer));
-    assert.deepEqual(idsListed(skill).sort(), [...TOOLS].sort());
+    assert.deepEqual(idsListed(skill).sort(), TOOLS.filter((id) => id !== "plugin").sort());
   });
 }
 
 for (const reference of [
   "00-onboard/references/state/detection.md",
   "02-project-memory/references/tools.md",
-  "04-skill-generate/references/hosts.md",
-  "05-rule-generate/references/hosts.md",
-  "06-agent-generate/references/hosts.md",
-  "07-command-generate/references/hosts.md",
-  "08-hook-generate/references/hosts.md",
 ]) {
   test(`${reference} detects legacy Kilo without treating it as an output path`, () => {
     const table = fs.readFileSync(path.join(skills, reference), "utf8");
@@ -43,3 +38,9 @@ for (const reference of [
     assert.doesNotMatch(kilo.slice(3).join(""), /\.kilocode\//u);
   });
 }
+
+test("the writers detect legacy Kilo without treating it as an output path or as OpenCode", () => {
+  const { SIGNALS } = require("../writer-kit/detect.cjs");
+  assert.ok(SIGNALS.kilo.includes(".kilocode/") && SIGNALS.kilo.includes(".kilo/"));
+  assert.ok(!SIGNALS.kilo.some((signal) => signal.startsWith("opencode.")));
+});

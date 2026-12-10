@@ -5,6 +5,8 @@ Run `scripts/write-rule.cjs` to write a rule source under `aidd_docs/rules/` and
 ## Command
 
 ```sh
+# Detect the installed hosts, writing nothing
+node "$writer" --detect --project "$project_root"
 # Preview, writing nothing
 node "$writer" --project "$project_root" --tools "$host_ids" --plan --input - <<'JSON'
 $request
@@ -56,6 +58,7 @@ With no Kilo config, the writer creates `.kilo/kilo.jsonc` with the `.kilo/rules
 
 | Output | Meaning |
 | --- | --- |
+| `hosts` | after `--detect`, the installed hosts this writer supports; `[]` when none |
 | `files` | each path and its operation |
 | `conflicts` | each copy the writer did not produce |
 | `error` | `{code, message}`; `code` is `USAGE`, `REFUSED`, `FILESYSTEM` or `INTERNAL`; a request that breaks the rule contract lists each finding as `path:line RULE-nn fix` |
