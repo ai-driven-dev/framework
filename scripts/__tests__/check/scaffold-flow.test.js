@@ -4,12 +4,12 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { it } = require("node:test");
 const { scratchRoot } = require("./helpers.js");
-const { template } = require(path.resolve(__dirname, "../../../plugins/aidd-context/skills/14-flow-generate/scripts/scaffold-flow.cjs"));
+const { template, runtimeSource } = require(path.resolve(__dirname, "../../../plugins/aidd-context/skills/14-flow-generate/scripts/scaffold-flow.cjs"));
 
 const SKILL = path.resolve(__dirname, "../../../plugins/aidd-context/skills/14-flow-generate");
 const SCAFFOLD = path.join(SKILL, "scripts/scaffold-flow.cjs");
 const VALIDATOR = path.join(SKILL, "scripts/validate-flow.cjs");
-const RUNTIME = ["flow-state.cjs", "custom/flow-graph.cjs", "flow-run.cjs"];
+const RUNTIME = ["flow-state.cjs", "custom/flow-graph.cjs", "flow-run.cjs", "lib/message.cjs", "flow-contract.json"];
 
 const PLAN = {
   name: "check-project",
@@ -156,7 +156,7 @@ it("overwrites a stale runtime copy", () =>
     const result = scaffold(PLAN);
     assert.equal(result.status, 0);
     for (const file of RUNTIME) {
-      assert.ok(fs.readFileSync(path.join(flow, "scripts", file)).equals(fs.readFileSync(path.join(SKILL, "scripts", file))));
+      assert.ok(fs.readFileSync(path.join(flow, "scripts", file)).equals(fs.readFileSync(path.join(SKILL, "scripts", runtimeSource(file)))));
       assert.ok(result.out.includes(`copied ${path.join(flow, "scripts", file)}`), result.out);
     }
   }));

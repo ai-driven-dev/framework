@@ -7,6 +7,7 @@
 // Exit 0 written, 1 refused plan or template, 2 usage.
 const fs = require("node:fs");
 const path = require("node:path");
+const { CONTRACT_COPY } = require("./flow-state.cjs");
 
 /**
  * @typedef {{ slug: string, title: string, input: string, routes: Record<string, string> }} Phase
@@ -31,8 +32,10 @@ const UNSAFE_TEXT = /["\]\n]/u;
 const STEPS_SLOT = "{{steps}}";
 const FLOW_SLOTS = ["{{name}}", "{{description}}", "{{title}}", "{{accepted request}}", "{{phase and terminal declarations}}", "{{edges}}", "{{shared rule if needed}}"];
 const PHASE_SLOTS = ["{{NN}}", "{{phase title}}", "{{input}}", "{{step and outcome declarations}}", "{{edges}}"];
-/** The flow runtime, relative to the scripts folder; the one list the sync check reads too. */
-const RUNTIME_FILES = ["flow-state.cjs", path.join("custom", "flow-graph.cjs"), "flow-run.cjs"];
+/** The flow runtime, by its path under a flow's scripts folder; the one list the sync check reads too. */
+const RUNTIME_FILES = ["flow-state.cjs", path.join("custom", "flow-graph.cjs"), "flow-run.cjs", path.join("lib", "message.cjs"), CONTRACT_COPY];
+/** Where a runtime file comes from under this scripts folder: the contract only travels under another name. @param {string} file */
+const runtimeSource = (file) => (file === CONTRACT_COPY ? "contract.json" : file);
 
 /** @param {unknown} error */
 const messageOf = (error) => (error instanceof Error ? error.message : String(error));
@@ -243,7 +246,7 @@ function copyRuntime(flow) {
   for (const file of RUNTIME_FILES) {
     const full = path.join(flow, "scripts", file);
     fs.mkdirSync(path.dirname(full), { recursive: true });
-    fs.copyFileSync(path.join(__dirname, file), full);
+    fs.copyFileSync(path.join(__dirname, runtimeSource(file)), full);
     process.stdout.write(`copied ${full}\n`);
   }
 }
@@ -278,6 +281,6 @@ function main(args) {
   return EXIT_WRITTEN;
 }
 
-module.exports = { RUNTIME_FILES, template };
+module.exports = { RUNTIME_FILES, runtimeSource, template };
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

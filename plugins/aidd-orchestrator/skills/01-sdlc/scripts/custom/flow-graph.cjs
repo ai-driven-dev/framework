@@ -7,7 +7,8 @@
  * @typedef {{ from: string, outcome: string | undefined, to: string, line: number }} Edge
  * @typedef {{ nodes: Map<string, GraphNode>, edges: Edge[], start: number, end: number, lines: string[] }} Graph
  * @typedef {{ text: string, files: string[], view: (file: string) => { text: string } }} Context
- * @typedef {{ first?: string, routes: Map<string, Map<string, string>>, phases: Set<string>, ends: Set<string>, files: Map<string, string>, problem?: string }} Root
+ * @typedef {{ line: number, case: string, values?: Record<string, string> }} Finding A case of this check, worded by the contract.
+ * @typedef {{ first?: string, routes: Map<string, Map<string, string>>, phases: Set<string>, ends: Set<string>, files: Map<string, string>, problem?: Finding }} Root
  */
 
 const ID = "([a-z][a-z0-9]*(?:-[a-z0-9]+)*)";
@@ -146,10 +147,10 @@ function checkSteps(graph, hit) {
  * @returns {Root}
  */
 function readRoot(text) {
-  /** @type {string[]} */
+  /** @type {Finding[]} */
   const problems = [];
-  const graph = readGraph(text, { phase: PHASE }, (line, problem) => problems.push(`line ${line}: ${problem}`));
-  if (!graph) return { routes: new Map(), phases: new Set(), ends: new Set(), files: new Map(), problem: problems[0] ?? "no root graph" };
+  const graph = readGraph(text, { phase: PHASE }, (line, problem, values) => problems.push({ line, case: problem, values }));
+  if (!graph) return { routes: new Map(), phases: new Set(), ends: new Set(), files: new Map(), problem: problems[0] };
   /** @type {Map<string, Map<string, string>>} */
   const routes = new Map();
   for (const { from, outcome, to } of graph.edges) routes.set(from, (routes.get(from) ?? new Map()).set(outcome ?? "", to));

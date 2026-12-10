@@ -5,13 +5,12 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { readText, frontmatter, proseLines } = require("./markdown.cjs");
 const { ops, OPTIONS, readSchema, parseTemplate } = require("./ops.cjs");
+const { ContractError, sentenceOf } = require("./message.cjs");
 
 const EXIT = { OK: 0, FINDINGS: 1, USAGE: 2 };
 const TOP_KEYS = ["kind", "unit", "targets", "scope", "shell", "marker", "watch", "rules"];
 const RULE_KEYS = ["op", "in", "notIn", "why", "fix"];
 const EXCERPT_LIMIT = 40;
-
-class ContractError extends Error {}
 
 /** A broken contract or an unreadable target is a usage error; anything else is a crash worth its stack. */
 const isUsage = (error) => error instanceof ContractError || error.code === "ENOENT";
@@ -124,22 +123,6 @@ function excerpt(text) {
   return flat.length > EXCERPT_LIMIT ? `${flat.slice(0, EXCERPT_LIMIT - 1)}…` : flat;
 }
 
-const fill = (template, values) => template.replace(/\{(\w+)\}/gu, (whole, key) => (key in values ? values[key] : whole));
-
-/** A custom check holds no message: its hit names the contract's own, by `case` when the rule's fix is an object. A built-in op words its own findings. */
-function messageOf(id, rule, hit) {
-  if (rule.op !== "custom") return hit.fix ?? rule.fix;
-  const where = `${id}: check ${rule.check}`;
-  if ("fix" in hit) throw new ContractError(`${where} returned its own fix, the message belongs in the contract`);
-  if (typeof rule.fix === "string") {
-    if (hit.case !== undefined) throw new ContractError(`${where} returned case ${hit.case}, but fix is one message`);
-    return rule.fix;
-  }
-  if (hit.case === undefined) throw new ContractError(`${where} returned a finding without case, case is required for a fix object`);
-  if (!Object.hasOwn(rule.fix, hit.case)) throw new ContractError(`${id}: unknown case ${hit.case} returned by check ${rule.check}`);
-  return rule.fix[hit.case];
-}
-
 /** Findings of every rule on one artifact (a folder or a file). A hit may name its own `file`, relative to the artifact's folder (a file's directory). */
 function check(contract, target) {
   const { root, files } = unitFiles(contract, target);
@@ -159,7 +142,7 @@ function check(contract, target) {
     for (const [id, rule] of Object.entries(contract.rules ?? {})) {
       if (!rule.match.some((r) => r.test(file)) || rule.skip.some((r) => r.test(file))) continue;
       for (const hit of ops[rule.op](view(file), rule)) {
-        findings.push({ file: hit.file ?? file, line: hit.line, id, message: fill(messageOf(id, rule, hit), hit.values ?? {}), excerpt: hit.offending === undefined ? undefined : excerpt(hit.offending) });
+        findings.push({ file: hit.file ?? file, line: hit.line, id, message: sentenceOf(id, rule, hit), excerpt: hit.offending === undefined ? undefined : excerpt(hit.offending) });
       }
     }
   }

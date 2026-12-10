@@ -24,13 +24,13 @@ afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
 const sync = (...args) => spawnSync(process.execPath, [SYNC, ...args, "--root", root], { encoding: "utf8" });
 
 const OWNER_LINE = 'const OWNER = "project";';
-const { RUNTIME_FILES } = require("../../../plugins/aidd-context/skills/14-flow-generate/scripts/scaffold-flow.cjs");
+const { RUNTIME_FILES, runtimeSource } = require("../../../plugins/aidd-context/skills/14-flow-generate/scripts/scaffold-flow.cjs");
 const FLOW_RUN = "flow-run.cjs";
 
 /** The flow runtime source under `root`, each file naming itself; flow-run.cjs carries the owner line sync stamps. */
 function writeRuntime() {
   const source = path.join(root, "plugins", "aidd-context", "skills", "14-flow-generate", "scripts");
-  for (const file of RUNTIME_FILES) {
+  for (const file of RUNTIME_FILES.map(runtimeSource)) {
     fs.mkdirSync(path.dirname(path.join(source, file)), { recursive: true });
     fs.writeFileSync(path.join(source, file), file === FLOW_RUN ? `${OWNER_LINE}\n` : `// ${file}\n`);
   }
@@ -73,6 +73,8 @@ describe("contract sync", () => {
     assert.match(run.stdout, /skills\/none\/scripts\/custom\/flow-graph\.cjs differs from the flow runtime/u);
     sync();
     assert.equal(fs.readFileSync(path.join(flow, "custom", "flow-graph.cjs"), "utf8"), `// ${path.join("custom", "flow-graph.cjs")}\n`);
+    assert.equal(fs.readFileSync(path.join(flow, "flow-contract.json"), "utf8"), "// contract.json\n", "the contract travels under a name no contract discovery picks up");
+    assert.equal(fs.existsSync(path.join(flow, "contract.json")), false);
     assert.equal(fs.existsSync(path.join(root, "plugins", "p", "skills", "a", "scripts", "flow-state.cjs")), false);
   });
 

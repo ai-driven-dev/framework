@@ -10,7 +10,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { readOrNull } = require("../read-or-null.cjs");
 
-const ENGINE_FILES = ["engine.cjs", "ops.cjs", "markdown.cjs"];
+const ENGINE_FILES = ["engine.cjs", "ops.cjs", "markdown.cjs", "message.cjs"];
 const ROOT = path.resolve(__dirname, "..", "..", "..");
 
 /** The skill folders of one plugin, sorted. @param {string} plugin */
@@ -56,7 +56,7 @@ function sync({ root = ROOT, write = false } = {}) {
 
 // The flow runtime records a run and refuses an undrawn route; a skill never reaches outside itself, so each flow holding it gets a copy.
 const RUNTIME_SKILL = path.join("plugins", "aidd-context", "skills", "14-flow-generate");
-const { RUNTIME_FILES } = require(path.join(ROOT, RUNTIME_SKILL, "scripts", "scaffold-flow.cjs"));
+const { RUNTIME_FILES, runtimeSource } = require(path.join(ROOT, RUNTIME_SKILL, "scripts", "scaffold-flow.cjs"));
 
 /** Flow runtime copies not byte-identical to their source, in every skill that already holds flow-state.cjs; with `write`, rewrites them. */
 function syncRuntime({ root = ROOT, write = false } = {}) {
@@ -66,7 +66,7 @@ function syncRuntime({ root = ROOT, write = false } = {}) {
   // A flow a plugin ships is held by that plugin's hook, so its run helper names the plugin as its owner.
   /** @param {string} flow @param {string} name */
   const transformOf = (flow, name) => (name === FLOW_RUN ? stampOwner(path.basename(pluginOf(flow))) : undefined);
-  const pairs = flows.flatMap((flow) => RUNTIME_FILES.map((name) => ({ source: path.join(runtime, "scripts", name), copy: path.join(flow, "scripts", name), transform: transformOf(flow, name) })));
+  const pairs = flows.flatMap((flow) => RUNTIME_FILES.map((name) => ({ source: path.join(runtime, "scripts", runtimeSource(name)), copy: path.join(flow, "scripts", name), transform: transformOf(flow, name) })));
   return refresh(root, pairs, write);
 }
 
@@ -83,7 +83,7 @@ const stampOwner = (plugin) => (text) => {
 const describeRuntime = (copy) => `${copy} differs from the flow runtime, run node scripts/check/engine/sync.cjs`;
 
 /** Whether a changed path can make a flow runtime copy stale. */
-const touchesRuntime = (file) => RUNTIME_FILES.some((name) => file === name || file.endsWith(`/${name.split(path.sep).join("/")}`));
+const touchesRuntime = (file) => RUNTIME_FILES.some((name) => [name, runtimeSource(name)].some((known) => file === known || file.endsWith(`/${known.split(path.sep).join("/")}`)));
 
 const HOOK_SOURCE = path.join(__dirname, "hook.cjs");
 // The CLI builds every tool's adapter from this one; each plugin whose hooks require lib/host.cjs ships the Claude one.

@@ -6,7 +6,7 @@ const { it } = require("node:test");
 const { scratchRoot } = require("./helpers.js");
 
 const SCRIPTS = path.resolve(__dirname, "../../../plugins/aidd-context/skills/14-flow-generate/scripts");
-const { RUNTIME_FILES } = require(path.join(SCRIPTS, "scaffold-flow.cjs"));
+const { RUNTIME_FILES, runtimeSource } = require(path.join(SCRIPTS, "scaffold-flow.cjs"));
 // The repository's own git must never be reached from a scratch project.
 const ENV = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
 
@@ -43,7 +43,7 @@ function fixture(name = "check-project", git = true) {
   fs.writeFileSync(path.join(flow, "SKILL.md"), ROOT);
   for (const file of RUNTIME_FILES) {
     fs.mkdirSync(path.dirname(path.join(flow, "scripts", file)), { recursive: true });
-    fs.copyFileSync(path.join(SCRIPTS, file), path.join(flow, "scripts", file));
+    fs.copyFileSync(path.join(SCRIPTS, runtimeSource(file)), path.join(flow, "scripts", file));
   }
   const task = path.join(root, "task");
   fs.mkdirSync(task);
@@ -173,12 +173,18 @@ it("refuses a malformed route call as usage, with exit 2", () =>
     }
   }));
 
-it("refuses a root graph that breaks its contract, naming the line and the FLOW-01 case", () =>
+it("refuses a root graph that breaks its contract, naming the line and the contract's sentence for it", () =>
   withFlow(({ root, run }) => {
     fs.writeFileSync(path.join(root, "skills", "check-project", "SKILL.md"), ROOT.replace("flowchart TD", "flowchart LR"));
     const result = run("start", "auto");
     assert.notEqual(result.status, 0);
-    assert.match(result.err, /SKILL\.md: line 1: not-flowchart-td/u);
+    assert.match(result.err, /SKILL\.md: line 1: write a Mermaid flowchart TD\n$/u);
+  }));
+
+it("fills the contract's sentence with the values of the finding", () =>
+  withFlow(({ root, run }) => {
+    fs.writeFileSync(path.join(root, "skills", "check-project", "SKILL.md"), ROOT.replace('  done([Verified])', '  done([Verified])\n  done([Again])'));
+    assert.match(run("start", "auto").err, /SKILL\.md: line \d+: declare done only once\n$/u);
   }));
 
 it("names a recorded phase the graph no longer draws", () =>
@@ -600,7 +606,7 @@ it("refuses to run a flow whose root graph has no done end, so a success route n
     fs.writeFileSync(path.join(flow, "SKILL.md"), ROOT.replaceAll("done", "shipped"));
     const refused = run("start", "auto");
     assert.equal(refused.status, 1);
-    assert.match(refused.err, /SKILL\.md: no-success-end\n$/u);
+    assert.match(refused.err, /SKILL\.md: end the success route at a root end with the id done\n$/u);
   }));
 
 // A case-folding file system (macOS, Windows) lets one task folder be named in two spellings.

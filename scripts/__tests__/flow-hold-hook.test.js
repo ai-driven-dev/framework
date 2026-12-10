@@ -10,7 +10,7 @@ const RUNTIME = path.join(REPO, "cli/assets/hooks-runtime");
 const FLOW_SCRIPTS = path.join(REPO, "plugins/aidd-context/skills/14-flow-generate/scripts");
 // A flow aidd-orchestrator ships: its runtime carries the plugin's name as its owner.
 const SHIPPED_SCRIPTS = path.join(REPO, "plugins/aidd-orchestrator/skills/01-sdlc/scripts");
-const { RUNTIME_FILES } = require(path.join(FLOW_SCRIPTS, "scaffold-flow.cjs"));
+const { RUNTIME_FILES, runtimeSource } = require(path.join(FLOW_SCRIPTS, "scaffold-flow.cjs"));
 const PAYLOADS = path.join(__dirname, "fixtures/hook-payloads");
 const SCRUBBED_PROJECT = "/Users/user/project";
 const SESSION = "00000000-0000-4000-8000-000000000000";
@@ -65,14 +65,14 @@ flowchart TD
 \`\`\`
 `;
 
-/** A flow holding the runtime copied from `scripts` at `flow`. */
-function writeFlow(flow, scripts) {
+/** A flow holding the runtime copied from `scripts` at `flow`; a shipped flow's scripts hold each file under its runtime name. */
+function writeFlow(flow, scripts, sourceOf = runtimeSource) {
   fs.mkdirSync(path.join(flow, "actions"), { recursive: true });
   fs.writeFileSync(path.join(flow, "SKILL.md"), ROOT_GRAPH);
   fs.writeFileSync(path.join(flow, "actions", "01-inspect.md"), INSPECT);
   for (const file of RUNTIME_FILES) {
     fs.mkdirSync(path.dirname(path.join(flow, "scripts", file)), { recursive: true });
-    fs.copyFileSync(path.join(scripts, file), path.join(flow, "scripts", file));
+    fs.copyFileSync(path.join(scripts, sourceOf(file)), path.join(flow, "scripts", file));
   }
 }
 
@@ -101,7 +101,7 @@ function setup(host = "claude", layout = "marketplace") {
   const hooks = { orchestrator: installHooks("aidd-orchestrator", host, hookDir("aidd-orchestrator")), context: installHooks("aidd-context", host, hookDir("aidd-context")) };
   const plugin = layout === "flat" ? path.join(flat, "skills", "aidd-orchestrator-01-check") : path.join(base, "install", "aidd-orchestrator", "skills", "01-check");
   const flows = { plugin, project: path.join(project, layout === "flat" ? ".kiro" : ".claude", "skills", "check-project") };
-  writeFlow(flows.plugin, SHIPPED_SCRIPTS);
+  writeFlow(flows.plugin, SHIPPED_SCRIPTS, (file) => file);
   writeFlow(flows.project, FLOW_SCRIPTS);
   const task = path.join(project, "task");
   const state = () => JSON.parse(fs.readFileSync(path.join(task, "flow.json"), "utf8"));

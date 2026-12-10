@@ -7,6 +7,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { SUCCESS_END, readRoot, stopsAt, stopOutcomes, routeHint, readCalls, requiredCalls, reportOf } = require("./custom/flow-graph.cjs");
+const { sentenceOf } = require("./lib/message.cjs");
 const { OWNER, STATE_FILE, JSON_INDENT, repositoryOf, flowOf, readPointer, writePointer, dropPointer, writeJson, readRun } = require("./flow-run.cjs");
 
 /**
@@ -15,6 +16,8 @@ const { OWNER, STATE_FILE, JSON_INDENT, repositoryOf, flowOf, readPointer, write
  * @typedef {import("./flow-run.cjs").Pointer} Pointer
  * @typedef {import("./flow-run.cjs").Repository} Repository
  * @typedef {import("./custom/flow-graph.cjs").Root} Root
+ * @typedef {import("./lib/message.cjs").Rule} Rule
+ * @typedef {import("./lib/message.cjs").Hit} Hit
  * @typedef {{ task: string, file: string, repository?: Repository }} Context What a command knows of its run.
  * @typedef {{ call: string, report: string }} Missing A call node whose declared report the task folder lacks.
  */
@@ -28,6 +31,10 @@ const INTERACTIVE = "interactive";
 /** A run enters a phase at most this many times, then has to take a stop outcome. */
 const MAX_PHASE_ENTRIES = 3;
 const FLOW = path.resolve(__dirname, "..");
+// The validator's contract travels beside the runtime under a name no contract discovery picks up, so a refusal reads as the validator words it.
+const CONTRACT_COPY = "flow-contract.json";
+const GRAPH_CHECK = "flow-graph";
+const SUCCESS_CHECK = "success-end";
 // A host may prefix the skill folder with its plugin, so a flow is known by its numbered name.
 const FLOW_NAME = /\d{2}-[a-z0-9-]+$/u;
 
@@ -44,14 +51,24 @@ function misuse(message) {
   throw new Misuse(message);
 }
 
+/** A finding of the contract check named `check`, as its rule words it. @param {string} check @param {Hit} hit */
+function sentence(check, hit) {
+  /** @type {{ rules: Record<string, Rule> }} */
+  const contract = JSON.parse(fs.readFileSync(path.join(__dirname, CONTRACT_COPY), "utf8"));
+  const found = Object.entries(contract.rules).find(([, rule]) => rule.check === check);
+  if (!found) throw new Error(`${CONTRACT_COPY} has no rule for the check ${check}`);
+  return sentenceOf(found[0], found[1], hit);
+}
+
 /** @param {string} [flow] @returns {Root} */
 function readFlowRoot(flow = FLOW) {
   const file = path.join(flow, "SKILL.md");
   if (!fs.existsSync(file)) refuse(`${file}: missing, run the copy inside a flow's scripts folder`);
   const root = readRoot(fs.readFileSync(file, "utf8"));
-  if (root.problem || !root.first) refuse(`${file}: ${root.problem ?? "no route from entry"}`);
+  if (root.problem) refuse(`${file}: line ${root.problem.line}: ${sentence(GRAPH_CHECK, root.problem)}`);
+  if (!root.first) refuse(`${file}: no route from entry`);
   // Any end but the success one stops a run without proof, so a graph without it would never be gated.
-  if (!root.ends.has(SUCCESS_END)) refuse(`${file}: no-success-end`);
+  if (!root.ends.has(SUCCESS_END)) refuse(`${file}: ${sentence(SUCCESS_CHECK, { values: { end: SUCCESS_END } })}`);
   return root;
 }
 
@@ -289,6 +306,6 @@ function main() {
   }
 }
 
-module.exports = { stillNeeded };
+module.exports = { stillNeeded, CONTRACT_COPY };
 
 if (require.main === module) main();
