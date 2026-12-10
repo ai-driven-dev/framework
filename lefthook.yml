@@ -64,7 +64,7 @@ pre-commit:
         fi
         before=$(mktemp)
         git diff --name-only -- README.md docs/COMPATIBILITY.md > $before
-        node scripts/sync-generated-docs.mjs >/dev/null
+        node scripts/sync-generated-docs.mjs >/dev/null || { rm -f $before; exit 1; }
         git diff --name-only -- README.md docs/COMPATIBILITY.md | grep -vxFf $before | xargs git add --
         rm $before
     rules-published:

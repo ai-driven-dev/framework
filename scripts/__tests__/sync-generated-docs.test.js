@@ -9,8 +9,20 @@ const SCRIPT = path.resolve(__dirname, "..", "sync-generated-docs.mjs");
 
 const run = (args) => spawnSync(process.execPath, [SCRIPT, ...args], { encoding: "utf8" });
 
-/** A tree with one tool in the support record and both documents emptied. */
-function scratchTree() {
+/** A Limits row for each surface the fixture's tools do not carry. */
+const LIMIT_ROWS = [
+  ["claude", "rules"],
+  ["claude", "commands"],
+  ["claude", "mcp"],
+  ["codex", "mcp"],
+  ["codex", "rules"],
+  ["codex", "commands"],
+]
+  .map(([tool, surface]) => `| <!--limit:${tool}:${surface}--> A limit | What it means |`)
+  .join("\n");
+
+/** A tree with two tools in the support record, each surface they lack explained, both documents emptied. */
+function scratchTree(limitRows = LIMIT_ROWS) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "aidd-sync-docs-"));
   const write = (file, content) => {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
@@ -46,7 +58,10 @@ function scratchTree() {
       },
     ])
   );
-  write("docs/COMPATIBILITY.md", "<!--support:start-->\n<!--support:end-->\n");
+  write(
+    "docs/COMPATIBILITY.md",
+    `<!--support:start-->\n<!--support:end-->\n\n## Limits\n\n| Limit | What it means for you |\n| --- | --- |\n${limitRows}\n`
+  );
   write("README.md", "<!--tools:start-->\n<!--tools:end-->\n");
   return root;
 }
@@ -78,6 +93,28 @@ test("a hand-edited row is overwritten rather than kept", () => {
     fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace("Claude Code", "Claude"));
 
     assert.equal(run(["--check", "--root", root]).status, 1);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a surface a tool does not carry, with no Limits row, fails the sync naming the tool and the surface", () => {
+  const root = scratchTree(LIMIT_ROWS.replace(/^.*limit:codex:commands.*\n?/m, ""));
+  try {
+    for (const args of [["--root", root], ["--check", "--root", root]]) {
+      const result = run(args);
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /Codex: no Limits row for commands/);
+    }
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a Limits row for a tool, or a surface, other than the missing one does not explain it", () => {
+  const root = scratchTree(LIMIT_ROWS.replace("limit:codex:commands", "limit:claude:skills"));
+  try {
+    assert.match(run(["--root", root]).stderr, /Codex: no Limits row for commands/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

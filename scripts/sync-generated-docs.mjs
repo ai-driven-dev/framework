@@ -100,6 +100,21 @@ function toolsTable() {
   );
 }
 
+/** A surface a tool does not carry is a host limit, and the host's limit is written down. */
+function unexplainedLimits() {
+  const record = JSON.parse(readFileSync(SUPPORT_RECORD, "utf8"));
+  const compatibility = readFileSync(COMPATIBILITY, "utf8");
+  return record.flatMap((tool) =>
+    SURFACES.map(([key]) => key)
+      .filter((key) => Object.values(tool.builds).some((build) => build[key] === "no"))
+      .filter((key) => !compatibility.includes(`<!--limit:${tool.id}:${key}-->`))
+      .map(
+        (key) =>
+          `${tool.name}: no Limits row for ${key}. Add one to docs/COMPATIBILITY.md carrying <!--limit:${tool.id}:${key}-->`
+      )
+  );
+}
+
 const targets = [
   [README, "tools", toolsTable],
   [COMPATIBILITY, "support", supportTables],
@@ -120,5 +135,11 @@ for (const [file, name, render] of targets) {
 
 if (drifted && check) {
   console.error("A generated table is stale. Run: node scripts/sync-generated-docs.mjs");
+  process.exit(1);
+}
+
+const unexplained = unexplainedLimits();
+if (unexplained.length > 0) {
+  console.error(unexplained.join("\n"));
   process.exit(1);
 }
