@@ -1,6 +1,6 @@
 ---
 objective: "docs/COMPATIBILITY.md gives every tool and surface a status, a host limit behind each ❌, aidd gaps fixed rather than crossed, and the host version its install was replayed against, and a contributor can add a tool from a guide."
-status: pending
+status: implemented
 ---
 
 # Plan: Verified tool compatibility
