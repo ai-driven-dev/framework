@@ -1,7 +1,7 @@
 // @ts-check
 "use strict";
 // A reader tells a node's kind by its color, so every node of the root and of each phase carries the palette class of its kind.
-const { PALETTE, BOX_CLASS, PHASE, PHASE_KINDS, readGraph, classOf } = require("./flow-graph.cjs");
+const { PALETTE, PHASE, PHASE_KINDS, readGraph, classOf } = require("./flow-graph.cjs");
 
 /**
  * @typedef {import("./flow-graph.cjs").Graph} Graph
@@ -23,9 +23,8 @@ function findings(graph, root, file) {
     if (!Object.hasOwn(STYLES, name)) hit(line, "unknown-class", { name });
     else if (style !== STYLES[name]) hit(line, "off-palette", { name, style: STYLES[name] });
   }
-  const nodes = [...graph.nodes].map(([id, { kind, line }]) => ({ id, line, expected: classOf(id, kind, root) }));
-  const boxes = [...graph.boxes].map(([id, { line }]) => ({ id, line, expected: BOX_CLASS }));
-  for (const { id, line, expected } of [...nodes, ...boxes]) {
+  for (const [id, { kind, value, line }] of graph.nodes) {
+    const expected = classOf(id, kind, root, value);
     const given = graph.classes.get(id) ?? [];
     if (given.length !== 1 || given[0] !== expected) hit(line, "unclassed-node", { id, class: expected });
   }

@@ -8,7 +8,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { CONTRACT_COPY } = require("./flow-state.cjs");
-const { PALETTE, BOX_CLASS, classOf } = require("./custom/flow-graph.cjs");
+const { PALETTE, SUCCESS_END, classOf } = require("./custom/flow-graph.cjs");
 
 /**
  * @typedef {{ slug: string, title: string, input: string, routes: Record<string, string> }} Phase
@@ -38,7 +38,7 @@ const PHASE_SLOTS = ["{{NN}}", "{{phase title}}", "{{input}}", "{{step declarati
 const LABEL_WIDTH = 32;
 const LINE_BREAK = "<br/>";
 /** The classes a phase may need: the model draws its steps after the scaffold. */
-const PHASE_CLASSES = ["input", BOX_CLASS, "step", "capability", "wait", "stop"];
+const PHASE_CLASSES = ["input", "step", "skill", "agent", "wait", "stop"];
 /** The kind the flow validator gives a root phase node. */
 const PHASE_KIND = "phase";
 /** The flow runtime, by its path under a flow's scripts folder; the one list the sync check reads too. */
@@ -238,8 +238,11 @@ function phaseClasses(phase) {
 }
 
 /** @param {Plan} plan */
-function edges({ phases }) {
-  const routes = phases.flatMap((phase) => Object.entries(phase.routes).map(([outcome, target]) => `${phase.slug} -->|${outcome}| ${target}`));
+function edges({ phases, ends }) {
+  const stops = new Set(ends.map(({ id }) => id).filter((id) => id !== SUCCESS_END));
+  /** A route into a stop end is dotted. @param {string} target */
+  const arrow = (target) => (stops.has(target) ? "-.->" : "-->");
+  const routes = phases.flatMap((phase) => Object.entries(phase.routes).map(([outcome, target]) => `${phase.slug} ${arrow(target)}|${outcome}| ${target}`));
   return asLines([`entry --> ${phases[0].slug}`, ...routes]);
 }
 

@@ -15,12 +15,12 @@ const fill = (source, values) =>
 
 // The class each node shape draws, first match wins: the oracle the validator's own mapping is checked against.
 const SHAPES = [
-  [/^ +subgraph ([a-z][a-z0-9-]*)\[/u, "box"],
   [/^ +(entry)\(\[/u, "input"],
   [/^ +(done)\(\[/u, "success"],
   [/^ +([a-z][a-z0-9-]*)\(\[/u, "stop"],
   [/^ +([a-z][a-z0-9-]*)\["actions\//u, "phase"],
-  [/^ +([a-z][a-z0-9-]*)\[\[/u, "capability"],
+  [/^ +([a-z][a-z0-9-]*)\[\["[a-z][a-z0-9-]* agent\b/u, "agent"],
+  [/^ +([a-z][a-z0-9-]*)\[\[/u, "skill"],
   [/^ +([a-z][a-z0-9-]*)\(\(/u, "wait"],
   [/^ +([a-z][a-z0-9-]*)\["/u, "step"],
 ];
@@ -47,7 +47,7 @@ const flow = fill(template("flow-template.md"), {
   title: "Check project",
   "accepted request": "Project root",
   "phase and terminal declarations": 'inspect["actions/01-inspect.md"]\n  done([Verified])\n  blocked([No input])',
-  edges: "entry --> inspect\n  inspect -->|ready| done\n  inspect -->|retry| inspect\n  inspect -->|blocked| blocked",
+  edges: "entry --> inspect\n  inspect -->|ready| done\n  inspect -->|retry| inspect\n  inspect -.->|blocked| blocked",
   "shared rule if needed": "Report the observed result.",
 });
 
@@ -59,7 +59,7 @@ const phase = fill(template("phase-template.md"), {
   "box title": "Inspect the setup",
   "step declarations": 'check["Ask for a read-only report"]',
   "outcome declarations": "ready([Setup verified])\n  retry([User supplied the missing input])\n  blocked([No input])",
-  edges: "entry --> check\n  check -->|pass| ready\n  check -->|new-input| retry\n  check -->|no-input| blocked",
+  edges: "entry --> check\n  check -->|pass| ready\n  check -->|new-input| retry\n  check -.->|no-input| blocked",
   "phase rule if needed": "Keep the project files unchanged.",
 });
 
@@ -133,13 +133,13 @@ it("rejects more than one instruction in a phase rule", () => {
 });
 
 it("rejects an internal step that cannot reach a phase outcome", () => {
-  const result = trial(flow, phase.replace("check -->|pass| ready", "check -->|pass| check").replace("check -->|new-input| retry", "check -->|new-input| check").replace("check -->|no-input| blocked", "check -->|no-input| check"));
+  const result = trial(flow, phase.replace("check -->|pass| ready", "check -->|pass| check").replace("check -->|new-input| retry", "check -->|new-input| check").replace("check -.->|no-input| blocked", "check -->|no-input| check"));
   assert.equal(result.status, 1);
   assert.match(result.out, /FLOW-01 .*give check a path to a terminal outcome/u);
 });
 
 it("reports a phase whose retry loop cannot reach an outcome", () => {
-  const result = trial(flow.replace("inspect -->|ready| done", "inspect -->|ready| inspect").replace("inspect -->|blocked| blocked", "inspect -->|blocked| inspect"), phase);
+  const result = trial(flow.replace("inspect -->|ready| done", "inspect -->|ready| inspect").replace("inspect -.->|blocked| blocked", "inspect -->|blocked| inspect"), phase);
   assert.equal(result.status, 1);
   assert.match(result.out, /FLOW-01 .*give inspect a path to a terminal outcome/u);
 });
@@ -208,7 +208,7 @@ it("rejects an agent role delegated inside a plain step", () => {
 
 const twoPhaseFlow = flow
   .replace('inspect["actions/01-inspect.md"]', 'inspect["actions/01-inspect.md"]\n  ship["actions/02-ship.md"]\n  stopped([Stopped by the user])')
-  .replace("inspect -->|ready| done", "inspect -->|ready| ship\n  ship -->|shipped| done\n  ship -->|refused| stopped\n  ship -->|rework| inspect");
+  .replace("inspect -->|ready| done", "inspect -->|ready| ship\n  ship -->|shipped| done\n  ship -.->|refused| stopped\n  ship -->|rework| inspect");
 
 const shipPhase = fill(template("phase-template.md"), {
   "phase title": "Ship",
@@ -219,7 +219,7 @@ const shipPhase = fill(template("phase-template.md"), {
     'scan[["explorer agent per module, in parallel, maps its risks"]]\n    merge["Merge the risk maps"]\n    approve(("Wait for release approval"))\n    deploy[["/my-deploy with the release tag"]]',
   "outcome declarations": "shipped([Release deployed])\n  refused([Release refused])\n  rework([Risk needs a fix])",
   edges:
-    "entry --> scan\n  scan -->|mapped| merge\n  merge -->|clear| approve\n  merge -->|risky| rework\n  approve -->|approved| deploy\n  approve -->|refused| refused\n  deploy -->|deployed| shipped\n  deploy -->|failed| rework",
+    "entry --> scan\n  scan -->|mapped| merge\n  merge -->|clear| approve\n  merge -->|risky| rework\n  approve -->|approved| deploy\n  approve -.->|refused| refused\n  deploy -->|deployed| shipped\n  deploy -->|failed| rework",
   "phase rule if needed": "Deploy only the approved tag.",
 });
 
@@ -257,7 +257,7 @@ it("requires the root graph to end its success route at done", () => {
 });
 
 it("requires every phase on a loop to offer an outcome that stops the run", () => {
-  const result = trial(flow.replace("  inspect -->|blocked| blocked\n", "").replace("  blocked([No input])\n", ""), phase.replace("  check -->|no-input| blocked\n", "").replace("  blocked([No input])\n", ""));
+  const result = trial(flow.replace("  inspect -.->|blocked| blocked\n", "").replace("  blocked([No input])\n", ""), phase.replace("  check -.->|no-input| blocked\n", "").replace("  blocked([No input])\n", ""));
   assert.equal(result.status, 1);
   assert.match(result.out, /SKILL\.md:\d+ FLOW-07 give inspect, on a loop, an outcome that ends the run at a stop end/u);
 });
@@ -267,7 +267,7 @@ const PAINTED = colored(phase);
 it("requires every node to carry only the class of its kind", () => {
   const unclassed = trial(flow, PAINTED.replace("  class check step\n", ""), VALIDATOR, false);
   assert.match(unclassed.out, /01-inspect\.md:\d+ FLOW-08 give check only the class step/u);
-  const miscast = trial(flow, PAINTED.replace("class check step", "class check capability"), VALIDATOR, false);
+  const miscast = trial(flow, PAINTED.replace("class check step", "class check skill"), VALIDATOR, false);
   assert.match(miscast.out, /01-inspect\.md:\d+ FLOW-08 give check only the class step/u);
   const rootMiscast = trial(colored(flow).replace("class done success", "class done stop"), PAINTED, VALIDATOR, false);
   assert.match(rootMiscast.out, /SKILL\.md:\d+ FLOW-08 give done only the class success/u);
@@ -318,9 +318,28 @@ it("rejects a box whose id a node or another box already uses", () => {
   assert.match(twice.out, /01-inspect\.md:\d+ FLOW-01 give the box inspect-stage an id no node or other box uses/u);
 });
 
-it("requires every box to carry the box class", () => {
-  const unclassed = trial(flow, PAINTED.replace("  class inspect-stage box\n", ""), VALIDATOR, false);
-  assert.match(unclassed.out, /01-inspect\.md:\d+ FLOW-08 give inspect-stage only the class box/u);
+it("colors a skill call and an agent call apart, by the agent its label names", () => {
+  const skill = colored(withStep('check[["/aidd-dev:03-assert on the project"]]'));
+  const asAgent = trial(flow, skill.replace(/^( {2}class check) skill$/mu, "$1 agent").replace("  classDef skill", `  classDef agent ${PALETTE.agent}\n  classDef skill`), VALIDATOR, false);
+  assert.match(asAgent.out, /01-inspect\.md:\d+ FLOW-08 give check only the class skill/u);
+  const agent = colored(withStep('check[["reviewer agent runs /aidd-dev:05-review"]]'));
+  const asSkill = trial(flow, agent.replace(/^( {2}class check) agent$/mu, "$1 skill").replace("  classDef agent", `  classDef skill ${PALETTE.skill}\n  classDef agent`), VALIDATOR, false);
+  assert.match(asSkill.out, /01-inspect\.md:\d+ FLOW-08 give check only the class agent/u);
+});
+
+it("reads a dotted route like a solid one", () => {
+  assert.deepEqual(drawn(phase), drawn(phase.replace("-.->", "-->")));
+});
+
+it("draws a route into a stop end dotted and every other route solid", () => {
+  const solidStop = trial(flow, phase.replace("check -.->|no-input| blocked", "check -->|no-input| blocked"));
+  assert.match(solidStop.out, /01-inspect\.md:\d+ FLOW-09 draw the route to blocked dotted, as -\.->/u);
+  const dottedOn = trial(flow, phase.replace("check -->|pass| ready", "check -.->|pass| ready"));
+  assert.match(dottedOn.out, /01-inspect\.md:\d+ FLOW-09 draw the route to ready solid, as -->/u);
+  const rootSolidStop = trial(flow.replace("inspect -.->|blocked| blocked", "inspect -->|blocked| blocked"), phase);
+  assert.match(rootSolidStop.out, /SKILL\.md:\d+ FLOW-09 draw the route to blocked dotted, as -\.->/u);
+  const rootDottedOn = trial(flow.replace("inspect -->|ready| done", "inspect -.->|ready| done"), phase);
+  assert.match(rootDottedOn.out, /SKILL\.md:\d+ FLOW-09 draw the route to done solid, as -->/u);
 });
 
 it("sets a direction only inside a box", () => {

@@ -18,21 +18,21 @@ flowchart TD
   stopped([Run stopped with what would<br/>resume it])
   entry --> frame
   frame -->|contract-ready| deliver
-  frame -->|stopped| stopped
+  frame -.->|stopped| stopped
   deliver -->|candidate-committed| check
   deliver -->|contract-gap| frame
-  deliver -->|stopped| stopped
+  deliver -.->|stopped| stopped
   check -->|outcome-trusted| publish
   check -->|product-findings| frame
   check -->|implementation-findings| deliver
-  check -->|decision-needed| decision
-  check -->|stopped| stopped
+  check -.->|decision-needed| decision
+  check -.->|stopped| stopped
   publish -->|published| done
   publish -->|candidate-changed| check
   publish -->|frame-report-missing| frame
   publish -->|deliver-report-missing| deliver
   publish -->|check-report-missing| check
-  publish -->|stopped| stopped
+  publish -.->|stopped| stopped
   classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
   classDef phase fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
   classDef success fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px

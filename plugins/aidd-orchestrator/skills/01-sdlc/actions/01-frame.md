@@ -28,39 +28,37 @@ flowchart TD
   entry --> source
   source -->|ticket-referenced| ticket
   source -->|no-ticket| save
-  source -->|empty| stopped
+  source -.->|empty| stopped
   ticket -->|resolved| save
-  ticket -->|unavailable| stopped
+  ticket -.->|unavailable| stopped
   save --> shadow
   shadow -->|no-open-gap| spec
-  shadow -->|blocking-gaps-auto| stopped
+  shadow -.->|blocking-gaps-auto| stopped
   shadow -->|assumable-gaps-auto| assume
   assume -->|written| shadow
-  assume -->|already-assumed| stopped
+  assume -.->|already-assumed| stopped
   shadow -->|open-gaps-interactive| brainstorm
   brainstorm --> answer
   answer -->|written| shadow
-  answer -->|declined| stopped
+  answer -.->|declined| stopped
   spec --> commit
   commit -->|auto| contract-ready
   commit -->|interactive| approve
-  commit -->|cannot-commit| stopped
+  commit -.->|cannot-commit| stopped
   approve -->|approved| contract-ready
   approve -->|refused| source
   approve -->|names-what-it-carries| explain
   explain --> approve
   classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
   classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
-  classDef capability fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
+  classDef skill fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
   classDef wait fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
-  classDef box fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
   class entry input
   class source,save,assume,explain step
-  class ticket,shadow,brainstorm,answer,spec,commit capability
+  class ticket,shadow,brainstorm,answer,spec,commit skill
   class approve wait
   class contract-ready,stopped stop
-  class source-stage,frame-stage,handoff-stage box
 ```
 
 ## Rules

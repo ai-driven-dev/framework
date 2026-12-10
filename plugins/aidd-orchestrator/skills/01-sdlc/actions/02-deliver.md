@@ -32,19 +32,19 @@ flowchart TD
   batch --> executor
   executor -->|committed| candidate-committed
   executor -->|contract-gap| contract-gap
-  executor -->|blocked| stopped
+  executor -.->|blocked| stopped
   classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
   classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
-  classDef capability fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
+  classDef skill fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
   classDef wait fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef agent fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
-  classDef box fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
   class entry input
   class triage,explain step
-  class plan,batch,executor capability
+  class plan,batch skill
   class approve wait
+  class executor agent
   class candidate-committed,contract-gap,stopped stop
-  class plan-stage,execute-stage box
 ```
 
 ## Rules

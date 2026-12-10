@@ -55,14 +55,15 @@ function withFixture(test) {
 function fillPhases(flow, plan = PLAN) {
   plan.phases.forEach((phase, index) => {
     const file = path.join(flow, "actions", `${String(index + 1).padStart(2, "0")}-${phase.slug}.md`);
-    const edges = ["entry --> work", ...Object.keys(phase.routes).map((outcome) => `work -->|${outcome}| ${outcome}`)];
+    const stops = new Set(plan.ends.map(({ id }) => id).filter((id) => id !== "done"));
+    const edges = ["entry --> work", ...Object.entries(phase.routes).map(([outcome, target]) => `work ${stops.has(target) ? "-.->" : "-->"}|${outcome}| ${outcome}`)];
     const text = fs
       .readFileSync(file, "utf8")
       .replace("{{box id}}", () => "work-stage")
       .replace("{{box title}}", () => "Work")
       .replace("{{steps}}", () => 'work["Do the work"]')
       .replace("{{edges}}", () => edges.join("\n  "))
-      .replace("{{step classes}}", () => "class work step\n  class work-stage box")
+      .replace("{{step classes}}", () => "class work step")
       .replace(/\n## Rules[\s\S]*$/u, "");
     fs.writeFileSync(file, text);
   });
@@ -96,7 +97,8 @@ it("draws the root from the plan and pre-declares each phase outcome", () =>
     assert.match(root, /^ {2}inspect\["actions\/01-inspect\.md"\]$/mu);
     assert.match(root, /^ {2}done\(\["Done \(verified\)"\]\)$/mu);
     assert.match(root, /^ {2}entry --> inspect$/mu);
-    assert.match(root, /^ {2}repair -->\|blocked\| stuck$/mu);
+    assert.match(root, /^ {2}repair -\.->\|blocked\| stuck$/mu);
+    assert.match(root, /^ {2}repair -->\|fixed\| inspect$/mu);
     assert.match(root, /^- Report the observed result\.$/mu);
     assert.doesNotMatch(root, /\{\{shared|> Fill/u);
     const phase = read("actions/02-repair.md");
@@ -112,7 +114,7 @@ it("colors each node by its kind, with the palette defined for each class it use
     for (const name of ["input", "phase", "success", "stop"]) assert.match(root, new RegExp(`^ {2}classDef ${name} ${PALETTE[name]}$`, "mu"));
     const phase = read("actions/01-inspect.md");
     for (const row of ["class entry input", "class ready,broken,blocked stop", "{{step classes}}"]) assert.ok(phase.includes(`\n  ${row}\n`), row);
-    for (const name of ["input", "box", "step", "capability", "wait", "stop"]) assert.match(phase, new RegExp(`^ {2}classDef ${name} ${PALETTE[name]}$`, "mu"));
+    for (const name of ["input", "step", "skill", "agent", "wait", "stop"]) assert.match(phase, new RegExp(`^ {2}classDef ${name} ${PALETTE[name]}$`, "mu"));
   }));
 
 it("wraps a long label at word boundaries, keeping its words", () =>

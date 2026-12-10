@@ -18,22 +18,22 @@ flowchart TD
   entry --> diagnose
   diagnose -->|cause-confirmed| implement
   diagnose -->|needs-plan| plan
-  diagnose -->|blocked| blocked
+  diagnose -.->|blocked| blocked
   plan -->|planned| implement
-  plan -->|blocked| blocked
+  plan -.->|blocked| blocked
   implement -->|candidate-ready| check
   implement -->|diagnosis-invalidated| diagnose
   implement -->|needs-plan| plan
-  implement -->|blocked| blocked
+  implement -.->|blocked| blocked
   check -->|approved| publish
   check -->|correction-needed| implement
   check -->|diagnosis-invalidated| diagnose
-  check -->|blocked| blocked
+  check -.->|blocked| blocked
   publish -->|published| done
   publish -->|debug-report-missing| diagnose
   publish -->|assert-report-missing| implement
   publish -->|review-report-missing| check
-  publish -->|blocked| blocked
+  publish -.->|blocked| blocked
   classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
   classDef phase fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
   classDef success fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px

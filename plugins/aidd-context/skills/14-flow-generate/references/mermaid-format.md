@@ -8,14 +8,15 @@
 | Root phase | `phase["actions/01-phase.md"]` |
 | Phase step | `step["Do the work"]` |
 | Skill call | `step[["/plugin:NN-skill with its input"]]`, or `/skill` for a project skill |
-| Agent call | `step[["reviewer agent runs /plugin:NN-skill"]]`: a framework role, `executor`, `explorer`, `reviewer` or `validator`, or a project agent by name |
+| Agent call | `step[["reviewer agent runs /plugin:NN-skill"]]`, the label led by `<name> agent`: a framework role, `executor`, `explorer`, `reviewer` or `validator`, or a project agent by name |
 | Parallel work | `step[["explorer agent per module, in parallel, maps its risks"]]`, one call node |
 | Human wait | `step(("Wait for the decision"))`, one labeled route per answer |
 | Terminal | `ready([Observable result])` |
-| Box | `subgraph review-stage["Review the change"]`, `direction TB`, its steps, `end`; class `box` |
+| Box | `subgraph review-stage["Review the change"]`, `direction TB`, its steps, `end` |
 | Root edge | `phase -->\|ready\| next` |
 | Phase edge | `step -->\|condition\| ready` |
-| Color | `class <ids> <kind>`: `input`, `phase`, `box`, `step`, `capability` for a call, `wait`, `success` or `stop`, with the scaffold's `classDef` |
+| Stop edge | `step -.->\|condition\| blocked`, dotted into any end but `done` and the phase ends routed to one |
+| Color | `class <ids> <kind>`: `input`, `phase`, `step`, `skill` or `agent` for a call, `wait`, `success` or `stop`, with the scaffold's `classDef` |
 
 - Write one declaration or edge per line.
 - Draw every skill or agent the flow calls as a call node, never inside a step.

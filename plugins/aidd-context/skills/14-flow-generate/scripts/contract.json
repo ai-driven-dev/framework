@@ -85,6 +85,16 @@
         "unknown-class": "define only the palette classes, not {name}",
         "undefined-class": "define the class {name} with classDef"
       }
+    },
+    "FLOW-09": {
+      "op": "custom",
+      "in": "SKILL.md",
+      "check": "stop-edges",
+      "why": "a reader tells a route that stops the run by its dotted line",
+      "fix": {
+        "solid-stop": "draw the route to {to} dotted, as -.->",
+        "dotted-route": "draw the route to {to} solid, as -->"
+      }
     }
   }
 }

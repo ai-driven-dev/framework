@@ -24,28 +24,26 @@ flowchart TD
   blocked([Publication blocked with<br/>completed effects reported])
   entry --> artifacts
   artifacts -->|complete| reports
-  artifacts -->|still-missing| blocked
+  artifacts -.->|still-missing| blocked
   artifacts -->|debug-report-missing| debug-report-missing
   artifacts -->|assert-report-missing| assert-report-missing
   artifacts -->|review-report-missing| review-report-missing
   reports -->|pushed| verify
-  reports -->|failed| blocked
+  reports -.->|failed| blocked
   verify -->|matches| lookup
-  verify -->|code-changed| blocked
+  verify -.->|code-changed| blocked
   lookup -->|draft-exists| published
   lookup -->|no-draft| pr
   pr -->|opened| published
-  pr -->|refused-or-failed| blocked
+  pr -.->|refused-or-failed| blocked
   classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
   classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
-  classDef capability fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
+  classDef skill fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
-  classDef box fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
   class entry input
   class artifacts,verify,lookup step
-  class reports,pr capability
+  class reports,pr skill
   class debug-report-missing,assert-report-missing,review-report-missing,published,blocked stop
-  class reports-stage,push-stage,draft-stage box
 ```
 
 ## Rules

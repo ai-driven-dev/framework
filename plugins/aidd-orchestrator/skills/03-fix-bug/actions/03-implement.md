@@ -20,17 +20,15 @@ flowchart TD
   implement -->|assert-passed| candidate-ready
   implement -->|scope-exceeded| needs-plan
   implement -->|contradicts-cause| diagnosis-invalidated
-  implement -->|no-proof| blocked
+  implement -.->|no-proof| blocked
   classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
   classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
-  classDef capability fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
+  classDef agent fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
-  classDef box fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
   class entry input
   class brief step
-  class implement capability
+  class implement agent
   class candidate-ready,diagnosis-invalidated,needs-plan,blocked stop
-  class brief-stage,fix-stage box
 ```
 
 ## Rules

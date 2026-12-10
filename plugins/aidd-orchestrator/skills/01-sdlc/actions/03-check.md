@@ -32,19 +32,19 @@ flowchart TD
   entry --> validate
   validate -->|passes| review
   validate -->|fails| repeat
-  validate -->|unavailable| stopped
+  validate -.->|unavailable| stopped
   review -->|clears| challenge
   review -->|findings| repeat
-  review -->|unavailable| stopped
+  review -.->|unavailable| stopped
   challenge -->|trustworthy| outcome
   challenge -->|findings| reopen
-  challenge -->|unavailable| stopped
+  challenge -.->|unavailable| stopped
   reopen -->|contradicts-contract| repeat
   reopen -->|noted| outcome
   repeat -->|new| route
-  repeat -->|already-acted-on| decision-needed
+  repeat -.->|already-acted-on| decision-needed
   route -->|product-first| product-findings
-  route -->|product-again-auto| decision-needed
+  route -.->|product-again-auto| decision-needed
   route -->|product-again-interactive| product-findings
   route -->|implementation| implementation-findings
   outcome -->|auto| outcome-trusted
@@ -55,17 +55,15 @@ flowchart TD
   approve -->|names-what-it-carries| explain
   explain --> approve
   classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
-  classDef capability fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
+  classDef agent fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
   classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
   classDef wait fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
-  classDef box fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
   class entry input
-  class validate,review,challenge capability
+  class validate,review,challenge agent
   class reopen,repeat,route,outcome,explain step
   class approve wait
   class outcome-trusted,product-findings,implementation-findings,decision-needed,stopped stop
-  class review-stage,challenge-stage,route-stage,approve-stage box
 ```
 
 ## Rules

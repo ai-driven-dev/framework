@@ -4,7 +4,7 @@
 /**
  * @typedef {(line: number, problem: string, values?: Record<string, string>) => void} Hit
  * @typedef {{ kind: string | undefined, value: string | undefined, line: number, routes: Map<string | undefined, string> }} GraphNode
- * @typedef {{ from: string, outcome: string | undefined, to: string, line: number }} Edge
+ * @typedef {{ from: string, outcome: string | undefined, to: string, dotted: boolean, line: number }} Edge
  * @typedef {{ style: string, line: number }} ClassDef
  * @typedef {{ line: number }} Box A labeled group of nodes, drawn only: it changes no route.
  * @typedef {{ nodes: Map<string, GraphNode>, edges: Edge[], boxes: Map<string, Box>, classDefs: Map<string, ClassDef>, classes: Map<string, string[]>, start: number, end: number, lines: string[] }} Graph
@@ -25,7 +25,9 @@ const CAPABILITY = /(?<![\w/@-])(\/?)([a-z0-9]+(?:-[a-z0-9]+)*:\d{2}-[a-z0-9]+(?
 const FLOWS = "aidd-orchestrator";
 const ROLE = /\b(executor|explorer|reviewer|validator)\b/u;
 const ENDPOINT = new RegExp(`^${ID}\\(\\[([^\\]]+)\\]\\)$`, "u");
-const EDGE = new RegExp(`^${ID} -->(?:\\|${ID}\\|)? ${ID}$`, "u");
+// A route is solid, or dotted when it stops the run; both route the same way.
+const EDGE = new RegExp(`^${ID} (-->|-\\.->)(?:\\|${ID}\\|)? ${ID}$`, "u");
+const DOTTED = "-.->";
 const PHASE_FILE = new RegExp(`^${PHASE_PATH}$`, "u");
 const SLOT = /\{\{[^}\n]+\}\}/u;
 // The root end a flow reaches on success; every other end stops the run.
@@ -39,21 +41,21 @@ const CLASS = new RegExp(`^class (${NAME}(?:,${NAME})*) ([a-z]+)$`, "u");
 const BOX = new RegExp(`^subgraph ${ID}\\["[^"]+"\\]$`, "u");
 const BOX_END = "end";
 const BOX_DIRECTION = /^direction (?:TB|LR)$/u;
-const BOX_CLASS = "box";
 // A long label breaks across lines here; whoever reads it gets one line.
 const LINE_BREAK = /<br\/>/gu;
 const ARTIFACT = "fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px";
 const ZONE = "fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px";
-// A call node's class is named capability, since Mermaid reads `call` as a keyword.
-const CLASS_OF_KIND = { phase: "phase", step: "step", call: "capability", wait: "wait" };
-// The one class each kind of node carries, with its style: what the flow takes and delivers green, its work grey, a call violet, a wait orange, a stop pale; a box is grey like the work it groups.
+const CLASS_OF_KIND = { phase: "phase", step: "step", wait: "wait" };
+// A call delegates to an agent when its label starts with the agent's name, else it runs a skill.
+const AGENT_CALL = /^[a-z][a-z0-9-]* agent\b/u;
+// The one class each kind of node carries, with its style: what the flow takes and delivers green, its work grey, a skill call blue, an agent call violet, a wait orange, a stop pale.
 const PALETTE = {
-  [BOX_CLASS]: ZONE,
   input: ARTIFACT,
   success: ARTIFACT,
   phase: ZONE,
   step: ZONE,
-  capability: "fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px",
+  skill: "fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px",
+  agent: "fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px",
   wait: "fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px",
   stop: "fill:#F8FAFC,stroke:#94A3B8,color:#334155",
 };
@@ -132,8 +134,8 @@ function readGraph(text, kinds, hit) {
     }
     const edge = EDGE.exec(row);
     if (edge) {
-      const [, from, outcome, to] = edge;
-      edges.push({ from, outcome, to, line: index + 1 });
+      const [, from, arrow, outcome, to] = edge;
+      edges.push({ from, outcome, to, dotted: arrow === DOTTED, line: index + 1 });
       continue;
     }
     const kind = Object.keys(kinds).find((name) => kinds[name].test(row));
@@ -231,12 +233,13 @@ function readRoot(text) {
 }
 
 /**
- * The class a node carries: the flow's entry is its input, a root phase is a phase, a phase step keeps its kind, and an
- * end stops the run unless it is the root's success end.
- * @param {string} id @param {string | undefined} kind @param {boolean} root
+ * The class a node carries: the flow's entry is its input, a root phase is a phase, a call is an agent or a skill call
+ * by its label, another phase step keeps its kind, and an end stops the run unless it is the root's success end.
+ * @param {string} id @param {string | undefined} kind @param {boolean} root @param {string} [label]
  */
-function classOf(id, kind, root) {
+function classOf(id, kind, root, label = "") {
   if (id === "entry") return "input";
+  if (kind === "call") return AGENT_CALL.test(label) ? "agent" : "skill";
   if (kind) return CLASS_OF_KIND[/** @type {keyof typeof CLASS_OF_KIND} */ (kind)];
   return root && id === SUCCESS_END ? "success" : "stop";
 }
@@ -332,4 +335,4 @@ const check = (ctx) => {
   return hits;
 };
 
-module.exports = Object.assign(check, { SUCCESS_END, PALETTE, BOX_CLASS, PHASE, PHASE_KINDS, readGraph, classOf, readRoot, stopsAt, stopOutcomes, routeHint, reachable, reportOf, readCalls, requiredCalls });
+module.exports = Object.assign(check, { SUCCESS_END, PALETTE, PHASE, PHASE_KINDS, readGraph, classOf, readRoot, stopsAt, stopOutcomes, routeHint, reachable, reportOf, readCalls, requiredCalls });

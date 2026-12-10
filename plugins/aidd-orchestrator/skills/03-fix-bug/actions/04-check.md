@@ -21,29 +21,27 @@ flowchart TD
   validate -->|validated| review
   validate -->|fix-needed| correction-needed
   validate -->|cause-refuted| diagnosis-invalidated
-  validate -->|unverified| blocked
+  validate -.->|unverified| blocked
   review -->|review-approves| match
   review -->|fix-needed| correction-needed
   review -->|cause-refuted| diagnosis-invalidated
-  review -->|cannot-review| blocked
+  review -.->|cannot-review| blocked
   match -->|current-approval-auto| approved
   match -->|current-approval-interactive| approve
   approve -->|approved| approved
   approve -->|refused| correction-needed
   match -->|candidate-changed| correction-needed
-  match -->|no-matching-report| blocked
+  match -.->|no-matching-report| blocked
   classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
-  classDef capability fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
+  classDef agent fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
   classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
   classDef wait fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
-  classDef box fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
   class entry input
-  class validate,review capability
+  class validate,review agent
   class match step
   class approve wait
   class approved,correction-needed,diagnosis-invalidated,blocked stop
-  class review-stage,approve-stage box
 ```
 
 ## Rules

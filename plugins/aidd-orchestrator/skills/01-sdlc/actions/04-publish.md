@@ -21,26 +21,24 @@ flowchart TD
   stopped([Commit, push or pull request<br/>unavailable, with completed<br/>effects reported])
   entry --> artifacts
   artifacts -->|complete| commit
-  artifacts -->|still-missing| stopped
+  artifacts -.->|still-missing| stopped
   artifacts -->|frame-report-missing| frame-report-missing
   artifacts -->|deliver-report-missing| deliver-report-missing
   artifacts -->|check-report-missing| check-report-missing
   commit -->|pushed| verify
-  commit -->|failed| stopped
+  commit -.->|failed| stopped
   verify -->|matches| pr
   verify -->|code-changed| candidate-changed
   pr -->|opened| published
-  pr -->|failed| stopped
+  pr -.->|failed| stopped
   classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
   classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
-  classDef capability fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
+  classDef skill fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
-  classDef box fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
   class entry input
   class artifacts,verify step
-  class commit,pr capability
+  class commit,pr skill
   class published,candidate-changed,frame-report-missing,deliver-report-missing,check-report-missing,stopped stop
-  class reports-stage,ship-stage box
 ```
 
 ## Rules
