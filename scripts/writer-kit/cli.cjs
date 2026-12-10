@@ -56,19 +56,19 @@ function failureOf(error) {
 const printJson = (value) => process.stdout.write(`${JSON.stringify(value, null, 2)}\n`);
 
 /** `--detect --project <dir>`: the `known` hosts the project has installed; it takes no other option. */
-function detect(argv, known) {
+function detect(argv) {
   const options = parseOptions(argv, { flags: ["--detect"], values: ["--project"] });
   if (!options["--project"]) throw new UsageError("--project is required.");
   // Required here, not above: project-files.cjs requires this file.
   const project = require("./project-files.cjs").realProject(options["--project"]);
-  return { hosts: require("./detect.cjs").detectHosts(project, known) };
+  return { hosts: require("./detect.cjs").detectHosts(project) };
 }
 
 /** Runs `main` on the process arguments and reports its result or failure; `--detect` answers with the `known` hosts present and writes nothing. */
-function runWriter(main, known) {
+function runWriter(main) {
   try {
     const argv = process.argv.slice(2);
-    printJson(argv.includes("--detect") ? detect(argv, known) : main(argv));
+    printJson(argv.includes("--detect") ? detect(argv) : main(argv));
     process.exitCode = EXIT.OK;
   } catch (thrown) {
     const failure = failureOf(thrown);

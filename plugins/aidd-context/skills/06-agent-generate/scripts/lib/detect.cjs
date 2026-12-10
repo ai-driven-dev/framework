@@ -27,9 +27,9 @@ function exists(project, signal) {
   }
 }
 
-/** The `known` host ids, in `known` order, whose signal exists in `project`; an id with no signal, a plugin target, is never one. */
-function detectHosts(project, known) {
-  return known.filter((id) => (SIGNALS[id] ?? []).some((signal) => exists(project, signal)));
+/** Every host whose signal exists in `project`, whether or not the calling writer supports it, so a skill can name the ones it cannot serve. */
+function detectHosts(project) {
+  return Object.keys(SIGNALS).filter((id) => SIGNALS[id].some((signal) => exists(project, signal)));
 }
 
 module.exports = { SIGNALS, detectHosts };

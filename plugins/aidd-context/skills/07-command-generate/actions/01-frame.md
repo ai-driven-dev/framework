@@ -18,7 +18,7 @@ A request for a new command, or an existing command file to refactor.
 3. Propose one name per [command-authoring.md](../references/command-authoring.md).
    - Existing command: keep its name unless the request renames it.
    - Rename: name the old file for the user to delete, since the writer removes nothing.
-4. Propose the detected hosts as where the command goes, a plugin source as the other choice, changeable at the plan.
+4. Propose the detected hosts that [hosts.md](../references/hosts.md) lists as where the command goes, a plugin source as the other choice, changeable at the plan.
 5. Read [plan](02-plan.md).
 
 ## Output

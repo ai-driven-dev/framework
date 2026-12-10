@@ -60,7 +60,7 @@ node "$writer" --project "$project_root" --remove "$name"
 
 | Output | Meaning |
 | --- | --- |
-| `hosts` | after `--detect`, the installed hosts this writer supports, `[]` when none; after `--describe`, the description |
+| `hosts` | after `--detect`, every installed host, supported here or not, `[]` when none; after `--describe`, the description |
 | `changes` | each path and its operation |
 | `error` | `{code, message}`; `code` is `USAGE`, `REFUSED`, `FILESYSTEM` or `INTERNAL` |
 | exit | `0` done, `1` refusal, `2` usage error, `3` filesystem error, `4` writer bug; any non-zero exit comes with `error` |

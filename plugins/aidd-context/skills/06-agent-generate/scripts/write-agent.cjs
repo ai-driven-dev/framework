@@ -185,6 +185,6 @@ function droppedFields(tool, agent) {
 
 const main = hostFileWriter({ hosts: HOSTS, contract: { engine, file: path.join(__dirname, "contract.json") }, validate, render, droppedFields });
 
-if (require.main === module) runWriter(main, Object.keys(HOSTS));
+if (require.main === module) runWriter(main);
 
 module.exports = { TOOLS, KIMI_TOOLS, ANTIGRAVITY_TOOLS };

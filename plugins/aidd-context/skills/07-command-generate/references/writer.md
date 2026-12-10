@@ -51,7 +51,7 @@ Fill it from the draft: each front matter key is a field, and `body` is the draf
 
 | Output | Meaning |
 | --- | --- |
-| `hosts` | after `--detect`, the installed hosts this writer supports; `[]` when none |
+| `hosts` | after `--detect`, every installed host, supported here or not; `[]` when none |
 | `files` | each path and its operation |
 | `dropped` | each `{tool, field}` a host does not keep |
 | `error` | `{code, message}`; `code` is `USAGE`, `REFUSED`, `FILESYSTEM` or `INTERNAL`; a request that breaks the command contract lists each finding as `path:line COMMAND-nn fix` |

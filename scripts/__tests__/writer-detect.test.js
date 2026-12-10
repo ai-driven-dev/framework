@@ -34,9 +34,9 @@ function project(entries) {
 
 const detect = (writer, dir) => run(writer, ["--detect", "--project", dir]);
 
-test("detects each host whose own signal exists, in the writer's order, writing nothing", () => {
+test("detects each host whose own signal exists, writing nothing", () => {
   const dir = project([".claude/", ".cursor/", ".github/copilot-instructions.md", ".codex/", "kilo.jsonc", "opencode.json", ".agents/rules/", ".kiro/", ".kimi-code/"]);
-  assert.deepEqual(detect("skill", dir).json, { hosts: ["claude", "cursor", "copilot", "antigravity", "codex", "kimi", "opencode", "kilo", "kiro"] });
+  assert.deepEqual(detect("skill", dir).json, { hosts: ["claude", "cursor", "opencode", "copilot", "codex", "kilo", "antigravity", "kiro", "kimi"] });
   assert.equal(detect("skill", dir).code, 0);
   assert.deepEqual(fs.readdirSync(dir).sort(), [".agents", ".claude", ".codex", ".cursor", ".github", ".kimi-code", ".kiro", "kilo.jsonc", "opencode.json"]);
 });
@@ -55,12 +55,11 @@ test("AGENTS.md alone signals none", () => {
   assert.deepEqual(detect("rule", project(["AGENTS.md"])).json, { hosts: [] });
 });
 
-test("each writer answers only for the hosts it supports", () => {
+test("every writer reports every installed host, even one it cannot write for", () => {
   const dir = project([".claude/", ".codex/", ".agents/rules/", ".kimi-code/", ".kiro/"]);
-  assert.deepEqual(detect("command", dir).json, { hosts: ["claude"] });
-  assert.deepEqual(detect("agent", dir).json, { hosts: ["claude", "antigravity", "codex", "kiro", "kimi"] });
-  assert.deepEqual(detect("hook", dir).json, { hosts: ["claude", "codex", "antigravity", "kiro"] });
-  assert.deepEqual(detect("rule", dir).json, { hosts: ["claude", "antigravity", "codex", "kimi", "kiro"] });
+  for (const writer of ["skill", "rule", "agent", "command", "hook"]) {
+    assert.deepEqual(detect(writer, dir).json, { hosts: ["claude", "codex", "antigravity", "kiro", "kimi"] }, writer);
+  }
 });
 
 test("the plugin target is never detected", () => {

@@ -65,6 +65,6 @@ function droppedFields(tool, command) {
 
 const main = hostFileWriter({ hosts: HOSTS, contract: { engine, file: path.join(__dirname, "contract.json") }, hint: " A host without project commands takes a skill instead.", validate, render, droppedFields });
 
-if (require.main === module) runWriter(main, Object.keys(HOSTS));
+if (require.main === module) runWriter(main);
 
 module.exports = { TOOLS };

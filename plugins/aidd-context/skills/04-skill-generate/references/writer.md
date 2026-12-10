@@ -55,7 +55,7 @@ JSON
 
 | Output | Meaning |
 | --- | --- |
-| `hosts` | after `--detect`, the installed hosts this writer supports; `[]` when none |
+| `hosts` | after `--detect`, every installed host, supported here or not; `[]` when none |
 | `files` | each path and its operation |
 | `error` | `{code, message}`; `code` is `USAGE`, `REFUSED`, `FILESYSTEM` or `INTERNAL`; a source that breaks the skill contract lists each finding as `path:line SKILL-nn fix` |
 | exit | `0` done, `1` refusal, `2` usage error, `3` filesystem error, `4` writer bug; any non-zero exit comes with `error` |

@@ -12,7 +12,7 @@ The need, or the revision plan sends back.
 2. Confirm the hook's kebab-case name.
    - Update or remove: name the existing hook, found by its file in a host's folder.
    - Remove: read [plan](02-plan.md).
-3. Confirm the hosts with the writer's `--detect` per [writer.md](../references/writer.md), offering those found.
+3. Confirm the hosts with the writer's `--detect` per [writer.md](../references/writer.md), offering those found that [hosts.md](../references/hosts.md) lists.
    - Empty list: confirm the host with the user.
    - Add or drop any the user names, by the IDs in [hosts.md](../references/hosts.md).
 4. Restate the need as one moment and one effect per [hook-authoring.md](../references/hook-authoring.md).
