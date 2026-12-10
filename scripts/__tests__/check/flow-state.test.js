@@ -213,6 +213,19 @@ it("refuses a task folder holding another flow's unfinished run and leaves it un
     assert.equal(fs.readFileSync(path.join(task, "flow.json"), "utf8"), foreign);
   }));
 
+for (const args of [["route", "broken"], ["next"], ["wait"], ["show"]]) {
+  it(`refuses ${args[0]} on another flow's run, leaving it and the worktree pointer untouched`, () =>
+    withFlow(({ task, run, pointer }) => {
+      const foreign = `${JSON.stringify({ flow: "01-sdlc", mode: "interactive", at: "inspect", route: [] })}\n`;
+      fs.writeFileSync(path.join(task, "flow.json"), foreign);
+      const result = run(...args);
+      assert.equal(result.status, 1, result.out);
+      assert.match(result.err, /holds a run of 01-sdlc/u);
+      assert.equal(fs.readFileSync(path.join(task, "flow.json"), "utf8"), foreign);
+      assert.equal(fs.existsSync(pointer), false);
+    }));
+}
+
 it("resumes its own run whatever host prefix the flow folder carries", () =>
   withFlow(({ task, run }) => {
     fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: "03-check-project", mode: "auto", at: "repair", route: [] }));

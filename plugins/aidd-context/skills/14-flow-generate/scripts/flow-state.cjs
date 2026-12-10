@@ -83,6 +83,16 @@ function flowName(folder) {
   return folder.match(FLOW_NAME)?.[0] ?? folder;
 }
 
+/** This flow, by the numbered name its runs record. */
+const OWN = flowName(path.basename(FLOW));
+
+/** The task's run, refused when another flow owns it: only that flow's runtime may move it or its pointer. @param {Context} ctx */
+function ownRun(ctx) {
+  const run = readRun(ctx.file);
+  if (run && flowName(run.flow) !== OWN) refuse(`this folder holds a run of ${run.flow}: give ${OWN} its own task folder`);
+  return run;
+}
+
 /** The phase action's text, or undefined when the phase has none. @param {Root} root @param {string} phase */
 function phaseText(root, phase) {
   const file = root.files.get(phase);
@@ -176,14 +186,12 @@ function start(ctx, args) {
   const [mode] = args;
   if (args.length !== 1 || !MODES.includes(/** @type {Mode} */ (mode))) misuse("start takes one mode, auto or interactive");
   const root = readFlowRoot();
-  const own = flowName(path.basename(FLOW));
   refuseIfHeld(ctx);
-  const found = readRun(ctx.file);
-  if (found && flowName(found.flow) !== own) refuse(`this folder holds a run of ${found.flow}: give ${own} its own task folder`);
+  const found = ownRun(ctx);
   point(ctx);
   if (found && !hasEnded(found, root)) return [`resumed at ${found.at}, keeping mode ${found.mode}`];
   /** @type {Run} */
-  const run = { flow: own, mode: /** @type {Mode} */ (mode), ...placedAt(root, /** @type {string} */ (root.first)), route: [], attempt: (found?.attempt ?? 0) + 1 };
+  const run = { flow: OWN, mode: /** @type {Mode} */ (mode), ...placedAt(root, /** @type {string} */ (root.first)), route: [], attempt: (found?.attempt ?? 0) + 1 };
   writeJson(ctx.file, run);
   return [`started at ${root.first}`, ...phaseBrief(root, run, ctx.task)];
 }
@@ -195,7 +203,7 @@ function requireRun(run) {
 
 /** This task's open run, unless another task's open run holds the worktree. @param {Context} ctx @param {Root} root @returns {Run} */
 function openRun(ctx, root) {
-  const run = readRun(ctx.file);
+  const run = ownRun(ctx);
   requireRun(run);
   if (hasEnded(run, root)) refuse(`the run ended at ${run.at}`);
   refuseIfHeld(ctx);
@@ -256,7 +264,7 @@ function next(ctx, args) {
 
 /** What the run still needs before its turn may end: the phase, each outcome's missing reports, the command to run, and the one that stops a run the user moved on from. @param {Context} ctx */
 function needs(ctx) {
-  const run = readRun(ctx.file);
+  const run = ownRun(ctx);
   requireRun(run);
   const root = readFlowRoot();
   if (hasEnded(run, root)) refuse(`the run ended at ${run.at}`);
@@ -277,7 +285,7 @@ function needs(ctx) {
 /** @param {Context} ctx @param {string[]} args */
 function show(ctx, args) {
   if (args.length) misuse("show takes no argument");
-  const run = readRun(ctx.file);
+  const run = ownRun(ctx);
   requireRun(run);
   resume(ctx);
   return [JSON.stringify(run, null, JSON_INDENT)];
