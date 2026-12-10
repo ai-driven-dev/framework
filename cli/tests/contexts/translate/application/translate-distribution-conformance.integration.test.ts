@@ -254,7 +254,11 @@ describe("path B writes the commands of a plugin as path A does, for a tool whos
 
     const result = await compareTool(tree, tool, false);
 
-    expect([...written.keys()].some((path) => path.includes("/commands/aidd-dev/"))).toBe(true);
+    expect(
+      [...written.keys()].some((path) =>
+        path.endsWith(`/${tool.flatInstallPath("commands", "aidd-dev", "implement.md")}`)
+      )
+    ).toBe(true);
     expect(result.unexplained).toEqual([]);
   });
 });

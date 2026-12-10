@@ -36,6 +36,7 @@ export function presenceOf(dist: PluginDistribution): PluginPresence {
     hasAgents: agentsList.length > 0,
     agentsList,
     skillsList: [...skillNames].sort(),
+    hasCommands: dist.components.commands.length > 0,
     hasHooksJson: dist.components.hooks.some((file) => file.relativePath === PLUGIN_HOOKS_RELATIVE),
     get hooks() {
       hooks ??= hooksOf(dist);

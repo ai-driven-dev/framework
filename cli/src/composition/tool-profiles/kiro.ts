@@ -3,6 +3,10 @@ import adapter from "../../../assets/hooks-runtime/host-kiro.cjs";
 import { buildKiroFlatContract } from "../../contexts/tools/domain/behaviours/kiro/kiro-build.model.js";
 import { kiroHooksFormat } from "../../contexts/tools/domain/behaviours/kiro/kiro-hooks.model.js";
 import { agentFrontmatterOf } from "../../contexts/tools/domain/formats/agents/agent-format.js";
+import {
+  convertCommandFrontmatter,
+  topLevelCommandsUnder,
+} from "../../contexts/tools/domain/formats/command.js";
 import { declareHooks } from "../../contexts/tools/domain/formats/hooks/declaration.js";
 import {
   flatHooksSupport,
@@ -22,6 +26,8 @@ import {
 const DIRECTORY = ".kiro/";
 const TOOL_SUFFIX = ".kiro.md";
 const STEERING = "steering/";
+/** Kiro reads `/<file stem>` from the top of `.kiro/prompts/`, never from a subfolder. */
+const PROMPTS = `${DIRECTORY}prompts/`;
 const MCP_PATH = `${DIRECTORY}settings/mcp.json`;
 
 /** `tools: ["*"]` would widen a plugin agent's list, yet none declares one; model ids differ. */
@@ -40,6 +46,7 @@ const KIRO_FLAT_LAYOUT: FlatArtifactLayout = flatArtifactLayout(DIRECTORY, {
   skills: "single-level",
   rules: "top-level",
   rulesDir: `${DIRECTORY}${STEERING}`,
+  commandsDir: PROMPTS,
   agent: { ext: ".md" },
 });
 
@@ -89,7 +96,11 @@ export const kiro = defineAiTool({
     flat: contract(
       buildKiroFlatContract,
       hooks,
-      { layout: KIRO_FLAT_LAYOUT, mcpPath: MCP_PATH },
+      {
+        layout: KIRO_FLAT_LAYOUT,
+        mcpPath: MCP_PATH,
+        commandMarkdown: { namePrefix: "aidd-", linkSyntax: [] },
+      },
       AGENT_MARKDOWN
     ),
   },
@@ -100,6 +111,10 @@ export const kiro = defineAiTool({
     rules: {
       buildInstallPath: installUnder(DIRECTORY, TOOL_SUFFIX, STEERING),
       convertFrontmatter: inclusionModesRule,
+    },
+    commands: {
+      buildInstallPath: topLevelCommandsUnder(PROMPTS, "aidd-"),
+      convertFrontmatter: convertCommandFrontmatter,
     },
     hooks: { delivery: hooksDelivery },
     layout: flatPlacement({ namespacePrefix: "aidd-", artifacts: KIRO_FLAT_LAYOUT }),

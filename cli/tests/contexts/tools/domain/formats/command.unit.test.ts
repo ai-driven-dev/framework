@@ -8,6 +8,7 @@ import {
   phasedCommandsDir,
   phasedCommandsLink,
   phasedCommandsUnder,
+  topLevelCommandsUnder,
 } from "../../../../../src/contexts/tools/domain/formats/command.js";
 
 describe("converting a command's frontmatter", () => {
@@ -111,6 +112,14 @@ describe("a command path declared by its directory", () => {
     expect([under("01-plan/plan.md"), under("plan.md")]).toStrictEqual([
       ".cursor/commands/aidd/01/plan.md",
       ".cursor/commands/aidd/plan.md",
+    ]);
+  });
+
+  it("lands any command at the top of the folder, named after its prefix", () => {
+    const under = topLevelCommandsUnder(".kiro/prompts/", "aidd-");
+    expect([under("01-plan/plan.md"), under("plan.md")]).toStrictEqual([
+      ".kiro/prompts/aidd-plan.md",
+      ".kiro/prompts/aidd-plan.md",
     ]);
   });
 

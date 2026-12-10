@@ -140,7 +140,7 @@ function manifestHooks(shipped: Readonly<Record<string, unknown>>, { eventMap }:
 function kimiPluginManifest(hooks: KimiHooks) {
   return (
     source: Record<string, unknown>,
-    { skillsList, mcpServers, hooks: shipped }: PluginPresence,
+    { skillsList, hasCommands, mcpServers, hooks: shipped }: PluginPresence,
     warn?: (warning: string) => void
   ): Record<string, unknown> => {
     const { repository: _repository, ...identity } = identityFields(source);
@@ -149,6 +149,7 @@ function kimiPluginManifest(hooks: KimiHooks) {
     return {
       ...identity,
       ...(skillsList.length > 0 && { skills: "./skills/" }),
+      ...(hasCommands && { commands: "./commands/" }),
       ...(Object.keys(mcpServers).length > 0 && {
         mcpServers: rewritePluginRootInJson(mcpServers),
       }),
@@ -177,6 +178,12 @@ export function buildKimiPluginContract({
         source: { kind: "filteredTree", srcDir: "agents", inputExt: ".md" },
         placement: { kind: "relative" },
         agentMarkdown: kimiAgentMarkdown(agentTools),
+      },
+      commands: {
+        supported: true,
+        source: { kind: "fullTree", srcDir: "commands" },
+        placement: { kind: "relative" },
+        commandMarkdown: { namePrefix: "", linkSyntax: [] },
       },
       mcp: { supported: false, reason: "Kimi reads a plugin's servers from its manifest" },
       hooks: pluginTreeHooksArtifact(hooks),
