@@ -1,5 +1,6 @@
 import {
   agentsIn,
+  commandsAsSkillsIn,
   rulesArtifact,
   skillsIn,
 } from "../../../../../shared/domain/materialization/artifact-path.js";
@@ -57,6 +58,8 @@ function codexFlatArtifacts(
       transform: tomlAgentMarkdownToToml(toml),
     },
     rules: rulesArtifact(layout),
+    // Custom prompts are deprecated for skills, which Codex invokes as `$<name>`.
+    commands: commandsAsSkillsIn(layout),
     mcp: {
       supported: false,
       reason: "carried by the config artifact (config.toml mcp_servers)",

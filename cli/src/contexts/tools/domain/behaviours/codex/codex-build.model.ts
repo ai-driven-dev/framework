@@ -1,6 +1,9 @@
 /** Codex's marketplace build contract: a native plugin tree. */
 
-import { rulesArtifact } from "../../../../../shared/domain/materialization/artifact-path.js";
+import {
+  commandsAsSkills,
+  rulesArtifact,
+} from "../../../../../shared/domain/materialization/artifact-path.js";
 import type { ToolBuildContract } from "../../../../../shared/domain/materialization/build-contract.js";
 import type { FlatArtifactLayout } from "../../../../../shared/domain/materialization/flat-paths.js";
 import { tomlAgentMarkdownToToml } from "../../formats/agents/toml-agent.js";
@@ -38,6 +41,8 @@ function codexPluginArtifacts(
       transform: tomlAgentMarkdownToToml(toml),
     },
     rules: rulesArtifact(rulesLayout),
+    // Custom prompts are deprecated for skills, which Codex invokes as `$<name>`.
+    commands: commandsAsSkills({ kind: "relative" }),
     mcp: {
       supported: true,
       source: { kind: "configFile", srcPath: ".mcp.json" },

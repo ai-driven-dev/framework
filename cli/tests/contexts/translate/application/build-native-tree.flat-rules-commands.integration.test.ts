@@ -120,6 +120,7 @@ describe("a flat build of the commands of a plugin for Kiro, which invokes a pro
 describe.each([
   { tool: TOOL.kimi, invoked: "/skill:aidd-test-implement" },
   { tool: TOOL.antigravity, invoked: "/aidd-test-implement" },
+  { tool: TOOL.codex, invoked: "$aidd-test-implement" },
 ])(
   "a flat build of the commands of a plugin for $tool, which loads no command file but invokes $invoked",
   ({ tool }) => {

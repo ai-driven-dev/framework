@@ -18,7 +18,8 @@ type Target =
   | typeof TOOL.cursor
   | typeof TOOL.copilot
   | typeof TOOL.kimi
-  | typeof TOOL.antigravity;
+  | typeof TOOL.antigravity
+  | typeof TOOL.codex;
 
 async function buildMarketplace(target: Target) {
   const fs = await makeSeededFs();
@@ -60,18 +61,24 @@ describe.each([
   });
 });
 
-describe("a marketplace build of the commands of a plugin for antigravity, whose plugins load no command", () => {
-  const SKILL = `${OUT_DIR}/plugins/aidd-test/skills/aidd-test-implement/SKILL.md`;
+describe.each([
+  { name: "antigravity", target: TOOL.antigravity },
+  { name: "codex", target: TOOL.codex },
+])(
+  "a marketplace build of the commands of a plugin for $name, whose plugins load no command",
+  ({ target }) => {
+    const SKILL = `${OUT_DIR}/plugins/aidd-test/skills/aidd-test-implement/SKILL.md`;
 
-  it("writes the command as a skill of the plugin, named for its folder, and does not warn it skipped it", async () => {
-    const { fs, logger } = await buildMarketplace(TOOL.antigravity);
-    const written = fs.getFile(SKILL) ?? "";
+    it("writes the command as a skill of the plugin, named for its folder, and does not warn it skipped it", async () => {
+      const { fs, logger } = await buildMarketplace(target);
+      const written = fs.getFile(SKILL) ?? "";
 
-    expect(written).toContain("name: 'aidd-test-implement'");
-    expect(written).toContain("Implement the feature described in $ARGUMENTS.");
-    expect(
-      fs.listUnder(`${OUT_DIR}/plugins/aidd-test`).some((path) => path.includes("/commands/"))
-    ).toBe(false);
-    expect(logger.warnMessages.filter((line) => line.includes("commands/"))).toEqual([]);
-  });
-});
+      expect(written).toContain("name: 'aidd-test-implement'");
+      expect(written).toContain("Implement the feature described in $ARGUMENTS.");
+      expect(
+        fs.listUnder(`${OUT_DIR}/plugins/aidd-test`).some((path) => path.includes("/commands/"))
+      ).toBe(false);
+      expect(logger.warnMessages.filter((line) => line.includes("commands/"))).toEqual([]);
+    });
+  }
+);

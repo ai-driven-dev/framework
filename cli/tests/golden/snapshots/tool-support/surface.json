@@ -133,7 +133,7 @@
         "mcp": "yes",
         "hooks": "yes",
         "rules": "yes",
-        "commands": "no"
+        "commands": "yes"
       },
       "flat": {
         "skills": "yes",
@@ -141,7 +141,7 @@
         "mcp": "yes",
         "hooks": "yes",
         "rules": "yes",
-        "commands": "no"
+        "commands": "yes"
       }
     }
   },
