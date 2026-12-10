@@ -1,3 +1,8 @@
+import {
+  type FlatArtifactLayout,
+  flatSectionPath,
+} from "../../../../shared/domain/materialization/flat-paths.js";
+
 function buildCommandName(fm: Record<string, unknown>, relativeFileName: string): string {
   const phase = relativeFileName.match(/^(\d+)/)?.[1];
   const baseName = String(fm.name ?? "");
@@ -63,7 +68,10 @@ export function phasedCommandsLink(dir: string): (match: string, ...groups: stri
   return (_match, at = "", phase = "") => `${at}${phasedCommandsDir(dir, phase)}`;
 }
 
-/** A tool reading one folder without descending: every command a file there, its name prefixed. */
-export function topLevelCommandsUnder(dir: string, prefix: string): (fileName: string) => string {
-  return (fileName) => `${dir}${prefix}${fileName.slice(fileName.lastIndexOf("/") + 1)}`;
+/** A command where the tool's own layout places it, as a build does for the plugin of that name. */
+export function layoutCommandsUnder(
+  layout: FlatArtifactLayout,
+  plugin: string
+): (fileName: string) => string {
+  return (name) => flatSectionPath(layout, "commands", { plugin, name });
 }

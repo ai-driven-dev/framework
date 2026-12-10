@@ -1,4 +1,4 @@
-import { flatCommandPath } from "./flat-command-path.js";
+import { commandFilePath } from "./command-file-path.js";
 
 export function agentStem(agentFile: string): string {
   return agentFile.replace(/(\.agent)?\.md$/, "");
@@ -77,7 +77,7 @@ export function flatSectionPath(
   if (section === "agents") return flatAgentFilePath(layout, plugin, name);
   const top = flatRulesPlacement(layout, plugin);
   if (section === "rules" && top !== null) return `${top.prefix}${name.replaceAll("/", "-")}`;
-  if (section === "commands") return flatCommandPath(layout, plugin, name);
+  if (section === "commands") return commandFilePath(layout, plugin, name);
   return `${layout.directory}${section}/${plugin}/${name}`;
 }
 
@@ -111,7 +111,7 @@ export function ownsFlatArtifact(
   const skill = below(layout.skillsDir);
   if (skill !== null) return skill.startsWith(`${plugin}${layout.skills === "nested" ? "/" : "-"}`);
   if (rulesGlobOf(flatRulesPlacement(layout, plugin), [relativePath]) !== null) return true;
-  if (relativePath.startsWith(flatCommandPath(layout, plugin, ""))) return true;
+  if (relativePath.startsWith(commandFilePath(layout, plugin, ""))) return true;
   return below(layout.agentsDir)?.startsWith(`${plugin}-`) ?? false;
 }
 

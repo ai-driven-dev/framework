@@ -10,7 +10,7 @@ import {
 } from "../../../../../src/contexts/translate/domain/rules/component-pipeline.js";
 import type { TranslatedAiTool } from "../../../../../src/contexts/translate/domain/translate-profile.js";
 import { CLAUDE_ROOT_TOKEN } from "../../testing/engine-kit.builder.js";
-import { kilo, opencode } from "../../testing/registered-profiles.builder.js";
+import { copilot, kiro, opencode } from "../../testing/registered-profiles.builder.js";
 
 const AT = { prefix: "tool-", pluginName: "craft" };
 
@@ -64,16 +64,6 @@ describe("a command as a tool's install places it", () => {
     relativePath: "commands/04_code/run.md",
     content: "---\nname: run\n---\nSee .TOOL/commands/04_code/run.md\n",
   };
-  /** A tool whose flat build carries no commands: its install writes them in its own link syntax. */
-  const withoutBuiltCommands = (tool: TranslatedAiTool): TranslatedAiTool => ({
-    ...tool,
-    buildContract: (mode) => {
-      const contract = tool.buildContract(mode);
-      if (contract === null) return null;
-      const { commands: _commands, ...artifacts } = contract.artifacts;
-      return { ...contract, artifacts };
-    },
-  });
   const written = (tool: TranslatedAiTool, root: string): string =>
     applyPlan(
       installedCommandPlan(
@@ -83,10 +73,13 @@ describe("a command as a tool's install places it", () => {
       )
     ).content;
 
-  it("writes a link in the tool's own syntax when its build carries no commands", () => {
-    expect(written(withoutBuiltCommands(kilo), ".kilo")).toContain(
-      "See .kilo/commands/aidd/04/run.md"
-    );
+  it("names a command with the install's own prefix when its build carries no commands", () => {
+    expect(copilot.buildContract("flat")?.artifacts.commands).toBeUndefined();
+    expect(written(copilot, ".github")).toContain("name: 'aidd-craft:run'");
+  });
+
+  it("writes a prompt for a tool that names it by its file with no name of its own", () => {
+    expect(written(kiro, ".kiro")).not.toContain("name:");
   });
 
   it("writes a link as its build does when its build carries commands", () => {

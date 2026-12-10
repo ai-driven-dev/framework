@@ -119,18 +119,8 @@ describe.each([
     name: "aidd-test:implement",
   },
   {
-    tool: TOOL.copilot,
-    command: ".github/commands/aidd-test/implement.md",
-    name: "aidd-test:implement",
-  },
-  {
     tool: TOOL.kilo,
     command: ".kilo/commands/aidd-test/implement.md",
-    name: "aidd-aidd-test:implement",
-  },
-  {
-    tool: TOOL.kiro,
-    command: ".kiro/prompts/aidd-test-implement.md",
     name: "aidd-aidd-test:implement",
   },
 ])(
@@ -144,6 +134,26 @@ describe.each([
     });
   }
 );
+
+describe("a flat build of the commands of a plugin for Kiro, which names a prompt by its file", () => {
+  it("writes the prompt at the top of .kiro/prompts, with no name of its own", async () => {
+    const { fs, logger } = await buildFlat(TOOL.kiro);
+    const prompt = fs.getFile(`${OUT}/.kiro/prompts/aidd-test-implement.md`);
+
+    expect(prompt).toContain("description:");
+    expect(prompt).not.toContain("name:");
+    expect(logger.warnMessages.filter((line) => line.includes("commands/"))).toEqual([]);
+  });
+});
+
+describe("a flat build of the commands of a plugin for Copilot, which loads no command folder", () => {
+  it("writes none and says it skipped them", async () => {
+    const { fs, logger } = await buildFlat(TOOL.copilot);
+
+    expect(fs.listUnder(OUT).filter((path) => path.includes("/commands/"))).toEqual([]);
+    expect(logger.warnMessages.filter((line) => line.includes("commands/"))).not.toEqual([]);
+  });
+});
 
 describe("a flat build of the rules of a plugin", () => {
   let kilo: Awaited<ReturnType<typeof buildFlat>>;

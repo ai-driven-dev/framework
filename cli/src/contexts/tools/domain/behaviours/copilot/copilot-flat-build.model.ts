@@ -2,7 +2,6 @@
 
 import {
   agentsIn,
-  commandsArtifact,
   flatMcpFileArtifact,
   skillsIn,
 } from "../../../../../shared/domain/materialization/artifact-path.js";
@@ -40,8 +39,6 @@ export function buildCopilotFlatContract(
           pluginPrefixedName: true,
         },
       },
-      // Limit: no plugin ships a command, so no command link is observed to rewrite.
-      commands: commandsArtifact(layout, { namePrefix: "", linkSyntax: [] }),
       mcp: flatMcpFileArtifact(mcpPath, "servers"),
       hooks: flatHooksArtifact(hooks, { tool: "copilot" }),
     },

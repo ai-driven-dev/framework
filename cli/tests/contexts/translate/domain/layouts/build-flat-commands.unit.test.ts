@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { codex as codexTool } from "../../../../../src/composition/tool-profiles/codex.js";
 import { opencode as opencodeTool } from "../../../../../src/composition/tool-profiles/opencode.js";
 import { translateBuildLayout } from "../../../../shared/testing/build-files.builder.js";
 import { present } from "../../../../shared/testing/present.builder.js";
@@ -21,12 +22,10 @@ const FILES = {
   "skills/commit/SKILL.md": "---\nname: commit\ndescription: Commit.\n---\n# Commit\n",
 };
 
-function built(plugin: string, files: Record<string, string>, carriesCommands = true) {
-  const contract = present(opencodeTool.buildContracts.flat)();
-  const { commands: _commands, ...artifacts } = contract.artifacts;
+function built(plugin: string, files: Record<string, string>, tool = opencodeTool) {
   const written = translateBuildLayout(
     aCanon(plugin, files),
-    carriesCommands ? contract : { ...contract, artifacts },
+    present(tool.buildContracts.flat)(),
     "flat"
   );
   return Object.fromEntries(written.map((file) => [file.relativePath, file.content]));
@@ -84,7 +83,7 @@ describe("the commands of a flat build for OpenCode", () => {
 
 describe("the commands of a flat build for a tool that carries none", () => {
   it("writes none", () => {
-    const files = built("aidd-craft", FILES, false);
+    const files = built("aidd-craft", FILES, codexTool);
 
     expect(Object.keys(files).filter((path) => path.includes("commands/"))).toEqual([]);
   });

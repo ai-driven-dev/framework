@@ -5,7 +5,7 @@ import { kiroHooksFormat } from "../../contexts/tools/domain/behaviours/kiro/kir
 import { agentFrontmatterOf } from "../../contexts/tools/domain/formats/agents/agent-format.js";
 import {
   convertCommandFrontmatter,
-  topLevelCommandsUnder,
+  layoutCommandsUnder,
 } from "../../contexts/tools/domain/formats/command.js";
 import { declareHooks } from "../../contexts/tools/domain/formats/hooks/declaration.js";
 import {
@@ -99,7 +99,7 @@ export const kiro = defineAiTool({
       {
         layout: KIRO_FLAT_LAYOUT,
         mcpPath: MCP_PATH,
-        commandMarkdown: { namePrefix: "aidd-", linkSyntax: [] },
+        commandMarkdown: { namePrefix: "", unnamed: true, linkSyntax: [] },
       },
       AGENT_MARKDOWN
     ),
@@ -113,7 +113,7 @@ export const kiro = defineAiTool({
       convertFrontmatter: inclusionModesRule,
     },
     commands: {
-      buildInstallPath: topLevelCommandsUnder(PROMPTS, "aidd-"),
+      buildInstallPath: layoutCommandsUnder(KIRO_FLAT_LAYOUT, "aidd"),
       convertFrontmatter: convertCommandFrontmatter,
     },
     hooks: { delivery: hooksDelivery },

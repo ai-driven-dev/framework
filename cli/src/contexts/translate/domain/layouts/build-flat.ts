@@ -73,6 +73,7 @@ function flatSlashCommands(
       path: artifactPath(artifact, plugin, file.relativePath),
       prefix: commandMarkdown.namePrefix,
       linkSyntax: commandMarkdown.linkSyntax,
+      unnamed: commandMarkdown.unnamed,
       target: (rel) => flatLinkTarget(contract, plugin, rel),
     })
   );

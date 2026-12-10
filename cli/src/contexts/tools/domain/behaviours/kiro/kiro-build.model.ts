@@ -2,7 +2,7 @@
 
 import {
   agentsIn,
-  commandsIn,
+  commandsArtifact,
   flatMcpFileArtifact,
   rulesArtifact,
   skillsIn,
@@ -46,12 +46,7 @@ export function buildKiroFlatContract(
         agentMarkdown,
       },
       rules: rulesArtifact(layout, { frontmatter: inclusionModesRule, quote: "double" }),
-      commands: {
-        supported: true,
-        source: { kind: "fullTree", srcDir: "commands" },
-        placement: commandsIn(layout),
-        commandMarkdown,
-      },
+      commands: commandsArtifact(layout, commandMarkdown),
       mcp: flatMcpFileArtifact(mcpPath),
       hooks: flatHooksArtifact(hooks, { tool: "kiro" }, (existing, shipped) =>
         mergeKiroHooks(hooks, existing, shipped)

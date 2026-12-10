@@ -27,6 +27,10 @@ function stripCommandPrefix(name: string): string {
   return name.slice(name.lastIndexOf(":") + 1);
 }
 
+function withoutName(content: string): string {
+  return reshapeFrontmatter(content, { frontmatter: ({ name: _name, ...rest }) => rest });
+}
+
 /** Limit: a command's file name is its place, so same-named commands in two folders collide. */
 export function flatCommandPlan(
   { relativePath: source, content }: PluginComponentFile,
@@ -35,10 +39,11 @@ export function flatCommandPlan(
     path: string;
     prefix: string;
     linkSyntax: LinkSyntax;
+    unnamed?: true;
     target?: (pluginRelPath: string) => string;
   }
 ): ComponentPlan {
-  const { plugin, path, prefix, linkSyntax, target } = at;
+  const { plugin, path, prefix, linkSyntax, unnamed, target } = at;
   return {
     source,
     path,
@@ -47,7 +52,8 @@ export function flatCommandPlan(
       { kind: "tool", syntax: linkSyntax },
       target === undefined ? undefined : relativeLinks(path, target)
     ),
-    shape: (text) => prefixCommandName(text, { source, prefix, pluginName: plugin }),
+    shape: (text) =>
+      unnamed ? withoutName(text) : prefixCommandName(text, { source, prefix, pluginName: plugin }),
   };
 }
 
@@ -65,6 +71,7 @@ export function installedCommandPlan(
     path: tool.flatInstallPath("commands", pluginName, file.relativePath),
     prefix: carried?.namePrefix ?? prefix,
     linkSyntax: carried?.linkSyntax ?? tool.linkSyntax,
+    unnamed: carried?.unnamed,
     target:
       contract !== null && built?.supported
         ? (rel) => flatLinkTarget(contract, pluginName, rel)
