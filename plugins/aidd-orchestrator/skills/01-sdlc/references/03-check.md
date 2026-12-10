@@ -4,7 +4,7 @@
 
 Use a fresh agent for each step:
 
-- **Validate the committed candidate** with the `validator` agent, against the contract, criteria, and mandatory checks.
+- **Validate the committed candidate** with the `validator` agent, against the contract and criteria, reading the assert round on that same candidate instead of re-running checks: CI proves the rest.
 - **Review quality and coherence** with the `reviewer` agent once validation passes: it runs `/aidd-dev:05-review` on the code and relevancy axes with the acceptance evidence.
 - **Challenge the outcome** after review clears: run `/aidd-refine:02-challenge` to verify that it is trustworthy and serves the user.
 

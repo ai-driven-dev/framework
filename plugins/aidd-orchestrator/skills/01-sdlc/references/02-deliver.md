@@ -2,7 +2,7 @@
 
 ## Behavior
 
-Turn the contract into a plan, then give the `executor` agent the plan. It implements it, calls the validation skills, and repairs whatever they report until they pass. Include architecture conformance whenever the project documents architecture. Run an end-to-end journey after every other validation when the plan calls for one, and none otherwise.
+Turn the contract into a plan, then give each phase, in order, to a fresh `executor` agent with the plan and the earlier phases' results. It implements its phase, calls the validation skills, and repairs whatever they report until they pass. Run `/aidd-dev:03-assert` in a fresh subagent that did not write the code: it runs the project's agent checks once and reports to the executor without fixing. Include architecture conformance whenever the project documents architecture. The executor proves a journey criterion with the project's targeted journey command from memory; `/aidd-dev:06-test` only writes a missing journey.
 
 Commit and push the validated work through the commit skill. Send only the clean committed candidate to Check.
 
@@ -39,9 +39,9 @@ flowchart TD
   Executor --> Implement
   Implement --> Assert
   Assert -- "Return a failing report for repair." --> Executor
-  Assert -- "When no end-to-end journey is required, commit the result." --> Commit
-  Assert -- "When an end-to-end journey is required, run it last." --> Test
-  Test -- "After the journey succeeds, commit the result." --> Commit
+  Assert -- "When no journey is missing, commit the result." --> Commit
+  Assert -- "When a journey the plan needs is missing, write it." --> Test
+  Test -- "Once the new journey passes, commit the result." --> Commit
   Test -- "Return a failed journey for repair." --> Executor
   Commit --> CommittedCandidate
   CommittedCandidate --> Check
