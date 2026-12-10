@@ -204,3 +204,20 @@ test("the gate answers no other event, and loads no contract there", () => {
   assert.deepEqual(outcome(gate(hooks, root, payload)), SILENT);
   assert.equal(fs.existsSync(loaded), false);
 });
+
+const RUN = (stops) => JSON.stringify({ flow: "01-sdlc", mode: "auto", at: "review", route: [], ...(stops ? { stops } : {}) });
+
+test("a route to an outcome that stops the run passes with a broken report; an onward one is still refused", () => {
+  const root = project({ [REVIEW]: RAW_REVIEW, [`${TASK}/flow.json`]: RUN(["blocked", "abandoned"]) });
+  const hooks = hooksOf("aidd-dev", "claude");
+  for (const stop of ["blocked", "abandoned"]) assert.deepEqual(outcome(gate(hooks, root, shellCall("claude", root, route(TASK, stop)))), SILENT, stop);
+  for (const onward of ["approved", "done"]) assert.match(refusalOf(gate(hooks, root, shellCall("claude", root, route(TASK, onward)))).text, /REVIEW-01/u, onward);
+});
+
+test("a run recording no stop outcomes, or an unreadable flow.json, keeps every route judged", () => {
+  const hooks = hooksOf("aidd-dev", "claude");
+  for (const run of [RUN(), "{", JSON.stringify({ stops: "blocked" })]) {
+    const root = project({ [REVIEW]: RAW_REVIEW, [`${TASK}/flow.json`]: run });
+    assert.match(refusalOf(gate(hooks, root, shellCall("claude", root, route(TASK, "blocked")))).text, /REVIEW-01/u, run);
+  }
+});

@@ -85,7 +85,17 @@ function withFlow(test, name, git) {
 it("starts a run at the phase the entry routes to", () =>
   withFlow(({ run, state }) => {
     assert.equal(run("start", "auto").status, 0);
-    assert.deepEqual(state(), { flow: "check-project", mode: "auto", at: "inspect", route: [], attempt: 1 });
+    assert.deepEqual(state(), { flow: "check-project", mode: "auto", at: "inspect", route: [], attempt: 1, stops: ["blocked"] });
+  }));
+
+it("records the outcomes that stop the run from its current phase, on start and after each route", () =>
+  withFlow(({ run, state }) => {
+    run("start", "auto");
+    assert.deepEqual(state().stops, ["blocked"]);
+    run("route", "broken");
+    assert.deepEqual(state().stops, ["gave-up"]);
+    run("route", "repaired");
+    assert.deepEqual(state().stops, ["blocked"]);
   }));
 
 it("advances along a drawn route and records it", () =>

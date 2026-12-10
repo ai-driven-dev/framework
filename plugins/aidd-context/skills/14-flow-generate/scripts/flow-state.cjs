@@ -138,6 +138,9 @@ function resume(ctx) {
   if (pointer?.task === ctx.task && pointer.waiting) point(ctx);
 }
 
+/** The run's place at `phase`, with the outcomes that stop it from there. @param {Root} root @param {string} phase */
+const placedAt = (root, phase) => ({ at: phase, stops: stopOutcomes(root, phase) });
+
 /** Frees the worktree once this task's run ended. @param {Context} ctx */
 function release(ctx) {
   if (ctx.repository && readPointer(ctx.repository)?.task === ctx.task) dropPointer(ctx.repository);
@@ -155,7 +158,7 @@ function start(ctx, args) {
   point(ctx);
   if (found && !hasEnded(found, root)) return [`resumed at ${found.at}, keeping mode ${found.mode}`];
   /** @type {Run} */
-  const run = { flow: own, mode: /** @type {Mode} */ (mode), at: /** @type {string} */ (root.first), route: [], attempt: (found?.attempt ?? 0) + 1 };
+  const run = { flow: own, mode: /** @type {Mode} */ (mode), ...placedAt(root, /** @type {string} */ (root.first)), route: [], attempt: (found?.attempt ?? 0) + 1 };
   writeJson(ctx.file, run);
   return [`started at ${root.first}`, ...phaseBrief(root, run, ctx.task)];
 }
@@ -201,7 +204,7 @@ function route(ctx, args) {
   const missing = missingReports(root, found, outcome, ctx.task);
   if (missing.length) refuse(missing.map(({ call, report }) => `${outcome} needs ${report} in the task folder: ${call}`).join("\n"));
   /** @type {Run} */
-  const run = { ...found, at: next, route: [...found.route, { phase: found.at, outcome }] };
+  const run = { ...found, ...placedAt(root, next), route: [...found.route, { phase: found.at, outcome }] };
   writeJson(ctx.file, run);
   if (hasEnded(run, root)) release(ctx);
   else point(ctx);

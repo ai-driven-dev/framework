@@ -15,7 +15,9 @@ const REF_SUFFIX = ".ref";
 const MARK_SUFFIX = ".mark";
 const MAX_LINES = 20;
 // A flow run's route, as its runtime prints it: `node "<flow>/scripts/flow-state.cjs" "<task>" route <outcome>`.
-const FLOW_ROUTE = /flow-state\.cjs["']?\s+(?:"([^"]+)"|'([^']+)'|([^\s"']+))\s+route(?=\s|$)/gu;
+const FLOW_ROUTE = /flow-state\.cjs["']?\s+(?:"([^"]+)"|'([^']+)'|([^\s"']+))\s+route(?=\s|$)(?:[ \t]+([^\s;&|]+))?/gu;
+// The run a task folder holds; its `stops` are the outcomes that stop it from its current phase.
+const FLOW_RUN = "flow.json";
 
 const posix = (file) => file.split(path.sep).join("/");
 /** One state folder per installed copy: the real path of this hooks folder tells copies apart. */
@@ -371,14 +373,21 @@ function atStop(event) {
 /** Heads a refused route: the run moves on only once its reports hold. */
 const ROUTE_HOLD = "This flow route waits until the task's reports hold their AIDD contract: fix them, then run the route again.";
 
-/** The task folders a shell command routes a flow run of. */
-const routedTasks = (command) => [...command.matchAll(FLOW_ROUTE)].map((match) => match[1] ?? match[2] ?? match[3]);
+/** Each route a shell command runs: its task folder, resolved against `cwd`, and its outcome. */
+const routesOf = (command, cwd) => [...command.matchAll(FLOW_ROUTE)].map((match) => ({ task: path.resolve(cwd, match[1] ?? match[2] ?? match[3]), outcome: match[4] }));
 
-/** PreToolUse: refuses a flow route while a file of its task folder breaks this plugin's contracts. A contract that cannot judge never refuses. */
+/** The outcomes that stop the run of a task folder, as the run records them; none when it records none. */
+function stopsOf(task) {
+  const stops = readJson(path.join(task, FLOW_RUN))?.stops;
+  return Array.isArray(stops) ? stops : [];
+}
+
+/** PreToolUse: refuses a flow route while a file of its task folder breaks this plugin's contracts. A route that stops the run, or a contract that cannot judge, never refuses. */
 function holdRoute(event) {
-  const tasks = typeof event.command === "string" ? routedTasks(event.command) : [];
-  if (tasks.length === 0) return;
-  const files = new Set(tasks.flatMap((task) => filesBelow(path.resolve(event.cwd, task))).sort());
+  const routes = typeof event.command === "string" ? routesOf(event.command, event.cwd) : [];
+  const onward = routes.filter(({ task, outcome }) => !stopsOf(task).includes(outcome));
+  if (onward.length === 0) return;
+  const files = new Set(onward.flatMap(({ task }) => filesBelow(task)).sort());
   const findings = [...verdicts(event.cwd, contracts(), files)].filter(([, broken]) => !broken).map(([line]) => line);
   if (findings.length > 0) host.refuse(`${ROUTE_HOLD}\n${report(findings)}`);
 }

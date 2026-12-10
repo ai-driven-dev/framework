@@ -11,7 +11,7 @@ const { spawnSync } = require("node:child_process");
 /**
  * @typedef {"auto" | "interactive"} Mode
  * @typedef {{ phase: string, outcome: string }} Step
- * @typedef {{ flow: string, mode: Mode, at: string, route: Step[], attempt?: number }} Run `attempt` counts the runs its task folder started, so a restart is a new run.
+ * @typedef {{ flow: string, mode: Mode, at: string, route: Step[], attempt?: number, stops?: string[] }} Run `attempt` counts the runs its task folder started, so a restart is a new run; `stops` are the outcomes that stop it from `at`, which a plugin's route gate lets through.
  * @typedef {{ task: string, flow: string, owner: string, waiting?: true }} Pointer The open run of a worktree: its task folder, its flow folder, the plugin whose hook holds it, and whether it waits for the user.
  * @typedef {{ gitDir: string }} Repository
  */
