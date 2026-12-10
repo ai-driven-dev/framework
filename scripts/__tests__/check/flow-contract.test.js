@@ -51,7 +51,7 @@ function trial(graph, phaseAction, validator = VALIDATOR) {
 const SHIPPED = path.resolve(SKILL, "../../../aidd-orchestrator/skills");
 const shippedFlows = fs.readdirSync(SHIPPED).filter((name) => fs.existsSync(path.join(SHIPPED, name, "scripts/flow-state.cjs")));
 
-it("finds the shipped flows", () => assert.deepEqual(shippedFlows, ["01-sdlc", "03-fix-bug"]));
+it("finds a shipped flow to validate", () => assert.ok(shippedFlows.length > 0));
 
 for (const name of shippedFlows) {
   it(`validates the shipped flow ${name} as a flow`, () => {

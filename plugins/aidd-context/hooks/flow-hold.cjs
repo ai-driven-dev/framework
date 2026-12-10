@@ -13,7 +13,7 @@ const { OWNER, STATE_FILE, repositoryOf, flowOf, readJsonOrUndefined, readPointe
  * @typedef {import("./flow-run.cjs").Pointer} Pointer
  * @typedef {import("./flow-run.cjs").Repository} Repository
  * @typedef {{ event: string, cwd: string, stopActive?: boolean }} HostEvent
- * @typedef {{ task: string, flow: string, start?: number, step: number }} PhaseEntry Which entry of which run's phase a hold names: a restart moves the start, a route the step.
+ * @typedef {{ task: string, flow: string, attempt?: number, step: number }} PhaseEntry Which entry of which run's phase a hold names: a restart moves the attempt, a route the step.
  */
 
 const EXIT_OK = 0;
@@ -31,7 +31,7 @@ const heldFile = (repository) => path.join(repository.gitDir, HELD_FILE);
 /** Whether the hook already held this phase entry. @param {Repository} repository @param {PhaseEntry} entry */
 function heldAlready(repository, entry) {
   const held = /** @type {Partial<PhaseEntry> | undefined} */ (readJsonOrUndefined(heldFile(repository)));
-  return held?.task === entry.task && held.flow === entry.flow && held.start === entry.start && held.step === entry.step;
+  return held?.task === entry.task && held.flow === entry.flow && held.attempt === entry.attempt && held.step === entry.step;
 }
 
 /** The runtime of the pointer's flow, resolved among this copy's plugin skills once an upgrade moved it. @param {Pointer} pointer */
@@ -52,7 +52,7 @@ function holdOnce(repository) {
   const run = readRun(path.join(pointer.task, STATE_FILE));
   if (!run) return "";
   /** @type {PhaseEntry} */
-  const entry = { task: pointer.task, flow: pointer.flow, start: run.start, step: run.route.length };
+  const entry = { task: pointer.task, flow: pointer.flow, attempt: run.attempt, step: run.route.length };
   if (heldAlready(repository, entry)) return "";
   const text = runtimeOf(pointer).stillNeeded(pointer.task);
   writeJson(heldFile(repository), entry);

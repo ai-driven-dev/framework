@@ -155,7 +155,7 @@ function start(ctx, args) {
   point(ctx);
   if (found && !hasEnded(found, root)) return [`resumed at ${found.at}, keeping mode ${found.mode}`];
   /** @type {Run} */
-  const run = { flow: own, mode: /** @type {Mode} */ (mode), at: /** @type {string} */ (root.first), route: [], start: (found?.start ?? 0) + 1 };
+  const run = { flow: own, mode: /** @type {Mode} */ (mode), at: /** @type {string} */ (root.first), route: [], attempt: (found?.attempt ?? 0) + 1 };
   writeJson(ctx.file, run);
   return [`started at ${root.first}`, ...phaseBrief(root, run, ctx.task)];
 }

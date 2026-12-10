@@ -85,7 +85,7 @@ function withFlow(test, name, git) {
 it("starts a run at the phase the entry routes to", () =>
   withFlow(({ run, state }) => {
     assert.equal(run("start", "auto").status, 0);
-    assert.deepEqual(state(), { flow: "check-project", mode: "auto", at: "inspect", route: [], start: 1 });
+    assert.deepEqual(state(), { flow: "check-project", mode: "auto", at: "inspect", route: [], attempt: 1 });
   }));
 
 it("advances along a drawn route and records it", () =>
@@ -176,7 +176,7 @@ it("starts a new run after an ended one, so a stopped run can be run again", () 
     run("start", "auto");
     run("route", "blocked");
     assert.equal(run("start", "interactive").status, 0);
-    assert.deepEqual([state().mode, state().at, state().route, state().start], ["interactive", "inspect", [], 2]);
+    assert.deepEqual([state().mode, state().at, state().route, state().attempt], ["interactive", "inspect", [], 2]);
   }));
 
 it("refuses a task folder holding another flow's unfinished run and leaves it untouched", () =>
@@ -374,7 +374,7 @@ it("never lets an auto run wait, even in a phase drawing a wait, and never offer
   }));
 
 for (const args of [["route", "broken"], ["next"], ["show"]]) {
-  it(`ends the wait of an interactive run at its next ${args[0]}`, () =>
+  it(`${args[0]} ends the wait of an interactive run`, () =>
     withFlow(({ run, pointed }) => {
       run("start", "interactive");
       assert.match(run("wait").out, /until its next command but wait/u);
@@ -592,7 +592,8 @@ it("knows its own run under a task path spelled in another case", { skip: !FOLDS
   withFlow(({ run, script, task, pointer }) => {
     run("start", "auto");
     const respelled = (...args) => spawnSync(process.execPath, [script, path.join(path.dirname(task), "TASK"), ...args], { encoding: "utf8", env: ENV });
-    assert.equal(respelled("route", "broken").status, 0, respelled("show").stderr);
+    const routed = respelled("route", "broken");
+    assert.equal(routed.status, 0, routed.stderr);
     assert.equal(respelled("route", "gave-up").status, 0);
     assert.equal(fs.existsSync(pointer), false);
   }));
