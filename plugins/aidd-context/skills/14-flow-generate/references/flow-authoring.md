@@ -42,4 +42,5 @@
 - A turn end on an open run is held once per phase, unless `wait` ran right before asking the user; only an interactive run may wait, so draw each wait behind an interactive edge.
 - Any later command of the run but `wait` ends the wait.
 - The runtime caps how often a run enters a phase, then refuses a route back into it, so give each phase on a loop an outcome that stops the run.
+- The cap counts one attempt: `start` after a stop opens a new attempt with a fresh count, so the user can answer a stop and resume; a model can use the same restart to pass the cap.
 - Commit the task folder after the last route, so flow.json records the end it reached.
