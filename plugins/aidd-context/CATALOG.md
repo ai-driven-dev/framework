@@ -64,6 +64,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `assets` | [banner.txt](skills/00-onboard/assets/banner.txt) | - |
 | `assets` | [report.md](skills/00-onboard/assets/report.md) | - |
 | `references` | [flow.md](skills/00-onboard/references/flow.md) | - |
+| `scripts` | [detect-hosts.cjs](skills/00-onboard/scripts/detect-hosts.cjs) | - |
 | `-` | [SKILL.md](skills/00-onboard/SKILL.md) | `Guide a project's journey through AIDD, from first setup to shipping a feature. Use when the user says onboard me, where do I start, or what to do next. Not for listing every installed surface.` |
 
 #### `skills/01-bootstrap`

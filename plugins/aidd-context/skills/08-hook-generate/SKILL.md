@@ -28,4 +28,5 @@ flowchart LR
 ## Transversal rules
 
 - If a cited reference cannot be read, stop and report the missing file.
+- Write nothing before the user approves the plan, then write host files only through the writer, never by hand.
 - Write the hook only in the project, never in a user or global scope.

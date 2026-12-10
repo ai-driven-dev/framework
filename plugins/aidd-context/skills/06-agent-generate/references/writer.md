@@ -5,6 +5,8 @@ Run `scripts/write-agent.cjs` to render one agent as every confirmed host's nati
 ## Command
 
 ```sh
+# Detect the installed hosts, writing nothing
+node "$writer" --detect --project "$project_root"
 # Preview, writing nothing
 node "$writer" --project "$project_root" --tools "$host_ids" --plan --input - <<'JSON'
 $request
@@ -20,9 +22,8 @@ JSON
 | Variable | Value |
 | --- | --- |
 | `$writer` | the absolute path of `scripts/write-agent.cjs`, next to the loaded `SKILL.md` |
-| `$validator` | the absolute path of `scripts/validate-agent.cjs`, next to the loaded `SKILL.md`, for a plugin source only; it prints one `path:line AGENT-nn fix` per finding, nothing when clean |
 | `$project_root` | the absolute path of the working directory, copied as the session reports it |
-| `$host_ids` | the confirmed IDs from `hosts.md`, comma-separated |
+| `$host_ids` | the confirmed IDs from `hosts.md`, comma-separated, or `plugin` for a plugin source, run with `--project` set to the plugin root |
 | `$request` | the request below, as one JSON line; the quoted `JSON` markers keep the shell from changing it |
 
 ## Request
@@ -37,7 +38,7 @@ Fill it from the draft: each front matter key is a field, and `body` is the draf
 | `model`, `effort`, `tools` | each one the agent keeps |
 | `color`, `permissionMode`, `disallowedTools` | Claude Code only |
 | `include-custom-instructions` | Copilot only |
-| `nativeOptions.<host>` | any other field from the host docs in `hosts.md`, e.g. `{"kilo":{"temperature":0.25}}` |
+| `nativeOptions.<host>` | any other field from the host docs in `hosts.md`, keyed `plugin` for a plugin source, e.g. `{"kilo":{"temperature":0.25}}` |
 
 ## Options
 
@@ -51,6 +52,7 @@ Fill it from the draft: each front matter key is a field, and `body` is the draf
 
 | Output | Meaning |
 | --- | --- |
+| `hosts` | after `--detect`, every installed host, supported here or not; `[]` when none |
 | `files` | each path and its operation |
 | `dropped` | each `{tool, field}` a host does not keep |
 | `error` | `{code, message}`; `code` is `USAGE`, `REFUSED`, `FILESYSTEM` or `INTERNAL`; a request that breaks the agent contract lists each finding as `path:line AGENT-nn fix` |
