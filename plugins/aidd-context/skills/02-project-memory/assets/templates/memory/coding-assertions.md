@@ -2,25 +2,25 @@
 
 ## Gates
 
-The agent checks are the `Agent` rows, else the narrowest checks covering the changed files. An agent runs only them, on the files it changed, and reads the `Hooks` and `CI` results, never runs them.
+Agent checks: the `Agent` rows, else the narrowest checks, run only on the changed files. An agent reads `Hooks` and `CI` results, never runs them.
 
 ### Agent
 
 | Command | When | Proves |
 | --- | --- | --- |
-| {{the narrowest command an agent runs on what it changed}} | {{after a task, or before a pull request}} | {{what a green run proves}} |
+| {{narrowest command on what changed}} | {{after a task, or before a PR}} | {{what green proves}} |
 
 ### Hooks
 
 | Command | When | Proves |
 | --- | --- | --- |
-| {{the command a hook runs, or none}} | {{before commit, or before push}} | {{what a green run proves}} |
+| {{hook command, or none}} | {{commit or push}} | {{what green proves}} |
 
 ### CI
 
 | Command | When | Proves |
 | --- | --- | --- |
-| {{the job CI runs}} | {{on which event}} | {{what a green run proves}} |
+| {{CI job}} | {{event}} | {{what green proves}} |
 
 ## Prerequisites
 

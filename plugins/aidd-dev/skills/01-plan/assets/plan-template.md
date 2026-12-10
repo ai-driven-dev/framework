@@ -11,8 +11,6 @@ Source: {{file, ticket, or text}}
 
 ## Phases
 
-<!-- Depends on lists the earlier phase numbers whose output this phase needs, or `none`. -->
-
 | #   | Phase        | File                         | Depends on |
 | --- | ------------ | ---------------------------- | ---------- |
 | 1   | {{phase-name}} | [`phase-1.md`](./phase-1.md) | none |
@@ -20,15 +18,13 @@ Source: {{file, ticket, or text}}
 
 ## Impact
 
-<!-- Documentation always; runtime and architecture when the findings say they apply. One idea per row. -->
-
 | Category | Verdict and evidence | Handled in |
 | -------- | -------------------- | ---------- |
 | {{runtime, architecture, documentation}} | {{verdict and its evidence, or `none`}} | {{phase, or `none`}} |
 
 ## Regression
 
-<!-- Existing behaviours that could break, one row each, or a single `none` row; never the intended changes. -->
+<!-- Or a single `none` row. -->
 
 | Existing behaviour that could break | Guarded in |
 | ----------------------------------- | ---------- |
@@ -44,7 +40,7 @@ Source: {{file, ticket, or text}}
 
 ## Rules
 
-<!-- The project's own rules governing this feature, one per row. Omit if none. -->
+<!-- Omit if none. -->
 
 | Rule   | Why it applies |
 | ------ | -------------- |
@@ -52,7 +48,7 @@ Source: {{file, ticket, or text}}
 
 ## Decisions
 
-<!-- Architecture-magnitude only, one you'd regret reversing, one per row. Omit if none qualify. -->
+<!-- Architecture-magnitude only, one you'd regret reversing. Omit if none. -->
 
 | Decision   | Why   |
 | ---------- | ----- |

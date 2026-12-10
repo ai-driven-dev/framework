@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | Modules touched | always | read in the code, what each becomes responsible for |
 | Runtime impact | the feature relies on something outside the repository | observed: validated; else unverified or missing |
-| Regression impact | it changes existing code | existing behaviours that could break, never the intended changes, safety-net phase (yes, no) |
+| Regression impact | it changes existing code | behaviours that could break, safety-net phase (yes, no) |
 | Architecture impact | it changes how parts connect | the architecture it starts from, the change it intends |
 | Documentation impact | always | documents to change and why, or none |
 | Docs consulted | an assumption the code cannot settle | official URL, what it settled |

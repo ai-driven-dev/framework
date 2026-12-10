@@ -8,7 +8,7 @@ status: pending
 
 ## Architecture projection
 
-> Tree of the modules touched from the project root, folders only, each once, with its responsibility. ✅ new · ✏️ changed · ❌ removed
+> Module folders touched, from the project root, each once. ✅ new · ✏️ changed · ❌ removed
 
 ```txt
 .
@@ -17,7 +17,7 @@ status: pending
 
 ## Wireframe
 
-<!-- UI phase only, drawn per [wireframe conventions](../references/wireframe-conventions.md); omit the section otherwise. -->
+<!-- Screen layout phase only (page, view, panel), per [wireframe conventions](../references/wireframe-conventions.md). -->
 
 ```txt
 {{the confirmed wireframe}}
@@ -31,7 +31,7 @@ status: pending
 
 ## Test Scope
 
-<!-- One row per behaviour to prove, each once, mapped to its task, each known failure trigger included; observed by its actor only (a user role, a browser journey, an API or CLI caller), never a test layer. -->
+<!-- One row per behaviour, known failure triggers included; the actor is a user role, browser journey, or API or CLI caller, never a test layer. -->
 
 | Task | Behaviour to prove      | Observed by   |
 | ---- | ----------------------- | ------------- |
