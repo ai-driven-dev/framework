@@ -56,8 +56,6 @@ export const CATALOG: MessagesOf<CatalogOwners> = {
   "release-built-on-older-history": (error) =>
     `Tag '${error.tag}' was built on a history that the stable branch '${error.branch}' no longer ends on, and retrying cannot change that. Nothing was moved: publish a new version instead.`,
   "catalog-remote": (error) => `The catalog remote failed: ${error.detail}`,
-  "flat-merge-target-not-json": (error) =>
-    `${error.shownPath} is not valid JSON (${error.parseMessage}); left untouched.`,
   "flat-target-exists": (error) =>
     `Flat build conflict: '${error.targetPath}' already exists (plugin '${error.pluginName}'). ` +
     "Re-run with --force to overwrite.",

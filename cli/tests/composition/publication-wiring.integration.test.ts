@@ -12,6 +12,7 @@ import {
   aBareRemote,
   type GitRemote,
 } from "../contexts/distribution/testing/git-remote.builder.js";
+import { ambientUserConfigDir } from "../shared/testing/ambient-machine.builder.js";
 import { CapturingLogger } from "../shared/testing/capturing-logger.fake.js";
 import {
   git,
@@ -49,6 +50,7 @@ describe("the publication a run of the release is wired with", () => {
       git: new GitAdapter(process.env),
       logger: new CapturingLogger(),
       projectRoot: "/unused",
+      userConfigDir: ambientUserConfigDir,
       manifestProbes: [],
     });
   }

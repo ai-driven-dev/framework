@@ -127,12 +127,17 @@ describe("Codex's config.toml, at the edges of its shape", () => {
     expect(reading.refs?.get("a@m")).toStrictEqual({ enabled: false });
   });
 
-  it("reads no table off a line that only contains a header, or carries text after one", async () => {
-    await write(PATH, 'x[plugins."a@m"]\n[plugins."b@m"] junk\n');
+  it.each([
+    ["text before a header", 'x[plugins."a@m"]\n'],
+    ["text after a header", '[plugins."a@m"] junk\n'],
+    ["a value that is not a boolean", '[plugins."a@m"]\nenabled = falsey\n'],
+  ])("reads a file with %s as unreadable, proving no registry", async (_shape, content) => {
+    await write(PATH, content);
 
     const reading = await readerFor(TOOL.codex).read(PROJECT);
 
-    expect(reading.refs?.size).toBe(0);
+    expect(reading.refs).toBeUndefined();
+    expect(reading.unreadable).toEqual(expect.any(String));
   });
 
   it("reads an enabled line however the spaces around its equals sign fall", async () => {
@@ -148,14 +153,6 @@ describe("Codex's config.toml, at the edges of its shape", () => {
       ["b@m", { enabled: false }],
       ["c@m", { enabled: false }],
     ]);
-  });
-
-  it("reads a value that is not a bare boolean as no answer, so the default stands", async () => {
-    await write(PATH, '[plugins."a@m"]\nenabled = falsey\n');
-
-    const reading = await readerFor(TOOL.codex).read(PROJECT);
-
-    expect(reading.refs?.get("a@m")).toStrictEqual({ enabled: true });
   });
 
   it("does not mistake a bracket inside a value for the next table", async () => {

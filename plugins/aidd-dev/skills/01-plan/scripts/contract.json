@@ -35,31 +35,44 @@
       "op": "custom",
       "in": "plan.md",
       "check": "phases",
-      "why": "the phase table is the order the implementer runs"
+      "why": "the phase table is the order the implementer runs",
+      "fix": {
+        "no-row": "no row in ## Phases",
+        "bad-dependency": "phase {phase} \"Depends on\" must be \"none\" or earlier phase numbers",
+        "file-missing": "listed in plan.md, file missing",
+        "file-unlisted": "not listed in plan.md"
+      }
     },
     "PLAN-04": {
       "op": "custom",
       "in": "plan.md",
       "check": "sources",
-      "why": "a source without a URL cannot be re-read"
+      "why": "a source without a URL cannot be re-read",
+      "fix": "External sources row without a URL: {row}"
     },
     "PLAN-05": {
       "op": "custom",
       "in": "plan.md",
       "check": "projection",
-      "why": "a phase that modifies a missing file cannot run"
+      "why": "a phase that modifies a missing file cannot run",
+      "fix": "{path} is marked {action} but does not exist"
     },
     "PLAN-06": {
       "op": "custom",
       "in": "phase-*.md",
       "check": "wireframe",
-      "why": "an unnumbered wireframe cannot be referred to"
+      "why": "an unnumbered wireframe cannot be referred to",
+      "fix": "section \"Wireframe\" needs a frame with region (1) and a legend \"1. ...\", or omit the section"
     },
     "PLAN-07": {
       "op": "custom",
       "in": "phase-*.md",
       "check": "tasks",
-      "why": "each criterion must point at a task"
+      "why": "each criterion must point at a task",
+      "fix": {
+        "numbering-gap": "task numbers must run 1 to {count} with no gap",
+        "row-without-task": "acceptance row {row} maps to no task"
+      }
     }
   }
 }

@@ -1,33 +1,53 @@
 #!/usr/bin/env node
 "use strict";
-// Usage: node scaffold-skill.cjs <plan.json|-> <skill-folder>; creates only missing files.
-
-// Plan: {name, description, entries?, actions: [{slug, title, next}]}; an edge is {to|end, label?}.
-
-// Exit 0 written, 1 refused plan or template, 2 usage.
+// Usage: node scaffold-skill.cjs <plan.json|-> <skill-folder> (- reads JSON from stdin)
+// Fills the structural slots of ../assets/skill-template.md and ../assets/action-template.md
+// from a plan, and leaves every content slot to the model. Creates only missing files.
+// Plan: {"name", "description", "entries"?: [{"to": <slug>, "label"?}], "actions": [{"slug", "title",
+// "next": [{"to": <slug> or "end": <outcome>, "label"?}]}]}. Without entries, the request enters the first action. Exit 0 written, 1 refused plan or template, 2 usage, 3 filesystem error, 4 scaffold bug.
+// Prints one JSON object on stdout, as the writers do: `{ files: [{ path, operation }] }`, or `{ error: { code, message } }`.
 
 const fs = require("node:fs");
 const path = require("node:path");
+const { UsageError, refuse, runWriter } = require("./lib/cli.cjs");
+const { isObject, isKebabCase } = require("./lib/request-fields.cjs");
+const { readJsonInput } = require("./lib/project-files.cjs");
 
 const ASSETS = path.join(__dirname, "../assets");
-const USAGE = "usage: scaffold-skill.cjs <plan.json|-> <skill-folder> (- reads JSON from stdin)\n";
+const USAGE = "usage: scaffold-skill.cjs <plan.json|-> <skill-folder> (- reads JSON from stdin)";
 const SKILL_SLOTS = ["{{skill-name}}", "{{description}}", "{{Skill Name}}", "{{diagram from the plan}}"];
 const ACTION_SLOTS = ["{{NN}}", "{{title}}", "{{read-next step}}"];
-const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
+const LINE_ENDING = /\r\n?/gu;
+const READ_NEXT_SLOT = /^(\d+\. )\{\{read-next step\}\}\n/mu;
 
 function template(name, slots) {
-  const text = fs.readFileSync(path.join(ASSETS, name), "utf8").replace(/\r\n?/gu, "\n");
+  const text = fs.readFileSync(path.join(ASSETS, name), "utf8").replace(LINE_ENDING, "\n");
   const missing = slots.filter((slot) => !text.includes(slot));
-  if (missing.length > 0) throw new Error(`${name} lacks the slot ${missing.join(", ")}`);
+  if (missing.length > 0) refuse(`${name} lacks the slot ${missing.join(", ")}`);
   return text;
 }
 
-/** Every reason the plan cannot be drawn as R5 asks, one per line. */
+// An optional list, absent or holding only objects.
+const isObjectList = (value) => value === undefined || (Array.isArray(value) && value.every(isObject));
+
+/** The first part of the plan whose JSON type the drawing cannot read, or null. */
+function shapeRefusal(plan) {
+  if (!isObject(plan)) return "write the plan as a JSON object";
+  if (plan.name !== undefined && typeof plan.name !== "string") return "write the name as text";
+  if (!isObjectList(plan.entries)) return "entries: write them as a list of edges";
+  if (!isObjectList(plan.actions)) return "actions: write them as a list of objects";
+  const action = (plan.actions ?? []).find((item) => !isObjectList(item.next));
+  return action ? `${action.slug}: write next as a list of edges` : null;
+}
+
+/** Every reason the plan cannot draw every path, one per line. */
 function refusals(plan) {
+  const shape = shapeRefusal(plan);
+  if (shape) return [shape];
   const slugs = new Set((plan.actions ?? []).map((action) => action.slug));
   const found = [];
   if (!plan.name || !plan.description) found.push("give the plan a name and a description");
-  for (const name of [plan.name, ...slugs]) if (name && !KEBAB.test(name)) found.push(`${name}: write it in kebab-case`);
+  for (const name of [plan.name, ...slugs]) if (name && !isKebabCase(name)) found.push(`${name}: write it in kebab-case`);
   if (slugs.size === 0) found.push("give the plan at least one action");
   const entries = plan.entries ?? [];
   for (const edge of entries) if (!slugs.has(edge.to)) found.push(`entry: no action is named ${edge.to}`);
@@ -53,7 +73,7 @@ function diagram(plan, files) {
   return [...boxes, ...entries, ...edges].join("\n").trimStart();
 }
 
-/** The last step: a link per next action, the default last, or nothing when the action ends. */
+/** The last step: a link per next action, the default one last, or nothing when the action only ends. */
 function readNext(action, files) {
   const targets = action.next.filter((edge) => edge.to !== undefined && edge.to !== action.slug);
   if (targets.length === 0) return null;
@@ -77,51 +97,37 @@ function render(plan, skillText, actionText) {
     const text = actionText
       .replace("{{NN}}", () => number(index))
       .replace("{{title}}", () => action.title)
-      .replace(/^(\d+\. )\{\{read-next step\}\}\n/mu, (_, step) => (next ? `${step}${next}\n` : ""));
+      .replace(READ_NEXT_SLOT, (_, step) => (next ? `${step}${next}\n` : ""));
     out.set(`actions/${files.get(action.slug)}`, text);
   });
   return out;
 }
 
-/** Writes only when no file exists, in one call so nothing slips between check and write. */
+/** Writes the file only when none exists, in one call so nothing can appear between the check and the write. */
 function createOnly(file, text) {
   try {
     fs.writeFileSync(file, text, { flag: "wx" });
-    return true;
+    return "created";
   } catch (error) {
-    if (error.code === "EEXIST") return false;
+    if (error.code === "EEXIST") return "kept";
     throw error;
   }
 }
 
 function main(args) {
-  if (args.length !== 2) {
-    process.stderr.write(USAGE);
-    return 2;
-  }
-  const [planFile, skill] = args;
-  let plan;
-  let skillText;
-  let actionText;
-  try {
-    plan = JSON.parse(fs.readFileSync(planFile === "-" ? 0 : planFile, "utf8"));
-    skillText = template("skill-template.md", SKILL_SLOTS);
-    actionText = template("action-template.md", ACTION_SLOTS);
-  } catch (error) {
-    process.stderr.write(`scaffold-skill: ${error.message}\n`);
-    return 1;
-  }
+  const [planFile, skill, ...extra] = args;
+  if (!planFile || !skill || extra.length > 0) throw new UsageError(USAGE);
+  const plan = readJsonInput(planFile);
+  const skillText = template("skill-template.md", SKILL_SLOTS);
+  const actionText = template("action-template.md", ACTION_SLOTS);
   const found = refusals(plan);
-  if (found.length > 0) {
-    process.stderr.write(`scaffold-skill: the plan cannot be drawn\n${found.join("\n")}\n`);
-    return 1;
-  }
-  for (const [file, text] of render(plan, skillText, actionText)) {
+  if (found.length > 0) refuse(["the plan cannot be drawn", ...found].join("\n"));
+  const files = [...render(plan, skillText, actionText)].map(([file, text]) => {
     const full = path.join(skill, file);
     fs.mkdirSync(path.dirname(full), { recursive: true });
-    process.stdout.write(`${createOnly(full, text) ? "created" : "kept"} ${full}\n`);
-  }
-  return 0;
+    return { path: full, operation: createOnly(full, text) };
+  });
+  return { files };
 }
 
-if (require.main === module) process.exitCode = main(process.argv.slice(2));
+if (require.main === module) runWriter(main);

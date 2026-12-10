@@ -5,15 +5,15 @@ import type {
   HostPluginRegistryReading,
 } from "../../domain/reading/plugin-registry-reading.js";
 import type { HostPluginRegistry } from "../../ports/host-plugin-registry.js";
-import { readPluginRegistryFile } from "./plugin-registry-file.js";
+import { readPluginRegistryJson } from "./plugin-registry-file.js";
 
 /** A project-scope entry carries `projectPath`, which tells its ref from a machine-wide one. */
 export class PluginEntriesByScopeReader implements HostPluginRegistry {
   constructor(private readonly path: string) {}
 
   read(projectRoot: string): Promise<HostPluginRegistryReading> {
-    return readPluginRegistryFile(this.path, async (content) => {
-      const plugins: unknown = Object(JSON.parse(content)).plugins;
+    return readPluginRegistryJson(this.path, async (root) => {
+      const plugins: unknown = Object(root).plugins;
       if (typeof plugins !== "object" || plugins === null)
         return { location: this.path, unreadable: "no `plugins` object" };
       const refs = new Map<string, HostPluginRegistryEntry>();

@@ -1,7 +1,9 @@
+import { join } from "node:path";
 import { posixRelative } from "../../../../shared/domain/paths.model.js";
 import { PLUGIN_MCP_RELATIVE } from "../../../../shared/domain/plugin/canon-paths.js";
 import type { PluginComponentFile } from "../../../../shared/domain/plugin/plugin-distribution.js";
 import { PluginDistribution } from "../../../../shared/domain/plugin/plugin-distribution.js";
+import { refuseUnparsablePluginJson } from "../../../../shared/domain/plugin/plugin-json-files.js";
 import type { FileReader } from "../../../../shared/ports/file-reader.js";
 import type { CanonSource, PluginSource } from "../../ports/disk-sink-deps.js";
 
@@ -18,6 +20,7 @@ export async function readPluginCanon(
       content: await fs.readFile(absPath),
     });
   }
+  refuseUnparsablePluginJson(files, (relativePath) => join(plugin.src, relativePath));
   const under = (dir: string) => files.filter((file) => file.relativePath.startsWith(`${dir}/`));
   return new PluginDistribution({
     manifest: { name: plugin.name, version: "" },

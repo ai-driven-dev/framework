@@ -1,10 +1,10 @@
 import { homedir, tmpdir } from "node:os";
 import { describe, expect, it } from "vitest";
-import { homeDirResolver, userConfigDir } from "../../../src/composition/user-config-dir.js";
+import { ambientLocation, ambientUserConfigDir } from "./ambient-machine.builder.js";
 
 describe("the profile a test run sees", () => {
   it("is a home under the temp directory, whichever route resolves it", () => {
-    for (const resolved of [homedir(), homeDirResolver()(), userConfigDir()]) {
+    for (const resolved of [homedir(), ambientLocation().home(), ambientUserConfigDir()]) {
       expect(resolved.startsWith(tmpdir()), resolved).toBe(true);
     }
   });

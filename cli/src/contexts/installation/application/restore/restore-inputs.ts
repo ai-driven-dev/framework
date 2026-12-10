@@ -1,18 +1,3 @@
-import type { ConfigRef } from "../../../tools/contract/config-refs.js";
-import type { ToolCatalog } from "../../../tools/contract/tool-catalog.js";
-
-/** An artifact several tools consume is named once. */
-export function configRefsOf(tools: ToolCatalog): readonly ConfigRef[] {
-  const byName = new Map<string, ConfigRef>();
-  const refs = tools
-    .sortedIds()
-    .flatMap((id) => tools.profile(id).configWrites())
-    .filter((write) => write.kind !== "hooks")
-    .flatMap((write) => write.capability.consumedRefs());
-  for (const ref of refs) byName.set(ref.name, ref);
-  return [...byName.values()];
-}
-
 /** Null when no file was named, so every path counts. */
 export function buildFileFilter(files: string[] | undefined): ((p: string) => boolean) | null {
   if (!files || files.length === 0) return null;

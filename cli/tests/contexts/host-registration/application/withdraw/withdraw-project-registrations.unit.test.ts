@@ -103,13 +103,14 @@ describe("withdrawing what a project registered through the host's own CLI", () 
     const activator = new FakeHostActions({ available: true });
     const logger = new CapturingLogger();
 
-    await withdrawProjectRegistrations(
+    const removed = await withdrawProjectRegistrations(
       depsOf(activator, logger),
       [withdrawalFor([])],
       factsAt("user")
     );
 
     expect(activator.removedMarketplaces).toStrictEqual([]);
+    expect(removed.flatMap(({ keptHostNames }) => [...keptHostNames])).toStrictEqual([HOST_NAME]);
     expect(logger.warnMessages).toStrictEqual([
       `claude: '${HOST_NAME}' is shared by every project on this machine — left registered. Its entry survives at userConfigDir()/marketplaces.json, and its cache at: ${join("/cache", HOST_NAME)}.`,
     ]);

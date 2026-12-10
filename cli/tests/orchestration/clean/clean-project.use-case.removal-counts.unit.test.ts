@@ -4,14 +4,15 @@ import { UpdateGitignore } from "../../../src/contexts/installation/application/
 import { Manifest } from "../../../src/contexts/installation/domain/manifest.js";
 import { RecordedPlugin } from "../../../src/contexts/installation/domain/plugins/recorded-plugin.js";
 import { pluginScriptDir } from "../../../src/contexts/tools/domain/hooks/hooks-merge.js";
-import type { FileHash } from "../../../src/shared/domain/file-hash.js";
+import { hashJsonEntries } from "../../../src/shared/domain/merge.js";
+import { asPlainObject } from "../../../src/shared/domain/reading/plain-object.js";
 import { CapturingLogger } from "../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../shared/testing/in-memory-file-adapter.fake.js";
 import { InMemoryManifestRepository } from "../../shared/testing/in-memory-manifest-repository.fake.js";
+import { mergingFiles } from "../../shared/testing/merging-files.builder.js";
 import { present } from "../../shared/testing/present.builder.js";
 import {
   atProject,
-  hash,
   knownHostSourceCleaner,
   md5,
   PROJECT_ROOT,
@@ -36,7 +37,7 @@ describe("clean: removal counts", () => {
       logger = new CapturingLogger()
     ) {
       return new CleanWithKnownHostSource(
-        fs,
+        mergingFiles(fs),
         new InMemoryManifestRepository(manifest, PROJECT_ROOT),
         logger,
         new UpdateGitignore(fs)
@@ -124,8 +125,7 @@ describe("clean: removal counts", () => {
         ownedKeys: string[]
       ): Manifest {
         const manifest = Manifest.create();
-        const entries: Record<string, FileHash> = {};
-        for (const key of ownedKeys) entries[key] = hash();
+        const entries = recordedOf(content, ownedKeys);
         manifest.addTool(HOST.claude, "1.0.0", []);
         manifest.updateToolMergeFiles(HOST.claude, [
           { relativePath: MERGED, sectionKey: null, entries },
@@ -157,14 +157,15 @@ describe("clean: removal counts", () => {
         expect(result.fileCount).toBe(1);
       });
 
-      it("deletes a file it recorded whole, one with no keys of its own", async () => {
+      it("keeps a merged file it recorded no key in, the person's content as it was", async () => {
         const fs = new InMemoryFileAdapter({}, [PROJECT_ROOT]);
         const useCase = buildCountingUseCase(fs, seedMerged(fs, '{"theirs":2}', []));
 
-        const result = await useCase.execute({ ...AT_PROJECT, force: true });
+        await useCase.execute({ ...AT_PROJECT, force: true });
 
-        expect(fs.has(join(PROJECT_ROOT, MERGED))).toBe(false);
-        expect(result.fileCount).toBe(1);
+        expect(JSON.parse(fs.getFile(join(PROJECT_ROOT, MERGED)) ?? "null")).toStrictEqual({
+          theirs: 2,
+        });
       });
 
       it("skips a merged file already gone, without counting it", async () => {
@@ -184,7 +185,7 @@ describe("clean: removal counts", () => {
       fs.setFile(join(PROJECT_ROOT, ".aidd", "config.json"), "{}");
       const logger = new CapturingLogger();
       const useCase = new CleanWithKnownHostSource(
-        fs,
+        mergingFiles(fs),
         new InMemoryManifestRepository(seedTrackedFiles(HOST, fs, ["a.md"]), PROJECT_ROOT),
         logger,
         new UpdateGitignore(fs)
@@ -203,7 +204,7 @@ describe("clean: removal counts", () => {
       fs.setFile(join(PROJECT_ROOT, ".aidd", "auth.json"), "{}");
       const logger = new CapturingLogger();
       const useCase = new CleanWithKnownHostSource(
-        fs,
+        mergingFiles(fs),
         new InMemoryManifestRepository(seedTrackedFiles(HOST, fs, ["a.md"]), PROJECT_ROOT),
         logger,
         new UpdateGitignore(fs)
@@ -215,3 +216,9 @@ describe("clean: removal counts", () => {
     });
   });
 });
+
+/** What an install recorded for the keys it owns: the hash of each value it wrote. */
+function recordedOf(content: string | null, ownedKeys: readonly string[]) {
+  const written = asPlainObject(JSON.parse(content ?? "{}")) ?? {};
+  return hashJsonEntries(Object.fromEntries(ownedKeys.map((key) => [key, written[key] ?? null])));
+}

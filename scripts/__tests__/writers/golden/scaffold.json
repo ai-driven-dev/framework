@@ -1,0 +1,899 @@
+{
+  "usage: no argument": [
+    {
+      "args": [],
+      "exit": 2,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"USAGE\",\n    \"message\": \"usage: scaffold-skill.cjs <plan.json|-> <skill-folder> (- reads JSON from stdin)\"\n  }\n}\n",
+      "stderr": "",
+      "tree": {}
+    }
+  ],
+  "usage: one argument": [
+    {
+      "args": [
+        "$INPUT"
+      ],
+      "exit": 2,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"USAGE\",\n    \"message\": \"usage: scaffold-skill.cjs <plan.json|-> <skill-folder> (- reads JSON from stdin)\"\n  }\n}\n",
+      "stderr": "",
+      "tree": {}
+    }
+  ],
+  "usage: three arguments": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill",
+        "extra"
+      ],
+      "exit": 2,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"USAGE\",\n    \"message\": \"usage: scaffold-skill.cjs <plan.json|-> <skill-folder> (- reads JSON from stdin)\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "reads the plan from a file": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "---\nname: brainstorm\ndescription: Clarifies a vague intent, when the user wants to brainstorm.\n---\n\n# Brainstorm\n\n```mermaid\nflowchart LR\n  capture[\"actions/01-capture.md\"]\n  explore[\"actions/02-explore.md\"]\n  conclude[\"actions/03-conclude.md\"]\n  entry([request]) --> capture\n  capture --> explore\n  explore -->|\"ask questions\"| explore\n  explore --> conclude\n  conclude -->|\"explore more\"| explore\n  conclude --> done((done))\n```\n\n## Transversal rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Transversal rules when empty.\n",
+        "skill/actions/01-capture.md": "# 01 - Capture\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/02-explore.md": "# 02 - Explore\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [conclude](03-conclude.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/03-conclude.md": "# 03 - Conclude\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md) when explore more.\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n"
+      }
+    }
+  ],
+  "reads the plan from stdin": [
+    {
+      "args": [
+        "-",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "tree": {
+        "skill/SKILL.md": "---\nname: brainstorm\ndescription: Clarifies a vague intent, when the user wants to brainstorm.\n---\n\n# Brainstorm\n\n```mermaid\nflowchart LR\n  capture[\"actions/01-capture.md\"]\n  explore[\"actions/02-explore.md\"]\n  conclude[\"actions/03-conclude.md\"]\n  entry([request]) --> capture\n  capture --> explore\n  explore -->|\"ask questions\"| explore\n  explore --> conclude\n  conclude -->|\"explore more\"| explore\n  conclude --> done((done))\n```\n\n## Transversal rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Transversal rules when empty.\n",
+        "skill/actions/01-capture.md": "# 01 - Capture\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/02-explore.md": "# 02 - Explore\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [conclude](03-conclude.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/03-conclude.md": "# 03 - Conclude\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md) when explore more.\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n"
+      }
+    }
+  ],
+  "refuses a missing plan file": [
+    {
+      "args": [
+        "$PROJECT/absent.json",
+        "$PROJECT/skill"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Input must be readable JSON: <reason>\"\n  }\n}\n",
+      "stderr": "",
+      "tree": {}
+    }
+  ],
+  "refuses a plan path that is a folder": [
+    {
+      "args": [
+        "$PROJECT/plans",
+        "$PROJECT/skill"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Input must be readable JSON: <reason>\"\n  }\n}\n",
+      "stderr": "",
+      "tree": {
+        "plans/keep": ""
+      }
+    }
+  ],
+  "refuses a plan file that is not JSON": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Input must be readable JSON: <reason>\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses empty stdin": [
+    {
+      "args": [
+        "-",
+        "$PROJECT/skill"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Input must be readable JSON: <reason>\"\n  }\n}\n",
+      "stderr": "",
+      "tree": {}
+    }
+  ],
+  "refuses stdin that is not JSON": [
+    {
+      "args": [
+        "-",
+        "$PROJECT/skill"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Input must be readable JSON: <reason>\"\n  }\n}\n",
+      "stderr": "",
+      "tree": {}
+    }
+  ],
+  "refuses an empty plan": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\ngive the plan a name and a description\\ngive the plan at least one action\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a string plan": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Input must be readable JSON: <reason>\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a missing name": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\ngive the plan a name and a description\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a missing description": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\ngive the plan a name and a description\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses an empty name and description": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\ngive the plan a name and a description\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a name not kebab-case": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\nBrain_Storm: write it in kebab-case\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a path as name": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\n../../escaped: write it in kebab-case\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a slug not kebab-case": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\nCapture Now: write it in kebab-case\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses every unkebab name at once": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\nA: write it in kebab-case\\nB: write it in kebab-case\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a plan without actions": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\ngive the plan at least one action\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses an empty action list": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\ngive the plan at least one action\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses an entry to an unknown action": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\nentry: no action is named captur\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses two unlabeled entries": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\nentry: label every entry but the default one\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses a next action the plan does not hold": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\ncapture: no action is named explor\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses two unlabeled edges": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\nexplore: label every edge but the default one\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses two unlabeled ends": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\nconclude: label every edge but the default one\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses an action with an empty outcome": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\nconclude: give it an outcome, a next action or an end\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses an action without a next key": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\nconclude: give it an outcome, a next action or an end\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "refuses every defect in one report": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\ngive the plan a name and a description\\nBad: write it in kebab-case\\nentry: no action is named ghost\\nentry: no action is named phantom\\nentry: label every entry but the default one\\nBad: give it an outcome, a next action or an end\\ngood: no action is named nowhere\\ngood: label every edge but the default one\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "writes nothing, and keeps existing files, when the plan is refused": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\nconclude: give it an outcome, a next action or an end\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "kept\n"
+      }
+    }
+  ],
+  "draws a single action": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-write.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "---\nname: changelog\ndescription: Writes a changelog.\n---\n\n# Changelog\n\n```mermaid\nflowchart LR\n  write[\"actions/01-write.md\"]\n  entry([request]) --> write\n  write --> written((written))\n```\n\n## Transversal rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Transversal rules when empty.\n",
+        "skill/actions/01-write.md": "# 01 - Write\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n"
+      }
+    }
+  ],
+  "draws several actions with branches and ends": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "---\nname: brainstorm\ndescription: Clarifies a vague intent, when the user wants to brainstorm.\n---\n\n# Brainstorm\n\n```mermaid\nflowchart LR\n  capture[\"actions/01-capture.md\"]\n  explore[\"actions/02-explore.md\"]\n  conclude[\"actions/03-conclude.md\"]\n  entry([request]) --> capture\n  capture --> explore\n  explore -->|\"ask questions\"| explore\n  explore --> conclude\n  conclude -->|\"explore more\"| explore\n  conclude --> done((done))\n```\n\n## Transversal rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Transversal rules when empty.\n",
+        "skill/actions/01-capture.md": "# 01 - Capture\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/02-explore.md": "# 02 - Explore\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [conclude](03-conclude.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/03-conclude.md": "# 03 - Conclude\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md) when explore more.\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n"
+      }
+    }
+  ],
+  "draws a name of several words as a title": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-write.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "---\nname: write-a-long-changelog-2\ndescription: Writes a changelog.\n---\n\n# Write A Long Changelog 2\n\n```mermaid\nflowchart LR\n  write[\"actions/01-write.md\"]\n  entry([request]) --> write\n  write --> written((written))\n```\n\n## Transversal rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Transversal rules when empty.\n",
+        "skill/actions/01-write.md": "# 01 - Write\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n"
+      }
+    }
+  ],
+  "chains the read-next step through every branch": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "---\nname: brainstorm\ndescription: Clarifies a vague intent, when the user wants to brainstorm.\n---\n\n# Brainstorm\n\n```mermaid\nflowchart LR\n  capture[\"actions/01-capture.md\"]\n  explore[\"actions/02-explore.md\"]\n  conclude[\"actions/03-conclude.md\"]\n  entry([request]) --> capture\n  capture --> explore\n  explore -->|\"ask questions\"| explore\n  explore --> conclude\n  conclude -->|\"explore more\"| explore\n  conclude -->|\"start over\"| capture\n  conclude --> done((done))\n```\n\n## Transversal rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Transversal rules when empty.\n",
+        "skill/actions/01-capture.md": "# 01 - Capture\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/02-explore.md": "# 02 - Explore\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [conclude](03-conclude.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/03-conclude.md": "# 03 - Conclude\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md) when explore more, [capture](01-capture.md) when start over.\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n"
+      }
+    }
+  ],
+  "puts the default edge last, after the labeled ones": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "---\nname: brainstorm\ndescription: Clarifies a vague intent, when the user wants to brainstorm.\n---\n\n# Brainstorm\n\n```mermaid\nflowchart LR\n  capture[\"actions/01-capture.md\"]\n  explore[\"actions/02-explore.md\"]\n  conclude[\"actions/03-conclude.md\"]\n  entry([request]) --> capture\n  capture --> conclude\n  capture -->|\"dig\"| explore\n  capture -->|\"skip\"| conclude\n  explore -->|\"ask questions\"| explore\n  explore --> conclude\n  conclude -->|\"explore more\"| explore\n  conclude --> done((done))\n```\n\n## Transversal rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Transversal rules when empty.\n",
+        "skill/actions/01-capture.md": "# 01 - Capture\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md) when dig, [conclude](03-conclude.md) when skip, otherwise [conclude](03-conclude.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/02-explore.md": "# 02 - Explore\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [conclude](03-conclude.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/03-conclude.md": "# 03 - Conclude\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md) when explore more.\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n"
+      }
+    }
+  ],
+  "links only unlabeled targets without a connector": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "---\nname: brainstorm\ndescription: Clarifies a vague intent, when the user wants to brainstorm.\n---\n\n# Brainstorm\n\n```mermaid\nflowchart LR\n  capture[\"actions/01-capture.md\"]\n  explore[\"actions/02-explore.md\"]\n  conclude[\"actions/03-conclude.md\"]\n  entry([request]) --> capture\n  capture --> conclude\n  explore -->|\"ask questions\"| explore\n  explore --> conclude\n  conclude -->|\"explore more\"| explore\n  conclude --> done((done))\n```\n\n## Transversal rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Transversal rules when empty.\n",
+        "skill/actions/01-capture.md": "# 01 - Capture\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [conclude](03-conclude.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/02-explore.md": "# 02 - Explore\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [conclude](03-conclude.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/03-conclude.md": "# 03 - Conclude\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md) when explore more.\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n"
+      }
+    }
+  ],
+  "writes no read-next step for an action that only loops on itself": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "---\nname: brainstorm\ndescription: Clarifies a vague intent, when the user wants to brainstorm.\n---\n\n# Brainstorm\n\n```mermaid\nflowchart LR\n  capture[\"actions/01-capture.md\"]\n  explore[\"actions/02-explore.md\"]\n  conclude[\"actions/03-conclude.md\"]\n  entry([request]) --> capture\n  capture -->|\"again\"| capture\n  capture --> stop((stop))\n  explore -->|\"ask questions\"| explore\n  explore --> conclude\n  conclude -->|\"explore more\"| explore\n  conclude --> done((done))\n```\n\n## Transversal rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Transversal rules when empty.\n",
+        "skill/actions/01-capture.md": "# 01 - Capture\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/02-explore.md": "# 02 - Explore\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [conclude](03-conclude.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/03-conclude.md": "# 03 - Conclude\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md) when explore more.\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n"
+      }
+    }
+  ],
+  "writes no read-next step for an action that only ends": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "---\nname: brainstorm\ndescription: Clarifies a vague intent, when the user wants to brainstorm.\n---\n\n# Brainstorm\n\n```mermaid\nflowchart LR\n  capture[\"actions/01-capture.md\"]\n  explore[\"actions/02-explore.md\"]\n  conclude[\"actions/03-conclude.md\"]\n  entry([request]) --> capture\n  capture --> explore\n  explore -->|\"ask questions\"| explore\n  explore --> conclude\n  conclude --> done((done))\n```\n\n## Transversal rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Transversal rules when empty.\n",
+        "skill/actions/01-capture.md": "# 01 - Capture\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/02-explore.md": "# 02 - Explore\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [conclude](03-conclude.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/03-conclude.md": "# 03 - Conclude\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n"
+      }
+    }
+  ],
+  "draws an entry per case": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-write.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-show.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "---\nname: changelog\ndescription: Writes or shows a changelog, when the user asks for one.\n---\n\n# Changelog\n\n```mermaid\nflowchart LR\n  write[\"actions/01-write.md\"]\n  show[\"actions/02-show.md\"]\n  entry([request]) -->|\"write it\"| write\n  entry -->|\"show it\"| show\n  write --> written((written))\n  show --> shown((shown))\n```\n\n## Transversal rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Transversal rules when empty.\n",
+        "skill/actions/01-write.md": "# 01 - Write\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/02-show.md": "# 02 - Show\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n"
+      }
+    }
+  ],
+  "draws one default entry beside labeled ones": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "---\nname: brainstorm\ndescription: Clarifies a vague intent, when the user wants to brainstorm.\n---\n\n# Brainstorm\n\n```mermaid\nflowchart LR\n  capture[\"actions/01-capture.md\"]\n  explore[\"actions/02-explore.md\"]\n  conclude[\"actions/03-conclude.md\"]\n  entry([request]) --> explore\n  entry -->|\"wrap up\"| conclude\n  capture --> explore\n  explore -->|\"ask questions\"| explore\n  explore --> conclude\n  conclude -->|\"explore more\"| explore\n  conclude --> done((done))\n```\n\n## Transversal rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Transversal rules when empty.\n",
+        "skill/actions/01-capture.md": "# 01 - Capture\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/02-explore.md": "# 02 - Explore\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [conclude](03-conclude.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/03-conclude.md": "# 03 - Conclude\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md) when explore more.\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n"
+      }
+    }
+  ],
+  "enters the first action when entries is empty": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "---\nname: brainstorm\ndescription: Clarifies a vague intent, when the user wants to brainstorm.\n---\n\n# Brainstorm\n\n```mermaid\nflowchart LR\n  capture[\"actions/01-capture.md\"]\n  explore[\"actions/02-explore.md\"]\n  conclude[\"actions/03-conclude.md\"]\n  capture --> explore\n  explore -->|\"ask questions\"| explore\n  explore --> conclude\n  conclude -->|\"explore more\"| explore\n  conclude --> done((done))\n```\n\n## Transversal rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Transversal rules when empty.\n",
+        "skill/actions/01-capture.md": "# 01 - Capture\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/02-explore.md": "# 02 - Explore\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [conclude](03-conclude.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/03-conclude.md": "# 03 - Conclude\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md) when explore more.\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n"
+      }
+    }
+  ],
+  "draws an unlabeled entry that is not the first action": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "---\nname: brainstorm\ndescription: Clarifies a vague intent, when the user wants to brainstorm.\n---\n\n# Brainstorm\n\n```mermaid\nflowchart LR\n  capture[\"actions/01-capture.md\"]\n  explore[\"actions/02-explore.md\"]\n  conclude[\"actions/03-conclude.md\"]\n  entry([request]) --> conclude\n  capture --> explore\n  explore -->|\"ask questions\"| explore\n  explore --> conclude\n  conclude -->|\"explore more\"| explore\n  conclude --> done((done))\n```\n\n## Transversal rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Transversal rules when empty.\n",
+        "skill/actions/01-capture.md": "# 01 - Capture\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/02-explore.md": "# 02 - Explore\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [conclude](03-conclude.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/03-conclude.md": "# 03 - Conclude\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md) when explore more.\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n"
+      }
+    }
+  ],
+  "draws an edge with neither target nor end": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-write.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "---\nname: changelog\ndescription: Writes a changelog.\n---\n\n# Changelog\n\n```mermaid\nflowchart LR\n  write[\"actions/01-write.md\"]\n  entry([request]) --> write\n  write -->|\"stray\"| undefined((undefined))\n```\n\n## Transversal rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Transversal rules when empty.\n",
+        "skill/actions/01-write.md": "# 01 - Write\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n"
+      }
+    }
+  ],
+  "copies the plan text as written, dollar patterns included": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "---\nname: brainstorm\ndescription: Costs $' and $& and $1 nothing, when the user asks.\n---\n\n# Brainstorm\n\n```mermaid\nflowchart LR\n  capture[\"actions/01-capture.md\"]\n  explore[\"actions/02-explore.md\"]\n  conclude[\"actions/03-conclude.md\"]\n  entry([request]) --> capture\n  capture --> explore\n  explore -->|\"ask questions\"| explore\n  explore --> conclude\n  conclude -->|\"explore more\"| explore\n  conclude --> done((done))\n```\n\n## Transversal rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Transversal rules when empty.\n",
+        "skill/actions/01-capture.md": "# 01 - Capture\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/02-explore.md": "# 02 - Explore\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [conclude](03-conclude.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/03-conclude.md": "# 03 - Conclude\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md) when explore more.\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n"
+      }
+    }
+  ],
+  "copies a title with dollar patterns": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-write.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "---\nname: changelog\ndescription: Writes a changelog.\n---\n\n# Changelog\n\n```mermaid\nflowchart LR\n  write[\"actions/01-write.md\"]\n  entry([request]) --> write\n  write --> written((written))\n```\n\n## Transversal rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Transversal rules when empty.\n",
+        "skill/actions/01-write.md": "# 01 - Cost $& $' $1\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n"
+      }
+    }
+  ],
+  "ignores unknown plan fields": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-write.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "---\nname: changelog\ndescription: Writes a changelog.\n---\n\n# Changelog\n\n```mermaid\nflowchart LR\n  write[\"actions/01-write.md\"]\n  entry([request]) --> write\n  write --> written((written))\n```\n\n## Transversal rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Transversal rules when empty.\n",
+        "skill/actions/01-write.md": "# 01 - Write\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n"
+      }
+    }
+  ],
+  "collapses a repeated slug in the check but writes each row": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"the plan cannot be drawn\\nexplore: no action is named conclude\"\n  }\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {}
+    }
+  ],
+  "writes the numbers past nine": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-a0.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-a1.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-a2.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/04-a3.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/05-a4.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/06-a5.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/07-a6.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/08-a7.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/09-a8.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/10-a9.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/11-a10.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "---\nname: long\ndescription: Many.\n---\n\n# Long\n\n```mermaid\nflowchart LR\n  a0[\"actions/01-a0.md\"]\n  a1[\"actions/02-a1.md\"]\n  a2[\"actions/03-a2.md\"]\n  a3[\"actions/04-a3.md\"]\n  a4[\"actions/05-a4.md\"]\n  a5[\"actions/06-a5.md\"]\n  a6[\"actions/07-a6.md\"]\n  a7[\"actions/08-a7.md\"]\n  a8[\"actions/09-a8.md\"]\n  a9[\"actions/10-a9.md\"]\n  a10[\"actions/11-a10.md\"]\n  entry([request]) --> a0\n  a0 --> a1\n  a1 --> a2\n  a2 --> a3\n  a3 --> a4\n  a4 --> a5\n  a5 --> a6\n  a6 --> a7\n  a7 --> a8\n  a8 --> a9\n  a9 --> a10\n  a10 --> done((done))\n```\n\n## Transversal rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Transversal rules when empty.\n",
+        "skill/actions/01-a0.md": "# 01 - A0\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [a1](02-a1.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/02-a1.md": "# 02 - A1\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [a2](03-a2.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/03-a2.md": "# 03 - A2\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [a3](04-a3.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/04-a3.md": "# 04 - A3\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [a4](05-a4.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/05-a4.md": "# 05 - A4\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [a5](06-a5.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/06-a5.md": "# 06 - A5\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [a6](07-a6.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/07-a6.md": "# 07 - A6\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [a7](08-a7.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/08-a7.md": "# 08 - A7\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [a8](09-a8.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/09-a8.md": "# 09 - A8\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [a9](10-a9.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/10-a9.md": "# 10 - A9\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [a10](11-a10.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/11-a10.md": "# 11 - A10\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n"
+      }
+    }
+  ],
+  "writes into a nested folder": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/deep/er/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/deep/er/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/deep/er/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/deep/er/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/deep/er/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "deep/er/skill/SKILL.md": "---\nname: brainstorm\ndescription: Clarifies a vague intent, when the user wants to brainstorm.\n---\n\n# Brainstorm\n\n```mermaid\nflowchart LR\n  capture[\"actions/01-capture.md\"]\n  explore[\"actions/02-explore.md\"]\n  conclude[\"actions/03-conclude.md\"]\n  entry([request]) --> capture\n  capture --> explore\n  explore -->|\"ask questions\"| explore\n  explore --> conclude\n  conclude -->|\"explore more\"| explore\n  conclude --> done((done))\n```\n\n## Transversal rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Transversal rules when empty.\n",
+        "deep/er/skill/actions/01-capture.md": "# 01 - Capture\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "deep/er/skill/actions/02-explore.md": "# 02 - Explore\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [conclude](03-conclude.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "deep/er/skill/actions/03-conclude.md": "# 03 - Conclude\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md) when explore more.\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n"
+      }
+    }
+  ],
+  "keeps everything on a second run": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "---\nname: brainstorm\ndescription: Clarifies a vague intent, when the user wants to brainstorm.\n---\n\n# Brainstorm\n\n```mermaid\nflowchart LR\n  capture[\"actions/01-capture.md\"]\n  explore[\"actions/02-explore.md\"]\n  conclude[\"actions/03-conclude.md\"]\n  entry([request]) --> capture\n  capture --> explore\n  explore -->|\"ask questions\"| explore\n  explore --> conclude\n  conclude -->|\"explore more\"| explore\n  conclude --> done((done))\n```\n\n## Transversal rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Transversal rules when empty.\n",
+        "skill/actions/01-capture.md": "# 01 - Capture\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/02-explore.md": "# 02 - Explore\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [conclude](03-conclude.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/03-conclude.md": "# 03 - Conclude\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md) when explore more.\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n"
+      }
+    },
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"kept\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"kept\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"kept\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"kept\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "---\nname: brainstorm\ndescription: Clarifies a vague intent, when the user wants to brainstorm.\n---\n\n# Brainstorm\n\n```mermaid\nflowchart LR\n  capture[\"actions/01-capture.md\"]\n  explore[\"actions/02-explore.md\"]\n  conclude[\"actions/03-conclude.md\"]\n  entry([request]) --> capture\n  capture --> explore\n  explore -->|\"ask questions\"| explore\n  explore --> conclude\n  conclude -->|\"explore more\"| explore\n  conclude --> done((done))\n```\n\n## Transversal rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Transversal rules when empty.\n",
+        "skill/actions/01-capture.md": "# 01 - Capture\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/02-explore.md": "# 02 - Explore\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [conclude](03-conclude.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/03-conclude.md": "# 03 - Conclude\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md) when explore more.\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n"
+      }
+    }
+  ],
+  "keeps an existing router and creates the missing actions": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"kept\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "kept\n",
+        "skill/actions/.keep": "",
+        "skill/actions/01-capture.md": "# 01 - Capture\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/02-explore.md": "# 02 - Explore\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [conclude](03-conclude.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/03-conclude.md": "# 03 - Conclude\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md) when explore more.\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n"
+      }
+    }
+  ],
+  "keeps a partial tree and creates the rest": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"kept\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "---\nname: brainstorm\ndescription: Clarifies a vague intent, when the user wants to brainstorm.\n---\n\n# Brainstorm\n\n```mermaid\nflowchart LR\n  capture[\"actions/01-capture.md\"]\n  explore[\"actions/02-explore.md\"]\n  conclude[\"actions/03-conclude.md\"]\n  entry([request]) --> capture\n  capture --> explore\n  explore -->|\"ask questions\"| explore\n  explore --> conclude\n  conclude -->|\"explore more\"| explore\n  conclude --> done((done))\n```\n\n## Transversal rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Transversal rules when empty.\n",
+        "skill/actions/01-capture.md": "# 01 - Capture\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/02-explore.md": "mine\n",
+        "skill/actions/03-conclude.md": "# 03 - Conclude\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md) when explore more.\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n"
+      }
+    }
+  ],
+  "keeps an empty existing file": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"kept\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "",
+        "skill/actions/01-capture.md": "# 01 - Capture\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/02-explore.md": "# 02 - Explore\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [conclude](03-conclude.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/03-conclude.md": "# 03 - Conclude\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md) when explore more.\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n"
+      }
+    }
+  ],
+  "keeps a dangling symlink": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"kept\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-write.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "<symlink nowhere>",
+        "skill/actions/.keep": "",
+        "skill/actions/01-write.md": "# 01 - Write\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n"
+      }
+    }
+  ],
+  "keeps files named by a plan that grows": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-write.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "---\nname: changelog\ndescription: Writes a changelog.\n---\n\n# Changelog\n\n```mermaid\nflowchart LR\n  write[\"actions/01-write.md\"]\n  entry([request]) --> write\n  write --> written((written))\n```\n\n## Transversal rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Transversal rules when empty.\n",
+        "skill/actions/01-write.md": "# 01 - Write\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n"
+      }
+    },
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"kept\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-capture.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/02-explore.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/03-conclude.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "---\nname: changelog\ndescription: Writes a changelog.\n---\n\n# Changelog\n\n```mermaid\nflowchart LR\n  write[\"actions/01-write.md\"]\n  entry([request]) --> write\n  write --> written((written))\n```\n\n## Transversal rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Transversal rules when empty.\n",
+        "skill/actions/01-capture.md": "# 01 - Capture\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/01-write.md": "# 01 - Write\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/02-explore.md": "# 02 - Explore\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [conclude](03-conclude.md).\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n",
+        "skill/actions/03-conclude.md": "# 03 - Conclude\n\n{{result sentence}}\n\n## Input\n\n{{input}}\n\n## Process\n\n1. {{step}}\n   - {{condition}}: {{action on its object}}\n2. {{check step}}\n3. Read [explore](02-explore.md) when explore more.\n\n## Output\n\n{{done condition}}\n\n## Rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Input, the case, the check step, the read-next step at a terminal action, and Rules when empty.\n"
+      }
+    }
+  ],
+  "keeps a file edited between runs": [
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"created\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-write.md\",\n      \"operation\": \"created\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "---\nname: changelog\ndescription: Writes a changelog.\n---\n\n# Changelog\n\n```mermaid\nflowchart LR\n  write[\"actions/01-write.md\"]\n  entry([request]) --> write\n  write --> written((written))\n```\n\n## Transversal rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Transversal rules when empty.\n",
+        "skill/actions/01-write.md": "edited\n"
+      }
+    },
+    {
+      "args": [
+        "$INPUT",
+        "$PROJECT/skill"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"<dir>/project/skill/SKILL.md\",\n      \"operation\": \"kept\"\n    },\n    {\n      \"path\": \"<dir>/project/skill/actions/01-write.md\",\n      \"operation\": \"kept\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "inputKept": true,
+      "tree": {
+        "skill/SKILL.md": "---\nname: changelog\ndescription: Writes a changelog.\n---\n\n# Changelog\n\n```mermaid\nflowchart LR\n  write[\"actions/01-write.md\"]\n  entry([request]) --> write\n  write --> written((written))\n```\n\n## Transversal rules\n\n- {{rule}}\n\n> Fill every `{{...}}` and delete this line. Omit Transversal rules when empty.\n",
+        "skill/actions/01-write.md": "edited\n"
+      }
+    }
+  ]
+}

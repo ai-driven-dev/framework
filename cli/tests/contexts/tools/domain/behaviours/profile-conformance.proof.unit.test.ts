@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { REGISTERED_PROFILES } from "../../../../../src/composition/tool-profiles/index.js";
-import { MCP_CONFIG_REF } from "../../../../../src/contexts/tools/contract/config-refs.js";
 import type {
   McpConfigAnswers,
   NativePluginAnswers,
@@ -149,12 +148,12 @@ function commandsWith(
 }
 
 const REFUSES_EVERY_TOOL: SettingsFileAnswers = {
-  consumes: () => false,
-  consumedRefs: () => [],
   appliesWith: () => false,
   requires: () => false,
   writes: () => false,
   outputPath: () => ".settings.json",
+  resolveOutputPath: async () => ".settings.json",
+  keepsPersonsValues: () => false,
   fileOf: () => {
     throw new Error("a proof subject writes nothing");
   },
@@ -194,6 +193,12 @@ function flatPathIgnoring(profile: AiTool, name: (pluginName: string) => string)
     flatInstallPath: (section, pluginName, fileName) =>
       profile.flatInstallPath(section, name(pluginName), fileName),
   };
+}
+
+function withHostedVariant(profile: AiTool): AiTool {
+  const models = profile.agentModels();
+  if (models === null) throw new Error(`${profile.toolId} runs no agent models`);
+  return { ...profile, agentModels: () => ({ ...models, hostedVariant: () => "anthropic" }) };
 }
 
 function withManifest(profile: AiTool, manifest: Record<string, unknown>): AiTool {
@@ -269,6 +274,8 @@ const BROKEN: Readonly<Record<string, () => ProofSubject>> = {
       ...NATIVE,
       distributionPaths: (kind) => (kind === "marketplace" ? ["catalog.json"] : []),
     }),
+  "declares a hosted model variant only where its host takes an unattended Git catalog": () =>
+    subjectOf(withHostedVariant(HOOKED)),
   "lets its flat build carry hooks exactly when it accepts them": () =>
     subjectOf(
       withFlatBuild(FLAT, {
@@ -286,12 +293,6 @@ const BROKEN: Readonly<Record<string, () => ProofSubject>> = {
     subjectOf(withFlatBuild(NATIVE, { pluginRootToken: OTHER_TOKEN })),
   "declares a plugins capability": () =>
     subjectOf({ ...NATIVE, plugins: () => null }, { hooks: undefined }),
-  "feeds its mcp file from the mcp config": () =>
-    subjectOf(
-      withSections(NATIVE, {
-        mcp: { config: new McpConfigPart({ format: "json", outputPath: ".mcp.json" }) },
-      })
-    ),
   "settles several candidate config files as its mcp config declares": () =>
     subjectOf(
       withSections(NATIVE, {
@@ -299,7 +300,6 @@ const BROKEN: Readonly<Record<string, () => ProofSubject>> = {
           config: new McpConfigPart({
             format: "json",
             outputPath: "a.json",
-            consumes: [MCP_CONFIG_REF],
             outputPathCandidates: {
               tiers: [["a.json", "a.jsonc"]],
               fallback: "a.json",

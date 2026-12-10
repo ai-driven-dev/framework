@@ -24,7 +24,13 @@
       "op": "custom",
       "in": "plan.md",
       "check": "progress",
-      "why": "the statuses of a plan and of its phases tell one possible story"
+      "why": "the statuses of a plan and of its phases tell one possible story",
+      "fix": {
+        "pending-but-started": "status pending but phase {number} is {status}",
+        "implemented-but-unfinished": "status implemented but phase {number} is {state}",
+        "parallel-phases": "phases {numbers} are in-progress together",
+        "unmet-dependency": "phase {number} is {status} but depends on phase {need} ({state})"
+      }
     },
     "IMPLEMENT-04": {
       "op": "template",
@@ -37,7 +43,15 @@
       "op": "custom",
       "in": "plan.md",
       "check": "run-record",
-      "why": "an implemented plan records what was validated, against which commit"
+      "why": "an implemented plan records what was validated, against which commit",
+      "fix": {
+        "no-run": "no \"## Run\" recorded, append one",
+        "head-missing": "run {run}: \"Head:\" needs a commit sha",
+        "head-unknown": "run {run}: head {head} is not a commit",
+        "table-missing": "run {run}: needs a \"Task | Validation | Result\" table with a row",
+        "left-missing": "run {run}: \"Left:\" missing",
+        "task-uncovered": "run {run} has no row for task {task}"
+      }
     }
   }
 }

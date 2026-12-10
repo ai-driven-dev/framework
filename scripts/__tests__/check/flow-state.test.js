@@ -132,6 +132,14 @@ it("refuses a malformed route call as usage, with exit 2", () =>
     }
   }));
 
+it("refuses a root graph that breaks its contract, naming the line and the FLOW-01 case", () =>
+  withFlow(({ root, run }) => {
+    fs.writeFileSync(path.join(root, "skills", "check-project", "SKILL.md"), ROOT.replace("flowchart TD", "flowchart LR"));
+    const result = run("start", "auto");
+    assert.notEqual(result.status, 0);
+    assert.match(result.err, /SKILL\.md: line 1: not-flowchart-td/u);
+  }));
+
 it("names a recorded phase the graph no longer draws", () =>
   withFlow(({ run, task }) => {
     run("start", "auto");

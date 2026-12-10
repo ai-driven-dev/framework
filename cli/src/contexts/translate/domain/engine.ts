@@ -1,8 +1,8 @@
 import type { ToolBuildContract } from "../../../shared/domain/materialization/build-contract.js";
 import type { ReadonlyNoticeList } from "../../../shared/domain/materialization/plugin-install-notice.js";
+import { PLUGIN_HOOKS_RELATIVE } from "../../../shared/domain/plugin/canon-paths.js";
 import type { PluginDistribution } from "../../../shared/domain/plugin/plugin-distribution.js";
 import type { ReadonlySkipList } from "../../../shared/domain/plugin/plugin-translation-skip.js";
-import { PLUGIN_HOOKS_RELATIVE } from "./canon-format.js";
 import { flatOwnHooksFile } from "./layouts/build-flat-hooks.js";
 import { buildPlans } from "./layouts/build-layout.js";
 import { installPlan } from "./layouts/install-layout.js";

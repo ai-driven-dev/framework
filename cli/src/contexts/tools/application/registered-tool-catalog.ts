@@ -3,7 +3,7 @@ import type { AiToolId, IdeToolId, ToolCategory, ToolId } from "../../../shared/
 import { DuplicateToolIdError } from "../contract/errors/tools.error.js";
 import type { RecommendationContext, ToolCatalog } from "../contract/tool-catalog.js";
 import type { IdeToolProfile } from "../contract/tool-profile.js";
-import { agentProviders } from "../domain/models/agent-models.js";
+import { agentProviders, agentTiers } from "../domain/models/agent-models.js";
 import type { ProfileBrand } from "../domain/profile/define-tool.js";
 import type { AiTool, IdeToolConfig } from "../domain/profile.js";
 
@@ -92,6 +92,10 @@ export class RegisteredToolCatalog<A extends AiTool = AiTool> implements ToolCat
       )
     );
     return agentProviders().filter((provider) => run.has(provider));
+  }
+
+  agentTiers(): readonly string[] {
+    return agentTiers();
   }
 
   recommended(category: "ai", project?: RecommendationContext): readonly AiToolId[];

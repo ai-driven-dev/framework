@@ -19,6 +19,7 @@ import { TOOL } from "../shared/testing/registered-tools.builder.js";
 import { removeTree } from "../shared/testing/remove-tree.builder.js";
 import {
   containerOf,
+  machineEnvironment,
   SAMPLE_MARKETPLACE,
   stubMachineEnv,
 } from "./testing/container-graph.builder.js";
@@ -32,7 +33,12 @@ class RealpathHostActions extends FakeHostActions {
 
 function hostedFramework(tools: ReturnType<typeof catalogOf>, root: string) {
   const activator = new RealpathHostActions({ available: true });
-  const base = wireBase({ projectRoot: root, verbose: false, tools });
+  const base = wireBase({
+    projectRoot: root,
+    verbose: false,
+    tools,
+    environment: machineEnvironment(),
+  });
   const withHost = {
     ...base,
     nativePluginActivators: new Map([["claude", activator]]),

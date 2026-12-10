@@ -4,6 +4,8 @@ export type ModelTier = "smart" | "standard" | "light";
 export interface ModelProfile {
   readonly model: string;
   readonly effort: string;
+  /** The host's own short name for the tier, which follows the provider's newest model. */
+  readonly alias?: string;
 }
 
 export interface AgentModels {
@@ -37,9 +39,9 @@ export const AGENT_MODELS: AgentModels = {
       light: { model: "gpt-6-luna", effort: "medium" },
     },
     anthropic: {
-      smart: { model: "claude-opus-5-5", effort: "high" },
-      standard: { model: "claude-sonnet-5-5", effort: "medium" },
-      light: { model: "claude-haiku-5-5", effort: "medium" },
+      smart: { model: "claude-opus-5-5", effort: "high", alias: "opus" },
+      standard: { model: "claude-sonnet-5-5", effort: "medium", alias: "sonnet" },
+      light: { model: "claude-haiku-5-5", effort: "medium", alias: "haiku" },
     },
     mistral: {
       smart: { model: "mistral-large-4", effort: "high" },
@@ -54,8 +56,17 @@ export function agentProviders(): readonly string[] {
   return Object.keys(AGENT_MODELS.providers);
 }
 
+/** Every tier the table defines, lightest first: the order a person is asked in, the table listing them smartest first. */
+export function agentTiers(): readonly ModelTier[] {
+  return Object.keys(AGENT_MODELS.tiers).filter(isTier).reverse();
+}
+
 /** The tier an agent of that file name runs on, or undefined for a role the table lists not. */
 export function roleTier(fileName: string): ModelTier | undefined {
   const role = fileName.replace(/\.md$/, "");
   return Object.hasOwn(AGENT_MODELS.roles, role) ? AGENT_MODELS.roles[role] : undefined;
+}
+
+function isTier(name: string): name is ModelTier {
+  return Object.hasOwn(AGENT_MODELS.tiers, name);
 }

@@ -1,10 +1,10 @@
 import type { PluginPresence } from "../../../shared/domain/materialization/plugin-presence.js";
+import { PLUGIN_HOOKS_RELATIVE } from "../../../shared/domain/plugin/canon-paths.js";
 import type { PluginDistribution } from "../../../shared/domain/plugin/plugin-distribution.js";
 import { hookEventsOf } from "../../../shared/domain/reading/hook-events.js";
 import { asPlainObject } from "../../../shared/domain/reading/plain-object.js";
 import {
   PLUGIN_AGENT_INPUT_EXT,
-  PLUGIN_HOOKS_RELATIVE,
   PLUGIN_SKILL_ENTRY_FILE,
   parsedMcpDeclaration,
 } from "./canon-format.js";

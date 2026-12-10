@@ -3,23 +3,22 @@ const { flowOf, lineOf, splitArrows, nodeIds, actionBoxes, BOX } = require("./me
 
 module.exports = function routerDiagram(ctx) {
   const flow = flowOf(ctx.text);
-  if (flow === undefined) return [{ line: 1, fix: "draw the router as a Mermaid flowchart" }];
+  const present = ctx.files.filter((f) => /^actions\/[^/]+\.md$/u.test(f));
+  if (flow === undefined && !present.length) return [{ line: 1, case: "no-action" }];
+  if (flow === undefined) return [{ line: 1, case: "no-diagram" }];
   const hits = [];
   const at = (needle) => lineOf(ctx.text, needle);
-  if (!/^\s*flowchart (LR|TD)\b/mu.test(flow)) {
-    hits.push({ line: at("```mermaid") + 1, offending: flow.split("\n")[0], fix: "start the diagram with flowchart LR or TD" });
-  }
+  if (!/^\s*flowchart (LR|TD)\b/mu.test(flow)) hits.push({ line: at("```mermaid") + 1, offending: flow.split("\n")[0], case: "not-flowchart" });
   const drawn = new Set(actionBoxes(flow).values());
-  const present = ctx.files.filter((f) => /^actions\/[^/]+\.md$/u.test(f));
-  for (const action of present) if (!drawn.has(action)) hits.push({ line: at("```mermaid"), offending: action, fix: `draw a node labeled ${action}` });
-  for (const action of drawn) if (!present.includes(action)) hits.push({ line: at(action), offending: action, fix: "remove the node or write its action file" });
+  for (const action of present) if (!drawn.has(action)) hits.push({ line: at("```mermaid"), offending: action, case: "missing-node", values: { action } });
+  for (const action of drawn) if (!present.includes(action)) hits.push({ line: at(action), offending: action, case: "node-without-action" });
   for (const [box, , label] of flow.matchAll(BOX)) {
-    if (!/^actions\/[^"]+\.md$/u.test(label)) hits.push({ line: at(box), offending: box, fix: "draw only action files as boxes; cite a reference from the step that uses it" });
+    if (!/^actions\/[^"]+\.md$/u.test(label)) hits.push({ line: at(box), offending: box, case: "box-not-action" });
   }
   for (const raw of flow.split("\n")) {
     const line = raw.trim();
     for (const id of splitArrows(line).segments.flatMap(nodeIds)) {
-      if (!/^[\w-]+$/u.test(id)) hits.push({ line: at(line), offending: id, fix: "name the node with a plain id; cite a file from the step that uses it" });
+      if (!/^[\w-]+$/u.test(id)) hits.push({ line: at(line), offending: id, case: "node-id-not-plain" });
     }
   }
   return hits;

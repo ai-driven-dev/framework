@@ -1,6 +1,7 @@
 import { isAbsolute, join, resolve } from "node:path";
 import { errorMessage } from "../../../shared/domain/describe-error.js";
 import type { PluginSource } from "../../../shared/domain/plugin/source.js";
+import { tryParseJson } from "../../../shared/domain/reading/json-file.js";
 import { InvalidPluginManifestError } from "../../../shared/domain/shared.error.js";
 import type { FileReader } from "../../../shared/ports/file-reader.js";
 import type { PluginCatalog } from "../contract/catalog.js";
@@ -53,14 +54,12 @@ export class PluginCatalogRepositoryAdapter implements PluginCatalogRepository {
 
   private async readClaudeCatalog(fullPath: string): Promise<PluginCatalog> {
     const cached = this.isCachePath(fullPath);
-    let raw: unknown;
-    try {
-      raw = JSON.parse(await this.fs.readFile(fullPath));
-    } catch {
+    const raw = tryParseJson(await this.fs.readFile(fullPath));
+    if (!raw.ok) {
       throw new MalformedMarketplaceCatalogError(fullPath, "not valid JSON", cached);
     }
     try {
-      return parsePluginCatalog(raw);
+      return parsePluginCatalog(raw.value);
     } catch (err) {
       throw new MalformedMarketplaceCatalogError(fullPath, this.parseDetail(err), cached);
     }

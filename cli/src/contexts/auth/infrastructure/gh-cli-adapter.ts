@@ -17,10 +17,20 @@ function failTokenRead(result: SpawnSyncReturns<string>): never {
   );
 }
 
+/** How long each gh call may take before it is given up on. */
+export interface GhTimeouts {
+  readonly tokenMs: number;
+  readonly loginMs: number;
+}
+
+export const DEFAULT_GH_TIMEOUTS: GhTimeouts = { tokenMs: 3000, loginMs: 5000 };
+
 export class GhCliAdapter implements CliAuthProvider {
+  constructor(private readonly timeouts: GhTimeouts = DEFAULT_GH_TIMEOUTS) {}
+
   read(): string | null {
     const result = spawnSync("gh", ["auth", "token"], {
-      timeout: 3000,
+      timeout: this.timeouts.tokenMs,
       encoding: "utf-8",
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -37,7 +47,7 @@ export class GhCliAdapter implements CliAuthProvider {
 
   async verify(): Promise<string> {
     const result = spawnSync("gh", ["api", "user", "--jq", ".login"], {
-      timeout: 5000,
+      timeout: this.timeouts.loginMs,
       encoding: "utf-8",
       stdio: ["ignore", "pipe", "pipe"],
     });

@@ -110,16 +110,19 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [04-validate.md](skills/04-skill-generate/actions/04-validate.md) | - |
 | `assets` | [action-template.md](skills/04-skill-generate/assets/action-template.md) | - |
 | `assets` | [scope-frame.md](skills/04-skill-generate/assets/scope-frame.md) | - |
+| `assets` | [skill-plan.md](skills/04-skill-generate/assets/skill-plan.md) | - |
 | `assets` | [skill-template.md](skills/04-skill-generate/assets/skill-template.md) | `{{description}}` |
+| `assets` | [validation-report.md](skills/04-skill-generate/assets/validation-report.md) | - |
+| `references` | [hosts.md](skills/04-skill-generate/references/hosts.md) | - |
 | `references` | [naming.md](skills/04-skill-generate/references/naming.md) | - |
 | `references` | [runtime-validation.md](skills/04-skill-generate/references/runtime-validation.md) | - |
 | `references` | [skill-authoring.md](skills/04-skill-generate/references/skill-authoring.md) | - |
 | `references` | [skill-tree.md](skills/04-skill-generate/references/skill-tree.md) | - |
-| `references` | [tool-detect.md](skills/04-skill-generate/references/tool-detect.md) | - |
-| `references` | [tool-write.md](skills/04-skill-generate/references/tool-write.md) | - |
+| `references` | [writer.md](skills/04-skill-generate/references/writer.md) | - |
 | `scripts` | [contract.json](skills/04-skill-generate/scripts/contract.json) | - |
 | `scripts` | [scaffold-skill.cjs](skills/04-skill-generate/scripts/scaffold-skill.cjs) | - |
 | `scripts` | [validate-skill.cjs](skills/04-skill-generate/scripts/validate-skill.cjs) | - |
+| `scripts` | [write-skill.cjs](skills/04-skill-generate/scripts/write-skill.cjs) | - |
 | `-` | [SKILL.md](skills/04-skill-generate/SKILL.md) | `Creates or updates a skill across the host AI tools, when the user wants to create a skill, or to refactor, rewrite or reformat an existing one.` |
 
 #### `skills/05-rule-generate`
@@ -130,13 +133,21 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [02-draft.md](skills/05-rule-generate/actions/02-draft.md) | - |
 | `actions` | [03-plan.md](skills/05-rule-generate/actions/03-plan.md) | - |
 | `actions` | [04-write.md](skills/05-rule-generate/actions/04-write.md) | - |
+| `assets` | [rule-plan.md](skills/05-rule-generate/assets/rule-plan.md) | - |
+| `assets` | [rule-report.md](skills/05-rule-generate/assets/rule-report.md) | - |
 | `assets` | [rule-template.md](skills/05-rule-generate/assets/rule-template.md) | `{{when the rule applies, one line}}` |
 | `references` | [hosts.md](skills/05-rule-generate/references/hosts.md) | - |
 | `references` | [policy-discovery.md](skills/05-rule-generate/references/policy-discovery.md) | - |
 | `references` | [rule-assessment.md](skills/05-rule-generate/references/rule-assessment.md) | - |
 | `references` | [rule-authoring.md](skills/05-rule-generate/references/rule-authoring.md) | - |
 | `references` | [writer.md](skills/05-rule-generate/references/writer.md) | - |
+| `scripts` | [agents-index.cjs](skills/05-rule-generate/scripts/agents-index.cjs) | - |
 | `scripts` | [contract.json](skills/05-rule-generate/scripts/contract.json) | - |
+| `scripts` | [instruction-config.cjs](skills/05-rule-generate/scripts/instruction-config.cjs) | - |
+| `scripts` | [legacy-formats.cjs](skills/05-rule-generate/scripts/legacy-formats.cjs) | - |
+| `scripts` | [rule-hosts.cjs](skills/05-rule-generate/scripts/rule-hosts.cjs) | - |
+| `scripts` | [rule-project.cjs](skills/05-rule-generate/scripts/rule-project.cjs) | - |
+| `scripts` | [rule-source.cjs](skills/05-rule-generate/scripts/rule-source.cjs) | - |
 | `scripts` | [validate-rule.cjs](skills/05-rule-generate/scripts/validate-rule.cjs) | - |
 | `scripts` | [write-rule.cjs](skills/05-rule-generate/scripts/write-rule.cjs) | - |
 | `-` | [SKILL.md](skills/05-rule-generate/SKILL.md) | `Creates, updates, publishes or removes a coding rule across hosts when a convention is set, changed or dropped, not for skills, agents or hooks.` |
@@ -148,6 +159,8 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [01-frame.md](skills/06-agent-generate/actions/01-frame.md) | - |
 | `actions` | [02-plan.md](skills/06-agent-generate/actions/02-plan.md) | - |
 | `actions` | [03-write.md](skills/06-agent-generate/actions/03-write.md) | - |
+| `assets` | [agent-plan.md](skills/06-agent-generate/assets/agent-plan.md) | - |
+| `assets` | [agent-report.md](skills/06-agent-generate/assets/agent-report.md) | - |
 | `assets` | [agent-template.md](skills/06-agent-generate/assets/agent-template.md) | `{{what it does}}. Use to {{when to call it}}.` |
 | `references` | [agent-authoring.md](skills/06-agent-generate/references/agent-authoring.md) | - |
 | `references` | [hosts.md](skills/06-agent-generate/references/hosts.md) | - |
@@ -164,6 +177,8 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [01-frame.md](skills/07-command-generate/actions/01-frame.md) | - |
 | `actions` | [02-plan.md](skills/07-command-generate/actions/02-plan.md) | - |
 | `actions` | [03-write.md](skills/07-command-generate/actions/03-write.md) | - |
+| `assets` | [command-plan.md](skills/07-command-generate/assets/command-plan.md) | - |
+| `assets` | [command-report.md](skills/07-command-generate/assets/command-report.md) | - |
 | `assets` | [command-template.md](skills/07-command-generate/assets/command-template.md) | `{{what the command does, one line}}` |
 | `references` | [command-authoring.md](skills/07-command-generate/references/command-authoring.md) | - |
 | `references` | [hosts.md](skills/07-command-generate/references/hosts.md) | - |
@@ -181,9 +196,13 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [02-plan.md](skills/08-hook-generate/actions/02-plan.md) | - |
 | `actions` | [03-write.md](skills/08-hook-generate/actions/03-write.md) | - |
 | `actions` | [04-verify.md](skills/08-hook-generate/actions/04-verify.md) | - |
+| `assets` | [hook-plan.md](skills/08-hook-generate/assets/hook-plan.md) | - |
+| `assets` | [hook-report.md](skills/08-hook-generate/assets/hook-report.md) | - |
 | `references` | [hook-authoring.md](skills/08-hook-generate/references/hook-authoring.md) | - |
 | `references` | [hosts.md](skills/08-hook-generate/references/hosts.md) | - |
 | `references` | [writer.md](skills/08-hook-generate/references/writer.md) | - |
+| `scripts` | [config-formats.cjs](skills/08-hook-generate/scripts/config-formats.cjs) | - |
+| `scripts` | [hook-hosts.cjs](skills/08-hook-generate/scripts/hook-hosts.cjs) | - |
 | `scripts` | [write-hook.cjs](skills/08-hook-generate/scripts/write-hook.cjs) | - |
 | `-` | [SKILL.md](skills/08-hook-generate/SKILL.md) | `Creates, updates or removes a project hook in each host AI tool's native format, when the user wants an action to run at a lifecycle moment.` |
 

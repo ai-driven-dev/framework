@@ -115,13 +115,12 @@ function restoreAllPluginsOf(base: Base, installation: Installation): RestoreAll
 }
 
 function wireRestore(base: Base, installation: Installation, reportStatus: ReportStatus) {
-  const { fs, prompter, logger, manifestRepo, currentVersion, platform, tools } = base;
+  const { fs, prompter, logger, manifestRepo, currentVersion, tools } = base;
   const drift = new RestoreDriftEntries(prompter);
   const restoreToolFiles = new RestoreToolFiles(
     {
       generateToolDistribution: new GenerateToolDistribution(
         new InstallConfig(fs),
-        platform,
         installation.assetProvider
       ),
       restoreRegularFiles: new RestoreRegularFiles(fs, drift),
@@ -131,10 +130,7 @@ function wireRestore(base: Base, installation: Installation, reportStatus: Repor
     tools
   );
   const restoreAllPlugins = restoreAllPluginsOf(base, installation);
-  const restoreUseCase = new Restore(
-    { fs, manifestRepo, restoreToolFiles, restoreAllPlugins },
-    tools
-  );
+  const restoreUseCase = new Restore({ manifestRepo, restoreToolFiles, restoreAllPlugins });
   const restoreAllUseCase = new RestoreAll(
     prompter,
     reportStatus,

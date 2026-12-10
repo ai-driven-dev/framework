@@ -2,6 +2,7 @@ import { recordsOf } from "../../../../src/composition/contexts/installation.js"
 import type { ToolRecords } from "../../../../src/contexts/installation/contract/records/scope-records.js";
 import { RecordedPlugin } from "../../../../src/contexts/installation/domain/plugins/recorded-plugin.js";
 import { InMemoryManifestRepository } from "../../../shared/testing/in-memory-manifest-repository.fake.js";
+import { NO_ENVIRONMENT } from "../../../shared/testing/no-environment.fake.js";
 import { registeredTools, TOOL } from "../../../shared/testing/registered-tools.builder.js";
 import { FakeMachineState } from "./fake-machine-state.fake.js";
 import { FakeUserScopePluginFiles } from "./fake-user-scope-plugin-files.fake.js";
@@ -55,7 +56,7 @@ export function userScopeParts(
       userManifestRepo: repo,
       claims: recordsOf(repo),
       purgeMachineState: machine,
-      homeDir: () => USER_SCOPE_HOME,
+      location: { home: () => USER_SCOPE_HOME, env: NO_ENVIRONMENT },
       userScopePluginFiles: files,
     },
   };

@@ -14,6 +14,7 @@ import { manifestFileDeps } from "../contexts/installation/testing/manifest-file
 import { catalogOf } from "../shared/testing/catalog-of.builder.js";
 import { registeredTools, TOOL } from "../shared/testing/registered-tools.builder.js";
 import { removeTree } from "../shared/testing/remove-tree.builder.js";
+import { declaredHostVariables } from "./testing/container-graph.builder.js";
 
 const containerOf = (
   projectRoot: string,
@@ -31,6 +32,7 @@ describe("the container a command is handed", () => {
   });
 
   afterEach(async () => {
+    vi.unstubAllEnvs();
     await removeTree(root);
   });
 
@@ -44,6 +46,36 @@ describe("the container a command is handed", () => {
     } finally {
       await removeTree(withOutput);
     }
+  });
+
+  it("reads home, config dir and every variable a host declares from the environment it was handed, never the ambient one", async () => {
+    const declared = declaredHostVariables();
+    for (const name of [...declared, "HOME", "AIDD_USER_CONFIG_DIR"])
+      vi.stubEnv(name, join(root, "ambient", name));
+    const injected = Object.fromEntries(
+      declared.map((name) => [name, join(root, "injected", name)])
+    );
+    const injectedHome = join(root, "injected-home");
+
+    const handed = await containerOf(
+      root,
+      {
+        verbose: false,
+        environment: { ...injected, HOME: injectedHome, AIDD_USER_CONFIG_DIR: join(root, "cfg") },
+      },
+      undefined,
+      tools
+    );
+    const silent = await containerOf(root, { verbose: false, environment: {} }, undefined, tools);
+
+    expect(declared).toContain("CLAUDE_CONFIG_DIR");
+    for (const name of declared) {
+      expect(handed.shared.location.env(name)).toBe(injected[name]);
+      expect(silent.shared.location.env(name)).toBeUndefined();
+    }
+    expect(handed.shared.location.home()).toBe(injectedHome);
+    expect(handed.shared.userConfigDir()).toBe(join(root, "cfg"));
+    expect(silent.shared.userConfigDir()).not.toBe(join(root, "ambient", "AIDD_USER_CONFIG_DIR"));
   });
 
   it("reads the catalog it was handed, never one of its own", async () => {

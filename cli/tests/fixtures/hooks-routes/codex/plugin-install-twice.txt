@@ -67,7 +67,7 @@ script, identical to the plugin source
   "kind": "skill",
   "unit": "folder",
   "targets": "plugins/*/skills/*",
-  "scope": [".claude/skills/*", ".cursor/skills/*", ".opencode/skills/*", ".kilo/skills/*", ".github/skills/*", ".agents/skills/*", ".kiro/skills/*"],
+  "scope": [".claude/skills/*", ".cursor/skills/*", ".opencode/skills/*", ".kilo/skills/*", ".github/skills/*", ".agents/skills/*", ".codex/skills/*", ".agent/skills/*", ".kimi-code/skills/*", ".kiro/skills/*"],
   "shell": false,
   "marker": "SKILL.md",
   "rules": {
@@ -82,9 +82,24 @@ script, identical to the plugin source
     "SKILL-05": { "op": "sections", "in": "SKILL.md", "allowed": ["Transversal rules"],
       "why": "the router loads on every call; detail belongs in actions", "fix": "keep only the diagram and the transversal rules after the title" },
     "SKILL-06": { "op": "custom", "in": "SKILL.md", "check": "router-diagram",
-      "why": "the diagram is the only route to an action" },
+      "why": "the diagram is the only route to an action",
+      "fix": {
+        "no-action": "move the steps into actions/<NN>-<slug>.md and route to it from a flowchart LR diagram",
+        "no-diagram": "draw the actions as a flowchart LR diagram",
+        "not-flowchart": "start the diagram with flowchart LR or TD",
+        "missing-node": "draw a node labeled {action}",
+        "node-without-action": "remove the node or write its action file",
+        "box-not-action": "draw only action files as boxes; cite a reference from the step that uses it",
+        "node-id-not-plain": "name the node with a plain id; cite a file from the step that uses it"
+      }
+    },
     "SKILL-07": { "op": "custom", "in": "SKILL.md", "check": "router-edges",
-      "why": "an edge the model cannot follow is a dead route", "fix": "link the target action from the source step" },
+      "why": "an edge the model cannot follow is a dead route",
+      "fix": {
+        "unlinked-edge": "link {name} from the step of {source} that takes this edge",
+        "unlabeled-edges": "label the condition of each edge but the default one"
+      }
+    },
     "SKILL-08": { "op": "pattern", "in": "actions/*.md", "line": 1, "regex": "^# \\d\\d - \\S",
       "why": "the number orders actions across hosts", "fix": "start with `# <NN> - <Title>`" },
     "SKILL-09": { "op": "sections", "in": "actions/*.md", "allowed": ["Input", "Process", "Output", "Rules"], "order": true,
@@ -112,7 +127,9 @@ script, identical to the plugin source
     "SKILL-21": { "op": "links", "in": "**/*.md", "inside": true,
       "why": "a link leaving the skill is dead in every installed copy", "fix": "name the file in prose, {target} is outside the skill" },
     "SKILL-22": { "op": "custom", "in": ["SKILL.md", "actions/**/*.md", "references/**/*.md"], "check": "sibling-plugin",
-      "why": "a plugin works without its siblings installed" }
+      "why": "a plugin works without its siblings installed",
+      "fix": "name the concept {plugin} owns, not its skill"
+    }
   }
 }
 
@@ -137,6 +154,7 @@ script, identical to the plugin source
 description: "{{when the rule applies, one line}}"
 paths:
 targets: [{{host tools}}]
+nativeOptions: {{host-keyed JSON object or omit}}
 ---
 
 # {{title}}
@@ -147,7 +165,7 @@ targets: [{{host tools}}]
 
 - {{requirement}}
 
-> Fill every `{{...}}`, add one `  - "glob"` line under `paths:` per file pattern or delete `paths:` for a rule on every file, delete the group section when unused, and delete this line.
+> Fill every `{{...}}`, add one `  - "glob"` line under `paths:` per file pattern or delete `paths:` for a rule on every file, omit `nativeOptions:` when unused, delete the group section when unused, and delete this line.
 
 
 ## project/.codex/plugins/aidd-context/hooks/lib/contracts/05-rule-generate/scripts/contract.json
@@ -160,7 +178,7 @@ targets: [{{host tools}}]
       "op": "template",
       "in": "*.md",
       "template": "../assets/rule-template.md",
-      "optional": ["paths", "{{group}}"],
+      "optional": ["paths", "nativeOptions", "{{group}}"],
       "why": "every host copy is rendered from the source, so its shape must hold",
       "fix": "follow rule-template.md"
     }
@@ -189,7 +207,8 @@ targets: [{{host tools}}]
       "op": "custom",
       "in": "*.md",
       "check": "name",
-      "why": "hosts resolve the agent by file name"
+      "why": "hosts resolve the agent by file name",
+      "fix": "set name to {expected}"
     },
     "AGENT-03": {
       "op": "pattern",
@@ -269,6 +288,12 @@ disable-model-invocation:
       "template": "../assets/command-template.md",
       "why": "one shape per command",
       "fix": "follow command-template.md",
+      "additionalFrontmatterIn": [
+        "**/.claude/commands/*.md",
+        "**/.github/prompts/*.prompt.md",
+        "**/.opencode/commands/*.md",
+        "**/.kilo/commands/*.md"
+      ],
       "optional": [
         "argument-hint",
         "model",

@@ -2,22 +2,17 @@ import { FileHash } from "../../../../shared/domain/file-hash.js";
 import { InstallationFile } from "../../../../shared/domain/installation-file.js";
 import { removeRedundantGitkeeps } from "../../../../shared/domain/redundant-gitkeeps.js";
 import type { AssetProvider } from "../../../../shared/ports/asset-provider.js";
-import type { ConfigRef } from "../../../tools/contract/config-refs.js";
-import type { Platform } from "../../ports/platform.js";
 import type { RestoredAiTool, RestoredIdeTool, RestoredTool } from "../../ports/tool-sections.js";
 import type { InstallConfig } from "../install/install-config.use-case.js";
 
 interface GenerateToolDistributionRequest {
   config: RestoredTool;
-  configRefs: readonly ConfigRef[];
-  contentFiles: Map<string, string>;
   projectRoot: string;
 }
 
 export class GenerateToolDistribution {
   constructor(
     private readonly installConfig: Pick<InstallConfig, "execute">,
-    private readonly platform: Platform,
     private readonly assetProvider?: AssetProvider
   ) {}
 
@@ -31,13 +26,11 @@ export class GenerateToolDistribution {
     config: RestoredIdeTool,
     options: GenerateToolDistributionRequest
   ): Promise<InstallationFile[]> {
-    const { configRefs, contentFiles, projectRoot } = options;
     const configFiles = await this.installConfig.execute({
       writes: config.configWrites(),
-      configRefs,
-      contentFiles,
-      projectRoot,
-      platform: this.platform,
+      projectRoot: options.projectRoot,
+      assetProvider: this.assetProvider,
+      toolId: config.toolId,
     });
     return removeRedundantGitkeeps(configFiles);
   }
@@ -46,13 +39,9 @@ export class GenerateToolDistribution {
     config: RestoredAiTool,
     options: GenerateToolDistributionRequest
   ): Promise<InstallationFile[]> {
-    const { configRefs, contentFiles, projectRoot } = options;
     const configFiles = await this.installConfig.execute({
       writes: config.configWrites(),
-      configRefs,
-      contentFiles,
-      projectRoot,
-      platform: this.platform,
+      projectRoot: options.projectRoot,
       assetProvider: this.assetProvider,
       toolId: config.toolId,
     });

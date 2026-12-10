@@ -1,9 +1,9 @@
-import { appendFile, mkdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createTestEnv } from "../../../shared/testing/cli-sandbox.builder.js";
 import { runInProcess } from "../../../shared/testing/in-process-cli.builder.js";
-import { readJson, seedEmptyManifest } from "../../testing/project-state.builder.js";
+import { seedEmptyManifest } from "../../testing/project-state.builder.js";
 
 const PLUGIN_FIXTURE = resolve(process.cwd(), "tests/fixtures/plugins/claude-format/sample-plugin");
 
@@ -55,11 +55,7 @@ describe("the plugin lifecycle from a local path", () => {
   it("keeps doctor --plugin at 0 and healthy under non-plugin drift, which the unscoped doctor flags", async () => {
     await seedWithClaude();
     await installSample();
-    const manifest = await readJson<{ tools: { claude: { files: { relativePath: string }[] } } }>(
-      join(project, ".aidd", "manifest.json")
-    );
-    const tracked = manifest.tools.claude.files[0].relativePath;
-    await appendFile(join(project, tracked), "\n<!-- drift -->\n");
+    await writeFile(join(project, ".claude", "settings.json"), '{"respectGitignore": true}');
 
     expect((await aidd(["doctor"])).exitCode).toBe(1);
 

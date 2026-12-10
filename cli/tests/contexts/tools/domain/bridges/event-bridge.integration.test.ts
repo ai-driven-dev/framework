@@ -8,6 +8,7 @@ import { BRIDGED_HOSTS, bridgedHost, command } from "../../testing/bridged-hosts
 import {
   ALONGSIDE,
   beforeTool,
+  CHILD_PROCESS_WAIT_MS,
   capturedRun,
   cleanBridges,
   open,
@@ -17,6 +18,39 @@ import {
 import { SESSION } from "../../testing/hook-payload-captures.builder.js";
 
 afterEach(cleanBridges);
+
+/** The limit a case about a script that never exits places, short so the case is. */
+const HANG_LIMIT_MS = 1000;
+
+/** The pid the script wrote when it started, or null when the bridge ended it before it could. */
+async function hungPid(directory: string): Promise<number | null> {
+  try {
+    return Number(await readFile(join(directory, "hang.pid"), "utf8"));
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") return null;
+    throw error;
+  }
+}
+
+/** Once the bridge's call is over, the script it ran is over too. */
+async function goneWithin(directory: string): Promise<void> {
+  const pid = await hungPid(directory);
+  if (pid === null) return;
+  await vi.waitFor(() => expect(() => process.kill(pid, 0)).toThrow(), {
+    timeout: CHILD_PROCESS_WAIT_MS,
+  });
+}
+
+/** Ends the script that never exits; one already gone, or never started, is the passing case. */
+async function killHung(directory: string): Promise<void> {
+  const pid = await hungPid(directory);
+  if (pid === null) return;
+  try {
+    process.kill(pid, "SIGKILL");
+  } catch (error) {
+    if (!(error instanceof Error && "code" in error && error.code === "ESRCH")) throw error;
+  }
+}
 
 /** A turn the host runs: every plugin is handed its message, then the events up to its end. */
 async function turnOf(
@@ -51,7 +85,9 @@ describe("the bridge body every host shares, in Kilo's module", () => {
     const { directory, emit, of } = await open(host);
     await emit(sessionStarted(host, "ses_one", directory));
 
-    await vi.waitFor(async () => expect(await of("record.cjs")).toHaveLength(1), { timeout: 5000 });
+    await vi.waitFor(async () => expect(await of("record.cjs")).toHaveLength(1), {
+      timeout: CHILD_PROCESS_WAIT_MS,
+    });
     expect(await of("record.cjs")).toEqual([
       {
         script: "record.cjs",
@@ -392,7 +428,7 @@ describe("the bridge body every host shares, in Kilo's module", () => {
     await emit({ type: "session.created", properties: { sessionID: "failed" } });
 
     await vi.waitFor(() => expect(warn).toHaveBeenCalledWith(expect.stringContaining("ENOENT")), {
-      timeout: 5000,
+      timeout: CHILD_PROCESS_WAIT_MS,
       interval: 20,
     });
     await delay(100);
@@ -425,23 +461,14 @@ describe("the bridge body every host shares, in Kilo's module", () => {
     const hooksJson = JSON.stringify({
       hooks: { PostToolUse: [{ matcher: "Hang", ...command("hang.cjs") }] },
     });
-    const { directory, tool } = await open(host, hooksJson);
-
-    const answered = await Promise.race([tool("hang"), delay(8000, "still waiting")]);
-    const pid = Number(await readFile(join(directory, "hang.pid"), "utf8"));
+    const { directory, tool } = await open(host, hooksJson, undefined, HANG_LIMIT_MS);
     // A failing run must not leave the hung script behind.
-    onTestFinished(() => {
-      try {
-        process.kill(pid, "SIGKILL");
-      } catch (error) {
-        // ESRCH: already gone, which is the passing case.
-        if (!(error instanceof Error && "code" in error && error.code === "ESRCH")) throw error;
-      }
-    });
+    onTestFinished(async () => killHung(directory));
 
-    expect(answered).not.toBe("still waiting");
-    await vi.waitFor(() => expect(() => process.kill(pid, 0)).toThrow(), { timeout: 2000 });
-  }, 15_000);
+    await tool("hang");
+
+    await goneWithin(directory);
+  });
 
   it.each(["Stop", "PostToolUse"])(
     "reports a %s script whose argument spawn refuses, never throwing into the host",
@@ -460,15 +487,13 @@ describe("the bridge body every host shares, in Kilo's module", () => {
   it("stops a Stop script that never exits, reports it and sends no follow-up", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const hooksJson = JSON.stringify({ hooks: { Stop: [command("hang.cjs")] } });
-    const { directory, emit, prompts } = await open(host, hooksJson);
-    const started = Date.now();
+    const { directory, emit, prompts } = await open(host, hooksJson, undefined, HANG_LIMIT_MS);
+    onTestFinished(async () => killHung(directory));
 
     await emit({ type: "session.idle", properties: { sessionID: "s1" } });
 
-    const pid = Number(await readFile(join(directory, "hang.pid"), "utf8"));
-    expect(Date.now() - started).toBeLessThan(7000);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("ETIMEDOUT"));
     expect(prompts).toStrictEqual([]);
-    await vi.waitFor(() => expect(() => process.kill(pid, 0)).toThrow(), { timeout: 2000 });
-  }, 15_000);
+    await goneWithin(directory);
+  });
 });

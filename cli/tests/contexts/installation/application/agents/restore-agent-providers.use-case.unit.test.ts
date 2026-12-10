@@ -13,6 +13,18 @@ describe("restoring the recorded agent providers", () => {
     expect(forgotten).toStrictEqual(["b"]);
   });
 
+  it("puts the providers and their overrides back in one save", async () => {
+    const store = new InMemoryAgentModelStore({ a: "x" }, {}, { a: { smart: "m" } });
+
+    await new RestoreAgentProviders(store).execute({
+      providers: { a: "z" },
+      overrides: { a: { light: "l" } },
+    });
+
+    expect(store.overrides).toStrictEqual({ a: { light: "l" } });
+    expect(store.choiceWrites).toBe(1);
+  });
+
   it("forgets every host's provider when given none", async () => {
     const store = new InMemoryAgentModelStore({ a: "x", b: "y" });
 

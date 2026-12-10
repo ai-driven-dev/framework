@@ -7,37 +7,15 @@ import { pathsOverlap } from "../../../../shared/domain/paths.model.js";
 import type { AiToolId } from "../../../../shared/domain/tool.js";
 import type { FileReader } from "../../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../../shared/ports/file-writer.js";
-import type { FrameworkBuildMode } from "../../../tools/contract/tool-profile.js";
+import type { FrameworkBuildMode, TierOverrides } from "../../../tools/contract/tool-profile.js";
 import type {
   EnsureBuiltMarketplaceRequest,
   EnsureBuiltMarketplaceResult,
   ResolvedMarketplace,
 } from "../../contract/built-marketplace.js";
+import { buildVariantKey, type FrameworkBuilds } from "./framework-builds.js";
 
 export type CacheBuiltMarketplaceRequest = EnsureBuiltMarketplaceRequest;
-
-/** One framework build, as the cache runs it. Its result is not read. */
-export interface FrameworkBuild {
-  execute(options: {
-    readonly sourceDir: string;
-    readonly outDir: string;
-    readonly target: AiToolId;
-    readonly mode?: FrameworkBuildMode;
-  }): Promise<unknown>;
-}
-
-/** The framework builds of every target, and what one target's build differs by. */
-export interface FrameworkBuilds {
-  /** A changed variant makes a cached tree stale. */
-  variant(target: AiToolId): Promise<string | undefined>;
-  /** `undefined` when the target/mode pair has no build. */
-  buildFor(request: {
-    target: AiToolId;
-    mode: FrameworkBuildMode;
-    outDir: string;
-    variant?: string;
-  }): FrameworkBuild | undefined;
-}
 
 interface BuildJob {
   target: AiToolId;
@@ -45,6 +23,7 @@ interface BuildJob {
   sourceDir: string;
   builtDir: string;
   variant: string | undefined;
+  overrides: TierOverrides | undefined;
 }
 
 interface EnsureJob extends BuildJob {
@@ -87,7 +66,8 @@ export class CacheBuiltMarketplace {
         : builtMarketplaceDir(options.projectRoot, options.marketplace.name, options.target)
     );
     const variant = await this.deps.builds.variant(options.target);
-    const sentinel = this.sentinelValue(resolved.catalog?.version, variant);
+    const overrides = await this.deps.builds.overrides(options.target);
+    const sentinel = this.sentinelValue(resolved.catalog?.version, variant, overrides);
     const memoKey = `${options.marketplace.name}:${options.target}:${sentinel}`;
     const memoized = this.memo.get(memoKey);
     if (memoized !== undefined) return memoized;
@@ -99,14 +79,21 @@ export class CacheBuiltMarketplace {
       sentinel,
       versionIsTrustworthy: this.versionIsTrustworthy(options),
       variant,
+      overrides,
     });
     this.memo.set(memoKey, result);
     return result;
   }
 
-  private sentinelValue(catalogVersion: string | undefined, variant: string | undefined): string {
+  private sentinelValue(
+    catalogVersion: string | undefined,
+    variant: string | undefined,
+    overrides: TierOverrides | undefined
+  ): string {
     const base = `${this.deps.version}:${catalogVersion ?? UNVERSIONED}`;
-    return variant === undefined ? base : `${base}:${variant}`;
+    return variant === undefined
+      ? base
+      : `${base}:${buildVariantKey(variant, overrides, this.deps.builds.tiers)}`;
   }
 
   /** A local directory changes under one version; a framework rebuild costs about 0.2s anyway. */
@@ -158,9 +145,15 @@ export class CacheBuiltMarketplace {
 
   // An aidd-owned cache: a collision is stale-cache reuse, not data loss.
   private async runBuild(job: BuildJob & { outDir: string }): Promise<void> {
-    const { target, mode, sourceDir, outDir, variant } = job;
+    const { target, mode, sourceDir, outDir, variant, overrides } = job;
     await this.deps.fs.createDirectory(outDir);
-    const build = this.deps.builds.buildFor({ target, mode, outDir, variant });
+    const build = this.deps.builds.buildFor({
+      target,
+      mode,
+      outDir,
+      variant,
+      ...(overrides === undefined ? {} : { overrides }),
+    });
     if (build === undefined) {
       throw new Error(`No framework build for target '${target}' mode '${mode}'.`);
     }

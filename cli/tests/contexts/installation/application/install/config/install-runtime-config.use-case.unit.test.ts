@@ -11,10 +11,12 @@ import {
   initProject,
   installTool,
 } from "../../../../../shared/testing/installation-deps.builder.js";
+import { mergingFiles } from "../../../../../shared/testing/merging-files.builder.js";
 import { registeredTools, TOOL } from "../../../../../shared/testing/registered-tools.builder.js";
 import { StubAssetProvider } from "../../../../../shared/testing/stub-asset-provider.fake.js";
 
 const PROJECT_ROOT = "/test-project";
+const RUNTIME = ".opencode/hooks/opencode-events.js";
 
 function buildUseCase(
   deps: Awaited<ReturnType<typeof buildInstallationDeps>>,
@@ -22,7 +24,7 @@ function buildUseCase(
 ) {
   return new InstallRuntimeConfig(
     {
-      trackedConfigFiles: new TrackedConfigFiles(deps.fs, deps.logger),
+      trackedConfigFiles: new TrackedConfigFiles(mergingFiles(deps.fs), deps.logger),
       fs: deps.fs,
       assets,
       runPostInstallPipeline: deps.runPostInstallPipeline,
@@ -36,30 +38,28 @@ describe("installing a tool's runtime config", () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
     await initProject(deps, PROJECT_ROOT);
     const manifest = (await deps.manifestRepo.load()) ?? Manifest.create();
-    const content = '{ "custom": true }\n';
-    const assets = new StubAssetProvider({ "claude/settings.json": content }, deps.assetProvider);
+    const content = "// runtime\n";
+    const assets = new StubAssetProvider(
+      { "opencode/opencode-events.js": content },
+      deps.assetProvider
+    );
 
     const result = await buildUseCase(deps, assets).execute({
-      toolId: TOOL.claude,
+      toolId: TOOL.opencode,
       projectRoot: PROJECT_ROOT,
       manifest,
       force: false,
       version: "1.0.0",
     });
 
-    expect(deps.fs.getFile(join(PROJECT_ROOT, ".claude/settings.json"))).toBe(content);
-    expect(result.files).toStrictEqual([
-      new InstallationFile({
-        relativePath: ".claude/settings.json",
-        content,
-        hash: FileHash.of(content),
-      }),
-    ]);
-    expect(result.fileCount).toBe(1);
+    expect(deps.fs.getFile(join(PROJECT_ROOT, RUNTIME))).toBe(content);
+    expect(result.files.find((f) => f.relativePath === RUNTIME)).toStrictEqual(
+      new InstallationFile({ relativePath: RUNTIME, content, hash: FileHash.of(content) })
+    );
     expect(result.skipped).toBe(false);
     expect(result.warnings).toStrictEqual([]);
-    expect(manifest.getToolFiles(TOOL.claude)).toStrictEqual([
-      { relativePath: ".claude/settings.json", hash: FileHash.of(content) },
+    expect(manifest.getToolFiles(TOOL.opencode)).toStrictEqual([
+      { relativePath: RUNTIME, hash: FileHash.of(content) },
     ]);
   });
 
@@ -121,6 +121,36 @@ describe("installing a tool's runtime config", () => {
     const manifest = (await deps.manifestRepo.load()) ?? Manifest.create();
 
     await buildUseCase(deps).execute({
+      toolId: TOOL.opencode,
+      projectRoot: PROJECT_ROOT,
+      manifest,
+      force: false,
+      version: "1.0.0",
+    });
+
+    const settingsPath = join(PROJECT_ROOT, RUNTIME);
+    await deps.fs.writeFile(settingsPath, '{"modified": true}');
+
+    const reloaded = (await deps.manifestRepo.load()) ?? Manifest.create();
+    const result = await buildUseCase(deps).execute({
+      toolId: TOOL.opencode,
+      projectRoot: PROJECT_ROOT,
+      manifest: reloaded,
+      force: true,
+      version: "1.0.0",
+    });
+
+    expect(result.skipped).toBe(false);
+    const content = deps.fs.getFile(settingsPath) ?? "";
+    expect(content).not.toContain('"modified"');
+  });
+
+  it("merges its bundled keys into a settings file the user edited, keeping their keys", async () => {
+    const deps = await buildInstallationDeps({ tools: registeredTools() });
+    await initProject(deps, PROJECT_ROOT);
+    const manifest = (await deps.manifestRepo.load()) ?? Manifest.create();
+
+    await buildUseCase(deps).execute({
       toolId: TOOL.claude,
       projectRoot: PROJECT_ROOT,
       manifest,
@@ -129,7 +159,7 @@ describe("installing a tool's runtime config", () => {
     });
 
     const settingsPath = join(PROJECT_ROOT, ".claude/settings.json");
-    await deps.fs.writeFile(settingsPath, '{"modified": true}');
+    await deps.fs.writeFile(settingsPath, '{"modified": true, "respectGitignore": true}');
 
     const reloaded = (await deps.manifestRepo.load()) ?? Manifest.create();
     const result = await buildUseCase(deps).execute({
@@ -142,7 +172,11 @@ describe("installing a tool's runtime config", () => {
 
     expect(result.skipped).toBe(false);
     const content = deps.fs.getFile(settingsPath) ?? "";
-    expect(content).not.toContain('"modified"');
+    expect(JSON.parse(content)).toMatchObject({
+      modified: true,
+      respectGitignore: true,
+      permissions: { deny: ["Read(./node_modules/**)", "Read(./.git/**)"] },
+    });
   });
 
   it("writes Kilo's project-local JSONC config on a fresh install", async () => {
@@ -162,24 +196,35 @@ describe("installing a tool's runtime config", () => {
     expect(deps.fs.has(join(PROJECT_ROOT, "kilo.json"))).toBe(false);
   });
 
-  it("reuses Kilo's existing root JSONC config instead of creating a project-local config", async () => {
-    const deps = await buildInstallationDeps({ tools: registeredTools() });
-    await initProject(deps, PROJECT_ROOT);
-    await deps.fs.writeFile(join(PROJECT_ROOT, "kilo.jsonc"), '{"user": true}');
-    const manifest = (await deps.manifestRepo.load()) ?? Manifest.create();
+  it.each([
+    [TOOL.kilo, "kilo.jsonc", ".kilo/kilo.jsonc"],
+    [TOOL.opencode, "opencode.jsonc", "opencode.json"],
+  ] as const)(
+    "merges %s's config into the %s a project keeps, keeping its comments",
+    async (toolId, kept, fallback) => {
+      const deps = await buildInstallationDeps({ tools: registeredTools() });
+      await initProject(deps, PROJECT_ROOT);
+      await deps.fs.writeFile(join(PROJECT_ROOT, kept), '{\n  // mine\n  "user": true\n}\n');
+      const manifest = (await deps.manifestRepo.load()) ?? Manifest.create();
 
-    await buildUseCase(deps).execute({
-      toolId: TOOL.kilo,
-      projectRoot: PROJECT_ROOT,
-      manifest,
-      force: false,
-      version: "1.0.0",
-    });
+      await buildUseCase(deps).execute({
+        toolId,
+        projectRoot: PROJECT_ROOT,
+        manifest,
+        force: false,
+        version: "1.0.0",
+      });
 
-    expect(deps.fs.has(join(PROJECT_ROOT, "kilo.json"))).toBe(false);
-    expect(deps.fs.getFile(join(PROJECT_ROOT, "kilo.jsonc"))).toBe('{"user": true}');
-    expect(deps.fs.has(join(PROJECT_ROOT, ".kilo/kilo.jsonc"))).toBe(false);
-  });
+      expect(deps.fs.getFile(join(PROJECT_ROOT, kept))).toContain("// mine");
+      expect(
+        JSON.parse(await mergingFiles(deps.fs).readConfigFile(join(PROJECT_ROOT, kept)))
+      ).toMatchObject({
+        user: true,
+        $schema: expect.any(String),
+      });
+      expect(deps.fs.has(join(PROJECT_ROOT, fallback))).toBe(false);
+    }
+  );
 
   it.each([
     [TOOL.opencode, "opencode.json"],

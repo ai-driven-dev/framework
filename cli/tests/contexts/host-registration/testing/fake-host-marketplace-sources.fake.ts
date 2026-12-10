@@ -7,6 +7,7 @@ import type { FakeHostActions } from "../../../shared/testing/fake-host-actions.
 export class FakeHostMarketplaceSources implements HostMarketplaceSources {
   private readonly entries: Map<string, NativeMarketplaceSource | null>;
   private seenAdds = 0;
+  private seenGitAdds = 0;
 
   constructor(
     private readonly activator: FakeHostActions,
@@ -32,6 +33,11 @@ export class FakeHostMarketplaceSources implements HostMarketplaceSources {
           ? { kind: "registry", source: path }
           : { kind: "effective-list", root: path, sourceType: "local", source: path }
       );
+    }
+    while (this.seenGitAdds < this.activator.addedGitMarketplaces.length) {
+      const { url, ref } = this.activator.addedGitMarketplaces[this.seenGitAdds++];
+      const name = this.nameForAddedPath(url);
+      if (name !== undefined) this.entries.set(name, { kind: "git", source: url, ref });
     }
     return { location: `fake native host (cwd ${projectRoot})`, entries: new Map(this.entries) };
   }

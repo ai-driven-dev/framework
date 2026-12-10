@@ -12,6 +12,7 @@ import { hostRecord } from "../../shared/testing/host-record-reading.builder.js"
 import { InMemoryFileAdapter } from "../../shared/testing/in-memory-file-adapter.fake.js";
 import { InMemoryManifestRepository } from "../../shared/testing/in-memory-manifest-repository.fake.js";
 import { InMemoryMarketplaceRegistry } from "../../shared/testing/in-memory-marketplace-registry.fake.js";
+import { mergingFiles } from "../../shared/testing/merging-files.builder.js";
 import {
   atProject,
   BINARY,
@@ -92,7 +93,7 @@ describe("clean: shared source machine claims", () => {
         const activator = new FakeHostActions({ available: true });
         const logger = new CapturingLogger();
         const useCase = new CleanWithKnownHostSource(
-          fs,
+          mergingFiles(fs),
           new InMemoryManifestRepository(manifest, PROJECT_ROOT, records),
           logger,
           new UpdateGitignore(fs),
@@ -155,7 +156,7 @@ describe("clean: shared source machine claims", () => {
           ]),
         });
         const useCase = new CleanWithKnownHostSource(
-          fs,
+          mergingFiles(fs),
           projectRepo,
           logger,
           new UpdateGitignore(fs),
@@ -183,7 +184,6 @@ describe("clean: shared source machine claims", () => {
         expect(logger.warnMessages).toEqual([
           `${HOST.codex}: '${REF}' is an AIDD-owned machine plugin ref — left enabled; project claim detached after local clean.${suffix}`,
           `${HOST.codex}: '${MARKETPLACE}' carries AIDD-owned machine plugin refs — left registered for explicit user-scope removal.${suffix}`,
-          `${HOST.codex}: cache for '${MARKETPLACE}' left in place, its own removal was not confirmed: ${join(hostCacheRoot("codex", "/fake-home"), MARKETPLACE)}`,
         ]);
       });
 
@@ -200,7 +200,7 @@ describe("clean: shared source machine claims", () => {
           const logger = new CapturingLogger();
           const activator = new FakeHostActions({ available: true });
           const useCase = new CleanWithKnownHostSource(
-            fs,
+            mergingFiles(fs),
             new InMemoryManifestRepository(manifest, PROJECT_ROOT, records),
             logger,
             new UpdateGitignore(fs),
@@ -250,7 +250,7 @@ describe("clean: shared source machine claims", () => {
         const logger = new CapturingLogger();
         const activator = new FakeHostActions({ available: true });
         const useCase = new CleanWithKnownHostSource(
-          fs,
+          mergingFiles(fs),
           new InMemoryManifestRepository(manifest, PROJECT_ROOT, records),
           logger,
           new UpdateGitignore(fs),
@@ -292,7 +292,7 @@ describe("clean: shared source machine claims", () => {
           const logger = new CapturingLogger();
           const activator = new FakeHostActions({ available: true });
           const useCase = new CleanWithKnownHostSource(
-            fs,
+            mergingFiles(fs),
             new InMemoryManifestRepository(manifest, PROJECT_ROOT, records),
             logger,
             new UpdateGitignore(fs),

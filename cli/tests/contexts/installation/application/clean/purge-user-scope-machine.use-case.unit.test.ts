@@ -9,11 +9,11 @@ const ROOT = "/project";
 
 function fixture(options: Parameters<typeof userScopeParts>[0] = {}) {
   const parts = userScopeParts(options);
-  const { userManifestRepo, purgeMachineState, homeDir, userScopePluginFiles } = parts.deps;
+  const { userManifestRepo, purgeMachineState, location, userScopePluginFiles } = parts.deps;
   return {
     ...parts,
     purger: new PurgeUserScopeMachine(
-      { userManifestRepo, purgeMachineState, homeDir, userScopePluginFiles },
+      { userManifestRepo, purgeMachineState, location, userScopePluginFiles },
       parts.tools
     ),
   };

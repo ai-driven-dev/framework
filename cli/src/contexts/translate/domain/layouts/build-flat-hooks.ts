@@ -6,9 +6,11 @@ import type {
   SupportedArtifact,
   ToolBuildContract,
 } from "../../../../shared/domain/materialization/build-contract.js";
-import { carriesRelease } from "../../../../shared/domain/plugin/canon-paths.js";
+import {
+  carriesRelease,
+  PLUGIN_HOOKS_RELATIVE,
+} from "../../../../shared/domain/plugin/canon-paths.js";
 import type { PluginDistribution } from "../../../../shared/domain/plugin/plugin-distribution.js";
-import { PLUGIN_HOOKS_RELATIVE } from "../canon-format.js";
 import { mergeFlatHooks } from "../flat-layout.js";
 import type { ComponentPlan } from "../rules/component-pipeline.js";
 import { flatHookPlans } from "../rules/hook-plans.js";

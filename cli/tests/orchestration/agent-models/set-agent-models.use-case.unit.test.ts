@@ -236,6 +236,53 @@ describe("setting agent models", () => {
     expect(fs.getFile(OPENCODE_SETTINGS)).toContain("mistral/mistral-large-4");
   });
 
+  it("with the choice saved ahead, saves it no second time and puts back what it replaced when rebuilding fails", async () => {
+    const seed = (manifest: Manifest) => {
+      manifest.addTool(HOST.mcp, "1.0.0", []);
+      manifest.addPlugin(HOST.mcp, plugin("project"));
+    };
+    const { fs } = setup(seed);
+    fs.setFile(`${CONFIG}/agent-models.json`, `{\n  "${HOST.mcp}": "openai"\n}\n`);
+    const failing = setup(seed, null, fs, undefined, true);
+    const recorded = {
+      chosen: new Map([[HOST.mcp, "openai"]]),
+      before: { [HOST.mcp]: "mistral" },
+      overridesBefore: {},
+    };
+
+    await expect(
+      failing.useCase.execute({
+        projectRoot: PROJECT,
+        scope: "project",
+        hosts: [HOST.mcp],
+        provider: "openai",
+        recorded,
+      })
+    ).rejects.toThrow("build failed");
+
+    expect(fs.getFile(`${CONFIG}/agent-models.json`)).toBe(`{\n  "${HOST.mcp}": "mistral"\n}\n`);
+  });
+
+  it("puts the previous tier models back when rebuilding fails", async () => {
+    const seed = (manifest: Manifest) => {
+      manifest.addTool(HOST.mcp, "1.0.0", []);
+      manifest.addPlugin(HOST.mcp, plugin("project"));
+    };
+    const { fs, useCase } = setup(seed);
+    const base = { projectRoot: PROJECT, scope: "project" as const, hosts: [HOST.mcp] };
+    await useCase.execute({ ...base, provider: "mistral", overrides: { smart: "kept-model" } });
+    const failing = setup(seed, null, fs, undefined, true);
+
+    await expect(
+      failing.useCase.execute({ ...base, provider: "openai", overrides: { smart: "new-model" } })
+    ).rejects.toThrow("build failed");
+
+    expect(JSON.parse(fs.getFile(`${CONFIG}/agent-models.json`) ?? "")).toStrictEqual({
+      [HOST.mcp]: { provider: "mistral", overrides: { smart: "kept-model" } },
+    });
+    expect(fs.getFile(`${CONFIG}/agent-model-overrides.json`)).toBeUndefined();
+  });
+
   it("refuses a provider one host cannot run before writing anything", async () => {
     const { fs, useCase } = setup();
 
@@ -260,7 +307,7 @@ describe("setting agent models", () => {
         provider: "anthropic",
         scope: "project",
       })
-    ).rejects.toThrow(`No agent provider is supported for "${HOST.copilot}".`);
+    ).rejects.toMatchObject({ name: "UnsupportedAgentProviderError", host: HOST.copilot });
     expect(fs.listAll()).toStrictEqual([]);
   });
 });

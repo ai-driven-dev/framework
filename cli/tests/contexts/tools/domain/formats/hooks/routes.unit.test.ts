@@ -97,7 +97,6 @@ describe("the hooks file the framework install writes", () => {
       config: {
         outputPath: ".tool/hooks.json",
         mergeStrategy: "none",
-        consumes: ["tool-hooks"],
       },
     });
 
@@ -105,7 +104,6 @@ describe("the hooks file the framework install writes", () => {
       relativePath: ".tool/hooks.json",
       mergeStrategy: "none",
     });
-    expect(capability.consumes("tool-hooks")).toBe(true);
   });
 });
 
@@ -156,6 +154,8 @@ describe("a tool's plugins capability, as far as hooks go", () => {
     ]);
     expect(contributedEntries(merged, "q")).toStrictEqual([]);
     expect([isEmpty(merged), isEmpty(unmerge(merged, "p"))]).toStrictEqual([false, true]);
+    const withMine = JSON.stringify({ ...JSON.parse(merged), mine: "kept" });
+    expect(isEmpty(unmerge(withMine, "p"))).toBe(false);
     expect(scriptPath("p", "hooks/lib/a.cjs")).toBe(".tool/hooks/p/lib/a.cjs");
     expect(scriptDir("p")).toBe(".tool/hooks/p/");
     expect(

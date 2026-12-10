@@ -92,12 +92,6 @@ describe("the opencode file an McpConfigPart merges into", () => {
       merged.mergedContent,
       merged.contributedEntries
     );
-    expect(JSON.parse(removed)).toStrictEqual({ mcp: {} });
-  });
-
-  it("keeps a person's own keys beside the framework's config", () => {
-    const config = opencodeMcp().frameworkConfigOver('{"theme":"base"}', '{"mine":1}', {});
-
-    expect(JSON.parse(config)).toStrictEqual({ theme: "base", mine: 1 });
+    expect(JSON.parse(removed)).toStrictEqual({});
   });
 });

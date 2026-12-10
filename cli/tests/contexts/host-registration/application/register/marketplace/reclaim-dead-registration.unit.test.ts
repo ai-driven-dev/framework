@@ -77,6 +77,7 @@ function setup(
     platform: "linux",
     logger: new CapturingLogger(),
     warnings,
+    consentToSwitch: async () => false,
   };
   return { run, activator, warnings };
 }

@@ -27,11 +27,11 @@ module.exports = function routerEdges(ctx) {
     if (new RegExp(`\\b${name.replace(/^\d\d-|\.md$/gu, "")}\\b`, "iu").test(rules)) continue;
     const text = ctx.files.includes(source) ? ctx.view(source).text : "";
     if (![...text.matchAll(LINK)].some((m) => m[1].split("/").pop() === name)) {
-      hits.push({ line: at(line), offending: `${from} --> ${to}`, fix: `link ${name} from the step of ${source} that takes this edge` });
+      hits.push({ line: at(line), offending: `${from} --> ${to}`, case: "unlinked-edge", values: { name, source } });
     }
   }
   for (const [from, { line, targets }] of unlabeled) {
-    if (targets.size > 1) hits.push({ line: at(line), offending: `${from} --> ${[...targets].join(", ")}`, fix: "label the condition of each edge but the default one" });
+    if (targets.size > 1) hits.push({ line: at(line), offending: `${from} --> ${[...targets].join(", ")}`, case: "unlabeled-edges" });
   }
   return hits;
 };

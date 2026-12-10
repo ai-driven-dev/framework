@@ -1,9 +1,6 @@
-import { parse as parseToml } from "smol-toml";
 import { describe, expect, it } from "vitest";
 import { wireTools } from "../../../../../src/composition/contexts/tools.js";
 import { InstallConfig } from "../../../../../src/contexts/installation/application/install/install-config.use-case.js";
-import type { Platform } from "../../../../../src/contexts/installation/ports/platform.js";
-import { CONFIG_MCP } from "../../../../../src/contexts/tools/contract/config-refs.js";
 import { BundledAssetProviderAdapter } from "../../../../../src/shared/infrastructure/asset-loader.js";
 import { InMemoryFileAdapter } from "../../../../shared/testing/in-memory-file-adapter.fake.js";
 import { registeredTools, TOOL } from "../../../../shared/testing/registered-tools.builder.js";
@@ -17,19 +14,10 @@ function copilotSettings() {
   return settings;
 }
 
-/** A settings file the editor declares, one that only consumes what a framework carries. */
-function consumingSettings() {
-  const [settings] = registeredTools().profile(TOOL.vscode).settingsFiles();
-  return settings;
-}
-
 function buildUseCase() {
   const fs = new InMemoryFileAdapter({});
   return { useCase: new InstallConfig(fs), fs };
 }
-
-const linuxPlatform: Platform = { current: () => "linux" };
-const win32Platform: Platform = { current: () => "win32" };
 
 describe("InstallConfig - staticContent", () => {
   it("an asset-backed capability does not need a matching configRef", async () => {
@@ -37,16 +25,13 @@ describe("InstallConfig - staticContent", () => {
 
     const results = await useCase.execute({
       writes: [{ kind: "settings", capability: copilotSettings() }],
-      configRefs: [{ name: "irrelevantSignal", path: "config/irrelevant.json" }],
-      contentFiles: new Map(),
       projectRoot: PROJECT_ROOT,
-      platform: linuxPlatform,
       assetProvider: new BundledAssetProviderAdapter(wireTools()),
       toolId: TOOL.copilot,
     });
 
     expect(results.map((f) => f.relativePath)).toStrictEqual([".vscode/settings.json"]);
-    expect(results[0].mergeStrategy).toBe("framework-prime");
+    expect(results[0].mergeStrategy).toBe("user-prime");
   });
 
   it("copilot staticContent contains all required Copilot keys", async () => {
@@ -55,10 +40,7 @@ describe("InstallConfig - staticContent", () => {
 
     const results = await useCase.execute({
       writes: registeredTools().aiProfile(TOOL.copilot).configWrites(),
-      configRefs: [],
-      contentFiles: new Map(),
       projectRoot: PROJECT_ROOT,
-      platform: linuxPlatform,
       assetProvider,
       toolId: TOOL.copilot,
     });
@@ -74,38 +56,6 @@ describe("InstallConfig - staticContent", () => {
     expect(parsed).toHaveProperty("accessibility.signals.chatResponseReceived");
   });
 
-  it("skips a consumes-based capability when no matching configRef content is available", async () => {
-    const { useCase } = buildUseCase();
-    const capability = consumingSettings();
-
-    const results = await useCase.execute({
-      writes: [{ kind: "settings", capability: capability }],
-      configRefs: capability.consumedRefs(),
-      contentFiles: new Map(), // no content for what the capability consumes
-      projectRoot: PROJECT_ROOT,
-      platform: linuxPlatform,
-    });
-
-    expect(results).toHaveLength(0);
-  });
-
-  it("leaves a consumes-only capability alone even with an asset provider at hand", async () => {
-    const { useCase } = buildUseCase();
-    const capability = consumingSettings();
-
-    const results = await useCase.execute({
-      writes: [{ kind: "settings", capability: capability }],
-      configRefs: [],
-      contentFiles: new Map(),
-      projectRoot: PROJECT_ROOT,
-      platform: linuxPlatform,
-      assetProvider: new BundledAssetProviderAdapter(wireTools()),
-      toolId: TOOL.copilot,
-    });
-
-    expect(results).toStrictEqual([]);
-  });
-
   describe("an asset-backed capability", () => {
     const fromAsset = copilotSettings();
 
@@ -114,10 +64,7 @@ describe("InstallConfig - staticContent", () => {
 
       const results = await useCase.execute({
         writes: [{ kind: "settings", capability: fromAsset }],
-        configRefs: [],
-        contentFiles: new Map(),
         projectRoot: PROJECT_ROOT,
-        platform: linuxPlatform,
         toolId: TOOL.copilot,
       });
 
@@ -129,10 +76,7 @@ describe("InstallConfig - staticContent", () => {
 
       const results = await useCase.execute({
         writes: [{ kind: "settings", capability: fromAsset }],
-        configRefs: [],
-        contentFiles: new Map(),
         projectRoot: PROJECT_ROOT,
-        platform: linuxPlatform,
         assetProvider: new BundledAssetProviderAdapter(wireTools()),
       });
 
@@ -145,107 +89,12 @@ describe("InstallConfig - staticContent", () => {
 
       const results = await useCase.execute({
         writes: [{ kind: "settings", capability: fromAsset }],
-        configRefs: [],
-        contentFiles: new Map(),
         projectRoot: PROJECT_ROOT,
-        platform: linuxPlatform,
         assetProvider: new StubAssetProvider({ "copilot/vscode-settings.json": text }),
         toolId: TOOL.copilot,
       });
 
       expect(results.map((f) => f.content)).toStrictEqual([text]);
     });
-  });
-});
-
-describe("InstallConfig - MCP config", () => {
-  const MCP_REF = { name: CONFIG_MCP, path: "config/mcp.json" };
-  const NPX_SERVER = JSON.stringify(
-    { mcpServers: { docs: { command: "npx", args: ["-y", "docs-server"] } } },
-    null,
-    2
-  );
-
-  /** Cursor's mcp file takes the user's entries first; opencode's, the framework's. */
-  function mcpCapability(toolId: typeof TOOL.cursor | typeof TOOL.opencode | typeof TOOL.codex) {
-    const capability = registeredTools().aiProfile(toolId).mcpConfig();
-    if (capability === null) throw new Error(`${toolId} declares no mcp file`);
-    return capability;
-  }
-
-  it("rewrites npx servers for Windows", async () => {
-    const { useCase } = buildUseCase();
-
-    const results = await useCase.execute({
-      writes: [{ kind: "mcp", capability: mcpCapability(TOOL.cursor) }],
-      configRefs: [MCP_REF],
-      contentFiles: new Map([[MCP_REF.path, NPX_SERVER]]),
-      projectRoot: PROJECT_ROOT,
-      platform: win32Platform,
-    });
-
-    expect(results.map((f) => JSON.parse(f.content))).toStrictEqual([
-      { mcpServers: { docs: { command: "cmd", args: ["/c", "npx", "-y", "docs-server"] } } },
-    ]);
-  });
-
-  it("rewrites npx servers for Windows before Codex's TOML conversion", async () => {
-    const { useCase } = buildUseCase();
-
-    const results = await useCase.execute({
-      writes: [{ kind: "mcp", capability: mcpCapability(TOOL.codex) }],
-      configRefs: [MCP_REF],
-      contentFiles: new Map([[MCP_REF.path, NPX_SERVER]]),
-      projectRoot: PROJECT_ROOT,
-      platform: win32Platform,
-    });
-
-    expect(results.map((f) => parseToml(f.content))).toEqual([
-      { mcp_servers: { docs: { command: "cmd", args: ["/c", "npx", "-y", "docs-server"] } } },
-    ]);
-  });
-
-  it("rewrites npx servers for Windows before OpenCode's command array", async () => {
-    const { useCase } = buildUseCase();
-
-    const results = await useCase.execute({
-      writes: [{ kind: "mcp", capability: mcpCapability(TOOL.opencode) }],
-      configRefs: [MCP_REF],
-      contentFiles: new Map([[MCP_REF.path, NPX_SERVER]]),
-      projectRoot: PROJECT_ROOT,
-      platform: win32Platform,
-    });
-
-    expect(results.map((f) => JSON.parse(f.content).mcp.docs.command)).toStrictEqual([
-      ["cmd", "/c", "npx", "-y", "docs-server"],
-    ]);
-  });
-
-  it("honours the merge strategy the MCP capability declares", async () => {
-    const { useCase } = buildUseCase();
-
-    const results = await useCase.execute({
-      writes: [{ kind: "mcp", capability: mcpCapability(TOOL.opencode) }],
-      configRefs: [MCP_REF],
-      contentFiles: new Map([[MCP_REF.path, NPX_SERVER]]),
-      projectRoot: PROJECT_ROOT,
-      platform: linuxPlatform,
-    });
-
-    expect(results.map((f) => f.mergeStrategy)).toStrictEqual(["framework-prime"]);
-  });
-
-  it("lets the user's MCP entries win when the capability declares no strategy", async () => {
-    const { useCase } = buildUseCase();
-
-    const results = await useCase.execute({
-      writes: [{ kind: "mcp", capability: mcpCapability(TOOL.cursor) }],
-      configRefs: [MCP_REF],
-      contentFiles: new Map([[MCP_REF.path, NPX_SERVER]]),
-      projectRoot: PROJECT_ROOT,
-      platform: linuxPlatform,
-    });
-
-    expect(results.map((f) => f.mergeStrategy)).toStrictEqual(["user-prime"]);
   });
 });

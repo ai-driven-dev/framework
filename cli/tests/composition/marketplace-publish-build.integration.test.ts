@@ -8,6 +8,7 @@ import { marketplaceBuildOf } from "../../src/composition/orchestration/marketpl
 import { BundledAssetProviderAdapter } from "../../src/shared/infrastructure/asset-loader.js";
 import { FileAdapter } from "../../src/shared/infrastructure/file-adapter.js";
 import { CapturingLogger } from "../shared/testing/capturing-logger.fake.js";
+import { projectFiles } from "../shared/testing/project-files.builder.js";
 import { TOOL } from "../shared/testing/registered-tools.builder.js";
 import { removeTree } from "../shared/testing/remove-tree.builder.js";
 import { REPOSITORY_ROOT } from "../shared/testing/repository-root.builder.js";
@@ -52,7 +53,7 @@ describe("the marketplace build a publication runs", () => {
     return {
       tools,
       deps: {
-        fs: new FileAdapter(),
+        fs: projectFiles(),
         logger: new CapturingLogger(),
         assetProvider: new BundledAssetProviderAdapter(tools),
       },
@@ -97,4 +98,32 @@ describe("the marketplace build a publication runs", () => {
       expect(await filesOf(pinned)).not.toEqual(await filesOf(translated));
     }
   );
+
+  it.each([
+    ["claude", TOOL.claude],
+    ["codex", TOOL.codex],
+  ])("pins the %s agents of a variant build to the provider it is given", async (_name, tool) => {
+    const { tools, deps } = dependencies();
+    const source = await sourceWithTieredAgent();
+    const published = await emptyDir();
+    const pinned = await emptyDir();
+    const provider = tools.aiProfile(tool).agentModels()?.hostedVariant();
+
+    await marketplaceBuildOf(tools, deps).build({
+      tool,
+      sourceDir: source,
+      outDir: published,
+      provider,
+    });
+    await createFrameworkBuildUseCase(tools, deps, {
+      target: tool,
+      mode: "marketplace",
+      outDir: pinned,
+      force: false,
+      provider,
+    })?.execute({ sourceDir: source, outDir: pinned, target: tool, mode: "marketplace" });
+
+    expect(provider).toBeDefined();
+    expect(await filesOf(published)).toEqual(await filesOf(pinned));
+  });
 });

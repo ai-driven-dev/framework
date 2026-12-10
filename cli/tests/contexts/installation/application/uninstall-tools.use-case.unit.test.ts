@@ -14,6 +14,7 @@ import {
 } from "../../../../src/contexts/installation/contract/installation.error.js";
 import { Manifest } from "../../../../src/contexts/installation/domain/manifest.js";
 import { RecordedPlugin } from "../../../../src/contexts/installation/domain/plugins/recorded-plugin.js";
+import type { FileMerger } from "../../../../src/contexts/installation/ports/file-merger.js";
 import { detachProjectClaims } from "../../../../src/contexts/machine-claims/application/removal/detach-project-claims.js";
 import { FileHash } from "../../../../src/shared/domain/file-hash.js";
 import { InstallationFile } from "../../../../src/shared/domain/installation-file.js";
@@ -33,7 +34,9 @@ import {
   initProject,
   installTool,
 } from "../../../shared/testing/installation-deps.builder.js";
+import { mergingFiles } from "../../../shared/testing/merging-files.builder.js";
 import { registeredTools, TOOL } from "../../../shared/testing/registered-tools.builder.js";
+import { saying } from "../../../shared/testing/saying.builder.js";
 import { holdPlugin } from "../testing/plugin-selection-scenario.builder.js";
 
 const PROJECT_ROOT = "/test-project";
@@ -42,7 +45,7 @@ const SETTINGS_FILE = join(PROJECT_ROOT, ".vscode/settings.json");
 const noClaims: DetachProjectClaims = async () => undefined;
 
 function uninstaller(
-  fs: FileReader & FileWriter,
+  fs: FileReader & FileWriter & FileMerger,
   manifestRepo: InMemoryManifestRepository,
   logger: Logger = new CapturingLogger(),
   detachClaims: DetachProjectClaims = noClaims
@@ -94,7 +97,11 @@ function remove(
   toolIds: ToolId[],
   logger = new CapturingLogger()
 ) {
-  return uninstaller(target.fs, new InMemoryManifestRepository(target.manifest), logger).execute({
+  return uninstaller(
+    mergingFiles(target.fs),
+    new InMemoryManifestRepository(target.manifest),
+    logger
+  ).execute({
     toolIds,
     projectRoot: PROJECT_ROOT,
   });
@@ -122,23 +129,44 @@ describe("UninstallTools - merge files", () => {
   const HUB = { command: "hub" };
   const PLAYWRIGHT = { command: "npx" };
 
-  it("deletes a merge file an AI tool alone owns, even one it cannot parse", async () => {
+  it("refuses a merge file it cannot read, naming it, and leaves it as it was", async () => {
     const target = project({ [MCP]: "not json" });
     target.manifest.addTool(TOOL.claude, "test", []);
     target.manifest.updateToolMergeFiles(TOOL.claude, [merging(MCP, { hub: HUB })]);
 
-    const results = await remove(target, [TOOL.claude]);
-
-    expect(results).toStrictEqual([{ toolId: TOOL.claude, fileCount: 1, deletedFiles: [MCP] }]);
-    expect(target.fs.has(join(PROJECT_ROOT, MCP))).toBe(false);
+    await expect(remove(target, [TOOL.claude])).rejects.toThrow(saying("Cannot read"));
+    expect(target.fs.getFile(join(PROJECT_ROOT, MCP))).toBe("not json");
   });
 
-  it("deletes a section-scoped merge file an AI tool alone owns even when it tracks no key in it", async () => {
-    const target = project({ [MCP]: '{"x":1}', "codex.json": "{}" });
+  it("takes only its own entries out of a file it alone tracks, keeping the person's", async () => {
+    const MINE = { command: "mine" };
+    const target = project({ [MCP]: JSON.stringify({ mcpServers: { hub: HUB, mine: MINE } }) });
+    target.manifest.addTool(TOOL.claude, "test", []);
+    target.manifest.updateToolMergeFiles(TOOL.claude, [merging(MCP, { hub: HUB }, "mcpServers")]);
+
+    const results = await remove(target, [TOOL.claude]);
+
+    expect(results).toStrictEqual([{ toolId: TOOL.claude, fileCount: 0, deletedFiles: [] }]);
+    expect(JSON.parse(target.fs.getFile(join(PROJECT_ROOT, MCP)) ?? "")).toStrictEqual({
+      mcpServers: { mine: MINE },
+    });
+  });
+
+  it("keeps a file it alone tracks but recorded nothing in, the person's content as it was", async () => {
+    const target = project({ [MCP]: '{"x":1}' });
     target.manifest.addTool(TOOL.claude, "test", []);
     target.manifest.updateToolMergeFiles(TOOL.claude, [merging(MCP, {}, "mcpServers")]);
-    target.manifest.addTool(TOOL.codex, "test", []);
-    target.manifest.updateToolMergeFiles(TOOL.codex, [merging("codex.json", {})]);
+
+    const results = await remove(target, [TOOL.claude]);
+
+    expect(results).toStrictEqual([{ toolId: TOOL.claude, fileCount: 0, deletedFiles: [] }]);
+    expect(target.fs.getFile(join(PROJECT_ROOT, MCP))).toBe('{"x":1}');
+  });
+
+  it("deletes a file it alone tracks once its own entries were all it held", async () => {
+    const target = project({ [MCP]: JSON.stringify({ mcpServers: { hub: HUB } }) });
+    target.manifest.addTool(TOOL.claude, "test", []);
+    target.manifest.updateToolMergeFiles(TOOL.claude, [merging(MCP, { hub: HUB }, "mcpServers")]);
 
     const results = await remove(target, [TOOL.claude]);
 
@@ -292,7 +320,7 @@ describe("UninstallTools - a project's tools", () => {
       const owned = machineOwnership(deps.userManifestRepo, deps.fs);
 
       await uninstaller(
-        deps.fs,
+        mergingFiles(deps.fs),
         deps.manifestRepo,
         deps.logger,
         detachProjectClaims(owned.detachNativePluginRefs, owned.detachUserPlugin)
@@ -317,20 +345,24 @@ describe("UninstallTools - a project's tools", () => {
   it("forgets the tool and still reports its tracked files when they were already deleted from disk", async () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
     await initProject(deps, PROJECT_ROOT);
-    await installTool(deps, PROJECT_ROOT, TOOL.claude);
+    await installTool(deps, PROJECT_ROOT, TOOL.opencode);
 
-    const claudeFiles = deps.fs.listUnder(join(PROJECT_ROOT, ".claude"));
-    for (const f of claudeFiles) {
+    for (const f of deps.fs.listUnder(join(PROJECT_ROOT, ".opencode"))) {
       await deps.fs.deleteFile(f);
     }
+    await deps.fs.deleteFile(join(PROJECT_ROOT, "opencode.json"));
 
-    const result = await uninstaller(deps.fs, deps.manifestRepo, deps.logger).execute({
-      toolIds: [TOOL.claude],
-      projectRoot: PROJECT_ROOT,
-    });
+    const result = await uninstaller(mergingFiles(deps.fs), deps.manifestRepo, deps.logger).execute(
+      {
+        toolIds: [TOOL.opencode],
+        projectRoot: PROJECT_ROOT,
+      }
+    );
 
-    expect(result).toStrictEqual([{ toolId: TOOL.claude, fileCount: 1, deletedFiles: [SETTINGS] }]);
-    expect((await deps.manifestRepo.load())?.hasTool(TOOL.claude)).toBe(false);
+    expect(result).toStrictEqual([
+      { toolId: TOOL.opencode, fileCount: 1, deletedFiles: [".opencode/hooks/opencode-events.js"] },
+    ]);
+    expect((await deps.manifestRepo.load())?.hasTool(TOOL.opencode)).toBe(false);
   });
 
   describe("user-prime merge files", () => {
@@ -342,7 +374,7 @@ describe("UninstallTools - a project's tools", () => {
       const settingsPath = join(PROJECT_ROOT, ".vscode", "settings.json");
       expect(deps.fs.has(settingsPath)).toBe(true);
 
-      const useCase = uninstaller(deps.fs, deps.manifestRepo, deps.logger);
+      const useCase = uninstaller(mergingFiles(deps.fs), deps.manifestRepo, deps.logger);
       await useCase.execute({
         toolIds: [TOOL.vscode],
         projectRoot: PROJECT_ROOT,
@@ -351,7 +383,24 @@ describe("UninstallTools - a project's tools", () => {
       expect(deps.fs.has(settingsPath)).toBe(false);
     });
 
-    it("deletes keybindings.json on uninstall - whole-file ownership, no zombie", async () => {
+    it("takes only what it shipped out of a settings file the person edits too", async () => {
+      const deps = await buildInstallationDeps({ tools: registeredTools() });
+      await initProject(deps, PROJECT_ROOT);
+      await installTool(deps, PROJECT_ROOT, TOOL.claude);
+      const settingsPath = join(PROJECT_ROOT, SETTINGS);
+      const theirs = { hooks: { Stop: [{ hooks: [{ type: "command", command: "mine" }] }] } };
+      const shipped = JSON.parse(await deps.fs.readFile(settingsPath));
+      await deps.fs.writeFile(settingsPath, JSON.stringify({ ...shipped, ...theirs }));
+
+      await uninstaller(mergingFiles(deps.fs), deps.manifestRepo, deps.logger).execute({
+        toolIds: [TOOL.claude],
+        projectRoot: PROJECT_ROOT,
+      });
+
+      expect(JSON.parse(await deps.fs.readFile(settingsPath))).toStrictEqual(theirs);
+    });
+
+    it("deletes keybindings.json on uninstall once nothing of the person's is left in it", async () => {
       const deps = await buildInstallationDeps({ tools: registeredTools() });
       await initProject(deps, PROJECT_ROOT);
       await installTool(deps, PROJECT_ROOT, TOOL.vscode);
@@ -359,7 +408,7 @@ describe("UninstallTools - a project's tools", () => {
       const keybindingsPath = join(PROJECT_ROOT, ".vscode", "keybindings.json");
       expect(deps.fs.has(keybindingsPath)).toBe(true);
 
-      const useCase = uninstaller(deps.fs, deps.manifestRepo, deps.logger);
+      const useCase = uninstaller(mergingFiles(deps.fs), deps.manifestRepo, deps.logger);
       await useCase.execute({
         toolIds: [TOOL.vscode],
         projectRoot: PROJECT_ROOT,
@@ -376,7 +425,7 @@ describe("UninstallTools - refusals", () => {
     await initProject(deps, PROJECT_ROOT);
 
     await expect(
-      uninstaller(deps.fs, deps.manifestRepo, deps.logger).execute({
+      uninstaller(mergingFiles(deps.fs), deps.manifestRepo, deps.logger).execute({
         toolIds: [],
         projectRoot: PROJECT_ROOT,
       })
@@ -390,7 +439,7 @@ describe("UninstallTools - refusals", () => {
   it("refuses a project that has no manifest", async () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
 
-    const failure = await uninstaller(deps.fs, deps.manifestRepo, deps.logger)
+    const failure = await uninstaller(mergingFiles(deps.fs), deps.manifestRepo, deps.logger)
       .execute({ toolIds: [TOOL.claude], projectRoot: PROJECT_ROOT })
       .catch((e: unknown) => e);
 
@@ -403,7 +452,7 @@ describe("UninstallTools - refusals", () => {
     await initProject(deps, PROJECT_ROOT);
 
     await expect(
-      uninstaller(deps.fs, deps.manifestRepo, deps.logger).execute({
+      uninstaller(mergingFiles(deps.fs), deps.manifestRepo, deps.logger).execute({
         toolIds: [TOOL.claude],
         projectRoot: PROJECT_ROOT,
       })
@@ -424,7 +473,7 @@ describe("UninstallTools, IDE - merge-file entries", () => {
     const withUserKey = { ...parse(deps.fs.getFile(SETTINGS_FILE)), "editor.tabSize": 7 };
     await deps.fs.writeFile(SETTINGS_FILE, JSON.stringify(withUserKey, null, 2));
 
-    await uninstaller(deps.fs, deps.manifestRepo, deps.logger).execute({
+    await uninstaller(mergingFiles(deps.fs), deps.manifestRepo, deps.logger).execute({
       toolIds: [TOOL.vscode],
       projectRoot: PROJECT_ROOT,
     });
@@ -439,18 +488,20 @@ describe("UninstallTools, IDE - report", () => {
     await initProject(deps, PROJECT_ROOT);
     await installTool(deps, PROJECT_ROOT, TOOL.vscode);
 
-    const result = await uninstaller(deps.fs, deps.manifestRepo, deps.logger).execute({
-      toolIds: [TOOL.vscode],
-      projectRoot: PROJECT_ROOT,
-    });
+    const result = await uninstaller(mergingFiles(deps.fs), deps.manifestRepo, deps.logger).execute(
+      {
+        toolIds: [TOOL.vscode],
+        projectRoot: PROJECT_ROOT,
+      }
+    );
 
     expect(result).toStrictEqual([
       {
         toolId: TOOL.vscode,
         fileCount: 3,
         deletedFiles: [
-          ".vscode/keybindings.json",
           ".vscode/extensions.json",
+          ".vscode/keybindings.json",
           ".vscode/settings.json",
         ],
       },

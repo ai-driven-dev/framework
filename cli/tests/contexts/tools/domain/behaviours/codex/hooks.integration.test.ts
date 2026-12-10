@@ -16,10 +16,6 @@ describe("codex hooks", () => {
       expect(codex.section("hooks").config?.fileOf("{}").relativePath).toBe(".codex/hooks.json");
     });
 
-    it("consumes the codex-hooks config name", () => {
-      expect(codex.section("hooks").config?.consumes("codex-hooks")).toBe(true);
-    });
-
     it("uses user-prime merge strategy", () => {
       expect(codex.section("hooks").config?.fileOf("{}").mergeStrategy).toBe("user-prime");
     });
