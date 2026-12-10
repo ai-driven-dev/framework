@@ -12,9 +12,10 @@
 | Parallel work | `step[["explorer agent per module, in parallel, maps its risks"]]`, one call node |
 | Human wait | `step(("Wait for the decision"))`, one labeled route per answer |
 | Terminal | `ready([Observable result])` |
+| Box | `subgraph review-stage["Review the change"]`, `direction TB`, its steps, `end`; class `box` |
 | Root edge | `phase -->\|ready\| next` |
 | Phase edge | `step -->\|condition\| ready` |
-| Color | `class <ids> <kind>`: `input`, `phase`, `step`, `capability` for a call, `wait`, `success` or `stop`, with the scaffold's `classDef` |
+| Color | `class <ids> <kind>`: `input`, `phase`, `box`, `step`, `capability` for a call, `wait`, `success` or `stop`, with the scaffold's `classDef` |
 
 - Write one declaration or edge per line.
 - Draw every skill or agent the flow calls as a call node, never inside a step.

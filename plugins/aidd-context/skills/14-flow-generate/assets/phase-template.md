@@ -3,7 +3,11 @@
 ```mermaid
 flowchart TD
   entry(["{{input}}"])
-  {{step and outcome declarations}}
+  subgraph {{box id}}["{{box title}}"]
+    direction TB
+    {{step declarations}}
+  end
+  {{outcome declarations}}
   {{edges}}
   {{classes}}
 ```

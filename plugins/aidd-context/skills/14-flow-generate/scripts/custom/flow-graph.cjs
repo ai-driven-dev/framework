@@ -6,7 +6,8 @@
  * @typedef {{ kind: string | undefined, value: string | undefined, line: number, routes: Map<string | undefined, string> }} GraphNode
  * @typedef {{ from: string, outcome: string | undefined, to: string, line: number }} Edge
  * @typedef {{ style: string, line: number }} ClassDef
- * @typedef {{ nodes: Map<string, GraphNode>, edges: Edge[], classDefs: Map<string, ClassDef>, classes: Map<string, string[]>, start: number, end: number, lines: string[] }} Graph
+ * @typedef {{ line: number }} Box A labeled group of nodes, drawn only: it changes no route.
+ * @typedef {{ nodes: Map<string, GraphNode>, edges: Edge[], boxes: Map<string, Box>, classDefs: Map<string, ClassDef>, classes: Map<string, string[]>, start: number, end: number, lines: string[] }} Graph
  * @typedef {{ text: string, files: string[], view: (file: string) => { text: string } }} Context
  * @typedef {{ line: number, case: string, values?: Record<string, string> }} Finding A case of this check, worded by the contract.
  * @typedef {{ first?: string, routes: Map<string, Map<string, string>>, phases: Set<string>, ends: Set<string>, files: Map<string, string>, problem?: Finding }} Root
@@ -34,14 +35,20 @@ const REPORT = /\binto ([A-Za-z0-9][A-Za-z0-9._-]*\.md)\b/u;
 const PHASE_KINDS = { step: STEP, call: CALL, wait: WAIT };
 const CLASS_DEF = /^classDef ([a-z]+) (\S+)$/u;
 const CLASS = new RegExp(`^class (${NAME}(?:,${NAME})*) ([a-z]+)$`, "u");
+// A box groups the nodes declared between its subgraph row and its end row, laid out in one direction.
+const BOX = new RegExp(`^subgraph ${ID}\\["[^"]+"\\]$`, "u");
+const BOX_END = "end";
+const BOX_DIRECTION = /^direction (?:TB|LR)$/u;
+const BOX_CLASS = "box";
 // A long label breaks across lines here; whoever reads it gets one line.
 const LINE_BREAK = /<br\/>/gu;
 const ARTIFACT = "fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px";
 const ZONE = "fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px";
 // A call node's class is named capability, since Mermaid reads `call` as a keyword.
 const CLASS_OF_KIND = { phase: "phase", step: "step", call: "capability", wait: "wait" };
-// The one class each kind of node carries, with its style: what the flow takes and delivers green, its work grey, a call violet, a wait orange, a stop pale.
+// The one class each kind of node carries, with its style: what the flow takes and delivers green, its work grey, a call violet, a wait orange, a stop pale; a box is grey like the work it groups.
 const PALETTE = {
+  [BOX_CLASS]: ZONE,
   input: ARTIFACT,
   success: ARTIFACT,
   phase: ZONE,
@@ -58,6 +65,27 @@ function reachable(start, routes) {
     for (const target of routes.get(id) ?? []) reached.add(target);
   }
   return reached;
+}
+
+/**
+ * Reads a box row: opens a box, closes the innermost open one, or sets an open box's direction.
+ * @param {string} row @param {number} line @param {Map<string, Box>} boxes @param {string[]} open the open boxes, innermost last @param {Hit} hit
+ * @returns {boolean} whether the row is a box row
+ */
+function readBoxRow(row, line, boxes, open, hit) {
+  const box = BOX.exec(row);
+  if (box) {
+    const [, id] = box;
+    if (boxes.has(id)) hit(line, "box-clash", { id });
+    else boxes.set(id, { line });
+    open.push(id);
+    return true;
+  }
+  if (row === BOX_END) {
+    if (!open.pop()) hit(line, "stray-end");
+    return true;
+  }
+  return open.length > 0 && BOX_DIRECTION.test(row);
 }
 
 /**
@@ -84,9 +112,13 @@ function readGraph(text, kinds, hit) {
   const classDefs = new Map();
   /** @type {Map<string, string[]>} */
   const classes = new Map();
+  /** @type {Map<string, Box>} */
+  const boxes = new Map();
+  /** @type {string[]} */
+  const open = [];
   for (let index = start + 2; index < end; index++) {
     const row = lines[index].trim();
-    if (!row) continue;
+    if (!row || readBoxRow(row, index + 1, boxes, open, hit)) continue;
     const classDef = CLASS_DEF.exec(row);
     if (classDef) {
       classDefs.set(classDef[1], { style: classDef[2], line: index + 1 });
@@ -114,7 +146,9 @@ function readGraph(text, kinds, hit) {
     if (nodes.has(id)) hit(index + 1, "duplicate-node", { id });
     else nodes.set(id, { kind, value: kind ? value.replace(LINE_BREAK, " ") : undefined, line: index + 1, routes: new Map() });
   }
-  return { nodes, edges, classDefs, classes, start, end, lines };
+  for (const id of open) hit(/** @type {Box} */ (boxes.get(id)).line, "unclosed-box", { id });
+  for (const [id, { line }] of boxes) if (nodes.has(id)) hit(line, "box-clash", { id });
+  return { nodes, edges, boxes, classDefs, classes, start, end, lines };
 }
 
 /** @param {Graph} graph @param {boolean} root @param {Hit} hit */
@@ -298,4 +332,4 @@ const check = (ctx) => {
   return hits;
 };
 
-module.exports = Object.assign(check, { SUCCESS_END, PALETTE, PHASE, PHASE_KINDS, readGraph, classOf, readRoot, stopsAt, stopOutcomes, routeHint, reachable, reportOf, readCalls, requiredCalls });
+module.exports = Object.assign(check, { SUCCESS_END, PALETTE, BOX_CLASS, PHASE, PHASE_KINDS, readGraph, classOf, readRoot, stopsAt, stopOutcomes, routeHint, reachable, reportOf, readCalls, requiredCalls });

@@ -8,7 +8,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { CONTRACT_COPY } = require("./flow-state.cjs");
-const { PALETTE, classOf } = require("./custom/flow-graph.cjs");
+const { PALETTE, BOX_CLASS, classOf } = require("./custom/flow-graph.cjs");
 
 /**
  * @typedef {{ slug: string, title: string, input: string, routes: Record<string, string> }} Phase
@@ -33,12 +33,12 @@ const UNSAFE_TEXT = /["\]\n]/u;
 const STEPS_SLOT = "{{steps}}";
 const STEP_CLASSES_SLOT = "{{step classes}}";
 const FLOW_SLOTS = ["{{name}}", "{{description}}", "{{title}}", "{{accepted request}}", "{{phase and terminal declarations}}", "{{edges}}", "{{classes}}", "{{shared rule if needed}}"];
-const PHASE_SLOTS = ["{{NN}}", "{{phase title}}", "{{input}}", "{{step and outcome declarations}}", "{{edges}}", "{{classes}}"];
+const PHASE_SLOTS = ["{{NN}}", "{{phase title}}", "{{input}}", "{{step declarations}}", "{{outcome declarations}}", "{{edges}}", "{{classes}}"];
 /** The widest line of a label, in characters, before it breaks at a word. */
 const LABEL_WIDTH = 32;
 const LINE_BREAK = "<br/>";
 /** The classes a phase may need: the model draws its steps after the scaffold. */
-const PHASE_CLASSES = ["input", "step", "capability", "wait", "stop"];
+const PHASE_CLASSES = ["input", BOX_CLASS, "step", "capability", "wait", "stop"];
 /** The kind the flow validator gives a root phase node. */
 const PHASE_KIND = "phase";
 /** The flow runtime, by its path under a flow's scripts folder; the one list the sync check reads too. */
@@ -265,7 +265,8 @@ function renderPhase(text, phase, index) {
     .replace("{{NN}}", () => number(index))
     .replace("{{phase title}}", () => phase.title)
     .replace("{{input}}", () => wrapLabel(phase.input))
-    .replace("{{step and outcome declarations}}", () => asLines([STEPS_SLOT, ...outcomes]))
+    .replace("{{step declarations}}", () => STEPS_SLOT)
+    .replace("{{outcome declarations}}", () => asLines(outcomes))
     .replace("{{classes}}", () => phaseClasses(phase));
 }
 

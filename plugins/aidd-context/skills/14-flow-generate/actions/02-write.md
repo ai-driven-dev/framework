@@ -11,7 +11,7 @@ The defined flow contract and target folder, or a structural finding to repair.
 2. Run `node <this skill's folder>/scripts/scaffold-flow.cjs - <skills folder>/<name>` once per skills folder of the contract, with the confirmed contract as plan JSON on stdin: `{name, description, request, phases: [{slug, title, input, routes: {outcome: next}}], ends: [{id, label}], rules?}`.
    - Refused plan: fix the named fields and rerun.
    - Finding or revision of an existing flow: edit the named files instead.
-3. Fill `{{steps}}`, `{{edges}}` and `{{step classes}}` in each phase action per [mermaid-format.md](../references/mermaid-format.md), and fill or delete its Rules.
+3. Fill `{{box id}}`, `{{box title}}`, `{{steps}}`, `{{edges}}` and `{{step classes}}` in each phase action, adding a box per stage per [mermaid-format.md](../references/mermaid-format.md), and fill or delete its Rules.
 4. Write the mode reference if required by [flow-authoring.md](../references/flow-authoring.md).
 5. Read [verify](03-verify.md).
 

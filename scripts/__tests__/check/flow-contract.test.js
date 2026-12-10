@@ -15,13 +15,14 @@ const fill = (source, values) =>
 
 // The class each node shape draws, first match wins: the oracle the validator's own mapping is checked against.
 const SHAPES = [
-  [/^ {2}(entry)\(\[/u, "input"],
-  [/^ {2}(done)\(\[/u, "success"],
-  [/^ {2}([a-z][a-z0-9-]*)\(\[/u, "stop"],
-  [/^ {2}([a-z][a-z0-9-]*)\["actions\//u, "phase"],
-  [/^ {2}([a-z][a-z0-9-]*)\[\[/u, "capability"],
-  [/^ {2}([a-z][a-z0-9-]*)\(\(/u, "wait"],
-  [/^ {2}([a-z][a-z0-9-]*)\["/u, "step"],
+  [/^ +subgraph ([a-z][a-z0-9-]*)\[/u, "box"],
+  [/^ +(entry)\(\[/u, "input"],
+  [/^ +(done)\(\[/u, "success"],
+  [/^ +([a-z][a-z0-9-]*)\(\[/u, "stop"],
+  [/^ +([a-z][a-z0-9-]*)\["actions\//u, "phase"],
+  [/^ +([a-z][a-z0-9-]*)\[\[/u, "capability"],
+  [/^ +([a-z][a-z0-9-]*)\(\(/u, "wait"],
+  [/^ +([a-z][a-z0-9-]*)\["/u, "step"],
 ];
 
 /** The graph with its class rows replaced by one per node, drawn from its shape, and the palette it uses; `done` succeeds only in a root graph. */
@@ -54,7 +55,10 @@ const phase = fill(template("phase-template.md"), {
   NN: "01",
   "phase title": "Inspect",
   input: "The project root.",
-  "step and outcome declarations": 'check["Ask for a read-only report"]\n  ready([Setup verified])\n  retry([User supplied the missing input])\n  blocked([No input])',
+  "box id": "inspect-stage",
+  "box title": "Inspect the setup",
+  "step declarations": 'check["Ask for a read-only report"]',
+  "outcome declarations": "ready([Setup verified])\n  retry([User supplied the missing input])\n  blocked([No input])",
   edges: "entry --> check\n  check -->|pass| ready\n  check -->|new-input| retry\n  check -->|no-input| blocked",
   "phase rule if needed": "Keep the project files unchanged.",
 });
@@ -209,8 +213,11 @@ const twoPhaseFlow = flow
 const shipPhase = fill(template("phase-template.md"), {
   "phase title": "Ship",
   input: "The verified project.",
-  "step and outcome declarations":
-    'scan[["explorer agent per module, in parallel, maps its risks"]]\n  merge["Merge the risk maps"]\n  approve(("Wait for release approval"))\n  deploy[["/my-deploy with the release tag"]]\n  shipped([Release deployed])\n  refused([Release refused])\n  rework([Risk needs a fix])',
+  "box id": "ship-stage",
+  "box title": "Ship the release",
+  "step declarations":
+    'scan[["explorer agent per module, in parallel, maps its risks"]]\n    merge["Merge the risk maps"]\n    approve(("Wait for release approval"))\n    deploy[["/my-deploy with the release tag"]]',
+  "outcome declarations": "shipped([Release deployed])\n  refused([Release refused])\n  rework([Risk needs a fix])",
   edges:
     "entry --> scan\n  scan -->|mapped| merge\n  merge -->|clear| approve\n  merge -->|risky| rework\n  approve -->|approved| deploy\n  approve -->|refused| refused\n  deploy -->|deployed| shipped\n  deploy -->|failed| rework",
   "phase rule if needed": "Deploy only the approved tag.",
@@ -273,4 +280,50 @@ it("requires every class definition to match the palette", () => {
   assert.match(unknown.out, /FLOW-08 define only the palette classes, not loud/u);
   const undefinedClass = trial(flow, PAINTED.replace(`  classDef step ${PALETTE.step}\n`, ""), VALIDATOR, false);
   assert.match(undefinedClass.out, /FLOW-08 define the class step with classDef/u);
+});
+
+const { readGraph, PHASE_KINDS } = require(path.join(SKILL, "scripts/custom/flow-graph.cjs"));
+const BOX_ROWS = /^ *(?:subgraph .*|direction TB|end)\n/gmu;
+
+/** The nodes and routes a graph draws, without the lines they sit on. */
+function drawn(text) {
+  const graph = readGraph(text, PHASE_KINDS, () => {});
+  const nodes = [...graph.nodes].map(([id, { kind, value, routes }]) => [id, kind, value, [...routes]]);
+  return { nodes, edges: graph.edges.map(({ from, outcome, to }) => [from, outcome, to]) };
+}
+
+it("groups phase steps in a box without changing a node or a route", () => {
+  assert.match(phase, /subgraph inspect-stage\["Inspect the setup"\]/u);
+  assert.deepEqual(drawn(phase), drawn(phase.replace(BOX_ROWS, "")));
+});
+
+it("rejects a box left open", () => {
+  const result = trial(flow, phase.replace(/^ *end\n/mu, ""));
+  assert.equal(result.status, 1);
+  assert.match(result.out, /01-inspect\.md:\d+ FLOW-01 close the box inspect-stage with end/u);
+});
+
+it("rejects an end with no box open", () => {
+  const result = trial(flow, phase.replace(/^ *end\n/mu, "  end\n  end\n"));
+  assert.equal(result.status, 1);
+  assert.match(result.out, /01-inspect\.md:\d+ FLOW-01 open a box before this end/u);
+});
+
+it("rejects a box whose id a node or another box already uses", () => {
+  const beforeNode = trial(flow, phase.replaceAll("inspect-stage", "check"));
+  assert.match(beforeNode.out, /01-inspect\.md:\d+ FLOW-01 give the box check an id no node or other box uses/u);
+  const afterNode = trial(flow, phase.replaceAll("inspect-stage", "entry"));
+  assert.match(afterNode.out, /01-inspect\.md:\d+ FLOW-01 give the box entry an id no node or other box uses/u);
+  const twice = trial(flow, phase.replace(/^( *end\n)/mu, '$1  subgraph inspect-stage["Again"]\n  end\n'));
+  assert.match(twice.out, /01-inspect\.md:\d+ FLOW-01 give the box inspect-stage an id no node or other box uses/u);
+});
+
+it("requires every box to carry the box class", () => {
+  const unclassed = trial(flow, PAINTED.replace("  class inspect-stage box\n", ""), VALIDATOR, false);
+  assert.match(unclassed.out, /01-inspect\.md:\d+ FLOW-08 give inspect-stage only the class box/u);
+});
+
+it("sets a direction only inside a box", () => {
+  const result = trial(flow, phase.replace("  entry([", "  direction LR\n  entry(["));
+  assert.match(result.out, /01-inspect\.md:\d+ FLOW-01 use a node or edge from the template/u);
 });
