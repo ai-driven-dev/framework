@@ -49,6 +49,7 @@ const CLASS_OF_KIND = { phase: "phase", step: "step", wait: "wait" };
 // A call delegates to an agent when its label starts with the agent's name, else it runs a skill.
 const AGENT_CALL = /^[a-z][a-z0-9-]* agent\b/u;
 // The one class each kind of node carries, with its style: what the flow takes and delivers green, its work grey, a skill call blue, an agent call violet, a wait orange, a stop pale.
+/** @type {Readonly<Record<string, string>>} */
 const PALETTE = {
   input: ARTIFACT,
   success: ARTIFACT,
@@ -59,6 +60,9 @@ const PALETTE = {
   wait: "fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px",
   stop: "fill:#F8FAFC,stroke:#94A3B8,color:#334155",
 };
+
+/** A hit sink for a reader that needs the graph, not its problems. @type {Hit} */
+const ignore = () => {};
 
 /** @param {string[]} start @param {Map<string, string[]>} routes */
 function reachable(start, routes) {
@@ -93,10 +97,10 @@ function readBoxRow(row, line, boxes, open, hit) {
 /**
  * @param {string} text
  * @param {Record<string, RegExp>} kinds
- * @param {Hit} hit
+ * @param {Hit} [hit]
  * @returns {Graph | undefined}
  */
-function readGraph(text, kinds, hit) {
+function readGraph(text, kinds, hit = ignore) {
   const lines = text.split(/\r?\n/u);
   const start = lines.indexOf("```mermaid");
   const end = lines.indexOf("```", start + 1);
@@ -253,16 +257,13 @@ const stopOutcomes = (root, phase) => [...(root.routes.get(phase) ?? [])].filter
 /** The command words that route a run out of a phase by one of `outcomes`. @param {string[]} outcomes */
 const routeHint = (outcomes) => `route <${outcomes.join("|")}>`;
 
-/** @param {string} text */
-const readPhase = (text) => readGraph(text, PHASE_KINDS, () => {});
-
 /**
  * Lists the skill and agent calls a phase draws, in declaration order.
  * @param {string} text
  * @returns {string[]}
  */
 function readCalls(text) {
-  const graph = readPhase(text);
+  const graph = readGraph(text, PHASE_KINDS);
   if (!graph) return [];
   return [...graph.nodes.values()].filter((node) => node.kind === "call" && node.value).map((node) => /** @type {string} */ (node.value));
 }
@@ -274,7 +275,7 @@ function readCalls(text) {
  * @returns {string[]}
  */
 function requiredCalls(text, outcome) {
-  const graph = readPhase(text);
+  const graph = readGraph(text, PHASE_KINDS);
   if (!graph || !graph.nodes.has(outcome)) return [];
   /** Whether `outcome` is reached from the phase entry without passing `blocked`. @param {string} [blocked] */
   const reached = (blocked) => {
@@ -292,32 +293,42 @@ function reportOf(text) {
   return REPORT.exec(text)?.[1];
 }
 
+/**
+ * Each phase the root graph draws, read from its file: once per file, and only when the file is present.
+ * @param {Graph} root @param {Context} ctx @param {(file: string) => Hit} [hitIn] where the problems of a phase file go
+ * @returns {{ id: string, node: GraphNode, file: string, graph: Graph }[]}
+ */
+function phaseGraphs(root, ctx, hitIn = () => ignore) {
+  const seen = new Set();
+  return [...root.nodes].flatMap(([id, node]) => {
+    const file = node.value;
+    if (!file || seen.has(file)) return [];
+    seen.add(file);
+    const graph = ctx.files.includes(file) ? readGraph(ctx.view(file).text, PHASE_KINDS, hitIn(file)) : undefined;
+    return graph ? [{ id, node, file, graph }] : [];
+  });
+}
+
 /** @param {Context} ctx */
 const check = (ctx) => {
   /** @type {{ file?: string, line: number, case: string, values?: Record<string, string> }[]} */
   const hits = [];
-  /** @type {Hit} */
-  const hit = (line, problem, values) => hits.push({ line, case: problem, values });
+  /** @type {(file?: string) => Hit} */
+  const hitIn = (file) => (line, problem, values) => hits.push({ file, line, case: problem, values });
+  const hit = hitIn();
   const root = readGraph(ctx.text, { phase: PHASE }, hit);
   if (!root) return hits;
   checkRoutes(root, true, hit);
 
   const usedFiles = new Set();
-  for (const { value: file, line, routes } of root.nodes.values()) {
+  for (const { value: file, line } of root.nodes.values()) {
     if (!file) continue;
-    if (usedFiles.has(file)) {
-      hit(line, "duplicate-phase", { file });
-      continue;
-    }
+    if (usedFiles.has(file)) hit(line, "duplicate-phase", { file });
+    else if (!ctx.files.includes(file)) hit(line, "missing-phase", { file });
     usedFiles.add(file);
-    if (!ctx.files.includes(file)) {
-      hit(line, "missing-phase", { file });
-      continue;
-    }
-    /** @type {Hit} */
-    const phaseHit = (phaseLine, problem, values) => hits.push({ file, line: phaseLine, case: problem, values });
-    const phase = readGraph(ctx.view(file).text, PHASE_KINDS, phaseHit);
-    if (!phase) continue;
+  }
+  for (const { node, file, graph: phase } of phaseGraphs(root, ctx, hitIn)) {
+    const phaseHit = hitIn(file);
     const title = phase.lines.slice(0, phase.start).join("\n").trimEnd();
     const rules = phase.lines.slice(phase.end + 1).join("\n").trim();
     if (!/^# [^\n]+$/u.test(title) || (rules && !/^## Rules\n\n- \S[^\n]*(?:\n- \S[^\n]*)*$/u.test(rules))) {
@@ -325,8 +336,8 @@ const check = (ctx) => {
     }
     const outcomes = checkRoutes(phase, false, phaseHit);
     checkSteps(phase, phaseHit);
-    if (outcomes.length !== routes.size || outcomes.some((name) => !routes.has(name))) {
-      hit(line, "outcome-mismatch", { file });
+    if (outcomes.length !== node.routes.size || outcomes.some((name) => !node.routes.has(name))) {
+      hit(node.line, "outcome-mismatch", { file });
     }
   }
   for (const file of ctx.files.filter((name) => PHASE_FILE.test(name))) {
@@ -335,4 +346,4 @@ const check = (ctx) => {
   return hits;
 };
 
-module.exports = Object.assign(check, { SUCCESS_END, PALETTE, PHASE, PHASE_KINDS, readGraph, classOf, readRoot, stopsAt, stopOutcomes, routeHint, reachable, reportOf, readCalls, requiredCalls });
+module.exports = Object.assign(check, { SUCCESS_END, PALETTE, PHASE, PHASE_KINDS, readGraph, phaseGraphs, classOf, readRoot, stopsAt, stopOutcomes, routeHint, reachable, reportOf, readCalls, requiredCalls });

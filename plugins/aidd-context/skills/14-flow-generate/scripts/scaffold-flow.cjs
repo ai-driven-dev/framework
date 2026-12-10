@@ -202,8 +202,7 @@ function wrapLabel(text) {
 
 /** The classDef of each class, then the nodes carrying it. @param {string[]} names @param {Map<string, string[]>} members */
 function classRows(names, members) {
-  const styles = /** @type {Record<string, string>} */ (PALETTE);
-  return [...names.map((name) => `classDef ${name} ${styles[name]}`), ...[...members].map(([name, ids]) => `class ${ids.join(",")} ${name}`)];
+  return [...names.map((name) => `classDef ${name} ${PALETTE[name]}`), ...[...members].map(([name, ids]) => `class ${ids.join(",")} ${name}`)];
 }
 
 /** The nodes of each class, in the order the nodes come. @param {[string, string | undefined][]} nodes id and kind pairs @param {boolean} root */
