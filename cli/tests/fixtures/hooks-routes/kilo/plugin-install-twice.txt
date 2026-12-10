@@ -259,6 +259,9 @@ script, identical to the plugin source
 ## project/.kilo/hooks/aidd-context/lib/contracts/lib/markdown.cjs
 script, identical to the plugin source
 
+## project/.kilo/hooks/aidd-context/lib/contracts/lib/message.cjs
+script, identical to the plugin source
+
 ## project/.kilo/hooks/aidd-context/lib/contracts/lib/ops.cjs
 script, identical to the plugin source
 
@@ -1378,7 +1381,7 @@ export default { id: "aidd-telemetry-hooks", server: AiddTelemetryKiloHooks };
 
 
 # recorded
-project kilo aidd-context scope=project: 22 hook files
+project kilo aidd-context scope=project: 23 hook files
   .kilo/hooks/aidd-context/artifacts.cjs
   .kilo/hooks/aidd-context/flow-hold.cjs
   .kilo/hooks/aidd-context/flow-run.cjs
@@ -1396,6 +1399,7 @@ project kilo aidd-context scope=project: 22 hook files
   .kilo/hooks/aidd-context/lib/contracts/07-command-generate/scripts/contract.json
   .kilo/hooks/aidd-context/lib/contracts/lib/engine.cjs
   .kilo/hooks/aidd-context/lib/contracts/lib/markdown.cjs
+  .kilo/hooks/aidd-context/lib/contracts/lib/message.cjs
   .kilo/hooks/aidd-context/lib/contracts/lib/ops.cjs
   .kilo/hooks/aidd-context/lib/host.cjs
   .kilo/hooks/aidd-context/lib/markdown.cjs

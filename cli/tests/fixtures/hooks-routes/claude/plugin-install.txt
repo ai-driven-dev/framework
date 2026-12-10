@@ -320,6 +320,9 @@ script, identical to the plugin source
 ## project/.claude/plugins/aidd-context/hooks/lib/contracts/lib/markdown.cjs
 script, identical to the plugin source
 
+## project/.claude/plugins/aidd-context/hooks/lib/contracts/lib/message.cjs
+script, identical to the plugin source
+
 ## project/.claude/plugins/aidd-context/hooks/lib/contracts/lib/ops.cjs
 script, identical to the plugin source
 
@@ -437,7 +440,7 @@ script, identical to the plugin source
 }
 
 # recorded
-project claude aidd-context scope=project: 22 hook files
+project claude aidd-context scope=project: 23 hook files
   .claude/plugins/aidd-context/hooks/artifacts.cjs
   .claude/plugins/aidd-context/hooks/flow-hold.cjs
   .claude/plugins/aidd-context/hooks/flow-run.cjs
@@ -456,6 +459,7 @@ project claude aidd-context scope=project: 22 hook files
   .claude/plugins/aidd-context/hooks/lib/contracts/07-command-generate/scripts/contract.json
   .claude/plugins/aidd-context/hooks/lib/contracts/lib/engine.cjs
   .claude/plugins/aidd-context/hooks/lib/contracts/lib/markdown.cjs
+  .claude/plugins/aidd-context/hooks/lib/contracts/lib/message.cjs
   .claude/plugins/aidd-context/hooks/lib/contracts/lib/ops.cjs
   .claude/plugins/aidd-context/hooks/lib/host.cjs
   .claude/plugins/aidd-context/hooks/lib/markdown.cjs

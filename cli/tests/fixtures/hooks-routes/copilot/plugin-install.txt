@@ -325,6 +325,9 @@ script, identical to the plugin source
 ## project/.github/plugins/aidd-context/hooks/lib/contracts/lib/markdown.cjs
 script, identical to the plugin source
 
+## project/.github/plugins/aidd-context/hooks/lib/contracts/lib/message.cjs
+script, identical to the plugin source
+
 ## project/.github/plugins/aidd-context/hooks/lib/contracts/lib/ops.cjs
 script, identical to the plugin source
 
@@ -441,7 +444,7 @@ script, identical to the plugin source
 script, identical to the plugin source
 
 # recorded
-project copilot aidd-context scope=project: 22 hook files
+project copilot aidd-context scope=project: 23 hook files
   .github/plugins/aidd-context/hooks/artifacts.cjs
   .github/plugins/aidd-context/hooks/flow-hold.cjs
   .github/plugins/aidd-context/hooks/flow-run.cjs
@@ -460,6 +463,7 @@ project copilot aidd-context scope=project: 22 hook files
   .github/plugins/aidd-context/hooks/lib/contracts/07-command-generate/scripts/contract.json
   .github/plugins/aidd-context/hooks/lib/contracts/lib/engine.cjs
   .github/plugins/aidd-context/hooks/lib/contracts/lib/markdown.cjs
+  .github/plugins/aidd-context/hooks/lib/contracts/lib/message.cjs
   .github/plugins/aidd-context/hooks/lib/contracts/lib/ops.cjs
   .github/plugins/aidd-context/hooks/lib/host.cjs
   .github/plugins/aidd-context/hooks/lib/markdown.cjs

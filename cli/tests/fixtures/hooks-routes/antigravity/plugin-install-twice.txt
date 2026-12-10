@@ -316,6 +316,9 @@ script, identical to the plugin source
 ## project/.agents/plugins/aidd-context/hooks/lib/contracts/lib/markdown.cjs
 script, identical to the plugin source
 
+## project/.agents/plugins/aidd-context/hooks/lib/contracts/lib/message.cjs
+script, identical to the plugin source
+
 ## project/.agents/plugins/aidd-context/hooks/lib/contracts/lib/ops.cjs
 script, identical to the plugin source
 
@@ -407,7 +410,7 @@ script, identical to the plugin source
 script, identical to the plugin source
 
 # recorded
-project antigravity aidd-context scope=project: 22 hook files
+project antigravity aidd-context scope=project: 23 hook files
   .agents/plugins/aidd-context/hooks.json
   .agents/plugins/aidd-context/hooks/artifacts.cjs
   .agents/plugins/aidd-context/hooks/flow-hold.cjs
@@ -426,6 +429,7 @@ project antigravity aidd-context scope=project: 22 hook files
   .agents/plugins/aidd-context/hooks/lib/contracts/07-command-generate/scripts/contract.json
   .agents/plugins/aidd-context/hooks/lib/contracts/lib/engine.cjs
   .agents/plugins/aidd-context/hooks/lib/contracts/lib/markdown.cjs
+  .agents/plugins/aidd-context/hooks/lib/contracts/lib/message.cjs
   .agents/plugins/aidd-context/hooks/lib/contracts/lib/ops.cjs
   .agents/plugins/aidd-context/hooks/lib/host.cjs
   .agents/plugins/aidd-context/hooks/lib/markdown.cjs

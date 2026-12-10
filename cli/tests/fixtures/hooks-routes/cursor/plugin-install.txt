@@ -317,6 +317,9 @@ script, identical to the plugin source
 ## project/.cursor/hooks/aidd-context/lib/contracts/lib/markdown.cjs
 script, identical to the plugin source
 
+## project/.cursor/hooks/aidd-context/lib/contracts/lib/message.cjs
+script, identical to the plugin source
+
 ## project/.cursor/hooks/aidd-context/lib/contracts/lib/ops.cjs
 script, identical to the plugin source
 

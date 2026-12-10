@@ -260,6 +260,9 @@ script, identical to the plugin source
 ## project/.opencode/hooks/aidd-context/lib/contracts/lib/markdown.cjs
 script, identical to the plugin source
 
+## project/.opencode/hooks/aidd-context/lib/contracts/lib/message.cjs
+script, identical to the plugin source
+
 ## project/.opencode/hooks/aidd-context/lib/contracts/lib/ops.cjs
 script, identical to the plugin source
 
@@ -1581,7 +1584,7 @@ export default {
 }
 
 # recorded
-project opencode aidd-context scope=project: 22 hook files
+project opencode aidd-context scope=project: 23 hook files
   .opencode/hooks/aidd-context/artifacts.cjs
   .opencode/hooks/aidd-context/flow-hold.cjs
   .opencode/hooks/aidd-context/flow-run.cjs
@@ -1599,6 +1602,7 @@ project opencode aidd-context scope=project: 22 hook files
   .opencode/hooks/aidd-context/lib/contracts/07-command-generate/scripts/contract.json
   .opencode/hooks/aidd-context/lib/contracts/lib/engine.cjs
   .opencode/hooks/aidd-context/lib/contracts/lib/markdown.cjs
+  .opencode/hooks/aidd-context/lib/contracts/lib/message.cjs
   .opencode/hooks/aidd-context/lib/contracts/lib/ops.cjs
   .opencode/hooks/aidd-context/lib/host.cjs
   .opencode/hooks/aidd-context/lib/markdown.cjs
