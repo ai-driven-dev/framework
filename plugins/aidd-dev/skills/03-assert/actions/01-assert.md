@@ -9,7 +9,7 @@ The work, and its task folder if any.
 ## Process
 
 1. Pick the assertions the work concerns:
-   - from `aidd_docs/memory/coding-assertions.md`;
+   - from `aidd_docs/memory/coding-assertions.md`: its `Agent` gates, else its narrowest, on the changed files, with hook and CI results read, never run;
    - else from the project's own checks;
    - none: stop and say so.
 2. Run them:

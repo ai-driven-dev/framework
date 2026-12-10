@@ -8,7 +8,7 @@ The plan, every phase `done`.
 
 ## Process
 
-1. Run the plan's validation commands and tests, starting the runtime when needed.
+1. Run the project's agent checks (the `Agent` gates of `aidd_docs/memory/coding-assertions.md`, else the narrowest checks) on every changed file, starting the runtime when needed.
 2. If one fails, fix it and go back to step 1. If it needs a human or another scope, stop at once: follow [stop](../references/stop.md).
 3. Append a run to `run.md` beside the plan, from the [run template](../assets/run-template.md).
 4. Mark the plan `implemented`.
