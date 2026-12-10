@@ -20,5 +20,5 @@ Copy the closest profile, `kimi.ts` for a tool with a native plugin command.
 1. Write the profile in `cli/src/composition/tool-profiles/<id>.ts`.
 2. Register it in `REGISTERED_PROFILES`, `cli/src/composition/tool-profiles/index.ts`; the list's order is the order users see.
 3. Regenerate the goldens with `cd cli && pnpm golden:update`, then read the diff under `cli/tests/golden/snapshots/`.
-4. For evidence, record the host with `cd cli && pnpm record:host` into `cli/tests/fixtures/hosts/<host>-<version>/` and add the host to the `host-contract` matrix in `.github/workflows/cli-ci.yml`. Without both, the tool reads `unverified`.
+4. For evidence, record the host with `cd cli && pnpm record:host` into `cli/tests/fixtures/hosts/<host>-<version>/`, after adding the host to `HOSTS` in `cli/scripts/host-recording.mjs` and to the replayed hosts in `cli/tests/contexts/host-registration/ports/host-behavior.contract.test.ts`, then add it to the `host-contract` matrix in `.github/workflows/cli-ci.yml`. Without the fixture and the matrix entry, the tool reads `unverified`.
 5. Run `node scripts/sync-generated-docs.mjs`, and add a Limits row to `docs/COMPATIBILITY.md` for each surface the tool does not carry.

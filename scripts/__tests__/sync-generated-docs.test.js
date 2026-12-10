@@ -17,12 +17,13 @@ const LIMIT_ROWS = [
   ["codex", "mcp"],
   ["codex", "rules"],
   ["codex", "commands"],
+  ["codex", "catalog"],
 ]
   .map(([tool, surface]) => `| <!--limit:${tool}:${surface}--> A limit | What it means |`)
   .join("\n");
 
 /** A tree with two tools in the support record, each surface they lack explained, both documents emptied. */
-function scratchTree(limitRows = LIMIT_ROWS, matrixHosts = ["claude"]) {
+function scratchTree(limitRows = LIMIT_ROWS, matrixHosts = ["claude"], { codexPluginTree = ".agents/plugins/", codexMarketplace = false } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "aidd-sync-docs-"));
   const write = (file, content) => {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
@@ -50,9 +51,10 @@ function scratchTree(limitRows = LIMIT_ROWS, matrixHosts = ["claude"]) {
         directory: ".codex/",
         pluginMode: "native",
         nativeCli: "codex",
-        pluginTree: ".agents/plugins/",
+        pluginTree: codexPluginTree,
         hostedCatalog: false,
         builds: {
+          ...(codexMarketplace ? { marketplace: { skills: "yes", agents: "yes", mcp: "no", hooks: "bridge", rules: "no", commands: "no" } } : {}),
           flat: { skills: "yes", agents: "yes", mcp: "no", hooks: "bridge", rules: "no", commands: "no" },
         },
       },
@@ -150,6 +152,40 @@ test("a matrix host without a fixture reads unverified, and adding the host to t
 
     fs.mkdirSync(path.join(root, "cli/tests/fixtures/hosts/codex-0.172.0"));
     assert.match(syncedRows(root), /\| Codex \|.*\| 0\.172\.0 \|\n/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a host recorded twice shows its newest version, ordered by numeric parts", () => {
+  const root = scratchTree();
+  try {
+    for (const fixture of ["claude-2.1.99", "claude-2.1.1000"]) {
+      fs.mkdirSync(path.join(root, "cli/tests/fixtures/hosts", fixture), { recursive: true });
+    }
+    assert.match(syncedRows(root), /\| Claude Code \|.*\| 2\.1\.1000 \|\n/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a tool whose host adds no hosted catalog, with no Limits row, fails the sync naming the tool and the column", () => {
+  const root = scratchTree(LIMIT_ROWS.replace(/^.*limit:codex:catalog.*\n?/m, ""));
+  try {
+    const result = run(["--root", root]);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Codex: no Limits row for catalog/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a tool with no marketplace at all is explained by one marketplace row, not also by a catalog row", () => {
+  const root = scratchTree(LIMIT_ROWS, ["claude"], { codexPluginTree: null, codexMarketplace: false });
+  try {
+    const result = run(["--root", root]);
+    assert.match(result.stderr, /Codex: no Limits row for marketplace/);
+    assert.doesNotMatch(result.stderr, /Codex: no Limits row for catalog/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

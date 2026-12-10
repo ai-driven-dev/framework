@@ -44,16 +44,19 @@ function marketplaceCell(tool, { mark, withPath }) {
   return withPath ? `Plugin directory \`${tool.pluginTree}\`` : "Plugin directory";
 }
 
-/** The version a host's recorded fixture names, only for a host the weekly host-contract job replays. */
+/** The version of a host's newest recorded fixture, for a host the weekly host-contract job replays. Versions sort by their numeric parts, as `newestRecording` does. */
 function verifiedVersions() {
   const workflow = load(readFileSync(WORKFLOW, "utf8"));
   const replayed = workflow.jobs["host-contract"].strategy.matrix.include.map(({ host }) => host);
   const fixtures = readdirSync(HOST_FIXTURES);
   return new Map(
     replayed.flatMap((host) => {
-      const found = fixtures.filter((name) => name.startsWith(`${host}-`));
-      if (found.length > 1) throw new Error(`${host}: one fixture per host, found ${found.join(", ")}`);
-      return found.length === 1 ? [[host, found[0].slice(host.length + 1)]] : [];
+      const newest = fixtures
+        .filter((name) => name.startsWith(`${host}-`))
+        .map((name) => name.slice(host.length + 1))
+        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+        .at(-1);
+      return newest === undefined ? [] : [[host, newest]];
     })
   );
 }
@@ -119,13 +122,22 @@ function toolsTable() {
   );
 }
 
-/** A surface a tool does not carry is a host limit, and the host's limit is written down. */
+/** The install-method columns a tool leaves empty. A tool with no marketplace has no catalog to host, so one row explains both. */
+function missingInstallColumns(tool) {
+  const hasMarketplace = tool.pluginTree !== null || tool.builds.marketplace !== undefined;
+  if (!hasMarketplace) return ["marketplace"];
+  return tool.hostedCatalog ? [] : ["catalog"];
+}
+
+/** A surface or install method a tool does not carry is written down, with its reason. */
 function unexplainedLimits() {
   const record = JSON.parse(readFileSync(SUPPORT_RECORD, "utf8"));
   const compatibility = readFileSync(COMPATIBILITY, "utf8");
   return record.flatMap((tool) =>
-    SURFACES.map(([key]) => key)
-      .filter((key) => Object.values(tool.builds).some((build) => build[key] === "no"))
+    [
+      ...SURFACES.map(([key]) => key).filter((key) => Object.values(tool.builds).some((build) => build[key] === "no")),
+      ...missingInstallColumns(tool),
+    ]
       .filter((key) => !compatibility.includes(`<!--limit:${tool.id}:${key}-->`))
       .map(
         (key) =>
