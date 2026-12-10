@@ -102,7 +102,7 @@ export const kilo = defineAiTool(
       flat: contract(buildKiloFlatContract, hooks, KILO_FLAT_LAYOUT, {
         agentMarkdown: { frontmatter: AGENT_FRONTMATTER },
         // Limit: no plugin ships a command, so no `.kilo/commands/` link is observed.
-        commandMarkdown: { namePrefix: NAMESPACE_PREFIX, linkSyntax: [] },
+        commandMarkdown: { namePrefix: "", unnamed: true, linkSyntax: [] },
         config: KILO_OUTPUT_PATH_CANDIDATES,
       }),
     },

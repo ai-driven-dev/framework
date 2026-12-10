@@ -28,6 +28,16 @@ describe("the name a flat command carries", () => {
   });
 });
 
+describe("the name of a flat command that ships none", () => {
+  it("is its file's name without the extension, named by its plugin", () => {
+    const content = "---\ndescription: D\n---\nBody\n";
+
+    expect(prefixCommandName(content, { ...AT, source: "commands/01_plan/hello.md" })).toContain(
+      "name: 'tool-craft:hello'"
+    );
+  });
+});
+
 describe("a flat command's plan", () => {
   const file = { relativePath: "commands/run.md", content: "---\nname: run\n---\nSee @./a.md\n" };
   const at = {

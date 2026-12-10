@@ -140,7 +140,7 @@ describe("a command a flat target installs", () => {
     ];
     expect(parseFrontmatter(content).frontmatter).toEqual({
       description: "Greet command",
-      name: "aidd-sample-plugin:greet.md",
+      name: "aidd-sample-plugin:greet",
     });
   });
 });

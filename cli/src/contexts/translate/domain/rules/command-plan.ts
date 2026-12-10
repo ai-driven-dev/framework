@@ -15,7 +15,7 @@ export function prefixCommandName(
   return reshapeFrontmatter(content, {
     frontmatter: (frontmatter) => {
       const rawName = typeof frontmatter.name === "string" ? frontmatter.name : "";
-      const simpleName = stripCommandPrefix(rawName) || basename(at.source);
+      const simpleName = stripCommandPrefix(rawName) || basename(at.source).replace(/\.md$/, "");
       return { ...frontmatter, name: `${at.prefix}${at.pluginName}:${simpleName}` };
     },
   });

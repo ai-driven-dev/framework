@@ -118,11 +118,6 @@ describe.each([
     command: ".cursor/commands/aidd-test/implement.md",
     name: "aidd-test:implement",
   },
-  {
-    tool: TOOL.kilo,
-    command: ".kilo/commands/aidd-test/implement.md",
-    name: "aidd-aidd-test:implement",
-  },
 ])(
   "a flat build of the commands of a plugin for $tool, where an install places them",
   ({ tool, command, name }) => {
@@ -134,6 +129,17 @@ describe.each([
     });
   }
 );
+
+describe("a flat build of the commands of a plugin for Kilo, which names a command by its file", () => {
+  it("writes the command in its plugin's folder, with no name of its own", async () => {
+    const { fs, logger } = await buildFlat(TOOL.kilo);
+    const command = fs.getFile(`${OUT}/.kilo/commands/aidd-test/implement.md`);
+
+    expect(command).toContain("description:");
+    expect(command).not.toContain("name:");
+    expect(logger.warnMessages.filter((line) => line.includes("commands/"))).toEqual([]);
+  });
+});
 
 describe("a flat build of the commands of a plugin for Kiro, which names a prompt by its file", () => {
   it("writes the prompt at the top of .kiro/prompts, with no name of its own", async () => {
