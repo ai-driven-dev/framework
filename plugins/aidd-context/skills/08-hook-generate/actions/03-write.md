@@ -15,7 +15,3 @@ The approved request and paths.
 ## Output
 
 The paths written.
-
-## Rules
-
-- Leave every config, plugin and handler file to the writer, never edit one by hand.

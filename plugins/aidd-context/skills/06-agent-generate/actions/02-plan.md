@@ -10,15 +10,14 @@ The draft, name and targets.
 
 1. Shape the draft on [agent-template.md](../assets/agent-template.md).
 2. Check it against [agent-authoring.md](../references/agent-authoring.md), and fix each breach.
-3. Plugin source: plan the canonical agent's path in [hosts.md](../references/hosts.md).
-4. Hosts: write the draft's fields and body to the request per [writer.md](../references/writer.md).
-5. Hosts: run the writer with `--plan` per [writer.md](../references/writer.md).
+3. Write the draft's fields and body to the request per [writer.md](../references/writer.md).
+4. Run the writer with `--plan` per [writer.md](../references/writer.md).
    - Contract findings: fix the draft, then run it again.
-6. Fill [agent-plan.md](../assets/agent-plan.md).
-7. End the turn and wait for the user's own answer.
+5. Fill [agent-plan.md](../assets/agent-plan.md).
+6. End the turn and wait for the user's own answer.
    - Revision: apply it, then repeat from step 2.
    - Cancel: stop, cancelled.
-8. Read [write](03-write.md) once approved.
+7. Read [write](03-write.md) once approved.
 
 ## Output
 

@@ -238,7 +238,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Unknown tool; expected claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Unknown tool; expected claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi,plugin.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -255,7 +255,7 @@
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Unknown tool; expected claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Unknown tool; expected claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi,plugin.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
