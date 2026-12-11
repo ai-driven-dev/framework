@@ -5,8 +5,7 @@ flowchart TD
   entry(["spec.md, plan.md, assert.md,<br/>candidate SHA and task folder"])
   subgraph review-stage["Review independently"]
     direction TB
-    validate[["validator agent confirms<br/>assert.md passes for the<br/>candidate SHA, then checks the<br/>candidate against spec.md, and<br/>its criteria"]]
-    review[["reviewer agent runs<br/>/aidd-dev:05-review on the code<br/>and relevancy axes with the<br/>acceptance evidence, into<br/>review.md"]]
+    review[["reviewer agent runs<br/>/aidd-dev:05-review on the code,<br/>functional and relevancy axes,<br/>tracing spec.md's criteria with<br/>assert.md for the candidate SHA,<br/>into review.md"]]
   end
   subgraph challenge-stage["Challenge the outcome"]
     direction TB
@@ -29,10 +28,7 @@ flowchart TD
   implementation-findings([Implementation findings for<br/>Deliver])
   decision-needed([A finding already acted on<br/>awaits the user's decision])
   stopped([Agent or evidence unavailable])
-  entry --> validate
-  validate -->|passes| review
-  validate -->|fails| repeat
-  validate -.->|unavailable| stopped
+  entry --> review
   review -->|clears| challenge
   review -->|findings| repeat
   review -.->|unavailable| stopped
@@ -61,7 +57,7 @@ flowchart TD
   classDef success fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
   class entry input
-  class validate,review,challenge agent
+  class review,challenge agent
   class reopen,repeat,route,outcome,explain step
   class approve wait
   class outcome-trusted,product-findings,implementation-findings success
@@ -71,5 +67,5 @@ flowchart TD
 ## Rules
 
 - Start a fresh agent for each call of each round.
-- Have the validator read the assert round recorded for the candidate and run a check only when it holds no result.
+- Have the reviewer report a finding when the last round of assert.md has a Head other than the candidate SHA.
 - Count a product finding as again when flow.json holds a check route with outcome product-findings.

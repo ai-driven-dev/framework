@@ -96,7 +96,7 @@ flowchart TD
     end
     subgraph check["Check: independent review"]
       direction TB
-      validate["validator agent"] --> review["reviewer agent<br/>/aidd-dev:05-review"] --> challenge["reviewer agent<br/>/aidd-refine:02-challenge"] --> approveOutcome(["approve the outcome"])
+      review["reviewer agent<br/>/aidd-dev:05-review"] --> challenge["reviewer agent<br/>/aidd-refine:02-challenge"] --> approveOutcome(["approve the outcome"])
     end
     subgraph publish["Publish: draft pull request"]
       direction TB
@@ -110,7 +110,7 @@ flowchart TD
   classDef you fill:#fff8c5,stroke:#9a6700,color:#633c01
   classDef entry fill:#fff,stroke:#8250df,stroke-width:3px,color:#3b1d78
   classDef plain fill:#eaeef2,stroke:#57606a,color:#24292f
-  class projectMemory,shadow,spec,plan,implement,assert,commit,validate,review,challenge,reports,pr skill
+  class projectMemory,shadow,spec,plan,implement,assert,commit,review,challenge,reports,pr skill
   class ticket,brainstorm opt
   class approveContract,approvePlan,approveOutcome you
   class request plain
