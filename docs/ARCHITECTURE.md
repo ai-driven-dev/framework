@@ -116,7 +116,18 @@ A contract states the shape of the files a skill writes, so a script judges it, 
 - A custom check gets the file's `lines`, `prose` and front matter, may call `shape` from `lib/ops.cjs`, and returns `{ line, case, values, offending }` per hit. It holds no message: the rule's `fix` does, a string or an object of messages by kebab-case `case`, with `{name}` slots filled from `values`.
 - A contract loads only when each template, custom check and schema it names exists, each `optional` name is in its template, each `extraKeys` a list of names the template does not hold, and each `regex` compiles.
 - A test fails on a rule no fixture makes fire, and on a custom script no rule reaches.
-- A contract stays in the skill that writes the kind. Add one: copy `plugins/aidd-pm/skills/02-user-stories/scripts/`, then run `node scripts/check/engine/sync.cjs`.
+- A skill that fills an `assets/*-template.md` into a document ships the contract of that document, and the contract stays in that skill. It checks the required form, not only the headings: each required line and section present and filled, each value allowed, each format kept. Whether the content is true or relevant is never a contract's: the independent agents judge it. `REPO-12` names a template skill with no contract. Add one: copy `plugins/aidd-pm/skills/02-user-stories/scripts/`, then run `node scripts/check/engine/sync.cjs`.
+- Exceptions, each with no contract or one checking headings only:
+
+| Skill | Why |
+| --- | --- |
+| `aidd-vcs:01-commit`, `aidd-vcs:03-release-tag` | commitlint checks the message, release-please writes the CHANGELOG |
+| `aidd-vcs:02-pull-request`, `aidd-vcs:04-issue-create` | the body lives in the tracker, and no skill reads it back |
+| `aidd-refine:01-brainstorm`, `aidd-pm:02-user-stories` | no other skill reads the document back |
+| `aidd-orchestrator:00-async-dev` | being removed |
+| `aidd-pm:01-ticket-info`, `aidd-refine:04-fact-check`, the `aidd-context:12-cook` validation report | rendered in the conversation, never written to a file |
+| `aidd-context:10-learn` | `write-decision.cjs` renders the template itself |
+| `aidd-ui` skills | `aidd-ui.cjs` checks what they write |
 
 ## Hooks
 
