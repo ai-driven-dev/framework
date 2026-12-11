@@ -1,6 +1,6 @@
 // @ts-check
 "use strict";
-// A call's report must be a file its skill's contract scope holds, or the flow's own contract: the route gate and the
+// A call's report must be a file the contract scope of a skill it names holds, or the flow's own contract: the route gate and the
 // turn-end check judge only those, so a report named outside them is never judged. A skill with no contract, or none
 // found, is not checked.
 const fs = require("node:fs");
@@ -55,10 +55,10 @@ module.exports = Object.assign((ctx) => {
     for (const node of graph.nodes.values()) {
       const report = node.kind === "call" ? reportOf(node.value ?? "") : undefined;
       if (!report) continue;
-      for (const [, , ref] of (node.value ?? "").matchAll(CAPABILITY)) {
-        const scope = scopeOf(ctx.contractDir, ctx.root, ref);
-        if (scope && !holds([...scope, ...own], report)) hits.push({ file, line: node.line, case: "outside-scope", values: { report, skill: ref, scope: scope.join(", ") } });
-      }
+      // a call may name a skill it never runs: one contract of the skills it names holding the report is enough
+      const contracts = [...(node.value ?? "").matchAll(CAPABILITY)].map(([, , ref]) => ({ ref, scope: scopeOf(ctx.contractDir, ctx.root, ref) })).filter(({ scope }) => scope);
+      const scope = contracts.flatMap((contract) => contract.scope ?? []);
+      if (contracts.length > 0 && !holds([...scope, ...own], report)) hits.push({ file, line: node.line, case: "outside-scope", values: { report, skill: contracts.map(({ ref }) => ref).join(", "), scope: scope.join(", ") } });
     }
   }
   return hits;

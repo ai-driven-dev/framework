@@ -377,6 +377,10 @@ it("rejects a call whose report its skill's contract scope does not hold", () =>
   assert.match(result.out, /actions\/01-inspect\.md:\d+ FLOW-10 name the report shadow-report\.md so the contract of aidd-refine:03-shadow-areas holds it \(\*\*\/\*-shadow-report\.md\)/u);
 });
 
+it("accepts a call naming several skills when one of their contracts holds its report", () => {
+  assert.deepEqual(trial(flow, withStep('check[["executor runs /aidd-dev:02-implement, never /aidd-dev:03-assert, into run.md"]]')), { status: 0, out: "", err: "" });
+});
+
 it("accepts a call whose report its skill's contract scope holds, or whose skill has no contract", () => {
   assert.deepEqual(trial(flow, reportCall("idea-shadow-report.md")), { status: 0, out: "", err: "" });
   assert.deepEqual(trial(flow, withStep('check[["/aidd-vcs:01-commit the notes, into notes.md"]]')), { status: 0, out: "", err: "" });
@@ -405,6 +409,27 @@ it("finds the called skill's contract in a cached install, each plugin under its
     const result = trial(flow, reportCall("shadow-report.md"), path.join(marketplace, "aidd-context/1.0.0/skills/14-flow-generate/scripts/validate-flow.cjs"));
     assert.equal(result.status, 1);
     assert.match(result.out, /FLOW-10 name the report shadow-report\.md/u);
+  } finally {
+    fs.rmSync(fixture.root, { recursive: true, force: true });
+  }
+});
+
+it("holds the shipped SDLC deliver until the executor's run.md is in the task folder", () => {
+  const fixture = scratchRoot("flow-contract-deliver-");
+  try {
+    const sdlc = fixture.at("skills/01-sdlc");
+    fs.cpSync(path.join(SHIPPED, "01-sdlc"), sdlc, { recursive: true });
+    const task = fixture.at("task");
+    fs.mkdirSync(task, { recursive: true });
+    fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: "01-sdlc", mode: "auto", at: "deliver", route: [{ phase: "frame", outcome: "contract-ready" }] }));
+    for (const report of ["source.md", "spec.md", "plan.md", "assert.md"]) fs.writeFileSync(path.join(task, report), "# x\n");
+    const deliver = () => spawnSync(process.execPath, [path.join(sdlc, "scripts/flow-state.cjs"), task, "route", "candidate-committed"], { encoding: "utf8" });
+    const missing = deliver();
+    assert.equal(missing.status, 1);
+    assert.match(missing.stderr, /candidate-committed needs run\.md in the task folder/u);
+    fs.writeFileSync(path.join(task, "run.md"), "# x\n");
+    const passed = deliver();
+    assert.equal(passed.status, 0, passed.stderr);
   } finally {
     fs.rmSync(fixture.root, { recursive: true, force: true });
   }
