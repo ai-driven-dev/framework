@@ -11,6 +11,7 @@ const EXIT = { OK: 0, FINDINGS: 1, USAGE: 2 };
 const TOP_KEYS = ["kind", "unit", "targets", "scope", "shell", "marker", "watch", "rules"];
 const RULE_KEYS = ["op", "in", "notIn", "why", "fix"];
 const EXCERPT_LIMIT = 40;
+const GLOBSTAR = "**";
 
 /** A broken contract or an unreadable target is a usage error; anything else is a crash worth its stack. */
 const isUsage = (error) => error instanceof ContractError || error.code === "ENOENT";
@@ -20,9 +21,12 @@ function globRegex(glob) {
   let out = "";
   for (let i = 0; i < glob.length; i += 1) {
     const c = glob[i];
-    if (c === "*" && glob[i + 1] === "*") {
-      out += glob[i + 2] === "/" ? "(?:.*/)?" : ".*";
-      i += glob[i + 2] === "/" ? 2 : 1;
+    if (glob.startsWith(GLOBSTAR, i)) {
+      // `**/` also matches no folder at all; the loop steps past the last character read
+      const after = i + GLOBSTAR.length;
+      const slash = glob[after] === "/";
+      out += slash ? "(?:.*/)?" : ".*";
+      i = slash ? after : after - 1;
     } else if (c === "*") out += "[^/]*";
     else if (c === "{") {
       const end = glob.indexOf("}", i);

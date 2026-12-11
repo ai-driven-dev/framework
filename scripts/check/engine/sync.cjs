@@ -12,6 +12,7 @@ const { readOrNull } = require("../read-or-null.cjs");
 const { globRegex } = require("./engine.cjs");
 
 const ENGINE_FILES = ["engine.cjs", "ops.cjs", "markdown.cjs", "message.cjs"];
+const EXIT_USAGE = 2;
 const ROOT = path.resolve(__dirname, "..", "..", "..");
 
 /** The skill folders of one plugin, sorted. @param {string} plugin */
@@ -303,7 +304,7 @@ if (require.main === module) {
   const at = args.indexOf("--root");
   if (at >= 0 && !args[at + 1]) {
     process.stderr.write("usage: sync.cjs [--check] [--root <dir>]\n");
-    process.exit(2);
+    process.exit(EXIT_USAGE);
   }
   const root = at >= 0 ? path.resolve(args[at + 1]) : ROOT;
   const stale = sync({ root, write: !check });

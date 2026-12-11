@@ -26,6 +26,9 @@ const OPTIONS = {
   custom: ["check"],
 };
 
+// `##`: a section; a deeper heading is a heading.
+const SECTION_LEVEL = 2;
+
 const at = (line, offending, values = {}) => ({ line, offending, values });
 
 /** The values a field, line or scope rule reads, each with its line. */
@@ -63,14 +66,14 @@ const ops = {
   sections(ctx, rule) {
     const found = [];
     let last = -1;
-    const names = headings(ctx.prose).filter((h) => h.level === (rule.level ?? 2));
+    const names = headings(ctx.prose).filter((h) => h.level === (rule.level ?? SECTION_LEVEL));
     for (const { name, line } of names) {
       const rank = rule.allowed ? rule.allowed.indexOf(name) : 0;
       if (rank < 0) found.push(at(line, `## ${name}`, { allowed: rule.allowed.join(", ") }));
       else if (rule.order && rank < last) found.push(at(line, `## ${name}`, { allowed: rule.allowed.join(", ") }));
       else last = rank;
     }
-    for (const name of rule.required ?? []) if (!names.some((h) => h.name === name)) found.push(at(1, `${"#".repeat(rule.level ?? 2)} ${name}`, { allowed: (rule.allowed ?? rule.required).join(", ") }));
+    for (const name of rule.required ?? []) if (!names.some((h) => h.name === name)) found.push(at(1, `${"#".repeat(rule.level ?? SECTION_LEVEL)} ${name}`, { allowed: (rule.allowed ?? rule.required).join(", ") }));
     return found;
   },
   oneSentence(ctx, rule) {
@@ -155,7 +158,7 @@ const ops = {
 
 /** Doc headings against the template headings of one parent: unknown, out of order (unless it repeats), missing (unless optional), table headers on every instance, then each matched pair one level down. */
 function checkChildren(expectedList, actualList, parent, optional, say, root = expectedList) {
-  const kind = (node) => (node.level === 2 ? "section" : "heading");
+  const kind = (node) => (node.level === SECTION_LEVEL ? "section" : "heading");
   // A slotted name is shown as the heading to write, its slots as <fill-ins>.
   const slotsOf = (node) => node.name.match(new RegExp(SLOT.source, "gu")) ?? [];
   const fillIn = (s) => s.replace(/\{\{([^}]*)\}\}/gu, "<$1>");
@@ -205,7 +208,7 @@ function emptyHeadings(expectedList, actualList, say) {
   for (const actual of actualList) {
     const expected = expectedList.find((e) => e.match.test(actual.name));
     if (!expected) continue;
-    if (expected.body.slice(1).some((line) => line.trim()) && !holdsText(actual)) say(actual.line, undefined, `${actual.level === 2 ? "section" : "heading"} "${actual.name}" holds no text, fill it`);
+    if (expected.body.slice(1).some((line) => line.trim()) && !holdsText(actual)) say(actual.line, undefined, `${actual.level === SECTION_LEVEL ? "section" : "heading"} "${actual.name}" holds no text, fill it`);
     emptyHeadings(expected.children, actual.children, say);
   }
 }

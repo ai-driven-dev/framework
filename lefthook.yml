@@ -82,8 +82,9 @@ pre-commit:
         - "plugins/*/hooks/**/*.cjs"
         - "scripts/check/engine/**/*.cjs"
         - "plugins/aidd-context/skills/14-flow-generate/scripts/**/*.cjs"
+        - "cli/assets/hooks-runtime/**"
         - "scripts/check/biome-hooks.json"
-      run: cli/node_modules/.bin/biome lint --config-path scripts/check/biome-hooks.json plugins scripts/check/engine
+      run: cli/node_modules/.bin/biome lint --config-path scripts/check/biome-hooks.json plugins scripts/check/engine cli/assets/hooks-runtime
     cli-biome:
       glob: "cli/**"
       run: cd cli && pnpm lint
