@@ -26,3 +26,4 @@ Read an action's file, then do what it says.
 - Code only: the plan is never rewritten.
 - Push only when asked.
 - Do what a hook asks; never bypass one.
+- When the caller says the full suite runs elsewhere, run only the Test Scope tests and those covering the changed files wherever an action runs the agent checks.

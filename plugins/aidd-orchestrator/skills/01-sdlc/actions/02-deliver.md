@@ -59,6 +59,6 @@ flowchart TD
 - Revise the existing plan.md on a new spec, never write a second one.
 - Batch only findings that touch disjoint files, and repair the others together.
 - Run only the checks in the `Agent` rows of the project memory's coding assertions: the full suite once, in the assert on the pushed SHA, and in an executor only the tests of its Test Scope and those covering the files it changed, rerun after each repair.
-- Brief every executor, phase or repair, alike, with the project memory's coding assertions and the rules of the files it touches.
+- Brief every executor, phase or repair, alike, with the project memory's coding assertions, the rules of the files it touches and that the full suite runs once, in the assert.
 - Read the `Hooks` and `CI` results, never re-run them.
 - Include architecture conformance in the assertions whenever the project documents its architecture.
