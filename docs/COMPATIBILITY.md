@@ -13,8 +13,8 @@ What each AI tool receives from the framework.
 | Kilo Code | `.kilo/` | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | Some events | ✅ | ✅ |
 | Codex | `.codex/` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
 | Antigravity CLI | `.agents/` | Plugin directory `.agents/plugins/` | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
-| Kiro | `.kiro/` | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
-| Kimi Code CLI | `.kimi-code/` | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | Marketplace only | ✅ | ❌ |
+| Kiro | `.kiro/` | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Kimi Code CLI | `.kimi-code/` | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | Marketplace only | ✅ | Marketplace only |
 
 <!--support:end-->
 

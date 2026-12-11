@@ -4,7 +4,10 @@ import type {
   ToolBuildContract,
 } from "../../../../shared/domain/materialization/build-contract.js";
 import { basename } from "../../../../shared/domain/paths.model.js";
-import { PLUGIN_HOOKS_RELATIVE } from "../../../../shared/domain/plugin/canon-paths.js";
+import {
+  PLUGIN_HOOKS_RELATIVE,
+  PLUGIN_MCP_RELATIVE,
+} from "../../../../shared/domain/plugin/canon-paths.js";
 import type {
   PluginComponentFile,
   PluginDistribution,
@@ -53,4 +56,34 @@ export function convertedHooksFile(
       ? (text: string) => transform(text, plugin, basename(relativePath))
       : undefined;
   return { content, shape, warnings: [] };
+}
+
+/** A plugin tree loads its commands from where it ships them. */
+export function marketplaceCommands(
+  canon: PluginDistribution,
+  artifact: SupportedArtifact
+): ComponentPlan[] {
+  const plugin = canon.manifest.name;
+  return canon.components.commands.map(({ relativePath, content }) => ({
+    source: relativePath,
+    path: `plugins/${plugin}/${artifactPath(artifact, plugin, relativePath)}`,
+    content,
+  }));
+}
+
+export function marketplaceMcp(
+  canon: PluginDistribution,
+  artifact: SupportedArtifact,
+  rootToken: string | undefined
+): ComponentPlan[] {
+  const plugin = canon.manifest.name;
+  return canon.components.mcp.map(({ relativePath, content }) => ({
+    source: relativePath,
+    path: `plugins/${plugin}/${artifactPath(artifact, plugin, PLUGIN_MCP_RELATIVE)}`,
+    content,
+    shape: artifact.transform
+      ? (text) => artifact.transform?.(text, plugin, PLUGIN_MCP_RELATIVE) ?? text
+      : undefined,
+    rootToken,
+  }));
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { kilo as kiloTool } from "../../../../../src/composition/tool-profiles/kilo.js";
+import { codex as codexTool } from "../../../../../src/composition/tool-profiles/codex.js";
 import { opencode as opencodeTool } from "../../../../../src/composition/tool-profiles/opencode.js";
 import { translateBuildLayout } from "../../../../shared/testing/build-files.builder.js";
 import { present } from "../../../../shared/testing/present.builder.js";
@@ -32,12 +32,10 @@ function built(plugin: string, files: Record<string, string>, tool = opencodeToo
 }
 
 describe("the commands of a flat build for OpenCode", () => {
-  it("lands a command in a folder of its plugin's name, named by its plugin", () => {
+  it("lands a command in a folder of its plugin's name, which OpenCode names it by", () => {
     const files = built("aidd-craft", FILES);
 
-    expect(files[".opencode/commands/aidd-craft/implement.md"]).toContain(
-      "name: 'aidd-aidd-craft:implement'"
-    );
+    expect(files[".opencode/commands/aidd-craft/implement.md"]).not.toContain("name:");
   });
 
   it("writes the same bytes at the same path as an install of the same commands", () => {
@@ -83,7 +81,7 @@ describe("the commands of a flat build for OpenCode", () => {
 
 describe("the commands of a flat build for a tool that carries none", () => {
   it("writes none", () => {
-    const files = built("aidd-craft", FILES, kiloTool);
+    const files = built("aidd-craft", FILES, codexTool);
 
     expect(Object.keys(files).filter((path) => path.includes("commands/"))).toEqual([]);
   });

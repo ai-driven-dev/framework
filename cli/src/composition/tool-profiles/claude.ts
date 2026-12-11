@@ -49,6 +49,7 @@ const OUTPUT_PLUGIN_TREE: Parameters<typeof pluginTreeContract>[1] = {
   manifestRelative: ".claude-plugin/plugin.json",
   marketplaceRelative: ".claude-plugin/marketplace.json",
   agentMarkdown: { frontmatter: AGENT_FRONTMATTER },
+  commands: true,
 };
 
 const CLAUDE_FLAT_LAYOUT: FlatArtifactLayout = flatArtifactLayout(".claude/", {

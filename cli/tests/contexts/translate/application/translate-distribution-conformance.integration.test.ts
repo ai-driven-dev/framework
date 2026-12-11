@@ -231,9 +231,11 @@ describe("path B writes the commands of a plugin as path A does, for a tool whos
   const COMMAND = join(SOURCE, "plugins", "aidd-dev", "commands", "04_code", "implement.md");
   const carriers = registeredTools()
     .idsInCanonicalOrder("ai")
-    .filter(
-      (id) => registeredTools().aiProfile(id).buildContract("flat")?.artifacts.commands?.supported
-    );
+    .filter((id) => {
+      const tool = registeredTools().aiProfile(id);
+      // Path B only installs flat for a tool that has no native plugin directory.
+      return tool.plugins()?.kind === "flat" && tool.buildContract("flat")?.artifacts.commands;
+    });
   let tree: InMemoryFileAdapter;
   beforeAll(async () => {
     tree = new InMemoryFileAdapter();
@@ -251,10 +253,14 @@ describe("path B writes the commands of a plugin as path A does, for a tool whos
   it.each(carriers)("%s", async (id) => {
     const tool = registeredTools().aiProfile(id);
     const written = await writtenByA(tree, tool, false);
+    const placed = tool.flatInstallPath("commands", "aidd-dev", "implement.md");
 
-    const result = await compareTool(tree, tool, false);
+    const installed = translator
+      .translate(distributionOf(tree, "aidd-dev"), tool)
+      .find((file) => file.relativePath === placed);
+    const [, built] = [...written].find(([path]) => path.endsWith(`/${placed}`)) ?? [];
 
-    expect([...written.keys()].some((path) => path.includes("/commands/aidd-dev/"))).toBe(true);
-    expect(result.unexplained).toEqual([]);
+    expect(installed?.content).toBeDefined();
+    expect(built).toBe(installed?.content);
   });
 });

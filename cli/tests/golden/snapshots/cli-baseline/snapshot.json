@@ -66,6 +66,7 @@
       "cache/built/<VERSION>/aidd-framework/claude/plugins/aidd-test/.claude-plugin/plugin.json",
       "cache/built/<VERSION>/aidd-framework/claude/plugins/aidd-test/.mcp.json",
       "cache/built/<VERSION>/aidd-framework/claude/plugins/aidd-test/agents/code-reviewer.md",
+      "cache/built/<VERSION>/aidd-framework/claude/plugins/aidd-test/commands/04_code/implement.md",
       "cache/built/<VERSION>/aidd-framework/claude/plugins/aidd-test/hooks/check.sh",
       "cache/built/<VERSION>/aidd-framework/claude/plugins/aidd-test/hooks/hooks.json",
       "cache/built/<VERSION>/aidd-framework/claude/plugins/aidd-test/hooks/session-start.js",
@@ -813,6 +814,7 @@
       "cache/built/<VERSION>/aidd-framework/claude/plugins/aidd-test/.claude-plugin/plugin.json",
       "cache/built/<VERSION>/aidd-framework/claude/plugins/aidd-test/.mcp.json",
       "cache/built/<VERSION>/aidd-framework/claude/plugins/aidd-test/agents/code-reviewer.md",
+      "cache/built/<VERSION>/aidd-framework/claude/plugins/aidd-test/commands/04_code/implement.md",
       "cache/built/<VERSION>/aidd-framework/claude/plugins/aidd-test/hooks/check.sh",
       "cache/built/<VERSION>/aidd-framework/claude/plugins/aidd-test/hooks/hooks.json",
       "cache/built/<VERSION>/aidd-framework/claude/plugins/aidd-test/hooks/session-start.js",
@@ -822,6 +824,7 @@
       "cache/built/<VERSION>/aidd-framework/cursor/.cursor-plugin/marketplace.json",
       "cache/built/<VERSION>/aidd-framework/cursor/plugins/aidd-test/.cursor-plugin/plugin.json",
       "cache/built/<VERSION>/aidd-framework/cursor/plugins/aidd-test/agents/code-reviewer.md",
+      "cache/built/<VERSION>/aidd-framework/cursor/plugins/aidd-test/commands/04_code/implement.md",
       "cache/built/<VERSION>/aidd-framework/cursor/plugins/aidd-test/hooks/check.sh",
       "cache/built/<VERSION>/aidd-framework/cursor/plugins/aidd-test/hooks/hooks.json",
       "cache/built/<VERSION>/aidd-framework/cursor/plugins/aidd-test/hooks/session-start.js",
@@ -858,6 +861,7 @@
               "files": {
                 "aidd-test/.cursor-plugin/plugin.json": "a371dd4c85972df6bfe1bbd278e0ce09",
                 "aidd-test/agents/code-reviewer.md": "30e6acfb1ad361a707a809e4dbb59dcc",
+                "aidd-test/commands/04_code/implement.md": "bcf45951ae68fb401084880faa05b594",
                 "aidd-test/mcp.json": "8d5f495dc98074770f3390b2271ddf4a",
                 "aidd-test/skills/commit/SKILL.md": "01c4b6a281146776eb7304577c56bb79",
                 "aidd-test/skills/hello.md": "f00ea16a97341b9314df0da073633624"

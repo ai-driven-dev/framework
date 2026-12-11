@@ -8,7 +8,6 @@ import { basename } from "../../../../shared/domain/paths.model.js";
 import {
   carriesRelease,
   PLUGIN_HOOKS_RELATIVE,
-  PLUGIN_MCP_RELATIVE,
 } from "../../../../shared/domain/plugin/canon-paths.js";
 import type { PluginDistribution } from "../../../../shared/domain/plugin/plugin-distribution.js";
 import { agentLinks } from "../rules/agent-markdown.js";
@@ -21,7 +20,14 @@ import { relativeLinks } from "../rules/links.js";
 import type { FrameworkBuildMode } from "../translate-profile.js";
 import { buildFlatPlans } from "./build-flat.js";
 import { flatRules } from "./build-flat-rules.js";
-import { agentFiles, convertedHooksFile, hooksPath, isEntry } from "./build-shared.js";
+import {
+  agentFiles,
+  convertedHooksFile,
+  hooksPath,
+  isEntry,
+  marketplaceCommands,
+  marketplaceMcp,
+} from "./build-shared.js";
 
 /** A flat layout leaves its MCP servers and hooks file to the sink, which merges them. */
 export function buildPlans(
@@ -36,7 +42,7 @@ function marketplacePlans(
   canon: PluginDistribution,
   contract: ToolBuildContract
 ): PlannedComponents {
-  const { agents, hooks, mcp, rules, skills } = contract.artifacts;
+  const { agents, commands, hooks, mcp, rules, skills } = contract.artifacts;
   const { pluginRootToken } = contract;
   const hookPlans = hooks.supported
     ? marketplaceHooks(canon, hooks, pluginRootToken)
@@ -44,6 +50,7 @@ function marketplacePlans(
   return {
     plans: [
       ...(agents.supported ? marketplaceAgents(canon, agents) : []),
+      ...(commands?.supported ? marketplaceCommands(canon, commands) : []),
       ...hookPlans.plans,
       ...(mcp.supported ? marketplaceMcp(canon, mcp, pluginRootToken) : []),
       ...(rules?.supported ? marketplaceRules(canon, rules) : []),
@@ -113,23 +120,6 @@ function marketplaceHooks(
     };
   });
   return { plans, warnings };
-}
-
-function marketplaceMcp(
-  canon: PluginDistribution,
-  artifact: SupportedArtifact,
-  rootToken: string | undefined
-): ComponentPlan[] {
-  const plugin = canon.manifest.name;
-  return canon.components.mcp.map(({ relativePath, content }) => ({
-    source: relativePath,
-    path: `plugins/${plugin}/${artifactPath(artifact, plugin, PLUGIN_MCP_RELATIVE)}`,
-    content,
-    shape: artifact.transform
-      ? (text) => artifact.transform?.(text, plugin, PLUGIN_MCP_RELATIVE) ?? text
-      : undefined,
-    rootToken,
-  }));
 }
 
 function marketplaceSkills(

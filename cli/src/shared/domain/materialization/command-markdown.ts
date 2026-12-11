@@ -3,6 +3,8 @@ import type { LinkSyntax } from "./link-syntax.js";
 
 export interface CommandMarkdown {
   readonly namePrefix: string;
+  /** The tool names a command by its file, so a `name` in the file would only contradict it. */
+  readonly unnamed?: true;
   readonly linkSyntax: LinkSyntax;
 }
 

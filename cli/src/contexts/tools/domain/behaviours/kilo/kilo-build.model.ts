@@ -2,6 +2,7 @@
 
 import {
   agentsIn,
+  commandsArtifact,
   rulesArtifact,
   skillsIn,
 } from "../../../../../shared/domain/materialization/artifact-path.js";
@@ -11,6 +12,7 @@ import type {
   ConfigArtifactInput,
   ToolBuildContract,
 } from "../../../../../shared/domain/materialization/build-contract.js";
+import type { CommandMarkdown } from "../../../../../shared/domain/materialization/command-markdown.js";
 import type {
   FlatArtifactLayout,
   FlatHooksLoaderEntry,
@@ -29,9 +31,10 @@ type KiloHooks = HooksRouting & {
   readonly flat: FlatHooksRoute & { readonly loaderEntry: FlatHooksLoaderEntry };
 };
 
-/** What the profile declares for a flat build: its agent markdown and its config candidates. */
+/** What the profile declares for a flat build: its agent and command markdown and its config candidates. */
 interface KiloFlatData {
   readonly agentMarkdown: AgentMarkdown;
+  readonly commandMarkdown: CommandMarkdown;
   readonly config: McpOutputPathCandidates;
 }
 
@@ -55,7 +58,7 @@ function emitKiloConfig(
 export function buildKiloFlatContract(
   hooks: KiloHooks,
   layout: FlatArtifactLayout,
-  { agentMarkdown, config }: KiloFlatData
+  { agentMarkdown, commandMarkdown, config }: KiloFlatData
 ): ToolBuildContract {
   return {
     manifestFileRelative: null,
@@ -75,6 +78,7 @@ export function buildKiloFlatContract(
         agentMarkdown,
       },
       rules: rulesArtifact(layout),
+      commands: commandsArtifact(layout, commandMarkdown),
       mcp: { supported: false, reason: "carried by the config artifact, not a file of its own" },
       hooks: flatHooksArtifact(hooks, { tool: "kilo", bridge: generateKiloHooksBridge }),
     },

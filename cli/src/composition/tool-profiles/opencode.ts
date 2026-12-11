@@ -128,7 +128,7 @@ export const opencode = defineAiTool(
       flat: contract(buildOpencodeFlatContract, hooks, OPENCODE_FLAT_LAYOUT, {
         agentMarkdown: { frontmatter: AGENT_FRONTMATTER },
         // Limit: no plugin ships a command, so no `.opencode/commands/` link is observed.
-        commandMarkdown: { namePrefix: FLAT_PLACEMENT.namespacePrefix, linkSyntax: [] },
+        commandMarkdown: { namePrefix: "", unnamed: true, linkSyntax: [] },
         config: FLAT_CONFIG_CANDIDATES,
       }),
     },
