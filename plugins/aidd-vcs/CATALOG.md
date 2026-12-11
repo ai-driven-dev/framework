@@ -52,9 +52,11 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [01-collect.md](skills/02-pull-request/actions/01-collect.md) | - |
 | `actions` | [02-draft.md](skills/02-pull-request/actions/02-draft.md) | - |
 | `actions` | [03-create.md](skills/02-pull-request/actions/03-create.md) | - |
+| `actions` | [04-update.md](skills/02-pull-request/actions/04-update.md) | - |
 | `assets` | [branch.md](skills/02-pull-request/assets/branch.md) | `VCS branch naming convention template` |
 | `assets` | [pull_request.md](skills/02-pull-request/assets/pull_request.md) | `VCS pull/merge request template` |
-| `-` | [SKILL.md](skills/02-pull-request/SKILL.md) | `Create a draft pull or merge request from the current branch, in whatever VCS tool the project uses. Use when the user wants to open a pull or merge request. Not for committing, pushing, or merging a branch.` |
+| `assets` | [summary.md](skills/02-pull-request/assets/summary.md) | - |
+| `-` | [SKILL.md](skills/02-pull-request/SKILL.md) | `Creates a draft pull or merge request from the current branch, or updates an existing one, when the user wants to open or refresh a request.` |
 
 #### `skills/03-release-tag`
 

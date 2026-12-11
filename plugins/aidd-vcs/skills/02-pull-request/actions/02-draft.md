@@ -1,27 +1,32 @@
 # 02 - Draft
 
-Write the request title and body from the change.
+Write the request's title and body from the change.
 
 ## Input
 
-The collected base, commits, and changed files from `01-collect`, and optional title or body overrides.
-
-## Output
-
-The proposed title, body, and base, approved by the user.
+The change summary, optional title or body overrides, the `auto` option, and the existing request's body when there is one.
 
 ## Process
 
-1. **Template.** Load the request template, the project's own when set, else the bundled [pull_request.md](../assets/pull_request.md).
-2. **Write.** Draft a concise title and a body following the template from the change summary. Link every changed `**/qa/*.webm` under the template's testing or verification section.
-   - Give the fewest concrete verification steps needed for the changed behavior.
-     - State the expected result for each step.
-     - Omit generic CI summaries.
-     - Label scenarios that were not run.
-3. **Confirm.** Show the title, body, and base, apply any overrides, and wait for approval.
+1. Load the project's request template, else the bundled [pull_request.md](../assets/pull_request.md).
+2. Write a short title that names the outcome.
+3. Fill each template section from the change summary, following the request practices in `aidd_docs/memory/vcs.md`.
+   - Main changes: write them as concise bullets.
+   - Verification: write one unchecked checkbox per observable outcome, with its steps nested under it.
+   - Changed `**/qa/*.webm` file: link it under the verification section.
+   - Existing request: keep each checkbox its author owns, with its state.
+4. Apply the overrides.
+5. Show the title, body and base, and wait for the user's approval.
+   - `auto`: skip this step.
+   - Declined: stop.
+6. Read [create](03-create.md) for a new request, or [update](04-update.md) for an existing one.
 
-## Test
+## Output
 
-- The body follows the project's template sections when one exists.
-- Every changed `**/qa/*.webm` is linked in the body.
-- The user approved the title, body, and base before creation.
+The title and body, approved unless `auto`.
+
+## Rules
+
+- Never tick or delete a checkbox the author owns, such as a certification.
+- Leave out generic test commands and CI summaries.
+- Mark each verification that was not run as not run.

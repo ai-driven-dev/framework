@@ -34,12 +34,11 @@ Instructions:
 - put important details here if necessary, in **bold**.
 -->
 
-## 🚶‍➡️ Behavior
+## 📌 Main changes
 
 <!--
 Instructions:
-- Summarize the behavior changes in a few sentences.
-- Use bullet points.
+- Concise bullet points.
 - Focus on the user experience.
 - Be precise, not vague.
 -->
@@ -48,7 +47,6 @@ Instructions:
 
 <!--
 Instructions:
-- Give a list of steps to test the PR, using UI or not.
-- Use checkboxes.
+- One unchecked checkbox per observable outcome, its steps nested under it.
 - Do not include installation process, focus on functional testing.
 -->
