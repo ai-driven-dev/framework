@@ -87,6 +87,7 @@ Project docs, memory, specs, and plans live in `aidd_docs/`.
 - aidd_docs/product/
 - aidd_docs/recipes/
 - aidd_docs/release-video/
+- aidd_docs/rules/
 - aidd_docs/specs/
 - aidd_docs/tasks/
 
