@@ -20,20 +20,11 @@ second install threw DuplicatePluginError: Plugin 'aidd-context' is already inst
       {
         "command": "node \"./.cursor/hooks/aidd-telemetry/ledger.cjs\" ingest",
         "timeout": 5
-      },
-      {
-        "command": "node \"./.cursor/hooks/aidd-orchestrator/artifacts.cjs\" start",
-        "timeout": 5
       }
     ],
     "postToolUse": [
       {
         "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" mark",
-        "matcher": "Write|Edit|Bash|Shell|bash|PowerShell",
-        "timeout": 5
-      },
-      {
-        "command": "node \"./.cursor/hooks/aidd-orchestrator/artifacts.cjs\" mark",
         "matcher": "Write|Edit|Bash|Shell|bash|PowerShell",
         "timeout": 5
       }
@@ -42,26 +33,11 @@ second install threw DuplicatePluginError: Plugin 'aidd-context' is already inst
       {
         "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" sync",
         "timeout": 5
-      },
-      {
-        "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-hold.cjs\" stop",
-        "timeout": 5
       }
     ],
     "sessionEnd": [
       {
         "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" sync",
-        "timeout": 5
-      },
-      {
-        "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-hold.cjs\" stop",
-        "timeout": 5
-      }
-    ],
-    "preToolUse": [
-      {
-        "command": "node \"./.cursor/hooks/aidd-orchestrator/artifacts.cjs\" gate",
-        "matcher": "Bash|Shell|bash|PowerShell",
         "timeout": 5
       }
     ]
@@ -370,105 +346,6 @@ script, identical to the plugin source
 }
 
 
-## project/.cursor/hooks/aidd-orchestrator/artifacts.cjs
-script, identical to the plugin source
-
-## project/.cursor/hooks/aidd-orchestrator/artifacts.messages.json
-{
-  "route-hold": "This flow route waits until the task's reports hold their AIDD contract: fix them, then run the route again.",
-  "fix": "These files break their AIDD contract. Fix each line below with a minimal edit; keep everything else as it is.",
-  "finding": "{file}:{line} {rule} {fix}",
-  "broken": "{contract}: {error}",
-  "broken-file": "{file}: {contract}: {error}",
-  "template": "{file} template: {template}",
-  "more": "+{count} more: run the skill's validate script"
-}
-
-
-## project/.cursor/hooks/aidd-orchestrator/flow-hold.cjs
-script, identical to the plugin source
-
-## project/.cursor/hooks/aidd-orchestrator/flow-run.cjs
-script, identical to the plugin source
-
-## project/.cursor/hooks/aidd-orchestrator/lib/contracts/01-sdlc/assets/source-template.md
-<!-- Fill each section, drop Handed back and Assumptions when empty, then strip this comment. -->
-
-# Source: {{request title}}
-
-- Origin: {{ticket reference, or request}}
-
-## Request
-
-{{the request without its mode word, or the resolved ticket}}
-
-## Handed back
-
-- {{refusal or product finding handed back}}
-
-## Assumptions
-
-- {{remaining gap}}: {{answer}}
-
-
-## project/.cursor/hooks/aidd-orchestrator/lib/contracts/01-sdlc/scripts/contract.json
-{
-  "kind": "source",
-  "unit": "file",
-  "scope": [
-    "aidd_docs/tasks/**/source.md"
-  ],
-  "rules": {
-    "SOURCE-01": {
-      "op": "template",
-      "in": "source.md",
-      "template": "../assets/source-template.md",
-      "optional": [
-        "Handed back",
-        "Assumptions"
-      ],
-      "why": "the shadow scan, the spec and the pull request read the request, what was handed back and what was assumed from the same places",
-      "fix": "follow source-template.md"
-    },
-    "SOURCE-02": {
-      "op": "custom",
-      "in": "source.md",
-      "check": "request",
-      "why": "a reader finds where the request came from and the request itself in the same places",
-      "fix": {
-        "missing-line": "has no \"- Origin:\" line, write it as the template does",
-        "bad-line": "\"- Origin:\" must be a ticket reference or request, as the template writes it",
-        "empty-request": "write the request under Request, as the template does"
-      }
-    }
-  }
-}
-
-
-## project/.cursor/hooks/aidd-orchestrator/lib/contracts/01-sdlc/scripts/custom/flow-graph.cjs
-script, identical to the plugin source
-
-## project/.cursor/hooks/aidd-orchestrator/lib/contracts/01-sdlc/scripts/custom/request.cjs
-script, identical to the plugin source
-
-## project/.cursor/hooks/aidd-orchestrator/lib/contracts/lib/engine.cjs
-script, identical to the plugin source
-
-## project/.cursor/hooks/aidd-orchestrator/lib/contracts/lib/markdown.cjs
-script, identical to the plugin source
-
-## project/.cursor/hooks/aidd-orchestrator/lib/contracts/lib/message.cjs
-script, identical to the plugin source
-
-## project/.cursor/hooks/aidd-orchestrator/lib/contracts/lib/ops.cjs
-script, identical to the plugin source
-
-## project/.cursor/hooks/aidd-orchestrator/lib/hook-state.cjs
-script, identical to the plugin source
-
-## project/.cursor/hooks/aidd-orchestrator/lib/host.cjs
-script, identical to the host adapter host-cursor.cjs
-
 ## project/.cursor/hooks/aidd-telemetry/ledger.cjs
 script, identical to the plugin source
 
@@ -560,38 +437,6 @@ project cursor aidd-telemetry scope=user: 0 hook files
   "scripts": {}
 }
   dependents []
-project cursor aidd-orchestrator scope=user: 0 hook files
-  projectHooks {
-  "entries": [
-    {
-      "event": "sessionStart",
-      "command": "node \"./.cursor/hooks/aidd-orchestrator/artifacts.cjs\" start",
-      "digest": "ba8ed7ebb422d266ed93ecea0582bd86"
-    },
-    {
-      "event": "postToolUse",
-      "command": "node \"./.cursor/hooks/aidd-orchestrator/artifacts.cjs\" mark",
-      "digest": "aaeaf15d4c3597c775da062ab96fddab"
-    },
-    {
-      "event": "stop",
-      "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-hold.cjs\" stop",
-      "digest": "7524172712d65a22098440066caa4c26"
-    },
-    {
-      "event": "sessionEnd",
-      "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-hold.cjs\" stop",
-      "digest": "7524172712d65a22098440066caa4c26"
-    },
-    {
-      "event": "preToolUse",
-      "command": "node \"./.cursor/hooks/aidd-orchestrator/artifacts.cjs\" gate",
-      "digest": "ebcae345116729bf5a51c6a0c53f5dd7"
-    }
-  ],
-  "scripts": {}
-}
-  dependents []
 project cursor nativeRegistrations pluginRefs null
 machine cursor aidd-context scope=user: 0 hook files
   projectHooks {
@@ -637,38 +482,6 @@ machine cursor aidd-telemetry scope=user: 0 hook files
       "event": "sessionStart",
       "command": "node \"./.cursor/hooks/aidd-telemetry/ledger.cjs\" ingest",
       "digest": "e46f4c9a55bda33ceb7c9d12f46bf6e1"
-    }
-  ],
-  "scripts": {}
-}
-  dependents ["<root>/project"]
-machine cursor aidd-orchestrator scope=user: 0 hook files
-  projectHooks {
-  "entries": [
-    {
-      "event": "sessionStart",
-      "command": "node \"./.cursor/hooks/aidd-orchestrator/artifacts.cjs\" start",
-      "digest": "ba8ed7ebb422d266ed93ecea0582bd86"
-    },
-    {
-      "event": "postToolUse",
-      "command": "node \"./.cursor/hooks/aidd-orchestrator/artifacts.cjs\" mark",
-      "digest": "aaeaf15d4c3597c775da062ab96fddab"
-    },
-    {
-      "event": "stop",
-      "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-hold.cjs\" stop",
-      "digest": "7524172712d65a22098440066caa4c26"
-    },
-    {
-      "event": "sessionEnd",
-      "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-hold.cjs\" stop",
-      "digest": "7524172712d65a22098440066caa4c26"
-    },
-    {
-      "event": "preToolUse",
-      "command": "node \"./.cursor/hooks/aidd-orchestrator/artifacts.cjs\" gate",
-      "digest": "ebcae345116729bf5a51c6a0c53f5dd7"
     }
   ],
   "scripts": {}

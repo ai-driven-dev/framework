@@ -10,8 +10,5 @@ project copilot aidd-context scope=project: 0 hook files
 project copilot aidd-telemetry scope=project: 0 hook files
   projectHooks null
   dependents []
-project copilot aidd-orchestrator scope=project: 0 hook files
-  projectHooks null
-  dependents []
 project copilot nativeRegistrations pluginRefs null
 machine: no manifest
