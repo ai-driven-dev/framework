@@ -3,6 +3,13 @@
   "unit": "folder",
   "targets": "plugins/aidd-orchestrator/skills/*",
   "marker": "SKILL.md",
+  "messages": {
+    "run-open": "The {flow} run is open at {phase}: finish the phase, or stop the run if the user moved on, before ending the turn.",
+    "run-needs": "- {report} from {call}: still needed by {outcomes}",
+    "run-next": "Next: {route} once the phase reaches that outcome.",
+    "run-next-or-wait": "Next: {route} once the phase reaches that outcome, or {wait} right before asking the user.",
+    "run-stop": "Stop: {stop} if the user moved on from this run."
+  },
   "rules": {
     "FLOW-01": {
       "op": "custom",

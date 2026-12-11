@@ -88,12 +88,6 @@ script, identical to the plugin source
 ## project/.cursor/hooks/aidd-context/flow-hold.cjs
 script, identical to the plugin source
 
-## project/.cursor/hooks/aidd-context/flow-hold.messages.json
-{
-  "hold": "{needs}"
-}
-
-
 ## project/.cursor/hooks/aidd-context/flow-run.cjs
 script, identical to the plugin source
 
@@ -394,12 +388,6 @@ script, identical to the plugin source
 
 ## project/.cursor/hooks/aidd-orchestrator/flow-hold.cjs
 script, identical to the plugin source
-
-## project/.cursor/hooks/aidd-orchestrator/flow-hold.messages.json
-{
-  "hold": "{needs}"
-}
-
 
 ## project/.cursor/hooks/aidd-orchestrator/flow-run.cjs
 script, identical to the plugin source

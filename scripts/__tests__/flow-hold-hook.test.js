@@ -154,6 +154,19 @@ test("continues the turn once on an open run, naming the phase, the missing repo
   assert.equal(hold(s.hooks.orchestrator, stopPayload(s.project), s.project), "");
 });
 
+test("the hold and the runtime's next word the run from the one contract the flow carries", () => {
+  const s = setup("claude");
+  const contract = path.join(s.flows.plugin, "scripts", "flow-contract.json");
+  const words = JSON.parse(fs.readFileSync(contract, "utf8"));
+  words.messages["run-open"] = "Reworded: {flow} at {phase}.";
+  fs.writeFileSync(contract, JSON.stringify(words));
+  s.flowState("plugin", "start", "auto");
+  const next = s.flowState("plugin", "next");
+  assert.equal(next.status, 0, next.stderr);
+  assert.match(next.stdout, /^Reworded: 01-check at inspect\.\n/u);
+  assert.equal(JSON.parse(hold(s.hooks.orchestrator, stopPayload(s.project), s.project)).reason, next.stdout.trimEnd());
+});
+
 test("a turn end the host already continued does not use up the phase's hold", () => {
   const s = setup("claude");
   s.flowState("plugin", "start", "auto");

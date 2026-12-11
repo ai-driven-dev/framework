@@ -7,7 +7,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { SUCCESS_END, readRoot, stopsAt, stopOutcomes, stoplessPhases, routeHint, readCalls, requiredCalls, reportOf } = require("./custom/flow-graph.cjs");
-const { sentenceOf } = require("./lib/message.cjs");
+const { fill, sentenceOf } = require("./lib/message.cjs");
 const { OWNER, STATE_FILE, JSON_INDENT, repositoryOf, flowOf, readPointer, writePointer, dropPointer, writeJson, readRun } = require("./flow-run.cjs");
 
 /**
@@ -20,6 +20,7 @@ const { OWNER, STATE_FILE, JSON_INDENT, repositoryOf, flowOf, readPointer, write
  * @typedef {import("./lib/message.cjs").Hit} Hit
  * @typedef {{ task: string, file: string, repository?: Repository }} Context What a command knows of its run.
  * @typedef {{ call: string, report: string }} Missing A call node whose declared report the task folder lacks.
+ * @typedef {{ case: string, values: Record<string, string> }} Line A sentence of the contract's messages and its values.
  */
 
 const USAGE = "usage: flow-state.cjs <task-folder> start <auto|interactive> | route <outcome> | wait | next | show";
@@ -63,6 +64,15 @@ function sentenceOfCheck(contractFile, check, hit) {
 
 /** A finding of the contract check named `check`, as the copy beside this runtime words it. @param {string} check @param {Hit} hit */
 const sentence = (check, hit) => sentenceOfCheck(path.join(__dirname, CONTRACT_COPY), check, hit);
+
+/** The run's own sentences, by case, as the contract copy beside this runtime words them. @returns {Record<string, string>} */
+const messages = () => JSON.parse(fs.readFileSync(path.join(__dirname, CONTRACT_COPY), "utf8")).messages;
+
+/** Each line as its case words it. @param {Line[]} lines */
+function worded(lines) {
+  const words = messages();
+  return lines.map(({ case: name, values }) => fill(words[name], values));
+}
 
 /** @param {string} [flow] @returns {Root} */
 function readFlowRoot(flow = FLOW) {
@@ -258,12 +268,12 @@ function wait(ctx, args) {
 function next(ctx, args) {
   if (args.length) misuse("next takes no argument");
   refuseIfHeld(ctx);
-  const lines = needs(ctx);
+  const lines = worded(needs(ctx));
   point(ctx);
   return lines;
 }
 
-/** What the run still needs before its turn may end: the phase, each missing report with the outcomes that need it, the command to run, and the one that stops a run the user moved on from. @param {Context} ctx */
+/** What the run still needs before its turn may end, as cases of the contract's messages: the phase, each missing report with the outcomes that need it, the command to run, and the one that stops a run the user moved on from. @param {Context} ctx @returns {Line[]} */
 function needs(ctx) {
   const run = ownRun(ctx);
   requireRun(run);
@@ -271,21 +281,20 @@ function needs(ctx) {
   if (hasEnded(run, root)) refuse(`the run ended at ${run.at}`);
   const outcomes = [...(root.routes.get(run.at) ?? [])].filter(([, target]) => !capped(root, run, target)).map(([outcome]) => outcome);
   // A report several outcomes need is named once, with each of them.
-  /** @type {Map<string, string[]>} */
+  /** @type {Map<string, { report: string, call: string, by: string[] }>} */
   const neededBy = new Map();
   for (const outcome of outcomes) {
     for (const { call, report } of missingReports(root, run, outcome, ctx.task)) {
-      const missing = `${report} from ${call}`;
-      neededBy.set(missing, [...(neededBy.get(missing) ?? []), outcome]);
+      const key = `${report}\0${call}`;
+      neededBy.set(key, { report, call, by: [...(neededBy.get(key)?.by ?? []), outcome] });
     }
   }
-  const needs = [...neededBy].map(([missing, by]) => `- ${missing}: still needed by ${by.join(", ")}`);
-  const waitHint = mayWait(run) ? `, or ${command(ctx.task, "wait")} right before asking the user` : "";
+  const route = command(ctx.task, routeHint(outcomes));
   return [
-    `The ${run.flow} run is open at ${run.at}: finish the phase, or stop the run if the user moved on, before ending the turn.`,
-    ...needs,
-    `Next: ${command(ctx.task, routeHint(outcomes))} once the phase reaches that outcome${waitHint}.`,
-    `Stop: ${command(ctx.task, stopHint(root, run.at))} if the user moved on from this run.`,
+    { case: "run-open", values: { flow: run.flow, phase: run.at } },
+    ...[...neededBy.values()].map(({ report, call, by }) => ({ case: "run-needs", values: { report, call, outcomes: by.join(", ") } })),
+    mayWait(run) ? { case: "run-next-or-wait", values: { route, wait: command(ctx.task, "wait") } } : { case: "run-next", values: { route } },
+    { case: "run-stop", values: { stop: command(ctx.task, stopHint(root, run.at)) } },
   ];
 }
 
@@ -308,8 +317,8 @@ function refusalOf(error, file) {
 /** The run's task folder, its state file and, in git, its worktree. @param {string} task @param {Repository} [repository] @returns {Context} */
 const contextOf = (task, repository) => ({ task, file: path.join(task, STATE_FILE), repository });
 
-/** What the open run of `task` still needs before its turn may end; throws once the run is gone or ended. @param {string} task */
-const stillNeeded = (task) => needs(contextOf(task)).join("\n");
+/** What the open run of `task` still needs before its turn may end, as cases of `messages`; throws once the run is gone or ended. @param {string} task */
+const stillNeeded = (task) => needs(contextOf(task));
 
 /** @type {Record<string, (ctx: Context, args: string[]) => string[]>} */
 const COMMANDS = { start, route, wait, next, show };
@@ -333,6 +342,6 @@ function main() {
   }
 }
 
-module.exports = { stillNeeded, sentenceOfCheck, CONTRACT_COPY };
+module.exports = { stillNeeded, messages, sentenceOfCheck, CONTRACT_COPY };
 
 if (require.main === module) main();

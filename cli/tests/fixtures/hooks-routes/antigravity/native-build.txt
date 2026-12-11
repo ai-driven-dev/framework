@@ -46,10 +46,6 @@ script, identical to the plugin source
 ## out-marketplace/plugins/aidd-context/hooks/flow-hold.cjs
 script, identical to the plugin source
 
-## out-marketplace/plugins/aidd-context/hooks/flow-hold.messages.json
-{}
-
-
 ## out-marketplace/plugins/aidd-context/hooks/flow-run.cjs
 script, identical to the plugin source
 
@@ -208,10 +204,6 @@ script, identical to the plugin source
 
 ## out-marketplace/plugins/aidd-orchestrator/hooks/flow-hold.cjs
 script, identical to the plugin source
-
-## out-marketplace/plugins/aidd-orchestrator/hooks/flow-hold.messages.json
-{}
-
 
 ## out-marketplace/plugins/aidd-orchestrator/hooks/flow-run.cjs
 script, identical to the plugin source

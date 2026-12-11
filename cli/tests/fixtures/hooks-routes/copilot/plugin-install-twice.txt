@@ -23,12 +23,6 @@ script, identical to the plugin source
 ## project/.github/plugins/aidd-context/hooks/flow-hold.cjs
 script, identical to the plugin source
 
-## project/.github/plugins/aidd-context/hooks/flow-hold.messages.json
-{
-  "hold": "{needs}"
-}
-
-
 ## project/.github/plugins/aidd-context/hooks/flow-run.cjs
 script, identical to the plugin source
 
@@ -385,12 +379,6 @@ script, identical to the plugin source
 ## project/.github/plugins/aidd-orchestrator/hooks/flow-hold.cjs
 script, identical to the plugin source
 
-## project/.github/plugins/aidd-orchestrator/hooks/flow-hold.messages.json
-{
-  "hold": "{needs}"
-}
-
-
 ## project/.github/plugins/aidd-orchestrator/hooks/flow-run.cjs
 script, identical to the plugin source
 
@@ -597,11 +585,10 @@ script, identical to the plugin source
 
 
 # recorded
-project copilot aidd-context scope=project: 27 hook files
+project copilot aidd-context scope=project: 26 hook files
   .github/plugins/aidd-context/hooks/artifacts.cjs
   .github/plugins/aidd-context/hooks/artifacts.messages.json
   .github/plugins/aidd-context/hooks/flow-hold.cjs
-  .github/plugins/aidd-context/hooks/flow-hold.messages.json
   .github/plugins/aidd-context/hooks/flow-run.cjs
   .github/plugins/aidd-context/hooks/hooks.json
   .github/plugins/aidd-context/hooks/lib/contracts/04-skill-generate/scripts/contract.json
@@ -641,11 +628,10 @@ project copilot aidd-telemetry scope=project: 11 hook files
   .github/plugins/aidd-telemetry/hooks/task.messages.json
   projectHooks null
   dependents []
-project copilot aidd-orchestrator scope=project: 16 hook files
+project copilot aidd-orchestrator scope=project: 15 hook files
   .github/plugins/aidd-orchestrator/hooks/artifacts.cjs
   .github/plugins/aidd-orchestrator/hooks/artifacts.messages.json
   .github/plugins/aidd-orchestrator/hooks/flow-hold.cjs
-  .github/plugins/aidd-orchestrator/hooks/flow-hold.messages.json
   .github/plugins/aidd-orchestrator/hooks/flow-run.cjs
   .github/plugins/aidd-orchestrator/hooks/hooks.json
   .github/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/assets/source-template.md

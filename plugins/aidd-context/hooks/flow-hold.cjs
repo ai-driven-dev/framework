@@ -5,7 +5,8 @@
 // Holds, once per phase, a turn ending on an open flow run that is neither finished nor waiting for the user, and gives
 // the exact command that moves it on. It acts only on a run whose owner is its plugin; the copy of the plugin holding
 // the flow generator owns project flows. Its stop goal is the plugin's one Stop answer, its artifact findings within.
-// Returns its verdict to `run` of `lib/host.cjs`, each line a case of flow-hold.messages.json; Node built-ins only.
+// Returns its verdict to `run` of `lib/host.cjs`, each line a case of the run's own contract messages, which its runtime
+// words its `next` from too; Node built-ins only.
 const fs = require("node:fs");
 const path = require("node:path");
 const { OWNER, STATE_FILE, repositoryOf, flowOf, readJsonOrUndefined, readPointer, writeJson, readRun } = require("./flow-run.cjs");
@@ -36,9 +37,12 @@ function heldAlready(repository, entry) {
 /** The runtime of the pointer's flow, resolved among this copy's plugin skills once an upgrade moved it. @param {Pointer} pointer */
 const runtimeOf = (pointer) => require(path.join(flowOf(pointer, path.join(__dirname, "..", "skills")), "scripts", RUNTIME));
 
+/** The sentences of the run held, by case: its runtime's, read once it was asked what the run needs. @type {Record<string, string>} */
+let runMessages = {};
+
 /**
- * What the open run still needs, once per phase entry: its own runtime words it, the one text its `next` command prints,
- * so the hold relays it whole. None when the worktree has no open run of this copy's owner, the run waits for the user,
+ * What the open run still needs, once per phase entry, as the cases its own runtime's `next` command words, so the hold
+ * and `next` say it from one contract. None when the worktree has no open run of this copy's owner, the run waits for the user,
  * or this phase entry was held already.
  * @param {Repository} repository @returns {Line[]}
  */
@@ -54,9 +58,11 @@ function holdOnce(repository) {
   /** @type {PhaseEntry} */
   const entry = { task: pointer.task, flow: pointer.flow, attempt: run.attempt, step: run.route.length };
   if (heldAlready(repository, entry)) return [];
-  const needs = runtimeOf(pointer).stillNeeded(pointer.task);
+  const runtime = runtimeOf(pointer);
+  const needs = runtime.stillNeeded(pointer.task);
+  runMessages = runtime.messages();
   writeJson(heldFile(repository), entry);
-  return [{ case: "hold", values: { needs } }];
+  return needs;
 }
 
 /**
@@ -98,13 +104,12 @@ function turnEnd(event, own = () => []) {
   return text.length > 0 ? { kind: "continue", text, person: [...artifacts, ...person, ...flow] } : { kind: "inform", person };
 }
 
-/** The hold's messages, and the artifact check's whose findings share its answer. */
+/** The held run's messages, and the artifact check's whose findings share its answer. */
 function messages() {
-  const own = require("./flow-hold.messages.json");
   try {
-    return { ...require("./artifacts.cjs").messages(), ...own };
+    return { ...require("./artifacts.cjs").messages(), ...runMessages };
   } catch {
-    return own;
+    return runMessages;
   }
 }
 

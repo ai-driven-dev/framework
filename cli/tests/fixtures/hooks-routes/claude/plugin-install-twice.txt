@@ -18,12 +18,6 @@ script, identical to the plugin source
 ## project/.claude/plugins/aidd-context/hooks/flow-hold.cjs
 script, identical to the plugin source
 
-## project/.claude/plugins/aidd-context/hooks/flow-hold.messages.json
-{
-  "hold": "{needs}"
-}
-
-
 ## project/.claude/plugins/aidd-context/hooks/flow-run.cjs
 script, identical to the plugin source
 
@@ -375,12 +369,6 @@ script, identical to the plugin source
 ## project/.claude/plugins/aidd-orchestrator/hooks/flow-hold.cjs
 script, identical to the plugin source
 
-## project/.claude/plugins/aidd-orchestrator/hooks/flow-hold.messages.json
-{
-  "hold": "{needs}"
-}
-
-
 ## project/.claude/plugins/aidd-orchestrator/hooks/flow-run.cjs
 script, identical to the plugin source
 
@@ -593,11 +581,10 @@ script, identical to the plugin source
 }
 
 # recorded
-project claude aidd-context scope=project: 27 hook files
+project claude aidd-context scope=project: 26 hook files
   .claude/plugins/aidd-context/hooks/artifacts.cjs
   .claude/plugins/aidd-context/hooks/artifacts.messages.json
   .claude/plugins/aidd-context/hooks/flow-hold.cjs
-  .claude/plugins/aidd-context/hooks/flow-hold.messages.json
   .claude/plugins/aidd-context/hooks/flow-run.cjs
   .claude/plugins/aidd-context/hooks/hooks.json
   .claude/plugins/aidd-context/hooks/lib/contracts/04-skill-generate/scripts/contract.json
@@ -637,11 +624,10 @@ project claude aidd-telemetry scope=project: 11 hook files
   .claude/plugins/aidd-telemetry/hooks/task.messages.json
   projectHooks null
   dependents []
-project claude aidd-orchestrator scope=project: 16 hook files
+project claude aidd-orchestrator scope=project: 15 hook files
   .claude/plugins/aidd-orchestrator/hooks/artifacts.cjs
   .claude/plugins/aidd-orchestrator/hooks/artifacts.messages.json
   .claude/plugins/aidd-orchestrator/hooks/flow-hold.cjs
-  .claude/plugins/aidd-orchestrator/hooks/flow-hold.messages.json
   .claude/plugins/aidd-orchestrator/hooks/flow-run.cjs
   .claude/plugins/aidd-orchestrator/hooks/hooks.json
   .claude/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/assets/source-template.md

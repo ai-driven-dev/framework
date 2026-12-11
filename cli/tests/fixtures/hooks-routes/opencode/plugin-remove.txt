@@ -16,12 +16,6 @@ script, identical to the plugin source
 ## project/.opencode/hooks/aidd-orchestrator/flow-hold.cjs
 script, identical to the plugin source
 
-## project/.opencode/hooks/aidd-orchestrator/flow-hold.messages.json
-{
-  "hold": "{needs}"
-}
-
-
 ## project/.opencode/hooks/aidd-orchestrator/flow-run.cjs
 script, identical to the plugin source
 
@@ -1073,11 +1067,10 @@ project opencode aidd-telemetry scope=project: 11 hook files
   .opencode/plugin/aidd-telemetry-hooks.js
   projectHooks null
   dependents []
-project opencode aidd-orchestrator scope=project: 16 hook files
+project opencode aidd-orchestrator scope=project: 15 hook files
   .opencode/hooks/aidd-orchestrator/artifacts.cjs
   .opencode/hooks/aidd-orchestrator/artifacts.messages.json
   .opencode/hooks/aidd-orchestrator/flow-hold.cjs
-  .opencode/hooks/aidd-orchestrator/flow-hold.messages.json
   .opencode/hooks/aidd-orchestrator/flow-run.cjs
   .opencode/hooks/aidd-orchestrator/lib/contracts/01-sdlc/assets/source-template.md
   .opencode/hooks/aidd-orchestrator/lib/contracts/01-sdlc/scripts/contract.json

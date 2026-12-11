@@ -16,12 +16,6 @@ script, identical to the plugin source
 ## project/.opencode/hooks/aidd-context/flow-hold.cjs
 script, identical to the plugin source
 
-## project/.opencode/hooks/aidd-context/flow-hold.messages.json
-{
-  "hold": "{needs}"
-}
-
-
 ## project/.opencode/hooks/aidd-context/flow-run.cjs
 script, identical to the plugin source
 
@@ -322,12 +316,6 @@ script, identical to the plugin source
 
 ## project/.opencode/hooks/aidd-orchestrator/flow-hold.cjs
 script, identical to the plugin source
-
-## project/.opencode/hooks/aidd-orchestrator/flow-hold.messages.json
-{
-  "hold": "{needs}"
-}
-
 
 ## project/.opencode/hooks/aidd-orchestrator/flow-run.cjs
 script, identical to the plugin source
@@ -1782,11 +1770,10 @@ export default {
 }
 
 # recorded
-project opencode aidd-context scope=project: 27 hook files
+project opencode aidd-context scope=project: 26 hook files
   .opencode/hooks/aidd-context/artifacts.cjs
   .opencode/hooks/aidd-context/artifacts.messages.json
   .opencode/hooks/aidd-context/flow-hold.cjs
-  .opencode/hooks/aidd-context/flow-hold.messages.json
   .opencode/hooks/aidd-context/flow-run.cjs
   .opencode/hooks/aidd-context/lib/contracts/04-skill-generate/scripts/contract.json
   .opencode/hooks/aidd-context/lib/contracts/04-skill-generate/scripts/custom/mermaid.cjs
@@ -1826,11 +1813,10 @@ project opencode aidd-telemetry scope=project: 11 hook files
   .opencode/plugin/aidd-telemetry-hooks.js
   projectHooks null
   dependents []
-project opencode aidd-orchestrator scope=project: 16 hook files
+project opencode aidd-orchestrator scope=project: 15 hook files
   .opencode/hooks/aidd-orchestrator/artifacts.cjs
   .opencode/hooks/aidd-orchestrator/artifacts.messages.json
   .opencode/hooks/aidd-orchestrator/flow-hold.cjs
-  .opencode/hooks/aidd-orchestrator/flow-hold.messages.json
   .opencode/hooks/aidd-orchestrator/flow-run.cjs
   .opencode/hooks/aidd-orchestrator/lib/contracts/01-sdlc/assets/source-template.md
   .opencode/hooks/aidd-orchestrator/lib/contracts/01-sdlc/scripts/contract.json

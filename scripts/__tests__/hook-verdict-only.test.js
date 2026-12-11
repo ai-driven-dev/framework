@@ -81,8 +81,16 @@ function messageFiles() {
   return hookScripts()
     .map((script) => ({ script, file: script.replace(/\.cjs$/u, ".messages.json") }))
     .filter(({ file }) => fs.existsSync(file))
-    .map(({ script, file }) => ({ script: path.relative(PLUGINS, script), source: fs.readFileSync(script, "utf8"), cases: Object.keys(JSON.parse(fs.readFileSync(file, "utf8"))) }));
+    .map(({ script, file }) => ({ script: path.relative(PLUGINS, script), file, source: fs.readFileSync(script, "utf8"), cases: Object.keys(JSON.parse(fs.readFileSync(file, "utf8"))) }));
 }
+
+// A case that is a value alone lets a hook pass any text through: its words are then in no messages file.
+const BARE_PLACEHOLDER = /^\{\w+\}$/u;
+
+test("no message is a value alone: each case words its own text", () => {
+  const bare = messageFiles().flatMap(({ script, file }) => Object.entries(JSON.parse(fs.readFileSync(file, "utf8"))).filter(([, text]) => BARE_PLACEHOLDER.test(text)).map(([name]) => `${script} ${name}`));
+  assert.deepEqual(bare, []);
+});
 
 test("every messages file sits beside the hook that words its cases", () => {
   const orphans = fs

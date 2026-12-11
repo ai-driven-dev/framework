@@ -207,17 +207,15 @@ function syncHooks({ root = ROOT, write = false } = {}) {
 const FLOW_HOLD = "flow-hold.cjs";
 const FLOW_HOLD_SOURCE = path.join(__dirname, FLOW_HOLD);
 const FLOW_HOLD_COPY = path.join("hooks", FLOW_HOLD);
-const FLOW_HOLD_MESSAGES = path.join(__dirname, "flow-hold.messages.json");
-const FLOW_HOLD_MESSAGES_COPY = path.join("hooks", path.basename(FLOW_HOLD_MESSAGES));
 const FLOW_RUN = "flow-run.cjs";
 const FLOW_RUN_COPY = path.join("hooks", FLOW_RUN);
 
 /** Whether a skill of the plugin holds the flow runtime. @param {string} plugin */
 const ownsFlows = (plugin) => skillsOf(plugin).some((skill) => fs.existsSync(path.join(skill, "scripts", RUNTIME_FILES[0])));
 
-/** The files every plugin owning flows gets: the hold hook, its messages and the run helper it shares with the flow runtime. @param {string} root */
+/** The files every plugin owning flows gets: the hold hook and the run helper it shares with the flow runtime. @param {string} root */
 function flowHoldCopies(root) {
-  const copies = new Map([[FLOW_HOLD_COPY, { file: FLOW_HOLD_SOURCE }], [FLOW_HOLD_MESSAGES_COPY, { file: FLOW_HOLD_MESSAGES }]]);
+  const copies = new Map([[FLOW_HOLD_COPY, { file: FLOW_HOLD_SOURCE }]]);
   const runHelper = path.join(root, RUNTIME_SKILL, "scripts", FLOW_RUN);
   if (fs.existsSync(runHelper)) copies.set(FLOW_RUN_COPY, { file: runHelper });
   return copies;

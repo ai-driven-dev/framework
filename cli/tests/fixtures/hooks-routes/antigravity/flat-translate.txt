@@ -108,12 +108,6 @@ script, identical to the plugin source
 ## out-flat/.agents/hooks/aidd-context/flow-hold.cjs
 script, identical to the plugin source
 
-## out-flat/.agents/hooks/aidd-context/flow-hold.messages.json
-{
-  "hold": "{needs}"
-}
-
-
 ## out-flat/.agents/hooks/aidd-context/flow-run.cjs
 script, identical to the plugin source
 
@@ -414,12 +408,6 @@ script, identical to the plugin source
 
 ## out-flat/.agents/hooks/aidd-orchestrator/flow-hold.cjs
 script, identical to the plugin source
-
-## out-flat/.agents/hooks/aidd-orchestrator/flow-hold.messages.json
-{
-  "hold": "{needs}"
-}
-
 
 ## out-flat/.agents/hooks/aidd-orchestrator/flow-run.cjs
 script, identical to the plugin source

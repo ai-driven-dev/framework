@@ -16,12 +16,6 @@ script, identical to the plugin source
 ## project/.claude/plugins/aidd-orchestrator/hooks/flow-hold.cjs
 script, identical to the plugin source
 
-## project/.claude/plugins/aidd-orchestrator/hooks/flow-hold.messages.json
-{
-  "hold": "{needs}"
-}
-
-
 ## project/.claude/plugins/aidd-orchestrator/hooks/flow-run.cjs
 script, identical to the plugin source
 
@@ -248,11 +242,10 @@ project claude aidd-telemetry scope=project: 11 hook files
   .claude/plugins/aidd-telemetry/hooks/task.messages.json
   projectHooks null
   dependents []
-project claude aidd-orchestrator scope=project: 16 hook files
+project claude aidd-orchestrator scope=project: 15 hook files
   .claude/plugins/aidd-orchestrator/hooks/artifacts.cjs
   .claude/plugins/aidd-orchestrator/hooks/artifacts.messages.json
   .claude/plugins/aidd-orchestrator/hooks/flow-hold.cjs
-  .claude/plugins/aidd-orchestrator/hooks/flow-hold.messages.json
   .claude/plugins/aidd-orchestrator/hooks/flow-run.cjs
   .claude/plugins/aidd-orchestrator/hooks/hooks.json
   .claude/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/assets/source-template.md

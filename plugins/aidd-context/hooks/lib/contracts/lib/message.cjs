@@ -32,4 +32,4 @@ function messageOf(id, rule, hit) {
 /** The finding as the contract words it, its values filled in. @param {string} id @param {Rule} rule @param {Hit} hit */
 const sentenceOf = (id, rule, hit) => fill(messageOf(id, rule, hit), hit.values ?? {});
 
-module.exports = { ContractError, messageOf, sentenceOf };
+module.exports = { ContractError, fill, messageOf, sentenceOf };

@@ -16,12 +16,6 @@ script, identical to the plugin source
 ## project/.kilo/hooks/aidd-orchestrator/flow-hold.cjs
 script, identical to the plugin source
 
-## project/.kilo/hooks/aidd-orchestrator/flow-hold.messages.json
-{
-  "hold": "{needs}"
-}
-
-
 ## project/.kilo/hooks/aidd-orchestrator/flow-run.cjs
 script, identical to the plugin source
 
@@ -910,11 +904,10 @@ project kilo aidd-telemetry scope=project: 11 hook files
   .kilo/plugin/aidd-telemetry-hooks.js
   projectHooks null
   dependents []
-project kilo aidd-orchestrator scope=project: 16 hook files
+project kilo aidd-orchestrator scope=project: 15 hook files
   .kilo/hooks/aidd-orchestrator/artifacts.cjs
   .kilo/hooks/aidd-orchestrator/artifacts.messages.json
   .kilo/hooks/aidd-orchestrator/flow-hold.cjs
-  .kilo/hooks/aidd-orchestrator/flow-hold.messages.json
   .kilo/hooks/aidd-orchestrator/flow-run.cjs
   .kilo/hooks/aidd-orchestrator/lib/contracts/01-sdlc/assets/source-template.md
   .kilo/hooks/aidd-orchestrator/lib/contracts/01-sdlc/scripts/contract.json

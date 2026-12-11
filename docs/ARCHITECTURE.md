@@ -88,6 +88,7 @@ A contract states the shape of the files a skill writes, so a script judges it, 
 | `targets` | where they live in this repository; CI judges only these |
 | `shell` | `false` when an install writes the kind: a shell turn then judges only the files a command names |
 | `watch` | the paths whose change reruns every target in a scoped run |
+| `messages` | sentences a runtime beside the contract words by name, such as a flow run's, so its hook relays the same names |
 | `rules` | each rule by ID |
 
 | Rule key | Holds |
