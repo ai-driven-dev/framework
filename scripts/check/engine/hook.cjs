@@ -9,8 +9,6 @@ const host = require("./lib/host.cjs");
 const CONTRACTS = path.join(__dirname, "lib", "contracts");
 const SAFE_SESSION_ID = /^[A-Za-z0-9_-]{1,128}$/u;
 const STATE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
-const SKIPPED_DIRS = new Set([".git", "node_modules"]);
-const WILDCARD = /[*{]/u;
 const REF_SUFFIX = ".ref";
 const MARK_SUFFIX = ".mark";
 const MAX_LINES = 20;
@@ -96,8 +94,6 @@ function relative(cwd, file) {
   return rel === "" || rel.startsWith("..") || path.isAbsolute(rel) ? null : rel;
 }
 
-// ---- glob expansion for the shell scan ----
-
 /** What `fn` returns, or `fallback` when it throws: an unreadable entry is skipped, never fatal. */
 function attempt(fn, fallback) {
   try {
@@ -109,134 +105,97 @@ function attempt(fn, fallback) {
 const statOf = (file) => attempt(() => fs.statSync(file, { throwIfNoEntry: false }), undefined);
 const listOf = (dir, options) => attempt(() => fs.readdirSync(dir, options), []);
 
-/** Every file below a folder, `.git` and `node_modules` left out. */
-function filesBelow(dir) {
-  const found = [];
-  for (const entry of listOf(dir, { withFileTypes: true })) {
-    if (entry.isDirectory()) {
-      if (!SKIPPED_DIRS.has(entry.name)) found.push(...filesBelow(path.join(dir, entry.name)));
-    } else found.push(path.join(dir, entry.name));
-  }
-  return found;
-}
+// ---- the shell scan: what git sees changed, never a tree walk ----
 
-/** Folders under `dir`, itself included, `.git` and `node_modules` left out. */
-function foldersBelow(dir) {
-  const found = [dir];
-  for (const entry of listOf(dir, { withFileTypes: true })) {
-    if (entry.isDirectory() && !SKIPPED_DIRS.has(entry.name)) found.push(...foldersBelow(path.join(dir, entry.name)));
-  }
-  return found;
-}
+/** All the git calls of one scan share this budget, well under the hosts' hook timeout. */
+const GIT_BUDGET_MS = 2000;
+const GIT_MAX_OUTPUT_BYTES = 16 * 1024 * 1024;
+/** `git status --porcelain` puts two status letters and a space before each path. */
+const STATUS_TAG_LENGTH = 3;
+/** `git ls-files -v` puts one tag letter and a space before each path; `H` is an ordinary tracked file. */
+const FILE_TAG_LENGTH = 2;
+const ORDINARY_TAG = "H";
 
-/** The files a scope glob names, from its static prefix: `*` reads one folder, `**` walks below. */
-function expand(root, glob, globRegex) {
-  let found = [root];
-  const segments = glob.split("/");
-  for (const [index, segment] of segments.entries()) {
-    const next = [];
-    for (const dir of found) {
-      if (!statOf(dir)?.isDirectory()) continue;
-      // a trailing `**` is the folder itself: the final walk lists every file below it
-      if (segment === "**") next.push(...(index === segments.length - 1 ? [dir] : foldersBelow(dir)));
-      else if (!WILDCARD.test(segment)) next.push(path.join(dir, segment));
-      else {
-        const match = globRegex(segment);
-        for (const name of listOf(dir)) if (match.test(name)) next.push(path.join(dir, name));
-      }
-    }
-    found = next;
-  }
-  const files = [];
-  const dirs = [];
-  for (const entry of found) {
-    const stat = statOf(entry);
-    if (stat?.isDirectory()) dirs.push(entry);
-    else if (stat) files.push(entry);
-  }
-  // `**` yields a folder and its subfolders: walk only the outermost, so each file is listed once.
-  const outer = [];
-  for (const dir of dirs.sort()) if (!outer.some((top) => dir.startsWith(top + path.sep))) outer.push(dir);
-  return [...files, ...outer.flatMap(filesBelow)];
-}
-
-/** A linked worktree's root has a fresh .git file pointing to Git's per-worktree metadata. */
-function isNewWorktree(marker, stat, since) {
-  if (!stat.isFile() || stat.mtimeMs <= since) return false;
-  const gitdir = attempt(() => /^gitdir: (.+)/u.exec(fs.readFileSync(marker, "utf8"))?.[1], undefined);
-  return gitdir !== undefined && statOf(path.resolve(path.dirname(marker), gitdir.trim(), "commondir"))?.isFile();
-}
-
-/** Shares one Git time budget across the scan; a failed read keeps the existing mtime behavior. */
-function checkoutReader() {
-  const deadline = Date.now() + 1000;
+/**
+ * A git runner for `cwd`: the output of one call, or null once git fails, is missing or runs out
+ * of the shared budget. The session's own GIT_ variables never redirect it to another repository.
+ * @param {string} cwd
+ * @returns {(...args: string[]) => string | null}
+ */
+function gitIn(cwd) {
+  const deadline = Date.now() + GIT_BUDGET_MS;
+  /** @type {NodeJS.ProcessEnv} */
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
+  // five plugins' Stop hooks read the same index at once: none may take its lock
   env.GIT_OPTIONAL_LOCKS = "0";
-  const git = (cwd, ...args) => {
+  return (...args) => {
     const timeout = deadline - Date.now();
     if (timeout <= 0) return null;
     return attempt(() => execFileSync("git", ["-c", "core.fsmonitor=false", ...args], {
-      cwd, env, timeout, maxBuffer: 16 * 1024 * 1024, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"],
-    }).split("\0"), null);
-  };
-  return (root) => {
-    const tracked = git(root, "ls-files", "-v", "--cached", "-z");
-    const changed = tracked && git(root, "diff", "--no-ext-diff", "--no-textconv", "--no-renames", "--name-only", "-z", "HEAD", "--");
-    if (!changed) return null;
-    // Only ordinary tracked files can be treated as clean. Git may skip checking the others.
-    const files = new Set(tracked.filter((entry) => entry.startsWith("H ")).map((entry) => entry.slice(2)));
-    for (const file of changed) files.delete(file);
-    return { root, files };
+      cwd, env, timeout, maxBuffer: GIT_MAX_OUTPUT_BYTES, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"],
+    }), null);
   };
 }
 
-function withoutCheckoutCopies(files, since) {
-  if (files.length === 0) return files;
-  const roots = new Map();
-  const readCheckout = checkoutReader();
-  function checkoutAt(dir) {
-    if (roots.has(dir)) return roots.get(dir);
-    const marker = path.join(dir, ".git");
-    const stat = statOf(marker);
-    const parent = path.dirname(dir);
-    let checkout = null;
-    if (stat) {
-      if (isNewWorktree(marker, stat, since)) checkout = readCheckout(dir);
-    } else if (parent !== dir) {
-      checkout = checkoutAt(parent);
-    }
-    roots.set(dir, checkout);
-    return checkout;
-  }
-  return files.filter((file) => {
-    const checkout = checkoutAt(path.dirname(file));
-    return !checkout?.files.has(posix(path.relative(checkout.root, file)));
-  });
+/**
+ * The paths of NUL-separated git entries, each after its `tagLength` tag; `keep` filters on the tag.
+ * @param {string} output
+ * @param {number} tagLength
+ * @param {(tag: string) => boolean} keep
+ * @returns {string[]}
+ */
+function entryPaths(output, tagLength, keep) {
+  return output
+    .split("\0")
+    .filter((entry) => entry.length > tagLength && keep(entry.slice(0, tagLength).trim()))
+    .map((entry) => entry.slice(tagLength));
 }
 
-/** Files in scope newer than `since`; `"shell": false` keeps files a command names. */
-/** Such a contract's files are also written by an install, which names none. */
-function modifiedSince(cwd, entries, since, commands) {
+/**
+ * The files git sees changed below `cwd`, relative to it: modified, added or untracked, plus the
+ * tracked files git is told not to look at (assume-unchanged, skip-worktree), which status hides.
+ * What git ignores is never listed. Null outside a git repository or when git fails.
+ * @param {string} cwd
+ * @returns {Set<string> | null}
+ */
+function changedPaths(cwd) {
+  const git = gitIn(cwd);
+  const prefix = git("rev-parse", "--show-prefix")?.trim();
+  const status = prefix === undefined ? null : git("status", "--porcelain", "-z", "--untracked-files=all", "--no-renames", "--", ".");
+  if (prefix === undefined || status === null) return null;
+  const skipped = git("ls-files", "-v", "-z", "--full-name", "--", ".") ?? "";
+  const paths = [
+    ...entryPaths(status, STATUS_TAG_LENGTH, () => true),
+    ...entryPaths(skipped, FILE_TAG_LENGTH, (tag) => tag !== ORDINARY_TAG),
+  ];
+  // both list paths from the repository root: keep them relative to `cwd`, like a mark's
+  return new Set(paths.filter((rel) => rel.startsWith(prefix)).map((rel) => rel.slice(prefix.length)));
+}
+
+/**
+ * Files the turn's shell commands, or any other writer, changed since `since` in a contract's scope.
+ * The candidates come from git, so nothing is walked; outside git there are none, and only the
+ * marked files are judged. A `"shell": false` contract keeps only the files a command names: an
+ * install also writes them, and names none.
+ * @param {string} cwd
+ * @param {any[]} entries
+ * @param {number} since
+ * @param {string[]} commands
+ * @returns {string[]}
+ */
+function changedSince(cwd, entries, since, commands) {
+  const paths = changedPaths(cwd);
+  if (paths === null) return [];
   const text = commands.join("\n").replaceAll("\\", "/");
-  const globs = new Set();
-  const seen = new Set();
-  const found = [];
-  const named = (entry) => entry.contract.shell === false;
-  // The contracts every shell turn scans go first: a file shared with a named-only one stays.
   const usable = entries.filter((entry) => !entry.broken);
-  for (const entry of [...usable.filter((e) => !named(e)), ...usable.filter(named)]) {
-    if (named(entry) && text === "") continue;
-    for (const glob of entry.scope) {
-      if (globs.has(glob)) continue;
-      globs.add(glob);
-      for (const file of expand(cwd, glob, entry.engine.globRegex)) {
-        if (seen.has(file)) continue;
-        seen.add(file);
-        if (statOf(file)?.mtimeMs > since && (!named(entry) || text.includes(relative(cwd, file)))) found.push(file);
-      }
-    }
-  }
-  return withoutCheckoutCopies(found, since);
+  const scanned = usable.filter((entry) => entry.contract.shell !== false);
+  const named = usable.filter((entry) => entry.contract.shell === false);
+  /** @param {string} rel */
+  const inScope = (rel) => scanned.some((entry) => claims(entry, rel)) || (text.includes(rel) && named.some((entry) => claims(entry, rel)));
+  // scope first: a candidate no contract claims costs no file system call
+  return [...paths]
+    .filter((rel) => inScope(rel) && statOf(path.join(cwd, rel))?.mtimeMs > since)
+    .map((rel) => path.join(cwd, rel));
 }
 
 // ---- goals ----
@@ -375,7 +334,7 @@ function atStop(event) {
     const written = new Set(turn.files.map((f) => path.resolve(f)));
     const since = Number(attempt(() => fs.readFileSync(refFile, "utf8"), Number.NaN));
     // a shell scan that fails must not lose the files the model's own writes marked
-    if (turn.shell && Number.isFinite(since)) for (const file of attempt(() => modifiedSince(event.cwd, entries, since, turn.commands), [])) written.add(file);
+    if (turn.shell && Number.isFinite(since)) for (const file of attempt(() => changedSince(event.cwd, entries, since, turn.commands), [])) written.add(file);
     return judge(event.cwd, entries, written);
   } finally {
     try {
