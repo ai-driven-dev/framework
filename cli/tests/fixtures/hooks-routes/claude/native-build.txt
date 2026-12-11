@@ -371,12 +371,6 @@ script, identical to the plugin source
 ## out-marketplace/plugins/aidd-telemetry/hooks/lib/aidd.cjs
 script, identical to the plugin source
 
-## out-marketplace/plugins/aidd-telemetry/hooks/lib/claude-only.cjs
-script, identical to the plugin source
-
-## out-marketplace/plugins/aidd-telemetry/hooks/lib/codex-session-file.cjs
-script, identical to the plugin source
-
 ## out-marketplace/plugins/aidd-telemetry/hooks/lib/consent.cjs
 script, identical to the plugin source
 
@@ -393,9 +387,6 @@ script, identical to the host adapter host-claude.cjs
 script, identical to the plugin source
 
 ## out-marketplace/plugins/aidd-telemetry/hooks/lib/telemetry-dir.cjs
-script, identical to the plugin source
-
-## out-marketplace/plugins/aidd-telemetry/hooks/lib/tool.cjs
 script, identical to the plugin source
 
 ## out-marketplace/plugins/aidd-telemetry/hooks/task.cjs

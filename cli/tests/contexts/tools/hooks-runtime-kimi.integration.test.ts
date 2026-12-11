@@ -18,6 +18,7 @@ describe("reading Kimi hook payloads", () => {
       host: "kimi",
       event: "SessionStart",
       files: [],
+      source: "startup",
       stopActive: false,
       sessionId: "session_00000000-0000-4000-8000-000000000000",
       cwd: CWD,

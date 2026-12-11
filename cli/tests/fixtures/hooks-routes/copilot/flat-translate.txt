@@ -347,12 +347,6 @@ script, identical to the plugin source
 ## out-flat/.github/hooks/aidd-telemetry/lib/aidd.cjs
 script, identical to the plugin source
 
-## out-flat/.github/hooks/aidd-telemetry/lib/claude-only.cjs
-script, identical to the plugin source
-
-## out-flat/.github/hooks/aidd-telemetry/lib/codex-session-file.cjs
-script, identical to the plugin source
-
 ## out-flat/.github/hooks/aidd-telemetry/lib/consent.cjs
 script, identical to the plugin source
 
@@ -369,9 +363,6 @@ script, identical to the host adapter host-copilot.cjs
 script, identical to the plugin source
 
 ## out-flat/.github/hooks/aidd-telemetry/lib/telemetry-dir.cjs
-script, identical to the plugin source
-
-## out-flat/.github/hooks/aidd-telemetry/lib/tool.cjs
 script, identical to the plugin source
 
 ## out-flat/.github/hooks/aidd-telemetry/task.cjs

@@ -381,12 +381,6 @@ script, identical to the plugin source
 ## project/.github/plugins/aidd-telemetry/hooks/lib/aidd.cjs
 script, identical to the plugin source
 
-## project/.github/plugins/aidd-telemetry/hooks/lib/claude-only.cjs
-script, identical to the plugin source
-
-## project/.github/plugins/aidd-telemetry/hooks/lib/codex-session-file.cjs
-script, identical to the plugin source
-
 ## project/.github/plugins/aidd-telemetry/hooks/lib/consent.cjs
 script, identical to the plugin source
 
@@ -403,9 +397,6 @@ script, identical to the host adapter host-copilot.cjs
 script, identical to the plugin source
 
 ## project/.github/plugins/aidd-telemetry/hooks/lib/telemetry-dir.cjs
-script, identical to the plugin source
-
-## project/.github/plugins/aidd-telemetry/hooks/lib/tool.cjs
 script, identical to the plugin source
 
 ## project/.github/plugins/aidd-telemetry/hooks/task.cjs
@@ -443,19 +434,16 @@ project copilot aidd-context scope=project: 22 hook files
   .github/plugins/aidd-context/hooks/memory.messages.json
   projectHooks null
   dependents []
-project copilot aidd-telemetry scope=project: 14 hook files
+project copilot aidd-telemetry scope=project: 11 hook files
   .github/plugins/aidd-telemetry/hooks/hooks.json
   .github/plugins/aidd-telemetry/hooks/ledger.cjs
   .github/plugins/aidd-telemetry/hooks/lib/aidd.cjs
-  .github/plugins/aidd-telemetry/hooks/lib/claude-only.cjs
-  .github/plugins/aidd-telemetry/hooks/lib/codex-session-file.cjs
   .github/plugins/aidd-telemetry/hooks/lib/consent.cjs
   .github/plugins/aidd-telemetry/hooks/lib/context.cjs
   .github/plugins/aidd-telemetry/hooks/lib/git.cjs
   .github/plugins/aidd-telemetry/hooks/lib/host.cjs
   .github/plugins/aidd-telemetry/hooks/lib/jsonl.cjs
   .github/plugins/aidd-telemetry/hooks/lib/telemetry-dir.cjs
-  .github/plugins/aidd-telemetry/hooks/lib/tool.cjs
   .github/plugins/aidd-telemetry/hooks/task.cjs
   .github/plugins/aidd-telemetry/hooks/task.messages.json
   projectHooks null

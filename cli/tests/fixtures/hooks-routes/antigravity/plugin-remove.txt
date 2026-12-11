@@ -23,12 +23,6 @@ script, identical to the plugin source
 ## project/.agents/plugins/aidd-telemetry/hooks/lib/aidd.cjs
 script, identical to the plugin source
 
-## project/.agents/plugins/aidd-telemetry/hooks/lib/claude-only.cjs
-script, identical to the plugin source
-
-## project/.agents/plugins/aidd-telemetry/hooks/lib/codex-session-file.cjs
-script, identical to the plugin source
-
 ## project/.agents/plugins/aidd-telemetry/hooks/lib/consent.cjs
 script, identical to the plugin source
 
@@ -47,9 +41,6 @@ script, identical to the plugin source
 ## project/.agents/plugins/aidd-telemetry/hooks/lib/telemetry-dir.cjs
 script, identical to the plugin source
 
-## project/.agents/plugins/aidd-telemetry/hooks/lib/tool.cjs
-script, identical to the plugin source
-
 ## project/.agents/plugins/aidd-telemetry/hooks/task.cjs
 script, identical to the plugin source
 
@@ -60,19 +51,16 @@ script, identical to the plugin source
 
 
 # recorded
-project antigravity aidd-telemetry scope=project: 14 hook files
+project antigravity aidd-telemetry scope=project: 11 hook files
   .agents/plugins/aidd-telemetry/hooks.json
   .agents/plugins/aidd-telemetry/hooks/ledger.cjs
   .agents/plugins/aidd-telemetry/hooks/lib/aidd.cjs
-  .agents/plugins/aidd-telemetry/hooks/lib/claude-only.cjs
-  .agents/plugins/aidd-telemetry/hooks/lib/codex-session-file.cjs
   .agents/plugins/aidd-telemetry/hooks/lib/consent.cjs
   .agents/plugins/aidd-telemetry/hooks/lib/context.cjs
   .agents/plugins/aidd-telemetry/hooks/lib/git.cjs
   .agents/plugins/aidd-telemetry/hooks/lib/host.cjs
   .agents/plugins/aidd-telemetry/hooks/lib/jsonl.cjs
   .agents/plugins/aidd-telemetry/hooks/lib/telemetry-dir.cjs
-  .agents/plugins/aidd-telemetry/hooks/lib/tool.cjs
   .agents/plugins/aidd-telemetry/hooks/task.cjs
   .agents/plugins/aidd-telemetry/hooks/task.messages.json
   projectHooks null

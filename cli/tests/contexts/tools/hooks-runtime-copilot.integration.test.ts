@@ -25,6 +25,7 @@ describe("reading Copilot hook payloads", () => {
       host: "copilot",
       event: "SessionStart",
       files: [],
+      source: "new",
       stopActive: false,
       sessionId: SESSION,
       cwd: CWD,

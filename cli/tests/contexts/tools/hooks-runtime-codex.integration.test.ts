@@ -22,6 +22,7 @@ describe("reading Codex hook payloads", () => {
       host: "codex",
       event: "SessionStart",
       files: [],
+      source: "startup",
       stopActive: false,
       sessionId: SESSION,
       cwd: CWD,

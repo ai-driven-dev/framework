@@ -21,6 +21,7 @@ describe("Claude Code", () => {
       host: "claude",
       event: "SessionStart",
       files: [],
+      source: "startup",
       stopActive: false,
       sessionId: SESSION,
       cwd: CWD,

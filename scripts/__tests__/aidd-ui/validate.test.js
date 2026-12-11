@@ -597,39 +597,12 @@ describe("aidd-ui validator entries", () => {
 
   // Stop is the one answer that keeps the person waiting: it names what the turn produced, never
   // an error the project held before the turn began.
-  describe("E14 Stop holds a reply that shows the person a code, a unit or the word token", () => {
-    const JARGON = "Le fond passe en #0a0a0a et le chrono à 240 px, comme le disent les tokens : #0a0a0a partout.";
-    const wrote = () => {
+  // How a reply is worded is a judgment: the skills say it, a hook never checks it.
+  describe("E14 Stop never reads the reply", () => {
+    it("ends a turn that wrote a design file whatever its reply shows", () => {
       begin();
       hook(editTool(BUTTON, "Any action a person starts; never for navigation.", "Any action a person starts, never for navigation."));
-    };
-
-    it("holds the turn once, naming what the reply shows", () => {
-      wrote();
-      assert.deepEqual(hook(stop(false, JARGON)), finish("aidd-ui: the reply shows #0a0a0a, 240 px, tokens. Say it in plain words: a colour by its name, a size by what it looks like, never a code, a unit or the word token."));
-    });
-
-    it("ends the turn on a plain reply", () => {
-      wrote();
-      assert.deepEqual(hook(stop(false, "Le fond passe au noir profond et le chrono double de taille.")), silent);
-    });
-
-    it("ends the turn once it held it", () => {
-      wrote();
-      assert.deepEqual(hook(stop(true, JARGON)), silent);
-    });
-
-    it("leaves a turn that wrote no design file alone", () => {
-      begin();
-      assert.deepEqual(hook(stop(false, JARGON)), silent);
-    });
-
-    it("names the errors first, the reply waiting for the next Stop", () => {
-      begin();
-      const before = rendered();
-      littering(1, 0);
-      hook(postToolUse(path.join(tmp, RENDER), before));
-      assert.deepEqual(hook(stop(false, JARGON)), finish(errorsText([literal(28)])));
+      assert.deepEqual(hook(stop(false, "Le fond passe en #0a0a0a et le chrono à 240 px, comme le disent les tokens.")), silent);
     });
   });
 

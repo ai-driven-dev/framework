@@ -295,12 +295,6 @@ script, identical to the plugin source
 ## project/.kilo/hooks/aidd-telemetry/lib/aidd.cjs
 script, identical to the plugin source
 
-## project/.kilo/hooks/aidd-telemetry/lib/claude-only.cjs
-script, identical to the plugin source
-
-## project/.kilo/hooks/aidd-telemetry/lib/codex-session-file.cjs
-script, identical to the plugin source
-
 ## project/.kilo/hooks/aidd-telemetry/lib/consent.cjs
 script, identical to the plugin source
 
@@ -317,9 +311,6 @@ script, identical to the host adapter for kilo
 script, identical to the plugin source
 
 ## project/.kilo/hooks/aidd-telemetry/lib/telemetry-dir.cjs
-script, identical to the plugin source
-
-## project/.kilo/hooks/aidd-telemetry/lib/tool.cjs
 script, identical to the plugin source
 
 ## project/.kilo/hooks/aidd-telemetry/task.cjs
@@ -1044,18 +1035,15 @@ project kilo aidd-context scope=project: 22 hook files
   .kilo/plugin/aidd-context-hooks.js
   projectHooks null
   dependents []
-project kilo aidd-telemetry scope=project: 14 hook files
+project kilo aidd-telemetry scope=project: 11 hook files
   .kilo/hooks/aidd-telemetry/ledger.cjs
   .kilo/hooks/aidd-telemetry/lib/aidd.cjs
-  .kilo/hooks/aidd-telemetry/lib/claude-only.cjs
-  .kilo/hooks/aidd-telemetry/lib/codex-session-file.cjs
   .kilo/hooks/aidd-telemetry/lib/consent.cjs
   .kilo/hooks/aidd-telemetry/lib/context.cjs
   .kilo/hooks/aidd-telemetry/lib/git.cjs
   .kilo/hooks/aidd-telemetry/lib/host.cjs
   .kilo/hooks/aidd-telemetry/lib/jsonl.cjs
   .kilo/hooks/aidd-telemetry/lib/telemetry-dir.cjs
-  .kilo/hooks/aidd-telemetry/lib/tool.cjs
   .kilo/hooks/aidd-telemetry/task.cjs
   .kilo/hooks/aidd-telemetry/task.messages.json
   .kilo/plugin/aidd-telemetry-hooks.js

@@ -202,17 +202,8 @@ function consumeMark(mark) {
   return turn;
 }
 
-// What a reply never shows the person: a colour code, a size in pixels, the word token.
-const JARGON = /#[0-9a-f]{6}\b|\b\d+(?:[.,]\d+)?\s?px\b|\btokens?\b/gi;
-
-/** The jargon a reply shows, each once, as a line asking for plain words; empty when none. */
-function jargonIn(reply) {
-  const found = typeof reply === "string" ? [...new Set(reply.match(JARGON))] : [];
-  return found.length ? `${PLUGIN}: the reply shows ${found.join(", ")}. Say it in plain words: a colour by its name, a size by what it looks like, never a code, a unit or the word token.` : "";
-}
-
 /** The baseline takes the project's errors as they stand, so none is asked twice. */
-function atStop(project, mark, turn, reply) {
+function atStop(project, mark, turn) {
   const baseline = readBaseline(mark);
   project.scope = new Set([...readCode(baseline), ...turn.code]);
   const problems = problemsOf(project);
@@ -229,7 +220,7 @@ function atStop(project, mark, turn, reply) {
     candidates.push(...problems.filter((problem) => problem.file === file && isError(problem) && touched.has(findingOf(problem).line)));
   }
   const required = baseline ? newErrors(candidates, baseline) : candidates;
-  const reason = formatFindings(PLUGIN, { errors: required.map(findingOf) }) || jargonIn(reply);
+  const reason = formatFindings(PLUGIN, { errors: required.map(findingOf) });
   if (reason) continueTurn(reason);
   leaveBaseline(mark, problems, project.scope);
   return EXIT_SILENT;
@@ -254,7 +245,7 @@ function run() {
   const project = load(event.cwd);
   if (project === null) return EXIT_SILENT;
   if (event.event === POST_TOOL_USE) return afterWrite(project, event);
-  return atStop(project, mark, turn, event.raw?.last_assistant_message);
+  return atStop(project, mark, turn);
 }
 
 function hook() {

@@ -11,7 +11,7 @@ const INGEST_TIMEOUT_MS = 110_000;
 /** Answers nothing: the ingest only keeps the ledger true. */
 function ingest(event) {
   if (event.event !== "SessionStart") return;
-  const context = guardedContext(event.raw);
+  const context = guardedContext(event);
   if (context === null || resolveAidd() === null) return;
   spawn(process.execPath, [__filename, "run"], { cwd: context.cwd, detached: true, stdio: "ignore", windowsHide: true }).unref();
 }

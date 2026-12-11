@@ -35,15 +35,12 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | File |
 |------|
 | [aidd.cjs](hooks/lib/aidd.cjs) |
-| [claude-only.cjs](hooks/lib/claude-only.cjs) |
-| [codex-session-file.cjs](hooks/lib/codex-session-file.cjs) |
 | [consent.cjs](hooks/lib/consent.cjs) |
 | [context.cjs](hooks/lib/context.cjs) |
 | [git.cjs](hooks/lib/git.cjs) |
 | [host.cjs](hooks/lib/host.cjs) |
 | [jsonl.cjs](hooks/lib/jsonl.cjs) |
 | [telemetry-dir.cjs](hooks/lib/telemetry-dir.cjs) |
-| [tool.cjs](hooks/lib/tool.cjs) |
 
 ### `skills`
 

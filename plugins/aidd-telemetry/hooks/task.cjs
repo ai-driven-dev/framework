@@ -11,8 +11,8 @@ function undeclaredBranch(cwd) {
 
 /** Tells the person, once a session starts, that its branch has no task; never the model. */
 function remind(event) {
-  if (event.event !== "SessionStart" || event.raw.source === "compact") return undefined;
-  const context = guardedContext(event.raw);
+  if (event.event !== "SessionStart" || event.source === "compact") return undefined;
+  const context = guardedContext(event);
   if (context === null) return undefined;
   const branch = undeclaredBranch(context.cwd);
   if (branch === null) return undefined;

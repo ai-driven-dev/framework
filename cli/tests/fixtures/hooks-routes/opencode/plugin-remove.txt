@@ -4,12 +4,6 @@ script, identical to the plugin source
 ## project/.opencode/hooks/aidd-telemetry/lib/aidd.cjs
 script, identical to the plugin source
 
-## project/.opencode/hooks/aidd-telemetry/lib/claude-only.cjs
-script, identical to the plugin source
-
-## project/.opencode/hooks/aidd-telemetry/lib/codex-session-file.cjs
-script, identical to the plugin source
-
 ## project/.opencode/hooks/aidd-telemetry/lib/consent.cjs
 script, identical to the plugin source
 
@@ -26,9 +20,6 @@ script, identical to the host adapter for opencode
 script, identical to the plugin source
 
 ## project/.opencode/hooks/aidd-telemetry/lib/telemetry-dir.cjs
-script, identical to the plugin source
-
-## project/.opencode/hooks/aidd-telemetry/lib/tool.cjs
 script, identical to the plugin source
 
 ## project/.opencode/hooks/aidd-telemetry/task.cjs
@@ -511,18 +502,15 @@ export default {
 }
 
 # recorded
-project opencode aidd-telemetry scope=project: 14 hook files
+project opencode aidd-telemetry scope=project: 11 hook files
   .opencode/hooks/aidd-telemetry/ledger.cjs
   .opencode/hooks/aidd-telemetry/lib/aidd.cjs
-  .opencode/hooks/aidd-telemetry/lib/claude-only.cjs
-  .opencode/hooks/aidd-telemetry/lib/codex-session-file.cjs
   .opencode/hooks/aidd-telemetry/lib/consent.cjs
   .opencode/hooks/aidd-telemetry/lib/context.cjs
   .opencode/hooks/aidd-telemetry/lib/git.cjs
   .opencode/hooks/aidd-telemetry/lib/host.cjs
   .opencode/hooks/aidd-telemetry/lib/jsonl.cjs
   .opencode/hooks/aidd-telemetry/lib/telemetry-dir.cjs
-  .opencode/hooks/aidd-telemetry/lib/tool.cjs
   .opencode/hooks/aidd-telemetry/task.cjs
   .opencode/hooks/aidd-telemetry/task.messages.json
   .opencode/plugin/aidd-telemetry-hooks.js

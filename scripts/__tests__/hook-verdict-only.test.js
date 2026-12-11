@@ -43,3 +43,14 @@ test("a hook reaches its host through the adapter's run alone", () => {
     .map((file) => path.relative(PLUGINS, file));
   assert.deepEqual(calling, []);
 });
+
+// The host's own payload is the adapter's to read: a hook that reads it works on one host alone.
+const READS_THE_PAYLOAD = /\bevent\.raw\b/u;
+
+test("a hook reads the host's payload only through the adapter's event", () => {
+  const reading = [...hookScripts(), ...fs.readdirSync(path.join(PLUGINS, "aidd-ui", "hooks", "lib")).map((name) => path.join(PLUGINS, "aidd-ui", "hooks", "lib", name))]
+    .filter((file) => file.endsWith(".cjs") && !ADAPTER.test(path.relative(path.join(PLUGINS, "aidd-ui", "hooks"), file)))
+    .filter((file) => READS_THE_PAYLOAD.test(fs.readFileSync(file, "utf8")))
+    .map((file) => path.relative(PLUGINS, file));
+  assert.deepEqual(reading, []);
+});

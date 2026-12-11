@@ -86,6 +86,8 @@ function readEvent() {
     event,
     files: filesOf(event, writtenFiles(tool, input, cwd, raw.tool_response)),
     ...(SHELLS.has(tool) && typeof input?.command === "string" ? { command: input.command } : {}),
+    // What started the session: a compaction's start is no new session.
+    ...(event === "SessionStart" && typeof raw.source === "string" ? { source: raw.source } : {}),
     stopActive: raw.stop_hook_active === true,
     sessionId: typeof raw.session_id === "string" ? raw.session_id : null,
     cwd,
