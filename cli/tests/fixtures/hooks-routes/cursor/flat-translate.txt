@@ -20,13 +20,6 @@
         "timeout": 5
       }
     ],
-    "preToolUse": [
-      {
-        "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" gate",
-        "matcher": "Bash|Shell|bash|PowerShell",
-        "timeout": 5
-      }
-    ],
     "postToolUse": [
       {
         "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" mark",
