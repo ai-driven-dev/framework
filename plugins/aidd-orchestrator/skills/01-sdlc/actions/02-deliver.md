@@ -10,14 +10,15 @@ flowchart TD
     approve(("Wait for plan approval"))
     explain["Show where the plan already<br/>carries the refused point"]
   end
-  subgraph execute-stage["Execute and validate the plan"]
+  subgraph execute-stage["Execute each phase, then assert apart"]
     direction TB
     batch[["/aidd-dev:10-batch repairs the<br/>independent findings in parallel"]]
-    executor[["executor agent runs<br/>/aidd-dev:02-implement on<br/>plan.md or the findings still<br/>open, repairs until<br/>/aidd-dev:03-assert passes on<br/>the committed SHA, written into<br/>assert.md, runs<br/>/aidd-dev:06-test last when the<br/>plan calls for a journey, and<br/>commits and pushes with<br/>/aidd-vcs:01-commit"]]
+    executor[["executor agent, fresh for each<br/>phase, runs /aidd-dev:02-implement<br/>on the next phase of plan.md<br/>only, or on the findings still<br/>open, never runs<br/>/aidd-dev:03-assert, runs<br/>/aidd-dev:06-test only to write a<br/>missing journey, and commits and<br/>pushes with /aidd-vcs:01-commit"]]
+    assert[["validator agent, which wrote no<br/>code, runs /aidd-dev:03-assert on<br/>the pushed SHA and records each<br/>failure without fixing it, into<br/>assert.md"]]
   end
   candidate-committed([Pushed candidate SHA with<br/>plan.md and a passing assert.md<br/>for it])
   contract-gap([spec.md cannot be planned or<br/>built as written])
-  stopped([Required check, commit or push<br/>unavailable])
+  stopped([Required check, commit or push<br/>unavailable, or an assert failure<br/>back after its repair])
   entry --> triage
   triage -->|new-spec| plan
   triage -->|independent-findings| batch
@@ -30,9 +31,13 @@ flowchart TD
   approve -->|names-what-it-carries| explain
   explain --> approve
   batch --> executor
-  executor -->|committed| candidate-committed
+  executor -->|next-phase| executor
+  executor -->|all-pushed| assert
   executor -->|contract-gap| contract-gap
   executor -.->|blocked| stopped
+  assert -->|passed| candidate-committed
+  assert -->|failed| executor
+  assert -.->|failure-repeated| stopped
   classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
   classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
   classDef skill fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
@@ -44,7 +49,7 @@ flowchart TD
   class triage,explain step
   class plan,batch skill
   class approve wait
-  class executor agent
+  class executor,assert agent
   class candidate-committed,contract-gap success
   class stopped stop
 ```
