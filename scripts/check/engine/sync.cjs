@@ -153,6 +153,9 @@ function syncHooks({ root = ROOT, write = false } = {}) {
     // The plugin holding the flow generator holds the flows it writes into projects, so its copy keeps the project owner.
     const owner = path.join(root, RUNTIME_SKILL).startsWith(`${plugin}${path.sep}`) ? undefined : stampOwner(name);
     if (holdsFlows) for (const [copy, source] of flowHold) copies.set(copy, copy === FLOW_RUN_COPY ? { ...source, transform: owner } : source);
+    // A route gate reads the worktree's open run through the same helper, when the command hides its task folder.
+    const gated = scoped && canRefuse(plugin);
+    if (gated && flowHold.has(FLOW_RUN_COPY)) copies.set(FLOW_RUN_COPY, { ...flowHold.get(FLOW_RUN_COPY), transform: owner });
     for (const copy of flowHold.keys()) {
       if (copies.has(copy) || !fs.existsSync(path.join(plugin, copy))) continue;
       found.push({ path: rel(path.join(plugin, copy)), kind: "orphan" });
@@ -184,11 +187,10 @@ function syncHooks({ root = ROOT, write = false } = {}) {
     if (write && fs.existsSync(generated)) pruneEmpty(generated);
     if (scoped) {
       const hooksJson = rel(path.join(plugin, "hooks", "hooks.json"));
-      const refuses = canRefuse(plugin);
       // The gate starts node on every shell call: it is wired where a contract can refuse a route, and nowhere else.
       const { gate, ...ungated } = GOAL_EVENTS;
-      for (const goal of unwired(plugin, "artifacts.cjs", refuses ? GOAL_EVENTS : ungated)) found.push({ path: hooksJson, kind: "unwired", goal });
-      if (!refuses && callsGoal(plugin, "artifacts.cjs", "gate")) found.push({ path: hooksJson, kind: "overwired", goal: "gate" });
+      for (const goal of unwired(plugin, "artifacts.cjs", gated ? GOAL_EVENTS : ungated)) found.push({ path: hooksJson, kind: "unwired", goal });
+      if (!gated && callsGoal(plugin, "artifacts.cjs", "gate")) found.push({ path: hooksJson, kind: "overwired", goal: "gate" });
     }
     if (holdsFlows) for (const goal of unwired(plugin, FLOW_HOLD, HOLD_EVENTS)) found.push({ path: rel(path.join(plugin, "hooks", "hooks.json")), kind: "unwired", goal, script: FLOW_HOLD });
     const answering = stopAnswers(plugin);

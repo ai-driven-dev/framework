@@ -378,10 +378,34 @@ function atStop(event) {
   }
 }
 
+/**
+ * The task folder of the worktree's open run, as the project spells it, read through the flow runtime's own helper; undefined
+ * when the worktree runs no flow, git is out of the run's budget, or this copy ships no run helper.
+ * @param {string} project
+ * @returns {string | undefined}
+ */
+function openRunTask(project) {
+  const left = gitTimeLeft();
+  // a timeout of 0 never ends: no budget left is no repository
+  if (left <= 0) return undefined;
+  return attempt(() => {
+    const { repositoryOf, readPointer } = require("./flow-run.cjs");
+    const repository = repositoryOf(project, left);
+    const task = repository && readPointer(repository)?.task;
+    if (!task) return undefined;
+    // the pointer holds the real path; the project may be reached through a link
+    const rel = path.relative(fs.realpathSync(project), task);
+    return rel.startsWith("..") || path.isAbsolute(rel) ? task : path.join(project, rel);
+  }, undefined);
+}
+
 /** Each route a shell command runs: its task folder, resolved against `cwd`, or against the project when `cwd`
- * holds no such folder (the command went back there first), and its outcome. */
+ * holds no such folder (the command went back there first), else the worktree's open run (a shell variable the hook never
+ * sees expanded), and its outcome. A task found nowhere stays as written: it holds no file to judge. */
 function routesOf(command, cwd, project) {
-  const resolve = (task) => [cwd, project].map((base) => path.resolve(base, task)).find((dir) => fs.existsSync(dir)) ?? path.resolve(cwd, task);
+  let open = null;
+  const openRun = () => (open ??= { task: openRunTask(project) }).task;
+  const resolve = (task) => [cwd, project].map((base) => path.resolve(base, task)).find((dir) => fs.existsSync(dir)) ?? openRun() ?? path.resolve(cwd, task);
   return [...command.matchAll(FLOW_ROUTE)].map((match) => ({ task: resolve(match[1] ?? match[2] ?? match[3]), outcome: match[4] }));
 }
 

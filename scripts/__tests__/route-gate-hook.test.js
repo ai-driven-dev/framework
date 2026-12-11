@@ -234,3 +234,34 @@ test("a run recording no stop outcomes, or an unreadable flow.json, keeps every 
     assert.match(refusalOf(gate(hooks, root, shellCall("claude", root, route(TASK, "blocked")))).text, /REVIEW-01/u, run);
   }
 });
+
+const SDLC_STATE = path.join(REPO, "plugins/aidd-orchestrator/skills/01-sdlc/scripts/flow-state.cjs");
+
+/** A git project holding `files` whose worktree runs the sdlc flow on TASK, started by its own runtime. */
+function runningProject(files) {
+  const root = project(files);
+  for (const args of [["git", "init", "-q"], [process.execPath, SDLC_STATE, TASK, "start", "auto"]]) {
+    const ran = spawnSync(args[0], args.slice(1), { cwd: root, encoding: "utf8", env: ENV });
+    assert.equal(ran.status, 0, ran.stderr);
+  }
+  return root;
+}
+
+// The task folder as a shell variable the hook never sees expanded.
+const routeByVariable = (outcome) => `T=${TASK}; node "${FLOW_STATE}" "$T" route ${outcome}`;
+
+test("a route whose task folder is an unexpanded shell variable judges the worktree's open run", () => {
+  const root = runningProject({ [REVIEW]: RAW_REVIEW });
+  const hooks = hooksOf("aidd-dev", "claude");
+  assert.match(refusalOf(gate(hooks, root, shellCall("claude", root, routeByVariable("outcome-trusted")))).text, new RegExp(`^${REVIEW.replaceAll("/", "\\/")}:\\d+ REVIEW-01 `, "mu"));
+  assert.deepEqual(outcome(gate(hooks, root, shellCall("claude", root, routeByVariable("stopped")))), SILENT, "an outcome that stops the open run passes");
+  fs.writeFileSync(path.join(root, REVIEW), fillReview(RAW_REVIEW));
+  assert.deepEqual(outcome(gate(hooks, root, shellCall("claude", root, routeByVariable("outcome-trusted")))), SILENT);
+});
+
+test("the open run is judged when the project is reached through a link", () => {
+  const root = runningProject({ [REVIEW]: RAW_REVIEW });
+  const link = path.join(tempDir("route-gate-link-"), "project");
+  fs.symlinkSync(root, link);
+  assert.match(refusalOf(gate(hooksOf("aidd-dev", "claude"), link, shellCall("claude", link, routeByVariable("outcome-trusted")))).text, /REVIEW-01/u);
+});
