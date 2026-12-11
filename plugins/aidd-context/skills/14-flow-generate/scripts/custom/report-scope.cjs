@@ -1,15 +1,14 @@
 // @ts-check
 "use strict";
 // A call's report must be a file the contract scope of a skill it names holds, or the flow's own contract: the route gate and the
-// turn-end check judge only those, so a report named outside them is never judged. A skill with no contract, or none
-// found, is not checked.
+// turn-end check judge only those, so a report named outside them is never judged. Only a contract declaring `flowReports`
+// covers a flow's task folder, where its scope's last part must name the report. A skill with no contract, or none found,
+// is not checked.
 const fs = require("node:fs");
 const path = require("node:path");
-const { globRegex, claimedBy } = require("../lib/engine.cjs");
+const { globRegex } = require("../lib/engine.cjs");
 const { readGraph, phaseGraphs, reportOf, PHASE, CAPABILITY } = require("./flow-graph.cjs");
 
-// A task folder as a flow run holds it: a report is written there. The sync of the hooks reads it too.
-const TASK_FOLDER = "aidd_docs/tasks/2026_12/2026_12_01_task";
 const CONTRACT = path.join("scripts", "contract.json");
 
 /** The versions of a cached plugin install, newest name last. @param {string} folder */
@@ -29,11 +28,15 @@ function skillFolders(contractDir, flow, plugin, skill) {
   return [...nearby(path.resolve(contractDir, "..", "..")), ...nearby(path.dirname(flow))];
 }
 
-/** The scope of the contract in a skill folder, or undefined when it has none. @param {string} folder */
+/**
+ * The scope of the contract in a skill folder, undefined when it has none; empty when the contract does not judge flow reports.
+ * @param {string} folder
+ */
 function contractScope(folder) {
   const file = path.join(folder, CONTRACT);
-  const scope = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")).scope : undefined;
-  return Array.isArray(scope) ? scope : undefined;
+  const contract = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+  if (!Array.isArray(contract.scope)) return undefined;
+  return contract.flowReports === true ? contract.scope : [];
 }
 
 /** The scope of the called skill's contract, or undefined when none is found. */
@@ -43,10 +46,10 @@ function scopeOf(contractDir, flow, ref) {
   return folder === undefined ? undefined : contractScope(folder);
 }
 
-/** Whether a scope holds the report, as the hook claims a file. @param {string[]} scope @param {string} report */
-const holds = (scope, report) => claimedBy(scope.map(globRegex), `${TASK_FOLDER}/${report}`);
+/** Whether a scope holds the report: its last part names it. @param {string[]} scope @param {string} report */
+const holds = (scope, report) => scope.some((glob) => globRegex(glob.split("/").pop()).test(report));
 
-module.exports = Object.assign((ctx) => {
+module.exports = (ctx) => {
   const hits = [];
   const root = readGraph(ctx.text, { phase: PHASE });
   if (!root) return hits;
@@ -62,4 +65,4 @@ module.exports = Object.assign((ctx) => {
     }
   }
   return hits;
-}, { TASK_FOLDER });
+};

@@ -10,7 +10,6 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { readOrNull } = require("../read-or-null.cjs");
 const { readJson } = require("./hook-state.cjs");
-const { globRegex } = require("./engine.cjs");
 
 const ENGINE_FILES = ["engine.cjs", "ops.cjs", "markdown.cjs", "message.cjs"];
 const EXIT_USAGE = 2;
@@ -219,17 +218,8 @@ const HOLD_EVENTS = { stop: "Stop" };
 // The event each artifacts.cjs goal answers; a Stop may instead run through another hook script that requires it.
 const GOAL_EVENTS = { start: "SessionStart", mark: "PostToolUse", check: "Stop", gate: "PreToolUse" };
 
-// A flow's task folder, as a sample: a route's gate judges the reports written there.
-const { TASK_FOLDER } = require(path.join(ROOT, RUNTIME_SKILL, "scripts", "custom", "report-scope.cjs"));
-
-/** Whether a contract of the plugin can cover a file of a flow task folder, so its gate could ever refuse a route. @param {string} plugin */
-function canRefuse(plugin) {
-  const tails = (scope) => [TASK_FOLDER, `${TASK_FOLDER}/${scope.split("/").pop().replaceAll("*", "x")}`];
-  return skillsOf(plugin).some((skill) => {
-    const scope = readJson(path.join(skill, "scripts", "contract.json"))?.scope;
-    return Array.isArray(scope) && scope.some((glob) => tails(glob).some((sample) => globRegex(glob).test(sample)));
-  });
-}
+/** Whether a contract of the plugin declares it judges flow reports, so its gate could ever refuse a route. @param {string} plugin */
+const canRefuse = (plugin) => skillsOf(plugin).some((skill) => readJson(path.join(skill, "scripts", "contract.json"))?.flowReports === true);
 
 /** Whether the plugin's hooks.json calls a goal of `script`. @param {string} plugin @param {string} script @param {string} goal */
 function callsGoal(plugin, script, goal) {
@@ -280,7 +270,7 @@ function pruneEmpty(dir) {
 const describeHook = ({ path: file, kind, goal, script, scripts }) => {
   if (kind === "split-stop") return `${file} wires ${scripts.length} Stop commands that answer (${scripts.join(", ")}): each blocks the turn on its own, so give the plugin one Stop entry whose script merges their answers, as ${FLOW_HOLD} stop does`;
   if (kind === "unwired" && script) return `${file} does not call ${script} ${goal}: add a ${HOLD_EVENTS[goal]} entry running node "\${CLAUDE_PLUGIN_ROOT}/hooks/${script}" ${goal}`;
-  if (kind === "overwired") return `${file} calls artifacts.cjs ${goal} (${GOAL_EVENTS[goal]}) but no contract of the plugin covers a flow task folder: drop that entry, it starts node on every shell call and can never refuse`;
+  if (kind === "overwired") return `${file} calls artifacts.cjs ${goal} (${GOAL_EVENTS[goal]}) but no contract of the plugin declares flowReports: drop that entry, it starts node on every shell call and can never refuse`;
   if (kind === "unwired") return `${file} does not call artifacts.cjs ${goal} (${GOAL_EVENTS[goal]}), copy its entry from plugins/aidd-pm/hooks/hooks.json`;
   return kind === "orphan" ? `${file} has no source in a skill contract, run node scripts/check/engine/sync.cjs` : `${file} differs from its source, run node scripts/check/engine/sync.cjs`;
 };

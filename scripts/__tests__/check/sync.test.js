@@ -106,9 +106,9 @@ describe("contract sync", () => {
 
   describe("hook copies", () => {
     const plugin = () => path.join(root, "plugins", "p");
-    const scope = (globs = ["aidd_docs/**/x.md"]) => {
+    const scope = (globs = ["aidd_docs/**/x.md"], flowReports = true) => {
       const contract = path.join(plugin(), "skills", "a", "scripts", "contract.json");
-      fs.writeFileSync(contract, JSON.stringify({ scope: globs, rules: { R: { template: "../assets/t.md" } } }));
+      fs.writeFileSync(contract, JSON.stringify({ scope: globs, ...(flowReports && { flowReports }), rules: { R: { template: "../assets/t.md" } } }));
       fs.mkdirSync(path.join(plugin(), "skills", "a", "assets"), { recursive: true });
       fs.writeFileSync(path.join(plugin(), "skills", "a", "assets", "t.md"), "# t\n");
       wire("start", "mark", "check", "gate");
@@ -143,9 +143,8 @@ describe("contract sync", () => {
       assert.equal(sync("--check").status, 0);
     });
 
-    it("wires the gate only where a contract can cover a file of a flow task folder, and names it wired or missing against that one rule", () => {
-      // the scopes of a report a flow writes into its task folder, by file, by folder and by any depth
-      for (const globs of [["aidd_docs/**/review.md"], ["aidd_docs/tasks/**/spec.md"], ["aidd_docs/**"], ["**/*-shadow-report.md"]]) {
+    it("wires the gate only where a contract declares it judges flow reports, and names it wired or missing against that one rule", () => {
+      for (const globs of [["aidd_docs/**/review.md"], ["aidd_docs/**"]]) {
         scope(globs);
         sync();
         wire("start", "mark", "check");
@@ -153,16 +152,16 @@ describe("contract sync", () => {
         wire("start", "mark", "check", "gate");
         assert.equal(sync("--check").status, 0, JSON.stringify(globs));
       }
-      // the scopes of an artifact a flow never writes there
-      for (const globs of [["x/*.md"], ["aidd_docs/rules/*/*.md"], ["aidd_docs/backlog/stories/*.md"], [".claude/skills/*"]]) {
-        scope(globs);
+      // whatever its scope, a contract that does not declare it
+      for (const globs of [["aidd_docs/**/review.md"], ["aidd_docs/backlog/stories/*.md"]]) {
+        scope(globs, false);
         sync();
         wire("start", "mark", "check");
         assert.equal(sync("--check").status, 0, JSON.stringify(globs));
         wire("start", "mark", "check", "gate");
         const run = sync("--check");
         assert.equal(run.status, 1, JSON.stringify(globs));
-        assert.match(run.stdout, /plugins\/p\/hooks\/hooks\.json calls artifacts\.cjs gate \(PreToolUse\) but no contract of the plugin covers a flow task folder: drop that entry/u, JSON.stringify(globs));
+        assert.match(run.stdout, /plugins\/p\/hooks\/hooks\.json calls artifacts\.cjs gate \(PreToolUse\) but no contract of the plugin declares flowReports: drop that entry/u, JSON.stringify(globs));
       }
     });
 

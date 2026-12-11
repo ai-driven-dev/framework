@@ -85,6 +85,7 @@ A contract states the shape of the files a skill writes, so a script judges it, 
 | `unit` | `file`, or `folder` judged as one artifact |
 | `marker` | the file that makes a folder an artifact, required for `folder` |
 | `scope` | where the artifacts live in a user's project; the hook judges only these |
+| `flowReports` | `true` when its scope holds reports a flow writes into its task folder: the plugin's route gate judges them before a run moves on |
 | `targets` | where they live in this repository; CI judges only these |
 | `shell` | `false` when an install writes the kind: a shell turn then judges only the files a command names |
 | `watch` | the paths whose change reruns every target in a scoped run |

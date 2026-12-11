@@ -400,6 +400,25 @@ it("finds the called skill's contract in a flat install, beside the flow generat
   }
 });
 
+it("holds no report in a called skill's contract that does not declare it judges flow reports", () => {
+  const fixture = scratchRoot("flow-contract-unflagged-");
+  try {
+    const skills = fixture.at("skills");
+    fs.cpSync(SKILL, path.join(skills, "aidd-context-14-flow-generate"), { recursive: true });
+    const called = path.join(skills, "aidd-refine-03-shadow-areas");
+    fs.cpSync(path.resolve(SKILL, "../../../aidd-refine/skills/03-shadow-areas"), called, { recursive: true });
+    const contract = path.join(called, "scripts/contract.json");
+    const { flowReports, ...unflagged } = JSON.parse(fs.readFileSync(contract, "utf8"));
+    assert.equal(flowReports, true);
+    fs.writeFileSync(contract, JSON.stringify(unflagged));
+    const result = trial(flow, reportCall("idea-shadow-report.md"), path.join(skills, "aidd-context-14-flow-generate/scripts/validate-flow.cjs"));
+    assert.equal(result.status, 1);
+    assert.match(result.out, /FLOW-10 name the report idea-shadow-report\.md/u);
+  } finally {
+    fs.rmSync(fixture.root, { recursive: true, force: true });
+  }
+});
+
 it("finds the called skill's contract in a cached install, each plugin under its version", () => {
   const fixture = scratchRoot("flow-contract-cache-");
   try {

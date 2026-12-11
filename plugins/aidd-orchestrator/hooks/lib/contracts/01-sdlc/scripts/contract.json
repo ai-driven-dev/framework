@@ -4,6 +4,7 @@
   "scope": [
     "aidd_docs/tasks/**/source.md"
   ],
+  "flowReports": true,
   "rules": {
     "SOURCE-01": {
       "op": "template",

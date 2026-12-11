@@ -4,6 +4,7 @@
   "scope": [
     "aidd_docs/**/debug.md"
   ],
+  "flowReports": true,
   "rules": {
     "DEBUG-01": {
       "op": "template",

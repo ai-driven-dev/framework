@@ -430,6 +430,7 @@ script, identical to the plugin source
   "scope": [
     "aidd_docs/tasks/**/source.md"
   ],
+  "flowReports": true,
   "rules": {
     "SOURCE-01": {
       "op": "template",
