@@ -170,6 +170,16 @@ it("fails on a corrupt flow.json without a stack trace", () =>
     assert.doesNotMatch(result.err, /at /u);
   }));
 
+it("words a refusal as the contract beside the runtime words it", () =>
+  withFlow(({ run, flow }) => {
+    const file = path.join(flow, "scripts", "flow-contract.json");
+    const contract = JSON.parse(fs.readFileSync(file, "utf8"));
+    contract.messages["run-unknown-outcome"] = "Reworded: {outcome} at {phase}, take {outcomes}";
+    fs.writeFileSync(file, JSON.stringify(contract));
+    run("start", "auto");
+    assert.equal(run("route", "sideways").err, "Reworded: sideways at inspect, take ready, broken, blocked\n");
+  }));
+
 it("refuses a malformed route call as usage, with exit 2", () =>
   withFlow(({ run }) => {
     run("start", "auto");

@@ -167,6 +167,19 @@ it("refuses a plan whose rendered graph the validator would refuse, naming each 
     assert.equal(fs.existsSync(flow), false);
   }));
 
+it("words a refused plan as the skill's contract words it", () =>
+  withFixture(({ root, flow }) => {
+    const skill = path.join(root, "generator");
+    fs.cpSync(SKILL, skill, { recursive: true });
+    const file = path.join(skill, "scripts", "contract.json");
+    const contract = JSON.parse(fs.readFileSync(file, "utf8"));
+    contract.messages["plan-not-kebab"] = "Reworded: {name} in kebab-case";
+    fs.writeFileSync(file, JSON.stringify(contract));
+    const result = spawnSync(process.execPath, [path.join(skill, "scripts", "scaffold-flow.cjs"), "-", flow], { encoding: "utf8", input: JSON.stringify({ ...PLAN, name: "Bad_Name" }) });
+    assert.equal(result.status, 1);
+    assert.ok(result.stderr.includes("Reworded: Bad_Name in kebab-case"), result.stderr);
+  }));
+
 it("refuses a plan with no name, description, request or phase", () =>
   withFixture(({ scaffold }) => {
     const result = scaffold({});

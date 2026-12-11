@@ -7,7 +7,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { SUCCESS_END, readRoot, stopsAt, stopOutcomes, stoplessPhases, routeHint, readCalls, requiredCalls, reportOf } = require("./custom/flow-graph.cjs");
-const { sentenceOf } = require("./lib/message.cjs");
+const { fill, sentenceOf } = require("./lib/message.cjs");
 const { OWNER, STATE_FILE, repositoryOf, flowOf, readPointer, writePointer, dropPointer, writeJson, readRun } = require("./flow-run.cjs");
 
 /**
@@ -68,13 +68,16 @@ const sentence = (check, hit) => sentenceOfCheck(path.join(__dirname, CONTRACT_C
 /** The run's own sentences, by case, as the contract copy beside this runtime words them. @returns {Record<string, string>} */
 const messages = () => JSON.parse(fs.readFileSync(path.join(__dirname, CONTRACT_COPY), "utf8")).messages;
 
+/** The run's sentence for `name`, its values filled in. @param {string} name @param {Record<string, string>} [values] */
+const worded = (name, values = {}) => fill(messages()[name], values);
+
 /** @param {string} [flow] @returns {Root} */
 function readFlowRoot(flow = FLOW) {
   const file = path.join(flow, "SKILL.md");
   if (!fs.existsSync(file)) refuse(`${file}: ${sentence(GRAPH_CHECK, { case: "missing-root" })}`);
   const root = readRoot(fs.readFileSync(file, "utf8"));
   if (root.problem) refuse(`${file}: line ${root.problem.line}: ${sentence(GRAPH_CHECK, root.problem)}`);
-  if (!root.first) refuse(`${file}: no route from entry`);
+  if (!root.first) refuse(`${file}: ${worded("flow-no-route")}`);
   // Any end but the success one stops a run without proof, so a graph without it would never be gated.
   if (!root.ends.has(SUCCESS_END)) refuse(`${file}: ${sentence(SUCCESS_CHECK, { values: { end: SUCCESS_END } })}`);
   // A phase no outcome stops would hold the worktree with no way out but deleting flow.json.
@@ -94,7 +97,7 @@ const OWN = flowName(path.basename(FLOW));
 /** The task's run, refused when another flow owns it: only that flow's runtime may move it or its pointer. @param {Context} ctx */
 function ownRun(ctx) {
   const run = readRun(ctx.file);
-  if (run && flowName(run.flow) !== OWN) refuse(`this folder holds a run of ${run.flow}: give ${OWN} its own task folder`);
+  if (run && flowName(run.flow) !== OWN) refuse(worded("run-foreign", { flow: run.flow, own: OWN }));
   return run;
 }
 
@@ -154,9 +157,9 @@ function heldBy(pointer) {
     const run = /** @type {Run} */ (readRun(file));
     const root = readFlowRoot(flow);
     if (hasEnded(run, root)) return undefined;
-    return `${pointer.task} holds this worktree's open ${run.flow} run at ${run.at}: finish it, or stop it with ${command(pointer.task, stopHint(root, run.at), flow)}`;
+    return worded("run-held", { task: pointer.task, flow: run.flow, phase: run.at, stop: command(pointer.task, stopHint(root, run.at), flow) });
   } catch {
-    return `${pointer.task} holds this worktree's open run, which cannot be read here: finish it, or stop it with ${command(pointer.task, "route <an outcome that stops it>", flow)}`;
+    return worded("run-held-unread", { task: pointer.task, stop: command(pointer.task, "route <an outcome that stops it>", flow) });
   }
 }
 
@@ -197,14 +200,14 @@ function start(ctx, args) {
 
 /** @param {Run | undefined} run @returns {asserts run is Run} */
 function requireRun(run) {
-  if (!run) refuse("start the run first");
+  if (!run) refuse(worded("run-unstarted"));
 }
 
 /** This task's open run, unless another task's open run holds the worktree. @param {Context} ctx @param {Root} root @returns {Run} */
 function openRun(ctx, root) {
   const run = ownRun(ctx);
   requireRun(run);
-  if (hasEnded(run, root)) refuse(`the run ended at ${run.at}`);
+  if (hasEnded(run, root)) refuse(worded("run-ended", { phase: run.at }));
   refuseIfHeld(ctx);
   return run;
 }
@@ -218,7 +221,7 @@ const capped = (root, run, next) => next !== undefined && !root.ends.has(next) &
 /** Refuses a route into a phase the run already entered as often as allowed, naming the stop outcomes. @param {Root} root @param {Run} run @param {string} next */
 function refuseLoop(root, run, next) {
   if (!capped(root, run, next)) return;
-  refuse(`${next} was entered ${MAX_PHASE_ENTRIES} times: stop the run with ${stopHint(root, run.at)}`);
+  refuse(worded("run-capped", { phase: next, times: String(MAX_PHASE_ENTRIES), stop: stopHint(root, run.at) }));
 }
 
 /** @param {Context} ctx @param {string[]} args */
@@ -228,12 +231,12 @@ function route(ctx, args) {
   const root = readFlowRoot();
   const found = openRun(ctx, root);
   const drawn = root.routes.get(found.at);
-  if (!drawn) refuse(`the recorded phase ${found.at} is not in the graph`);
+  if (!drawn) refuse(worded("run-lost-phase", { phase: found.at }));
   const next = drawn.get(outcome);
-  if (next === undefined) refuse(`${outcome} is not a route of ${found.at}: use ${[...drawn.keys()].join(", ")}`);
+  if (next === undefined) refuse(worded("run-unknown-outcome", { outcome, phase: found.at, outcomes: [...drawn.keys()].join(", ") }));
   refuseLoop(root, found, next);
   const missing = missingReports(root, found, outcome, ctx.task);
-  if (missing.length) refuse(missing.map(({ call, report }) => `${outcome} needs ${report} in the task folder: ${call}`).join("\n"));
+  if (missing.length) refuse(missing.map(({ call, report }) => worded("run-missing-report", { outcome, report, call })).join("\n"));
   /** @type {Run} */
   const run = { ...found, ...placedAt(root, next), route: [...found.route, { phase: found.at, outcome }] };
   writeJson(ctx.file, run);
@@ -247,7 +250,7 @@ function wait(ctx, args) {
   if (args.length) misuse("wait takes no argument");
   const root = readFlowRoot();
   const run = openRun(ctx, root);
-  if (!mayWait(run)) refuse("an auto run never waits for the user: run the phase's calls and route its outcome");
+  if (!mayWait(run)) refuse(worded("run-auto-wait"));
   point(ctx, { waiting: true });
   return [`waiting for the user at ${run.at} until its next command but wait`];
 }
@@ -257,7 +260,7 @@ function needs(ctx) {
   const run = ownRun(ctx);
   requireRun(run);
   const root = readFlowRoot();
-  if (hasEnded(run, root)) refuse(`the run ended at ${run.at}`);
+  if (hasEnded(run, root)) refuse(worded("run-ended", { phase: run.at }));
   const outcomes = [...(root.routes.get(run.at) ?? [])].filter(([, target]) => !capped(root, run, target)).map(([outcome]) => outcome);
   // A report several outcomes need is named once, with each of them.
   /** @type {Map<string, { report: string, call: string, by: string[] }>} */
@@ -280,7 +283,7 @@ function needs(ctx) {
 /** What the caller is told when a command cannot complete, never a stack trace. @param {unknown} error @param {string} file */
 function refusalOf(error, file) {
   if (error instanceof Refusal) return error.message;
-  if (error instanceof SyntaxError) return `${file} is not valid JSON`;
+  if (error instanceof SyntaxError) return worded("run-bad-state", { file });
   return `${file}: ${error instanceof Error ? error.message : String(error)}`;
 }
 

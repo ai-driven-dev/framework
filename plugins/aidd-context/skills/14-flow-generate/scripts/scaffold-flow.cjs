@@ -9,11 +9,13 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { CONTRACT_COPY, sentenceOfCheck } = require("./flow-state.cjs");
 const { PALETTE, SUCCESS_END, classOf } = require("./custom/flow-graph.cjs");
+const { fill } = require("./lib/message.cjs");
 
 /**
  * @typedef {{ slug: string, title: string, input: string, routes: Record<string, string> }} Phase
  * @typedef {{ id: string, label: string }} End
  * @typedef {{ name: string, description: string, request: string, phases: Phase[], ends: End[], rules?: string[] }} Plan
+ * @typedef {{ case: string, values?: Record<string, string> }} Line A reason the plan is refused, as a case of the contract's messages.
  */
 
 const EXIT_WRITTEN = 0;
@@ -63,68 +65,78 @@ function template(name, slots, dir = ASSETS) {
   return text;
 }
 
+/** @param {string} name @param {Record<string, string>} [values] @returns {Line} */
+const line = (name, values) => ({ case: name, values });
+
+/** The sentence of each line, as this skill's contract words it. @param {Line[]} lines */
+function worded(lines) {
+  /** @type {Record<string, string>} */
+  const words = JSON.parse(fs.readFileSync(path.join(__dirname, CONTRACT), "utf8")).messages;
+  return lines.map(({ case: name, values }) => fill(words[name], values ?? {}));
+}
+
 /** @param {unknown} value @returns {value is Record<string, unknown>} */
 const isRecord = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** @param {unknown} name */
 const isKebab = (name) => typeof name === "string" && KEBAB.test(name);
 
-/** What stops the plan from being read at all; checked before every other rule. @param {Record<string, unknown>} plan */
+/** What stops the plan from being read at all; checked before every other rule. @param {Record<string, unknown>} plan @returns {Line[]} */
 function shapeProblems(plan) {
   return ["phases", "ends"].flatMap((key) => {
     const list = plan[key];
     if (list === undefined) return [];
-    if (!Array.isArray(list)) return [`${key}: give a list`];
-    const items = list.flatMap((item, index) => (isRecord(item) ? [] : [`${key}[${index}]: give an object`]));
-    const routes = key === "phases" ? list.filter((item) => isRecord(item) && item.routes !== undefined && !isRecord(item.routes)).map((item) => `${item.slug}: give routes as an object`) : [];
+    if (!Array.isArray(list)) return [line("plan-not-list", { key })];
+    const items = list.flatMap((item, index) => (isRecord(item) ? [] : [line("plan-not-object", { key, index: String(index) })]));
+    const routes = key === "phases" ? list.filter((item) => isRecord(item) && item.routes !== undefined && !isRecord(item.routes)).map((item) => line("plan-routes-not-object", { slug: String(item.slug) })) : [];
     return [...items, ...routes];
   });
 }
 
 /** @param {Partial<Plan>} plan */
 function missingFields(plan) {
-  return plan.name && plan.description && plan.request ? [] : ["give the plan a name, a description and a request"];
+  return plan.name && plan.description && plan.request ? [] : [line("plan-unnamed")];
 }
 
 /** @param {Partial<Plan>} plan */
 function notKebab(plan) {
   const names = [plan.name, ...(plan.phases ?? []).flatMap((phase) => [phase.slug, ...Object.keys(phase.routes ?? {})]), ...(plan.ends ?? []).map((end) => end.id)];
-  return names.filter((name) => name && !isKebab(name)).map((name) => `${name}: write it in kebab-case`);
+  return names.filter((name) => name && !isKebab(name)).map((name) => line("plan-not-kebab", { name: String(name) }));
 }
 
 /** @param {Phase[]} phases */
 function unnamedPhases(phases) {
-  return phases.flatMap((phase, index) => (phase.slug ? [] : [`phases[${index}]: give it a slug`]));
+  return phases.flatMap((phase, index) => (phase.slug ? [] : [line("plan-unnamed-phase", { index: String(index) })]));
 }
 
 /** @param {Phase[]} phases */
 function incompletePhases(phases) {
-  return phases.filter((phase) => !phase.title || !phase.input).map((phase) => `${phase.slug}: give it a title and an input`);
+  return phases.filter((phase) => !phase.title || !phase.input).map((phase) => line("plan-incomplete-phase", { slug: String(phase.slug) }));
 }
 
 /** @param {Phase[]} phases @param {End[]} ends */
 function reservedIds(phases, ends) {
   const ids = [...phases.flatMap((phase) => [phase.slug, ...Object.keys(phase.routes ?? {})]), ...ends.map((end) => end.id)];
-  return ids.includes(ENTRY) ? [`${ENTRY}: reserved for the start of the flow`] : [];
+  return ids.includes(ENTRY) ? [line("plan-reserved", { id: ENTRY })] : [];
 }
 
 /** @param {End[]} ends */
 function unlabeledEnds(ends) {
-  return ends.filter((end) => !end.label).map((end) => `${end.id}: give it a label`);
+  return ends.filter((end) => !end.label).map((end) => line("plan-unlabeled-end", { id: String(end.id) }));
 }
 
 /** A colon breaks the description's frontmatter line. @param {Partial<Plan>} plan */
 function colonDescription(plan) {
-  return typeof plan.description === "string" && plan.description.includes(":") ? [`${plan.description}: write it without a colon`] : [];
+  return typeof plan.description === "string" && plan.description.includes(":") ? [line("plan-colon", { text: plan.description })] : [];
 }
 
 /** @param {Partial<Plan>} plan */
 function unsafeTexts(plan) {
   const texts = [plan.description, plan.request, ...(plan.phases ?? []).flatMap((phase) => [phase.title, phase.input]), ...(plan.ends ?? []).map((end) => end.label)];
-  return texts.filter((text) => typeof text === "string" && UNSAFE_TEXT.test(text)).map((text) => `${text}: write it without " or ]`);
+  return texts.filter((text) => typeof text === "string" && UNSAFE_TEXT.test(text)).map((text) => line("plan-unsafe", { text: String(text) }));
 }
 
-/** Every reason the plan cannot be rendered, one per line; its routes are judged once rendered. @param {Partial<Plan>} plan */
+/** Every reason the plan cannot be rendered; its routes are judged once rendered. @param {Partial<Plan>} plan @returns {Line[]} */
 function refusals(plan) {
   const shape = shapeProblems(plan);
   if (shape.length > 0) return shape;
@@ -133,7 +145,7 @@ function refusals(plan) {
   return [
     ...missingFields(plan),
     ...notKebab(plan),
-    ...(phases.length === 0 ? ["give the plan at least one phase"] : []),
+    ...(phases.length === 0 ? [line("plan-no-phase")] : []),
     ...unnamedPhases(phases),
     ...incompletePhases(phases),
     ...reservedIds(phases, ends),
@@ -326,10 +338,10 @@ function main(args) {
   } catch (error) {
     return refuse(messageOf(error));
   }
-  const found = refusals(plan);
+  const found = worded(refusals(plan));
   const files = found.length > 0 ? undefined : skillFiles({ ...plan, phases: plan.phases.map((phase) => ({ ...phase, routes: phase.routes ?? {} })) }, rootText, phaseText);
   const refused = files ? graphRefusals(/** @type {string} */ (files.get("SKILL.md"))) : found;
-  if (refused.length > 0) return refuse(`the plan cannot be written\n${refused.join("\n")}`);
+  if (refused.length > 0) return refuse([...worded([line("plan-refused")]), ...refused].join("\n"));
   writeSkillFiles(flow, /** @type {Map<string, string>} */ (files));
   copyRuntime(flow);
   return EXIT_WRITTEN;
