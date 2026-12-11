@@ -41,6 +41,7 @@ flowchart TD
 - Owned files are regenerated, co-owned ones merged: `cli/src/shared/domain/merge.ts`.
 - A build leaves `{{TOOLS}}` for a Copilot install to resolve, and the install writes the manifest the build synthesizes.
 - One hooks descriptor per tool, one merge engine; `cli/assets/hooks-runtime/` adapters import nothing from the CLI.
+- An OpenCode or Kilo bridge starts every bridge's `PostToolUse` scripts together on the first call; `PreToolUse` stays in order so a refusal stops the rest.
 - A tool reading only AGENTS.md gets a plugin's rules in one marked block there.
 
 ## Invariants

@@ -44,6 +44,15 @@ yes: the CLI writes the event to the host's hook file or bridge. no: it drops th
 
 Sources: [Claude Code](https://code.claude.com/docs/en/hooks), [Codex](https://developers.openai.com/codex/hooks), [Copilot](https://docs.github.com/en/copilot/reference/hooks-configuration), [Cursor](https://cursor.com/docs/hooks), [Antigravity](https://antigravity.google/docs/hooks), [Kiro](https://kiro.dev/docs/hooks/), [OpenCode](https://opencode.ai/docs/plugins/), [Kilo](https://kilo.ai/docs/automate/extending/plugins), [Kimi](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html).
 
+### Flow hooks
+
+| Hook | Needs | Where it cannot run |
+| --- | --- | --- |
+| Route gate: refuses a flow route while the task folder's reports break their contract | a delivered `PreToolUse` refusal | Cursor and Kimi Code CLI (inert); OpenCode 2 (refuses write and edit only, a route is a shell command); Antigravity when another plugin allows the route |
+| Turn-end hold: asks once per phase entry for the command that moves an open run on | a `Stop` that can continue the turn | Kimi Code CLI (no `Stop`); headless Cursor and Kilo runs (see Limits) |
+
+On those hosts the run still moves, and a broken report is reported at the turn end where the host delivers `Stop`.
+
 ## Limits
 
 ### Antigravity CLI
@@ -80,6 +89,7 @@ Sources: [Claude Code](https://code.claude.com/docs/en/hooks), [Codex](https://d
 | --- | --- |
 | A subagent's child session runs neither `SessionStart` nor `Stop` | Hooks fire once per task, not per subagent |
 | One `Stop` hook per plugin can continue a turn | After one blocks, the next stay silent |
+| The first bridge reached for a tool call starts every bridge's `PostToolUse` scripts together | A `PostToolUse` script cannot rely on another's side effect; each answer still comes in list order |
 | A `Stop` script runs inside the host's event hook | The whole host process waits for it, up to 5 s on every idle |
 | A `SessionStart` script that exits 2 has its stderr added to the model's system prompt | Claude Code shows it to the person only; do not exit 2 for a message |
 | On OpenCode 2, a refusal reaches only write and edit, and a message for the person is not shown | A hook that refuses a shell command is not stopped there |

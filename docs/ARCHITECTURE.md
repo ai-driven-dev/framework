@@ -134,6 +134,20 @@ A contract states the shape of the files a skill writes, so a script judges it, 
 
 - Not judged: a Cursor command, `.cursor/commands/<name>.md`, which carries no front matter, so the command contract's template cannot hold it.
 
+## Flows
+
+A flow is a skill that routes a request through phases to an outcome, such as `aidd-orchestrator:01-sdlc` and `aidd-orchestrator:03-fix-bug`. `aidd-context:14-flow-generate` writes one.
+
+| Part | Holds |
+| --- | --- |
+| `flow-state.cjs <task-folder>` | the run, in the task folder's `flow.json`: `start <mode>`, `route <outcome>` (refused when the graph does not draw it or a required report is missing), `wait` |
+| `flow-run.cjs`, `flow-contract.json` | where the run lives and the contract judging its reports; each flow carries a copy, written by `node scripts/check/engine/sync.cjs` from `14-flow-generate` |
+| Route gate | `artifacts.cjs gate`, in each plugin whose contract sets `flowReports`: refuses a route while a report of the task folder breaks that plugin's contract |
+| Turn-end hold | `flow-hold.cjs stop`, in each plugin owning flows: asks once per phase entry for the command that moves an open run on |
+
+- The words of a run's messages are the `messages` of its `flow-contract.json`; the hold has no messages file of its own.
+- A skill a flow calls stays single-purpose: `aidd-dev:08-debug` only diagnoses, and fixing a bug is the Fix Bug flow.
+
 ## Hooks
 
 The contract for the framework's own hooks, not for a hook a user generates with `aidd-context:08-hook-generate`. Every framework plugin's hooks follow it; `aidd-ui`'s engine entry is a command line its skills run, never a hook: its hook is `design-errors.cjs`.
@@ -170,7 +184,7 @@ A check that needs judgment gets no hook: the skill's check and CI hold it.
 | One entry per concern | run as `node "${CLAUDE_PLUGIN_ROOT}/hooks/<concern>.cjs" <goal>`, the path quoted so a root holding a space stays one word | add a second Stop entry: the OpenCode and Kilo bridge silences it | `memory.cjs` (`load`, `sync`, carrying the `artifacts.cjs` findings at Stop); `artifacts.cjs` (`start`, `mark`, `check`, `gate`), generated from `scripts/check/engine/hook.cjs`; `flow-hold.cjs stop`, generated from `scripts/check/engine/flow-hold.cjs` into each plugin owning flows, relayed by `memory.cjs` in `aidd-context`; `aidd-telemetry`: `task.cjs remind`, `ledger.cjs ingest` |
 | Node built-ins | use CommonJS and built-ins; a child process (git included) or a network call only when no built-in can, read-only, scoped, measured under the timeout on a large repository; detached when its work outlasts the bound | add a dependency | `aidd-telemetry`: the reminder spawns git, which no built-in reads (0.05 s on 4 000 commits); the flow hold spawns one `git rev-parse --absolute-git-dir` (0.01 s on 5 500 files), since a linked worktree's `.git` is a file naming its git dir and `GIT_DIR` may move it; the ingest runs `aidd telemetry ingest` detached and writes the ledger, since transcripts must be read before the host deletes them |
 | Bounded | declare a 5 s timeout and return within it; exit 0 on garbage, empty stdin or an unknown event | answer after an internal failure, or let a detached child hold the answer | |
-| Turn state | keep its own per-session state; tell an error new in another file once per turn | keep state in the shared library | `artifacts.cjs`: a mark of this turn's artifacts and a reference time finding shell writes by mtime, in the temp folder; a `"shell": false` contract keeps only files a command names. `aidd-context`: what memory could not sync, last told the person, so a session is told once per change, in the temp folder. `flow-hold.cjs`: its marker of the phase entry it held, per worktree in the git dir on purpose, since a flow run is per worktree, not per session |
+| Turn state | keep its own per-session state; tell an error new in another file once per turn | keep state in the shared library | `artifacts.cjs`: a mark of this turn's artifacts, a reference time and the commit the session started on, so a shell write is found by mtime, a shell commit by diff, and only a file this session changed is judged, in the temp folder; a `"shell": false` contract keeps only files a command names. `aidd-context`: what memory could not sync, last told the person, so a session is told once per change, in the temp folder. `flow-hold.cjs`: its marker of the phase entry it held, per worktree in the git dir on purpose, since a flow run is per worktree, not per session |
 | Status message | carry a short `statusMessage` naming plugin and action (`AIDD Context: sync project memory`) | | Codex shows it when asking for trust |
 
 | Call of `hooks/lib/host.cjs` | Does |

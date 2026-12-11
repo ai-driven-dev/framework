@@ -14,6 +14,7 @@
 - Binary: `cli/src/cli.ts`, built to `dist/cli.js`; run `cd cli && pnpm build`.
 - Workflow: each plugin's `skills/<NN>-<name>/SKILL.md`.
 - Memory hook: `plugins/aidd-context/hooks/memory.cjs`, `load` on `SessionStart`, `sync` on `Stop`.
+- Hook and flow-runtime sources: `scripts/check/engine/`, copied into plugins by `sync.cjs`; the flow generator is `plugins/aidd-context/skills/14-flow-generate`, flows are in `plugins/aidd-orchestrator/skills/`.
 
 ## Packages
 

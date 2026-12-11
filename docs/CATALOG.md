@@ -40,11 +40,12 @@ Bootstrap, project init, context-artifact generation, diagrams, learning, and ex
 
 **Hooks**
 
-| Event | Runs |
-| --- | --- |
-| `SessionStart` | `hooks/memory.cjs` · `hooks/artifacts.cjs` |
-| `PostToolUse` | `hooks/artifacts.cjs` |
-| `Stop` | `hooks/memory.cjs` |
+| Event | Matcher | Runs | Verdicts | Cases |
+| --- | --- | --- | --- | --- |
+| `SessionStart` | - | `hooks/memory.cjs` `load` | `inform` | `malformed-marker` `duplicated-marker` `unpaired-marker` `markers-out-of-order` `markers-in-fence` `foreign-line` `not-written` |
+| `SessionStart` | - | `hooks/artifacts.cjs` `start` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
+| `PostToolUse` | `Write\|Edit\|Bash\|Shell\|bash\|PowerShell` | `hooks/artifacts.cjs` `mark` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
+| `Stop` | - | `hooks/memory.cjs` `sync` | `inform` | `malformed-marker` `duplicated-marker` `unpaired-marker` `markers-out-of-order` `markers-in-fence` `foreign-line` `not-written` |
 
 <!--extras-aidd-context:end-->
 
@@ -69,12 +70,12 @@ Code transformation: plan, implement, assert, audit, review, test, refactor, deb
 
 **Hooks**
 
-| Event | Runs |
-| --- | --- |
-| `SessionStart` | `hooks/artifacts.cjs` |
-| `PreToolUse` | `hooks/artifacts.cjs` |
-| `PostToolUse` | `hooks/artifacts.cjs` |
-| `Stop` | `hooks/artifacts.cjs` |
+| Event | Matcher | Runs | Verdicts | Cases |
+| --- | --- | --- | --- | --- |
+| `SessionStart` | - | `hooks/artifacts.cjs` `start` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
+| `PreToolUse` | `Bash\|Shell\|bash\|PowerShell` | `hooks/artifacts.cjs` `gate` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
+| `PostToolUse` | `Write\|Edit\|Bash\|Shell\|bash\|PowerShell` | `hooks/artifacts.cjs` `mark` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
+| `Stop` | - | `hooks/artifacts.cjs` `check` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
 
 <!--extras-aidd-dev:end-->
 
@@ -99,12 +100,13 @@ Product backlog artifacts, refinement, Product Briefs, Epics, User Stories, Task
 
 **Hooks**
 
-| Event | Runs |
-| --- | --- |
-| `SessionStart` | `hooks/artifacts.cjs` |
-| `PreToolUse` | `hooks/spec-lock.cjs` · `hooks/artifacts.cjs` |
-| `PostToolUse` | `hooks/artifacts.cjs` |
-| `Stop` | `hooks/artifacts.cjs` |
+| Event | Matcher | Runs | Verdicts | Cases |
+| --- | --- | --- | --- | --- |
+| `SessionStart` | - | `hooks/artifacts.cjs` `start` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
+| `PreToolUse` | `Write\|Edit` | `hooks/spec-lock.cjs` | `refuse` | `locked` |
+| `PreToolUse` | `Bash\|Shell\|bash\|PowerShell` | `hooks/artifacts.cjs` `gate` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
+| `PostToolUse` | `Write\|Edit\|Bash\|Shell\|bash\|PowerShell` | `hooks/artifacts.cjs` `mark` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
+| `Stop` | - | `hooks/artifacts.cjs` `check` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
 
 <!--extras-aidd-pm:end-->
 
@@ -124,12 +126,12 @@ Meta-cognition: brainstorm, challenge, blind-spot scan, fact-check, conversation
 
 **Hooks**
 
-| Event | Runs |
-| --- | --- |
-| `SessionStart` | `hooks/artifacts.cjs` |
-| `PreToolUse` | `hooks/artifacts.cjs` |
-| `PostToolUse` | `hooks/artifacts.cjs` |
-| `Stop` | `hooks/artifacts.cjs` |
+| Event | Matcher | Runs | Verdicts | Cases |
+| --- | --- | --- | --- | --- |
+| `SessionStart` | - | `hooks/artifacts.cjs` `start` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
+| `PreToolUse` | `Bash\|Shell\|bash\|PowerShell` | `hooks/artifacts.cjs` `gate` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
+| `PostToolUse` | `Write\|Edit\|Bash\|Shell\|bash\|PowerShell` | `hooks/artifacts.cjs` `mark` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
+| `Stop` | - | `hooks/artifacts.cjs` `check` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
 
 <!--extras-aidd-refine:end-->
 
@@ -171,12 +173,12 @@ Runs synchronous feature delivery, optional async issue automation, and the prod
 
 **Hooks**
 
-| Event | Runs |
-| --- | --- |
-| `SessionStart` | `hooks/artifacts.cjs` |
-| `PreToolUse` | `hooks/artifacts.cjs` |
-| `PostToolUse` | `hooks/artifacts.cjs` |
-| `Stop` | `hooks/flow-hold.cjs` |
+| Event | Matcher | Runs | Verdicts | Cases |
+| --- | --- | --- | --- | --- |
+| `SessionStart` | - | `hooks/artifacts.cjs` `start` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
+| `PreToolUse` | `Bash\|Shell\|bash\|PowerShell` | `hooks/artifacts.cjs` `gate` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
+| `PostToolUse` | `Write\|Edit\|Bash\|Shell\|bash\|PowerShell` | `hooks/artifacts.cjs` `mark` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
+| `Stop` | - | `hooks/flow-hold.cjs` `stop` | `continue` `inform` | - |
 
 <!--extras-aidd-orchestrator:end-->
 
@@ -197,11 +199,11 @@ Runs synchronous feature delivery, optional async issue automation, and the prod
 
 **Hooks**
 
-| Event | Runs |
-| --- | --- |
-| `SessionStart` | `hooks/design-errors.cjs` |
-| `PostToolUse` | `hooks/design-errors.cjs` |
-| `Stop` | `hooks/design-errors.cjs` |
+| Event | Matcher | Runs | Verdicts | Cases |
+| --- | --- | --- | --- | --- |
+| `SessionStart` | - | `hooks/design-errors.cjs` | `continue` | `one-error` `errors` `error` |
+| `PostToolUse` | `Write\|Edit\|Delete\|Bash\|Shell\|bash\|PowerShell` | `hooks/design-errors.cjs` | `continue` | `one-error` `errors` `error` |
+| `Stop` | - | `hooks/design-errors.cjs` | `continue` | `one-error` `errors` `error` |
 
 <!--extras-aidd-ui:end-->
 
@@ -218,9 +220,10 @@ Runs synchronous feature delivery, optional async issue automation, and the prod
 
 **Hooks**
 
-| Event | Runs |
-| --- | --- |
-| `SessionStart` | `hooks/task.cjs` · `hooks/ledger.cjs` |
+| Event | Matcher | Runs | Verdicts | Cases |
+| --- | --- | --- | --- | --- |
+| `SessionStart` | - | `hooks/task.cjs` `remind` | `inform` | `no-task` |
+| `SessionStart` | - | `hooks/ledger.cjs` `ingest` | - | - |
 
 <!--extras-aidd-telemetry:end-->
 
