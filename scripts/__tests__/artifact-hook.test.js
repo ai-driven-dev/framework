@@ -128,6 +128,8 @@ function session(plugin, host, files = {}, env = {}) {
   };
 }
 
+const TEMPLATE_LINE = /^\S+ template: /u;
+
 /** The finding lines a Stop answered after its fix hint, whatever the host; null if none. */
 function lines(stdout) {
   const { answer: text } = readHookOutput(stdout);
@@ -136,7 +138,14 @@ function lines(stdout) {
   assert.equal(text.split("\n").length, 1, "one answer per turn");
   const [hint, ...found] = (answer.reason ?? answer.followup_message).split("\n");
   assert.match(hint, /^These files break their AIDD contract\. /u, "the answer opens with the fix hint");
-  return found;
+  return found.filter((line) => !TEMPLATE_LINE.test(line));
+}
+
+/** The `<file> template: <absolute path>` lines of a Stop answer; empty if none. */
+function templateLines(stdout) {
+  const { answer: text } = readHookOutput(stdout);
+  const answer = JSON.parse(text);
+  return (answer.reason ?? answer.followup_message).split("\n").filter((line) => TEMPLATE_LINE.test(line));
 }
 
 const PHASE = "aidd_docs/tasks/x/phase-1.md";
@@ -665,3 +674,30 @@ test("aidd-context: one answer holds the artifact findings and memory's own text
   assert.ok(found.some((line) => line.startsWith("aidd-context: CLAUDE.md holds a line")));
 });
 
+
+// ---- the template a failing file must match ----
+
+test("a failing templated file's block names its template once, by an absolute path that exists", () => {
+  const review = "aidd_docs/tasks/x/review.md";
+  const s = session("aidd-dev", "claude", { [review]: "# nope\n\n## Stray\n" });
+  s.start();
+  s.wrote(review);
+  const stdout = s.stop();
+  assert.ok(lines(stdout).length > 1, "several findings, one template line");
+  const [line, ...rest] = templateLines(stdout);
+  assert.deepEqual(rest, []);
+  const [, file, template] = /^(\S+) template: (.+)$/u.exec(line);
+  assert.equal(file, review);
+  assert.ok(path.isAbsolute(template));
+  assert.equal(template, path.join(hookFor("aidd-dev", "claude"), "lib/contracts/05-review/assets/review-template.md"));
+  assert.ok(fs.existsSync(template));
+});
+
+test("a failing file whose contract has no template gets no template line", () => {
+  const s = session("aidd-context", "claude", contextFiles({ ".claude/agents/a.md": "# nope\n" }));
+  s.start();
+  s.wrote(".claude/agents/a.md");
+  const stdout = s.stop();
+  assert.ok(lines(stdout).length > 0);
+  assert.deepEqual(templateLines(stdout), []);
+});
