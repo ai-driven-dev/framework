@@ -439,15 +439,14 @@ it("leaves the wait of another task's run alone on show", () =>
     assert.equal(pointed().waiting, true);
   }));
 
-it("names, for an open run, the reports each outcome still needs and the command that ends the phase", () =>
+it("names, for an open run, each missing report once with the outcomes that need it, and the command that ends the phase", () =>
   withFlow(({ run, writePhase, report, script, task }) => {
     writePhase("actions/01-inspect.md", INSPECT);
     run("start", "auto");
     report("review.md");
     assert.deepEqual(run("next").out.trim().split("\n"), [
       "The check-project run is open at inspect: finish the phase, or stop the run if the user moved on, before ending the turn.",
-      "- ready still needs: challenge.md from reviewer agent runs /aidd-refine:02-challenge on the outcome into challenge.md",
-      "- broken still needs: challenge.md from reviewer agent runs /aidd-refine:02-challenge on the outcome into challenge.md",
+      "- challenge.md from reviewer agent runs /aidd-refine:02-challenge on the outcome into challenge.md: still needed by ready, broken",
       `Next: node "${script}" "${task}" route <ready|broken|blocked> once the phase reaches that outcome.`,
       `Stop: node "${script}" "${task}" route <blocked> if the user moved on from this run.`,
     ]);
@@ -514,8 +513,9 @@ it("lists no missing report for an outcome that stops the run", () =>
     const { run } = made;
     run("start", "auto");
     const lines = run("next").out.trim().split("\n");
-    assert.ok(lines.some((line) => line.startsWith("- ready still needs:")));
-    assert.ok(!lines.some((line) => line.startsWith("- broken")));
+    const needed = lines.filter((line) => line.includes(": still needed by "));
+    assert.ok(needed.some((line) => line.endsWith("still needed by ready")), lines.join("\n"));
+    assert.ok(!needed.some((line) => line.includes("broken")));
   }));
 
 it("frees the worktree of a run whose task folder is gone, so a new start takes it", () =>

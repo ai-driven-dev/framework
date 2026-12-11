@@ -263,17 +263,23 @@ function next(ctx, args) {
   return lines;
 }
 
-/** What the run still needs before its turn may end: the phase, each outcome's missing reports, the command to run, and the one that stops a run the user moved on from. @param {Context} ctx */
+/** What the run still needs before its turn may end: the phase, each missing report with the outcomes that need it, the command to run, and the one that stops a run the user moved on from. @param {Context} ctx */
 function needs(ctx) {
   const run = ownRun(ctx);
   requireRun(run);
   const root = readFlowRoot();
   if (hasEnded(run, root)) refuse(`the run ended at ${run.at}`);
   const outcomes = [...(root.routes.get(run.at) ?? [])].filter(([, target]) => !capped(root, run, target)).map(([outcome]) => outcome);
-  const needs = outcomes.flatMap((outcome) => {
-    const missing = missingReports(root, run, outcome, ctx.task);
-    return missing.length ? [`- ${outcome} still needs: ${missing.map(({ call, report }) => `${report} from ${call}`).join("; ")}`] : [];
-  });
+  // A report several outcomes need is named once, with each of them.
+  /** @type {Map<string, string[]>} */
+  const neededBy = new Map();
+  for (const outcome of outcomes) {
+    for (const { call, report } of missingReports(root, run, outcome, ctx.task)) {
+      const missing = `${report} from ${call}`;
+      neededBy.set(missing, [...(neededBy.get(missing) ?? []), outcome]);
+    }
+  }
+  const needs = [...neededBy].map(([missing, by]) => `- ${missing}: still needed by ${by.join(", ")}`);
   const waitHint = mayWait(run) ? `, or ${command(ctx.task, "wait")} right before asking the user` : "";
   return [
     `The ${run.flow} run is open at ${run.at}: finish the phase, or stop the run if the user moved on, before ending the turn.`,

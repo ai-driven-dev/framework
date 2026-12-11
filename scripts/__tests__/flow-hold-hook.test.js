@@ -137,7 +137,7 @@ test("continues the turn once on an open run, naming the phase, the missing repo
   s.flowState("plugin", "start", "auto");
   const answer = JSON.parse(hold(s.hooks.orchestrator, stopPayload(s.project), s.project));
   assert.equal(answer.decision, "block");
-  assert.match(answer.reason, /^The 01-check run is open at inspect: finish the phase, or stop the run if the user moved on, before ending the turn\.\n- ready still needs: review\.md from reviewer agent runs \/aidd-dev:05-review on the setup into review\.md\n/u);
+  assert.match(answer.reason, /^The 01-check run is open at inspect: finish the phase, or stop the run if the user moved on, before ending the turn\.\n- review\.md from reviewer agent runs \/aidd-dev:05-review on the setup into review\.md: still needed by ready, retry\nNext: /u);
   assert.match(answer.reason, /route <ready\|retry\|stopped> once the phase reaches that outcome\.\nStop: node "[^"]+" "[^"]+" route <stopped> if the user moved on from this run\.$/u);
   assert.equal(answer.systemMessage, answer.reason, "the person sees what the model is asked");
   assert.equal(hold(s.hooks.orchestrator, stopPayload(s.project), s.project), "");
