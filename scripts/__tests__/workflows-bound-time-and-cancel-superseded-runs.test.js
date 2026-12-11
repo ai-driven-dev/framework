@@ -29,3 +29,14 @@ test("every job that runs steps sets a positive timeout-minutes", () => {
 
   assert.deepEqual(unbounded, [], `jobs without a positive timeout-minutes:\n${unbounded.join("\n")}`);
 });
+
+// Two pushes to a pull request otherwise run every check twice, the first run wasted.
+test("every workflow a push or pull request triggers declares a top-level concurrency", () => {
+  const triggers = ["push", "pull_request", "pull_request_target"];
+  const uncovered = workflows()
+    .filter(({ workflow }) => triggers.some((trigger) => trigger in workflow.on))
+    .filter(({ workflow }) => !workflow.concurrency?.group)
+    .map(({ file }) => file);
+
+  assert.deepEqual(uncovered, [], `workflows without a top-level concurrency: ${uncovered.join(", ")}`);
+});
