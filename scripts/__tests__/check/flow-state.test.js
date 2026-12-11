@@ -639,6 +639,14 @@ it("refuses to run a flow with a phase no outcome stops, so no open run can trap
     assert.match(refused.err, /SKILL\.md: give inspect an outcome that ends the run at a stop end\n$/u);
   }));
 
+it("names the missing SKILL.md when the runtime sits outside a flow, not the task's flow.json", () =>
+  withFlow(({ flow, run }) => {
+    fs.rmSync(path.join(flow, "SKILL.md"));
+    const refused = run("start", "auto");
+    assert.equal(refused.status, 1);
+    assert.equal(refused.err, `${path.join(flow, "SKILL.md")}: place the runtime in a flow folder holding its SKILL.md\n`);
+  }));
+
 it("refuses to run a flow whose entry routes nowhere", () =>
   withFlow(({ flow, run }) => {
     fs.writeFileSync(path.join(flow, "SKILL.md"), ROOT.replace("  entry --> inspect\n", ""));

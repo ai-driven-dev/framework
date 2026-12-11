@@ -21,5 +21,5 @@ flowchart TD
 - Record the run with this flow's `scripts/flow-state.cjs <task-folder>`: `start <mode>` once the task folder exists, then `route <outcome>` at each phase end, following only the route it accepts.
 - Report an outcome reached before the task folder exists without recording it.
 - Run `auto` unless the request's first whole word is `interactive`, never a word of the source.
-- Once the route to `done` is accepted, commit and push the task folder, so flow.json records the end it reached.
+- Once the route to `done` is accepted, commit the task folder, and push it when the project has a remote, so flow.json records the end it reached.
 - {{shared rule if needed}}

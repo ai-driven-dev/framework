@@ -17,6 +17,7 @@
         "unclosed-box": "close the box {id} with end",
         "stray-end": "open a box before this end",
         "duplicate-node": "declare {id} only once",
+        "missing-root": "place the runtime in a flow folder holding its SKILL.md",
         "no-entry": "declare entry as an endpoint",
         "undeclared-end": "declare both ends of this route",
         "misplaced-route": "route from entry to a step, or from a step to its next node",
