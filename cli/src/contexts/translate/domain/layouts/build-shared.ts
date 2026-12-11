@@ -14,7 +14,6 @@ import type {
 } from "../../../../shared/domain/plugin/plugin-distribution.js";
 import { PLUGIN_AGENT_INPUT_EXT, PLUGIN_SKILL_ENTRY_FILE } from "../canon-format.js";
 import type { ComponentPlan } from "../rules/component-pipeline.js";
-import { relativeLinks } from "../rules/links.js";
 
 export const isEntry = (relativePath: string): boolean =>
   basename(relativePath) === PLUGIN_SKILL_ENTRY_FILE;
@@ -59,7 +58,7 @@ export function convertedHooksFile(
   return { content, shape, warnings: [] };
 }
 
-/** A plugin tree loads its commands from where it ships them, links kept relative. */
+/** A plugin tree loads its commands from where it ships them. */
 export function marketplaceCommands(
   canon: PluginDistribution,
   artifact: SupportedArtifact
@@ -69,7 +68,6 @@ export function marketplaceCommands(
     source: relativePath,
     path: `plugins/${plugin}/${artifactPath(artifact, plugin, relativePath)}`,
     content,
-    links: relativeLinks(relativePath),
   }));
 }
 

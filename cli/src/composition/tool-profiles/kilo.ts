@@ -56,8 +56,6 @@ const AGENT_FRONTMATTER = agentFrontmatterOf({
 
 const TOOL_SUFFIX = ".kilo.md";
 
-const NAMESPACE_PREFIX = "aidd-";
-
 const KILO_FLAT_LAYOUT: FlatArtifactLayout = flatArtifactLayout(KILO_DIRECTORY, {
   skills: "nested",
   rules: "top-level-no-frontmatter",
@@ -128,7 +126,7 @@ export const kilo = defineAiTool(
       hooks: { delivery: hooksDelivery },
       layout: flatPlacement({
         artifacts: KILO_FLAT_LAYOUT,
-        namespacePrefix: NAMESPACE_PREFIX,
+        namespacePrefix: "aidd-",
         globalFiles: {
           dir: "{home}/.config/kilo",
           map: flatGlobalFilePath(KILO_DIRECTORY),

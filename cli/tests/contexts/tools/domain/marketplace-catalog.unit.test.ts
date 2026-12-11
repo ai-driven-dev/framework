@@ -104,24 +104,16 @@ describe("synthesizing a plugin manifest", () => {
   });
 
   describe("commands field", () => {
-    const WITH_COMMANDS = { ...FULL_PRESENCE, hasCommands: true };
-
-    it("names ./commands/ when commandsField:true and commands present", () => {
-      const result = synthesizeSharedManifest(BASE_SOURCE, WITH_COMMANDS, {
-        agentsField: true,
-        hooksField: true,
-        commandsField: true,
-      });
-      expect(result.commands).toBe("./commands/");
-    });
-
-    it("omits commands when commandsField:true but none present, or when commandsField is unset", () => {
+    it("names ./commands/ only when commandsField is set and the plugin holds commands", () => {
       const opts = { agentsField: true, hooksField: true };
+      const withCommands = { ...FULL_PRESENCE, hasCommands: true };
       expect([
+        synthesizeSharedManifest(BASE_SOURCE, withCommands, { ...opts, commandsField: true })
+          .commands,
         synthesizeSharedManifest(BASE_SOURCE, FULL_PRESENCE, { ...opts, commandsField: true })
           .commands,
-        synthesizeSharedManifest(BASE_SOURCE, WITH_COMMANDS, opts).commands,
-      ]).toStrictEqual([undefined, undefined]);
+        synthesizeSharedManifest(BASE_SOURCE, withCommands, opts).commands,
+      ]).toStrictEqual(["./commands/", undefined, undefined]);
     });
   });
 

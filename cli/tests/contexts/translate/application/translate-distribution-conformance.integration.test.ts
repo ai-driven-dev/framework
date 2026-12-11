@@ -1,8 +1,6 @@
 import { join, resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { AiToolProfile } from "../../../../src/contexts/tools/contract/tool-profile.js";
-import { installedCommandPlan } from "../../../../src/contexts/translate/domain/rules/command-plan.js";
-import { applyPlan } from "../../../../src/contexts/translate/domain/rules/component-pipeline.js";
 import { parseFrontmatter } from "../../../../src/shared/domain/markdown.js";
 import { CapturingLogger } from "../../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../../shared/testing/in-memory-file-adapter.fake.js";
@@ -233,9 +231,11 @@ describe("path B writes the commands of a plugin as path A does, for a tool whos
   const COMMAND = join(SOURCE, "plugins", "aidd-dev", "commands", "04_code", "implement.md");
   const carriers = registeredTools()
     .idsInCanonicalOrder("ai")
-    .filter(
-      (id) => registeredTools().aiProfile(id).buildContract("flat")?.artifacts.commands?.supported
-    );
+    .filter((id) => {
+      const tool = registeredTools().aiProfile(id);
+      // Path B only installs flat for a tool that has no native plugin directory.
+      return tool.plugins()?.kind === "flat" && tool.buildContract("flat")?.artifacts.commands;
+    });
   let tree: InMemoryFileAdapter;
   beforeAll(async () => {
     tree = new InMemoryFileAdapter();
@@ -254,18 +254,13 @@ describe("path B writes the commands of a plugin as path A does, for a tool whos
     const tool = registeredTools().aiProfile(id);
     const written = await writtenByA(tree, tool, false);
     const placed = tool.flatInstallPath("commands", "aidd-dev", "implement.md");
-    const installed = applyPlan(
-      installedCommandPlan(
-        {
-          relativePath: "commands/04_code/implement.md",
-          content: fileAt(tree, COMMAND),
-        },
-        { tool, pluginName: "aidd-dev" },
-        "aidd-"
-      )
-    );
 
+    const installed = translator
+      .translate(distributionOf(tree, "aidd-dev"), tool)
+      .find((file) => file.relativePath === placed);
     const [, built] = [...written].find(([path]) => path.endsWith(`/${placed}`)) ?? [];
-    expect(built).toBe(installed.content);
+
+    expect(installed?.content).toBeDefined();
+    expect(built).toBe(installed?.content);
   });
 });

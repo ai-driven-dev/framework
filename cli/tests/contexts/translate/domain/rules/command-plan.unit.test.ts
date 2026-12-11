@@ -10,7 +10,7 @@ import {
 } from "../../../../../src/contexts/translate/domain/rules/component-pipeline.js";
 import type { TranslatedAiTool } from "../../../../../src/contexts/translate/domain/translate-profile.js";
 import { CLAUDE_ROOT_TOKEN } from "../../testing/engine-kit.builder.js";
-import { copilot, kiro, opencode } from "../../testing/registered-profiles.builder.js";
+import { kiro, opencode } from "../../testing/registered-profiles.builder.js";
 
 const AT = { prefix: "tool-", pluginName: "craft" };
 
@@ -78,15 +78,9 @@ describe("a command as a tool's install places it", () => {
     applyPlan(
       installedCommandPlan(
         { ...file, content: file.content.replace(".TOOL", root) },
-        { tool, pluginName: "craft" },
-        "aidd-"
+        { tool, pluginName: "craft" }
       )
     ).content;
-
-  it("names a command with the install's own prefix when its build carries no commands", () => {
-    expect(copilot.buildContract("flat")?.artifacts.commands).toBeUndefined();
-    expect(written(copilot, ".github")).toContain("name: 'aidd-craft:run'");
-  });
 
   it("writes a prompt for a tool that names it by its file with no name of its own", () => {
     expect(written(kiro, ".kiro")).not.toContain("name:");

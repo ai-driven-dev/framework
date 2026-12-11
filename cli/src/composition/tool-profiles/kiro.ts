@@ -4,8 +4,8 @@ import { buildKiroFlatContract } from "../../contexts/tools/domain/behaviours/ki
 import { kiroHooksFormat } from "../../contexts/tools/domain/behaviours/kiro/kiro-hooks.model.js";
 import { agentFrontmatterOf } from "../../contexts/tools/domain/formats/agents/agent-format.js";
 import {
-  convertCommandFrontmatter,
-  layoutCommandsUnder,
+  aiddCommandsUnder,
+  convertCommandFrontmatterNoHint,
 } from "../../contexts/tools/domain/formats/command.js";
 import { declareHooks } from "../../contexts/tools/domain/formats/hooks/declaration.js";
 import {
@@ -113,12 +113,17 @@ export const kiro = defineAiTool({
       convertFrontmatter: inclusionModesRule,
     },
     commands: {
-      buildInstallPath: layoutCommandsUnder(KIRO_FLAT_LAYOUT, "aidd"),
-      convertFrontmatter: convertCommandFrontmatter,
+      buildInstallPath: aiddCommandsUnder(DIRECTORY),
+      convertFrontmatter: convertCommandFrontmatterNoHint,
     },
     hooks: { delivery: hooksDelivery },
     layout: flatPlacement({ namespacePrefix: "aidd-", artifacts: KIRO_FLAT_LAYOUT }),
   },
 
-  linkSyntax: [],
+  linkSyntax: [
+    {
+      from: /(@?)\.kiro\/commands\/(\d+)[_-][^/]+\/([^\s]+)/g,
+      to: "$1.kiro/commands/aidd/$2/$3",
+    },
+  ],
 });

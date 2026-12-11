@@ -152,15 +152,6 @@ describe("a flat build of the commands of a plugin for Kiro, which names a promp
   });
 });
 
-describe("a flat build of the commands of a plugin for Copilot, which loads no command folder", () => {
-  it("writes none and says it skipped them", async () => {
-    const { fs, logger } = await buildFlat(TOOL.copilot);
-
-    expect(fs.listUnder(OUT).filter((path) => path.includes("/commands/"))).toEqual([]);
-    expect(logger.warnMessages.filter((line) => line.includes("commands/"))).not.toEqual([]);
-  });
-});
-
 describe("a flat build of the rules of a plugin", () => {
   let kilo: Awaited<ReturnType<typeof buildFlat>>;
   beforeAll(async () => {

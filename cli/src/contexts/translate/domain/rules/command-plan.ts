@@ -57,24 +57,23 @@ export function flatCommandPlan(
   };
 }
 
+/** A command as the tool's install writes it: placed, named and linked as its flat build does. */
 export function installedCommandPlan(
   file: PluginComponentFile,
-  at: { tool: TranslatedAiTool; pluginName: string },
-  prefix: string
+  { tool, pluginName }: { tool: TranslatedAiTool; pluginName: string }
 ): ComponentPlan {
-  const { tool, pluginName } = at;
   const contract = tool.buildContract("flat");
   const built = contract?.artifacts.commands;
-  const carried = built?.supported ? built.commandMarkdown : null;
+  if (contract === null || !built?.supported) {
+    throw new Error(`${tool.toolId} installs commands its flat build does not carry`);
+  }
+  const { namePrefix, linkSyntax, unnamed } = built.commandMarkdown;
   return flatCommandPlan(file, {
     plugin: pluginName,
     path: tool.flatInstallPath("commands", pluginName, file.relativePath),
-    prefix: carried?.namePrefix ?? prefix,
-    linkSyntax: carried?.linkSyntax ?? tool.linkSyntax,
-    unnamed: carried?.unnamed,
-    target:
-      contract !== null && built?.supported
-        ? (rel) => flatLinkTarget(contract, pluginName, rel)
-        : undefined,
+    prefix: namePrefix,
+    linkSyntax,
+    unnamed,
+    target: (rel) => flatLinkTarget(contract, pluginName, rel),
   });
 }
