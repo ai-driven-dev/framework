@@ -181,9 +181,16 @@ describe("ops", () => {
       assert.deepEqual(findings({ ...rule, optional: ["B"] }, doc), []);
     });
 
-    it("shows a missing slotted heading as a fill-in", () => {
+    it("shows a missing slotted heading as a fill-in, with what it must hold, so one pass names it all", () => {
       const hit = findings(rule, "# T demo\n");
-      assert.match(hit[0].message, /^section "## Round <n>" missing: write it with <n> filled in$/u);
+      assert.equal(hit.length, 1);
+      assert.match(hit[0].message, /^section "## Round <n>" missing: write it with <n> filled in, holding "### A", "### B" with the table "\| h1 \| h2 \|"$/u);
+    });
+
+    it("names the table a missing section holds directly, and a section holding nothing stays bare", () => {
+      fs.writeFileSync(path.join(dir, "t.md"), "# T {{x}}\n\n## Round\n\n| Check | Exit |\n| --- | --- |\n\n## Notes\n\ntext\n");
+      const hit = findings(rule, "# T demo\n");
+      assert.deepEqual(hit.map((f) => f.message), ['section "Round" missing, holding the table "| Check | Exit |"', 'section "Notes" missing']);
     });
 
     it("attributes a table after a second title to no heading", () => {

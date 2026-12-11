@@ -179,6 +179,16 @@ function checkChildren(expectedList, actualList, parent, optional, say, root = e
     if (place) return `: write it as ${written(place.node)}${place.above ? ` under ${written(place.above)}` : ""}`;
     return expectedList.length ? `: rename it to, or move its text under, one of ${expectedList.map(written).join(", ")}` : ": remove it and move its text into the parent";
   };
+  // What a missing heading must hold, its tables and required headings down the tree: one pass names it all, the
+  // checks of its contents having nothing to read until it is written.
+  const contentsOf = (node) =>
+    [
+      ...node.headers.map((header) => `the table "| ${header.split("|").join(" | ")} |"`),
+      ...node.children.filter((child) => !optional.includes(child.name)).map((child) => {
+        const inner = contentsOf(child);
+        return `${written(child)}${inner ? ` with ${inner}` : ""}`;
+      }),
+    ].join(", ");
   let last = -1;
   for (const actual of actualList) {
     const rank = rankOf(actual.name);
@@ -191,7 +201,10 @@ function checkChildren(expectedList, actualList, parent, optional, say, root = e
   for (const expected of expectedList) {
     const actuals = actualList.filter((a) => expected.match.test(a.name));
     if (!actuals.length) {
-      if (!optional.includes(expected.name)) say(parent ? parent.line : 1, undefined, `${kind(expected)} ${shape(expected)} missing${parent ? ` under "${parent.name}"` : ""}${expected.repeat ? `: write it with ${slotsOf(expected).map(fillIn).join(", ")} filled in` : ""}`);
+      if (!optional.includes(expected.name)) {
+        const holding = contentsOf(expected);
+        say(parent ? parent.line : 1, undefined, `${kind(expected)} ${shape(expected)} missing${parent ? ` under "${parent.name}"` : ""}${expected.repeat ? `: write it with ${slotsOf(expected).map(fillIn).join(", ")} filled in` : ""}${holding ? `, holding ${holding}` : ""}`);
+      }
       continue;
     }
     for (const actual of actuals) {
