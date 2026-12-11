@@ -173,7 +173,10 @@ Runs synchronous feature delivery, optional async issue automation, and the prod
 
 | Event | Runs |
 | --- | --- |
-| `Stop` | `hooks/flow-hold.cjs` |
+| `SessionStart` | `hooks/artifacts.cjs` |
+| `PreToolUse` | `hooks/artifacts.cjs` |
+| `PostToolUse` | `hooks/artifacts.cjs` |
+| `Stop` | `hooks/artifacts.cjs` · `hooks/flow-hold.cjs` |
 
 <!--extras-aidd-orchestrator:end-->
 

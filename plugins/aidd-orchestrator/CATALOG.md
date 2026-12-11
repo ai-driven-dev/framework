@@ -37,6 +37,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 
 | File |
 |------|
+| [artifacts.cjs](hooks/artifacts.cjs) |
 | [flow-hold.cjs](hooks/flow-hold.cjs) |
 | [flow-run.cjs](hooks/flow-run.cjs) |
 | [hooks.json](hooks/hooks.json) |
@@ -64,9 +65,12 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [02-deliver.md](skills/01-sdlc/actions/02-deliver.md) | - |
 | `actions` | [03-check.md](skills/01-sdlc/actions/03-check.md) | - |
 | `actions` | [04-publish.md](skills/01-sdlc/actions/04-publish.md) | - |
+| `assets` | [source-template.md](skills/01-sdlc/assets/source-template.md) | - |
+| `scripts` | [contract.json](skills/01-sdlc/scripts/contract.json) | - |
 | `scripts` | [flow-contract.json](skills/01-sdlc/scripts/flow-contract.json) | - |
 | `scripts` | [flow-run.cjs](skills/01-sdlc/scripts/flow-run.cjs) | - |
 | `scripts` | [flow-state.cjs](skills/01-sdlc/scripts/flow-state.cjs) | - |
+| `scripts` | [validate-source.cjs](skills/01-sdlc/scripts/validate-source.cjs) | - |
 | `-` | [SKILL.md](skills/01-sdlc/SKILL.md) | `Orchestrates a request end to end into a draft pull request, autonomous or supervised, isolating implementation, review and outcome challenge.` |
 
 #### `skills/02-backlog`

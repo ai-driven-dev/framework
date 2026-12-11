@@ -272,10 +272,85 @@ script, identical to the plugin source
 ## out-flat/.claude/hooks/aidd-context/memory.cjs
 script, identical to the plugin source
 
+## out-flat/.claude/hooks/aidd-orchestrator/artifacts.cjs
+script, identical to the plugin source
+
 ## out-flat/.claude/hooks/aidd-orchestrator/flow-hold.cjs
 script, identical to the plugin source
 
 ## out-flat/.claude/hooks/aidd-orchestrator/flow-run.cjs
+script, identical to the plugin source
+
+## out-flat/.claude/hooks/aidd-orchestrator/lib/contracts/01-sdlc/assets/source-template.md
+<!-- Fill each section, drop Handed back and Assumptions when empty, then strip this comment. -->
+
+# Source: {{request title}}
+
+- Origin: {{ticket reference, or request}}
+
+## Request
+
+{{the request without its mode word, or the resolved ticket}}
+
+## Handed back
+
+- {{refusal or product finding handed back}}
+
+## Assumptions
+
+- {{remaining gap}}: {{answer}}
+
+
+## out-flat/.claude/hooks/aidd-orchestrator/lib/contracts/01-sdlc/scripts/contract.json
+{
+  "kind": "source",
+  "unit": "file",
+  "scope": [
+    "aidd_docs/tasks/**/source.md"
+  ],
+  "rules": {
+    "SOURCE-01": {
+      "op": "template",
+      "in": "source.md",
+      "template": "../assets/source-template.md",
+      "optional": [
+        "Handed back",
+        "Assumptions"
+      ],
+      "why": "the shadow scan, the spec and the pull request read the request, what was handed back and what was assumed from the same places",
+      "fix": "follow source-template.md"
+    },
+    "SOURCE-02": {
+      "op": "custom",
+      "in": "source.md",
+      "check": "request",
+      "why": "a reader finds where the request came from and the request itself in the same places",
+      "fix": {
+        "missing-line": "has no \"- Origin:\" line, write it as the template does",
+        "bad-line": "\"- Origin:\" must be a ticket reference or request, as the template writes it",
+        "empty-request": "write the request under Request, as the template does"
+      }
+    }
+  }
+}
+
+
+## out-flat/.claude/hooks/aidd-orchestrator/lib/contracts/01-sdlc/scripts/custom/flow-graph.cjs
+script, identical to the plugin source
+
+## out-flat/.claude/hooks/aidd-orchestrator/lib/contracts/01-sdlc/scripts/custom/request.cjs
+script, identical to the plugin source
+
+## out-flat/.claude/hooks/aidd-orchestrator/lib/contracts/lib/engine.cjs
+script, identical to the plugin source
+
+## out-flat/.claude/hooks/aidd-orchestrator/lib/contracts/lib/markdown.cjs
+script, identical to the plugin source
+
+## out-flat/.claude/hooks/aidd-orchestrator/lib/contracts/lib/message.cjs
+script, identical to the plugin source
+
+## out-flat/.claude/hooks/aidd-orchestrator/lib/contracts/lib/ops.cjs
 script, identical to the plugin source
 
 ## out-flat/.claude/hooks/aidd-orchestrator/lib/host.cjs
@@ -356,6 +431,16 @@ script, identical to the plugin source
             "timeout": 5
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"./.claude/hooks/aidd-orchestrator/artifacts.cjs\" start",
+            "timeout": 5,
+            "statusMessage": "AIDD Orchestrator: note turn start"
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -367,6 +452,17 @@ script, identical to the plugin source
             "command": "node \"./.claude/hooks/aidd-context/artifacts.cjs\" mark",
             "timeout": 5,
             "statusMessage": "AIDD Context: check written artifacts"
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|Bash|Shell|bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"./.claude/hooks/aidd-orchestrator/artifacts.cjs\" mark",
+            "timeout": 5,
+            "statusMessage": "AIDD Orchestrator: check written artifacts"
           }
         ]
       }
@@ -386,9 +482,28 @@ script, identical to the plugin source
         "hooks": [
           {
             "type": "command",
+            "command": "node \"./.claude/hooks/aidd-orchestrator/artifacts.cjs\" check",
+            "timeout": 5,
+            "statusMessage": "AIDD Orchestrator: check written artifacts"
+          },
+          {
+            "type": "command",
             "command": "node \"./.claude/hooks/aidd-orchestrator/flow-hold.cjs\" stop",
             "timeout": 5,
             "statusMessage": "AIDD Orchestrator: hold an unfinished flow run"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Shell|bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"./.claude/hooks/aidd-orchestrator/artifacts.cjs\" gate",
+            "timeout": 5,
+            "statusMessage": "AIDD Orchestrator: hold a flow route on a broken report"
           }
         ]
       }
