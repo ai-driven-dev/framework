@@ -21,6 +21,7 @@ jobs:
     # private every run would fail with "Advanced Security must be enabled".
     if: github.event.repository.visibility == 'public'
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
