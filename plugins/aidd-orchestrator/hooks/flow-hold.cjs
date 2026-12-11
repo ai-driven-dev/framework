@@ -5,8 +5,7 @@
 // Holds, once per phase, a turn ending on an open flow run that is neither finished nor waiting for the user, and gives
 // the exact command that moves it on. It acts only on a run whose owner is its plugin; the copy of the plugin holding
 // the flow generator owns project flows. Its stop goal is the plugin's one Stop answer, its artifact findings within.
-// Returns its verdict to `run` of `lib/host.cjs`, each line a case of the run's own contract messages, which its runtime
-// words its `next` from too; Node built-ins only.
+// Returns its verdict to `run` of `lib/host.cjs`, each line a case of the run's own contract messages; Node built-ins only.
 const fs = require("node:fs");
 const path = require("node:path");
 const { OWNER, STATE_FILE, repositoryOf, flowOf, readJsonOrUndefined, readPointer, writeJson, readRun } = require("./flow-run.cjs");
@@ -41,8 +40,7 @@ const runtimeOf = (pointer) => require(path.join(flowOf(pointer, path.join(__dir
 let runMessages = {};
 
 /**
- * What the open run still needs, once per phase entry, as the cases its own runtime's `next` command words, so the hold
- * and `next` say it from one contract. None when the worktree has no open run of this copy's owner, the run waits for the user,
+ * What the open run still needs, once per phase entry, as cases of its own runtime's contract messages. None when the worktree has no open run of this copy's owner, the run waits for the user,
  * or this phase entry was held already.
  * @param {Repository} repository @returns {Line[]}
  */

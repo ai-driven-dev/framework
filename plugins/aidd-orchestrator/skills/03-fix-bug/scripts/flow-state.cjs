@@ -7,8 +7,8 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { SUCCESS_END, readRoot, stopsAt, stopOutcomes, stoplessPhases, routeHint, readCalls, requiredCalls, reportOf } = require("./custom/flow-graph.cjs");
-const { fill, sentenceOf } = require("./lib/message.cjs");
-const { OWNER, STATE_FILE, JSON_INDENT, repositoryOf, flowOf, readPointer, writePointer, dropPointer, writeJson, readRun } = require("./flow-run.cjs");
+const { sentenceOf } = require("./lib/message.cjs");
+const { OWNER, STATE_FILE, repositoryOf, flowOf, readPointer, writePointer, dropPointer, writeJson, readRun } = require("./flow-run.cjs");
 
 /**
  * @typedef {import("./flow-run.cjs").Mode} Mode
@@ -23,7 +23,7 @@ const { OWNER, STATE_FILE, JSON_INDENT, repositoryOf, flowOf, readPointer, write
  * @typedef {{ case: string, values: Record<string, string> }} Line A sentence of the contract's messages and its values.
  */
 
-const USAGE = "usage: flow-state.cjs <task-folder> start <auto|interactive> | route <outcome> | wait | next | show";
+const USAGE = "usage: flow-state.cjs <task-folder> start <auto|interactive> | route <outcome> | wait";
 const EXIT_REFUSED = 1;
 const EXIT_USAGE = 2;
 /** @type {readonly Mode[]} */
@@ -67,12 +67,6 @@ const sentence = (check, hit) => sentenceOfCheck(path.join(__dirname, CONTRACT_C
 
 /** The run's own sentences, by case, as the contract copy beside this runtime words them. @returns {Record<string, string>} */
 const messages = () => JSON.parse(fs.readFileSync(path.join(__dirname, CONTRACT_COPY), "utf8")).messages;
-
-/** Each line as its case words it. @param {Line[]} lines */
-function worded(lines) {
-  const words = messages();
-  return lines.map(({ case: name, values }) => fill(words[name], values));
-}
 
 /** @param {string} [flow] @returns {Root} */
 function readFlowRoot(flow = FLOW) {
@@ -178,12 +172,6 @@ function point(ctx, state = {}) {
   if (ctx.repository) writePointer(ctx.repository, { task: ctx.task, flow: FLOW, owner: OWNER, ...state });
 }
 
-/** Ends this task's wait for the user: any command of its run but `wait` means the user answered. @param {Context} ctx */
-function resume(ctx) {
-  const pointer = ctx.repository && readPointer(ctx.repository);
-  if (pointer?.task === ctx.task && pointer.waiting) point(ctx);
-}
-
 /** The run's place at `phase`, with the outcomes that stop it from there. @param {Root} root @param {string} phase */
 const placedAt = (root, phase) => ({ at: phase, stops: stopOutcomes(root, phase) });
 
@@ -264,15 +252,6 @@ function wait(ctx, args) {
   return [`waiting for the user at ${run.at} until its next command but wait`];
 }
 
-/** @param {Context} ctx @param {string[]} args */
-function next(ctx, args) {
-  if (args.length) misuse("next takes no argument");
-  refuseIfHeld(ctx);
-  const lines = worded(needs(ctx));
-  point(ctx);
-  return lines;
-}
-
 /** What the run still needs before its turn may end, as cases of the contract's messages: the phase, each missing report with the outcomes that need it, the command to run, and the one that stops a run the user moved on from. @param {Context} ctx @returns {Line[]} */
 function needs(ctx) {
   const run = ownRun(ctx);
@@ -298,15 +277,6 @@ function needs(ctx) {
   ];
 }
 
-/** @param {Context} ctx @param {string[]} args */
-function show(ctx, args) {
-  if (args.length) misuse("show takes no argument");
-  const run = ownRun(ctx);
-  requireRun(run);
-  resume(ctx);
-  return [JSON.stringify(run, null, JSON_INDENT)];
-}
-
 /** What the caller is told when a command cannot complete, never a stack trace. @param {unknown} error @param {string} file */
 function refusalOf(error, file) {
   if (error instanceof Refusal) return error.message;
@@ -321,7 +291,7 @@ const contextOf = (task, repository) => ({ task, file: path.join(task, STATE_FIL
 const stillNeeded = (task) => needs(contextOf(task));
 
 /** @type {Record<string, (ctx: Context, args: string[]) => string[]>} */
-const COMMANDS = { start, route, wait, next, show };
+const COMMANDS = { start, route, wait };
 
 function main() {
   const [folder, name, ...args] = process.argv.slice(2);

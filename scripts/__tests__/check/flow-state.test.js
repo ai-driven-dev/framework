@@ -53,6 +53,13 @@ function fixture(name = "check-project", git = true) {
     return { status: result.status, out: result.stdout, err: result.stderr };
   };
   const state = () => JSON.parse(fs.readFileSync(path.join(task, "flow.json"), "utf8"));
+  /** What the open run still needs, worded as the turn-end hold words it. */
+  const needed = () => {
+    const runtime = require(script);
+    const { fill } = require(path.join(flow, "scripts", "lib", "message.cjs"));
+    const words = runtime.messages();
+    return runtime.stillNeeded(task).map(({ case: name, values }) => fill(words[name], values));
+  };
   /** The worktree's pointer to its open run. */
   const pointer = path.join(root, ".git", "aidd-flow-run.json");
   const pointed = () => JSON.parse(fs.readFileSync(pointer, "utf8"));
@@ -69,7 +76,7 @@ function fixture(name = "check-project", git = true) {
     const result = spawnSync(process.execPath, [script, second, ...args], { encoding: "utf8", env: ENV });
     return { status: result.status, out: result.stdout, err: result.stderr, task: second };
   };
-  return { root, flow, task, script, run, state, report, writePhase, pointer, pointed, other };
+  return { root, flow, task, script, run, state, needed, report, writePhase, pointer, pointed, other };
 }
 
 /** Runs `test` against a fresh flow and task folder, then removes both. */
@@ -157,7 +164,7 @@ it("refuses a route before the run starts and an unknown mode", () =>
 it("fails on a corrupt flow.json without a stack trace", () =>
   withFlow(({ run, task }) => {
     fs.writeFileSync(path.join(task, "flow.json"), "{");
-    const result = run("show");
+    const result = run("route", "ready");
     assert.equal(result.status, 1);
     assert.match(result.err, /flow\.json is not valid JSON/u);
     assert.doesNotMatch(result.err, /at /u);
@@ -213,7 +220,7 @@ it("refuses a task folder holding another flow's unfinished run and leaves it un
     assert.equal(fs.readFileSync(path.join(task, "flow.json"), "utf8"), foreign);
   }));
 
-for (const args of [["route", "broken"], ["next"], ["wait"], ["show"]]) {
+for (const args of [["route", "broken"], ["wait"]]) {
   it(`refuses ${args[0]} on another flow's run, leaving it and the worktree pointer untouched`, () =>
     withFlow(({ task, run, pointer }) => {
       const foreign = `${JSON.stringify({ flow: "01-sdlc", mode: "interactive", at: "inspect", route: [] })}\n`;
@@ -355,14 +362,14 @@ it("re-points a run whose pointer was lost at its next route", () =>
     assert.equal(pointed().task, task);
   }));
 
-it("refuses route, wait and next of a run whose worktree another task's open run took over", () =>
+it("refuses route and wait of a run whose worktree another task's open run took over", () =>
   withFlow(({ run, other, task }) => {
     run("start", "auto");
     fs.renameSync(task, `${task}.away`);
     const started = other("start", "auto");
     assert.equal(started.status, 0, started.err);
     fs.renameSync(`${task}.away`, task);
-    for (const args of [["route", "ready"], ["wait"], ["next"]]) {
+    for (const args of [["route", "ready"], ["wait"]]) {
       const refused = run(...args);
       assert.equal(refused.status, 1, args.join(" "));
       assert.ok(refused.err.startsWith(`${started.task} holds this worktree's open check-project run at inspect`), refused.err);
@@ -407,44 +414,31 @@ it("runs outside git, with no pointer to write", () =>
   }, undefined, false));
 
 it("never lets an auto run wait, even in a phase drawing a wait, and never offers it", () =>
-  withFlow(({ run, writePhase, pointed }) => {
+  withFlow(({ run, needed, writePhase, pointed }) => {
     writePhase("actions/01-inspect.md", INSPECT);
     assert.doesNotMatch(run("start", "auto").out, /wait/u);
-    assert.doesNotMatch(run("next").out, /wait/u);
+    assert.doesNotMatch(needed().join("\n"), /wait/u);
     const refused = run("wait");
     assert.equal(refused.status, 1);
     assert.equal(refused.err, "an auto run never waits for the user: run the phase's calls and route its outcome\n");
     assert.equal(pointed().waiting, undefined);
   }));
 
-for (const args of [["route", "broken"], ["next"], ["show"]]) {
-  it(`${args[0]} ends the wait of an interactive run`, () =>
-    withFlow(({ run, pointed }) => {
-      run("start", "interactive");
-      assert.match(run("wait").out, /until its next command but wait/u);
-      assert.equal(pointed().waiting, true);
-      assert.equal(run(...args).status, 0);
-      assert.equal(pointed().waiting, undefined);
-    }));
-}
-
-it("leaves the wait of another task's run alone on show", () =>
-  withFlow(({ run, other, pointed, task }) => {
+it("route ends the wait of an interactive run", () =>
+  withFlow(({ run, pointed }) => {
     run("start", "interactive");
-    fs.renameSync(task, `${task}.away`);
-    other("start", "interactive");
-    other("wait");
-    fs.renameSync(`${task}.away`, task);
-    assert.equal(run("show").status, 0);
+    assert.match(run("wait").out, /until its next command but wait/u);
     assert.equal(pointed().waiting, true);
+    assert.equal(run("route", "broken").status, 0);
+    assert.equal(pointed().waiting, undefined);
   }));
 
 it("names, for an open run, each missing report once with the outcomes that need it, and the command that ends the phase", () =>
-  withFlow(({ run, writePhase, report, script, task }) => {
+  withFlow(({ run, needed, writePhase, report, script, task }) => {
     writePhase("actions/01-inspect.md", INSPECT);
     run("start", "auto");
     report("review.md");
-    assert.deepEqual(run("next").out.trim().split("\n"), [
+    assert.deepEqual(needed(), [
       "The check-project run is open at inspect: finish the phase, or stop the run if the user moved on, before ending the turn.",
       "- challenge.md from reviewer agent runs /aidd-refine:02-challenge on the outcome into challenge.md: still needed by ready, broken",
       `Next: node "${script}" "${task}" route <ready|broken|blocked> once the phase reaches that outcome.`,
@@ -510,12 +504,12 @@ it("keeps gating the success end, reached from the last phase", () =>
 it("lists no missing report for an outcome that stops the run", () =>
   withFlow((made) => {
     staged(made);
-    const { run } = made;
+    const { run, needed } = made;
     run("start", "auto");
-    const lines = run("next").out.trim().split("\n");
-    const needed = lines.filter((line) => line.includes(": still needed by "));
-    assert.ok(needed.some((line) => line.endsWith("still needed by ready")), lines.join("\n"));
-    assert.ok(!needed.some((line) => line.includes("broken")));
+    const lines = needed();
+    const missing = lines.filter((line) => line.includes(": still needed by "));
+    assert.ok(missing.some((line) => line.endsWith("still needed by ready")), lines.join("\n"));
+    assert.ok(!missing.some((line) => line.includes("broken")));
   }));
 
 it("frees the worktree of a run whose task folder is gone, so a new start takes it", () =>
@@ -591,12 +585,12 @@ it("needs nothing from a call that declares no report", () =>
   }));
 
 it("accepts wait in any phase of an interactive run, and offers it at the turn end", () =>
-  withFlow(({ run, writePhase, script, task }) => {
+  withFlow(({ run, needed, writePhase, script, task }) => {
     writePhase("actions/02-repair.md", REPAIR);
     run("start", "interactive");
     run("route", "broken");
     assert.equal(run("wait").status, 0);
-    assert.ok(run("next").out.includes(`or node "${script}" "${task}" wait right before asking the user`));
+    assert.ok(needed().join("\n").includes(`or node "${script}" "${task}" wait right before asking the user`));
   }));
 
 it("refuses entering a phase a fourth time, naming the outcome that stops the run", () =>
@@ -613,14 +607,14 @@ it("refuses entering a phase a fourth time, naming the outcome that stops the ru
   }));
 
 it("offers no outcome the loop cap would refuse", () =>
-  withFlow(({ run, script, task }) => {
+  withFlow(({ run, needed, script, task }) => {
     run("start", "auto");
     for (let round = 0; round < 2; round++) {
       run("route", "broken");
       run("route", "repaired");
     }
     run("route", "broken");
-    assert.equal(run("next").out.trim().split("\n").at(-2), `Next: node "${script}" "${task}" route <gave-up> once the phase reaches that outcome.`);
+    assert.equal(needed().at(-2), `Next: node "${script}" "${task}" route <gave-up> once the phase reaches that outcome.`);
   }));
 
 it("refuses to run a flow whose root graph has no done end, so a success route never goes unchecked", () =>

@@ -90,4 +90,4 @@ function readRun(file) {
   return JSON.parse(fs.readFileSync(file, "utf8"));
 }
 
-module.exports = { OWNER, STATE_FILE, JSON_INDENT, repositoryOf, flowOf, readJsonOrUndefined, readPointer, writePointer, dropPointer, writeJson, readRun };
+module.exports = { OWNER, STATE_FILE, repositoryOf, flowOf, readJsonOrUndefined, readPointer, writePointer, dropPointer, writeJson, readRun };
