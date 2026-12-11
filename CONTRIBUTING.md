@@ -108,7 +108,6 @@ Native copies are released only after setup succeeds. A later failure has no aut
 | 6 | **Test in two tools.** Claude Code and one other, for example Codex. |
 | 7 | **Commit as `<type>(<scope>): description`.** One scope per commit: [convention](aidd_docs/memory/vcs.md#commits). |
 
-
 ## 4. Open a pull request
 
 Make your changes, then commit and push your branch to your fork:
