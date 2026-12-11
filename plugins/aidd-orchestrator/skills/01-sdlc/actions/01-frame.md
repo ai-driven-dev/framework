@@ -24,7 +24,7 @@ flowchart TD
     explain["Show where the contract already<br/>carries the refused point"]
   end
   contract-ready([spec.md committed in the task<br/>folder])
-  stopped([Empty request, unavailable<br/>ticket, blocking or unassumable<br/>gaps in auto with their<br/>questions, or uncommittable<br/>contract])
+  stopped([Empty request, unavailable<br/>ticket, an unbuildable request in<br/>auto, unassumable gaps with<br/>their questions, or uncommittable<br/>contract])
   entry --> source
   source -->|ticket-referenced| ticket
   source -->|no-ticket| save
@@ -33,7 +33,7 @@ flowchart TD
   ticket -.->|unavailable| stopped
   save --> shadow
   shadow -->|no-open-gap| spec
-  shadow -.->|blocking-gaps-auto| stopped
+  shadow -.->|unbuildable-auto| stopped
   shadow -->|assumable-gaps-auto| assume
   assume -->|written| shadow
   assume -.->|already-assumed| stopped
@@ -68,6 +68,7 @@ flowchart TD
 - Create the task folder as `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<slug>/` on the first pass and reuse it on every later one.
 - Amend the existing source.md and spec.md on re-entry, never write a second one.
 - Write source.md from [source-template.md](../assets/source-template.md), then run `node <skill-folder>/scripts/validate-source.cjs <source.md>` from the project and fix each finding.
-- Treat a contradiction, ambiguous term, missing actor, missing dependency or missing acceptance criterion as blocking, and any other gap as assumable.
+- Treat a contradiction, ambiguous term, missing actor, missing dependency or missing acceptance criterion as blocking in interactive, and any other gap as assumable.
+- In auto, treat a gap as blocking only when the request cannot be built at all, with no target, a contradiction or a destructive or irreversible choice, and assume every other gap under Assumptions in source.md.
 - Stop with the blocking questions and the shadow report path, never answer them yourself.
 - Assume once per pass, choosing what a user of the change expects to find complete and usable, never a wider scope.
