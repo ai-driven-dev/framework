@@ -176,4 +176,31 @@ function hooksFolder(name, create) {
   return ownFolder(hooks, create) && ownFolder(own, create) ? own : null;
 }
 
-module.exports = { readEvent, answer, continueTurn, refuse, ownFolder, hooksFolder };
+/** Runs `hook` on the host's event and answers its verdict in this host's terms: `inform`,
+ * `continue` before the turn ends, or `refuse` the tool about to run. Its `text` for the model and
+ * `person` for the person are lists of `{ case, values }`, each a message of `messages` with its
+ * `{name}` filled. A hook that throws, or names no message, answers nothing and exits 0, with one
+ * line on standard error. */
+function run(hook, messages = {}) {
+  const told = (said = []) =>
+    said
+      .map(({ case: name, values = {} }) => {
+        if (!Object.hasOwn(messages, name)) throw new Error(`no message for case ${name}`);
+        return messages[name].replace(/\{(\w+)\}/gu, (whole, key) =>
+          key in values ? values[key] : whole
+        );
+      })
+      .join("\n");
+  try {
+    const event = readEvent();
+    const verdict = event === undefined ? undefined : hook(event);
+    const [text, person] = [told(verdict?.text), told(verdict?.person)];
+    if (verdict?.kind === "inform") answer({ level: 1, text, person });
+    else if (verdict?.kind === "continue") continueTurn(text, person);
+    else if (verdict?.kind === "refuse") refuse(text);
+  } catch (error) {
+    process.stderr.write(`aidd hook failed: ${String(error?.message ?? error).split("\n")[0]}\n`);
+  }
+}
+
+module.exports = { run, readEvent, answer, continueTurn, refuse, ownFolder, hooksFolder };

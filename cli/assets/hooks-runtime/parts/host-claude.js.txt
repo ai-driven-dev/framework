@@ -73,4 +73,6 @@ function answer({ level, text, person } = {}) {
 
 // @part own-folder
 
-module.exports = { readEvent, answer, continueTurn, refuse, ownFolder, hooksFolder };
+// @part run
+
+module.exports = { run, readEvent, answer, continueTurn, refuse, ownFolder, hooksFolder };

@@ -151,6 +151,8 @@ function denyToolCall(reason) {
 
 // @part own-folder
 
-module.exports = { readEvent, answer, continueTurn, refuse, release, ownFolder, hooksFolder };
+// @part run
+
+module.exports = { run, readEvent, answer, continueTurn, refuse, release, ownFolder, hooksFolder };
 
 if (require.main === module) release();
