@@ -10,6 +10,16 @@
       "optional": ["Criteria", "Assumptions", "Findings", "Limits"],
       "why": "a round that follows the template is read the same way by every reader",
       "fix": "follow review-template.md, one round per pass"
+    },
+    "REVIEW-02": {
+      "op": "custom",
+      "in": "review.md",
+      "check": "rounds",
+      "why": "a reader finds the verdict and the diff it covers on the first lines of a round",
+      "fix": {
+        "missing-line": "round {round} has no \"- {name}:\" line, write it as the template does",
+        "bad-verdict": "round {round} verdict must be \"- Verdict: approve|changes-requested|blocked, because <what sets it>\""
+      }
     }
   }
 }

@@ -11,7 +11,7 @@ const script = (skill, kind) => path.join(SKILLS, skill, `scripts/validate-${kin
 describe("review contract", () => {
   const validator = script("05-review", "review");
   const template = read("05-review", "review-template.md");
-  const filled = fill(template);
+  const filled = fill(template).replace("## Round x", "## Round 1").replace("- Verdict: x, because x", "- Verdict: approve, because x");
 
   it("flags the raw template", () => {
     const { code, out } = validate(validator, "review.md", template);
@@ -21,6 +21,38 @@ describe("review contract", () => {
 
   it("accepts the filled template", () => {
     assert.deepEqual(validate(validator, "review.md", filled), { code: 0, out: "", err: "" });
+  });
+
+  for (const line of ["Diff", "Uncommitted changes", "Axes", "Verdict"]) {
+    it(`flags a round without its ${line} line`, () => {
+      const { code, out } = validate(validator, "review.md", filled.replace(new RegExp(`^- ${line}:.*\\n`, "mu"), ""));
+      assert.equal(code, 1);
+      assert.match(out, new RegExp(`REVIEW-02 round 1 has no "- ${line}:" line`, "u"));
+    });
+  }
+
+  it("flags a verdict outside the three allowed", () => {
+    const { code, out } = validate(validator, "review.md", filled.replace("- Verdict: approve", "- Verdict: maybe"));
+    assert.equal(code, 1);
+    assert.match(out, /REVIEW-02 round 1 verdict must be/u);
+  });
+
+  it("flags a verdict that gives no reason", () => {
+    const { code, out } = validate(validator, "review.md", filled.replace("- Verdict: approve, because x", "- Verdict: approve"));
+    assert.equal(code, 1);
+    assert.match(out, /REVIEW-02 round 1 verdict must be/u);
+  });
+
+  it("names the round that lacks its verdict, not the first", () => {
+    const second = filled.split("\n").slice(2).join("\n").replace("## Round 1", "## Round 2").replace(/^- Verdict:.*\n/mu, "");
+    const { out } = validate(validator, "review.md", `${filled}\n${second}`);
+    assert.match(out, /REVIEW-02 round 2 has no "- Verdict:" line/u);
+    assert.doesNotMatch(out, /round 1/u);
+  });
+
+  it("accepts a round that gives its verdict", () => {
+    const given = filled.replace("- Verdict: approve, because x", "- Verdict: changes-requested, because a finding is major");
+    assert.deepEqual(validate(validator, "review.md", given), { code: 0, out: "", err: "" });
   });
 });
 
