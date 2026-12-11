@@ -2,7 +2,7 @@
 
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { bridgedHost, hooksOf } from "./testing/bridged-hosts.builder.js";
+import { bridgedHost, command, hooksOf, jsonLines } from "./testing/bridged-hosts.builder.js";
 import { SESSION } from "./testing/hook-payload-captures.builder.js";
 import {
   ADAPTERS,
@@ -212,5 +212,65 @@ describe("the shared adapter, through Kilo's bridge", () => {
 
     expect(prompts).toStrictEqual([]);
     expect(write.output.output).toBe("Wrote file successfully.\n\nfinding");
+  });
+});
+
+// The host awaits each plugin's hook in turn: a tool's PostToolUse scripts of every bridge start at
+// once, each bridge still adding its own answers when the host reaches it.
+describe("several bridges in one host process", () => {
+  const host = "opencode";
+  // Holds long enough that two run one after the other only if nothing starts them together.
+  const SLOW = `const fs = require("node:fs");
+const [log, name] = process.argv.slice(2);
+fs.appendFileSync(log, JSON.stringify({ name, at: "start", time: Date.now() }) + "\\n");
+Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 400);
+fs.appendFileSync(log, JSON.stringify({ name, at: "end", time: Date.now() }) + "\\n");
+process.stdout.write(JSON.stringify({ additionalContext: name }));`;
+
+  async function slowBridge(log: string, name: string) {
+    const hooksJson = JSON.stringify({
+      hooks: { PostToolUse: [{ matcher: "Write", ...command(`slow.cjs ${log} ${name}`) }] },
+    });
+    const ws = await workspace(host, bridgeOf(host, hooksJson), { "slow.cjs": SLOW });
+    return (await start(ws, { directory: ws.project })).plugin;
+  }
+
+  it("runs every bridge's PostToolUse scripts together, each answer added once, in the host's order", async () => {
+    const ws = await workspace(host, bridgeOf(host));
+    const log = join(ws.dir, "slow.jsonl");
+    const plugins = [await slowBridge(log, "first"), await slowBridge(log, "second")];
+    const write = await toolCall(host, 0, ws.project);
+    for (const plugin of plugins) await plugin["tool.execute.after"](write.call, write.output);
+
+    const runs = await jsonLines<{ name: string; at: string; time: number }>(log);
+    const time = (name: string, at: string) =>
+      runs.find((run) => run.name === name && run.at === at)?.time ?? Number.NaN;
+    expect(
+      runs
+        .filter((run) => run.at === "start")
+        .map((run) => run.name)
+        .sort()
+    ).toStrictEqual(["first", "second"]);
+    expect(time("second", "start")).toBeLessThan(time("first", "end"));
+    expect(write.output.output).toBe("Wrote file successfully.\n\nfirst\n\nsecond");
+  });
+
+  it("runs only its own scripts for a call the host names no id for", async () => {
+    const ws = await workspace(host, bridgeOf(host));
+    const log = join(ws.dir, "slow.jsonl");
+    const [first, second] = [await slowBridge(log, "first"), await slowBridge(log, "second")];
+    const write = await toolCall(host, 0, ws.project);
+    const call = { ...write.call, callID: undefined };
+    await first["tool.execute.after"](call, write.output);
+    await second["tool.execute.after"](call, write.output);
+
+    const runs = await jsonLines<{ name: string; at: string; time: number }>(log);
+    expect(runs.map((run) => `${run.name} ${run.at}`)).toStrictEqual([
+      "first start",
+      "first end",
+      "second start",
+      "second end",
+    ]);
+    expect(write.output.output).toBe("Wrote file successfully.\n\nfirst\n\nsecond");
   });
 });

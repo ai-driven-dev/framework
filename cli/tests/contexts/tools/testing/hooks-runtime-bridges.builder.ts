@@ -70,8 +70,12 @@ export const ADAPTERS = {
   kilo: present(present(kilo.hooks).runtime).adapter,
 };
 
-/** Clears what a test stubbed and removes the workspaces it made. */
+/** Where the bridges of one host process find each other; a test's bridges leave with it. */
+export const PEERS = Symbol.for("aidd.bridge.peers.v1");
+
+/** Clears what a test stubbed, the bridges it started and the workspaces it made. */
 export async function cleanWorkspaces(): Promise<void> {
+  Reflect.deleteProperty(globalThis, PEERS);
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
   await removeMadeFolders();
