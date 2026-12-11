@@ -461,3 +461,30 @@ it("holds the shipped SDLC deliver until the executor's run.md is in the task fo
     fs.rmSync(fixture.root, { recursive: true, force: true });
   }
 });
+
+it("gates the shipped SDLC small route on its own reports and keeps the large route's", () => {
+  const fixture = scratchRoot("flow-contract-small-");
+  try {
+    const sdlc = fixture.at("skills/01-sdlc");
+    fs.cpSync(path.join(SHIPPED, "01-sdlc"), sdlc, { recursive: true });
+    const task = fixture.at("task");
+    fs.mkdirSync(task, { recursive: true });
+    /** Routes `outcome` from `phase` with only `reports` in the task folder. */
+    const routeWith = (phase, outcome, reports) => {
+      for (const name of fs.readdirSync(task)) fs.rmSync(path.join(task, name));
+      fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: "01-sdlc", mode: "auto", at: phase, route: [] }));
+      for (const report of reports) fs.writeFileSync(path.join(task, report), "# x\n");
+      return spawnSync(process.execPath, [path.join(sdlc, "scripts/flow-state.cjs"), task, "route", outcome], { encoding: "utf8" });
+    };
+    assert.equal(routeWith("frame", "small-ready", ["source.md"]).status, 0);
+    assert.match(routeWith("frame", "contract-ready", ["source.md"]).stderr, /contract-ready needs spec\.md/u);
+    assert.equal(routeWith("deliver", "small-committed", ["source.md", "run.md"]).status, 0);
+    assert.match(routeWith("deliver", "small-committed", ["source.md"]).stderr, /small-committed needs run\.md/u);
+    assert.match(routeWith("deliver", "candidate-committed", ["source.md", "run.md"]).stderr, /candidate-committed needs assert\.md/u);
+    assert.equal(routeWith("check", "small-trusted", ["source.md", "run.md", "review.md"]).status, 0);
+    assert.match(routeWith("check", "small-trusted", ["source.md", "run.md"]).stderr, /small-trusted needs review\.md/u);
+    assert.match(routeWith("check", "outcome-trusted", ["source.md", "review.md"]).stderr, /outcome-trusted needs challenge\.md/u);
+  } finally {
+    fs.rmSync(fixture.root, { recursive: true, force: true });
+  }
+});

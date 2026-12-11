@@ -18,11 +18,14 @@ flowchart TD
   stopped([Run stopped with what would<br/>resume it])
   entry --> frame
   frame -->|contract-ready| deliver
+  frame -->|small-ready| deliver
   frame -.->|stopped| stopped
   deliver -->|candidate-committed| check
+  deliver -->|small-committed| check
   deliver -->|contract-gap| frame
   deliver -.->|stopped| stopped
   check -->|outcome-trusted| publish
+  check -->|small-trusted| publish
   check -->|product-findings| frame
   check -->|implementation-findings| deliver
   check -.->|decision-needed| decision
@@ -54,6 +57,6 @@ flowchart TD
 - Run `auto` unless the request's first whole word is `interactive`, never a word of the source.
 - Once the route to `done` is accepted, commit the task folder, and push it when the project has a remote, so flow.json records the end it reached.
 - In either mode, commit and push this run's own task branch and open its draft pull request as the phases draw them, and withhold any other action that spends money, is irreversible or needs user authority, such as merging, deleting a branch or force-pushing.
-- Pass the request, spec.md and the task folder to every call, so each report lands in that folder, then wait for each agent's notification instead of polling it.
+- Pass the request, spec.md or a small source.md, and the task folder to every call, so each report lands in that folder, then wait for each agent's notification instead of polling it.
 - At a stopped or decision outcome, say what was withheld and what would resume the run.
 - End every run by listing each artifact of the task folder as its path or the reason it is missing.

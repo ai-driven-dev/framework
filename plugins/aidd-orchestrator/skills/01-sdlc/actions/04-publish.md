@@ -5,7 +5,7 @@ flowchart TD
   entry(["Trusted outcome, its notes, the<br/>candidate SHA, the branch and<br/>the task folder"])
   subgraph reports-stage["Check the reports"]
     direction TB
-    artifacts["Check that the task folder holds<br/>source.md, spec.md, plan.md,<br/>assert.md, review.md and<br/>challenge.md for the candidate<br/>SHA"]
+    artifacts["Check that the task folder holds<br/>source.md, spec.md, plan.md,<br/>assert.md, review.md and<br/>challenge.md for the candidate<br/>SHA, or for a small source.md<br/>run.md, assert.md and review.md"]
   end
   subgraph ship-stage["Ship the reviewed candidate"]
     direction TB
@@ -16,8 +16,8 @@ flowchart TD
   published([Draft pull request URL for the<br/>checked candidate])
   candidate-changed([Pushed tip changes code after<br/>the candidate SHA])
   frame-report-missing([source.md or spec.md missing])
-  deliver-report-missing([plan.md or assert.md missing for<br/>the candidate])
-  check-report-missing([review.md or challenge.md<br/>missing for the candidate])
+  deliver-report-missing([plan.md or assert.md missing for<br/>the candidate, or run.md for a<br/>small source.md])
+  check-report-missing([review.md or challenge.md<br/>missing for the candidate, or<br/>review.md or assert.md for a<br/>small source.md])
   stopped([Commit, push or pull request<br/>unavailable, with completed<br/>effects reported])
   entry --> artifacts
   artifacts -->|complete| commit
