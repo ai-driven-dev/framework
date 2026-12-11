@@ -143,9 +143,14 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [01-reproduce.md](skills/08-debug/actions/01-reproduce.md) | - |
 | `actions` | [02-debug.md](skills/08-debug/actions/02-debug.md) | - |
 | `actions` | [03-reflect-issue.md](skills/08-debug/actions/03-reflect-issue.md) | - |
-| `assets` | [task-template.md](skills/08-debug/assets/task-template.md) | `Task tracking system to ensure all tasks are categorized and addressed` |
-| `references` | [mermaid-conventions.md](skills/08-debug/references/mermaid-conventions.md) | `Rules for generating valid, high-quality Mermaid diagrams. Apply when creating or reviewing any Mermaid diagram (flowchart, state, ER, sequence, gantt).` |
-| `-` | [SKILL.md](skills/08-debug/SKILL.md) | `Reproduce and fix a known bug, or find an unknown root cause by hypothesis validation. Use when the user wants to fix a bug, find why something breaks, or reopen a stuck investigation. Not for building a feature or reviewing a diff.` |
+| `actions` | [04-report.md](skills/08-debug/actions/04-report.md) | - |
+| `assets` | [debug-template.md](skills/08-debug/assets/debug-template.md) | - |
+| `references` | [broaden.md](skills/08-debug/references/broaden.md) | - |
+| `references` | [hypotheses.md](skills/08-debug/references/hypotheses.md) | - |
+| `references` | [mermaid-conventions.md](skills/08-debug/references/mermaid-conventions.md) | - |
+| `scripts` | [contract.json](skills/08-debug/scripts/contract.json) | - |
+| `scripts` | [validate-debug.cjs](skills/08-debug/scripts/validate-debug.cjs) | - |
+| `-` | [SKILL.md](skills/08-debug/SKILL.md) | `Investigates a bug when the user wants to reproduce a symptom, establish its cause, or reopen a stalled diagnosis.` |
 
 #### `skills/09-for-sure`
 

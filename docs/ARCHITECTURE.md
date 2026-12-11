@@ -39,7 +39,7 @@ Every other plugin delegates to it.
 | `aidd-refine` | Thinking about the work: brainstorm, challenge, fact-check |
 | `aidd-dev` | Code: plan, build, validate, review, debug |
 | `aidd-vcs` | Version control: commits, pull requests, tags |
-| `aidd-orchestrator` | Running other skills end to end |
+| `aidd-orchestrator` | Flows: skills and agents run end to end, phase by phase |
 | `aidd-ui` | UI and UX design |
 | `aidd-qa` | Acceptance QA with video evidence |
 | `aidd-telemetry` | Token measurement |
@@ -143,16 +143,16 @@ The contract for the framework's own hooks, not for a hook a user generates with
 | 0. Silent | the hook runs, nothing is sent | exit 0, no output | it only keeps a state true, such as the memory sync |
 | 1. Inform | the model reads the finding and decides; at the turn end only the person is shown it, and the turn ends | an `inform` verdict: `additionalContext` | the rule is certain but a deviation can be legitimate, or it has a false positive on real data, or the model cannot always fix it |
 | 2. Require | the model fixes before the turn ends, asked once | a `continue` verdict at Stop: `decision: "block"` with `reason` | the rule is certain, has no false positive on real data, and the fix is local |
-| 3. Refuse | the write does not happen | the host's deny, through a `refuse` verdict | the file on disk declares itself frozen, such as a spec whose status is `locked`; never judged on the written content, whose `Edit` fragment would block drafts. Delivered on Claude Code, Codex, Copilot, Antigravity, Kiro, OpenCode (V2: write and edit only) and Kilo; inert on the others |
+| 3. Refuse | the write does not happen | the host's deny, through a `refuse` verdict | the file on disk declares itself frozen, such as a spec whose status is `locked`; never judged on the written content, whose `Edit` fragment would block drafts. Or a flow route command to an outcome other than the stops its `flow.json` records, while a report of its task folder breaks the plugin's own contract on disk, so an auto run never moves past it. Delivered on Claude Code, Codex, Copilot, Antigravity, Kiro, OpenCode (V2: write and edit only) and Kilo; inert on the others |
 
 A check that needs judgment gets no hook: the skill's check and CI hold it.
 
 | Moment | Event | For |
 | --- | --- | --- |
 | Session start | SessionStart | keeping a generated state true silently, or informing the person once, never the model (`aidd-telemetry` task reminder); the model only after a compaction |
-| Before the write | PreToolUse | refusing a write to a frozen file |
+| Before the write | PreToolUse | refusing a write to a frozen file, or a flow route while its task's reports break their contract |
 | After the write | PostToolUse | an artifact final in one write: a memory file, a frontmatter |
-| Turn end | Stop, once per turn | an artifact final after several writes; asks once to fix the errors on the lines the turn changed |
+| Turn end | Stop, once per turn | an artifact final after several writes; asks once to fix the errors on the lines the turn changed. An open flow run neither ended nor waiting for the user; asks once per phase entry for the command that moves it on |
 | Session end | none | unused: nothing is left to fix |
 
 ### Rules
@@ -162,13 +162,13 @@ A check that needs judgment gets no hook: the skill's check and CI hold it.
 | Owner scope | check the paths its plugin owns: `aidd-context` also the `aidd_docs/` layout, `aidd-dev` and `aidd-pm` the artifacts their contracts name | read anything else first | |
 | Neutral interface | return a verdict to `run` of `hooks/lib/host.cjs`, below; write no output, exit code or exit of its own; name each message by a case of the `<hook>.messages.json` beside it, every case of that file used (`scripts/__tests__/hook-verdict-only.test.js`) | read a host's payload: `event.raw` is the adapter's alone; word a message itself (same test) | `scripts/check/engine/sync.cjs` writes it from `cli/assets/hooks-runtime/host-claude.cjs`; the CLI places each host's own adapter from that folder at build time (`host-bridge.cjs` for OpenCode and Kilo) |
 | Shared rules | take common checks from `hooks/lib/common-rules.cjs` | edit one copy alone | the `hook-rule-copies` check of `scripts/check/run.cjs` |
-| Findings only | require at Stop the errors on the lines of `written` not in `replaced`, as a multiset; after a write, only note them for Stop | report a standing error, a missing file, or anything when clean | `aidd-ui` |
+| Findings only | require at Stop the errors on the lines of `written` not in `replaced`, as a multiset; after a write, only note them for Stop | report a standing error, a missing file, or anything when clean; the route gate alone judges its task folder whole, since the route publishes it | `aidd-ui` |
 | Unknown lines | require nothing for a line no write proves the turn's: a shell write, an edit without `written`, a removal, a whole-file write without `replaced` | require | |
 | Message format | open with `<plugin>: <n> errors, <m> warnings`, then one `<file>[:<line>] <rule> ["<excerpt>"] => <fix>` per finding | | |
-| One entry per concern | run as `node "${CLAUDE_PLUGIN_ROOT}/hooks/<concern>.cjs" <goal>`, the path quoted so a root holding a space stays one word | add a second Stop entry: the OpenCode and Kilo bridge silences it | `memory.cjs` (`load`, `sync`, carrying the `artifacts.cjs` findings at Stop); `artifacts.cjs` (`start`, `mark`, `check`), generated from `scripts/check/engine/hook.cjs`; `aidd-telemetry`: `task.cjs remind`, `ledger.cjs ingest` |
-| Node built-ins | use CommonJS and built-ins; a child process (git included) or a network call only when no built-in can, read-only, scoped, measured under the timeout on a large repository; detached when its work outlasts the bound | add a dependency | `aidd-telemetry`: the reminder spawns git, which no built-in reads (0.05 s on 4 000 commits); the ingest runs `aidd telemetry ingest` detached and writes the ledger, since transcripts must be read before the host deletes them |
+| One entry per concern | run as `node "${CLAUDE_PLUGIN_ROOT}/hooks/<concern>.cjs" <goal>`, the path quoted so a root holding a space stays one word | add a second Stop entry: the OpenCode and Kilo bridge silences it | `memory.cjs` (`load`, `sync`, carrying the `artifacts.cjs` findings at Stop); `artifacts.cjs` (`start`, `mark`, `check`, `gate`), generated from `scripts/check/engine/hook.cjs`; `flow-hold.cjs stop`, generated from `scripts/check/engine/flow-hold.cjs` into each plugin owning flows, relayed by `memory.cjs` in `aidd-context`; `aidd-telemetry`: `task.cjs remind`, `ledger.cjs ingest` |
+| Node built-ins | use CommonJS and built-ins; a child process (git included) or a network call only when no built-in can, read-only, scoped, measured under the timeout on a large repository; detached when its work outlasts the bound | add a dependency | `aidd-telemetry`: the reminder spawns git, which no built-in reads (0.05 s on 4 000 commits); the flow hold spawns one `git rev-parse --absolute-git-dir` (0.01 s on 5 500 files), since a linked worktree's `.git` is a file naming its git dir and `GIT_DIR` may move it; the ingest runs `aidd telemetry ingest` detached and writes the ledger, since transcripts must be read before the host deletes them |
 | Bounded | declare a 5 s timeout and return within it; exit 0 on garbage, empty stdin or an unknown event | answer after an internal failure, or let a detached child hold the answer | |
-| Turn state | keep its own per-session state; tell an error new in another file once per turn | keep state in the shared library | `artifacts.cjs`: a mark of this turn's artifacts and a reference time finding shell writes by mtime, in the temp folder; a `"shell": false` contract keeps only files a command names. `aidd-context`: a bank snapshot, checked at Stop for lines written, lines lost and sync |
+| Turn state | keep its own per-session state; tell an error new in another file once per turn | keep state in the shared library | `artifacts.cjs`: a mark of this turn's artifacts and a reference time finding shell writes by mtime, in the temp folder; a `"shell": false` contract keeps only files a command names. `aidd-context`: a bank snapshot, checked at Stop for lines written, lines lost and sync. `flow-hold.cjs`: its marker of the phase entry it held, per worktree in the git dir on purpose, since a flow run is per worktree, not per session |
 | Status message | carry a short `statusMessage` naming plugin and action (`AIDD Context: sync project memory`) | | Codex shows it when asking for trust |
 
 | Call of `hooks/lib/host.cjs` | Does |

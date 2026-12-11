@@ -31,7 +31,7 @@ import { present } from "../../shared/testing/present.builder.js";
 import { removeTree } from "../../shared/testing/remove-tree.builder.js";
 import { REPOSITORY_ROOT } from "../../shared/testing/repository-root.builder.js";
 
-/** Driven through the commands' use cases, against the real aidd-context and aidd-telemetry. */
+/** Driven through the commands' use cases, against the real aidd-context, aidd-telemetry and aidd-orchestrator. */
 
 // A worker thread's `process.env` never reaches `os.homedir()`: routes would share one profile.
 vi.mock("node:os", async (importOriginal) => {
@@ -39,7 +39,7 @@ vi.mock("node:os", async (importOriginal) => {
   return { ...actual, homedir: () => process.env.HOME ?? actual.homedir() };
 });
 
-const PLUGINS = ["aidd-context", "aidd-telemetry"] as const;
+const PLUGINS = ["aidd-context", "aidd-telemetry", "aidd-orchestrator"] as const;
 const FIXTURES = join(import.meta.dirname, "..", "..", "fixtures", "hooks-routes");
 
 type Route =
@@ -409,7 +409,7 @@ async function secondInstall(ws: Workspace, toolId: AiToolId): Promise<string> {
   }
 }
 
-/** The routes that start from the tool and the two plugins installed in a project. */
+/** The routes that start from the tool and the three plugins installed in a project. */
 async function runOnInstalled(ws: Workspace, route: Route, toolId: AiToolId): Promise<string> {
   const bases = [ws.project, ws.home];
   if (route === "plugin-install") return recordedReport(ws, bases);
@@ -440,6 +440,7 @@ async function run(route: Route, toolId: AiToolId): Promise<string> {
   }
   await installPlugin(ws.project, toolId, "aidd-context");
   await installPlugin(ws.project, toolId, "aidd-telemetry");
+  await installPlugin(ws.project, toolId, "aidd-orchestrator");
   return runOnInstalled(ws, route, toolId);
 }
 

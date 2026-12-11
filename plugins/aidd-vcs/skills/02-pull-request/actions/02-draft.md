@@ -4,11 +4,11 @@ Write the request title and body from the change.
 
 ## Input
 
-The collected base, commits, and changed files from `01-collect`, and optional title or body overrides.
+The collected head, base, commits, changed files, any SHA constraints and optional title or body overrides.
 
 ## Output
 
-The proposed title, body, and base, approved by the user.
+The approved title, body, head and base, with any supplied SHA constraints.
 
 ## Process
 
@@ -18,10 +18,10 @@ The proposed title, body, and base, approved by the user.
      - State the expected result for each step.
      - Omit generic CI summaries.
      - Label scenarios that were not run.
-3. **Confirm.** Show the title, body, and base, apply any overrides, and wait for approval.
+3. **Confirm.** Show the title, body, and base, apply any overrides, and wait for approval, unless the caller approved draft creation in advance.
 
 ## Test
 
 - The body follows the project's template sections when one exists.
 - Every changed `**/qa/*.webm` is linked in the body.
-- The user approved the title, body, and base before creation.
+- The user, or the caller in advance, approved the title, body, and base before creation.

@@ -1,13 +1,12 @@
 "use strict";
-// In phase order: a file marked modify or delete exists on disk or was created earlier.
+// In phase order: the tree holds module folders only, each once; one marked changed or removed exists on disk or was created earlier.
 const fs = require("node:fs");
 const path = require("node:path");
 const { phaseRows, section } = require("./plan-model.cjs");
 
 const MARK = /✅|✏|❌/u;
-// Limit: a single-spaced path-like note reads as part of the name; 2+ spaces start an annotation.
+// A name is words joined by single spaces: a run of two or more spaces starts the responsibility.
 const LINE = /^([\s│├└─|]*)(\S+(?: \S+)*)/u;
-const PATH = /^[\w@./ -]+$/u;
 
 module.exports = (ctx) => {
   const found = [];
@@ -17,30 +16,33 @@ module.exports = (ctx) => {
   for (let n = 1; n <= listed; n += 1) {
     const file = `phase-${n}.md`;
     if (!fs.existsSync(path.join(ctx.root, file))) continue;
-    const phase = ctx.view(file);
-    const s = section(phase, "Architecture projection");
+    const s = section(ctx.view(file), "Architecture projection");
     const block = (s?.body.join("\n").match(/```[^\n]*\n([\s\S]*?)```/u) ?? [, ""])[1];
     let folders = [];
+    const seen = [];
     const made = [];
     const gone = [];
     for (const raw of block.split("\n")) {
       const mark = (raw.match(MARK) ?? [""])[0];
       const m = raw.replace(/[✅✏❌️]/gu, " ").match(LINE);
-      if (!m) continue;
-      // A single-spaced note ("a.js (note)") makes the run no path: read the first word.
-      const name = PATH.test(m[2]) ? m[2] : m[2].split(" ")[0];
-      if (name === "." || !PATH.test(name)) continue;
-      const indent = m[1];
-      const parents = folders.filter((f) => f.indent < indent.length);
-      const rel = [...parents.map((f) => f.name), name].join("/").replace(/\/+/gu, "/");
-      folders = name.endsWith("/") ? [...parents, { indent: indent.length, name: name.replace(/\/$/u, "") }] : parents;
-      const present = (fs.existsSync(path.resolve(rel)) || created.includes(rel)) && !deleted.includes(rel);
-      if ((mark === "✏" || mark === "❌") && !present) {
-        found.push({ file, line: s.line, offending: rel, values: { path: rel, action: mark === "✏" ? "modify" : "delete" } });
+      if (!m || m[2] === ".") continue;
+      const name = m[2].split(" ")[0];
+      if (!name.endsWith("/") || /^(?:__\w+__|tests?|specs?)\/$/u.test(name)) {
+        found.push({ file, line: s.line, offending: raw.trim(), case: "not-module", values: { name } });
+        continue;
       }
+      const indent = m[1].length;
+      const parents = folders.filter((f) => f.indent < indent);
+      const rel = [...parents.map((f) => f.name), name.replace(/\/$/u, "")].join("/").replace(/\/+/gu, "/");
+      folders = [...parents, { indent, name: name.replace(/\/$/u, "") }];
+      if (seen.includes(rel)) found.push({ file, line: s.line, offending: rel, case: "duplicate", values: { path: rel } });
+      seen.push(rel);
+      const present = (fs.existsSync(path.resolve(rel)) || created.includes(rel)) && !deleted.includes(rel);
+      if ((mark === "✏" || mark === "❌") && !present) found.push({ file, line: s.line, offending: rel, case: "missing", values: { path: rel, action: mark === "✏" ? "changed" : "removed" } });
       if (mark === "✅") made.push(rel);
       if (mark === "❌") gone.push(rel);
     }
+    if (!seen.length) found.push({ file, line: s?.line ?? 1, case: "empty", values: {} });
     created = [...created, ...made];
     deleted = [...deleted.filter((d) => !made.includes(d)), ...gone];
   }

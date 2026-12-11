@@ -1,0 +1,387 @@
+"use strict";
+// Knows no kind: each contract names where its artifacts live (`scope`). Node built-ins only.
+const { execFileSync } = require("node:child_process");
+const crypto = require("node:crypto");
+const fs = require("node:fs");
+const path = require("node:path");
+const host = require("./lib/host.cjs");
+const { STATE_MAX_AGE_MS, sessionOf, writeAtomic, sweepState } = require("./lib/hook-state.cjs");
+
+const CONTRACTS = path.join(__dirname, "lib", "contracts");
+const REF_SUFFIX = ".ref";
+const MARK_SUFFIX = ".mark";
+const MAX_LINES = 20;
+const SKIPPED_DIRS = new Set([".git", "node_modules"]);
+// A flow run's route, as its runtime prints it: `node "<flow>/scripts/flow-state.cjs" "<task>" route <outcome>`.
+const FLOW_ROUTE = /flow-state\.cjs["']?\s+(?:"([^"]+)"|'([^']+)'|([^\s"']+))\s+route(?=\s|$)(?:[ \t]+([^\s;&|]+))?/gu;
+// The run a task folder holds; its `stops` are the outcomes that stop it from its current phase.
+const FLOW_RUN = "flow.json";
+
+const posix = (file) => file.split(path.sep).join("/");
+/** One state folder per installed copy: the real path of this hooks folder tells copies apart. */
+const copy = () => crypto.createHash("sha256").update(fs.realpathSync(__dirname)).digest("hex").slice(0, 16);
+
+// ---- state: one folder per user and installed copy in the system temp folder ----
+
+/** `<tmpdir>/aidd-hooks-<uid>/<copy>`, or null unless this user's alone; made only on `create`. */
+function stateFolder(create) {
+  return host.hooksFolder(copy(), create);
+}
+
+function readJson(file) {
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+// ---- contracts: the copies under ./lib/contracts, judged by the one engine ----
+
+/** Every carried contract, validated by the shared engine; an unloadable one is `broken`. */
+function contracts() {
+  if (!fs.existsSync(CONTRACTS)) return [];
+  return fs
+    .readdirSync(CONTRACTS)
+    .filter((name) => name !== "lib")
+    .sort()
+    .map((name) => ({ name, file: path.join(CONTRACTS, name, "scripts", "contract.json") }))
+    .filter((entry) => fs.existsSync(entry.file))
+    .map((entry) => {
+      try {
+        entry.engine = require(path.join(CONTRACTS, "lib", "engine.cjs"));
+        entry.contract = entry.engine.loadContract(entry.file);
+        entry.scope = entry.contract.scope ?? [];
+        entry.globs = entry.scope.map((glob) => entry.engine.globRegex(glob));
+      } catch (error) {
+        entry.broken = true;
+        entry.error = error;
+      }
+      return entry;
+    });
+}
+
+/** The folders above a project-relative file, nearest first, up to the project root. */
+function ancestors(rel) {
+  const found = [];
+  for (let dir = path.posix.dirname(rel); dir !== "." && dir !== "/"; dir = path.posix.dirname(dir)) found.push(dir);
+  return found;
+}
+
+const matches = (entry, rel) => entry.globs.some((glob) => glob.test(rel));
+/** Whether the contract could judge the file: a scope glob matches it or its folder. */
+const claims = (entry, rel) => entry.broken === true || matches(entry, rel) || ancestors(rel).some((dir) => matches(entry, dir));
+
+/** A written file as a project-relative slash path, or null outside the project. */
+function relative(cwd, file) {
+  const rel = posix(path.relative(cwd, path.resolve(cwd, file)));
+  return rel === "" || rel.startsWith("..") || path.isAbsolute(rel) ? null : rel;
+}
+
+/** What `fn` returns, or `fallback` when it throws: an unreadable entry is skipped, never fatal. */
+function attempt(fn, fallback) {
+  try {
+    return fn();
+  } catch {
+    return fallback;
+  }
+}
+const statOf = (file) => attempt(() => fs.statSync(file, { throwIfNoEntry: false }), undefined);
+const listOf = (dir, options) => attempt(() => fs.readdirSync(dir, options), []);
+
+/** Every file below a folder, `.git` and `node_modules` left out. */
+function filesBelow(dir) {
+  const found = [];
+  for (const entry of listOf(dir, { withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      if (!SKIPPED_DIRS.has(entry.name)) found.push(...filesBelow(path.join(dir, entry.name)));
+    } else found.push(path.join(dir, entry.name));
+  }
+  return found;
+}
+
+// ---- the shell scan: what git sees changed, never a tree walk ----
+
+/** All the git calls of one scan share this budget, well under the hosts' hook timeout. */
+const GIT_BUDGET_MS = 2000;
+const GIT_MAX_OUTPUT_BYTES = 16 * 1024 * 1024;
+/** `git status --porcelain` puts two status letters and a space before each path. */
+const STATUS_TAG_LENGTH = 3;
+/** `git ls-files -v` puts one tag letter and a space before each path; `H` is an ordinary tracked file. */
+const FILE_TAG_LENGTH = 2;
+const ORDINARY_TAG = "H";
+
+/**
+ * A git runner for `cwd`: the output of one call, or null once git fails, is missing or runs out
+ * of the shared budget. The session's own GIT_ variables never redirect it to another repository.
+ * @param {string} cwd
+ * @returns {(...args: string[]) => string | null}
+ */
+function gitIn(cwd) {
+  const deadline = Date.now() + GIT_BUDGET_MS;
+  /** @type {NodeJS.ProcessEnv} */
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
+  // five plugins' Stop hooks read the same index at once: none may take its lock
+  env.GIT_OPTIONAL_LOCKS = "0";
+  return (...args) => {
+    const timeout = deadline - Date.now();
+    if (timeout <= 0) return null;
+    return attempt(() => execFileSync("git", ["-c", "core.fsmonitor=false", ...args], {
+      cwd, env, timeout, maxBuffer: GIT_MAX_OUTPUT_BYTES, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"],
+    }), null);
+  };
+}
+
+/**
+ * The paths of NUL-separated git entries, each after its `tagLength` tag; `keep` filters on the tag.
+ * @param {string} output
+ * @param {number} tagLength
+ * @param {(tag: string) => boolean} keep
+ * @returns {string[]}
+ */
+function entryPaths(output, tagLength, keep) {
+  return output
+    .split("\0")
+    .filter((entry) => entry.length > tagLength && keep(entry.slice(0, tagLength).trim()))
+    .map((entry) => entry.slice(tagLength));
+}
+
+/**
+ * The files git sees changed below `cwd`, relative to it: modified, added or untracked, plus the
+ * tracked files git is told not to look at (assume-unchanged, skip-worktree), which status hides.
+ * What git ignores is never listed. Null outside a git repository or when git fails.
+ * @param {string} cwd
+ * @returns {Set<string> | null}
+ */
+function changedPaths(cwd) {
+  const git = gitIn(cwd);
+  const prefix = git("rev-parse", "--show-prefix")?.trim();
+  const status = prefix === undefined ? null : git("status", "--porcelain", "-z", "--untracked-files=all", "--no-renames", "--", ".");
+  if (prefix === undefined || status === null) return null;
+  const skipped = git("ls-files", "-v", "-z", "--full-name", "--", ".") ?? "";
+  const paths = [
+    ...entryPaths(status, STATUS_TAG_LENGTH, () => true),
+    ...entryPaths(skipped, FILE_TAG_LENGTH, (tag) => tag !== ORDINARY_TAG),
+  ];
+  // both list paths from the repository root: keep them relative to `cwd`, like a mark's
+  return new Set(paths.filter((rel) => rel.startsWith(prefix)).map((rel) => rel.slice(prefix.length)));
+}
+
+/**
+ * Files the turn's shell commands, or any other writer, changed since `since` in a contract's scope.
+ * The candidates come from git, so nothing is walked; outside git there are none, and only the
+ * marked files are judged. A `"shell": false` contract keeps only the files a command names: an
+ * install also writes them, and names none.
+ * @param {string} cwd
+ * @param {any[]} entries
+ * @param {number} since
+ * @param {string[]} commands
+ * @returns {string[]}
+ */
+function changedSince(cwd, entries, since, commands) {
+  const paths = changedPaths(cwd);
+  if (paths === null) return [];
+  const text = commands.join("\n").replaceAll("\\", "/");
+  const usable = entries.filter((entry) => !entry.broken);
+  const scanned = usable.filter((entry) => entry.contract.shell !== false);
+  const named = usable.filter((entry) => entry.contract.shell === false);
+  /** @param {string} rel */
+  const inScope = (rel) => scanned.some((entry) => claims(entry, rel)) || (text.includes(rel) && named.some((entry) => claims(entry, rel)));
+  // scope first: a candidate no contract claims costs no file system call
+  return [...paths]
+    .filter((rel) => inScope(rel) && statOf(path.join(cwd, rel))?.mtimeMs > since)
+    .map((rel) => path.join(cwd, rel));
+}
+
+// ---- goals ----
+
+/** SessionStart: the reference time shell writes are told apart by; an existing one stays. */
+function start(event) {
+  const id = sessionOf(event);
+  const folder = id && stateFolder(true);
+  if (!folder) return;
+  const ref = path.join(folder, `${id}${REF_SUFFIX}`);
+  const stat = statOf(ref);
+  if (stat === undefined || Date.now() - stat.mtimeMs > STATE_MAX_AGE_MS) writeAtomic(ref, String(Date.now()));
+}
+
+/** PostToolUse: notes files or the command in a mark of its own: parallel calls never share one. */
+function mark(event) {
+  const id = sessionOf(event);
+  if (!id) return;
+  const shell = event.files.length === 0 && typeof event.command === "string";
+  let files = [];
+  if (event.files.length > 0) {
+    const entries = contracts();
+    files = event.files.map((file) => path.resolve(event.cwd, file.path)).filter((file) => {
+      const rel = relative(event.cwd, file);
+      return rel !== null && entries.some((entry) => claims(entry, rel));
+    });
+  }
+  if (files.length === 0 && !shell) return;
+  const folder = stateFolder(true);
+  const mark = shell ? { files, shell, command: event.command } : { files, shell };
+  if (folder) writeAtomic(path.join(folder, `${id}.${process.pid}-${crypto.randomBytes(6).toString("hex")}${MARK_SUFFIX}`), JSON.stringify(mark));
+}
+
+/** The session's marks, merged and removed: each one is read once and consumed. */
+function takeMarks(folder, id) {
+  const turn = { files: [], shell: false, commands: [] };
+  let found = false;
+  for (const name of listOf(folder)) {
+    if (!name.startsWith(`${id}.`) || !name.endsWith(MARK_SUFFIX)) continue;
+    const file = path.join(folder, name);
+    const mark = readJson(file);
+    attempt(() => fs.rmSync(file, { force: true }));
+    if (mark === null) continue;
+    found = true;
+    if (Array.isArray(mark.files)) turn.files.push(...mark.files.filter((f) => typeof f === "string"));
+    if (mark.shell === true) turn.shell = true;
+    if (typeof mark.command === "string") turn.commands.push(mark.command);
+  }
+  return found ? turn : null;
+}
+
+/** One line of the answer: a case of `artifacts.messages.json` and its values. */
+const say = (name, values) => ({ case: name, values });
+
+/** The line of a failure that stops a contract from judging, never silenced. */
+const brokenLine = (entry, error, file = "") => say(file === "" ? "broken" : "broken-file", { file, contract: entry.name, error: String(error?.message ?? error).split("\n")[0] });
+
+/** The units of a written file the contract claims: the file, or the nearest folder with marker. */
+function unitsOf(contract, globs, cwd, rel) {
+  if (contract.unit === "file") return globs.some((glob) => glob.test(rel)) ? [path.join(cwd, rel)] : [];
+  const folder = ancestors(rel).find((dir) => globs.some((glob) => glob.test(dir)) && fs.existsSync(path.join(cwd, dir, contract.marker)));
+  return folder === undefined ? [] : [path.join(cwd, folder)];
+}
+
+/**
+ * The installed template a finding's rule asks its file to match, when the rule has one and it exists.
+ * @param {{ dir: string, rules?: Record<string, { template?: string }> }} contract
+ * @param {string} ruleId
+ * @returns {string | null} an absolute path
+ */
+function templateOf(contract, ruleId) {
+  const name = contract.rules?.[ruleId]?.template;
+  if (typeof name !== "string") return null;
+  const file = path.resolve(contract.dir, name);
+  return fs.existsSync(file) ? file : null;
+}
+
+/**
+ * One template line per shown failing file and template, not per finding.
+ * @param {{ case: string, values: { file: string } }[]} shown the lines of the answer
+ * @param {Map<string, Set<string>>} templates absolute template paths by project-relative file
+ */
+function templateLines(shown, templates) {
+  return [...templates].filter(([rel]) => shown.some((line) => line.case !== "broken" && line.values.file === rel)).flatMap(([rel, files]) => [...files].map((template) => say("template", { file: rel, template })));
+}
+
+/** Judges the written files by their contracts: one line per finding, one per broken contract, and
+ * the templates the failing files must match. */
+function verdicts(cwd, entries, written) {
+  const lines = new Map();
+  const add = (line) => lines.set(JSON.stringify(line), line);
+  const templates = new Map();
+  const done = new Set();
+  for (const file of written) {
+    const rel = relative(cwd, file);
+    if (rel === null || !fs.existsSync(file)) continue;
+    for (const entry of entries) {
+      if (!claims(entry, rel)) continue;
+      if (entry.broken) {
+        add(brokenLine(entry, entry.error));
+        continue;
+      }
+      try {
+        for (const target of unitsOf(entry.contract, entry.globs, cwd, rel)) {
+          if (done.has(`${entry.name}\0${target}`)) continue;
+          done.add(`${entry.name}\0${target}`);
+          for (const found of entry.engine.check(entry.contract, target)) {
+            if (!written.has(found.path)) continue;
+            const foundRel = posix(path.relative(cwd, found.path));
+            add(say("finding", { file: foundRel, line: found.line, rule: found.id, fix: found.message }));
+            const template = templateOf(entry.contract, found.id);
+            if (template !== null) templates.set(foundRel, (templates.get(foundRel) ?? new Set()).add(template));
+          }
+        }
+      } catch (error) {
+        add(brokenLine(entry, error, rel));
+      }
+    }
+  }
+  return { lines: [...lines.values()], templates };
+}
+
+/** The lines, capped, under the line asking to fix them; none when there is none. */
+function report({ lines, templates }) {
+  if (lines.length === 0) return [];
+  const shown = lines.slice(0, MAX_LINES);
+  const more = lines.length - shown.length;
+  return [say("fix"), ...shown, ...templateLines(shown, templates), ...(more > 0 ? [say("more", { count: more })] : [])];
+}
+
+/** Judges the written files by their contracts, under the line asking to fix them; none when clean. */
+const judge = (cwd, entries, written) => report(verdicts(cwd, entries, written));
+
+/** Consumes the mark, never creates state, renews the reference time; a continued turn is mute. */
+function atStop(event) {
+  const id = sessionOf(event);
+  const folder = id && stateFolder(false);
+  if (!folder) return [];
+  const refFile = path.join(folder, `${id}${REF_SUFFIX}`);
+  try {
+    sweepState(folder);
+    const turn = takeMarks(folder, id);
+    if (turn === null) return [];
+    const entries = contracts();
+    const written = new Set(turn.files.map((f) => path.resolve(f)));
+    const since = Number(attempt(() => fs.readFileSync(refFile, "utf8"), Number.NaN));
+    // a shell scan that fails must not lose the files the model's own writes marked
+    if (turn.shell && Number.isFinite(since)) for (const file of attempt(() => changedSince(event.cwd, entries, since, turn.commands), [])) written.add(file);
+    return judge(event.cwd, entries, written);
+  } finally {
+    try {
+      writeAtomic(refFile, String(Date.now()));
+    } catch {
+      // the reference is only an optimisation of the next turn
+    }
+  }
+}
+
+/** Each route a shell command runs: its task folder, resolved against `cwd`, and its outcome. */
+const routesOf = (command, cwd) => [...command.matchAll(FLOW_ROUTE)].map((match) => ({ task: path.resolve(cwd, match[1] ?? match[2] ?? match[3]), outcome: match[4] }));
+
+/** The outcomes that stop the run of a task folder, as the run records them; none when it records none. */
+function stopsOf(task) {
+  const stops = readJson(path.join(task, FLOW_RUN))?.stops;
+  return Array.isArray(stops) ? stops : [];
+}
+
+/** PreToolUse: refuses a flow route while a file of its task folder breaks this plugin's contracts,
+ * under the line saying the route waits. A route that stops the run, or a contract that cannot judge, never refuses. */
+function holdRoute(event) {
+  const routes = typeof event.command === "string" ? routesOf(event.command, event.cwd) : [];
+  const onward = routes.filter(({ task, outcome }) => !stopsOf(task).includes(outcome));
+  if (onward.length === 0) return undefined;
+  const files = new Set(onward.flatMap(({ task }) => filesBelow(task)).sort());
+  const judged = verdicts(event.cwd, contracts(), files);
+  const findings = report({ ...judged, lines: judged.lines.filter((line) => line.case === "finding") });
+  return findings.length > 0 ? { kind: "refuse", text: [say("route-hold"), ...findings] } : undefined;
+}
+
+/** The verdict of one goal: start and mark keep the turn's state and answer nothing; check asks
+ * once, at the turn end, to fix what the turn broke; gate refuses a flow route its reports do not hold. */
+function verdictOf(goal, event) {
+  if (goal === "start" && event.event === "SessionStart") start(event);
+  else if (goal === "mark" && event.event === "PostToolUse") mark(event);
+  else if (goal === "check" && event.event === "Stop") return { kind: "continue", text: atStop(event) };
+  else if (goal === "gate" && event.event === "PreToolUse") return holdRoute(event);
+  return undefined;
+}
+
+const messages = () => require("./artifacts.messages.json");
+
+module.exports = { atStop, messages };
+
+if (require.main === module) host.run((event) => verdictOf(process.argv[2], event), messages);

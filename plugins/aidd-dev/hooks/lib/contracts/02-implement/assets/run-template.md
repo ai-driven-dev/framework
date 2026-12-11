@@ -9,4 +9,4 @@
 
 | Task | Validation | Result |
 | ---- | ---------- | ------ |
-| {{phase.task, such as 1.2}} | {{scenario of that task's criterion, and the command that ran it}} | {{observable outcome}} |
+| {{phase.task, such as 1.2}} | {{the Test Scope row, and the check that proved it}} | {{observable outcome}} |

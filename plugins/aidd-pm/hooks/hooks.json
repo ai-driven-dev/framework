@@ -23,6 +23,17 @@
             "statusMessage": "AIDD PM: refuse a write to a locked spec"
           }
         ]
+      },
+      {
+        "matcher": "Bash|Shell|bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/artifacts.cjs\" gate",
+            "timeout": 5,
+            "statusMessage": "AIDD PM: hold a flow route on a broken report"
+          }
+        ]
       }
     ],
     "PostToolUse": [

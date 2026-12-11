@@ -53,6 +53,7 @@ Sources: [Claude Code](https://code.claude.com/docs/en/hooks), [Codex](https://d
 | A hook matcher takes only the tools Write, Edit and Bash, renamed to `agy`'s own | Any other tool name is dropped from the matcher |
 | A `PostToolUse` answer is not relayed to the model | A finding reaches the model at the turn end only |
 | A silent `PreToolUse` script answers `allow` | Print a refusal to block; silence never does |
+| How `agy` combines a `deny` with another hook's `allow` on one call is unverified | A flow route refused by one plugin while the others allow it may still run |
 | A subagent's `tools` list keeps only tools with a name on the host | A Claude tool with no host name is dropped from its agent |
 
 ### Kimi Code CLI
@@ -71,6 +72,7 @@ Sources: [Claude Code](https://code.claude.com/docs/en/hooks), [Codex](https://d
 | Only a project `.cursor/hooks.json` fires | A plugin-scope hooks file does nothing |
 | `postToolUse` takes `additional_context` only, so `decision: block` is dropped ([hooks](https://cursor.com/docs/hooks)) | A `PostToolUse` block does not stop Cursor |
 | A headless `cursor-agent -p` run that ends in error fires `sessionEnd`, not `stop`, and `sessionEnd` takes no output | A `Stop` hook such as a memory sync runs on that `sessionEnd`, but cannot continue the turn |
+| A `PreToolUse` refusal is not delivered | A flow route goes on past a broken report; the turn-end check reports it after |
 
 ### OpenCode and Kilo Code
 

@@ -6,13 +6,12 @@ const path = require("node:path");
 const test = require("node:test");
 
 const { readHookOutput } = require("../lib/hook-output.cjs");
+const { PAYLOADS, captured } = require("../lib/captured-payload.cjs");
 
 const REPO = path.resolve(__dirname, "../..");
 const RUNTIME = path.join(REPO, "cli/assets/hooks-runtime");
-const PAYLOADS = path.join(__dirname, "fixtures/hook-payloads");
 const HOSTS = ["claude", "codex", "copilot", "cursor", "opencode"];
 const BRIDGED = new Set(["opencode"]);
-const SCRUBBED_PROJECT = "/Users/user/project";
 const SESSION = "00000000-0000-4000-8000-000000000000";
 
 // The project's own git must never be reached from a temp project.
@@ -45,8 +44,6 @@ function hookFor(plugin, host) {
   return installed.get(key);
 }
 
-const captured = (file, index, root) =>
-  JSON.parse(JSON.stringify(JSON.parse(fs.readFileSync(path.join(PAYLOADS, file), "utf8")).samples[index].payload).replaceAll(SCRUBBED_PROJECT, JSON.stringify(root).slice(1, -1)));
 
 const FILES = {
   claude: { start: "claude-SessionStart.json", post: "claude-PostToolUse.json", stop: "claude-Stop.json" },
@@ -153,9 +150,23 @@ const PHASE = "aidd_docs/tasks/x/phase-1.md";
 const STORY = "aidd_docs/backlog/stories/s.md";
 const BROKEN_STORY = "# Story\n";
 const GOOD_STORY = "---\ntype: story\nstatus: proposed\n---\n\n# Story: Pay\n\n**As** a buyer\n**I want** to pay\n**So that** I own it\n\n## Acceptance\n\n- the order is paid\n";
-const FIXTURE_PLAN = path.join(REPO, "aidd_docs/tasks/2026_11/2026_11_20_artifact-hook");
-const GOOD_PHASE = fs.readFileSync(path.join(FIXTURE_PLAN, "phase-1.md"), "utf8").replace(/^status: .*$/mu, "status: pending").replaceAll("✏️", "✅");
-const GOOD_PLAN = fs.readFileSync(path.join(FIXTURE_PLAN, "plan.md"), "utf8");
+const PLAN_ASSETS = path.join(REPO, "plugins/aidd-dev/skills/01-plan/assets");
+/** A plan file filled from its template: comments dropped, one phase, one new module. */
+const filled = (name) =>
+  fs
+    .readFileSync(path.join(PLAN_ASSETS, name), "utf8")
+    .split("\n")
+    .filter((line) => !line.startsWith("<!--"))
+    .join("\n")
+    .replace(/\n{3,}/gu, "\n\n")
+    .replace(/^\| 2 .*\n/mu, "")
+    .replace(/\{\{module\/\}\} \{\{mark\}\}/u, "src/ ✅")
+    .replace(/## Wireframe[\s\S]*?(?=## Tasks)/u, "")
+    .replace(/\{\{number\}\}/gu, "1")
+    .replace(/\{\{url\}\}/gu, "https://example.test")
+    .replace(/\{\{[^}]*\}\}/gu, "x");
+const GOOD_PHASE = filled("phase-template.md");
+const GOOD_PLAN = filled("plan-template.md");
 const PLAN = "aidd_docs/tasks/x/plan.md";
 const SKIPPED_TEMPLATE = "plugins/aidd-dev/skills/01-plan/assets/plan-template.md";
 const past = (file, seconds) => fs.utimesSync(file, new Date(Date.now() - seconds * 1000), new Date(Date.now() - seconds * 1000));

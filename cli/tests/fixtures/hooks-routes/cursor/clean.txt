@@ -51,4 +51,36 @@ machine cursor aidd-telemetry scope=user: 0 hook files
   "scripts": {}
 }
   dependents []
+machine cursor aidd-orchestrator scope=user: 0 hook files
+  projectHooks {
+  "entries": [
+    {
+      "event": "sessionStart",
+      "command": "node \"./.cursor/hooks/aidd-orchestrator/artifacts.cjs\" start",
+      "digest": "ba8ed7ebb422d266ed93ecea0582bd86"
+    },
+    {
+      "event": "postToolUse",
+      "command": "node \"./.cursor/hooks/aidd-orchestrator/artifacts.cjs\" mark",
+      "digest": "aaeaf15d4c3597c775da062ab96fddab"
+    },
+    {
+      "event": "stop",
+      "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-hold.cjs\" stop",
+      "digest": "7524172712d65a22098440066caa4c26"
+    },
+    {
+      "event": "sessionEnd",
+      "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-hold.cjs\" stop",
+      "digest": "7524172712d65a22098440066caa4c26"
+    },
+    {
+      "event": "preToolUse",
+      "command": "node \"./.cursor/hooks/aidd-orchestrator/artifacts.cjs\" gate",
+      "digest": "ebcae345116729bf5a51c6a0c53f5dd7"
+    }
+  ],
+  "scripts": {}
+}
+  dependents []
 machine cursor nativeRegistrations pluginRefs null

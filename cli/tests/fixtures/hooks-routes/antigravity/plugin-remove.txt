@@ -1,3 +1,132 @@
+## project/.agents/plugins/aidd-orchestrator/hooks.json
+{
+  "aidd-orchestrator": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1vcmNoZXN0cmF0b3IvaG9va3MvYXJ0aWZhY3RzLmNqcyIgc3RhcnQ=",
+        "timeout": 5
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write(JSON.stringify({decision:'allow'}));process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1vcmNoZXN0cmF0b3IvaG9va3MvYXJ0aWZhY3RzLmNqcyIgZ2F0ZQ==",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1vcmNoZXN0cmF0b3IvaG9va3MvYXJ0aWZhY3RzLmNqcyIgbWFyaw==",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1vcmNoZXN0cmF0b3IvaG9va3MvZmxvdy1ob2xkLmNqcyIgc3RvcA==",
+        "timeout": 5
+      }
+    ]
+  }
+}
+
+
+## project/.agents/plugins/aidd-orchestrator/hooks/artifacts.cjs
+script, identical to the plugin source
+
+## project/.agents/plugins/aidd-orchestrator/hooks/flow-hold.cjs
+script, identical to the plugin source
+
+## project/.agents/plugins/aidd-orchestrator/hooks/flow-run.cjs
+script, identical to the plugin source
+
+## project/.agents/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/assets/source-template.md
+<!-- Fill each section, drop Handed back and Assumptions when empty, then strip this comment. -->
+
+# Source: {{request title}}
+
+- Origin: {{ticket reference, or request}}
+
+## Request
+
+{{the request without its mode word, or the resolved ticket}}
+
+## Handed back
+
+- {{refusal or product finding handed back}}
+
+## Assumptions
+
+- {{remaining gap}}: {{answer}}
+
+
+## project/.agents/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/scripts/contract.json
+{
+  "kind": "source",
+  "unit": "file",
+  "scope": [
+    "aidd_docs/tasks/**/source.md"
+  ],
+  "rules": {
+    "SOURCE-01": {
+      "op": "template",
+      "in": "source.md",
+      "template": "../assets/source-template.md",
+      "optional": [
+        "Handed back",
+        "Assumptions"
+      ],
+      "why": "the shadow scan, the spec and the pull request read the request, what was handed back and what was assumed from the same places",
+      "fix": "follow source-template.md"
+    },
+    "SOURCE-02": {
+      "op": "custom",
+      "in": "source.md",
+      "check": "request",
+      "why": "a reader finds where the request came from and the request itself in the same places",
+      "fix": {
+        "missing-line": "has no \"- Origin:\" line, write it as the template does",
+        "bad-line": "\"- Origin:\" must be a ticket reference or request, as the template writes it",
+        "empty-request": "write the request under Request, as the template does"
+      }
+    }
+  }
+}
+
+
+## project/.agents/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/scripts/custom/flow-graph.cjs
+script, identical to the plugin source
+
+## project/.agents/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/scripts/custom/request.cjs
+script, identical to the plugin source
+
+## project/.agents/plugins/aidd-orchestrator/hooks/lib/contracts/lib/engine.cjs
+script, identical to the plugin source
+
+## project/.agents/plugins/aidd-orchestrator/hooks/lib/contracts/lib/markdown.cjs
+script, identical to the plugin source
+
+## project/.agents/plugins/aidd-orchestrator/hooks/lib/contracts/lib/message.cjs
+script, identical to the plugin source
+
+## project/.agents/plugins/aidd-orchestrator/hooks/lib/contracts/lib/ops.cjs
+script, identical to the plugin source
+
+## project/.agents/plugins/aidd-orchestrator/hooks/lib/host.cjs
+script, identical to the host adapter host-antigravity.cjs
+
 ## project/.agents/plugins/aidd-telemetry/hooks.json
 {
   "aidd-telemetry": {
@@ -63,6 +192,22 @@ project antigravity aidd-telemetry scope=project: 11 hook files
   .agents/plugins/aidd-telemetry/hooks/lib/telemetry-dir.cjs
   .agents/plugins/aidd-telemetry/hooks/task.cjs
   .agents/plugins/aidd-telemetry/hooks/task.messages.json
+  projectHooks null
+  dependents []
+project antigravity aidd-orchestrator scope=project: 13 hook files
+  .agents/plugins/aidd-orchestrator/hooks.json
+  .agents/plugins/aidd-orchestrator/hooks/artifacts.cjs
+  .agents/plugins/aidd-orchestrator/hooks/flow-hold.cjs
+  .agents/plugins/aidd-orchestrator/hooks/flow-run.cjs
+  .agents/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/assets/source-template.md
+  .agents/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/scripts/contract.json
+  .agents/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/scripts/custom/flow-graph.cjs
+  .agents/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/scripts/custom/request.cjs
+  .agents/plugins/aidd-orchestrator/hooks/lib/contracts/lib/engine.cjs
+  .agents/plugins/aidd-orchestrator/hooks/lib/contracts/lib/markdown.cjs
+  .agents/plugins/aidd-orchestrator/hooks/lib/contracts/lib/message.cjs
+  .agents/plugins/aidd-orchestrator/hooks/lib/contracts/lib/ops.cjs
+  .agents/plugins/aidd-orchestrator/hooks/lib/host.cjs
   projectHooks null
   dependents []
 project antigravity nativeRegistrations pluginRefs null

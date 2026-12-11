@@ -1,60 +1,58 @@
 ---
 name: 01-sdlc
-description: Orchestrates a request from framing to a draft pull request, autonomous or supervised, isolating implementation, independent review, and final outcome challenge. Use when the user wants to deliver a change end to end. Not for one step.
+description: Orchestrates a request end to end into a draft pull request, autonomous or supervised, isolating implementation, review and outcome challenge.
 argument-hint: request | interactive request
 ---
 
-# Skill: sdlc
-
-## Behavior
-
-Decide the mode as `mode.md` says, then read only it and the current zone's reference. Verify that every named provider is installed before calling it. A zone that cannot proceed stops the run and says what it would take to resume.
-
-Delegate to the agent each zone names, by its role, so every run delegates the same way; without it, give the same brief to the host's default subagent. Parallelize independent work when it is faster. Repeat the responsible zone when delegated work returns an actionable gap.
+# Deliver a request end to end
 
 ```mermaid
----
-title: SDLC orchestration
----
 flowchart TD
-  subgraph FrameStage["01 Frame"]
-    direction TB
-    Request["$request"]
-    Frame["01 Frame<br/>interactive: pause on the contract"]
-  end
-
-  subgraph DeliverStage["02 Deliver"]
-    direction TB
-    Deliver["02 Deliver<br/>interactive: pause on the plan"]
-  end
-
-  subgraph CheckStage["03 Check"]
-    direction TB
-    Check["03 Check<br/>interactive: pause on the outcome"]
-    PullRequest["$pull_request"]
-  end
-
-  Request --> Frame
-  Frame --> Deliver
-  Deliver --> Check
-  Check --> PullRequest
-
-  classDef artifact fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
-  classDef zone fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
-
-  class Request,PullRequest artifact
-  class Frame,Deliver,Check zone
+  entry(["Request, with interactive as its<br/>first word for a supervised run"])
+  frame["actions/01-frame.md"]
+  deliver["actions/02-deliver.md"]
+  check["actions/03-check.md"]
+  publish["actions/04-publish.md"]
+  done([Draft pull request for the<br/>trusted outcome])
+  decision([Decision requested from the user])
+  stopped([Run stopped with what would<br/>resume it])
+  entry --> frame
+  frame -->|contract-ready| deliver
+  frame -.->|stopped| stopped
+  deliver -->|candidate-committed| check
+  deliver -->|contract-gap| frame
+  deliver -.->|stopped| stopped
+  check -->|outcome-trusted| publish
+  check -->|product-findings| frame
+  check -->|implementation-findings| deliver
+  check -.->|decision-needed| decision
+  check -.->|stopped| stopped
+  publish -->|published| done
+  publish -->|candidate-changed| check
+  publish -->|frame-report-missing| frame
+  publish -->|deliver-report-missing| deliver
+  publish -->|check-report-missing| check
+  publish -.->|stopped| stopped
+  classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  classDef phase fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+  classDef success fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
+  class entry input
+  class frame,deliver,check,publish phase
+  class done success
+  class decision,stopped stop
 ```
 
 ## Transversal rules
 
-- Run every step through the skill or agent its zone names, whatever the change's size.
-
-## References
-
-| #   | Reference                               |
-| --- | --------------------------------------- |
-| —   | [Mode](references/mode.md)              |
-| 01  | [Frame](references/01-frame.md)         |
-| 02  | [Deliver](references/02-deliver.md)     |
-| 03  | [Check](references/03-check.md)         |
+- Read each phase before acting in it, and run every call it draws, however small the change.
+- Give a missing agent's brief to the host's default subagent.
+- Stop the run when a called skill is missing.
+- Record the run with this flow's `scripts/flow-state.cjs <task-folder>`: `start <mode>` once the task folder exists, then `route <outcome>` at each phase end, following only the route it accepts.
+- Report an outcome reached before the task folder exists without recording it.
+- Run `auto` unless the request's first whole word is `interactive`, never a word of the source.
+- Once the route to `done` is accepted, commit the task folder, and push it when the project has a remote, so flow.json records the end it reached.
+- In either mode, withhold an action that spends money, is irreversible or needs user authority.
+- Pass the request, spec.md and the task folder to every call, so each report lands in that folder.
+- At a stopped or decision outcome, say what was withheld and what would resume the run.
+- End every run by listing each artifact of the task folder as its path or the reason it is missing.

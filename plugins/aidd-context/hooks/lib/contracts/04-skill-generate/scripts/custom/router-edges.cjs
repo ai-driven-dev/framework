@@ -1,5 +1,7 @@
 "use strict";
 // Each edge is a link in the action or a transversal rule; all exits but the default are labelled.
+// A flow follows its edges through its scripts/flow-state.cjs, so it needs no link.
+const FLOW_RUNTIME = "scripts/flow-state.cjs";
 const { LINK } = require("../../../lib/ops.cjs");
 const { flowOf, lineOf, edges, actionBoxes } = require("./mermaid.cjs");
 
@@ -10,6 +12,7 @@ module.exports = function routerEdges(ctx) {
   const at = (needle) => lineOf(ctx.text, needle);
   const actions = actionBoxes(flow);
   const rules = ctx.text.split("## Transversal rules")[1] ?? "";
+  const linked = !ctx.files.includes(FLOW_RUNTIME);
   const unlabeled = new Map();
   for (const [from, to, arrow, line] of edges(flow)) {
     for (const [start, end] of arrow.startsWith("<") ? [[from, to], [to, from]] : [[from, to]]) {
@@ -19,7 +22,7 @@ module.exports = function routerEdges(ctx) {
     }
     const source = actions.get(from);
     const target = actions.get(to);
-    if (!source || !target || source === target) continue;
+    if (!linked || !source || !target || source === target) continue;
     const name = target.split("/").pop();
     if (new RegExp(`\\b${name.replace(/^\d\d-|\.md$/gu, "")}\\b`, "iu").test(rules)) continue;
     const text = ctx.files.includes(source) ? ctx.view(source).text : "";
