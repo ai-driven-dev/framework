@@ -134,7 +134,7 @@ A contract states the shape of the files a skill writes, so a script judges it, 
 
 ## Hooks
 
-The contract for the framework's own hooks, not for a hook a user generates with `aidd-context:08-hook-generate`. Every framework plugin's hooks follow it; `aidd-ui`'s engine entry, which its skills also run as a command line, answers a person and hands its `hook` command to `lib/hook.cjs`.
+The contract for the framework's own hooks, not for a hook a user generates with `aidd-context:08-hook-generate`. Every framework plugin's hooks follow it; `aidd-ui`'s engine entry is a command line its skills run, never a hook: its hook is `design-errors.cjs`.
 
 ### Levels and moments
 
@@ -168,7 +168,7 @@ A check that needs judgment gets no hook: the skill's check and CI hold it.
 | One entry per concern | run as `node "${CLAUDE_PLUGIN_ROOT}/hooks/<concern>.cjs" <goal>`, the path quoted so a root holding a space stays one word | add a second Stop entry: the OpenCode and Kilo bridge silences it | `memory.cjs` (`load`, `sync`, carrying the `artifacts.cjs` findings at Stop); `artifacts.cjs` (`start`, `mark`, `check`), generated from `scripts/check/engine/hook.cjs`; `aidd-telemetry`: `task.cjs remind`, `ledger.cjs ingest` |
 | Node built-ins | use CommonJS and built-ins; a child process (git included) or a network call only when no built-in can, read-only, scoped, measured under the timeout on a large repository; detached when its work outlasts the bound | add a dependency | `aidd-telemetry`: the reminder spawns git, which no built-in reads (0.05 s on 4 000 commits); the ingest runs `aidd telemetry ingest` detached and writes the ledger, since transcripts must be read before the host deletes them |
 | Bounded | declare a 5 s timeout and return within it; exit 0 on garbage, empty stdin or an unknown event | answer after an internal failure, or let a detached child hold the answer | |
-| Turn state | keep its own per-session state; tell an error new in another file once per turn | keep state in the shared library | `artifacts.cjs`: a mark of this turn's artifacts and a reference time finding shell writes by mtime, in the temp folder; a `"shell": false` contract keeps only files a command names. `aidd-context`: a bank snapshot, checked at Stop for lines written, lines lost and sync |
+| Turn state | keep its own per-session state; tell an error new in another file once per turn | keep state in the shared library | `artifacts.cjs`: a mark of this turn's artifacts, a reference time and the commit the session started on, so a shell write is found by mtime, a shell commit by diff, and only a file this session changed is judged, in the temp folder; a `"shell": false` contract keeps only files a command names. `aidd-context`: what memory could not sync, last told the person, so a session is told once per change, in the temp folder |
 | Status message | carry a short `statusMessage` naming plugin and action (`AIDD Context: sync project memory`) | | Codex shows it when asking for trust |
 
 | Call of `hooks/lib/host.cjs` | Does |

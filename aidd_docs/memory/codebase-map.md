@@ -14,6 +14,7 @@
 - Binary: `cli/src/cli.ts`, built to `dist/cli.js`; run `cd cli && pnpm build`.
 - Workflow: each plugin's `skills/<NN>-<name>/SKILL.md`.
 - Memory hook: `plugins/aidd-context/hooks/memory.cjs`, `load` on `SessionStart`, `sync` on `Stop`.
+- Hook sources: `scripts/check/engine/`, copied into plugins by `sync.cjs`.
 
 ## Packages
 
