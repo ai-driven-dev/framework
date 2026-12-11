@@ -1,0 +1,20 @@
+{
+  "kind": "spike",
+  "unit": "file",
+  "scope": ["aidd_docs/backlog/spikes/*.md"],
+  "rules": {
+    "SPIKE-01": {
+      "op": "template",
+      "in": "*.md",
+      "template": "../assets/spike-template.md",
+      "optional": ["Investigation", "Outcome", "Follow-up", "Cancellation"],
+      "extraKeys": ["source", "parents", "depends_on", "related_to", "supersedes"],
+      "values": { "status": ["open", "in-progress", "blocked", "resolved", "inconclusive", "cancelled"] },
+      "filled": true,
+      "why": "a Spike kept open stops after Bounds, so its question, decision and bounds are always stated",
+      "fix": "follow spike-template.md"
+    },
+    "SPIKE-02": { "op": "pattern", "in": "*.md", "regex": "^- Evidence needed: \\S", "any": true, "why": "an investigation with no evidence named has no end", "fix": "write `- Evidence needed: <evidence>` under Bounds" },
+    "SPIKE-03": { "op": "pattern", "in": "*.md", "regex": "^- Stop when: \\S", "any": true, "why": "a Spike is bounded by its stop condition, not by size", "fix": "write `- Stop when: <condition>` under Bounds" }
+  }
+}

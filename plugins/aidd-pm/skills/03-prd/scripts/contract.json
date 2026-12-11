@@ -1,0 +1,15 @@
+{
+  "kind": "prd",
+  "unit": "file",
+  "scope": ["aidd_docs/tasks/*/*-prd.md"],
+  "rules": {
+    "PRD-01": {
+      "op": "template",
+      "in": "*.md",
+      "template": "../assets/prd-template.md",
+      "filled": true,
+      "why": "the spec and the plan read every PRD section by name",
+      "fix": "follow prd-template.md, every section present and filled"
+    }
+  }
+}
