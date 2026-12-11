@@ -8,8 +8,8 @@
 // Returns its verdict to `run` of `lib/host.cjs`, each line a case of the run's own contract messages; Node built-ins only.
 const fs = require("node:fs");
 const path = require("node:path");
-const { OWNER, STATE_FILE, repositoryOf, flowOf, readJsonOrUndefined, readPointer, writeJson, readRun } = require("./flow-run.cjs");
-const { gitTimeLeft } = require("./lib/hook-state.cjs");
+const { OWNER, STATE_FILE, repositoryOf, flowOf, readPointer, writeJson, readRun } = require("./flow-run.cjs");
+const { gitTimeLeft, readJson } = require("./lib/hook-state.cjs");
 
 /**
  * @typedef {import("./flow-run.cjs").Pointer} Pointer
@@ -29,7 +29,7 @@ const heldFile = (repository) => path.join(repository.gitDir, HELD_FILE);
 
 /** Whether the hook already held this phase entry. @param {Repository} repository @param {PhaseEntry} entry */
 function heldAlready(repository, entry) {
-  const held = /** @type {Partial<PhaseEntry> | undefined} */ (readJsonOrUndefined(heldFile(repository)));
+  const held = /** @type {Partial<PhaseEntry> | null} */ (readJson(heldFile(repository)));
   return held?.task === entry.task && held.flow === entry.flow && held.attempt === entry.attempt && held.step === entry.step;
 }
 

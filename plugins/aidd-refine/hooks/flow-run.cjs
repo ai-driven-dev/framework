@@ -7,6 +7,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
+const { readJson, writeAtomic } = require("./lib/hook-state.cjs");
 
 /**
  * @typedef {"auto" | "interactive"} Mode
@@ -21,6 +22,8 @@ const OWNER = "aidd-refine";
 const STATE_FILE = "flow.json";
 const POINTER_FILE = "aidd-flow-run.json";
 const JSON_INDENT = 2;
+// A run is committed with its task, so its files keep the mode any other file of the worktree gets.
+const SHARED_MODE = 0o666;
 
 /**
  * The worktree's git dir, or undefined outside git. Git resolves it, since a linked worktree's `.git` is a file naming its
@@ -37,37 +40,15 @@ function repositoryOf(cwd, timeout) {
 /** @param {Repository} repository */
 const pointerFile = (repository) => path.join(repository.gitDir, POINTER_FILE);
 
-/** The JSON in `file`, or undefined when it is missing or not JSON. @param {string} file @returns {unknown} */
-function readJsonOrUndefined(file) {
-  try {
-    return JSON.parse(fs.readFileSync(file, "utf8"));
-  } catch {
-    return undefined;
-  }
-}
-
 /** The worktree's pointer, or undefined when it has none or it is not one. @param {Repository} repository @returns {Pointer | undefined} */
 function readPointer(repository) {
-  const pointer = /** @type {Partial<Pointer> | undefined} */ (readJsonOrUndefined(pointerFile(repository)));
+  const pointer = /** @type {Partial<Pointer> | null} */ (readJson(pointerFile(repository)));
   const valid = typeof pointer?.task === "string" && typeof pointer.flow === "string" && typeof pointer.owner === "string";
   return valid ? /** @type {Pointer} */ (pointer) : undefined;
 }
 
-/**
- * Writes beside the file then renames over it, so a reader never sees half a file. The temporary file stays beside it:
- * a rename never crosses file systems, so only a writer killed between the two calls leaves one behind.
- * @param {string} file @param {unknown} value
- */
-function writeJson(file, value) {
-  const temp = `${file}.${process.pid}.tmp`;
-  try {
-    fs.writeFileSync(temp, `${JSON.stringify(value, null, JSON_INDENT)}\n`);
-    fs.renameSync(temp, file);
-  } catch (error) {
-    fs.rmSync(temp, { force: true });
-    throw error;
-  }
-}
+/** Writes `value` as JSON, whole. @param {string} file @param {unknown} value */
+const writeJson = (file, value) => writeAtomic(file, `${JSON.stringify(value, null, JSON_INDENT)}\n`, SHARED_MODE);
 
 /** Points the worktree at its open run. @param {Repository} repository @param {Pointer} pointer */
 const writePointer = (repository, pointer) => writeJson(pointerFile(repository), pointer);
@@ -90,4 +71,4 @@ function readRun(file) {
   return JSON.parse(fs.readFileSync(file, "utf8"));
 }
 
-module.exports = { OWNER, STATE_FILE, repositoryOf, flowOf, readJsonOrUndefined, readPointer, writePointer, dropPointer, writeJson, readRun };
+module.exports = { OWNER, STATE_FILE, repositoryOf, flowOf, readPointer, writePointer, dropPointer, writeJson, readRun };

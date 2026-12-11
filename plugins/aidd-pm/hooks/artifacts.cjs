@@ -5,7 +5,7 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const host = require("./lib/host.cjs");
-const { STATE_MAX_AGE_MS, gitTimeLeft, sessionOf, writeAtomic, sweepState } = require("./lib/hook-state.cjs");
+const { STATE_MAX_AGE_MS, gitTimeLeft, sessionOf, readJson, writeAtomic, sweepState } = require("./lib/hook-state.cjs");
 
 const CONTRACTS = path.join(__dirname, "lib", "contracts");
 const REF_SUFFIX = ".ref";
@@ -15,8 +15,6 @@ const MAX_LINES = 20;
 const SKIPPED_DIRS = new Set([".git", "node_modules"]);
 // A flow run's route, as its runtime prints it: `node "<flow>/scripts/flow-state.cjs" "<task>" route <outcome>`.
 const FLOW_ROUTE = /flow-state\.cjs["']?\s+(?:"([^"]+)"|'([^']+)'|([^\s"']+))\s+route(?=\s|$)(?:[ \t]+([^\s;&|]+))?/gu;
-// The run a task folder holds; its `stops` are the outcomes that stop it from its current phase.
-const FLOW_RUN = "flow.json";
 
 const posix = (file) => file.split(path.sep).join("/");
 // Hex digits of the hash naming a copy's state folder, and random bytes making a mark's name unique.
@@ -30,14 +28,6 @@ const copy = () => crypto.createHash("sha256").update(fs.realpathSync(__dirname)
 /** `<tmpdir>/aidd-hooks-<uid>/<copy>`, or null unless this user's alone; made only on `create`. */
 function stateFolder(create) {
   return host.hooksFolder(copy(), create);
-}
-
-function readJson(file) {
-  try {
-    return JSON.parse(fs.readFileSync(file, "utf8"));
-  } catch {
-    return null;
-  }
 }
 
 // ---- contracts: the copies under ./lib/contracts, judged by the one engine ----
@@ -442,9 +432,9 @@ function routesOf(command, cwd, project) {
   return [...command.matchAll(FLOW_ROUTE)].map((match) => ({ task: resolve(match[1] ?? match[2] ?? match[3]), outcome: match[4] }));
 }
 
-/** The outcomes that stop the run of a task folder, as the run records them; none when it records none. */
+/** The outcomes that stop the run of a task folder, as the run records them; none when it records none, or this copy ships no run helper. */
 function stopsOf(task) {
-  const stops = readJson(path.join(task, FLOW_RUN))?.stops;
+  const stops = attempt(() => readJson(path.join(task, require("./flow-run.cjs").STATE_FILE))?.stops, undefined);
   return Array.isArray(stops) ? stops : [];
 }
 

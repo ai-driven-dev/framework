@@ -9,6 +9,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { readOrNull } = require("../read-or-null.cjs");
+const { readJson } = require("./hook-state.cjs");
 const { globRegex } = require("./engine.cjs");
 
 const ENGINE_FILES = ["engine.cjs", "ops.cjs", "markdown.cjs", "message.cjs"];
@@ -64,12 +65,14 @@ const { RUNTIME_FILES, runtimeSource } = require(path.join(ROOT, RUNTIME_SKILL, 
 function syncRuntime({ root = ROOT, write = false } = {}) {
   const runtime = path.join(root, RUNTIME_SKILL);
   if (!fs.existsSync(path.join(runtime, "scripts", RUNTIME_FILES[0]))) return [];
+  // The run helper reads and writes its files through the hooks' state library, which the generator carries for every flow it writes.
+  const shared = refresh(root, [{ source: path.join(__dirname, "hook-state.cjs"), copy: path.join(runtime, "scripts", "lib", "hook-state.cjs") }], write);
   const flows = skillFolders(root).filter((skill) => skill !== runtime && fs.existsSync(path.join(skill, "scripts", RUNTIME_FILES[0])));
   // A flow a plugin ships is held by that plugin's hook, so its run helper names the plugin as its owner.
   /** @param {string} flow @param {string} name */
   const transformOf = (flow, name) => (name === FLOW_RUN ? stampOwner(path.basename(pluginOf(flow))) : undefined);
   const pairs = flows.flatMap((flow) => RUNTIME_FILES.map((name) => ({ source: path.join(runtime, "scripts", runtimeSource(name)), copy: path.join(flow, "scripts", name), transform: transformOf(flow, name) })));
-  return refresh(root, pairs, write);
+  return [...shared, ...refresh(root, pairs, write)];
 }
 
 // The owner line of the run helper the flow runtime and the hold hook share: a project flow's, until sync stamps a plugin's name.
@@ -95,14 +98,6 @@ const SHARED_LIBS = [
   ["hook-state.cjs", path.join(__dirname, "hook-state.cjs")],
 ].map(([name, file]) => ({ name, copy: path.join("hooks", "lib", name), file, require: new RegExp(`require\\(\\s*["']\\.\\/(?:lib\\/)?${name.replace(".", "\\.")}["']\\s*\\)`, "u") }));
 const HOST_REQUIRE = SHARED_LIBS.find((lib) => lib.name === "host.cjs").require;
-
-const readJson = (file) => {
-  try {
-    return JSON.parse(fs.readFileSync(file, "utf8"));
-  } catch {
-    return null;
-  }
-};
 
 const filesUnder = (dir) =>
   fs.existsSync(dir)
