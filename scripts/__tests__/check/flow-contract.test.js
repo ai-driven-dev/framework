@@ -218,7 +218,7 @@ it("requires every flow to word its task folder, mode and last commit as the tem
 it("accepts any task folder in the standard rule and refuses a reworded rule", () => {
   const folder = (value) => flow.replace(/created under `[^`]*`/u, `created under \`${value}\``);
   assert.equal(trial(folder("docs/runs/<slug>/"), phase).status, 0);
-  const reworded = trial(flow.replace("Keep the run's reports in one task folder,", "Keep reports in a folder,"), phase);
+  const reworded = trial(flow.replace("Keep the run's reports in one task folder,", "Always keep the run's reports in one task folder,"), phase);
   assert.equal(reworded.status, 1);
   assert.match(reworded.out, /FLOW-03 .*Keep the run's reports in one task folder/u);
 });
