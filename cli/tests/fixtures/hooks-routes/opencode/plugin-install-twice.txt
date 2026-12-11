@@ -274,10 +274,85 @@ script, identical to the plugin source
 ## project/.opencode/hooks/aidd-context/memory.cjs
 script, identical to the plugin source
 
+## project/.opencode/hooks/aidd-orchestrator/artifacts.cjs
+script, identical to the plugin source
+
 ## project/.opencode/hooks/aidd-orchestrator/flow-hold.cjs
 script, identical to the plugin source
 
 ## project/.opencode/hooks/aidd-orchestrator/flow-run.cjs
+script, identical to the plugin source
+
+## project/.opencode/hooks/aidd-orchestrator/lib/contracts/01-sdlc/assets/source-template.md
+<!-- Fill each section, drop Handed back and Assumptions when empty, then strip this comment. -->
+
+# Source: {{request title}}
+
+- Origin: {{ticket reference, or request}}
+
+## Request
+
+{{the request without its mode word, or the resolved ticket}}
+
+## Handed back
+
+- {{refusal or product finding handed back}}
+
+## Assumptions
+
+- {{remaining gap}}: {{answer}}
+
+
+## project/.opencode/hooks/aidd-orchestrator/lib/contracts/01-sdlc/scripts/contract.json
+{
+  "kind": "source",
+  "unit": "file",
+  "scope": [
+    "aidd_docs/tasks/**/source.md"
+  ],
+  "rules": {
+    "SOURCE-01": {
+      "op": "template",
+      "in": "source.md",
+      "template": "../assets/source-template.md",
+      "optional": [
+        "Handed back",
+        "Assumptions"
+      ],
+      "why": "the shadow scan, the spec and the pull request read the request, what was handed back and what was assumed from the same places",
+      "fix": "follow source-template.md"
+    },
+    "SOURCE-02": {
+      "op": "custom",
+      "in": "source.md",
+      "check": "request",
+      "why": "a reader finds where the request came from and the request itself in the same places",
+      "fix": {
+        "missing-line": "has no \"- Origin:\" line, write it as the template does",
+        "bad-line": "\"- Origin:\" must be a ticket reference or request, as the template writes it",
+        "empty-request": "write the request under Request, as the template does"
+      }
+    }
+  }
+}
+
+
+## project/.opencode/hooks/aidd-orchestrator/lib/contracts/01-sdlc/scripts/custom/flow-graph.cjs
+script, identical to the plugin source
+
+## project/.opencode/hooks/aidd-orchestrator/lib/contracts/01-sdlc/scripts/custom/request.cjs
+script, identical to the plugin source
+
+## project/.opencode/hooks/aidd-orchestrator/lib/contracts/lib/engine.cjs
+script, identical to the plugin source
+
+## project/.opencode/hooks/aidd-orchestrator/lib/contracts/lib/markdown.cjs
+script, identical to the plugin source
+
+## project/.opencode/hooks/aidd-orchestrator/lib/contracts/lib/message.cjs
+script, identical to the plugin source
+
+## project/.opencode/hooks/aidd-orchestrator/lib/contracts/lib/ops.cjs
 script, identical to the plugin source
 
 ## project/.opencode/hooks/aidd-orchestrator/lib/host.cjs
@@ -801,10 +876,10 @@ import { fileURLToPath } from "node:url";
 
 const HOOKS_DIR = fileURLToPath(new URL("../hooks/aidd-orchestrator/", import.meta.url));
 
-const SESSION_START = [];
-const POST_TOOL_USE = [];
-const STOP = [{"script":"flow-hold.cjs","args":["stop"]}];
-const PRE_TOOL_USE = [];
+const SESSION_START = [{"script":"artifacts.cjs","args":["start"]}];
+const POST_TOOL_USE = [{"script":"artifacts.cjs","args":["mark"],"tools":["write","edit","bash","shell","bash","powershell","apply_patch"]}];
+const STOP = [{"script":"artifacts.cjs","args":["check"]},{"script":"flow-hold.cjs","args":["stop"]}];
+const PRE_TOOL_USE = [{"script":"artifacts.cjs","args":["gate"],"tools":["bash","shell","bash","powershell"]}];
 const USER_PROMPT_SUBMIT = [];
 
 function reportHookFailure(script, error) {
@@ -1625,9 +1700,18 @@ project opencode aidd-telemetry scope=project: 13 hook files
   .opencode/plugin/aidd-telemetry-hooks.js
   projectHooks null
   dependents []
-project opencode aidd-orchestrator scope=project: 4 hook files
+project opencode aidd-orchestrator scope=project: 13 hook files
+  .opencode/hooks/aidd-orchestrator/artifacts.cjs
   .opencode/hooks/aidd-orchestrator/flow-hold.cjs
   .opencode/hooks/aidd-orchestrator/flow-run.cjs
+  .opencode/hooks/aidd-orchestrator/lib/contracts/01-sdlc/assets/source-template.md
+  .opencode/hooks/aidd-orchestrator/lib/contracts/01-sdlc/scripts/contract.json
+  .opencode/hooks/aidd-orchestrator/lib/contracts/01-sdlc/scripts/custom/flow-graph.cjs
+  .opencode/hooks/aidd-orchestrator/lib/contracts/01-sdlc/scripts/custom/request.cjs
+  .opencode/hooks/aidd-orchestrator/lib/contracts/lib/engine.cjs
+  .opencode/hooks/aidd-orchestrator/lib/contracts/lib/markdown.cjs
+  .opencode/hooks/aidd-orchestrator/lib/contracts/lib/message.cjs
+  .opencode/hooks/aidd-orchestrator/lib/contracts/lib/ops.cjs
   .opencode/hooks/aidd-orchestrator/lib/host.cjs
   .opencode/plugin/aidd-orchestrator-hooks.js
   projectHooks null

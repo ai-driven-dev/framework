@@ -12,8 +12,13 @@ function contracts() {
     const skills = path.join(ROOT, "plugins", plugin, "skills");
     if (!fs.existsSync(skills)) continue;
     for (const skill of fs.readdirSync(skills)) {
-      const file = path.join(skills, skill, "scripts/contract.json");
-      if (fs.existsSync(file)) out.push({ file: path.dirname(file), rules: Object.values(JSON.parse(fs.readFileSync(file, "utf8")).rules) });
+      const scripts = path.join(skills, skill, "scripts");
+      const file = path.join(scripts, "contract.json");
+      if (!fs.existsSync(file)) continue;
+      const rulesOf = (name) => (fs.existsSync(path.join(scripts, name)) ? Object.values(JSON.parse(fs.readFileSync(path.join(scripts, name), "utf8")).rules) : []);
+      // a flow contract shares custom/ with the skill's report contract, and also names checks of the shared folder, which hold no script here
+      const flow = rulesOf("flow-contract.json").filter((r) => r.op !== "custom" || fs.existsSync(path.join(scripts, "custom", `${r.check}.cjs`)));
+      out.push({ file: path.dirname(file), rules: [...rulesOf("contract.json"), ...flow] });
     }
   }
   return out;
