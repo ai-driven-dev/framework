@@ -43,8 +43,10 @@ const PHASE_CLASSES = ["input", "step", "skill", "agent", "wait", "success", "st
 const PHASE_KIND = "phase";
 /** This skill's contract, which the runtime copy carries as CONTRACT_COPY. */
 const CONTRACT = "contract.json";
-/** The contract checks a written root graph must pass for the runtime to run it, by name under custom/. */
-const RUN_CHECKS = ["success-end", "phase-stop"];
+/** The contract checks the rendered root graph must pass before it is written, by name under custom/: its routes, then what the runtime needs to run it. */
+const GRAPH_CHECKS = ["flow-graph", "success-end", "phase-stop"];
+/** The graph check's finding for a phase action not written yet, which the scaffold writes beside the root. */
+const UNWRITTEN_PHASE = "missing-phase";
 /** The flow runtime, by its path under a flow's scripts folder; the one list the sync check reads too. */
 const RUNTIME_FILES = ["flow-state.cjs", path.join("custom", "flow-graph.cjs"), "flow-run.cjs", path.join("lib", "message.cjs"), CONTRACT_COPY];
 /** Where a runtime file comes from under this scripts folder: the contract only travels under another name. @param {string} file */
@@ -90,22 +92,6 @@ function notKebab(plan) {
   return names.filter((name) => name && !isKebab(name)).map((name) => `${name}: write it in kebab-case`);
 }
 
-/** @param {Phase[]} phases @param {End[]} ends */
-function routeProblems(phases, ends) {
-  const known = new Set([...phases.map((phase) => phase.slug), ...ends.map((end) => end.id)]);
-  return phases.flatMap((phase) => {
-    const targets = Object.entries(phase.routes ?? {});
-    const missing = targets.filter(([, target]) => !known.has(target)).map(([, target]) => `${phase.slug}: no phase or end is named ${target}`);
-    return targets.length === 0 ? [`${phase.slug}: give it a route`] : missing;
-  });
-}
-
-/** @param {Phase[]} phases @param {End[]} ends */
-function unreachedEnds(phases, ends) {
-  const reached = new Set(phases.flatMap((phase) => Object.values(phase.routes ?? {})));
-  return ends.filter((end) => !reached.has(end.id)).map((end) => `${end.id}: no route reaches it`);
-}
-
 /** @param {Phase[]} phases */
 function unnamedPhases(phases) {
   return phases.flatMap((phase, index) => (phase.slug ? [] : [`phases[${index}]: give it a slug`]));
@@ -114,12 +100,6 @@ function unnamedPhases(phases) {
 /** @param {Phase[]} phases */
 function incompletePhases(phases) {
   return phases.filter((phase) => !phase.title || !phase.input).map((phase) => `${phase.slug}: give it a title and an input`);
-}
-
-/** @param {Phase[]} phases @param {End[]} ends */
-function repeatedIds(phases, ends) {
-  const ids = [...phases.map((phase) => phase.slug), ...ends.map((end) => end.id)];
-  return [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))].map((id) => `${id}: use each phase slug and end id once`);
 }
 
 /** @param {Phase[]} phases @param {End[]} ends */
@@ -144,17 +124,7 @@ function unsafeTexts(plan) {
   return texts.filter((text) => typeof text === "string" && UNSAFE_TEXT.test(text)).map((text) => `${text}: write it without " or ]`);
 }
 
-/** @param {Phase[]} phases */
-function unreachedPhases(phases) {
-  if (phases.length === 0) return [];
-  const reached = new Set([phases[0].slug]);
-  for (const slug of reached) {
-    for (const target of Object.values(phases.find((phase) => phase.slug === slug)?.routes ?? {})) reached.add(target);
-  }
-  return phases.filter((phase) => !reached.has(phase.slug)).map((phase) => `${phase.slug}: no route reaches it from ${phases[0].slug}`);
-}
-
-/** Every reason the plan cannot be written, one per line. @param {Partial<Plan>} plan */
+/** Every reason the plan cannot be rendered, one per line; its routes are judged once rendered. @param {Partial<Plan>} plan */
 function refusals(plan) {
   const shape = shapeProblems(plan);
   if (shape.length > 0) return shape;
@@ -166,10 +136,6 @@ function refusals(plan) {
     ...(phases.length === 0 ? ["give the plan at least one phase"] : []),
     ...unnamedPhases(phases),
     ...incompletePhases(phases),
-    ...routeProblems(phases, ends),
-    ...unreachedEnds(phases, ends),
-    ...unreachedPhases(phases),
-    ...repeatedIds(phases, ends),
     ...reservedIds(phases, ends),
     ...unlabeledEnds(ends),
     ...unsafeTexts(plan),
@@ -177,10 +143,23 @@ function refusals(plan) {
   ];
 }
 
-/** What the runtime would refuse in the rendered root graph, as the contract words it. @param {string} text */
-function runRefusals(text) {
+/**
+ * What the validator and the runtime would refuse in the rendered root graph, as the contract words it, after the
+ * graph row it names, since nothing is written to point at.
+ * @param {string} text
+ */
+function graphRefusals(text) {
   const lines = text.split("\n");
-  return RUN_CHECKS.flatMap((check) => require(`./custom/${check}.cjs`)({ text, lines }).map((/** @type {{ values: Record<string, string> }} */ hit) => sentenceOfCheck(path.join(__dirname, CONTRACT), check, hit)));
+  const ctx = { text, lines, files: [], view: () => ({ text: "" }) };
+  return GRAPH_CHECKS.flatMap((check) =>
+    require(`./custom/${check}.cjs`)(ctx)
+      .filter((/** @type {{ case?: string }} */ hit) => hit.case !== UNWRITTEN_PHASE)
+      .map((/** @type {{ line: number, values?: Record<string, string> }} */ hit) => {
+        const sentence = sentenceOfCheck(path.join(__dirname, CONTRACT), check, hit);
+        const row = lines[hit.line - 1].trim();
+        return row.startsWith("```") ? sentence : `${row}: ${sentence}`;
+      })
+  );
 }
 
 /** @param {number} index */
@@ -348,8 +327,8 @@ function main(args) {
     return refuse(messageOf(error));
   }
   const found = refusals(plan);
-  const files = found.length > 0 ? undefined : skillFiles(plan, rootText, phaseText);
-  const refused = files ? runRefusals(/** @type {string} */ (files.get("SKILL.md"))) : found;
+  const files = found.length > 0 ? undefined : skillFiles({ ...plan, phases: plan.phases.map((phase) => ({ ...phase, routes: phase.routes ?? {} })) }, rootText, phaseText);
+  const refused = files ? graphRefusals(/** @type {string} */ (files.get("SKILL.md"))) : found;
   if (refused.length > 0) return refuse(`the plan cannot be written\n${refused.join("\n")}`);
   writeSkillFiles(flow, /** @type {Map<string, string>} */ (files));
   copyRuntime(flow);

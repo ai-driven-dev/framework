@@ -27,6 +27,13 @@ const PLAN = {
   rules: ["Report the observed result."],
 };
 
+/** A valid plan with one field changed by `edit`, which receives a deep copy. */
+const planWith = (edit) => {
+  const plan = structuredClone(PLAN);
+  edit(plan);
+  return plan;
+};
+
 /** A scratch root, the flow folder inside it, and runners for the scaffold and for the node scripts. */
 function fixture() {
   const { root, at } = scratchRoot("scaffold-flow-");
@@ -137,20 +144,26 @@ it("drops the shared rule line when the plan has no rules", () =>
 
 it("refuses a plan, naming every reason, and writes nothing", () =>
   withFixture(({ flow, scaffold }) => {
-    const result = scaffold({
-      name: "Bad_Name",
-      description: "d",
-      request: "r",
-      phases: [
-        { slug: "Do It", title: "T", input: "I", routes: { go: "nowhere" } },
-        { slug: "idle", title: "T", input: "I", routes: {} },
-      ],
-      ends: [{ id: "lost", label: "L" }],
-    });
+    const result = scaffold({ ...PLAN, name: "Bad_Name", phases: [{ ...PLAN.phases[0], slug: "Do It" }, PLAN.phases[1]] });
     assert.equal(result.status, 1);
-    for (const reason of ["Bad_Name: write it in kebab-case", "Do It: write it in kebab-case", "Do It: no phase or end is named nowhere", "idle: give it a route", "lost: no route reaches it"]) {
+    for (const reason of ["Bad_Name: write it in kebab-case", "Do It: write it in kebab-case"]) {
       assert.ok(result.err.includes(reason), `${reason}\n${result.err}`);
     }
+    assert.equal(fs.existsSync(flow), false);
+  }));
+
+it("refuses a plan whose rendered graph the validator would refuse, naming each row and every reason, and writes nothing", () =>
+  withFixture(({ flow, scaffold }) => {
+    const result = scaffold(planWith((plan) => {
+      plan.phases[0].routes.go = "nowhere";
+      plan.phases.push({ slug: "idle", title: "T", input: "I", routes: {} });
+      plan.ends.push({ id: "lost", label: "L" });
+    }));
+    assert.equal(result.status, 1);
+    for (const reason of ["inspect -->|go| nowhere: declare both ends of this route", 'idle["actions/03-idle.md"]: give idle a path to a terminal outcome', 'lost(["L"]): make lost reachable from entry']) {
+      assert.ok(result.err.includes(reason), `${reason}\n${result.err}`);
+    }
+    assert.doesNotMatch(result.err, /write the phase action/u);
     assert.equal(fs.existsSync(flow), false);
   }));
 
@@ -198,19 +211,12 @@ it("exits 2 on a wrong argument count", () => {
   }
 });
 
-/** A valid plan with one field changed by `edit`, which receives a deep copy. */
-const planWith = (edit) => {
-  const plan = structuredClone(PLAN);
-  edit(plan);
-  return plan;
-};
-
 const REFUSED = [
   ["phases is not a list", (plan) => (plan.phases = {}), "phases: give a list"],
   ["ends is not a list", (plan) => (plan.ends = "done"), "ends: give a list"],
   ["a phase is not an object", (plan) => plan.phases.push(null), "phases[2]: give an object"],
-  ["a phase slug repeats", (plan) => plan.phases.push({ ...plan.phases[0] }), "inspect: use each phase slug and end id once"],
-  ["a phase slug is an end id", (plan) => (plan.ends[0].id = "repair"), "repair: use each phase slug and end id once"],
+  ["a phase slug repeats", (plan) => plan.phases.push({ ...plan.phases[0] }), "declare inspect only once"],
+  ["a phase slug is an end id", (plan) => (plan.ends[0].id = "repair"), "declare repair only once"],
   ["entry is a phase slug", (plan) => (plan.phases[1].slug = "entry"), "entry: reserved for the start of the flow"],
   ["entry is an end id", (plan) => (plan.ends[1].id = "entry"), "entry: reserved for the start of the flow"],
   ["entry is an outcome", (plan) => (plan.phases[0].routes.entry = "done"), "entry: reserved for the start of the flow"],
@@ -220,7 +226,7 @@ const REFUSED = [
   ["a phase input has a quote", (plan) => (plan.phases[0].input = 'A "root"'), 'A "root": write it without " or ]'],
   ["the request has a quote", (plan) => (plan.request = 'The "root"'), 'The "root": write it without " or ]'],
   ["a label has a closing bracket", (plan) => (plan.ends[0].label = "List [a]"), "List [a]: write it without \" or ]"],
-  ["a phase is unreachable", (plan) => plan.phases.push({ slug: "orphan", title: "T", input: "I", routes: { done: "done" } }), "orphan: no route reaches it from inspect"],
+  ["a phase is unreachable", (plan) => plan.phases.push({ slug: "orphan", title: "T", input: "I", routes: { done: "done" } }), "make orphan reachable from entry"],
   ["a phase has no title or input", (plan) => ((plan.phases[0].title = ""), delete plan.phases[0].input), "inspect: give it a title and an input"],
   ["an outcome is not kebab-case", (plan) => (plan.phases[0].routes.Not_Kebab = "done"), "Not_Kebab: write it in kebab-case"],
   ["a phase has no slug", (plan) => delete plan.phases[1].slug, "phases[1]: give it a slug"],
@@ -229,6 +235,7 @@ const REFUSED = [
   ["the description holds a colon", (plan) => (plan.description = "Checks setup: fast."), "Checks setup: fast.: write it without a colon"],
   ["the description spans lines", (plan) => (plan.description = "Checks.\nfoo: bar"), "write it without \" or ]"],
   ["no route ends at done", (plan) => ((plan.ends[0].id = "verified"), (plan.phases[0].routes.ready = "verified")), "end the success route at a root end with the id done"],
+  ["a phase has no routes", (plan) => delete plan.phases[1].routes, "give repair a path to a terminal outcome"],
   ["a phase has no outcome that stops the run", (plan) => delete plan.phases[1].routes.blocked, "give repair an outcome that ends the run at a stop end"],
 ];
 
