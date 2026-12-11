@@ -10,6 +10,7 @@ const { STATE_MAX_AGE_MS, gitTimeLeft, sessionOf, writeAtomic, sweepState } = re
 const CONTRACTS = path.join(__dirname, "lib", "contracts");
 const REF_SUFFIX = ".ref";
 const MARK_SUFFIX = ".mark";
+const HEAD_SUFFIX = ".head";
 const MAX_LINES = 20;
 const SKIPPED_DIRS = new Set([".git", "node_modules"]);
 // A flow run's route, as its runtime prints it: `node "<flow>/scripts/flow-state.cjs" "<task>" route <outcome>`.
@@ -106,6 +107,10 @@ const STATUS_TAG_LENGTH = 3;
 /** `git ls-files -v` puts one tag letter and a space before each path; `H` is an ordinary tracked file. */
 const FILE_TAG_LENGTH = 2;
 const ORDINARY_TAG = "H";
+/** `git diff --name-only` puts no tag before a path. */
+const NAME_TAG_LENGTH = 0;
+/** A commit id as git prints it, SHA-1 or SHA-256: a stored one reaches git only in this shape, never as an option. */
+const COMMIT_ID = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u;
 
 /**
  * A git runner for `cwd`: the output of one call, or null once git fails, is missing or runs out
@@ -170,23 +175,30 @@ function projectOf(cwd, entries) {
   return cwd;
 }
 
+/** The folders of the contracts' scopes that `project` holds: git is asked about these alone, and not at all when there is none. */
+const existingRoots = (project, entries) => scopeRoots(entries).filter((root) => fs.existsSync(path.join(project, root)));
+
 /**
- * The files git sees changed below `roots` of `cwd`, relative to it: modified, added or untracked, plus
- * the tracked files git is told not to look at (assume-unchanged, skip-worktree), which status hides.
- * What git ignores is never listed. Null outside a git repository or when git fails.
+ * The files git sees changed below `roots` of `cwd`, relative to it: modified, added or untracked, the tracked
+ * files git is told not to look at (assume-unchanged, skip-worktree), which status hides, and the files
+ * committed since `base`. What git ignores is never listed. Null outside a git repository or when git fails;
+ * a `base` git cannot reach adds nothing.
  * @param {string} cwd
  * @param {string[]} roots folders relative to `cwd`, each one existing
+ * @param {string | null} base the commit the session started on
  * @returns {Set<string> | null}
  */
-function changedPaths(cwd, roots) {
+function changedPaths(cwd, roots, base) {
   const git = gitIn(cwd);
   const prefix = git("rev-parse", "--show-prefix")?.trim();
   const status = prefix === undefined ? null : git("status", "--porcelain", "-z", "--untracked-files=all", "--no-renames", "--", ...roots);
   if (prefix === undefined || status === null) return null;
   const skipped = git("ls-files", "-v", "-z", "--full-name", "--", ...roots) ?? "";
+  const committed = base === null ? "" : (git("diff", "--name-only", "-z", "--no-renames", `${base}..HEAD`, "--", ...roots) ?? "");
   const paths = [
     ...entryPaths(status, STATUS_TAG_LENGTH, () => true),
     ...entryPaths(skipped, FILE_TAG_LENGTH, (tag) => tag !== ORDINARY_TAG),
+    ...entryPaths(committed, NAME_TAG_LENGTH, () => true),
   ];
   // both list paths from the repository root: keep them relative to `cwd`, like a mark's
   return new Set(paths.filter((rel) => rel.startsWith(prefix)).map((rel) => rel.slice(prefix.length)));
@@ -201,13 +213,14 @@ function changedPaths(cwd, roots) {
  * @param {any[]} entries
  * @param {number} since
  * @param {string[]} commands
+ * @param {string | null} base the commit the session started on
  * @returns {string[]}
  */
-function changedSince(cwd, entries, since, commands) {
+function changedSince(cwd, entries, since, commands, base) {
   const usable = entries.filter((entry) => !entry.broken);
   // git looks only where a contract could claim a file: a project holding none of those folders runs no git
-  const roots = scopeRoots(usable).filter((root) => fs.existsSync(path.join(cwd, root)));
-  const paths = roots.length === 0 ? null : changedPaths(cwd, roots);
+  const roots = existingRoots(cwd, usable);
+  const paths = roots.length === 0 ? null : changedPaths(cwd, roots, base);
   if (paths === null) return [];
   const text = commands.join("\n").replaceAll("\\", "/");
   const scanned = usable.filter((entry) => entry.contract.shell !== false);
@@ -222,14 +235,34 @@ function changedSince(cwd, entries, since, commands) {
 
 // ---- goals ----
 
-/** SessionStart: the reference time shell writes are told apart by; an existing one stays. */
+/** The commit the project's HEAD names, or null outside git, before a first commit, or when the project holds no scope folder. */
+function headOf(cwd) {
+  const entries = contracts();
+  const project = projectOf(cwd, entries);
+  if (existingRoots(project, entries).length === 0) return null;
+  const head = gitIn(project)("rev-parse", "--verify", "--quiet", "HEAD")?.trim();
+  return head !== undefined && COMMIT_ID.test(head) ? head : null;
+}
+
+/** The commit a session started on, as its start stored it, or null. */
+function startCommitOf(folder, id) {
+  const head = attempt(() => fs.readFileSync(path.join(folder, `${id}${HEAD_SUFFIX}`), "utf8").trim(), "");
+  return COMMIT_ID.test(head) ? head : null;
+}
+
+/** SessionStart: the reference time shell writes are told apart by, and the commit shell commits are told apart by; existing ones stay. */
 function start(event) {
   const id = sessionOf(event);
   const folder = id && stateFolder(true);
   if (!folder) return;
   const ref = path.join(folder, `${id}${REF_SUFFIX}`);
   const stat = statOf(ref);
-  if (stat === undefined || Date.now() - stat.mtimeMs > STATE_MAX_AGE_MS) writeAtomic(ref, String(Date.now()));
+  const fresh = stat === undefined || Date.now() - stat.mtimeMs > STATE_MAX_AGE_MS;
+  if (fresh) writeAtomic(ref, String(Date.now()));
+  const headFile = path.join(folder, `${id}${HEAD_SUFFIX}`);
+  if (!fresh && statOf(headFile) !== undefined) return;
+  const head = attempt(() => headOf(event.cwd), null);
+  if (head !== null) writeAtomic(headFile, head);
 }
 
 /** PostToolUse: notes files or the command in a mark of its own: parallel calls never share one. */
@@ -367,7 +400,7 @@ function atStop(event) {
     const written = new Set(turn.files.map((f) => path.resolve(f)));
     const since = Number(attempt(() => fs.readFileSync(refFile, "utf8"), Number.NaN));
     // a shell scan that fails must not lose the files the model's own writes marked
-    if (turn.shell && Number.isFinite(since)) for (const file of attempt(() => changedSince(project, entries, since, turn.commands), [])) written.add(file);
+    if (turn.shell && Number.isFinite(since)) for (const file of attempt(() => changedSince(project, entries, since, turn.commands, startCommitOf(folder, id)), [])) written.add(file);
     return judge(project, entries, written);
   } finally {
     try {

@@ -402,6 +402,55 @@ test("a report written after a first answer from the task folder, then committed
   assert.ok(found?.length > 0 && found.every((line) => line.startsWith(`${b}:`)), String(found));
 });
 
+/** A session whose project holds a task folder in one commit before it starts, so the start has a commit to remember. */
+function committedSession(plugin, options) {
+  const s = session(plugin, "claude", { "aidd_docs/tasks/README.md": "x\n" }, options);
+  fixtureGit(s.root, "add", "-A");
+  fixtureGit(s.root, "commit", "--quiet", "-m", "base");
+  s.start();
+  // the next writes land after the session start, at any clock resolution
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+  return s;
+}
+
+/** The session's remembered start commit, wherever this copy keeps its state. */
+const startCommitOf = (s) => fs.readdirSync(s.tmp, { recursive: true }).map(String).find((rel) => path.basename(rel) === `${SESSION}.head`);
+
+test("a report a shell command wrote and committed in the turn is judged at its end, once", { skip: process.platform === "win32" }, () => {
+  const report = `${REVIEW_TASK}/review.md`;
+  const git = loggingGit();
+  const s = committedSession("aidd-dev", { env: git.env });
+  s.put(report, RAW_REVIEW);
+  fixtureGit(s.root, "add", "-A");
+  fixtureGit(s.root, "commit", "--quiet", "-m", "review");
+  assert.equal(fixtureGit(s.root, "status", "--porcelain"), "", "git status sees nothing");
+  s.shell("node write-review.cjs && git add -A && git commit -m review");
+  const found = lines(s.stop());
+  assert.ok(found?.length > 0 && found.every((line) => line.startsWith(`${report}:`)), String(found));
+  s.shell("ls");
+  assert.equal(s.stop(), "", "a change is told once");
+  const scans = git.calls().filter((call) => / (status|diff) /u.test(call));
+  const pathspec = (call) => call.slice(call.indexOf(" -- "));
+  assert.ok(scans.some((call) => call.startsWith("-c core.fsmonitor=false diff ")), "the committed changes are asked for");
+  for (const call of scans) assert.equal(pathspec(call), pathspec(scans[0]), call);
+});
+
+test("a start commit git cannot reach, or one that is no commit id, leaves the turn judged on what git status sees", () => {
+  const report = `${REVIEW_TASK}/review.md`;
+  const plantedDir = tempDir("artifact-planted-");
+  const planted = path.join(plantedDir, "written-by-git");
+  for (const start of ["0".repeat(40), `--output=${planted}`]) {
+    const s = committedSession("aidd-dev");
+    const stored = startCommitOf(s);
+    assert.ok(stored, "the session start remembered its commit");
+    fs.writeFileSync(path.join(s.tmp, stored), start);
+    s.put(report, RAW_REVIEW);
+    s.shell("node write-review.cjs");
+    assert.ok(lines(s.stop())?.some((line) => line.startsWith(`${report}:`)), start);
+  }
+  assert.deepEqual(fs.readdirSync(plantedDir), [], "a stored start never reaches git as an option");
+});
+
 test("a Stop from inside a task folder judges the reports the turn wrote, by write or by shell", () => {
   const marked = `${REVIEW_TASK}/review.md`;
   const shelled = "aidd_docs/tasks/2026_12/2026_12_02_pay/review.md";
