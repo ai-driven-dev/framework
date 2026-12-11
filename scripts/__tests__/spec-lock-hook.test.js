@@ -152,3 +152,13 @@ test("does nothing under an adapter that does not report the moment before a too
   const result = run(hooksWith(adapter("cursor")), root, payload);
   assert.deepEqual([result.status, result.stdout, result.stderr], [0, "", ""]);
 });
+
+test("answers nothing, exits 0 and says why on one line when its messages fail to load", () => {
+  const [refused] = captured("claude-PreToolUse.json");
+  const root = project({ [SPEC]: spec("locked") });
+  const hooks = hooksWith(adapter("claude"));
+  fs.rmSync(path.join(hooks, "spec-lock.messages.json"));
+  const result = run(hooks, root, rebase(refused.payload, root));
+  assert.deepEqual([result.status, result.stdout, result.stderr.split("\n").length], [0, "", 2]);
+  assert.match(result.stderr, /^aidd hook failed: Cannot find module/u);
+});

@@ -167,15 +167,16 @@ function hooksFolder(name, create) {
 
 /** Runs `hook` on the host's event and answers its verdict in this host's terms: `inform`,
  * `continue` before the turn ends, or `refuse` the tool about to run. Its `text` for the model and
- * `person` for the person are lists of `{ case, values }`, each a message of `messages` with its
- * `{name}` filled. A hook that throws, or names no message, answers nothing and exits 0, with one
- * line on standard error. */
-function run(hook, messages = {}) {
+ * `person` for the person are lists of `{ case, values }`, each a message of what `messages`
+ * loads, with its `{name}` filled. A hook that throws, or whose messages fail to load or lack a
+ * case, answers nothing and exits 0, with one line on standard error. */
+function run(hook, messages = () => ({})) {
+  let loaded;
   const told = (said = []) =>
     said
       .map(({ case: name, values = {} }) => {
-        if (!Object.hasOwn(messages, name)) throw new Error(`no message for case ${name}`);
-        return messages[name].replace(/\{(\w+)\}/gu, (whole, key) =>
+        if (!Object.hasOwn(loaded, name)) throw new Error(`no message for case ${name}`);
+        return loaded[name].replace(/\{(\w+)\}/gu, (whole, key) =>
           key in values ? values[key] : whole
         );
       })
@@ -183,6 +184,7 @@ function run(hook, messages = {}) {
   try {
     const event = readEvent();
     const verdict = event === undefined ? undefined : hook(event);
+    loaded = messages();
     const [text, person] = [told(verdict?.text), told(verdict?.person)];
     if (verdict?.kind === "inform") answer({ level: 1, text, person });
     else if (verdict?.kind === "continue") continueTurn(text, person);

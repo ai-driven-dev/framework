@@ -78,7 +78,7 @@ function atTurnEnd(event) {
 function messages() {
   const own = require("./memory.messages.json");
   try {
-    return { ...require("./artifacts.cjs").MESSAGES, ...own };
+    return { ...require("./artifacts.cjs").messages(), ...own };
   } catch {
     return own;
   }
@@ -341,4 +341,4 @@ module.exports = {
 
 const GOALS = { load: (event) => void sync(event.cwd), sync: atTurnEnd };
 
-if (require.main === module && Object.hasOwn(GOALS, process.argv[2])) require("./lib/host.cjs").run(GOALS[process.argv[2]], messages());
+if (require.main === module && Object.hasOwn(GOALS, process.argv[2])) require("./lib/host.cjs").run(GOALS[process.argv[2]], messages);

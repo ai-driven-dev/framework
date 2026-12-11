@@ -19,4 +19,4 @@ function remind(event) {
   return { kind: "inform", person: [{ case: "no-task", values: { branch } }] };
 }
 
-if (process.argv[2] === "remind") run(remind, require("./task.messages.json"));
+if (process.argv[2] === "remind") run(remind, () => require("./task.messages.json"));

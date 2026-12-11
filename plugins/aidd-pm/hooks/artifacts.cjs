@@ -355,8 +355,8 @@ function verdictOf(goal, event) {
   return undefined;
 }
 
-const MESSAGES = require("./artifacts.messages.json");
+const messages = () => require("./artifacts.messages.json");
 
-module.exports = { atStop, MESSAGES };
+module.exports = { atStop, messages };
 
-if (require.main === module) host.run((event) => verdictOf(process.argv[2], event), MESSAGES);
+if (require.main === module) host.run((event) => verdictOf(process.argv[2], event), messages);

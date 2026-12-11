@@ -38,4 +38,4 @@ function guard(event) {
   return { kind: "refuse", text: [{ case: "locked", values: { file: shown } }] };
 }
 
-host.run(guard, require("./spec-lock.messages.json"));
+host.run(guard, () => require("./spec-lock.messages.json"));

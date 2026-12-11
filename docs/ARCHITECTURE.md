@@ -159,7 +159,7 @@ A check that needs judgment gets no hook: the skill's check and CI hold it.
 
 | Call of `hooks/lib/host.cjs` | Does |
 | --- | --- |
-| `run(hook, messages)` | calls `hook(event)` and answers its verdict in the host's terms; a hook that throws answers nothing, exits 0 and leaves one line on standard error |
+| `run(hook, messages)` | calls `hook(event)` and answers its verdict in the host's terms, its text from what `messages()` loads; a hook that throws, or messages that fail to load, answer nothing, exit 0 and leave one line on standard error |
 | `event` | the event and its `files`, each with `path`, `written` and `replaced`, the last two absent where the host gives none, and before a tool every file carries its `path` only; a file may be deleted: tolerate `ENOENT` |
 | verdict | none, or `{ kind, text, person }`: `inform` (with no `text`, shows only `person`, at any event), `continue` (asks once at the turn end) or `refuse` (denies the tool call about to run; nothing on any other event or adapter) |
 | `text` and `person` of a verdict | lists of `{ case, values }`: a case of the script's `<script>.messages.json`, its `{name}` filled from `values`, the same model as a contract's `fix` |
