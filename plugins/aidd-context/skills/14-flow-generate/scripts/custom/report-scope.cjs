@@ -29,17 +29,17 @@ function skillFolders(contractDir, flow, plugin, skill) {
 }
 
 /**
- * The scope of the contract in a skill folder, undefined when it has none; empty when the contract does not judge flow reports.
+ * The scope of the contract in a skill folder, undefined when it has none, and whether it declares it judges flow reports.
  * @param {string} folder
  */
 function contractScope(folder) {
   const file = path.join(folder, CONTRACT);
   const contract = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
   if (!Array.isArray(contract.scope)) return undefined;
-  return contract.flowReports === true ? contract.scope : [];
+  return { scope: contract.scope, flagged: contract.flowReports === true };
 }
 
-/** The scope of the called skill's contract, or undefined when none is found. */
+/** The scope of the called skill's contract and whether it is flagged, or undefined when none is found. */
 function scopeOf(contractDir, flow, ref) {
   const [plugin, skill] = ref.split(":");
   const folder = skillFolders(contractDir, flow, plugin, skill).find((candidate) => fs.existsSync(path.join(candidate, CONTRACT)));
@@ -53,15 +53,18 @@ module.exports = (ctx) => {
   const hits = [];
   const root = readGraph(ctx.text, { phase: PHASE });
   if (!root) return hits;
-  const own = contractScope(ctx.root) ?? [];
+  const own = contractScope(ctx.root)?.flagged ? contractScope(ctx.root).scope : [];
   for (const { file, graph } of phaseGraphs(root, ctx)) {
     for (const node of graph.nodes.values()) {
       const report = node.kind === "call" ? reportOf(node.value ?? "") : undefined;
       if (!report) continue;
       // a call may name a skill it never runs: one contract of the skills it names holding the report is enough
-      const contracts = [...(node.value ?? "").matchAll(CAPABILITY)].map(([, , ref]) => ({ ref, scope: scopeOf(ctx.contractDir, ctx.root, ref) })).filter(({ scope }) => scope);
-      const scope = contracts.flatMap((contract) => contract.scope ?? []);
-      if (contracts.length > 0 && !holds([...scope, ...own], report)) hits.push({ file, line: node.line, case: "outside-scope", values: { report, skill: contracts.map(({ ref }) => ref).join(", "), scope: scope.join(", ") } });
+      const contracts = [...(node.value ?? "").matchAll(CAPABILITY)].map(([, , ref]) => ({ ref, ...scopeOf(ctx.contractDir, ctx.root, ref) })).filter(({ scope }) => scope);
+      const judged = contracts.filter(({ flagged }) => flagged).flatMap(({ scope }) => scope);
+      if (contracts.length === 0 || holds([...judged, ...own], report)) continue;
+      const unflagged = contracts.find(({ flagged, scope }) => !flagged && holds(scope, report));
+      const values = { report, skill: (unflagged ?? { ref: contracts.map(({ ref }) => ref).join(", ") }).ref, scope: judged.join(", ") };
+      hits.push({ file, line: node.line, case: unflagged ? "unflagged" : "outside-scope", values });
     }
   }
   return hits;

@@ -413,7 +413,7 @@ it("holds no report in a called skill's contract that does not declare it judges
     fs.writeFileSync(contract, JSON.stringify(unflagged));
     const result = trial(flow, reportCall("idea-shadow-report.md"), path.join(skills, "aidd-context-14-flow-generate/scripts/validate-flow.cjs"));
     assert.equal(result.status, 1);
-    assert.match(result.out, /FLOW-10 name the report idea-shadow-report\.md/u);
+    assert.match(result.out, /FLOW-10 declare "flowReports": true in the contract of aidd-refine:03-shadow-areas, or no route gate or turn-end check judges the report idea-shadow-report\.md/u);
   } finally {
     fs.rmSync(fixture.root, { recursive: true, force: true });
   }
