@@ -19,6 +19,9 @@ A spike reference, or the reason no spike is needed. After a write, report the s
 5. **Confirm.** Show the new Spike and any previous cancellation; without write authority, stop there.
 6. **Write.** Fill the [spike template](../assets/spike-template.md) fields the evidence supports, and [relations](../references/relations.md). A keep-open Spike stops after `Bounds`; a replaced Spike records its cancellation and replacement under `Outcome` and `Follow-up`.
 7. **Verify.** Read the affected graph back and report what changed.
+   - Markdown: run `scripts/validate-spike.cjs`, next to the loaded `SKILL.md`, on each file written, fix each finding and validate again, and after 3 passes stop and show what is left.
+     - Exit 2: quote the output, then stop.
+     - Fix that changes approved content: show the diff to the user before rewriting.
 
 ## Test
 

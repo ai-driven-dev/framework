@@ -17,6 +17,9 @@ A concluded Spike with coherent parent links and any authorized backlog update. 
 3. **Authorize.** Confirm the outcome and each related write; otherwise return the proposal.
 4. **Write.** Apply the authorized changes through their owning supports.
 5. **Verify.** Read the affected graph back and report what changed.
+   - Markdown: run `scripts/validate-spike.cjs`, next to the loaded `SKILL.md`, on each file written, fix each finding and validate again, and after 3 passes stop and show what is left.
+     - Exit 2: quote the output, then stop.
+     - Fix that changes approved content: show the diff to the user before rewriting.
 6. **Continue.** When authorized, apply [capabilities](../references/capabilities.md) to the follow-up.
 
 ## Test

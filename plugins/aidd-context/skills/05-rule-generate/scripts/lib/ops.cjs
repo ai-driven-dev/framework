@@ -21,7 +21,7 @@ const OPTIONS = {
   oneSentence: ["sections", "skipIndentedIn"],
   flatList: ["sections"],
   links: ["inside"],
-  template: ["template", "optional", "extraKeys", "values", "additionalFrontmatterIn"],
+  template: ["template", "optional", "extraKeys", "values", "additionalFrontmatterIn", "filled"],
   json: ["schema"],
   custom: ["check"],
 };
@@ -119,6 +119,7 @@ const ops = {
    * `optional` lists bare heading and front matter names that may be omitted at any level; a name shared by two parents is ambiguous and omits both.
    * `extraKeys` lists front matter keys the file may carry beyond the template; their values are not checked (the parser reads one line per key, and a block list must pass).
    * A second level-1 heading is flagged, one title only. Table headers are checked on every instance of a matched heading.
+   * `filled` flags a heading that holds no text where its template heading holds some.
    */
   template(ctx, rule) {
     const model = parseTemplate(path.resolve(ctx.contractDir, rule.template));
@@ -135,6 +136,7 @@ const ops = {
     if (model.hasTitle && (!doc.title.text || !doc.title.text.startsWith(model.titlePrefix))) say(doc.title.line, doc.title.text, `title must start with "${model.titlePrefix}"`);
     if (model.hasTitle) for (const extra of doc.extraTitles) say(extra.line, extra.text, "one title only, delete or demote this heading");
     checkChildren(model.sections, doc.sections, null, rule.optional ?? [], say);
+    if (rule.filled) emptyHeadings(model.sections, doc.sections, say);
     return found;
   },
   json(ctx, rule) {
@@ -193,6 +195,18 @@ function checkChildren(expectedList, actualList, parent, optional, say, root = e
       for (const header of expected.headers) if (!actual.headers.includes(header)) say(actual.line, header, `${kind(expected)} ${shape(expected)}: table header differs from the template`);
       checkChildren(expected.children, actual.children, actual, optional, say, root);
     }
+  }
+}
+
+const holdsText = (node) => node.children.length > 0 || node.body.slice(1).some((line) => line.trim());
+
+/** Each heading whose template heading holds text but which holds none itself, nor a child heading. */
+function emptyHeadings(expectedList, actualList, say) {
+  for (const actual of actualList) {
+    const expected = expectedList.find((e) => e.match.test(actual.name));
+    if (!expected) continue;
+    if (expected.body.slice(1).some((line) => line.trim()) && !holdsText(actual)) say(actual.line, undefined, `${actual.level === 2 ? "section" : "heading"} "${actual.name}" holds no text, fill it`);
+    emptyHeadings(expected.children, actual.children, say);
   }
 }
 
