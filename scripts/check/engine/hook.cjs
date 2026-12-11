@@ -152,19 +152,28 @@ function entryPaths(output, tagLength, keep) {
     .map((entry) => entry.slice(tagLength));
 }
 
+/** A glob's folder before its first wildcard segment, `.` when it opens with one. */
+const GLOB_SEGMENT = /[*?{[]/u;
+function rootOf(glob) {
+  const segments = glob.split("/");
+  const wild = segments.findIndex((segment) => GLOB_SEGMENT.test(segment));
+  return (wild === -1 ? segments : segments.slice(0, wild)).join("/") || ".";
+}
+
 /**
- * The files git sees changed below `cwd`, relative to it: modified, added or untracked, plus the
- * tracked files git is told not to look at (assume-unchanged, skip-worktree), which status hides.
+ * The files git sees changed below `roots` of `cwd`, relative to it: modified, added or untracked, plus
+ * the tracked files git is told not to look at (assume-unchanged, skip-worktree), which status hides.
  * What git ignores is never listed. Null outside a git repository or when git fails.
  * @param {string} cwd
+ * @param {string[]} roots folders relative to `cwd`, each one existing
  * @returns {Set<string> | null}
  */
-function changedPaths(cwd) {
+function changedPaths(cwd, roots) {
   const git = gitIn(cwd);
   const prefix = git("rev-parse", "--show-prefix")?.trim();
-  const status = prefix === undefined ? null : git("status", "--porcelain", "-z", "--untracked-files=all", "--no-renames", "--", ".");
+  const status = prefix === undefined ? null : git("status", "--porcelain", "-z", "--untracked-files=all", "--no-renames", "--", ...roots);
   if (prefix === undefined || status === null) return null;
-  const skipped = git("ls-files", "-v", "-z", "--full-name", "--", ".") ?? "";
+  const skipped = git("ls-files", "-v", "-z", "--full-name", "--", ...roots) ?? "";
   const paths = [
     ...entryPaths(status, STATUS_TAG_LENGTH, () => true),
     ...entryPaths(skipped, FILE_TAG_LENGTH, (tag) => tag !== ORDINARY_TAG),
@@ -185,10 +194,12 @@ function changedPaths(cwd) {
  * @returns {string[]}
  */
 function changedSince(cwd, entries, since, commands) {
-  const paths = changedPaths(cwd);
+  const usable = entries.filter((entry) => !entry.broken);
+  // git looks only where a contract could claim a file: a project holding none of those folders runs no git
+  const roots = [...new Set(usable.flatMap((entry) => entry.scope.map(rootOf)))].filter((root) => fs.existsSync(path.join(cwd, root)));
+  const paths = roots.length === 0 ? null : changedPaths(cwd, roots);
   if (paths === null) return [];
   const text = commands.join("\n").replaceAll("\\", "/");
-  const usable = entries.filter((entry) => !entry.broken);
   const scanned = usable.filter((entry) => entry.contract.shell !== false);
   const named = usable.filter((entry) => entry.contract.shell === false);
   /** @param {string} rel */

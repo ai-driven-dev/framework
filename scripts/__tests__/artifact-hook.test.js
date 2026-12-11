@@ -409,6 +409,38 @@ test("a git that hangs is given up on: the marked files are still judged, in tim
   assert.ok(found.every((line) => !line.startsWith(`${unmarked}:`)));
 });
 
+/** A git on PATH that logs each call's arguments, one line per call, then runs the real one. */
+function loggingGit() {
+  const bin = tempDir("artifact-logging-git-");
+  const log = path.join(bin, "calls.log");
+  const real = spawnSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).stdout.trim();
+  fs.writeFileSync(path.join(bin, "git"), `#!/bin/sh\necho "$*" >> "${log}"\nexec "${real}" "$@"\n`, { mode: 0o755 });
+  const calls = () => (fs.existsSync(log) ? fs.readFileSync(log, "utf8").split("\n").filter(Boolean) : []);
+  return { env: { PATH: `${bin}${path.delimiter}${process.env.PATH}` }, calls };
+}
+
+test("a shell turn in a project holding none of the plugin's scope roots runs no git", { skip: process.platform === "win32" }, () => {
+  const git = loggingGit();
+  const s = session("aidd-pm", "claude", { "src/a.md": "x" }, { env: git.env });
+  s.start();
+  s.shell("ls");
+  assert.equal(s.stop(), "");
+  assert.deepEqual(git.calls(), []);
+});
+
+test("a shell turn asks git only about the plugin's scope roots the project holds", { skip: process.platform === "win32" }, () => {
+  const git = loggingGit();
+  const s = session("aidd-pm", "claude", {}, { env: git.env });
+  s.start();
+  s.put(STORY, BROKEN_STORY);
+  past(path.join(s.root, STORY), -60);
+  s.shell("node write.cjs");
+  assert.ok(lines(s.stop())?.every((line) => line.startsWith(`${STORY}:`)));
+  const scans = git.calls().filter((call) => / (status|ls-files) /u.test(call));
+  assert.ok(scans.length > 0, "the turn's shell write is still looked for");
+  for (const call of scans) assert.ok(call.endsWith(" -- aidd_docs/backlog/stories"), call);
+});
+
 test("a GIT_DIR left in the hook's environment does not hide the project's changes", () => {
   const report = "docs/x-shadow-report.md";
   const s = session("aidd-refine", "claude", {}, { env: { GIT_DIR: path.join(os.tmpdir(), "no-such-git-dir") } });
