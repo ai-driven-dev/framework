@@ -4,9 +4,11 @@
 
 - GitHub Actions: `ci.yml` runs commitlint and, on `main`, release-please and the release jobs; `cli-ci.yml` runs the `cli` and `kanban` gates.
 
+- `opencode.yml` responds to the configured user’s `/opencode` comments. The dedicated runner executes `opencode-review.yml` for configured PR reviews.
+
 ## Environments
 
-- No server or container: npm through OIDC trusted publishing, GitHub Releases archives, a best-effort GitHub Packages mirror.
+- Releases use npm through OIDC trusted publishing, GitHub Releases archives and a best-effort GitHub Packages mirror. The [review runner](../../docker/aidd-opencode/runner/README.md) runs separately on a dedicated server.
 
 ## Release
 

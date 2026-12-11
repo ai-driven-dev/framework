@@ -1,4 +1,7 @@
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
+import { Manifest } from "../../../../../src/contexts/installation/domain/manifest.js";
+import { RecordedPlugin } from "../../../../../src/contexts/installation/domain/plugins/recorded-plugin.js";
 import {
   buildInstallationDeps,
   initAndInstall,
@@ -56,9 +59,20 @@ describe("adding a plugin per tool install strategy", () => {
     });
 
     describe("with opencode", () => {
-      it("fetches and materializes flat files", async () => {
+      it("fetches and materializes project files even when the machine claims the same plugin", async () => {
         const deps = await buildInstallationDeps({ tools: registeredTools() });
         await initAndInstall(deps, PROJECT_ROOT, opencode);
+        const machine = Manifest.create();
+        machine.addTool(opencode, "1.0.0", []);
+        const claim = RecordedPlugin.fromMetadata({
+          name: "sample-plugin",
+          version: "1.0.0",
+          source: GIT_SUBDIR_SOURCE,
+          strict: false,
+          scope: "user",
+        }).withFiles(new Map([["skills/sample-plugin/demo/SKILL.md", "existing-hash"]]));
+        machine.addPlugin(opencode, claim);
+        await deps.userManifestRepo.save(machine);
         // OpenCode copies its flat BUILT tree: skills under <plugin>/, agents <plugin>-<name>.
         deps.fs.setFile(
           "/built/opencode/.opencode/skills/sample-plugin/demo/SKILL.md",
@@ -93,6 +107,10 @@ describe("adding a plugin per tool install strategy", () => {
         const installed = plugins.find((p) => p.name === "sample-plugin");
         expect(installed).toBeDefined();
         expect(installed?.files.size).toBeGreaterThan(0);
+        expect(
+          deps.fs.getFile(join(PROJECT_ROOT, ".opencode/skills/sample-plugin/demo/SKILL.md"))
+        ).toBe("# Demo skill");
+        expect(deps.userManifestRepo.getCurrent()?.getRecordedPlugins(opencode)[0]).toEqual(claim);
       });
     });
 
