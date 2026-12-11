@@ -359,7 +359,7 @@
         "$INPUT"
       ],
       "exit": 0,
-      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".claude/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/rules/01-standards/1-naming.mdc\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/instructions/01-standards/1-naming.instructions.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".agents/rules/01-standards-1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kiro/steering/01-standards-1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/kilo.jsonc\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \"opencode.json\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".claude/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/rules/01-standards/1-naming.mdc\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/instructions/01-standards/1-naming.instructions.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".agents/rules/01-standards-1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kiro/steering/01-standards-1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/kilo.jsonc\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \"AGENTS.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -370,9 +370,8 @@
         ".kilo/kilo.jsonc": "{\n  \"instructions\": [\".kilo/rules/**/*.md\"]\n}\n",
         ".kilo/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
         ".kiro/steering/01-standards-1-naming.md": "---\ninclusion: fileMatch\nfileMatchPattern: [\"src/**/*.ts\", \"test/**/*.ts\"]\n---\n# Naming\n\n- Keep names clear.\n",
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [claude, cursor, copilot, antigravity, opencode, kilo, kiro]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.json": "{\n  \"instructions\": [\".opencode/rules/**/*.md\"]\n}\n"
+        "AGENTS.md": "<!-- aidd_rules:start -->\nBefore editing a file, read each rule whose scope matches it.\n\n- `src/**/*.ts`, `test/**/*.ts`: [Naming](aidd_docs/rules/01-standards/1-naming.md)\n<!-- aidd_rules:end -->\n",
+        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [claude, cursor, copilot, antigravity, opencode, kilo, kiro]\n---\n\n# Naming\n\n- Keep names clear.\n"
       }
     }
   ],
@@ -387,7 +386,7 @@
         "$INPUT"
       ],
       "exit": 0,
-      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".claude/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/rules/01-standards/1-naming.mdc\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/instructions/01-standards/1-naming.instructions.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".agents/rules/01-standards-1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kiro/steering/01-standards-1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/kilo.jsonc\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \"opencode.json\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".claude/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/rules/01-standards/1-naming.mdc\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/instructions/01-standards/1-naming.instructions.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".agents/rules/01-standards-1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kiro/steering/01-standards-1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/kilo.jsonc\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \"AGENTS.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -398,9 +397,8 @@
         ".kilo/kilo.jsonc": "{\n  \"instructions\": [\".kilo/rules/**/*.md\"]\n}\n",
         ".kilo/rules/01-standards/1-naming.md": "# Naming\n\n- Keep names clear.\n",
         ".kiro/steering/01-standards-1-naming.md": "---\ninclusion: always\n---\n# Naming\n\n- Keep names clear.\n",
-        ".opencode/rules/01-standards/1-naming.md": "# Naming\n\n- Keep names clear.\n",
-        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\ntargets: [claude, cursor, copilot, antigravity, opencode, kilo, kiro]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.json": "{\n  \"instructions\": [\".opencode/rules/**/*.md\"]\n}\n"
+        "AGENTS.md": "<!-- aidd_rules:start -->\nBefore editing a file, read each rule whose scope matches it.\n\n- all files: [Naming](aidd_docs/rules/01-standards/1-naming.md)\n<!-- aidd_rules:end -->\n",
+        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\ntargets: [claude, cursor, copilot, antigravity, opencode, kilo, kiro]\n---\n\n# Naming\n\n- Keep names clear.\n"
       }
     }
   ],
@@ -435,7 +433,7 @@
         "$INPUT"
       ],
       "exit": 0,
-      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".claude/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/rules/01-standards/1-naming.mdc\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/instructions/01-standards/1-naming.instructions.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".agents/rules/01-standards-1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kiro/steering/01-standards-1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/kilo.jsonc\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \"opencode.json\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \"AGENTS.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".claude/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".cursor/rules/01-standards/1-naming.mdc\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/instructions/01-standards/1-naming.instructions.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".agents/rules/01-standards-1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kiro/steering/01-standards-1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/kilo.jsonc\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \"AGENTS.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
@@ -446,10 +444,8 @@
         ".kilo/kilo.jsonc": "{\n  \"instructions\": [\".kilo/rules/**/*.md\"]\n}\n",
         ".kilo/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
         ".kiro/steering/01-standards-1-naming.md": "---\ninclusion: fileMatch\nfileMatchPattern: [\"src/**/*.ts\", \"test/**/*.ts\"]\n---\n# Naming\n\n- Keep names clear.\n",
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
         "AGENTS.md": "<!-- aidd_rules:start -->\nBefore editing a file, read each rule whose scope matches it.\n\n- `src/**/*.ts`, `test/**/*.ts`: [Naming](aidd_docs/rules/01-standards/1-naming.md)\n<!-- aidd_rules:end -->\n",
-        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [claude, cursor, copilot, antigravity, codex, kimi, opencode, kilo, kiro]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.json": "{\n  \"instructions\": [\".opencode/rules/**/*.md\"]\n}\n"
+        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [claude, cursor, copilot, antigravity, codex, kimi, opencode, kilo, kiro]\n---\n\n# Naming\n\n- Keep names clear.\n"
       }
     }
   ],
@@ -1980,24 +1976,24 @@
       }
     }
   ],
-  "publish restores a removed opencode config entry": [
+  "publish restores a removed kilo config entry": [
     {
       "args": [
         "--project",
         "$PROJECT",
         "--tools",
-        "opencode",
+        "kilo",
         "--input",
         "$INPUT"
       ],
       "exit": 0,
-      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \"opencode.json\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/kilo.jsonc\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.json": "{\n  \"instructions\": [\".opencode/rules/**/*.md\"]\n}\n"
+        ".kilo/kilo.jsonc": "{\n  \"instructions\": [\".kilo/rules/**/*.md\"]\n}\n",
+        ".kilo/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
+        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [kilo]\n---\n\n# Naming\n\n- Keep names clear.\n"
       }
     },
     {
@@ -2011,9 +2007,9 @@
       "stdout": "{\n  \"files\": [],\n  \"conflicts\": []\n}\n",
       "stderr": "",
       "tree": {
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.json": "{\n  \"instructions\": [\".opencode/rules/**/*.md\"]\n}\n"
+        ".kilo/kilo.jsonc": "{\n  \"instructions\": [\".kilo/rules/**/*.md\"]\n}\n",
+        ".kilo/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
+        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [kilo]\n---\n\n# Naming\n\n- Keep names clear.\n"
       }
     },
     {
@@ -2027,9 +2023,9 @@
       "stdout": "{\n  \"files\": [],\n  \"conflicts\": []\n}\n",
       "stderr": "",
       "tree": {
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.json": "{}\n"
+        ".kilo/kilo.jsonc": "{}\n",
+        ".kilo/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
+        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [kilo]\n---\n\n# Naming\n\n- Keep names clear.\n"
       }
     },
     {
@@ -2039,12 +2035,12 @@
         "--publish"
       ],
       "exit": 0,
-      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"opencode.json\",\n      \"operation\": \"update\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".kilo/kilo.jsonc\",\n      \"operation\": \"update\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
       "stderr": "",
       "tree": {
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.json": "{\"instructions\": [\".opencode/rules/**/*.md\"]}\n"
+        ".kilo/kilo.jsonc": "{\"instructions\": [\".kilo/rules/**/*.md\"]}\n",
+        ".kilo/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
+        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [kilo]\n---\n\n# Naming\n\n- Keep names clear.\n"
       }
     }
   ],
@@ -2673,18 +2669,18 @@
         "--project",
         "$PROJECT",
         "--tools",
-        "opencode",
+        "kilo",
         "--input",
         "$INPUT"
       ],
       "exit": 0,
-      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \"opencode.json\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/kilo.jsonc\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.json": "{\n  \"instructions\": [\".opencode/rules/**/*.md\"]\n}\n"
+        ".kilo/kilo.jsonc": "{\n  \"instructions\": [\".kilo/rules/**/*.md\"]\n}\n",
+        ".kilo/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
+        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [kilo]\n---\n\n# Naming\n\n- Keep names clear.\n"
       }
     },
     {
@@ -2695,12 +2691,12 @@
         "01-standards/1-naming"
       ],
       "exit": 0,
-      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"delete\"\n    },\n    {\n      \"path\": \".opencode/rules/01-standards/1-naming.md\",\n      \"operation\": \"delete\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"delete\"\n    },\n    {\n      \"path\": \".kilo/rules/01-standards/1-naming.md\",\n      \"operation\": \"delete\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
       "stderr": "",
       "tree": {
-        ".opencode/rules/01-standards/": "<empty dir>",
-        "aidd_docs/rules/01-standards/": "<empty dir>",
-        "opencode.json": "{\n  \"instructions\": [\".opencode/rules/**/*.md\"]\n}\n"
+        ".kilo/kilo.jsonc": "{\n  \"instructions\": [\".kilo/rules/**/*.md\"]\n}\n",
+        ".kilo/rules/01-standards/": "<empty dir>",
+        "aidd_docs/rules/01-standards/": "<empty dir>"
       }
     }
   ],
@@ -2806,16 +2802,14 @@
         "01-standards/1-naming"
       ],
       "exit": 0,
-      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"delete\"\n    },\n    {\n      \"path\": \".github/instructions/01-naming.instructions.md\",\n      \"operation\": \"delete\"\n    },\n    {\n      \"path\": \".agents/rules/1-naming.md\",\n      \"operation\": \"delete\"\n    },\n    {\n      \"path\": \".opencode/rules/01-standards-1-naming.md\",\n      \"operation\": \"delete\"\n    },\n    {\n      \"path\": \".kilo/rules/01-standards-1-naming.md\",\n      \"operation\": \"delete\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"delete\"\n    },\n    {\n      \"path\": \".github/instructions/01-naming.instructions.md\",\n      \"operation\": \"delete\"\n    },\n    {\n      \"path\": \".agents/rules/1-naming.md\",\n      \"operation\": \"delete\"\n    },\n    {\n      \"path\": \".kilo/rules/01-standards-1-naming.md\",\n      \"operation\": \"delete\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
       "stderr": "",
       "tree": {
         ".agents/rules/": "<empty dir>",
         ".github/instructions/": "<empty dir>",
         ".kilo/kilo.jsonc": "{\"instructions\": [\".kilo/rules/**/*.md\"]}\n",
         ".kilo/rules/": "<empty dir>",
-        ".opencode/rules/": "<empty dir>",
-        "aidd_docs/rules/01-standards/": "<empty dir>",
-        "opencode.json": "{\"instructions\": [\".opencode/rules/**/*.md\"]}\n"
+        "aidd_docs/rules/01-standards/": "<empty dir>"
       }
     }
   ],
@@ -2828,16 +2822,14 @@
         "--plan"
       ],
       "exit": 0,
-      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".github/instructions/01-standards/1-naming.instructions.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/instructions/01-naming.instructions.md\",\n      \"operation\": \"delete\"\n    },\n    {\n      \"path\": \".agents/rules/01-standards-1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".agents/rules/1-naming.md\",\n      \"operation\": \"delete\"\n    },\n    {\n      \"path\": \".opencode/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/rules/01-standards-1-naming.md\",\n      \"operation\": \"delete\"\n    },\n    {\n      \"path\": \".kilo/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/rules/01-standards-1-naming.md\",\n      \"operation\": \"delete\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".github/instructions/01-standards/1-naming.instructions.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/instructions/01-naming.instructions.md\",\n      \"operation\": \"delete\"\n    },\n    {\n      \"path\": \".agents/rules/01-standards-1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".agents/rules/1-naming.md\",\n      \"operation\": \"delete\"\n    },\n    {\n      \"path\": \".kilo/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/rules/01-standards-1-naming.md\",\n      \"operation\": \"delete\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
       "stderr": "",
       "tree": {
         ".agents/rules/1-naming.md": "---\ndescription: \"Naming\"\ntrigger: glob\nglobs: \"src/**/*.ts,test/**/*.ts\"\n---\n# Naming\n\n- Keep names clear.\n",
         ".github/instructions/01-naming.instructions.md": "---\napplyTo: \"src/**/*.ts,test/**/*.ts\"\n---\n# Naming\n\n- Keep names clear.\n",
         ".kilo/kilo.jsonc": "{\"instructions\": [\".kilo/rules/**/*.md\"]}\n",
         ".kilo/rules/01-standards-1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        ".opencode/rules/01-standards-1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [copilot, antigravity, opencode, kilo]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.json": "{\"instructions\": [\".opencode/rules/**/*.md\"]}\n"
+        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [copilot, antigravity, kilo]\n---\n\n# Naming\n\n- Keep names clear.\n"
       }
     },
     {
@@ -2847,16 +2839,14 @@
         "--publish"
       ],
       "exit": 0,
-      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".github/instructions/01-standards/1-naming.instructions.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/instructions/01-naming.instructions.md\",\n      \"operation\": \"delete\"\n    },\n    {\n      \"path\": \".agents/rules/01-standards-1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".agents/rules/1-naming.md\",\n      \"operation\": \"delete\"\n    },\n    {\n      \"path\": \".opencode/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/rules/01-standards-1-naming.md\",\n      \"operation\": \"delete\"\n    },\n    {\n      \"path\": \".kilo/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/rules/01-standards-1-naming.md\",\n      \"operation\": \"delete\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".github/instructions/01-standards/1-naming.instructions.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".github/instructions/01-naming.instructions.md\",\n      \"operation\": \"delete\"\n    },\n    {\n      \"path\": \".agents/rules/01-standards-1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".agents/rules/1-naming.md\",\n      \"operation\": \"delete\"\n    },\n    {\n      \"path\": \".kilo/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/rules/01-standards-1-naming.md\",\n      \"operation\": \"delete\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
       "stderr": "",
       "tree": {
         ".agents/rules/01-standards-1-naming.md": "---\ndescription: \"Naming\"\ntrigger: glob\nglobs: \"src/**/*.ts,test/**/*.ts\"\n---\n# Naming\n\n- Keep names clear.\n",
         ".github/instructions/01-standards/1-naming.instructions.md": "---\napplyTo: \"src/**/*.ts,test/**/*.ts\"\n---\n# Naming\n\n- Keep names clear.\n",
         ".kilo/kilo.jsonc": "{\"instructions\": [\".kilo/rules/**/*.md\"]}\n",
         ".kilo/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [copilot, antigravity, opencode, kilo]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.json": "{\"instructions\": [\".opencode/rules/**/*.md\"]}\n"
+        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [copilot, antigravity, kilo]\n---\n\n# Naming\n\n- Keep names clear.\n"
       }
     },
     {
@@ -2873,9 +2863,7 @@
         ".github/instructions/01-standards/1-naming.instructions.md": "---\napplyTo: \"src/**/*.ts,test/**/*.ts\"\n---\n# Naming\n\n- Keep names clear.\n",
         ".kilo/kilo.jsonc": "{\"instructions\": [\".kilo/rules/**/*.md\"]}\n",
         ".kilo/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [copilot, antigravity, opencode, kilo]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.json": "{\"instructions\": [\".opencode/rules/**/*.md\"]}\n"
+        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [copilot, antigravity, kilo]\n---\n\n# Naming\n\n- Keep names clear.\n"
       }
     }
   ],
@@ -3269,7 +3257,7 @@
       }
     }
   ],
-  "an old index line of an opencode-only rule is dropped on publish": [
+  "an opencode rule keeps its index line on publish": [
     {
       "args": [
         "--project",
@@ -3277,13 +3265,11 @@
         "--publish"
       ],
       "exit": 0,
-      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".opencode/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \"opencode.json\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \"AGENTS.md\",\n      \"operation\": \"update\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
+      "stdout": "{\n  \"files\": [],\n  \"conflicts\": []\n}\n",
       "stderr": "",
       "tree": {
-        ".opencode/rules/01-standards/1-naming.md": "# Naming\n\n- Keep names clear.\n",
-        "AGENTS.md": "User\n",
-        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\ntargets: [opencode]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.json": "{\n  \"instructions\": [\".opencode/rules/**/*.md\"]\n}\n"
+        "AGENTS.md": "User\n\n<!-- aidd_rules:start -->\nBefore editing a file, read each rule whose scope matches it.\n\n- all files: [Naming](aidd_docs/rules/01-standards/1-naming.md)\n<!-- aidd_rules:end -->\n",
+        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\ntargets: [opencode]\n---\n\n# Naming\n\n- Keep names clear.\n"
       }
     }
   ],
@@ -3720,7 +3706,7 @@
       }
     }
   ],
-  "opencode creates opencode.json": [
+  "opencode is an index line: no copy and no config": [
     {
       "args": [
         "--project",
@@ -3731,34 +3717,28 @@
         "$INPUT"
       ],
       "exit": 0,
-      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \"opencode.json\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \"AGENTS.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
+        "AGENTS.md": "<!-- aidd_rules:start -->\nBefore editing a file, read each rule whose scope matches it.\n\n- `src/**/*.ts`, `test/**/*.ts`: [Naming](aidd_docs/rules/01-standards/1-naming.md)\n<!-- aidd_rules:end -->\n",
         "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.json": "{\n  \"instructions\": [\".opencode/rules/**/*.md\"]\n}\n"
+        "opencode.json": "{\"$schema\":\"x\"}\n"
       }
-    }
-  ],
-  "opencode appends its entry to an existing config": [
+    },
     {
       "args": [
         "--project",
         "$PROJECT",
-        "--tools",
-        "opencode",
-        "--input",
-        "$INPUT"
+        "--publish"
       ],
       "exit": 0,
-      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \"opencode.json\",\n      \"operation\": \"update\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
+      "stdout": "{\n  \"files\": [],\n  \"conflicts\": []\n}\n",
       "stderr": "",
-      "inputKept": true,
       "tree": {
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
+        "AGENTS.md": "<!-- aidd_rules:start -->\nBefore editing a file, read each rule whose scope matches it.\n\n- `src/**/*.ts`, `test/**/*.ts`: [Naming](aidd_docs/rules/01-standards/1-naming.md)\n<!-- aidd_rules:end -->\n",
         "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.json": "{\"$schema\":\"x\", \"instructions\": [\".opencode/rules/**/*.md\"]}\n"
+        "opencode.json": "{\"$schema\":\"x\"}\n"
       }
     }
   ],
@@ -3810,18 +3790,18 @@
         "--project",
         "$PROJECT",
         "--tools",
-        "opencode",
+        "kilo",
         "--input",
         "$INPUT"
       ],
       "exit": 0,
-      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.jsonc": "// c\n{\"instructions\": [\".opencode/rules/**/*.md\"]}\n"
+        ".kilo/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
+        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [kilo]\n---\n\n# Naming\n\n- Keep names clear.\n",
+        "kilo.jsonc": "// c\n{\"instructions\": [\".kilo/rules/**/*.md\"]}\n"
       }
     }
   ],
@@ -3831,38 +3811,38 @@
         "--project",
         "$PROJECT",
         "--tools",
-        "opencode",
+        "kilo",
         "--input",
         "$INPUT"
       ],
       "exit": 0,
-      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \"opencode.jsonc\",\n      \"operation\": \"update\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \"kilo.jsonc\",\n      \"operation\": \"update\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.jsonc": "// \"opencode\" should use \".opencode/rules/**/*.md\"\n{\"instructions\": [\".opencode/rules/**/*.md\"]}\n"
+        ".kilo/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
+        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [kilo]\n---\n\n# Naming\n\n- Keep names clear.\n",
+        "kilo.jsonc": "// \"kilo\" should use \".kilo/rules/**/*.md\"\n{\"instructions\": [\".kilo/rules/**/*.md\"]}\n"
       }
     }
   ],
-  "several opencode configs without the entry refuse": [
+  "several kilo configs without the entry refuse": [
     {
       "args": [
         "--project",
         "$PROJECT",
         "--tools",
-        "opencode",
+        "kilo",
         "--input",
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Choose a config with --opencode-config: opencode.json and opencode.jsonc.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Choose a config with --kilo-config: kilo.jsonc and kilo.json.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
-        "opencode.json": "{}\n",
-        "opencode.jsonc": "{}\n"
+        "kilo.json": "{}\n",
+        "kilo.jsonc": "{}\n"
       }
     },
     {
@@ -3870,21 +3850,21 @@
         "--project",
         "$PROJECT",
         "--tools",
-        "opencode",
+        "kilo",
         "--input",
         "$INPUT",
-        "--opencode-config",
-        "opencode.jsonc"
+        "--kilo-config",
+        "kilo.jsonc"
       ],
       "exit": 0,
-      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \"opencode.jsonc\",\n      \"operation\": \"update\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \"kilo.jsonc\",\n      \"operation\": \"update\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.json": "{}\n",
-        "opencode.jsonc": "{\"instructions\": [\".opencode/rules/**/*.md\"]}\n"
+        ".kilo/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
+        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [kilo]\n---\n\n# Naming\n\n- Keep names clear.\n",
+        "kilo.json": "{}\n",
+        "kilo.jsonc": "{\"instructions\": [\".kilo/rules/**/*.md\"]}\n"
       }
     },
     {
@@ -3892,21 +3872,21 @@
         "--project",
         "$PROJECT",
         "--tools",
-        "opencode",
+        "kilo",
         "--input",
         "$INPUT",
-        "--opencode-config",
-        "opencode.json"
+        "--kilo-config",
+        "kilo.json"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"\\\".opencode/rules/**/*.md\\\" is already in opencode.jsonc.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"\\\".kilo/rules/**/*.md\\\" is already in kilo.jsonc.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.json": "{}\n",
-        "opencode.jsonc": "{\"instructions\": [\".opencode/rules/**/*.md\"]}\n"
+        ".kilo/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
+        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [kilo]\n---\n\n# Naming\n\n- Keep names clear.\n",
+        "kilo.json": "{}\n",
+        "kilo.jsonc": "{\"instructions\": [\".kilo/rules/**/*.md\"]}\n"
       }
     }
   ],
@@ -3916,19 +3896,19 @@
         "--project",
         "$PROJECT",
         "--tools",
-        "opencode",
+        "kilo",
         "--input",
         "$INPUT"
       ],
       "exit": 0,
-      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.json": "{}\n",
-        "opencode.jsonc": "{\"instructions\": [\".opencode/rules/**/*.md\"]}\n"
+        ".kilo/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
+        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [kilo]\n---\n\n# Naming\n\n- Keep names clear.\n",
+        "kilo.json": "{}\n",
+        "kilo.jsonc": "{\"instructions\": [\".kilo/rules/**/*.md\"]}\n"
       }
     },
     {
@@ -3936,21 +3916,21 @@
         "--project",
         "$PROJECT",
         "--tools",
-        "opencode",
+        "kilo",
         "--input",
         "$INPUT",
-        "--opencode-config",
-        "opencode.jsonc"
+        "--kilo-config",
+        "kilo.jsonc"
       ],
       "exit": 0,
       "stdout": "{\n  \"files\": [],\n  \"conflicts\": []\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.json": "{}\n",
-        "opencode.jsonc": "{\"instructions\": [\".opencode/rules/**/*.md\"]}\n"
+        ".kilo/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
+        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [kilo]\n---\n\n# Naming\n\n- Keep names clear.\n",
+        "kilo.json": "{}\n",
+        "kilo.jsonc": "{\"instructions\": [\".kilo/rules/**/*.md\"]}\n"
       }
     },
     {
@@ -3958,21 +3938,21 @@
         "--project",
         "$PROJECT",
         "--tools",
-        "opencode",
+        "kilo",
         "--input",
         "$INPUT",
-        "--opencode-config",
-        "opencode.json"
+        "--kilo-config",
+        "kilo.json"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"\\\".opencode/rules/**/*.md\\\" is already in opencode.jsonc.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"\\\".kilo/rules/**/*.md\\\" is already in kilo.jsonc.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.json": "{}\n",
-        "opencode.jsonc": "{\"instructions\": [\".opencode/rules/**/*.md\"]}\n"
+        ".kilo/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
+        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [kilo]\n---\n\n# Naming\n\n- Keep names clear.\n",
+        "kilo.json": "{}\n",
+        "kilo.jsonc": "{\"instructions\": [\".kilo/rules/**/*.md\"]}\n"
       }
     }
   ],
@@ -4150,14 +4130,14 @@
         "--project",
         "$PROJECT",
         "--tools",
-        "claude",
+        "opencode",
         "--input",
         "$INPUT",
-        "--opencode-config",
-        "opencode.json"
+        "--kilo-config",
+        ".kilo/kilo.jsonc"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"--opencode-config requires a published opencode rule.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"--kilo-config requires a published kilo rule.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {}
@@ -4711,16 +4691,16 @@
         "--project",
         "$PROJECT",
         "--tools",
-        "opencode",
+        "kilo",
         "--input",
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"opencode.json must be a valid JSON or JSONC object.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"kilo.json must be a valid JSON or JSONC object.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
-        "opencode.json": "[]\n"
+        "kilo.json": "[]\n"
       }
     }
   ],
@@ -4730,16 +4710,16 @@
         "--project",
         "$PROJECT",
         "--tools",
-        "opencode",
+        "kilo",
         "--input",
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"opencode.json must be a valid JSON or JSONC object.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"kilo.json must be a valid JSON or JSONC object.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
-        "opencode.json": ""
+        "kilo.json": ""
       }
     }
   ],
@@ -4749,16 +4729,16 @@
         "--project",
         "$PROJECT",
         "--tools",
-        "opencode",
+        "kilo",
         "--input",
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"opencode.json must have an \\\"instructions\\\" array before adding \\\".opencode/rules/**/*.md\\\".\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"kilo.json must have an \\\"instructions\\\" array before adding \\\".kilo/rules/**/*.md\\\".\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
-        "opencode.json": "{\"instructions\":\"x\"}\n"
+        "kilo.json": "{\"instructions\":\"x\"}\n"
       }
     }
   ],
@@ -4783,7 +4763,7 @@
       }
     }
   ],
-  "a joint rule gets one copy and one config entry per host": [
+  "a joint rule gets a kilo copy and config entry and an opencode index line": [
     {
       "args": [
         "--project",
@@ -4794,15 +4774,14 @@
         "$INPUT"
       ],
       "exit": 0,
-      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/kilo.jsonc\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \"opencode.json\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/kilo.jsonc\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \"AGENTS.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
         ".kilo/kilo.jsonc": "{\n  \"instructions\": [\".kilo/rules/**/*.md\"]\n}\n",
         ".kilo/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode, kilo]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.json": "{\n  \"instructions\": [\".opencode/rules/**/*.md\"]\n}\n"
+        "AGENTS.md": "<!-- aidd_rules:start -->\nBefore editing a file, read each rule whose scope matches it.\n\n- `src/**/*.ts`, `test/**/*.ts`: [Naming](aidd_docs/rules/01-standards/1-naming.md)\n<!-- aidd_rules:end -->\n",
+        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode, kilo]\n---\n\n# Naming\n\n- Keep names clear.\n"
       }
     },
     {
@@ -4817,9 +4796,8 @@
       "tree": {
         ".kilo/kilo.jsonc": "{\n  \"instructions\": [\".kilo/rules/**/*.md\"]\n}\n",
         ".kilo/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode, kilo]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.json": "{\n  \"instructions\": [\".opencode/rules/**/*.md\"]\n}\n"
+        "AGENTS.md": "<!-- aidd_rules:start -->\nBefore editing a file, read each rule whose scope matches it.\n\n- `src/**/*.ts`, `test/**/*.ts`: [Naming](aidd_docs/rules/01-standards/1-naming.md)\n<!-- aidd_rules:end -->\n",
+        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode, kilo]\n---\n\n# Naming\n\n- Keep names clear.\n"
       }
     }
   ],
@@ -4834,15 +4812,14 @@
         "$INPUT"
       ],
       "exit": 0,
-      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/kilo.jsonc\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \"opencode.json\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/kilo.jsonc\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \"AGENTS.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
         ".kilo/kilo.jsonc": "{\n  \"instructions\": [\".kilo/rules/**/*.md\"]\n}\n",
         ".kilo/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode, kilo]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.json": "{\n  \"instructions\": [\".opencode/rules/**/*.md\"]\n}\n"
+        "AGENTS.md": "<!-- aidd_rules:start -->\nBefore editing a file, read each rule whose scope matches it.\n\n- `src/**/*.ts`, `test/**/*.ts`: [Naming](aidd_docs/rules/01-standards/1-naming.md)\n<!-- aidd_rules:end -->\n",
+        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode, kilo]\n---\n\n# Naming\n\n- Keep names clear.\n"
       }
     },
     {
@@ -4859,10 +4836,9 @@
       "tree": {
         ".kilo/kilo.jsonc": "// local settings\n{\"theme\": \"dark\",}\n",
         ".kilo/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
+        "AGENTS.md": "<!-- aidd_rules:start -->\nBefore editing a file, read each rule whose scope matches it.\n\n- `src/**/*.ts`, `test/**/*.ts`: [Naming](aidd_docs/rules/01-standards/1-naming.md)\n<!-- aidd_rules:end -->\n",
         "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode, kilo]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "kilo.jsonc": "{}\n",
-        "opencode.json": "{\n  \"instructions\": [\".opencode/rules/**/*.md\"]\n}\n"
+        "kilo.jsonc": "{}\n"
       }
     },
     {
@@ -4879,10 +4855,9 @@
       "tree": {
         ".kilo/kilo.jsonc": "// local settings\n{\"theme\": \"dark\", \"instructions\": [\".kilo/rules/**/*.md\"],}\n",
         ".kilo/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
+        "AGENTS.md": "<!-- aidd_rules:start -->\nBefore editing a file, read each rule whose scope matches it.\n\n- `src/**/*.ts`, `test/**/*.ts`: [Naming](aidd_docs/rules/01-standards/1-naming.md)\n<!-- aidd_rules:end -->\n",
         "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode, kilo]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "kilo.jsonc": "{}\n",
-        "opencode.json": "{\n  \"instructions\": [\".opencode/rules/**/*.md\"]\n}\n"
+        "kilo.jsonc": "{}\n"
       }
     },
     {
@@ -4897,10 +4872,9 @@
       "tree": {
         ".kilo/kilo.jsonc": "// local settings\n{\"theme\": \"dark\", \"instructions\": [\".kilo/rules/**/*.md\"],}\n",
         ".kilo/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
+        "AGENTS.md": "<!-- aidd_rules:start -->\nBefore editing a file, read each rule whose scope matches it.\n\n- `src/**/*.ts`, `test/**/*.ts`: [Naming](aidd_docs/rules/01-standards/1-naming.md)\n<!-- aidd_rules:end -->\n",
         "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode, kilo]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "kilo.jsonc": "{}\n",
-        "opencode.json": "{\n  \"instructions\": [\".opencode/rules/**/*.md\"]\n}\n"
+        "kilo.jsonc": "{}\n"
       }
     }
   ],
@@ -4934,15 +4908,14 @@
         "$INPUT"
       ],
       "exit": 0,
-      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"update\"\n    },\n    {\n      \"path\": \".opencode/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \"opencode.json\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"update\"\n    },\n    {\n      \"path\": \"AGENTS.md\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
         ".kilo/kilo.jsonc": "{\n  \"instructions\": [\".kilo/rules/**/*.md\"]\n}\n",
         ".kilo/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode, kilo]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.json": "{\n  \"instructions\": [\".opencode/rules/**/*.md\"]\n}\n"
+        "AGENTS.md": "<!-- aidd_rules:start -->\nBefore editing a file, read each rule whose scope matches it.\n\n- `src/**/*.ts`, `test/**/*.ts`: [Naming](aidd_docs/rules/01-standards/1-naming.md)\n<!-- aidd_rules:end -->\n",
+        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode, kilo]\n---\n\n# Naming\n\n- Keep names clear.\n"
       }
     }
   ],
@@ -4952,18 +4925,18 @@
         "--project",
         "$PROJECT",
         "--tools",
-        "opencode",
+        "kilo",
         "--input",
         "$INPUT"
       ],
       "exit": 0,
-      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".opencode/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \"opencode.json\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/rules/01-standards/1-naming.md\",\n      \"operation\": \"create\"\n    },\n    {\n      \"path\": \".kilo/kilo.jsonc\",\n      \"operation\": \"create\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.json": "{\n  \"instructions\": [\".opencode/rules/**/*.md\"]\n}\n"
+        ".kilo/kilo.jsonc": "{\n  \"instructions\": [\".kilo/rules/**/*.md\"]\n}\n",
+        ".kilo/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
+        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [kilo]\n---\n\n# Naming\n\n- Keep names clear.\n"
       }
     },
     {
@@ -4977,9 +4950,9 @@
       "stdout": "{\n  \"files\": [],\n  \"conflicts\": []\n}\n",
       "stderr": "",
       "tree": {
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.json": "{\n  \"instructions\": [\".opencode/rules/**/*.md\"]\n}\n"
+        ".kilo/kilo.jsonc": "{\n  \"instructions\": [\".kilo/rules/**/*.md\"]\n}\n",
+        ".kilo/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
+        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [kilo]\n---\n\n# Naming\n\n- Keep names clear.\n"
       }
     },
     {
@@ -4993,9 +4966,9 @@
       "stdout": "{\n  \"files\": [],\n  \"conflicts\": []\n}\n",
       "stderr": "",
       "tree": {
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.json": "{}\n"
+        ".kilo/kilo.jsonc": "{}\n",
+        ".kilo/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
+        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [kilo]\n---\n\n# Naming\n\n- Keep names clear.\n"
       }
     },
     {
@@ -5006,12 +4979,12 @@
         "--plan"
       ],
       "exit": 0,
-      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \"opencode.json\",\n      \"operation\": \"update\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
+      "stdout": "{\n  \"files\": [\n    {\n      \"path\": \".kilo/kilo.jsonc\",\n      \"operation\": \"update\"\n    }\n  ],\n  \"conflicts\": []\n}\n",
       "stderr": "",
       "tree": {
-        ".opencode/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
-        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [opencode]\n---\n\n# Naming\n\n- Keep names clear.\n",
-        "opencode.json": "{}\n"
+        ".kilo/kilo.jsonc": "{}\n",
+        ".kilo/rules/01-standards/1-naming.md": "Applies to files matching `src/**/*.ts`, `test/**/*.ts`.\n\n# Naming\n\n- Keep names clear.\n",
+        "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - \"src/**/*.ts\"\n  - \"test/**/*.ts\"\ntargets: [kilo]\n---\n\n# Naming\n\n- Keep names clear.\n"
       }
     }
   ],
@@ -5093,16 +5066,16 @@
         "--project",
         "$PROJECT",
         "--tools",
-        "opencode",
+        "kilo",
         "--input",
         "$INPUT"
       ],
       "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Symlink on the way to opencode.json.\"\n  }\n}\n",
+      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Symlink on the way to kilo.json.\"\n  }\n}\n",
       "stderr": "",
       "inputKept": true,
       "tree": {
-        "opencode.json": "<symlink real.json>",
+        "kilo.json": "<symlink real.json>",
         "real.json": "{}\n"
       }
     }

@@ -48,7 +48,7 @@ Fill it from the draft: each front matter key is a field, and `body` is the draf
 | `--remove <category>/<slug>` | Remove: deletes the source, its copies and its index line; host config entries stay. |
 | `--publish` | Republishes every source to its own `targets`. |
 | `--tools` | Adds hosts to a source's `targets`, never removes one. |
-| `--kilo-config <file>`, `--opencode-config <file>` | Names the project-relative config to edit when several of that host lack the glob; ask the user which, and pass it to both preview and apply. |
+| `--kilo-config <file>` | Names the project-relative config to edit when several Kilo configs lack the glob; ask the user which, and pass it to both preview and apply. |
 | `--plan` | Writes nothing; lists each file with `create`, `update` or `delete`. |
 | `--force` | Pass it when the approved plan lists `conflicts`: overwrites those copies; without it, the writer refuses. |
 

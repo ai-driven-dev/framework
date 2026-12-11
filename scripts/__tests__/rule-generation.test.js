@@ -19,7 +19,6 @@ const LEGACY_AGY = ".agents/rules/1-naming.md";
 const KILO = ".kilo/rules/01-standards/1-naming.md";
 const LEGACY_KILO = ".kilo/rules/01-standards-1-naming.md";
 const OPENCODE = ".opencode/rules/01-standards/1-naming.md";
-const LEGACY_OPENCODE = ".opencode/rules/01-standards-1-naming.md";
 const sha = (t) => createHash("sha256").update(t).digest("hex");
 const json = (r) => JSON.parse(r.stdout);
 const paths = (files, operation) => files.filter((file) => !operation || file.operation === operation).map((file) => file.path).sort();
@@ -207,11 +206,11 @@ test("updating a rule rewrites its own previous copies without conflict", (t) =>
 test("--plan writes nothing and lists files to create, update or delete and conflicts", (t) => {
   const f = fixture(t);
   const before = f.snapshot();
-  const r = f.run(rule, NATIVE + ",opencode", ["--plan", ...input(f)]);
+  const r = f.run(rule, NATIVE + ",kilo", ["--plan", ...input(f)]);
   assert.equal(r.status, 0, r.stdout);
   const p = json(r);
   assert.deepEqual(Object.keys(p), ["files", "conflicts"]);
-  assert.deepEqual(paths(p.files, "create"), [SRC, CLAUDE, CURSOR, COPILOT, AGY, OPENCODE, "opencode.json"].sort());
+  assert.deepEqual(paths(p.files, "create"), [SRC, CLAUDE, CURSOR, COPILOT, AGY, KILO, ".kilo/kilo.jsonc"].sort());
   assert.deepEqual(p.conflicts, []);
   assert.deepEqual(f.snapshot(), before);
   assert.equal(f.run().status, 0);
@@ -381,15 +380,6 @@ test("kilo gets category rule copies and creates its config under .kilo", (t) =>
   assert.deepEqual(f.snapshot(), before);
 });
 
-test("opencode appends its entry to an existing config and keeps the rest", (t) => {
-  const f = fixture(t);
-  f.put("opencode.json", '{"$schema":"x"}\n');
-  assert.equal(f.run(rule, "opencode").status, 0);
-  assert.equal(f.read(OPENCODE), scopeLine + rule.body);
-  assert.deepEqual(JSON.parse(f.read("opencode.json")), { $schema: "x", instructions: [".opencode/rules/**/*.md"] });
-  assert.ok(!f.has("AGENTS.md"));
-});
-
 test("kilo appends its entry to a config under .kilo", (t) => {
   const f = fixture(t);
   f.put(".kilo/kilo.json", '{"$schema":"x"}\n');
@@ -400,11 +390,11 @@ test("kilo appends its entry to a config under .kilo", (t) => {
 
 test("an entry already in a commented config leaves it byte identical", (t) => {
   const f = fixture(t);
-  const config = '// c\n{"instructions": [".opencode/rules/**/*.md"]}\n';
-  f.put("opencode.jsonc", config);
-  assert.equal(f.run(rule, "opencode").status, 0);
-  assert.equal(f.read("opencode.jsonc"), config);
-  assert.ok(!f.has("opencode.json"));
+  const config = '// c\n{"instructions": [".kilo/rules/**/*.md"]}\n';
+  f.put("kilo.jsonc", config);
+  assert.equal(f.run(rule, "kilo").status, 0);
+  assert.equal(f.read("kilo.jsonc"), config);
+  assert.ok(!f.has(".kilo/kilo.jsonc"));
 });
 
 test("a malformed config beside one that holds the glob is left alone", (t) => {
@@ -418,20 +408,20 @@ test("a malformed config beside one that holds the glob is left alone", (t) => {
 
 test("a glob appearing only in a comment does not count as an instruction", (t) => {
   const f = fixture(t);
-  const original = '// "opencode" should use ".opencode/rules/**/*.md"\n{}\n';
-  f.put("opencode.jsonc", original);
-  assert.equal(f.run(rule, "opencode").status, 0);
-  assert.equal(f.read("opencode.jsonc"), original.replace("{}", '{"instructions": [".opencode/rules/**/*.md"]}'));
+  const original = '// "kilo" should use ".kilo/rules/**/*.md"\n{}\n';
+  f.put("kilo.jsonc", original);
+  assert.equal(f.run(rule, "kilo").status, 0);
+  assert.equal(f.read("kilo.jsonc"), original.replace("{}", '{"instructions": [".kilo/rules/**/*.md"]}'));
 });
 
-test("several opencode configs without the entry refuse and write nothing", (t) => {
+test("several kilo configs without the entry refuse and write nothing", (t) => {
   const f = fixture(t);
-  f.put("opencode.json", "{}\n");
-  f.put("opencode.jsonc", "{}\n");
+  f.put("kilo.json", "{}\n");
+  f.put("kilo.jsonc", "{}\n");
   const before = f.snapshot();
-  const r = f.run(rule, "opencode");
+  const r = f.run(rule, "kilo");
   assert.equal(r.status, 1);
-  assert.ok(json(r).error.message.includes("opencode.json and opencode.jsonc"));
+  assert.ok(json(r).error.message.includes("kilo.jsonc and kilo.json"));
   assert.deepEqual(f.snapshot(), before);
 });
 
@@ -496,40 +486,39 @@ test("malformed JSONC and invalid selections refuse before changing the project"
 
 test("an instructions value that is not an array refuses", (t) => {
   const f = fixture(t);
-  f.put("opencode.json", '{"instructions":"x"}\n');
+  f.put("kilo.json", '{"instructions":"x"}\n');
   const before = f.snapshot();
-  const r = f.run(rule, "opencode");
+  const r = f.run(rule, "kilo");
   assert.equal(r.status, 1);
   assert.equal(json(r).error.code, "REFUSED");
-  assert.ok(json(r).error.message.includes(".opencode/rules/**/*.md"));
+  assert.ok(json(r).error.message.includes(".kilo/rules/**/*.md"));
   assert.deepEqual(f.snapshot(), before);
 });
 
 test("a publish plan restores each removed host config entry", (t) => {
   const f = fixture(t);
-  assert.equal(f.run(rule, "opencode").status, 0);
-  assert.deepEqual(json(f.run(null, null, ["--plan", "--publish"])).files, []);
-  f.put("opencode.json", "{}\n");
-  assert.deepEqual(paths(json(f.run(null, null, ["--plan", "--publish"])).files, "update"), ["opencode.json"]);
   assert.equal(f.run(rule, "kilo").status, 0);
-  assert.ok(!f.has("kilo.jsonc"));
+  assert.deepEqual(json(f.run(null, null, ["--plan", "--publish"])).files, []);
+  f.put(".kilo/kilo.jsonc", "{}\n");
+  assert.deepEqual(paths(json(f.run(null, null, ["--plan", "--publish"])).files, "update"), [".kilo/kilo.jsonc"]);
 });
 
 test("removing the last rule keeps the config entry", (t) => {
   const f = fixture(t);
-  assert.equal(f.run(rule, "opencode").status, 0);
+  assert.equal(f.run(rule, "kilo").status, 0);
   assert.equal(f.run(null, null, ["--remove", "01-standards/1-naming"]).status, 0);
-  assert.ok(!f.has(OPENCODE));
-  assert.ok(f.read("opencode.json").includes(".opencode/rules/**/*.md"));
+  assert.ok(!f.has(KILO));
+  assert.ok(f.read(".kilo/kilo.jsonc").includes(".kilo/rules/**/*.md"));
 });
 
-test("an old AGENTS.md index line of an opencode-only rule is dropped on publish", (t) => {
+test("an opencode rule is a line of the AGENTS.md index: no copy, no instructions glob", (t) => {
   const f = fixture(t);
-  f.put(SRC, `---\ndescription: "Naming"\ntargets: [opencode]\n---\n\n${rule.body}`);
-  f.put("AGENTS.md", "User\n\n<!-- aidd_rules:start -->\nBefore editing a file, read each rule whose scope matches it.\n\n- all files: [Naming](aidd_docs/rules/01-standards/1-naming.md)\n<!-- aidd_rules:end -->\n");
-  assert.equal(f.run(null, null, ["--publish"]).status, 0);
-  assert.equal(f.read("AGENTS.md"), "User\n");
-  assert.equal(f.read(OPENCODE), rule.body);
+  f.put("opencode.json", '{"$schema":"x"}\n');
+  assert.equal(f.run(rule, "opencode").status, 0);
+  assert.match(f.read("AGENTS.md"), /- `src\/\*\*\/\*\.ts`, `test\/\*\*\/\*\.ts`: \[Naming\]\(aidd_docs\/rules\/01-standards\/1-naming\.md\)/);
+  assert.ok(!f.has(OPENCODE));
+  assert.equal(f.read("opencode.json"), '{"$schema":"x"}\n');
+  assert.deepEqual(json(f.run(null, null, ["--publish"])).files, []);
 });
 
 test("antigravity output over 24000 bytes refuses", (t) => {
@@ -661,12 +650,13 @@ test("kiro gets a steering file, always included or matched on the rule's globs"
   assert.equal(f.read(".kiro/steering/01-standards-1-other.md"), "---\ninclusion: always\n---\n# Other\n");
 });
 
-test("a joint rule gets one copy and one config entry per host", (t) => {
+test("a joint rule gets a kilo copy and config entry and an opencode index line", (t) => {
   const f = fixture(t);
   assert.equal(f.run(rule, "opencode,kilo").status, 0);
-  assert.equal(f.read(OPENCODE), scopeLine + rule.body);
+  assert.ok(!f.has(OPENCODE));
+  assert.ok(!f.has("opencode.json"));
+  assert.match(f.read("AGENTS.md"), /1-naming\.md/);
   assert.equal(f.read(KILO), scopeLine + rule.body);
-  assert.equal(f.read("opencode.json"), '{\n  "instructions": [".opencode/rules/**/*.md"]\n}\n');
   assert.equal(f.read(".kilo/kilo.jsonc"), '{\n  "instructions": [".kilo/rules/**/*.md"]\n}\n');
   assert.deepEqual(json(f.run(null, null, ["--publish"])).files, []);
 });
@@ -689,11 +679,11 @@ test("adding opencode to a kilo rule keeps the kilo copy", (t) => {
   assert.equal(f.run(rule, "kilo").status, 0);
   assert.equal(f.run(rule, "opencode").status, 0);
   assert.equal(f.read(KILO), scopeLine + rule.body);
-  assert.equal(f.read(OPENCODE), scopeLine + rule.body);
+  assert.ok(!f.has(OPENCODE));
 });
 
 function toLegacyLayout(f) {
-  for (const [from, to] of [[COPILOT, LEGACY_COPILOT], [AGY, LEGACY_AGY], [KILO, LEGACY_KILO], [OPENCODE, LEGACY_OPENCODE]]) {
+  for (const [from, to] of [[COPILOT, LEGACY_COPILOT], [AGY, LEGACY_AGY], [KILO, LEGACY_KILO]]) {
     f.put(to, f.read(from));
     fs.rmSync(path.join(f.project, from));
   }
@@ -701,12 +691,12 @@ function toLegacyLayout(f) {
 
 test("publishing moves copies from their legacy paths", (t) => {
   const f = fixture(t);
-  assert.equal(f.run(rule, "copilot,antigravity,kilo,opencode").status, 0);
+  assert.equal(f.run(rule, "copilot,antigravity,kilo").status, 0);
   toLegacyLayout(f);
   const result = f.run(null, null, ["--publish"]);
   assert.equal(result.status, 0, result.stdout);
-  assert.deepEqual(paths(json(result).files, "delete"), [LEGACY_AGY, LEGACY_COPILOT, LEGACY_KILO, LEGACY_OPENCODE]);
-  assert.ok([COPILOT, AGY, KILO, OPENCODE].every((file) => f.has(file)));
+  assert.deepEqual(paths(json(result).files, "delete"), [LEGACY_AGY, LEGACY_COPILOT, LEGACY_KILO]);
+  assert.ok([COPILOT, AGY, KILO].every((file) => f.has(file)));
   assert.deepEqual(json(f.run(null, null, ["--publish"])).files, []);
 });
 
@@ -722,8 +712,25 @@ test("an edited legacy copy is a conflict", (t) => {
 
 test("removing a rule deletes its legacy copies", (t) => {
   const f = fixture(t);
-  assert.equal(f.run(rule, "copilot,antigravity,kilo,opencode").status, 0);
+  assert.equal(f.run(rule, "copilot,antigravity,kilo").status, 0);
   toLegacyLayout(f);
   assert.equal(f.run(null, null, ["--remove", "01-standards/1-naming"]).status, 0);
-  for (const file of [COPILOT, AGY, KILO, OPENCODE, LEGACY_COPILOT, LEGACY_AGY, LEGACY_KILO, LEGACY_OPENCODE]) assert.ok(!f.has(file), file);
+  for (const file of [COPILOT, AGY, KILO, LEGACY_COPILOT, LEGACY_AGY, LEGACY_KILO]) assert.ok(!f.has(file), file);
+});
+
+test("--publish reads a hand-written source whose scalars are single or double quoted", (t) => {
+  const f = fixture(t);
+  f.put(SRC, `---\ndescription: 'It''s the naming rule'\npaths:\n  - '**/*.ts'\n  - "test/**/*.ts"\ntargets: [claude, cursor]\n---\n\n# Naming\n`);
+  const result = f.run(null, null, ["--publish"]);
+  assert.equal(result.status, 0, result.stdout);
+  assert.match(f.read(CURSOR), /^description: "It's the naming rule"$/m);
+  assert.match(f.read(CLAUDE), /- "\*\*\/\*\.ts"\n  - "test\/\*\*\/\*\.ts"/);
+});
+
+test("--publish still refuses a source scalar that is neither quoted nor plain", (t) => {
+  const f = fixture(t);
+  f.put(SRC, `---\ndescription: 'unterminated\ntargets: [claude]\n---\n\n# Naming\n`);
+  const result = f.run(null, null, ["--publish"]);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stdout + result.stderr, /Unparseable source line/);
 });

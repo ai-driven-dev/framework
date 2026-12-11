@@ -9,11 +9,11 @@ Which host AI tools receive rules, and what each receives.
 | GitHub Copilot / `copilot` | a copy in `.github/instructions/<category>/` |
 | Antigravity / `antigravity` | a flat copy in `.agents/rules/` |
 | Codex CLI / `codex` | a line in the root `AGENTS.md` index |
-| OpenCode / `opencode` | a copy in `.opencode/rules/<category>/` and the `.opencode/rules/**/*.md` entry in opencode config `instructions` |
+| OpenCode / `opencode` | a line in the root `AGENTS.md` index, which OpenCode loads on its own; no copy and no `instructions` glob, which would load every rule in every session |
 | Kilo Code / `kilo` | a copy in `.kilo/rules/<category>/` and the `.kilo/rules/**/*.md` entry in kilo config `instructions` |
 | Kiro / `kiro` | a flat copy in `.kiro/steering/` |
 | Kimi Code CLI / `kimi` | a line in the root `AGENTS.md` index |
 
 A host that loads subfolders gets the source's category folder; any other gets a flat `<category>-<slug>` file.
 
-Kilo and OpenCode copies have no per-rule front matter. Kilo also reads the OpenCode config, so it may load a rule targeting both twice.
+Kilo copies have no per-rule front matter.

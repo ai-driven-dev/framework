@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 "use strict";
-// Usage: node write-rule.cjs --project <abs dir> (--input <request.json> --tools <ids> | --remove <category>/<slug> | --publish [--tools <ids>]) [--plan] [--force] [--kilo-config <file>] [--opencode-config <file>]
+// Usage: node write-rule.cjs --project <abs dir> (--input <request.json> --tools <ids> | --remove <category>/<slug> | --publish [--tools <ids>]) [--plan] [--force] [--kilo-config <file>]
 // Tool ids: claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi.
 // Writes a rule source under aidd_docs/rules and publishes it to each host it targets.
 // Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error, 4 writer bug. Prints one JSON object on stdout.
@@ -16,7 +16,7 @@ const { AGENTS, INDEX_PRESENT, indexLines, reindexAgents } = require("./agents-i
 const { planConfig } = require("./instruction-config.cjs");
 const { openProject, planChange, toOperations, applyPlan } = require("./rule-project.cjs");
 
-const CONFIG_SELECTION = { kilo: "--kilo-config", opencode: "--opencode-config" };
+const CONFIG_SELECTION = { kilo: "--kilo-config" };
 const OPTIONS = { flags: ["--publish", "--plan", "--force"], values: ["--project", "--tools", "--input", "--remove", ...Object.values(CONFIG_SELECTION)] };
 const ACTIONS = ["--input", "--remove", "--publish"];
 const TITLE_PREFIX = "# ";
