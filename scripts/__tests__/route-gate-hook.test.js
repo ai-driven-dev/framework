@@ -5,7 +5,7 @@ const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
 
-const { fill } = require("./check/helpers.js");
+const { fillReview } = require("./check/helpers.js");
 const { samplesOf, inProject } = require("../lib/captured-payload.cjs");
 
 const REPO = path.resolve(__dirname, "../..");
@@ -126,7 +126,7 @@ for (const host of HOSTS) {
   });
 
   test(`${host}: a route passes once the report holds its contract, and any other command passes`, () => {
-    const root = project({ [REVIEW]: fill(RAW_REVIEW) });
+    const root = project({ [REVIEW]: fillReview(RAW_REVIEW) });
     const hooks = hooksOf("aidd-dev", host);
     assert.deepEqual(outcome(gate(hooks, root, shellCall(host, root, route(TASK)))), SILENT);
     const broken = project({ [REVIEW]: RAW_REVIEW });
@@ -135,7 +135,7 @@ for (const host of HOSTS) {
 }
 
 test("each plugin judges only its own reports: another plugin's broken report lets the route through", () => {
-  const root = project({ [REVIEW]: fill(RAW_REVIEW), [CHALLENGE]: RAW_CHALLENGE });
+  const root = project({ [REVIEW]: fillReview(RAW_REVIEW), [CHALLENGE]: RAW_CHALLENGE });
   assert.deepEqual(outcome(gate(hooksOf("aidd-dev", "claude"), root, shellCall("claude", root, route(TASK)))), SILENT);
   const refused = refusalOf(gate(hooksOf("aidd-refine", "claude"), root, shellCall("claude", root, route(TASK))));
   assert.match(refused.text, new RegExp(`^${CHALLENGE.replaceAll("/", "\\/")}:\\d+ `, "mu"));

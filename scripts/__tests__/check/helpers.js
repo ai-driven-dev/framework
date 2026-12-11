@@ -24,6 +24,14 @@ function fill(template) {
     .replace(/\{\{[^}\n]*\}\}/gu, "x");
 }
 
+/** The review template filled as a reviewer fills its first round: the required round lines hold a real value. */
+const fillReview = (template) =>
+  fill(template)
+    .replace("## Round x", "## Round 1")
+    .replace("- Verdict: x, because x", "- Verdict: approve, because x")
+    .replace("- Diff: `x...x`", "- Diff: `origin/next...abc1234`")
+    .replace("- Uncommitted changes: x", "- Uncommitted changes: no");
+
 /** The engine's CLI on a contract and its targets, as a process: exit status, stdout and stderr. */
 function lint(contractFile, ...targets) {
   const run = spawnSync(process.execPath, ["-e", RUN, ENGINE, contractFile, ...targets], { encoding: "utf8" });
@@ -75,4 +83,4 @@ function scratchRoot(prefix) {
   return { root, at, write };
 }
 
-module.exports = { stripComments, fill, validate, lint, findings, writeThenValidate, scratchRoot };
+module.exports = { stripComments, fill, fillReview, validate, lint, findings, writeThenValidate, scratchRoot };

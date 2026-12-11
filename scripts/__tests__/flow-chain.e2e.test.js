@@ -5,7 +5,7 @@ const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
 
-const { fill } = require("./check/helpers.js");
+const { fillReview } = require("./check/helpers.js");
 const { captured, samplesOf, inProject } = require("../lib/captured-payload.cjs");
 
 const REPO = path.resolve(__dirname, "../..");
@@ -153,7 +153,7 @@ test("a flow scaffolded into a project is validated, gated on its report, and ho
 
   // The report breaks the aidd-dev review contract: one heading is not in the template.
   const review = path.join(task, "review.md");
-  const valid = fill(RAW_REVIEW);
+  const valid = fillReview(RAW_REVIEW);
   const broken = valid.replace("### Findings", "### Notes");
   assert.notEqual(broken, valid);
   fs.writeFileSync(review, broken);
