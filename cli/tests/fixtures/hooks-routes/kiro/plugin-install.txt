@@ -1,6 +1,17 @@
 ## project/.kiro/hooks/aidd-context/artifacts.cjs
 script, identical to the plugin source
 
+## project/.kiro/hooks/aidd-context/artifacts.messages.json
+{
+  "fix": "These files break their AIDD contract. Fix each line below with a minimal edit; keep everything else as it is.",
+  "finding": "{file}:{line} {rule} {fix}",
+  "broken": "{contract}: {error}",
+  "broken-file": "{file}: {contract}: {error}",
+  "template": "{file} template: {template}",
+  "more": "+{count} more: run the skill's validate script"
+}
+
+
 ## project/.kiro/hooks/aidd-context/lib/contracts/04-skill-generate/scripts/contract.json
 {
   "kind": "skill",
@@ -254,6 +265,9 @@ script, identical to the plugin source
 ## project/.kiro/hooks/aidd-context/lib/contracts/lib/ops.cjs
 script, identical to the plugin source
 
+## project/.kiro/hooks/aidd-context/lib/hook-state.cjs
+script, identical to the plugin source
+
 ## project/.kiro/hooks/aidd-context/lib/host.cjs
 script, identical to the host adapter host-kiro.cjs
 
@@ -263,16 +277,22 @@ script, identical to the plugin source
 ## project/.kiro/hooks/aidd-context/memory.cjs
 script, identical to the plugin source
 
+## project/.kiro/hooks/aidd-context/memory.messages.json
+{
+  "malformed-marker": "aidd-context: {file} has a malformed project memory marker, not synced",
+  "duplicated-marker": "aidd-context: {file} has a duplicated project memory marker, not synced",
+  "unpaired-marker": "aidd-context: {file} has an unpaired project memory marker, not synced",
+  "markers-out-of-order": "aidd-context: {file} has its project memory markers out of order, not synced",
+  "markers-in-fence": "aidd-context: {file} has its project memory markers inside a code fence, not synced",
+  "foreign-line": "aidd-context: {file} holds a line the memory block would not write (\"{line}\"), not synced",
+  "not-written": "aidd-context: {file} not written ({error}), skipped"
+}
+
+
 ## project/.kiro/hooks/aidd-telemetry/ledger.cjs
 script, identical to the plugin source
 
 ## project/.kiro/hooks/aidd-telemetry/lib/aidd.cjs
-script, identical to the plugin source
-
-## project/.kiro/hooks/aidd-telemetry/lib/claude-only.cjs
-script, identical to the plugin source
-
-## project/.kiro/hooks/aidd-telemetry/lib/codex-session-file.cjs
 script, identical to the plugin source
 
 ## project/.kiro/hooks/aidd-telemetry/lib/consent.cjs
@@ -293,11 +313,14 @@ script, identical to the plugin source
 ## project/.kiro/hooks/aidd-telemetry/lib/telemetry-dir.cjs
 script, identical to the plugin source
 
-## project/.kiro/hooks/aidd-telemetry/lib/tool.cjs
-script, identical to the plugin source
-
 ## project/.kiro/hooks/aidd-telemetry/task.cjs
 script, identical to the plugin source
+
+## project/.kiro/hooks/aidd-telemetry/task.messages.json
+{
+  "no-task": "Telemetry: no task on {branch}. aidd telemetry task <name> [--ticket <ref>]"
+}
+
 
 ## project/.kiro/hooks/aidd.json
 {

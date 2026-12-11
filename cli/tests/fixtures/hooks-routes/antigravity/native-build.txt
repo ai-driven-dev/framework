@@ -31,13 +31,6 @@
         "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1jb250ZXh0L2hvb2tzL21lbW9yeS5janMiIHN5bmM=",
         "timeout": 5
       }
-    ],
-    "PreInvocation": [
-      {
-        "type": "command",
-        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAuLy5hZ2VudHMvcGx1Z2lucy9haWRkLWNvbnRleHQvaG9va3MvbGliL2hvc3QuY2pz",
-        "timeout": 5
-      }
     ]
   }
 }
@@ -45,6 +38,10 @@
 
 ## out-marketplace/plugins/aidd-context/hooks/artifacts.cjs
 script, identical to the plugin source
+
+## out-marketplace/plugins/aidd-context/hooks/artifacts.messages.json
+{}
+
 
 ## out-marketplace/plugins/aidd-context/hooks/lib/contracts/04-skill-generate/scripts/contract.json
 {}
@@ -128,6 +125,9 @@ script, identical to the plugin source
 ## out-marketplace/plugins/aidd-context/hooks/lib/contracts/lib/ops.cjs
 script, identical to the plugin source
 
+## out-marketplace/plugins/aidd-context/hooks/lib/hook-state.cjs
+script, identical to the plugin source
+
 ## out-marketplace/plugins/aidd-context/hooks/lib/host.cjs
 script, identical to the host adapter host-antigravity.cjs
 
@@ -136,6 +136,10 @@ script, identical to the plugin source
 
 ## out-marketplace/plugins/aidd-context/hooks/memory.cjs
 script, identical to the plugin source
+
+## out-marketplace/plugins/aidd-context/hooks/memory.messages.json
+{}
+
 
 ## out-marketplace/plugins/aidd-telemetry/hooks.json
 {
@@ -162,12 +166,6 @@ script, identical to the plugin source
 ## out-marketplace/plugins/aidd-telemetry/hooks/lib/aidd.cjs
 script, identical to the plugin source
 
-## out-marketplace/plugins/aidd-telemetry/hooks/lib/claude-only.cjs
-script, identical to the plugin source
-
-## out-marketplace/plugins/aidd-telemetry/hooks/lib/codex-session-file.cjs
-script, identical to the plugin source
-
 ## out-marketplace/plugins/aidd-telemetry/hooks/lib/consent.cjs
 script, identical to the plugin source
 
@@ -186,8 +184,9 @@ script, identical to the plugin source
 ## out-marketplace/plugins/aidd-telemetry/hooks/lib/telemetry-dir.cjs
 script, identical to the plugin source
 
-## out-marketplace/plugins/aidd-telemetry/hooks/lib/tool.cjs
-script, identical to the plugin source
-
 ## out-marketplace/plugins/aidd-telemetry/hooks/task.cjs
 script, identical to the plugin source
+
+## out-marketplace/plugins/aidd-telemetry/hooks/task.messages.json
+{}
+

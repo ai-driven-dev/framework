@@ -59,8 +59,8 @@ function findingsOf(problems) {
   return { errors: problems.filter(isError).map(findingOf), warnings: problems.filter((problem) => !isError(problem)).map(findingOf) };
 }
 
-/** Every problem through the shared formatter, the file relative to the project root, uncapped. */
-const formatAll = (problems) => formatFindings(PLUGIN, findingsOf(problems), { warningsCap: Infinity });
+/** Every problem through the shared formatter, the file relative to the project root. */
+const formatAll = (problems) => formatFindings(PLUGIN, findingsOf(problems));
 
 function validate([root = process.cwd()]) {
   return refusing(() => {

@@ -122,7 +122,6 @@ const text = (errors, warnings, lines) => [`aidd-ui: ${counted(errors, "error")}
 /** The text of `lines` that are all errors. */
 const errorsText = (lines) => text(lines.length, 0, lines);
 // Claude Code reads additionalContext under hookSpecificOutput, and a block's reason at Stop.
-const claudeFeedback = (report) => ({ code: 0, out: `${JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: report } })}\n`, err: "" });
 const finish = (report) => ({ code: 0, out: `${JSON.stringify({ decision: "block", reason: report })}\n`, err: "" });
 /** A render holding `errors` colour literals and `warnings` hairlines, one line each, from line 28. */
 const rendered = () => fs.readFileSync(path.join(tmp, RENDER), "utf8");
@@ -342,189 +341,12 @@ describe("aidd-ui validator entries", () => {
     });
   });
 
-  // Rule 3 of the hooks' contract: after a write, only what the write itself produced. What it
-  // reached in other files is named once, at Stop, where the design system's change is final.
+  // After a write the hook only notes what the turn changed: Stop asks for the errors on those lines.
   describe("E3 PostToolUse", () => {
-    const RECORD = `${UI}/components/button.md`;
-    const V2_GHOST = `${UI}/components/button.html V2 "data-variant=\\"ghost\\"" => add an element carrying it to the render`;
-    const R17 = `${RECORD} R17 => add a "## Usage" section saying when to use it and when not`;
-    const COLOUR = 'src/ui/Button.tsx:4 C4 "#ff0000" => replace it with a token';
-    const colourInCode = () => fs.appendFileSync(path.join(tmp, "src/ui/Button.tsx"), 'const style = "color: #ff0000";\n');
-
-    it("hands back the errors of a file written whole, every line of it being the write's", () => {
-      breakOnePerFamily();
-      assert.deepEqual(hook(postToolUse(path.join(tmp, BRAND))), claudeFeedback(errorsText([BRAND_FAILURE])));
-    });
-
-    it("hands back the errors of a code file written whole under a code root", () => {
-      colourInCode();
-      assert.deepEqual(hook(postToolUse(path.join(tmp, "src/ui/Button.tsx"))), claudeFeedback(errorsText([COLOUR])));
-    });
-
-    it("hands back the errors of a code file under a code root written with a leading ./", () => {
-      edit(tmp, `${UI}/system.md`, "code-roots: [src/ui]", "code-roots: [./src/ui]");
-      colourInCode();
-      assert.deepEqual(hook(postToolUse(path.join(tmp, "src/ui/Button.tsx"))), claudeFeedback(errorsText([COLOUR])));
-    });
-
-    it("tells the error the write left in the record citing the written one, and holds no turn for it", () => {
-      begin();
-      edit(tmp, RECORD, "kind: atom", "kind: organism");
-      assert.deepEqual(hook(postToolUse(path.join(tmp, RECORD))), claudeFeedback(errorsText([`${UI}/components/search-field.md R6 "button" => use only elements of its own level or lower`])));
-      assert.deepEqual(hook(stop()), silent);
-    });
-
-    it("tells the written record's errors and its render's after the write, the render's fix lying elsewhere", () => {
-      begin();
-      edit(tmp, RECORD, "variants: [primary, secondary]", "variants: [primary, secondary, ghost]");
-      edit(tmp, RECORD, "## Usage\n\nAny action a person starts; never for navigation.\n\n", "");
-      assert.deepEqual(hook(postToolUse(path.join(tmp, RECORD))), claudeFeedback(errorsText([R17, V2_GHOST])));
-    });
-
-    it("tells an error elsewhere once per turn, however many writes leave it", () => {
-      begin();
-      edit(tmp, RECORD, "kind: atom", "kind: organism");
-      hook(postToolUse(path.join(tmp, RECORD)));
-      assert.deepEqual(hook(postToolUse(path.join(tmp, RECORD))), silent);
-    });
-
-    it("tells nothing of a draft written in the drafts folder, whatever it holds", () => {
-      const draft = path.join(tmp, UI, "drafts/brand/a/brand.md");
-      fs.mkdirSync(path.dirname(draft), { recursive: true });
-      fs.writeFileSync(draft, "---\nid: brand\nkind: nothing-known\n---\n\n# Draft\n");
-      assert.deepEqual(hook(postToolUse(draft)), silent);
-    });
-
-    it("tells nothing elsewhere without a baseline, nothing then proving an error new", () => {
-      edit(tmp, RECORD, "kind: atom", "kind: organism");
-      assert.deepEqual(hook(postToolUse(path.join(tmp, RECORD))), silent);
-    });
-
-    it("tells nothing elsewhere the session started with", () => {
-      edit(tmp, RECORD, "kind: atom", "kind: organism");
-      begin();
-      assert.deepEqual(hook(postToolUse(path.join(tmp, RECORD))), silent);
-    });
-
-    /** A turn writes Button.tsx, so the session has read it; colours then land by hand in it and in HomePage.tsx, which no turn wrote. */
-    const readThenColoured = () => {
-      begin();
-      hook(postToolUse(path.join(tmp, "src/ui/Button.tsx")));
-      hook(stop());
-      colourInCode();
-      fs.appendFileSync(path.join(tmp, "src/ui/HomePage.tsx"), 'const style = "color: #00ff00";\n');
-    };
-
-    for (const written of ["code-debt.json", "system.md", "components/button.md"]) {
-      it(`tells after a write to ${written} the new colour errors of the code files the session has read, and reads no other`, () => {
-        readThenColoured();
-        assert.deepEqual(hook(postToolUse(path.join(tmp, UI, written))), claudeFeedback(errorsText([COLOUR])));
-      });
-    }
-
-    it("keeps reading a code file the session wrote in an earlier turn", () => {
-      begin();
-      hook(postToolUse(path.join(tmp, "src/ui/Button.tsx")));
-      hook(stop());
-      hook(postToolUse(path.join(tmp, "src/ui/HomePage.tsx")));
-      hook(stop());
-      colourInCode();
-      assert.deepEqual(hook(postToolUse(path.join(tmp, RECORD))), claudeFeedback(errorsText([COLOUR])));
-    });
-
-    it("reads after a shell write only the code files the session has read", () => {
-      readThenColoured();
-      assert.deepEqual(hook(shell(`node ${ENGINE} tokens ${tmp}`)), claudeFeedback(errorsText([COLOUR])));
-    });
-
-    it("tells the written tokens' errors, then those of every record reading them", () => {
+    it("tells nothing after a write, whatever errors it left", () => {
       begin();
       breakOnePerFamily();
-      assert.deepEqual(hook(postToolUse(path.join(tmp, TOKENS))), claudeFeedback(errorsText([TOKENS_FAILURE, BRAND_FAILURE, DIALOG_FAILURE])));
-    });
-
-    describe("the errors elsewhere are grouped, the written ones are not", () => {
-      const GROUP = `R17 ×3 in ${UI}/components/* => add a "## Usage" section saying when to use it and when not`;
-      const usageless = () => {
-        propose(tmp, SEARCH, DIALOG);
-        edit(tmp, BUTTON, "## Usage\n\nAny action a person starts; never for navigation.\n\n", "");
-        edit(tmp, SEARCH, "## Usage\n\nSearching a list; never for a form field.\n\n", "");
-        edit(tmp, DIALOG, "## Usage\n\nA decision that blocks the page.\n\n", "");
-      };
-      const T4 = (name) => `${TOKENS} T4 "${name}" => set the unit to px or rem`;
-
-      it("groups by rule, fix and folder the errors a write left in other files", () => {
-        begin();
-        usageless();
-        assert.deepEqual(hook(postToolUse(path.join(tmp, TOKENS))), claudeFeedback(text(3, 0, [GROUP])));
-      });
-
-      it("prints each error of the written files on its own line, beside the groups", () => {
-        begin();
-        usageless();
-        editTokens(tmp, (tree) => {
-          tree.space.md.$value = { value: 1, unit: "em" };
-          tree.border.thin.$value = { value: 1, unit: "em" };
-        });
-        assert.deepEqual(hook(postToolUse(path.join(tmp, TOKENS))), claudeFeedback(text(5, 0, [T4("space.md"), T4("border.thin"), GROUP])));
-      });
-    });
-
-    describe("an edit answers for the lines it added or changed", () => {
-      it("hands back the errors of its lines only, not those the file already held", () => {
-        littering(2, 0);
-        const input = editTool(RENDER, "</body>", '<p style="color: #111111">x</p>\n</body>');
-        assert.deepEqual(hook(input), claudeFeedback(errorsText([`${RENDER}:30 V4 "#111111" => replace it with a token`])));
-      });
-
-      it("stays silent when its lines hold no error, whatever the file already holds, a line it repeats unchanged included", () => {
-        littering(2, 0);
-        const kept = '<p style="color: #000000">x</p>\n</body>';
-        assert.deepEqual(hook(editTool(RENDER, kept, kept.replace("</body>", "<p>x</p>\n</body>"))), silent);
-      });
-
-      it("hands back the error it put inside a line, its strings being fragments of that line", () => {
-        edit(tmp, RENDER, "</body>", "<p>partial</p>\n</body>");
-        const input = editTool(RENDER, "<p>partial", '<p style="color: #111111">partial');
-        assert.deepEqual(hook(input), claudeFeedback(errorsText([`${RENDER}:28 V4 "#111111" => replace it with a token`])));
-      });
-
-      it("groups the file's errors under its name when it only removed lines, its effect being unknown", () => {
-        littering(3, 0);
-        const input = editTool(RENDER, '<p style="color: #000000">x</p>\n</body>', "</body>");
-        assert.deepEqual(hook(input), claudeFeedback(text(2, 0, [`V4 ×2 in ${RENDER} "#000000" => replace it with a token`])));
-      });
-    });
-
-    it("stays silent when the written files reach no problem, which Stop names", () => {
-      breakOnePerFamily();
-      assert.deepEqual(hook(postToolUse(path.join(tmp, `${UI}/journeys/onboarding.md`))), silent);
-    });
-
-    it("prints every error of the written files, none cut and no count of what is left", () => {
-      littering(12, 0);
-      assert.deepEqual(hook(postToolUse(path.join(tmp, RENDER))), claudeFeedback(errorsText(range(28, 12).map(literal))));
-    });
-
-    it("prints the errors of the written files, then the warnings, up to ten of them", () => {
-      littering(3, 12);
-      assert.deepEqual(hook(postToolUse(path.join(tmp, RENDER))), claudeFeedback(text(3, 12, [...range(28, 3).map(literal), ...range(31, 10).map(hairline)])));
-    });
-
-    it("prints the warnings of the written files only", () => {
-      for (const name of ["Orphan", "Stray"]) fs.writeFileSync(path.join(tmp, `src/ui/${name}.tsx`), `export function ${name}() {}\n`);
-      const orphan = (name) => `src/ui/${name}.tsx C3 warning no record links it and no ignore covers it => link it from a record's code, or list it in ignore`;
-      assert.deepEqual(hook(postToolUse(path.join(tmp, "src/ui/Orphan.tsx"))), claudeFeedback(text(0, 1, [orphan("Orphan")])));
-      assert.deepEqual(hook(postToolUse(path.join(tmp, BRAND))), silent);
-    });
-
-    it("stays silent when a write lands elsewhere", () => {
-      breakOnePerFamily();
-      assert.deepEqual(hook(postToolUse(path.join(tmp, "README.md"))), silent);
-    });
-
-    it("stays silent on a valid project", () => {
-      assert.deepEqual(hook(postToolUse(path.join(tmp, BRAND))), silent);
+      for (const written of [BRAND, TOKENS, RENDER]) assert.deepEqual(hook(postToolUse(path.join(tmp, written))), silent);
     });
   });
 
@@ -566,10 +388,10 @@ describe("aidd-ui validator entries", () => {
       assert.deepEqual(hook(stop()), silent);
     });
 
-    it("holds nothing for a shell command, which proves no line, and tells what it left once", () => {
+    it("holds nothing for a shell command, which proves no line", () => {
       begin();
       breakOnePerFamily();
-      assert.deepEqual(hook(shell(`node ${ENGINE} tokens ${tmp}`)), claudeFeedback(errorsText(FAILURES)));
+      assert.deepEqual(hook(shell(`node ${ENGINE} tokens ${tmp}`)), silent);
       assert.deepEqual(hook(shell(`node ${ENGINE} tokens ${tmp}`)), silent);
       assert.deepEqual(hook(stop()), silent);
     });
@@ -640,28 +462,6 @@ describe("aidd-ui validator entries", () => {
       assert.deepEqual(hook(stop(true)), silent);
     });
 
-    it("hands the problems back on a second write in the same turn", () => {
-      breakOnePerFamily();
-      hook(postToolUse(path.join(tmp, BRAND)));
-      assert.deepEqual(hook(postToolUse(path.join(tmp, BRAND))), claudeFeedback(errorsText([BRAND_FAILURE])));
-    });
-
-    it("still hands the problems back when the turn's state cannot be written", () => {
-      breakOnePerFamily();
-      fs.mkdirSync(markPath(sid), { recursive: true, mode: 0o700 });
-      try {
-        assert.deepEqual(hook(postToolUse(path.join(tmp, BRAND))), claudeFeedback(errorsText([BRAND_FAILURE])));
-      } finally {
-        fs.rmSync(markPath(sid), { recursive: true, force: true });
-      }
-    });
-
-    it("still hands the problems back when the turn mark cannot be written", () => {
-      breakOnePerFamily();
-      const run = spawnSync(process.execPath, [ENGINE, "hook"], { input: postToolUse(path.join(tmp, BRAND)), encoding: "utf8", env: { ...process.env, TMPDIR: path.join(tmp, "no-such-dir"), TMP: path.join(tmp, "no-such-dir"), TEMP: path.join(tmp, "no-such-dir") } });
-      assert.deepEqual({ code: run.status, out: run.stdout, err: run.stderr }, claudeFeedback(errorsText([BRAND_FAILURE])));
-    });
-
     it("never writes through a link planted at the mark's path", () => {
       const target = path.join(tmp, "victim.txt");
       fs.writeFileSync(target, "keep");
@@ -723,7 +523,7 @@ describe("aidd-ui validator entries", () => {
     });
 
     for (const level of ["the hooks folder", "the plugin's folder"]) {
-      it(`leaves no mark through a link planted as ${level}, and still hands the problems back`, () => {
+      it(`leaves no mark through a link planted as ${level}`, () => {
         breakOnePerFamily();
         const temp = path.join(tmp, "temp");
         const elsewhere = path.join(tmp, "elsewhere");
@@ -731,7 +531,7 @@ describe("aidd-ui validator entries", () => {
         const planted = level === "the hooks folder" ? path.dirname(stateFolder(temp)) : stateFolder(temp);
         fs.mkdirSync(path.dirname(planted), { recursive: true, mode: 0o700 });
         fs.symlinkSync(elsewhere, planted, "junction");
-        assert.deepEqual(hook(postToolUse(path.join(tmp, BRAND)), temp), claudeFeedback(errorsText([BRAND_FAILURE])));
+        hook(postToolUse(path.join(tmp, BRAND)), temp);
         assert.deepEqual(fs.readdirSync(elsewhere), []);
       });
     }
@@ -788,12 +588,6 @@ describe("aidd-ui validator entries", () => {
       assert.deepEqual(hook(stop()), silent);
     });
 
-    it("still hands the problems back when the session id is not a file-name part", () => {
-      breakOnePerFamily();
-      const input = JSON.stringify({ hook_event_name: "PostToolUse", cwd: tmp, session_id: "a/b", tool_name: "Write", tool_input: { file_path: path.join(tmp, BRAND) }, tool_response: {} });
-      assert.deepEqual(hook(input), claudeFeedback(errorsText([BRAND_FAILURE])));
-    });
-
     it("stays silent without a session id, since it cannot tell a turn apart", () => {
       breakOnePerFamily();
       hook(JSON.stringify({ hook_event_name: "PostToolUse", cwd: tmp, tool_name: "Write", tool_input: { file_path: path.join(tmp, BRAND) }, tool_response: {} }));
@@ -803,39 +597,12 @@ describe("aidd-ui validator entries", () => {
 
   // Stop is the one answer that keeps the person waiting: it names what the turn produced, never
   // an error the project held before the turn began.
-  describe("E14 Stop holds a reply that shows the person a code, a unit or the word token", () => {
-    const JARGON = "Le fond passe en #0a0a0a et le chrono à 240 px, comme le disent les tokens : #0a0a0a partout.";
-    const wrote = () => {
+  // How a reply is worded is a judgment: the skills say it, a hook never checks it.
+  describe("E14 Stop never reads the reply", () => {
+    it("ends a turn that wrote a design file whatever its reply shows", () => {
       begin();
       hook(editTool(BUTTON, "Any action a person starts; never for navigation.", "Any action a person starts, never for navigation."));
-    };
-
-    it("holds the turn once, naming what the reply shows", () => {
-      wrote();
-      assert.deepEqual(hook(stop(false, JARGON)), finish("aidd-ui: the reply shows #0a0a0a, 240 px, tokens. Say it in plain words: a colour by its name, a size by what it looks like, never a code, a unit or the word token."));
-    });
-
-    it("ends the turn on a plain reply", () => {
-      wrote();
-      assert.deepEqual(hook(stop(false, "Le fond passe au noir profond et le chrono double de taille.")), silent);
-    });
-
-    it("ends the turn once it held it", () => {
-      wrote();
-      assert.deepEqual(hook(stop(true, JARGON)), silent);
-    });
-
-    it("leaves a turn that wrote no design file alone", () => {
-      begin();
-      assert.deepEqual(hook(stop(false, JARGON)), silent);
-    });
-
-    it("names the errors first, the reply waiting for the next Stop", () => {
-      begin();
-      const before = rendered();
-      littering(1, 0);
-      hook(postToolUse(path.join(tmp, RENDER), before));
-      assert.deepEqual(hook(stop(false, JARGON)), finish(errorsText([literal(28)])));
+      assert.deepEqual(hook(stop(false, "Le fond passe en #0a0a0a et le chrono à 240 px, comme le disent les tokens.")), silent);
     });
   });
 
@@ -848,12 +615,12 @@ describe("aidd-ui validator entries", () => {
       });
     }
 
-    it("keeps the standing errors of a code file a turn did not write, for the next turn that writes it", () => {
+    it("keeps the standing errors of a code file a turn did not write out of the next turn that writes it", () => {
       fs.appendFileSync(path.join(tmp, "src/ui/Button.tsx"), 'const style = "color: #ff0000";\n');
       begin();
       hook(editTool(BUTTON, "Any action a person starts; never for navigation.", "Any action a person starts, never for navigation."));
       assert.deepEqual(hook(stop()), silent);
-      assert.deepEqual(hook(postToolUse(path.join(tmp, "src/ui/Button.tsx"))), claudeFeedback(errorsText(['src/ui/Button.tsx:4 C4 "#ff0000" => replace it with a token'])));
+      hook(postToolUse(path.join(tmp, "src/ui/Button.tsx")));
       assert.deepEqual(hook(stop()), silent);
     });
 
@@ -893,7 +660,7 @@ describe("aidd-ui validator entries", () => {
 
   // Every host reaches the hook through hooks/lib/host.cjs, which the build swaps per tool. A stub
   // stands in for it here: it hands the hook the neutral event it reads on stdin, and prints what
-  // the hook answers, so these cases hold whatever host the event came from.
+  // the hook's verdict as it is worded, so these cases hold whatever host the event came from.
   describe("E12 the host's neutral event", () => {
     const STUB = [
       'const fs = require("node:fs");',
@@ -906,8 +673,14 @@ describe("aidd-ui validator entries", () => {
       "      return undefined;",
       "    }",
       "  },",
-      "  answer: ({ level, text }) => print({ answer: level, text }),",
-      "  continueTurn: (text) => print({ continueTurn: text }),",
+      "  run(hook, messages) {",
+      "    const event = module.exports.readEvent();",
+      "    const verdict = event === undefined ? undefined : hook(event);",
+      "    if (verdict?.kind !== \"continue\") return;",
+      "    const loaded = messages();",
+      "    const text = verdict.text.map(({ case: name, values = {} }) => loaded[name].replace(/\\{(\\w+)\\}/gu, (whole, key) => (key in values ? values[key] : whole))).join(\"\\n\");",
+      "    print({ continueTurn: text });",
+      "  },",
       '  hooksFolder: require("./adapter.cjs").hooksFolder,',
       "};",
       "",
@@ -927,18 +700,12 @@ describe("aidd-ui validator entries", () => {
       return { code: run.status, out: run.stdout, err: run.stderr };
     };
     const write = (files, fields = {}) => neutral("PostToolUse", { files: files.map((file) => ({ path: path.join(tmp, file) })), ...fields });
-    const informs = (report) => ({ code: 0, out: JSON.stringify({ answer: 1, text: report }), err: "" });
     const continues = (report) => ({ code: 0, out: JSON.stringify({ continueTurn: report }), err: "" });
 
-    it("informs the model of what a write broke", () => {
+    it("marks the turn for a file the event lists beside one elsewhere", () => {
       breakOnePerFamily();
-      assert.deepEqual(write([BRAND]), informs(errorsText([BRAND_FAILURE])));
-    });
-
-    it("reads every file the event lists, one elsewhere among them", () => {
-      breakOnePerFamily();
-      assert.deepEqual(write(["README.md", BRAND]), informs(errorsText([BRAND_FAILURE])));
-      assert.deepEqual(write([BRAND, "README.md"]), informs(errorsText([BRAND_FAILURE])));
+      assert.deepEqual(write(["README.md", BRAND]), silent);
+      assert.equal(marked(), true);
     });
 
     it("stays silent and leaves no mark when every listed file is elsewhere", () => {
@@ -948,14 +715,6 @@ describe("aidd-ui validator entries", () => {
     });
 
     // A patch that deletes a file lists it like one it writes; nothing on disk says what cited it.
-    it("tells, after a write that deleted a file, what the records citing it lost, and holds no turn for it", () => {
-      neutral("SessionStart");
-      fs.rmSync(path.join(tmp, BUTTON));
-      const citer = new RegExp(`R6 ×2 in ${UI}/components/\\* \\\\"button\\\\" => remove it from uses`);
-      assert.match(write([BUTTON]).out, citer);
-      assert.deepEqual(neutral("Stop"), silent);
-    });
-
     it("continues the turn once at Stop on the errors of the lines a write added, through continueTurn", () => {
       littering(1, 0);
       neutral("PostToolUse", { files: [{ path: path.join(tmp, RENDER), written: '<p style="color: #000000">x</p>', replaced: "" }] });
@@ -963,10 +722,10 @@ describe("aidd-ui validator entries", () => {
       assert.deepEqual(neutral("Stop"), silent);
     });
 
-    it("tells what a command that runs the engine left, which names no file, and holds no turn for it", () => {
+    it("marks the turn for a command that runs the engine, which names no file, and holds no turn for it", () => {
       neutral("SessionStart");
       breakOnePerFamily();
-      assert.deepEqual(neutral("PostToolUse", { command: `node ${ENGINE} tokens` }), informs(errorsText(FAILURES)));
+      assert.deepEqual(neutral("PostToolUse", { command: `node ${ENGINE} tokens` }), silent);
       assert.equal(marked(), true);
       assert.deepEqual(neutral("Stop"), silent);
     });
@@ -984,9 +743,9 @@ describe("aidd-ui validator entries", () => {
       assert.equal(marked(), false);
     });
 
-    it("informs without a session id, but leaves no mark for a Stop", () => {
+    it("leaves no mark for a Stop without a session id", () => {
       breakOnePerFamily();
-      assert.deepEqual(write([BRAND], { sessionId: null }), informs(errorsText([BRAND_FAILURE])));
+      assert.deepEqual(write([BRAND], { sessionId: null }), silent);
       assert.deepEqual(neutral("Stop", { sessionId: null }), silent);
     });
 
@@ -1025,10 +784,10 @@ describe("aidd-ui validator entries", () => {
       ["names aidd_docs/ui/ and writes", "sed -i s/a/b/ aidd_docs/ui/brand.md"],
     ];
     for (const [name, command] of ENGINE_COMMANDS) {
-      it(`marks the turn and tells what it left when a shell command ${name}, holding no turn for it`, () => {
+      it(`marks the turn when a shell command ${name}, holding no turn for it`, () => {
         begin();
         breakOnePerFamily();
-        assert.deepEqual(hook(shell(command)), claudeFeedback(errorsText(FAILURES)));
+        assert.deepEqual(hook(shell(command)), silent);
         assert.equal(marked(), true);
         assert.deepEqual(hook(stop()), silent);
       });
@@ -1139,10 +898,9 @@ describe("aidd-ui validator entries", () => {
     const DANGLING = `${UI}/dangling.md`;
     const UNREADABLE = `${DANGLING} U1 => make it readable, or remove it`;
 
-    it("names an unreadable record and checks the rest, in every entry", () => {
+    it("names an unreadable record and checks the rest", () => {
       fs.symlinkSync(path.join(tmp, "nowhere.md"), path.join(tmp, DANGLING));
       assert.deepEqual(validate(tmp), { code: 1, out: text(1, 0, [UNREADABLE]).split("\n"), err: "" });
-      assert.deepEqual(hook(postToolUse(path.join(tmp, DANGLING))), claudeFeedback(errorsText([UNREADABLE])));
     });
 
     it("names an unreadable file under a code root", () => {
@@ -1240,15 +998,6 @@ describe("aidd-ui on every host adapter", () => {
 
       afterEach(() => {
         fs.rmSync(hooks, { recursive: true, force: true });
-      });
-
-      it("names the colour literal a write added", () => {
-        run(host.start());
-        const before = fs.readFileSync(path.join(tmp, FILE), "utf8");
-        fs.appendFileSync(path.join(tmp, FILE), `${LITERAL}\n`);
-        const answered = run(host.write(before, fs.readFileSync(path.join(tmp, FILE), "utf8")));
-        assert.equal(answered.err, "");
-        assert.ok(answered.out.includes(FINDING), answered.out);
       });
 
       it(host.holds ? "holds the turn on that literal at Stop" : "leaves the turn alone at Stop, the write not saying what it replaced", () => {

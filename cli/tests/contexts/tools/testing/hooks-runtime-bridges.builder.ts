@@ -34,13 +34,13 @@ const event = host.readEvent();
 if (event !== undefined) {
   fs.appendFileSync(process.env.AIDD_RECORD, JSON.stringify(event) + "\\n");
   if (process.env.AIDD_REFUSE !== undefined) host.refuse(process.env.AIDD_REFUSE);
-  if (event.event === "SessionStart" && process.env.AIDD_START === "answer") host.answer({ level: 1, text: "start note" });
-  if (event.event === "SessionStart" && process.env.AIDD_START === "person") host.answer({ level: 1, person: "person note" });
-  if (event.event === "PostToolUse" && process.env.AIDD_POST === "person") host.answer({ level: 1, person: "person note" });
-  else if (event.event === "PostToolUse") host.answer({ level: process.env.AIDD_LEVEL === "1" ? 1 : 2, text: "finding" });
-  if (event.event === "Stop" && process.env.AIDD_STOP === "answer") host.answer({ level: 1, text: "go on" });
+  if (event.event === "SessionStart" && process.env.AIDD_START === "answer") host.answer({ text: "start note" });
+  if (event.event === "SessionStart" && process.env.AIDD_START === "person") host.answer({ person: "person note" });
+  if (event.event === "PostToolUse" && process.env.AIDD_POST === "person") host.answer({ person: "person note" });
+  else if (event.event === "PostToolUse") host.answer({ text: "finding" });
+  if (event.event === "Stop" && process.env.AIDD_STOP === "answer") host.answer({ text: "go on" });
   else if (event.event === "Stop" && process.env.AIDD_STOP === "person") host.continueTurn("go on", "person note");
-  else if (event.event === "Stop" && process.env.AIDD_STOP === "person-only") host.answer({ level: 1, person: "person note" });
+  else if (event.event === "Stop" && process.env.AIDD_STOP === "person-only") host.answer({ person: "person note" });
   else if (event.event === "Stop") host.continueTurn("go on");
 }
 `;
@@ -70,8 +70,12 @@ export const ADAPTERS = {
   kilo: present(present(kilo.hooks).runtime).adapter,
 };
 
-/** Clears what a test stubbed and removes the workspaces it made. */
+/** Where the bridges of one host process find each other; a test's bridges leave with it. */
+export const PEERS = Symbol.for("aidd.bridge.peers.v1");
+
+/** Clears what a test stubbed, the bridges it started and the workspaces it made. */
 export async function cleanWorkspaces(): Promise<void> {
+  Reflect.deleteProperty(globalThis, PEERS);
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
   await removeMadeFolders();
@@ -208,13 +212,6 @@ export const CONTINUED = [
 ];
 
 /** Marked as the bridge's own, so a message hook does not read it as a user's turn. */
-export const REQUIRED = [
-  {
-    path: { id: SESSION },
-    body: { parts: [{ type: "text", text: "finding", metadata: { aidd: "finding" } }] },
-  },
-];
-
 export const SILENT = `node ${ROOT}/hooks/silent.cjs`;
 // A NUL in an argument is refused by `spawn` itself, before any child exists.
 export const UNSPAWNABLE = `node ${ROOT}/hooks/record.cjs \u0000`;

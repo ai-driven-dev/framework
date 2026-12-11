@@ -27,7 +27,6 @@ interface HooksTarget {
 type HooksAt = HooksTarget & {
   readonly pluginRoot: string;
   readonly pluginName: string;
-  readonly carriesRelease: boolean;
 };
 
 export function nativeHooksPlans(
@@ -58,7 +57,7 @@ export function nativeHooksPlans(
 function manifestConversion(file: PluginComponentFile, at: HooksAt) {
   const hooks = at.tool.buildContract("marketplace")?.artifacts.hooks;
   return hooks?.supported
-    ? convertedHooksFile(hooks, file, { plugin: at.pluginName, carriesRelease: at.carriesRelease })
+    ? convertedHooksFile(hooks, file, at.pluginName)
     : { content: file.content, shape: undefined, warnings: [] };
 }
 

@@ -18,6 +18,7 @@ describe("reading Kimi hook payloads", () => {
       host: "kimi",
       event: "SessionStart",
       files: [],
+      source: "startup",
       stopActive: false,
       sessionId: "session_00000000-0000-4000-8000-000000000000",
       cwd: CWD,
@@ -44,7 +45,7 @@ describe("reading Kimi hook payloads", () => {
 describe("answering through Kimi", () => {
   it("prints nothing at SessionStart: Kimi documents it as observation-only", () => {
     const { adapter } = read("kimi", sample("kimi-SessionStart.json", 0).payload);
-    adapter.answer({ level: 1, text: "remember this", person: "hello" });
+    adapter.answer({ text: "remember this", person: "hello" });
 
     expect(printed).toStrictEqual([]);
   });

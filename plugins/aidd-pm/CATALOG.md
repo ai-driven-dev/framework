@@ -34,13 +34,16 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | File |
 |------|
 | [artifacts.cjs](hooks/artifacts.cjs) |
+| [artifacts.messages.json](hooks/artifacts.messages.json) |
 | [hooks.json](hooks/hooks.json) |
 | [spec-lock.cjs](hooks/spec-lock.cjs) |
+| [spec-lock.messages.json](hooks/spec-lock.messages.json) |
 
 #### `hooks/lib`
 
 | File |
 |------|
+| [hook-state.cjs](hooks/lib/hook-state.cjs) |
 | [host.cjs](hooks/lib/host.cjs) |
 
 ### `skills`

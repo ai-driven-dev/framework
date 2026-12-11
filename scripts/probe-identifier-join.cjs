@@ -4,7 +4,6 @@
 /** Exit 0 the join holds, 1 the tool changed, 2 the probe is broken. */
 const fs = require("node:fs");
 const path = require("node:path");
-const { isClaudePayload } = require("../plugins/aidd-telemetry/hooks/lib/claude-only.cjs");
 const {
   cleanEnv,
   createSandbox,
@@ -25,7 +24,7 @@ const changed = (message) => ({ code: TOOL_CHANGED, message });
 function judge({ configDir, captured, transcript }) {
   if (captured === null) return changed("the SessionStart hook never fired before the API call");
   const { payload, env } = captured;
-  if (!isClaudePayload(payload, env)) {
+  if (payload.session_id !== env.CLAUDE_CODE_SESSION_ID) {
     return changed(
       `the Claude-only guard refuses Claude's own payload: session_id ${payload.session_id}, ` +
         `CLAUDE_CODE_SESSION_ID ${env.CLAUDE_CODE_SESSION_ID}, transcript ${payload.transcript_path}`

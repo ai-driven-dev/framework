@@ -100,21 +100,21 @@ describe("reading Cursor hook payloads", () => {
   it("answers nothing at sessionEnd: the host reads no output from it", () => {
     const { adapter } = read("cursor", sample("cursor-sessionEnd.json", 0).payload);
     adapter.continueTurn("again");
-    adapter.answer({ level: 1, text: "again" });
+    adapter.answer({ text: "again" });
 
     expect(printed).toStrictEqual([]);
   });
 
   it("informs after a write through its additional context", () => {
     const { adapter } = read("cursor", sample("cursor-postToolUse.json", 0).payload);
-    adapter.answer({ level: 1, text: "fix it" });
+    adapter.answer({ text: "fix it" });
 
     expect(output()).toStrictEqual({ additional_context: "fix it" });
   });
 
   it("answers a required fix as information: the host drops a block after a write", () => {
     const { adapter } = read("cursor", sample("cursor-postToolUse.json", 3).payload);
-    adapter.answer({ level: 2, text: "fix it" });
+    adapter.answer({ text: "fix it" });
 
     expect(output()).toStrictEqual({ additional_context: "fix it" });
   });
@@ -130,22 +130,15 @@ describe("reading Cursor hook payloads", () => {
   it("informs at sessionStart in the key the model was seen reading", () => {
     const { payload, hookAnswer } = sample("cursor-sessionStart.json", 2);
     const { adapter } = read("cursor", payload);
-    adapter.answer({ level: 1, text: "The session token is SESSIONTOKEN-8H3V." });
+    adapter.answer({ text: "The session token is SESSIONTOKEN-8H3V." });
 
     expect(output()).toStrictEqual(hookAnswer);
-  });
-
-  it("continues the turn for any answer at stop", () => {
-    const { adapter } = read("cursor", cursorStop(CURSOR_COMPLETED));
-    adapter.answer({ level: 1, text: "finish" });
-
-    expect(output()).toStrictEqual({ followup_message: "finish" });
   });
 
   it("asks once: a follow-up's stop is never continued again", () => {
     const { adapter } = read("cursor", cursorStop(CURSOR_FOLLOW_UP));
     adapter.continueTurn("again");
-    adapter.answer({ level: 2, text: "again" });
+    adapter.answer({ text: "again" });
 
     expect(printed).toStrictEqual([]);
   });
@@ -156,7 +149,7 @@ describe("reading Cursor hook payloads", () => {
   ])("never continues a turn that %s", (_status, index) => {
     const { adapter } = read("cursor", cursorStop(index));
     adapter.continueTurn("again");
-    adapter.answer({ level: 1, text: "again" });
+    adapter.answer({ text: "again" });
 
     expect(printed).toStrictEqual([]);
   });

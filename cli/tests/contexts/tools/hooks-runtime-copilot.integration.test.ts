@@ -25,6 +25,7 @@ describe("reading Copilot hook payloads", () => {
       host: "copilot",
       event: "SessionStart",
       files: [],
+      source: "new",
       stopActive: false,
       sessionId: SESSION,
       cwd: CWD,
@@ -120,7 +121,7 @@ describe("reading Copilot hook payloads", () => {
 
   it("informs after a write through a top-level additional context", () => {
     const { adapter } = read("copilot", sample("copilot-PostToolUse.json", 0).payload);
-    adapter.answer({ level: 1, text: "fix it" });
+    adapter.answer({ text: "fix it" });
 
     expect(output()).toStrictEqual({ additionalContext: "fix it" });
   });
@@ -128,15 +129,7 @@ describe("reading Copilot hook payloads", () => {
   it("informs at SessionStart in the top-level key the model was seen reading", () => {
     const { payload, hookAnswer } = sample("copilot-SessionStart.json", 2);
     const { adapter } = read("copilot", payload);
-    adapter.answer({ level: 1, text: "The session token is SESSIONTOKEN-8H3V." });
-
-    expect(output()).toStrictEqual(hookAnswer);
-  });
-
-  it("requires a fix after a write as the block the host was seen delivering", () => {
-    const { payload, hookAnswer } = sample("copilot-PostToolUse.json", 2);
-    const { adapter } = read("copilot", payload);
-    adapter.answer({ level: 2, text: String(hookAnswer?.reason) });
+    adapter.answer({ text: "The session token is SESSIONTOKEN-8H3V." });
 
     expect(output()).toStrictEqual(hookAnswer);
   });
@@ -149,31 +142,24 @@ describe("reading Copilot hook payloads", () => {
     expect(output()).toStrictEqual(hookAnswer);
   });
 
-  it("continues the turn for any answer at Stop", () => {
-    const { adapter } = read("copilot", sample("copilot-Stop.json", 1).payload);
-    adapter.answer({ level: 1, text: "finish" });
-
-    expect(output()).toStrictEqual({ decision: "block", reason: "finish" });
-  });
-
   it("asks once: a Stop that is already a continuation is never continued again", () => {
     const { adapter } = read("copilot", sample("copilot-Stop.json", 2).payload);
     adapter.continueTurn("again");
-    adapter.answer({ level: 2, text: "again" });
+    adapter.answer({ text: "again" });
 
     expect(printed).toStrictEqual([]);
   });
 
   it("shows the person a message with no text as the progress line the host printed to the person", () => {
     const { adapter } = read("copilot", sample("copilot-SessionStart.json", 0).payload);
-    adapter.answer({ level: 1, person: "measuring is on" });
+    adapter.answer({ person: "measuring is on" });
 
     expect(lines()).toStrictEqual([{ type: "progress", message: "measuring is on" }]);
   });
 
   it("shows the person a message beside a text, ahead of the model's answer", () => {
     const { adapter } = read("copilot", sample("copilot-PostToolUse.json", 0).payload);
-    adapter.answer({ level: 1, text: "memory", person: "measuring is on" });
+    adapter.answer({ text: "memory", person: "measuring is on" });
 
     expect(lines()).toStrictEqual([
       { type: "progress", message: "measuring is on" },
@@ -181,20 +167,17 @@ describe("reading Copilot hook payloads", () => {
     ]);
   });
 
-  it("shows the person a message at Stop and still continues the turn", () => {
+  it("shows the person a message at Stop, and the turn ends", () => {
     const { adapter } = read("copilot", sample("copilot-Stop.json", 1).payload);
-    adapter.answer({ level: 1, text: "finish", person: "measuring is on" });
+    adapter.answer({ text: "finish", person: "measuring is on" });
 
-    expect(lines()).toStrictEqual([
-      { type: "progress", message: "measuring is on" },
-      { decision: "block", reason: "finish" },
-    ]);
+    expect(lines()).toStrictEqual([{ type: "progress", message: "measuring is on" }]);
   });
 
   it("prints nothing when neither text nor person is given", () => {
     const { adapter } = read("copilot", sample("copilot-SessionStart.json", 0).payload);
-    adapter.answer({ level: 1, person: "" });
-    adapter.answer({ level: 1 });
+    adapter.answer({ person: "" });
+    adapter.answer({});
 
     expect(printed).toStrictEqual([]);
   });

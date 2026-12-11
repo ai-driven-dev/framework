@@ -5,12 +5,9 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const host = require("./lib/host.cjs");
+const { STATE_MAX_AGE_MS, sessionOf, writeAtomic, sweepState } = require("./lib/hook-state.cjs");
 
 const CONTRACTS = path.join(__dirname, "lib", "contracts");
-const SAFE_SESSION_ID = /^[A-Za-z0-9_-]{1,128}$/u;
-const STATE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
-const SKIPPED_DIRS = new Set([".git", "node_modules"]);
-const WILDCARD = /[*{]/u;
 const REF_SUFFIX = ".ref";
 const MARK_SUFFIX = ".mark";
 const MAX_LINES = 20;
@@ -18,7 +15,6 @@ const MAX_LINES = 20;
 const posix = (file) => file.split(path.sep).join("/");
 /** One state folder per installed copy: the real path of this hooks folder tells copies apart. */
 const copy = () => crypto.createHash("sha256").update(fs.realpathSync(__dirname)).digest("hex").slice(0, 16);
-const sessionOf = (event) => (typeof event.sessionId === "string" && SAFE_SESSION_ID.test(event.sessionId) ? event.sessionId : null);
 
 // ---- state: one folder per user and installed copy in the system temp folder ----
 
@@ -27,30 +23,11 @@ function stateFolder(create) {
   return host.hooksFolder(copy(), create);
 }
 
-/** Writes beside the file, then renames over it: a planted link is replaced, not followed. */
-function writeAtomic(file, text) {
-  const next = `${file}.${process.pid}.${Date.now()}`;
-  fs.writeFileSync(next, text, { flag: "wx", mode: 0o600 });
-  fs.renameSync(next, file);
-}
-
 function readJson(file) {
   try {
     return JSON.parse(fs.readFileSync(file, "utf8"));
   } catch {
     return null;
-  }
-}
-
-function sweepState(folder) {
-  for (const name of fs.readdirSync(folder)) {
-    const entry = path.join(folder, name);
-    try {
-      const stat = fs.lstatSync(entry);
-      if (!stat.isDirectory() && Date.now() - stat.mtimeMs > STATE_MAX_AGE_MS) fs.unlinkSync(entry);
-    } catch {
-      // gone meanwhile, or not ours to remove
-    }
   }
 }
 
@@ -96,8 +73,6 @@ function relative(cwd, file) {
   return rel === "" || rel.startsWith("..") || path.isAbsolute(rel) ? null : rel;
 }
 
-// ---- glob expansion for the shell scan ----
-
 /** What `fn` returns, or `fallback` when it throws: an unreadable entry is skipped, never fatal. */
 function attempt(fn, fallback) {
   try {
@@ -109,134 +84,97 @@ function attempt(fn, fallback) {
 const statOf = (file) => attempt(() => fs.statSync(file, { throwIfNoEntry: false }), undefined);
 const listOf = (dir, options) => attempt(() => fs.readdirSync(dir, options), []);
 
-/** Every file below a folder, `.git` and `node_modules` left out. */
-function filesBelow(dir) {
-  const found = [];
-  for (const entry of listOf(dir, { withFileTypes: true })) {
-    if (entry.isDirectory()) {
-      if (!SKIPPED_DIRS.has(entry.name)) found.push(...filesBelow(path.join(dir, entry.name)));
-    } else found.push(path.join(dir, entry.name));
-  }
-  return found;
-}
+// ---- the shell scan: what git sees changed, never a tree walk ----
 
-/** Folders under `dir`, itself included, `.git` and `node_modules` left out. */
-function foldersBelow(dir) {
-  const found = [dir];
-  for (const entry of listOf(dir, { withFileTypes: true })) {
-    if (entry.isDirectory() && !SKIPPED_DIRS.has(entry.name)) found.push(...foldersBelow(path.join(dir, entry.name)));
-  }
-  return found;
-}
+/** All the git calls of one scan share this budget, well under the hosts' hook timeout. */
+const GIT_BUDGET_MS = 2000;
+const GIT_MAX_OUTPUT_BYTES = 16 * 1024 * 1024;
+/** `git status --porcelain` puts two status letters and a space before each path. */
+const STATUS_TAG_LENGTH = 3;
+/** `git ls-files -v` puts one tag letter and a space before each path; `H` is an ordinary tracked file. */
+const FILE_TAG_LENGTH = 2;
+const ORDINARY_TAG = "H";
 
-/** The files a scope glob names, from its static prefix: `*` reads one folder, `**` walks below. */
-function expand(root, glob, globRegex) {
-  let found = [root];
-  const segments = glob.split("/");
-  for (const [index, segment] of segments.entries()) {
-    const next = [];
-    for (const dir of found) {
-      if (!statOf(dir)?.isDirectory()) continue;
-      // a trailing `**` is the folder itself: the final walk lists every file below it
-      if (segment === "**") next.push(...(index === segments.length - 1 ? [dir] : foldersBelow(dir)));
-      else if (!WILDCARD.test(segment)) next.push(path.join(dir, segment));
-      else {
-        const match = globRegex(segment);
-        for (const name of listOf(dir)) if (match.test(name)) next.push(path.join(dir, name));
-      }
-    }
-    found = next;
-  }
-  const files = [];
-  const dirs = [];
-  for (const entry of found) {
-    const stat = statOf(entry);
-    if (stat?.isDirectory()) dirs.push(entry);
-    else if (stat) files.push(entry);
-  }
-  // `**` yields a folder and its subfolders: walk only the outermost, so each file is listed once.
-  const outer = [];
-  for (const dir of dirs.sort()) if (!outer.some((top) => dir.startsWith(top + path.sep))) outer.push(dir);
-  return [...files, ...outer.flatMap(filesBelow)];
-}
-
-/** A linked worktree's root has a fresh .git file pointing to Git's per-worktree metadata. */
-function isNewWorktree(marker, stat, since) {
-  if (!stat.isFile() || stat.mtimeMs <= since) return false;
-  const gitdir = attempt(() => /^gitdir: (.+)/u.exec(fs.readFileSync(marker, "utf8"))?.[1], undefined);
-  return gitdir !== undefined && statOf(path.resolve(path.dirname(marker), gitdir.trim(), "commondir"))?.isFile();
-}
-
-/** Shares one Git time budget across the scan; a failed read keeps the existing mtime behavior. */
-function checkoutReader() {
-  const deadline = Date.now() + 1000;
+/**
+ * A git runner for `cwd`: the output of one call, or null once git fails, is missing or runs out
+ * of the shared budget. The session's own GIT_ variables never redirect it to another repository.
+ * @param {string} cwd
+ * @returns {(...args: string[]) => string | null}
+ */
+function gitIn(cwd) {
+  const deadline = Date.now() + GIT_BUDGET_MS;
+  /** @type {NodeJS.ProcessEnv} */
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
+  // five plugins' Stop hooks read the same index at once: none may take its lock
   env.GIT_OPTIONAL_LOCKS = "0";
-  const git = (cwd, ...args) => {
+  return (...args) => {
     const timeout = deadline - Date.now();
     if (timeout <= 0) return null;
     return attempt(() => execFileSync("git", ["-c", "core.fsmonitor=false", ...args], {
-      cwd, env, timeout, maxBuffer: 16 * 1024 * 1024, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"],
-    }).split("\0"), null);
-  };
-  return (root) => {
-    const tracked = git(root, "ls-files", "-v", "--cached", "-z");
-    const changed = tracked && git(root, "diff", "--no-ext-diff", "--no-textconv", "--no-renames", "--name-only", "-z", "HEAD", "--");
-    if (!changed) return null;
-    // Only ordinary tracked files can be treated as clean. Git may skip checking the others.
-    const files = new Set(tracked.filter((entry) => entry.startsWith("H ")).map((entry) => entry.slice(2)));
-    for (const file of changed) files.delete(file);
-    return { root, files };
+      cwd, env, timeout, maxBuffer: GIT_MAX_OUTPUT_BYTES, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"],
+    }), null);
   };
 }
 
-function withoutCheckoutCopies(files, since) {
-  if (files.length === 0) return files;
-  const roots = new Map();
-  const readCheckout = checkoutReader();
-  function checkoutAt(dir) {
-    if (roots.has(dir)) return roots.get(dir);
-    const marker = path.join(dir, ".git");
-    const stat = statOf(marker);
-    const parent = path.dirname(dir);
-    let checkout = null;
-    if (stat) {
-      if (isNewWorktree(marker, stat, since)) checkout = readCheckout(dir);
-    } else if (parent !== dir) {
-      checkout = checkoutAt(parent);
-    }
-    roots.set(dir, checkout);
-    return checkout;
-  }
-  return files.filter((file) => {
-    const checkout = checkoutAt(path.dirname(file));
-    return !checkout?.files.has(posix(path.relative(checkout.root, file)));
-  });
+/**
+ * The paths of NUL-separated git entries, each after its `tagLength` tag; `keep` filters on the tag.
+ * @param {string} output
+ * @param {number} tagLength
+ * @param {(tag: string) => boolean} keep
+ * @returns {string[]}
+ */
+function entryPaths(output, tagLength, keep) {
+  return output
+    .split("\0")
+    .filter((entry) => entry.length > tagLength && keep(entry.slice(0, tagLength).trim()))
+    .map((entry) => entry.slice(tagLength));
 }
 
-/** Files in scope newer than `since`; `"shell": false` keeps files a command names. */
-/** Such a contract's files are also written by an install, which names none. */
-function modifiedSince(cwd, entries, since, commands) {
+/**
+ * The files git sees changed below `cwd`, relative to it: modified, added or untracked, plus the
+ * tracked files git is told not to look at (assume-unchanged, skip-worktree), which status hides.
+ * What git ignores is never listed. Null outside a git repository or when git fails.
+ * @param {string} cwd
+ * @returns {Set<string> | null}
+ */
+function changedPaths(cwd) {
+  const git = gitIn(cwd);
+  const prefix = git("rev-parse", "--show-prefix")?.trim();
+  const status = prefix === undefined ? null : git("status", "--porcelain", "-z", "--untracked-files=all", "--no-renames", "--", ".");
+  if (prefix === undefined || status === null) return null;
+  const skipped = git("ls-files", "-v", "-z", "--full-name", "--", ".") ?? "";
+  const paths = [
+    ...entryPaths(status, STATUS_TAG_LENGTH, () => true),
+    ...entryPaths(skipped, FILE_TAG_LENGTH, (tag) => tag !== ORDINARY_TAG),
+  ];
+  // both list paths from the repository root: keep them relative to `cwd`, like a mark's
+  return new Set(paths.filter((rel) => rel.startsWith(prefix)).map((rel) => rel.slice(prefix.length)));
+}
+
+/**
+ * Files the turn's shell commands, or any other writer, changed since `since` in a contract's scope.
+ * The candidates come from git, so nothing is walked; outside git there are none, and only the
+ * marked files are judged. A `"shell": false` contract keeps only the files a command names: an
+ * install also writes them, and names none.
+ * @param {string} cwd
+ * @param {any[]} entries
+ * @param {number} since
+ * @param {string[]} commands
+ * @returns {string[]}
+ */
+function changedSince(cwd, entries, since, commands) {
+  const paths = changedPaths(cwd);
+  if (paths === null) return [];
   const text = commands.join("\n").replaceAll("\\", "/");
-  const globs = new Set();
-  const seen = new Set();
-  const found = [];
-  const named = (entry) => entry.contract.shell === false;
-  // The contracts every shell turn scans go first: a file shared with a named-only one stays.
   const usable = entries.filter((entry) => !entry.broken);
-  for (const entry of [...usable.filter((e) => !named(e)), ...usable.filter(named)]) {
-    if (named(entry) && text === "") continue;
-    for (const glob of entry.scope) {
-      if (globs.has(glob)) continue;
-      globs.add(glob);
-      for (const file of expand(cwd, glob, entry.engine.globRegex)) {
-        if (seen.has(file)) continue;
-        seen.add(file);
-        if (statOf(file)?.mtimeMs > since && (!named(entry) || text.includes(relative(cwd, file)))) found.push(file);
-      }
-    }
-  }
-  return withoutCheckoutCopies(found, since);
+  const scanned = usable.filter((entry) => entry.contract.shell !== false);
+  const named = usable.filter((entry) => entry.contract.shell === false);
+  /** @param {string} rel */
+  const inScope = (rel) => scanned.some((entry) => claims(entry, rel)) || (text.includes(rel) && named.some((entry) => claims(entry, rel)));
+  // scope first: a candidate no contract claims costs no file system call
+  return [...paths]
+    .filter((rel) => inScope(rel) && statOf(path.join(cwd, rel))?.mtimeMs > since)
+    .map((rel) => path.join(cwd, rel));
 }
 
 // ---- goals ----
@@ -288,11 +226,11 @@ function takeMarks(folder, id) {
   return found ? turn : null;
 }
 
-/** Heads every non-empty answer: fix the findings without rewriting what they do not name. */
-const FIX_HINT = "These files break their AIDD contract. Fix each line below with a minimal edit; keep everything else as it is.";
+/** One line of the answer: a case of `artifacts.messages.json` and its values. */
+const say = (name, values) => ({ case: name, values });
 
 /** The line of a failure that stops a contract from judging, never silenced. */
-const brokenLine = (entry, error) => `${entry.name}: ${String(error?.message ?? error).split("\n")[0]}`;
+const brokenLine = (entry, error, file = "") => say(file === "" ? "broken" : "broken-file", { file, contract: entry.name, error: String(error?.message ?? error).split("\n")[0] });
 
 /** The units of a written file the contract claims: the file, or the nearest folder with marker. */
 function unitsOf(contract, globs, cwd, rel) {
@@ -301,9 +239,34 @@ function unitsOf(contract, globs, cwd, rel) {
   return folder === undefined ? [] : [path.join(cwd, folder)];
 }
 
-/** Judges the written files by their contracts; one line per finding, one per broken contract. */
+/**
+ * The installed template a finding's rule asks its file to match, when the rule has one and it exists.
+ * @param {{ dir: string, rules?: Record<string, { template?: string }> }} contract
+ * @param {string} ruleId
+ * @returns {string | null} an absolute path
+ */
+function templateOf(contract, ruleId) {
+  const name = contract.rules?.[ruleId]?.template;
+  if (typeof name !== "string") return null;
+  const file = path.resolve(contract.dir, name);
+  return fs.existsSync(file) ? file : null;
+}
+
+/**
+ * One template line per shown failing file and template, not per finding.
+ * @param {{ case: string, values: { file: string } }[]} shown the lines of the answer
+ * @param {Map<string, Set<string>>} templates absolute template paths by project-relative file
+ */
+function templateLines(shown, templates) {
+  return [...templates].filter(([rel]) => shown.some((line) => line.case !== "broken" && line.values.file === rel)).flatMap(([rel, files]) => [...files].map((template) => say("template", { file: rel, template })));
+}
+
+/** Judges the written files by their contracts; one line per finding, one per broken contract,
+ * under the line asking to fix them; none when clean. */
 function judge(cwd, entries, written) {
-  const lines = new Set();
+  const lines = new Map();
+  const add = (line) => lines.set(JSON.stringify(line), line);
+  const templates = new Map();
   const done = new Set();
   for (const file of written) {
     const rel = relative(cwd, file);
@@ -311,7 +274,7 @@ function judge(cwd, entries, written) {
     for (const entry of entries) {
       if (!claims(entry, rel)) continue;
       if (entry.broken) {
-        lines.add(brokenLine(entry, entry.error));
+        add(brokenLine(entry, entry.error));
         continue;
       }
       try {
@@ -319,35 +282,39 @@ function judge(cwd, entries, written) {
           if (done.has(`${entry.name}\0${target}`)) continue;
           done.add(`${entry.name}\0${target}`);
           for (const found of entry.engine.check(entry.contract, target)) {
-            if (written.has(found.path)) lines.add(`${posix(path.relative(cwd, found.path))}:${found.line} ${found.id} ${found.message}`);
+            if (!written.has(found.path)) continue;
+            const foundRel = posix(path.relative(cwd, found.path));
+            add(say("finding", { file: foundRel, line: found.line, rule: found.id, fix: found.message }));
+            const template = templateOf(entry.contract, found.id);
+            if (template !== null) templates.set(foundRel, (templates.get(foundRel) ?? new Set()).add(template));
           }
         }
       } catch (error) {
-        lines.add(`${rel}: ${brokenLine(entry, error)}`);
+        add(brokenLine(entry, error, rel));
       }
     }
   }
-  if (lines.size === 0) return "";
-  const shown = [...lines].slice(0, MAX_LINES);
+  if (lines.size === 0) return [];
+  const shown = [...lines.values()].slice(0, MAX_LINES);
   const more = lines.size - shown.length;
-  return [FIX_HINT, ...shown, ...(more > 0 ? [`+${more} more: run the skill's validate script`] : [])].join("\n");
+  return [say("fix"), ...shown, ...templateLines(shown, templates), ...(more > 0 ? [say("more", { count: more })] : [])];
 }
 
 /** Consumes the mark, never creates state, renews the reference time; a continued turn is mute. */
 function atStop(event) {
   const id = sessionOf(event);
   const folder = id && stateFolder(false);
-  if (!folder) return "";
+  if (!folder) return [];
   const refFile = path.join(folder, `${id}${REF_SUFFIX}`);
   try {
     sweepState(folder);
     const turn = takeMarks(folder, id);
-    if (turn === null) return "";
+    if (turn === null) return [];
     const entries = contracts();
     const written = new Set(turn.files.map((f) => path.resolve(f)));
     const since = Number(attempt(() => fs.readFileSync(refFile, "utf8"), Number.NaN));
     // a shell scan that fails must not lose the files the model's own writes marked
-    if (turn.shell && Number.isFinite(since)) for (const file of attempt(() => modifiedSince(event.cwd, entries, since, turn.commands), [])) written.add(file);
+    if (turn.shell && Number.isFinite(since)) for (const file of attempt(() => changedSince(event.cwd, entries, since, turn.commands), [])) written.add(file);
     return judge(event.cwd, entries, written);
   } finally {
     try {
@@ -358,21 +325,17 @@ function atStop(event) {
   }
 }
 
-function main(goal) {
-  try {
-    const event = host.readEvent();
-    if (event === undefined) return;
-    if (goal === "start" && event.event === "SessionStart") start(event);
-    else if (goal === "mark" && event.event === "PostToolUse") mark(event);
-    else if (goal === "check" && event.event === "Stop") host.continueTurn(atStop(event));
-  } catch {
-    // a broken check never fails the turn
-  }
+/** The verdict of one goal: start and mark keep the turn's state and answer nothing; check asks
+ * once, at the turn end, to fix what the turn broke. */
+function verdictOf(goal, event) {
+  if (goal === "start" && event.event === "SessionStart") start(event);
+  else if (goal === "mark" && event.event === "PostToolUse") mark(event);
+  else if (goal === "check" && event.event === "Stop") return { kind: "continue", text: atStop(event) };
+  return undefined;
 }
 
-module.exports = { atStop };
+const messages = () => require("./artifacts.messages.json");
 
-if (require.main === module) {
-  main(process.argv[2]);
-  process.exitCode = 0;
-}
+module.exports = { atStop, messages };
+
+if (require.main === module) host.run((event) => verdictOf(process.argv[2], event), messages);

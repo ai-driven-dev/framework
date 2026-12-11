@@ -76,11 +76,10 @@ function continueTurn(text) {
   print({ followup_message: text });
 }
 
-/** Both levels inform: Cursor drops a block after a write (Limit: observed, undocumented). At stop,
- * any answer continues the turn. */
+/** Informs the model; at stop only a follow-up reaches it, and informing never holds a turn end. */
 function answer({ text } = {}) {
-  if (current === undefined || typeof text !== "string" || text === "") return;
-  if (current.event === "Stop") return continueTurn(text);
+  if (current === undefined || typeof text !== "string" || text === "" || current.event === "Stop")
+    return;
   print({ additional_context: text });
 }
 
@@ -89,4 +88,6 @@ function refuse() {}
 
 // @part own-folder
 
-module.exports = { readEvent, answer, continueTurn, refuse, ownFolder, hooksFolder };
+// @part run
+
+module.exports = { run, readEvent, answer, continueTurn, refuse, ownFolder, hooksFolder };
