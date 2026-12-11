@@ -3,6 +3,7 @@ script, identical to the plugin source
 
 ## project/.kiro/hooks/aidd-context/artifacts.messages.json
 {
+  "route-hold": "This flow route waits until the task's reports hold their AIDD contract: fix them, then run the route again.",
   "fix": "These files break their AIDD contract. Fix each line below with a minimal edit; keep everything else as it is.",
   "finding": "{file}:{line} {rule} {fix}",
   "broken": "{contract}: {error}",
@@ -11,6 +12,18 @@ script, identical to the plugin source
   "more": "+{count} more: run the skill's validate script"
 }
 
+
+## project/.kiro/hooks/aidd-context/flow-hold.cjs
+script, identical to the plugin source
+
+## project/.kiro/hooks/aidd-context/flow-hold.messages.json
+{
+  "hold": "{needs}"
+}
+
+
+## project/.kiro/hooks/aidd-context/flow-run.cjs
+script, identical to the plugin source
 
 ## project/.kiro/hooks/aidd-context/lib/contracts/04-skill-generate/scripts/contract.json
 {
@@ -36,7 +49,7 @@ script, identical to the plugin source
       "fix": {
         "no-action": "move the steps into actions/<NN>-<slug>.md and route to it from a flowchart LR diagram",
         "no-diagram": "draw the actions as a flowchart LR diagram",
-        "not-flowchart-lr": "start the diagram with flowchart LR",
+        "not-flowchart": "start the diagram with flowchart LR or TD",
         "missing-node": "draw a node labeled {action}",
         "node-without-action": "remove the node or write its action file",
         "box-not-action": "draw only action files as boxes; cite a reference from the step that uses it",
@@ -262,6 +275,9 @@ script, identical to the plugin source
 ## project/.kiro/hooks/aidd-context/lib/contracts/lib/markdown.cjs
 script, identical to the plugin source
 
+## project/.kiro/hooks/aidd-context/lib/contracts/lib/message.cjs
+script, identical to the plugin source
+
 ## project/.kiro/hooks/aidd-context/lib/contracts/lib/ops.cjs
 script, identical to the plugin source
 
@@ -288,6 +304,111 @@ script, identical to the plugin source
   "not-written": "aidd-context: {file} not written ({error}), skipped"
 }
 
+
+## project/.kiro/hooks/aidd-orchestrator/artifacts.cjs
+script, identical to the plugin source
+
+## project/.kiro/hooks/aidd-orchestrator/artifacts.messages.json
+{
+  "route-hold": "This flow route waits until the task's reports hold their AIDD contract: fix them, then run the route again.",
+  "fix": "These files break their AIDD contract. Fix each line below with a minimal edit; keep everything else as it is.",
+  "finding": "{file}:{line} {rule} {fix}",
+  "broken": "{contract}: {error}",
+  "broken-file": "{file}: {contract}: {error}",
+  "template": "{file} template: {template}",
+  "more": "+{count} more: run the skill's validate script"
+}
+
+
+## project/.kiro/hooks/aidd-orchestrator/flow-hold.cjs
+script, identical to the plugin source
+
+## project/.kiro/hooks/aidd-orchestrator/flow-hold.messages.json
+{
+  "hold": "{needs}"
+}
+
+
+## project/.kiro/hooks/aidd-orchestrator/flow-run.cjs
+script, identical to the plugin source
+
+## project/.kiro/hooks/aidd-orchestrator/lib/contracts/01-sdlc/assets/source-template.md
+<!-- Fill each section, drop Handed back and Assumptions when empty, then strip this comment. -->
+
+# Source: {{request title}}
+
+- Origin: {{ticket reference, or request}}
+
+## Request
+
+{{the request without its mode word, or the resolved ticket}}
+
+## Handed back
+
+- {{refusal or product finding handed back}}
+
+## Assumptions
+
+- {{remaining gap}}: {{answer}}
+
+
+## project/.kiro/hooks/aidd-orchestrator/lib/contracts/01-sdlc/scripts/contract.json
+{
+  "kind": "source",
+  "unit": "file",
+  "scope": [
+    "aidd_docs/tasks/**/source.md"
+  ],
+  "rules": {
+    "SOURCE-01": {
+      "op": "template",
+      "in": "source.md",
+      "template": "../assets/source-template.md",
+      "optional": [
+        "Handed back",
+        "Assumptions"
+      ],
+      "why": "the shadow scan, the spec and the pull request read the request, what was handed back and what was assumed from the same places",
+      "fix": "follow source-template.md"
+    },
+    "SOURCE-02": {
+      "op": "custom",
+      "in": "source.md",
+      "check": "request",
+      "why": "a reader finds where the request came from and the request itself in the same places",
+      "fix": {
+        "missing-line": "has no \"- Origin:\" line, write it as the template does",
+        "bad-line": "\"- Origin:\" must be a ticket reference or request, as the template writes it",
+        "empty-request": "write the request under Request, as the template does"
+      }
+    }
+  }
+}
+
+
+## project/.kiro/hooks/aidd-orchestrator/lib/contracts/01-sdlc/scripts/custom/flow-graph.cjs
+script, identical to the plugin source
+
+## project/.kiro/hooks/aidd-orchestrator/lib/contracts/01-sdlc/scripts/custom/request.cjs
+script, identical to the plugin source
+
+## project/.kiro/hooks/aidd-orchestrator/lib/contracts/lib/engine.cjs
+script, identical to the plugin source
+
+## project/.kiro/hooks/aidd-orchestrator/lib/contracts/lib/markdown.cjs
+script, identical to the plugin source
+
+## project/.kiro/hooks/aidd-orchestrator/lib/contracts/lib/message.cjs
+script, identical to the plugin source
+
+## project/.kiro/hooks/aidd-orchestrator/lib/contracts/lib/ops.cjs
+script, identical to the plugin source
+
+## project/.kiro/hooks/aidd-orchestrator/lib/hook-state.cjs
+script, identical to the plugin source
+
+## project/.kiro/hooks/aidd-orchestrator/lib/host.cjs
+script, identical to the host adapter host-kiro.cjs
 
 ## project/.kiro/hooks/aidd-telemetry/ledger.cjs
 script, identical to the plugin source
@@ -390,6 +511,53 @@ script, identical to the plugin source
         "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-telemetry/ledger.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- ingest"
       },
       "timeout": 5
+    },
+    {
+      "name": "aidd-orchestrator-SessionStart-artifacts.cjs",
+      "trigger": "SessionStart",
+      "action": {
+        "type": "command",
+        "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-orchestrator/artifacts.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- start"
+      },
+      "timeout": 5
+    },
+    {
+      "name": "aidd-orchestrator-PreToolUse-artifacts.cjs",
+      "trigger": "PreToolUse",
+      "action": {
+        "type": "command",
+        "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-orchestrator/artifacts.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- gate"
+      },
+      "timeout": 5
+    },
+    {
+      "name": "aidd-orchestrator-PostToolUse-artifacts.cjs-write",
+      "trigger": "PostToolUse",
+      "matcher": "write",
+      "action": {
+        "type": "command",
+        "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-orchestrator/artifacts.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- mark"
+      },
+      "timeout": 5
+    },
+    {
+      "name": "aidd-orchestrator-PostToolUse-artifacts.cjs-shell",
+      "trigger": "PostToolUse",
+      "matcher": "shell",
+      "action": {
+        "type": "command",
+        "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-orchestrator/artifacts.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- mark"
+      },
+      "timeout": 5
+    },
+    {
+      "name": "aidd-orchestrator-Stop-flow-hold.cjs",
+      "trigger": "Stop",
+      "action": {
+        "type": "command",
+        "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-orchestrator/flow-hold.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- stop"
+      },
+      "timeout": 5
     }
   ]
 }
@@ -440,6 +608,38 @@ project kiro aidd-telemetry scope=project: 0 hook files
       "event": "SessionStart",
       "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-telemetry/ledger.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- ingest",
       "digest": "67b7f1dd05a545cc969252f8716ce35d"
+    }
+  ],
+  "scripts": {}
+}
+  dependents []
+project kiro aidd-orchestrator scope=project: 0 hook files
+  projectHooks {
+  "entries": [
+    {
+      "event": "SessionStart",
+      "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-orchestrator/artifacts.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- start",
+      "digest": "c2700643cf3571bfb35abd540e4adedf"
+    },
+    {
+      "event": "PreToolUse",
+      "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-orchestrator/artifacts.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- gate",
+      "digest": "90c150e02a05ffecdeb2a460d4e4292c"
+    },
+    {
+      "event": "PostToolUse",
+      "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-orchestrator/artifacts.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- mark",
+      "digest": "c4b62ec6cb87deecab2c40bac18da747"
+    },
+    {
+      "event": "PostToolUse",
+      "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-orchestrator/artifacts.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- mark",
+      "digest": "fe4f3e51522a5a68c625ce205b246524"
+    },
+    {
+      "event": "Stop",
+      "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-orchestrator/flow-hold.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- stop",
+      "digest": "20d0d6449d1bbb3487c0ec41354382c1"
     }
   ],
   "scripts": {}

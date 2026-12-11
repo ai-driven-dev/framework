@@ -1,8 +1,26 @@
 ## project/.opencode/hooks/aidd-orchestrator/artifacts.cjs
 script, identical to the plugin source
 
+## project/.opencode/hooks/aidd-orchestrator/artifacts.messages.json
+{
+  "route-hold": "This flow route waits until the task's reports hold their AIDD contract: fix them, then run the route again.",
+  "fix": "These files break their AIDD contract. Fix each line below with a minimal edit; keep everything else as it is.",
+  "finding": "{file}:{line} {rule} {fix}",
+  "broken": "{contract}: {error}",
+  "broken-file": "{file}: {contract}: {error}",
+  "template": "{file} template: {template}",
+  "more": "+{count} more: run the skill's validate script"
+}
+
+
 ## project/.opencode/hooks/aidd-orchestrator/flow-hold.cjs
 script, identical to the plugin source
+
+## project/.opencode/hooks/aidd-orchestrator/flow-hold.messages.json
+{
+  "hold": "{needs}"
+}
+
 
 ## project/.opencode/hooks/aidd-orchestrator/flow-run.cjs
 script, identical to the plugin source
@@ -77,6 +95,9 @@ script, identical to the plugin source
 script, identical to the plugin source
 
 ## project/.opencode/hooks/aidd-orchestrator/lib/contracts/lib/ops.cjs
+script, identical to the plugin source
+
+## project/.opencode/hooks/aidd-orchestrator/lib/hook-state.cjs
 script, identical to the plugin source
 
 ## project/.opencode/hooks/aidd-orchestrator/lib/host.cjs
@@ -304,18 +325,13 @@ function personOf(output) {
   return String(output?.systemMessage ?? "").trim();
 }
 
-const NO_ANSWER = { text: "", person: "", required: false };
+const NO_ANSWER = { text: "", person: "" };
 
-/** A settled run, which exited 0 or 2. `required` is what the adapter prints for a finding the
- * model must deal with before going on. */
+/** A settled run, which exited 0 or 2. */
 function answerFrom(code, stdout, stderr) {
-  if (code === 2) return { text: stderr.trim(), person: "", required: false };
+  if (code === 2) return { text: stderr.trim(), person: "" };
   const output = stdoutJson(stdout);
-  return {
-    text: String(output?.additionalContext ?? "").trim(),
-    person: personOf(output),
-    required: output?.required === true,
-  };
+  return { text: String(output?.additionalContext ?? "").trim(), person: personOf(output) };
 }
 
 /** A script that fails to run, or exits other than 0 or 2, is reported and answers nothing. */
@@ -335,7 +351,6 @@ function stopReasonOf(script, args, payload, directory) {
 }
 
 const FOLLOW_UP = { aidd: "stop-follow-up" };
-const FINDING = { aidd: "finding" };
 
 function isBridgePrompt(parts) {
   return parts.some((part) => typeof part.metadata?.aidd === "string");
@@ -392,19 +407,42 @@ async function refuseToolUse(call, output, directory) {
   if (refusal !== null) throw new Error(refusal);
 }
 
+/** The answers of every PostToolUse hook of this plugin for a call, run together, in list order. */
+function toolAnswers(call, directory) {
+  return Promise.all(postToolUseCallsFor(call, directory).map((hook) => answerOf(hook.script, hook.args, hook.payload, directory)));
+}
+
+/** The bridges of this host process, by hooks folder, and the calls whose answers they started.
+ * The host awaits each plugin's hook in turn: the first bridge it reaches for a call starts every
+ * bridge's scripts at once, each taking its own when the host reaches it. Keyed by version, so a
+ * bridge of another layout never starts this one. */
+const PEERS = (globalThis[Symbol.for("aidd.bridge.peers.v1")] ??= { starters: new Map(), runs: new Map() });
+// Calls started whose every bridge has not yet taken its answers: kept bounded, oldest out first.
+const MAX_STARTED_CALLS = 64;
+
+function startedAnswers(call, own) {
+  const key = call.callID;
+  // Without an id, a later bridge could not tell the call apart: each runs its own.
+  if (typeof key !== "string") return own(call);
+  let runs = PEERS.runs.get(key);
+  if (runs === undefined) {
+    runs = new Map([...PEERS.starters].map(([folder, start]) => [folder, start(call)]));
+    PEERS.runs.set(key, runs);
+    if (PEERS.runs.size > MAX_STARTED_CALLS) PEERS.runs.delete(PEERS.runs.keys().next().value);
+  }
+  const mine = runs.get(HOOKS_DIR) ?? own(call);
+  runs.delete(HOOKS_DIR);
+  if (runs.size === 0) PEERS.runs.delete(key);
+  return mine;
+}
+
 /** Each PostToolUse answer is appended to the output the model reads, its message for the person
- * handed to `show` where the host has one. An answer the script marks required is also queued as
- * the session's next prompt, which the model takes up after the current step; not awaited, so the
- * host's prompt call never holds the tool. A client with no `promptAsync` queues nothing: the
- * answer is appended alone. */
-async function addToolAnswers(call, output, directory, client, show) {
+ * handed to `show` where the host has one. */
+async function addToolAnswers(call, output, own, show) {
   try {
-    for (const hook of postToolUseCallsFor(call, directory)) {
-      const { text, person, required } = await answerOf(hook.script, hook.args, hook.payload, directory);
+    for (const { text, person } of await startedAnswers(call, own)) {
       show?.(person);
-      if (!text) continue;
-      output.output = output.output + "\n\n" + text;
-      if (required && typeof client.session.promptAsync === "function") sendPrompt(client, "promptAsync", call.sessionID, text, FINDING, hook.script, "finding not queued: ");
+      if (text) output.output = output.output + "\n\n" + text;
     }
   } catch (error) {
     reportHookFailure("PostToolUse", error);
@@ -526,6 +564,15 @@ function runStop(sessionId, directory, { client, method, show }) {
 
 function bridgeHooks({ directory, client, followUp, show, track }) {
   const folderOf = (sessionId) => sessionDirectory(sessionId, directory);
+  // Never rejects: another bridge may start it, and nothing would await a failure.
+  const ownAnswers = (call) =>
+    Promise.resolve()
+      .then(() => toolAnswers(call, folderOf(call.sessionID)))
+      .catch((error) => {
+        reportHookFailure("PostToolUse", error);
+        return [];
+      });
+  PEERS.starters.set(HOOKS_DIR, ownAnswers);
   return {
     event: async ({ event }) => {
       runSessionStart(event, directory);
@@ -540,8 +587,7 @@ function bridgeHooks({ directory, client, followUp, show, track }) {
       await addPromptContext(input, output, folderOf(input.sessionID));
     },
     "tool.execute.before": (call, output) => refuseToolUse(call, output, folderOf(call.sessionID)),
-    "tool.execute.after": (call, output) =>
-      addToolAnswers(call, output, folderOf(call.sessionID), client, show),
+    "tool.execute.after": (call, output) => addToolAnswers(call, output, ownAnswers, show),
   };
 }
 
@@ -1027,9 +1073,11 @@ project opencode aidd-telemetry scope=project: 11 hook files
   .opencode/plugin/aidd-telemetry-hooks.js
   projectHooks null
   dependents []
-project opencode aidd-orchestrator scope=project: 13 hook files
+project opencode aidd-orchestrator scope=project: 16 hook files
   .opencode/hooks/aidd-orchestrator/artifacts.cjs
+  .opencode/hooks/aidd-orchestrator/artifacts.messages.json
   .opencode/hooks/aidd-orchestrator/flow-hold.cjs
+  .opencode/hooks/aidd-orchestrator/flow-hold.messages.json
   .opencode/hooks/aidd-orchestrator/flow-run.cjs
   .opencode/hooks/aidd-orchestrator/lib/contracts/01-sdlc/assets/source-template.md
   .opencode/hooks/aidd-orchestrator/lib/contracts/01-sdlc/scripts/contract.json
@@ -1039,6 +1087,7 @@ project opencode aidd-orchestrator scope=project: 13 hook files
   .opencode/hooks/aidd-orchestrator/lib/contracts/lib/markdown.cjs
   .opencode/hooks/aidd-orchestrator/lib/contracts/lib/message.cjs
   .opencode/hooks/aidd-orchestrator/lib/contracts/lib/ops.cjs
+  .opencode/hooks/aidd-orchestrator/lib/hook-state.cjs
   .opencode/hooks/aidd-orchestrator/lib/host.cjs
   .opencode/plugin/aidd-orchestrator-hooks.js
   projectHooks null

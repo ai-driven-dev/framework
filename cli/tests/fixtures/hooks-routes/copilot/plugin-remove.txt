@@ -6,8 +6,26 @@
 ## project/.github/plugins/aidd-orchestrator/hooks/artifacts.cjs
 script, identical to the plugin source
 
+## project/.github/plugins/aidd-orchestrator/hooks/artifacts.messages.json
+{
+  "route-hold": "This flow route waits until the task's reports hold their AIDD contract: fix them, then run the route again.",
+  "fix": "These files break their AIDD contract. Fix each line below with a minimal edit; keep everything else as it is.",
+  "finding": "{file}:{line} {rule} {fix}",
+  "broken": "{contract}: {error}",
+  "broken-file": "{file}: {contract}: {error}",
+  "template": "{file} template: {template}",
+  "more": "+{count} more: run the skill's validate script"
+}
+
+
 ## project/.github/plugins/aidd-orchestrator/hooks/flow-hold.cjs
 script, identical to the plugin source
+
+## project/.github/plugins/aidd-orchestrator/hooks/flow-hold.messages.json
+{
+  "hold": "{needs}"
+}
+
 
 ## project/.github/plugins/aidd-orchestrator/hooks/flow-run.cjs
 script, identical to the plugin source
@@ -141,6 +159,9 @@ script, identical to the plugin source
 ## project/.github/plugins/aidd-orchestrator/hooks/lib/contracts/lib/ops.cjs
 script, identical to the plugin source
 
+## project/.github/plugins/aidd-orchestrator/hooks/lib/hook-state.cjs
+script, identical to the plugin source
+
 ## project/.github/plugins/aidd-orchestrator/hooks/lib/host.cjs
 script, identical to the host adapter host-copilot.cjs
 
@@ -226,9 +247,11 @@ project copilot aidd-telemetry scope=project: 11 hook files
   .github/plugins/aidd-telemetry/hooks/task.messages.json
   projectHooks null
   dependents []
-project copilot aidd-orchestrator scope=project: 13 hook files
+project copilot aidd-orchestrator scope=project: 16 hook files
   .github/plugins/aidd-orchestrator/hooks/artifacts.cjs
+  .github/plugins/aidd-orchestrator/hooks/artifacts.messages.json
   .github/plugins/aidd-orchestrator/hooks/flow-hold.cjs
+  .github/plugins/aidd-orchestrator/hooks/flow-hold.messages.json
   .github/plugins/aidd-orchestrator/hooks/flow-run.cjs
   .github/plugins/aidd-orchestrator/hooks/hooks.json
   .github/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/assets/source-template.md
@@ -239,6 +262,7 @@ project copilot aidd-orchestrator scope=project: 13 hook files
   .github/plugins/aidd-orchestrator/hooks/lib/contracts/lib/markdown.cjs
   .github/plugins/aidd-orchestrator/hooks/lib/contracts/lib/message.cjs
   .github/plugins/aidd-orchestrator/hooks/lib/contracts/lib/ops.cjs
+  .github/plugins/aidd-orchestrator/hooks/lib/hook-state.cjs
   .github/plugins/aidd-orchestrator/hooks/lib/host.cjs
   projectHooks null
   dependents []

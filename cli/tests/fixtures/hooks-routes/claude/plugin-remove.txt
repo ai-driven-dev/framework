@@ -1,8 +1,26 @@
 ## project/.claude/plugins/aidd-orchestrator/hooks/artifacts.cjs
 script, identical to the plugin source
 
+## project/.claude/plugins/aidd-orchestrator/hooks/artifacts.messages.json
+{
+  "route-hold": "This flow route waits until the task's reports hold their AIDD contract: fix them, then run the route again.",
+  "fix": "These files break their AIDD contract. Fix each line below with a minimal edit; keep everything else as it is.",
+  "finding": "{file}:{line} {rule} {fix}",
+  "broken": "{contract}: {error}",
+  "broken-file": "{file}: {contract}: {error}",
+  "template": "{file} template: {template}",
+  "more": "+{count} more: run the skill's validate script"
+}
+
+
 ## project/.claude/plugins/aidd-orchestrator/hooks/flow-hold.cjs
 script, identical to the plugin source
+
+## project/.claude/plugins/aidd-orchestrator/hooks/flow-hold.messages.json
+{
+  "hold": "{needs}"
+}
+
 
 ## project/.claude/plugins/aidd-orchestrator/hooks/flow-run.cjs
 script, identical to the plugin source
@@ -136,6 +154,9 @@ script, identical to the plugin source
 ## project/.claude/plugins/aidd-orchestrator/hooks/lib/contracts/lib/ops.cjs
 script, identical to the plugin source
 
+## project/.claude/plugins/aidd-orchestrator/hooks/lib/hook-state.cjs
+script, identical to the plugin source
+
 ## project/.claude/plugins/aidd-orchestrator/hooks/lib/host.cjs
 script, identical to the host adapter host-claude.cjs
 
@@ -227,9 +248,11 @@ project claude aidd-telemetry scope=project: 11 hook files
   .claude/plugins/aidd-telemetry/hooks/task.messages.json
   projectHooks null
   dependents []
-project claude aidd-orchestrator scope=project: 13 hook files
+project claude aidd-orchestrator scope=project: 16 hook files
   .claude/plugins/aidd-orchestrator/hooks/artifacts.cjs
+  .claude/plugins/aidd-orchestrator/hooks/artifacts.messages.json
   .claude/plugins/aidd-orchestrator/hooks/flow-hold.cjs
+  .claude/plugins/aidd-orchestrator/hooks/flow-hold.messages.json
   .claude/plugins/aidd-orchestrator/hooks/flow-run.cjs
   .claude/plugins/aidd-orchestrator/hooks/hooks.json
   .claude/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/assets/source-template.md
@@ -240,6 +263,7 @@ project claude aidd-orchestrator scope=project: 13 hook files
   .claude/plugins/aidd-orchestrator/hooks/lib/contracts/lib/markdown.cjs
   .claude/plugins/aidd-orchestrator/hooks/lib/contracts/lib/message.cjs
   .claude/plugins/aidd-orchestrator/hooks/lib/contracts/lib/ops.cjs
+  .claude/plugins/aidd-orchestrator/hooks/lib/hook-state.cjs
   .claude/plugins/aidd-orchestrator/hooks/lib/host.cjs
   projectHooks null
   dependents []

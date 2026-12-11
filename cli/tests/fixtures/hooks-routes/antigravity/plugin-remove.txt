@@ -46,8 +46,26 @@
 ## project/.agents/plugins/aidd-orchestrator/hooks/artifacts.cjs
 script, identical to the plugin source
 
+## project/.agents/plugins/aidd-orchestrator/hooks/artifacts.messages.json
+{
+  "route-hold": "This flow route waits until the task's reports hold their AIDD contract: fix them, then run the route again.",
+  "fix": "These files break their AIDD contract. Fix each line below with a minimal edit; keep everything else as it is.",
+  "finding": "{file}:{line} {rule} {fix}",
+  "broken": "{contract}: {error}",
+  "broken-file": "{file}: {contract}: {error}",
+  "template": "{file} template: {template}",
+  "more": "+{count} more: run the skill's validate script"
+}
+
+
 ## project/.agents/plugins/aidd-orchestrator/hooks/flow-hold.cjs
 script, identical to the plugin source
+
+## project/.agents/plugins/aidd-orchestrator/hooks/flow-hold.messages.json
+{
+  "hold": "{needs}"
+}
+
 
 ## project/.agents/plugins/aidd-orchestrator/hooks/flow-run.cjs
 script, identical to the plugin source
@@ -124,6 +142,9 @@ script, identical to the plugin source
 ## project/.agents/plugins/aidd-orchestrator/hooks/lib/contracts/lib/ops.cjs
 script, identical to the plugin source
 
+## project/.agents/plugins/aidd-orchestrator/hooks/lib/hook-state.cjs
+script, identical to the plugin source
+
 ## project/.agents/plugins/aidd-orchestrator/hooks/lib/host.cjs
 script, identical to the host adapter host-antigravity.cjs
 
@@ -194,10 +215,12 @@ project antigravity aidd-telemetry scope=project: 11 hook files
   .agents/plugins/aidd-telemetry/hooks/task.messages.json
   projectHooks null
   dependents []
-project antigravity aidd-orchestrator scope=project: 13 hook files
+project antigravity aidd-orchestrator scope=project: 16 hook files
   .agents/plugins/aidd-orchestrator/hooks.json
   .agents/plugins/aidd-orchestrator/hooks/artifacts.cjs
+  .agents/plugins/aidd-orchestrator/hooks/artifacts.messages.json
   .agents/plugins/aidd-orchestrator/hooks/flow-hold.cjs
+  .agents/plugins/aidd-orchestrator/hooks/flow-hold.messages.json
   .agents/plugins/aidd-orchestrator/hooks/flow-run.cjs
   .agents/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/assets/source-template.md
   .agents/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/scripts/contract.json
@@ -207,6 +230,7 @@ project antigravity aidd-orchestrator scope=project: 13 hook files
   .agents/plugins/aidd-orchestrator/hooks/lib/contracts/lib/markdown.cjs
   .agents/plugins/aidd-orchestrator/hooks/lib/contracts/lib/message.cjs
   .agents/plugins/aidd-orchestrator/hooks/lib/contracts/lib/ops.cjs
+  .agents/plugins/aidd-orchestrator/hooks/lib/hook-state.cjs
   .agents/plugins/aidd-orchestrator/hooks/lib/host.cjs
   projectHooks null
   dependents []
