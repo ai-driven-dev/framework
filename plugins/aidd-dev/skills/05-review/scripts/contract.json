@@ -18,7 +18,7 @@
       "why": "a reader finds the verdict and the diff it covers on the first lines of a round",
       "fix": {
         "missing-line": "round {round} has no \"- {name}:\" line, write it as the template does",
-        "bad-verdict": "round {round} verdict must be \"- Verdict: approve|changes-requested|blocked, because <what sets it>\""
+        "bad-line": "round {round} \"- {name}:\" must be {expect}, as the template writes it"
       }
     }
   }
