@@ -4,7 +4,7 @@ const { load, relative, isUnder, UI_DIR } = require("./project.cjs");
 const { codeRoots } = require("./code.cjs");
 const { problemsOf, findingOf, isError } = require("../aidd-ui.cjs");
 const { isShellWrite, formatFindings } = require("./common-rules.cjs");
-const { readEvent, answer, continueTurn, hooksFolder } = require("./host.cjs");
+const { readEvent, continueTurn, hooksFolder } = require("./host.cjs");
 
 const POST_TOOL_USE = "PostToolUse";
 const SESSION_START = "SessionStart";
@@ -22,8 +22,6 @@ const PLUGIN = "aidd-ui";
 const STATE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 // The errors held at the session's start or the last turn's end, beside the turn's mark.
 const BASELINE_SUFFIX = ".base";
-// What the hook tells the model after a write: it informs, and Stop requires.
-const INFORM = 1;
 
 /** Whether a project-relative file belongs to the design system or to its code. */
 const isWatched = (project, file) => [UI_DIR, ...codeRoots(project)].some((prefix) => isUnder(file, prefix));
@@ -122,19 +120,6 @@ function leaveBaseline(mark, problems, scope) {
 /** A text's lines, trimmed, the empty ones left out. */
 const linesOf = (text) => (text ?? "").split(/\r?\n/u).map((line) => line.trim()).filter(Boolean);
 
-/** The lines a write added or changed; null when unknown: no text, or it only removed lines. */
-function changedLines({ written, replaced }) {
-  if (typeof written !== "string") return null;
-  const left = new Map();
-  for (const line of linesOf(replaced)) left.set(line, (left.get(line) ?? 0) + 1);
-  const changed = new Set();
-  for (const line of linesOf(written)) {
-    if ((left.get(line) ?? 0) > 0) left.set(line, left.get(line) - 1);
-    else changed.add(line);
-  }
-  return changed.size === 0 && linesOf(replaced).length > 0 ? null : changed;
-}
-
 /** An edit's strings can be line fragments; every place the file holds that text counts. */
 function wholeLines(root, entry) {
   const { written, replaced } = entry;
@@ -179,61 +164,32 @@ function touchedLines(file, changed) {
 function readTurn(mark) {
   const pairs = (mark && readPairs(mark)) ?? new Map();
   const net = new Map();
-  const told = new Map();
   const code = new Set();
   for (const [key, count] of pairs) {
     const [kind, rest] = [key[0], key.slice(1)];
     if (kind === "+") net.set(rest, count);
-    else if (kind === "!") told.set(rest, count);
     else if (kind === "*") code.add(rest);
   }
-  return { net, told, code };
+  return { net, code };
 }
 
-function leaveTurn(mark, { net, told, code }) {
-  if (mark) writePairs(mark, [...[...net].map(([key, count]) => [`+${key}`, count]), ...[...told].map(([key, count]) => [`!${key}`, count]), ...[...code].map((file) => [`*${file}`, 1])]);
+function leaveTurn(mark, { net, code }) {
+  if (mark) writePairs(mark, [...[...net].map(([key, count]) => [`+${key}`, count]), ...[...code].map((file) => [`*${file}`, 1])]);
 }
 
-/** None without a baseline: nothing then proves an error new. */
-function tellOnce(problems, files, baseline, told) {
-  if (!baseline) return [];
-  const fresh = newErrors(problems.filter((problem) => isError(problem) && !files.includes(problem.file)), baseline);
-  const untold = newErrors(fresh, told);
-  for (const [key, count] of countKeys(untold)) told.set(key, (told.get(key) ?? 0) + count);
-  return untold;
-}
-
-/** Errors a write left in another file: told once per turn, since their fix is elsewhere. */
+/** Notes what a write changed, for Stop: its net lines and the code files the session read. */
 function afterWrite(project, event) {
   const written = event.files
     .map((file) => ({ ...file, file: relative(project.root, path.resolve(project.root, file.path)) }))
     .filter(({ file }) => isWatched(project, file))
     .map((entry) => wholeLines(project.root, entry));
-  const shell = !event.files.length;
-  if (!shell && !written.length) return EXIT_SILENT;
+  if (event.files.length && !written.length) return EXIT_SILENT;
   const mark = markFile(event);
   const baseline = readBaseline(mark);
   const turn = readTurn(mark);
   const read = readCode(baseline);
   for (const entry of written) addToNet(turn.net, entry, baseline && (!isCode(project, entry.file) || read.has(entry.file)));
   for (const { file } of written) if (isCode(project, file)) turn.code.add(file);
-  project.scope = new Set([...read, ...turn.code]);
-  const problems = problemsOf(project);
-  const findings = { errors: [], reached: [], warnings: [] };
-  for (const entry of written) {
-    const changed = changedLines(entry);
-    const touched = changed && touchedLines(path.join(project.root, entry.file), changed);
-    for (const problem of problems.filter(({ file }) => file === entry.file)) {
-      const finding = findingOf(problem);
-      if (touched && finding.line !== undefined && !touched.has(finding.line)) continue;
-      if (!isError(problem)) findings.warnings.push(finding);
-      else (touched ? findings.errors : findings.reached).push(finding);
-    }
-  }
-  const files = written.map(({ file }) => file);
-  findings.reached.push(...tellOnce(problems, files, baseline, turn.told).map(findingOf));
-  const text = formatFindings(PLUGIN, findings);
-  if (text) answer({ level: INFORM, text });
   leaveTurn(mark, turn);
   return EXIT_SILENT;
 }
