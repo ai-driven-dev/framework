@@ -258,15 +258,20 @@ test("holds the turn end of a run whose plugin an upgrade moved, through the sam
   assert.match(JSON.parse(hold(s.hooks.orchestrator, stopPayload(s.project), s.project)).reason, /is open at inspect/u);
 });
 
-/** Each Stop command a plugin's hooks.json wires, run in turn on one payload, in a system temp folder of its own; their outputs joined. */
+/** One goal of a hook script on `payload`, its state in the system temp folder `tmp`; its output. */
+function runHook(dir, script, goal, payload, cwd, tmp) {
+  const result = spawnSync(process.execPath, [path.join(dir, script), goal], { input: JSON.stringify(payload), encoding: "utf8", cwd, env: { ...ENV, TMPDIR: tmp, TEMP: tmp, TMP: tmp } });
+  assert.equal(result.status, 0, result.stderr);
+  return result.stdout;
+}
+
+/** Each Stop command a plugin's hooks.json wires, run in turn on one payload; their outputs joined. */
 function turnEnd(plugin, dir, payload, cwd, tmp) {
   const wired = JSON.parse(fs.readFileSync(path.join(REPO, "plugins", plugin, "hooks", "hooks.json"), "utf8")).hooks.Stop.flatMap((entry) => entry.hooks);
   return wired
     .map(({ command }) => {
       const [, script, goal] = /hooks\/([^"]+)" (\S+)$/u.exec(command);
-      const result = spawnSync(process.execPath, [path.join(dir, script), goal], { input: JSON.stringify(payload), encoding: "utf8", cwd, env: { ...ENV, TMPDIR: tmp, TEMP: tmp, TMP: tmp } });
-      assert.equal(result.status, 0, result.stderr);
-      return result.stdout;
+      return runHook(dir, script, goal, payload, cwd, tmp);
     })
     .join("");
 }
@@ -274,7 +279,7 @@ function turnEnd(plugin, dir, payload, cwd, tmp) {
 test("aidd-orchestrator answers its broken report and its open run in one Stop answer, blocked once", () => {
   const s = setup("claude");
   const tmp = tempDir("flow-hold-state-");
-  const artifacts = (goal, payload) => spawnSync(process.execPath, [path.join(s.hooks.orchestrator, "artifacts.cjs"), goal], { input: JSON.stringify(payload), encoding: "utf8", cwd: s.project, env: { ...ENV, TMPDIR: tmp, TEMP: tmp, TMP: tmp } });
+  const artifacts = (goal, payload) => runHook(s.hooks.orchestrator, "artifacts.cjs", goal, payload, s.project, tmp);
   const source = path.join(s.project, "aidd_docs", "tasks", "x", "source.md");
   const stop = stopPayload(s.project);
   assert.equal(turnEnd("aidd-orchestrator", s.hooks.orchestrator, stop, s.project, tmp), "", "no run and no report: silent");
