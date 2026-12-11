@@ -5,7 +5,7 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const host = require("./lib/host.cjs");
-const { STATE_MAX_AGE_MS, sessionOf, writeAtomic, sweepState } = require("./lib/hook-state.cjs");
+const { STATE_MAX_AGE_MS, GIT_BUDGET_MS, sessionOf, writeAtomic, sweepState } = require("./lib/hook-state.cjs");
 
 const CONTRACTS = path.join(__dirname, "lib", "contracts");
 const REF_SUFFIX = ".ref";
@@ -105,8 +105,6 @@ function filesBelow(dir) {
 
 // ---- the shell scan: what git sees changed, never a tree walk ----
 
-/** All the git calls of one scan share this budget, well under the hosts' hook timeout. */
-const GIT_BUDGET_MS = 2000;
 const KIBIBYTE = 1024;
 const MEBIBYTE = KIBIBYTE * KIBIBYTE;
 const GIT_MAX_OUTPUT_MEBIBYTES = 16;

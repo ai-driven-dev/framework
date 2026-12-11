@@ -92,6 +92,7 @@ describe("contract sync", () => {
     assert.equal(fs.readFileSync(path.join(hooks, FLOW_RUN), "utf8"), 'const OWNER = "p";\n');
     assert.equal(fs.readFileSync(path.join(root, "plugins", "aidd-context", "hooks", FLOW_RUN), "utf8"), `${OWNER_LINE}\n`, "the generator's plugin holds project flows");
     assert.ok(fs.existsSync(path.join(hooks, "lib", "host.cjs")));
+    assert.ok(fs.existsSync(path.join(hooks, "lib", "hook-state.cjs")), "the hold shares the hooks' git budget");
     fs.writeFileSync(path.join(hooks, "hooks.json"), JSON.stringify(['node "${CLAUDE_PLUGIN_ROOT}/hooks/flow-hold.cjs" stop']));
     fs.mkdirSync(path.join(root, "plugins", "aidd-context", "hooks"), { recursive: true });
     fs.writeFileSync(path.join(root, "plugins", "aidd-context", "hooks", "memory.cjs"), 'require("./flow-hold.cjs");\n');

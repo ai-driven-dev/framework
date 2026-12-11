@@ -9,6 +9,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { OWNER, STATE_FILE, repositoryOf, flowOf, readJsonOrUndefined, readPointer, writeJson, readRun } = require("./flow-run.cjs");
+const { GIT_BUDGET_MS } = require("./lib/hook-state.cjs");
 
 /**
  * @typedef {import("./flow-run.cjs").Pointer} Pointer
@@ -65,7 +66,7 @@ function holdOnce(repository) {
  */
 function atStop(event) {
   if (event.event !== "Stop" || event.stopActive) return [];
-  const repository = repositoryOf(event.cwd);
+  const repository = repositoryOf(event.cwd, GIT_BUDGET_MS);
   return repository ? holdOnce(repository) : [];
 }
 

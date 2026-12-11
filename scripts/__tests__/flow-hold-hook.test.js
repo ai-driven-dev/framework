@@ -132,6 +132,17 @@ test("stays silent and writes nothing without an open run, and outside git", () 
   assert.equal(hold(s.hooks.orchestrator, stopPayload(outside), outside), "");
 });
 
+test("a git that hangs is given up on within the hooks' git budget: the turn end is silent and in time", { skip: process.platform === "win32" }, () => {
+  const s = setup("claude");
+  const bin = tempDir("flow-hold-slow-git-");
+  fs.writeFileSync(path.join(bin, "git"), "#!/bin/sh\nexec sleep 10\n", { mode: 0o755 });
+  const began = Date.now();
+  const result = spawnSync(process.execPath, [path.join(s.hooks.orchestrator, "flow-hold.cjs"), "stop"], { input: JSON.stringify(stopPayload(s.project)), encoding: "utf8", cwd: s.project, env: { ...ENV, PATH: `${bin}${path.delimiter}${ENV.PATH}` } });
+  assert.ok(Date.now() - began < 8000, `the turn end took ${Date.now() - began} ms`);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, "");
+});
+
 test("continues the turn once on an open run, naming the phase, the missing reports, the next command and the one that stops it", () => {
   const s = setup("claude");
   s.flowState("plugin", "start", "auto");

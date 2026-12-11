@@ -158,7 +158,7 @@ function syncHooks({ root = ROOT, write = false } = {}) {
       if (write) fs.rmSync(path.join(plugin, copy));
     }
     for (const lib of SHARED_LIBS) {
-      if (scoped || (holdsFlows && lib.name === "host.cjs") || requires(plugin, lib.require)) copies.set(lib.copy, { file: lib.file });
+      if (scoped || holdsFlows || requires(plugin, lib.require)) copies.set(lib.copy, { file: lib.file });
       else if (fs.existsSync(path.join(plugin, lib.copy))) {
         found.push({ path: rel(path.join(plugin, lib.copy)), kind: "orphan" });
         if (write) fs.rmSync(path.join(plugin, lib.copy));

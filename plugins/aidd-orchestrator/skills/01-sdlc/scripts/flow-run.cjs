@@ -25,10 +25,11 @@ const JSON_INDENT = 2;
 /**
  * The worktree's git dir, or undefined outside git. Git resolves it, since a linked worktree's `.git` is a file naming its
  * own git dir and GIT_DIR may move it: the run is per worktree, so its pointer lives there, never in the common dir.
- * @param {string} cwd @returns {Repository | undefined}
+ * A hook gives git its `timeout`; a git that outlasts it is no repository.
+ * @param {string} cwd @param {number} [timeout] in milliseconds @returns {Repository | undefined}
  */
-function repositoryOf(cwd) {
-  const asked = spawnSync("git", ["rev-parse", "--absolute-git-dir"], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+function repositoryOf(cwd, timeout) {
+  const asked = spawnSync("git", ["rev-parse", "--absolute-git-dir"], { cwd, timeout, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
   const gitDir = asked.status === 0 ? asked.stdout.trim() : "";
   return gitDir ? { gitDir: path.resolve(gitDir) } : undefined;
 }
