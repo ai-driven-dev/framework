@@ -126,8 +126,11 @@ A contract states the shape of the files a skill writes, so a script judges it, 
 | `aidd-refine:01-brainstorm`, `aidd-pm:02-user-stories` | no other skill reads the document back |
 | `aidd-orchestrator:00-async-dev` | being removed |
 | `aidd-pm:01-ticket-info`, `aidd-refine:04-fact-check`, the `aidd-context:12-cook` validation report | rendered in the conversation, never written to a file |
-| `aidd-context:10-learn` | `write-decision.cjs` renders the template itself |
+| the `aidd-context:12-cook` recipe | the CLI checks it (`aidd framework validate-recipes`) |
+| `aidd-context:10-learn` | `write-decision.cjs` validates its input and renders the template |
 | `aidd-ui` skills | `aidd-ui.cjs` checks what they write |
+
+- Not judged: a Cursor command, `.cursor/commands/<name>.md`, which carries no front matter, so the command contract's template cannot hold it.
 
 ## Hooks
 
