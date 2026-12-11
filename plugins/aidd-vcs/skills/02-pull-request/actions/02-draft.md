@@ -8,7 +8,7 @@ The change summary, optional title or body overrides, the `auto` option, and the
 
 ## Process
 
-1. Load the project's request template, else the bundled [pull_request.md](../assets/pull_request.md).
+1. Load the repository's own request template, such as `.github/PULL_REQUEST_TEMPLATE.md`, else the bundled [pull_request.md](../assets/pull_request.md).
 2. Write a short title that names the outcome.
 3. Fill each template section from the change summary, following the request practices in `aidd_docs/memory/vcs.md`.
    - Main changes: write them as concise bullets.
