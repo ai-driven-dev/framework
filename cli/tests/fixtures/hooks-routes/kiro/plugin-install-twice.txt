@@ -342,15 +342,6 @@ script, identical to the plugin source
       "timeout": 5
     },
     {
-      "name": "aidd-context-PreToolUse-artifacts.cjs",
-      "trigger": "PreToolUse",
-      "action": {
-        "type": "command",
-        "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-context/artifacts.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- gate"
-      },
-      "timeout": 5
-    },
-    {
       "name": "aidd-context-PostToolUse-artifacts.cjs-write",
       "trigger": "PostToolUse",
       "matcher": "write",
@@ -423,11 +414,6 @@ project kiro aidd-context scope=project: 0 hook files
       "event": "SessionStart",
       "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-context/artifacts.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- start",
       "digest": "b94a3b9c338e6c84e2830d3d0f60b48a"
-    },
-    {
-      "event": "PreToolUse",
-      "command": "node -e \"const p=require('path'),f=require('fs'),os=require('os');const r='.kiro/hooks/aidd-context/artifacts.cjs';const s=[p.join(os.homedir(),r),p.resolve(r)].find(x=>f.existsSync(x));if(!s){console.error('aidd: hook script not found: '+r);process.exit(0)}const c=require('child_process').spawnSync(process.execPath,[s,...process.argv.slice(1)],{stdio:'inherit'});if(c.status===0||c.status===2)process.exit(c.status);console.error('aidd: hook script failed: '+r);process.exit(0)\" -- gate",
-      "digest": "e8ae05ede200e1fb07ac0c3e8e9c58ba"
     },
     {
       "event": "PostToolUse",

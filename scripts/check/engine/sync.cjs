@@ -9,6 +9,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { readOrNull } = require("../read-or-null.cjs");
+const { globRegex } = require("./engine.cjs");
 
 const ENGINE_FILES = ["engine.cjs", "ops.cjs", "markdown.cjs", "message.cjs"];
 const ROOT = path.resolve(__dirname, "..", "..", "..");
@@ -175,7 +176,14 @@ function syncHooks({ root = ROOT, write = false } = {}) {
       if (write) fs.rmSync(file);
     }
     if (write && fs.existsSync(generated)) pruneEmpty(generated);
-    if (scoped) for (const goal of unwired(plugin, "artifacts.cjs", GOAL_EVENTS)) found.push({ path: rel(path.join(plugin, "hooks", "hooks.json")), kind: "unwired", goal });
+    if (scoped) {
+      const hooksJson = rel(path.join(plugin, "hooks", "hooks.json"));
+      const refuses = canRefuse(plugin);
+      // The gate starts node on every shell call: it is wired where a contract can refuse a route, and nowhere else.
+      const { gate, ...ungated } = GOAL_EVENTS;
+      for (const goal of unwired(plugin, "artifacts.cjs", refuses ? GOAL_EVENTS : ungated)) found.push({ path: hooksJson, kind: "unwired", goal });
+      if (!refuses && callsGoal(plugin, "artifacts.cjs", "gate")) found.push({ path: hooksJson, kind: "overwired", goal: "gate" });
+    }
     if (holdsFlows) for (const goal of unwired(plugin, FLOW_HOLD, HOLD_EVENTS)) found.push({ path: rel(path.join(plugin, "hooks", "hooks.json")), kind: "unwired", goal, script: FLOW_HOLD });
     if (!scoped && fs.existsSync(path.join(plugin, "hooks", "artifacts.cjs"))) {
       found.push({ path: rel(path.join(plugin, "hooks", "artifacts.cjs")), kind: "orphan" });
@@ -211,6 +219,25 @@ const HOLD_EVENTS = { stop: "Stop" };
 // The event each artifacts.cjs goal answers; a Stop may instead run through another hook script that requires it.
 const GOAL_EVENTS = { start: "SessionStart", mark: "PostToolUse", check: "Stop", gate: "PreToolUse" };
 
+// A flow's task folder, as a sample: a route's gate judges the reports written there.
+const TASK_FOLDER = "aidd_docs/tasks/2026_12/2026_12_01_task";
+
+/** Whether a contract of the plugin can cover a file of a flow task folder, so its gate could ever refuse a route. @param {string} plugin */
+function canRefuse(plugin) {
+  const tails = (scope) => [TASK_FOLDER, `${TASK_FOLDER}/${scope.split("/").pop().replaceAll("*", "x")}`];
+  return skillsOf(plugin).some((skill) => {
+    const scope = readJson(path.join(skill, "scripts", "contract.json"))?.scope;
+    return Array.isArray(scope) && scope.some((glob) => tails(glob).some((sample) => globRegex(glob).test(sample)));
+  });
+}
+
+/** Whether the plugin's hooks.json calls a goal of `script`. @param {string} plugin @param {string} script @param {string} goal */
+function callsGoal(plugin, script, goal) {
+  const file = path.join(plugin, "hooks", "hooks.json");
+  // The path is quoted in the command, so in the JSON text its closing quote is `\"`.
+  return fs.existsSync(file) && fs.readFileSync(file, "utf8").includes(`hooks/${script}\\" ${goal}`);
+}
+
 /**
  * The goals of `script` the plugin's hooks.json never calls, `events` keyed by goal; the Stop goal may run through another hook script that requires it.
  * @param {string} plugin @param {string} script @param {Record<string, string>} events
@@ -219,12 +246,8 @@ function unwired(plugin, script, events) {
   const hooks = path.join(plugin, "hooks");
   /** @param {string} file */
   const read = (file) => (fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "");
-  const config = read(path.join(hooks, "hooks.json"));
   const relayed = fs.existsSync(hooks) && fs.readdirSync(hooks).some((file) => file.endsWith(".cjs") && file !== script && read(path.join(hooks, file)).includes(`require("./${script}")`));
-  // The path is quoted in the command, so in the JSON text its closing quote is `\"`.
-  /** @param {string} goal */
-  const calls = (goal) => config.includes(`hooks/${script}\\" ${goal}`);
-  return Object.keys(events).filter((goal) => !calls(goal) && !(events[goal] === "Stop" && relayed));
+  return Object.keys(events).filter((goal) => !callsGoal(plugin, script, goal) && !(events[goal] === "Stop" && relayed));
 }
 
 /** Whether a script of the plugin's hooks, other than the generated contracts, requires the host adapter. */
@@ -242,6 +265,7 @@ function pruneEmpty(dir) {
 /** The line that names a stale hook file. */
 const describeHook = ({ path: file, kind, goal, script }) => {
   if (kind === "unwired" && script) return `${file} does not call ${script} ${goal}: add a ${HOLD_EVENTS[goal]} entry running node "\${CLAUDE_PLUGIN_ROOT}/hooks/${script}" ${goal}`;
+  if (kind === "overwired") return `${file} calls artifacts.cjs ${goal} (${GOAL_EVENTS[goal]}) but no contract of the plugin covers a flow task folder: drop that entry, it starts node on every shell call and can never refuse`;
   if (kind === "unwired") return `${file} does not call artifacts.cjs ${goal} (${GOAL_EVENTS[goal]}), copy its entry from plugins/aidd-pm/hooks/hooks.json`;
   return kind === "orphan" ? `${file} has no source in a skill contract, run node scripts/check/engine/sync.cjs` : `${file} differs from its source, run node scripts/check/engine/sync.cjs`;
 };
@@ -265,8 +289,8 @@ if (require.main === module) {
     process.exitCode = stale.length || hooks.length || runtime.length ? 1 : 0;
   } else {
     for (const copy of [...stale, ...runtime]) process.stdout.write(`synced ${copy}\n`);
-    for (const copy of hooks) process.stdout.write(copy.kind === "unwired" ? `${describeHook(copy)}\n` : `${copy.kind === "orphan" ? "removed" : "synced"} ${copy.path}\n`);
-    process.exitCode = hooks.some((copy) => copy.kind === "unwired") ? 1 : 0;
+    for (const copy of hooks) process.stdout.write(copy.kind === "unwired" || copy.kind === "overwired" ? `${describeHook(copy)}\n` : `${copy.kind === "orphan" ? "removed" : "synced"} ${copy.path}\n`);
+    process.exitCode = hooks.some((copy) => copy.kind === "unwired" || copy.kind === "overwired") ? 1 : 0;
   }
 }
 

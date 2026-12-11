@@ -392,7 +392,7 @@ test("the hook's markdown reader is the skill's, byte for byte: each ships on it
 test("hooks.json names each event's goal, loads at session start and syncs at the turn end, within 5 s", () => {
   const { hooks } = JSON.parse(fs.readFileSync(path.join(HOOKS, "hooks.json"), "utf8"));
   const goals = { SessionStart: "load", Stop: "sync" };
-  assert.deepEqual(Object.keys(hooks).sort(), ["PostToolUse", "PreToolUse", "SessionStart", "Stop"]);
+  assert.deepEqual(Object.keys(hooks).sort(), ["PostToolUse", "SessionStart", "Stop"]);
   assert.equal(hooks.Stop.length, 1, "one Stop entry: a second one is silenced by the OpenCode and Kilo bridges");
   assert.equal(hooks.Stop[0].hooks.length, 1);
   for (const event of ["SessionStart", "Stop"]) {

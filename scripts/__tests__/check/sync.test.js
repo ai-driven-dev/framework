@@ -105,9 +105,9 @@ describe("contract sync", () => {
 
   describe("hook copies", () => {
     const plugin = () => path.join(root, "plugins", "p");
-    const scope = () => {
+    const scope = (globs = ["aidd_docs/**/x.md"]) => {
       const contract = path.join(plugin(), "skills", "a", "scripts", "contract.json");
-      fs.writeFileSync(contract, JSON.stringify({ scope: ["x/*.md"], rules: { R: { template: "../assets/t.md" } } }));
+      fs.writeFileSync(contract, JSON.stringify({ scope: globs, rules: { R: { template: "../assets/t.md" } } }));
       fs.mkdirSync(path.join(plugin(), "skills", "a", "assets"), { recursive: true });
       fs.writeFileSync(path.join(plugin(), "skills", "a", "assets", "t.md"), "# t\n");
       wire("start", "mark", "check", "gate");
@@ -139,6 +139,29 @@ describe("contract sync", () => {
       wire("start", "mark", "gate");
       fs.writeFileSync(path.join(plugin(), "hooks", "memory.cjs"), 'require("./artifacts.cjs");\n');
       assert.equal(sync("--check").status, 0);
+    });
+
+    it("wires the gate only where a contract can cover a file of a flow task folder, and names it wired or missing against that one rule", () => {
+      // the scopes of a report a flow writes into its task folder, by file, by folder and by any depth
+      for (const globs of [["aidd_docs/**/review.md"], ["aidd_docs/tasks/**/spec.md"], ["aidd_docs/**"], ["**/*-shadow-report.md"]]) {
+        scope(globs);
+        sync();
+        wire("start", "mark", "check");
+        assert.match(sync().stdout, /does not call artifacts\.cjs gate \(PreToolUse\)/u, JSON.stringify(globs));
+        wire("start", "mark", "check", "gate");
+        assert.equal(sync("--check").status, 0, JSON.stringify(globs));
+      }
+      // the scopes of an artifact a flow never writes there
+      for (const globs of [["x/*.md"], ["aidd_docs/rules/*/*.md"], ["aidd_docs/backlog/stories/*.md"], [".claude/skills/*"]]) {
+        scope(globs);
+        sync();
+        wire("start", "mark", "check");
+        assert.equal(sync("--check").status, 0, JSON.stringify(globs));
+        wire("start", "mark", "check", "gate");
+        const run = sync("--check");
+        assert.equal(run.status, 1, JSON.stringify(globs));
+        assert.match(run.stdout, /plugins\/p\/hooks\/hooks\.json calls artifacts\.cjs gate \(PreToolUse\) but no contract of the plugin covers a flow task folder: drop that entry/u, JSON.stringify(globs));
+      }
     });
 
     it("a plugin whose contracts have no scope gets nothing", () => {
