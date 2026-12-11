@@ -214,6 +214,12 @@ export const PROFILE_CHECKS: readonly ConformanceCheck<ConformanceSubject>[] = [
     if (plugins?.kind !== "flat" || flat === undefined) return;
     expect(flat.artifacts.hooks.supported).toBe(plugins.hooksAcceptance().accepts);
   }),
+  aiCheck("lets its flat build carry the commands its flat install writes", (profile) => {
+    const flat = profile.buildContracts?.flat?.();
+    if (profile.plugins()?.kind !== "flat" || flat === undefined) return;
+    if (capability(profile, "commands", CommandsSection) === undefined) return;
+    expect(flat.artifacts.commands?.supported).toBe(true);
+  }),
   aiCheck("names a variable, never a path", (profile) => {
     const plugins = profile.plugins();
     if (plugins?.kind !== "native") return;

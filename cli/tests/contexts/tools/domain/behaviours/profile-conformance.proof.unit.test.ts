@@ -282,6 +282,12 @@ const BROKEN: Readonly<Record<string, () => ProofSubject>> = {
         artifacts: { ...flatBuildOf(FLAT).artifacts, hooks: UNSUPPORTED },
       })
     ),
+  "lets its flat build carry the commands its flat install writes": () =>
+    subjectOf(
+      withFlatBuild(FLAT, {
+        artifacts: { ...flatBuildOf(FLAT).artifacts, commands: UNSUPPORTED },
+      })
+    ),
   "names a variable, never a path": () =>
     subjectOf({
       ...withMarketplace(NATIVE, { pluginRootToken: NOT_A_VARIABLE }),
