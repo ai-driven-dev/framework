@@ -143,6 +143,23 @@ test("a git that hangs is given up on within the hooks' git budget: the turn end
   assert.equal(result.stdout, "");
 });
 
+test("one turn end's git calls share one budget: a hung git costs the artifact scan and the hold one budget, not two", { skip: process.platform === "win32" }, () => {
+  const s = setup("claude");
+  fs.mkdirSync(path.join(s.project, "aidd_docs", "tasks"), { recursive: true });
+  const bin = tempDir("flow-hold-slow-git-");
+  fs.writeFileSync(path.join(bin, "git"), "#!/bin/sh\nexec sleep 10\n", { mode: 0o755 });
+  const tmp = tempDir("flow-hold-state-");
+  const env = { ...ENV, TMPDIR: tmp, TEMP: tmp, TMP: tmp, PATH: `${bin}${path.delimiter}${ENV.PATH}` };
+  const event = (name, extra = {}) => JSON.stringify({ hook_event_name: name, session_id: SESSION, cwd: s.project, ...extra });
+  const hook = (script, goal, input) => spawnSync(process.execPath, [path.join(s.hooks.orchestrator, script), goal], { input, encoding: "utf8", cwd: s.project, env });
+  hook("artifacts.cjs", "start", event("SessionStart"));
+  hook("artifacts.cjs", "mark", event("PostToolUse", { tool_name: "Bash", tool_input: { command: "ls" } }));
+  const began = Date.now();
+  const result = hook("flow-hold.cjs", "stop", event("Stop"));
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(Date.now() - began < 3500, `the turn end took ${Date.now() - began} ms`);
+});
+
 test("continues the turn once on an open run, naming the phase, the missing reports, the next command and the one that stops it", () => {
   const s = setup("claude");
   s.flowState("plugin", "start", "auto");

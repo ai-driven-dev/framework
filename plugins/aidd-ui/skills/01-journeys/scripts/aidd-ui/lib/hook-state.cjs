@@ -11,6 +11,12 @@ const MS_PER_SECOND = 1000;
 const STATE_MAX_AGE_MS = 24 * 60 * 60 * MS_PER_SECOND;
 /** All the git calls of one hook run share this budget, well under the hosts' hook timeout. */
 const GIT_BUDGET_MS = 2000;
+let gitDeadline;
+/** What is left of the run's git budget, in milliseconds; it starts at the run's first git call. */
+function gitTimeLeft() {
+  gitDeadline ??= Date.now() + GIT_BUDGET_MS;
+  return Math.max(0, gitDeadline - Date.now());
+}
 
 /** The event's session id when it is safe as a file name, else null. */
 const sessionOf = (event) => (typeof event.sessionId === "string" && SAFE_SESSION_ID.test(event.sessionId) ? event.sessionId : null);
@@ -35,4 +41,4 @@ function sweepState(folder) {
   }
 }
 
-module.exports = { STATE_MAX_AGE_MS, GIT_BUDGET_MS, sessionOf, writeAtomic, sweepState };
+module.exports = { STATE_MAX_AGE_MS, gitTimeLeft, sessionOf, writeAtomic, sweepState };

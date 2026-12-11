@@ -5,7 +5,7 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const host = require("./lib/host.cjs");
-const { STATE_MAX_AGE_MS, GIT_BUDGET_MS, sessionOf, writeAtomic, sweepState } = require("./lib/hook-state.cjs");
+const { STATE_MAX_AGE_MS, gitTimeLeft, sessionOf, writeAtomic, sweepState } = require("./lib/hook-state.cjs");
 
 const CONTRACTS = path.join(__dirname, "lib", "contracts");
 const REF_SUFFIX = ".ref";
@@ -109,18 +109,17 @@ const ORDINARY_TAG = "H";
 
 /**
  * A git runner for `cwd`: the output of one call, or null once git fails, is missing or runs out
- * of the shared budget. The session's own GIT_ variables never redirect it to another repository.
+ * of the run's shared git budget. The session's own GIT_ variables never redirect it to another repository.
  * @param {string} cwd
  * @returns {(...args: string[]) => string | null}
  */
 function gitIn(cwd) {
-  const deadline = Date.now() + GIT_BUDGET_MS;
   /** @type {NodeJS.ProcessEnv} */
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
   // five plugins' Stop hooks read the same index at once: none may take its lock
   env.GIT_OPTIONAL_LOCKS = "0";
   return (...args) => {
-    const timeout = deadline - Date.now();
+    const timeout = gitTimeLeft();
     if (timeout <= 0) return null;
     return attempt(() => execFileSync("git", ["-c", "core.fsmonitor=false", ...args], {
       cwd, env, timeout, maxBuffer: GIT_MAX_OUTPUT_BYTES, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"],

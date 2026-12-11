@@ -10,7 +10,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { OWNER, STATE_FILE, repositoryOf, flowOf, readJsonOrUndefined, readPointer, writeJson, readRun } = require("./flow-run.cjs");
-const { GIT_BUDGET_MS } = require("./lib/hook-state.cjs");
+const { gitTimeLeft } = require("./lib/hook-state.cjs");
 
 /**
  * @typedef {import("./flow-run.cjs").Pointer} Pointer
@@ -72,7 +72,9 @@ function holdOnce(repository) {
  */
 function atStop(event) {
   if (event.event !== "Stop" || event.stopActive) return [];
-  const repository = repositoryOf(event.cwd, GIT_BUDGET_MS);
+  // what the artifact scan left of the run's git budget; none left is no repository, since a timeout of 0 never ends
+  const left = gitTimeLeft();
+  const repository = left > 0 ? repositoryOf(event.cwd, left) : undefined;
   return repository ? holdOnce(repository) : [];
 }
 
