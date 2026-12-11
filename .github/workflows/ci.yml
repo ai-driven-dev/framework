@@ -142,7 +142,7 @@ jobs:
     needs: [release-please]
     if: needs.release-please.outputs.release_created == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 13
+    timeout-minutes: 20
     # `gh release upload` writes a release asset, which GitHub treats as a contents change.
     permissions:
       contents: write
