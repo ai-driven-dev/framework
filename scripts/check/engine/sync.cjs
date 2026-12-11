@@ -228,7 +228,7 @@ const HOLD_EVENTS = { stop: "Stop" };
 const GOAL_EVENTS = { start: "SessionStart", mark: "PostToolUse", check: "Stop", gate: "PreToolUse" };
 
 // A flow's task folder, as a sample: a route's gate judges the reports written there.
-const TASK_FOLDER = "aidd_docs/tasks/2026_12/2026_12_01_task";
+const { TASK_FOLDER } = require(path.join(ROOT, RUNTIME_SKILL, "scripts", "custom", "report-scope.cjs"));
 
 /** Whether a contract of the plugin can cover a file of a flow task folder, so its gate could ever refuse a route. @param {string} plugin */
 function canRefuse(plugin) {

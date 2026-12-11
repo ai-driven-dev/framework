@@ -367,3 +367,45 @@ it("sets a direction only inside a box", () => {
   const result = trial(flow, phase.replace("  entry([", "  direction LR\n  entry(["));
   assert.match(result.out, /01-inspect\.md:\d+ FLOW-01 use a node or edge from the template/u);
 });
+
+// A call's report outside its skill's contract scope is a file no route gate and no turn-end check ever judge.
+const reportCall = (report) => withStep(`check[["/aidd-refine:03-shadow-areas on the idea, into ${report}"]]`);
+
+it("rejects a call whose report its skill's contract scope does not hold", () => {
+  const result = trial(flow, reportCall("shadow-report.md"));
+  assert.equal(result.status, 1);
+  assert.match(result.out, /actions\/01-inspect\.md:\d+ FLOW-10 name the report shadow-report\.md so the contract of aidd-refine:03-shadow-areas holds it \(\*\*\/\*-shadow-report\.md\)/u);
+});
+
+it("accepts a call whose report its skill's contract scope holds, or whose skill has no contract", () => {
+  assert.deepEqual(trial(flow, reportCall("idea-shadow-report.md")), { status: 0, out: "", err: "" });
+  assert.deepEqual(trial(flow, withStep('check[["/aidd-vcs:01-commit the notes, into notes.md"]]')), { status: 0, out: "", err: "" });
+});
+
+it("finds the called skill's contract in a flat install, beside the flow generator", () => {
+  const fixture = scratchRoot("flow-contract-flat-");
+  try {
+    const skills = fixture.at("skills");
+    fs.cpSync(SKILL, path.join(skills, "aidd-context-14-flow-generate"), { recursive: true });
+    fs.cpSync(path.resolve(SKILL, "../../../aidd-refine/skills/03-shadow-areas"), path.join(skills, "aidd-refine-03-shadow-areas"), { recursive: true });
+    const result = trial(flow, reportCall("shadow-report.md"), path.join(skills, "aidd-context-14-flow-generate/scripts/validate-flow.cjs"));
+    assert.equal(result.status, 1);
+    assert.match(result.out, /FLOW-10 name the report shadow-report\.md/u);
+  } finally {
+    fs.rmSync(fixture.root, { recursive: true, force: true });
+  }
+});
+
+it("finds the called skill's contract in a cached install, each plugin under its version", () => {
+  const fixture = scratchRoot("flow-contract-cache-");
+  try {
+    const marketplace = fixture.at("cache/aidd");
+    fs.cpSync(SKILL, path.join(marketplace, "aidd-context/1.0.0/skills/14-flow-generate"), { recursive: true });
+    fs.cpSync(path.resolve(SKILL, "../../../aidd-refine/skills/03-shadow-areas"), path.join(marketplace, "aidd-refine/2.0.0/skills/03-shadow-areas"), { recursive: true });
+    const result = trial(flow, reportCall("shadow-report.md"), path.join(marketplace, "aidd-context/1.0.0/skills/14-flow-generate/scripts/validate-flow.cjs"));
+    assert.equal(result.status, 1);
+    assert.match(result.out, /FLOW-10 name the report shadow-report\.md/u);
+  } finally {
+    fs.rmSync(fixture.root, { recursive: true, force: true });
+  }
+});

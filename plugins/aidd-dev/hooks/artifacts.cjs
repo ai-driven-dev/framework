@@ -64,16 +64,8 @@ function contracts() {
     });
 }
 
-/** The folders above a project-relative file, nearest first, up to the project root. */
-function ancestors(rel) {
-  const found = [];
-  for (let dir = path.posix.dirname(rel); dir !== "." && dir !== "/"; dir = path.posix.dirname(dir)) found.push(dir);
-  return found;
-}
-
-const matches = (entry, rel) => entry.globs.some((glob) => glob.test(rel));
 /** Whether the contract could judge the file: a scope glob matches it or its folder. */
-const claims = (entry, rel) => entry.broken === true || matches(entry, rel) || ancestors(rel).some((dir) => matches(entry, dir));
+const claims = (entry, rel) => entry.broken === true || entry.engine.claimedBy(entry.globs, rel);
 
 /** A written file as a project-relative slash path, or null outside the project. */
 function relative(cwd, file) {
@@ -266,7 +258,7 @@ const brokenLine = (entry, error, file = "") => say(file === "" ? "broken" : "br
 /** The units of a written file the contract claims: the file, or the nearest folder with marker. */
 function unitsOf(contract, globs, cwd, rel) {
   if (contract.unit === "file") return globs.some((glob) => glob.test(rel)) ? [path.join(cwd, rel)] : [];
-  const folder = ancestors(rel).find((dir) => globs.some((glob) => glob.test(dir)) && fs.existsSync(path.join(cwd, dir, contract.marker)));
+  const folder = require(path.join(CONTRACTS, "lib", "engine.cjs")).ancestors(rel).find((dir) => globs.some((glob) => glob.test(dir)) && fs.existsSync(path.join(cwd, dir, contract.marker)));
   return folder === undefined ? [] : [path.join(cwd, folder)];
 }
 

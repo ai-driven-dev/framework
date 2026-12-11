@@ -103,6 +103,15 @@
         "solid-stop": "draw the route to {to} dotted, as -.->",
         "dotted-route": "draw the route to {to} solid, as -->"
       }
+    },
+    "FLOW-10": {
+      "op": "custom",
+      "in": "SKILL.md",
+      "check": "report-scope",
+      "why": "the route gate and the turn-end check judge only the files a skill's contract scope holds",
+      "fix": {
+        "outside-scope": "name the report {report} so the contract of {skill} holds it ({scope}), or no route gate or turn-end check ever judges it"
+      }
     }
   }
 }

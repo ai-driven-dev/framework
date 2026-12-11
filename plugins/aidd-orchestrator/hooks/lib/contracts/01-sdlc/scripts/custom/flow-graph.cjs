@@ -352,4 +352,4 @@ const check = (ctx) => {
   return hits;
 };
 
-module.exports = Object.assign(check, { SUCCESS_END, PALETTE, PHASE, PHASE_KINDS, readGraph, phaseGraphs, classOf, readRoot, stopsAt, stopOutcomes, stopsOf, stoplessPhases, routeHint, reachable, reportOf, readCalls, requiredCalls });
+module.exports = Object.assign(check, { SUCCESS_END, PALETTE, PHASE, PHASE_KINDS, CAPABILITY, readGraph, phaseGraphs, classOf, readRoot, stopsAt, stopOutcomes, stopsOf, stoplessPhases, routeHint, reachable, reportOf, readCalls, requiredCalls });

@@ -21,4 +21,5 @@
 - Write one declaration or edge per line.
 - Draw every skill or agent the flow calls as a call node, never inside a step.
 - Name the report a call writes as `into <file>.md`, so the run refuses to route on until it is in the task folder.
+- Name that report as the called skill's contract scope holds it, such as a shadow report ending in `-shadow-report.md`, or no route gate or turn-end check judges it (FLOW-10).
 - Call skills and agents only, never another flow.

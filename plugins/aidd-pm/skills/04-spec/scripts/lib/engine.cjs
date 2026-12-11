@@ -37,6 +37,16 @@ function globRegex(glob) {
   return new RegExp(`^${out}$`, "u");
 }
 
+/** The folders above a slash path, nearest first, up to its root. */
+function ancestors(rel) {
+  const found = [];
+  for (let dir = path.posix.dirname(rel); dir !== "." && dir !== "/"; dir = path.posix.dirname(dir)) found.push(dir);
+  return found;
+}
+
+/** Whether a scope claims a slash path: one of its compiled globs matches the path or a folder above it. */
+const claimedBy = (globs, rel) => [rel, ...ancestors(rel)].some((candidate) => globs.some((glob) => glob.test(candidate)));
+
 const asList = (value) => (Array.isArray(value) ? value : value === undefined ? [] : [value]);
 
 function templateNames(file) {
@@ -176,4 +186,4 @@ function run(contractFile, targets) {
   }
 }
 
-module.exports = { run, check, loadContract, format, globRegex, ContractError, isUsage, TOP_KEYS, RULE_KEYS };
+module.exports = { run, check, loadContract, format, globRegex, ancestors, claimedBy, ContractError, isUsage, TOP_KEYS, RULE_KEYS };
