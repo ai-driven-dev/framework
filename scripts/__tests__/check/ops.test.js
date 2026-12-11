@@ -135,6 +135,17 @@ describe("ops", () => {
     assert.deepEqual(findings(rule, "---\nmodel: sonnet\n---\n\n# T\n"), []);
   });
 
+  it("template with filled names a section the template fills and the file leaves empty", () => {
+    fs.writeFileSync(path.join(dir, "t.md"), "# T\n\n## A\n\n{{a}}\n\n## B\n\n## C\n\n### D\n\n{{d}}\n");
+    const rule = { op: "template", template: "t.md", filled: true };
+    assert.deepEqual(findings(rule, "# T\n\n## A\n\ntext\n\n## B\n\n## C\n\n### D\n\nmore\n"), []);
+    const hit = findings(rule, "# T\n\n## A\n\n## B\n\n## C\n\n### D\n\n");
+    assert.deepEqual(lines(hit), [3, 9]);
+    assert.match(hit[0].message, /^section "A" holds no text, fill it$/u);
+    assert.match(hit[1].message, /^heading "D" holds no text, fill it$/u);
+    assert.deepEqual(findings({ op: "template", template: "t.md" }, "# T\n\n## A\n\n## B\n\n## C\n\n### D\n"), []);
+  });
+
   describe("template heading tree", () => {
     const tree = "# T {{x}}\n\n## Round {{n}}\n\n### A\n\n### B\n\n| h1 | h2 |\n| -- | -- |\n";
     const rule = { op: "template", template: "t.md" };
