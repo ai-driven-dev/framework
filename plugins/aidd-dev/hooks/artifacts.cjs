@@ -5,10 +5,9 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const host = require("./lib/host.cjs");
+const { STATE_MAX_AGE_MS, sessionOf, writeAtomic, sweepState } = require("./lib/hook-state.cjs");
 
 const CONTRACTS = path.join(__dirname, "lib", "contracts");
-const SAFE_SESSION_ID = /^[A-Za-z0-9_-]{1,128}$/u;
-const STATE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const REF_SUFFIX = ".ref";
 const MARK_SUFFIX = ".mark";
 const MAX_LINES = 20;
@@ -16,7 +15,6 @@ const MAX_LINES = 20;
 const posix = (file) => file.split(path.sep).join("/");
 /** One state folder per installed copy: the real path of this hooks folder tells copies apart. */
 const copy = () => crypto.createHash("sha256").update(fs.realpathSync(__dirname)).digest("hex").slice(0, 16);
-const sessionOf = (event) => (typeof event.sessionId === "string" && SAFE_SESSION_ID.test(event.sessionId) ? event.sessionId : null);
 
 // ---- state: one folder per user and installed copy in the system temp folder ----
 
@@ -25,30 +23,11 @@ function stateFolder(create) {
   return host.hooksFolder(copy(), create);
 }
 
-/** Writes beside the file, then renames over it: a planted link is replaced, not followed. */
-function writeAtomic(file, text) {
-  const next = `${file}.${process.pid}.${Date.now()}`;
-  fs.writeFileSync(next, text, { flag: "wx", mode: 0o600 });
-  fs.renameSync(next, file);
-}
-
 function readJson(file) {
   try {
     return JSON.parse(fs.readFileSync(file, "utf8"));
   } catch {
     return null;
-  }
-}
-
-function sweepState(folder) {
-  for (const name of fs.readdirSync(folder)) {
-    const entry = path.join(folder, name);
-    try {
-      const stat = fs.lstatSync(entry);
-      if (!stat.isDirectory() && Date.now() - stat.mtimeMs > STATE_MAX_AGE_MS) fs.unlinkSync(entry);
-    } catch {
-      // gone meanwhile, or not ours to remove
-    }
   }
 }
 

@@ -265,6 +265,9 @@ script, identical to the plugin source
 ## out-flat/.kiro/hooks/aidd-context/lib/contracts/lib/ops.cjs
 script, identical to the plugin source
 
+## out-flat/.kiro/hooks/aidd-context/lib/hook-state.cjs
+script, identical to the plugin source
+
 ## out-flat/.kiro/hooks/aidd-context/lib/host.cjs
 script, identical to the host adapter host-kiro.cjs
 

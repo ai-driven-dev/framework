@@ -43,6 +43,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 
 | File |
 |------|
+| [hook-state.cjs](hooks/lib/hook-state.cjs) |
 | [host.cjs](hooks/lib/host.cjs) |
 
 ### `skills`

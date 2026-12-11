@@ -305,6 +305,9 @@ script, identical to the plugin source
 ## project/.agents/plugins/aidd-context/hooks/lib/contracts/lib/ops.cjs
 script, identical to the plugin source
 
+## project/.agents/plugins/aidd-context/hooks/lib/hook-state.cjs
+script, identical to the plugin source
+
 ## project/.agents/plugins/aidd-context/hooks/lib/host.cjs
 script, identical to the host adapter host-antigravity.cjs
 
@@ -379,7 +382,7 @@ script, identical to the plugin source
 
 
 # recorded
-project antigravity aidd-context scope=project: 22 hook files
+project antigravity aidd-context scope=project: 23 hook files
   .agents/plugins/aidd-context/hooks.json
   .agents/plugins/aidd-context/hooks/artifacts.cjs
   .agents/plugins/aidd-context/hooks/artifacts.messages.json
@@ -398,6 +401,7 @@ project antigravity aidd-context scope=project: 22 hook files
   .agents/plugins/aidd-context/hooks/lib/contracts/lib/engine.cjs
   .agents/plugins/aidd-context/hooks/lib/contracts/lib/markdown.cjs
   .agents/plugins/aidd-context/hooks/lib/contracts/lib/ops.cjs
+  .agents/plugins/aidd-context/hooks/lib/hook-state.cjs
   .agents/plugins/aidd-context/hooks/lib/host.cjs
   .agents/plugins/aidd-context/hooks/lib/markdown.cjs
   .agents/plugins/aidd-context/hooks/memory.cjs

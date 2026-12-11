@@ -186,4 +186,4 @@ function formatFindings(plugin, findings) {
   ].join("\n");
 }
 
-module.exports = { isShellWrite, formatFindings };
+module.exports = { isShellWrite, formatFindings, located, quoted };

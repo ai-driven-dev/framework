@@ -3,25 +3,23 @@ const path = require("node:path");
 const { load, relative, isUnder, UI_DIR } = require("./project.cjs");
 const { codeRoots } = require("./code.cjs");
 const { problemsOf, findingOf, isError } = require("../aidd-ui.cjs");
-const { isShellWrite, formatFindings } = require("./common-rules.cjs");
-const { readEvent, continueTurn, hooksFolder } = require("./host.cjs");
+const { isShellWrite, located, quoted } = require("./common-rules.cjs");
+const host = require("./host.cjs");
+const { sessionOf, writeAtomic, sweepState } = require("./hook-state.cjs");
 
 const POST_TOOL_USE = "PostToolUse";
 const SESSION_START = "SessionStart";
 const STOP = "Stop";
 const EXIT_SILENT = 0;
-// A session id is a file-name part, so only these characters reach the state's paths.
-const SAFE_SESSION_ID = /^[A-Za-z0-9_-]{1,128}$/;
 // Only ENGINE_WRITES and an id-less `publish` write, flat or plugin install alike; the rest reads.
 const ENGINE_RUN = /aidd-ui\.cjs["']?\s+(\w+)([^;&|\n]*)/g;
 const ENGINE_WRITES = new Set(["tokens", "extract", "bump", "keep"]);
 const PUBLISH_OPTIONS = /\s--breaking\b|\s--root\s+\S+/g;
 const UI_FOLDER = /aidd_docs\/ui\//;
-const PLUGIN = "aidd-ui";
-// State no Stop or session start renewed: its session ended.
-const STATE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 // The errors held at the session's start or the last turn's end, beside the turn's mark.
 const BASELINE_SUFFIX = ".base";
+// The state folder's name under the adapter's.
+const PLUGIN = "aidd-ui";
 
 /** Whether a project-relative file belongs to the design system or to its code. */
 const isWatched = (project, file) => [UI_DIR, ...codeRoots(project)].some((prefix) => isUnder(file, prefix));
@@ -44,30 +42,15 @@ function marksTurn(command) {
 
 /** `<tmpdir>/aidd-hooks-<uid>/aidd-ui`, or null when either folder is not this user's alone. */
 function stateFolder() {
-  return hooksFolder(PLUGIN, true);
+  return host.hooksFolder(PLUGIN, true);
 }
 
 /** Null when the session cannot be told apart. */
 function markFile(event) {
-  const { sessionId } = event;
-  if (typeof sessionId !== "string" || !SAFE_SESSION_ID.test(sessionId)) return null;
+  const sessionId = sessionOf(event);
+  if (sessionId === null) return null;
   const folder = stateFolder();
   return folder && path.join(folder, sessionId);
-}
-
-/** Removes the state older than a day, each by its own entry: a link is removed, never followed. */
-function sweepState() {
-  const folder = stateFolder();
-  if (!folder) return;
-  for (const name of fs.readdirSync(folder)) {
-    const entry = path.join(folder, name);
-    try {
-      const stat = fs.lstatSync(entry);
-      if (!stat.isDirectory() && Date.now() - stat.mtimeMs > STATE_MAX_AGE_MS) fs.unlinkSync(entry);
-    } catch {
-      // gone meanwhile, or not ours to remove
-    }
-  }
 }
 
 /** A link planted at the path only changes what the hook says, so it is read like the file. */
@@ -81,9 +64,7 @@ function readPairs(file) {
 
 /** A rename replaces a link planted at the path instead of writing through it, on every system. */
 function writePairs(file, pairs) {
-  const next = `${file}.${process.pid}`;
-  fs.writeFileSync(next, JSON.stringify([...pairs]), { flag: "wx", mode: 0o600 });
-  fs.renameSync(next, file);
+  writeAtomic(file, JSON.stringify([...pairs]));
 }
 
 /** An error's identity across writes: its file, rule and excerpt, never its line, which moves. */
@@ -183,7 +164,7 @@ function afterWrite(project, event) {
     .map((file) => ({ ...file, file: relative(project.root, path.resolve(project.root, file.path)) }))
     .filter(({ file }) => isWatched(project, file))
     .map((entry) => wholeLines(project.root, entry));
-  if (event.files.length && !written.length) return EXIT_SILENT;
+  if (event.files.length && !written.length) return undefined;
   const mark = markFile(event);
   const baseline = readBaseline(mark);
   const turn = readTurn(mark);
@@ -191,7 +172,7 @@ function afterWrite(project, event) {
   for (const entry of written) addToNet(turn.net, entry, baseline && (!isCode(project, entry.file) || read.has(entry.file)));
   for (const { file } of written) if (isCode(project, file)) turn.code.add(file);
   leaveTurn(mark, turn);
-  return EXIT_SILENT;
+  return undefined;
 }
 
 /** The turn's mark, consumed so the next turn starts clean; null if nothing was written. */
@@ -219,41 +200,42 @@ function atStop(project, mark, turn) {
     if (!touched) continue;
     candidates.push(...problems.filter((problem) => problem.file === file && isError(problem) && touched.has(findingOf(problem).line)));
   }
-  const required = baseline ? newErrors(candidates, baseline) : candidates;
-  const reason = formatFindings(PLUGIN, { errors: required.map(findingOf) });
-  if (reason) continueTurn(reason);
-  leaveBaseline(mark, problems, project.scope);
-  return EXIT_SILENT;
+  const required = (baseline ? newErrors(candidates, baseline) : candidates).map(findingOf);
+  // A baseline it cannot write only asks the next turn again: the answer still goes.
+  try {
+    leaveBaseline(mark, problems, project.scope);
+  } catch {}
+  if (!required.length) return undefined;
+  const count = required.length === 1 ? { case: "one-error" } : { case: "errors", values: { count: required.length } };
+  const errors = required.map((finding) => ({ case: "error", values: { where: located(finding), rule: finding.rule, excerpt: quoted(finding.excerpt), fix: finding.fix } }));
+  return { kind: "continue", text: [count, ...errors] };
 }
 
-/** Answers one host event; any failure answers nothing. */
-function run() {
-  const event = readEvent();
-  if (!event) return EXIT_SILENT;
+/** The verdict on one host event: at Stop, the errors the turn added on the lines it wrote. */
+function verdictOf(event) {
   if (event.event === SESSION_START) {
-    sweepState();
+    const folder = stateFolder();
+    if (folder) sweepState(folder);
     const project = load(event.cwd);
     if (project !== null) leaveBaseline(markFile(event), problemsOf(Object.assign(project, { scope: new Set() })), []);
-    return EXIT_SILENT;
+    return undefined;
   }
   // A shell command that only reads, and an ignored tool, do nothing: neither reads the project.
-  if (event.event === POST_TOOL_USE && !event.files.length && !marksTurn(event.command)) return EXIT_SILENT;
+  if (event.event === POST_TOOL_USE && !event.files.length && !marksTurn(event.command)) return undefined;
   // Stop fires on every turn: one that wrote no watched file costs no read of the project.
   const mark = markFile(event);
   const turn = event.event === STOP ? consumeMark(mark) : null;
-  if (event.event === STOP && turn === null) return EXIT_SILENT;
+  if (event.event === STOP && turn === null) return undefined;
   const project = load(event.cwd);
-  if (project === null) return EXIT_SILENT;
+  if (project === null) return undefined;
   if (event.event === POST_TOOL_USE) return afterWrite(project, event);
   return atStop(project, mark, turn);
 }
 
+/** Answers one host event through the adapter; any failure answers nothing. */
 function hook() {
-  try {
-    return run();
-  } catch {
-    return EXIT_SILENT;
-  }
+  host.run(verdictOf, () => require("./hook.messages.json"));
+  return EXIT_SILENT;
 }
 
 module.exports = { hook };

@@ -660,7 +660,7 @@ describe("aidd-ui validator entries", () => {
 
   // Every host reaches the hook through hooks/lib/host.cjs, which the build swaps per tool. A stub
   // stands in for it here: it hands the hook the neutral event it reads on stdin, and prints what
-  // the hook answers, so these cases hold whatever host the event came from.
+  // the hook's verdict as it is worded, so these cases hold whatever host the event came from.
   describe("E12 the host's neutral event", () => {
     const STUB = [
       'const fs = require("node:fs");',
@@ -673,7 +673,14 @@ describe("aidd-ui validator entries", () => {
       "      return undefined;",
       "    }",
       "  },",
-      "  continueTurn: (text) => print({ continueTurn: text }),",
+      "  run(hook, messages) {",
+      "    const event = module.exports.readEvent();",
+      "    const verdict = event === undefined ? undefined : hook(event);",
+      "    if (verdict?.kind !== \"continue\") return;",
+      "    const loaded = messages();",
+      "    const text = verdict.text.map(({ case: name, values = {} }) => loaded[name].replace(/\\{(\\w+)\\}/gu, (whole, key) => (key in values ? values[key] : whole))).join(\"\\n\");",
+      "    print({ continueTurn: text });",
+      "  },",
       '  hooksFolder: require("./adapter.cjs").hooksFolder,',
       "};",
       "",

@@ -7,23 +7,31 @@ const PLUGINS = path.resolve(__dirname, "../../plugins");
 // The adapter alone answers the host; the contract engine copies are the skills' validators, run as CLIs.
 const ADAPTER = /^lib\/host\.cjs$/u;
 const ENGINE = /^lib\/contracts\//u;
-// aidd-ui's engine is also the CLI its skills run; it adopts the hook contract in its own change (docs/ARCHITECTURE.md, Hooks).
-const ADOPTS_LATER = new Set(["aidd-ui"]);
 const ANSWERS_THE_HOST = /process\.stdout\.write|process\.exitCode|process\.exit\s*\(|console\.(?:log|info)\s*\(/u;
 // The adapter's own answers, which only its `run` gives a verdict through.
 const CALLS_AN_ANSWER = /\b(?:readEvent|answer|continueTurn|refuse)\s*\(/u;
 
-/** Every hook script a framework plugin ships, but its adapter and the engine copies. */
+/** Whether `rel`, at the hooks folder's top, is an engine's command line: a skill runs the same
+ * file as a CLI, which answers a person, never a host. Its hook command hands off to a lib module. */
+function isSkillCli(plugin, rel) {
+  if (rel.includes("/")) return false;
+  const skills = path.join(PLUGINS, plugin, "skills");
+  if (!fs.existsSync(skills)) return false;
+  return fs.readdirSync(skills, { recursive: true }).some((copy) => path.basename(copy) === rel && copy.split(path.sep).includes("scripts"));
+}
+
+/** Every hook script a framework plugin ships, but its adapter, the contract engine copies and a
+ * skill's CLI. */
 function hookScripts() {
   return fs
     .readdirSync(PLUGINS)
-    .filter((plugin) => !ADOPTS_LATER.has(plugin) && fs.existsSync(path.join(PLUGINS, plugin, "hooks")))
+    .filter((plugin) => fs.existsSync(path.join(PLUGINS, plugin, "hooks")))
     .flatMap((plugin) => {
       const hooks = path.join(PLUGINS, plugin, "hooks");
       return fs
         .readdirSync(hooks, { recursive: true })
         .map((rel) => rel.split(path.sep).join("/"))
-        .filter((rel) => rel.endsWith(".cjs") && !ADAPTER.test(rel) && !ENGINE.test(rel))
+        .filter((rel) => rel.endsWith(".cjs") && !ADAPTER.test(rel) && !ENGINE.test(rel) && !isSkillCli(plugin, rel))
         .map((rel) => path.join(hooks, rel));
     });
 }
@@ -48,9 +56,46 @@ test("a hook reaches its host through the adapter's run alone", () => {
 const READS_THE_PAYLOAD = /\bevent\.raw\b/u;
 
 test("a hook reads the host's payload only through the adapter's event", () => {
-  const reading = [...hookScripts(), ...fs.readdirSync(path.join(PLUGINS, "aidd-ui", "hooks", "lib")).map((name) => path.join(PLUGINS, "aidd-ui", "hooks", "lib", name))]
-    .filter((file) => file.endsWith(".cjs") && !ADAPTER.test(path.relative(path.join(PLUGINS, "aidd-ui", "hooks"), file)))
+  const reading = hookScripts()
     .filter((file) => READS_THE_PAYLOAD.test(fs.readFileSync(file, "utf8")))
     .map((file) => path.relative(PLUGINS, file));
   assert.deepEqual(reading, []);
+});
+
+// A verdict names its messages by case: the adapter words them from the hook's own messages file,
+// so no text reaches a host but a line of that file. A case is written as a literal where a hook
+// builds its verdict (`case: "…"`, or `say("…")`); a computed one is a literal of the same file.
+const CASE_SITE = /\bcase:\s*"([^"]+)"|\bsay\(\s*"([^"]+)"/gu;
+
+/** Every hook script that answers with messages, with the cases its file names. */
+function messageFiles() {
+  return hookScripts()
+    .map((script) => ({ script, file: script.replace(/\.cjs$/u, ".messages.json") }))
+    .filter(({ file }) => fs.existsSync(file))
+    .map(({ script, file }) => ({ script: path.relative(PLUGINS, script), source: fs.readFileSync(script, "utf8"), cases: Object.keys(JSON.parse(fs.readFileSync(file, "utf8"))) }));
+}
+
+test("every messages file sits beside the hook that words its cases", () => {
+  const orphans = fs
+    .readdirSync(PLUGINS)
+    .flatMap((plugin) => {
+      const hooks = path.join(PLUGINS, plugin, "hooks");
+      if (!fs.existsSync(hooks)) return [];
+      return fs.readdirSync(hooks, { recursive: true }).filter((rel) => rel.endsWith(".messages.json")).map((rel) => path.join(hooks, rel));
+    })
+    .filter((file) => !fs.existsSync(file.replace(/\.messages\.json$/u, ".cjs")))
+    .map((file) => path.relative(PLUGINS, file));
+  assert.deepEqual(orphans, []);
+});
+
+test("a hook names no case its messages file lacks", () => {
+  const missing = messageFiles().flatMap(({ script, source, cases }) =>
+    [...source.matchAll(CASE_SITE)].map((match) => match[1] ?? match[2]).filter((name) => !cases.includes(name)).map((name) => `${script}: ${name}`)
+  );
+  assert.deepEqual(missing, []);
+});
+
+test("a messages file holds no case its hook never names", () => {
+  const dead = messageFiles().flatMap(({ script, source, cases }) => cases.filter((name) => !source.includes(`"${name}"`)).map((name) => `${script}: ${name}`));
+  assert.deepEqual(dead, []);
 });

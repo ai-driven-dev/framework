@@ -13,6 +13,7 @@ import {
   NOTES,
   output,
   printed,
+  printedErr,
   RUNTIME,
   read,
   restoreHostIo,
@@ -225,4 +226,36 @@ describe("an inform verdict at the turn end", () => {
 
     expect(printed.join("")).not.toMatch(/"(?:decision|followup_message)"|fix it/u);
   });
+});
+
+// A verdict reaches a host only as lines of its messages file: a case the file lacks is no text.
+describe("a verdict naming a case its messages lack", () => {
+  const STARTS = {
+    claude: sample("claude-SessionStart.json", 0).payload,
+    codex: sample("codex-SessionStart.json", 0).payload,
+    copilot: sample("copilot-SessionStart.json", 0).payload,
+    cursor: sample("cursor-sessionStart.json", 0).payload,
+    antigravity: sample("antigravity-SessionStart.json", 0).payload,
+    kiro: sample("kiro-SessionStart.json", 0).payload,
+    kimi: sample("kimi-SessionStart.json", 0).payload,
+    bridge: { hook_event_name: "SessionStart", session_id: "ses_unknown", cwd: CWD },
+  };
+
+  it.each(Object.entries(STARTS))(
+    "answers nothing on %s, and names the case on stderr",
+    (host, payload) => {
+      const adapter = load(host);
+      given(JSON.stringify(payload));
+      adapter.run(
+        () => ({ kind: "inform", text: [{ case: "unknown" }] }),
+        () => ({ known: "context" })
+      );
+
+      expect([printed, printedErr.join(""), process.exitCode]).toStrictEqual([
+        [],
+        "aidd hook failed: no message for case unknown\n",
+        undefined,
+      ]);
+    }
+  );
 });

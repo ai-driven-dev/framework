@@ -312,6 +312,9 @@ script, identical to the plugin source
 ## project/.cursor/hooks/aidd-context/lib/contracts/lib/ops.cjs
 script, identical to the plugin source
 
+## project/.cursor/hooks/aidd-context/lib/hook-state.cjs
+script, identical to the plugin source
+
 ## project/.cursor/hooks/aidd-context/lib/host.cjs
 script, identical to the host adapter host-cursor.cjs
 

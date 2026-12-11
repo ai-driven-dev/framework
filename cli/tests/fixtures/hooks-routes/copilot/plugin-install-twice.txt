@@ -322,6 +322,9 @@ script, identical to the plugin source
 ## project/.github/plugins/aidd-context/hooks/lib/contracts/lib/ops.cjs
 script, identical to the plugin source
 
+## project/.github/plugins/aidd-context/hooks/lib/hook-state.cjs
+script, identical to the plugin source
+
 ## project/.github/plugins/aidd-context/hooks/lib/host.cjs
 script, identical to the host adapter host-copilot.cjs
 
@@ -411,7 +414,7 @@ script, identical to the plugin source
 
 
 # recorded
-project copilot aidd-context scope=project: 22 hook files
+project copilot aidd-context scope=project: 23 hook files
   .github/plugins/aidd-context/hooks/artifacts.cjs
   .github/plugins/aidd-context/hooks/artifacts.messages.json
   .github/plugins/aidd-context/hooks/hooks.json
@@ -430,6 +433,7 @@ project copilot aidd-context scope=project: 22 hook files
   .github/plugins/aidd-context/hooks/lib/contracts/lib/engine.cjs
   .github/plugins/aidd-context/hooks/lib/contracts/lib/markdown.cjs
   .github/plugins/aidd-context/hooks/lib/contracts/lib/ops.cjs
+  .github/plugins/aidd-context/hooks/lib/hook-state.cjs
   .github/plugins/aidd-context/hooks/lib/host.cjs
   .github/plugins/aidd-context/hooks/lib/markdown.cjs
   .github/plugins/aidd-context/hooks/memory.cjs
