@@ -11,10 +11,19 @@ const ANSWERS_THE_HOST = /process\.stdout\.write|process\.exitCode|process\.exit
 // The adapter's own answers, which only its `run` gives a verdict through.
 const CALLS_AN_ANSWER = /\b(?:readEvent|answer|continueTurn|refuse)\s*\(/u;
 
-/** Whether `rel`, at the hooks folder's top, is an engine's command line: a skill runs the same
- * file as a CLI, which answers a person, never a host. Its hook command hands off to a lib module. */
+// A script a hooks.json command runs, as the command names it.
+const HOOK_COMMAND_SCRIPT = /\/hooks\/([^"\\\s]+)/gu;
+
+/** The scripts the plugin's hooks.json runs, relative to its hooks folder. */
+function wiredScripts(plugin) {
+  const file = path.join(PLUGINS, plugin, "hooks", "hooks.json");
+  return fs.existsSync(file) ? new Set([...fs.readFileSync(file, "utf8").matchAll(HOOK_COMMAND_SCRIPT)].map((match) => match[1])) : new Set();
+}
+
+/** Whether `rel`, at the hooks folder's top, is an engine's command line no hooks.json runs: a skill
+ * runs the same file as a CLI, which answers a person, never a host. */
 function isSkillCli(plugin, rel) {
-  if (rel.includes("/")) return false;
+  if (rel.includes("/") || wiredScripts(plugin).has(rel)) return false;
   const skills = path.join(PLUGINS, plugin, "skills");
   if (!fs.existsSync(skills)) return false;
   return fs.readdirSync(skills, { recursive: true }).some((copy) => path.basename(copy) === rel && copy.split(path.sep).includes("scripts"));

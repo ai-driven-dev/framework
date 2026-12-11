@@ -134,7 +134,7 @@ A contract states the shape of the files a skill writes, so a script judges it, 
 
 ## Hooks
 
-The contract for the framework's own hooks, not for a hook a user generates with `aidd-context:08-hook-generate`. Every framework plugin's hooks follow it; `aidd-ui`'s engine entry, which its skills also run as a command line, answers a person and hands its `hook` command to `lib/hook.cjs`.
+The contract for the framework's own hooks, not for a hook a user generates with `aidd-context:08-hook-generate`. Every framework plugin's hooks follow it; `aidd-ui`'s engine entry is a command line its skills run, never a hook: its hook is `design-errors.cjs`.
 
 ### Levels and moments
 

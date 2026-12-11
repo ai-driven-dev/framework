@@ -227,8 +227,6 @@ function writeShowcase(args) {
   });
 }
 
-// The hook needs this file loaded first, for the checks: it is required when it runs.
-const runHook = () => require("./lib/hook.cjs").hook();
 
 /** The command list on stderr, under the usage of `help`. */
 function unknownCommand() {
@@ -247,7 +245,7 @@ function help([name]) {
   return EXIT_VALID;
 }
 
-const COMMANDS = { validate, tokens: generateTokens, hook: runHook, impact, extract: extractTokens, bump: bumpVersions, publish: publishSystem, keep: keepVariant, showcase: writeShowcase, help };
+const COMMANDS = { validate, tokens: generateTokens, impact, extract: extractTokens, bump: bumpVersions, publish: publishSystem, keep: keepVariant, showcase: writeShowcase, help };
 
 function main([command, ...args]) {
   return Object.hasOwn(COMMANDS, command) ? COMMANDS[command](args) : unknownCommand();

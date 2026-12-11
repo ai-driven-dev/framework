@@ -199,9 +199,9 @@ Runs synchronous feature delivery, optional async issue automation, and the prod
 
 | Event | Runs |
 | --- | --- |
-| `SessionStart` | `hooks/aidd-ui.cjs` |
-| `PostToolUse` | `hooks/aidd-ui.cjs` |
-| `Stop` | `hooks/aidd-ui.cjs` |
+| `SessionStart` | `hooks/design-errors.cjs` |
+| `PostToolUse` | `hooks/design-errors.cjs` |
+| `Stop` | `hooks/design-errors.cjs` |
 
 <!--extras-aidd-ui:end-->
 
