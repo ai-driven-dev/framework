@@ -233,6 +233,10 @@ const JSON_ANNOTATIONS = ["$schema", "$id", "$comment", "title", "description", 
 const JSON_ASSERTIONS = ["type", "enum", "const", "pattern", "required", "minLength", "maxLength", "minimum", "maximum", "exclusiveMinimum", "minItems", "maxItems", "uniqueItems"];
 const JSON_SUBSCHEMA = ["items", "not", "propertyNames"];
 const JSON_SUBSCHEMAS = ["anyOf", "allOf", "oneOf"];
+// A local reference names its definition after this prefix.
+const DEFS_REF = "#/$defs/";
+// A failed anyOf names this many of its alternatives' failures.
+const ALTERNATIVES_SHOWN = 4;
 const JSON_MAPS = ["properties", "$defs"];
 
 /** What a schema uses beyond the subset, as messages: an unknown keyword fails at load, never passes unchecked. */
@@ -250,7 +254,7 @@ function schemaProblems(schema, at = "#", root = schema) {
     else if (JSON_SUBSCHEMAS.includes(key)) value.forEach((sub, i) => out.push(...schemaProblems(sub, `${here}/${i}`, root)));
     else if (JSON_MAPS.includes(key)) for (const [name, sub] of Object.entries(value)) out.push(...schemaProblems(sub, `${here}/${name}`, root));
     else if (key === "format") { if (value !== "uri") out.push(`${here} format ${value} is not supported`); }
-    else if (key === "$ref") { if (!/^#\/\$defs\/[^/]+$/u.test(value) || !root.$defs?.[value.slice(8)]) out.push(`${here} must point to a #/$defs/<name> of the same file`); }
+    else if (key === "$ref") { if (!/^#\/\$defs\/[^/]+$/u.test(value) || !root.$defs?.[value.slice(DEFS_REF.length)]) out.push(`${here} must point to a #/$defs/<name> of the same file`); }
     else out.push(`${here} keyword ${key} is not supported`);
   }
   return out;
@@ -275,7 +279,7 @@ function conform(value, schema, at, root = schema) {
   const out = [];
   const say = (message) => out.push({ at, say: `${at} ${message}` });
   const sub = (v, s, where) => conform(v, s, where, root);
-  if (schema.$ref) return sub(value, root.$defs[schema.$ref.slice(8)], at);
+  if (schema.$ref) return sub(value, root.$defs[schema.$ref.slice(DEFS_REF.length)], at);
   const kind = Array.isArray(value) ? "array" : value === null ? "null" : typeof value === "number" && Number.isInteger(value) ? "integer" : typeof value;
   if (schema.type && ![].concat(schema.type).some((t) => t === kind || (t === "number" && kind === "integer"))) return say(`must be ${schema.type}`), out;
   if (schema.const !== undefined && !same(value, schema.const)) say(`must be ${JSON.stringify(schema.const)}`);
@@ -311,7 +315,7 @@ function conform(value, schema, at, root = schema) {
   if (schema.anyOf || schema.oneOf) {
     const results = (schema.anyOf ?? schema.oneOf).map((branch) => sub(value, branch, at));
     const matching = results.filter((r) => r.length === 0).length;
-    if (schema.anyOf && matching === 0) say(`matches no alternative (${[...new Set(results.map((r) => r[0].say.slice(at.length + 1)))].slice(0, 4).join("; ")})`);
+    if (schema.anyOf && matching === 0) say(`matches no alternative (${[...new Set(results.map((r) => r[0].say.slice(at.length + 1)))].slice(0, ALTERNATIVES_SHOWN).join("; ")})`);
     if (schema.oneOf && matching !== 1) say(`must match exactly one alternative, matches ${matching}`);
   }
   if (schema.not && sub(value, schema.not, at).length === 0) say("must not match the forbidden form");

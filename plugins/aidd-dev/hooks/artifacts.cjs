@@ -18,8 +18,11 @@ const FLOW_ROUTE = /flow-state\.cjs["']?\s+(?:"([^"]+)"|'([^']+)'|([^\s"']+))\s+
 const FLOW_RUN = "flow.json";
 
 const posix = (file) => file.split(path.sep).join("/");
+// Hex digits of the hash naming a copy's state folder, and random bytes making a mark's name unique.
+const COPY_ID_DIGITS = 16;
+const MARK_ID_BYTES = 6;
 /** One state folder per installed copy: the real path of this hooks folder tells copies apart. */
-const copy = () => crypto.createHash("sha256").update(fs.realpathSync(__dirname)).digest("hex").slice(0, 16);
+const copy = () => crypto.createHash("sha256").update(fs.realpathSync(__dirname)).digest("hex").slice(0, COPY_ID_DIGITS);
 
 // ---- state: one folder per user and installed copy in the system temp folder ----
 
@@ -104,7 +107,10 @@ function filesBelow(dir) {
 
 /** All the git calls of one scan share this budget, well under the hosts' hook timeout. */
 const GIT_BUDGET_MS = 2000;
-const GIT_MAX_OUTPUT_BYTES = 16 * 1024 * 1024;
+const KIBIBYTE = 1024;
+const MEBIBYTE = KIBIBYTE * KIBIBYTE;
+const GIT_MAX_OUTPUT_MEBIBYTES = 16;
+const GIT_MAX_OUTPUT_BYTES = GIT_MAX_OUTPUT_MEBIBYTES * MEBIBYTE;
 /** `git status --porcelain` puts two status letters and a space before each path. */
 const STATUS_TAG_LENGTH = 3;
 /** `git ls-files -v` puts one tag letter and a space before each path; `H` is an ordinary tracked file. */
@@ -221,7 +227,7 @@ function mark(event) {
   if (files.length === 0 && !shell) return;
   const folder = stateFolder(true);
   const mark = shell ? { files, shell, command: event.command } : { files, shell };
-  if (folder) writeAtomic(path.join(folder, `${id}.${process.pid}-${crypto.randomBytes(6).toString("hex")}${MARK_SUFFIX}`), JSON.stringify(mark));
+  if (folder) writeAtomic(path.join(folder, `${id}.${process.pid}-${crypto.randomBytes(MARK_ID_BYTES).toString("hex")}${MARK_SUFFIX}`), JSON.stringify(mark));
 }
 
 /** The session's marks, merged and removed: each one is read once and consumed. */

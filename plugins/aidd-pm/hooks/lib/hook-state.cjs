@@ -7,7 +7,8 @@ const path = require("node:path");
 // A session id is a file-name part, so only these characters reach the state's paths.
 const SAFE_SESSION_ID = /^[A-Za-z0-9_-]{1,128}$/u;
 // State no session renewed for this long: its session ended.
-const STATE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+const MS_PER_SECOND = 1000;
+const STATE_MAX_AGE_MS = 24 * 60 * 60 * MS_PER_SECOND;
 
 /** The event's session id when it is safe as a file name, else null. */
 const sessionOf = (event) => (typeof event.sessionId === "string" && SAFE_SESSION_ID.test(event.sessionId) ? event.sessionId : null);

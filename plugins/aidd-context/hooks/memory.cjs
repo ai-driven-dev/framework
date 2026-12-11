@@ -248,6 +248,14 @@ function pointedText(original, oldBlock, root) {
 
 const HELD = new Set(["EPERM", "EBUSY", "EACCES"]);
 
+// A temp file older than this is a leftover of a write that died, never one in flight.
+const LEFTOVER_AGE_MS = 60_000;
+// A rename another process holds is retried this many times, this long apart: about 100 ms in all.
+const RENAME_RETRIES = 4;
+const RENAME_WAIT_MS = 25;
+// What Atomics.wait sleeps on: one 32-bit cell nobody ever wakes.
+const SLEEP_CELL_BYTES = Int32Array.BYTES_PER_ELEMENT;
+
 /** Temp file then rename: a failed write leaves `file` whole; retries a held rename for ~100 ms. */
 function replaceFile(file, text) {
   fs.accessSync(file, fs.constants.W_OK);
@@ -257,7 +265,7 @@ function replaceFile(file, text) {
   for (const entry of entriesOf(dir)) {
     if (!entry.name.startsWith(stem) || !entry.name.endsWith(".tmp")) continue;
     try {
-      if (Date.now() - fs.statSync(path.join(dir, entry.name)).mtimeMs > 60000) fs.rmSync(path.join(dir, entry.name), { force: true });
+      if (Date.now() - fs.statSync(path.join(dir, entry.name)).mtimeMs > LEFTOVER_AGE_MS) fs.rmSync(path.join(dir, entry.name), { force: true });
     } catch {
       // a leftover that cannot be swept is not this write's failure
     }
@@ -276,8 +284,8 @@ function replaceFile(file, text) {
         fs.renameSync(temp, file);
         break;
       } catch (error) {
-        if (!HELD.has(error.code) || retry === 4) throw error;
-        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
+        if (!HELD.has(error.code) || retry === RENAME_RETRIES) throw error;
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(SLEEP_CELL_BYTES)), 0, 0, RENAME_WAIT_MS);
       }
     }
   } catch (error) {
