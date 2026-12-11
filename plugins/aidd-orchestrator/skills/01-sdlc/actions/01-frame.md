@@ -70,4 +70,4 @@ flowchart TD
 - Write source.md from [source-template.md](../assets/source-template.md), then run `node <skill-folder>/scripts/validate-source.cjs <source.md>` from the project and fix each finding.
 - Treat a contradiction, ambiguous term, missing actor, missing dependency or missing acceptance criterion as blocking, and any other gap as assumable.
 - Stop with the blocking questions and the shadow report path, never answer them yourself.
-- Assume once per pass, choosing the answer that changes the least.
+- Assume once per pass, choosing what a user of the change expects to find complete and usable, never a wider scope.

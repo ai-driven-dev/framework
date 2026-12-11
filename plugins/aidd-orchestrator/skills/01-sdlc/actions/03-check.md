@@ -5,12 +5,12 @@ flowchart TD
   entry(["spec.md, plan.md, assert.md,<br/>candidate SHA and task folder"])
   subgraph review-stage["Review independently"]
     direction TB
-    review[["reviewer agent runs<br/>/aidd-dev:05-review on the code,<br/>functional and relevancy axes,<br/>tracing spec.md's criteria with<br/>assert.md for the candidate SHA,<br/>into review.md"]]
+    review[["reviewer agent runs<br/>/aidd-dev:05-review with all three<br/>axes, code, functional and<br/>relevancy, on the candidate diff,<br/>tracing spec.md's criteria with<br/>assert.md for the candidate SHA,<br/>into review.md"]]
   end
   subgraph challenge-stage["Challenge the outcome"]
     direction TB
     challenge[["reviewer agent runs<br/>/aidd-refine:02-challenge on the<br/>outcome and the request, into<br/>challenge.md"]]
-    reopen["Keep a finding only when the<br/>candidate contradicts the<br/>contract, else carry it onto the<br/>request as a note or an<br/>assumption"]
+    reopen["Keep a finding only when the<br/>candidate contradicts the<br/>contract or the request's own<br/>words, else carry it onto the<br/>request as a note or an<br/>assumption"]
   end
   subgraph route-stage["Route the result"]
     direction TB
