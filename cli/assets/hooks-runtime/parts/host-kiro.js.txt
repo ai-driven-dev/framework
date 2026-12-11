@@ -91,12 +91,11 @@ function continueTurn(text) {
 }
 
 /** A SessionStart hook's standard output is added to the agent's context as printed
- * (https://kiro.dev/docs/hooks/types/), so the text goes out bare. At Stop, any answer continues
- * the turn. Output after a tool call was never seen reaching the model, so none is printed. */
+ * (https://kiro.dev/docs/hooks/types/), so the text goes out bare. Output after a tool call was
+ * never seen reaching the model, and at Stop only a block does, so neither prints anything. */
 function answer({ text } = {}) {
-  if (current === undefined || typeof text !== "string" || text === "") return;
-  if (current.event === "Stop") return continueTurn(text);
-  if (current.event === "SessionStart") process.stdout.write(`${text}\n`);
+  if (current?.event !== "SessionStart" || typeof text !== "string" || text === "") return;
+  process.stdout.write(`${text}\n`);
 }
 
 // @part refuse

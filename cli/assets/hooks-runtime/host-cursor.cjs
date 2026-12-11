@@ -91,11 +91,10 @@ function continueTurn(text) {
   print({ followup_message: text });
 }
 
-/** Both levels inform: Cursor drops a block after a write (Limit: observed, undocumented). At stop,
- * any answer continues the turn. */
+/** Informs the model; at stop only a follow-up reaches it, and informing never holds a turn end. */
 function answer({ text } = {}) {
-  if (current === undefined || typeof text !== "string" || text === "") return;
-  if (current.event === "Stop") return continueTurn(text);
+  if (current === undefined || typeof text !== "string" || text === "" || current.event === "Stop")
+    return;
   print({ additional_context: text });
 }
 
@@ -133,10 +132,10 @@ function hooksFolder(name, create) {
   return ownFolder(hooks, create) && ownFolder(own, create) ? own : null;
 }
 
-/** Runs `hook` on the host's event and answers its verdict in this host's terms: `inform`,
- * `continue` before the turn ends, or `refuse` the tool about to run. Its `text` for the model and
- * `person` for the person are lists of `{ case, values }`, each a message of what `messages`
- * loads, with its `{name}` filled. A hook that throws, or whose messages fail to load or lack a
+/** Runs `hook` on the host's event and answers its verdict in this host's terms: `inform`, which
+ * never holds a turn end, `continue` before the turn ends, or `refuse` the tool about to run. Its
+ * `text` for the model and `person` for the person are lists of `{ case, values }`, each a
+ * message of what `messages` loads, with its `{name}` filled. A hook that throws, or whose messages fail to load or lack a
  * case, answers nothing and exits 0, with one line on standard error. */
 function run(hook, messages = () => ({})) {
   let loaded;
@@ -154,7 +153,7 @@ function run(hook, messages = () => ({})) {
     const verdict = event === undefined ? undefined : hook(event);
     loaded = messages();
     const [text, person] = [told(verdict?.text), told(verdict?.person)];
-    if (verdict?.kind === "inform") answer({ level: 1, text, person });
+    if (verdict?.kind === "inform") answer({ text, person });
     else if (verdict?.kind === "continue") continueTurn(text, person);
     else if (verdict?.kind === "refuse") refuse(text);
   } catch (error) {

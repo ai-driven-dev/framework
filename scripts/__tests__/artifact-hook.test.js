@@ -781,15 +781,19 @@ test("a Stop answer holds at most 20 finding lines, then one line counting the r
   assert.ok(found.slice(0, 20).every((line) => /^aidd_docs\/backlog\/stories\/s\d+\.md:/u.test(line)));
 });
 
-test("aidd-context: one answer holds the artifact findings and memory's own text, never two", () => {
+test("aidd-context: one answer continues the turn on the artifact findings alone, and shows the person memory's text too", () => {
   const team = "# P\n\n<!-- aidd_project_memory:start -->\n- Answer in French.\n<!-- aidd_project_memory:end -->\n";
   const s = session("aidd-context", "claude", contextFiles({ "CLAUDE.md": team, ".claude/agents/a.md": "# nope\n" }));
   s.put("aidd_docs/memory/internal/new.md", "# New\n");
   s.start();
   s.wrote(".claude/agents/a.md");
-  const found = lines(s.stop());
+  const stdout = s.stop();
+  const found = lines(stdout);
   assert.ok(found.some((line) => line.startsWith(".claude/agents/a.md:")));
-  assert.ok(found.some((line) => line.startsWith("aidd-context: CLAUDE.md holds a line")));
+  assert.ok(!found.some((line) => line.startsWith("aidd-context: CLAUDE.md holds a line")));
+  const shown = JSON.parse(readHookOutput(stdout).answer).systemMessage.split("\n");
+  assert.ok(shown.some((line) => line.startsWith(".claude/agents/a.md:")));
+  assert.ok(shown.some((line) => line.startsWith("aidd-context: CLAUDE.md holds a line")));
 });
 
 

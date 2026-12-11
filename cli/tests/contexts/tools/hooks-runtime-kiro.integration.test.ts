@@ -145,7 +145,7 @@ describe("answering through Kiro", () => {
   it("matches what the captured run printed", () => {
     const run = sample("kiro-SessionStart.json", 1);
     const { adapter } = read("kiro", run.payload);
-    adapter.answer({ level: 2, text: String(run.hookAnswer) });
+    adapter.answer({ text: String(run.hookAnswer) });
 
     expect(printed.join("").trim()).toBe(run.hookAnswer);
   });
@@ -158,23 +158,16 @@ describe("answering through Kiro", () => {
     expect(output()).toStrictEqual(hookAnswer);
   });
 
-  it("continues the turn for any answer at Stop", () => {
-    const { adapter } = read("kiro", sample("kiro-Stop.json", 0).payload);
-    adapter.answer({ level: 1, text: "go on" });
-
-    expect(output()).toStrictEqual({ decision: "block", reason: "go on" });
-  });
-
   it("prints nothing after a write: output there was never seen reaching the model", () => {
     const { adapter } = read("kiro", sample("kiro-PostToolUse.json", 0).payload);
-    adapter.answer({ level: 2, text: "fix it" });
+    adapter.answer({ text: "fix it" });
 
     expect(printed).toStrictEqual([]);
   });
 
   it("prints nothing for an empty text, and continues no turn", () => {
     const { adapter } = read("kiro", sample("kiro-SessionStart.json", 0).payload);
-    adapter.answer({ level: 1, text: "" });
+    adapter.answer({ text: "" });
     adapter.continueTurn("go on");
 
     expect(printed).toStrictEqual([]);

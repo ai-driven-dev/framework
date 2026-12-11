@@ -39,11 +39,9 @@ interface Adapter {
   /** Answers the verdict `hook` returns, its text from what `messages` loads. */
   run(hook: (event: NeutralEvent) => unknown, messages?: () => Record<string, string>): void;
   readEvent(): NeutralEvent | undefined;
-  answer(answer: { level: 1 | 2; text?: string; person?: string }): void;
+  answer(answer: { text?: string; person?: string }): void;
   continueTurn(text: string): void;
   refuse(reason: string): void;
-  /** Antigravity's alone: what its PreInvocation hook runs. */
-  release(): void;
   ownFolder(folder: string, create: boolean): boolean;
   hooksFolder(name: string, create: boolean): string | null;
 }

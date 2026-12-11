@@ -14,7 +14,6 @@ import {
   PATCH,
   patched,
   RECORD,
-  REQUIRED,
   recorded,
   SILENT,
   start,
@@ -172,14 +171,14 @@ describe("the shared adapter, through Kilo's bridge", () => {
     });
   });
 
-  it("continues the turn for any answer at Stop", async () => {
+  it("ends the turn on an answer that only informs at Stop", async () => {
     const ws = await workspace(host, bridgeOf(host));
     vi.stubEnv("AIDD_STOP", "answer");
     const [idle] = await capturedPayloads(host, "session.idle", ws.project);
     const { plugin, prompts } = await start(ws, { directory: ws.project });
     await plugin.event({ event: idle });
 
-    expect(prompts).toStrictEqual(CONTINUED);
+    expect(prompts).toStrictEqual([]);
   });
 
   it("reads the Stop after a continued one as a continuation, and continues the turn once", async () => {
@@ -205,34 +204,13 @@ describe("the shared adapter, through Kilo's bridge", () => {
     await vi.waitFor(() => expect(warn).toHaveBeenCalledWith(failed("follow-up")));
   });
 
-  it("queues a required finding as the session's next prompt, beside the tool's result", async () => {
+  it("informs the tool's result of a finding, and queues no prompt", async () => {
     const ws = await workspace(host, bridgeOf(host));
-    const write = await toolCall(host, 0, ws.project);
-    const { plugin, prompts } = await start(ws, { directory: ws.project });
-    await plugin["tool.execute.after"](write.call, write.output);
-
-    expect(prompts).toStrictEqual(REQUIRED);
-    expect(write.output.output).toBe("Wrote file successfully.\n\nfinding");
-  });
-
-  it("only informs the tool's result for a finding that is not required", async () => {
-    const ws = await workspace(host, bridgeOf(host));
-    vi.stubEnv("AIDD_LEVEL", "1");
     const write = await toolCall(host, 0, ws.project);
     const { plugin, prompts } = await start(ws, { directory: ws.project });
     await plugin["tool.execute.after"](write.call, write.output);
 
     expect(prompts).toStrictEqual([]);
     expect(write.output.output).toBe("Wrote file successfully.\n\nfinding");
-  });
-
-  it("reports a required finding the host refused, without throwing into it", async () => {
-    const ws = await workspace(host, bridgeOf(host));
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    const write = await toolCall(host, 0, ws.project);
-    const { plugin } = await start(ws, { directory: ws.project }, new Error("refused"));
-    await plugin["tool.execute.after"](write.call, write.output);
-
-    await vi.waitFor(() => expect(warn).toHaveBeenCalledWith(failed("finding not queued")));
   });
 });

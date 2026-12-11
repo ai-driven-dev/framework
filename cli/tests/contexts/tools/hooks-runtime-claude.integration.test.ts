@@ -105,24 +105,16 @@ describe("Claude Code", () => {
 
   it("informs after a write through the hook's additional context", () => {
     const { adapter } = read("claude", sample("claude-PostToolUse.json", 0).payload);
-    adapter.answer({ level: 1, text: "fix it" });
+    adapter.answer({ text: "fix it" });
 
     expect(output()).toStrictEqual({
       hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: "fix it" },
     });
   });
 
-  it("requires a fix after a write as the block the host was seen delivering", () => {
-    const { payload, hookAnswer } = sample("claude-PostToolUse.json", 2);
-    const { adapter } = read("claude", payload);
-    adapter.answer({ level: 2, text: String(hookAnswer?.reason) });
-
-    expect(output()).toStrictEqual(hookAnswer);
-  });
-
   it("informs at SessionStart through the hook's additional context", () => {
     const { adapter } = read("claude", sample("claude-SessionStart.json", 0).payload);
-    adapter.answer({ level: 2, text: "memory" });
+    adapter.answer({ text: "memory" });
 
     expect(output()).toStrictEqual({
       hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: "memory" },
@@ -137,46 +129,39 @@ describe("Claude Code", () => {
     expect(output()).toStrictEqual(hookAnswer);
   });
 
-  it("continues the turn for any answer at Stop, the one way a finding reaches the model there", () => {
-    const { adapter } = read("claude", sample("claude-Stop.json", 1).payload);
-    adapter.answer({ level: 1, text: "finish" });
-
-    expect(output()).toStrictEqual({ decision: "block", reason: "finish" });
-  });
-
   it("asks once: a Stop that is already a continuation is never continued again", () => {
     const { adapter } = read("claude", sample("claude-Stop.json", 2).payload);
     adapter.continueTurn("again");
-    adapter.answer({ level: 2, text: "again" });
+    adapter.answer({ text: "again" });
 
     expect(printed).toStrictEqual([]);
   });
 
   it("shows the person a message with no text, at SessionStart, in the host's warning field", () => {
     const { adapter } = read("claude", sample("claude-SessionStart.json", 0).payload);
-    adapter.answer({ level: 1, person: "measuring is on" });
+    adapter.answer({ person: "measuring is on" });
 
     expect(output()).toStrictEqual({ systemMessage: "measuring is on" });
   });
 
   it("shows the person a message with no text, after a write too", () => {
     const { adapter } = read("claude", sample("claude-PostToolUse.json", 0).payload);
-    adapter.answer({ level: 1, person: "measuring is on" });
+    adapter.answer({ person: "measuring is on" });
 
     expect(output()).toStrictEqual({ systemMessage: "measuring is on" });
   });
 
   it("prints nothing when neither text nor person is given", () => {
     const { adapter } = read("claude", sample("claude-SessionStart.json", 0).payload);
-    adapter.answer({ level: 1, person: "" });
-    adapter.answer({ level: 1 });
+    adapter.answer({ person: "" });
+    adapter.answer({});
 
     expect(printed).toStrictEqual([]);
   });
 
   it("tells only the model when it has a text, whatever the person text beside it", () => {
     const { adapter } = read("claude", sample("claude-SessionStart.json", 0).payload);
-    adapter.answer({ level: 1, text: "memory", person: "measuring is on" });
+    adapter.answer({ text: "memory", person: "measuring is on" });
 
     expect(output()).toStrictEqual({
       hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: "memory" },

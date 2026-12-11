@@ -53,18 +53,13 @@ async function refuseToolUse(call, output, directory) {
 }
 
 /** Each PostToolUse answer is appended to the output the model reads, its message for the person
- * handed to \`show\` where the host has one. An answer the script marks required is also queued as
- * the session's next prompt, which the model takes up after the current step; not awaited, so the
- * host's prompt call never holds the tool. A client with no \`promptAsync\` queues nothing: the
- * answer is appended alone. */
-async function addToolAnswers(call, output, directory, client, show) {
+ * handed to \`show\` where the host has one. */
+async function addToolAnswers(call, output, directory, show) {
   try {
     for (const hook of postToolUseCallsFor(call, directory)) {
-      const { text, person, required } = await answerOf(hook.script, hook.args, hook.payload, directory);
+      const { text, person } = await answerOf(hook.script, hook.args, hook.payload, directory);
       show?.(person);
-      if (!text) continue;
-      output.output = output.output + "\\n\\n" + text;
-      if (required && typeof client.session.promptAsync === "function") sendPrompt(client, "promptAsync", call.sessionID, text, FINDING, hook.script, "finding not queued: ");
+      if (text) output.output = output.output + "\\n\\n" + text;
     }
   } catch (error) {
     reportHookFailure("PostToolUse", error);
@@ -209,6 +204,6 @@ export const BRIDGE_HOOKS_SOURCE = `function bridgeHooks({ directory, client, fo
     },
     "tool.execute.before": (call, output) => refuseToolUse(call, output, folderOf(call.sessionID)),
     "tool.execute.after": (call, output) =>
-      addToolAnswers(call, output, folderOf(call.sessionID), client, show),
+      addToolAnswers(call, output, folderOf(call.sessionID), show),
   };
 }`;

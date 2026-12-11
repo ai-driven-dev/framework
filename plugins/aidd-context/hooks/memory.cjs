@@ -61,7 +61,8 @@ function realish(file) {
   }
 }
 
-/** The turn's one Stop answer: artifact findings, then what memory could not sync. */
+/** The turn's one Stop answer: artifact findings continue the turn; what memory could not sync
+ * is the person's alone, since the model cannot always fix a line the team wrote. */
 function atTurnEnd(event) {
   let artifacts = [];
   try {
@@ -70,8 +71,9 @@ function atTurnEnd(event) {
     // a broken artifact check never costs memory its own answer
   }
   if (event.stopActive) return undefined;
-  const lines = [...artifacts, ...sync(realish(path.resolve(event.cwd)), { onlyMissing: true })];
-  return { kind: "inform", text: lines, person: lines };
+  const memory = sync(realish(path.resolve(event.cwd)), { onlyMissing: true });
+  const person = [...artifacts, ...memory];
+  return artifacts.length > 0 ? { kind: "continue", text: artifacts, person } : { kind: "inform", person };
 }
 
 /** Memory's messages, and the artifact check's whose findings share its answer at the turn end. */

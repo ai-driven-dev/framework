@@ -106,12 +106,11 @@ function continueTurn(text) {
 }
 
 /** A SessionStart hook's standard output is added to the agent's context as printed
- * (https://kiro.dev/docs/hooks/types/), so the text goes out bare. At Stop, any answer continues
- * the turn. Output after a tool call was never seen reaching the model, so none is printed. */
+ * (https://kiro.dev/docs/hooks/types/), so the text goes out bare. Output after a tool call was
+ * never seen reaching the model, and at Stop only a block does, so neither prints anything. */
 function answer({ text } = {}) {
-  if (current === undefined || typeof text !== "string" || text === "") return;
-  if (current.event === "Stop") return continueTurn(text);
-  if (current.event === "SessionStart") process.stdout.write(`${text}\n`);
+  if (current?.event !== "SessionStart" || typeof text !== "string" || text === "") return;
+  process.stdout.write(`${text}\n`);
 }
 
 /** Refuses the tool call about to run, with `reason` as what the model is told. Does nothing at any
@@ -158,10 +157,10 @@ function hooksFolder(name, create) {
   return ownFolder(hooks, create) && ownFolder(own, create) ? own : null;
 }
 
-/** Runs `hook` on the host's event and answers its verdict in this host's terms: `inform`,
- * `continue` before the turn ends, or `refuse` the tool about to run. Its `text` for the model and
- * `person` for the person are lists of `{ case, values }`, each a message of what `messages`
- * loads, with its `{name}` filled. A hook that throws, or whose messages fail to load or lack a
+/** Runs `hook` on the host's event and answers its verdict in this host's terms: `inform`, which
+ * never holds a turn end, `continue` before the turn ends, or `refuse` the tool about to run. Its
+ * `text` for the model and `person` for the person are lists of `{ case, values }`, each a
+ * message of what `messages` loads, with its `{name}` filled. A hook that throws, or whose messages fail to load or lack a
  * case, answers nothing and exits 0, with one line on standard error. */
 function run(hook, messages = () => ({})) {
   let loaded;
@@ -179,7 +178,7 @@ function run(hook, messages = () => ({})) {
     const verdict = event === undefined ? undefined : hook(event);
     loaded = messages();
     const [text, person] = [told(verdict?.text), told(verdict?.person)];
-    if (verdict?.kind === "inform") answer({ level: 1, text, person });
+    if (verdict?.kind === "inform") answer({ text, person });
     else if (verdict?.kind === "continue") continueTurn(text, person);
     else if (verdict?.kind === "refuse") refuse(text);
   } catch (error) {

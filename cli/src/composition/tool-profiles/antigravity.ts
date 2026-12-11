@@ -60,7 +60,7 @@ const hooks = declareHooks(
       PostToolUse: "PostToolUse",
       Stop: "Stop",
     },
-    // A level 2 PostToolUse answer reaches the model at PreInvocation; a silent handler is `allow`.
+    // A silent PreToolUse handler is `allow`.
     toolNames: MATCHER_TOOLS,
     // `agy` reads a plugin's hooks from the `hooks.json` at its root.
     pluginFile: "hooks.json",

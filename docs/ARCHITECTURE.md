@@ -127,8 +127,8 @@ The contract for the framework's own hooks, not for a hook a user generates with
 | Level | Effect | Mechanism | When |
 | --- | --- | --- | --- |
 | 0. Silent | the hook runs, nothing is sent | exit 0, no output | it only keeps a state true, such as the memory sync |
-| 1. Inform | the model reads the finding and decides | `additionalContext` | the rule is certain but a deviation can be legitimate, or it has a false positive on real data |
-| 2. Require | the model fixes before going on | `decision: "block"` with `reason` | the rule is certain, has no false positive on real data, and the fix is local |
+| 1. Inform | the model reads the finding and decides; at the turn end only the person is shown it, and the turn ends | an `inform` verdict: `additionalContext` | the rule is certain but a deviation can be legitimate, or it has a false positive on real data, or the model cannot always fix it |
+| 2. Require | the model fixes before the turn ends, asked once | a `continue` verdict at Stop: `decision: "block"` with `reason` | the rule is certain, has no false positive on real data, and the fix is local |
 | 3. Refuse | the write does not happen | the host's deny, through a `refuse` verdict | the file on disk declares itself frozen, such as a spec whose status is `locked`; never judged on the written content, whose `Edit` fragment would block drafts. Delivered on Claude Code, Codex, Copilot, Antigravity, Kiro, OpenCode (V2: write and edit only) and Kilo; inert on the others |
 
 A check that needs judgment gets no hook: the skill's check and CI hold it.
@@ -161,7 +161,7 @@ A check that needs judgment gets no hook: the skill's check and CI hold it.
 | --- | --- |
 | `run(hook, messages)` | calls `hook(event)` and answers its verdict in the host's terms, its text from what `messages()` loads; a hook that throws, or messages that fail to load, answer nothing, exit 0 and leave one line on standard error |
 | `event` | the event and its `files`, each with `path`, `written` and `replaced`, the last two absent where the host gives none, and before a tool every file carries its `path` only; a file may be deleted: tolerate `ENOENT` |
-| verdict | none, or `{ kind, text, person }`: `inform` (with no `text`, shows only `person`, at any event), `continue` (asks once at the turn end) or `refuse` (denies the tool call about to run; nothing on any other event or adapter) |
+| verdict | none, or `{ kind, text, person }`: `inform` (with no `text`, or at Stop, shows only `person`; never holds a turn end), `continue` (asks once at the turn end; Kiro, whose payload names no continuation, marks the Stop it continued) or `refuse` (denies the tool call about to run; nothing on any other event or adapter) |
 | `text` and `person` of a verdict | lists of `{ case, values }`: a case of the script's `<script>.messages.json`, its `{name}` filled from `values`, the same model as a contract's `fix` |
 | `hooksFolder(name, create)` | `<tmpdir>/aidd-hooks-<uid>/<name>` when it and the folder above it are this user's alone (a real directory, owned by this uid, closed to others), else null; created with mode 0700 when `create` |
 | `person` | for the person, never the model: Claude Code and Codex show it as `systemMessage`, Copilot as a `{"type":"progress"}` line at any event, beside a `text` too ([hooks](https://docs.github.com/en/copilot/reference/hooks-configuration)); beside a `text`, Claude Code's `continue` at Stop. OpenCode 1's bridge shows a `person` alone as a TUI toast at SessionStart (held to the session's first turn), PostToolUse and Stop, and beside a `text` at Stop; OpenCode 2's, Kilo's bridge and the other hosts ignore it |
