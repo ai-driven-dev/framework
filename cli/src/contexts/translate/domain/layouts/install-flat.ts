@@ -40,7 +40,6 @@ export function flatInstallPlan(
 ): { plans: ComponentPlan[]; flatHookPaths: ReadonlySet<string>; skipped: ReadonlySkipList } {
   const pluginName = dist.manifest.name;
   const at = { tool, pluginName };
-  const { namespacePrefix } = plugins.flatLayout();
   const commands = tool.markdownSection("commands") === null ? [] : dist.components.commands;
   const hooksArtifact = flatHooksArtifact(tool);
   const { plans: hooks, warnings: bridgeWarnings } = flatHookPlans(dist, {
@@ -52,7 +51,7 @@ export function flatInstallPlan(
     needsManifest: false,
   });
   const plans = [
-    ...commands.map((file) => installedCommandPlan(file, at, namespacePrefix)),
+    ...commands.map((file) => installedCommandPlan(file, at)),
     ...sectionPlans(dist, at, plugins),
     ...hooks,
   ];

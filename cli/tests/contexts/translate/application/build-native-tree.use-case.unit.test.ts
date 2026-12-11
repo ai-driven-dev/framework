@@ -121,10 +121,7 @@ describe("building a native tree", () => {
 
     const result = await run();
 
-    expect(result.plugins[0]?.skippedSections).toEqual(["commands", "rules"]);
-    expect(logger.warnMessages).toEqual([
-      "Skipping commands/ in plugin 'a' (out of scope for MVP1).",
-      "Skipping rules/ in plugin 'a' (out of scope for MVP1).",
-    ]);
+    expect(result.plugins[0]?.skippedSections).toEqual(["rules"]);
+    expect(logger.warnMessages).toEqual(["Skipping rules/ in plugin 'a' (out of scope for MVP1)."]);
   });
 });

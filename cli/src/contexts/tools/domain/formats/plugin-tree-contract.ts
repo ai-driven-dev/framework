@@ -21,7 +21,19 @@ interface PluginTreeLayout {
   readonly agentExt?: string;
   /** The form of a plugin's hooks file, when the tool reads it in one of its own. */
   readonly hooksConversion?: ConvertHooks;
+  /** The tool loads a plugin's `commands/` folder, which the build then ships. */
+  readonly commands?: true;
+  /** The tool loads that folder only when the manifest names it. */
+  readonly commandsField?: true;
 }
+
+/** A plugin's commands folder, shipped as the plugin holds it. */
+export const commandsFolder = {
+  supported: true,
+  source: { kind: "fullTree", srcDir: "commands" },
+  placement: { kind: "relative" },
+  commandMarkdown: { namePrefix: "", linkSyntax: [] },
+} as const;
 
 function pluginTreeArtifacts(
   hooks: HooksRouting,
@@ -30,6 +42,7 @@ function pluginTreeArtifacts(
     mcpRelative,
     agentExt,
     hooksConversion,
+    commands,
   }: Omit<
     PluginTreeLayout,
     "manifestRelative" | "marketplaceRelative" | "agentMarkdown" | "mcpRelative"
@@ -56,6 +69,7 @@ function pluginTreeArtifacts(
       placement: { kind: "file", at: mcpRelative },
     },
     hooks: pluginTreeHooksArtifact(hooks, hooksConversion),
+    ...(commands && { commands: commandsFolder }),
   };
 }
 
@@ -68,6 +82,8 @@ export function pluginTreeContract(
     mcpRelative = ".mcp.json",
     agentExt,
     hooksConversion,
+    commands,
+    commandsField,
   }: PluginTreeLayout
 ): ToolBuildContract {
   return {
@@ -79,12 +95,14 @@ export function pluginTreeContract(
         hooksField: hooks.manifestNamesHooks === true,
         mcpRelative,
         agentExt,
+        commandsField,
       }),
     manifestSchemaName: "plugin-manifest",
     artifacts: pluginTreeArtifacts(hooks, agentMarkdown, {
       mcpRelative,
       agentExt,
       hooksConversion,
+      commands,
     }),
     buildMarketplaceCatalog: async (source, entries, _fs) => ({
       catalog: buildSharedMarketplace(

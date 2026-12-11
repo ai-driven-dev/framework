@@ -22,6 +22,8 @@ export interface SynthesizeSharedManifestOpts {
   readonly mcpRelative?: string;
   /** The extension the tool reads an agent file by, when it is not the source's `.md`. */
   readonly agentExt?: string;
+  /** Per tool: the plugin's commands load only from a folder the manifest names. */
+  readonly commandsField?: boolean;
 }
 
 const isText = (value: unknown): value is string => typeof value === "string";
@@ -72,7 +74,8 @@ export function synthesizeSharedManifest(
   presence: PluginPresence,
   opts: SynthesizeSharedManifestOpts
 ): Record<string, unknown> {
-  return { ...identityFields(source), ...shippedPaths(presence, opts) };
+  const commands = opts.commandsField && presence.hasCommands ? { commands: "./commands/" } : {};
+  return { ...identityFields(source), ...shippedPaths(presence, opts), ...commands };
 }
 
 export function buildSharedMarketplace(

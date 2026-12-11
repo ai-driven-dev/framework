@@ -44,6 +44,7 @@ describe("telling what a plugin ships", () => {
     const canon = await canonOf({
       [`${PLUGIN_SRC}/agents/reviewer.md`]: "# Reviewer",
       [`${PLUGIN_SRC}/skills/hello/SKILL.md`]: "# Hello",
+      [`${PLUGIN_SRC}/commands/04_code/implement.md`]: "# Implement",
       [`${PLUGIN_SRC}/hooks/hooks.json`]:
         '{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"node a.cjs"}]}]}}',
       [`${PLUGIN_SRC}/.mcp.json`]: '{"mcpServers":{"docs":{"url":"https://example.com/mcp"}}}',
@@ -52,6 +53,7 @@ describe("telling what a plugin ships", () => {
       hasAgents: true,
       agentsList: ["reviewer.md"],
       skillsList: ["hello"],
+      hasCommands: true,
       hasHooksJson: true,
       hooks: { SessionStart: [{ hooks: [{ type: "command", command: "node a.cjs" }] }] },
       hasMcpJson: true,
@@ -65,6 +67,7 @@ describe("telling what a plugin ships", () => {
       hasAgents: false,
       agentsList: [],
       skillsList: [],
+      hasCommands: false,
       hasHooksJson: false,
       hooks: {},
       hasMcpJson: false,

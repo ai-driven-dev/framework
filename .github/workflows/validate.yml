@@ -12,6 +12,10 @@ on:
   pull_request:
     branches: [main, next]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 permissions:
   contents: read
 
@@ -19,6 +23,7 @@ jobs:
   lefthook:
     name: lefthook (framework-local checks)
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     env:
       LEFTHOOK_CHILD: "1"
       CI: "true"
