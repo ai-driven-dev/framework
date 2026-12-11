@@ -283,7 +283,7 @@ function pruneEmpty(dir) {
 
 /** The line that names a stale hook file. */
 const describeHook = ({ path: file, kind, goal, script, scripts }) => {
-  if (kind === "split-stop") return `${file} wires ${scripts.length} Stop commands that answer (${scripts.join(", ")}): each blocks the turn on its own, so give the plugin one Stop entry whose script merges their answers, as flow-hold.cjs stop does`;
+  if (kind === "split-stop") return `${file} wires ${scripts.length} Stop commands that answer (${scripts.join(", ")}): each blocks the turn on its own, so give the plugin one Stop entry whose script merges their answers, as ${FLOW_HOLD} stop does`;
   if (kind === "unwired" && script) return `${file} does not call ${script} ${goal}: add a ${HOLD_EVENTS[goal]} entry running node "\${CLAUDE_PLUGIN_ROOT}/hooks/${script}" ${goal}`;
   if (kind === "overwired") return `${file} calls artifacts.cjs ${goal} (${GOAL_EVENTS[goal]}) but no contract of the plugin covers a flow task folder: drop that entry, it starts node on every shell call and can never refuse`;
   if (kind === "unwired") return `${file} does not call artifacts.cjs ${goal} (${GOAL_EVENTS[goal]}), copy its entry from plugins/aidd-pm/hooks/hooks.json`;
