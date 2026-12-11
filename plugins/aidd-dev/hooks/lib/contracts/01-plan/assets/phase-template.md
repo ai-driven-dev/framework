@@ -27,11 +27,11 @@ status: pending
 
 ### `{{number}})` {{behaviour change}}
 
-> {{module}}: {{one-line intent}}
+> {{module, or a root file the behaviour needs, such as the manifest or README}}: {{one-line intent}}
 
 ## Test Scope
 
-<!-- One row per behaviour, known failure triggers included; the actor is a user role, browser journey, or API or CLI caller, never a test layer. -->
+<!-- One row per behaviour and per known failure trigger, with what its message tells the actor; the actor is a user role, browser journey, or API or CLI caller, never a test layer. -->
 
 | Task | Behaviour to prove      | Observed by   |
 | ---- | ----------------------- | ------------- |
