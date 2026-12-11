@@ -1,10 +1,17 @@
 /** SessionStart output reaches the model as printed; PostToolUse output was never seen to. */
-import { afterEach, describe, expect, it } from "vitest";
+import { copyFileSync, mkdirSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { removeTreeSync } from "../../shared/testing/remove-tree.builder.js";
 import {
   at,
   CWD,
+  given,
+  loadAt,
   output,
   printed,
+  RUNTIME,
   read,
   restoreHostIo,
   sample,
@@ -12,6 +19,22 @@ import {
 } from "./testing/hooks-runtime-host.builder.js";
 
 afterEach(restoreHostIo);
+
+// A continued Stop leaves a marker in the temp folder: each test gets its own.
+let temp: string;
+let tmpdirBefore: string | undefined;
+
+beforeEach(() => {
+  temp = mkdtempSync(join(tmpdir(), "aidd-kiro-continued-"));
+  tmpdirBefore = process.env.TMPDIR;
+  process.env.TMPDIR = temp;
+});
+
+afterEach(() => {
+  if (tmpdirBefore === undefined) delete process.env.TMPDIR;
+  else process.env.TMPDIR = tmpdirBefore;
+  removeTreeSync(temp);
+});
 
 const KIRO_SESSION = "sess_00000000-0000-4000-8000-000000000000";
 
@@ -162,5 +185,39 @@ describe("answering through Kiro", () => {
     adapter.continueTurn("");
 
     expect(printed).toStrictEqual([]);
+  });
+});
+
+describe("ending a Kiro turn the framework continued", () => {
+  const stop = sample("kiro-Stop.json", 0).payload;
+
+  /** One Stop of the session through the adapter at `file`, a hook asking to go on: what it printed. */
+  function endTurn(file = join(RUNTIME, "host-kiro.cjs")): string[] {
+    const adapter = loadAt(file);
+    printed.length = 0;
+    given(JSON.stringify(stop));
+    adapter.run(
+      () => ({ kind: "continue", text: [{ case: "go" }] }),
+      () => ({ go: "go on" })
+    );
+    vi.restoreAllMocks();
+    return [...printed];
+  }
+
+  const BLOCK = `${JSON.stringify({ decision: "block", reason: "go on" })}\n`;
+
+  it("lets the next Stop end: it is the continuation's own, and Kiro names none", () => {
+    expect([endTurn(), endTurn(), endTurn()]).toStrictEqual([[BLOCK], [], [BLOCK]]);
+  });
+
+  it("continues each installed copy's turn end once, whichever copy answered first", () => {
+    const copies = ["a", "b"].map((name) => {
+      const file = join(temp, name, "lib", "host.cjs");
+      mkdirSync(join(temp, name, "lib"), { recursive: true });
+      copyFileSync(join(RUNTIME, "host-kiro.cjs"), file);
+      return file;
+    });
+
+    expect(copies.map((file) => endTurn(file))).toStrictEqual([[BLOCK], [BLOCK]]);
   });
 });

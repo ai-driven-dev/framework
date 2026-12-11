@@ -45,6 +45,28 @@ function filesOf(event, files) {
   return event === "PreToolUse" ? files.map(({ path }) => ({ path })) : files;
 }
 
+/** Kiro payloads carry no continuation marker: a Stop this copy continued leaves one in the temp
+ * folder, which the session's next Stop takes, as that continuation's own end. Keyed by this copy's
+ * folder too, so one plugin's continuation never silences another's. No safe folder: no marker. */
+function continuedFile(sessionId, create) {
+  if (typeof sessionId !== "string") return null;
+  const folder = hooksFolder("kiro-continued", create);
+  if (folder === null) return null;
+  const key = require("node:crypto").createHash("sha256").update(`${__dirname}\0${sessionId}`);
+  return path.join(folder, key.digest("hex"));
+}
+
+/** Whether this copy continued the turn now ending; the marker is taken. */
+function takeContinued(sessionId) {
+  const file = continuedFile(sessionId, false);
+  try {
+    fs.unlinkSync(file);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function readEvent() {
   current = undefined;
   const raw = readPayload();
@@ -58,7 +80,7 @@ function readEvent() {
     ...(SHELLS.has(raw.tool_name) && typeof raw.tool_input?.command === "string"
       ? { command: raw.tool_input.command }
       : {}),
-    stopActive: false, // Kiro payloads carry no continuation marker
+    stopActive: event === "Stop" && takeContinued(raw.session_id),
     sessionId: typeof raw.session_id === "string" ? raw.session_id : null,
     cwd,
     raw,
@@ -70,13 +92,17 @@ function print(output) {
   process.stdout.write(`${JSON.stringify(output)}\n`);
 }
 
-// A block decision at Stop: https://kiro.dev/docs/hooks/types/ (CLI tab)
-/** Asks the model to go on before the turn ends, with `text` as what it must do. Asks once: a
- * turn end that is already a continuation is never continued again. */
+/** Asks the model to go on before the turn ends, with `text` as what it must do, once: the
+ * marker it leaves makes the continuation's own Stop end. A block decision at Stop:
+ * https://kiro.dev/docs/hooks/types/ (CLI tab) */
 function continueTurn(text) {
   if (current?.event !== "Stop" || typeof text !== "string" || text === "") return;
   if (current.stopActive === true) return;
   print({ decision: "block", reason: text });
+  try {
+    const file = continuedFile(current.sessionId, true);
+    if (file !== null) fs.writeFileSync(file, "", { mode: 0o600 });
+  } catch {}
 }
 
 /** A SessionStart hook's standard output is added to the agent's context as printed

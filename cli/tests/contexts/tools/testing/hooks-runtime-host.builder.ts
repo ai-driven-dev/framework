@@ -36,6 +36,8 @@ interface NeutralEvent {
 }
 
 interface Adapter {
+  /** Answers the verdict `hook` returns, its text from what `messages` loads. */
+  run(hook: (event: NeutralEvent) => unknown, messages?: () => Record<string, string>): void;
   readEvent(): NeutralEvent | undefined;
   answer(answer: { level: 1 | 2; text?: string; person?: string }): void;
   continueTurn(text: string): void;
@@ -56,7 +58,11 @@ export function sample(file: string, index: number): CapturedSample {
 
 /** A fresh copy of the adapter, as each hook process loads it once. */
 export function load(host: string): Adapter {
-  const path = join(RUNTIME, `host-${host}.cjs`);
+  return loadAt(join(RUNTIME, `host-${host}.cjs`));
+}
+
+/** A fresh copy of the adapter file at `path`, wherever a plugin carries it. */
+export function loadAt(path: string): Adapter {
   delete require.cache[require.resolve(path)];
   return require(path) as Adapter;
 }
