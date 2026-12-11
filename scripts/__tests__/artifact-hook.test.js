@@ -140,9 +140,23 @@ const PHASE = "aidd_docs/tasks/x/phase-1.md";
 const STORY = "aidd_docs/backlog/stories/s.md";
 const BROKEN_STORY = "# Story\n";
 const GOOD_STORY = "---\ntype: story\nstatus: proposed\n---\n\n# Story: Pay\n\n**As** a buyer\n**I want** to pay\n**So that** I own it\n\n## Acceptance\n\n- the order is paid\n";
-const FIXTURE_PLAN = path.join(REPO, "aidd_docs/tasks/2026_11/2026_11_20_artifact-hook");
-const GOOD_PHASE = fs.readFileSync(path.join(FIXTURE_PLAN, "phase-1.md"), "utf8").replace(/^status: .*$/mu, "status: pending").replaceAll("✏️", "✅");
-const GOOD_PLAN = fs.readFileSync(path.join(FIXTURE_PLAN, "plan.md"), "utf8");
+const PLAN_ASSETS = path.join(REPO, "plugins/aidd-dev/skills/01-plan/assets");
+/** A plan file filled from its template: comments dropped, one phase, one new module. */
+const filled = (name) =>
+  fs
+    .readFileSync(path.join(PLAN_ASSETS, name), "utf8")
+    .split("\n")
+    .filter((line) => !line.startsWith("<!--"))
+    .join("\n")
+    .replace(/\n{3,}/gu, "\n\n")
+    .replace(/^\| 2 .*\n/mu, "")
+    .replace(/\{\{module\/\}\} \{\{mark\}\}/u, "src/ ✅")
+    .replace(/## Wireframe[\s\S]*?(?=## Tasks)/u, "")
+    .replace(/\{\{number\}\}/gu, "1")
+    .replace(/\{\{url\}\}/gu, "https://example.test")
+    .replace(/\{\{[^}]*\}\}/gu, "x");
+const GOOD_PHASE = filled("phase-template.md");
+const GOOD_PLAN = filled("plan-template.md");
 const PLAN = "aidd_docs/tasks/x/plan.md";
 const SKIPPED_TEMPLATE = "plugins/aidd-dev/skills/01-plan/assets/plan-template.md";
 const past = (file, seconds) => fs.utimesSync(file, new Date(Date.now() - seconds * 1000), new Date(Date.now() - seconds * 1000));

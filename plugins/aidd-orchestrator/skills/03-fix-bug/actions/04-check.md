@@ -5,7 +5,7 @@ flowchart TD
   entry(["Task folder, review base,<br/>candidate SHA, regression proof<br/>and assert.md."])
   subgraph review-stage["Review independently"]
     direction TB
-    validate[["validator agent confirms<br/>assert.md holds a<br/>/aidd-dev:03-assert round for<br/>the candidate SHA, reruns the<br/>mandatory checks and the<br/>regression"]]
+    validate[["validator agent confirms<br/>assert.md holds a<br/>/aidd-dev:03-assert round for<br/>the candidate SHA, and reruns<br/>the regression only"]]
     review[["reviewer agent runs<br/>/aidd-dev:05-review from the<br/>review base to the candidate<br/>SHA, into review.md"]]
   end
   repeat["Hold a finding an earlier<br/>round's report already lists for<br/>the user's authority"]
@@ -54,4 +54,5 @@ flowchart TD
 
 - Start a fresh agent for each call of each round.
 - Pass debug.md, assert.md and the task folder to each agent.
+- Have the validator run a check only when assert.md holds no result for it.
 - Have the reviewer record red and green regression evidence in review.md.

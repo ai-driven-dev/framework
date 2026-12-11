@@ -5,7 +5,7 @@ flowchart TD
   entry(["spec.md, plan.md, assert.md,<br/>candidate SHA and task folder"])
   subgraph review-stage["Review independently"]
     direction TB
-    validate[["validator agent confirms<br/>assert.md passes for the<br/>candidate SHA, then checks the<br/>candidate against spec.md, its<br/>criteria and the mandatory<br/>checks"]]
+    validate[["validator agent confirms<br/>assert.md passes for the<br/>candidate SHA, then checks the<br/>candidate against spec.md, and<br/>its criteria"]]
     review[["reviewer agent runs<br/>/aidd-dev:05-review on the code<br/>and relevancy axes with the<br/>acceptance evidence, into<br/>review.md"]]
   end
   subgraph challenge-stage["Challenge the outcome"]
@@ -71,4 +71,5 @@ flowchart TD
 ## Rules
 
 - Start a fresh agent for each call of each round.
+- Have the validator read the assert round recorded for the candidate and run a check only when it holds no result.
 - Count a product finding as again when flow.json holds a check route with outcome product-findings.

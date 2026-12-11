@@ -53,4 +53,8 @@ flowchart TD
 
 - Revise the existing plan.md on a new spec, never write a second one.
 - Batch only findings that touch disjoint files, and repair the others together.
+- Run only the checks in the `Agent` rows of the project memory's coding assertions.
+- Read the `Hooks` and `CI` results, never re-run them.
 - Include architecture conformance in the assertions whenever the project documents its architecture.
+- Prove a journey criterion with the project's targeted journey command.
+- Use `/aidd-dev:06-test` only to write a missing journey.
