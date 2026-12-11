@@ -185,6 +185,8 @@ function syncHooks({ root = ROOT, write = false } = {}) {
       if (!refuses && callsGoal(plugin, "artifacts.cjs", "gate")) found.push({ path: hooksJson, kind: "overwired", goal: "gate" });
     }
     if (holdsFlows) for (const goal of unwired(plugin, FLOW_HOLD, HOLD_EVENTS)) found.push({ path: rel(path.join(plugin, "hooks", "hooks.json")), kind: "unwired", goal, script: FLOW_HOLD });
+    const answering = stopAnswers(plugin);
+    if (answering.length > 1) found.push({ path: rel(path.join(plugin, "hooks", "hooks.json")), kind: "split-stop", scripts: answering });
     if (!scoped && fs.existsSync(path.join(plugin, "hooks", "artifacts.cjs"))) {
       found.push({ path: rel(path.join(plugin, "hooks", "artifacts.cjs")), kind: "orphan" });
       if (write) fs.rmSync(path.join(plugin, "hooks", "artifacts.cjs"));
@@ -250,6 +252,23 @@ function unwired(plugin, script, events) {
   return Object.keys(events).filter((goal) => !callsGoal(plugin, script, goal) && !(events[goal] === "Stop" && relayed));
 }
 
+// A script a hooks.json command runs, as the command names it.
+const HOOK_SCRIPT = /\/hooks\/([^"\s]+)/u;
+
+/**
+ * The scripts the plugin's hooks.json runs at Stop that can answer, through the host adapter. Each one answers on its
+ * own, so two of them block the turn twice: the plugin gives one Stop answer.
+ * @param {string} plugin
+ */
+function stopAnswers(plugin) {
+  const entries = readJson(path.join(plugin, "hooks", "hooks.json"))?.hooks?.Stop;
+  const scripts = (Array.isArray(entries) ? entries : []).flatMap((entry) => entry?.hooks ?? []).map((hook) => HOOK_SCRIPT.exec(hook?.command ?? "")?.[1]);
+  return scripts.filter((script) => script !== undefined && HOST_REQUIRE.test(readOrNull(path.join(plugin, "hooks", script))?.toString() ?? ""));
+}
+
+// The findings a sync cannot repair: the hooks file is the author's to change.
+const BY_HAND = new Set(["unwired", "overwired", "split-stop"]);
+
 /** Whether a script of the plugin's hooks, other than the generated contracts, requires the host adapter. */
 function requiresHost(plugin) {
   const generated = path.join(plugin, "hooks", "lib", "contracts");
@@ -263,7 +282,8 @@ function pruneEmpty(dir) {
 }
 
 /** The line that names a stale hook file. */
-const describeHook = ({ path: file, kind, goal, script }) => {
+const describeHook = ({ path: file, kind, goal, script, scripts }) => {
+  if (kind === "split-stop") return `${file} wires ${scripts.length} Stop commands that answer (${scripts.join(", ")}): each blocks the turn on its own, so give the plugin one Stop entry whose script merges their answers, as flow-hold.cjs stop does`;
   if (kind === "unwired" && script) return `${file} does not call ${script} ${goal}: add a ${HOLD_EVENTS[goal]} entry running node "\${CLAUDE_PLUGIN_ROOT}/hooks/${script}" ${goal}`;
   if (kind === "overwired") return `${file} calls artifacts.cjs ${goal} (${GOAL_EVENTS[goal]}) but no contract of the plugin covers a flow task folder: drop that entry, it starts node on every shell call and can never refuse`;
   if (kind === "unwired") return `${file} does not call artifacts.cjs ${goal} (${GOAL_EVENTS[goal]}), copy its entry from plugins/aidd-pm/hooks/hooks.json`;
@@ -289,8 +309,8 @@ if (require.main === module) {
     process.exitCode = stale.length || hooks.length || runtime.length ? 1 : 0;
   } else {
     for (const copy of [...stale, ...runtime]) process.stdout.write(`synced ${copy}\n`);
-    for (const copy of hooks) process.stdout.write(copy.kind === "unwired" || copy.kind === "overwired" ? `${describeHook(copy)}\n` : `${copy.kind === "orphan" ? "removed" : "synced"} ${copy.path}\n`);
-    process.exitCode = hooks.some((copy) => copy.kind === "unwired" || copy.kind === "overwired") ? 1 : 0;
+    for (const copy of hooks) process.stdout.write(BY_HAND.has(copy.kind) ? `${describeHook(copy)}\n` : `${copy.kind === "orphan" ? "removed" : "synced"} ${copy.path}\n`);
+    process.exitCode = hooks.some((copy) => BY_HAND.has(copy.kind)) ? 1 : 0;
   }
 }
 

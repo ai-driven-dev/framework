@@ -337,11 +337,6 @@ script, identical to the plugin source
     "Stop": [
       {
         "type": "command",
-        "command": "node \"./.github/hooks/aidd-orchestrator/artifacts.cjs\" check",
-        "timeout": 5
-      },
-      {
-        "type": "command",
         "command": "node \"./.github/hooks/aidd-orchestrator/flow-hold.cjs\" stop",
         "timeout": 5
       }

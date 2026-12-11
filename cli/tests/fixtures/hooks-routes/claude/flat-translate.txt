@@ -482,15 +482,9 @@ script, identical to the plugin source
         "hooks": [
           {
             "type": "command",
-            "command": "node \"./.claude/hooks/aidd-orchestrator/artifacts.cjs\" check",
-            "timeout": 5,
-            "statusMessage": "AIDD Orchestrator: check written artifacts"
-          },
-          {
-            "type": "command",
             "command": "node \"./.claude/hooks/aidd-orchestrator/flow-hold.cjs\" stop",
             "timeout": 5,
-            "statusMessage": "AIDD Orchestrator: hold an unfinished flow run"
+            "statusMessage": "AIDD Orchestrator: check written artifacts and hold an unfinished flow run"
           }
         ]
       }

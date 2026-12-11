@@ -186,11 +186,6 @@ script, identical to the plugin source
     "Stop": [
       {
         "type": "command",
-        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1vcmNoZXN0cmF0b3IvaG9va3MvYXJ0aWZhY3RzLmNqcyIgY2hlY2s=",
-        "timeout": 5
-      },
-      {
-        "type": "command",
         "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1vcmNoZXN0cmF0b3IvaG9va3MvZmxvdy1ob2xkLmNqcyIgc3RvcA==",
         "timeout": 5
       }

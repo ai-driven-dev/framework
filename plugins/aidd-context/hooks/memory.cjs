@@ -67,23 +67,8 @@ function realish(file) {
 
 /** The turn's one Stop answer: artifact findings, what memory could not sync, then what an open project flow run still needs. */
 function atTurnEnd(host, event) {
-  let artifacts = "";
-  try {
-    artifacts = require("./artifacts.cjs").atStop(event);
-  } catch {
-    // a broken artifact check never costs memory its own answer
-  }
-  if (event.stopActive) return;
-  const root = realish(path.resolve(event.cwd));
-  const memory = sync(root, { onlyMissing: true }).map((message) => `${PLUGIN}: ${message}`).join("\n");
-  // After the sync: a sync that throws must not use up the phase's hold.
-  let flow = "";
-  try {
-    flow = require("./flow-hold.cjs").atStop(event);
-  } catch {
-    // a broken flow hold never costs memory its own answer
-  }
-  const text = [artifacts, memory, flow].filter((part) => part !== "").join("\n");
+  const memory = () => sync(realish(path.resolve(event.cwd)), { onlyMissing: true }).map((message) => `${PLUGIN}: ${message}`).join("\n");
+  const text = require("./flow-hold.cjs").turnEnd(event, memory);
   if (text !== "") host.answer({ level: 1, text, person: text });
 }
 

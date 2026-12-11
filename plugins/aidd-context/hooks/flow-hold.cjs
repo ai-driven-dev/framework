@@ -4,7 +4,8 @@
 // Generated into every plugin that owns flows by scripts/check/engine/sync.cjs, beside the run helper it stamps with that plugin's name; edit the source there.
 // Holds, once per phase, a turn ending on an open flow run that is neither finished nor waiting for the user, and gives
 // the exact command that moves it on. It acts only on a run whose owner is its plugin; the copy of the plugin holding
-// the flow generator owns project flows. Reads its event only through `lib/host.cjs`; Node built-ins only.
+// the flow generator owns project flows. Its stop goal is the plugin's one Stop answer, its artifact findings within.
+// Reads its event only through `lib/host.cjs`; Node built-ins only.
 const fs = require("node:fs");
 const path = require("node:path");
 const { OWNER, STATE_FILE, repositoryOf, flowOf, readJsonOrUndefined, readPointer, writeJson, readRun } = require("./flow-run.cjs");
@@ -23,7 +24,7 @@ const RUNTIME = "flow-state.cjs";
 // What this hook alone writes in the worktree's git dir, so it needs no lock: the phase entry it last held.
 const HELD_FILE = "aidd-flow-held.json";
 // What each goal of the command line runs; the hooks file wires stop at Stop.
-const GOALS = { stop: atStop };
+const GOALS = { stop: (event) => turnEnd(event) };
 
 /** @param {Repository} repository */
 const heldFile = (repository) => path.join(repository.gitDir, HELD_FILE);
@@ -70,6 +71,31 @@ function atStop(event) {
   return repository ? holdOnce(repository) : "";
 }
 
+/**
+ * The plugin's one Stop answer: its artifact findings, what `own` adds, then what its open run still needs. The findings
+ * are taken even on a continued turn end, which consumes them; nothing else answers it. `own` throwing aborts the answer
+ * before the phase's hold is used up.
+ * @param {HostEvent} event
+ * @param {() => string} [own]
+ */
+function turnEnd(event, own = () => "") {
+  let artifacts = "";
+  try {
+    artifacts = require("./artifacts.cjs").atStop(event);
+  } catch {
+    // a plugin with no scoped contract has no artifact check, and a broken one never costs the rest its answer
+  }
+  if (event.stopActive) return "";
+  const middle = own();
+  let flow = "";
+  try {
+    flow = atStop(event);
+  } catch {
+    // a broken hold never costs the rest its answer
+  }
+  return [artifacts, middle, flow].filter((part) => part !== "").join("\n");
+}
+
 /** @param {keyof typeof GOALS} goal */
 function hook(goal) {
   const host = require("./lib/host.cjs");
@@ -77,7 +103,7 @@ function hook(goal) {
   const event = /** @type {HostEvent | undefined} */ (host.readEvent());
   if (event === undefined) return;
   const text = GOALS[goal](event);
-  // The person sees what the model is asked, as aidd-context's relay of this hold shows it.
+  // The person sees what the model is asked.
   if (text) host.continueTurn(text, text);
 }
 
@@ -95,6 +121,6 @@ function main([goal, ...rest]) {
   return EXIT_OK;
 }
 
-module.exports = { atStop };
+module.exports = { atStop, turnEnd };
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

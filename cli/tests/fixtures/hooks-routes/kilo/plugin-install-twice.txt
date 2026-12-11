@@ -760,7 +760,7 @@ const HOOKS_DIR = fileURLToPath(new URL("../hooks/aidd-orchestrator/", import.me
 
 const SESSION_START = [{"script":"artifacts.cjs","args":["start"]}];
 const POST_TOOL_USE = [{"script":"artifacts.cjs","args":["mark"],"tools":["write","edit","bash","shell","bash","powershell","apply_patch"]}];
-const STOP = [{"script":"artifacts.cjs","args":["check"]},{"script":"flow-hold.cjs","args":["stop"]}];
+const STOP = [{"script":"flow-hold.cjs","args":["stop"]}];
 const PRE_TOOL_USE = [{"script":"artifacts.cjs","args":["gate"],"tools":["bash","shell","bash","powershell"]}];
 const USER_PROMPT_SUBMIT = [];
 
