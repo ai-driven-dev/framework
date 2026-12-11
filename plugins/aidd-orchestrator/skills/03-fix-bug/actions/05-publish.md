@@ -15,7 +15,7 @@ flowchart TD
   subgraph draft-stage["Open the draft"]
     direction TB
     lookup["Look for an existing draft on<br/>the pushed branch"]
-    pr[["/aidd-vcs:02-pull-request opens<br/>the draft with the head and base<br/>SHAs pinned, approved in advance<br/>in auto"]]
+    pr[["/aidd-vcs:02-pull-request auto in<br/>auto mode, opens the draft with the<br/>head and base SHAs pinned"]]
   end
   debug-report-missing([debug.md missing])
   assert-report-missing([assert.md missing for the<br/>approved SHA])

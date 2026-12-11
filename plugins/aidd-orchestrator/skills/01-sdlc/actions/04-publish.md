@@ -11,7 +11,7 @@ flowchart TD
     direction TB
     commit[["/aidd-vcs:01-commit the task<br/>folder and push the branch"]]
     verify["Check that the pushed tip is the<br/>candidate SHA plus only task<br/>folder commits"]
-    pr[["/aidd-vcs:02-pull-request opens<br/>the draft with the notes, the<br/>assumptions of source.md and the<br/>artifact list, approved in<br/>advance in auto"]]
+    pr[["/aidd-vcs:02-pull-request auto in<br/>auto mode, opens the draft with the<br/>notes, the assumptions of source.md<br/>and the artifact list"]]
   end
   published([Draft pull request URL for the<br/>checked candidate])
   candidate-changed([Pushed tip changes code after<br/>the candidate SHA])
