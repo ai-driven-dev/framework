@@ -56,6 +56,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `assets` | [branch.md](skills/02-pull-request/assets/branch.md) | `VCS branch naming convention template` |
 | `assets` | [pull_request.md](skills/02-pull-request/assets/pull_request.md) | `VCS pull/merge request template` |
 | `assets` | [summary.md](skills/02-pull-request/assets/summary.md) | - |
+| `references` | [request-templates.md](skills/02-pull-request/references/request-templates.md) | - |
 | `-` | [SKILL.md](skills/02-pull-request/SKILL.md) | `Creates a draft pull or merge request from the current branch, or updates an existing one, when the user wants to open or refresh a request.` |
 
 #### `skills/03-release-tag`

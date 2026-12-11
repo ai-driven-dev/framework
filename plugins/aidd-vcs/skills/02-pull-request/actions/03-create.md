@@ -9,7 +9,7 @@ The title, body and base.
 ## Process
 
 1. Create the request as a draft through the VCS tool, with the base, title and body.
-2. Apply the triage label the head's prefix maps to, when that label exists.
+2. Apply the triage label project memory maps the head's prefix to, when that mapping and label exist.
 3. Check that the request is a draft on the resolved base, fix it, and repeat until it passes.
 4. Return [summary.md](../assets/summary.md) filled with the request's title, link, base and main changes.
 
