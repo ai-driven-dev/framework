@@ -13,7 +13,7 @@ flowchart TD
   subgraph execute-stage["Execute each phase, then assert apart"]
     direction TB
     batch[["/aidd-dev:10-batch repairs the<br/>independent findings in parallel"]]
-    executor[["executor agent, fresh for each<br/>phase and each repair, runs<br/>/aidd-dev:02-implement on the next<br/>phase of plan.md only, or on the<br/>findings still open or the<br/>failures in assert.md, never runs<br/>/aidd-dev:03-assert, runs<br/>/aidd-dev:06-test only to write a<br/>missing journey, and commits and<br/>pushes with /aidd-vcs:01-commit"]]
+    executor[["executor agent, fresh for each<br/>phase and each repair, runs<br/>/aidd-dev:02-implement on the next<br/>phase of plan.md only, or on the<br/>findings still open or the<br/>failures in assert.md, writing and<br/>running the phase's Test Scope<br/>tests, never runs<br/>/aidd-dev:03-assert, and commits and<br/>pushes with /aidd-vcs:01-commit"]]
     assert[["validator agent, which wrote no<br/>code, runs /aidd-dev:03-assert on<br/>the pushed SHA and records each<br/>failure without fixing it, into<br/>assert.md"]]
   end
   candidate-committed([Pushed candidate SHA with<br/>plan.md and a passing assert.md<br/>for it])
@@ -61,5 +61,3 @@ flowchart TD
 - Run only the checks in the `Agent` rows of the project memory's coding assertions.
 - Read the `Hooks` and `CI` results, never re-run them.
 - Include architecture conformance in the assertions whenever the project documents its architecture.
-- Prove a journey criterion with the project's targeted journey command.
-- Use `/aidd-dev:06-test` only to write a missing journey.
