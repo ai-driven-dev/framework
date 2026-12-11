@@ -111,11 +111,13 @@ describe("the bridge body every host shares, in Kilo's module", () => {
     const { tool, calls } = await open(host);
     for (const name of ["bash", "read", "edit"]) await tool(name);
 
+    // A call's after-tool scripts start together: which tool ran which script is the subject, not their order.
     expect(
       (await calls())
-        .map((c) => c.script)
-        .filter((script) => ["any.cjs", "fix.cjs", "note.cjs"].includes(script))
-    ).toEqual(["any.cjs", "note.cjs", "any.cjs", "fix.cjs", "any.cjs"]);
+        .filter((c) => ["any.cjs", "fix.cjs", "note.cjs"].includes(c.script))
+        .map((c) => `${String(c.payload.tool_name)} ${c.script}`)
+        .sort()
+    ).toEqual(["bash any.cjs", "edit any.cjs", "edit fix.cjs", "read any.cjs", "read note.cjs"]);
   });
 
   it("lets a script that never reads its payload exit without breaking the host", async () => {

@@ -151,10 +151,11 @@ function refuse(reason) {
   denyToolCall(reason);
 }
 
-/** Exit code 2 with the reason on standard error. */
+/** The exit code by which the host refuses the tool call, the reason on standard error. */
+const EXIT_REFUSED = 2;
 function denyToolCall(reason) {
   process.stderr.write(reason);
-  process.exitCode = 2;
+  process.exitCode = EXIT_REFUSED;
 }
 
 /** Whether `folder` is a folder of this user's alone, created when `create` and missing; its parent must exist. */

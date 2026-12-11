@@ -1,16 +1,20 @@
+#!/usr/bin/env node
+"use strict";
+// Holds a turn end once on the design-system errors the turn added; returns its verdict to `run` of
+// `lib/host.cjs`, each line a case of design-errors.messages.json. Node built-ins only.
 const fs = require("node:fs");
 const path = require("node:path");
-const { load, relative, isUnder, UI_DIR } = require("./project.cjs");
-const { codeRoots } = require("./code.cjs");
-const { problemsOf, findingOf, isError } = require("../aidd-ui.cjs");
-const { isShellWrite, located, quoted } = require("./common-rules.cjs");
-const host = require("./host.cjs");
-const { sessionOf, writeAtomic, sweepState } = require("./hook-state.cjs");
+// The engine first: the checks below need it loaded.
+const { problemsOf, findingOf, isError } = require("./aidd-ui.cjs");
+const { load, relative, isUnder, UI_DIR } = require("./lib/project.cjs");
+const { codeRoots } = require("./lib/code.cjs");
+const { isShellWrite, located, quoted } = require("./lib/common-rules.cjs");
+const host = require("./lib/host.cjs");
+const { sessionOf, writeAtomic, sweepState } = require("./lib/hook-state.cjs");
 
 const POST_TOOL_USE = "PostToolUse";
 const SESSION_START = "SessionStart";
 const STOP = "Stop";
-const EXIT_SILENT = 0;
 // Only ENGINE_WRITES and an id-less `publish` write, flat or plugin install alike; the rest reads.
 const ENGINE_RUN = /aidd-ui\.cjs["']?\s+(\w+)([^;&|\n]*)/g;
 const ENGINE_WRITES = new Set(["tokens", "extract", "bump", "keep"]);
@@ -232,10 +236,4 @@ function verdictOf(event) {
   return atStop(project, mark, turn);
 }
 
-/** Answers one host event through the adapter; any failure answers nothing. */
-function hook() {
-  host.run(verdictOf, () => require("./hook.messages.json"));
-  return EXIT_SILENT;
-}
-
-module.exports = { hook };
+if (require.main === module) host.run(verdictOf, () => require("./design-errors.messages.json"));

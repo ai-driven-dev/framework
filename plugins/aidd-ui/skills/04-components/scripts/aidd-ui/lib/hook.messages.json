@@ -1,5 +1,0 @@
-{
-  "one-error": "aidd-ui: 1 error, 0 warnings",
-  "errors": "aidd-ui: {count} errors, 0 warnings",
-  "error": "{where} {rule}{excerpt} => {fix}"
-}

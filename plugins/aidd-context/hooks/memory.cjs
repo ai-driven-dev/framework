@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 "use strict";
-/** Keeps no state and reads its event only through `lib/host.cjs`; Node built-ins only. */
+/** Reads its event only through `lib/host.cjs`; its one state is what it last told the person, per session. Node built-ins only. */
 
 const fs = require("node:fs");
 const path = require("node:path");
 const { markdownLines } = require("./lib/markdown.cjs");
+const { sessionOf, writeAtomic, sweepState } = require("./lib/hook-state.cjs");
 
 const DOCS_DIR = "aidd_docs";
 const MEMORY_SUBDIR = "memory";
@@ -61,6 +62,37 @@ function realish(file) {
   }
 }
 
+// The state folder's name under the adapter's, and the suffix of a session's last told problems there.
+const STATE = "aidd-context-memory";
+const TOLD_SUFFIX = ".told";
+
+/**
+ * `problems` once per change in a session: none when the session was told these already. Forgotten once there
+ * are none, so a problem fixed then back is told again. Without a session or a writable private state folder, always told.
+ */
+function onceChanged(event, problems) {
+  const id = sessionOf(event);
+  const folder = id && require("./lib/host.cjs").hooksFolder(STATE, problems.length > 0);
+  if (!folder) return problems;
+  sweepState(folder);
+  const file = path.join(folder, `${id}${TOLD_SUFFIX}`);
+  if (problems.length === 0) {
+    fs.rmSync(file, { force: true });
+    return problems;
+  }
+  const told = JSON.stringify(problems);
+  if (readTextOrNull(file) === told) return [];
+  try {
+    writeAtomic(file, told);
+  } catch {
+    // told again next time rather than never
+  }
+  return problems;
+}
+
+/** What memory could not sync in the event's project, told once per change. */
+const notSyncedOnce = (event) => onceChanged(event, sync(realish(path.resolve(event.cwd)), { onlyMissing: true }));
+
 /** The turn's one Stop answer: artifact findings continue the turn; what memory could not sync
  * is the person's alone, since the model cannot always fix a line the team wrote. */
 function atTurnEnd(event) {
@@ -71,7 +103,7 @@ function atTurnEnd(event) {
     // a broken artifact check never costs memory its own answer
   }
   if (event.stopActive) return undefined;
-  const memory = sync(realish(path.resolve(event.cwd)), { onlyMissing: true });
+  const memory = notSyncedOnce(event);
   const person = [...artifacts, ...memory];
   return artifacts.length > 0 ? { kind: "continue", text: artifacts, person } : { kind: "inform", person };
 }
@@ -248,6 +280,14 @@ function pointedText(original, oldBlock, root) {
 
 const HELD = new Set(["EPERM", "EBUSY", "EACCES"]);
 
+// A temp file older than this is a leftover of a write that died, never one in flight.
+const LEFTOVER_AGE_MS = 60_000;
+// A rename another process holds is retried this many times, this long apart: about 100 ms in all.
+const RENAME_RETRIES = 4;
+const RENAME_WAIT_MS = 25;
+// What Atomics.wait sleeps on: one 32-bit cell nobody ever wakes.
+const SLEEP_CELL_BYTES = Int32Array.BYTES_PER_ELEMENT;
+
 /** Temp file then rename: a failed write leaves `file` whole; retries a held rename for ~100 ms. */
 function replaceFile(file, text) {
   fs.accessSync(file, fs.constants.W_OK);
@@ -257,7 +297,7 @@ function replaceFile(file, text) {
   for (const entry of entriesOf(dir)) {
     if (!entry.name.startsWith(stem) || !entry.name.endsWith(".tmp")) continue;
     try {
-      if (Date.now() - fs.statSync(path.join(dir, entry.name)).mtimeMs > 60000) fs.rmSync(path.join(dir, entry.name), { force: true });
+      if (Date.now() - fs.statSync(path.join(dir, entry.name)).mtimeMs > LEFTOVER_AGE_MS) fs.rmSync(path.join(dir, entry.name), { force: true });
     } catch {
       // a leftover that cannot be swept is not this write's failure
     }
@@ -276,8 +316,8 @@ function replaceFile(file, text) {
         fs.renameSync(temp, file);
         break;
       } catch (error) {
-        if (!HELD.has(error.code) || retry === 4) throw error;
-        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
+        if (!HELD.has(error.code) || retry === RENAME_RETRIES) throw error;
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(SLEEP_CELL_BYTES)), 0, 0, RENAME_WAIT_MS);
       }
     }
   } catch (error) {
@@ -341,6 +381,6 @@ module.exports = {
   sync,
 };
 
-const GOALS = { load: (event) => void sync(event.cwd), sync: atTurnEnd };
+const GOALS = { load: (event) => ({ kind: "inform", person: notSyncedOnce(event) }), sync: atTurnEnd };
 
 if (require.main === module && Object.hasOwn(GOALS, process.argv[2])) require("./lib/host.cjs").run(GOALS[process.argv[2]], messages);

@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { describe, it } = require("node:test");
-const { fill, validate } = require("./helpers.js");
+const { fill, fillReview, validate } = require("./helpers.js");
 
 const SKILLS = path.resolve(__dirname, "../../../plugins/aidd-dev/skills");
 const read = (skill, asset) => fs.readFileSync(path.join(SKILLS, skill, "assets", asset), "utf8");
@@ -11,7 +11,7 @@ const script = (skill, kind) => path.join(SKILLS, skill, `scripts/validate-${kin
 describe("review contract", () => {
   const validator = script("05-review", "review");
   const template = read("05-review", "review-template.md");
-  const filled = fill(template).replace("## Round x", "## Round 1").replace("- Verdict: x, because x", "- Verdict: approve, because x").replace("- Diff: `x...x`", "- Diff: `origin/next...abc1234`").replace("- Uncommitted changes: x", "- Uncommitted changes: no");
+  const filled = fillReview(template);
 
   it("flags the raw template", () => {
     const { code, out } = validate(validator, "review.md", template);

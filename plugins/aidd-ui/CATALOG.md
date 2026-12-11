@@ -30,6 +30,8 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | File |
 |------|
 | [aidd-ui.cjs](hooks/aidd-ui.cjs) |
+| [design-errors.cjs](hooks/design-errors.cjs) |
+| [design-errors.messages.json](hooks/design-errors.messages.json) |
 | [hooks.json](hooks/hooks.json) |
 
 #### `hooks/lib`
@@ -50,8 +52,6 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | [help.cjs](hooks/lib/help.cjs) |
 | [history.cjs](hooks/lib/history.cjs) |
 | [hook-state.cjs](hooks/lib/hook-state.cjs) |
-| [hook.cjs](hooks/lib/hook.cjs) |
-| [hook.messages.json](hooks/lib/hook.messages.json) |
 | [host.cjs](hooks/lib/host.cjs) |
 | [html.cjs](hooks/lib/html.cjs) |
 | [literals.cjs](hooks/lib/literals.cjs) |

@@ -12,6 +12,9 @@ function readText(file) {
   return fs.readFileSync(file, "utf8").replace(/\r\n?/gu, "\n");
 }
 
+// The opening `---` takes the file's first line: a block line's index is its line number less this.
+const FIRST_FIELD_LINE = 2;
+
 /** Frontmatter fields, the line of each field, and how many lines the block spans. */
 function frontmatter(text) {
   const match = /^---\n([\s\S]*?)\n---\n/u.exec(text);
@@ -22,7 +25,7 @@ function frontmatter(text) {
     const field = /^([\w-]+):\s*(.*)$/u.exec(line);
     if (field && !(field[1] in fields)) {
       fields[field[1]] = field[2].replace(/^(["'])(.*)\1$/u, "$2");
-      fieldLine[field[1]] = index + 2;
+      fieldLine[field[1]] = index + FIRST_FIELD_LINE;
     }
   });
   return { fields, fieldLine, span: match[0].split("\n").length - 1 };

@@ -5,9 +5,7 @@ import type {
   ToolBuildContract,
 } from "../../../../shared/domain/materialization/build-contract.js";
 import { basename } from "../../../../shared/domain/paths.model.js";
-import {
-  PLUGIN_HOOKS_RELATIVE,
-} from "../../../../shared/domain/plugin/canon-paths.js";
+import { PLUGIN_HOOKS_RELATIVE } from "../../../../shared/domain/plugin/canon-paths.js";
 import type { PluginDistribution } from "../../../../shared/domain/plugin/plugin-distribution.js";
 import { agentLinks } from "../rules/agent-markdown.js";
 import {

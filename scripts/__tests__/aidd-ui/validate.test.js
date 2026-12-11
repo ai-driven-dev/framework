@@ -91,7 +91,7 @@ function generate(root) {
 /** The hook run on `input`; `temp` points it at another temp dir, so a test can plant files there. */
 function hook(input, temp = null, extra = {}) {
   const env = { ...(temp ? { ...process.env, TMPDIR: temp, TMP: temp, TEMP: temp } : process.env), ...extra };
-  const run = spawnSync(process.execPath, [ENGINE, "hook"], { input, encoding: "utf8", env });
+  const run = spawnSync(process.execPath, [path.join(HOOKS, "design-errors.cjs")], { input, encoding: "utf8", env });
   return { code: run.status, out: run.stdout, err: run.stderr };
 }
 
@@ -145,10 +145,10 @@ describe("aidd-ui hooks declaration", () => {
     assert.deepEqual([...new Set(timeouts)], [5]);
   });
 
-  it("runs the engine's hook command at every moment it handles: session start, after a write, turn end", () => {
+  it("runs the design-errors hook at every moment it handles: session start, after a write, turn end", () => {
     for (const event of ["SessionStart", "PostToolUse", "Stop"]) {
       const commands = declared[event].flatMap((group) => group.hooks.map((hook) => hook.command));
-      assert.deepEqual(commands, [`node "\${CLAUDE_PLUGIN_ROOT}/hooks/aidd-ui.cjs" hook`]);
+      assert.deepEqual(commands, [`node "\${CLAUDE_PLUGIN_ROOT}/hooks/design-errors.cjs"`]);
     }
   });
 });
@@ -203,7 +203,7 @@ describe("aidd-ui validator entries", () => {
   describe("E9 commands", () => {
     it("names the commands and exits 2 on one it does not know", () => {
       const run = spawnSync(process.execPath, [ENGINE, "valdate", tmp], { encoding: "utf8" });
-      assert.deepEqual({ code: run.status, out: run.stdout, err: run.stderr }, { code: 2, out: "", err: "usage: node aidd-ui.cjs help [<command>]\nvalidate: Check the design system and print its problems.\ntokens: Write the stylesheet from the tokens.\nhook: Answer a host event with the problems it caused.\nimpact: List what a token or element reaches.\nextract: Write the tokens from the code the system names.\nbump: Raise the versions a change reaches, or start a history.\npublish: Publish the system, or validate records.\nkeep: Make one variant of a set the design system's own.\nshowcase: Write a static page for each record, to look at and review.\nhelp: Print a command's usage, effects, output and exit codes.\n" });
+      assert.deepEqual({ code: run.status, out: run.stdout, err: run.stderr }, { code: 2, out: "", err: "usage: node aidd-ui.cjs help [<command>]\nvalidate: Check the design system and print its problems.\ntokens: Write the stylesheet from the tokens.\nimpact: List what a token or element reaches.\nextract: Write the tokens from the code the system names.\nbump: Raise the versions a change reaches, or start a history.\npublish: Publish the system, or validate records.\nkeep: Make one variant of a set the design system's own.\nshowcase: Write a static page for each record, to look at and review.\nhelp: Print a command's usage, effects, output and exit codes.\n" });
     });
   });
 
@@ -696,7 +696,7 @@ describe("aidd-ui validator entries", () => {
 
     const neutral = (event, fields = {}) => {
       const input = JSON.stringify({ host: "stub", event, files: [], stopActive: false, sessionId: sid, cwd: tmp, raw: {}, ...fields });
-      const run = spawnSync(process.execPath, [path.join(hooks, "aidd-ui.cjs"), "hook"], { input, encoding: "utf8" });
+      const run = spawnSync(process.execPath, [path.join(hooks, "design-errors.cjs")], { input, encoding: "utf8" });
       return { code: run.status, out: run.stdout, err: run.stderr };
     };
     const write = (files, fields = {}) => neutral("PostToolUse", { files: files.map((file) => ({ path: path.join(tmp, file) })), ...fields });
@@ -754,7 +754,7 @@ describe("aidd-ui validator entries", () => {
       const elsewhere = makeTmp("aidd-ui-elsewhere-");
       try {
         const input = JSON.stringify({ host: "stub", event: "PostToolUse", files: [{ path: path.join(tmp, BRAND) }], stopActive: false, sessionId: sid, cwd: elsewhere, raw: {} });
-        const run = spawnSync(process.execPath, [path.join(hooks, "aidd-ui.cjs"), "hook"], { input, encoding: "utf8", cwd: tmp });
+        const run = spawnSync(process.execPath, [path.join(hooks, "design-errors.cjs")], { input, encoding: "utf8", cwd: tmp });
         assert.deepEqual({ code: run.status, out: run.stdout, err: run.stderr }, silent);
       } finally {
         removeTmp(elsewhere);
@@ -768,7 +768,7 @@ describe("aidd-ui validator entries", () => {
 
     it("prints nothing when the host reads no event", () => {
       breakOnePerFamily();
-      const run = spawnSync(process.execPath, [path.join(hooks, "aidd-ui.cjs"), "hook"], { input: "", encoding: "utf8" });
+      const run = spawnSync(process.execPath, [path.join(hooks, "design-errors.cjs")], { input: "", encoding: "utf8" });
       assert.deepEqual({ code: run.status, out: run.stdout, err: run.stderr }, silent);
     });
   });
@@ -986,7 +986,7 @@ describe("aidd-ui on every host adapter", () => {
       let hooks;
       /** The plugin's hooks with this host's adapter as lib/host.cjs, run on one payload. */
       const run = (payload) => {
-        const result = spawnSync(process.execPath, [path.join(hooks, "aidd-ui.cjs"), "hook"], { input: JSON.stringify(payload), encoding: "utf8", cwd: tmp });
+        const result = spawnSync(process.execPath, [path.join(hooks, "design-errors.cjs")], { input: JSON.stringify(payload), encoding: "utf8", cwd: tmp });
         return { code: result.status, out: result.stdout, err: result.stderr };
       };
 
