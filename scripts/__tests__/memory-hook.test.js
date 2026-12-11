@@ -197,7 +197,7 @@ test("Stop fills a marker pair added to a context file, and answers nothing", ()
 test("Stop says which context file misses a bank file it could not sync, and leaves the team's line in place", () => {
   const root = project({ "CLAUDE.md": TEAM_BLOCK, [VCS]: BANK });
   write(root, `${MEMORY}/internal/new.md`, "# New\n");
-  assert.match(stopped(root).reason, NOT_SYNCED);
+  assert.match(stopped(root).systemMessage, NOT_SYNCED);
   assert.equal(fs.readFileSync(path.join(root, "CLAUDE.md"), "utf8"), TEAM_BLOCK);
 });
 
@@ -215,19 +215,20 @@ test("Stop: a continuation turn answers nothing", () => {
 
 // ---- Stop: what the person sees -------------------------------------------------------------
 
+// The model cannot always fix a line the team wrote: the person is told, the turn ends.
+const SHOWN_TO_THE_PERSON = { claude: "systemMessage", codex: "systemMessage", copilot: "progress", cursor: null };
+
 for (const host of PAYLOAD_HOSTS) {
-  test(`${host}: Stop continues the turn with the file it could not sync, and only claude and copilot print it for the person`, () => {
+  test(`${host}: Stop never holds the turn end on a file it could not sync, and shows it to the person where the host can`, () => {
     const root = project({ "CLAUDE.md": TEAM_BLOCK, [VCS]: BANK });
     write(root, `${MEMORY}/internal/new.md`, "# New\n");
     const result = run(host, stopPayload(host, root));
     assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout, /not synced/u, `${host} printed ${result.stdout}`);
     const { progress, answer } = readHookOutput(result.stdout);
-    const out = JSON.parse(answer);
-    if (host === "claude") assert.equal(out.systemMessage, out.reason);
-    else assert.ok(!answer.includes("systemMessage"), answer);
-    if (host === "copilot") assert.match(progress.join("\n"), /not synced/u, result.stdout);
-    else assert.deepEqual(progress, [], result.stdout);
+    const shown = { systemMessage: answer === "" ? undefined : JSON.parse(answer).systemMessage, progress: progress.join("\n") };
+    assert.ok(!/"(?:decision|followup_message)"/u.test(answer), `${host} printed ${result.stdout}`);
+    if (SHOWN_TO_THE_PERSON[host] === null) assert.equal(result.stdout, "");
+    else assert.match(shown[SHOWN_TO_THE_PERSON[host]], NOT_SYNCED);
   });
 }
 
@@ -284,7 +285,7 @@ test("Stop: a partial write then EIO keeps CLAUDE.md byte for byte, leaves no te
   assert.equal(result.status, 0, result.stderr);
   assert.equal(fs.readFileSync(path.join(root, "CLAUDE.md"), "utf8"), BEFORE_FIX);
   assert.deepEqual(listing(root), before);
-  assert.match(JSON.parse(result.stdout).reason, /CLAUDE\.md not written \(EIO\)/u);
+  assert.match(JSON.parse(result.stdout).systemMessage, /CLAUDE\.md not written \(EIO\)/u);
 });
 
 test("Stop: with two destinations, the one already renamed stays updated, the failing one is unchanged, and the failure is named", () => {
@@ -295,7 +296,7 @@ test("Stop: with two destinations, the one already renamed stays updated, the fa
   assert.match(fs.readFileSync(path.join(root, "CLAUDE.md"), "utf8"), /^@aidd_docs\/memory\/vcs\.md$/mu);
   assert.equal(fs.readFileSync(path.join(root, "AGENTS.md"), "utf8"), BEFORE_FIX);
   assert.deepEqual(listing(root), before);
-  assert.match(JSON.parse(result.stdout).reason, /AGENTS\.md not written \(EIO\)/u);
+  assert.match(JSON.parse(result.stdout).systemMessage, /AGENTS\.md not written \(EIO\)/u);
 });
 
 const staleTemp = (root, name, age) => {
@@ -334,7 +335,7 @@ test("Stop: a rename always held by EPERM keeps CLAUDE.md byte for byte, leaves 
   assert.equal(result.status, 0, result.stderr);
   assert.equal(fs.readFileSync(path.join(root, "CLAUDE.md"), "utf8"), BEFORE_FIX);
   assert.deepEqual(listing(root), before);
-  assert.match(JSON.parse(result.stdout).reason, /CLAUDE\.md not written \(EPERM\)/u);
+  assert.match(JSON.parse(result.stdout).systemMessage, /CLAUDE\.md not written \(EPERM\)/u);
 });
 
 test("a write keeps the file's mode and leaves a symlinked context file a link to the written target", (t) => {
@@ -358,12 +359,12 @@ for (const host of HOSTS) {
   });
 }
 
-test("an engine that throws answers nothing", () => {
+test("an engine that throws answers nothing, and says why on one line of standard error", () => {
   const root = project({ "CLAUDE.md": TEAM_BLOCK, [VCS]: BANK });
   write(root, `${MEMORY}/internal/new.md`, "# New\n");
   const preload = path.join(tempDir("memory-hook-throw-"), "throw.js");
   fs.writeFileSync(preload, 'const fs = require("node:fs");\nfs.readdirSync = () => { throw new Error("boom"); };\n');
-  assert.deepEqual(run("claude", stopPayload("claude", root), { preload }), { status: 0, stdout: "", stderr: "" });
+  assert.deepEqual(run("claude", stopPayload("claude", root), { preload }), { status: 0, stdout: "", stderr: "aidd hook failed: boom\n" });
 });
 
 test("the hook loads in a project whose package.json declares an ES module", () => {
@@ -415,8 +416,7 @@ test("hooks.json names each event's goal, loads at session start and syncs at th
 test("the engine runs only as the hook: load and sync; guard, check and the older commands are gone", () => {
   for (const command of ["guard", "check", "plan", "answer", "report", "changes"]) {
     const result = spawnSync(process.execPath, [path.join(HOOKS, ENTRY), command], { encoding: "utf8" });
-    assert.equal(result.stderr, "usage: memory.cjs load | sync\n", command);
-    assert.equal(result.status, 1, command);
+    assert.deepEqual([result.status, result.stdout, result.stderr], [0, "", ""], command);
   }
   for (const lib of ["plan", "fact-sheet", "report", "changes", "bank-guard", "memory-rules"]) assert.equal(fs.existsSync(path.join(HOOKS, "lib", `${lib}.cjs`)), false, lib);
 });

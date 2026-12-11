@@ -1,0 +1,9 @@
+{
+  "malformed-marker": "aidd-context: {file} has a malformed project memory marker, not synced",
+  "duplicated-marker": "aidd-context: {file} has a duplicated project memory marker, not synced",
+  "unpaired-marker": "aidd-context: {file} has an unpaired project memory marker, not synced",
+  "markers-out-of-order": "aidd-context: {file} has its project memory markers out of order, not synced",
+  "markers-in-fence": "aidd-context: {file} has its project memory markers inside a code fence, not synced",
+  "foreign-line": "aidd-context: {file} holds a line the memory block would not write (\"{line}\"), not synced",
+  "not-written": "aidd-context: {file} not written ({error}), skipped"
+}

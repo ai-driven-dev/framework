@@ -2,7 +2,7 @@
 
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { bridgedHost, hooksOf } from "./testing/bridged-hosts.builder.js";
+import { bridgedHost, command, hooksOf, jsonLines } from "./testing/bridged-hosts.builder.js";
 import { SESSION } from "./testing/hook-payload-captures.builder.js";
 import {
   ADAPTERS,
@@ -14,7 +14,6 @@ import {
   PATCH,
   patched,
   RECORD,
-  REQUIRED,
   recorded,
   SILENT,
   start,
@@ -172,14 +171,14 @@ describe("the shared adapter, through Kilo's bridge", () => {
     });
   });
 
-  it("continues the turn for any answer at Stop", async () => {
+  it("ends the turn on an answer that only informs at Stop", async () => {
     const ws = await workspace(host, bridgeOf(host));
     vi.stubEnv("AIDD_STOP", "answer");
     const [idle] = await capturedPayloads(host, "session.idle", ws.project);
     const { plugin, prompts } = await start(ws, { directory: ws.project });
     await plugin.event({ event: idle });
 
-    expect(prompts).toStrictEqual(CONTINUED);
+    expect(prompts).toStrictEqual([]);
   });
 
   it("reads the Stop after a continued one as a continuation, and continues the turn once", async () => {
@@ -205,19 +204,8 @@ describe("the shared adapter, through Kilo's bridge", () => {
     await vi.waitFor(() => expect(warn).toHaveBeenCalledWith(failed("follow-up")));
   });
 
-  it("queues a required finding as the session's next prompt, beside the tool's result", async () => {
+  it("informs the tool's result of a finding, and queues no prompt", async () => {
     const ws = await workspace(host, bridgeOf(host));
-    const write = await toolCall(host, 0, ws.project);
-    const { plugin, prompts } = await start(ws, { directory: ws.project });
-    await plugin["tool.execute.after"](write.call, write.output);
-
-    expect(prompts).toStrictEqual(REQUIRED);
-    expect(write.output.output).toBe("Wrote file successfully.\n\nfinding");
-  });
-
-  it("only informs the tool's result for a finding that is not required", async () => {
-    const ws = await workspace(host, bridgeOf(host));
-    vi.stubEnv("AIDD_LEVEL", "1");
     const write = await toolCall(host, 0, ws.project);
     const { plugin, prompts } = await start(ws, { directory: ws.project });
     await plugin["tool.execute.after"](write.call, write.output);
@@ -225,14 +213,64 @@ describe("the shared adapter, through Kilo's bridge", () => {
     expect(prompts).toStrictEqual([]);
     expect(write.output.output).toBe("Wrote file successfully.\n\nfinding");
   });
+});
 
-  it("reports a required finding the host refused, without throwing into it", async () => {
+// The host awaits each plugin's hook in turn: a tool's PostToolUse scripts of every bridge start at
+// once, each bridge still adding its own answers when the host reaches it.
+describe("several bridges in one host process", () => {
+  const host = "opencode";
+  // Holds long enough that two run one after the other only if nothing starts them together.
+  const SLOW = `const fs = require("node:fs");
+const [log, name] = process.argv.slice(2);
+fs.appendFileSync(log, JSON.stringify({ name, at: "start", time: Date.now() }) + "\\n");
+Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 400);
+fs.appendFileSync(log, JSON.stringify({ name, at: "end", time: Date.now() }) + "\\n");
+process.stdout.write(JSON.stringify({ additionalContext: name }));`;
+
+  async function slowBridge(log: string, name: string) {
+    const hooksJson = JSON.stringify({
+      hooks: { PostToolUse: [{ matcher: "Write", ...command(`slow.cjs ${log} ${name}`) }] },
+    });
+    const ws = await workspace(host, bridgeOf(host, hooksJson), { "slow.cjs": SLOW });
+    return (await start(ws, { directory: ws.project })).plugin;
+  }
+
+  it("runs every bridge's PostToolUse scripts together, each answer added once, in the host's order", async () => {
     const ws = await workspace(host, bridgeOf(host));
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const log = join(ws.dir, "slow.jsonl");
+    const plugins = [await slowBridge(log, "first"), await slowBridge(log, "second")];
     const write = await toolCall(host, 0, ws.project);
-    const { plugin } = await start(ws, { directory: ws.project }, new Error("refused"));
-    await plugin["tool.execute.after"](write.call, write.output);
+    for (const plugin of plugins) await plugin["tool.execute.after"](write.call, write.output);
 
-    await vi.waitFor(() => expect(warn).toHaveBeenCalledWith(failed("finding not queued")));
+    const runs = await jsonLines<{ name: string; at: string; time: number }>(log);
+    const time = (name: string, at: string) =>
+      runs.find((run) => run.name === name && run.at === at)?.time ?? Number.NaN;
+    expect(
+      runs
+        .filter((run) => run.at === "start")
+        .map((run) => run.name)
+        .sort()
+    ).toStrictEqual(["first", "second"]);
+    expect(time("second", "start")).toBeLessThan(time("first", "end"));
+    expect(write.output.output).toBe("Wrote file successfully.\n\nfirst\n\nsecond");
+  });
+
+  it("runs only its own scripts for a call the host names no id for", async () => {
+    const ws = await workspace(host, bridgeOf(host));
+    const log = join(ws.dir, "slow.jsonl");
+    const [first, second] = [await slowBridge(log, "first"), await slowBridge(log, "second")];
+    const write = await toolCall(host, 0, ws.project);
+    const call = { ...write.call, callID: undefined };
+    await first["tool.execute.after"](call, write.output);
+    await second["tool.execute.after"](call, write.output);
+
+    const runs = await jsonLines<{ name: string; at: string; time: number }>(log);
+    expect(runs.map((run) => `${run.name} ${run.at}`)).toStrictEqual([
+      "first start",
+      "first end",
+      "second start",
+      "second end",
+    ]);
+    expect(write.output.output).toBe("Wrote file successfully.\n\nfirst\n\nsecond");
   });
 });

@@ -24,6 +24,11 @@ function answer() {}
 /** No Stop payload was captured, so no answer to it is known to take effect. */
 function continueTurn() {}
 
+/** Refuses nothing: no PreToolUse payload has been captured. */
+function refuse() {}
+
 // @part own-folder
 
-module.exports = { readEvent, answer, continueTurn, ownFolder, hooksFolder };
+// @part run
+
+module.exports = { run, readEvent, answer, continueTurn, refuse, ownFolder, hooksFolder };

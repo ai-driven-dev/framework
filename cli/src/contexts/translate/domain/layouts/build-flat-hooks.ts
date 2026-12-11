@@ -6,10 +6,7 @@ import type {
   SupportedArtifact,
   ToolBuildContract,
 } from "../../../../shared/domain/materialization/build-contract.js";
-import {
-  carriesRelease,
-  PLUGIN_HOOKS_RELATIVE,
-} from "../../../../shared/domain/plugin/canon-paths.js";
+import { PLUGIN_HOOKS_RELATIVE } from "../../../../shared/domain/plugin/canon-paths.js";
 import type { PluginDistribution } from "../../../../shared/domain/plugin/plugin-distribution.js";
 import { mergeFlatHooks } from "../flat-layout.js";
 import type { ComponentPlan } from "../rules/component-pipeline.js";
@@ -41,7 +38,6 @@ export function flatOwnHooksFile(
   const { content, warnings } = mergeFlatHooks({ file, contract }, null, {
     json: manifest.content,
     plugin,
-    carriesRelease: carriesRelease(plugin, canon.components.hooks),
   });
   return { plan: { source: "", path: hooksFilePath(file, plugin), content }, warnings };
 }

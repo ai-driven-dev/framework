@@ -22,12 +22,6 @@ script, identical to the plugin source
 ## project/.cursor/hooks/aidd-telemetry/lib/aidd.cjs
 script, identical to the plugin source
 
-## project/.cursor/hooks/aidd-telemetry/lib/claude-only.cjs
-script, identical to the plugin source
-
-## project/.cursor/hooks/aidd-telemetry/lib/codex-session-file.cjs
-script, identical to the plugin source
-
 ## project/.cursor/hooks/aidd-telemetry/lib/consent.cjs
 script, identical to the plugin source
 
@@ -46,11 +40,14 @@ script, identical to the plugin source
 ## project/.cursor/hooks/aidd-telemetry/lib/telemetry-dir.cjs
 script, identical to the plugin source
 
-## project/.cursor/hooks/aidd-telemetry/lib/tool.cjs
-script, identical to the plugin source
-
 ## project/.cursor/hooks/aidd-telemetry/task.cjs
 script, identical to the plugin source
+
+## project/.cursor/hooks/aidd-telemetry/task.messages.json
+{
+  "no-task": "Telemetry: no task on {branch}. aidd telemetry task <name> [--ticket <ref>]"
+}
+
 
 ## project/.cursor/settings.json
 {

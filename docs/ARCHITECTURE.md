@@ -120,16 +120,16 @@ A contract states the shape of the files a skill writes, so a script judges it, 
 
 ## Hooks
 
-The contract for the framework's own hooks, not for a hook a user generates with `aidd-context:08-hook-generate`. `aidd-context`, `aidd-dev`, `aidd-pm` and `aidd-telemetry` follow it; `aidd-ui` adopts it in its own change.
+The contract for the framework's own hooks, not for a hook a user generates with `aidd-context:08-hook-generate`. Every framework plugin's hooks follow it; `aidd-ui`'s engine entry, which its skills also run as a command line, answers a person and hands its `hook` command to `lib/hook.cjs`.
 
 ### Levels and moments
 
 | Level | Effect | Mechanism | When |
 | --- | --- | --- | --- |
 | 0. Silent | the hook runs, nothing is sent | exit 0, no output | it only keeps a state true, such as the memory sync |
-| 1. Inform | the model reads the finding and decides | `additionalContext` | the rule is certain but a deviation can be legitimate, or it has a false positive on real data |
-| 2. Require | the model fixes before going on | `decision: "block"` with `reason` | the rule is certain, has no false positive on real data, and the fix is local |
-| 3. Refuse | the write does not happen | the host's deny, through `refuse(reason)` | the file on disk declares itself frozen, such as a spec whose status is `locked`; never judged on the written content, whose `Edit` fragment would block drafts. Delivered on Claude Code, Codex, Copilot, Antigravity, Kiro, OpenCode (V2: write and edit only) and Kilo; inert on the others |
+| 1. Inform | the model reads the finding and decides; at the turn end only the person is shown it, and the turn ends | an `inform` verdict: `additionalContext` | the rule is certain but a deviation can be legitimate, or it has a false positive on real data, or the model cannot always fix it |
+| 2. Require | the model fixes before the turn ends, asked once | a `continue` verdict at Stop: `decision: "block"` with `reason` | the rule is certain, has no false positive on real data, and the fix is local |
+| 3. Refuse | the write does not happen | the host's deny, through a `refuse` verdict | the file on disk declares itself frozen, such as a spec whose status is `locked`; never judged on the written content, whose `Edit` fragment would block drafts. Delivered on Claude Code, Codex, Copilot, Antigravity, Kiro, OpenCode (V2: write and edit only) and Kilo; inert on the others |
 
 A check that needs judgment gets no hook: the skill's check and CI hold it.
 
@@ -146,10 +146,10 @@ A check that needs judgment gets no hook: the skill's check and CI hold it.
 | Rule | A hook must | Never | Implemented by |
 | --- | --- | --- | --- |
 | Owner scope | check the paths its plugin owns: `aidd-context` also the `aidd_docs/` layout, `aidd-dev` and `aidd-pm` the artifacts their contracts name | read anything else first | |
-| Neutral interface | read and answer through `hooks/lib/host.cjs`, calls below | read a host's payload, except `event.raw`'s `session_id` and `transcript_path`, read by `aidd-telemetry` alone to tell Claude Code transcripts from Codex ones | `scripts/check/engine/sync.cjs` writes it from `cli/assets/hooks-runtime/host-claude.cjs`; the CLI places each host's own adapter from that folder at build time (`host-bridge.cjs` for OpenCode and Kilo) |
+| Neutral interface | return a verdict to `run` of `hooks/lib/host.cjs`, below; write no output, exit code or exit of its own; name each message by a case of the `<hook>.messages.json` beside it, every case of that file used (`scripts/__tests__/hook-verdict-only.test.js`) | read a host's payload: `event.raw` is the adapter's alone; word a message itself (same test) | `scripts/check/engine/sync.cjs` writes it from `cli/assets/hooks-runtime/host-claude.cjs`; the CLI places each host's own adapter from that folder at build time (`host-bridge.cjs` for OpenCode and Kilo) |
 | Shared rules | take common checks from `hooks/lib/common-rules.cjs` | edit one copy alone | the `hook-rule-copies` check of `scripts/check/run.cjs` |
-| Findings only | report the errors on the lines of `written` not in `replaced`, as a multiset, then warnings, capped at 10 | report a standing error, a missing file, or anything when clean | |
-| Unknown lines | group errors by file or `<folder>/*` and inform: a shell write, an edit without `written`, a removal, a whole-file write without `replaced` | require | |
+| Findings only | require at Stop the errors on the lines of `written` not in `replaced`, as a multiset; after a write, only note them for Stop | report a standing error, a missing file, or anything when clean | `aidd-ui` |
+| Unknown lines | require nothing for a line no write proves the turn's: a shell write, an edit without `written`, a removal, a whole-file write without `replaced` | require | |
 | Message format | open with `<plugin>: <n> errors, <m> warnings`, then one `<file>[:<line>] <rule> ["<excerpt>"] => <fix>` per finding | | |
 | One entry per concern | run as `node "${CLAUDE_PLUGIN_ROOT}/hooks/<concern>.cjs" <goal>`, the path quoted so a root holding a space stays one word | add a second Stop entry: the OpenCode and Kilo bridge silences it | `memory.cjs` (`load`, `sync`, carrying the `artifacts.cjs` findings at Stop); `artifacts.cjs` (`start`, `mark`, `check`), generated from `scripts/check/engine/hook.cjs`; `aidd-telemetry`: `task.cjs remind`, `ledger.cjs ingest` |
 | Node built-ins | use CommonJS and built-ins; a child process (git included) or a network call only when no built-in can, read-only, scoped, measured under the timeout on a large repository; detached when its work outlasts the bound | add a dependency | `aidd-telemetry`: the reminder spawns git, which no built-in reads (0.05 s on 4 000 commits); the ingest runs `aidd telemetry ingest` detached and writes the ledger, since transcripts must be read before the host deletes them |
@@ -159,12 +159,12 @@ A check that needs judgment gets no hook: the skill's check and CI hold it.
 
 | Call of `hooks/lib/host.cjs` | Does |
 | --- | --- |
-| `readEvent()` | gives the event and its `files`, each with `path`, `written` and `replaced`, the last two absent where the host gives none, and before a tool every file carries its `path` only; a file may be deleted: tolerate `ENOENT` |
-| `answer({ level, text, person })` | informs or requires; with no `text`, shows only `person`, at any event |
-| `continueTurn(text, person)` | asks once at the turn end |
-| `refuse(reason)` | denies the tool call about to run; does nothing on any other event or adapter |
+| `run(hook, messages)` | calls `hook(event)` and answers its verdict in the host's terms, its text from what `messages()` loads; a hook that throws, or messages that fail to load, answer nothing, exit 0 and leave one line on standard error |
+| `event` | the event and its `files`, each with `path`, `written` and `replaced`, the last two absent where the host gives none, and before a tool every file carries its `path` only; a file may be deleted: tolerate `ENOENT` |
+| verdict | none, or `{ kind, text, person }`: `inform` (with no `text`, or at Stop, shows only `person`; never holds a turn end), `continue` (asks once at the turn end; Kiro, whose payload names no continuation, marks the Stop it continued) or `refuse` (denies the tool call about to run; nothing on any other event or adapter) |
+| `text` and `person` of a verdict | lists of `{ case, values }`: a case of the script's `<script>.messages.json`, its `{name}` filled from `values`, the same model as a contract's `fix` |
 | `hooksFolder(name, create)` | `<tmpdir>/aidd-hooks-<uid>/<name>` when it and the folder above it are this user's alone (a real directory, owned by this uid, closed to others), else null; created with mode 0700 when `create` |
-| `person` argument | for the person, never the model: Claude Code and Codex show it as `systemMessage`, Copilot as a `{"type":"progress"}` line at any event, beside a `text` too ([hooks](https://docs.github.com/en/copilot/reference/hooks-configuration)); beside a `text`, Claude Code's `continueTurn` at Stop. OpenCode 1's bridge shows a `person` alone as a TUI toast at SessionStart (held to the session's first turn), PostToolUse and Stop, and beside a `text` at Stop; OpenCode 2's, Kilo's bridge and the other hosts ignore it |
+| `person` | for the person, never the model: Claude Code and Codex show it as `systemMessage`, Copilot as a `{"type":"progress"}` line at any event, beside a `text` too ([hooks](https://docs.github.com/en/copilot/reference/hooks-configuration)); beside a `text`, Claude Code's `continue` at Stop. OpenCode 1's bridge shows a `person` alone as a TUI toast at SessionStart (held to the session's first turn), PostToolUse and Stop, and beside a `text` at Stop; OpenCode 2's, Kilo's bridge and the other hosts ignore it |
 
 ### What the CLI carries
 

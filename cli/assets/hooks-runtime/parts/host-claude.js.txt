@@ -54,16 +54,12 @@ function writtenFiles(tool, input, cwd, response) {
 
 // @part show-person
 
-/** Level 1 informs the model, level 2 requires a fix after a write. At Stop, any answer
- * continues the turn: there is no other way to reach the model there. With no `text`, only
- * `person` is shown, at any event. */
-function answer({ level, text, person } = {}) {
+/** Informs the model. At Stop only a continuation reaches it, so the person alone is shown
+ * `person` and the turn ends. With no `text`, only `person` is shown, at any event. */
+function answer({ text, person } = {}) {
   if (current === undefined) return;
-  if (typeof text !== "string" || text === "") return showPerson(person);
-  if (current.event === "Stop") return continueTurn(text, person);
-  if (level === 2 && current.event === "PostToolUse") {
-    return print({ decision: "block", reason: text });
-  }
+  if (typeof text !== "string" || text === "" || current.event === "Stop")
+    return showPerson(person);
   print({ hookSpecificOutput: { hookEventName: current.event, additionalContext: text } });
 }
 
@@ -73,4 +69,6 @@ function answer({ level, text, person } = {}) {
 
 // @part own-folder
 
-module.exports = { readEvent, answer, continueTurn, refuse, ownFolder, hooksFolder };
+// @part run
+
+module.exports = { run, readEvent, answer, continueTurn, refuse, ownFolder, hooksFolder };

@@ -1,7 +1,7 @@
 // Sync SessionStart, except after a compaction: says the branch has no task. Never blocks.
 const { guardedContext } = require("./lib/context.cjs");
 const { branchDeclaration, headOf } = require("./lib/git.cjs");
-const { answer, readEvent } = require("./lib/host.cjs");
+const { run } = require("./lib/host.cjs");
 
 /** The working branch of `cwd` when no declaration was made on it, else null. */
 function undeclaredBranch(cwd) {
@@ -9,21 +9,14 @@ function undeclaredBranch(cwd) {
   return role === "working" && branchDeclaration(cwd, branch, process.env) === null ? branch : null;
 }
 
-function remind() {
-  const event = readEvent();
-  if (event?.event !== "SessionStart" || event.raw.source === "compact") return;
-  const context = guardedContext(event.raw);
-  if (context === null) return;
+/** Tells the person, once a session starts, that its branch has no task; never the model. */
+function remind(event) {
+  if (event.event !== "SessionStart" || event.source === "compact") return undefined;
+  const context = guardedContext(event);
+  if (context === null) return undefined;
   const branch = undeclaredBranch(context.cwd);
-  if (branch === null) return;
-  answer({ level: 1, person: `Telemetry: no task on ${branch}. aidd telemetry task <name> [--ticket <ref>]` });
+  if (branch === null) return undefined;
+  return { kind: "inform", person: [{ case: "no-task", values: { branch } }] };
 }
 
-const COMMANDS = { remind };
-
-try {
-  COMMANDS[process.argv[2]]?.();
-} catch {
-  // a reminder never fails a session
-}
-process.exitCode = 0;
+if (process.argv[2] === "remind") run(remind, () => require("./task.messages.json"));

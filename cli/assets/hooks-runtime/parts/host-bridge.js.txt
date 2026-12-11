@@ -51,19 +51,14 @@ function writtenFiles(tool, input, cwd) {
 
 // @part continue-turn-with-person
 
-/** Both levels inform: the bridge appends the text to the tool's result. Level 2 also marks it
- * required; a bridge reads that at PostToolUse only, and queues it as the session's next prompt
- * where the host's client can.
- * At Stop, any answer continues the turn. With no `text`, only `person` is handed to the bridge,
- * at any event. */
-function answer({ level, text, person } = {}) {
+/** Informs the model: the bridge appends the text to the tool's result. At Stop only a
+ * continuation reaches the model, so `person` alone is handed to the bridge and the turn ends.
+ * With no `text`, only `person` is handed to the bridge, at any event. */
+function answer({ text, person } = {}) {
   if (current === undefined) return;
-  if (typeof text !== "string" || text === "") return showPerson(person);
-  if (current.event === "Stop") return continueTurn(text, person);
-  print({
-    additionalContext: text,
-    ...(level === 2 ? { required: true } : {}),
-  });
+  if (typeof text !== "string" || text === "" || current.event === "Stop")
+    return showPerson(person);
+  print({ additionalContext: text });
 }
 
 // @part refuse
@@ -72,4 +67,6 @@ function answer({ level, text, person } = {}) {
 
 // @part own-folder
 
-module.exports = { readEvent, answer, continueTurn, refuse, ownFolder, hooksFolder };
+// @part run
+
+module.exports = { run, readEvent, answer, continueTurn, refuse, ownFolder, hooksFolder };

@@ -51,8 +51,7 @@ Sources: [Claude Code](https://code.claude.com/docs/en/hooks), [Codex](https://d
 | Limit | What it means for you |
 | --- | --- |
 | A hook matcher takes only the tools Write, Edit and Bash, renamed to `agy`'s own | Any other tool name is dropped from the matcher |
-| A level 1 `PostToolUse` answer is not relayed to the model | Use level 2 to feed the model after a tool |
-| A level 2 `PostToolUse` answer reaches the model at its next call; probed on `gemini-4-hydrogen-low` and `-medium` only, and on the plugin route with a probe plugin | `aidd-context` alone releases it, one release spawn per model call; a plugin installed without `aidd-context`, or any source other than the framework marketplace, holds answers nothing releases; how `agy` combines several `PreInvocation` answers is unverified |
+| A `PostToolUse` answer is not relayed to the model | A finding reaches the model at the turn end only |
 | A silent `PreToolUse` script answers `allow` | Print a refusal to block; silence never does |
 | A subagent's `tools` list keeps only tools with a name on the host | A Claude tool with no host name is dropped from its agent |
 
@@ -82,7 +81,6 @@ Sources: [Claude Code](https://code.claude.com/docs/en/hooks), [Codex](https://d
 | A `Stop` script runs inside the host's event hook | The whole host process waits for it, up to 5 s on every idle |
 | A `SessionStart` script that exits 2 has its stderr added to the model's system prompt | Claude Code shows it to the person only; do not exit 2 for a message |
 | On OpenCode 2, a refusal reaches only write and edit, and a message for the person is not shown | A hook that refuses a shell command is not stopped there |
-| On OpenCode 2, a required finding is appended to the tool's result but never queued | A required `PostToolUse` finding is only informing there |
 | A `UserPromptSubmit` throw stops the prompt but its reason reaches neither the person nor the model | A `UserPromptSubmit` script cannot refuse with a reason |
 | A child session's prompt, the one its parent wrote, reaches `UserPromptSubmit` too | A `UserPromptSubmit` hook also runs for a subagent's task |
 | A call made through Code Mode was not observed reaching a hook | Do not rely on a hook for those calls |
