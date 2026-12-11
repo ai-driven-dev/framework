@@ -1,7 +1,7 @@
 {
   "kind": "brief",
   "unit": "file",
-  "scope": ["aidd_docs/product/*.md"],
+  "scope": ["aidd_docs/product/*-brief.md"],
   "rules": {
     "BRIEF-01": {
       "op": "template",

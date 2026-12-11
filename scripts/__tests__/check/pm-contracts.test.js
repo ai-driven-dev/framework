@@ -83,3 +83,15 @@ describe("brief contract front matter", () => {
 
   it("flags a revision outside current and superseded", () => fires(k.check(k.filled.replace("revision: current", "revision: draft")), /BRIEF-01 front matter "revision" must be one of current, superseded/u));
 });
+
+describe("brief contract scope", () => {
+  const { globRegex } = require("../../check/engine/engine.cjs");
+  const contract = JSON.parse(fs.readFileSync(path.join(SKILLS, "06-product-brief/scripts/contract.json"), "utf8"));
+  const judged = (rel) => contract.scope.some((glob) => globRegex(glob).test(rel));
+
+  it("judges the file the skill writes", () => assert.equal(judged("aidd_docs/product/acme-brief.md"), true));
+
+  it("leaves another product document alone", () => {
+    for (const rel of ["aidd_docs/product/ui-limits.md", "aidd_docs/product/usage-contract.md"]) assert.equal(judged(rel), false, rel);
+  });
+});
