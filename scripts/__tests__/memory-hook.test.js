@@ -247,6 +247,39 @@ for (const host of PAYLOAD_HOSTS) {
   });
 }
 
+// ---- once per change: a problem is not told again until it changes --------------------------
+
+/** The claude answer to `payload` in session `session`, its state in `tmp`; null when it printed nothing. */
+function answered(payload, session, tmp) {
+  const result = run("claude", { ...payload, session_id: session }, { tmp });
+  assert.equal(result.status, 0, result.stderr);
+  return result.stdout === "" ? null : JSON.parse(result.stdout).systemMessage;
+}
+
+test("a turn end shows what memory could not sync once, then again only once it changed or came back", () => {
+  const root = project({ "CLAUDE.md": TEAM_BLOCK, [VCS]: BANK });
+  write(root, `${MEMORY}/internal/new.md`, "# New\n");
+  const tmp = tempDir("memory-hook-state-");
+  const stop = () => answered(stopPayload("claude", root), "once-per-change", tmp);
+  assert.match(stop(), NOT_SYNCED);
+  assert.equal(stop(), null, "the same problem is not told twice");
+  write(root, "CLAUDE.md", PAIR);
+  assert.equal(stop(), null);
+  write(root, "CLAUDE.md", TEAM_BLOCK);
+  assert.match(stop(), NOT_SYNCED, "a problem fixed then back is told again");
+  write(root, "CLAUDE.md", TEAM_BLOCK.replace("French", "German"));
+  assert.match(stop(), /\("- Answer in German\."\), not synced$/u);
+});
+
+test("a session start shows what memory could not sync, and its turn ends do not repeat it", () => {
+  const root = project({ "CLAUDE.md": TEAM_BLOCK, [VCS]: BANK });
+  write(root, `${MEMORY}/internal/new.md`, "# New\n");
+  const tmp = tempDir("memory-hook-state-");
+  assert.match(answered(sessionStartPayload("claude", root), "start-then-stop", tmp), NOT_SYNCED);
+  assert.equal(answered(stopPayload("claude", root), "start-then-stop", tmp), null);
+  assert.match(answered(sessionStartPayload("claude", root), "next-session", tmp), NOT_SYNCED, "each session is told once");
+});
+
 // ---- a failed write leaves the destination as it was ------------------------------------------
 
 /** A preload failing every write to a file named `name` with EIO: after `keep` bytes landed, or before any. */

@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 "use strict";
-/** Keeps no state and reads its event only through `lib/host.cjs`; Node built-ins only. */
+/** Reads its event only through `lib/host.cjs`; its one state is what it last told the person, per session. Node built-ins only. */
 
 const fs = require("node:fs");
 const path = require("node:path");
 const { markdownLines } = require("./lib/markdown.cjs");
+const { sessionOf, writeAtomic, sweepState } = require("./lib/hook-state.cjs");
 
 const DOCS_DIR = "aidd_docs";
 const MEMORY_SUBDIR = "memory";
@@ -61,6 +62,37 @@ function realish(file) {
   }
 }
 
+// The state folder's name under the adapter's, and the suffix of a session's last told problems there.
+const STATE = "aidd-context-memory";
+const TOLD_SUFFIX = ".told";
+
+/**
+ * `problems` once per change in a session: none when the session was told these already. Forgotten once there
+ * are none, so a problem fixed then back is told again. Without a session or a writable private state folder, always told.
+ */
+function onceChanged(event, problems) {
+  const id = sessionOf(event);
+  const folder = id && require("./lib/host.cjs").hooksFolder(STATE, problems.length > 0);
+  if (!folder) return problems;
+  sweepState(folder);
+  const file = path.join(folder, `${id}${TOLD_SUFFIX}`);
+  if (problems.length === 0) {
+    fs.rmSync(file, { force: true });
+    return problems;
+  }
+  const told = JSON.stringify(problems);
+  if (readTextOrNull(file) === told) return [];
+  try {
+    writeAtomic(file, told);
+  } catch {
+    // told again next time rather than never
+  }
+  return problems;
+}
+
+/** What memory could not sync in the event's project, told once per change. */
+const notSyncedOnce = (event) => onceChanged(event, sync(realish(path.resolve(event.cwd)), { onlyMissing: true }));
+
 /** The turn end without the flow hold, when it cannot load: memory still syncs, and tells the person what it could not. */
 const withoutHold = (event, own) => (event.stopActive ? undefined : { kind: "inform", person: own() });
 
@@ -73,7 +105,7 @@ function atTurnEnd(event) {
   } catch {
     // a broken flow hold never costs memory its sync
   }
-  return turnEnd(event, () => sync(realish(path.resolve(event.cwd)), { onlyMissing: true }));
+  return turnEnd(event, () => notSyncedOnce(event));
 }
 
 /** Memory's messages, and the flow hold's, whose answer at the turn end carries them. */
@@ -349,6 +381,6 @@ module.exports = {
   sync,
 };
 
-const GOALS = { load: (event) => void sync(event.cwd), sync: atTurnEnd };
+const GOALS = { load: (event) => ({ kind: "inform", person: notSyncedOnce(event) }), sync: atTurnEnd };
 
 if (require.main === module && Object.hasOwn(GOALS, process.argv[2])) require("./lib/host.cjs").run(GOALS[process.argv[2]], messages);
