@@ -2,7 +2,7 @@
 // @ts-check
 "use strict";
 // Usage: node scaffold-flow.cjs <plan.json|-> <flow-folder>; writes the flow's SKILL.md and phase actions, only when missing, and refreshes its runtime copy.
-// Plan: {name, description, request, phases: [{slug, title, input, routes: {<outcome>: <phase slug or end id>}}], ends: [{id, label}], rules?: [string]}.
+// Plan: {name, description, request, phases: [{slug, title, input, routes: {<outcome>: <phase slug or end id>}}], ends: [{id, label}], rules?: [string], taskFolder?: string}.
 // The first phase is where the entry routes; each phase action gets one terminal per outcome, left for the model to draw its steps and edges.
 // Exit 0 written, 1 refused plan or template, 2 usage.
 const fs = require("node:fs");
@@ -14,7 +14,7 @@ const { fill } = require("./lib/message.cjs");
 /**
  * @typedef {{ slug: string, title: string, input: string, routes: Record<string, string> }} Phase
  * @typedef {{ id: string, label: string }} End
- * @typedef {{ name: string, description: string, request: string, phases: Phase[], ends: End[], rules?: string[] }} Plan
+ * @typedef {{ name: string, description: string, request: string, phases: Phase[], ends: End[], rules?: string[], taskFolder?: string }} Plan
  * @typedef {{ case: string, values?: Record<string, string> }} Line A reason the plan is refused, as a case of the contract's messages.
  */
 
@@ -34,6 +34,8 @@ const ENTRY = "entry";
 const UNSAFE_TEXT = /["\]\n]/u;
 const STEPS_SLOT = "{{steps}}";
 const STEP_CLASSES_SLOT = "{{step classes}}";
+/** Where a flow keeps its task folder unless its plan says otherwise. */
+const DEFAULT_TASK_FOLDER = "aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<slug>/";
 const FLOW_SLOTS = ["{{name}}", "{{description}}", "{{title}}", "{{accepted request}}", "{{phase and terminal declarations}}", "{{edges}}", "{{classes}}", "{{shared rule if needed}}"];
 const PHASE_SLOTS = ["{{NN}}", "{{phase title}}", "{{input}}", "{{step declarations}}", "{{outcome declarations}}", "{{edges}}", "{{classes}}"];
 /** The widest line of a label, in characters, before it breaks at a word. */
@@ -256,6 +258,7 @@ function edges(plan) {
 function renderRoot(text, plan) {
   const rules = (plan.rules ?? []).map((rule) => `- ${rule}\n`).join("");
   return text
+    .replaceAll("{task-folder}", () => plan.taskFolder ?? DEFAULT_TASK_FOLDER)
     .replace("{{name}}", () => plan.name)
     .replace("{{description}}", () => plan.description)
     .replace("{{title}}", () => titleOf(plan.name))

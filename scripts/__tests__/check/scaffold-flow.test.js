@@ -136,6 +136,14 @@ it("wraps a long label at word boundaries, keeping its words", () =>
     assert.deepEqual(node(VALIDATOR, flow), { status: 0, out: "", err: "" });
   }));
 
+it("fills the task folder rule with the plan's folder, default aidd_docs/tasks", () =>
+  withFixture(({ read, scaffold, at }) => {
+    scaffold(PLAN);
+    assert.match(read("SKILL.md"), /^- Keep the run's reports in one task folder, .* under `aidd_docs\/tasks\/<yyyy_mm>\/<yyyy_mm_dd>_<slug>\/`\.$/mu);
+    scaffold({ ...PLAN, taskFolder: "docs/runs/<slug>/" }, at("skills/other"));
+    assert.match(fs.readFileSync(at("skills/other/SKILL.md"), "utf8"), /created under `docs\/runs\/<slug>\/`\.$/mu);
+  }));
+
 it("drops the shared rule line when the plan has no rules", () =>
   withFixture(({ read, scaffold }) => {
     scaffold({ ...PLAN, rules: undefined });

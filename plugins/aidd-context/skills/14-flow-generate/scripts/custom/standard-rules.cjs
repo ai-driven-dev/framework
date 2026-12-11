@@ -13,9 +13,15 @@ const bullets = (text) => {
 
 module.exports = (ctx) => {
   const template = fs.readFileSync(path.resolve(ctx.contractDir, "../assets/flow-template.md"), "utf8");
-  const present = new Set(bullets(ctx.text));
+  const written = bullets(ctx.text);
+  const PARAMETER = "{task-folder}";
+  // The task folder is the one parameter of a standard rule: any non-empty value fills it.
+  const holds = (rule) => {
+    const [head, tail] = rule.split(PARAMETER);
+    return tail === undefined ? written.includes(rule) : written.some((text) => text.length > head.length + tail.length && text.startsWith(head) && text.endsWith(tail));
+  };
   const line = ctx.lines.indexOf("## Transversal rules") + 1 || 1;
   return bullets(template)
-    .filter((rule) => !rule.includes("{{") && !present.has(rule))
+    .filter((rule) => !rule.includes("{{") && !holds(rule))
     .map((rule) => ({ line, values: { rule } }));
 };
