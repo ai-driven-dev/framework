@@ -416,8 +416,8 @@ function openRunTask(project) {
     const repository = repositoryOf(project, left);
     const task = repository && readPointer(repository)?.task;
     if (!task) return undefined;
-    // the pointer holds the real path; the project may be reached through a link
-    const rel = path.relative(fs.realpathSync(project), task);
+    // the pointer holds the real path as the system spells it; the project may be reached through a link or another spelling
+    const rel = path.relative(fs.realpathSync.native(project), task);
     return rel.startsWith("..") || path.isAbsolute(rel) ? task : path.join(project, rel);
   }, undefined);
 }

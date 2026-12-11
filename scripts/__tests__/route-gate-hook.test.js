@@ -265,3 +265,12 @@ test("the open run is judged when the project is reached through a link", () => 
   fs.symlinkSync(root, link);
   assert.match(refusalOf(gate(hooksOf("aidd-dev", "claude"), link, shellCall("claude", link, routeByVariable("outcome-trusted")))).text, /REVIEW-01/u);
 });
+
+// The runtime writes the run's real path as the system spells it (a Windows short name expanded, a folder's own case).
+test("the open run is judged when the project is reached under another spelling of its path", (t) => {
+  const root = runningProject({ [REVIEW]: RAW_REVIEW });
+  const spelled = path.join(path.dirname(root), path.basename(root).toUpperCase());
+  if (!fs.existsSync(spelled)) return t.skip("a case-sensitive file system spells a path one way only");
+  const refused = refusalOf(gate(hooksOf("aidd-dev", "claude"), spelled, shellCall("claude", spelled, routeByVariable("outcome-trusted"))));
+  assert.match(refused.text, new RegExp(`^${REVIEW.replaceAll("/", "\\/")}:\\d+ REVIEW-01 `, "mu"));
+});

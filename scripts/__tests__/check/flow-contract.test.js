@@ -382,7 +382,7 @@ const reportCall = (report) => withStep(`check[["/aidd-refine:03-shadow-areas on
 it("rejects a call whose report its skill's contract scope does not hold", () => {
   const result = trial(flow, reportCall("shadow-report.md"));
   assert.equal(result.status, 1);
-  assert.match(result.out, /actions\/01-inspect\.md:\d+ FLOW-10 name the report shadow-report\.md so the contract of aidd-refine:03-shadow-areas holds it \(\*\*\/\*-shadow-report\.md\)/u);
+  assert.match(result.out, /actions[\\/]01-inspect\.md:\d+ FLOW-10 name the report shadow-report\.md so the contract of aidd-refine:03-shadow-areas holds it \(\*\*\/\*-shadow-report\.md\)/u);
 });
 
 it("accepts a call naming several skills when one of their contracts holds its report", () => {
