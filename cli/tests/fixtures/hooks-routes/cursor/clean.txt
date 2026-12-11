@@ -66,18 +66,8 @@ machine cursor aidd-orchestrator scope=user: 0 hook files
     },
     {
       "event": "stop",
-      "command": "node \"./.cursor/hooks/aidd-orchestrator/artifacts.cjs\" check",
-      "digest": "d8db9cf035814bd82663dde29b91609a"
-    },
-    {
-      "event": "stop",
       "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-hold.cjs\" stop",
       "digest": "7524172712d65a22098440066caa4c26"
-    },
-    {
-      "event": "sessionEnd",
-      "command": "node \"./.cursor/hooks/aidd-orchestrator/artifacts.cjs\" check",
-      "digest": "d8db9cf035814bd82663dde29b91609a"
     },
     {
       "event": "sessionEnd",

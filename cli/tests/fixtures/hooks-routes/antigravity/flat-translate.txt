@@ -89,11 +89,6 @@
     "Stop": [
       {
         "type": "command",
-        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL2hvb2tzL2FpZGQtb3JjaGVzdHJhdG9yL2FydGlmYWN0cy5janMiIGNoZWNr",
-        "timeout": 5
-      },
-      {
-        "type": "command",
         "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL2hvb2tzL2FpZGQtb3JjaGVzdHJhdG9yL2Zsb3ctaG9sZC5janMiIHN0b3A=",
         "timeout": 5
       }

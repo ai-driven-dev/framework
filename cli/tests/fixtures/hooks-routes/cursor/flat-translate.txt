@@ -42,10 +42,6 @@
         "timeout": 5
       },
       {
-        "command": "node \"./.cursor/hooks/aidd-orchestrator/artifacts.cjs\" check",
-        "timeout": 5
-      },
-      {
         "command": "node \"./.cursor/hooks/aidd-orchestrator/flow-hold.cjs\" stop",
         "timeout": 5
       }
@@ -53,10 +49,6 @@
     "sessionEnd": [
       {
         "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" sync",
-        "timeout": 5
-      },
-      {
-        "command": "node \"./.cursor/hooks/aidd-orchestrator/artifacts.cjs\" check",
         "timeout": 5
       },
       {

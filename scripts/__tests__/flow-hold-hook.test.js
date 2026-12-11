@@ -257,3 +257,38 @@ test("holds the turn end of a run whose plugin an upgrade moved, through the sam
   fs.writeFileSync(s.pointerFile, JSON.stringify({ ...s.pointer(), flow: path.join(s.base, "gone", "skills", path.basename(s.flows.plugin)) }));
   assert.match(JSON.parse(hold(s.hooks.orchestrator, stopPayload(s.project), s.project)).reason, /is open at inspect/u);
 });
+
+/** Each Stop command a plugin's hooks.json wires, run in turn on one payload, in a system temp folder of its own; their outputs joined. */
+function turnEnd(plugin, dir, payload, cwd, tmp) {
+  const wired = JSON.parse(fs.readFileSync(path.join(REPO, "plugins", plugin, "hooks", "hooks.json"), "utf8")).hooks.Stop.flatMap((entry) => entry.hooks);
+  return wired
+    .map(({ command }) => {
+      const [, script, goal] = /hooks\/([^"]+)" (\S+)$/u.exec(command);
+      const result = spawnSync(process.execPath, [path.join(dir, script), goal], { input: JSON.stringify(payload), encoding: "utf8", cwd, env: { ...ENV, TMPDIR: tmp, TEMP: tmp, TMP: tmp } });
+      assert.equal(result.status, 0, result.stderr);
+      return result.stdout;
+    })
+    .join("");
+}
+
+test("aidd-orchestrator answers its broken report and its open run in one Stop answer, blocked once", () => {
+  const s = setup("claude");
+  const tmp = tempDir("flow-hold-state-");
+  const artifacts = (goal, payload) => spawnSync(process.execPath, [path.join(s.hooks.orchestrator, "artifacts.cjs"), goal], { input: JSON.stringify(payload), encoding: "utf8", cwd: s.project, env: { ...ENV, TMPDIR: tmp, TEMP: tmp, TMP: tmp } });
+  const source = path.join(s.project, "aidd_docs", "tasks", "x", "source.md");
+  const stop = stopPayload(s.project);
+  assert.equal(turnEnd("aidd-orchestrator", s.hooks.orchestrator, stop, s.project, tmp), "", "no run and no report: silent");
+  artifacts("start", captured("claude-SessionStart.json", 0, s.project));
+  fs.mkdirSync(path.dirname(source), { recursive: true });
+  fs.copyFileSync(path.join(REPO, "plugins/aidd-orchestrator/skills/01-sdlc/assets/source-template.md"), source);
+  artifacts("mark", { ...captured("claude-PostToolUse.json", 0, s.project), tool_input: { file_path: source } });
+  s.flowState("plugin", "start", "auto");
+  const lines = turnEnd("aidd-orchestrator", s.hooks.orchestrator, stop, s.project, tmp).trim().split("\n");
+  assert.equal(lines.length, 1, "one answer per turn end");
+  const answer = JSON.parse(lines[0]);
+  assert.equal(answer.decision, "block");
+  assert.match(answer.reason, /^These files break their AIDD contract\. /u);
+  assert.match(answer.reason, /source\.md:\d+ SOURCE-01 /u);
+  assert.match(answer.reason, /The 01-check run is open at inspect/u);
+  assert.equal(turnEnd("aidd-orchestrator", s.hooks.orchestrator, stop, s.project, tmp), "", "the phase and the findings are held once");
+});

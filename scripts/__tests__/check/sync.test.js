@@ -180,6 +180,22 @@ describe("contract sync", () => {
       assert.equal(fs.existsSync(path.join(plugin(), "hooks", "lib", "host.cjs")), false);
     });
 
+    it("names a plugin whose hooks.json wires more than one Stop command able to answer, and passes one", () => {
+      const hooks = path.join(plugin(), "hooks");
+      const stopOf = (...scripts) => ({ hooks: { Stop: scripts.map((script) => ({ hooks: [{ type: "command", command: `node "\${CLAUDE_PLUGIN_ROOT}/hooks/${script}" go` }] })) } });
+      fs.mkdirSync(hooks, { recursive: true });
+      for (const script of ["a.cjs", "b.cjs"]) fs.writeFileSync(path.join(hooks, script), 'require("./lib/host.cjs");\n');
+      fs.writeFileSync(path.join(hooks, "quiet.cjs"), "");
+      fs.writeFileSync(path.join(hooks, "hooks.json"), JSON.stringify(stopOf("a.cjs", "quiet.cjs")));
+      sync();
+      assert.equal(sync("--check").status, 0);
+      fs.writeFileSync(path.join(hooks, "hooks.json"), JSON.stringify(stopOf("a.cjs", "b.cjs")));
+      for (const run of [sync("--check"), sync()]) {
+        assert.equal(run.status, 1);
+        assert.match(run.stdout, /plugins\/p\/hooks\/hooks\.json wires 2 Stop commands that answer \(a\.cjs, b\.cjs\)/u);
+      }
+    });
+
     it("an orphan copy and a hook left without a scoped contract are named, then removed", () => {
       scope();
       sync();
