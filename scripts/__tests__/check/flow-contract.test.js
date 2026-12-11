@@ -207,8 +207,8 @@ it("requires the standard route rule in every flow", () => {
   assert.match(result.out, /FLOW-03 .*Read each phase before acting/u);
 });
 
-it("requires every flow to word its mode and its last commit as the template does", () => {
-  for (const rule of ["Run `auto` unless", "Once the route to `done` is accepted"]) {
+it("requires every flow to word its task folder, mode and last commit as the template does", () => {
+  for (const rule of ["Keep the run's reports in one task folder", "Run `auto` unless", "Once the route to `done` is accepted"]) {
     const result = trial(flow.replace(new RegExp(`^- ${rule}.*\n`, "mu"), ""), phase);
     assert.equal(result.status, 1, rule);
     assert.ok(result.out.includes(`FLOW-03 keep the standard rule of flow-template.md: ${rule}`), result.out);

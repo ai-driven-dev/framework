@@ -48,7 +48,6 @@ flowchart TD
 
 ## Rules
 
-- Reuse the folder for the same bug or create a unique folder under `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<bug-slug>/`.
 - On re-entry, use the pre-fix state if the candidate masks the symptom.
 - Invoke Debug even if the report lacks reproduction steps.
 - Pass debug.md and the original review base to Implement.
