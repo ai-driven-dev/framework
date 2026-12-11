@@ -61,26 +61,26 @@ function realish(file) {
   }
 }
 
-/** The turn's one Stop answer: artifact findings continue the turn; what memory could not sync
- * is the person's alone, since the model cannot always fix a line the team wrote. */
+/** The turn end without the flow hold, when it cannot load: memory still syncs, and tells the person what it could not. */
+const withoutHold = (event, own) => (event.stopActive ? undefined : { kind: "inform", person: own() });
+
+/** The turn's one Stop answer, given by the flow hold: artifact findings and an open project flow run continue the
+ * turn; what memory could not sync is the person's alone, since the model cannot always fix a line the team wrote. */
 function atTurnEnd(event) {
-  let artifacts = [];
+  let turnEnd = withoutHold;
   try {
-    artifacts = require("./artifacts.cjs").atStop(event);
+    ({ turnEnd } = require("./flow-hold.cjs"));
   } catch {
-    // a broken artifact check never costs memory its own answer
+    // a broken flow hold never costs memory its sync
   }
-  if (event.stopActive) return undefined;
-  const memory = sync(realish(path.resolve(event.cwd)), { onlyMissing: true });
-  const person = [...artifacts, ...memory];
-  return artifacts.length > 0 ? { kind: "continue", text: artifacts, person } : { kind: "inform", person };
+  return turnEnd(event, () => sync(realish(path.resolve(event.cwd)), { onlyMissing: true }));
 }
 
-/** Memory's messages, and the artifact check's whose findings share its answer at the turn end. */
+/** Memory's messages, and the flow hold's, whose answer at the turn end carries them. */
 function messages() {
   const own = require("./memory.messages.json");
   try {
-    return { ...require("./artifacts.cjs").messages(), ...own };
+    return { ...require("./flow-hold.cjs").messages(), ...own };
   } catch {
     return own;
   }

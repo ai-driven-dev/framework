@@ -5,7 +5,7 @@
 // Holds, once per phase, a turn ending on an open flow run that is neither finished nor waiting for the user, and gives
 // the exact command that moves it on. It acts only on a run whose owner is its plugin; the copy of the plugin holding
 // the flow generator owns project flows. Its stop goal is the plugin's one Stop answer, its artifact findings within.
-// Reads its event only through `lib/host.cjs`; Node built-ins only.
+// Returns its verdict to `run` of `lib/host.cjs`, each line a case of flow-hold.messages.json; Node built-ins only.
 const fs = require("node:fs");
 const path = require("node:path");
 const { OWNER, STATE_FILE, repositoryOf, flowOf, readJsonOrUndefined, readPointer, writeJson, readRun } = require("./flow-run.cjs");
@@ -15,17 +15,14 @@ const { OWNER, STATE_FILE, repositoryOf, flowOf, readJsonOrUndefined, readPointe
  * @typedef {import("./flow-run.cjs").Repository} Repository
  * @typedef {{ event: string, cwd: string, stopActive?: boolean }} HostEvent
  * @typedef {{ task: string, flow: string, attempt?: number, step: number }} PhaseEntry Which entry of which run's phase a hold names: a restart moves the attempt, a route the step.
+ * @typedef {{ case: string, values?: Record<string, unknown> }} Line A case of a messages file and its values.
+ * @typedef {{ kind: "inform" | "continue", text?: Line[], person: Line[] }} Verdict
  */
 
-const EXIT_OK = 0;
-const EXIT_USAGE = 1;
 // The flow's runtime, which says what the run still needs.
 const RUNTIME = "flow-state.cjs";
 // What this hook alone writes in the worktree's git dir, so it needs no lock: the phase entry it last held.
 const HELD_FILE = "aidd-flow-held.json";
-// What each goal of the command line runs; the hooks file wires stop at Stop.
-const GOALS = { stop: (event) => turnEnd(event) };
-
 /** @param {Repository} repository */
 const heldFile = (repository) => path.join(repository.gitDir, HELD_FILE);
 
@@ -39,88 +36,80 @@ function heldAlready(repository, entry) {
 const runtimeOf = (pointer) => require(path.join(flowOf(pointer, path.join(__dirname, "..", "skills")), "scripts", RUNTIME));
 
 /**
- * What the open run still needs, as its own runtime says it, once per phase entry. Empty when the worktree has no open
- * run of this copy's owner, the run waits for the user, or this phase entry was held already.
- * @param {Repository} repository
+ * What the open run still needs, once per phase entry: its own runtime words it, the one text its `next` command prints,
+ * so the hold relays it whole. None when the worktree has no open run of this copy's owner, the run waits for the user,
+ * or this phase entry was held already.
+ * @param {Repository} repository @returns {Line[]}
  */
 function holdOnce(repository) {
   const pointer = readPointer(repository);
   if (!pointer) {
     fs.rmSync(heldFile(repository), { force: true });
-    return "";
+    return [];
   }
-  if (pointer.owner !== OWNER || pointer.waiting) return "";
+  if (pointer.owner !== OWNER || pointer.waiting) return [];
   const run = readRun(path.join(pointer.task, STATE_FILE));
-  if (!run) return "";
+  if (!run) return [];
   /** @type {PhaseEntry} */
   const entry = { task: pointer.task, flow: pointer.flow, attempt: run.attempt, step: run.route.length };
-  if (heldAlready(repository, entry)) return "";
-  const text = runtimeOf(pointer).stillNeeded(pointer.task);
+  if (heldAlready(repository, entry)) return [];
+  const needs = runtimeOf(pointer).stillNeeded(pointer.task);
   writeJson(heldFile(repository), entry);
-  return text;
+  return [{ case: "hold", values: { needs } }];
 }
 
 /**
  * The turn-end answer for an open run this copy owns; a turn end the host already continued is not held. Throws when
  * the run's runtime cannot say what it needs: it ended, or its task folder lost it.
- * @param {HostEvent} event
+ * @param {HostEvent} event @returns {Line[]}
  */
 function atStop(event) {
-  if (event.event !== "Stop" || event.stopActive) return "";
+  if (event.event !== "Stop" || event.stopActive) return [];
   const repository = repositoryOf(event.cwd);
-  return repository ? holdOnce(repository) : "";
+  return repository ? holdOnce(repository) : [];
 }
 
 /**
- * The plugin's one Stop answer: its artifact findings, what `own` adds, then what its open run still needs. The findings
- * are taken even on a continued turn end, which consumes them; nothing else answers it. `own` throwing aborts the answer
- * before the phase's hold is used up.
+ * The plugin's one Stop answer: its artifact findings and its open run's hold continue the turn; what `own` adds is the
+ * person's alone. The findings are taken even on a continued turn end, which consumes them; nothing else answers it.
+ * `own` throwing aborts the answer before the phase's hold is used up.
  * @param {HostEvent} event
- * @param {() => string} [own]
+ * @param {() => Line[]} [own]
+ * @returns {Verdict | undefined}
  */
-function turnEnd(event, own = () => "") {
-  let artifacts = "";
+function turnEnd(event, own = () => []) {
+  let artifacts = [];
   try {
     artifacts = require("./artifacts.cjs").atStop(event);
   } catch {
     // a plugin with no scoped contract has no artifact check, and a broken one never costs the rest its answer
   }
-  if (event.stopActive) return "";
-  const middle = own();
-  let flow = "";
+  if (event.stopActive) return undefined;
+  const person = own();
+  let flow = [];
   try {
     flow = atStop(event);
   } catch {
     // a broken hold never costs the rest its answer
   }
-  return [artifacts, middle, flow].filter((part) => part !== "").join("\n");
-}
-
-/** @param {keyof typeof GOALS} goal */
-function hook(goal) {
-  const host = require("./lib/host.cjs");
-  // The adapters are untyped: this is the neutral event every one of them returns.
-  const event = /** @type {HostEvent | undefined} */ (host.readEvent());
-  if (event === undefined) return;
-  const text = GOALS[goal](event);
+  const text = [...artifacts, ...flow];
   // The person sees what the model is asked.
-  if (text) host.continueTurn(text, text);
+  return text.length > 0 ? { kind: "continue", text, person: [...artifacts, ...person, ...flow] } : { kind: "inform", person };
 }
 
-/** @param {string[]} args */
-function main([goal, ...rest]) {
-  if (!Object.hasOwn(GOALS, goal) || rest.length > 0) {
-    process.stderr.write(`usage: flow-hold.cjs ${Object.keys(GOALS).join(" | ")}\n`);
-    return EXIT_USAGE;
-  }
+/** The hold's messages, and the artifact check's whose findings share its answer. */
+function messages() {
+  const own = require("./flow-hold.messages.json");
   try {
-    hook(/** @type {keyof typeof GOALS} */ (goal));
+    return { ...require("./artifacts.cjs").messages(), ...own };
   } catch {
-    // A broken hold never blocks a turn end.
+    return own;
   }
-  return EXIT_OK;
 }
 
-module.exports = { atStop, turnEnd };
+// What each goal of the command line runs; the hooks file wires stop at Stop.
+const GOALS = { stop: (/** @type {HostEvent} */ event) => turnEnd(event) };
 
-if (require.main === module) process.exitCode = main(process.argv.slice(2));
+module.exports = { atStop, turnEnd, messages };
+
+if (require.main === module && Object.hasOwn(GOALS, process.argv[2])) require("./lib/host.cjs").run(GOALS[/** @type {keyof typeof GOALS} */ (process.argv[2])], messages);

@@ -197,6 +197,31 @@ test("Stop is silent on a context file it could not sync that already names ever
   assert.equal(stopped(root), null);
 });
 
+/** A claude Stop run of a hooks copy whose flow hold throws as soon as it loads. */
+function stoppedWithBrokenHold(root) {
+  const dir = path.join(tempDir("memory-hook-broken-hold-"), "hooks");
+  fs.cpSync(path.dirname(hookFor("claude")), dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, "flow-hold.cjs"), 'throw new Error("broken flow hold");\n');
+  const result = spawnSync(process.execPath, [path.join(dir, ENTRY), "sync"], { input: JSON.stringify(stopPayload("claude", root)), encoding: "utf8", cwd: root, env: { ...ENV, ...tempEnv(tempDir("memory-hook-state-")) } });
+  assert.equal(result.status, 0, result.stderr);
+  return result;
+}
+
+test("Stop still syncs memory when the flow hold cannot load", () => {
+  const root = project({ [VCS]: BANK });
+  write(root, "CLAUDE.md", PAIR);
+  assert.equal(stoppedWithBrokenHold(root).stdout, "");
+  assert.match(fs.readFileSync(path.join(root, "CLAUDE.md"), "utf8"), /^@aidd_docs\/memory\/vcs\.md$/mu);
+});
+
+test("Stop still words what memory could not sync when the flow hold cannot load", () => {
+  const root = project({ "CLAUDE.md": TEAM_BLOCK, [VCS]: BANK });
+  write(root, `${MEMORY}/internal/new.md`, "# New\n");
+  const result = stoppedWithBrokenHold(root);
+  assert.equal(result.stderr, "");
+  assert.match(JSON.parse(result.stdout).systemMessage, NOT_SYNCED);
+});
+
 test("Stop: a continuation turn answers nothing", () => {
   const root = project({ "CLAUDE.md": TEAM_BLOCK, [VCS]: BANK });
   write(root, `${MEMORY}/internal/new.md`, "# New\n");
