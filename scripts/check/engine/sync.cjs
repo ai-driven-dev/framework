@@ -99,6 +99,9 @@ const SHARED_LIBS = [
 ].map(([name, file]) => ({ name, copy: path.join("hooks", "lib", name), file, require: new RegExp(`require\\(\\s*["']\\.\\/(?:lib\\/)?${name.replace(".", "\\.")}["']\\s*\\)`, "u") }));
 const HOST_REQUIRE = SHARED_LIBS.find((lib) => lib.name === "host.cjs").require;
 
+/** The text of `file`, empty when it is missing. @param {string} file */
+const textOf = (file) => readOrNull(file)?.toString() ?? "";
+
 const filesUnder = (dir) =>
   fs.existsSync(dir)
     ? fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name)).flatMap((entry) => (entry.isDirectory() ? filesUnder(path.join(dir, entry.name)) : [path.join(dir, entry.name)]))
@@ -163,16 +166,8 @@ function syncHooks({ root = ROOT, write = false } = {}) {
         if (write) fs.rmSync(path.join(plugin, lib.copy));
       }
     }
-    for (const [copy, { file: source, transform }] of copies) {
-      const file = path.join(plugin, copy);
-      const content = transform ? Buffer.from(transform(fs.readFileSync(source, "utf8"))) : fs.readFileSync(source);
-      if (readOrNull(file)?.equals(content)) continue;
-      found.push({ path: rel(file), kind: "stale" });
-      if (write) {
-        fs.mkdirSync(path.dirname(file), { recursive: true });
-        fs.writeFileSync(file, content);
-      }
-    }
+    const pairs = [...copies].map(([copy, { file, transform }]) => ({ source: file, copy: path.join(plugin, copy), transform }));
+    for (const stale of refresh(root, pairs, write)) found.push({ path: stale, kind: "stale" });
     const generated = path.join(plugin, "hooks", "lib", "contracts");
     for (const file of filesUnder(generated)) {
       if (copies.has(path.relative(plugin, file))) continue;
@@ -238,9 +233,8 @@ function canRefuse(plugin) {
 
 /** Whether the plugin's hooks.json calls a goal of `script`. @param {string} plugin @param {string} script @param {string} goal */
 function callsGoal(plugin, script, goal) {
-  const file = path.join(plugin, "hooks", "hooks.json");
   // The path is quoted in the command, so in the JSON text its closing quote is `\"`.
-  return fs.existsSync(file) && fs.readFileSync(file, "utf8").includes(`hooks/${script}\\" ${goal}`);
+  return textOf(path.join(plugin, "hooks", "hooks.json")).includes(`hooks/${script}\\" ${goal}`);
 }
 
 /**
@@ -249,9 +243,7 @@ function callsGoal(plugin, script, goal) {
  */
 function unwired(plugin, script, events) {
   const hooks = path.join(plugin, "hooks");
-  /** @param {string} file */
-  const read = (file) => (fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "");
-  const relayed = fs.existsSync(hooks) && fs.readdirSync(hooks).some((file) => file.endsWith(".cjs") && file !== script && read(path.join(hooks, file)).includes(`require("./${script}")`));
+  const relayed = fs.existsSync(hooks) && fs.readdirSync(hooks).some((file) => file.endsWith(".cjs") && file !== script && textOf(path.join(hooks, file)).includes(`require("./${script}")`));
   return Object.keys(events).filter((goal) => !callsGoal(plugin, script, goal) && !(events[goal] === "Stop" && relayed));
 }
 
@@ -266,7 +258,7 @@ const HOOK_SCRIPT = /\/hooks\/([^"\s]+)/u;
 function stopAnswers(plugin) {
   const entries = readJson(path.join(plugin, "hooks", "hooks.json"))?.hooks?.Stop;
   const scripts = (Array.isArray(entries) ? entries : []).flatMap((entry) => entry?.hooks ?? []).map((hook) => HOOK_SCRIPT.exec(hook?.command ?? "")?.[1]);
-  return scripts.filter((script) => script !== undefined && HOST_REQUIRE.test(readOrNull(path.join(plugin, "hooks", script))?.toString() ?? ""));
+  return scripts.filter((script) => script !== undefined && HOST_REQUIRE.test(textOf(path.join(plugin, "hooks", script))));
 }
 
 // The findings a sync cannot repair: the hooks file is the author's to change.
