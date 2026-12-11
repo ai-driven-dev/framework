@@ -11,20 +11,18 @@ const ENTRY = "spec-lock.cjs";
 const SPEC = "aidd_docs/tasks/2026_01/2026_01_02_export/spec.md";
 const ENV = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
 
-// A stand-in for the neutral interface: reads the event on stdin, denies with exit 2 and a reason.
+// A stand-in for an adapter: reads the neutral event on stdin, denies a PreToolUse refusal with
+// exit 2 and the verdict's text, unresolved, on standard error.
 const NEUTRAL_HOST = `"use strict";
 const fs = require("node:fs");
-let current;
-function readEvent() {
-  try { current = JSON.parse(fs.readFileSync(0, "utf8")); } catch { current = undefined; }
-  return current;
-}
-function refuse(reason) {
-  if (current?.event !== "PreToolUse") return;
-  process.stderr.write(reason);
+function run(hook) {
+  const event = JSON.parse(fs.readFileSync(0, "utf8"));
+  const verdict = hook(event);
+  if (event.event !== "PreToolUse" || verdict?.kind !== "refuse") return;
+  process.stderr.write(JSON.stringify(verdict.text));
   process.exitCode = 2;
 }
-module.exports = { readEvent, refuse, answer() {}, continueTurn() {} };
+module.exports = { run };
 `;
 
 const made = [];

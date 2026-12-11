@@ -30,10 +30,12 @@ function locked(file) {
   return false;
 }
 
-// refuse() denies only the tool call about to run; on any other event it does nothing.
-const event = host.readEvent();
-const file = (event?.files ?? []).map((f) => f.path).find(locked);
-if (file !== undefined) {
-  const shown = path.relative(event.cwd ?? process.cwd(), file).split(path.sep).join("/");
-  host.refuse(`${shown} is locked: only the person who approves it sets its status back to draft. Write nothing to it.`);
+/** Refuses a write to the first locked spec the tool is about to write; refusing is inert at any other event. */
+function guard(event) {
+  const file = event.files.map((f) => f.path).find(locked);
+  if (file === undefined) return undefined;
+  const shown = path.relative(event.cwd, file).split(path.sep).join("/");
+  return { kind: "refuse", text: [{ case: "locked", values: { file: shown } }] };
 }
+
+host.run(guard, require("./spec-lock.messages.json"));

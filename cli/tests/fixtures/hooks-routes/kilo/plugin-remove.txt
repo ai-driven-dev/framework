@@ -34,6 +34,12 @@ script, identical to the plugin source
 ## project/.kilo/hooks/aidd-telemetry/task.cjs
 script, identical to the plugin source
 
+## project/.kilo/hooks/aidd-telemetry/task.messages.json
+{
+  "no-task": "Telemetry: no task on {branch}. aidd telemetry task <name> [--ticket <ref>]"
+}
+
+
 ## project/.kilo/kilo.jsonc
 {
   "$schema": "https://app.kilo.ai/config.json"
@@ -392,7 +398,7 @@ export default { id: "aidd-telemetry-hooks", server: AiddTelemetryKiloHooks };
 
 
 # recorded
-project kilo aidd-telemetry scope=project: 13 hook files
+project kilo aidd-telemetry scope=project: 14 hook files
   .kilo/hooks/aidd-telemetry/ledger.cjs
   .kilo/hooks/aidd-telemetry/lib/aidd.cjs
   .kilo/hooks/aidd-telemetry/lib/claude-only.cjs
@@ -405,6 +411,7 @@ project kilo aidd-telemetry scope=project: 13 hook files
   .kilo/hooks/aidd-telemetry/lib/telemetry-dir.cjs
   .kilo/hooks/aidd-telemetry/lib/tool.cjs
   .kilo/hooks/aidd-telemetry/task.cjs
+  .kilo/hooks/aidd-telemetry/task.messages.json
   .kilo/plugin/aidd-telemetry-hooks.js
   projectHooks null
   dependents []

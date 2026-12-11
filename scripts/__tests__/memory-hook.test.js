@@ -358,12 +358,12 @@ for (const host of HOSTS) {
   });
 }
 
-test("an engine that throws answers nothing", () => {
+test("an engine that throws answers nothing, and says why on one line of standard error", () => {
   const root = project({ "CLAUDE.md": TEAM_BLOCK, [VCS]: BANK });
   write(root, `${MEMORY}/internal/new.md`, "# New\n");
   const preload = path.join(tempDir("memory-hook-throw-"), "throw.js");
   fs.writeFileSync(preload, 'const fs = require("node:fs");\nfs.readdirSync = () => { throw new Error("boom"); };\n');
-  assert.deepEqual(run("claude", stopPayload("claude", root), { preload }), { status: 0, stdout: "", stderr: "" });
+  assert.deepEqual(run("claude", stopPayload("claude", root), { preload }), { status: 0, stdout: "", stderr: "aidd hook failed: boom\n" });
 });
 
 test("the hook loads in a project whose package.json declares an ES module", () => {
@@ -415,8 +415,7 @@ test("hooks.json names each event's goal, loads at session start and syncs at th
 test("the engine runs only as the hook: load and sync; guard, check and the older commands are gone", () => {
   for (const command of ["guard", "check", "plan", "answer", "report", "changes"]) {
     const result = spawnSync(process.execPath, [path.join(HOOKS, ENTRY), command], { encoding: "utf8" });
-    assert.equal(result.stderr, "usage: memory.cjs load | sync\n", command);
-    assert.equal(result.status, 1, command);
+    assert.deepEqual([result.status, result.stdout, result.stderr], [0, "", ""], command);
   }
   for (const lib of ["plan", "fact-sheet", "report", "changes", "bank-guard", "memory-rules"]) assert.equal(fs.existsSync(path.join(HOOKS, "lib", `${lib}.cjs`)), false, lib);
 });

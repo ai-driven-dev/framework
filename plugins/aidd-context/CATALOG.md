@@ -38,8 +38,10 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | File |
 |------|
 | [artifacts.cjs](hooks/artifacts.cjs) |
+| [artifacts.messages.json](hooks/artifacts.messages.json) |
 | [hooks.json](hooks/hooks.json) |
 | [memory.cjs](hooks/memory.cjs) |
+| [memory.messages.json](hooks/memory.messages.json) |
 
 #### `hooks/lib`
 

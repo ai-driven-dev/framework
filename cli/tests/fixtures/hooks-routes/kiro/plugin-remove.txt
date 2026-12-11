@@ -34,6 +34,12 @@ script, identical to the plugin source
 ## project/.kiro/hooks/aidd-telemetry/task.cjs
 script, identical to the plugin source
 
+## project/.kiro/hooks/aidd-telemetry/task.messages.json
+{
+  "no-task": "Telemetry: no task on {branch}. aidd telemetry task <name> [--ticket <ref>]"
+}
+
+
 ## project/.kiro/hooks/aidd.json
 {
   "version": "<version>",

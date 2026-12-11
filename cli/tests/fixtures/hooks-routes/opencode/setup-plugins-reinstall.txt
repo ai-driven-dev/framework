@@ -4,6 +4,17 @@ hook files unchanged by the second run: true
 ## project/.opencode/hooks/aidd-context/artifacts.cjs
 script, identical to the plugin source
 
+## project/.opencode/hooks/aidd-context/artifacts.messages.json
+{
+  "fix": "These files break their AIDD contract. Fix each line below with a minimal edit; keep everything else as it is.",
+  "finding": "{file}:{line} {rule} {fix}",
+  "broken": "{contract}: {error}",
+  "broken-file": "{file}: {contract}: {error}",
+  "template": "{file} template: {template}",
+  "more": "+{count} more: run the skill's validate script"
+}
+
+
 ## project/.opencode/hooks/aidd-context/lib/contracts/04-skill-generate/scripts/contract.json
 {
   "kind": "skill",
@@ -266,6 +277,18 @@ script, identical to the plugin source
 ## project/.opencode/hooks/aidd-context/memory.cjs
 script, identical to the plugin source
 
+## project/.opencode/hooks/aidd-context/memory.messages.json
+{
+  "malformed-marker": "aidd-context: {file} has a malformed project memory marker, not synced",
+  "duplicated-marker": "aidd-context: {file} has a duplicated project memory marker, not synced",
+  "unpaired-marker": "aidd-context: {file} has an unpaired project memory marker, not synced",
+  "markers-out-of-order": "aidd-context: {file} has its project memory markers out of order, not synced",
+  "markers-in-fence": "aidd-context: {file} has its project memory markers inside a code fence, not synced",
+  "foreign-line": "aidd-context: {file} holds a line the memory block would not write (\"{line}\"), not synced",
+  "not-written": "aidd-context: {file} not written ({error}), skipped"
+}
+
+
 ## project/.opencode/hooks/aidd-telemetry/ledger.cjs
 script, identical to the plugin source
 
@@ -301,6 +324,12 @@ script, identical to the plugin source
 
 ## project/.opencode/hooks/aidd-telemetry/task.cjs
 script, identical to the plugin source
+
+## project/.opencode/hooks/aidd-telemetry/task.messages.json
+{
+  "no-task": "Telemetry: no task on {branch}. aidd telemetry task <name> [--ticket <ref>]"
+}
+
 
 ## project/.opencode/hooks/opencode-events.js
 // Maps OpenCode 2's plugin hooks onto the OpenCode 1 hooks the bridge reads.
@@ -1175,8 +1204,9 @@ export default {
 }
 
 # recorded
-project opencode aidd-context scope=project: 20 hook files
+project opencode aidd-context scope=project: 22 hook files
   .opencode/hooks/aidd-context/artifacts.cjs
+  .opencode/hooks/aidd-context/artifacts.messages.json
   .opencode/hooks/aidd-context/lib/contracts/04-skill-generate/scripts/contract.json
   .opencode/hooks/aidd-context/lib/contracts/04-skill-generate/scripts/custom/mermaid.cjs
   .opencode/hooks/aidd-context/lib/contracts/04-skill-generate/scripts/custom/read-next.cjs
@@ -1195,10 +1225,11 @@ project opencode aidd-context scope=project: 20 hook files
   .opencode/hooks/aidd-context/lib/host.cjs
   .opencode/hooks/aidd-context/lib/markdown.cjs
   .opencode/hooks/aidd-context/memory.cjs
+  .opencode/hooks/aidd-context/memory.messages.json
   .opencode/plugin/aidd-context-hooks.js
   projectHooks null
   dependents []
-project opencode aidd-telemetry scope=project: 13 hook files
+project opencode aidd-telemetry scope=project: 14 hook files
   .opencode/hooks/aidd-telemetry/ledger.cjs
   .opencode/hooks/aidd-telemetry/lib/aidd.cjs
   .opencode/hooks/aidd-telemetry/lib/claude-only.cjs
@@ -1211,6 +1242,7 @@ project opencode aidd-telemetry scope=project: 13 hook files
   .opencode/hooks/aidd-telemetry/lib/telemetry-dir.cjs
   .opencode/hooks/aidd-telemetry/lib/tool.cjs
   .opencode/hooks/aidd-telemetry/task.cjs
+  .opencode/hooks/aidd-telemetry/task.messages.json
   .opencode/plugin/aidd-telemetry-hooks.js
   projectHooks null
   dependents []

@@ -28,6 +28,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | [hooks.json](hooks/hooks.json) |
 | [ledger.cjs](hooks/ledger.cjs) |
 | [task.cjs](hooks/task.cjs) |
+| [task.messages.json](hooks/task.messages.json) |
 
 #### `hooks/lib`
 

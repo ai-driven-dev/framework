@@ -1,6 +1,17 @@
 ## out-marketplace/plugins/aidd-context/hooks/artifacts.cjs
 script, identical to the plugin source
 
+## out-marketplace/plugins/aidd-context/hooks/artifacts.messages.json
+{
+  "fix": "These files break their AIDD contract. Fix each line below with a minimal edit; keep everything else as it is.",
+  "finding": "{file}:{line} {rule} {fix}",
+  "broken": "{contract}: {error}",
+  "broken-file": "{file}: {contract}: {error}",
+  "template": "{file} template: {template}",
+  "more": "+{count} more: run the skill's validate script"
+}
+
+
 ## out-marketplace/plugins/aidd-context/hooks/hooks.json
 {
   "hooks": {
@@ -313,6 +324,18 @@ script, identical to the plugin source
 ## out-marketplace/plugins/aidd-context/hooks/memory.cjs
 script, identical to the plugin source
 
+## out-marketplace/plugins/aidd-context/hooks/memory.messages.json
+{
+  "malformed-marker": "aidd-context: {file} has a malformed project memory marker, not synced",
+  "duplicated-marker": "aidd-context: {file} has a duplicated project memory marker, not synced",
+  "unpaired-marker": "aidd-context: {file} has an unpaired project memory marker, not synced",
+  "markers-out-of-order": "aidd-context: {file} has its project memory markers out of order, not synced",
+  "markers-in-fence": "aidd-context: {file} has its project memory markers inside a code fence, not synced",
+  "foreign-line": "aidd-context: {file} holds a line the memory block would not write (\"{line}\"), not synced",
+  "not-written": "aidd-context: {file} not written ({error}), skipped"
+}
+
+
 ## out-marketplace/plugins/aidd-telemetry/hooks/hooks.json
 {
   "hooks": {
@@ -377,3 +400,9 @@ script, identical to the plugin source
 
 ## out-marketplace/plugins/aidd-telemetry/hooks/task.cjs
 script, identical to the plugin source
+
+## out-marketplace/plugins/aidd-telemetry/hooks/task.messages.json
+{
+  "no-task": "Telemetry: no task on {branch}. aidd telemetry task <name> [--ticket <ref>]"
+}
+

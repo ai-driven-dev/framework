@@ -46,6 +46,10 @@
 ## out-marketplace/plugins/aidd-context/hooks/artifacts.cjs
 script, identical to the plugin source
 
+## out-marketplace/plugins/aidd-context/hooks/artifacts.messages.json
+{}
+
+
 ## out-marketplace/plugins/aidd-context/hooks/lib/contracts/04-skill-generate/scripts/contract.json
 {}
 
@@ -137,6 +141,10 @@ script, identical to the plugin source
 ## out-marketplace/plugins/aidd-context/hooks/memory.cjs
 script, identical to the plugin source
 
+## out-marketplace/plugins/aidd-context/hooks/memory.messages.json
+{}
+
+
 ## out-marketplace/plugins/aidd-telemetry/hooks.json
 {
   "aidd-telemetry": {
@@ -191,3 +199,7 @@ script, identical to the plugin source
 
 ## out-marketplace/plugins/aidd-telemetry/hooks/task.cjs
 script, identical to the plugin source
+
+## out-marketplace/plugins/aidd-telemetry/hooks/task.messages.json
+{}
+

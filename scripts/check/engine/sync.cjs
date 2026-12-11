@@ -2,7 +2,7 @@
 "use strict";
 // Usage: node scripts/check/engine/sync.cjs [--check] [--root <dir>]
 // Copies the engine files of this folder into the scripts/lib folder of every skill holding scripts/contract.json.
-// It also generates, for each plugin holding a contract with a `scope`, hooks/artifacts.cjs (from hook.cjs), hooks/lib/contracts/lib/ (the one engine every contract there runs on) and hooks/lib/contracts/<skill>/ (the contract, its custom checks and the files its rules name), and names the files there with no source.
+// It also generates, for each plugin holding a contract with a `scope`, hooks/artifacts.cjs and its messages (from hook.cjs and artifacts.messages.json), hooks/lib/contracts/lib/ (the one engine every contract there runs on) and hooks/lib/contracts/<skill>/ (the contract, its custom checks and the files its rules name), and names the files there with no source.
 // It writes hooks/lib/host.cjs (the CLI's Claude adapter, cli/assets/hooks-runtime/host-claude.cjs) into each plugin whose hooks require it, and names one a plugin does not require.
 // It names a plugin whose hooks.json does not call the generated artifacts.cjs; that one it cannot repair.
 // With --check it writes nothing and names each copy that differs, is missing or has no source; exit 1 when any does.
@@ -95,7 +95,7 @@ function syncHooks({ root = ROOT, write = false } = {}) {
     const contract = readJson(path.join(skill, "scripts", "contract.json"));
     if (!Array.isArray(contract?.scope)) continue;
     const plugin = path.resolve(skill, "..", "..");
-    if (!wanted.has(plugin)) wanted.set(plugin, new Map([[path.join("hooks", "artifacts.cjs"), { file: HOOK_SOURCE }], ...ENGINE_FILES.map((name) => [path.join(SHARED, name), { file: path.join(__dirname, name) }])]));
+    if (!wanted.has(plugin)) wanted.set(plugin, new Map([[path.join("hooks", "artifacts.cjs"), { file: HOOK_SOURCE }], [path.join("hooks", "artifacts.messages.json"), { file: path.join(__dirname, "artifacts.messages.json") }], ...ENGINE_FILES.map((name) => [path.join(SHARED, name), { file: path.join(__dirname, name) }])]));
     for (const [copy, source] of contractCopies(skill, contract)) wanted.get(plugin).set(copy, source);
   }
   const plugins = path.join(root, "plugins");

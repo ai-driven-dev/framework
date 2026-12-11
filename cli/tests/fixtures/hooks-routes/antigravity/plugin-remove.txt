@@ -53,8 +53,14 @@ script, identical to the plugin source
 ## project/.agents/plugins/aidd-telemetry/hooks/task.cjs
 script, identical to the plugin source
 
+## project/.agents/plugins/aidd-telemetry/hooks/task.messages.json
+{
+  "no-task": "Telemetry: no task on {branch}. aidd telemetry task <name> [--ticket <ref>]"
+}
+
+
 # recorded
-project antigravity aidd-telemetry scope=project: 13 hook files
+project antigravity aidd-telemetry scope=project: 14 hook files
   .agents/plugins/aidd-telemetry/hooks.json
   .agents/plugins/aidd-telemetry/hooks/ledger.cjs
   .agents/plugins/aidd-telemetry/hooks/lib/aidd.cjs
@@ -68,6 +74,7 @@ project antigravity aidd-telemetry scope=project: 13 hook files
   .agents/plugins/aidd-telemetry/hooks/lib/telemetry-dir.cjs
   .agents/plugins/aidd-telemetry/hooks/lib/tool.cjs
   .agents/plugins/aidd-telemetry/hooks/task.cjs
+  .agents/plugins/aidd-telemetry/hooks/task.messages.json
   projectHooks null
   dependents []
 project antigravity nativeRegistrations pluginRefs null

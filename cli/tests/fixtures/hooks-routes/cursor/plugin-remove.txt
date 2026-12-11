@@ -52,6 +52,12 @@ script, identical to the plugin source
 ## project/.cursor/hooks/aidd-telemetry/task.cjs
 script, identical to the plugin source
 
+## project/.cursor/hooks/aidd-telemetry/task.messages.json
+{
+  "no-task": "Telemetry: no task on {branch}. aidd telemetry task <name> [--ticket <ref>]"
+}
+
+
 ## project/.cursor/settings.json
 {
   "cursor.cpp.enabledFor": [

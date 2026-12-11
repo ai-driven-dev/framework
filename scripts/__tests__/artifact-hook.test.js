@@ -302,12 +302,12 @@ function stopInProcess(plugin, s, spies = {}, cwd = s.root) {
   }
 }
 
-/** The finding lines of an in-process Stop answer, after its fix hint; null if none. */
+/** The `<file>:<line>` of each finding of an in-process Stop answer, after its fix hint; null if none. */
 function findingsOf(answer) {
-  if (answer === "") return null;
-  const [hint, ...found] = answer.split("\n");
-  assert.match(hint, /^These files break their AIDD contract\. /u);
-  return found;
+  if (answer.length === 0) return null;
+  const [hint, ...found] = answer;
+  assert.equal(hint.case, "fix");
+  return found.map(({ values }) => `${values.file}:${values.line}`);
 }
 
 /** Spies counting every fs call that reads a path below `dir`. */
@@ -328,7 +328,7 @@ test("a shell turn in a git repository with a large untracked tree and no aidd_d
   s.start();
   s.shell("ls");
   const reads = readsBelow(vendor);
-  assert.equal(stopInProcess("aidd-refine", s, reads.spies), "");
+  assert.deepEqual(stopInProcess("aidd-refine", s, reads.spies), []);
   assert.equal(reads.count, 0, `${reads.count} reads below vendor/`);
 });
 
@@ -417,7 +417,7 @@ test("a shell turn reads each in-scope file once, however deep, though two contr
   s.shell();
   let stats = 0;
   const answer = stopInProcess("aidd-dev", s, { statSync: () => (stats += 1) });
-  assert.equal(answer, "");
+  assert.deepEqual(answer, []);
   assert.ok(stats >= files, `the scan ran: ${stats} stats`);
   // scope globs re-check folders, never files: a per-file re-read would double the count
   assert.ok(stats < 2 * files, `${stats} stats for ${files} files`);

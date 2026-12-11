@@ -247,11 +247,11 @@ function takeMarks(folder, id) {
   return found ? turn : null;
 }
 
-/** Heads every non-empty answer: fix the findings without rewriting what they do not name. */
-const FIX_HINT = "These files break their AIDD contract. Fix each line below with a minimal edit; keep everything else as it is.";
+/** One line of the answer: a case of `artifacts.messages.json` and its values. */
+const say = (name, values) => ({ case: name, values });
 
 /** The line of a failure that stops a contract from judging, never silenced. */
-const brokenLine = (entry, error) => `${entry.name}: ${String(error?.message ?? error).split("\n")[0]}`;
+const brokenLine = (entry, error, file = "") => say(file === "" ? "broken" : "broken-file", { file, contract: entry.name, error: String(error?.message ?? error).split("\n")[0] });
 
 /** The units of a written file the contract claims: the file, or the nearest folder with marker. */
 function unitsOf(contract, globs, cwd, rel) {
@@ -274,18 +274,19 @@ function templateOf(contract, ruleId) {
 }
 
 /**
- * One `<file> template: <absolute path>` line per shown failing file and template, not per finding.
- * @param {string[]} shown the finding lines of the answer
+ * One template line per shown failing file and template, not per finding.
+ * @param {{ case: string, values: { file: string } }[]} shown the lines of the answer
  * @param {Map<string, Set<string>>} templates absolute template paths by project-relative file
- * @returns {string[]}
  */
 function templateLines(shown, templates) {
-  return [...templates].filter(([rel]) => shown.some((line) => line.startsWith(`${rel}:`))).flatMap(([rel, files]) => [...files].map((file) => `${rel} template: ${file}`));
+  return [...templates].filter(([rel]) => shown.some((line) => line.case !== "broken" && line.values.file === rel)).flatMap(([rel, files]) => [...files].map((template) => say("template", { file: rel, template })));
 }
 
-/** Judges the written files by their contracts; one line per finding, one per broken contract. */
+/** Judges the written files by their contracts; one line per finding, one per broken contract,
+ * under the line asking to fix them; none when clean. */
 function judge(cwd, entries, written) {
-  const lines = new Set();
+  const lines = new Map();
+  const add = (line) => lines.set(JSON.stringify(line), line);
   const templates = new Map();
   const done = new Set();
   for (const file of written) {
@@ -294,7 +295,7 @@ function judge(cwd, entries, written) {
     for (const entry of entries) {
       if (!claims(entry, rel)) continue;
       if (entry.broken) {
-        lines.add(brokenLine(entry, entry.error));
+        add(brokenLine(entry, entry.error));
         continue;
       }
       try {
@@ -304,32 +305,32 @@ function judge(cwd, entries, written) {
           for (const found of entry.engine.check(entry.contract, target)) {
             if (!written.has(found.path)) continue;
             const foundRel = posix(path.relative(cwd, found.path));
-            lines.add(`${foundRel}:${found.line} ${found.id} ${found.message}`);
+            add(say("finding", { file: foundRel, line: found.line, rule: found.id, fix: found.message }));
             const template = templateOf(entry.contract, found.id);
             if (template !== null) templates.set(foundRel, (templates.get(foundRel) ?? new Set()).add(template));
           }
         }
       } catch (error) {
-        lines.add(`${rel}: ${brokenLine(entry, error)}`);
+        add(brokenLine(entry, error, rel));
       }
     }
   }
-  if (lines.size === 0) return "";
-  const shown = [...lines].slice(0, MAX_LINES);
+  if (lines.size === 0) return [];
+  const shown = [...lines.values()].slice(0, MAX_LINES);
   const more = lines.size - shown.length;
-  return [FIX_HINT, ...shown, ...templateLines(shown, templates), ...(more > 0 ? [`+${more} more: run the skill's validate script`] : [])].join("\n");
+  return [say("fix"), ...shown, ...templateLines(shown, templates), ...(more > 0 ? [say("more", { count: more })] : [])];
 }
 
 /** Consumes the mark, never creates state, renews the reference time; a continued turn is mute. */
 function atStop(event) {
   const id = sessionOf(event);
   const folder = id && stateFolder(false);
-  if (!folder) return "";
+  if (!folder) return [];
   const refFile = path.join(folder, `${id}${REF_SUFFIX}`);
   try {
     sweepState(folder);
     const turn = takeMarks(folder, id);
-    if (turn === null) return "";
+    if (turn === null) return [];
     const entries = contracts();
     const written = new Set(turn.files.map((f) => path.resolve(f)));
     const since = Number(attempt(() => fs.readFileSync(refFile, "utf8"), Number.NaN));
@@ -345,21 +346,17 @@ function atStop(event) {
   }
 }
 
-function main(goal) {
-  try {
-    const event = host.readEvent();
-    if (event === undefined) return;
-    if (goal === "start" && event.event === "SessionStart") start(event);
-    else if (goal === "mark" && event.event === "PostToolUse") mark(event);
-    else if (goal === "check" && event.event === "Stop") host.continueTurn(atStop(event));
-  } catch {
-    // a broken check never fails the turn
-  }
+/** The verdict of one goal: start and mark keep the turn's state and answer nothing; check asks
+ * once, at the turn end, to fix what the turn broke. */
+function verdictOf(goal, event) {
+  if (goal === "start" && event.event === "SessionStart") start(event);
+  else if (goal === "mark" && event.event === "PostToolUse") mark(event);
+  else if (goal === "check" && event.event === "Stop") return { kind: "continue", text: atStop(event) };
+  return undefined;
 }
 
-module.exports = { atStop };
+const MESSAGES = require("./artifacts.messages.json");
 
-if (require.main === module) {
-  main(process.argv[2]);
-  process.exitCode = 0;
-}
+module.exports = { atStop, MESSAGES };
+
+if (require.main === module) host.run((event) => verdictOf(process.argv[2], event), MESSAGES);
