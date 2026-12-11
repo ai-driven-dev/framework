@@ -7,6 +7,7 @@ const test = require("node:test");
 
 const { readHookOutput } = require("../lib/hook-output.cjs");
 const { PAYLOADS, captured } = require("../lib/captured-payload.cjs");
+const { fillReview } = require("./check/helpers.js");
 
 const REPO = path.resolve(__dirname, "../..");
 const RUNTIME = path.join(REPO, "cli/assets/hooks-runtime");
@@ -374,6 +375,46 @@ test("a Stop from a folder below the repository root judges the shell-written fi
   const result = s.raw("check", stopPayload("claude", cwd));
   assert.equal(result.status, 0, result.stderr);
   assert.ok(lines(result.stdout)?.every((line) => line.startsWith(`${STORY}:`)));
+});
+
+const REVIEW_TASK = "aidd_docs/tasks/2026_12/2026_12_01_cart";
+const RAW_REVIEW = fs.readFileSync(path.join(REPO, "plugins/aidd-dev/skills/05-review/assets/review-template.md"), "utf8");
+
+test("a report written after a first answer from the task folder, then committed, is answered at the next turn end", () => {
+  const a = `${REVIEW_TASK}/review.md`;
+  const b = "aidd_docs/tasks/2026_12/2026_12_02_pay/review.md";
+  const s = session("aidd-dev", "claude", { [a]: RAW_REVIEW });
+  s.start();
+  s.wrote(a);
+  assert.ok(lines(s.stop())?.some((line) => line.startsWith(`${a}:`)));
+  s.put(a, fillReview(RAW_REVIEW));
+  s.wrote(a);
+  assert.equal(s.stop(), "");
+  s.put(b, RAW_REVIEW);
+  // the host reports the shell's last folder as the cwd of the write
+  const write = writePayload("claude", s.root, b);
+  write.cwd = path.join(s.root, REVIEW_TASK);
+  assert.equal(s.raw("mark", write).status, 0);
+  fixtureGit(s.root, "add", "-A");
+  fixtureGit(s.root, "commit", "--quiet", "-m", "x");
+  s.shell("git commit");
+  const found = lines(s.stop());
+  assert.ok(found?.length > 0 && found.every((line) => line.startsWith(`${b}:`)), String(found));
+});
+
+test("a Stop from inside a task folder judges the reports the turn wrote, by write or by shell", () => {
+  const marked = `${REVIEW_TASK}/review.md`;
+  const shelled = "aidd_docs/tasks/2026_12/2026_12_02_pay/review.md";
+  const s = session("aidd-dev", "claude", { [marked]: RAW_REVIEW });
+  s.start();
+  s.wrote(marked);
+  s.put(shelled, RAW_REVIEW);
+  past(path.join(s.root, shelled), -60);
+  s.shell("node write.cjs");
+  const result = s.raw("check", stopPayload("claude", path.join(s.root, REVIEW_TASK)));
+  assert.equal(result.status, 0, result.stderr);
+  const found = lines(result.stdout) ?? [];
+  for (const rel of [marked, shelled]) assert.ok(found.some((line) => line.startsWith(`${rel}:`)), `${rel} in ${found}`);
 });
 
 test("outside a git repository a shell turn judges only the marked files and reads no folder", () => {

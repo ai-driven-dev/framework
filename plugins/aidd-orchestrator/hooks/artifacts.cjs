@@ -149,6 +149,27 @@ function rootOf(glob) {
   return (wild === -1 ? segments : segments.slice(0, wild)).join("/") || ".";
 }
 
+/** The folders the contracts' scopes start in, relative to the project. */
+const scopeRoots = (entries) => [...new Set(entries.filter((entry) => !entry.broken).flatMap((entry) => entry.scope.map(rootOf)))];
+
+/**
+ * The project a hook's `cwd` belongs to, the folder the scopes are written from: the nearest folder above `cwd`
+ * whose scope folder holds `cwd`, else `cwd`. The host reports the shell's last folder as the cwd, so a `cd` into
+ * a task folder never moves the project.
+ * @param {string} cwd
+ * @param {any[]} entries
+ * @returns {string}
+ */
+function projectOf(cwd, entries) {
+  const roots = scopeRoots(entries).filter((root) => root !== ".");
+  for (let dir = cwd; path.dirname(dir) !== dir; ) {
+    dir = path.dirname(dir);
+    const rel = posix(path.relative(dir, cwd));
+    if (roots.some((root) => rel === root || rel.startsWith(`${root}/`))) return dir;
+  }
+  return cwd;
+}
+
 /**
  * The files git sees changed below `roots` of `cwd`, relative to it: modified, added or untracked, plus
  * the tracked files git is told not to look at (assume-unchanged, skip-worktree), which status hides.
@@ -185,7 +206,7 @@ function changedPaths(cwd, roots) {
 function changedSince(cwd, entries, since, commands) {
   const usable = entries.filter((entry) => !entry.broken);
   // git looks only where a contract could claim a file: a project holding none of those folders runs no git
-  const roots = [...new Set(usable.flatMap((entry) => entry.scope.map(rootOf)))].filter((root) => fs.existsSync(path.join(cwd, root)));
+  const roots = scopeRoots(usable).filter((root) => fs.existsSync(path.join(cwd, root)));
   const paths = roots.length === 0 ? null : changedPaths(cwd, roots);
   if (paths === null) return [];
   const text = commands.join("\n").replaceAll("\\", "/");
@@ -219,8 +240,9 @@ function mark(event) {
   let files = [];
   if (event.files.length > 0) {
     const entries = contracts();
+    const project = projectOf(event.cwd, entries);
     files = event.files.map((file) => path.resolve(event.cwd, file.path)).filter((file) => {
-      const rel = relative(event.cwd, file);
+      const rel = relative(project, file);
       return rel !== null && entries.some((entry) => claims(entry, rel));
     });
   }
@@ -341,11 +363,12 @@ function atStop(event) {
     const turn = takeMarks(folder, id);
     if (turn === null) return [];
     const entries = contracts();
+    const project = projectOf(event.cwd, entries);
     const written = new Set(turn.files.map((f) => path.resolve(f)));
     const since = Number(attempt(() => fs.readFileSync(refFile, "utf8"), Number.NaN));
     // a shell scan that fails must not lose the files the model's own writes marked
-    if (turn.shell && Number.isFinite(since)) for (const file of attempt(() => changedSince(event.cwd, entries, since, turn.commands), [])) written.add(file);
-    return judge(event.cwd, entries, written);
+    if (turn.shell && Number.isFinite(since)) for (const file of attempt(() => changedSince(project, entries, since, turn.commands), [])) written.add(file);
+    return judge(project, entries, written);
   } finally {
     try {
       writeAtomic(refFile, String(Date.now()));
@@ -355,8 +378,12 @@ function atStop(event) {
   }
 }
 
-/** Each route a shell command runs: its task folder, resolved against `cwd`, and its outcome. */
-const routesOf = (command, cwd) => [...command.matchAll(FLOW_ROUTE)].map((match) => ({ task: path.resolve(cwd, match[1] ?? match[2] ?? match[3]), outcome: match[4] }));
+/** Each route a shell command runs: its task folder, resolved against `cwd`, or against the project when `cwd`
+ * holds no such folder (the command went back there first), and its outcome. */
+function routesOf(command, cwd, project) {
+  const resolve = (task) => [cwd, project].map((base) => path.resolve(base, task)).find((dir) => fs.existsSync(dir)) ?? path.resolve(cwd, task);
+  return [...command.matchAll(FLOW_ROUTE)].map((match) => ({ task: resolve(match[1] ?? match[2] ?? match[3]), outcome: match[4] }));
+}
 
 /** The outcomes that stop the run of a task folder, as the run records them; none when it records none. */
 function stopsOf(task) {
@@ -367,11 +394,13 @@ function stopsOf(task) {
 /** PreToolUse: refuses a flow route while a file of its task folder breaks this plugin's contracts,
  * under the line saying the route waits. A route that stops the run, or a contract that cannot judge, never refuses. */
 function holdRoute(event) {
-  const routes = typeof event.command === "string" ? routesOf(event.command, event.cwd) : [];
-  const onward = routes.filter(({ task, outcome }) => !stopsOf(task).includes(outcome));
+  if (typeof event.command !== "string" || [...event.command.matchAll(FLOW_ROUTE)].length === 0) return undefined;
+  const entries = contracts();
+  const project = projectOf(event.cwd, entries);
+  const onward = routesOf(event.command, event.cwd, project).filter(({ task, outcome }) => !stopsOf(task).includes(outcome));
   if (onward.length === 0) return undefined;
   const files = new Set(onward.flatMap(({ task }) => filesBelow(task)).sort());
-  const judged = verdicts(event.cwd, contracts(), files);
+  const judged = verdicts(project, entries, files);
   const findings = report({ ...judged, lines: judged.lines.filter((line) => line.case === "finding") });
   return findings.length > 0 ? { kind: "refuse", text: [say("route-hold"), ...findings] } : undefined;
 }

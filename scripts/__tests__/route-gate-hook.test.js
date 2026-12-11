@@ -155,6 +155,20 @@ test("a route chained after other commands, to a bare, single-quoted or absolute
   for (const command of commands) assert.match(refusalOf(gate(hooks, root, shellCall("claude", root, command))).text, /REVIEW-01/u, command);
 });
 
+test("every route of one session is judged again, though the shell sits in the task folder and cds back to the root", () => {
+  const root = project({ [REVIEW]: RAW_REVIEW });
+  const hooks = hooksOf("aidd-dev", "claude");
+  const assertReport = `${TASK}/assert.md`;
+  assert.match(refusalOf(gate(hooks, root, shellCall("claude", root, route(TASK)))).text, /REVIEW-01/u);
+  fs.writeFileSync(path.join(root, REVIEW), fillReview(RAW_REVIEW));
+  assert.deepEqual(outcome(gate(hooks, root, shellCall("claude", root, route(TASK)))), SILENT);
+  fs.writeFileSync(path.join(root, assertReport), fs.readFileSync(path.join(REPO, "plugins/aidd-dev/skills/03-assert/assets/assert-template.md"), "utf8"));
+  // the host reports the shell's last folder as the cwd: the command goes back to the root before it routes
+  const call = shellCall("claude", root, `cd ${root} && ${route(TASK, "outcome-trusted")}`);
+  call.cwd = path.join(root, TASK);
+  assert.match(refusalOf(gate(hooks, root, call)).text, new RegExp(`^${assertReport.replaceAll("/", "\\/")}:\\d+ ASSERT-`, "mu"));
+});
+
 test("a route to a missing task folder, or one holding no file the plugin's contracts claim, passes", () => {
   const root = project({ [`${TASK}/notes.txt`]: "x\n", [CHALLENGE]: RAW_CHALLENGE });
   const hooks = hooksOf("aidd-dev", "claude");
