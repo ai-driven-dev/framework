@@ -9,6 +9,10 @@ on:
     # Weekly Monday 03:00 UTC; matches dependabot cadence.
     - cron: "0 3 * * 1"
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 permissions:
   actions: read
   contents: read
@@ -21,6 +25,7 @@ jobs:
     # private every run would fail with "Advanced Security must be enabled".
     if: github.event.repository.visibility == 'public'
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:

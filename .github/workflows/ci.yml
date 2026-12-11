@@ -17,6 +17,7 @@ jobs:
   commitlint:
     name: Commitlint
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     if: "!startsWith(github.head_ref, 'release-please--')"
     permissions:
       contents: read
@@ -48,6 +49,7 @@ jobs:
   release-please:
     name: Release Please
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: [commitlint]
     if: |
       always() &&
@@ -106,6 +108,7 @@ jobs:
     needs: [release-please]
     if: needs.release-please.outputs.release_created == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     # `gh release upload` writes a release asset, which GitHub treats as a contents change.
     permissions:
       contents: write
@@ -139,6 +142,7 @@ jobs:
     needs: [release-please]
     if: needs.release-please.outputs.release_created == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     # `gh release upload` writes a release asset, which GitHub treats as a contents change.
     permissions:
       contents: write
@@ -173,6 +177,7 @@ jobs:
     needs: [release-please]
     if: needs.release-please.outputs.release_created == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     # contents: write — `gh release upload` writes a release asset.
     permissions:
       contents: write
@@ -242,6 +247,7 @@ jobs:
     needs: [release-please]
     if: needs.release-please.outputs.paths_released != '' && needs.release-please.outputs.paths_released != '[]'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     # contents: write — `gh release upload` writes a release asset.
     permissions:
       contents: write
@@ -309,6 +315,7 @@ jobs:
     needs: [release-please]
     if: needs.release-please.outputs.paths_released != '' && contains(fromJSON(needs.release-please.outputs.paths_released), 'cli')
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     # id-token for npm's OIDC trusted publish, packages for the best-effort mirror.
     permissions:
       contents: read
@@ -371,6 +378,7 @@ jobs:
       needs.build-release-video.result == 'success' &&
       (needs.build-plugin.result == 'success' || needs.build-plugin.result == 'skipped')
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
     steps:
@@ -394,6 +402,7 @@ jobs:
     needs: [release-please, publish-release]
     if: needs.release-please.outputs.release_created == 'true' && vars.AIDD_PUBLISH_MARKETPLACES == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -424,6 +433,7 @@ jobs:
     needs: [release-please, build-and-attach, build-per-tool, build-plugin, build-release-video, publish-cli, publish-release, publish-marketplace]
     if: always() && needs.release-please.outputs.release_created == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
     steps:
