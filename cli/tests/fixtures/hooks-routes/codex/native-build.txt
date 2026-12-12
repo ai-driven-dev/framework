@@ -438,12 +438,11 @@ script, identical to the plugin source
 
 
 ## out-marketplace/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/assets/source-template.md
-<!-- Fill each section, drop Handed back, Assumptions and Acceptance criteria when empty, leave Size out until Frame sizes the change, then strip this comment. -->
+<!-- Fill each section, drop Handed back and Assumptions when empty, then strip this comment. -->
 
 # Source: {{request title}}
 
 - Origin: {{ticket reference, or request}}
-- Size: {{small or large}}
 
 ## Request
 
@@ -456,10 +455,6 @@ script, identical to the plugin source
 ## Assumptions
 
 - {{remaining gap}}: {{answer}}
-
-## Acceptance criteria
-
-- {{observable behaviour a test proves, written on the small route}}
 
 
 ## out-marketplace/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/scripts/contract.json
@@ -477,8 +472,7 @@ script, identical to the plugin source
       "template": "../assets/source-template.md",
       "optional": [
         "Handed back",
-        "Assumptions",
-        "Acceptance criteria"
+        "Assumptions"
       ],
       "why": "the shadow scan, the spec and the pull request read the request, what was handed back and what was assumed from the same places",
       "fix": "follow source-template.md"
@@ -487,13 +481,11 @@ script, identical to the plugin source
       "op": "custom",
       "in": "source.md",
       "check": "request",
-      "why": "a reader finds where the request came from, its size and the request itself in the same places",
+      "why": "a reader finds where the request came from and the request itself in the same places",
       "fix": {
         "missing-line": "has no \"- Origin:\" line, write it as the template does",
         "bad-line": "\"- Origin:\" must be a ticket reference or request, as the template writes it",
-        "empty-request": "write the request under Request, as the template does",
-        "bad-size": "\"- Size:\" must be small or large, as the template writes it",
-        "no-criteria": "a small change needs its acceptance criteria under Acceptance criteria, as the template writes them"
+        "empty-request": "write the request under Request, as the template does"
       }
     }
   }
