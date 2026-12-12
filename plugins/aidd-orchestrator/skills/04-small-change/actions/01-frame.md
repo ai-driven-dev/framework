@@ -18,7 +18,7 @@ flowchart TD
   save -.->|empty| stopped
   judge -->|clear| framed
   judge -->|how-gaps-auto| assume
-  judge -->|gaps-interactive| ask
+  judge -->|how-gaps-interactive| ask
   judge -.->|what-gap-or-feature| needs-sdlc
   ask -->|answered| assume
   ask -.->|declined| stopped
