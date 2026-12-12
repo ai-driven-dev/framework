@@ -1,23 +1,23 @@
 # 03 - Create
 
-Open the approved draft request and label it.
+Open the draft request and label it.
 
 ## Input
 
-The approved title, body, and base from `02-draft`.
-
-## Output
-
-The draft request's URL and number, with its head and base.
+The title, body and base.
 
 ## Process
 
-1. **Open.** Create the request as a draft via the configured tool, passing the base, title, and body.
-2. **Label.** When the head prefix maps to a triage label that exists, apply it; skip silently otherwise.
-3. **Return.** Surface the URL, number, head, and base.
+1. Create the request as a draft through the VCS tool, with the base, title and body.
+2. Apply the triage label project memory maps the head's prefix to, when that mapping and label exist.
+3. Check that the request is a draft on the resolved base, fix it, and repeat until it passes.
+4. Return [summary.md](../assets/summary.md) filled with the request's title, link, base and main changes.
 
-## Test
+## Output
 
-- The request exists as a draft with its base equal to the resolved base.
-- A mapped, existing triage label is applied; an absent one is skipped without error.
-- The request is reachable at its URL with the head branch as its source.
+A draft request on the resolved base, and its summary.
+
+## Rules
+
+- Create every request as a draft, which the user promotes.
+- Never let a label change the base.

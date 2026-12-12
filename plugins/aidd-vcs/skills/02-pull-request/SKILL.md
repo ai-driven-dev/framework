@@ -1,33 +1,27 @@
 ---
 name: 02-pull-request
-description: Create a draft pull or merge request from the current branch, in whatever VCS tool the project uses. Use when the user wants to open a pull or merge request. Not for committing, pushing, or merging a branch.
-argument-hint: base | title
+description: Creates a draft pull or merge request from the current branch, or updates an existing one, when the user wants to open or refresh a request.
+argument-hint: base | title | auto
 ---
 
 # Pull Request
 
-Collect the change, draft the request, create it as a draft. `01 → 02 → 03`.
-
-## Actions
-
-| #   | Action    | Step                                                        |
-| --- | --------- | ----------------------------------------------------------- |
-| 01  | [01-collect.md](actions/01-collect.md) | Resolve the base and gather the commits since it             |
-| 02  | [02-draft.md](actions/02-draft.md) | Write the title and body from the template                   |
-| 03  | [03-create.md](actions/03-create.md) | Open the draft request, label it, return the URL             |
-
-Before running an action, read its file in `actions/`, not only the table or assets.
+```mermaid
+flowchart LR
+  new([new request]) --> collect["actions/01-collect.md"]
+  existing([existing request]) -->|"change to reflect"| collect
+  existing -->|"targeted edit"| update["actions/04-update.md"]
+  collect --> draft["actions/02-draft.md"]
+  draft <-->|"title and body to approve, unless auto"| user((user answers))
+  draft -->|"declined"| stopped((stopped))
+  draft -->|"new request"| create["actions/03-create.md"]
+  draft -->|"existing request"| update
+  create -->|"check fails"| create
+  update -->|"check fails"| update
+  create --> created((draft request))
+  update --> updated((updated request))
+```
 
 ## Transversal rules
 
-- Follow the project's request practices in `aidd_docs/memory/vcs.md` and the repo's own request template when set, else the bundled `assets/pull_request.md`.
-- Resolve the base from the branch's prefix per the project's convention (`vcs.md`), else the repo's default branch. Never assume `main`.
-- The request is always a draft; the user promotes it.
-- Apply only the triage label the branch prefix maps to, when it exists. Labels never change the base.
-- Read the VCS tool from project memory, else infer it from the remote URL.
 - Never commit, push, or branch here.
-
-## Assets
-
-- `assets/pull_request.md`: Request body template.
-- `assets/branch.md`: Branch-naming convention, the fallback when project memory sets none.
