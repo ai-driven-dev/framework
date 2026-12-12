@@ -2,25 +2,25 @@
 
 ```mermaid
 flowchart TD
-  entry(["spec.md or a small source.md,<br/>task folder, and any<br/>implementation findings or<br/>refused outcome"])
-  subgraph plan-stage["Plan the delivery"]
+  entry(["Contract and any findings or<br/>refused outcome"])
+  subgraph plan-stage["Plan"]
     direction TB
     triage["Route the entry by what it<br/>carries"]
     plan[["/aidd-dev:01-plan from spec.md<br/>into plan.md"]]
     approve(("Wait for plan approval"))
     explain["Show where the plan already<br/>carries the refused point"]
   end
-  subgraph execute-stage["Execute each phase, then assert apart"]
+  subgraph execute-stage["Execute, then assert"]
     direction TB
     batch[["/aidd-dev:10-batch repairs the<br/>independent findings in parallel"]]
-    executor[["executor agent, fresh for each<br/>phase and each repair, runs<br/>/aidd-dev:02-implement on the next<br/>phase of plan.md only, or on the<br/>findings still open or the<br/>failures in assert.md, writing and<br/>running the phase's Test Scope<br/>tests, never runs<br/>/aidd-dev:03-assert, and commits and<br/>pushes with /aidd-vcs:01-commit,<br/>into run.md"]]
-    build[["executor agent, fresh for the<br/>change and for each repair,<br/>implements source.md's acceptance<br/>criteria or the findings still<br/>open, with a test proving each,<br/>runs those tests, commits and<br/>pushes with /aidd-vcs:01-commit,<br/>and records one row per criterion<br/>from /aidd-dev:02-implement's<br/>run template into run.md"]]
-    assert[["validator agent, which wrote no<br/>code, runs /aidd-dev:03-assert on<br/>the pushed SHA and records each<br/>failure without fixing it, into<br/>assert.md"]]
+    executor[["executor agent runs<br/>/aidd-dev:02-implement on the next<br/>plan.md phase only, or on the open<br/>findings or assert.md failures,<br/>never /aidd-dev:03-assert, then<br/>commits and pushes with<br/>/aidd-vcs:01-commit, into run.md"]]
+    build[["executor agent implements source.md's acceptance<br/>criteria or the open findings,<br/>each proven by a test it runs,<br/>commits and pushes with<br/>/aidd-vcs:01-commit, and records a<br/>row per criterion from<br/>/aidd-dev:02-implement's run<br/>template into run.md"]]
+    assert[["validator agent, never the<br/>author, runs /aidd-dev:03-assert<br/>on the pushed SHA, into assert.md"]]
   end
-  candidate-committed([Pushed candidate SHA with<br/>plan.md and a passing assert.md<br/>for it])
-  small-committed([Pushed candidate SHA with<br/>run.md for a small source.md])
-  contract-gap([spec.md cannot be planned or<br/>built as written])
-  stopped([Required check, commit or push<br/>unavailable, or an assert failure<br/>back after its repair])
+  candidate-committed([Pushed candidate, assert<br/>passed])
+  small-committed([Pushed small candidate])
+  contract-gap([Contract not plannable or<br/>buildable as written])
+  stopped([Check, commit or push<br/>unavailable, or a failure back<br/>after its repair])
   entry --> triage
   triage -->|new-spec| plan
   triage -->|small| build
@@ -62,10 +62,8 @@ flowchart TD
 
 ## Rules
 
-- Route a small source.md to build, on its first pass and on each repair.
-- Revise the existing plan.md on a new spec, never write a second one.
+- Route a small source.md to build, repairs included.
 - Batch only findings that touch disjoint files, and repair the others together.
-- Run only the checks in the `Agent` rows of the project memory's coding assertions: the full suite once, in the assert on the pushed SHA, and in an executor only the tests of its Test Scope and those covering the files it changed, rerun after each repair.
-- Brief every executor, phase or repair, alike, with the project memory's coding assertions and the rules of the files it touches.
-- Read the `Hooks` and `CI` results, never re-run them.
-- Include architecture conformance in the assertions whenever the project documents its architecture.
+- Run only the checks in the `Agent` rows of the project memory's coding assertions: the full suite once, in the assert on the pushed SHA, and in an executor only its Test Scope's tests and those covering the files it changed, rerun after each repair.
+- Brief every executor with the project memory's coding assertions and the rules of the files it touches.
+- Assert architecture conformance whenever the project documents its architecture.

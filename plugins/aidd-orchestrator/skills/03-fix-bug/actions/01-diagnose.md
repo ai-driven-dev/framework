@@ -2,24 +2,24 @@
 
 ```mermaid
 flowchart TD
-  entry(["Report or issue, prior evidence<br/>and any review finding."])
-  subgraph prepare-stage["Prepare the investigation"]
+  entry(["Report, prior evidence and any<br/>review finding."])
+  subgraph prepare-stage["Prepare"]
     direction TB
     resolve["Resolve the issue reference"]
-    prepare["Reuse or create the task folder<br/>and capture the review base"]
+    prepare["Capture the review base on the<br/>first pass"]
   end
-  subgraph cause-stage["Find the cause"]
+  subgraph cause-stage["Cause"]
     direction TB
     debug[["/aidd-dev:08-debug with the<br/>symptom and evidence into<br/>debug.md"]]
   end
-  subgraph size-stage["Size the fix"]
+  subgraph size-stage["Size"]
     direction TB
     judge["Judge whether the correction<br/>fits a small fix"]
     approve(("Wait for cause approval"))
   end
-  cause-confirmed([Cause confirmed and fix fits the<br/>brief])
+  cause-confirmed([Cause confirmed, small fix])
   needs-plan([Fix needs a design decision or<br/>coordinated work])
-  blocked([Diagnostic prerequisite or<br/>evidence missing])
+  blocked([Prerequisite or evidence missing])
   entry --> resolve
   resolve -->|available| prepare
   resolve -->|no-issue| prepare
@@ -50,4 +50,3 @@ flowchart TD
 
 - On re-entry, use the pre-fix state if the candidate masks the symptom.
 - Invoke Debug even if the report lacks reproduction steps.
-- Pass debug.md and the original review base to Implement.

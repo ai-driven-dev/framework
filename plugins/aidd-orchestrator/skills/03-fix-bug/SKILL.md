@@ -7,7 +7,7 @@ description: Delivers a verified bug fix in a draft pull request when asked to f
 
 ```mermaid
 flowchart TD
-  entry(["Bug report or existing issue,<br/>led by interactive for a<br/>supervised run"])
+  entry(["Bug report or issue"])
   diagnose["actions/01-diagnose.md"]
   plan["actions/02-plan.md"]
   implement["actions/03-implement.md"]
@@ -15,7 +15,7 @@ flowchart TD
   publish["actions/05-publish.md"]
   done([Draft pull request and evidence])
   decision([Decision requested from the user])
-  blocked([Blocking evidence or<br/>prerequisite])
+  blocked([Run blocked])
   entry --> diagnose
   diagnose -->|cause-confirmed| implement
   diagnose -->|needs-plan| plan
@@ -56,6 +56,8 @@ flowchart TD
 - Report an outcome reached before the task folder exists without recording it.
 - Run `auto` unless the request's first whole word is `interactive`, never a word of the source.
 - Once the route to `done` is accepted, commit the task folder, and push it when the project has a remote, so flow.json records the end it reached.
+- Start a fresh agent for each call of each round.
+- Pass every call the task folder with debug.md.
 - Commit the task folder only after Check approves.
 - Change remote Git state only in Publish.
 - Keep ticket state unchanged.

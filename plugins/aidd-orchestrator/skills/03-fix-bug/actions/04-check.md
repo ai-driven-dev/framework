@@ -2,23 +2,23 @@
 
 ```mermaid
 flowchart TD
-  entry(["Task folder, review base,<br/>candidate SHA, regression proof<br/>and assert.md."])
-  subgraph review-stage["Review independently"]
+  entry(["Review base, candidate SHA,<br/>regression proof and assert.md."])
+  subgraph review-stage["Review"]
     direction TB
-    validate[["validator agent confirms<br/>assert.md holds a<br/>/aidd-dev:03-assert round for<br/>the candidate SHA, and reruns<br/>the regression only"]]
+    validate[["validator agent confirms<br/>assert.md holds a<br/>/aidd-dev:03-assert round for<br/>the candidate SHA, and reruns<br/>only the regression and any<br/>check it lacks"]]
     review[["reviewer agent runs<br/>/aidd-dev:05-review from the<br/>review base to the candidate<br/>SHA, into review.md"]]
   end
   repeat["Hold a finding an earlier<br/>round's report already lists for<br/>the user's authority"]
-  subgraph approve-stage["Approve the reviewed SHA"]
+  subgraph approve-stage["Approve"]
     direction TB
     match["Match the approval in review.md<br/>to the validated SHA"]
     approve(("Wait for outcome approval"))
   end
   approved([Review approves the validated<br/>SHA])
   correction-needed([A check finds a defect or the<br/>SHA changed])
-  decision-needed([A finding already acted on<br/>awaits the user's decision])
+  decision-needed([Repeated finding awaiting the<br/>user's decision])
   diagnosis-invalidated([Independent evidence contradicts<br/>the cause])
-  blocked([Agent or required evidence<br/>unavailable])
+  blocked([Agent or evidence unavailable])
   entry --> validate
   validate -->|validated| review
   validate -->|fix-needed| repeat
@@ -52,7 +52,4 @@ flowchart TD
 
 ## Rules
 
-- Start a fresh agent for each call of each round.
-- Pass debug.md, assert.md and the task folder to each agent.
-- Have the validator run a check only when assert.md holds no result for it.
 - Have the reviewer record red and green regression evidence in review.md.

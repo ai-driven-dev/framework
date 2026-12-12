@@ -2,32 +2,32 @@
 
 ```mermaid
 flowchart TD
-  entry(["spec.md, plan.md and assert.md,<br/>or a small source.md, candidate<br/>SHA and task folder"])
-  subgraph review-stage["Review independently"]
+  entry(["Candidate SHA and its reports"])
+  subgraph review-stage["Review"]
     direction TB
-    review[["reviewer agent, first running<br/>/aidd-dev:03-assert once on the<br/>candidate SHA for a small<br/>source.md and recording each<br/>failure without fixing it, runs<br/>/aidd-dev:05-review with all three<br/>axes, code, functional and<br/>relevancy, on the candidate diff,<br/>tracing spec.md's criteria, or a<br/>small source.md's, with assert.md<br/>for the candidate SHA, into<br/>review.md"]]
+    review[["reviewer agent, after one<br/>/aidd-dev:03-assert on the candidate<br/>SHA for a small source.md, runs<br/>/aidd-dev:05-review on all three axes<br/>over the candidate diff, tracing<br/>the contract's criteria with<br/>assert.md, into review.md"]]
   end
-  subgraph challenge-stage["Challenge the outcome"]
+  subgraph challenge-stage["Challenge"]
     direction TB
     challenge[["reviewer agent runs<br/>/aidd-refine:02-challenge on the<br/>outcome and the request, into<br/>challenge.md"]]
-    reopen["Keep a finding only when the<br/>candidate contradicts the<br/>contract or the request's own<br/>words, else carry it onto the<br/>request as a note or an<br/>assumption"]
+    reopen["Keep a finding only when the<br/>candidate contradicts the<br/>contract or the request's words,<br/>else note it"]
   end
-  subgraph route-stage["Route the result"]
+  subgraph route-stage["Route"]
     direction TB
     repeat["Hold a finding an earlier<br/>round's report already lists for<br/>the user's authority"]
     route["Route each finding by what it is<br/>about"]
   end
-  subgraph approve-stage["Approve the outcome"]
+  subgraph approve-stage["Approve"]
     direction TB
     outcome["Gather the outcome with its<br/>notes"]
     approve(("Wait for outcome approval"))
     explain["Show where the outcome already<br/>carries the refused point"]
   end
   outcome-trusted([Trusted outcome with its notes])
-  small-trusted([Trusted small outcome with the<br/>review's limits as its notes])
+  small-trusted([Trusted small outcome, the<br/>review's limits as notes])
   product-findings([Product or contract findings for<br/>Frame])
   implementation-findings([Implementation findings for<br/>Deliver])
-  decision-needed([A finding already acted on<br/>awaits the user's decision])
+  decision-needed([Repeated finding awaiting the<br/>user's decision])
   stopped([Agent or evidence unavailable])
   entry --> review
   review -->|large-clears| challenge
@@ -68,7 +68,6 @@ flowchart TD
 
 ## Rules
 
-- Take small-clears for a small source.md: it has no challenge and ends at small-trusted.
-- Start a fresh agent for each call of each round.
+- Take small-clears for a small source.md, which has no challenge.
 - Have the reviewer report a finding when the last round of assert.md has a Head other than the candidate SHA.
 - Count a product finding as again when flow.json holds a check route with outcome product-findings.

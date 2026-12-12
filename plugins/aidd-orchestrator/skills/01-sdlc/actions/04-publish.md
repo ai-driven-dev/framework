@@ -2,23 +2,23 @@
 
 ```mermaid
 flowchart TD
-  entry(["Trusted outcome, its notes, the<br/>candidate SHA, the branch and<br/>the task folder"])
-  subgraph reports-stage["Check the reports"]
+  entry(["Trusted outcome, its notes and<br/>the candidate SHA"])
+  subgraph reports-stage["Reports"]
     direction TB
-    artifacts["Check that the task folder holds<br/>source.md, spec.md, plan.md,<br/>assert.md, review.md and<br/>challenge.md for the candidate<br/>SHA, or for a small source.md<br/>run.md, assert.md and review.md"]
+    artifacts["Check the task folder holds<br/>source.md, spec.md, plan.md,<br/>assert.md, review.md and<br/>challenge.md for the candidate, or<br/>for a small source.md run.md,<br/>assert.md and review.md"]
   end
-  subgraph ship-stage["Ship the reviewed candidate"]
+  subgraph ship-stage["Ship"]
     direction TB
     commit[["/aidd-vcs:01-commit the task<br/>folder and push the branch"]]
-    verify["Check that the pushed tip is the<br/>candidate SHA plus only task<br/>folder commits"]
-    pr[["/aidd-vcs:02-pull-request auto in<br/>auto mode, opens the draft with the<br/>notes, the assumptions of source.md<br/>and the artifact list"]]
+    verify["Check the pushed tip is the<br/>candidate SHA plus only task<br/>folder commits"]
+    pr[["/aidd-vcs:02-pull-request, auto in<br/>auto mode, opens the draft with the<br/>notes, source.md's assumptions and<br/>the artifact list"]]
   end
-  published([Draft pull request URL for the<br/>checked candidate])
-  candidate-changed([Pushed tip changes code after<br/>the candidate SHA])
+  published([Draft pull request URL])
+  candidate-changed([Code changed after the<br/>candidate SHA])
   frame-report-missing([source.md or spec.md missing])
-  deliver-report-missing([plan.md or assert.md missing for<br/>the candidate, or run.md for a<br/>small source.md])
-  check-report-missing([review.md or challenge.md<br/>missing for the candidate, or<br/>review.md or assert.md for a<br/>small source.md])
-  stopped([Commit, push or pull request<br/>unavailable, with completed<br/>effects reported])
+  deliver-report-missing([plan.md or assert.md missing,<br/>or run.md for a small source.md])
+  check-report-missing([review.md or challenge.md<br/>missing, or review.md or assert.md<br/>for a small source.md])
+  stopped([Commit, push or pull request<br/>failed, effects reported])
   entry --> artifacts
   artifacts -->|complete| commit
   artifacts -.->|still-missing| stopped

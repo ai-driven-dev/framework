@@ -2,33 +2,33 @@
 
 ```mermaid
 flowchart TD
-  entry(["Request, and any refusal or<br/>product finding handed back"])
-  subgraph source-stage["Resolve the source"]
+  entry(["Request, and any refusal or<br/>finding handed back"])
+  subgraph source-stage["Source"]
     direction TB
     source["Take the request without its<br/>mode word"]
-    ticket[["/aidd-pm:01-ticket-info with the<br/>referenced ticket"]]
-    save["Save the resolved source, with<br/>every refusal and finding handed<br/>back, as source.md in the task<br/>folder"]
+    ticket[["/aidd-pm:01-ticket-info on the<br/>referenced ticket"]]
+    save["Save the source, with what was<br/>handed back, as source.md"]
   end
-  subgraph frame-stage["Frame the contract when needed"]
+  subgraph frame-stage["Contract"]
     direction TB
     shadow[["/aidd-refine:03-shadow-areas on<br/>source.md"]]
-    brainstorm[["/aidd-refine:01-brainstorm<br/>seeded with the open gaps, its<br/>brief kept in the task folder"]]
+    brainstorm[["/aidd-refine:01-brainstorm on<br/>the open gaps"]]
     assume["Write one answer per remaining<br/>gap under Assumptions in<br/>source.md"]
     answer[["/aidd-refine:03-shadow-areas<br/>writes the agreed answers into<br/>source.md"]]
-    size["Size the change in source.md<br/>from it and the codebase map:<br/>small when it edits or adds at<br/>most two source files, tests<br/>aside, and no dependency, else<br/>large"]
+    size["Size the change in source.md<br/>from the codebase map: small when<br/>it touches at most two source<br/>files, tests aside, and no<br/>dependency, else large"]
     spec[["/aidd-pm:04-spec from source.md<br/>into spec.md"]]
-    criteria["Write each behaviour a test can<br/>observe under Acceptance criteria<br/>in source.md"]
+    criteria["Write each test-observable<br/>behaviour under Acceptance<br/>criteria in source.md"]
   end
-  subgraph handoff-stage["Hand off the contract"]
+  subgraph handoff-stage["Handoff"]
     direction TB
     commit[["/aidd-vcs:01-commit the task<br/>folder"]]
     commit-small[["/aidd-vcs:01-commit the task<br/>folder"]]
     approve(("Wait for contract approval"))
     explain["Show where the contract already<br/>carries the refused point"]
   end
-  contract-ready([spec.md committed in the task<br/>folder])
-  small-ready([source.md sized small with its<br/>acceptance criteria, committed in<br/>the task folder])
-  stopped([Empty request, unavailable<br/>ticket, blocking or unassumable<br/>gaps in auto with their<br/>questions, or uncommittable<br/>contract])
+  contract-ready([spec.md committed])
+  small-ready([Small source.md with its<br/>acceptance criteria committed])
+  stopped([Run stopped])
   entry --> source
   source -->|ticket-referenced| ticket
   source -->|no-ticket| save
@@ -74,10 +74,8 @@ flowchart TD
 
 ## Rules
 
-- Create the task folder as `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<slug>/` on the first pass and reuse it on every later one.
-- Amend the existing source.md and spec.md on re-entry, never write a second one.
-- Write source.md from [source-template.md](../assets/source-template.md), then run `node <skill-folder>/scripts/validate-source.cjs <source.md>` from the project and fix each finding.
+- Write source.md from [source-template.md](../assets/source-template.md) and fix each finding of `node <skill-folder>/scripts/validate-source.cjs <source.md>`.
 - Treat a contradiction, ambiguous term, missing actor, missing dependency or missing acceptance criterion as blocking, and any other gap as assumable.
 - Stop with the blocking questions and the shadow report path, never answer them yourself.
-- Size an interactive run large, so its contract and plan wait for approval.
-- Assume once per pass, choosing what a user of the change expects to find complete and usable, never a wider scope.
+- Size an interactive run large.
+- Assume once per pass what a user of the change expects complete and usable, never a wider scope.

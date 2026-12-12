@@ -2,26 +2,26 @@
 
 ```mermaid
 flowchart TD
-  entry(["Approved commit, fix branch,<br/>reports, task folder and any<br/>issue reference."])
-  subgraph reports-stage["Check the reports"]
+  entry(["Approved SHA, fix branch and<br/>any issue reference."])
+  subgraph reports-stage["Reports"]
     direction TB
-    artifacts["Check that the task folder holds<br/>debug.md, and assert.md and<br/>review.md for the approved SHA"]
+    artifacts["Check the task folder's reports<br/>for the approved SHA"]
   end
-  subgraph push-stage["Push the task folder"]
+  subgraph push-stage["Push"]
     direction TB
     reports[["/aidd-vcs:01-commit the task<br/>folder and push the branch"]]
-    verify["Check that the pushed tip is the<br/>approved SHA plus only task<br/>folder commits"]
+    verify["Check the pushed tip is the<br/>approved SHA plus only task<br/>folder commits"]
   end
-  subgraph draft-stage["Open the draft"]
+  subgraph draft-stage["Draft"]
     direction TB
     lookup["Look for an existing draft on<br/>the pushed branch"]
-    pr[["/aidd-vcs:02-pull-request auto in<br/>auto mode, opens the draft with the<br/>head and base SHAs pinned"]]
+    pr[["/aidd-vcs:02-pull-request, auto<br/>in auto mode, opens the draft with the<br/>issue reference, reproduction,<br/>regression and gate evidence, and<br/>the head and base SHAs pinned"]]
   end
   debug-report-missing([debug.md missing])
   assert-report-missing([assert.md missing for the<br/>approved SHA])
   review-report-missing([review.md missing for the<br/>approved SHA])
   published([Draft for the approved SHA])
-  blocked([Publication blocked with<br/>completed effects reported])
+  blocked([Publication blocked, effects<br/>reported])
   entry --> artifacts
   artifacts -->|complete| reports
   artifacts -.->|still-missing| blocked
@@ -51,4 +51,3 @@ flowchart TD
 ## Rules
 
 - Take still-missing when flow.json already records a missing-report route from Publish.
-- Give the draft the issue reference and reproduction, regression and gate evidence.

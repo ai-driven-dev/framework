@@ -2,20 +2,20 @@
 
 ```mermaid
 flowchart TD
-  entry(["Task folder, debug.md, review<br/>base, any plan and any findings."])
-  subgraph brief-stage["Brief the fix"]
+  entry(["Review base, any plan and any<br/>findings."])
+  subgraph brief-stage["Brief"]
     direction TB
     brief["Set the expected behavior, scope<br/>and proof in a brief"]
   end
-  subgraph fix-stage["Fix each phase, then assert apart"]
+  subgraph fix-stage["Fix, then assert"]
     direction TB
-    implement[["executor agent, fresh for each<br/>phase and each repair, captures<br/>the failing regression check,<br/>applies the next phase of plan.md<br/>only, the smallest correction, or<br/>the repair of the failures in<br/>assert.md, never runs<br/>/aidd-dev:03-assert, and commits<br/>with /aidd-vcs:01-commit"]]
-    assert[["validator agent, which wrote no<br/>code, runs /aidd-dev:03-assert on<br/>the committed SHA and records each<br/>failure without fixing it, into<br/>assert.md"]]
+    implement[["executor agent captures the<br/>failing regression check, applies<br/>the next plan.md phase only, the<br/>smallest correction, or the repair<br/>of assert.md's failures, never runs<br/>/aidd-dev:03-assert, and commits<br/>with /aidd-vcs:01-commit"]]
+    assert[["validator agent, never the<br/>author, runs /aidd-dev:03-assert on<br/>the committed SHA, into assert.md"]]
   end
-  candidate-ready([Committed SHA with regression<br/>proof and passing assert.md])
+  candidate-ready([Committed SHA, regression<br/>proven, assert passed])
   diagnosis-invalidated([Evidence contradicts the cause])
   needs-plan([Correction exceeds the brief])
-  blocked([Required check or permitted<br/>commit unavailable, or an assert<br/>failure back after its repair])
+  blocked([Check or commit unavailable, or<br/>a failure back after its repair])
   entry --> brief
   brief --> implement
   implement -->|next-phase| implement
@@ -40,8 +40,6 @@ flowchart TD
 
 ## Rules
 
-- Use a dedicated fix branch and isolate unrelated staged changes.
-- Stage only the correction and its regression tests.
+- Use a dedicated fix branch and stage only the correction and its regression tests.
 - Restart from the pre-fix state after a rejected diagnosis and preserve unrelated changes.
 - Use observable before-and-after evidence when automation is unsuitable.
-- Pass the shared task folder to the executor.

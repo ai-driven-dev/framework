@@ -2,12 +2,12 @@
 
 ```mermaid
 flowchart TD
-  entry(["debug.md, task folder and the<br/>scope the fix exceeds."])
-  subgraph plan-stage["Plan the fix"]
+  entry(["debug.md and the scope the fix<br/>exceeds."])
+  subgraph plan-stage["Plan"]
     direction TB
     plan[["/aidd-dev:01-plan from debug.md<br/>into plan.md"]]
   end
-  subgraph approve-stage["Approve the plan"]
+  subgraph approve-stage["Approve"]
     direction TB
     approve(("Wait for plan approval"))
   end
