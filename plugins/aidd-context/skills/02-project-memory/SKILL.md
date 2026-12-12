@@ -22,7 +22,6 @@ flowchart LR
 
 ## Transversal rules
 
-- A line already in the bank is the team's: quote it exactly and get a yes before you replace or remove it.
 - Ask everything in one message, then wait; never ask twice.
 - Edit no memory file outside write.
 - When the skill's script rejects a call, fix the call from what it prints; never do its work by hand.

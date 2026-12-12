@@ -220,6 +220,38 @@ for (const host of PAYLOAD_HOSTS) {
   });
 }
 
+const LOST = /^aidd-context: the memory lost 2 lines since the last commit, `git diff -- aidd_docs\/memory` shows them$/u;
+
+function committed(root) {
+  const git = (...args) => assert.equal(spawnSync("git", args, { cwd: root, env: ENV }).status, 0, args.join(" "));
+  git("add", "-A");
+  git("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "bank");
+  return root;
+}
+
+for (const host of PAYLOAD_HOSTS) {
+  test(`${host}: Stop shows the person, in one line, the bank lines lost since the last commit, where the host can`, () => {
+    const root = committed(project({ [VCS]: BANK, [`${MEMORY}/testing.md`]: BANK }));
+    write(root, VCS, BANK.replace("- release pipeline\n", ""));
+    write(root, `${MEMORY}/testing.md`, BANK.replace("- release pipeline\n", ""));
+    const result = run(host, stopPayload(host, root));
+    assert.equal(result.status, 0, result.stderr);
+    const { progress, answer } = readHookOutput(result.stdout);
+    const shown = { systemMessage: answer === "" ? undefined : JSON.parse(answer).systemMessage, progress: progress.join("\n") };
+    if (SHOWN_TO_THE_PERSON[host] === null) assert.equal(result.stdout, "");
+    else assert.match(shown[SHOWN_TO_THE_PERSON[host]], LOST);
+  });
+}
+
+test("Stop is silent on bank lines only added, or a bank file only moved, since the last commit", () => {
+  const root = committed(project({ [VCS]: BANK }));
+  write(root, VCS, `${BANK}- added\n`);
+  assert.equal(stopped(root), null);
+  fs.mkdirSync(path.join(root, MEMORY, "internal"), { recursive: true });
+  assert.equal(spawnSync("git", ["mv", VCS, `${MEMORY}/internal/vcs.md`], { cwd: root, env: ENV }).status, 0);
+  assert.equal(stopped(root), null);
+});
+
 // ---- once per change: a problem is not told again until it changes --------------------------
 
 /** The claude answer to `payload` in session `session`, its state in `tmp`; null when it printed nothing. */

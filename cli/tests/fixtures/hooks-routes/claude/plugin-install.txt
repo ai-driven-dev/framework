@@ -321,6 +321,9 @@ script, identical to the plugin source
 ## project/.claude/plugins/aidd-context/hooks/lib/host.cjs
 script, identical to the host adapter host-claude.cjs
 
+## project/.claude/plugins/aidd-context/hooks/lib/lost-lines.cjs
+script, identical to the plugin source
+
 ## project/.claude/plugins/aidd-context/hooks/lib/markdown.cjs
 script, identical to the plugin source
 
@@ -335,7 +338,9 @@ script, identical to the plugin source
   "markers-out-of-order": "aidd-context: {file} has its project memory markers out of order, not synced",
   "markers-in-fence": "aidd-context: {file} has its project memory markers inside a code fence, not synced",
   "foreign-line": "aidd-context: {file} holds a line the memory block would not write (\"{line}\"), not synced",
-  "not-written": "aidd-context: {file} not written ({error}), skipped"
+  "not-written": "aidd-context: {file} not written ({error}), skipped",
+  "lost-line": "aidd-context: the memory lost 1 line since the last commit, `git diff -- {dir}` shows it",
+  "lost-lines": "aidd-context: the memory lost {count} lines since the last commit, `git diff -- {dir}` shows them"
 }
 
 
@@ -413,7 +418,7 @@ script, identical to the plugin source
 }
 
 # recorded
-project claude aidd-context scope=project: 23 hook files
+project claude aidd-context scope=project: 24 hook files
   .claude/plugins/aidd-context/hooks/artifacts.cjs
   .claude/plugins/aidd-context/hooks/artifacts.messages.json
   .claude/plugins/aidd-context/hooks/hooks.json
@@ -434,6 +439,7 @@ project claude aidd-context scope=project: 23 hook files
   .claude/plugins/aidd-context/hooks/lib/contracts/lib/ops.cjs
   .claude/plugins/aidd-context/hooks/lib/hook-state.cjs
   .claude/plugins/aidd-context/hooks/lib/host.cjs
+  .claude/plugins/aidd-context/hooks/lib/lost-lines.cjs
   .claude/plugins/aidd-context/hooks/lib/markdown.cjs
   .claude/plugins/aidd-context/hooks/memory.cjs
   .claude/plugins/aidd-context/hooks/memory.messages.json

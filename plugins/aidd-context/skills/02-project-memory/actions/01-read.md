@@ -22,11 +22,9 @@ The project root, and the bank when one exists.
 
 ## Output
 
-The list of changes, and the person's answers.
+The list, sent; the turn ends there.
 
 ## Rules
 
 - Write no file.
 - Only what the code cannot say becomes a question, at most eight.
-- A general approval covers additions only; a replace or a removal needs a yes that names it.
-- An approval of the items answers no question: ask it again.
