@@ -8,7 +8,7 @@ const { readState, nextStep } = require("./custom/state.cjs");
 
 const targets = process.argv.slice(2);
 const code = run(path.join(__dirname, "contract.json"), targets);
-// A small change has no plan.md, so no phase comes next.
+// A change built from its request has no plan.md, so no phase comes next.
 if (code === 0 && targets.length === 1 && fs.existsSync(path.join(targets[0], "plan.md"))) {
   const next = nextStep(readState(targets[0]));
   if (next) console.log(`NEXT: ${next}`);

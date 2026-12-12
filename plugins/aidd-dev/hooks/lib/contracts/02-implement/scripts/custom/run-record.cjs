@@ -1,6 +1,6 @@
 "use strict";
 // Each run of run.md names its head commit and what is left; the last run covers every task of the plan,
-// or, on a small change with no plan.md, holds a row per acceptance criterion of source.md.
+// or, with no plan.md, a change whose contract is the request in source.md holds at least one checked row.
 const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
@@ -11,9 +11,6 @@ const HEAD_LINE = /^- Head:\s*`([0-9a-f]{7,40})`\s*$/mu;
 const LEFT_LINE = /^- Left:\s*\S/mu;
 const RESULT_HEADER = /^\|\s*Task\s*\|\s*Validation\s*\|\s*Result\s*\|\s*$/u;
 const SEPARATOR_ROW = /^\|[\s:|-]+\|$/u;
-// Mirrors 01-sdlc's source.md size line and criteria section on purpose: skills stay self-contained.
-const SMALL_LINE = /^- Size:\s*small\s*$/mu;
-const CRITERIA_SECTION = /^## Acceptance criteria\s*$([\s\S]*?)(?=^#{1,2} |(?![\s\S]))/mu;
 const FILE = "run.md";
 
 function isCommit(root, sha) {
@@ -26,15 +23,6 @@ function resultRows(block) {
     .split("\n")
     .filter((line) => line.startsWith("|") && !RESULT_HEADER.test(line) && !SEPARATOR_ROW.test(line))
     .map((line) => line.split("|").slice(1, -1).map((cell) => cell.trim()));
-}
-
-/** The number of acceptance criteria of a small source.md, or undefined when the change is not small. */
-function smallCriteria(root) {
-  const file = path.join(root, "source.md");
-  if (!fs.existsSync(file)) return undefined;
-  const text = readText(file);
-  if (!SMALL_LINE.test(text)) return undefined;
-  return (text.match(CRITERIA_SECTION)?.[1] ?? "").split("\n").filter((line) => /^- \S/u.test(line)).length;
 }
 
 /** The findings of every run in run.md; `uncovered` names what the last run's rows leave out. */
@@ -62,12 +50,8 @@ module.exports = (ctx) => {
   if (ctx.file === FILE) {
     // With a plan.md, its own rule judges run.md.
     if (fs.existsSync(path.join(ctx.root, "plan.md"))) return [];
-    const criteria = smallCriteria(ctx.root);
-    if (criteria === undefined) return [{ file: FILE, line: 1, case: "no-plan" }];
-    return runFindings(ctx.root, (rows, at) => {
-      const complete = rows.filter((row) => row.every(Boolean)).length;
-      return complete < criteria ? [{ file: at.file, line: at.line, case: "criterion-uncovered", values: { run: at.run, rows: complete, criteria } }] : [];
-    });
+    if (!fs.existsSync(path.join(ctx.root, "source.md"))) return [{ file: FILE, line: 1, case: "no-plan" }];
+    return runFindings(ctx.root, () => []);
   }
   const { planStatus, phases } = readState(ctx.root);
   if (planStatus !== "implemented") return [];
