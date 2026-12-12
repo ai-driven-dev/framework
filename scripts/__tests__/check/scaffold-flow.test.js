@@ -1,5 +1,7 @@
 const assert = require("node:assert/strict");
 const { spawnSync } = require("node:child_process");
+// A run from a git hook inherits GIT_DIR, which would point the fixture run at this repository's own run pointer.
+const NO_GIT_ENV = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
 const fs = require("node:fs");
 const path = require("node:path");
 const { it } = require("node:test");
@@ -39,7 +41,7 @@ function fixture() {
   const { root, at } = scratchRoot("scaffold-flow-");
   const flow = at("skills/check-project");
   const node = (...args) => {
-    const result = spawnSync(process.execPath, args, { encoding: "utf8" });
+    const result = spawnSync(process.execPath, args, { encoding: "utf8", env: NO_GIT_ENV });
     return { status: result.status, out: result.stdout, err: result.stderr };
   };
   const scaffold = (plan, folder = flow) => {
