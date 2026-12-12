@@ -24,6 +24,7 @@
 | `ui` | `ui.md` | front-end rules, routing, accessibility | a web frontend framework (not React Native), or a `components/`, `pages/` or `views/` dir | no | `design.md`, `forms.md`, `navigation.md` |
 | `mobile` | `mobile.md` | mobile app: platform, native access, release | an `ios/` or `android/` dir, React Native, or Flutter | no | - |
 | `desktop` | `desktop.md` | desktop app: framework, native access, packaging | Electron, Tauri, or a native desktop toolkit | no | - |
+| `browsing` | `browsing.md` | the browser agents drive: tool, profile, entry URL, signed-in access | a browser MCP server or browser automation tool declared for the project's agents | no | - |
 
 | Case | Do |
 | --- | --- |
