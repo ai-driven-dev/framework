@@ -20,7 +20,8 @@
     "./skills/09-mermaid",
     "./skills/10-learn",
     "./skills/11-explore",
-    "./skills/12-cook"
+    "./skills/12-cook",
+    "./skills/14-flow-generate"
   ],
   "keywords": [
     "context",

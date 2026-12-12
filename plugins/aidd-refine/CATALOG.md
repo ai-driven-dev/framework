@@ -30,6 +30,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 |------|
 | [artifacts.cjs](hooks/artifacts.cjs) |
 | [artifacts.messages.json](hooks/artifacts.messages.json) |
+| [flow-run.cjs](hooks/flow-run.cjs) |
 | [hooks.json](hooks/hooks.json) |
 
 #### `hooks/lib`

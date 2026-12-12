@@ -1,0 +1,31 @@
+---
+name: {{name}}
+description: {{description}}
+---
+
+# {{title}}
+
+```mermaid
+flowchart TD
+  entry(["{{accepted request}}"])
+  {{phase and terminal declarations}}
+  {{edges}}
+  {{classes}}
+```
+
+## Transversal rules
+
+- Read each phase before acting in it, and run every call it draws through the skill it names, never writing its report by hand, however small the change.
+- Give a missing agent's brief to the host's default subagent.
+- Run a called skill through the host's skill tool, or by reading and following its installed SKILL.md where the host has none, and stop the run only when that SKILL.md is not installed.
+- Keep the run's reports in one task folder, reused for the same request or created under `{task-folder}`.
+- Record the run with this flow's `scripts/flow-state.cjs <task-folder>`: `start <mode>` once the task folder exists, then `route <outcome>` at each phase end, following only the route it accepts.
+- Report an outcome reached before the task folder exists without recording it.
+- Run `auto` unless the request's first whole word is `interactive`, never a word of the source.
+- In every mode and phase, and in the brief of every agent that acts, commit and push this run's own task branch and open its draft pull request as the phases draw them without asking, but withhold any other action that spends money, is irreversible or needs user authority, such as merging, deleting a branch or force-pushing, even when the request asks for it: ask for it, carry on with the rest, say what was withheld and what would release it, and treat such an action already applied as a critical finding.
+- Start a fresh agent for each call of each round, and wait for its notification, never polling it.
+- Amend a report already in the task folder, never write a second one.
+- Take a phase's stop outcome when flow.json shows it already routed back for a missing report.
+- End every run by listing the draft pull request's URL if opened, each task folder artifact by path or why it is missing, and at a stopped or decision outcome what would resume the run.
+- Once the route to `done` is accepted, commit the task folder, and push it when the project has a remote, so flow.json records the end it reached.
+- {{shared rule if needed}}

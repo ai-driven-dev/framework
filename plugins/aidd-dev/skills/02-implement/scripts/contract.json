@@ -2,6 +2,7 @@
   "kind": "implement",
   "unit": "folder",
   "scope": ["aidd_docs/**"],
+  "flowReports": true,
   "marker": "plan.md",
   "rules": {
     "IMPLEMENT-01": {

@@ -44,6 +44,14 @@ What the CLI delivers for a plugin's hooks per host. The event map is in `cli/sr
 
 Sources: [Claude Code](https://code.claude.com/docs/en/hooks), [Codex](https://developers.openai.com/codex/hooks), [Copilot](https://docs.github.com/en/copilot/reference/hooks-configuration), [Cursor](https://cursor.com/docs/hooks), [Antigravity](https://antigravity.google/docs/hooks), [Kiro](https://kiro.dev/docs/hooks/), [OpenCode](https://opencode.ai/docs/plugins/), [Kilo](https://kilo.ai/docs/automate/extending/plugins), [Kimi](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html).
 
+### Flow hooks
+
+| Hook | Needs | Where it cannot run |
+| --- | --- | --- |
+| Route gate: refuses a flow route while the task folder's reports break their contract | a delivered `PreToolUse` refusal, from a host that tests a hook's `if` before starting it | Codex, Copilot, Cursor, Kiro, Antigravity and Kimi Code CLI (not delivered: they would start it on every shell call); OpenCode 2 (refuses write and edit only, a route is a shell command) |
+
+On those hosts the flow still runs, but a route is not refused on an invalid report: it is reported at the turn end where the host delivers `Stop`.
+
 ## Limits
 
 Each row: the surface, the host's limit, what it means for you, and its source (a host doc, `probed` when observed on the real host, `unverified`, or `—`).
@@ -57,6 +65,7 @@ Each row: the surface, the host's limit, what it means for you, and its source (
 | Hooks | `postToolUse` takes `additional_context` only | A `PostToolUse` block does not stop Cursor | [hooks](https://cursor.com/docs/hooks) |
 | Hooks | A headless run ending in error fires `sessionEnd`, not `stop` | A `Stop` hook runs there but cannot continue the turn | — |
 | Hooks | No person message, except `user_message` on a denial | — | [hooks](https://cursor.com/docs/hooks) |
+| Hooks | A `PreToolUse` refusal is not delivered | A flow route goes on past a broken report; the turn-end check reports it after | — |
 
 ### GitHub Copilot
 
@@ -78,6 +87,7 @@ Each row: the surface, the host's limit, what it means for you, and its source (
 | Hooks | A subagent's task also reaches `UserPromptSubmit` | The hook runs for subagents too | — |
 | Hooks | A Code Mode call was not seen reaching a hook | Do not rely on a hook for those calls | probed |
 | Hooks | OpenCode 2: a refusal reaches only write and edit | A refused shell command still runs | — |
+| Hooks | A hook's `if` rule is read only as `Tool(glob)`: the tool in any case, `*` for any text over the whole command or written path | A compound command is matched whole, not per subcommand as Claude Code does; any other rule form runs the hook | — |
 | Hooks | OpenCode: the person message is a server-plugin TUI toast | None on OpenCode 2, the V2 plugin or `opencode run` | probed |
 | Hooks | Kilo: no person channel | A script's message for the person is not shown | — |
 | Hooks | `kilo run`: a follow-up sent from `dispose` fails | A `Stop` follow-up does not continue a headless run | — |
@@ -99,6 +109,7 @@ Each row: the surface, the host's limit, what it means for you, and its source (
 | Agents | A subagent's `tools` keeps only tools named on the host | A Claude tool with no host name is dropped | — |
 | Hooks | A matcher takes only Write, Edit and Bash | Other tool names are dropped | — |
 | Hooks | A `PostToolUse` answer is not relayed to the model | A finding reaches the model at the turn end only | — |
+| Hooks | How a `deny` combines with another hook's `allow` on one call | A flow route refused by one plugin while the others allow it may still run | unverified |
 | Hooks | A silent `PreToolUse` script answers `allow` | Print a refusal to block | — |
 | Hooks | No person message; `injectSteps` has an unused `errorMessage` | — | probed |
 | Commands | A plugin loads no `commands/`; workflows are deprecated | Write the command as a skill, `/<skill-name>` | [plugins](https://antigravity.google/docs/plugins) |

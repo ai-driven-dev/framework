@@ -27,7 +27,10 @@ beforeEach(() => {
   fs.writeFileSync(contractFile, fs.readFileSync(contractFile, "utf8").replace("plugins/*/agents/*.md", "agents/*.md"));
   fs.mkdirSync(path.join(root, "agents"));
   fs.cpSync(path.join(REPO, "plugins/aidd-orchestrator/agents/executor.md"), path.join(root, "agents/executor.md"));
-  fs.cpSync(path.join(REPO, "plugins/aidd-pm/hooks/hooks.json"), path.join(root, "plugins/aidd-context/hooks/hooks.json"));
+  // the agent contract covers no flow task folder, so its plugin wires no gate
+  const hooks = JSON.parse(fs.readFileSync(path.join(REPO, "plugins/aidd-pm/hooks/hooks.json"), "utf8"));
+  delete hooks.hooks.PreToolUse;
+  write("plugins/aidd-context/hooks/hooks.json", JSON.stringify(hooks));
   syncHooks({ root, write: true });
   catalogs.run({ root, write: true });
 });

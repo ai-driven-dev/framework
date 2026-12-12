@@ -11,7 +11,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { readOrNull } = require("./read-or-null.cjs");
 const { check, loadContract, format, ContractError, isUsage, globRegex } = require("./engine/engine.cjs");
-const { sync, syncHooks, describeHook } = require("./engine/sync.cjs");
+const { sync, syncHooks, syncRuntime, describeRuntime, touchesRuntime, describeHook } = require("./engine/sync.cjs");
 
 const BASELINE = "scripts/check/baseline.json";
 const CONTRACTS = "scripts/check/contracts";
@@ -87,6 +87,7 @@ function main(argv, { generators = require("./generators/index.cjs"), out = (tex
   const outdated = !scoped || given.some((g) => ENGINE_PATH.test(g));
   const stale = (outdated ? sync({ root }) : []).map((copy) => `${copy} differs from scripts/check/engine, run node scripts/check/engine/sync.cjs`);
   if (outdated) stale.push(...syncHooks({ root }).map(describeHook));
+  if (!scoped || given.some(touchesRuntime)) stale.push(...syncRuntime({ root }).map(describeRuntime));
   for (const generator of generators) {
     if (scoped && !watches(generator.watch, given)) continue;
     for (const result of generator.run({ root, write: fix })) {

@@ -1,6 +1,7 @@
 "use strict";
-// A hook's state in the system temp folder, kept per session, and the one JSON reader and atomic writer the hooks
-// share. Copied into each plugin whose hooks require it by scripts/check/engine/sync.cjs. Node built-ins only.
+// A hook's state in the system temp folder, kept per session, and the one JSON reader and atomic writer the hooks and the
+// flow runtime share. Copied into each plugin whose hooks require it, and beside each flow's runtime, by
+// scripts/check/engine/sync.cjs. Node built-ins only.
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -38,6 +39,7 @@ function readJson(file) {
  * followed. Only a writer killed between the two calls leaves the temporary file behind.
  */
 function writeAtomic(file, text, mode = PRIVATE_MODE) {
+  sweepTemporaries(file);
   const next = `${file}.${process.pid}.${Date.now()}`;
   try {
     fs.writeFileSync(next, text, { flag: "wx", mode });
@@ -45,6 +47,31 @@ function writeAtomic(file, text, mode = PRIVATE_MODE) {
   } catch (error) {
     fs.rmSync(next, { force: true });
     throw error;
+  }
+}
+
+// The temporary file stays beside its target, so the rename stays on one filesystem and atomic; a writer
+// killed before the rename leaves it there, possibly in a task folder that gets committed.
+const TEMPORARY_MAX_AGE_MS = 60 * MS_PER_SECOND;
+
+/** Removes the temporaries of `file` a killed writer left, sparing those young enough to be mid-write. @param {string} file */
+function sweepTemporaries(file) {
+  const folder = path.dirname(file);
+  const prefix = `${path.basename(file)}.`;
+  const old = Date.now() - TEMPORARY_MAX_AGE_MS;
+  let entries = [];
+  try {
+    entries = fs.readdirSync(folder);
+  } catch {
+    return;
+  }
+  for (const entry of entries) {
+    if (!entry.startsWith(prefix) || !/^\d+\.\d+$/u.test(entry.slice(prefix.length))) continue;
+    try {
+      if (fs.lstatSync(path.join(folder, entry)).mtimeMs < old) fs.rmSync(path.join(folder, entry), { force: true });
+    } catch {
+      // another writer renamed or removed it first
+    }
   }
 }
 

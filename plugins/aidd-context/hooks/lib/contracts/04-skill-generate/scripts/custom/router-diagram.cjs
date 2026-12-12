@@ -1,5 +1,4 @@
 "use strict";
-// The router diagram is a flowchart LR whose boxes are exactly the action files.
 const { flowOf, lineOf, splitArrows, nodeIds, actionBoxes, BOX } = require("./mermaid.cjs");
 
 module.exports = function routerDiagram(ctx) {
@@ -9,7 +8,7 @@ module.exports = function routerDiagram(ctx) {
   if (flow === undefined) return [{ line: 1, case: "no-diagram" }];
   const hits = [];
   const at = (needle) => lineOf(ctx.text, needle);
-  if (!/^\s*flowchart LR\b/mu.test(flow)) hits.push({ line: at("```mermaid") + 1, offending: flow.split("\n")[0], case: "not-flowchart-lr" });
+  if (!/^\s*flowchart (LR|TD)\b/mu.test(flow)) hits.push({ line: at("```mermaid") + 1, offending: flow.split("\n")[0], case: "not-flowchart" });
   const drawn = new Set(actionBoxes(flow).values());
   for (const action of present) if (!drawn.has(action)) hits.push({ line: at("```mermaid"), offending: action, case: "missing-node", values: { action } });
   for (const action of drawn) if (!present.includes(action)) hits.push({ line: at(action), offending: action, case: "node-without-action" });

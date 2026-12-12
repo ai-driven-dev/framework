@@ -34,6 +34,17 @@ it("writes a file whole, and leaves no temporary file behind when it cannot", ()
     assert.deepEqual(fs.readdirSync(root).sort(), ["state", "taken"]);
   }));
 
+it("removes the temporary file a killed writer left beside its target, and spares one still being written", () =>
+  withFolder((root) => {
+    const stale = path.join(root, "state.999.1");
+    const fresh = path.join(root, `state.998.${Date.now()}`);
+    for (const file of [stale, fresh]) fs.writeFileSync(file, "half");
+    fs.utimesSync(stale, new Date(0), new Date(0));
+    fs.writeFileSync(path.join(root, "state.notes"), "kept");
+    writeAtomic(path.join(root, "state"), "one");
+    assert.deepEqual(fs.readdirSync(root).sort(), ["state", path.basename(fresh), "state.notes"].sort());
+  }));
+
 it("writes the state private to its user unless asked otherwise", { skip: process.platform === "win32" }, () =>
   withFolder((root) => {
     writeAtomic(path.join(root, "private"), "x");

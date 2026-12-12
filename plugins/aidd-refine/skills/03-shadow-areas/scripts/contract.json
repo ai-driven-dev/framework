@@ -2,6 +2,7 @@
   "kind": "shadow",
   "unit": "file",
   "scope": ["**/*-shadow-report.md"],
+  "flowReports": true,
   "rules": {
     "SHADOW-01": { "op": "template", "template": "../assets/report-template.md", "optional": ["{{category}}", "Closed"], "values": { "status": ["clean", "open"] }, "fix": "follow report-template.md" },
     "SHADOW-02": { "op": "custom", "check": "categories",

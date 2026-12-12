@@ -84,6 +84,10 @@
                 "type": "string",
                 "pattern": "^node \"\\$\\{CLAUDE_PLUGIN_ROOT\\}/hooks/[\\w-]+\\.cjs\""
               },
+              "if": {
+                "type": "string",
+                "pattern": "^[A-Za-z]+\\(.+\\)$"
+              },
               "timeout": {
                 "type": "integer"
               },
