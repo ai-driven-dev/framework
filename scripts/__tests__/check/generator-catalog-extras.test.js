@@ -11,7 +11,9 @@ const catalog = () => fs.readFileSync(at("docs/CATALOG.md"), "utf8");
 beforeEach(() => {
   ({ root, at, write } = scratchRoot("catalog-extras-"));
   write("plugins/aidd-x/agents/helper.md", "---\nname: helper\ndescription: Does a job. Use to help.\n---\n");
-  write("plugins/aidd-x/hooks/hooks.json", JSON.stringify({ hooks: { Stop: [{ hooks: [{ command: "node \"${CLAUDE_PLUGIN_ROOT}/hooks/a.cjs\"" }] }] } }));
+  write("plugins/aidd-x/hooks/hooks.json", JSON.stringify({ hooks: { Stop: [{ hooks: [{ command: "node \"${CLAUDE_PLUGIN_ROOT}/hooks/a.cjs\" sync" }] }], PostToolUse: [{ matcher: "Write|Edit", hooks: [{ command: "node \"${CLAUDE_PLUGIN_ROOT}/hooks/a.cjs\" mark" }] }] } }));
+  write("plugins/aidd-x/hooks/a.cjs", 'module.exports = () => ({ kind: "continue" });\n');
+  write("plugins/aidd-x/hooks/a.messages.json", JSON.stringify({ stale: "x", more: "y" }));
   write("plugins/aidd-y/skills/a/SKILL.md", "---\nname: a\n---\n");
   write("docs/CATALOG.md", `# Catalog\n\n${markers("aidd-x")}`);
 });
@@ -26,7 +28,8 @@ describe("catalog-extras generator", () => {
   it("writes the agents and hooks of a plugin, then finds them fresh", () => {
     assert.deepEqual(extras.run({ root, write: true }), ["docs/CATALOG.md"]);
     assert.match(catalog(), /\| `helper` \| Does a job \|/u);
-    assert.match(catalog(), /\| `Stop` \| `hooks\/a\.cjs` \|/u);
+    assert.match(catalog(), /\| `Stop` \| - \| `hooks\/a\.cjs` `sync` \| `continue` \| `stale` `more` \|/u);
+    assert.match(catalog(), /\| `PostToolUse` \| `Write\\\|Edit` \|/u);
     assert.deepEqual(extras.run({ root, write: false }), []);
   });
 

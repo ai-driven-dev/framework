@@ -5,10 +5,7 @@ import type {
   ToolBuildContract,
 } from "../../../../shared/domain/materialization/build-contract.js";
 import { basename } from "../../../../shared/domain/paths.model.js";
-import {
-  carriesRelease,
-  PLUGIN_HOOKS_RELATIVE,
-} from "../../../../shared/domain/plugin/canon-paths.js";
+import { PLUGIN_HOOKS_RELATIVE } from "../../../../shared/domain/plugin/canon-paths.js";
 import type { PluginDistribution } from "../../../../shared/domain/plugin/plugin-distribution.js";
 import { agentLinks } from "../rules/agent-markdown.js";
 import {
@@ -106,9 +103,8 @@ function marketplaceHooks(
   const shipped = canon.components.hooks.filter(
     ({ relativePath }) => !(artifact.skipHooksJson && relativePath === PLUGIN_HOOKS_RELATIVE)
   );
-  const conversion = { plugin, carriesRelease: carriesRelease(plugin, canon.components.hooks) };
   const plans = shipped.map((file) => {
-    const converted = convertedHooksFile(artifact, file, conversion);
+    const converted = convertedHooksFile(artifact, file, plugin);
     warnings.push(...converted.warnings);
     return {
       source: file.relativePath,

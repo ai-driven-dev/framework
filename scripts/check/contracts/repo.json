@@ -85,6 +85,13 @@
       "check": "skill-paths-inside",
       "fix": "name a path inside the skill, {word} leaves it",
       "why": "a skill installs under tool folders that differ, so a path climbing out of it holds in no copy"
+    },
+    "REPO-12": {
+      "op": "custom",
+      "in": "marketplace.json",
+      "check": "artifact-contracts",
+      "fix": "{skill} fills this template and ships no scripts/contract.json, add one checking the required form of what it writes (lines, values, formats)",
+      "why": "a document another skill or a flow reads back is only as reliable as the script that checks its required form"
     }
   }
 }

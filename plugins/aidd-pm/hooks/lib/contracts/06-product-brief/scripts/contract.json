@@ -1,0 +1,20 @@
+{
+  "kind": "brief",
+  "unit": "file",
+  "scope": ["aidd_docs/product/*-brief.md"],
+  "rules": {
+    "BRIEF-01": {
+      "op": "template",
+      "in": "*.md",
+      "template": "../assets/product-brief.md",
+      "optional": ["Product View"],
+      "extraKeys": ["supersedes"],
+      "values": { "revision": ["current", "superseded"] },
+      "filled": true,
+      "why": "an Epic goal and a PRD source read the brief in one required form",
+      "fix": "follow product-brief.md"
+    },
+    "BRIEF-02": { "op": "pattern", "in": "*.md", "regex": "^- Addresses: \\S", "any": true, "why": "a brief with no boundary drifts into requirements", "fix": "write `- Addresses: <boundary>` under Boundaries" },
+    "BRIEF-03": { "op": "pattern", "in": "*.md", "regex": "^- Leaves out: \\S", "any": true, "why": "a brief with no boundary drifts into requirements", "fix": "write `- Leaves out: <boundary>` under Boundaries" }
+  }
+}

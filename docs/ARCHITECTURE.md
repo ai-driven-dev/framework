@@ -100,7 +100,7 @@ A contract states the shape of the files a skill writes, so a script judges it, 
 
 | Op | Fails when |
 | --- | --- |
-| `template` | the file breaks its template; `optional` names the fields and sections it may omit, `extraKeys` the front matter keys it may carry beyond the template (their values are not checked), `values` a field's allowed values |
+| `template` | the file breaks its template; `optional` names the fields and sections it may omit, `extraKeys` the front matter keys it may carry beyond the template (their values are not checked), `values` a field's allowed values, `filled` flags a heading left without text where the template's holds some |
 | `pattern` | `regex` misses a `field`, a `line` or a prose line, or every one with `any` |
 | `forbidden` | `regex` matches one |
 | `max` | a value is over `max` chars, or the file over `max` lines |
@@ -116,20 +116,34 @@ A contract states the shape of the files a skill writes, so a script judges it, 
 - A custom check gets the file's `lines`, `prose` and front matter, may call `shape` from `lib/ops.cjs`, and returns `{ line, case, values, offending }` per hit. It holds no message: the rule's `fix` does, a string or an object of messages by kebab-case `case`, with `{name}` slots filled from `values`.
 - A contract loads only when each template, custom check and schema it names exists, each `optional` name is in its template, each `extraKeys` a list of names the template does not hold, and each `regex` compiles.
 - A test fails on a rule no fixture makes fire, and on a custom script no rule reaches.
-- A contract stays in the skill that writes the kind. Add one: copy `plugins/aidd-pm/skills/02-user-stories/scripts/`, then run `node scripts/check/engine/sync.cjs`.
+- A skill that fills an `assets/*-template.md` into a document ships the contract of that document, and the contract stays in that skill. It checks the required form, not only the headings: each required line and section present and filled, each value allowed, each format kept. Whether the content is true or relevant is never a contract's: the independent agents judge it. `REPO-12` names a template skill with no contract. Add one: copy `plugins/aidd-pm/skills/02-user-stories/scripts/`, then run `node scripts/check/engine/sync.cjs`.
+- Exceptions, each with no contract or one checking headings only:
+
+| Skill | Why |
+| --- | --- |
+| `aidd-vcs:01-commit`, `aidd-vcs:03-release-tag` | commitlint checks the message, release-please writes the CHANGELOG |
+| `aidd-vcs:02-pull-request`, `aidd-vcs:04-issue-create` | the body lives in the tracker, and no skill reads it back |
+| `aidd-refine:01-brainstorm`, `aidd-pm:02-user-stories` | no other skill reads the document back |
+| `aidd-orchestrator:00-async-dev` | being removed |
+| `aidd-pm:01-ticket-info`, `aidd-refine:04-fact-check`, the `aidd-context:12-cook` validation report | rendered in the conversation, never written to a file |
+| the `aidd-context:12-cook` recipe | the CLI checks it (`aidd framework validate-recipes`) |
+| `aidd-context:10-learn` | `write-decision.cjs` validates its input and renders the template |
+| `aidd-ui` skills | `aidd-ui.cjs` checks what they write |
+
+- Not judged: a Cursor command, `.cursor/commands/<name>.md`, which carries no front matter, so the command contract's template cannot hold it.
 
 ## Hooks
 
-The contract for the framework's own hooks, not for a hook a user generates with `aidd-context:08-hook-generate`. `aidd-context`, `aidd-dev`, `aidd-pm` and `aidd-telemetry` follow it; `aidd-ui` adopts it in its own change.
+The contract for the framework's own hooks, not for a hook a user generates with `aidd-context:08-hook-generate`. Every framework plugin's hooks follow it; `aidd-ui`'s engine entry is a command line its skills run, never a hook: its hook is `design-errors.cjs`.
 
 ### Levels and moments
 
 | Level | Effect | Mechanism | When |
 | --- | --- | --- | --- |
 | 0. Silent | the hook runs, nothing is sent | exit 0, no output | it only keeps a state true, such as the memory sync |
-| 1. Inform | the model reads the finding and decides | `additionalContext` | the rule is certain but a deviation can be legitimate, or it has a false positive on real data |
-| 2. Require | the model fixes before going on | `decision: "block"` with `reason` | the rule is certain, has no false positive on real data, and the fix is local |
-| 3. Refuse | the write does not happen | the host's deny, through `refuse(reason)` | the file on disk declares itself frozen, such as a spec whose status is `locked`; never judged on the written content, whose `Edit` fragment would block drafts. Delivered on Claude Code, Codex, Copilot, Antigravity, Kiro, OpenCode (V2: write and edit only) and Kilo; inert on the others |
+| 1. Inform | the model reads the finding and decides; at the turn end only the person is shown it, and the turn ends | an `inform` verdict: `additionalContext` | the rule is certain but a deviation can be legitimate, or it has a false positive on real data, or the model cannot always fix it |
+| 2. Require | the model fixes before the turn ends, asked once | a `continue` verdict at Stop: `decision: "block"` with `reason` | the rule is certain, has no false positive on real data, and the fix is local |
+| 3. Refuse | the write does not happen | the host's deny, through a `refuse` verdict | the file on disk declares itself frozen, such as a spec whose status is `locked`; never judged on the written content, whose `Edit` fragment would block drafts. Delivered on Claude Code, Codex, Copilot, Antigravity, Kiro, OpenCode (V2: write and edit only) and Kilo; inert on the others |
 
 A check that needs judgment gets no hook: the skill's check and CI hold it.
 
@@ -146,25 +160,25 @@ A check that needs judgment gets no hook: the skill's check and CI hold it.
 | Rule | A hook must | Never | Implemented by |
 | --- | --- | --- | --- |
 | Owner scope | check the paths its plugin owns: `aidd-context` also the `aidd_docs/` layout, `aidd-dev` and `aidd-pm` the artifacts their contracts name | read anything else first | |
-| Neutral interface | read and answer through `hooks/lib/host.cjs`, calls below | read a host's payload, except `event.raw`'s `session_id` and `transcript_path`, read by `aidd-telemetry` alone to tell Claude Code transcripts from Codex ones | `scripts/check/engine/sync.cjs` writes it from `cli/assets/hooks-runtime/host-claude.cjs`; the CLI places each host's own adapter from that folder at build time (`host-bridge.cjs` for OpenCode and Kilo) |
+| Neutral interface | return a verdict to `run` of `hooks/lib/host.cjs`, below; write no output, exit code or exit of its own; name each message by a case of the `<hook>.messages.json` beside it, every case of that file used (`scripts/__tests__/hook-verdict-only.test.js`) | read a host's payload: `event.raw` is the adapter's alone; word a message itself (same test) | `scripts/check/engine/sync.cjs` writes it from `cli/assets/hooks-runtime/host-claude.cjs`; the CLI places each host's own adapter from that folder at build time (`host-bridge.cjs` for OpenCode and Kilo) |
 | Shared rules | take common checks from `hooks/lib/common-rules.cjs` | edit one copy alone | the `hook-rule-copies` check of `scripts/check/run.cjs` |
-| Findings only | report the errors on the lines of `written` not in `replaced`, as a multiset, then warnings, capped at 10 | report a standing error, a missing file, or anything when clean | |
-| Unknown lines | group errors by file or `<folder>/*` and inform: a shell write, an edit without `written`, a removal, a whole-file write without `replaced` | require | |
+| Findings only | require at Stop the errors on the lines of `written` not in `replaced`, as a multiset; after a write, only note them for Stop | report a standing error, a missing file, or anything when clean | `aidd-ui` |
+| Unknown lines | require nothing for a line no write proves the turn's: a shell write, an edit without `written`, a removal, a whole-file write without `replaced` | require | |
 | Message format | open with `<plugin>: <n> errors, <m> warnings`, then one `<file>[:<line>] <rule> ["<excerpt>"] => <fix>` per finding | | |
 | One entry per concern | run as `node "${CLAUDE_PLUGIN_ROOT}/hooks/<concern>.cjs" <goal>`, the path quoted so a root holding a space stays one word | add a second Stop entry: the OpenCode and Kilo bridge silences it | `memory.cjs` (`load`, `sync`, carrying the `artifacts.cjs` findings at Stop); `artifacts.cjs` (`start`, `mark`, `check`), generated from `scripts/check/engine/hook.cjs`; `aidd-telemetry`: `task.cjs remind`, `ledger.cjs ingest` |
 | Node built-ins | use CommonJS and built-ins; a child process (git included) or a network call only when no built-in can, read-only, scoped, measured under the timeout on a large repository; detached when its work outlasts the bound | add a dependency | `aidd-telemetry`: the reminder spawns git, which no built-in reads (0.05 s on 4 000 commits); the ingest runs `aidd telemetry ingest` detached and writes the ledger, since transcripts must be read before the host deletes them |
 | Bounded | declare a 5 s timeout and return within it; exit 0 on garbage, empty stdin or an unknown event | answer after an internal failure, or let a detached child hold the answer | |
-| Turn state | keep its own per-session state; tell an error new in another file once per turn | keep state in the shared library | `artifacts.cjs`: a mark of this turn's artifacts and a reference time finding shell writes by mtime, in the temp folder; a `"shell": false` contract keeps only files a command names. `aidd-context`: a bank snapshot, checked at Stop for lines written, lines lost and sync |
+| Turn state | keep its own per-session state; tell an error new in another file once per turn | keep state in the shared library | `artifacts.cjs`: a mark of this turn's artifacts, a reference time and the commit the session started on, so a shell write is found by mtime, a shell commit by diff, and only a file this session changed is judged, in the temp folder; a `"shell": false` contract keeps only files a command names. `aidd-context`: what memory could not sync, last told the person, so a session is told once per change, in the temp folder |
 | Status message | carry a short `statusMessage` naming plugin and action (`AIDD Context: sync project memory`) | | Codex shows it when asking for trust |
 
 | Call of `hooks/lib/host.cjs` | Does |
 | --- | --- |
-| `readEvent()` | gives the event and its `files`, each with `path`, `written` and `replaced`, the last two absent where the host gives none, and before a tool every file carries its `path` only; a file may be deleted: tolerate `ENOENT` |
-| `answer({ level, text, person })` | informs or requires; with no `text`, shows only `person`, at any event |
-| `continueTurn(text, person)` | asks once at the turn end |
-| `refuse(reason)` | denies the tool call about to run; does nothing on any other event or adapter |
+| `run(hook, messages)` | calls `hook(event)` and answers its verdict in the host's terms, its text from what `messages()` loads; a hook that throws, or messages that fail to load, answer nothing, exit 0 and leave one line on standard error |
+| `event` | the event and its `files`, each with `path`, `written` and `replaced`, the last two absent where the host gives none, and before a tool every file carries its `path` only; a file may be deleted: tolerate `ENOENT` |
+| verdict | none, or `{ kind, text, person }`: `inform` (with no `text`, or at Stop, shows only `person`; never holds a turn end), `continue` (asks once at the turn end; Kiro, whose payload names no continuation, marks the Stop it continued) or `refuse` (denies the tool call about to run; nothing on any other event or adapter) |
+| `text` and `person` of a verdict | lists of `{ case, values }`: a case of the script's `<script>.messages.json`, its `{name}` filled from `values`, the same model as a contract's `fix` |
 | `hooksFolder(name, create)` | `<tmpdir>/aidd-hooks-<uid>/<name>` when it and the folder above it are this user's alone (a real directory, owned by this uid, closed to others), else null; created with mode 0700 when `create` |
-| `person` argument | for the person, never the model: Claude Code and Codex show it as `systemMessage`, Copilot as a `{"type":"progress"}` line at any event, beside a `text` too ([hooks](https://docs.github.com/en/copilot/reference/hooks-configuration)); beside a `text`, Claude Code's `continueTurn` at Stop. OpenCode 1's bridge shows a `person` alone as a TUI toast at SessionStart (held to the session's first turn), PostToolUse and Stop, and beside a `text` at Stop; OpenCode 2's, Kilo's bridge and the other hosts ignore it |
+| `person` | for the person, never the model: Claude Code and Codex show it as `systemMessage`, Copilot as a `{"type":"progress"}` line at any event, beside a `text` too ([hooks](https://docs.github.com/en/copilot/reference/hooks-configuration)); beside a `text`, Claude Code's `continue` at Stop. OpenCode 1's bridge shows a `person` alone as a TUI toast at SessionStart (held to the session's first turn), PostToolUse and Stop, and beside a `text` at Stop; OpenCode 2's, Kilo's bridge and the other hosts ignore it |
 
 ### What the CLI carries
 

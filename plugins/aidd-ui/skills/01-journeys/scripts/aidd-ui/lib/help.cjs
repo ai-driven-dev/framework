@@ -1,10 +1,9 @@
 // What `aidd-ui.cjs help <command>` prints: usage, effects, output and exit codes.
-const { VALIDATE_USAGE, TOKENS_USAGE, HOOK_USAGE, IMPACT_USAGE, EXTRACT_USAGE, BUMP_USAGE, PUBLISH_USAGE, KEEP_USAGE, SHOWCASE_USAGE, HELP_USAGE } = require("./cli.cjs");
+const { VALIDATE_USAGE, TOKENS_USAGE, IMPACT_USAGE, EXTRACT_USAGE, BUMP_USAGE, PUBLISH_USAGE, KEEP_USAGE, SHOWCASE_USAGE, HELP_USAGE } = require("./cli.cjs");
 
 const COUNT_LINE = "aidd-ui: <n> error(s), <m> warning(s)";
 const ERROR_LINE = '<file>[:<line>] <rule> ["<excerpt>"] => <fix>';
 const WARNING_LINE = "<file>[:<line>] <rule> warning <message> => <fix>";
-const GROUPED_LINE = '<rule> ×<count> in <file>|<folder>/* ["<excerpt>"] => <fix>';
 
 const REFUSED = "2 a request refused with a message, nothing written.";
 
@@ -34,25 +33,6 @@ const HELP = {
     effects: ["Writes `aidd_docs/ui/tokens.css`.", "Writes the resolver when needed."],
     output: ["Prints the path of `tokens.css`.", "When blocked, prints the problems as `help validate` shows."],
     exits: ["0 the stylesheet is written.", "1 blocked, naming what blocks it.", REFUSED],
-  },
-  hook: {
-    summary: "Answer a host event with the problems it caused.",
-    usage: [HOOK_USAGE],
-    effects: ["Reads a host event on standard input.", "Writes nothing in the project."],
-    output: [
-      "Prints problems as `help validate` shows, and grouped errors:",
-      GROUPED_LINE,
-      "A grouped line joins errors of one rule, fix and folder.",
-      "It names the file when all are in it.",
-      "The hook prints at most ten warnings.",
-      "After a write, it prints problems on the lines it changed.",
-      "Once per turn, it prints errors left new in other files, grouped.",
-      "New means absent at the session's start or the last turn's end.",
-      "At the turn's end, it asks once for new errors.",
-      "It asks only for those on lines the turn changed.",
-      "It never asks for a warning, or an error with no line.",
-    ],
-    exits: ["0 always."],
   },
   impact: {
     summary: "List what a token or element reaches.",
@@ -203,4 +183,4 @@ function helpText(name) {
   return [`usage: ${usage.join("\n       ")}`, `Effects:\n${bullets(effects)}`, `Output:\n${bullets(output)}`, `Exit codes:\n${bullets(exits)}`].join("\n\n");
 }
 
-module.exports = { HELP, COUNT_LINE, ERROR_LINE, WARNING_LINE, GROUPED_LINE, commandList, helpText };
+module.exports = { HELP, COUNT_LINE, ERROR_LINE, WARNING_LINE, commandList, helpText };

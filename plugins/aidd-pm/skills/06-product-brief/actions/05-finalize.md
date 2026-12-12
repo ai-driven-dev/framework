@@ -17,6 +17,9 @@ An authorized Product Brief in session or at its resolved path. After writing, r
 3. **Confirm.** Require authority for both files in a replacement.
 4. **Write.** Persist authorized files; preserve user edits.
 5. **Verify.** Read back every changed brief.
+   - Run `scripts/validate-brief.cjs`, next to the loaded `SKILL.md`, on each file written, fix each finding and validate again, and after 3 passes stop and show what is left.
+     - Exit 2: quote the output, then stop.
+     - Fix that changes approved content: show the diff to the user before rewriting.
 6. **Continue.** Apply [handoffs](../references/handoffs.md) to the next move.
 
 ## Test

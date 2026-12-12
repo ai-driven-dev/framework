@@ -45,11 +45,11 @@ export function hooksPath(
 export function convertedHooksFile(
   artifact: SupportedArtifact,
   { relativePath, content }: PluginComponentFile,
-  { plugin, carriesRelease }: { readonly plugin: string; readonly carriesRelease: boolean }
+  plugin: string
 ): Pick<ComponentPlan, "content" | "shape"> & { readonly warnings: readonly string[] } {
   const { convertHooks, transform } = artifact;
   if (relativePath === PLUGIN_HOOKS_RELATIVE && convertHooks !== undefined) {
-    return convertHooks(content, plugin, carriesRelease);
+    return convertHooks(content, plugin);
   }
   const shape =
     transform !== undefined && relativePath.endsWith(".json")

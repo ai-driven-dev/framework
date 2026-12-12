@@ -3,7 +3,10 @@ const { escaped, documentOf, inlined } = require("./html.cjs");
 const { LINE_BREAK } = require("./markdown.cjs");
 
 const SET_PREFIX = "_set-"; // so a set named like a record never takes its page's name
-const SIZES = [["desktop", 1280, 800], ["mobile", 390, 844]];
+// Each variant is shown at a desktop and a phone viewport, width then height in CSS pixels.
+const DESKTOP_VIEWPORT = { width: 1280, height: 800 };
+const MOBILE_VIEWPORT = { width: 390, height: 844 };
+const SIZES = [["desktop", DESKTOP_VIEWPORT.width, DESKTOP_VIEWPORT.height], ["mobile", MOBILE_VIEWPORT.width, MOBILE_VIEWPORT.height]];
 const SECTION_LINE = /^## +(.+?)\s*$/;
 const MARKDOWN_FILE = /\.md$/;
 const RENDER_FILE = /\.html$/;

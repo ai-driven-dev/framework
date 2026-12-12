@@ -8,7 +8,6 @@ type RuntimeDeps = Pick<DiskSinkDeps, "flat" | "logger">;
 interface FoldedHooks {
   readonly name: string;
   readonly hooks: string | null;
-  readonly carriesRelease: boolean;
 }
 
 interface FoldedMcp {
@@ -19,7 +18,7 @@ interface FoldedMcp {
 export async function writePluginHooks(
   deps: RuntimeDeps,
   t: DiskTarget,
-  { name, hooks, carriesRelease }: FoldedHooks
+  { name, hooks }: FoldedHooks
 ): Promise<number> {
   if (hooks === null) return 0;
   const artifact = t.contract.artifacts.hooks;
@@ -32,7 +31,6 @@ export async function writePluginHooks(
     artifact,
     pluginName: name,
     hooksJson: hooks,
-    carriesRelease,
   });
 }
 

@@ -33,12 +33,6 @@ script, identical to the plugin source
 ## project/.claude/plugins/aidd-telemetry/hooks/lib/aidd.cjs
 script, identical to the plugin source
 
-## project/.claude/plugins/aidd-telemetry/hooks/lib/claude-only.cjs
-script, identical to the plugin source
-
-## project/.claude/plugins/aidd-telemetry/hooks/lib/codex-session-file.cjs
-script, identical to the plugin source
-
 ## project/.claude/plugins/aidd-telemetry/hooks/lib/consent.cjs
 script, identical to the plugin source
 
@@ -57,11 +51,14 @@ script, identical to the plugin source
 ## project/.claude/plugins/aidd-telemetry/hooks/lib/telemetry-dir.cjs
 script, identical to the plugin source
 
-## project/.claude/plugins/aidd-telemetry/hooks/lib/tool.cjs
-script, identical to the plugin source
-
 ## project/.claude/plugins/aidd-telemetry/hooks/task.cjs
 script, identical to the plugin source
+
+## project/.claude/plugins/aidd-telemetry/hooks/task.messages.json
+{
+  "no-task": "Telemetry: no task on {branch}. aidd telemetry task <name> [--ticket <ref>]"
+}
+
 
 ## project/.claude/settings.json
 {
@@ -75,20 +72,18 @@ script, identical to the plugin source
 }
 
 # recorded
-project claude aidd-telemetry scope=project: 13 hook files
+project claude aidd-telemetry scope=project: 11 hook files
   .claude/plugins/aidd-telemetry/hooks/hooks.json
   .claude/plugins/aidd-telemetry/hooks/ledger.cjs
   .claude/plugins/aidd-telemetry/hooks/lib/aidd.cjs
-  .claude/plugins/aidd-telemetry/hooks/lib/claude-only.cjs
-  .claude/plugins/aidd-telemetry/hooks/lib/codex-session-file.cjs
   .claude/plugins/aidd-telemetry/hooks/lib/consent.cjs
   .claude/plugins/aidd-telemetry/hooks/lib/context.cjs
   .claude/plugins/aidd-telemetry/hooks/lib/git.cjs
   .claude/plugins/aidd-telemetry/hooks/lib/host.cjs
   .claude/plugins/aidd-telemetry/hooks/lib/jsonl.cjs
   .claude/plugins/aidd-telemetry/hooks/lib/telemetry-dir.cjs
-  .claude/plugins/aidd-telemetry/hooks/lib/tool.cjs
   .claude/plugins/aidd-telemetry/hooks/task.cjs
+  .claude/plugins/aidd-telemetry/hooks/task.messages.json
   projectHooks null
   dependents []
 project claude nativeRegistrations pluginRefs null

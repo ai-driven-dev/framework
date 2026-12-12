@@ -4,7 +4,8 @@
 
 | Change | Test |
 | --- | --- |
-| Skill, agent, hook config, plugin manifest | its contract: `node scripts/check/run.cjs` |
+| Skill, agent, hook config, plugin manifest | its contract: `node scripts/check/run.cjs`; after editing a hook source, `node scripts/check/engine/sync.cjs` first |
+| Hook code | `hook-magic-numbers` in pre-commit: Biome names every number |
 | `scripts/` or a bundled hook | `node scripts/check-tests-leave-git-alone.js -- node --test 'scripts/__tests__/**/*.test.js'`; never bare, which can overwrite `.git/hooks` |
 | `cli/` | `cd cli && pnpm test` |
 | `kanban/` | `cd kanban && pnpm test` |

@@ -1,0 +1,26 @@
+{
+  "$schema": "../../cli/node_modules/@biomejs/biome/configuration_schema.json",
+  "root": true,
+  "vcs": { "enabled": false },
+  "formatter": { "enabled": false },
+  "assist": { "enabled": false },
+  "files": {
+    "includes": [
+      "plugins/*/hooks/**/*.cjs",
+      "!plugins/*/hooks/artifacts.cjs",
+      "!plugins/*/hooks/lib/host.cjs",
+      "!plugins/*/hooks/lib/hook-state.cjs",
+      "!plugins/*/hooks/lib/contracts/**",
+      "scripts/check/engine/**/*.cjs",
+      "cli/assets/hooks-runtime/host-*.cjs",
+      "!!cli/biome.json"
+    ]
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "none",
+      "style": { "noMagicNumbers": "error" }
+    }
+  }
+}

@@ -5,8 +5,6 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { readOrNull } = require("../read-or-null.cjs");
 
-const SCRIPT_REFERENCE = /\$\{CLAUDE_PLUGIN_ROOT\}\/([^\s"\\]+)/gu;
-
 const table = (header, rows) => {
   const line = (cells) => `| ${cells.join(" | ")} |`;
   return [line(header), line(header.map(() => "---")), ...rows.map(line)].join("\n");
@@ -22,13 +20,27 @@ const agentRows = (plugin) => {
   });
 };
 
+const COMMAND = /\$\{CLAUDE_PLUGIN_ROOT\}\/(hooks\/[^\s"\\]+\.cjs)\\?"?\s*([a-z-]*)/u;
+const VERDICT = /kind:\s*"(inform|continue|refuse)"/gu;
+
+/** The verdict kinds a hook script returns and the message cases of the file beside it, each as inline code, or a dash. */
+const behaviour = (plugin, script) => {
+  const source = fs.readFileSync(path.join(plugin, script), "utf8");
+  const verdicts = [...new Set([...source.matchAll(VERDICT)].map((match) => match[1]))].sort();
+  const messages = readOrNull(path.join(plugin, script.replace(/\.cjs$/u, ".messages.json")), "utf8");
+  const cases = messages === null ? [] : Object.keys(JSON.parse(messages));
+  const list = (items) => (items.length > 0 ? items.map((item) => `\`${item}\``).join(" ") : "-");
+  return [list(verdicts), list(cases)];
+};
+
 const hookRows = (plugin) => {
   const manifest = path.join(plugin, "hooks", "hooks.json");
   if (!fs.existsSync(manifest)) return [];
-  return Object.entries(JSON.parse(fs.readFileSync(manifest, "utf8")).hooks ?? {}).map(([event, handlers]) => {
-    const scripts = [...new Set([...JSON.stringify(handlers).matchAll(SCRIPT_REFERENCE)].map((match) => match[1]))];
-    return [`\`${event}\``, scripts.map((script) => `\`${script}\``).join(" · ")];
-  });
+  return Object.entries(JSON.parse(fs.readFileSync(manifest, "utf8")).hooks ?? {}).flatMap(([event, groups]) =>
+    groups.flatMap((group) => group.hooks.map((hook) => {
+      const [, script, goal] = hook.command.match(COMMAND);
+      return [`\`${event}\``, group.matcher ? `\`${group.matcher.replaceAll("|", "\\|")}\`` : "-", `\`${script}\`${goal ? ` \`${goal}\`` : ""}`, ...behaviour(plugin, script)];
+    })));
 };
 
 /** The block of one plugin: its agents then its hooks, empty when it ships neither. */
@@ -37,7 +49,7 @@ function extrasBlock(plugin) {
   const agents = agentRows(plugin);
   if (agents.length > 0) sections.push(`**Agents**\n\n${table(["Agent", "Role"], agents)}`);
   const hooks = hookRows(plugin);
-  if (hooks.length > 0) sections.push(`**Hooks**\n\n${table(["Event", "Runs"], hooks)}`);
+  if (hooks.length > 0) sections.push(`**Hooks**\n\n${table(["Event", "Matcher", "Runs", "Verdicts", "Cases"], hooks)}`);
   return sections.join("\n\n");
 }
 

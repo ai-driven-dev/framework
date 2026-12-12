@@ -51,7 +51,7 @@ export function pluginTreeHooksArtifact(
     ...(descriptor.manifestListsHooks === true ? { skipHooksJson: true } : {}),
     ...(convertHooks === undefined
       ? {}
-      : { convertHooks, transform: (json, plugin) => convertHooks(json, plugin, false).content }),
+      : { convertHooks, transform: (json, plugin) => convertHooks(json, plugin).content }),
   };
 }
 

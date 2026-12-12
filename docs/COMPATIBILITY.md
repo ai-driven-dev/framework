@@ -71,13 +71,13 @@ Each row: the surface, the host's limit, what it means for you, and its source (
 | Install | `opencode plugin` and `kilo plugin` install only npm modules | Use flat files | probed |
 | Hooks | A subagent's child session runs neither `SessionStart` nor `Stop` | Hooks fire once per task, not per subagent | — |
 | Hooks | Only one `Stop` hook per plugin can continue a turn | After one blocks, the next stay silent | — |
+| Hooks | The first bridge reached for a tool call starts every bridge's `PostToolUse` scripts together | A `PostToolUse` script cannot rely on another's side effect; each answer still comes in list order | — |
 | Hooks | A `Stop` script runs inside the host's event hook | The host waits for it, up to 5 s on every idle | — |
 | Hooks | A `SessionStart` exit 2 adds its stderr to the system prompt | Do not exit 2 for a message | — |
 | Hooks | A `UserPromptSubmit` throw's reason reaches neither person nor model | A script cannot refuse a prompt with a reason | — |
 | Hooks | A subagent's task also reaches `UserPromptSubmit` | The hook runs for subagents too | — |
 | Hooks | A Code Mode call was not seen reaching a hook | Do not rely on a hook for those calls | probed |
 | Hooks | OpenCode 2: a refusal reaches only write and edit | A refused shell command still runs | — |
-| Hooks | OpenCode 2: a required finding is never queued | A required `PostToolUse` finding only informs | — |
 | Hooks | OpenCode: the person message is a server-plugin TUI toast | None on OpenCode 2, the V2 plugin or `opencode run` | probed |
 | Hooks | Kilo: no person channel | A script's message for the person is not shown | — |
 | Hooks | `kilo run`: a follow-up sent from `dispose` fails | A `Stop` follow-up does not continue a headless run | — |
@@ -98,9 +98,7 @@ Each row: the surface, the host's limit, what it means for you, and its source (
 | Install | No third-party marketplace or ref pinning; `plugin.json` sits at the repository root | Install from the release ZIP into `.agents/plugins/` | [marketplace](https://antigravity.google/docs/marketplace/), [build plugins](https://antigravity.google/docs/build-plugins/) |
 | Agents | A subagent's `tools` keeps only tools named on the host | A Claude tool with no host name is dropped | — |
 | Hooks | A matcher takes only Write, Edit and Bash | Other tool names are dropped | — |
-| Hooks | A level 1 `PostToolUse` answer is not relayed to the model | Use level 2 to feed the model | — |
-| Hooks | A level 2 answer reaches the model only once `aidd-context` releases it | Install `aidd-context` from the framework marketplace | probed (`gemini-4-hydrogen-low`, `-medium`) |
-| Hooks | How several `PreInvocation` answers combine | — | unverified |
+| Hooks | A `PostToolUse` answer is not relayed to the model | A finding reaches the model at the turn end only | — |
 | Hooks | A silent `PreToolUse` script answers `allow` | Print a refusal to block | — |
 | Hooks | No person message; `injectSteps` has an unused `errorMessage` | — | probed |
 | Commands | A plugin loads no `commands/`; workflows are deprecated | Write the command as a skill, `/<skill-name>` | [plugins](https://antigravity.google/docs/plugins) |
