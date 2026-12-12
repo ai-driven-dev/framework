@@ -70,6 +70,8 @@ const hooks = declareHooks(
     manifestNamesHooks: false,
     // Claude runs prompt, agent and http hooks too, so every group and item is kept as shipped.
     file: { wrapper: {}, entries: { shape: "matchers", itemsKept: "all" } },
+    // Claude tests a handler's `if` against the tool call before it spawns the handler.
+    honoursCondition: true,
     flat: { scriptsDir: ".claude/hooks/", sharedFile: ".claude/settings.json" },
   }
 );

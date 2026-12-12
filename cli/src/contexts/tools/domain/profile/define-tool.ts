@@ -5,7 +5,7 @@ import type {
   TierOverrides,
 } from "../../contract/tool-profile.js";
 import type { AiTool, IdeToolConfig, ProfileSections } from "../profile.js";
-import { contractOf, type ToolFormats } from "./contract-builders.js";
+import { contractOf, type DeclaredContract, type ToolFormats } from "./contract-builders.js";
 import { type BuiltSections, buildSections, type DeclaredSections } from "./declared-sections.js";
 import {
   aiConfigWrites,
@@ -36,13 +36,19 @@ export declare class ProfileBrand {
 
 /** Each declared contract, built on first ask by the builder its kind names. */
 function contractsOf(
-  declared: AiToolSpec<DeclaredSections>["buildContracts"],
+  { buildContracts, hooks }: Pick<AiToolSpec<DeclaredSections>, "buildContracts" | "hooks">,
   formats: ToolFormats
 ): AiTool["buildContracts"] {
-  const { marketplace, flat } = declared;
+  const { marketplace, flat } = buildContracts;
+  // A handler's `if` ships only where the host tests it before starting the handler.
+  const built = (declared: DeclaredContract) => {
+    const contract = contractOf(declared, formats);
+    if (hooks?.honoursCondition !== true) return contract;
+    return () => ({ ...contract(), keepsConditionedHooks: true as const });
+  };
   return {
-    ...(marketplace && { marketplace: contractOf(marketplace, formats) }),
-    ...(flat && { flat: contractOf(flat, formats) }),
+    ...(marketplace && { marketplace: built(marketplace) }),
+    ...(flat && { flat: built(flat) }),
   };
 }
 
@@ -92,7 +98,7 @@ export function defineAiTool<S extends DeclaredSections>(
   refuseDirectory(toolId, spec.directory);
   const { value: toolSuffix } = new ToolSuffix(spec.toolSuffix);
   refuseWithoutBuildContract(toolId, spec.buildContracts);
-  const contracts = contractsOf(spec.buildContracts, formats);
+  const contracts = contractsOf(spec, formats);
   const capabilities = buildSections(declared, { directory: spec.directory, toolSuffix, formats });
   refuseUnknownSections(toolId, capabilities);
   refuseDisagreeingPlugin(toolId, capabilities);

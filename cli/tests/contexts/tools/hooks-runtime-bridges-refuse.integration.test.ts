@@ -3,13 +3,14 @@
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { BridgedHostId } from "./testing/bridged-hosts.builder.js";
-import { hooksOf } from "./testing/bridged-hosts.builder.js";
+import { hooksOf, jsonLines } from "./testing/bridged-hosts.builder.js";
 import { capturedSample, captureFile } from "./testing/hook-payload-captures.builder.js";
 import {
   bridgeOf,
   capturedPayloads,
   cleanWorkspaces,
   RECORD,
+  type Recorded,
   recorded,
   start,
   toolCall,
@@ -114,3 +115,52 @@ describe("the shared adapter, through Kilo's bridge, off the moment before a too
     await expect(onPluginHook("kilo")(ws, "write")).resolves.toBeDefined();
   });
 });
+
+/** A group whose shell hook names Claude Code's `if` permission rule. */
+const gatedShell = (rule: string) =>
+  JSON.stringify({
+    hooks: {
+      PreToolUse: [
+        { matcher: "Bash|bash", hooks: [{ type: "command", command: RECORD, if: rule }] },
+      ],
+    },
+  });
+
+/** OpenCode 1 and Kilo, before a captured shell call rewritten to run `command`. */
+const beforeShell = async (host: BridgedHostId, ws: Workspace, command: string) => {
+  const calls = await capturedPayloads<Before>(host, "tool.execute.before", ws.project);
+  const found = calls.find((payload) => payload.call.tool === "bash");
+  if (found === undefined) throw new Error("no captured bash call");
+  const { plugin } = await start(ws, { directory: ws.project });
+  await plugin["tool.execute.before"](found.call, {
+    ...found.output,
+    args: { ...found.output.args, command },
+  });
+};
+
+describe.each(["opencode", "kilo"] as const)(
+  "%s before a shell call, under an `if` rule",
+  (host) => {
+    it("starts no hook for a command the rule does not match", async () => {
+      const ws = await workspace(host, bridgeOf(host, gatedShell("Bash(*flow-state.cjs*)")));
+      await beforeShell(host, ws, "npm test");
+
+      expect(await jsonLines<Recorded>(ws.record)).toStrictEqual([]);
+    });
+
+    it("starts the hook once for a command the rule matches", async () => {
+      const ws = await workspace(host, bridgeOf(host, gatedShell("Bash(*flow-state.cjs*)")));
+      const route = 'node "/p/scripts/flow-state.cjs" "t" route approved';
+      await beforeShell(host, ws, route);
+
+      expect((await recorded(ws, 1)).map((call) => call.command)).toStrictEqual([route]);
+    });
+
+    it("starts no hook when the rule names another tool", async () => {
+      const ws = await workspace(host, bridgeOf(host, gatedShell("Edit(*)")));
+      await beforeShell(host, ws, "npm test");
+
+      expect(await jsonLines<Recorded>(ws.record)).toStrictEqual([]);
+    });
+  }
+);

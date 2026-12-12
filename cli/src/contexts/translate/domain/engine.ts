@@ -13,6 +13,7 @@ import {
   isHooksFile,
   type ProjectHooks,
   projectHooks,
+  withoutConditionedHooks,
   withoutHooks,
 } from "./rules/hook-scripts.js";
 import type {
@@ -68,13 +69,25 @@ function compareText(a: string, b: string): number {
 }
 
 export function translate(dist: PluginDistribution, layout: TranslateLayout): Translation {
-  const { plans, ...rest } = planLayout(dist, layout);
+  const shipped = keepsConditionedHooks(layout) ? dist : withoutConditionedHooks(dist);
+  const { plans, ...rest } = planLayout(shipped, layout);
   const applied = plans.map(applyPlan);
   const sources = new Map(
     plans.flatMap(({ source }, at) => (source === "" ? [] : [[applied[at].relativePath, source]]))
   );
   const files = [...applied].sort((a, b) => compareText(a.relativePath, b.relativePath));
   return { ...rest, files, sources };
+}
+
+/** Whether the target tests a hook handler's `if` before starting it, as its build contract says. */
+function keepsConditionedHooks(layout: TranslateLayout): boolean {
+  if (layout.kind === "build") return layout.contract.keepsConditionedHooks === true;
+  const { tool } = layout;
+  if (tool.kind !== "ai") return false;
+  return (
+    (tool.buildContract("marketplace") ?? tool.buildContract("flat"))?.keepsConditionedHooks ===
+    true
+  );
 }
 
 function planLayout(dist: PluginDistribution, layout: TranslateLayout): LayoutPlan {

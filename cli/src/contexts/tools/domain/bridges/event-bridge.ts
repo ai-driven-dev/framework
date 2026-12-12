@@ -40,7 +40,7 @@ function callTableDeclarations(table: BridgeHookTable): string {
     const calls = table
       .callsOf(event)
       .map(({ matcher, ...call }) =>
-        matcher === undefined ? call : { ...call, tools: matcherNames(matcher) }
+        matcher === undefined ? call : { ...call, tools: [...new Set(matcherNames(matcher))] }
       );
     return `const ${name} = ${JSON.stringify(calls)};`;
   }).join("\n");
@@ -154,6 +154,8 @@ export function declareBridgeHooks<
       ...rest,
       flat: { scriptsDir: `${directory}hooks/`, loaderEntry },
       events: bridgedEvents(natives),
+      // The bridge's `permits` tests a handler's `if` before it runs the script.
+      honoursCondition: true,
     }
   );
 }

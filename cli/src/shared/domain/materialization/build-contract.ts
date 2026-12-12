@@ -112,6 +112,8 @@ export type ArtifactContract =
 export type SupportedArtifact = Extract<ArtifactContract, { supported: true }>;
 
 export interface ToolBuildContract {
+  /** Whether a hook handler carrying `if` is shipped: only to a host that tests it before starting it. */
+  readonly keepsConditionedHooks?: true;
   /** Replaces the source's `${CLAUDE_PLUGIN_ROOT}`; absent for a flat-only contract. */
   readonly pluginRootToken?: string;
   /** Relative to the plugin tree root; null if no manifest. */

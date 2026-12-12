@@ -25,12 +25,13 @@ export function matcherGroupsByEvent(hooks: unknown): [string, PluginMatcherGrou
   );
 }
 
-/** A command a generated bridge replays: the script under `hooks/`, its arguments, and its
- * group's matcher. */
+/** A command a generated bridge replays: the script under `hooks/`, its arguments, its group's
+ * matcher, and the Claude Code `if` permission rule that filters it. */
 export interface BridgeHookCall {
   readonly script: string;
   readonly args: readonly string[];
   readonly matcher?: string;
+  readonly if?: string;
 }
 
 // Only `node <plugin root>/hooks/<rel> [args...]` can be replayed, the path quoted (a plugin root
@@ -40,12 +41,13 @@ const BRIDGED_COMMAND = new RegExp(
   `^node\\s+("?)${escapeRegExp(SOURCE_PLUGIN_ROOT_TOKEN)}/hooks/([^\\s"]+)\\1(.*)$`
 );
 
-function bridgedCall(command: string | undefined): BridgeHookCall | null {
+function bridgedCall({ command, if: rule }: PluginHookItem): BridgeHookCall | null {
   if (typeof command !== "string") return null;
   const match = BRIDGED_COMMAND.exec(command.trim());
   if (match === null) return null;
   const [, , script, rest] = match;
-  return { script, args: rest.length === 0 ? [] : rest.trim().split(/\s+/) };
+  const args = rest.length === 0 ? [] : rest.trim().split(/\s+/);
+  return typeof rule === "string" ? { script, args, if: rule } : { script, args };
 }
 
 // A host that offers `apply_patch` writes files through it instead of `edit` and `write`; a
@@ -69,7 +71,7 @@ export function bridgeHookCalls(
 ): readonly BridgeHookCall[] {
   return (groups ?? []).flatMap((group) =>
     (group.hooks ?? []).flatMap((hook) => {
-      const call = bridgedCall(hook.command);
+      const call = bridgedCall(hook);
       if (call === null) return [];
       return [group.matcher ? { ...call, matcher: bridgedMatcher(group.matcher) } : call];
     })

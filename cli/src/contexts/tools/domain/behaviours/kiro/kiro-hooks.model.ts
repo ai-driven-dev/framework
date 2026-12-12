@@ -130,10 +130,13 @@ function hooksOfEvent(where: Where, groups: readonly PluginMatcherGroup[]): Buil
       ]).map((call) => hooksOfCall(where, call, item.timeout))
     )
   );
-  return {
-    hooks: built.flatMap((one) => one.hooks),
-    warnings: built.flatMap((one) => one.warnings),
-  };
+  // Groups giving a script per shell tool collapse onto Kiro's one shell tag, or onto no matcher: one hook each.
+  const once = new Map(
+    built
+      .flatMap((one) => one.hooks)
+      .map((hook) => [`${hook.matcher}\0${hook.action.command}`, hook])
+  );
+  return { hooks: [...once.values()], warnings: built.flatMap((one) => one.warnings) };
 }
 
 export function mergeKiroHooks(
