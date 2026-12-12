@@ -1,11 +1,5 @@
 # Browsing
 
-## Setup
-
-- Tool: {{Which browser tool do agents drive for this project, and how is it started?}}
-- Profile: {{Which browser profile or account does project work use?}}
-- Entry: {{Which URL does project work start from?}}
-
-## Access
-
-- {{How does an agent reach signed-in pages, without recording a secret?}}
+| Site | Entry URL | Tool | Signed-in access |
+| --- | --- | --- | --- |
+| {{Which site or environment?}} | {{Which URL does work start from?}} | {{Which browser tool, and how is it started?}} | {{How is a signed-in page reached, without recording a secret or a personal account?}} |
