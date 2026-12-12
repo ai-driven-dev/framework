@@ -14,7 +14,7 @@ flowchart TD
     direction TB
     batch[["/aidd-dev:10-batch repairs the<br/>independent findings in parallel"]]
     executor[["executor agent, fresh for each<br/>phase and each repair, runs<br/>/aidd-dev:02-implement on the next<br/>phase of plan.md only, or on the<br/>findings still open or the<br/>failures in assert.md, writing and<br/>running the phase's Test Scope<br/>tests, never runs<br/>/aidd-dev:03-assert, and commits and<br/>pushes with /aidd-vcs:01-commit,<br/>into run.md"]]
-    build[["executor agent, fresh for the<br/>change and for each repair,<br/>implements source.md's acceptance<br/>criteria or the findings still<br/>open, with a test proving each,<br/>runs those tests, commits and<br/>pushes with /aidd-vcs:01-commit,<br/>and records each criterion with<br/>its test and result into run.md"]]
+    build[["executor agent, fresh for the<br/>change and for each repair,<br/>implements source.md's acceptance<br/>criteria or the findings still<br/>open, with a test proving each,<br/>runs those tests, commits and<br/>pushes with /aidd-vcs:01-commit,<br/>and records one row per criterion<br/>from /aidd-dev:02-implement's<br/>run template into run.md"]]
     assert[["validator agent, which wrote no<br/>code, runs /aidd-dev:03-assert on<br/>the pushed SHA and records each<br/>failure without fixing it, into<br/>assert.md"]]
   end
   candidate-committed([Pushed candidate SHA with<br/>plan.md and a passing assert.md<br/>for it])

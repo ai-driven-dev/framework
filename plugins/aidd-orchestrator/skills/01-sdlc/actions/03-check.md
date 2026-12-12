@@ -30,7 +30,7 @@ flowchart TD
   decision-needed([A finding already acted on<br/>awaits the user's decision])
   stopped([Agent or evidence unavailable])
   entry --> review
-  review -->|clears| challenge
+  review -->|large-clears| challenge
   review -->|small-clears| small-trusted
   review -->|findings| repeat
   review -.->|unavailable| stopped
@@ -68,6 +68,7 @@ flowchart TD
 
 ## Rules
 
+- Take small-clears for a small source.md: it has no challenge and ends at small-trusted.
 - Start a fresh agent for each call of each round.
 - Have the reviewer report a finding when the last round of assert.md has a Head other than the candidate SHA.
 - Count a product finding as again when flow.json holds a check route with outcome product-findings.
