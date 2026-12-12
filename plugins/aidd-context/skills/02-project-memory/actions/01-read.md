@@ -11,7 +11,7 @@ The project root, and the bank when one exists.
 1. From the project root, run the skill's `scripts/project-memory.cjs changes` with node: the bank's last commit, the files changed since, each misplaced folder. No bank commit means a setup, else a refresh.
 2. Read the project in the order of [reading sources](../references/reading-sources.md), the changed files first on a refresh.
 3. Find its [capabilities](../references/capabilities.md) and its [outside tools](../references/ecosystem-signals.md).
-4. On a refresh, review the bank per the [review protocol](../references/review-protocol.md).
+4. On a refresh, review the bank per the [review protocol](../references/review-protocol.md), and list each detected capability with no file.
 5. List the files to create, the lines to add, and the bank lines to replace or remove with their reason.
 6. If the list is empty and no tool is to be wired, say the bank is current and stop.
 7. Send one message, opened by one line: what is stale, what is to wire. Then number the items: each file to create, each misplaced folder, each [tool](../references/tools.md) to wire, each bank line to change.
