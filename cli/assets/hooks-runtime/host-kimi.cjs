@@ -42,6 +42,8 @@ function readEvent() {
     event,
     files: filesOf(event, writtenFiles(tool, input, cwd, raw.tool_response)),
     ...(SHELLS.has(tool) && typeof input?.command === "string" ? { command: input.command } : {}),
+    // What started the session: a compaction's start is no new session.
+    ...(event === "SessionStart" && typeof raw.source === "string" ? { source: raw.source } : {}),
     stopActive: raw.stop_hook_active === true,
     sessionId: typeof raw.session_id === "string" ? raw.session_id : null,
     cwd,
@@ -55,6 +57,9 @@ function answer() {}
 
 /** No Stop payload was captured, so no answer to it is known to take effect. */
 function continueTurn() {}
+
+/** Refuses nothing: no PreToolUse payload has been captured. */
+function refuse() {}
 
 /** Whether `folder` is a folder of this user's alone, created when `create` and missing; its parent must exist. */
 function ownFolder(folder, create) {
@@ -87,4 +92,33 @@ function hooksFolder(name, create) {
   return ownFolder(hooks, create) && ownFolder(own, create) ? own : null;
 }
 
-module.exports = { readEvent, answer, continueTurn, ownFolder, hooksFolder };
+/** Runs `hook` on the host's event and answers its verdict in this host's terms: `inform`, which
+ * never holds a turn end, `continue` before the turn ends, or `refuse` the tool about to run. Its
+ * `text` for the model and `person` for the person are lists of `{ case, values }`, each a
+ * message of what `messages` loads, with its `{name}` filled. A hook that throws, or whose messages fail to load or lack a
+ * case, answers nothing and exits 0, with one line on standard error. */
+function run(hook, messages = () => ({})) {
+  let loaded;
+  const told = (said = []) =>
+    said
+      .map(({ case: name, values = {} }) => {
+        if (!Object.hasOwn(loaded, name)) throw new Error(`no message for case ${name}`);
+        return loaded[name].replace(/\{(\w+)\}/gu, (whole, key) =>
+          key in values ? values[key] : whole
+        );
+      })
+      .join("\n");
+  try {
+    const event = readEvent();
+    const verdict = event === undefined ? undefined : hook(event);
+    loaded = messages();
+    const [text, person] = [told(verdict?.text), told(verdict?.person)];
+    if (verdict?.kind === "inform") answer({ text, person });
+    else if (verdict?.kind === "continue") continueTurn(text, person);
+    else if (verdict?.kind === "refuse") refuse(text);
+  } catch (error) {
+    process.stderr.write(`aidd hook failed: ${String(error?.message ?? error).split("\n")[0]}\n`);
+  }
+}
+
+module.exports = { run, readEvent, answer, continueTurn, refuse, ownFolder, hooksFolder };

@@ -4,7 +4,7 @@ Resolve the base and gather the change to describe.
 
 ## Input
 
-An optional base overriding the resolved one, and the existing request when there is one.
+An optional base overriding the resolved one, the existing request when there is one, and the expected remote SHAs of the head and base when a caller supplies them.
 
 ## Process
 
@@ -13,7 +13,7 @@ An optional base overriding the resolved one, and the existing request when ther
    - Existing request: use its base.
    - Base given: use it.
    - Otherwise: map the branch prefix through the convention in `aidd_docs/memory/vcs.md`, else take the repository's default branch, never assuming `main`.
-3. Summarize the change from the full diff between the base and the head.
+3. Summarize the change from the full diff between the base and the head, at the supplied SHAs when present.
 4. Read [draft](02-draft.md).
 
 ## Output

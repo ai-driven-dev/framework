@@ -1,0 +1,3 @@
+{
+  "no-task": "Telemetry: no task on {branch}. aidd telemetry task <name> [--ticket <ref>]"
+}

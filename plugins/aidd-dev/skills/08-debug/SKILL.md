@@ -1,33 +1,28 @@
 ---
 name: 08-debug
-description: Reproduce and fix a known bug, or find an unknown root cause by hypothesis validation. Use when the user wants to fix a bug, find why something breaks, or reopen a stuck investigation. Not for building a feature or reviewing a diff.
-argument-hint: bug | symptom
+description: Investigates a bug when the user wants to reproduce a symptom, establish its cause, or reopen a stalled diagnosis.
+argument-hint: symptom | issue | task folder
 ---
 
-# Skill: debug
+# Debug
 
-Diagnose and fix issues through structured hypothesis validation, root-cause analysis, and a test-driven fix.
-
-## Actions
-
-| #   | Action          | When to use                                                                   |
-| --- | --------------- | ----------------------------------------------------------------------------- |
-| 01  | [01-reproduce.md](actions/01-reproduce.md) | A known bug must be fixed end to end: reproduce, test-driven fix, branch, PR   |
-| 02  | [02-debug.md](actions/02-debug.md) | Root cause unknown: enumerate hypotheses, validate each, confirm the cause     |
-| 03  | [03-reflect-issue.md](actions/03-reflect-issue.md) | Stuck or prior fixes failed: reopen the search space, instrument logs first    |
-
-Pick the one action matching the intent; never default to `01`. Triggers like "reproduce and fix" route to `01`, "why does this happen" to `02`, "I'm stuck" or "previous fixes didn't work" to `03`. Ask one question when the intent is ambiguous. Before running an action, read its file in `actions/`, not only the table or assets.
+```mermaid
+flowchart TD
+  entry([symptom or resolved issue]) --> reproduce["actions/01-reproduce.md"]
+  entry -->|"usable evidence and leads remain"| debug["actions/02-debug.md"]
+  entry -->|"prior investigation exhausted"| reflect["actions/03-reflect-issue.md"]
+  reproduce -->|"usable evidence"| debug
+  reproduce -->|"no usable evidence"| report["actions/04-report.md"]
+  debug -->|"cause confirmed"| report
+  debug -->|"initial leads exhausted"| reflect
+  debug -->|"missing prerequisite"| report
+  reflect -->|"new evidence"| debug
+  reflect -->|"no actionable lead"| report
+  report -->|"cause confirmed"| diagnosed([cause and evidence])
+  report -->|"cause unconfirmed"| blocked([diagnosis blocked])
+```
 
 ## Transversal rules
 
-- One action per run: follow only the matching action file.
-- Scope each fix to its bug: never bundle drive-by refactors.
-- Confirm the root cause before fixing; the diagnostic actions stop at a confirmed cause.
-
-## Assets
-
-- `assets/task-template.md`: the per-hypothesis tracking file the debug action fills.
-
-## References
-
-- `references/mermaid-conventions.md`: the project's Mermaid conventions for the action-path flowchart.
+- Accept a symptom or the contents of an existing issue as input.
+- Leave product behavior, tracker items and version control unchanged.

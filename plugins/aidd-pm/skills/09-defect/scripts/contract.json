@@ -1,0 +1,18 @@
+{
+  "kind": "defect",
+  "unit": "file",
+  "scope": ["aidd_docs/backlog/defects/*.md"],
+  "rules": {
+    "DEFECT-01": {
+      "op": "template",
+      "in": "*.md",
+      "template": "../assets/defect-template.md",
+      "optional": ["Context", "Reproduction", "Evidence", "Verification", "Cancellation"],
+      "extraKeys": ["source", "depends_on", "related_to", "supersedes", "order", "estimate"],
+      "values": { "status": ["reported", "ready", "in-progress", "done", "cancelled"] },
+      "filled": true,
+      "why": "the backlog reads every Defect in one required form, its expected, actual and impact always stated",
+      "fix": "follow defect-template.md, and omit a section the evidence does not support rather than leave it empty"
+    }
+  }
+}

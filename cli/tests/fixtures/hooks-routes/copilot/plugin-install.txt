@@ -6,6 +6,24 @@
 ## project/.github/plugins/aidd-context/hooks/artifacts.cjs
 script, identical to the plugin source
 
+## project/.github/plugins/aidd-context/hooks/artifacts.messages.json
+{
+  "route-hold": "This flow route waits until the task's reports hold their AIDD contract: fix them, then run the route again.",
+  "fix": "These files break their AIDD contract. Fix each line below with a minimal edit; keep everything else as it is.",
+  "finding": "{file}:{line} {rule} {fix}",
+  "broken": "{contract}: {error}",
+  "broken-file": "{file}: {contract}: {error}",
+  "template": "{file} template: {template}",
+  "more": "+{count} more: run the skill's validate script"
+}
+
+
+## project/.github/plugins/aidd-context/hooks/flow-hold.cjs
+script, identical to the plugin source
+
+## project/.github/plugins/aidd-context/hooks/flow-run.cjs
+script, identical to the plugin source
+
 ## project/.github/plugins/aidd-context/hooks/hooks.json
 {
   "hooks": {
@@ -80,7 +98,7 @@ script, identical to the plugin source
       "fix": {
         "no-action": "move the steps into actions/<NN>-<slug>.md and route to it from a flowchart LR diagram",
         "no-diagram": "draw the actions as a flowchart LR diagram",
-        "not-flowchart-lr": "start the diagram with flowchart LR",
+        "not-flowchart": "start the diagram with flowchart LR or TD",
         "missing-node": "draw a node labeled {action}",
         "node-without-action": "remove the node or write its action file",
         "box-not-action": "draw only action files as boxes; cite a reference from the step that uses it",
@@ -306,7 +324,13 @@ script, identical to the plugin source
 ## project/.github/plugins/aidd-context/hooks/lib/contracts/lib/markdown.cjs
 script, identical to the plugin source
 
+## project/.github/plugins/aidd-context/hooks/lib/contracts/lib/message.cjs
+script, identical to the plugin source
+
 ## project/.github/plugins/aidd-context/hooks/lib/contracts/lib/ops.cjs
+script, identical to the plugin source
+
+## project/.github/plugins/aidd-context/hooks/lib/hook-state.cjs
 script, identical to the plugin source
 
 ## project/.github/plugins/aidd-context/hooks/lib/host.cjs
@@ -317,6 +341,188 @@ script, identical to the plugin source
 
 ## project/.github/plugins/aidd-context/hooks/memory.cjs
 script, identical to the plugin source
+
+## project/.github/plugins/aidd-context/hooks/memory.messages.json
+{
+  "malformed-marker": "aidd-context: {file} has a malformed project memory marker, not synced",
+  "duplicated-marker": "aidd-context: {file} has a duplicated project memory marker, not synced",
+  "unpaired-marker": "aidd-context: {file} has an unpaired project memory marker, not synced",
+  "markers-out-of-order": "aidd-context: {file} has its project memory markers out of order, not synced",
+  "markers-in-fence": "aidd-context: {file} has its project memory markers inside a code fence, not synced",
+  "foreign-line": "aidd-context: {file} holds a line the memory block would not write (\"{line}\"), not synced",
+  "not-written": "aidd-context: {file} not written ({error}), skipped"
+}
+
+
+## project/.github/plugins/aidd-orchestrator/.plugin/plugin.json
+{
+  "hooks": "./hooks/hooks.json"
+}
+
+## project/.github/plugins/aidd-orchestrator/hooks/artifacts.cjs
+script, identical to the plugin source
+
+## project/.github/plugins/aidd-orchestrator/hooks/artifacts.messages.json
+{
+  "route-hold": "This flow route waits until the task's reports hold their AIDD contract: fix them, then run the route again.",
+  "fix": "These files break their AIDD contract. Fix each line below with a minimal edit; keep everything else as it is.",
+  "finding": "{file}:{line} {rule} {fix}",
+  "broken": "{contract}: {error}",
+  "broken-file": "{file}: {contract}: {error}",
+  "template": "{file} template: {template}",
+  "more": "+{count} more: run the skill's validate script"
+}
+
+
+## project/.github/plugins/aidd-orchestrator/hooks/flow-hold.cjs
+script, identical to the plugin source
+
+## project/.github/plugins/aidd-orchestrator/hooks/flow-run.cjs
+script, identical to the plugin source
+
+## project/.github/plugins/aidd-orchestrator/hooks/hooks.json
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/hooks/artifacts.cjs\" start",
+            "timeout": 5,
+            "statusMessage": "AIDD Orchestrator: note turn start"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Shell|bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/hooks/artifacts.cjs\" gate",
+            "timeout": 5,
+            "statusMessage": "AIDD Orchestrator: hold a flow route on a broken report"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|Bash|Shell|bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/hooks/artifacts.cjs\" mark",
+            "timeout": 5,
+            "statusMessage": "AIDD Orchestrator: check written artifacts"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/hooks/flow-hold.cjs\" stop",
+            "timeout": 5,
+            "statusMessage": "AIDD Orchestrator: check written artifacts and hold an unfinished flow run"
+          }
+        ]
+      }
+    ]
+  }
+}
+
+
+## project/.github/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/assets/source-template.md
+<!-- Fill each section, drop Handed back, Assumptions and Acceptance criteria when empty, leave Size out until Frame sizes the change, then strip this comment. -->
+
+# Source: {{request title}}
+
+- Origin: {{ticket reference, or request}}
+- Size: {{small or large}}
+
+## Request
+
+{{the request without its mode word, or the resolved ticket}}
+
+## Handed back
+
+- {{refusal or product finding handed back}}
+
+## Assumptions
+
+- {{remaining gap}}: {{answer}}
+
+## Acceptance criteria
+
+- {{observable behaviour a test proves, written on the small route}}
+
+
+## project/.github/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/scripts/contract.json
+{
+  "kind": "source",
+  "unit": "file",
+  "scope": [
+    "aidd_docs/tasks/**/source.md"
+  ],
+  "flowReports": true,
+  "rules": {
+    "SOURCE-01": {
+      "op": "template",
+      "in": "source.md",
+      "template": "../assets/source-template.md",
+      "optional": [
+        "Handed back",
+        "Assumptions",
+        "Acceptance criteria"
+      ],
+      "why": "the shadow scan, the spec and the pull request read the request, what was handed back and what was assumed from the same places",
+      "fix": "follow source-template.md"
+    },
+    "SOURCE-02": {
+      "op": "custom",
+      "in": "source.md",
+      "check": "request",
+      "why": "a reader finds where the request came from, its size and the request itself in the same places",
+      "fix": {
+        "missing-line": "has no \"- Origin:\" line, write it as the template does",
+        "bad-line": "\"- Origin:\" must be a ticket reference or request, as the template writes it",
+        "empty-request": "write the request under Request, as the template does",
+        "bad-size": "\"- Size:\" must be small or large, as the template writes it",
+        "no-criteria": "a small change needs its acceptance criteria under Acceptance criteria, as the template writes them"
+      }
+    }
+  }
+}
+
+
+## project/.github/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/scripts/custom/flow-graph.cjs
+script, identical to the plugin source
+
+## project/.github/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/scripts/custom/request.cjs
+script, identical to the plugin source
+
+## project/.github/plugins/aidd-orchestrator/hooks/lib/contracts/lib/engine.cjs
+script, identical to the plugin source
+
+## project/.github/plugins/aidd-orchestrator/hooks/lib/contracts/lib/markdown.cjs
+script, identical to the plugin source
+
+## project/.github/plugins/aidd-orchestrator/hooks/lib/contracts/lib/message.cjs
+script, identical to the plugin source
+
+## project/.github/plugins/aidd-orchestrator/hooks/lib/contracts/lib/ops.cjs
+script, identical to the plugin source
+
+## project/.github/plugins/aidd-orchestrator/hooks/lib/hook-state.cjs
+script, identical to the plugin source
+
+## project/.github/plugins/aidd-orchestrator/hooks/lib/host.cjs
+script, identical to the host adapter host-copilot.cjs
 
 ## project/.github/plugins/aidd-telemetry/.plugin/plugin.json
 {
@@ -358,12 +564,6 @@ script, identical to the plugin source
 ## project/.github/plugins/aidd-telemetry/hooks/lib/aidd.cjs
 script, identical to the plugin source
 
-## project/.github/plugins/aidd-telemetry/hooks/lib/claude-only.cjs
-script, identical to the plugin source
-
-## project/.github/plugins/aidd-telemetry/hooks/lib/codex-session-file.cjs
-script, identical to the plugin source
-
 ## project/.github/plugins/aidd-telemetry/hooks/lib/consent.cjs
 script, identical to the plugin source
 
@@ -382,15 +582,21 @@ script, identical to the plugin source
 ## project/.github/plugins/aidd-telemetry/hooks/lib/telemetry-dir.cjs
 script, identical to the plugin source
 
-## project/.github/plugins/aidd-telemetry/hooks/lib/tool.cjs
-script, identical to the plugin source
-
 ## project/.github/plugins/aidd-telemetry/hooks/task.cjs
 script, identical to the plugin source
 
+## project/.github/plugins/aidd-telemetry/hooks/task.messages.json
+{
+  "no-task": "Telemetry: no task on {branch}. aidd telemetry task <name> [--ticket <ref>]"
+}
+
+
 # recorded
-project copilot aidd-context scope=project: 20 hook files
+project copilot aidd-context scope=project: 26 hook files
   .github/plugins/aidd-context/hooks/artifacts.cjs
+  .github/plugins/aidd-context/hooks/artifacts.messages.json
+  .github/plugins/aidd-context/hooks/flow-hold.cjs
+  .github/plugins/aidd-context/hooks/flow-run.cjs
   .github/plugins/aidd-context/hooks/hooks.json
   .github/plugins/aidd-context/hooks/lib/contracts/04-skill-generate/scripts/contract.json
   .github/plugins/aidd-context/hooks/lib/contracts/04-skill-generate/scripts/custom/mermaid.cjs
@@ -406,26 +612,45 @@ project copilot aidd-context scope=project: 20 hook files
   .github/plugins/aidd-context/hooks/lib/contracts/07-command-generate/scripts/contract.json
   .github/plugins/aidd-context/hooks/lib/contracts/lib/engine.cjs
   .github/plugins/aidd-context/hooks/lib/contracts/lib/markdown.cjs
+  .github/plugins/aidd-context/hooks/lib/contracts/lib/message.cjs
   .github/plugins/aidd-context/hooks/lib/contracts/lib/ops.cjs
+  .github/plugins/aidd-context/hooks/lib/hook-state.cjs
   .github/plugins/aidd-context/hooks/lib/host.cjs
   .github/plugins/aidd-context/hooks/lib/markdown.cjs
   .github/plugins/aidd-context/hooks/memory.cjs
+  .github/plugins/aidd-context/hooks/memory.messages.json
   projectHooks null
   dependents []
-project copilot aidd-telemetry scope=project: 13 hook files
+project copilot aidd-telemetry scope=project: 11 hook files
   .github/plugins/aidd-telemetry/hooks/hooks.json
   .github/plugins/aidd-telemetry/hooks/ledger.cjs
   .github/plugins/aidd-telemetry/hooks/lib/aidd.cjs
-  .github/plugins/aidd-telemetry/hooks/lib/claude-only.cjs
-  .github/plugins/aidd-telemetry/hooks/lib/codex-session-file.cjs
   .github/plugins/aidd-telemetry/hooks/lib/consent.cjs
   .github/plugins/aidd-telemetry/hooks/lib/context.cjs
   .github/plugins/aidd-telemetry/hooks/lib/git.cjs
   .github/plugins/aidd-telemetry/hooks/lib/host.cjs
   .github/plugins/aidd-telemetry/hooks/lib/jsonl.cjs
   .github/plugins/aidd-telemetry/hooks/lib/telemetry-dir.cjs
-  .github/plugins/aidd-telemetry/hooks/lib/tool.cjs
   .github/plugins/aidd-telemetry/hooks/task.cjs
+  .github/plugins/aidd-telemetry/hooks/task.messages.json
+  projectHooks null
+  dependents []
+project copilot aidd-orchestrator scope=project: 15 hook files
+  .github/plugins/aidd-orchestrator/hooks/artifacts.cjs
+  .github/plugins/aidd-orchestrator/hooks/artifacts.messages.json
+  .github/plugins/aidd-orchestrator/hooks/flow-hold.cjs
+  .github/plugins/aidd-orchestrator/hooks/flow-run.cjs
+  .github/plugins/aidd-orchestrator/hooks/hooks.json
+  .github/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/assets/source-template.md
+  .github/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/scripts/contract.json
+  .github/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/scripts/custom/flow-graph.cjs
+  .github/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/scripts/custom/request.cjs
+  .github/plugins/aidd-orchestrator/hooks/lib/contracts/lib/engine.cjs
+  .github/plugins/aidd-orchestrator/hooks/lib/contracts/lib/markdown.cjs
+  .github/plugins/aidd-orchestrator/hooks/lib/contracts/lib/message.cjs
+  .github/plugins/aidd-orchestrator/hooks/lib/contracts/lib/ops.cjs
+  .github/plugins/aidd-orchestrator/hooks/lib/hook-state.cjs
+  .github/plugins/aidd-orchestrator/hooks/lib/host.cjs
   projectHooks null
   dependents []
 project copilot nativeRegistrations pluginRefs null

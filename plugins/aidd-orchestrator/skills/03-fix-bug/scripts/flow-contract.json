@@ -1,0 +1,143 @@
+{
+  "kind": "flow",
+  "unit": "folder",
+  "targets": "plugins/aidd-orchestrator/skills/*",
+  "marker": "SKILL.md",
+  "messages": {
+    "run-open": "The {flow} run is open at {phase}: finish the phase, or stop the run if the user moved on, before ending the turn.",
+    "run-needs": "- {report} from {call}: still needed by {outcomes}",
+    "run-next": "Next: {route} once the phase reaches that outcome.",
+    "run-next-or-wait": "Next: {route} once the phase reaches that outcome, or {wait} right before asking the user.",
+    "run-stop": "Stop: {stop} if the user moved on from this run.",
+    "flow-no-route": "no route from entry",
+    "run-foreign": "this folder holds a run of {flow}: give {own} its own task folder",
+    "run-held": "{task} holds this worktree's open {flow} run at {phase}: finish it, or stop it with {stop}",
+    "run-held-unread": "{task} holds this worktree's open run, which cannot be read here: finish it, or stop it with {stop}",
+    "run-unstarted": "start the run first",
+    "run-ended": "the run ended at {phase}",
+    "run-capped": "{phase} was entered {times} times: stop the run with {stop}",
+    "run-lost-phase": "the recorded phase {phase} is not in the graph",
+    "run-unknown-outcome": "{outcome} is not a route of {phase}: use {outcomes}",
+    "run-missing-report": "{outcome} needs {report} in the task folder: {call}",
+    "run-auto-wait": "an auto run never waits for the user: run the phase's calls and route its outcome",
+    "run-bad-state": "{file} is not valid JSON",
+    "plan-refused": "the plan cannot be written",
+    "plan-not-list": "{key}: give a list",
+    "plan-not-object": "{key}[{index}]: give an object",
+    "plan-routes-not-object": "{slug}: give routes as an object",
+    "plan-unnamed": "give the plan a name, a description and a request",
+    "plan-not-kebab": "{name}: write it in kebab-case",
+    "plan-no-phase": "give the plan at least one phase",
+    "plan-unnamed-phase": "phases[{index}]: give it a slug",
+    "plan-incomplete-phase": "{slug}: give it a title and an input",
+    "plan-reserved": "{id}: reserved for the start of the flow",
+    "plan-unlabeled-end": "{id}: give it a label",
+    "plan-colon": "{text}: write it without a colon",
+    "plan-unsafe": "{text}: write it without \" or ]"
+  },
+  "rules": {
+    "FLOW-01": {
+      "op": "custom",
+      "in": "SKILL.md",
+      "check": "flow-graph",
+      "why": "a flow can only follow declared routes with matching phase outcomes",
+      "fix": {
+        "not-flowchart-td": "write a Mermaid flowchart TD",
+        "unfilled-slot": "fill the remaining template slots",
+        "unknown-row": "use a node or edge from the template",
+        "box-clash": "give the box {id} an id no node or other box uses",
+        "unclosed-box": "close the box {id} with end",
+        "stray-end": "open a box before this end",
+        "duplicate-node": "declare {id} only once",
+        "missing-root": "place the runtime in a flow folder holding its SKILL.md",
+        "no-entry": "declare entry as an endpoint",
+        "undeclared-end": "declare both ends of this route",
+        "misplaced-route": "route from entry to a step, or from a step to its next node",
+        "duplicate-route": "give {from} only one route for {outcome}",
+        "duplicate-default-route": "give {from} only one default route",
+        "unreachable": "make {id} reachable from entry",
+        "no-terminal-path": "give {id} a path to a terminal outcome",
+        "step-calls-capability": "draw the call to {ref} as a call node",
+        "step-delegates": "draw the delegation to the {role} as a call node",
+        "unnamed-call": "name or describe the capability {id} calls",
+        "unaddressed-capability": "address {ref} as /{ref}",
+        "calls-flow": "call a skill or an agent, never another flow",
+        "wait-routes": "give {id} one labeled route per answer, at least two",
+        "duplicate-phase": "give {file} exactly one phase node",
+        "missing-phase": "write the phase action at {file}",
+        "phase-shape": "use a title, the phase Mermaid and optional Rules bullets",
+        "outcome-mismatch": "make the terminal IDs in {file} match its named root routes",
+        "orphan-phase": "give {file} a phase node"
+      }
+    },
+    "FLOW-02": {
+      "op": "oneSentence",
+      "in": "actions/*.md",
+      "sections": [
+        "Rules"
+      ],
+      "why": "one rule carries one instruction",
+      "fix": "write one instruction per rule"
+    },
+    "FLOW-03": {
+      "op": "custom",
+      "in": "SKILL.md",
+      "check": "standard-rules",
+      "why": "every flow runs its route and its capabilities the same way",
+      "fix": "keep the standard rule of flow-template.md: {rule}"
+    },
+    "FLOW-04": {
+      "op": "custom",
+      "in": "SKILL.md",
+      "check": "skill-root",
+      "why": "a host loads a skill only from under its skills folder",
+      "fix": "move the flow under a host skills folder, such as .agents/skills/<name>/"
+    },
+    "FLOW-06": {
+      "op": "custom",
+      "in": "SKILL.md",
+      "check": "success-end",
+      "why": "a run may stop at any other end without the reports its calls declare",
+      "fix": "end the success route at a root end with the id {end}"
+    },
+    "FLOW-07": {
+      "op": "custom",
+      "in": "SKILL.md",
+      "check": "phase-stop",
+      "why": "an open run holds its worktree until it ends, so every phase must offer a way to stop it",
+      "fix": "give {phase} an outcome that ends the run at a stop end"
+    },
+    "FLOW-08": {
+      "op": "custom",
+      "in": "SKILL.md",
+      "check": "node-classes",
+      "why": "a reader tells a node's kind by its color",
+      "fix": {
+        "unclassed-node": "give {id} only the class {class}",
+        "off-palette": "define {name} as {style}",
+        "unknown-class": "define only the palette classes, not {name}",
+        "undefined-class": "define the class {name} with classDef"
+      }
+    },
+    "FLOW-09": {
+      "op": "custom",
+      "in": "SKILL.md",
+      "check": "stop-edges",
+      "why": "a reader tells a route that stops the run by its dotted line",
+      "fix": {
+        "solid-stop": "draw the route to {to} dotted, as -.->",
+        "dotted-route": "draw the route to {to} solid, as -->"
+      }
+    },
+    "FLOW-10": {
+      "op": "custom",
+      "in": "SKILL.md",
+      "check": "report-scope",
+      "why": "the route gate and the turn-end check judge only the files a skill's contract scope holds",
+      "fix": {
+        "outside-scope": "name the report {report} so the contract of {skill} holds it ({scope}), or no route gate or turn-end check ever judges it",
+        "unflagged": "declare \"flowReports\": true in the contract of {skill}, or no route gate or turn-end check judges the report {report}"
+      }
+    }
+  }
+}

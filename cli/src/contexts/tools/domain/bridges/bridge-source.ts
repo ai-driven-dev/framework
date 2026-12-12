@@ -107,18 +107,13 @@ function personOf(output) {
   return String(output?.systemMessage ?? "").trim();
 }
 
-const NO_ANSWER = { text: "", person: "", required: false };
+const NO_ANSWER = { text: "", person: "" };
 
-/** A settled run, which exited 0 or 2. \`required\` is what the adapter prints for a finding the
- * model must deal with before going on. */
+/** A settled run, which exited 0 or 2. */
 function answerFrom(code, stdout, stderr) {
-  if (code === 2) return { text: stderr.trim(), person: "", required: false };
+  if (code === 2) return { text: stderr.trim(), person: "" };
   const output = stdoutJson(stdout);
-  return {
-    text: String(output?.additionalContext ?? "").trim(),
-    person: personOf(output),
-    required: output?.required === true,
-  };
+  return { text: String(output?.additionalContext ?? "").trim(), person: personOf(output) };
 }
 
 /** A script that fails to run, or exits other than 0 or 2, is reported and answers nothing. */
@@ -141,7 +136,6 @@ function stopReasonOf(script, args, payload, directory) {
 
 /** A refusal is reported under `failure`, never thrown into the host. */
 export const SEND_PROMPT_SOURCE = `const FOLLOW_UP = { aidd: "stop-follow-up" };
-const FINDING = { aidd: "finding" };
 
 function isBridgePrompt(parts) {
   return parts.some((part) => typeof part.metadata?.aidd === "string");

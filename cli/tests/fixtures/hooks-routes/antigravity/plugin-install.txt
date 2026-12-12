@@ -31,19 +31,30 @@
         "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1jb250ZXh0L2hvb2tzL21lbW9yeS5janMiIHN5bmM=",
         "timeout": 5
       }
-    ],
-    "PreInvocation": [
-      {
-        "type": "command",
-        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAuLy5hZ2VudHMvcGx1Z2lucy9haWRkLWNvbnRleHQvaG9va3MvbGliL2hvc3QuY2pz",
-        "timeout": 5
-      }
     ]
   }
 }
 
 
 ## project/.agents/plugins/aidd-context/hooks/artifacts.cjs
+script, identical to the plugin source
+
+## project/.agents/plugins/aidd-context/hooks/artifacts.messages.json
+{
+  "route-hold": "This flow route waits until the task's reports hold their AIDD contract: fix them, then run the route again.",
+  "fix": "These files break their AIDD contract. Fix each line below with a minimal edit; keep everything else as it is.",
+  "finding": "{file}:{line} {rule} {fix}",
+  "broken": "{contract}: {error}",
+  "broken-file": "{file}: {contract}: {error}",
+  "template": "{file} template: {template}",
+  "more": "+{count} more: run the skill's validate script"
+}
+
+
+## project/.agents/plugins/aidd-context/hooks/flow-hold.cjs
+script, identical to the plugin source
+
+## project/.agents/plugins/aidd-context/hooks/flow-run.cjs
 script, identical to the plugin source
 
 ## project/.agents/plugins/aidd-context/hooks/lib/contracts/04-skill-generate/scripts/contract.json
@@ -70,7 +81,7 @@ script, identical to the plugin source
       "fix": {
         "no-action": "move the steps into actions/<NN>-<slug>.md and route to it from a flowchart LR diagram",
         "no-diagram": "draw the actions as a flowchart LR diagram",
-        "not-flowchart-lr": "start the diagram with flowchart LR",
+        "not-flowchart": "start the diagram with flowchart LR or TD",
         "missing-node": "draw a node labeled {action}",
         "node-without-action": "remove the node or write its action file",
         "box-not-action": "draw only action files as boxes; cite a reference from the step that uses it",
@@ -296,7 +307,13 @@ script, identical to the plugin source
 ## project/.agents/plugins/aidd-context/hooks/lib/contracts/lib/markdown.cjs
 script, identical to the plugin source
 
+## project/.agents/plugins/aidd-context/hooks/lib/contracts/lib/message.cjs
+script, identical to the plugin source
+
 ## project/.agents/plugins/aidd-context/hooks/lib/contracts/lib/ops.cjs
+script, identical to the plugin source
+
+## project/.agents/plugins/aidd-context/hooks/lib/hook-state.cjs
 script, identical to the plugin source
 
 ## project/.agents/plugins/aidd-context/hooks/lib/host.cjs
@@ -307,6 +324,171 @@ script, identical to the plugin source
 
 ## project/.agents/plugins/aidd-context/hooks/memory.cjs
 script, identical to the plugin source
+
+## project/.agents/plugins/aidd-context/hooks/memory.messages.json
+{
+  "malformed-marker": "aidd-context: {file} has a malformed project memory marker, not synced",
+  "duplicated-marker": "aidd-context: {file} has a duplicated project memory marker, not synced",
+  "unpaired-marker": "aidd-context: {file} has an unpaired project memory marker, not synced",
+  "markers-out-of-order": "aidd-context: {file} has its project memory markers out of order, not synced",
+  "markers-in-fence": "aidd-context: {file} has its project memory markers inside a code fence, not synced",
+  "foreign-line": "aidd-context: {file} holds a line the memory block would not write (\"{line}\"), not synced",
+  "not-written": "aidd-context: {file} not written ({error}), skipped"
+}
+
+
+## project/.agents/plugins/aidd-orchestrator/hooks.json
+{
+  "aidd-orchestrator": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1vcmNoZXN0cmF0b3IvaG9va3MvYXJ0aWZhY3RzLmNqcyIgc3RhcnQ=",
+        "timeout": 5
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write(JSON.stringify({decision:'allow'}));process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1vcmNoZXN0cmF0b3IvaG9va3MvYXJ0aWZhY3RzLmNqcyIgZ2F0ZQ==",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1vcmNoZXN0cmF0b3IvaG9va3MvYXJ0aWZhY3RzLmNqcyIgbWFyaw==",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1vcmNoZXN0cmF0b3IvaG9va3MvZmxvdy1ob2xkLmNqcyIgc3RvcA==",
+        "timeout": 5
+      }
+    ]
+  }
+}
+
+
+## project/.agents/plugins/aidd-orchestrator/hooks/artifacts.cjs
+script, identical to the plugin source
+
+## project/.agents/plugins/aidd-orchestrator/hooks/artifacts.messages.json
+{
+  "route-hold": "This flow route waits until the task's reports hold their AIDD contract: fix them, then run the route again.",
+  "fix": "These files break their AIDD contract. Fix each line below with a minimal edit; keep everything else as it is.",
+  "finding": "{file}:{line} {rule} {fix}",
+  "broken": "{contract}: {error}",
+  "broken-file": "{file}: {contract}: {error}",
+  "template": "{file} template: {template}",
+  "more": "+{count} more: run the skill's validate script"
+}
+
+
+## project/.agents/plugins/aidd-orchestrator/hooks/flow-hold.cjs
+script, identical to the plugin source
+
+## project/.agents/plugins/aidd-orchestrator/hooks/flow-run.cjs
+script, identical to the plugin source
+
+## project/.agents/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/assets/source-template.md
+<!-- Fill each section, drop Handed back, Assumptions and Acceptance criteria when empty, leave Size out until Frame sizes the change, then strip this comment. -->
+
+# Source: {{request title}}
+
+- Origin: {{ticket reference, or request}}
+- Size: {{small or large}}
+
+## Request
+
+{{the request without its mode word, or the resolved ticket}}
+
+## Handed back
+
+- {{refusal or product finding handed back}}
+
+## Assumptions
+
+- {{remaining gap}}: {{answer}}
+
+## Acceptance criteria
+
+- {{observable behaviour a test proves, written on the small route}}
+
+
+## project/.agents/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/scripts/contract.json
+{
+  "kind": "source",
+  "unit": "file",
+  "scope": [
+    "aidd_docs/tasks/**/source.md"
+  ],
+  "flowReports": true,
+  "rules": {
+    "SOURCE-01": {
+      "op": "template",
+      "in": "source.md",
+      "template": "../assets/source-template.md",
+      "optional": [
+        "Handed back",
+        "Assumptions",
+        "Acceptance criteria"
+      ],
+      "why": "the shadow scan, the spec and the pull request read the request, what was handed back and what was assumed from the same places",
+      "fix": "follow source-template.md"
+    },
+    "SOURCE-02": {
+      "op": "custom",
+      "in": "source.md",
+      "check": "request",
+      "why": "a reader finds where the request came from, its size and the request itself in the same places",
+      "fix": {
+        "missing-line": "has no \"- Origin:\" line, write it as the template does",
+        "bad-line": "\"- Origin:\" must be a ticket reference or request, as the template writes it",
+        "empty-request": "write the request under Request, as the template does",
+        "bad-size": "\"- Size:\" must be small or large, as the template writes it",
+        "no-criteria": "a small change needs its acceptance criteria under Acceptance criteria, as the template writes them"
+      }
+    }
+  }
+}
+
+
+## project/.agents/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/scripts/custom/flow-graph.cjs
+script, identical to the plugin source
+
+## project/.agents/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/scripts/custom/request.cjs
+script, identical to the plugin source
+
+## project/.agents/plugins/aidd-orchestrator/hooks/lib/contracts/lib/engine.cjs
+script, identical to the plugin source
+
+## project/.agents/plugins/aidd-orchestrator/hooks/lib/contracts/lib/markdown.cjs
+script, identical to the plugin source
+
+## project/.agents/plugins/aidd-orchestrator/hooks/lib/contracts/lib/message.cjs
+script, identical to the plugin source
+
+## project/.agents/plugins/aidd-orchestrator/hooks/lib/contracts/lib/ops.cjs
+script, identical to the plugin source
+
+## project/.agents/plugins/aidd-orchestrator/hooks/lib/hook-state.cjs
+script, identical to the plugin source
+
+## project/.agents/plugins/aidd-orchestrator/hooks/lib/host.cjs
+script, identical to the host adapter host-antigravity.cjs
 
 ## project/.agents/plugins/aidd-telemetry/hooks.json
 {
@@ -333,12 +515,6 @@ script, identical to the plugin source
 ## project/.agents/plugins/aidd-telemetry/hooks/lib/aidd.cjs
 script, identical to the plugin source
 
-## project/.agents/plugins/aidd-telemetry/hooks/lib/claude-only.cjs
-script, identical to the plugin source
-
-## project/.agents/plugins/aidd-telemetry/hooks/lib/codex-session-file.cjs
-script, identical to the plugin source
-
 ## project/.agents/plugins/aidd-telemetry/hooks/lib/consent.cjs
 script, identical to the plugin source
 
@@ -357,16 +533,22 @@ script, identical to the plugin source
 ## project/.agents/plugins/aidd-telemetry/hooks/lib/telemetry-dir.cjs
 script, identical to the plugin source
 
-## project/.agents/plugins/aidd-telemetry/hooks/lib/tool.cjs
-script, identical to the plugin source
-
 ## project/.agents/plugins/aidd-telemetry/hooks/task.cjs
 script, identical to the plugin source
 
+## project/.agents/plugins/aidd-telemetry/hooks/task.messages.json
+{
+  "no-task": "Telemetry: no task on {branch}. aidd telemetry task <name> [--ticket <ref>]"
+}
+
+
 # recorded
-project antigravity aidd-context scope=project: 20 hook files
+project antigravity aidd-context scope=project: 26 hook files
   .agents/plugins/aidd-context/hooks.json
   .agents/plugins/aidd-context/hooks/artifacts.cjs
+  .agents/plugins/aidd-context/hooks/artifacts.messages.json
+  .agents/plugins/aidd-context/hooks/flow-hold.cjs
+  .agents/plugins/aidd-context/hooks/flow-run.cjs
   .agents/plugins/aidd-context/hooks/lib/contracts/04-skill-generate/scripts/contract.json
   .agents/plugins/aidd-context/hooks/lib/contracts/04-skill-generate/scripts/custom/mermaid.cjs
   .agents/plugins/aidd-context/hooks/lib/contracts/04-skill-generate/scripts/custom/read-next.cjs
@@ -381,26 +563,45 @@ project antigravity aidd-context scope=project: 20 hook files
   .agents/plugins/aidd-context/hooks/lib/contracts/07-command-generate/scripts/contract.json
   .agents/plugins/aidd-context/hooks/lib/contracts/lib/engine.cjs
   .agents/plugins/aidd-context/hooks/lib/contracts/lib/markdown.cjs
+  .agents/plugins/aidd-context/hooks/lib/contracts/lib/message.cjs
   .agents/plugins/aidd-context/hooks/lib/contracts/lib/ops.cjs
+  .agents/plugins/aidd-context/hooks/lib/hook-state.cjs
   .agents/plugins/aidd-context/hooks/lib/host.cjs
   .agents/plugins/aidd-context/hooks/lib/markdown.cjs
   .agents/plugins/aidd-context/hooks/memory.cjs
+  .agents/plugins/aidd-context/hooks/memory.messages.json
   projectHooks null
   dependents []
-project antigravity aidd-telemetry scope=project: 13 hook files
+project antigravity aidd-telemetry scope=project: 11 hook files
   .agents/plugins/aidd-telemetry/hooks.json
   .agents/plugins/aidd-telemetry/hooks/ledger.cjs
   .agents/plugins/aidd-telemetry/hooks/lib/aidd.cjs
-  .agents/plugins/aidd-telemetry/hooks/lib/claude-only.cjs
-  .agents/plugins/aidd-telemetry/hooks/lib/codex-session-file.cjs
   .agents/plugins/aidd-telemetry/hooks/lib/consent.cjs
   .agents/plugins/aidd-telemetry/hooks/lib/context.cjs
   .agents/plugins/aidd-telemetry/hooks/lib/git.cjs
   .agents/plugins/aidd-telemetry/hooks/lib/host.cjs
   .agents/plugins/aidd-telemetry/hooks/lib/jsonl.cjs
   .agents/plugins/aidd-telemetry/hooks/lib/telemetry-dir.cjs
-  .agents/plugins/aidd-telemetry/hooks/lib/tool.cjs
   .agents/plugins/aidd-telemetry/hooks/task.cjs
+  .agents/plugins/aidd-telemetry/hooks/task.messages.json
+  projectHooks null
+  dependents []
+project antigravity aidd-orchestrator scope=project: 15 hook files
+  .agents/plugins/aidd-orchestrator/hooks.json
+  .agents/plugins/aidd-orchestrator/hooks/artifacts.cjs
+  .agents/plugins/aidd-orchestrator/hooks/artifacts.messages.json
+  .agents/plugins/aidd-orchestrator/hooks/flow-hold.cjs
+  .agents/plugins/aidd-orchestrator/hooks/flow-run.cjs
+  .agents/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/assets/source-template.md
+  .agents/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/scripts/contract.json
+  .agents/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/scripts/custom/flow-graph.cjs
+  .agents/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/scripts/custom/request.cjs
+  .agents/plugins/aidd-orchestrator/hooks/lib/contracts/lib/engine.cjs
+  .agents/plugins/aidd-orchestrator/hooks/lib/contracts/lib/markdown.cjs
+  .agents/plugins/aidd-orchestrator/hooks/lib/contracts/lib/message.cjs
+  .agents/plugins/aidd-orchestrator/hooks/lib/contracts/lib/ops.cjs
+  .agents/plugins/aidd-orchestrator/hooks/lib/hook-state.cjs
+  .agents/plugins/aidd-orchestrator/hooks/lib/host.cjs
   projectHooks null
   dependents []
 project antigravity nativeRegistrations pluginRefs null

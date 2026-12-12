@@ -1,20 +1,17 @@
 #!/usr/bin/env node
 "use strict";
-/** Keeps no state and reads its event only through `lib/host.cjs`; Node built-ins only. */
+/** Reads its event only through `lib/host.cjs`; its one state is what it last told the person, per session. Node built-ins only. */
 
 const fs = require("node:fs");
 const path = require("node:path");
 const { markdownLines } = require("./lib/markdown.cjs");
+const { sessionOf, writeAtomic, sweepState } = require("./lib/hook-state.cjs");
 
-const PLUGIN = "aidd-context";
 const DOCS_DIR = "aidd_docs";
 const MEMORY_SUBDIR = "memory";
 const MEMORY_DIR = `${DOCS_DIR}/${MEMORY_SUBDIR}`;
 const ON_DEMAND_DIRS = ["internal", "external"];
 const EXCLUDED_FILES = new Set([".gitkeep", "README.md"]);
-
-const EXIT_OK = 0;
-const EXIT_USAGE = 1;
 
 /** `fallback` when the path does not exist; any other error throws. */
 function unlessMissing(read, fallback) {
@@ -65,27 +62,60 @@ function realish(file) {
   }
 }
 
-/** The turn's one Stop answer: artifact findings, then what memory could not sync. */
-function atTurnEnd(host, event) {
-  let artifacts = "";
-  try {
-    artifacts = require("./artifacts.cjs").atStop(event);
-  } catch {
-    // a broken artifact check never costs memory its own answer
+// The state folder's name under the adapter's, and the suffix of a session's last told problems there.
+const STATE = "aidd-context-memory";
+const TOLD_SUFFIX = ".told";
+
+/**
+ * `problems` once per change in a session: none when the session was told these already. Forgotten once there
+ * are none, so a problem fixed then back is told again. Without a session or a writable private state folder, always told.
+ */
+function onceChanged(event, problems) {
+  const id = sessionOf(event);
+  const folder = id && require("./lib/host.cjs").hooksFolder(STATE, problems.length > 0);
+  if (!folder) return problems;
+  sweepState(folder);
+  const file = path.join(folder, `${id}${TOLD_SUFFIX}`);
+  if (problems.length === 0) {
+    fs.rmSync(file, { force: true });
+    return problems;
   }
-  if (event.stopActive) return;
-  const root = realish(path.resolve(event.cwd));
-  const memory = sync(root, { onlyMissing: true }).map((message) => `${PLUGIN}: ${message}`).join("\n");
-  const text = [artifacts, memory].filter((part) => part !== "").join("\n");
-  if (text !== "") host.answer({ level: 1, text, person: text });
+  const told = JSON.stringify(problems);
+  if (readTextOrNull(file) === told) return [];
+  try {
+    writeAtomic(file, told);
+  } catch {
+    // told again next time rather than never
+  }
+  return problems;
 }
 
-function hook(goal) {
-  const host = require("./lib/host.cjs");
-  const event = host.readEvent();
-  if (event === undefined) return;
-  if (goal === "load") sync(event.cwd);
-  else atTurnEnd(host, event);
+/** What memory could not sync in the event's project, told once per change. */
+const notSyncedOnce = (event) => onceChanged(event, sync(realish(path.resolve(event.cwd)), { onlyMissing: true }));
+
+/** The turn end without the flow hold, when it cannot load: memory still syncs, and tells the person what it could not. */
+const withoutHold = (event, own) => (event.stopActive ? undefined : { kind: "inform", person: own() });
+
+/** The turn's one Stop answer, given by the flow hold: artifact findings and an open project flow run continue the
+ * turn; what memory could not sync is the person's alone, since the model cannot always fix a line the team wrote. */
+function atTurnEnd(event) {
+  let turnEnd = withoutHold;
+  try {
+    ({ turnEnd } = require("./flow-hold.cjs"));
+  } catch {
+    // a broken flow hold never costs memory its sync
+  }
+  return turnEnd(event, () => notSyncedOnce(event));
+}
+
+/** Memory's messages, and the flow hold's, whose answer at the turn end carries them. */
+function messages() {
+  const own = require("./memory.messages.json");
+  try {
+    return { ...require("./flow-hold.cjs").messages(), ...own };
+  } catch {
+    return own;
+  }
 }
 
 // ---- sync ----------------------------------------------------------------------------------
@@ -164,10 +194,10 @@ function findBlock(content, open, close, loose) {
   const closes = at((line) => line === close);
   const odd = at((line) => line !== open && line !== close && loose.test(line));
   if (opens.length + closes.length + odd.length === 0) return { status: "none" };
-  if (odd.length > 0) return { status: "broken", reason: "has a malformed project memory marker" };
-  if (opens.length > 1 || closes.length > 1) return { status: "broken", reason: "has a duplicated project memory marker" };
-  if (opens.length !== 1 || closes.length !== 1) return { status: "broken", reason: "has an unpaired project memory marker" };
-  if (opens[0] > closes[0]) return { status: "broken", reason: "has its project memory markers out of order" };
+  if (odd.length > 0) return { status: "broken", reason: "malformed-marker" };
+  if (opens.length > 1 || closes.length > 1) return { status: "broken", reason: "duplicated-marker" };
+  if (opens.length !== 1 || closes.length !== 1) return { status: "broken", reason: "unpaired-marker" };
+  if (opens[0] > closes[0]) return { status: "broken", reason: "markers-out-of-order" };
   return { status: "ok", openLine: opens[0], closeLine: closes[0] };
 }
 
@@ -188,7 +218,7 @@ function blockProblem(content, found, legacy) {
   if (found.status === "ok" || legacy.status === "ok") return null;
   if (legacy.status === "broken") return legacy.reason;
   const quoted = [BLOCK_OPEN, BLOCK_CLOSE, LEGACY_BLOCK_OPEN, LEGACY_BLOCK_CLOSE].some((marker) => content.includes(marker));
-  return quoted ? "has its project memory markers inside a code fence" : null;
+  return quoted ? "markers-in-fence" : null;
 }
 
 /** A block line no generator wrote, or null. */
@@ -227,7 +257,7 @@ function filledBlock(original, inner, root) {
   // Compared with the disk, so a legacy marker is rewritten even when the list is unchanged.
   const migrated = migrateLegacyMarkers(original, legacy);
   const found = findBlock(migrated, BLOCK_OPEN, BLOCK_CLOSE, LOOSE_MARKER);
-  if (found.status !== "ok") return { problem: "has a duplicated project memory marker" };
+  if (found.status !== "ok") return { problem: "duplicated-marker" };
   const foreign = foreignLine(migrated.split("\n").map((line) => line.replace(/\r$/u, "")), found, inner, root);
   if (foreign !== null) return { held: foreign };
   return { text: spliceBlock(migrated, found, inner) };
@@ -250,6 +280,14 @@ function pointedText(original, oldBlock, root) {
 
 const HELD = new Set(["EPERM", "EBUSY", "EACCES"]);
 
+// A temp file older than this is a leftover of a write that died, never one in flight.
+const LEFTOVER_AGE_MS = 60_000;
+// A rename another process holds is retried this many times, this long apart: about 100 ms in all.
+const RENAME_RETRIES = 4;
+const RENAME_WAIT_MS = 25;
+// What Atomics.wait sleeps on: one 32-bit cell nobody ever wakes.
+const SLEEP_CELL_BYTES = Int32Array.BYTES_PER_ELEMENT;
+
 /** Temp file then rename: a failed write leaves `file` whole; retries a held rename for ~100 ms. */
 function replaceFile(file, text) {
   fs.accessSync(file, fs.constants.W_OK);
@@ -259,7 +297,7 @@ function replaceFile(file, text) {
   for (const entry of entriesOf(dir)) {
     if (!entry.name.startsWith(stem) || !entry.name.endsWith(".tmp")) continue;
     try {
-      if (Date.now() - fs.statSync(path.join(dir, entry.name)).mtimeMs > 60000) fs.rmSync(path.join(dir, entry.name), { force: true });
+      if (Date.now() - fs.statSync(path.join(dir, entry.name)).mtimeMs > LEFTOVER_AGE_MS) fs.rmSync(path.join(dir, entry.name), { force: true });
     } catch {
       // a leftover that cannot be swept is not this write's failure
     }
@@ -278,8 +316,8 @@ function replaceFile(file, text) {
         fs.renameSync(temp, file);
         break;
       } catch (error) {
-        if (!HELD.has(error.code) || retry === 4) throw error;
-        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
+        if (!HELD.has(error.code) || retry === RENAME_RETRIES) throw error;
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(SLEEP_CELL_BYTES)), 0, 0, RENAME_WAIT_MS);
       }
     }
   } catch (error) {
@@ -293,11 +331,11 @@ function tryWrite(file, text, shown, notSynced) {
   try {
     replaceFile(file, text);
   } catch (error) {
-    notSynced.push(`${shown} not written (${error.code ?? error.message}), skipped`);
+    notSynced.push({ case: "not-written", values: { file: shown, error: error.code ?? error.message } });
   }
 }
 
-/** Stages nothing: a block it cannot fill is left as it is and named in the list, never forced. */
+/** Stages nothing: a block it cannot fill is left as it is and named in the list as a case of `memory.messages.json`, never forced. */
 /** `onlyMissing` names it only while it misses a bank file: one naming them all lost nothing. */
 function sync(root, { onlyMissing = false } = {}) {
   const absolute = realish(path.resolve(root));
@@ -308,9 +346,9 @@ function sync(root, { onlyMissing = false } = {}) {
   const settle = (shown, original, { text, problem, held }, file) => {
     const misses = !onlyMissing || wanted.some((bankFile) => !original.includes(bankFile));
     if (problem !== undefined) {
-      if (misses) notSynced.push(`${shown} ${problem}, not synced`);
+      if (misses) notSynced.push({ case: problem, values: { file: shown } });
     } else if (held !== undefined) {
-      if (misses) notSynced.push(`${shown} holds a line the memory block would not write ("${held}"), not synced`);
+      if (misses) notSynced.push({ case: "foreign-line", values: { file: shown, line: held } });
     } else if (text !== original) tryWrite(file, text, shown, notSynced);
   };
 
@@ -332,21 +370,6 @@ function sync(root, { onlyMissing = false } = {}) {
   return notSynced;
 }
 
-function runHook(goal) {
-  try {
-    hook(goal);
-  } catch {
-    // A broken check never blocks a turn end or a session start.
-  }
-  return EXIT_OK;
-}
-
-function main([command]) {
-  if (command === "load" || command === "sync") return runHook(command);
-  process.stderr.write("usage: memory.cjs load | sync\n");
-  return EXIT_USAGE;
-}
-
 module.exports = {
   TARGET_FILES,
   BLOCK_OPEN,
@@ -358,4 +381,6 @@ module.exports = {
   sync,
 };
 
-if (require.main === module) process.exitCode = main(process.argv.slice(2));
+const GOALS = { load: (event) => ({ kind: "inform", person: notSyncedOnce(event) }), sync: atTurnEnd };
+
+if (require.main === module && Object.hasOwn(GOALS, process.argv[2])) require("./lib/host.cjs").run(GOALS[process.argv[2]], messages);

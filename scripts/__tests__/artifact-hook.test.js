@@ -6,13 +6,13 @@ const path = require("node:path");
 const test = require("node:test");
 
 const { readHookOutput } = require("../lib/hook-output.cjs");
+const { PAYLOADS, captured } = require("../lib/captured-payload.cjs");
+const { fillReview } = require("./check/helpers.js");
 
 const REPO = path.resolve(__dirname, "../..");
 const RUNTIME = path.join(REPO, "cli/assets/hooks-runtime");
-const PAYLOADS = path.join(__dirname, "fixtures/hook-payloads");
 const HOSTS = ["claude", "codex", "copilot", "cursor", "opencode"];
 const BRIDGED = new Set(["opencode"]);
-const SCRUBBED_PROJECT = "/Users/user/project";
 const SESSION = "00000000-0000-4000-8000-000000000000";
 
 // The project's own git must never be reached from a temp project.
@@ -45,8 +45,6 @@ function hookFor(plugin, host) {
   return installed.get(key);
 }
 
-const captured = (file, index, root) =>
-  JSON.parse(JSON.stringify(JSON.parse(fs.readFileSync(path.join(PAYLOADS, file), "utf8")).samples[index].payload).replaceAll(SCRUBBED_PROJECT, JSON.stringify(root).slice(1, -1)));
 
 const FILES = {
   claude: { start: "claude-SessionStart.json", post: "claude-PostToolUse.json", stop: "claude-Stop.json" },
@@ -102,10 +100,11 @@ function run(plugin, host, goal, payload, { tmp, cwd = os.tmpdir(), dir = hookFo
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
-/** A session in a fresh project: `files` written over it; each step is one hook run. */
-function session(plugin, host, files = {}, env = {}) {
+/** A session in a fresh project, a git repository unless `git` is false: `files` written over it; each step is one hook run. */
+function session(plugin, host, files = {}, { env = {}, git = true } = {}) {
   const root = tempDir("artifact-project-");
   const tmp = tempDir("artifact-state-");
+  if (git) fixtureGit(root, "init", "--quiet");
   const put = (rel, text) => {
     fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
     fs.writeFileSync(path.join(root, rel), text);
@@ -128,6 +127,8 @@ function session(plugin, host, files = {}, env = {}) {
   };
 }
 
+const TEMPLATE_LINE = /^\S+ template: /u;
+
 /** The finding lines a Stop answered after its fix hint, whatever the host; null if none. */
 function lines(stdout) {
   const { answer: text } = readHookOutput(stdout);
@@ -136,16 +137,37 @@ function lines(stdout) {
   assert.equal(text.split("\n").length, 1, "one answer per turn");
   const [hint, ...found] = (answer.reason ?? answer.followup_message).split("\n");
   assert.match(hint, /^These files break their AIDD contract\. /u, "the answer opens with the fix hint");
-  return found;
+  return found.filter((line) => !TEMPLATE_LINE.test(line));
+}
+
+/** The `<file> template: <absolute path>` lines of a Stop answer; empty if none. */
+function templateLines(stdout) {
+  const { answer: text } = readHookOutput(stdout);
+  const answer = JSON.parse(text);
+  return (answer.reason ?? answer.followup_message).split("\n").filter((line) => TEMPLATE_LINE.test(line));
 }
 
 const PHASE = "aidd_docs/tasks/x/phase-1.md";
 const STORY = "aidd_docs/backlog/stories/s.md";
 const BROKEN_STORY = "# Story\n";
 const GOOD_STORY = "---\ntype: story\nstatus: proposed\n---\n\n# Story: Pay\n\n**As** a buyer\n**I want** to pay\n**So that** I own it\n\n## Acceptance\n\n- the order is paid\n";
-const FIXTURE_PLAN = path.join(REPO, "aidd_docs/tasks/2026_11/2026_11_20_artifact-hook");
-const GOOD_PHASE = fs.readFileSync(path.join(FIXTURE_PLAN, "phase-1.md"), "utf8").replace(/^status: .*$/mu, "status: pending").replaceAll("✏️", "✅");
-const GOOD_PLAN = fs.readFileSync(path.join(FIXTURE_PLAN, "plan.md"), "utf8");
+const PLAN_ASSETS = path.join(REPO, "plugins/aidd-dev/skills/01-plan/assets");
+/** A plan file filled from its template: comments dropped, one phase, one new module. */
+const filled = (name) =>
+  fs
+    .readFileSync(path.join(PLAN_ASSETS, name), "utf8")
+    .split("\n")
+    .filter((line) => !line.startsWith("<!--"))
+    .join("\n")
+    .replace(/\n{3,}/gu, "\n\n")
+    .replace(/^\| 2 .*\n/mu, "")
+    .replace(/\{\{module\/\}\} \{\{mark\}\}/u, "src/ ✅")
+    .replace(/## Wireframe[\s\S]*?(?=## Tasks)/u, "")
+    .replace(/\{\{number\}\}/gu, "1")
+    .replace(/\{\{url\}\}/gu, "https://example.test")
+    .replace(/\{\{[^}]*\}\}/gu, "x");
+const GOOD_PHASE = filled("phase-template.md");
+const GOOD_PLAN = filled("plan-template.md");
 const PLAN = "aidd_docs/tasks/x/plan.md";
 const SKIPPED_TEMPLATE = "plugins/aidd-dev/skills/01-plan/assets/plan-template.md";
 const past = (file, seconds) => fs.utimesSync(file, new Date(Date.now() - seconds * 1000), new Date(Date.now() - seconds * 1000));
@@ -199,6 +221,14 @@ test("silent: a conforming story, a file no contract claims, a phase with no pla
   assert.equal(d.stop(), "");
 });
 
+test("a run.md with no plan.md above it is judged: a small change has no plan", () => {
+  const RUN = "aidd_docs/tasks/x/run.md";
+  const s = session("aidd-dev", "claude", { "aidd_docs/tasks/x/source.md": "# Source: x\n\n- Size: small\n", [RUN]: "# Run: x\n\n## Run 1\n" });
+  s.start();
+  s.wrote(RUN);
+  assert.ok(lines(s.stop()).some((line) => line.startsWith(`${RUN}:`) && line.includes("IMPLEMENT-05")));
+});
+
 test("a finding on a plan.md the turn did not write is dropped", () => {
   const files = { [PLAN]: GOOD_PLAN.replace("## Impact", "## Impakt"), [PHASE]: GOOD_PHASE };
   const written = session("aidd-dev", "claude", files);
@@ -242,7 +272,7 @@ test("a Stop with no PostToolUse, garbage stdin, an unknown event and an unwrita
   }
 });
 
-// ---- shell writes: found by mtime ----
+// ---- shell writes: what git sees changed since the reference ----
 
 test("a shell turn answers the in-scope files modified after the session start, never older ones", () => {
   const s = session("aidd-pm", "claude", { [STORY]: BROKEN_STORY, "aidd_docs/backlog/stories/old.md": BROKEN_STORY });
@@ -264,6 +294,261 @@ test("a file written, then touched by the same turn's shell, is reported once", 
   assert.equal(new Set(found).size, found.length);
 });
 
+/**
+ * The Stop of session `s` run in this process, so `spies` can count fs calls: each key names an
+ * fs function, each value is called with that call's first argument before it runs.
+ */
+function stopInProcess(plugin, s, spies = {}, cwd = s.root) {
+  const { atStop } = require(path.join(hookFor(plugin, "claude"), "artifacts.cjs"));
+  const originals = Object.fromEntries(Object.keys(spies).map((name) => [name, fs[name]]));
+  // os.tmpdir() reads TMPDIR on POSIX, TEMP/TMP on Windows
+  const TEMP_VARS = ["TMPDIR", "TEMP", "TMP"];
+  const before = TEMP_VARS.map((name) => process.env[name]);
+  for (const [name, spy] of Object.entries(spies)) {
+    fs[name] = (...args) => {
+      spy(args[0]);
+      return originals[name](...args);
+    };
+  }
+  for (const name of TEMP_VARS) process.env[name] = s.tmp;
+  try {
+    return atStop({ sessionId: stopPayload("claude", s.root).session_id, cwd, stopActive: false });
+  } finally {
+    Object.assign(fs, originals);
+    TEMP_VARS.forEach((name, i) => {
+      if (before[i] === undefined) delete process.env[name];
+      else process.env[name] = before[i];
+    });
+  }
+}
+
+/** The `<file>:<line>` of each finding of an in-process Stop answer, after its fix hint; null if none. */
+function findingsOf(answer) {
+  if (answer.length === 0) return null;
+  const [hint, ...found] = answer;
+  assert.equal(hint.case, "fix");
+  return found.map(({ values }) => `${values.file}:${values.line}`);
+}
+
+/** Spies counting every fs call that reads a path below `dir`. */
+function readsBelow(dir) {
+  const counter = { count: 0, spies: {} };
+  for (const name of ["readdirSync", "opendirSync", "statSync", "lstatSync"]) {
+    counter.spies[name] = (target) => {
+      if (typeof target === "string" && (target === dir || target.startsWith(dir + path.sep))) counter.count += 1;
+    };
+  }
+  return counter;
+}
+
+test("a shell turn in a git repository with a large untracked tree and no aidd_docs reads none of it", () => {
+  const s = session("aidd-refine", "claude");
+  const vendor = path.join(s.root, "vendor");
+  for (let i = 0; i < 2000; i++) s.put(`vendor/p${i % 100}/f${i}.md`, "x");
+  s.start();
+  s.shell("ls");
+  const reads = readsBelow(vendor);
+  assert.deepEqual(stopInProcess("aidd-refine", s, reads.spies), []);
+  assert.equal(reads.count, 0, `${reads.count} reads below vendor/`);
+});
+
+test("a shadow report a shell command wrote anywhere in the project is judged", () => {
+  const report = "docs/deep/x-shadow-report.md";
+  const s = session("aidd-refine", "claude");
+  s.start();
+  s.put(report, "# nope\n");
+  past(path.join(s.root, report), -60);
+  s.shell("node write-report.cjs");
+  assert.ok(lines(s.stop())?.some((line) => line.startsWith(`${report}:`)));
+});
+
+test("a file another writer changed in scope, unmarked, is judged after a shell turn", () => {
+  const s = session("aidd-pm", "claude", { "aidd_docs/backlog/stories/t.md": GOOD_STORY });
+  s.start();
+  s.wrote("aidd_docs/backlog/stories/t.md");
+  // a subagent writes straight to disk: no PostToolUse of this session names the file
+  s.put(STORY, BROKEN_STORY);
+  past(path.join(s.root, STORY), -60);
+  s.shell("echo done");
+  assert.ok(lines(s.stop())?.every((line) => line.startsWith(`${STORY}:`)));
+});
+
+test("a Stop from a folder below the repository root judges the shell-written files under it", () => {
+  const s = session("aidd-pm", "claude");
+  const cwd = path.join(s.root, "packages/app");
+  s.start();
+  s.put(`packages/app/${STORY}`, BROKEN_STORY);
+  past(path.join(cwd, STORY), -60);
+  s.shell("node write.cjs");
+  const result = s.raw("check", stopPayload("claude", cwd));
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(lines(result.stdout)?.every((line) => line.startsWith(`${STORY}:`)));
+});
+
+const REVIEW_TASK = "aidd_docs/tasks/2026_12/2026_12_01_cart";
+const RAW_REVIEW = fs.readFileSync(path.join(REPO, "plugins/aidd-dev/skills/05-review/assets/review-template.md"), "utf8");
+
+test("a report written after a first answer from the task folder, then committed, is answered at the next turn end", () => {
+  const a = `${REVIEW_TASK}/review.md`;
+  const b = "aidd_docs/tasks/2026_12/2026_12_02_pay/review.md";
+  const s = session("aidd-dev", "claude", { [a]: RAW_REVIEW });
+  s.start();
+  s.wrote(a);
+  assert.ok(lines(s.stop())?.some((line) => line.startsWith(`${a}:`)));
+  s.put(a, fillReview(RAW_REVIEW));
+  s.wrote(a);
+  assert.equal(s.stop(), "");
+  s.put(b, RAW_REVIEW);
+  // the host reports the shell's last folder as the cwd of the write
+  const write = writePayload("claude", s.root, b);
+  write.cwd = path.join(s.root, REVIEW_TASK);
+  assert.equal(s.raw("mark", write).status, 0);
+  fixtureGit(s.root, "add", "-A");
+  fixtureGit(s.root, "commit", "--quiet", "-m", "x");
+  s.shell("git commit");
+  const found = lines(s.stop());
+  assert.ok(found?.length > 0 && found.every((line) => line.startsWith(`${b}:`)), String(found));
+});
+
+/** A session whose project holds a task folder in one commit before it starts, so the start has a commit to remember. */
+function committedSession(plugin, options) {
+  const s = session(plugin, "claude", { "aidd_docs/tasks/README.md": "x\n" }, options);
+  fixtureGit(s.root, "add", "-A");
+  fixtureGit(s.root, "commit", "--quiet", "-m", "base");
+  s.start();
+  // the next writes land after the session start, at any clock resolution
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+  return s;
+}
+
+/** The session's remembered start commit, wherever this copy keeps its state. */
+const startCommitOf = (s) => fs.readdirSync(s.tmp, { recursive: true }).map(String).find((rel) => path.basename(rel) === `${SESSION}.head`);
+
+test("a report a shell command wrote and committed in the turn is judged at its end, once", { skip: process.platform === "win32" }, () => {
+  const report = `${REVIEW_TASK}/review.md`;
+  const git = loggingGit();
+  const s = committedSession("aidd-dev", { env: git.env });
+  s.put(report, RAW_REVIEW);
+  fixtureGit(s.root, "add", "-A");
+  fixtureGit(s.root, "commit", "--quiet", "-m", "review");
+  assert.equal(fixtureGit(s.root, "status", "--porcelain"), "", "git status sees nothing");
+  s.shell("node write-review.cjs && git add -A && git commit -m review");
+  const found = lines(s.stop());
+  assert.ok(found?.length > 0 && found.every((line) => line.startsWith(`${report}:`)), String(found));
+  s.shell("ls");
+  assert.equal(s.stop(), "", "a change is told once");
+  const scans = git.calls().filter((call) => / (status|diff) /u.test(call));
+  const pathspec = (call) => call.slice(call.indexOf(" -- "));
+  assert.ok(scans.some((call) => call.startsWith("-c core.fsmonitor=false diff ")), "the committed changes are asked for");
+  for (const call of scans) assert.equal(pathspec(call), pathspec(scans[0]), call);
+});
+
+test("a start commit git cannot reach, or one that is no commit id, leaves the turn judged on what git status sees", () => {
+  const report = `${REVIEW_TASK}/review.md`;
+  const plantedDir = tempDir("artifact-planted-");
+  const planted = path.join(plantedDir, "written-by-git");
+  for (const start of ["0".repeat(40), `--output=${planted}`]) {
+    const s = committedSession("aidd-dev");
+    const stored = startCommitOf(s);
+    assert.ok(stored, "the session start remembered its commit");
+    fs.writeFileSync(path.join(s.tmp, stored), start);
+    s.put(report, RAW_REVIEW);
+    s.shell("node write-review.cjs");
+    assert.ok(lines(s.stop())?.some((line) => line.startsWith(`${report}:`)), start);
+  }
+  assert.deepEqual(fs.readdirSync(plantedDir), [], "a stored start never reaches git as an option");
+});
+
+test("a Stop from inside a task folder judges the reports the turn wrote, by write or by shell", () => {
+  const marked = `${REVIEW_TASK}/review.md`;
+  const shelled = "aidd_docs/tasks/2026_12/2026_12_02_pay/review.md";
+  const s = session("aidd-dev", "claude", { [marked]: RAW_REVIEW });
+  s.start();
+  s.wrote(marked);
+  s.put(shelled, RAW_REVIEW);
+  past(path.join(s.root, shelled), -60);
+  s.shell("node write.cjs");
+  const result = s.raw("check", stopPayload("claude", path.join(s.root, REVIEW_TASK)));
+  assert.equal(result.status, 0, result.stderr);
+  const found = lines(result.stdout) ?? [];
+  for (const rel of [marked, shelled]) assert.ok(found.some((line) => line.startsWith(`${rel}:`)), `${rel} in ${found}`);
+});
+
+test("outside a git repository a shell turn judges only the marked files and reads no folder", () => {
+  const marked = "aidd_docs/x/a-shadow-report.md";
+  const unmarked = "docs/b-shadow-report.md";
+  const s = session("aidd-refine", "claude", { [marked]: "# nope\n", [unmarked]: "# nope\n" }, { git: false });
+  assert.notEqual(spawnSync("git", ["rev-parse", "--git-dir"], { cwd: s.root, env: ENV }).status, 0, "the project is outside git");
+  s.start();
+  for (const rel of [marked, unmarked]) past(path.join(s.root, rel), -60);
+  s.wrote(marked);
+  s.shell("node write-report.cjs");
+  let walked = 0;
+  const found = findingsOf(stopInProcess("aidd-refine", s, { readdirSync: (dir) => (String(dir).startsWith(s.root) ? (walked += 1) : 0) }));
+  assert.ok(found?.some((line) => line.startsWith(`${marked}:`)));
+  assert.ok(found.every((line) => !line.startsWith(`${unmarked}:`)));
+  assert.equal(walked, 0, `${walked} folders read`);
+});
+
+test("a git that hangs is given up on: the marked files are still judged, in time", { skip: process.platform === "win32" }, () => {
+  const marked = "aidd_docs/x/a-shadow-report.md";
+  const unmarked = "docs/b-shadow-report.md";
+  const bin = tempDir("artifact-slow-git-");
+  fs.writeFileSync(path.join(bin, "git"), "#!/bin/sh\nexec sleep 10\n", { mode: 0o755 });
+  const s = session("aidd-refine", "claude", { [marked]: "# nope\n", [unmarked]: "# nope\n" }, { env: { PATH: `${bin}${path.delimiter}${process.env.PATH}` } });
+  s.start();
+  for (const rel of [marked, unmarked]) past(path.join(s.root, rel), -60);
+  s.wrote(marked);
+  s.shell("node write-report.cjs");
+  const began = Date.now();
+  const found = lines(s.stop());
+  assert.ok(Date.now() - began < 8000, `the Stop took ${Date.now() - began} ms`);
+  assert.ok(found?.some((line) => line.startsWith(`${marked}:`)));
+  assert.ok(found.every((line) => !line.startsWith(`${unmarked}:`)));
+});
+
+/** A git on PATH that logs each call's arguments, one line per call, then runs the real one. */
+function loggingGit() {
+  const bin = tempDir("artifact-logging-git-");
+  const log = path.join(bin, "calls.log");
+  const real = spawnSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).stdout.trim();
+  fs.writeFileSync(path.join(bin, "git"), `#!/bin/sh\necho "$*" >> "${log}"\nexec "${real}" "$@"\n`, { mode: 0o755 });
+  const calls = () => (fs.existsSync(log) ? fs.readFileSync(log, "utf8").split("\n").filter(Boolean) : []);
+  return { env: { PATH: `${bin}${path.delimiter}${process.env.PATH}` }, calls };
+}
+
+test("a shell turn in a project holding none of the plugin's scope roots runs no git", { skip: process.platform === "win32" }, () => {
+  const git = loggingGit();
+  const s = session("aidd-pm", "claude", { "src/a.md": "x" }, { env: git.env });
+  s.start();
+  s.shell("ls");
+  assert.equal(s.stop(), "");
+  assert.deepEqual(git.calls(), []);
+});
+
+test("a shell turn asks git only about the plugin's scope roots the project holds", { skip: process.platform === "win32" }, () => {
+  const git = loggingGit();
+  const s = session("aidd-pm", "claude", {}, { env: git.env });
+  s.start();
+  s.put(STORY, BROKEN_STORY);
+  past(path.join(s.root, STORY), -60);
+  s.shell("node write.cjs");
+  assert.ok(lines(s.stop())?.every((line) => line.startsWith(`${STORY}:`)));
+  const scans = git.calls().filter((call) => / (status|ls-files) /u.test(call));
+  assert.ok(scans.length > 0, "the turn's shell write is still looked for");
+  for (const call of scans) assert.ok(call.endsWith(" -- aidd_docs/backlog/stories"), call);
+});
+
+test("a GIT_DIR left in the hook's environment does not hide the project's changes", () => {
+  const report = "docs/x-shadow-report.md";
+  const s = session("aidd-refine", "claude", {}, { env: { GIT_DIR: path.join(os.tmpdir(), "no-such-git-dir") } });
+  s.start();
+  s.put(report, "# nope\n");
+  past(path.join(s.root, report), -60);
+  s.shell("node write-report.cjs");
+  assert.ok(lines(s.stop())?.some((line) => line.startsWith(`${report}:`)));
+});
+
 test("a shell turn reads each in-scope file once, however deep, though two contracts share the scope", () => {
   const s = session("aidd-dev", "claude");
   const files = 200;
@@ -271,26 +556,9 @@ test("a shell turn reads each in-scope file once, however deep, though two contr
   for (const rel of tree) s.put(rel, "x");
   s.start();
   s.shell();
-  const { atStop } = require(path.join(hookFor("aidd-dev", "claude"), "artifacts.cjs"));
-  const statSync = fs.statSync;
-  // os.tmpdir() reads TMPDIR on POSIX, TEMP/TMP on Windows
-  const TEMP_VARS = ["TMPDIR", "TEMP", "TMP"];
-  const before = TEMP_VARS.map((name) => process.env[name]);
   let stats = 0;
-  fs.statSync = (...args) => {
-    stats += 1;
-    return statSync(...args);
-  };
-  for (const name of TEMP_VARS) process.env[name] = s.tmp;
-  try {
-    assert.equal(atStop({ sessionId: stopPayload("claude", s.root).session_id, cwd: s.root, stopActive: false }), "");
-  } finally {
-    fs.statSync = statSync;
-    TEMP_VARS.forEach((name, i) => {
-      if (before[i] === undefined) delete process.env[name];
-      else process.env[name] = before[i];
-    });
-  }
+  const answer = stopInProcess("aidd-dev", s, { statSync: () => (stats += 1) });
+  assert.deepEqual(answer, []);
   assert.ok(stats >= files, `the scan ran: ${stats} stats`);
   // scope globs re-check folders, never files: a per-file re-read would double the count
   assert.ok(stats < 2 * files, `${stats} stats for ${files} files`);
@@ -520,7 +788,7 @@ test("a state folder that is not a folder is neither written nor replaced", { sk
 test("a state folder this user does not own is neither written nor read", { skip: process.platform === "win32" }, () => {
   const preload = path.join(tempDir("artifact-preload-"), "other-user.cjs");
   fs.writeFileSync(preload, "const real = process.getuid;\nprocess.getuid = () => real.call(process) + 1;\n");
-  const s = session("aidd-pm", "claude", { [STORY]: BROKEN_STORY }, { NODE_OPTIONS: `--require ${preload}` });
+  const s = session("aidd-pm", "claude", { [STORY]: BROKEN_STORY }, { env: { NODE_OPTIONS: `--require ${preload}` } });
   s.start();
   s.wrote(STORY);
   assert.equal(s.stop(), "");
@@ -654,14 +922,45 @@ test("a Stop answer holds at most 20 finding lines, then one line counting the r
   assert.ok(found.slice(0, 20).every((line) => /^aidd_docs\/backlog\/stories\/s\d+\.md:/u.test(line)));
 });
 
-test("aidd-context: one answer holds the artifact findings and memory's own text, never two", () => {
+test("aidd-context: one answer continues the turn on the artifact findings alone, and shows the person memory's text too", () => {
   const team = "# P\n\n<!-- aidd_project_memory:start -->\n- Answer in French.\n<!-- aidd_project_memory:end -->\n";
   const s = session("aidd-context", "claude", contextFiles({ "CLAUDE.md": team, ".claude/agents/a.md": "# nope\n" }));
   s.put("aidd_docs/memory/internal/new.md", "# New\n");
   s.start();
   s.wrote(".claude/agents/a.md");
-  const found = lines(s.stop());
+  const stdout = s.stop();
+  const found = lines(stdout);
   assert.ok(found.some((line) => line.startsWith(".claude/agents/a.md:")));
-  assert.ok(found.some((line) => line.startsWith("aidd-context: CLAUDE.md holds a line")));
+  assert.ok(!found.some((line) => line.startsWith("aidd-context: CLAUDE.md holds a line")));
+  const shown = JSON.parse(readHookOutput(stdout).answer).systemMessage.split("\n");
+  assert.ok(shown.some((line) => line.startsWith(".claude/agents/a.md:")));
+  assert.ok(shown.some((line) => line.startsWith("aidd-context: CLAUDE.md holds a line")));
 });
 
+
+// ---- the template a failing file must match ----
+
+test("a failing templated file's block names its template once, by an absolute path that exists", () => {
+  const review = "aidd_docs/tasks/x/review.md";
+  const s = session("aidd-dev", "claude", { [review]: "# nope\n\n## Stray\n" });
+  s.start();
+  s.wrote(review);
+  const stdout = s.stop();
+  assert.ok(lines(stdout).length > 1, "several findings, one template line");
+  const [line, ...rest] = templateLines(stdout);
+  assert.deepEqual(rest, []);
+  const [, file, template] = /^(\S+) template: (.+)$/u.exec(line);
+  assert.equal(file, review);
+  assert.ok(path.isAbsolute(template));
+  assert.equal(template, path.join(hookFor("aidd-dev", "claude"), "lib/contracts/05-review/assets/review-template.md"));
+  assert.ok(fs.existsSync(template));
+});
+
+test("a failing file whose contract has no template gets no template line", () => {
+  const s = session("aidd-context", "claude", contextFiles({ ".claude/agents/a.md": "# nope\n" }));
+  s.start();
+  s.wrote(".claude/agents/a.md");
+  const stdout = s.stop();
+  assert.ok(lines(stdout).length > 0);
+  assert.deepEqual(templateLines(stdout), []);
+});

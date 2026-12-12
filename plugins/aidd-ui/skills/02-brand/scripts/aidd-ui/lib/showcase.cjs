@@ -15,6 +15,7 @@ const { STEPS, CATEGORIES, stepOf, categoryOf, setStepOf, awaitingOf } = require
 
 const WIREFRAMES_DIR = `${UI_DIR}/wireframes/`; // the screens a set of variants is shown on
 const WIREFRAMES_SHOWN = 2;
+const PERCENT = 100;
 
 const DEFAULT_LANGUAGE = "en";
 const UNRESOLVED = ["none", "pending"]; // a state still to review
@@ -1829,7 +1830,7 @@ function overviewOf({ project, held, records, rows, labels, tokens, palette, ord
   const group = (category, own) => {
     const states = own.flatMap((record) => orderedStates(rows, record));
     const done = settledOf(states);
-    const sum = states.length ? `<span class="sum">${done}/${states.length}</span><span class="bar" aria-hidden="true"><i style="inline-size: ${Math.round((100 * done) / states.length)}%"></i></span>` : "";
+    const sum = states.length ? `<span class="sum">${done}/${states.length}</span><span class="bar" aria-hidden="true"><i style="inline-size: ${Math.round((PERCENT * done) / states.length)}%"></i></span>` : "";
     return `<div class="group" data-sum><h4 data-category="${category}"><span>${labels.categories[category]}</span>${sum}</h4><ul class="ovcards comps">${own.map((record) => tile(record, thumbOf(project, record, tokens, labels, "m"))).join("")}</ul></div>`;
   };
   const body = (each) => {

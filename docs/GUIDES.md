@@ -52,6 +52,7 @@
 | An agent | `/aidd-context:06-agent-generate` |
 | A command | `/aidd-context:07-command-generate` |
 | A hook | `/aidd-context:08-hook-generate` |
+| An orchestration flow | `/aidd-context:14-flow-generate` |
 | Something, kind unknown | `/aidd-context:03-context-generate` |
 | Follow a how-to sheet | `/aidd-context:12-cook` |
 
@@ -72,7 +73,8 @@ Bundled how-to sheets:
 
 > [!NOTE]
 > Delegate it all when you are sure of the task.
-> Start the request with `interactive` to approve the contract, the plan and the outcome (yellow).
+> `interactive` approves the contract, the plan and the outcome; without it, Frame stops only on a question that changes what is built.
+> Every published run leaves its reports in one task folder.
 
 ```mermaid
 flowchart TD
@@ -85,18 +87,22 @@ flowchart TD
     end
     subgraph frame["Frame: write the contract"]
       direction TB
-      request(["your request"]) --> ticket["/aidd-pm:01-ticket-info"] --> brainstorm["/aidd-refine:01-brainstorm"] --> spec["/aidd-pm:04-spec"] --> approveContract(["approve the contract"])
+      request(["your request"]) --> ticket["/aidd-pm:01-ticket-info"] --> shadow["/aidd-refine:03-shadow-areas"] --> brainstorm["/aidd-refine:01-brainstorm<br/>answers the open questions"] --> spec["/aidd-pm:04-spec"] --> approveContract(["approve the contract"])
     end
     subgraph deliver["Deliver: build and validate"]
       direction TB
-      plan["/aidd-dev:01-plan"] --> approvePlan(["approve the plan"]) --> implement["/aidd-dev:02-implement"] --> assert["/aidd-dev:03-assert"] --> commit["/aidd-vcs:01-commit"]
+      plan["/aidd-dev:01-plan"] --> approvePlan(["approve the plan"]) --> implement["executor agent<br/>/aidd-dev:02-implement"] --> assert["/aidd-dev:03-assert"] --> commit["/aidd-vcs:01-commit"]
       assert -. "until checks pass" .-> implement
     end
     subgraph check["Check: independent review"]
       direction TB
-      review["/aidd-dev:05-review"] --> challenge["/aidd-refine:02-challenge"] --> approveOutcome(["approve the outcome"]) --> pr["/aidd-vcs:02-pull-request"]
+      review["reviewer agent<br/>/aidd-dev:05-review"] --> challenge["reviewer agent<br/>/aidd-refine:02-challenge"] --> approveOutcome(["approve the outcome"])
     end
-    start --> memory --> frame --> deliver --> check
+    subgraph publish["Publish: draft pull request"]
+      direction TB
+      reports["/aidd-vcs:01-commit<br/>the reports"] --> pr["/aidd-vcs:02-pull-request"]
+    end
+    start --> memory --> frame --> deliver --> check --> publish
   end
 
   classDef skill fill:#e9ddff,stroke:#8250df,color:#3b1d78
@@ -104,7 +110,7 @@ flowchart TD
   classDef you fill:#fff8c5,stroke:#9a6700,color:#633c01
   classDef entry fill:#fff,stroke:#8250df,stroke-width:3px,color:#3b1d78
   classDef plain fill:#eaeef2,stroke:#57606a,color:#24292f
-  class projectMemory,spec,plan,implement,assert,commit,review,challenge,pr skill
+  class projectMemory,shadow,spec,plan,implement,assert,commit,review,challenge,reports,pr skill
   class ticket,brainstorm opt
   class approveContract,approvePlan,approveOutcome you
   class request plain
@@ -114,6 +120,7 @@ flowchart TD
   style frame fill:none,stroke:#8c959f
   style deliver fill:none,stroke:#8c959f
   style check fill:none,stroke:#8c959f
+  style publish fill:none,stroke:#8c959f
 ```
 
 ### Make a small change
@@ -146,36 +153,48 @@ flowchart TD
 
 ### Fix a bug
 
+| Goal | Run |
+| --- | --- |
+| Explain why a symptom occurs | `/aidd-dev:08-debug` |
+| Deliver a bug fix in a draft pull request after project gates and independent review | `/aidd-orchestrator:03-fix-bug` |
+
+The fix flow accepts a symptom or an existing issue and keeps `debug.md`, `assert.md` and `review.md` in one task folder. Start the request with `interactive` to approve the plan, when one is needed, and the draft.
+
 ```mermaid
 flowchart TD
-  subgraph z0["Specify"]
-    direction LR
-    n0["/aidd-pm:09-defect<br/><i>if no issue exists</i>"]
+  subgraph diagnose["Diagnose"]
+    direction TB
+    debug["/aidd-dev:08-debug"]
   end
-  subgraph z1["Code"]
-    direction LR
-    n1["/aidd-dev:08-debug<br/><i>reproduces with a test, then fixes</i>"] --> n2["/aidd-dev:03-assert"]
-    n2 -. "until checks pass" .-> n1
+  subgraph plan["Plan, only when the fix exceeds a small one"]
+    direction TB
+    devPlan["/aidd-dev:01-plan"] --> approvePlan(["approve the plan"])
   end
-  subgraph z2["Review"]
-    direction LR
-    n3["/aidd-dev:05-review"]
+  subgraph implement["Implement"]
+    direction TB
+    executor["executor agent<br/>regression test and fix"] --> commit["/aidd-vcs:01-commit"] --> assert["/aidd-dev:03-assert"]
   end
-  z0 --> z1 --> z2
-  classDef spec fill:#cff4fc,stroke:#0b7285,color:#0b4a57
-  classDef specOpt fill:#ffffff,stroke:#0b7285,stroke-dasharray:4 3,color:#0b4a57
-  classDef code fill:#e9ddff,stroke:#8250df,color:#3b1d78
-  classDef codeOpt fill:#ffffff,stroke:#6f42c1,stroke-dasharray:4 3,color:#3b1d78
-  classDef ship fill:#ffe1d1,stroke:#c2410c,color:#7a2606
-  classDef shipOpt fill:#ffffff,stroke:#c2410c,stroke-dasharray:4 3,color:#7a2606
-  classDef plain fill:#ddf4ff,stroke:#0969da,color:#0a3069
-  classDef plainOpt fill:#ffffff,stroke:#0969da,stroke-dasharray:4 3,color:#0a3069
-  class n0 specOpt
-  class n1,n2 code
-  class n3 ship
-  style z0 fill:none,stroke:#8c959f
-  style z1 fill:none,stroke:#8c959f
-  style z2 fill:none,stroke:#8c959f
+  subgraph check["Check: independent review"]
+    direction TB
+    validate["validator agent"] --> review["reviewer agent<br/>/aidd-dev:05-review"]
+  end
+  subgraph publish["Publish: draft pull request"]
+    direction TB
+    reports["/aidd-vcs:01-commit<br/>the reports"] --> pr["/aidd-vcs:02-pull-request"]
+  end
+  diagnose --> plan --> implement --> check --> publish
+  check -. "cause refuted" .-> diagnose
+  check -. "defect found" .-> implement
+
+  classDef skill fill:#e9ddff,stroke:#8250df,color:#3b1d78
+  classDef you fill:#fff8c5,stroke:#9a6700,color:#633c01
+  class debug,devPlan,executor,commit,assert,validate,review,reports,pr skill
+  class approvePlan you
+  style diagnose fill:none,stroke:#8c959f
+  style plan fill:none,stroke:#8c959f
+  style implement fill:none,stroke:#8c959f
+  style check fill:none,stroke:#8c959f
+  style publish fill:none,stroke:#8c959f
 ```
 
 ### Refactor or harden code

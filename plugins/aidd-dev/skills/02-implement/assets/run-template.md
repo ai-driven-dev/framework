@@ -1,6 +1,6 @@
 # Run: {{the plan's title}}
 
-<!-- Append one `## Run` per pass, never rewrite an earlier one. One row per task of the plan. Replace every `{{...}}`, delete every comment. -->
+<!-- Append one `## Run` per pass, never rewrite an earlier one. One row per task of the plan; with no plan, on a small change, one row per acceptance criterion of source.md, the criterion in Task. Replace every `{{...}}`, delete every comment. -->
 
 ## Run {{number}}
 
@@ -9,4 +9,4 @@
 
 | Task | Validation | Result |
 | ---- | ---------- | ------ |
-| {{phase.task, such as 1.2}} | {{scenario of that task's criterion, and the command that ran it}} | {{observable outcome}} |
+| {{phase.task, such as 1.2}} | {{the Test Scope row, and the check that proved it}} | {{observable outcome}} |

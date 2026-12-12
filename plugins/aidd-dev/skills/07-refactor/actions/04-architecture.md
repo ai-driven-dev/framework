@@ -4,7 +4,7 @@ Enforce documented boundaries, fix wrong-direction dependencies, and decouple st
 
 ## Input
 
-An optional scope, a directory or file glob, defaulting to the entire codebase. Optionally a pushed audit report, a path under `aidd_docs/tasks/audits/` or pasted findings.
+An optional scope, a directory or file glob, defaulting to the entire codebase. Optionally a pushed audit report, a path under `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_audit/` or pasted findings.
 
 ## Output
 

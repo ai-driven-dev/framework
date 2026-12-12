@@ -34,13 +34,17 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | File |
 |------|
 | [artifacts.cjs](hooks/artifacts.cjs) |
+| [artifacts.messages.json](hooks/artifacts.messages.json) |
+| [flow-run.cjs](hooks/flow-run.cjs) |
 | [hooks.json](hooks/hooks.json) |
 | [spec-lock.cjs](hooks/spec-lock.cjs) |
+| [spec-lock.messages.json](hooks/spec-lock.messages.json) |
 
 #### `hooks/lib`
 
 | File |
 |------|
+| [hook-state.cjs](hooks/lib/hook-state.cjs) |
 | [host.cjs](hooks/lib/host.cjs) |
 
 ### `skills`
@@ -86,6 +90,8 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [01-draft.md](skills/03-prd/actions/01-draft.md) | - |
 | `actions` | [02-finalize.md](skills/03-prd/actions/02-finalize.md) | - |
 | `assets` | [prd-template.md](skills/03-prd/assets/prd-template.md) | - |
+| `scripts` | [contract.json](skills/03-prd/scripts/contract.json) | - |
+| `scripts` | [validate-prd.cjs](skills/03-prd/scripts/validate-prd.cjs) | - |
 | `-` | [SKILL.md](skills/03-prd/SKILL.md) | `Generate a structured Product Requirements Document from a need, idea, or brainstorm, confirmed before save. Use when the user wants to draft or generate a PRD or product requirements. Not for user stories or a technical plan.` |
 
 #### `skills/04-spec`
@@ -115,6 +121,8 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [persistence.md](skills/05-spike/references/persistence.md) | - |
 | `references` | [qualification.md](skills/05-spike/references/qualification.md) | - |
 | `references` | [relations.md](skills/05-spike/references/relations.md) | - |
+| `scripts` | [contract.json](skills/05-spike/scripts/contract.json) | - |
+| `scripts` | [validate-spike.cjs](skills/05-spike/scripts/validate-spike.cjs) | - |
 | `-` | [SKILL.md](skills/05-spike/SKILL.md) | `Produces an evidence-bounded spike for an uncertainty blocking estimation, feasibility, or design. Use when the user wants to frame, investigate, resume, or conclude one. Not for general research or implementation.` |
 
 #### `skills/06-product-brief`
@@ -133,6 +141,8 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [persistence.md](skills/06-product-brief/references/persistence.md) | - |
 | `references` | [techniques.md](skills/06-product-brief/references/techniques.md) | - |
 | `references` | [visuals.md](skills/06-product-brief/references/visuals.md) | - |
+| `scripts` | [contract.json](skills/06-product-brief/scripts/contract.json) | - |
+| `scripts` | [validate-brief.cjs](skills/06-product-brief/scripts/validate-brief.cjs) | - |
 | `-` | [SKILL.md](skills/06-product-brief/SKILL.md) | `Produces a concise Product Brief before requirements. Use when the user wants to frame or revisit a product opportunity and how it will be validated. Not for requirements, technical design, or planning.` |
 
 #### `skills/07-epic`
@@ -149,6 +159,8 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [qualification.md](skills/07-epic/references/qualification.md) | - |
 | `references` | [readiness.md](skills/07-epic/references/readiness.md) | - |
 | `references` | [relations.md](skills/07-epic/references/relations.md) | - |
+| `scripts` | [contract.json](skills/07-epic/scripts/contract.json) | - |
+| `scripts` | [validate-epic.cjs](skills/07-epic/scripts/validate-epic.cjs) | - |
 | `-` | [SKILL.md](skills/07-epic/SKILL.md) | `Produces or refines an outcome-based Epic for a product backlog. Use when the user wants to frame, review, resume, or persist an Epic. Not for Product Briefs, User Stories, or implementation.` |
 
 #### `skills/08-three-amigos`
@@ -175,6 +187,8 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [qualification.md](skills/09-defect/references/qualification.md) | - |
 | `references` | [readiness.md](skills/09-defect/references/readiness.md) | - |
 | `references` | [relations.md](skills/09-defect/references/relations.md) | - |
+| `scripts` | [contract.json](skills/09-defect/scripts/contract.json) | - |
+| `scripts` | [validate-defect.cjs](skills/09-defect/scripts/validate-defect.cjs) | - |
 | `-` | [SKILL.md](skills/09-defect/SKILL.md) | `Produces or refines a backlog Defect from an observed product mismatch. Use when the user wants to report, assess, link, order, transition, or verify a defect. Not for incident response, debugging, or implementation.` |
 
 #### `skills/10-task`
@@ -191,5 +205,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [qualification.md](skills/10-task/references/qualification.md) | - |
 | `references` | [readiness.md](skills/10-task/references/readiness.md) | - |
 | `references` | [relations.md](skills/10-task/references/relations.md) | - |
+| `scripts` | [contract.json](skills/10-task/scripts/contract.json) | - |
+| `scripts` | [validate-task.cjs](skills/10-task/scripts/validate-task.cjs) | - |
 | `-` | [SKILL.md](skills/10-task/SKILL.md) | `Produces or refines a backlog Task for bounded delivery work without independent user value. Use when the user wants to create, link, order, estimate, transition, or complete one. Not for User Stories, Spikes, Defects, or implementation.` |
 

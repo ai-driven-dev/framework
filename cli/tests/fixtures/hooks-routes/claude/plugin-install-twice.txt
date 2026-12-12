@@ -3,6 +3,24 @@ second install threw DuplicatePluginError: Plugin 'aidd-context' is already inst
 ## project/.claude/plugins/aidd-context/hooks/artifacts.cjs
 script, identical to the plugin source
 
+## project/.claude/plugins/aidd-context/hooks/artifacts.messages.json
+{
+  "route-hold": "This flow route waits until the task's reports hold their AIDD contract: fix them, then run the route again.",
+  "fix": "These files break their AIDD contract. Fix each line below with a minimal edit; keep everything else as it is.",
+  "finding": "{file}:{line} {rule} {fix}",
+  "broken": "{contract}: {error}",
+  "broken-file": "{file}: {contract}: {error}",
+  "template": "{file} template: {template}",
+  "more": "+{count} more: run the skill's validate script"
+}
+
+
+## project/.claude/plugins/aidd-context/hooks/flow-hold.cjs
+script, identical to the plugin source
+
+## project/.claude/plugins/aidd-context/hooks/flow-run.cjs
+script, identical to the plugin source
+
 ## project/.claude/plugins/aidd-context/hooks/hooks.json
 {
   "hooks": {
@@ -77,7 +95,7 @@ script, identical to the plugin source
       "fix": {
         "no-action": "move the steps into actions/<NN>-<slug>.md and route to it from a flowchart LR diagram",
         "no-diagram": "draw the actions as a flowchart LR diagram",
-        "not-flowchart-lr": "start the diagram with flowchart LR",
+        "not-flowchart": "start the diagram with flowchart LR or TD",
         "missing-node": "draw a node labeled {action}",
         "node-without-action": "remove the node or write its action file",
         "box-not-action": "draw only action files as boxes; cite a reference from the step that uses it",
@@ -303,7 +321,13 @@ script, identical to the plugin source
 ## project/.claude/plugins/aidd-context/hooks/lib/contracts/lib/markdown.cjs
 script, identical to the plugin source
 
+## project/.claude/plugins/aidd-context/hooks/lib/contracts/lib/message.cjs
+script, identical to the plugin source
+
 ## project/.claude/plugins/aidd-context/hooks/lib/contracts/lib/ops.cjs
+script, identical to the plugin source
+
+## project/.claude/plugins/aidd-context/hooks/lib/hook-state.cjs
 script, identical to the plugin source
 
 ## project/.claude/plugins/aidd-context/hooks/lib/host.cjs
@@ -314,6 +338,18 @@ script, identical to the plugin source
 
 ## project/.claude/plugins/aidd-context/hooks/memory.cjs
 script, identical to the plugin source
+
+## project/.claude/plugins/aidd-context/hooks/memory.messages.json
+{
+  "malformed-marker": "aidd-context: {file} has a malformed project memory marker, not synced",
+  "duplicated-marker": "aidd-context: {file} has a duplicated project memory marker, not synced",
+  "unpaired-marker": "aidd-context: {file} has an unpaired project memory marker, not synced",
+  "markers-out-of-order": "aidd-context: {file} has its project memory markers out of order, not synced",
+  "markers-in-fence": "aidd-context: {file} has its project memory markers inside a code fence, not synced",
+  "foreign-line": "aidd-context: {file} holds a line the memory block would not write (\"{line}\"), not synced",
+  "not-written": "aidd-context: {file} not written ({error}), skipped"
+}
+
 
 ## project/.claude/plugins/aidd-telemetry/hooks/hooks.json
 {
@@ -350,12 +386,6 @@ script, identical to the plugin source
 ## project/.claude/plugins/aidd-telemetry/hooks/lib/aidd.cjs
 script, identical to the plugin source
 
-## project/.claude/plugins/aidd-telemetry/hooks/lib/claude-only.cjs
-script, identical to the plugin source
-
-## project/.claude/plugins/aidd-telemetry/hooks/lib/codex-session-file.cjs
-script, identical to the plugin source
-
 ## project/.claude/plugins/aidd-telemetry/hooks/lib/consent.cjs
 script, identical to the plugin source
 
@@ -374,11 +404,14 @@ script, identical to the plugin source
 ## project/.claude/plugins/aidd-telemetry/hooks/lib/telemetry-dir.cjs
 script, identical to the plugin source
 
-## project/.claude/plugins/aidd-telemetry/hooks/lib/tool.cjs
-script, identical to the plugin source
-
 ## project/.claude/plugins/aidd-telemetry/hooks/task.cjs
 script, identical to the plugin source
+
+## project/.claude/plugins/aidd-telemetry/hooks/task.messages.json
+{
+  "no-task": "Telemetry: no task on {branch}. aidd telemetry task <name> [--ticket <ref>]"
+}
+
 
 ## project/.claude/settings.json
 {
@@ -392,8 +425,11 @@ script, identical to the plugin source
 }
 
 # recorded
-project claude aidd-context scope=project: 20 hook files
+project claude aidd-context scope=project: 26 hook files
   .claude/plugins/aidd-context/hooks/artifacts.cjs
+  .claude/plugins/aidd-context/hooks/artifacts.messages.json
+  .claude/plugins/aidd-context/hooks/flow-hold.cjs
+  .claude/plugins/aidd-context/hooks/flow-run.cjs
   .claude/plugins/aidd-context/hooks/hooks.json
   .claude/plugins/aidd-context/hooks/lib/contracts/04-skill-generate/scripts/contract.json
   .claude/plugins/aidd-context/hooks/lib/contracts/04-skill-generate/scripts/custom/mermaid.cjs
@@ -409,26 +445,27 @@ project claude aidd-context scope=project: 20 hook files
   .claude/plugins/aidd-context/hooks/lib/contracts/07-command-generate/scripts/contract.json
   .claude/plugins/aidd-context/hooks/lib/contracts/lib/engine.cjs
   .claude/plugins/aidd-context/hooks/lib/contracts/lib/markdown.cjs
+  .claude/plugins/aidd-context/hooks/lib/contracts/lib/message.cjs
   .claude/plugins/aidd-context/hooks/lib/contracts/lib/ops.cjs
+  .claude/plugins/aidd-context/hooks/lib/hook-state.cjs
   .claude/plugins/aidd-context/hooks/lib/host.cjs
   .claude/plugins/aidd-context/hooks/lib/markdown.cjs
   .claude/plugins/aidd-context/hooks/memory.cjs
+  .claude/plugins/aidd-context/hooks/memory.messages.json
   projectHooks null
   dependents []
-project claude aidd-telemetry scope=project: 13 hook files
+project claude aidd-telemetry scope=project: 11 hook files
   .claude/plugins/aidd-telemetry/hooks/hooks.json
   .claude/plugins/aidd-telemetry/hooks/ledger.cjs
   .claude/plugins/aidd-telemetry/hooks/lib/aidd.cjs
-  .claude/plugins/aidd-telemetry/hooks/lib/claude-only.cjs
-  .claude/plugins/aidd-telemetry/hooks/lib/codex-session-file.cjs
   .claude/plugins/aidd-telemetry/hooks/lib/consent.cjs
   .claude/plugins/aidd-telemetry/hooks/lib/context.cjs
   .claude/plugins/aidd-telemetry/hooks/lib/git.cjs
   .claude/plugins/aidd-telemetry/hooks/lib/host.cjs
   .claude/plugins/aidd-telemetry/hooks/lib/jsonl.cjs
   .claude/plugins/aidd-telemetry/hooks/lib/telemetry-dir.cjs
-  .claude/plugins/aidd-telemetry/hooks/lib/tool.cjs
   .claude/plugins/aidd-telemetry/hooks/task.cjs
+  .claude/plugins/aidd-telemetry/hooks/task.messages.json
   projectHooks null
   dependents []
 project claude nativeRegistrations pluginRefs null

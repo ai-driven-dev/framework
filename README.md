@@ -11,7 +11,7 @@ Unify **engineering teams** around **standardized workflows** and **shared best 
 🧱 **IDE agnostic** · 🏗️ **Legacy systems** · 🌱 **Token-optimized** · 🇫🇷 **Made in France**
 
 <p>
-  <!--counts:start--><kbd>9 plugins</kbd> · <kbd>58 skills</kbd> · <kbd>4 agents</kbd><!--counts:end-->
+  <!--counts:start--><kbd>9 plugins</kbd> · <kbd>60 skills</kbd> · <kbd>4 agents</kbd><!--counts:end-->
 </p>
 
 [![Open Source](https://img.shields.io/badge/Open_Source-Yes-yellow?logo=open-source-initiative&logoColor=white)](https://opensource.org/)
@@ -135,7 +135,7 @@ flowchart TD
 <a href="plugins/aidd-context/README.md">
 <img align="right" alt="stable" src="https://img.shields.io/badge/stable-2da44e?style=flat-square" />
 <h3>🧭 aidd-context</h3>
-14 skills · 3 hooks<br />
+15 skills · 3 hooks<br />
 Project memory, context generation, learning
 </a>
 </td>
@@ -143,7 +143,7 @@ Project memory, context generation, learning
 <a href="plugins/aidd-dev/README.md">
 <img align="right" alt="stable" src="https://img.shields.io/badge/stable-2da44e?style=flat-square" />
 <h3>⚙️ aidd-dev</h3>
-10 skills · 3 hooks<br />
+10 skills · 4 hooks<br />
 Plan, build, review, test, debug
 </a>
 </td>
@@ -169,7 +169,7 @@ Briefs, Epics, Stories, specs, Spikes, Defects
 <a href="plugins/aidd-refine/README.md">
 <img align="right" alt="stable" src="https://img.shields.io/badge/stable-2da44e?style=flat-square" />
 <h3>🪞 aidd-refine</h3>
-5 skills · 3 hooks<br />
+5 skills · 4 hooks<br />
 Brainstorm, challenge, fact-check
 </a>
 </td>
@@ -177,7 +177,7 @@ Brainstorm, challenge, fact-check
 <a href="plugins/aidd-orchestrator/README.md">
 <img align="right" alt="stable" src="https://img.shields.io/badge/stable-2da44e?style=flat-square" />
 <h3>🎼 aidd-orchestrator</h3>
-3 skills · 4 agents<br />
+4 skills · 4 agents · 4 hooks<br />
 Feature flow, issue-to-PR automation, backlog
 </a>
 </td>

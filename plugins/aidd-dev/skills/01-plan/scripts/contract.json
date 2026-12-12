@@ -2,6 +2,7 @@
   "kind": "plan",
   "unit": "folder",
   "scope": ["aidd_docs/**"],
+  "flowReports": true,
   "marker": "plan.md",
   "rules": {
     "PLAN-01": {
@@ -9,6 +10,7 @@
       "in": "plan.md",
       "template": "../assets/plan-template.md",
       "optional": [
+        "External sources",
         "Rules",
         "Decisions"
       ],
@@ -54,8 +56,13 @@
       "op": "custom",
       "in": "plan.md",
       "check": "projection",
-      "why": "a phase that modifies a missing file cannot run",
-      "fix": "{path} is marked {action} but does not exist"
+      "why": "a phase that changes a missing module cannot run",
+      "fix": {
+        "not-module": "{name} is not a module: the tree holds module folders only, each ending in /, no file or test folder",
+        "duplicate": "{path}/ appears twice, name each module once",
+        "missing": "{path}/ is marked {action} but does not exist",
+        "empty": "the tree names no module"
+      }
     },
     "PLAN-06": {
       "op": "custom",
@@ -71,8 +78,24 @@
       "why": "each criterion must point at a task",
       "fix": {
         "numbering-gap": "task numbers must run 1 to {count} with no gap",
-        "row-without-task": "acceptance row {row} maps to no task"
+        "row-without-task": "Test Scope row {row} maps to no task"
       }
+    },
+    "PLAN-08": {
+      "op": "forbidden",
+      "in": "phase-*.md",
+      "regex": "`(?:make|pnpm|npm|npx|yarn|bun|node|deno|vitest|jest|pytest|cargo|go|tsc|eslint|playwright) [^`\\n]*`|[Cc]ontributor checks?",
+      "scope": "nofence",
+      "why": "project memory owns the checks; the executor runs them",
+      "fix": "no task or criterion names a check command; state the behaviour"
+    },
+    "PLAN-09": {
+      "op": "max",
+      "in": ["plan.md", "phase-*.md"],
+      "measure": "chars",
+      "max": 200,
+      "why": "a long line hides a second idea",
+      "fix": "line over 200 chars ({actual}), split or cut it"
     }
   }
 }

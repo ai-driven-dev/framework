@@ -24,6 +24,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
   - [`skills/11-explore`](#skills11-explore)
   - [`skills/12-cook`](#skills12-cook)
   - [`skills/13-access-check`](#skills13-access-check)
+  - [`skills/14-flow-generate`](#skills14-flow-generate)
 
 ---
 
@@ -38,13 +39,18 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | File |
 |------|
 | [artifacts.cjs](hooks/artifacts.cjs) |
+| [artifacts.messages.json](hooks/artifacts.messages.json) |
+| [flow-hold.cjs](hooks/flow-hold.cjs) |
+| [flow-run.cjs](hooks/flow-run.cjs) |
 | [hooks.json](hooks/hooks.json) |
 | [memory.cjs](hooks/memory.cjs) |
+| [memory.messages.json](hooks/memory.messages.json) |
 
 #### `hooks/lib`
 
 | File |
 |------|
+| [hook-state.cjs](hooks/lib/hook-state.cjs) |
 | [host.cjs](hooks/lib/host.cjs) |
 | [markdown.cjs](hooks/lib/markdown.cjs) |
 
@@ -98,7 +104,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 
 | File | Description |
 |------|---|
-| [SKILL.md](skills/03-context-generate/SKILL.md) | `Routes a request to generate a skill, rule, agent, command or hook to its generator when the kind is unnamed, not for listing existing artifacts.` |
+| [SKILL.md](skills/03-context-generate/SKILL.md) | `Routes a request to generate a skill, rule, agent, command, hook or flow to its generator when the kind is unnamed, not for listing artifacts.` |
 
 #### `skills/04-skill-generate`
 
@@ -265,4 +271,24 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [01-check.md](skills/13-access-check/actions/01-check.md) | - |
 | `assets` | [access-report.md](skills/13-access-check/assets/access-report.md) | - |
 | `-` | [SKILL.md](skills/13-access-check/SKILL.md) | `Checks read-only each link of the project's ecosystem against this machine's access, when the user wants to verify or diagnose service access.` |
+
+#### `skills/14-flow-generate`
+
+| Group | File | Description |
+|-------|------|---|
+| `actions` | [01-define.md](skills/14-flow-generate/actions/01-define.md) | - |
+| `actions` | [02-write.md](skills/14-flow-generate/actions/02-write.md) | - |
+| `actions` | [03-verify.md](skills/14-flow-generate/actions/03-verify.md) | - |
+| `assets` | [contract-template.md](skills/14-flow-generate/assets/contract-template.md) | - |
+| `assets` | [flow-template.md](skills/14-flow-generate/assets/flow-template.md) | `{{description}}` |
+| `assets` | [phase-template.md](skills/14-flow-generate/assets/phase-template.md) | - |
+| `references` | [flow-authoring.md](skills/14-flow-generate/references/flow-authoring.md) | - |
+| `references` | [mermaid-format.md](skills/14-flow-generate/references/mermaid-format.md) | - |
+| `references` | [runtime-validation.md](skills/14-flow-generate/references/runtime-validation.md) | - |
+| `scripts` | [contract.json](skills/14-flow-generate/scripts/contract.json) | - |
+| `scripts` | [flow-run.cjs](skills/14-flow-generate/scripts/flow-run.cjs) | - |
+| `scripts` | [flow-state.cjs](skills/14-flow-generate/scripts/flow-state.cjs) | - |
+| `scripts` | [scaffold-flow.cjs](skills/14-flow-generate/scripts/scaffold-flow.cjs) | - |
+| `scripts` | [validate-flow.cjs](skills/14-flow-generate/scripts/validate-flow.cjs) | - |
+| `-` | [SKILL.md](skills/14-flow-generate/SKILL.md) | `Creates or revises flows when the user wants to orchestrate skills or agents.` |
 

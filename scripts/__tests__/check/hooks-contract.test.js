@@ -62,6 +62,16 @@ describe("hooks contract", () => {
     for (const message of ["  ", "", "guard", "AIDD Demo:"]) assert.match(validate(entry({ statusMessage: message })).out, / HOOKS-01 /u, message);
   });
 
+  it("flags a per-tool event that names no tool, which would start the handler before every call", () => {
+    const group = { hooks: [{ type: "command", command: "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard.cjs\"", statusMessage: "AIDD Demo: guard" }] };
+    for (const event of ["PreToolUse", "PostToolUse"]) {
+      const { code, out } = validate({ hooks: { [event]: [group] } });
+      assert.equal(code, 1, event);
+      assert.match(out, /matcher/u);
+      assert.deepEqual(validate({ hooks: { [event]: [{ matcher: "Write|Edit", ...group }] } }), { code: 0, out: "" });
+    }
+  });
+
   it("flags a file that is not JSON", () => {
     assert.match(validate("{").out, / HOOKS-01 invalid JSON/u);
   });

@@ -2,6 +2,7 @@
   "kind": "challenge",
   "unit": "file",
   "scope": ["aidd_docs/**/challenge.md"],
+  "flowReports": true,
   "rules": {
     "CHALLENGE-01": { "op": "template", "in": "challenge.md", "template": "../assets/report-template.md", "why": "whoever acts on the report reads every round the same way", "fix": "follow report-template.md" },
     "CHALLENGE-02": { "op": "custom", "in": "challenge.md", "check": "items", "why": "a section holds only findings, or None alone, so silence never reads as a pass",

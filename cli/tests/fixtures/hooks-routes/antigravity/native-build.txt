@@ -31,19 +31,22 @@
         "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1jb250ZXh0L2hvb2tzL21lbW9yeS5janMiIHN5bmM=",
         "timeout": 5
       }
-    ],
-    "PreInvocation": [
-      {
-        "type": "command",
-        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAuLy5hZ2VudHMvcGx1Z2lucy9haWRkLWNvbnRleHQvaG9va3MvbGliL2hvc3QuY2pz",
-        "timeout": 5
-      }
     ]
   }
 }
 
 
 ## out-marketplace/plugins/aidd-context/hooks/artifacts.cjs
+script, identical to the plugin source
+
+## out-marketplace/plugins/aidd-context/hooks/artifacts.messages.json
+{}
+
+
+## out-marketplace/plugins/aidd-context/hooks/flow-hold.cjs
+script, identical to the plugin source
+
+## out-marketplace/plugins/aidd-context/hooks/flow-run.cjs
 script, identical to the plugin source
 
 ## out-marketplace/plugins/aidd-context/hooks/lib/contracts/04-skill-generate/scripts/contract.json
@@ -125,7 +128,13 @@ script, identical to the plugin source
 ## out-marketplace/plugins/aidd-context/hooks/lib/contracts/lib/markdown.cjs
 script, identical to the plugin source
 
+## out-marketplace/plugins/aidd-context/hooks/lib/contracts/lib/message.cjs
+script, identical to the plugin source
+
 ## out-marketplace/plugins/aidd-context/hooks/lib/contracts/lib/ops.cjs
+script, identical to the plugin source
+
+## out-marketplace/plugins/aidd-context/hooks/lib/hook-state.cjs
 script, identical to the plugin source
 
 ## out-marketplace/plugins/aidd-context/hooks/lib/host.cjs
@@ -136,6 +145,121 @@ script, identical to the plugin source
 
 ## out-marketplace/plugins/aidd-context/hooks/memory.cjs
 script, identical to the plugin source
+
+## out-marketplace/plugins/aidd-context/hooks/memory.messages.json
+{}
+
+
+## out-marketplace/plugins/aidd-orchestrator/hooks.json
+{
+  "aidd-orchestrator": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1vcmNoZXN0cmF0b3IvaG9va3MvYXJ0aWZhY3RzLmNqcyIgc3RhcnQ=",
+        "timeout": 5
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write(JSON.stringify({decision:'allow'}));process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1vcmNoZXN0cmF0b3IvaG9va3MvYXJ0aWZhY3RzLmNqcyIgZ2F0ZQ==",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1vcmNoZXN0cmF0b3IvaG9va3MvYXJ0aWZhY3RzLmNqcyIgbWFyaw==",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'../../..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL3BsdWdpbnMvYWlkZC1vcmNoZXN0cmF0b3IvaG9va3MvZmxvdy1ob2xkLmNqcyIgc3RvcA==",
+        "timeout": 5
+      }
+    ]
+  }
+}
+
+
+## out-marketplace/plugins/aidd-orchestrator/hooks/artifacts.cjs
+script, identical to the plugin source
+
+## out-marketplace/plugins/aidd-orchestrator/hooks/artifacts.messages.json
+{}
+
+
+## out-marketplace/plugins/aidd-orchestrator/hooks/flow-hold.cjs
+script, identical to the plugin source
+
+## out-marketplace/plugins/aidd-orchestrator/hooks/flow-run.cjs
+script, identical to the plugin source
+
+## out-marketplace/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/assets/source-template.md
+<!-- Fill each section, drop Handed back, Assumptions and Acceptance criteria when empty, leave Size out until Frame sizes the change, then strip this comment. -->
+
+# Source: {{request title}}
+
+- Origin: {{ticket reference, or request}}
+- Size: {{small or large}}
+
+## Request
+
+{{the request without its mode word, or the resolved ticket}}
+
+## Handed back
+
+- {{refusal or product finding handed back}}
+
+## Assumptions
+
+- {{remaining gap}}: {{answer}}
+
+## Acceptance criteria
+
+- {{observable behaviour a test proves, written on the small route}}
+
+
+## out-marketplace/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/scripts/contract.json
+{}
+
+
+## out-marketplace/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/scripts/custom/flow-graph.cjs
+script, identical to the plugin source
+
+## out-marketplace/plugins/aidd-orchestrator/hooks/lib/contracts/01-sdlc/scripts/custom/request.cjs
+script, identical to the plugin source
+
+## out-marketplace/plugins/aidd-orchestrator/hooks/lib/contracts/lib/engine.cjs
+script, identical to the plugin source
+
+## out-marketplace/plugins/aidd-orchestrator/hooks/lib/contracts/lib/markdown.cjs
+script, identical to the plugin source
+
+## out-marketplace/plugins/aidd-orchestrator/hooks/lib/contracts/lib/message.cjs
+script, identical to the plugin source
+
+## out-marketplace/plugins/aidd-orchestrator/hooks/lib/contracts/lib/ops.cjs
+script, identical to the plugin source
+
+## out-marketplace/plugins/aidd-orchestrator/hooks/lib/hook-state.cjs
+script, identical to the plugin source
+
+## out-marketplace/plugins/aidd-orchestrator/hooks/lib/host.cjs
+script, identical to the host adapter host-antigravity.cjs
 
 ## out-marketplace/plugins/aidd-telemetry/hooks.json
 {
@@ -162,12 +286,6 @@ script, identical to the plugin source
 ## out-marketplace/plugins/aidd-telemetry/hooks/lib/aidd.cjs
 script, identical to the plugin source
 
-## out-marketplace/plugins/aidd-telemetry/hooks/lib/claude-only.cjs
-script, identical to the plugin source
-
-## out-marketplace/plugins/aidd-telemetry/hooks/lib/codex-session-file.cjs
-script, identical to the plugin source
-
 ## out-marketplace/plugins/aidd-telemetry/hooks/lib/consent.cjs
 script, identical to the plugin source
 
@@ -186,8 +304,9 @@ script, identical to the plugin source
 ## out-marketplace/plugins/aidd-telemetry/hooks/lib/telemetry-dir.cjs
 script, identical to the plugin source
 
-## out-marketplace/plugins/aidd-telemetry/hooks/lib/tool.cjs
-script, identical to the plugin source
-
 ## out-marketplace/plugins/aidd-telemetry/hooks/task.cjs
 script, identical to the plugin source
+
+## out-marketplace/plugins/aidd-telemetry/hooks/task.messages.json
+{}
+

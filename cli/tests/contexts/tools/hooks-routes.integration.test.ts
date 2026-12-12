@@ -31,7 +31,7 @@ import { present } from "../../shared/testing/present.builder.js";
 import { removeTree } from "../../shared/testing/remove-tree.builder.js";
 import { REPOSITORY_ROOT } from "../../shared/testing/repository-root.builder.js";
 
-/** Driven through the commands' use cases, against the real aidd-context and aidd-telemetry. */
+/** Driven through the commands' use cases, against the real aidd-context and aidd-telemetry, plus aidd-orchestrator on `ROUTES_WITH_FLOWS`. */
 
 // A worker thread's `process.env` never reaches `os.homedir()`: routes would share one profile.
 vi.mock("node:os", async (importOriginal) => {
@@ -40,6 +40,7 @@ vi.mock("node:os", async (importOriginal) => {
 });
 
 const PLUGINS = ["aidd-context", "aidd-telemetry"] as const;
+const FLOW_PLUGIN = "aidd-orchestrator";
 const FIXTURES = join(import.meta.dirname, "..", "..", "fixtures", "hooks-routes");
 
 type Route =
@@ -50,6 +51,13 @@ type Route =
   | "setup-plugins-reinstall"
   | "plugin-remove"
   | "clean";
+
+/** Where aidd-orchestrator's gate and Stop hold reach each host: built natively, translated flat, and installed. */
+const ROUTES_WITH_FLOWS: ReadonlySet<Route> = new Set([
+  "native-build",
+  "flat-translate",
+  "plugin-install",
+]);
 
 const ROUTES: readonly Route[] = [
   "native-build",
@@ -72,12 +80,17 @@ interface Workspace {
 
 const created: string[] = [];
 let marketplaceSource: PluginMarketplaceSource;
+let flowMarketplaceSource: PluginMarketplaceSource;
 
 beforeAll(async () => {
   marketplaceSource = await pluginMarketplaceSource(PLUGINS);
+  flowMarketplaceSource = await pluginMarketplaceSource([...PLUGINS, FLOW_PLUGIN]);
 });
 
-afterAll(() => marketplaceSource.remove());
+afterAll(async () => {
+  await marketplaceSource.remove();
+  await flowMarketplaceSource.remove();
+});
 
 afterEach(async () => {
   vi.unstubAllEnvs();
@@ -101,8 +114,9 @@ async function workspace(): Promise<Workspace> {
   return { root, project, home, source };
 }
 
-async function writeSource(source: string): Promise<void> {
-  await marketplaceSource.linkAt(source);
+async function writeSource(source: string, route: Route): Promise<void> {
+  const chosen = ROUTES_WITH_FLOWS.has(route) ? flowMarketplaceSource : marketplaceSource;
+  await chosen.linkAt(source);
 }
 
 type Deps = Awaited<ReturnType<typeof deps>>;
@@ -141,8 +155,9 @@ async function installPlugin(project: string, toolId: AiToolId, plugin: string):
 async function build(
   ws: Workspace,
   toolId: AiToolId,
-  mode: "marketplace" | "flat"
+  route: "native-build" | "flat-translate"
 ): Promise<string | null> {
+  const mode = route === "native-build" ? "marketplace" : "flat";
   const wired = await deps(ws.project);
   const out = join(ws.root, `out-${mode}`);
   await mkdir(out, { recursive: true });
@@ -161,7 +176,7 @@ async function build(
     }
   );
   if (useCase === undefined) return null;
-  await writeSource(ws.source);
+  await writeSource(ws.source, route);
   await useCase.execute({ sourceDir: ws.source, outDir: out, target: toolId, mode });
   return out;
 }
@@ -190,7 +205,7 @@ function isHookFile(rel: string): boolean {
 
 async function sourceHookScripts(): Promise<Map<string, string>> {
   const scripts = new Map<string, string>();
-  for (const plugin of PLUGINS) {
+  for (const plugin of [...PLUGINS, FLOW_PLUGIN]) {
     const dir = join(REPOSITORY_ROOT, "plugins", plugin, "hooks");
     for (const file of await walk(dir)) {
       const key = `${plugin}/${posixRelative(dir, file, process.platform)}`;
@@ -366,7 +381,7 @@ async function pluginsRecorded(ws: Workspace): Promise<string> {
 
 /** `setup --plugins` reinstalls with `replace: true`: existing entries are dropped and added. */
 async function reinstallThroughSetup(ws: Workspace): Promise<string> {
-  await writeSource(ws.source);
+  await writeSource(ws.source, "setup-plugins-reinstall");
   const wired = await deps(ws.project);
   await wired.marketplace.addMarketplace.execute({
     source: { kind: "local", path: ws.source },
@@ -409,7 +424,7 @@ async function secondInstall(ws: Workspace, toolId: AiToolId): Promise<string> {
   }
 }
 
-/** The routes that start from the tool and the two plugins installed in a project. */
+/** The routes that start from the tool and its plugins installed in a project. */
 async function runOnInstalled(ws: Workspace, route: Route, toolId: AiToolId): Promise<string> {
   const bases = [ws.project, ws.home];
   if (route === "plugin-install") return recordedReport(ws, bases);
@@ -430,7 +445,7 @@ async function runOnInstalled(ws: Workspace, route: Route, toolId: AiToolId): Pr
 async function run(route: Route, toolId: AiToolId): Promise<string> {
   const ws = await workspace();
   if (route === "native-build" || route === "flat-translate") {
-    const out = await build(ws, toolId, route === "native-build" ? "marketplace" : "flat");
+    const out = await build(ws, toolId, route);
     if (out === null) return "route not supported by this tool\n";
     return describeHookFiles(ws, [out]);
   }
@@ -440,6 +455,7 @@ async function run(route: Route, toolId: AiToolId): Promise<string> {
   }
   await installPlugin(ws.project, toolId, "aidd-context");
   await installPlugin(ws.project, toolId, "aidd-telemetry");
+  if (ROUTES_WITH_FLOWS.has(route)) await installPlugin(ws.project, toolId, FLOW_PLUGIN);
   return runOnInstalled(ws, route, toolId);
 }
 
