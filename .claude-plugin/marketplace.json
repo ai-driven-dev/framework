@@ -19,7 +19,7 @@
     {
       "name": "aidd-dev",
       "source": "./plugins/aidd-dev",
-      "description": "Code transformation: plan, implement, assert, audit, review, test, refactor, debug, for-sure.",
+      "description": "Code transformation: plan, implement, assert, audit, review, test, refactor, debug.",
       "strict": true,
       "metadata": {
         "recommended": true
