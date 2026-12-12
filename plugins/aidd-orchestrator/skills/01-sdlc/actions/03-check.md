@@ -5,7 +5,7 @@ flowchart TD
   entry(["Candidate SHA and its reports"])
   subgraph review-stage["Review"]
     direction TB
-    review[["reviewer agent, after one<br/>/aidd-dev:03-assert on the candidate<br/>SHA for a small source.md, runs<br/>/aidd-dev:05-review on all three axes<br/>over the candidate diff, tracing<br/>the contract's criteria with<br/>assert.md, into review.md"]]
+    review[["reviewer agent runs<br/>/aidd-dev:05-review on all three axes<br/>over the candidate diff, tracing<br/>spec.md's criteria with assert.md,<br/>into review.md"]]
   end
   subgraph challenge-stage["Challenge"]
     direction TB
@@ -24,14 +24,12 @@ flowchart TD
     explain["Show where the outcome already<br/>carries the refused point"]
   end
   outcome-trusted([Trusted outcome with its notes])
-  small-trusted([Trusted small outcome, the<br/>review's limits as notes])
   product-findings([Product or contract findings for<br/>Frame])
   implementation-findings([Implementation findings for<br/>Deliver])
   decision-needed([Repeated finding awaiting the<br/>user's decision])
   stopped([Agent or evidence unavailable])
   entry --> review
-  review -->|large-clears| challenge
-  review -->|small-clears| small-trusted
+  review -->|clears| challenge
   review -->|findings| repeat
   review -.->|unavailable| stopped
   challenge -->|trustworthy| outcome
@@ -62,12 +60,11 @@ flowchart TD
   class review,challenge agent
   class reopen,repeat,route,outcome,explain step
   class approve wait
-  class outcome-trusted,small-trusted,product-findings,implementation-findings success
+  class outcome-trusted,product-findings,implementation-findings success
   class decision-needed,stopped stop
 ```
 
 ## Rules
 
-- Take small-clears for a small source.md, which has no challenge.
 - Have the reviewer report a finding when the last round of assert.md has a Head other than the candidate SHA.
 - Count a product finding as again when flow.json holds a check route with outcome product-findings.

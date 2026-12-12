@@ -15,19 +15,15 @@ flowchart TD
     brainstorm[["/aidd-refine:01-brainstorm on<br/>the open gaps"]]
     assume["Write one answer per remaining<br/>gap under Assumptions in<br/>source.md"]
     answer[["/aidd-refine:03-shadow-areas<br/>writes the agreed answers into<br/>source.md"]]
-    size["Size the change in source.md<br/>from the codebase map: small when<br/>it touches at most two source<br/>files, tests aside, and no<br/>dependency, else large"]
     spec[["/aidd-pm:04-spec from source.md<br/>into spec.md"]]
-    criteria["Write each test-observable<br/>behaviour under Acceptance<br/>criteria in source.md"]
   end
   subgraph handoff-stage["Handoff"]
     direction TB
     commit[["/aidd-vcs:01-commit the task<br/>folder"]]
-    commit-small[["/aidd-vcs:01-commit the task<br/>folder"]]
     approve(("Wait for contract approval"))
     explain["Show where the contract already<br/>carries the refused point"]
   end
   contract-ready([spec.md committed])
-  small-ready([Small source.md with its<br/>acceptance criteria committed])
   stopped([Run stopped])
   entry --> source
   source -->|ticket-referenced| ticket
@@ -36,12 +32,7 @@ flowchart TD
   ticket -->|resolved| save
   ticket -.->|unavailable| stopped
   save --> shadow
-  shadow -->|no-open-gap| size
-  size -->|large| spec
-  size -->|small| criteria
-  criteria --> commit-small
-  commit-small -->|committed| small-ready
-  commit-small -.->|cannot-commit| stopped
+  shadow -->|no-open-gap| spec
   shadow -.->|blocking-gaps-auto| stopped
   shadow -->|assumable-gaps-auto| assume
   assume -->|written| shadow
@@ -65,10 +56,10 @@ flowchart TD
   classDef success fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
   class entry input
-  class source,save,assume,size,criteria,explain step
-  class ticket,shadow,brainstorm,answer,spec,commit,commit-small skill
+  class source,save,assume,explain step
+  class ticket,shadow,brainstorm,answer,spec,commit skill
   class approve wait
-  class contract-ready,small-ready success
+  class contract-ready success
   class stopped stop
 ```
 
@@ -77,5 +68,4 @@ flowchart TD
 - Write source.md from [source-template.md](../assets/source-template.md) and fix each finding of `node <skill-folder>/scripts/validate-source.cjs <source.md>`.
 - In auto, treat only a gap about what to build, a missing target or actor, a contradiction or a destructive choice, as blocking, and any other gap, such as an edge case or how it looks or is worded, its message text, format, naming, layout or flag spelling, as assumable.
 - Stop with the blocking questions and the shadow report path, never answer them yourself.
-- Size an interactive run large.
 - Assume once per pass what a user of the change expects complete and usable, never a wider scope.

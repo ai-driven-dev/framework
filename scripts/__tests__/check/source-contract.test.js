@@ -7,7 +7,7 @@ const { fill, validate } = require("./helpers.js");
 const skill = path.resolve(__dirname, "../../../plugins/aidd-orchestrator/skills/01-sdlc");
 const script = path.join(skill, "scripts/validate-source.cjs");
 const template = fs.readFileSync(path.join(skill, "assets/source-template.md"), "utf8");
-const filled = fill(template).replace("- Origin: x", "- Origin: #123").replace("- Size: x", "- Size: small");
+const filled = fill(template).replace("- Origin: x", "- Origin: #123");
 const name = "source.md";
 
 it("flags the raw template", () => {
@@ -21,7 +21,7 @@ it("accepts the filled template", () => {
 });
 
 it("accepts a source without refusals or assumptions", () => {
-  const bare = filled.replace(/## Handed back[\s\S]*(?=## Acceptance criteria)/u, "");
+  const bare = filled.replace(/## Handed back[\s\S]*$/u, "");
   assert.deepEqual(validate(script, name, bare), { code: 0, out: "", err: "" });
 });
 
@@ -53,24 +53,4 @@ it("flags an origin left as a slot or empty", () => {
     assert.equal(result.code, 1);
     assert.match(result.out, /SOURCE-02 "- Origin:" must be/u);
   }
-});
-
-it("accepts a source not sized yet", () => {
-  assert.deepEqual(validate(script, name, filled.replace(/^- Size:.*\n/mu, "")), { code: 0, out: "", err: "" });
-});
-
-it("flags a size other than small or large", () => {
-  for (const value of ["", "x", "medium"]) {
-    const result = validate(script, name, filled.replace("- Size: small", `- Size: ${value}`));
-    assert.equal(result.code, 1);
-    assert.match(result.out, /SOURCE-02 "- Size:" must be small or large/u);
-  }
-});
-
-it("flags a small source without its acceptance criteria, never a large one", () => {
-  const bare = filled.replace(/## Acceptance criteria[\s\S]*$/u, "");
-  const small = validate(script, name, bare);
-  assert.equal(small.code, 1);
-  assert.match(small.out, /SOURCE-02 a small change needs its acceptance criteria/u);
-  assert.deepEqual(validate(script, name, bare.replace("- Size: small", "- Size: large")), { code: 0, out: "", err: "" });
 });

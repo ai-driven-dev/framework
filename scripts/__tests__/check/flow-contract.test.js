@@ -474,7 +474,7 @@ it("holds the shipped SDLC deliver until the executor's run.md is in the task fo
   }
 });
 
-it("gates the shipped SDLC small route on its own reports and keeps the large route's", () => {
+it("gates the shipped SDLC on its one full route and drops the small one", () => {
   const fixture = scratchRoot("flow-contract-small-");
   try {
     const sdlc = fixture.at("skills/01-sdlc");
@@ -488,13 +488,11 @@ it("gates the shipped SDLC small route on its own reports and keeps the large ro
       for (const report of reports) fs.writeFileSync(path.join(task, report), "# x\n");
       return spawnSync(process.execPath, [path.join(sdlc, "scripts/flow-state.cjs"), task, "route", outcome], { encoding: "utf8" });
     };
-    assert.equal(routeWith("frame", "small-ready", ["source.md"]).status, 0);
+    for (const [phase, outcome] of [["frame", "small-ready"], ["deliver", "small-committed"], ["check", "small-trusted"]]) {
+      assert.match(routeWith(phase, outcome, ["source.md", "run.md", "review.md"]).stderr, new RegExp(`${outcome} is not a route of ${phase}`, "u"));
+    }
     assert.match(routeWith("frame", "contract-ready", ["source.md"]).stderr, /contract-ready needs spec\.md/u);
-    assert.equal(routeWith("deliver", "small-committed", ["source.md", "run.md"]).status, 0);
-    assert.match(routeWith("deliver", "small-committed", ["source.md"]).stderr, /small-committed needs run\.md/u);
     assert.match(routeWith("deliver", "candidate-committed", ["source.md", "run.md"]).stderr, /candidate-committed needs assert\.md/u);
-    assert.equal(routeWith("check", "small-trusted", ["source.md", "run.md", "review.md"]).status, 0);
-    assert.match(routeWith("check", "small-trusted", ["source.md", "run.md"]).stderr, /small-trusted needs review\.md/u);
     assert.match(routeWith("check", "outcome-trusted", ["source.md", "review.md"]).stderr, /outcome-trusted needs challenge\.md/u);
   } finally {
     fs.rmSync(fixture.root, { recursive: true, force: true });

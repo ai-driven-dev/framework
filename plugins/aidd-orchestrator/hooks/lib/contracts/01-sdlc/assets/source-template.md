@@ -1,9 +1,8 @@
-<!-- Fill each section, drop Handed back, Assumptions and Acceptance criteria when empty, leave Size out until Frame sizes the change, then strip this comment. -->
+<!-- Fill each section, drop Handed back and Assumptions when empty, then strip this comment. -->
 
 # Source: {{request title}}
 
 - Origin: {{ticket reference, or request}}
-- Size: {{small or large}}
 
 ## Request
 
@@ -16,7 +15,3 @@
 ## Assumptions
 
 - {{remaining gap}}: {{answer}}
-
-## Acceptance criteria
-
-- {{observable behaviour a test proves, written on the small route}}
