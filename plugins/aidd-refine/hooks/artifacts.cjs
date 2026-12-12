@@ -3,6 +3,7 @@
 const { execFileSync } = require("node:child_process");
 const crypto = require("node:crypto");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 const host = require("./lib/host.cjs");
 const { STATE_MAX_AGE_MS, gitTimeLeft, sessionOf, readJson, writeAtomic, sweepState } = require("./lib/hook-state.cjs");
@@ -92,9 +93,10 @@ const COMMIT_ID = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u;
  * A git runner for `cwd`: the output of one call, or null once git fails, is missing or runs out
  * of the run's shared git budget. The session's own GIT_ variables never redirect it to another repository.
  * @param {string} cwd
- * @returns {(...args: string[]) => string | null}
+ * @param {{ input?: string, binary?: boolean }} [options] what git reads, and whether its output stays bytes
+ * @returns {(...args: string[]) => any}
  */
-function gitIn(cwd) {
+function gitIn(cwd, { input, binary = false } = {}) {
   /** @type {NodeJS.ProcessEnv} */
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
   // five plugins' Stop hooks read the same index at once: none may take its lock
@@ -103,7 +105,7 @@ function gitIn(cwd) {
     const timeout = gitTimeLeft();
     if (timeout <= 0) return null;
     return attempt(() => execFileSync("git", ["-c", "core.fsmonitor=false", ...args], {
-      cwd, env, timeout, maxBuffer: GIT_MAX_OUTPUT_BYTES, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"],
+      cwd, env, timeout, maxBuffer: GIT_MAX_OUTPUT_BYTES, encoding: binary ? undefined : "utf8", input, stdio: [input === undefined ? "ignore" : "pipe", "pipe", "ignore"],
     }), null);
   };
 }
@@ -237,8 +239,8 @@ function start(event) {
   if (fresh) writeAtomic(ref, String(Date.now()));
   const headFile = path.join(folder, `${id}${HEAD_SUFFIX}`);
   if (!fresh && statOf(headFile) !== undefined) return;
-  const head = attempt(() => headOf(event.cwd), null);
-  if (head !== null) writeAtomic(headFile, head);
+  // written even with no commit: a started session's base is then nothing, never a later commit
+  writeAtomic(headFile, attempt(() => headOf(event.cwd), null) ?? "");
 }
 
 /** PostToolUse: notes files or the command in a mark of its own: parallel calls never share one. */
@@ -279,6 +281,84 @@ function takeMarks(folder, id) {
   return found ? turn : null;
 }
 
+// ---- the session's base: what a file already broke when the session started is not the turn's ----
+
+/** The commit the session started on, else, with no start, the last one: what the files held before the turn; null when none. */
+function baseOf(project, folder, id) {
+  if (statOf(path.join(folder, `${id}${HEAD_SUFFIX}`)) !== undefined) return startCommitOf(folder, id);
+  const head = gitIn(project)("rev-parse", "--verify", "--quiet", "HEAD")?.trim();
+  return head !== undefined && COMMIT_ID.test(head) ? head : null;
+}
+
+/**
+ * Where the unit `rel` was in `base`: there, else the one file or folder of its name that git no longer
+ * finds, which a move left behind; null for a unit the session made.
+ */
+function oldPathOf(git, base, rel, folder, roots, ancestors) {
+  const here = git("ls-tree", "--name-only", "-z", base, "--", folder ? `${rel}/` : rel);
+  if (here === null) return null;
+  if (here !== "") return rel;
+  const gone = (git("diff", "--name-only", "-z", "--relative", "--no-renames", "--diff-filter=D", base, "--", ...roots) ?? "").split("\0").filter(Boolean);
+  const name = path.posix.basename(rel);
+  const moved = new Set(folder ? gone.flatMap((file) => ancestors(file).filter((dir) => path.posix.basename(dir) === name)) : gone.filter((file) => path.posix.basename(file) === name));
+  return moved.size === 1 ? [...moved][0] : null;
+}
+
+/** A finding as the base and the turn compare it: file, rule and message, never the line, which an edit above it moves. */
+const keyOf = (rel, found) => `${rel}\0${found.id}\0${found.message}`;
+
+/**
+ * How many times each finding of `entry` held in the unit `rel` as it was in `base`: its folder, or a file's
+ * own folder, rebuilt from git in a temp folder, since a check may read a neighbour. Empty when the unit is new
+ * or cannot be rebuilt: the turn is then judged on everything it holds.
+ */
+function baseFindings(entry, project, base, rel, roots) {
+  const counts = new Map();
+  const folder = entry.contract.unit !== "file";
+  const git = gitIn(project);
+  const old = oldPathOf(git, base, rel, folder, roots, entry.engine.ancestors);
+  if (old === null) return counts;
+  const [oldDir, newDir] = folder ? [old, rel] : [path.posix.dirname(old), path.posix.dirname(rel)];
+  const blobs = (git("ls-tree", ...(folder ? ["-r"] : []), "-z", base, "--", `${oldDir}/`) ?? "")
+    .split("\0")
+    .map((line) => line.split("\t"))
+    .filter(([meta]) => meta?.split(" ")[1] === "blob")
+    .map(([meta, file]) => ({ id: meta.split(" ")[2], file: oldDir === "." ? file : file.slice(oldDir.length + 1) }));
+  const out = blobs.length === 0 ? null : gitIn(project, { input: `${blobs.map((blob) => blob.id).join("\n")}\n`, binary: true })("cat-file", "--batch");
+  if (out === null) return counts;
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "aidd-artifact-base-"));
+  try {
+    let at = 0;
+    for (const blob of blobs) {
+      const eol = out.indexOf(0x0a, at);
+      const size = Number(out.subarray(at, eol).toString("utf8").split(" ")[2]);
+      const file = path.join(tmp, newDir, blob.file);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, out.subarray(eol + 1, eol + 1 + size));
+      at = eol + 1 + size + 1;
+    }
+    for (const found of entry.engine.check(entry.contract, path.join(tmp, rel))) {
+      const key = keyOf(posix(path.relative(tmp, found.path)), found);
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+  } catch {
+    counts.clear();
+  } finally {
+    attempt(() => fs.rmSync(tmp, { recursive: true, force: true }));
+  }
+  return counts;
+}
+
+/** The findings the turn added: each one the base already held, as often as it held it, is dropped. */
+function addedSince(findings, cwd, counts) {
+  return findings.filter((found) => {
+    const key = keyOf(posix(path.relative(cwd, found.path)), found);
+    const left = counts.get(key) ?? 0;
+    if (left > 0) counts.set(key, left - 1);
+    return left === 0;
+  });
+}
+
 /** One line of the answer: a case of `artifacts.messages.json` and its values. */
 const say = (name, values) => ({ case: name, values });
 
@@ -314,9 +394,9 @@ function templateLines(shown, templates) {
   return [...templates].filter(([rel]) => shown.some((line) => line.case !== "broken" && line.values.file === rel)).flatMap(([rel, files]) => [...files].map((template) => say("template", { file: rel, template })));
 }
 
-/** Judges the written files by their contracts; one line per finding, one per broken contract,
- * under the line asking to fix them; none when clean. */
-function judge(cwd, entries, written) {
+/** Judges the written files by their contracts, against what they held at `base()`; one line per finding
+ * the turn added, one per broken contract, under the line asking to fix them; none when clean. */
+function judge(cwd, entries, written, base = () => null) {
   const lines = new Map();
   const add = (line) => lines.set(JSON.stringify(line), line);
   const templates = new Map();
@@ -334,8 +414,10 @@ function judge(cwd, entries, written) {
         for (const target of unitsOf(entry.contract, entry.globs, cwd, rel)) {
           if (done.has(`${entry.name}\0${target}`)) continue;
           done.add(`${entry.name}\0${target}`);
-          for (const found of entry.engine.check(entry.contract, target)) {
-            if (!written.has(found.path)) continue;
+          const findings = entry.engine.check(entry.contract, target).filter((found) => written.has(found.path));
+          const commit = findings.length === 0 ? null : base();
+          const counts = commit === null ? new Map() : baseFindings(entry, cwd, commit, posix(path.relative(cwd, target)), existingRoots(cwd, entries));
+          for (const found of addedSince(findings, cwd, counts)) {
             const foundRel = posix(path.relative(cwd, found.path));
             add(say("finding", { file: foundRel, line: found.line, rule: found.id, fix: found.message }));
             const template = templateOf(entry.contract, found.id);
@@ -369,7 +451,9 @@ function atStop(event) {
     const since = Number(attempt(() => fs.readFileSync(refFile, "utf8"), Number.NaN));
     // a shell scan that fails must not lose the files the model's own writes marked
     if (turn.shell && Number.isFinite(since)) for (const file of attempt(() => changedSince(project, entries, since, turn.commands, startCommitOf(folder, id)), [])) written.add(file);
-    return judge(project, entries, written);
+    let commit;
+    const base = () => (commit === undefined ? (commit = attempt(() => baseOf(project, folder, id), null)) : commit);
+    return judge(project, entries, written, base);
   } finally {
     try {
       writeAtomic(refFile, String(Date.now()));

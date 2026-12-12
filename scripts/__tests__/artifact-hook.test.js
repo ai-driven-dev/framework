@@ -264,6 +264,79 @@ test("a Stop with no PostToolUse, garbage stdin, an unknown event and an unwrita
   }
 });
 
+// ---- a turn answers what the session broke, never what the files held when it started ----
+
+const OLD_STORY = GOOD_STORY.replace("status: proposed", "status: weird");
+const STATUS_LINE = /^aidd_docs\/backlog\/stories\/s\.md:3 STORY-01 front matter "status"/u;
+
+/** A session over `files`, committed before it starts: what they already break is the team's. */
+function committedFiles(plugin, files, { start = true } = {}) {
+  const s = session(plugin, "claude", files);
+  fixtureGit(s.root, "add", "-A");
+  fixtureGit(s.root, "commit", "--quiet", "-m", "base");
+  if (start) s.start();
+  return s;
+}
+
+test("a committed file the turn edits is answered only for what the turn broke in it", () => {
+  const s = committedFiles("aidd-pm", { [STORY]: OLD_STORY });
+  s.put(STORY, `${OLD_STORY}\nOne more line.\n`);
+  s.wrote(STORY);
+  assert.equal(s.stop(), "", "the old status is not the turn's");
+  s.put(STORY, OLD_STORY.replace("## Acceptance", "## Acceptanze"));
+  s.wrote(STORY);
+  const found = lines(s.stop());
+  assert.equal(found?.length, 2, String(found));
+  assert.ok(found.every((line) => !STATUS_LINE.test(line)), String(found));
+});
+
+test("a committed file the turn breaks, then commits, is answered against the commit the session started on", () => {
+  const s = committedFiles("aidd-pm", { [STORY]: GOOD_STORY });
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+  s.put(STORY, OLD_STORY);
+  fixtureGit(s.root, "add", "-A");
+  fixtureGit(s.root, "commit", "--quiet", "-m", "turn");
+  s.shell("git commit -am turn");
+  assert.ok(lines(s.stop())?.some((line) => STATUS_LINE.test(line)));
+});
+
+test("a committed report the turn moves keeps its old findings unanswered, git mv or not", () => {
+  const s = committedFiles("aidd-refine", { "docs/a/x-shadow-report.md": "# nope\n", "docs/a/y-shadow-report.md": "# nope\n" });
+  fs.mkdirSync(path.join(s.root, "docs/b"));
+  fs.renameSync(path.join(s.root, "docs/a/x-shadow-report.md"), path.join(s.root, "docs/b/x-shadow-report.md"));
+  fixtureGit(s.root, "mv", "docs/a/y-shadow-report.md", "docs/b/y-shadow-report.md");
+  s.wrote("docs/b/x-shadow-report.md");
+  s.wrote("docs/b/y-shadow-report.md");
+  assert.equal(s.stop(), "");
+});
+
+test("in a plan folder, a finding the plan held is not answered when the turn edits it, a phase the turn breaks is", () => {
+  const s = committedFiles("aidd-dev", { [PLAN]: GOOD_PLAN.replace("## Impact", "## Impakt"), [PHASE]: GOOD_PHASE });
+  s.put(PLAN, `${GOOD_PLAN.replace("## Impact", "## Impakt")}\nOne more line.\n`);
+  s.wrote(PLAN);
+  assert.equal(s.stop(), "");
+  s.put(PHASE, "# nope\n");
+  s.wrote(PHASE);
+  const found = lines(s.stop());
+  assert.ok(found?.length > 0 && found.every((line) => line.startsWith(`${PHASE}:`)), String(found));
+});
+
+test("a committed report whose check reads its neighbour keeps its old findings unanswered when the turn edits it", () => {
+  const report = "docs/x-shadow-report.md";
+  const misquoted = "---\nsource: idea.md\nstatus: open\nopen: 1\n---\n\n# Shadow areas: idea.md\n\n## missing edge case\n\n- What happens when the day ends?\n  > The cart keeps items for a week.\n";
+  const s = committedFiles("aidd-refine", { "docs/idea.md": "The cart keeps items for a day.\n", [report]: misquoted });
+  s.put(report, misquoted.replace("ends?", "ends, at midnight?"));
+  s.wrote(report);
+  assert.equal(s.stop(), "");
+});
+
+test("with no session start, the last commit is what the files held", () => {
+  const s = committedFiles("aidd-pm", { [STORY]: OLD_STORY }, { start: false });
+  s.put(STORY, `${OLD_STORY}\nOne more line.\n`);
+  s.wrote(STORY);
+  assert.equal(s.stop(), "");
+});
+
 // ---- shell writes: what git sees changed since the reference ----
 
 test("a shell turn answers the in-scope files modified after the session start, never older ones", () => {
@@ -626,14 +699,18 @@ test("a shell turn in a new worktree keeps existing and new files changed by the
   assert.ok(found.every((line) => !line.startsWith(`${old}:`)));
 });
 
-test("an explicit write in a new worktree is checked even when it leaves the committed contents", () => {
-  const s = session("aidd-pm", "claude", { [STORY]: BROKEN_STORY });
+test("an explicit write in a new worktree is checked: the committed contents it leaves answer nothing, what it breaks is answered", () => {
+  const s = session("aidd-pm", "claude", { [STORY]: OLD_STORY });
   const root = addWorktree(s, ".worktrees/w", [STORY]);
-  s.shell("echo done");
-  assert.equal(s.raw("mark", writePayload("claude", root, STORY)).status, 0);
-  const result = s.raw("check", stopPayload("claude", root));
-  assert.equal(result.status, 0, result.stderr);
-  assert.ok(lines(result.stdout).some((line) => line.startsWith(`${STORY}:`)));
+  const turn = () => {
+    assert.equal(s.raw("mark", writePayload("claude", root, STORY)).status, 0);
+    const result = s.raw("check", stopPayload("claude", root));
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout;
+  };
+  assert.equal(turn(), "");
+  fs.writeFileSync(path.join(root, STORY), OLD_STORY.replace("## Acceptance", "## Acceptanze"));
+  assert.ok(lines(turn())?.some((line) => line.startsWith(`${STORY}:1 `)));
 });
 
 test("a shell turn checks files that Git is told to skip in a new worktree", () => {
