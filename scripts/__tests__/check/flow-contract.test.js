@@ -499,7 +499,7 @@ it("gates the shipped SDLC on its one full route and drops the small one", () =>
   }
 });
 
-it("gates the shipped small-change on its run, assert and review reports", () => {
+it("gates the shipped small-change on its assert and review reports, never a run.md", () => {
   const fixture = scratchRoot("flow-contract-small-change-");
   try {
     const flowDir = fixture.at("skills/04-small-change");
@@ -514,10 +514,9 @@ it("gates the shipped small-change on its run, assert and review reports", () =>
       return spawnSync(process.execPath, [path.join(flowDir, "scripts/flow-state.cjs"), task, "route", outcome], { encoding: "utf8" });
     };
     assert.equal(routeWith("frame", "framed", ["source.md"]).status, 0);
-    assert.match(routeWith("deliver", "candidate-committed", ["source.md", "assert.md"]).stderr, /candidate-committed needs run\.md/u);
-    assert.match(routeWith("deliver", "candidate-committed", ["source.md", "run.md"]).stderr, /candidate-committed needs assert\.md/u);
-    assert.equal(routeWith("deliver", "candidate-committed", ["source.md", "run.md", "assert.md"]).status, 0);
-    assert.match(routeWith("check", "outcome-trusted", ["source.md", "run.md", "assert.md"]).stderr, /outcome-trusted needs review\.md/u);
+    assert.match(routeWith("deliver", "candidate-committed", ["source.md"]).stderr, /candidate-committed needs assert\.md/u);
+    assert.equal(routeWith("deliver", "candidate-committed", ["source.md", "assert.md"]).status, 0);
+    assert.match(routeWith("check", "outcome-trusted", ["source.md", "assert.md"]).stderr, /outcome-trusted needs review\.md/u);
     assert.equal(routeWith("deliver", "needs-sdlc", ["source.md"]).status, 0);
   } finally {
     fs.rmSync(fixture.root, { recursive: true, force: true });

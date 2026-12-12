@@ -66,5 +66,6 @@ flowchart TD
 
 ## Rules
 
+- Take clears when no finding of review.md is critical or contradicts the contract or the request's words, and keep the others as notes.
 - Have the reviewer report a finding when the last round of assert.md has a Head other than the candidate SHA.
 - Count a product finding as again when flow.json holds a check route with outcome product-findings.

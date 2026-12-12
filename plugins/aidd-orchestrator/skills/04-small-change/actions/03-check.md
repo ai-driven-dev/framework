@@ -32,4 +32,5 @@ flowchart TD
 
 ## Rules
 
+- Take clears when no finding of review.md is critical or contradicts the request's words, and keep the others as notes.
 - Have the reviewer report a finding when the last round of assert.md has a Head other than the candidate SHA.

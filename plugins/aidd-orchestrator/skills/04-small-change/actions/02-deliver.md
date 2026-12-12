@@ -5,7 +5,7 @@ flowchart TD
   entry(["source.md and any findings<br/>handed back"])
   subgraph build-stage["Build, then assert"]
     direction TB
-    executor[["executor agent implements the<br/>request in source.md or the open<br/>findings or assert.md failures,<br/>proves each behaviour with a test<br/>it runs, never asserts its own<br/>work, commits and pushes with<br/>/aidd-vcs:01-commit, and records it<br/>from /aidd-dev:02-implement's run<br/>template into run.md"]]
+    executor[["executor agent builds the request<br/>in source.md with its tests, or the<br/>repair of the open findings or<br/>assert.md's failures, never runs<br/>/aidd-dev:03-assert, and commits and<br/>pushes with /aidd-vcs:01-commit"]]
     assert[["validator agent, never the<br/>author, runs /aidd-dev:03-assert<br/>on the pushed SHA, into assert.md"]]
   end
   candidate-committed([Pushed candidate, assert<br/>passed])
