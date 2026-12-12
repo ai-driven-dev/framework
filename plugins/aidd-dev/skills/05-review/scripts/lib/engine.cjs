@@ -130,8 +130,7 @@ function walk(dir) {
 /** The files of one artifact, each with the slash path rules match against. */
 function unitFiles(contract, target) {
   if (contract.unit === "file") return { root: path.dirname(target), files: [path.basename(target)] };
-  const markers = asList(contract.marker);
-  if (!markers.some((marker) => fs.existsSync(path.join(target, marker)))) throw new ContractError(`${markers.map((marker) => path.join(target, marker)).join(" or ")}: missing, write it first`);
+  if (!fs.existsSync(path.join(target, contract.marker))) throw new ContractError(`${path.join(target, contract.marker)}: missing, write it first`);
   return { root: target, files: walk(target).map((full) => path.relative(target, full).split(path.sep).join("/")) };
 }
 

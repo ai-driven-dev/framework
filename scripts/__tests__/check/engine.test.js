@@ -124,14 +124,6 @@ describe("engine", () => {
     assert.match(validate("unit").err, /MAIN\.md: missing/u);
   });
 
-  it("takes a folder holding any one of its markers, and names them all when none is there", () => {
-    contract({ "DEMO-01": { op: "forbidden", in: "*.md", regex: "TODO", why: "w", fix: "f" } }, { unit: "folder", marker: ["MAIN.md", "ALT.md"] });
-    write("unit/ALT.md", "x\n");
-    assert.equal(validate("unit").status, 0);
-    fs.mkdirSync(path.join(dir, "empty"));
-    assert.match(validate("empty").err, /MAIN\.md or .*ALT\.md: missing/u);
-  });
-
   it("rejects version and the required op, which carry nothing", () => {
     write("a.md", "x\n");
     contract({ "DEMO-01": { op: "links", in: "*.md", fix: "f" } }, { version: 1 });

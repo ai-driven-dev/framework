@@ -10,6 +10,8 @@ const VALIDATOR = path.join(SKILL, "scripts/validate-flow.cjs");
 const SKILL_VALIDATOR = path.resolve(SKILL, "../04-skill-generate/scripts/validate-skill.cjs");
 const template = (name) => fs.readFileSync(path.join(SKILL, "assets", name), "utf8");
 const { PALETTE } = require(path.join(SKILL, "scripts/custom/flow-graph.cjs"));
+// A route run from a git hook inherits GIT_DIR, which would point the fixture run at this repository's own run pointer.
+const NO_GIT_ENV = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
 const fill = (source, values) =>
   source.replace(/\{\{([^}]+)\}\}/gu, (_, slot) => values[slot] ?? "").replace(/^> Fill .*\n/mu, "");
 
@@ -462,7 +464,7 @@ it("holds the shipped SDLC deliver until the executor's run.md is in the task fo
     fs.mkdirSync(task, { recursive: true });
     fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: "01-sdlc", mode: "auto", at: "deliver", route: [{ phase: "frame", outcome: "contract-ready" }] }));
     for (const report of ["source.md", "spec.md", "plan.md", "assert.md"]) fs.writeFileSync(path.join(task, report), "# x\n");
-    const deliver = () => spawnSync(process.execPath, [path.join(sdlc, "scripts/flow-state.cjs"), task, "route", "candidate-committed"], { encoding: "utf8" });
+    const deliver = () => spawnSync(process.execPath, [path.join(sdlc, "scripts/flow-state.cjs"), task, "route", "candidate-committed"], { encoding: "utf8", env: NO_GIT_ENV });
     const missing = deliver();
     assert.equal(missing.status, 1);
     assert.match(missing.stderr, /candidate-committed needs run\.md in the task folder/u);
@@ -486,7 +488,7 @@ it("gates the shipped SDLC on its one full route and drops the small one", () =>
       for (const name of fs.readdirSync(task)) fs.rmSync(path.join(task, name));
       fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: "01-sdlc", mode: "auto", at: phase, route: [] }));
       for (const report of reports) fs.writeFileSync(path.join(task, report), "# x\n");
-      return spawnSync(process.execPath, [path.join(sdlc, "scripts/flow-state.cjs"), task, "route", outcome], { encoding: "utf8" });
+      return spawnSync(process.execPath, [path.join(sdlc, "scripts/flow-state.cjs"), task, "route", outcome], { encoding: "utf8", env: NO_GIT_ENV });
     };
     for (const [phase, outcome] of [["frame", "small-ready"], ["deliver", "small-committed"], ["check", "small-trusted"]]) {
       assert.match(routeWith(phase, outcome, ["source.md", "run.md", "review.md"]).stderr, new RegExp(`${outcome} is not a route of ${phase}`, "u"));
@@ -511,7 +513,7 @@ it("gates the shipped small-change on its assert and review reports, never a run
       for (const name of fs.readdirSync(task)) fs.rmSync(path.join(task, name));
       fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: "04-small-change", mode: "auto", at: phase, route: [] }));
       for (const report of reports) fs.writeFileSync(path.join(task, report), "# x\n");
-      return spawnSync(process.execPath, [path.join(flowDir, "scripts/flow-state.cjs"), task, "route", outcome], { encoding: "utf8" });
+      return spawnSync(process.execPath, [path.join(flowDir, "scripts/flow-state.cjs"), task, "route", outcome], { encoding: "utf8", env: NO_GIT_ENV });
     };
     assert.equal(routeWith("frame", "framed", ["source.md"]).status, 0);
     assert.match(routeWith("deliver", "candidate-committed", ["source.md"]).stderr, /candidate-committed needs assert\.md/u);

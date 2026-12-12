@@ -197,10 +197,10 @@ describe("validate-implement: files and folders as real machines write them", ()
     assert.match(r.stderr, /^usage: /);
   });
 
-  it("says the plan or the run is missing when the folder does not exist", () => {
+  it("says the plan is missing when the folder does not exist", () => {
     const r = run(path.join(root, "no-such-folder"));
     assert.equal(r.code, 2);
-    assert.match(r.err, /plan\.md or .*run\.md: missing/);
+    assert.match(r.err, /plan\.md: missing/);
   });
 
   it("reports a listed phase whose file is absent as nothing to check, validate-plan owns that", () => {
@@ -338,15 +338,3 @@ describe("validate-implement: a run covers every task of the plan", () => {
     assert.match(run(dir).out, /run 2 has no row for task 1\.2/);
   });
 });
-
-
-describe("validate-implement: a run with no plan", () => {
-  it("refuses a run.md with no plan.md, whatever sits beside it", () => {
-    const dir = fs.mkdtempSync(path.join(root, "no-plan-"));
-    fs.writeFileSync(path.join(dir, "source.md"), "# Source: x\n\n- Origin: request\n\n## Request\n\nx\n");
-    fs.writeFileSync(path.join(dir, "run.md"), `# Run: x\n\n${runMd(1, "abc1234", ["| x | node --test | passed |"])}`);
-    assert.match(run(dir).out, /run\.md:1 IMPLEMENT-05 no plan\.md beside run\.md: plan the change first/);
-  });
-});
-
-
