@@ -197,10 +197,10 @@ describe("validate-implement: files and folders as real machines write them", ()
     assert.match(r.stderr, /^usage: /);
   });
 
-  it("says the plan is missing when the folder does not exist", () => {
+  it("says the plan or the run is missing when the folder does not exist", () => {
     const r = run(path.join(root, "no-such-folder"));
     assert.equal(r.code, 2);
-    assert.match(r.err, /plan\.md: missing/);
+    assert.match(r.err, /plan\.md or .*run\.md: missing/);
   });
 
   it("reports a listed phase whose file is absent as nothing to check, validate-plan owns that", () => {
@@ -339,3 +339,35 @@ describe("validate-implement: a run covers every task of the plan", () => {
   });
 });
 
+
+describe("validate-implement: a run with no plan, on a small change", () => {
+  const SMALL_SOURCE = "# Source: x\n\n- Origin: request\n- Size: small\n\n## Request\n\nx\n\n## Acceptance criteria\n\n- first behaviour\n- second behaviour\n";
+  const row = (criterion) => `| ${criterion} | node --test | passed |`;
+  const noPlan = (source, runs) => {
+    const dir = fs.mkdtempSync(path.join(root, "small-"));
+    if (source !== null) fs.writeFileSync(path.join(dir, "source.md"), source);
+    fs.writeFileSync(path.join(dir, "run.md"), runs);
+    return run(dir);
+  };
+  const smallRun = (rows) => `# Run: x\n\n${runMd(1, "abc1234", rows)}`;
+
+  it("accepts a run with one row per acceptance criterion of a small source.md", () => {
+    assert.deepEqual(noPlan(SMALL_SOURCE, smallRun([row("first behaviour"), row("second behaviour")])), { out: "", err: "", code: 0 });
+  });
+
+  it("refuses a small run with fewer rows than acceptance criteria", () => {
+    assert.match(noPlan(SMALL_SOURCE, smallRun([row("first behaviour")])).out, /run\.md:\d+ IMPLEMENT-05 run 1 has 1 rows for 2 acceptance criteria of source\.md/);
+  });
+
+  it("judges a small run as a planned one: a head, a row, what is left", () => {
+    assert.match(noPlan(SMALL_SOURCE, smallRun([row("first behaviour"), row("second behaviour")]).replace("- Head: `abc1234`\n", "")).out, /run 1: "Head:" needs a commit sha/);
+  });
+
+  it("refuses a run with no plan.md when source.md is large", () => {
+    assert.match(noPlan(SMALL_SOURCE.replace("Size: small", "Size: large"), smallRun([row("first behaviour")])).out, /run\.md:1 IMPLEMENT-05 no plan\.md beside run\.md, and source\.md is not small/);
+  });
+
+  it("refuses a run with no plan.md and no source.md", () => {
+    assert.match(noPlan(null, smallRun([row("first behaviour")])).out, /IMPLEMENT-05 no plan\.md beside run\.md/);
+  });
+});

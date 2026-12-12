@@ -299,10 +299,10 @@ const say = (name, values) => ({ case: name, values });
 /** The line of a failure that stops a contract from judging, never silenced. */
 const brokenLine = (entry, error, file = "") => say(file === "" ? "broken" : "broken-file", { file, contract: entry.name, error: String(error?.message ?? error).split("\n")[0] });
 
-/** The units of a written file the contract claims: the file, or the nearest folder with marker. */
+/** The units of a written file the contract claims: the file, or the nearest folder holding one of its markers. */
 function unitsOf(contract, globs, cwd, rel) {
   if (contract.unit === "file") return globs.some((glob) => glob.test(rel)) ? [path.join(cwd, rel)] : [];
-  const folder = require(path.join(CONTRACTS, "lib", "engine.cjs")).ancestors(rel).find((dir) => globs.some((glob) => glob.test(dir)) && fs.existsSync(path.join(cwd, dir, contract.marker)));
+  const folder = require(path.join(CONTRACTS, "lib", "engine.cjs")).ancestors(rel).find((dir) => globs.some((glob) => glob.test(dir)) && [contract.marker].flat().some((marker) => fs.existsSync(path.join(cwd, dir, marker))));
   return folder === undefined ? [] : [path.join(cwd, folder)];
 }
 

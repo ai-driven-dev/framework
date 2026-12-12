@@ -1,6 +1,6 @@
 # Run: {{the plan's title}}
 
-<!-- Append one `## Run` per pass, never rewrite an earlier one. One row per task of the plan. Replace every `{{...}}`, delete every comment. -->
+<!-- Append one `## Run` per pass, never rewrite an earlier one. One row per task of the plan; with no plan, on a small change, one row per acceptance criterion of source.md, the criterion in Task. Replace every `{{...}}`, delete every comment. -->
 
 ## Run {{number}}
 

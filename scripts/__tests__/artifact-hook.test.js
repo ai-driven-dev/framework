@@ -221,6 +221,14 @@ test("silent: a conforming story, a file no contract claims, a phase with no pla
   assert.equal(d.stop(), "");
 });
 
+test("a run.md with no plan.md above it is judged: a small change has no plan", () => {
+  const RUN = "aidd_docs/tasks/x/run.md";
+  const s = session("aidd-dev", "claude", { "aidd_docs/tasks/x/source.md": "# Source: x\n\n- Size: small\n", [RUN]: "# Run: x\n\n## Run 1\n" });
+  s.start();
+  s.wrote(RUN);
+  assert.ok(lines(s.stop()).some((line) => line.startsWith(`${RUN}:`) && line.includes("IMPLEMENT-05")));
+});
+
 test("a finding on a plan.md the turn did not write is dropped", () => {
   const files = { [PLAN]: GOOD_PLAN.replace("## Impact", "## Impakt"), [PHASE]: GOOD_PHASE };
   const written = session("aidd-dev", "claude", files);

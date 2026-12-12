@@ -83,7 +83,7 @@ A contract states the shape of the files a skill writes, so a script judges it, 
 | --- | --- |
 | `kind` | the rule ID prefix: `spec` gives `SPEC-01` |
 | `unit` | `file`, or `folder` judged as one artifact |
-| `marker` | the file that makes a folder an artifact, required for `folder` |
+| `marker` | the file that makes a folder an artifact, or a list of files any one of which does; required for `folder` |
 | `scope` | where the artifacts live in a user's project; the hook judges only these |
 | `flowReports` | `true` when its scope holds reports a flow writes into its task folder: the plugin's route gate judges them before a run moves on |
 | `targets` | where they live in this repository; CI judges only these |
