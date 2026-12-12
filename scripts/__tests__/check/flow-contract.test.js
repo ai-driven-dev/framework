@@ -243,7 +243,7 @@ it("requires every flow to word its task folder, mode and last commit as the tem
 it("requires every flow to stop and ask before an action that spends money, is irreversible or needs user authority, in every acting agent's brief too", () => {
   const result = trial(flow.replace(/^- In every mode and phase.*\n/mu, ""), phase);
   assert.equal(result.status, 1);
-  assert.match(result.out, /FLOW-03 .*In every mode and phase, and in the brief of every agent that acts, commit and push this run's own task branch and open its draft pull request as the phases draw them without asking, but withhold any other action that spends money, is irreversible or needs user authority, such as merging, deleting a branch or force-pushing, even when the request asks for it: ask for it, carry on with the rest, say what was withheld and what would release it, and treat such an action already applied as a critical finding\./u);
+  assert.match(result.out, /FLOW-03 .*In every mode and phase, and in the brief of every agent that acts, commit and push this run's own task branch through \/aidd-vcs:01-commit and open its draft pull request as the phases draw them without asking, but withhold any other action that spends money, is irreversible or needs user authority, such as merging, deleting a branch or force-pushing, even when the request asks for it: ask for it, carry on with the rest, say what was withheld and what would release it, and treat such an action already applied as a critical finding\./u);
 });
 
 for (const [name, rule] of [
