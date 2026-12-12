@@ -25,7 +25,7 @@ Before running an action, read its file in `actions/`, not only the table or ass
 - One concern per commit. Imperative mood. The body says why, not what.
 - Reference the issue in the body when there is one.
 - Never `--force` push; `--force-with-lease` only when explicitly asked.
-- Retry a rejected hook only for deterministic changes within the current commit's files. Never broaden the change to make a check pass.
+- Retry a rejected hook only for deterministic changes within the current commit's files, never skipping a hook (`--no-verify`, `-n`, `HUSKY=0`, `LEFTHOOK=0` or any equivalent). Never broaden the change to make a check pass.
 - `auto` never prompts. `interactive` confirms before staging and before each split.
 - Commits locally by default; pushes as well only when the push option is set.
 
