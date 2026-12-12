@@ -15,6 +15,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
   - [`skills/01-sdlc`](#skills01-sdlc)
   - [`skills/02-backlog`](#skills02-backlog)
   - [`skills/03-fix-bug`](#skills03-fix-bug)
+  - [`skills/04-small-change`](#skills04-small-change)
 
 ---
 
@@ -108,4 +109,17 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `scripts` | [flow-run.cjs](skills/03-fix-bug/scripts/flow-run.cjs) | - |
 | `scripts` | [flow-state.cjs](skills/03-fix-bug/scripts/flow-state.cjs) | - |
 | `-` | [SKILL.md](skills/03-fix-bug/SKILL.md) | `Delivers a verified bug fix in a draft pull request when asked to fix a bug or regression.` |
+
+#### `skills/04-small-change`
+
+| Group | File | Description |
+|-------|------|---|
+| `actions` | [01-frame.md](skills/04-small-change/actions/01-frame.md) | - |
+| `actions` | [02-deliver.md](skills/04-small-change/actions/02-deliver.md) | - |
+| `actions` | [03-check.md](skills/04-small-change/actions/03-check.md) | - |
+| `actions` | [04-publish.md](skills/04-small-change/actions/04-publish.md) | - |
+| `scripts` | [flow-contract.json](skills/04-small-change/scripts/flow-contract.json) | - |
+| `scripts` | [flow-run.cjs](skills/04-small-change/scripts/flow-run.cjs) | - |
+| `scripts` | [flow-state.cjs](skills/04-small-change/scripts/flow-state.cjs) | - |
+| `-` | [SKILL.md](skills/04-small-change/SKILL.md) | `Delivers a small change the user already knows precisely into a draft pull request, asserted and reviewed independently.` |
 

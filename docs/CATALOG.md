@@ -159,6 +159,7 @@ Runs synchronous feature delivery, optional async issue automation, and the prod
 | `01-sdlc`        | Drive the full development flow end to end, autonomous or supervised | `frame`, `deliver`, `check`, `publish` |
 | `02-backlog`     | Route backlog intake, refinement, lifecycle, and repair | `01-inspect` to `08-verify` |
 | `03-fix-bug`     | Diagnose, correct and deliver a checked bug fix as a draft pull request | `diagnose`, `plan`, `implement`, `check`, `publish` |
+| `04-small-change` | Deliver a small, precise change as a draft pull request, asserted and reviewed independently | `frame`, `deliver`, `check`, `publish` |
 
 <!--extras-aidd-orchestrator:start-->
 

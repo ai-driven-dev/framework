@@ -125,6 +125,13 @@ flowchart TD
 
 ### Make a small change
 
+| Goal | Run |
+| --- | --- |
+| Deliver a small change you already know precisely, asserted and reviewed independently | `/aidd-orchestrator:04-small-change` |
+| Go step by step | The skills below, in order |
+
+The flow takes the request as its contract: no spec, no plan, no challenge. It stops and points to `/aidd-orchestrator:01-sdlc` when the request leaves open what to change.
+
 ```mermaid
 flowchart TD
   subgraph z0["Code"]

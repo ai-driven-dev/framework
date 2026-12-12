@@ -1,0 +1,62 @@
+---
+name: 04-small-change
+description: Delivers a small change the user already knows precisely into a draft pull request, asserted and reviewed independently.
+argument-hint: request | interactive request
+---
+
+# Deliver a small, precise change
+
+```mermaid
+flowchart TD
+  entry(["Small precise request"])
+  frame["actions/01-frame.md"]
+  deliver["actions/02-deliver.md"]
+  check["actions/03-check.md"]
+  publish["actions/04-publish.md"]
+  done(["Draft pull request"])
+  needs-sdlc(["Request not small and precise"])
+  decision(["User decision requested"])
+  stopped(["Run stopped"])
+  entry --> frame
+  frame -->|framed| deliver
+  frame -.->|needs-sdlc| needs-sdlc
+  frame -.->|stopped| stopped
+  deliver -->|candidate-committed| check
+  deliver -.->|needs-sdlc| needs-sdlc
+  deliver -.->|stopped| stopped
+  check -->|outcome-trusted| publish
+  check -->|findings| deliver
+  check -.->|decision-needed| decision
+  check -.->|stopped| stopped
+  publish -->|published| done
+  publish -->|candidate-changed| check
+  publish -->|deliver-report-missing| deliver
+  publish -->|check-report-missing| check
+  publish -.->|stopped| stopped
+  classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  classDef phase fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+  classDef success fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
+  class entry input
+  class frame,deliver,check,publish phase
+  class done success
+  class needs-sdlc,decision,stopped stop
+```
+
+## Transversal rules
+
+- Read each phase before acting in it, and run every call it draws, however small the change.
+- Give a missing agent's brief to the host's default subagent.
+- Brief every agent that writes a report to read its template before writing it and run its validator before returning.
+- Stop the run when a called skill is missing.
+- Keep the run's reports in one task folder, reused for the same request or created under `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<slug>/`.
+- Record the run with this flow's `scripts/flow-state.cjs <task-folder>`: `start <mode>` once the task folder exists, then `route <outcome>` at each phase end, following only the route it accepts.
+- Report an outcome reached before the task folder exists without recording it.
+- Run `auto` unless the request's first whole word is `interactive`, never a word of the source.
+- In every mode and phase, stop before an action that spends money, is irreversible or needs user authority, ask for it, carry on with the rest, and say what was withheld and what would release it.
+- Once the route to `done` is accepted, commit the task folder, and push it when the project has a remote, so flow.json records the end it reached.
+- In either mode, commit and push this run's own task branch and open its draft pull request as the phases draw them, without asking, and withhold any other such action, such as merging, deleting a branch or force-pushing.
+- Pass every call the request in source.md and the task folder, then wait for each agent's notification instead of polling it.
+- Start a fresh agent for each call of each round.
+- Amend a report already in the task folder, never write a second one.
+- End every run by listing each artifact of the task folder as its path or the reason it is missing, and at a stopped or decision outcome what would resume the run.

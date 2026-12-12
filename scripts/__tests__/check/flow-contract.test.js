@@ -498,3 +498,28 @@ it("gates the shipped SDLC on its one full route and drops the small one", () =>
     fs.rmSync(fixture.root, { recursive: true, force: true });
   }
 });
+
+it("gates the shipped small-change on its run, assert and review reports", () => {
+  const fixture = scratchRoot("flow-contract-small-change-");
+  try {
+    const flowDir = fixture.at("skills/04-small-change");
+    fs.cpSync(path.join(SHIPPED, "04-small-change"), flowDir, { recursive: true });
+    const task = fixture.at("task");
+    fs.mkdirSync(task, { recursive: true });
+    /** Routes `outcome` from `phase` with only `reports` in the task folder. */
+    const routeWith = (phase, outcome, reports) => {
+      for (const name of fs.readdirSync(task)) fs.rmSync(path.join(task, name));
+      fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: "04-small-change", mode: "auto", at: phase, route: [] }));
+      for (const report of reports) fs.writeFileSync(path.join(task, report), "# x\n");
+      return spawnSync(process.execPath, [path.join(flowDir, "scripts/flow-state.cjs"), task, "route", outcome], { encoding: "utf8" });
+    };
+    assert.equal(routeWith("frame", "framed", ["source.md"]).status, 0);
+    assert.match(routeWith("deliver", "candidate-committed", ["source.md", "assert.md"]).stderr, /candidate-committed needs run\.md/u);
+    assert.match(routeWith("deliver", "candidate-committed", ["source.md", "run.md"]).stderr, /candidate-committed needs assert\.md/u);
+    assert.equal(routeWith("deliver", "candidate-committed", ["source.md", "run.md", "assert.md"]).status, 0);
+    assert.match(routeWith("check", "outcome-trusted", ["source.md", "run.md", "assert.md"]).stderr, /outcome-trusted needs review\.md/u);
+    assert.equal(routeWith("deliver", "needs-sdlc", ["source.md"]).status, 0);
+  } finally {
+    fs.rmSync(fixture.root, { recursive: true, force: true });
+  }
+});
