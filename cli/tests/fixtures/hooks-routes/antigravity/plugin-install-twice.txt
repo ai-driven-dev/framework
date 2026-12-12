@@ -43,6 +43,7 @@ script, identical to the plugin source
 
 ## project/.agents/plugins/aidd-context/hooks/artifacts.messages.json
 {
+  "route-hold": "This flow route waits until the task's reports hold their AIDD contract: fix them, then run the route again.",
   "fix": "These files break their AIDD contract. Fix each line below with a minimal edit; keep everything else as it is.",
   "finding": "{file}:{line} {rule} {fix}",
   "broken": "{contract}: {error}",
@@ -76,7 +77,7 @@ script, identical to the plugin source
       "fix": {
         "no-action": "move the steps into actions/<NN>-<slug>.md and route to it from a flowchart LR diagram",
         "no-diagram": "draw the actions as a flowchart LR diagram",
-        "not-flowchart-lr": "start the diagram with flowchart LR",
+        "not-flowchart": "start the diagram with flowchart LR or TD",
         "missing-node": "draw a node labeled {action}",
         "node-without-action": "remove the node or write its action file",
         "box-not-action": "draw only action files as boxes; cite a reference from the step that uses it",
@@ -302,6 +303,9 @@ script, identical to the plugin source
 ## project/.agents/plugins/aidd-context/hooks/lib/contracts/lib/markdown.cjs
 script, identical to the plugin source
 
+## project/.agents/plugins/aidd-context/hooks/lib/contracts/lib/message.cjs
+script, identical to the plugin source
+
 ## project/.agents/plugins/aidd-context/hooks/lib/contracts/lib/ops.cjs
 script, identical to the plugin source
 
@@ -387,7 +391,7 @@ script, identical to the plugin source
 
 
 # recorded
-project antigravity aidd-context scope=project: 24 hook files
+project antigravity aidd-context scope=project: 25 hook files
   .agents/plugins/aidd-context/hooks.json
   .agents/plugins/aidd-context/hooks/artifacts.cjs
   .agents/plugins/aidd-context/hooks/artifacts.messages.json
@@ -405,6 +409,7 @@ project antigravity aidd-context scope=project: 24 hook files
   .agents/plugins/aidd-context/hooks/lib/contracts/07-command-generate/scripts/contract.json
   .agents/plugins/aidd-context/hooks/lib/contracts/lib/engine.cjs
   .agents/plugins/aidd-context/hooks/lib/contracts/lib/markdown.cjs
+  .agents/plugins/aidd-context/hooks/lib/contracts/lib/message.cjs
   .agents/plugins/aidd-context/hooks/lib/contracts/lib/ops.cjs
   .agents/plugins/aidd-context/hooks/lib/hook-state.cjs
   .agents/plugins/aidd-context/hooks/lib/host.cjs

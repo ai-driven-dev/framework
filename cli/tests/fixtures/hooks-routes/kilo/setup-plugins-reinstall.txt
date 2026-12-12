@@ -6,6 +6,7 @@ script, identical to the plugin source
 
 ## project/.kilo/hooks/aidd-context/artifacts.messages.json
 {
+  "route-hold": "This flow route waits until the task's reports hold their AIDD contract: fix them, then run the route again.",
   "fix": "These files break their AIDD contract. Fix each line below with a minimal edit; keep everything else as it is.",
   "finding": "{file}:{line} {rule} {fix}",
   "broken": "{contract}: {error}",
@@ -39,7 +40,7 @@ script, identical to the plugin source
       "fix": {
         "no-action": "move the steps into actions/<NN>-<slug>.md and route to it from a flowchart LR diagram",
         "no-diagram": "draw the actions as a flowchart LR diagram",
-        "not-flowchart-lr": "start the diagram with flowchart LR",
+        "not-flowchart": "start the diagram with flowchart LR or TD",
         "missing-node": "draw a node labeled {action}",
         "node-without-action": "remove the node or write its action file",
         "box-not-action": "draw only action files as boxes; cite a reference from the step that uses it",
@@ -265,6 +266,9 @@ script, identical to the plugin source
 ## project/.kilo/hooks/aidd-context/lib/contracts/lib/markdown.cjs
 script, identical to the plugin source
 
+## project/.kilo/hooks/aidd-context/lib/contracts/lib/message.cjs
+script, identical to the plugin source
+
 ## project/.kilo/hooks/aidd-context/lib/contracts/lib/ops.cjs
 script, identical to the plugin source
 
@@ -343,7 +347,7 @@ import { fileURLToPath } from "node:url";
 const HOOKS_DIR = fileURLToPath(new URL("../hooks/aidd-context/", import.meta.url));
 
 const SESSION_START = [{"script":"memory.cjs","args":["load"]},{"script":"artifacts.cjs","args":["start"]}];
-const POST_TOOL_USE = [{"script":"artifacts.cjs","args":["mark"],"tools":["write","edit","bash","shell","bash","powershell","apply_patch"]}];
+const POST_TOOL_USE = [{"script":"artifacts.cjs","args":["mark"],"tools":["write","edit","bash","shell","powershell","apply_patch"]}];
 const STOP = [{"script":"memory.cjs","args":["sync"]}];
 const PRE_TOOL_USE = [];
 const USER_PROMPT_SUBMIT = [];
@@ -480,11 +484,21 @@ function matchesTool(tools, tool) {
   return !tools || tools.includes(tool.toLowerCase());
 }
 
+function permits(rule, tool, toolInput) {
+  const form = typeof rule === "string" ? /^(\w+)\((.*)\)$/u.exec(rule) : null;
+  if (form === null) return true;
+  if (form[1].toLowerCase() !== tool.toLowerCase()) return false;
+  const subject = toolInput.command ?? toolInput.file_path;
+  if (typeof subject !== "string") return false;
+  const glob = form[2].split("*").map((part) => part.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")).join("[\\s\\S]*");
+  return new RegExp(`^${glob}$`, "u").test(subject);
+}
+
 /** Pure: a tool call -> every hook of one event whose matcher allows its tool. */
 function toolUseCallsFor(event, hooks, call, args, directory) {
   const tool = call.tool;
   const toolInput = typeof args.filePath === "string" ? { ...args, file_path: args.filePath } : args;
-  return hooks.filter((hook) => matchesTool(hook.tools, tool)).map((hook) => ({
+  return hooks.filter((hook) => matchesTool(hook.tools, tool) && permits(hook.if, tool, toolInput)).map((hook) => ({
     script: hook.script,
     args: hook.args,
     payload: {
@@ -857,11 +871,21 @@ function matchesTool(tools, tool) {
   return !tools || tools.includes(tool.toLowerCase());
 }
 
+function permits(rule, tool, toolInput) {
+  const form = typeof rule === "string" ? /^(\w+)\((.*)\)$/u.exec(rule) : null;
+  if (form === null) return true;
+  if (form[1].toLowerCase() !== tool.toLowerCase()) return false;
+  const subject = toolInput.command ?? toolInput.file_path;
+  if (typeof subject !== "string") return false;
+  const glob = form[2].split("*").map((part) => part.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")).join("[\\s\\S]*");
+  return new RegExp(`^${glob}$`, "u").test(subject);
+}
+
 /** Pure: a tool call -> every hook of one event whose matcher allows its tool. */
 function toolUseCallsFor(event, hooks, call, args, directory) {
   const tool = call.tool;
   const toolInput = typeof args.filePath === "string" ? { ...args, file_path: args.filePath } : args;
-  return hooks.filter((hook) => matchesTool(hook.tools, tool)).map((hook) => ({
+  return hooks.filter((hook) => matchesTool(hook.tools, tool) && permits(hook.if, tool, toolInput)).map((hook) => ({
     script: hook.script,
     args: hook.args,
     payload: {
@@ -1090,7 +1114,7 @@ export default { id: "aidd-telemetry-hooks", server: AiddTelemetryKiloHooks };
 
 
 # recorded
-project kilo aidd-context scope=project: 24 hook files
+project kilo aidd-context scope=project: 25 hook files
   .kilo/hooks/aidd-context/artifacts.cjs
   .kilo/hooks/aidd-context/artifacts.messages.json
   .kilo/hooks/aidd-context/lib/contracts/04-skill-generate/scripts/contract.json
@@ -1107,6 +1131,7 @@ project kilo aidd-context scope=project: 24 hook files
   .kilo/hooks/aidd-context/lib/contracts/07-command-generate/scripts/contract.json
   .kilo/hooks/aidd-context/lib/contracts/lib/engine.cjs
   .kilo/hooks/aidd-context/lib/contracts/lib/markdown.cjs
+  .kilo/hooks/aidd-context/lib/contracts/lib/message.cjs
   .kilo/hooks/aidd-context/lib/contracts/lib/ops.cjs
   .kilo/hooks/aidd-context/lib/hook-state.cjs
   .kilo/hooks/aidd-context/lib/host.cjs

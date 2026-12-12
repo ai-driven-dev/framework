@@ -5,6 +5,7 @@ script, identical to the plugin source
 
 ## project/.kiro/hooks/aidd-context/artifacts.messages.json
 {
+  "route-hold": "This flow route waits until the task's reports hold their AIDD contract: fix them, then run the route again.",
   "fix": "These files break their AIDD contract. Fix each line below with a minimal edit; keep everything else as it is.",
   "finding": "{file}:{line} {rule} {fix}",
   "broken": "{contract}: {error}",
@@ -38,7 +39,7 @@ script, identical to the plugin source
       "fix": {
         "no-action": "move the steps into actions/<NN>-<slug>.md and route to it from a flowchart LR diagram",
         "no-diagram": "draw the actions as a flowchart LR diagram",
-        "not-flowchart-lr": "start the diagram with flowchart LR",
+        "not-flowchart": "start the diagram with flowchart LR or TD",
         "missing-node": "draw a node labeled {action}",
         "node-without-action": "remove the node or write its action file",
         "box-not-action": "draw only action files as boxes; cite a reference from the step that uses it",
@@ -262,6 +263,9 @@ disable-model-invocation:
 script, identical to the plugin source
 
 ## project/.kiro/hooks/aidd-context/lib/contracts/lib/markdown.cjs
+script, identical to the plugin source
+
+## project/.kiro/hooks/aidd-context/lib/contracts/lib/message.cjs
 script, identical to the plugin source
 
 ## project/.kiro/hooks/aidd-context/lib/contracts/lib/ops.cjs
