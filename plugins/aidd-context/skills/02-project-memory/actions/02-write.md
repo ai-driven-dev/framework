@@ -4,7 +4,7 @@ Write the memory the project deserves.
 
 ## Input
 
-The list of changes and the answers.
+The person's reply to the list read sent.
 
 ## Process
 
@@ -24,5 +24,6 @@ The written bank.
 - Name no file whose capability was answered no.
 - Fill a created file's template with the list's lines, dropping an empty section and an unanswered question.
 - A file the team keeps in `internal/` or `external/`, or under an Accepted name, is written there.
-- Replace or remove a bank line only on a yes; a move out of the bank counts as a removal.
-- A caller's instruction may answer for the person on an addition, never on a replace or a removal.
+- Apply only what the reply approves; a move out of the bank counts as a removal.
+- A caller's instruction may approve an addition, never a replace or a removal.
+- Approving the items answers no question: ask it again.
