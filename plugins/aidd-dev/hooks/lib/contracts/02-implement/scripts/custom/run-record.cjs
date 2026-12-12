@@ -1,6 +1,6 @@
 "use strict";
 // Each run of run.md names its head commit and what is left; the last run covers every task of the plan,
-// or, with no plan.md, a change whose contract is the request in source.md holds at least one checked row.
+// or, with no plan.md, a change whose contract is the request in source.md, with no spec.md to plan from, holds at least one checked row.
 const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
@@ -50,7 +50,8 @@ module.exports = (ctx) => {
   if (ctx.file === FILE) {
     // With a plan.md, its own rule judges run.md.
     if (fs.existsSync(path.join(ctx.root, "plan.md"))) return [];
-    if (!fs.existsSync(path.join(ctx.root, "source.md"))) return [{ file: FILE, line: 1, case: "no-plan" }];
+    const built = (name) => fs.existsSync(path.join(ctx.root, name));
+    if (!built("source.md") || built("spec.md")) return [{ file: FILE, line: 1, case: "no-plan" }];
     return runFindings(ctx.root, () => []);
   }
   const { planStatus, phases } = readState(ctx.root);

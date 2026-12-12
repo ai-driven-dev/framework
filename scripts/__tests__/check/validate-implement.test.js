@@ -360,7 +360,15 @@ describe("validate-implement: a run with no plan, against the request", () => {
   });
 
   it("refuses a run with no plan.md and no source.md", () => {
-    assert.match(noPlan(null, requestRun([row("x")])).out, /run\.md:1 IMPLEMENT-05 no plan\.md or source\.md beside run\.md/);
+    assert.match(noPlan(null, requestRun([row("x")])).out, /run\.md:1 IMPLEMENT-05 no plan\.md beside run\.md/);
+  });
+
+  it("refuses a run with no plan.md beside a spec.md, whose change needs a plan", () => {
+    const dir = fs.mkdtempSync(path.join(root, "spec-"));
+    fs.writeFileSync(path.join(dir, "source.md"), SOURCE);
+    fs.writeFileSync(path.join(dir, "spec.md"), "# Spec: x\n");
+    fs.writeFileSync(path.join(dir, "run.md"), requestRun([row("x")]));
+    assert.match(run(dir).out, /run\.md:1 IMPLEMENT-05 no plan\.md beside run\.md/);
   });
 });
 
