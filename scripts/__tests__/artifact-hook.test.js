@@ -603,12 +603,17 @@ test("names a template once for a file two flows' copies of one contract judge",
   assert.equal(reason.split("\n").filter((line) => line.includes("source-template.md")).length, 1, reason);
 });
 
-test("leaves at the turn end a person's own debug.md, which the debug skill did not write", () => {
-  const s = session("aidd-dev", "claude");
-  s.start();
-  s.put("aidd_docs/notes/debug.md", "# My notes\n\nThe cache misses on cold start.\n");
-  s.wrote("aidd_docs/notes/debug.md");
-  assert.doesNotMatch(s.stop(), / DEBUG-\d\d /u);
+const OLD_DEBUG = "aidd_docs/tasks/x/debug.md";
+
+test("an old debug.md the turn edits by one link gets no answer, and a violation the turn adds does", () => {
+  const old = "# Debug: cache\n\n## Round 1\n\nThe cache misses on cold start.\n";
+  const s = committedFiles("aidd-dev", { [OLD_DEBUG]: old });
+  s.put(OLD_DEBUG, `${old}\nSee [the log](log.txt).\n`);
+  s.wrote(OLD_DEBUG);
+  assert.equal(s.stop(), "", "what the old file already broke is not the turn's");
+  s.put(OLD_DEBUG, old.replace("## Round 1", "## Round 1\n\n### Symptom and reproduction\n\n- Source:"));
+  s.wrote(OLD_DEBUG);
+  assert.match(s.stop(), / DEBUG-02 /u);
 });
 
 test("a shell turn asks git only about the plugin's scope roots the project holds", { skip: process.platform === "win32" }, () => {

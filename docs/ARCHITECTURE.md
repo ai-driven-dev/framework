@@ -97,7 +97,6 @@ A contract states the shape of the files a skill writes, so a script judges it, 
 | `op` | the check, from the table below |
 | `in` | the files of the unit the rule judges; required for `folder`, every file by default |
 | `notIn` | the files it skips |
-| `when` | a regex the unit's marker, or the file in a file unit, must match for the turn-end check of edited files to apply the rule, so it spares an artifact written before the rule or not by its skill; the skill's validator and the route gate always apply it |
 | `fix` | the only text the agent reads: what to do, never why |
 | `why` | for the maintainer, never printed |
 

@@ -10,7 +10,6 @@
       "op": "template",
       "in": "debug.md",
       "template": "../assets/debug-template.md",
-      "when": "^# Debug: ",
       "optional": [
         "Additional investigation"
       ],
@@ -21,7 +20,6 @@
       "op": "custom",
       "in": "debug.md",
       "check": "rounds",
-      "when": "^# Debug: ",
       "why": "a resumer finds the symptom, the verdict and each hypothesis's confidence and status in the same place every round",
       "fix": {
         "missing-line": "round {round} has no \"- {name}:\" line, write it as the template does",

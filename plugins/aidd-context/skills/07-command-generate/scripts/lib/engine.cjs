@@ -9,7 +9,7 @@ const { ContractError, sentenceOf } = require("./message.cjs");
 
 const EXIT = { OK: 0, FINDINGS: 1, USAGE: 2 };
 const TOP_KEYS = ["kind", "unit", "targets", "scope", "flowReports", "shell", "marker", "watch", "messages", "rules"];
-const RULE_KEYS = ["op", "in", "notIn", "when", "why", "fix"];
+const RULE_KEYS = ["op", "in", "notIn", "why", "fix"];
 const EXCERPT_LIMIT = 40;
 const GLOBSTAR = "**";
 
@@ -106,7 +106,6 @@ function loadContract(file) {
     for (const name of rule.optional ?? []) if (!templateNames(path.resolve(dir, rule.template)).has(name)) fail(`${id}: optional ${name} is not in ${rule.template}`);
     try {
       if (rule.regex !== undefined) new RegExp(rule.regex, "u");
-      if (rule.when !== undefined) rule.applies = new RegExp(rule.when, "mu");
     } catch (error) {
       fail(`${id}: regex ${error.message}`);
     }
@@ -140,9 +139,8 @@ function excerpt(text) {
   return flat.length > EXCERPT_LIMIT ? `${flat.slice(0, EXCERPT_LIMIT - 1)}…` : flat;
 }
 
-/** Findings of every rule on one artifact (a folder or a file). A hit may name its own `file`, relative to the artifact's folder (a file's directory).
- * `lenient` spares a unit whose marker, or the file in a file unit, does not match a rule's `when`: only the turn-end check of edited files asks it. */
-function check(contract, target, { lenient = false } = {}) {
+/** Findings of every rule on one artifact (a folder or a file). A hit may name its own `file`, relative to the artifact's folder (a file's directory). */
+function check(contract, target) {
   const { root, files } = unitFiles(contract, target);
   const findings = [];
   const views = new Map();
@@ -156,11 +154,9 @@ function check(contract, target, { lenient = false } = {}) {
     }
     return views.get(file);
   };
-  const marked = (file) => view(contract.marker && files.includes(contract.marker) ? contract.marker : file).text;
   for (const file of files) {
     for (const [id, rule] of Object.entries(contract.rules ?? {})) {
       if (!rule.match.some((r) => r.test(file)) || rule.skip.some((r) => r.test(file))) continue;
-      if (lenient && rule.applies && !rule.applies.test(marked(file))) continue;
       for (const hit of ops[rule.op](view(file), rule)) {
         findings.push({ file: hit.file ?? file, line: hit.line, id, message: sentenceOf(id, rule, hit), excerpt: hit.offending === undefined ? undefined : excerpt(hit.offending) });
       }

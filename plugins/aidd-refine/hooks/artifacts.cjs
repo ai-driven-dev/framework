@@ -412,7 +412,7 @@ function templateLines(shown, templates) {
 
 /** Judges the written files by their contracts, against what they held at `base()`: one line per finding the turn
  * added, one per broken contract, and the templates the failing files must match. */
-function verdicts(cwd, entries, written, { base = () => null, ...options } = {}) {
+function verdicts(cwd, entries, written, base = () => null) {
   const lines = new Map();
   const add = (line) => lines.set(JSON.stringify(line), line);
   const templates = new Map();
@@ -430,7 +430,7 @@ function verdicts(cwd, entries, written, { base = () => null, ...options } = {})
         for (const target of unitsOf(entry.contract, entry.globs, cwd, rel)) {
           if (done.has(`${entry.name}\0${target}`)) continue;
           done.add(`${entry.name}\0${target}`);
-          const findings = entry.engine.check(entry.contract, target, options).filter((found) => written.has(found.path));
+          const findings = entry.engine.check(entry.contract, target).filter((found) => written.has(found.path));
           const commit = findings.length === 0 ? null : base();
           const counts = commit === null ? new Map() : baseFindings(entry, cwd, commit, posix(path.relative(cwd, target)), existingRoots(cwd, entries));
           for (const found of addedSince(findings, cwd, counts)) {
@@ -457,7 +457,7 @@ function report({ lines, templates }) {
 }
 
 /** Judges the written files by their contracts, under the line asking to fix them; none when clean. */
-const judge = (cwd, entries, written, options) => report(verdicts(cwd, entries, written, options));
+const judge = (cwd, entries, written, base) => report(verdicts(cwd, entries, written, base));
 
 /** Consumes the mark, never creates state, renews the reference time; a continued turn is mute. */
 function atStop(event) {
@@ -477,8 +477,7 @@ function atStop(event) {
     if (turn.shell && Number.isFinite(since)) for (const file of attempt(() => changedSince(project, entries, since, turn.commands, startCommitOf(folder, id)), [])) written.add(file);
     let commit;
     const base = () => (commit === undefined ? (commit = attempt(() => baseOf(project, folder, id), null)) : commit);
-    // a turn end judges what the session edited, so it spares an artifact written before a rule it predates
-    return judge(project, entries, written, { base, lenient: true });
+    return judge(project, entries, written, base);
   } finally {
     try {
       writeAtomic(refFile, String(Date.now()));
