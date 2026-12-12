@@ -220,7 +220,7 @@ for (const host of PAYLOAD_HOSTS) {
   });
 }
 
-const LOST = /^aidd-context: aidd_docs\/memory\/vcs\.md lost 1 line since the last commit, `git diff -- aidd_docs\/memory\/vcs\.md` shows it$/mu;
+const LOST = /^aidd-context: the memory lost 2 lines since the last commit, `git diff -- aidd_docs\/memory` shows them$/u;
 
 function committed(root) {
   const git = (...args) => assert.equal(spawnSync("git", args, { cwd: root, env: ENV }).status, 0, args.join(" "));
@@ -230,9 +230,10 @@ function committed(root) {
 }
 
 for (const host of PAYLOAD_HOSTS) {
-  test(`${host}: Stop shows the person a bank line lost since the last commit, where the host can`, () => {
-    const root = committed(project({ [VCS]: BANK }));
+  test(`${host}: Stop shows the person, in one line, the bank lines lost since the last commit, where the host can`, () => {
+    const root = committed(project({ [VCS]: BANK, [`${MEMORY}/testing.md`]: BANK }));
     write(root, VCS, BANK.replace("- release pipeline\n", ""));
+    write(root, `${MEMORY}/testing.md`, BANK.replace("- release pipeline\n", ""));
     const result = run(host, stopPayload(host, root));
     assert.equal(result.status, 0, result.stderr);
     const { progress, answer } = readHookOutput(result.stdout);

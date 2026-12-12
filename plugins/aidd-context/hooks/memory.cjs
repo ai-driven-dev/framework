@@ -93,11 +93,12 @@ function onceChanged(event, problems) {
 /** What memory could not sync in the event's project, told once per change. */
 const notSyncedOnce = (event) => onceChanged(event, sync(realish(path.resolve(event.cwd)), { onlyMissing: true }));
 
-/** Each bank file that lost lines since the last commit, as a case of `memory.messages.json`. */
-const lostOf = (root) =>
-  require("./lib/lost-lines.cjs")
-    .lostLines(root, MEMORY_DIR)
-    .map(({ file, count }) => ({ case: count === 1 ? "lost-line" : "lost-lines", values: { file, count: String(count) } }));
+/** The bank lines lost since the last commit, as one case of `memory.messages.json`; none when nothing was lost. */
+function lostOf(root) {
+  const count = require("./lib/lost-lines.cjs").lostLines(root, MEMORY_DIR);
+  if (count === 0) return [];
+  return [{ case: count === 1 ? "lost-line" : "lost-lines", values: { dir: MEMORY_DIR, count: String(count) } }];
+}
 
 /** The turn's one Stop answer: artifact findings continue the turn; what memory could not sync
  * is the person's alone, since the model cannot always fix a line the team wrote. */
