@@ -55,6 +55,7 @@ flowchart TD
 - Record the run with this flow's `scripts/flow-state.cjs <task-folder>`: `start <mode>` once the task folder exists, then `route <outcome>` at each phase end, following only the route it accepts.
 - Report an outcome reached before the task folder exists without recording it.
 - Run `auto` unless the request's first whole word is `interactive`, never a word of the source.
+- In every mode and phase, stop before an action that spends money, is irreversible or needs user authority, ask for it, carry on with the rest, and say what was withheld and what would release it.
 - Once the route to `done` is accepted, commit the task folder, and push it when the project has a remote, so flow.json records the end it reached.
 - Start a fresh agent for each call of each round.
 - Pass every call the task folder with debug.md.

@@ -215,6 +215,12 @@ it("requires every flow to word its task folder, mode and last commit as the tem
   }
 });
 
+it("requires every flow to stop and ask before an action that spends money, is irreversible or needs user authority", () => {
+  const result = trial(flow.replace(/^- In every mode and phase, stop before an action.*\n/mu, ""), phase);
+  assert.equal(result.status, 1);
+  assert.match(result.out, /FLOW-03 .*In every mode and phase, stop before an action that spends money, is irreversible or needs user authority, ask for it, carry on with the rest, and say what was withheld and what would release it\./u);
+});
+
 it("accepts any task folder in the standard rule and refuses a reworded rule", () => {
   const folder = (value) => flow.replace(/created under `[^`]*`/u, `created under \`${value}\``);
   assert.equal(trial(folder("docs/runs/<slug>/"), phase).status, 0);

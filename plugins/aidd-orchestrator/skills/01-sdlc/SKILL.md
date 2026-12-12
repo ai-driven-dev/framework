@@ -55,9 +55,10 @@ flowchart TD
 - Record the run with this flow's `scripts/flow-state.cjs <task-folder>`: `start <mode>` once the task folder exists, then `route <outcome>` at each phase end, following only the route it accepts.
 - Report an outcome reached before the task folder exists without recording it.
 - Run `auto` unless the request's first whole word is `interactive`, never a word of the source.
+- In every mode and phase, stop before an action that spends money, is irreversible or needs user authority, ask for it, carry on with the rest, and say what was withheld and what would release it.
 - Once the route to `done` is accepted, commit the task folder, and push it when the project has a remote, so flow.json records the end it reached.
-- In either mode, commit and push this run's own task branch and open its draft pull request as the phases draw them, and withhold any other action that spends money, is irreversible or needs user authority, such as merging, deleting a branch or force-pushing.
+- In either mode, commit and push this run's own task branch and open its draft pull request as the phases draw them, without asking, and withhold any other such action, such as merging, deleting a branch or force-pushing.
 - Pass every call the request, spec.md or a small source.md, and the task folder, then wait for each agent's notification instead of polling it.
 - Start a fresh agent for each call of each round.
 - Amend a report already in the task folder, never write a second one.
-- End every run by listing each artifact of the task folder as its path or the reason it is missing, and at a stopped or decision outcome what was withheld and what would resume the run.
+- End every run by listing each artifact of the task folder as its path or the reason it is missing, and at a stopped or decision outcome what would resume the run.
