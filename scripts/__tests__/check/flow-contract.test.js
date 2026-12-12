@@ -221,6 +221,12 @@ it("requires every flow to stop and ask before an action that spends money, is i
   assert.match(result.out, /FLOW-03 .*In every mode and phase, stop before an action that spends money, is irreversible or needs user authority, ask for it, carry on with the rest, and say what was withheld and what would release it\./u);
 });
 
+it("requires every flow to brief a report-writing agent with the report's template and validator", () => {
+  const result = trial(flow.replace(/^- Brief every agent that writes a report.*\n/mu, ""), phase);
+  assert.equal(result.status, 1);
+  assert.match(result.out, /FLOW-03 .*Brief every agent that writes a report to read its template before writing it and run its validator before returning\./u);
+});
+
 it("accepts any task folder in the standard rule and refuses a reworded rule", () => {
   const folder = (value) => flow.replace(/created under `[^`]*`/u, `created under \`${value}\``);
   assert.equal(trial(folder("docs/runs/<slug>/"), phase).status, 0);
