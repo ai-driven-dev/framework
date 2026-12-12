@@ -13,6 +13,8 @@ const REF_SUFFIX = ".ref";
 const MARK_SUFFIX = ".mark";
 const HEAD_SUFFIX = ".head";
 const MAX_LINES = 20;
+/** The byte ending each header line of `git cat-file --batch`. */
+const NEWLINE = 0x0a;
 
 const posix = (file) => file.split(path.sep).join("/");
 // Hex digits of the hash naming a copy's state folder, and random bytes making a mark's name unique.
@@ -330,7 +332,7 @@ function baseFindings(entry, project, base, rel, roots) {
   try {
     let at = 0;
     for (const blob of blobs) {
-      const eol = out.indexOf(0x0a, at);
+      const eol = out.indexOf(NEWLINE, at);
       const size = Number(out.subarray(at, eol).toString("utf8").split(" ")[2]);
       const file = path.join(tmp, newDir, blob.file);
       fs.mkdirSync(path.dirname(file), { recursive: true });
