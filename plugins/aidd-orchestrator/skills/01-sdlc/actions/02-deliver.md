@@ -64,6 +64,7 @@ flowchart TD
 
 - Route a small source.md to build, repairs included.
 - Batch only findings that touch disjoint files, and repair the others together.
-- Run only the checks in the `Agent` rows of the project memory's coding assertions: the full suite once, in the assert on the pushed SHA, and in an executor only its Test Scope's tests and those covering the files it changed, rerun after each repair.
+- Run only the checks in the `Agent` rows of the project memory's coding assertions, in an executor only its Test Scope's tests and those covering the files it changed.
+- After a repair, have the assert rerun only the failed checks and those covering what changed since the previous round's Head, then the full suite once they pass.
 - Brief every executor with the project memory's coding assertions and the rules of the files it touches.
 - Assert architecture conformance whenever the project documents its architecture.

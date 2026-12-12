@@ -43,3 +43,4 @@ flowchart TD
 - Use a dedicated fix branch and stage only the correction and its regression tests.
 - Restart from the pre-fix state after a rejected diagnosis and preserve unrelated changes.
 - Use observable before-and-after evidence when automation is unsuitable.
+- After a repair, have the assert rerun only the failed checks and those covering what changed since the previous round's Head, then the full suite once they pass.
