@@ -29,3 +29,4 @@ The list of changes, and the person's answers.
 - Write no file.
 - Only what the code cannot say becomes a question, at most eight.
 - Read `ok` as yes to every numbered item, and `not 2` as no to that one; `ok` never answers a question, ask it again.
+- A general approval given before the list, such as `ok to everything`, approves no replace or removal: send those items and wait.
