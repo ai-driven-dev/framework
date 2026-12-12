@@ -15,15 +15,19 @@ flowchart TD
     brainstorm[["/aidd-refine:01-brainstorm<br/>seeded with the open gaps, its<br/>brief kept in the task folder"]]
     assume["Write one answer per remaining<br/>gap under Assumptions in<br/>source.md"]
     answer[["/aidd-refine:03-shadow-areas<br/>writes the agreed answers into<br/>source.md"]]
+    size["Size the change in source.md<br/>from it and the codebase map:<br/>small when it edits or adds at<br/>most two source files, tests<br/>aside, and no dependency, else<br/>large"]
     spec[["/aidd-pm:04-spec from source.md<br/>into spec.md"]]
+    criteria["Write each behaviour a test can<br/>observe under Acceptance criteria<br/>in source.md"]
   end
   subgraph handoff-stage["Hand off the contract"]
     direction TB
     commit[["/aidd-vcs:01-commit the task<br/>folder"]]
+    commit-small[["/aidd-vcs:01-commit the task<br/>folder"]]
     approve(("Wait for contract approval"))
     explain["Show where the contract already<br/>carries the refused point"]
   end
   contract-ready([spec.md committed in the task<br/>folder])
+  small-ready([source.md sized small with its<br/>acceptance criteria, committed in<br/>the task folder])
   stopped([Empty request, unavailable<br/>ticket, blocking or unassumable<br/>gaps in auto with their<br/>questions, or uncommittable<br/>contract])
   entry --> source
   source -->|ticket-referenced| ticket
@@ -32,7 +36,12 @@ flowchart TD
   ticket -->|resolved| save
   ticket -.->|unavailable| stopped
   save --> shadow
-  shadow -->|no-open-gap| spec
+  shadow -->|no-open-gap| size
+  size -->|large| spec
+  size -->|small| criteria
+  criteria --> commit-small
+  commit-small -->|committed| small-ready
+  commit-small -.->|cannot-commit| stopped
   shadow -.->|blocking-gaps-auto| stopped
   shadow -->|assumable-gaps-auto| assume
   assume -->|written| shadow
@@ -56,10 +65,10 @@ flowchart TD
   classDef success fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
   class entry input
-  class source,save,assume,explain step
-  class ticket,shadow,brainstorm,answer,spec,commit skill
+  class source,save,assume,size,criteria,explain step
+  class ticket,shadow,brainstorm,answer,spec,commit,commit-small skill
   class approve wait
-  class contract-ready success
+  class contract-ready,small-ready success
   class stopped stop
 ```
 
@@ -70,4 +79,5 @@ flowchart TD
 - Write source.md from [source-template.md](../assets/source-template.md), then run `node <skill-folder>/scripts/validate-source.cjs <source.md>` from the project and fix each finding.
 - Treat a contradiction, ambiguous term, missing actor, missing dependency or missing acceptance criterion as blocking, and any other gap as assumable.
 - Stop with the blocking questions and the shadow report path, never answer them yourself.
+- Size an interactive run large, so its contract and plan wait for approval.
 - Assume once per pass, choosing what a user of the change expects to find complete and usable, never a wider scope.

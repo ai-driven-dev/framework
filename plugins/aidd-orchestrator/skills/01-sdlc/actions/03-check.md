@@ -2,10 +2,10 @@
 
 ```mermaid
 flowchart TD
-  entry(["spec.md, plan.md, assert.md,<br/>candidate SHA and task folder"])
+  entry(["spec.md, plan.md and assert.md,<br/>or a small source.md, candidate<br/>SHA and task folder"])
   subgraph review-stage["Review independently"]
     direction TB
-    review[["reviewer agent runs<br/>/aidd-dev:05-review with all three<br/>axes, code, functional and<br/>relevancy, on the candidate diff,<br/>tracing spec.md's criteria with<br/>assert.md for the candidate SHA,<br/>into review.md"]]
+    review[["reviewer agent, first running<br/>/aidd-dev:03-assert once on the<br/>candidate SHA for a small<br/>source.md and recording each<br/>failure without fixing it, runs<br/>/aidd-dev:05-review with all three<br/>axes, code, functional and<br/>relevancy, on the candidate diff,<br/>tracing spec.md's criteria, or a<br/>small source.md's, with assert.md<br/>for the candidate SHA, into<br/>review.md"]]
   end
   subgraph challenge-stage["Challenge the outcome"]
     direction TB
@@ -24,12 +24,14 @@ flowchart TD
     explain["Show where the outcome already<br/>carries the refused point"]
   end
   outcome-trusted([Trusted outcome with its notes])
+  small-trusted([Trusted small outcome with the<br/>review's limits as its notes])
   product-findings([Product or contract findings for<br/>Frame])
   implementation-findings([Implementation findings for<br/>Deliver])
   decision-needed([A finding already acted on<br/>awaits the user's decision])
   stopped([Agent or evidence unavailable])
   entry --> review
   review -->|clears| challenge
+  review -->|small-clears| small-trusted
   review -->|findings| repeat
   review -.->|unavailable| stopped
   challenge -->|trustworthy| outcome
@@ -60,7 +62,7 @@ flowchart TD
   class review,challenge agent
   class reopen,repeat,route,outcome,explain step
   class approve wait
-  class outcome-trusted,product-findings,implementation-findings success
+  class outcome-trusted,small-trusted,product-findings,implementation-findings success
   class decision-needed,stopped stop
 ```
 
