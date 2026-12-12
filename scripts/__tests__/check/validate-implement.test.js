@@ -340,35 +340,13 @@ describe("validate-implement: a run covers every task of the plan", () => {
 });
 
 
-describe("validate-implement: a run with no plan, against the request", () => {
-  const SOURCE = "# Source: x\n\n- Origin: request\n\n## Request\n\nx\n";
-  const row = (behaviour) => `| ${behaviour} | node --test | passed |`;
-  const noPlan = (source, runs) => {
-    const dir = fs.mkdtempSync(path.join(root, "small-"));
-    if (source !== null) fs.writeFileSync(path.join(dir, "source.md"), source);
-    fs.writeFileSync(path.join(dir, "run.md"), runs);
-    return run(dir);
-  };
-  const requestRun = (rows) => `# Run: x\n\n${runMd(1, "abc1234", rows)}`;
-
-  it("accepts a run judged against the request of source.md", () => {
-    assert.deepEqual(noPlan(SOURCE, requestRun([row("the behaviour the request names")])), { out: "", err: "", code: 0 });
-  });
-
-  it("judges it as a planned run: a head, a row, what is left", () => {
-    assert.match(noPlan(SOURCE, requestRun([row("x")]).replace("- Head: `abc1234`\n", "")).out, /run 1: "Head:" needs a commit sha/);
-  });
-
-  it("refuses a run with no plan.md and no source.md", () => {
-    assert.match(noPlan(null, requestRun([row("x")])).out, /run\.md:1 IMPLEMENT-05 no plan\.md beside run\.md/);
-  });
-
-  it("refuses a run with no plan.md beside a spec.md, whose change needs a plan", () => {
-    const dir = fs.mkdtempSync(path.join(root, "spec-"));
-    fs.writeFileSync(path.join(dir, "source.md"), SOURCE);
-    fs.writeFileSync(path.join(dir, "spec.md"), "# Spec: x\n");
-    fs.writeFileSync(path.join(dir, "run.md"), requestRun([row("x")]));
-    assert.match(run(dir).out, /run\.md:1 IMPLEMENT-05 no plan\.md beside run\.md/);
+describe("validate-implement: a run with no plan", () => {
+  it("refuses a run.md with no plan.md, whatever sits beside it", () => {
+    const dir = fs.mkdtempSync(path.join(root, "no-plan-"));
+    fs.writeFileSync(path.join(dir, "source.md"), "# Source: x\n\n- Origin: request\n\n## Request\n\nx\n");
+    fs.writeFileSync(path.join(dir, "run.md"), `# Run: x\n\n${runMd(1, "abc1234", ["| x | node --test | passed |"])}`);
+    assert.match(run(dir).out, /run\.md:1 IMPLEMENT-05 no plan\.md beside run\.md: plan the change first/);
   });
 });
+
 
