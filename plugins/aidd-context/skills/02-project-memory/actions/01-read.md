@@ -18,7 +18,7 @@ The project root, and the bank when one exists.
 8. Head each bank change with its number and file, then a `diff` block: `- ` lines quoting the bank lines exactly, `+ ` lines with the new text. Its reason follows in a few words.
 9. For a file to remove, the block quotes every line of it.
 10. Put the questions the code cannot answer apart, after the items, as `Q1`, `Q2`.
-11. End with how to answer: `ok`, or `not 2`.
+11. End by asking which items to apply and the answers to the questions.
 
 ## Output
 
@@ -28,5 +28,5 @@ The list of changes, and the person's answers.
 
 - Write no file.
 - Only what the code cannot say becomes a question, at most eight.
-- Read `ok` as yes to every numbered item, and `not 2` as no to that one; `ok` never answers a question, ask it again.
-- A general approval given before the list, such as `ok to everything`, approves no replace or removal: send those items and wait.
+- A general approval covers additions only; a replace or a removal needs a yes that names it.
+- An approval of the items answers no question: ask it again.
