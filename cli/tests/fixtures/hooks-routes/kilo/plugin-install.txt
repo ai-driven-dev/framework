@@ -271,6 +271,9 @@ script, identical to the plugin source
 ## project/.kilo/hooks/aidd-context/lib/host.cjs
 script, identical to the host adapter for kilo
 
+## project/.kilo/hooks/aidd-context/lib/lost-lines.cjs
+script, identical to the plugin source
+
 ## project/.kilo/hooks/aidd-context/lib/markdown.cjs
 script, identical to the plugin source
 
@@ -285,7 +288,9 @@ script, identical to the plugin source
   "markers-out-of-order": "aidd-context: {file} has its project memory markers out of order, not synced",
   "markers-in-fence": "aidd-context: {file} has its project memory markers inside a code fence, not synced",
   "foreign-line": "aidd-context: {file} holds a line the memory block would not write (\"{line}\"), not synced",
-  "not-written": "aidd-context: {file} not written ({error}), skipped"
+  "not-written": "aidd-context: {file} not written ({error}), skipped",
+  "lost-line": "aidd-context: {file} lost 1 line since the last commit, `git diff -- {file}` shows it",
+  "lost-lines": "aidd-context: {file} lost {count} lines since the last commit, `git diff -- {file}` shows them"
 }
 
 
@@ -1082,7 +1087,7 @@ export default { id: "aidd-telemetry-hooks", server: AiddTelemetryKiloHooks };
 
 
 # recorded
-project kilo aidd-context scope=project: 23 hook files
+project kilo aidd-context scope=project: 24 hook files
   .kilo/hooks/aidd-context/artifacts.cjs
   .kilo/hooks/aidd-context/artifacts.messages.json
   .kilo/hooks/aidd-context/lib/contracts/04-skill-generate/scripts/contract.json
@@ -1102,6 +1107,7 @@ project kilo aidd-context scope=project: 23 hook files
   .kilo/hooks/aidd-context/lib/contracts/lib/ops.cjs
   .kilo/hooks/aidd-context/lib/hook-state.cjs
   .kilo/hooks/aidd-context/lib/host.cjs
+  .kilo/hooks/aidd-context/lib/lost-lines.cjs
   .kilo/hooks/aidd-context/lib/markdown.cjs
   .kilo/hooks/aidd-context/memory.cjs
   .kilo/hooks/aidd-context/memory.messages.json

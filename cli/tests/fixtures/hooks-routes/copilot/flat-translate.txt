@@ -306,6 +306,9 @@ script, identical to the plugin source
 ## out-flat/.github/hooks/aidd-context/lib/host.cjs
 script, identical to the host adapter host-copilot.cjs
 
+## out-flat/.github/hooks/aidd-context/lib/lost-lines.cjs
+script, identical to the plugin source
+
 ## out-flat/.github/hooks/aidd-context/lib/markdown.cjs
 script, identical to the plugin source
 
@@ -320,7 +323,9 @@ script, identical to the plugin source
   "markers-out-of-order": "aidd-context: {file} has its project memory markers out of order, not synced",
   "markers-in-fence": "aidd-context: {file} has its project memory markers inside a code fence, not synced",
   "foreign-line": "aidd-context: {file} holds a line the memory block would not write (\"{line}\"), not synced",
-  "not-written": "aidd-context: {file} not written ({error}), skipped"
+  "not-written": "aidd-context: {file} not written ({error}), skipped",
+  "lost-line": "aidd-context: {file} lost 1 line since the last commit, `git diff -- {file}` shows it",
+  "lost-lines": "aidd-context: {file} lost {count} lines since the last commit, `git diff -- {file}` shows them"
 }
 
 

@@ -271,6 +271,9 @@ script, identical to the plugin source
 ## project/.opencode/hooks/aidd-context/lib/host.cjs
 script, identical to the host adapter for opencode
 
+## project/.opencode/hooks/aidd-context/lib/lost-lines.cjs
+script, identical to the plugin source
+
 ## project/.opencode/hooks/aidd-context/lib/markdown.cjs
 script, identical to the plugin source
 
@@ -285,7 +288,9 @@ script, identical to the plugin source
   "markers-out-of-order": "aidd-context: {file} has its project memory markers out of order, not synced",
   "markers-in-fence": "aidd-context: {file} has its project memory markers inside a code fence, not synced",
   "foreign-line": "aidd-context: {file} holds a line the memory block would not write (\"{line}\"), not synced",
-  "not-written": "aidd-context: {file} not written ({error}), skipped"
+  "not-written": "aidd-context: {file} not written ({error}), skipped",
+  "lost-line": "aidd-context: {file} lost 1 line since the last commit, `git diff -- {file}` shows it",
+  "lost-lines": "aidd-context: {file} lost {count} lines since the last commit, `git diff -- {file}` shows them"
 }
 
 
@@ -1245,7 +1250,7 @@ export default {
 }
 
 # recorded
-project opencode aidd-context scope=project: 23 hook files
+project opencode aidd-context scope=project: 24 hook files
   .opencode/hooks/aidd-context/artifacts.cjs
   .opencode/hooks/aidd-context/artifacts.messages.json
   .opencode/hooks/aidd-context/lib/contracts/04-skill-generate/scripts/contract.json
@@ -1265,6 +1270,7 @@ project opencode aidd-context scope=project: 23 hook files
   .opencode/hooks/aidd-context/lib/contracts/lib/ops.cjs
   .opencode/hooks/aidd-context/lib/hook-state.cjs
   .opencode/hooks/aidd-context/lib/host.cjs
+  .opencode/hooks/aidd-context/lib/lost-lines.cjs
   .opencode/hooks/aidd-context/lib/markdown.cjs
   .opencode/hooks/aidd-context/memory.cjs
   .opencode/hooks/aidd-context/memory.messages.json
