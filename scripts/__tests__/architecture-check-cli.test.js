@@ -68,7 +68,9 @@ test("a path that does not exist is skipped rather than thrown over", () => {
 test("the command exits 0 on this repository and says how much it checked", () => {
   const result = spawnSync(process.execPath, [CHECK], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /governed file\(s\) checked, no violation/);
+  // A scan that matched nothing would pass as well: pin that it governs the tree.
+  const checked = Number(/(\d+) governed file\(s\) checked, no violation/.exec(result.stdout)?.[1]);
+  assert.ok(checked > 100, `expected more than 100 governed files, got ${checked}`);
 });
 
 test("the command exits 1 and prints the fix when a governed file breaks a rule", () => {
