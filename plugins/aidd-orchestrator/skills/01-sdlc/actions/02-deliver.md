@@ -13,7 +13,7 @@ flowchart TD
   subgraph execute-stage["Execute, then assert"]
     direction TB
     batch[["/aidd-dev:10-batch repairs the<br/>independent findings in parallel"]]
-    executor[["executor agent runs<br/>/aidd-dev:02-implement on the next<br/>plan.md phase only, or on the open<br/>findings or assert.md failures,<br/>never /aidd-dev:03-assert, then<br/>commits with /aidd-vcs:01-commit,<br/>pushing after the last phase,<br/>into run.md"]]
+    executor[["executor agent, one for<br/>all phases, runs<br/>/aidd-dev:02-implement on every<br/>plan.md phase in order, or on the<br/>open findings or assert.md failures,<br/>never /aidd-dev:03-assert, committing<br/>each phase with /aidd-vcs:01-commit,<br/>pushing after the last, into run.md"]]
     assert[["validator agent, never the<br/>author, runs /aidd-dev:03-assert<br/>on the pushed SHA, into assert.md"]]
   end
   candidate-committed([Pushed candidate, assert<br/>passed])
@@ -31,7 +31,6 @@ flowchart TD
   approve -->|names-what-it-carries| explain
   explain --> approve
   batch --> executor
-  executor -->|next-phase| executor
   executor -->|all-pushed| assert
   executor -->|contract-gap| contract-gap
   executor -.->|blocked| stopped
