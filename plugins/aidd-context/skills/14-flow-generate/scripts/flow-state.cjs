@@ -235,6 +235,6 @@ function main() {
   }
 }
 
-module.exports = { messages, sentenceOfCheck, CONTRACT_COPY };
+module.exports = { sentenceOfCheck, CONTRACT_COPY };
 
 if (require.main === module) main();
