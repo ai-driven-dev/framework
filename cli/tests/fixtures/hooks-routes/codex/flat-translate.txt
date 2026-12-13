@@ -44,16 +44,6 @@ hooks = true
             "timeout": 5
           }
         ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"./.codex/hooks/aidd-orchestrator/artifacts.cjs\" start",
-            "timeout": 5,
-            "statusMessage": "AIDD Orchestrator: note turn start"
-          }
-        ]
       }
     ],
     "PostToolUse": [
@@ -65,17 +55,6 @@ hooks = true
             "command": "node \"./.codex/hooks/aidd-context/artifacts.cjs\" mark",
             "timeout": 5,
             "statusMessage": "AIDD Context: check written artifacts"
-          }
-        ]
-      },
-      {
-        "matcher": "Write|Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"./.codex/hooks/aidd-orchestrator/artifacts.cjs\" mark",
-            "timeout": 5,
-            "statusMessage": "AIDD Orchestrator: check written artifacts"
           }
         ]
       }
@@ -90,16 +69,6 @@ hooks = true
             "statusMessage": "AIDD Context: sync project memory"
           }
         ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"./.codex/hooks/aidd-orchestrator/artifacts.cjs\" check",
-            "timeout": 5,
-            "statusMessage": "AIDD Orchestrator: check written artifacts"
-          }
-        ]
       }
     ]
   }
@@ -111,7 +80,6 @@ script, identical to the plugin source
 
 ## out-flat/.codex/hooks/aidd-context/artifacts.messages.json
 {
-  "route-hold": "This flow route waits until the task's reports hold their AIDD contract: fix them, then run the route again.",
   "fix": "These files break their AIDD contract. Fix each line below with a minimal edit; keep everything else as it is.",
   "finding": "{file}:{line} {rule} {fix}",
   "broken": "{contract}: {error}",
@@ -405,100 +373,6 @@ script, identical to the plugin source
   "lost-lines": "aidd-context: the memory lost {count} lines since the last commit, `git diff -- {dir}` shows them"
 }
 
-
-## out-flat/.codex/hooks/aidd-orchestrator/artifacts.cjs
-script, identical to the plugin source
-
-## out-flat/.codex/hooks/aidd-orchestrator/artifacts.messages.json
-{
-  "route-hold": "This flow route waits until the task's reports hold their AIDD contract: fix them, then run the route again.",
-  "fix": "These files break their AIDD contract. Fix each line below with a minimal edit; keep everything else as it is.",
-  "finding": "{file}:{line} {rule} {fix}",
-  "broken": "{contract}: {error}",
-  "broken-file": "{file}: {contract}: {error}",
-  "template": "{file} template: {template}",
-  "more": "+{count} more: run the skill's validate script"
-}
-
-
-## out-flat/.codex/hooks/aidd-orchestrator/flow-run.cjs
-script, identical to the plugin source
-
-## out-flat/.codex/hooks/aidd-orchestrator/lib/contracts/01-sdlc/assets/source-template.md
-<!-- Fill each section, drop Handed back and Assumptions when empty, then strip this comment. -->
-
-# Source: {{request title}}
-
-- Origin: {{ticket reference, or request}}
-
-## Request
-
-{{the request without its mode word, or the resolved ticket}}
-
-## Handed back
-
-- {{refusal or product finding handed back}}
-
-## Assumptions
-
-- {{remaining gap}}: {{answer}}
-
-
-## out-flat/.codex/hooks/aidd-orchestrator/lib/contracts/01-sdlc/scripts/contract.json
-{
-  "kind": "source",
-  "unit": "file",
-  "scope": [
-    "aidd_docs/tasks/**/source.md"
-  ],
-  "flowReports": true,
-  "rules": {
-    "SOURCE-01": {
-      "op": "template",
-      "in": "source.md",
-      "template": "../assets/source-template.md",
-      "optional": [
-        "Handed back",
-        "Assumptions"
-      ],
-      "why": "the shadow scan, the spec and the pull request read the request, what was handed back and what was assumed from the same places",
-      "fix": "follow source-template.md"
-    },
-    "SOURCE-02": {
-      "op": "custom",
-      "in": "source.md",
-      "check": "request",
-      "why": "a reader finds where the request came from and the request itself in the same places",
-      "fix": {
-        "missing-line": "has no \"- Origin:\" line, write it as the template does",
-        "bad-line": "\"- Origin:\" is empty or still a placeholder: write the ticket reference or request, as the template does",
-        "empty-request": "write the request under Request, as the template does"
-      }
-    }
-  }
-}
-
-
-## out-flat/.codex/hooks/aidd-orchestrator/lib/contracts/01-sdlc/scripts/custom/request.cjs
-script, identical to the plugin source
-
-## out-flat/.codex/hooks/aidd-orchestrator/lib/contracts/lib/engine.cjs
-script, identical to the plugin source
-
-## out-flat/.codex/hooks/aidd-orchestrator/lib/contracts/lib/markdown.cjs
-script, identical to the plugin source
-
-## out-flat/.codex/hooks/aidd-orchestrator/lib/contracts/lib/message.cjs
-script, identical to the plugin source
-
-## out-flat/.codex/hooks/aidd-orchestrator/lib/contracts/lib/ops.cjs
-script, identical to the plugin source
-
-## out-flat/.codex/hooks/aidd-orchestrator/lib/hook-state.cjs
-script, identical to the plugin source
-
-## out-flat/.codex/hooks/aidd-orchestrator/lib/host.cjs
-script, identical to the host adapter host-codex.cjs
 
 ## out-flat/.codex/hooks/aidd-telemetry/ledger.cjs
 script, identical to the plugin source

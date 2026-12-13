@@ -7,29 +7,14 @@ export const MATCHES_TOOL_SOURCE = `function matchesTool(tools, tool) {
 const TOOL_INPUT_SOURCE =
   'const toolInput = typeof args.filePath === "string" ? { ...args, file_path: args.filePath } : args;';
 
-/** Claude Code's `if` permission rule, in the one form the framework writes: `Tool(glob)`, the
- * tool named in any case, `*` standing for any text over the whole command, or over the written
- * path for a file tool. Any other form runs the hook, as Claude Code does with what it cannot read. */
-const PERMITS_SOURCE = `function permits(rule, tool, toolInput) {
-  const form = typeof rule === "string" ? /^(\\w+)\\((.*)\\)$/u.exec(rule) : null;
-  if (form === null) return true;
-  if (form[1].toLowerCase() !== tool.toLowerCase()) return false;
-  const subject = toolInput.command ?? toolInput.file_path;
-  if (typeof subject !== "string") return false;
-  const glob = form[2].split("*").map((part) => part.replace(/[.*+?^\${}()|[\\]\\\\]/gu, "\\\\$&")).join("[\\\\s\\\\S]*");
-  return new RegExp(\`^\${glob}$\`, "u").test(subject);
-}`;
-
 /** A PreToolUse script exiting 2 refuses the call, stderr its reason; other failures do not. */
 export const TOOL_USE_SOURCE = `${MATCHES_TOOL_SOURCE}
-
-${PERMITS_SOURCE}
 
 /** Pure: a tool call -> every hook of one event whose matcher allows its tool. */
 function toolUseCallsFor(event, hooks, call, args, directory) {
   const tool = call.tool;
   ${TOOL_INPUT_SOURCE}
-  return hooks.filter((hook) => matchesTool(hook.tools, tool) && permits(hook.if, tool, toolInput)).map((hook) => ({
+  return hooks.filter((hook) => matchesTool(hook.tools, tool)).map((hook) => ({
     script: hook.script,
     args: hook.args,
     payload: {

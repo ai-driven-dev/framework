@@ -15,9 +15,6 @@ const HEAD_SUFFIX = ".head";
 const MAX_LINES = 20;
 /** The byte ending each header line of `git cat-file --batch`. */
 const NEWLINE = 0x0a;
-const SKIPPED_DIRS = new Set([".git", "node_modules"]);
-// A flow run's route, as its runtime prints it: `node "<flow>/scripts/flow-state.cjs" "<task>" route <outcome>`.
-const FLOW_ROUTE = /flow-state\.cjs["']?\s+(?:"([^"]+)"|'([^']+)'|([^\s"']+))\s+route(?=\s|$)(?:[ \t]+([^\s;&|]+))?/gu;
 
 const posix = (file) => file.split(path.sep).join("/");
 // Hex digits of the hash naming a copy's state folder, and random bytes making a mark's name unique.
@@ -77,17 +74,6 @@ function attempt(fn, fallback) {
 }
 const statOf = (file) => attempt(() => fs.statSync(file, { throwIfNoEntry: false }), undefined);
 const listOf = (dir, options) => attempt(() => fs.readdirSync(dir, options), []);
-
-/** Every file below a folder, `.git` and `node_modules` left out. */
-function filesBelow(dir) {
-  const found = [];
-  for (const entry of listOf(dir, { withFileTypes: true })) {
-    if (entry.isDirectory()) {
-      if (!SKIPPED_DIRS.has(entry.name)) found.push(...filesBelow(path.join(dir, entry.name)));
-    } else found.push(path.join(dir, entry.name));
-  }
-  return found;
-}
 
 // ---- the shell scan: what git sees changed, never a tree walk ----
 
@@ -410,9 +396,9 @@ function templateLines(shown, templates) {
   return [...templates].filter(([rel]) => shown.some((line) => line.case !== "broken" && line.values.file === rel)).flatMap(([rel, files]) => [...files].map((template) => say("template", { file: rel, template })));
 }
 
-/** Judges the written files by their contracts, against what they held at `base()`: one line per finding the turn
- * added, one per broken contract, and the templates the failing files must match. */
-function verdicts(cwd, entries, written, base = () => null) {
+/** Judges the written files by their contracts, against what they held at `base()`; one line per finding
+ * the turn added, one per broken contract, under the line asking to fix them; none when clean. */
+function judge(cwd, entries, written, base = () => null) {
   const lines = new Map();
   const add = (line) => lines.set(JSON.stringify(line), line);
   const templates = new Map();
@@ -445,19 +431,11 @@ function verdicts(cwd, entries, written, base = () => null) {
       }
     }
   }
-  return { lines: [...lines.values()], templates };
-}
-
-/** The lines, capped, under the line asking to fix them; none when there is none. */
-function report({ lines, templates }) {
-  if (lines.length === 0) return [];
-  const shown = lines.slice(0, MAX_LINES);
-  const more = lines.length - shown.length;
+  if (lines.size === 0) return [];
+  const shown = [...lines.values()].slice(0, MAX_LINES);
+  const more = lines.size - shown.length;
   return [say("fix"), ...shown, ...templateLines(shown, templates), ...(more > 0 ? [say("more", { count: more })] : [])];
 }
-
-/** Judges the written files by their contracts, under the line asking to fix them; none when clean. */
-const judge = (cwd, entries, written, base) => report(verdicts(cwd, entries, written, base));
 
 /** Consumes the mark, never creates state, renews the reference time; a continued turn is mute. */
 function atStop(event) {
@@ -487,70 +465,12 @@ function atStop(event) {
   }
 }
 
-/**
- * The task folder of the worktree's open run, as the project spells it, read through the flow runtime's own helper; undefined
- * when the worktree runs no flow, git is out of the run's budget, or this copy ships no run helper.
- * @param {string} project
- * @returns {string | undefined}
- */
-function openRunTask(project) {
-  const left = gitTimeLeft();
-  // a timeout of 0 never ends: no budget left is no repository
-  if (left <= 0) return undefined;
-  return attempt(() => {
-    const { repositoryOf, readPointer } = require("./flow-run.cjs");
-    const repository = repositoryOf(project, left);
-    const task = repository && readPointer(repository)?.task;
-    if (!task) return undefined;
-    // the pointer holds the real path as the system spells it; the project may be reached through a link or another spelling
-    const rel = path.relative(fs.realpathSync.native(project), task);
-    return rel.startsWith("..") || path.isAbsolute(rel) ? task : path.join(project, rel);
-  }, undefined);
-}
-
-/** Whether `dir` holds a flow run: only a run's task folder is judged, never whatever tree a command names. */
-const holdsRun = (dir) => attempt(() => fs.existsSync(path.join(dir, require("./flow-run.cjs").STATE_FILE)), false);
-
-/** Each route a shell command runs: its task folder, resolved against `cwd`, or against the project when `cwd`
- * holds no such run (the command went back there first), else the worktree's open run (a shell variable the hook never
- * sees expanded, or a folder holding no run), and its outcome. A route whose run is found nowhere judges nothing. */
-function routesOf(command, cwd, project) {
-  let open = null;
-  const openRun = () => (open ??= { task: openRunTask(project) }).task;
-  const resolve = (task) => [cwd, project].map((base) => path.resolve(base, task)).find(holdsRun) ?? openRun();
-  return [...command.matchAll(FLOW_ROUTE)].flatMap((match) => {
-    const task = resolve(match[1] ?? match[2] ?? match[3]);
-    return task ? [{ task, outcome: match[4] }] : [];
-  });
-}
-
-/** The outcomes that stop the run of a task folder, as the run records them; none when it records none, or this copy ships no run helper. */
-function stopsOf(task) {
-  const stops = attempt(() => readJson(path.join(task, require("./flow-run.cjs").STATE_FILE))?.stops, undefined);
-  return Array.isArray(stops) ? stops : [];
-}
-
-/** PreToolUse: refuses a flow route while a file of its task folder breaks this plugin's contracts,
- * under the line saying the route waits. A route that stops the run, or a contract that cannot judge, never refuses. */
-function holdRoute(event) {
-  if (typeof event.command !== "string" || [...event.command.matchAll(FLOW_ROUTE)].length === 0) return undefined;
-  const entries = contracts();
-  const project = projectOf(event.cwd, entries);
-  const onward = routesOf(event.command, event.cwd, project).filter(({ task, outcome }) => !stopsOf(task).includes(outcome));
-  if (onward.length === 0) return undefined;
-  const files = new Set(onward.flatMap(({ task }) => filesBelow(task)).sort());
-  const judged = verdicts(project, entries, files);
-  const findings = report({ ...judged, lines: judged.lines.filter((line) => line.case === "finding") });
-  return findings.length > 0 ? { kind: "refuse", text: [say("route-hold"), ...findings] } : undefined;
-}
-
 /** The verdict of one goal: start and mark keep the turn's state and answer nothing; check asks
- * once, at the turn end, to fix what the turn broke; gate refuses a flow route its reports do not hold. */
+ * once, at the turn end, to fix what the turn broke. */
 function verdictOf(goal, event) {
   if (goal === "start" && event.event === "SessionStart") start(event);
   else if (goal === "mark" && event.event === "PostToolUse") mark(event);
   else if (goal === "check" && event.event === "Stop") return { kind: "continue", text: atStop(event) };
-  else if (goal === "gate" && event.event === "PreToolUse") return holdRoute(event);
   return undefined;
 }
 

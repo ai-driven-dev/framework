@@ -63,20 +63,6 @@ const BEFORE_A_TOOL = JSON.stringify({
   },
 });
 
-// One script wired under several shell matchers, as a plugin does to give each shell tool its own `if` rule.
-const ON_EACH_SHELL = JSON.stringify({
-  hooks: {
-    PreToolUse: ["Bash|bash", "Shell", "PowerShell"].map((matcher) => ({
-      matcher,
-      hooks: [{ type: "command", command: `node ${PLUGIN_ROOT_VAR}/hooks/c.cjs gate`, timeout: 5 }],
-    })),
-    PostToolUse: ["Write", "Bash", "Shell"].map((matcher) => ({
-      matcher,
-      hooks: [{ type: "command", command: `node ${PLUGIN_ROOT_VAR}/hooks/a.cjs mark` }],
-    })),
-  },
-});
-
 const USER_FILE = `${JSON.stringify(
   {
     version: "v1",
@@ -266,16 +252,6 @@ describe("kiro's hooks file", () => {
     ]);
     expect(hooksOf(content)[0]).not.toHaveProperty("matcher");
     expect(warnings).toEqual([]);
-  });
-
-  it("registers a script once per event and selector, however many groups wire it", () => {
-    const { content } = format.merge(null, ON_EACH_SHELL, "aidd-pm");
-
-    expect(hooksOf(content).map(({ trigger, matcher }) => [trigger, matcher ?? null])).toEqual([
-      ["PreToolUse", null],
-      ["PostToolUse", "write"],
-      ["PostToolUse", "shell"],
-    ]);
   });
 
   it("keeps a hook the user declared, and changes nothing when merged twice", () => {

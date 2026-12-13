@@ -14,7 +14,6 @@ script, identical to the plugin source
 
 ## project/.codex/plugins/aidd-context/hooks/artifacts.messages.json
 {
-  "route-hold": "This flow route waits until the task's reports hold their AIDD contract: fix them, then run the route again.",
   "fix": "These files break their AIDD contract. Fix each line below with a minimal edit; keep everything else as it is.",
   "finding": "{file}:{line} {rule} {fix}",
   "broken": "{contract}: {error}",

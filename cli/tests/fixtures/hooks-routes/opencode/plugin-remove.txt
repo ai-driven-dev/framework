@@ -260,21 +260,11 @@ function matchesTool(tools, tool) {
   return !tools || tools.includes(tool.toLowerCase());
 }
 
-function permits(rule, tool, toolInput) {
-  const form = typeof rule === "string" ? /^(\w+)\((.*)\)$/u.exec(rule) : null;
-  if (form === null) return true;
-  if (form[1].toLowerCase() !== tool.toLowerCase()) return false;
-  const subject = toolInput.command ?? toolInput.file_path;
-  if (typeof subject !== "string") return false;
-  const glob = form[2].split("*").map((part) => part.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")).join("[\\s\\S]*");
-  return new RegExp(`^${glob}$`, "u").test(subject);
-}
-
 /** Pure: a tool call -> every hook of one event whose matcher allows its tool. */
 function toolUseCallsFor(event, hooks, call, args, directory) {
   const tool = call.tool;
   const toolInput = typeof args.filePath === "string" ? { ...args, file_path: args.filePath } : args;
-  return hooks.filter((hook) => matchesTool(hook.tools, tool) && permits(hook.if, tool, toolInput)).map((hook) => ({
+  return hooks.filter((hook) => matchesTool(hook.tools, tool)).map((hook) => ({
     script: hook.script,
     args: hook.args,
     payload: {

@@ -68,8 +68,6 @@ export interface HooksDescriptor {
   readonly manifestListsHooks?: boolean;
   /** What a person must still do before a delivered hook runs. */
   readonly trustNotice?: string;
-  /** Whether the host tests a handler's `if` before it starts it; absent, such a handler is not shipped. */
-  readonly honoursCondition?: true;
   /** Canonical event to the tool's native event and how each reaches the hook. */
   readonly events: ReadonlyMap<CanonicalHookEvent, HookEventRoute>;
   /** Derived from `events`. */
