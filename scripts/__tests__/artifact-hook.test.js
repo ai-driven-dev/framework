@@ -169,8 +169,6 @@ const filled = (name) =>
 const GOOD_PHASE = filled("phase-template.md");
 const GOOD_PLAN = filled("plan-template.md");
 const PLAN = "aidd_docs/tasks/x/plan.md";
-// A plan on the current template, which names its regressions: the plan rules judge only such a plan.
-const CURRENT_PLAN = "# Plan\n\n## Regression\n";
 const SKIPPED_TEMPLATE = "plugins/aidd-dev/skills/01-plan/assets/plan-template.md";
 const past = (file, seconds) => fs.utimesSync(file, new Date(Date.now() - seconds * 1000), new Date(Date.now() - seconds * 1000));
 
@@ -178,7 +176,7 @@ const past = (file, seconds) => fs.utimesSync(file, new Date(Date.now() - second
 
 for (const host of HOSTS) {
   test(`${host}: a broken phase is answered once at the turn end as file:line rule fix`, () => {
-    const s = session("aidd-dev", host, { [PLAN]: CURRENT_PLAN, [PHASE]: "# nope\n" });
+    const s = session("aidd-dev", host, { [PLAN]: "# Plan\n", [PHASE]: "# nope\n" });
     assert.equal(s.start(), "");
     assert.equal(s.wrote(PHASE), "");
     const found = lines(s.stop());
@@ -755,7 +753,7 @@ test("a shell turn checks files that Git is told to skip in a new worktree", () 
 });
 
 test("a bad entry in scope does not silence the turn: a dangling link, an unreadable folder", (t) => {
-  const s = session("aidd-dev", "claude", { [PLAN]: CURRENT_PLAN, [PHASE]: "# nope\n" });
+  const s = session("aidd-dev", "claude", { [PLAN]: "# Plan\n", [PHASE]: "# nope\n" });
   try {
     fs.symlinkSync("/nonexistent", path.join(s.root, "aidd_docs/gone.md"));
   } catch {

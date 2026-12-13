@@ -217,7 +217,7 @@ describe("validate-implement: what a run records", () => {
       .replace("{{the plan's title}}", "A plan")
       .replace("{{number}}", "1")
       .replace("{{sha of HEAD when the validations ran}}", "abc1234")
-      .replace("{{phase.task, such as 1.2}}", "1.1").replace("{{scenario of that task's criterion, and the command that ran it}}", "pnpm test")
+      .replace("{{phase.task, such as 1.2}}", "1.1").replace("{{the Test Scope row, and the check that proved it}}", "pnpm test")
       .replace("{{observable outcome}}", "80 passed")
       .replace(/\{\{undone[^}]*\}\}/, "none");
 

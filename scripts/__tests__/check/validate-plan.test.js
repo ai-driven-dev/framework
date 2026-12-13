@@ -31,15 +31,14 @@ function withoutComments(text) {
   return out;
 }
 
-function fill(tpl, tree) {
+function fill(tpl, tree = "└── src/ ✏️  x") {
   return withoutComments(tpl)
+    .replace(/```txt\n\.\n[^`]*```/, `\`\`\`txt\n.\n${tree}\n\`\`\``)
     .replace(/\{\{number\}\}/g, "1")
     .replace(/\{\{url\}\}/g, "https://example.test")
-    .replace(/\| 1\.\.\. \|/g, "| 1 |")
     .replace(/\{\{the confirmed wireframe\}\}\n```/, "(1) x\n```\n\n1. x")
     .replace(/\{\{earlier phase numbers[^}]*\}\}/, "1")
-    .replace(/\{\{[^}]*\}\}/g, "x")
-    .replace(/```txt\n\.\n```/, tree ? `\`\`\`txt\n.\n${tree}\n\`\`\`` : "```txt\n.\n```");
+    .replace(/\{\{[^}]*\}\}/g, "x");
 }
 
 function write(files) {
@@ -76,10 +75,8 @@ const mutate = (file, edit, tree) => {
 before(() => {
   root = fs.mkdtempSync(path.join(os.tmpdir(), "validate-plan-"));
   project = path.join(root, "project");
-  fs.mkdirSync(path.join(project, "src"), { recursive: true });
+  fs.mkdirSync(path.join(project, "src/lib"), { recursive: true });
   fs.writeFileSync(path.join(project, "src/a.js"), "");
-  fs.writeFileSync(path.join(project, "src/old.js"), "");
-  fs.writeFileSync(path.join(project, "src/with space.js"), "");
 });
 after(() => fs.rmSync(root, { recursive: true, force: true }));
 
@@ -130,7 +127,7 @@ describe("validate-plan", () => {
   const cases = [
     ["a comment left", "plan.md", (s) => `${s}\n<!-- x -->`, /plan\.md:\d+ PLAN-01 comment left/],
     ["a placeholder left", "plan.md", (s) => s.replace("Source: x", "Source: {{file}}"), /plan\.md:\d+ PLAN-01 placeholder/],
-    ["a required section missing", "phase-1.md", (s) => s.replace(/## Test Scope[\s\S]*?(?=## Wireframe)/, ""), /phase-1\.md:\d+ PLAN-02 section "Test Scope" missing/],
+    ["a required section missing", "phase-1.md", (s) => s.replace(/## Test Scope[\s\S]*$/, ""), /phase-1\.md:\d+ PLAN-02 section "Test Scope" missing/],
     ["an unknown section", "plan.md", (s) => `${s}\n## Extra\n`, /plan\.md:\d+ PLAN-01 section "Extra" is not in the template/],
     ["sections out of order", "plan.md", (s) => s.replace("## Rules", "## Zzz").replace("## Impact", "## Rules").replace("## Zzz", "## Impact"), /out of order/],
     ["a table header renamed", "plan.md", (s) => s.replace("| Rule ", "| Law  "), /table header differs/],
@@ -139,7 +136,10 @@ describe("validate-plan", () => {
     ["an empty objective", "plan.md", (s) => s.replace(/objective:.*\n/, 'objective: ""\n'), /"objective" empty/],
     ["a source without a URL", "plan.md", (s) => s.replace("https://example.test", "somewhere"), /without a URL/],
     ["a gap in the task numbers", "phase-1.md", (s) => s.replace("### `1)`", "### `2)`"), /task numbers must run 1 to 1 with no gap/],
-    ["a criterion mapping no task", "phase-1.md", (s) => s.replace(/^\| 1 \| x/m, "| 9 | x"), /acceptance row 9 maps to no task/],
+    ["a criterion mapping no task", "phase-1.md", (s) => s.replace(/^\| 1 +\| x/m, "| 9 | x"), /Test Scope row 9 maps to no task/],
+    ["a check command in a task", "phase-1.md", (s) => s.replace("> x: x", "> x: run `pnpm test`"), /phase-1\.md:\d+ PLAN-08 /],
+    ["a contributor check task", "phase-1.md", (s) => s.replace("### `1)` x", "### `1)` Contributor checks"), /phase-1\.md:\d+ PLAN-08 /],
+    ["a line over 200 chars", "plan.md", (s) => s.replace("Source: x", `Source: ${"x".repeat(200)}`), /plan\.md:\d+ PLAN-09 line over 200 chars/],
     ["a title that leaves the template", "plan.md", (s) => s.replace("# Plan: x", "# Overview: x"), /title must start with "# Plan:"/],
     ["a front matter key the template lacks", "plan.md", (s) => s.replace(/^---\n/, "---\nowner: x\n"), /plan\.md:\d+ PLAN-01 front matter key "owner" is not in the template/],
     ["a plan listing no phase", "plan.md", (s) => s.replace(/^\| [12] +\|.*\n/gm, ""), /plan\.md:\d+ PLAN-03 no row in ## Phases/],
@@ -189,68 +189,35 @@ describe("validate-plan", () => {
     refused(run({ ...good(), "phase-3.md": good()["phase-1.md"] }), /phase-3\.md:\d+ PLAN-03 not listed/);
   });
 
-  describe("files to modify and delete", () => {
+  describe("modules touched", () => {
     const tree = (lines) => lines.join("\n");
-    it("resolves a nested tree against the project", () => {
-      assert.deepEqual(run(good(tree(["└── src/", "    └── ✏️ a.js"]))), OK);
+    it("resolves a nested tree against the project, the responsibility after two spaces", () => {
+      assert.deepEqual(run(good(tree(["└── src/", "    └── lib/ ✏️  owns the parsing"]))), OK);
     });
-    it("checks a name with spaces whole, the mark before or after it", () => {
-      assert.deepEqual(run(good(tree(["└── src/", "    └── ✏️ with space.js"]))), OK);
-      assert.deepEqual(run(good(tree(["└── src/", "    └── with space.js ✏️"]))), OK);
+    it("refuses a module to change that does not exist", () => {
+      refused(run(good(tree(["└── src/", "    └── ghost/ ✏️  x"]))), /PLAN-05 src\/ghost\/ is marked changed but does not exist/);
     });
-    it("refuses a missing name with spaces under its whole name", () => {
-      refused(run(good(tree(["└── src/", "    └── ✏️ no such file.js"]))), /PLAN-05 src\/no such file\.js is marked modify/);
+    it("refuses a module to remove that does not exist", () => {
+      refused(run(good(tree(["└── ❌ ghost/"]))), /PLAN-05 ghost\/ is marked removed but does not exist/);
     });
-    it("ignores a trailing comment or note, so an annotated entry is still checked by its name", () => {
-      assert.deepEqual(run(good(tree(["└── src/", "    └── ✏️ a.js    # add a branch"]))), OK);
-      assert.deepEqual(run(good(tree(["└── src/", "    └── a.js   ✏️ regenerate (auto)"]))), OK);
-      assert.deepEqual(run(good(tree(["├── src/ # app code", "│   └── ✏️ a.js"]))), OK);
-      refused(run(good(tree(["└── src/", "    └── ✏️ ghost.js    # add a branch"]))), /PLAN-05 src\/ghost\.js is marked modify/);
-      refused(run(good(tree(["└── src/", "    └── ghost.js   ✏️ regenerate"]))), /PLAN-05 src\/ghost\.js is marked modify/);
-      refused(run(good(tree(["├── src/ # app code", "│   └── ✏️ ghost.js"]))), /PLAN-05 src\/ghost\.js is marked modify/);
+    it("accepts a new module that is absent", () => {
+      assert.deepEqual(run(good(tree(["└── ✅ src/new/  x"]))), OK);
     });
-    it("falls back to the first word when a single-spaced note follows the name", () => {
-      assert.deepEqual(run(good(tree(["└── src/", "    └── ✏️ a.js (note)"]))), OK);
-      assert.deepEqual(run(good(tree(["└── src/", "    └── ✏️ a.js # trace"]))), OK);
-      refused(run(good(tree(["└── src/", "    └── ✏️ ghost.js # trace"]))), /PLAN-05 src\/ghost\.js is marked modify/);
-      assert.deepEqual(run(good(tree(["└── src/", "    └── a.js (+ property) ✏️"]))), OK);
-      assert.deepEqual(run(good(tree(["└── src/ (app code)", "    └── ✏️ a.js"]))), OK);
-      refused(run(good(tree(["└── src/", "    └── ✏️ ghost.js (note)"]))), /PLAN-05 src\/ghost\.js is marked modify/);
-      refused(run(good(tree(["└── src/", "    └── ghost.js (+ property) ✏️"]))), /PLAN-05 src\/ghost\.js is marked modify/);
-      refused(run(good(tree(["└── src/ (app code)", "    └── ✏️ ghost.js"]))), /PLAN-05 src\/ghost\.js is marked modify/);
-      assert.deepEqual(run(good(tree(["└── ✅ src/new.js (note)"]), tree(["└── ✏️ src/new.js"]))), OK);
+    it("accepts a module an earlier phase creates, changed by a later one", () => {
+      assert.deepEqual(run(good(tree(["└── ✅ src/new/"]), tree(["└── ✏️ src/new/"]))), OK);
     });
-    it("refuses a file to modify that does not exist", () => {
-      refused(run(good(tree(["└── src/", "    └── ✏️ ghost.js"]))), /PLAN-05 src\/ghost\.js is marked modify/);
+    it("refuses a module an earlier phase removes, changed by a later one", () => {
+      refused(run(good(tree(["└── ❌ src/lib/"]), tree(["└── ✏️ src/lib/"]))), /phase-2\.md:\d+ PLAN-05 src\/lib\/ is marked changed but does not exist/);
     });
-    it("refuses a file to delete that does not exist", () => {
-      refused(run(good(tree(["└── ❌ src/ghost.js"]))), /PLAN-05 .*marked delete but does not exist/);
+    it("refuses a file or a test folder, the tree naming modules only", () => {
+      refused(run(good(tree(["└── src/", "    └── a.js ✏️"]))), /PLAN-05 a\.js is not a module/);
+      refused(run(good(tree(["└── src/", "    └── tests/ ✅"]))), /PLAN-05 tests\/ is not a module/);
     });
-    it("skips names that are not plain paths: globs, braces, notes", () => {
-      assert.deepEqual(run(good(tree(["├── ✏️ src/**/*.ts", "├── ✏️ src/{a,b}.js", "└── ✏️ (several files)"]))), OK);
+    it("refuses a module named twice", () => {
+      refused(run(good(tree(["├── src/ ✏️  x", "└── src/ ✏️  y"]))), /PLAN-05 src\/ appears twice/);
     });
-    it("accepts a file to create that is absent", () => {
-      assert.deepEqual(run(good(tree(["└── ✅ src/new.js"]))), OK);
-    });
-    it("accepts a file an earlier phase creates, modified by a later one", () => {
-      assert.deepEqual(run(good(tree(["└── ✅ src/new.js"]), tree(["└── ✏️ src/new.js"]))), OK);
-    });
-    it("refuses a file no phase creates and the disk lacks, in a later phase", () => {
-      refused(run(good(undefined, tree(["└── ✏️ src/ghost.js"]))), /phase-2\.md:\d+ PLAN-05 src\/ghost\.js is marked modify but does not exist/);
-    });
-    it("refuses a file an earlier phase deletes, modified by a later one", () => {
-      const r = run(good(tree(["└── ❌ src/old.js"]), tree(["└── ✏️ src/old.js"])));
-      refused(r, /phase-2\.md:\d+ PLAN-05 src\/old\.js is marked modify but does not exist/);
-    });
-    it("accepts a file an earlier phase deletes, a later phase creates again and a third modifies", () => {
-      const files = good(tree(["└── ❌ src/old.js"]), tree(["└── ✅ src/old.js"]));
-      files["plan.md"] = files["plan.md"].replace(/(\| 2 .*\n)/, "$1| 3 | x | x | none |\n");
-      files["phase-3.md"] = fill(template("phase-template.md"), tree(["└── ✏️ src/old.js"]));
-      assert.deepEqual(run(files), OK);
-    });
-    it("refuses a file only a later phase creates, modified by an earlier one", () => {
-      const r = run(good(tree(["└── ✏️ src/late.js"]), tree(["└── ✅ src/late.js"])));
-      refused(r, /phase-1\.md:\d+ PLAN-05 src\/late\.js is marked modify but does not exist/);
+    it("refuses a tree that names no module", () => {
+      refused(run(good("")), /PLAN-05 the tree names no module/);
     });
   });
 
