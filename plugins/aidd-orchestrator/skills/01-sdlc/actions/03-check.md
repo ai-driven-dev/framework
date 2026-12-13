@@ -9,12 +9,12 @@ flowchart TD
   end
   subgraph challenge-stage["Challenge"]
     direction TB
-    challenge[["reviewer agent runs<br/>/aidd-refine:02-challenge on the<br/>outcome and the request, into<br/>challenge.md"]]
-    reopen["Keep a finding only when the<br/>candidate contradicts the<br/>contract or the request's words,<br/>else note it"]
+    challenge[["reviewer agent runs<br/>/aidd-refine:02-challenge on the<br/>outcome and spec.md's non-goals<br/>against the request, into<br/>challenge.md"]]
+    reopen["Keep a finding only when it<br/>shows a contradiction of the<br/>contract or the request's words,<br/>else note it"]
   end
   subgraph route-stage["Route"]
     direction TB
-    repeat["Hold a finding an earlier<br/>round's report already lists for<br/>the user's authority"]
+    repeat["Note a finding an earlier<br/>round's report already lists,<br/>its one repair spent"]
     route["Route each finding by what it is<br/>about"]
   end
   subgraph approve-stage["Approve"]
@@ -35,10 +35,10 @@ flowchart TD
   challenge -->|trustworthy| outcome
   challenge -->|findings| reopen
   challenge -.->|unavailable| stopped
-  reopen -->|contradicts-contract| repeat
+  reopen -->|contradicts-contract| route
   reopen -->|noted| outcome
   repeat -->|new| route
-  repeat -.->|already-acted-on| decision-needed
+  repeat -->|already-acted-on| challenge
   route -->|product-first| product-findings
   route -.->|product-again-auto| decision-needed
   route -->|product-again-interactive| product-findings

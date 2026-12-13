@@ -114,10 +114,13 @@ for (const name of shippedFlows) {
   });
 }
 
-it("lets the shipped Fix Bug check hand a finding already acted on to the user instead of looping until the cap", () => {
-  const { readRoot, stopOutcomes } = require(path.join(SKILL, "scripts/custom/flow-graph.cjs"));
-  const root = readRoot(fs.readFileSync(path.join(SHIPPED, "03-fix-bug/SKILL.md"), "utf8"));
-  assert.ok(stopOutcomes(root, "check").includes("decision-needed"));
+// One automatic repair per finding: a finding still open after it is kept as a note, never a stop.
+it("keeps in every shipped check a finding already acted on as a note rather than a stop", () => {
+  for (const name of shippedFlows) {
+    const check = fs.readdirSync(path.join(SHIPPED, name, "actions")).find((file) => file.endsWith("-check.md"));
+    const text = fs.readFileSync(path.join(SHIPPED, name, "actions", check), "utf8");
+    assert.match(text, /^ {2}\S+ -->\|already-acted-on\| \S+$/mu, name);
+  }
 });
 
 it("accepts a phase with a repair loop and a terminal outcome", () => {

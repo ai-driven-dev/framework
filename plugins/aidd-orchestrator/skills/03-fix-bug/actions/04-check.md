@@ -4,15 +4,14 @@
 flowchart TD
   entry(["Review base, candidate SHA,<br/>regression proof and assert.md."])
   review[["reviewer agent runs<br/>/aidd-dev:05-review from the<br/>review base to the candidate<br/>SHA, into review.md"]]
-  repeat["Hold for the user a finding<br/>an earlier round already lists"]
+  repeat["Note a finding an earlier<br/>round already lists, its one<br/>repair spent"]
   subgraph approve-stage["Approve"]
     direction TB
     match["Match the approval in review.md<br/>to the candidate SHA"]
     approve(("Wait for outcome approval"))
   end
-  approved([Review approves the candidate<br/>SHA])
+  approved([Review approves the candidate<br/>SHA or notes its repeated<br/>findings])
   correction-needed([A check finds a defect or the<br/>SHA changed])
-  decision-needed([Repeated finding awaiting the<br/>user's decision])
   diagnosis-invalidated([Independent evidence contradicts<br/>the cause])
   blocked([Agent or evidence unavailable])
   entry --> review
@@ -21,7 +20,7 @@ flowchart TD
   review -->|cause-refuted| diagnosis-invalidated
   review -.->|cannot-review| blocked
   repeat -->|new| correction-needed
-  repeat -.->|already-acted-on| decision-needed
+  repeat -->|already-acted-on| approved
   match -->|current-approval-auto| approved
   match -->|current-approval-interactive| approve
   approve -->|approved| approved
@@ -39,7 +38,7 @@ flowchart TD
   class repeat,match step
   class approve wait
   class approved,correction-needed,diagnosis-invalidated success
-  class decision-needed,blocked stop
+  class blocked stop
 ```
 
 ## Rules

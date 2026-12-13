@@ -68,4 +68,4 @@ flowchart TD
 - Write source.md from [source-template.md](../assets/source-template.md) and fix each finding of `node <skill-folder>/scripts/validate-source.cjs <source.md>`.
 - In auto, treat only a gap about what to build, a missing target or actor, a contradiction or a destructive choice, as blocking, and any other gap, such as an edge case or how it looks or is worded, its message text, format, naming, layout or flag spelling, as assumable.
 - Stop with the blocking questions and the shadow report path, never answer them yourself.
-- Assume once per pass what a user of the change expects complete and usable, never a wider scope.
+- Assume once per pass what a user of the change expects complete and usable, never a wider scope, and keep each item the request states, unless code or a written decision drops it.
