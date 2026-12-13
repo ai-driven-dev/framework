@@ -10,47 +10,25 @@ const template = fs.readFileSync(path.join(skill, "assets/source-template.md"), 
 const filled = fill(template).replace("- Origin: x", "- Origin: #123");
 const name = "source.md";
 
-it("flags the raw template", () => {
-  const result = validate(script, name, template);
-  assert.equal(result.code, 1);
-  assert.match(result.out, /SOURCE-0/u);
-});
+for (const [what, text] of [
+  ["the filled template", filled],
+  ["a source without refusals or assumptions", filled.replace(/## Handed back[\s\S]*$/u, "")],
+  ["a request origin", filled.replace("#123", "request")],
+]) {
+  it(`accepts ${what}`, () => assert.deepEqual(validate(script, name, text), { code: 0, out: "", err: "" }));
+}
 
-it("accepts the filled template", () => {
-  assert.deepEqual(validate(script, name, filled), { code: 0, out: "", err: "" });
-});
-
-it("accepts a source without refusals or assumptions", () => {
-  const bare = filled.replace(/## Handed back[\s\S]*$/u, "");
-  assert.deepEqual(validate(script, name, bare), { code: 0, out: "", err: "" });
-});
-
-it("accepts a request origin", () => {
-  assert.deepEqual(validate(script, name, filled.replace("#123", "request")), { code: 0, out: "", err: "" });
-});
-
-it("flags a source without its request", () => {
-  const result = validate(script, name, filled.replace(/## Request\n\nx\n\n/u, ""));
-  assert.equal(result.code, 1);
-  assert.match(result.out, /SOURCE-01/u);
-});
-
-it("flags a source whose request is empty", () => {
-  const result = validate(script, name, filled.replace("## Request\n\nx", "## Request\n"));
-  assert.equal(result.code, 1);
-  assert.match(result.out, /SOURCE-02 write the request under Request/u);
-});
-
-it("flags a source without its origin line", () => {
-  const result = validate(script, name, filled.replace(/^- Origin:.*\n/mu, ""));
-  assert.equal(result.code, 1);
-  assert.match(result.out, /SOURCE-02 has no "- Origin:" line/u);
-});
-
-it("flags an origin left as a slot or empty", () => {
-  for (const value of ["", "{{ticket reference, or request}}"]) {
-    const result = validate(script, name, filled.replace("- Origin: #123", `- Origin: ${value}`));
+for (const [what, text, finding] of [
+  ["the raw template", template, /SOURCE-0/u],
+  ["a source without its request", filled.replace(/## Request\n\nx\n\n/u, ""), /SOURCE-01/u],
+  ["a source whose request is empty", filled.replace("## Request\n\nx", "## Request\n"), /SOURCE-02 write the request under Request/u],
+  ["a source without its origin line", filled.replace(/^- Origin:.*\n/mu, ""), /SOURCE-02 has no "- Origin:" line/u],
+  ["an empty origin", filled.replace("- Origin: #123", "- Origin: "), /SOURCE-02 "- Origin:" is empty or still a placeholder/u],
+  ["an origin left as a slot", filled.replace("- Origin: #123", "- Origin: {{ticket reference, or request}}"), /SOURCE-02 "- Origin:" is empty or still a placeholder/u],
+]) {
+  it(`flags ${what}`, () => {
+    const result = validate(script, name, text);
     assert.equal(result.code, 1);
-    assert.match(result.out, /SOURCE-02 "- Origin:" is empty or still a placeholder/u);
-  }
-});
+    assert.match(result.out, finding);
+  });
+}

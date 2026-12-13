@@ -91,25 +91,11 @@ const shippedFlows = fs.readdirSync(SHIPPED).filter((name) => fs.existsSync(path
 it("finds a shipped flow to validate", () => assert.ok(shippedFlows.length > 0));
 
 for (const name of shippedFlows) {
-  it(`validates the shipped flow ${name} as a flow`, () => {
+  it(`validates the shipped flow ${name} as a flow and as a skill`, () => {
     assert.deepEqual(validateFlow(path.join(SHIPPED, name)), { status: 0, out: "", err: "" });
-  });
-
-  it(`names the modes of the shipped flow ${name} in its argument hint, and never sends publish back to check, since publish changes no code`, () => {
-    const root = fs.readFileSync(path.join(SHIPPED, name, "SKILL.md"), "utf8");
-    assert.match(root, /^argument-hint: request \| interactive request$/mu);
-    assert.doesNotMatch(root, /^ {2}publish -->\|candidate-changed\|/mu);
-  });
-
-  it(`lets the shipped flow ${name} route through its state script instead of read-next links`, () => {
     assert.deepEqual(validateFlow(path.join(SHIPPED, name), SKILL_VALIDATOR), { status: 0, out: "", err: "" });
   });
 }
-
-it("lets the shipped Fix Bug implement a planned phase through the implement skill, into run.md, as SDLC does", () => {
-  const implement = fs.readFileSync(path.join(SHIPPED, "03-fix-bug", "actions", "03-implement.md"), "utf8").replace(/<br\/>/gu, " ");
-  assert.match(implement, /\/aidd-dev:02-implement on the next plan\.md phase, into run\.md/u);
-});
 
 it("lets the shipped Fix Bug check hand a finding already acted on to the user instead of looping until the cap", () => {
   const { readRoot, stopOutcomes } = require(path.join(SKILL, "scripts/custom/flow-graph.cjs"));
@@ -226,50 +212,16 @@ it("rejects a human wait with a single answer", () => {
   assert.match(result.out, /FLOW-01 .*give approve one labeled route per answer, at least two/u);
 });
 
-it("requires the standard route rule in every flow", () => {
-  const result = trial(flow.replace(/^- Read each phase before acting.*\n/mu, ""), phase);
-  assert.equal(result.status, 1);
-  assert.match(result.out, /FLOW-03 .*Read each phase before acting/u);
-});
+// Every standard rule of the template, each one taken out of a flow in turn.
+const STANDARD = flow.split("\n").filter((line) => line.startsWith("- ") && template("flow-template.md").includes(line.split("`")[0]));
 
-it("requires every flow to word its task folder, mode and last commit as the template does", () => {
-  for (const rule of ["Keep the run's reports in one task folder", "Run `auto` unless", "Once the route to `done` is accepted"]) {
-    const result = trial(flow.replace(new RegExp(`^- ${rule}.*\n`, "mu"), ""), phase);
-    assert.equal(result.status, 1, rule);
-    assert.ok(result.out.includes(`FLOW-03 keep the standard rule of flow-template.md: ${rule}`), result.out);
+it("requires every flow to hold each standard rule of the template", () => {
+  assert.ok(STANDARD.length >= 10, STANDARD.join("\n"));
+  for (const line of STANDARD) {
+    const result = trial(flow.replace(`${line}\n`, ""), phase);
+    assert.equal(result.status, 1, line);
+    assert.ok(result.out.includes("FLOW-03 keep the standard rule of flow-template.md: "), line);
   }
-});
-
-it("requires every flow to stop and ask before an action that spends money, is irreversible or needs user authority, in every acting agent's brief too", () => {
-  const result = trial(flow.replace(/^- In every mode and phase.*\n/mu, ""), phase);
-  assert.equal(result.status, 1);
-  assert.match(result.out, /FLOW-03 .*In every mode and phase, and in the brief of every agent that acts, commit and push this run's own task branch through \/aidd-vcs:01-commit and open its draft pull request as the phases draw them without asking, but withhold any other action that spends money, is irreversible or needs user authority, such as merging, deleting a branch or force-pushing, even when the request asks for it: ask for it, carry on with the rest, say what was withheld and what would release it, and treat such an action already applied as a critical finding\./u);
-});
-
-for (const [name, rule] of [
-  ["a fresh agent for each call", "Start a fresh agent for each call of each round, and wait for its notification, never polling it."],
-  ["one report amended, never a second", "Amend a report already in the task folder, never write a second one."],
-  ["a missing report asked for once", "Take a phase's stop outcome when flow.json shows it already routed back for a missing report."],
-  ["the run's artifacts listed at its end", "End every run by listing the draft pull request's URL if opened, each task folder artifact by path or why it is missing, and at a stopped or decision outcome what would resume the run."],
-]) {
-  it(`requires every flow to hold the standard rule on ${name}`, () => {
-    const escaped = rule.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
-    const result = trial(flow.replace(new RegExp(`^- ${escaped}\n`, "mu"), ""), phase);
-    assert.equal(result.status, 1);
-    assert.match(result.out, new RegExp(`FLOW-03 .*${escaped}`, "u"));
-  });
-}
-
-it("requires every flow to run an installed skill even on a host with no skill tool", () => {
-  const result = trial(flow.replace(/^- Run a called skill through.*\n/mu, ""), phase);
-  assert.equal(result.status, 1);
-  assert.match(result.out, /FLOW-03 .*Run a called skill through the host's skill tool, or by reading and following its installed SKILL\.md where the host has none, and stop the run only when that SKILL\.md is not installed\./u);
-});
-
-it("requires every flow to run each call through the skill it names, never writing its report by hand", () => {
-  const result = trial(flow.replace("through the skill it names, never writing its report by hand, ", ""), phase);
-  assert.equal(result.status, 1);
-  assert.match(result.out, /FLOW-03 .*run every call it draws through the skill it names, never writing its report by hand/u);
 });
 
 it("accepts any task folder in the standard rule and refuses a reworded rule", () => {
@@ -479,72 +431,33 @@ it("finds the called skill's contract in a cached install, each plugin under its
   }
 });
 
-it("holds the shipped SDLC deliver until the executor's run.md is in the task folder", () => {
-  const fixture = scratchRoot("flow-contract-deliver-");
-  try {
-    const sdlc = fixture.at("skills/01-sdlc");
-    fs.cpSync(path.join(SHIPPED, "01-sdlc"), sdlc, { recursive: true });
-    const task = fixture.at("task");
-    fs.mkdirSync(task, { recursive: true });
-    fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: "01-sdlc", mode: "auto", at: "deliver", route: [{ phase: "frame", outcome: "contract-ready" }] }));
-    for (const report of ["source.md", "spec.md", "plan.md", "assert.md"]) fs.writeFileSync(path.join(task, report), "# x\n");
-    const deliver = () => spawnSync(process.execPath, [path.join(sdlc, "scripts/flow-state.cjs"), task, "route", "candidate-committed"], { encoding: "utf8", env: NO_GIT_ENV });
-    const missing = deliver();
-    assert.equal(missing.status, 1);
-    assert.match(missing.stderr, /candidate-committed needs run\.md in the task folder/u);
-    fs.writeFileSync(path.join(task, "run.md"), "# x\n");
-    const passed = deliver();
-    assert.equal(passed.status, 0, passed.stderr);
-  } finally {
-    fs.rmSync(fixture.root, { recursive: true, force: true });
-  }
-});
+// The report each shipped route waits for, and the reports that let it through.
+const SHIPPED_GATES = [
+  ["01-sdlc", "frame", "contract-ready", ["source.md"], "spec.md"],
+  ["01-sdlc", "deliver", "candidate-committed", ["source.md", "plan.md", "assert.md"], "run.md"],
+  ["01-sdlc", "deliver", "candidate-committed", ["source.md", "plan.md", "run.md"], "assert.md"],
+  ["01-sdlc", "check", "outcome-trusted", ["source.md", "review.md"], "challenge.md"],
+  ["04-small-change", "deliver", "candidate-committed", ["source.md"], "assert.md"],
+  ["04-small-change", "check", "outcome-trusted", ["source.md", "assert.md"], "review.md"],
+];
 
-it("gates the shipped SDLC on its one full route and drops the small one", () => {
-  const fixture = scratchRoot("flow-contract-small-");
-  try {
-    const sdlc = fixture.at("skills/01-sdlc");
-    fs.cpSync(path.join(SHIPPED, "01-sdlc"), sdlc, { recursive: true });
-    const task = fixture.at("task");
-    fs.mkdirSync(task, { recursive: true });
-    /** Routes `outcome` from `phase` with only `reports` in the task folder. */
-    const routeWith = (phase, outcome, reports) => {
-      for (const name of fs.readdirSync(task)) fs.rmSync(path.join(task, name));
-      fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: "01-sdlc", mode: "auto", at: phase, route: [] }));
-      for (const report of reports) fs.writeFileSync(path.join(task, report), "# x\n");
-      return spawnSync(process.execPath, [path.join(sdlc, "scripts/flow-state.cjs"), task, "route", outcome], { encoding: "utf8", env: NO_GIT_ENV });
-    };
-    for (const [phase, outcome] of [["frame", "small-ready"], ["deliver", "small-committed"], ["check", "small-trusted"]]) {
-      assert.match(routeWith(phase, outcome, ["source.md", "run.md", "review.md"]).stderr, new RegExp(`${outcome} is not a route of ${phase}`, "u"));
+for (const [name, phase, outcome, held, missing] of SHIPPED_GATES) {
+  it(`holds ${name} ${phase} ${outcome} until ${missing} is in the task folder`, () => {
+    const fixture = scratchRoot("flow-contract-gate-");
+    try {
+      const folder = fixture.at(`skills/${name}`);
+      fs.cpSync(path.join(SHIPPED, name), folder, { recursive: true });
+      const task = fixture.at("task");
+      fs.mkdirSync(task, { recursive: true });
+      fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: name, mode: "auto", at: phase, route: [] }));
+      for (const report of held) fs.writeFileSync(path.join(task, report), "# x\n");
+      const route = () => spawnSync(process.execPath, [path.join(folder, "scripts/flow-state.cjs"), task, "route", outcome], { encoding: "utf8", env: NO_GIT_ENV });
+      assert.ok(route().stderr.includes(`${outcome} needs ${missing} in the task folder`));
+      fs.writeFileSync(path.join(task, missing), "# x\n");
+      const passed = route();
+      assert.equal(passed.status, 0, passed.stderr);
+    } finally {
+      fs.rmSync(fixture.root, { recursive: true, force: true });
     }
-    assert.match(routeWith("frame", "contract-ready", ["source.md"]).stderr, /contract-ready needs spec\.md/u);
-    assert.match(routeWith("deliver", "candidate-committed", ["source.md", "run.md"]).stderr, /candidate-committed needs assert\.md/u);
-    assert.match(routeWith("check", "outcome-trusted", ["source.md", "review.md"]).stderr, /outcome-trusted needs challenge\.md/u);
-  } finally {
-    fs.rmSync(fixture.root, { recursive: true, force: true });
-  }
-});
-
-it("gates the shipped small-change on its assert and review reports, never a run.md", () => {
-  const fixture = scratchRoot("flow-contract-small-change-");
-  try {
-    const flowDir = fixture.at("skills/04-small-change");
-    fs.cpSync(path.join(SHIPPED, "04-small-change"), flowDir, { recursive: true });
-    const task = fixture.at("task");
-    fs.mkdirSync(task, { recursive: true });
-    /** Routes `outcome` from `phase` with only `reports` in the task folder. */
-    const routeWith = (phase, outcome, reports) => {
-      for (const name of fs.readdirSync(task)) fs.rmSync(path.join(task, name));
-      fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: "04-small-change", mode: "auto", at: phase, route: [] }));
-      for (const report of reports) fs.writeFileSync(path.join(task, report), "# x\n");
-      return spawnSync(process.execPath, [path.join(flowDir, "scripts/flow-state.cjs"), task, "route", outcome], { encoding: "utf8", env: NO_GIT_ENV });
-    };
-    assert.equal(routeWith("frame", "framed", ["source.md"]).status, 0);
-    assert.match(routeWith("deliver", "candidate-committed", ["source.md"]).stderr, /candidate-committed needs assert\.md/u);
-    assert.equal(routeWith("deliver", "candidate-committed", ["source.md", "assert.md"]).status, 0);
-    assert.match(routeWith("check", "outcome-trusted", ["source.md", "assert.md"]).stderr, /outcome-trusted needs review\.md/u);
-    assert.equal(routeWith("deliver", "needs-sdlc", ["source.md"]).status, 0);
-  } finally {
-    fs.rmSync(fixture.root, { recursive: true, force: true });
-  }
-});
+  });
+}

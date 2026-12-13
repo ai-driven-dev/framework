@@ -13,18 +13,19 @@ const filled = fill(template)
   .replace("| x | x | x | x | x |", "| a cause | 7 | a check | a result | confirmed |");
 const round = filled.slice(filled.indexOf("## Round 1"));
 
-it("accepts a diagnosis and a subsequent round in the same report", () => {
-  const report = `${filled.trim()}\n\n${round.replace("## Round 1", "## Round 2")}`;
-  assert.deepEqual(validate(script, "debug.md", report), { code: 0, out: "", err: "" });
-});
+const blocked = filled.replace("- Status: confirmed", "- Status: blocked").replace("| a result | confirmed |", "| a result | untested |");
+
+for (const [what, text] of [
+  ["a diagnosis and a subsequent round in the same report", `${filled.trim()}\n\n${round.replace("## Round 1", "## Round 2")}`],
+  ["a round without broader investigation", filled.replace(/### Additional investigation[\s\S]*?(?=### Conclusion)/u, "")],
+  ["a blocked round with untested hypotheses", blocked],
+  ["a blocked round with no hypothesis", blocked.replace(/^\| a cause.*\n/mu, "")],
+]) {
+  it(`accepts ${what}`, () => assert.deepEqual(validate(script, "debug.md", text), { code: 0, out: "", err: "" }));
+}
 
 it("refuses through its own validator a debug.md the template did not shape", () => {
   assert.notEqual(validate(script, "debug.md", "# My notes\n").code, 0);
-});
-
-it("accepts a round without broader investigation", () => {
-  const direct = filled.replace(/### Additional investigation[\s\S]*?(?=### Conclusion)/u, "");
-  assert.deepEqual(validate(script, "debug.md", direct), { code: 0, out: "", err: "" });
 });
 
 it("rejects a round that omits the hypothesis evidence section", () => {
@@ -71,13 +72,6 @@ it("flags a confirmed conclusion no hypothesis confirms", () => {
   const result = validate(script, "debug.md", filled.replace("| a result | confirmed |", "| a result | untested |"));
   assert.equal(result.code, 1);
   assert.match(result.out, /DEBUG-02 round 1 concludes confirmed/u);
-});
-
-it("accepts a blocked round with untested hypotheses or none", () => {
-  const blocked = filled.replace("- Status: confirmed", "- Status: blocked").replace("| a result | confirmed |", "| a result | untested |");
-  assert.deepEqual(validate(script, "debug.md", blocked), { code: 0, out: "", err: "" });
-  const bare = blocked.replace(/^\| a cause.*\n/mu, "");
-  assert.deepEqual(validate(script, "debug.md", bare), { code: 0, out: "", err: "" });
 });
 
 it("names the round that lacks its conclusion status, not the first", () => {

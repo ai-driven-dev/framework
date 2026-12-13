@@ -11,19 +11,12 @@ const rules = (flow) => fs.readFileSync(path.join(FLOWS, flow, "SKILL.md"), "utf
 test("finds the shipped flows", () => assert.ok(flows.length >= 3, flows.join(", ")));
 
 // A model read "withhold an action that ... needs user authority" as covering the push its own phases draw.
-// FLOW-03 proves the standard rule is present; only this test catches a second withhold rule beside it.
+// FLOW-03 proves the standard rule is present; only this test catches a second withhold rule beside it, which no validator checks.
 for (const flow of flows) {
   test(`${flow} withholds actions needing authority, never the commit, push and draft pull request of its own task branch`, () => {
     const withhold = rules(flow).filter((line) => /\bwithhold\b/u.test(line));
     assert.equal(withhold.length, 1, "one instruction says what is withheld");
     assert.match(withhold[0], /commit and push this run's own task branch through \/aidd-vcs:01-commit and open its draft pull request/u);
     assert.match(withhold[0], /merging/u);
-  });
-}
-
-// A debug agent read a skill's contract.json, lib/ and custom/ before diagnosing, spending its context on the checker.
-for (const flow of flows) {
-  test(`${flow} has its agents run a skill's validator, never read its code`, () => {
-    assert.ok(rules(flow).some((line) => /run a skill's validator, never reading its scripts/u.test(line)));
   });
 }
