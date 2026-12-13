@@ -10,7 +10,7 @@ flowchart TD
   subgraph ship-stage["Ship"]
     direction TB
     reports[["/aidd-vcs:01-commit the task<br/>folder and push the branch"]]
-    verify["Check the pushed tip is the<br/>approved SHA plus only task<br/>folder commits"]
+    verify["Check nothing outside the task<br/>folder changed: git diff --quiet<br/>{candidate} HEAD -- . ':(exclude){task folder}'"]
     pr[["/aidd-vcs:02-pull-request, auto<br/>in auto mode, opens the draft with the<br/>issue reference, the evidence and<br/>the pinned head and base SHAs"]]
   end
   debug-report-missing([debug.md missing])
