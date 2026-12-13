@@ -3,27 +3,19 @@
 ```mermaid
 flowchart TD
   entry(["Review base, candidate SHA,<br/>regression proof and assert.md."])
-  subgraph review-stage["Review"]
-    direction TB
-    validate[["validator agent reruns the<br/>regression and any check<br/>assert.md lacks for the<br/>candidate SHA"]]
-    review[["reviewer agent runs<br/>/aidd-dev:05-review from the<br/>review base to the candidate<br/>SHA, into review.md"]]
-  end
+  review[["reviewer agent runs<br/>/aidd-dev:05-review from the<br/>review base to the candidate<br/>SHA, into review.md"]]
   repeat["Hold for the user a finding<br/>an earlier round already lists"]
   subgraph approve-stage["Approve"]
     direction TB
-    match["Match the approval in review.md<br/>to the validated SHA"]
+    match["Match the approval in review.md<br/>to the candidate SHA"]
     approve(("Wait for outcome approval"))
   end
-  approved([Review approves the validated<br/>SHA])
+  approved([Review approves the candidate<br/>SHA])
   correction-needed([A check finds a defect or the<br/>SHA changed])
   decision-needed([Repeated finding awaiting the<br/>user's decision])
   diagnosis-invalidated([Independent evidence contradicts<br/>the cause])
   blocked([Agent or evidence unavailable])
-  entry --> validate
-  validate -->|validated| review
-  validate -->|fix-needed| repeat
-  validate -->|cause-refuted| diagnosis-invalidated
-  validate -.->|unverified| blocked
+  entry --> review
   review -->|review-approves| match
   review -->|fix-needed| repeat
   review -->|cause-refuted| diagnosis-invalidated
@@ -43,7 +35,7 @@ flowchart TD
   classDef success fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
   class entry input
-  class validate,review agent
+  class review agent
   class repeat,match step
   class approve wait
   class approved,correction-needed,diagnosis-invalidated success
