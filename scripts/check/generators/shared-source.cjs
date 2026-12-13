@@ -3,6 +3,7 @@
 // template gets a copy of the kit, since a skill ships alone and cannot reach another's folder. Written by `run.cjs --fix`.
 const fs = require("node:fs");
 const path = require("node:path");
+const { refresh } = require("../engine/sync.cjs");
 
 const OWNER = path.join("plugins", "aidd-orchestrator", "skills", "01-sdlc");
 const FILES = ["assets/source-template.md", "scripts/contract.json", "scripts/validate-source.cjs", "scripts/custom/request.cjs"];
@@ -27,19 +28,7 @@ module.exports = {
   watch: [`${rel(OWNER)}/**`, "plugins/*/skills/*/SKILL.md", "plugins/*/skills/*/actions/*.md", ...FILES.map((file) => `plugins/*/skills/*/${file}`)],
   run({ root, write }) {
     if (!fs.existsSync(path.join(root, OWNER))) return [];
-    const stale = [];
-    for (const skill of takersOf(root)) {
-      for (const file of FILES) {
-        const source = fs.readFileSync(path.join(root, OWNER, file));
-        const copy = path.join(skill, file);
-        if (fs.existsSync(copy) && fs.readFileSync(copy).equals(source)) continue;
-        stale.push(rel(path.relative(root, copy)));
-        if (write) {
-          fs.mkdirSync(path.dirname(copy), { recursive: true });
-          fs.writeFileSync(copy, source);
-        }
-      }
-    }
-    return stale;
+    const pairs = takersOf(root).flatMap((skill) => FILES.map((file) => ({ source: path.join(root, OWNER, file), copy: path.join(skill, file) })));
+    return refresh(root, pairs, write);
   },
 };

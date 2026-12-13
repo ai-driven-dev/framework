@@ -238,4 +238,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { sync, syncHooks, syncRuntime, describeRuntime, touchesRuntime, describeHook, contractSkills, ENGINE_FILES };
+module.exports = { sync, syncHooks, syncRuntime, describeRuntime, touchesRuntime, describeHook, contractSkills, refresh, ENGINE_FILES };
