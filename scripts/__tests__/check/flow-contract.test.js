@@ -77,6 +77,7 @@ function trial(graph, phaseAction, validator = VALIDATOR, paint = true) {
   const painted = (text) => (paint ? colored(text) : text);
   try {
     fixture.write("skills/check-project/SKILL.md", painted(graph));
+    fixture.write("skills/check-project/scripts/flow-state.cjs", "");
     if (phaseAction !== undefined) fixture.write("skills/check-project/actions/01-inspect.md", painted(phaseAction));
     return validateFlow(fixture.at("skills/check-project"), validator);
   } finally {
@@ -275,6 +276,7 @@ it("accepts a multi-phase flow with parallel delegation, a human wait and a loop
   const fixture = scratchRoot("flow-contract-");
   try {
     fixture.write("skills/check-project/SKILL.md", colored(twoPhaseFlow));
+    fixture.write("skills/check-project/scripts/flow-state.cjs", "");
     fixture.write("skills/check-project/actions/01-inspect.md", colored(phase));
     fixture.write("skills/check-project/actions/02-ship.md", colored(shipPhase));
     assert.deepEqual(validateFlow(fixture.at("skills/check-project")), { status: 0, out: "", err: "" });
@@ -288,6 +290,7 @@ it("reports a flow outside a host skills folder", () => {
     const fixture = scratchRoot("flow-contract-");
     try {
       fixture.write(`${place}/SKILL.md`, flow);
+      fixture.write(`${place}/scripts/flow-state.cjs`, "");
       fixture.write(`${place}/actions/01-inspect.md`, phase);
       const result = validateFlow(fixture.at(place));
       assert.equal(result.status, 1);

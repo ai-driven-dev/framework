@@ -56,7 +56,9 @@ function main(argv, { generators = require("./generators/index.cjs"), out = (tex
     const loaded = loadContract(file);
     const { targets } = loaded;
     if (!targets) continue;
-    const matched = expand(root, targets);
+    // a folder unit's targets may end in its marker, naming only the folders that hold it
+    const held = loaded.unit === "folder" && targets.endsWith(`/${loaded.marker}`);
+    const matched = expand(root, targets).map((found) => (held ? found.slice(0, -loaded.marker.length - 1) : found));
     if (matched.length === 0) throw new ContractError(`${targets}: matches no file`);
     for (const target of matched) {
       const owned = rel(target);

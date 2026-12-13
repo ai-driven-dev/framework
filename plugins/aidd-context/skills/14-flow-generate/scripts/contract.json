@@ -1,8 +1,8 @@
 {
   "kind": "flow",
   "unit": "folder",
-  "targets": "plugins/aidd-orchestrator/skills/*",
-  "marker": "SKILL.md",
+  "targets": "plugins/aidd-orchestrator/skills/*/scripts/flow-state.cjs",
+  "marker": "scripts/flow-state.cjs",
   "messages": {
     "flow-no-route": "no route from entry",
     "run-foreign": "this folder holds a run of {flow}: give {own} its own task folder",
