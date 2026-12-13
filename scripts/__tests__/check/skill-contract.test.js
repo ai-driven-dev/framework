@@ -112,307 +112,113 @@ describe("skill check", () => {
     assert.equal(result.status, 2);
   });
 
-  it("description: a description over 150 characters", () => {
-    mutate("SKILL.md", "wants a demo.", `wants a demo${" and more".repeat(20)}.`);
-    expectError("description");
-  });
+  const SKILL = "SKILL.md";
+  const FIRST = "actions/01-first.md";
+  const SECOND = "actions/02-second.md";
+  const RUBRIC = "references/rubric.md";
+  const THIRD = { "actions/03-third.md": "# 03 - Third\n\nEnd.\n\n## Process\n\n1. End.\n" };
+  const STEP = "1. Answer per the rubric.";
+  const DONE = "second --> done((done))";
+  const NEXT = "2. Read [second](02-second.md).";
 
-  it("description: a colon in the description", () => {
-    mutate("SKILL.md", "Demonstrates a skill,", "Demonstrates: a skill,");
-    expectError("description");
-  });
+  /** Each case: its title, the rule that names it or null for a skill that passes, then the files it writes and the edits it makes, in order. */
+  const CASES = [
+    ["description: a description over 150 characters", "description", [SKILL, "wants a demo.", `wants a demo${" and more".repeat(20)}.`]],
+    ["description: a colon in the description", "description", [SKILL, "Demonstrates a skill,", "Demonstrates: a skill,"]],
+    ["description: a dash separator in the description", "description", [SKILL, "Demonstrates a skill,", "Demonstrates a skill -"]],
+    ["description: two sentences in the description", "description", [SKILL, "wants a demo.", "wants a demo. Not for prod."]],
+    ["router: a heading besides the transversal rules", "router", [SKILL, "## Transversal rules", "## Actions\n\n## Transversal rules"]],
+    ["diagram: an action file the diagram does not draw", "diagram", THIRD, [SECOND, STEP, `${STEP}\n2. Read [third](03-third.md).`]],
+    ["diagram: a diagram that is not flowchart LR", "diagram", [SKILL, "flowchart LR", "flowchart TD"]],
+    ["diagram: a reference drawn as a box", "diagram", [SKILL, DONE, 'second --> persist["persistence"] --> done((done))']],
+    ["diagram: a file path drawn as a bare node", "diagram", [SKILL, DONE, "second --> references/rubric.md --> done((done))"]],
+    ["edge: a node leaving by two edges without a condition", "edge", [SKILL, DONE, `${DONE}\n  second --> stopped((stopped))`]],
+    ["edge: an edge between actions that the source action never takes", "edge", [FIRST, NEXT, "2. Stop."]],
+    ...["-.->", "==>", '-.->|"next"|', '==>|"next"|'].map((arrow) => [`edge: a ${arrow} edge between actions is held to the same link`, "edge", [SKILL, 'first["actions/01-first.md"] -->', `first["actions/01-first.md"] ${arrow}`], [FIRST, NEXT, "2. Stop."]]),
+    ["edge: an unlabeled two-way edge leaves both of its nodes", "edge", [SKILL, DONE, `user((user)) <--> second\n  ${DONE}`]],
+    ["edge: an edge drawn in a grouped source passes when each source links its target", null, { [SECOND]: "# 02 - Second\n\nAnswer.\n\n## Process\n\n1. Answer, or read [third](03-third.md).\n", ...THIRD }, [FIRST, NEXT, "2. Read [second](02-second.md), or [third](03-third.md)."], [SKILL, DONE, `first & second -->|"skip"| third["actions/03-third.md"]\n  ${DONE}`]],
+    ["edge: an edge a transversal rule takes passes without a link in the source action", null, THIRD, [SECOND, STEP, `${STEP}\n2. Read [third](03-third.md).`], [SKILL, DONE, 'second --> third["actions/03-third.md"] --> done((done))\n  first -->|"user stops"| third'], [SKILL, "- Speak only to ask.", "- Speak only to ask.\n- When the user stops, go to third."]],
+    ["edge: a self-loop needs no link", null, [SKILL, DONE, `second -->|"again"| second\n  ${DONE}`]],
+    ["heading: a section outside the fixed set", "heading", [SECOND, "## Output", "## Test\n\nIt works.\n\n## Output"]],
+    ["heading: sections out of order", "heading", [FIRST, "## Input\n\nThe request.\n\n", ""], [FIRST, "## Output\n\nThe gathered request.\n", "## Output\n\nThe gathered request.\n\n## Input\n\nThe request.\n"]],
+    ["heading: a title without its number", "heading", [FIRST, "# 01 - First", "# First"]],
+    ["read-next: a non-terminal action whose last step does not read the next", "read-next", [FIRST, NEXT, "2. Stop here."]],
+    ["read-next: a last step linking the next action with a ./ prefix passes", null, [FIRST, "(02-second.md)", "(./02-second.md)"]],
+    ["read-next: an action the diagram only ends needs no read-next step, wherever it sorts", null, [SKILL, `  entry([request]) --> first["actions/01-first.md"] --> second["actions/02-second.md"]\n  ${DONE}`, '  entry([request]) -->|"one"| first["actions/01-first.md"] --> done((done))\n  entry -->|"two"| second["actions/02-second.md"] --> done'], [FIRST, NEXT, "2. Answer."]],
+    ["length: an action of 100 lines or more", "length", [SECOND, "The answer.", `The answer.${"\n".repeat(100)}`]],
+    ["length: a reference of 100 lines or more", "length", [RUBRIC, "| any | yes |", Array.from({ length: 100 }, (_, i) => `| c${i} | yes |`).join("\n")]],
+    ["citation: a link to a file that does not exist", "citation", [FIRST, "../references/rubric.md", "../references/missing.md"]],
+    ["citation: a dead link in an asset is no finding", null, { "assets/answer.md": "# Answer\n\n[next](./phase-1.md)\n" }],
+    ["folder name: a name other than the folder's", "folder name", [SKILL, "name: demo", "name: other"]],
+    ["no name: an empty name", "no name", [SKILL, "name: demo", "name:"]],
+    ["no description: an empty description", "no description", [SKILL, "description: Demonstrates a skill, when the user wants a demo.", "description:"]],
+    ["outside link: a link leaving the skill, even in an asset", "outside link", { "assets/answer.md": "# Answer\n\n[out](../../../README.md)\n" }],
+    ["a second link to the same file is no finding", null, [FIRST, "1. Read", "1. Check [the rubric](../references/rubric.md).\n2. Read"]],
+    ["a date or a ticket id is no finding, the skill's content is its owner's", null, [RUBRIC, "| any | yes |", "| any | yes, since 2026-11, see #1234 |"]],
+    ["slot: a comment outside an asset", "slot", [SECOND, STEP, `${STEP}\n<!-- answer briefly -->`]],
+    ["slot: a comment closed the way HTML also accepts, --!>", "slot", [SECOND, STEP, `${STEP}\n<!-- answer briefly --!>`]],
+    ["slot: a template slot left unfilled outside an asset", "slot", [SECOND, STEP, "1. {{step}}"]],
+    ["slot: a comment shown inside a code block passes", null, [RUBRIC, "| any | yes |", "| any | yes |\n\n```\n<!-- example -->\n```"]],
+    ["slot: a comment inside an asset passes", null, { "assets/answer.md": "# Answer\n\n<!-- one line per finding -->\n" }],
+    ["a boundary kept with never is no finding", null, [SECOND, STEP, "1. Never answer outside the rubric."]],
+    ["bold: bold", "bold", [SECOND, STEP, "1. **Answer** per the rubric."]],
+    ["a long sentence is no finding", null, [SECOND, STEP, `1. Answer ${"word ".repeat(30)}per the rubric.`]],
+    ["sentence: two sentences in a case of a step", "sentence", [SECOND, STEP, `${STEP}\n   - No rubric: ask for one. Then stop.`]],
+    ["sentence: two clauses joined by a semicolon in a step", "sentence", [SECOND, STEP, "1. Answer per the rubric; write nothing else."]],
+    ["sentence: two sentences in a transversal rule", "sentence", [SKILL, "- Speak only to ask.", "- Speak only to ask. Wait after."]],
+    ["sentence: two sentences in an action rule", "sentence", [SECOND, "The answer.\n", "The answer.\n\n## Rules\n\n- Answer once; never twice.\n"]],
+    ["sentence: an abbreviation like e.g. ends no sentence", null, [SECOND, STEP, "1. Answer per a rubric (e.g. the team's, i.e. the shared one)."]],
+    ["sentence: a period inside inline code or a link target is no finding", null, [SECOND, STEP, "1. Answer per [the rubric](../references/rubric.md) with `a. b`."]],
+    ["sentence: several sentences outside the process are no finding", null, [SECOND, "Answer.", "Answer. Then stop."]],
+    ["rule-line: a sub-item under a transversal rule", "rule-line", [SKILL, "- Speak only to ask.", "- Speak only to ask.\n  - In a subagent: ask the caller."]],
+    ["rule-line: a sub-item under an action rule", "rule-line", [SECOND, "The answer.\n", "The answer.\n\n## Rules\n\n- Answer once.\n  - Asked twice: repeat it.\n"]],
+    ["a case of a step as a dash sub-item is no finding", null, [SECOND, STEP, `${STEP}\n   - No rubric: ask for one.`]],
+    ["skips code: fenced blocks and inline code hold no finding", null, [RUBRIC, "| any | yes |", "| any | `**never** 2026-11` |\n\n```\n**never** [x](missing.md)\n```"]],
+  ];
 
-  it("description: a dash separator in the description", () => {
-    mutate("SKILL.md", "Demonstrates a skill,", "Demonstrates a skill -");
-    expectError("description");
-  });
-
-  it("description: two sentences in the description", () => {
-    mutate("SKILL.md", "wants a demo.", "wants a demo. Not for prod.");
-    expectError("description");
-  });
-
-  it("router: a heading besides the transversal rules", () => {
-    mutate("SKILL.md", "## Transversal rules", "## Actions\n\n## Transversal rules");
-    expectError("router");
-  });
-
-  it("diagram: an action file the diagram does not draw", () => {
-    write({ "actions/03-third.md": "# 03 - Third\n\nEnd.\n\n## Process\n\n1. End.\n" });
-    mutate("actions/02-second.md", "1. Answer per the rubric.", "1. Answer per the rubric.\n2. Read [third](03-third.md).");
-    expectError("diagram");
-  });
-
-  it("diagram: a diagram that is not flowchart LR", () => {
-    mutate("SKILL.md", "flowchart LR", "flowchart TD");
-    expectError("diagram");
-  });
-
-  it("diagram: a reference drawn as a box", () => {
-    mutate("SKILL.md", "second --> done((done))", 'second --> persist["persistence"] --> done((done))');
-    expectError("diagram");
-  });
-
-  it("diagram: a file path drawn as a bare node", () => {
-    mutate("SKILL.md", "second --> done((done))", "second --> references/rubric.md --> done((done))");
-    expectError("diagram");
-  });
-
-  it("edge: a node leaving by two edges without a condition", () => {
-    mutate("SKILL.md", "second --> done((done))", "second --> done((done))\n  second --> stopped((stopped))");
-    expectError("edge");
-  });
-
-  it("edge: an edge between actions that the source action never takes", () => {
-    mutate("actions/01-first.md", "2. Read [second](02-second.md).", "2. Stop.");
-    expectError("edge");
-  });
-
-  for (const arrow of ["-.->", "==>", '-.->|"next"|', '==>|"next"|']) {
-    it(`edge: a ${arrow} edge between actions is held to the same link`, () => {
-      mutate("SKILL.md", 'first["actions/01-first.md"] -->', `first["actions/01-first.md"] ${arrow}`);
-      mutate("actions/01-first.md", "2. Read [second](02-second.md).", "2. Stop.");
-      expectError("edge");
+  for (const [title, rule, ...steps] of CASES) {
+    it(title, () => {
+      for (const step of steps) Array.isArray(step) ? mutate(...step) : write(step);
+      if (rule) expectError(rule);
+      else assert.deepEqual(run(), { code: 0, out: "", err: "" });
     });
   }
 
-  it("edge: an unlabeled two-way edge leaves both of its nodes", () => {
-    mutate("SKILL.md", "second --> done((done))", "user((user)) <--> second\n  second --> done((done))");
-    expectError("edge");
-  });
-
-  it("edge: an edge drawn in a grouped source passes when each source links its target", () => {
-    write({ "actions/02-second.md": "# 02 - Second\n\nAnswer.\n\n## Process\n\n1. Answer, or read [third](03-third.md).\n", "actions/03-third.md": "# 03 - Third\n\nEnd.\n\n## Process\n\n1. End.\n" });
-    mutate("actions/01-first.md", "2. Read [second](02-second.md).", "2. Read [second](02-second.md), or [third](03-third.md).");
-    mutate("SKILL.md", "second --> done((done))", 'first & second -->|"skip"| third["actions/03-third.md"]\n  second --> done((done))');
-    assert.deepEqual(run(), { code: 0, out: "", err: "" });
-  });
-
-  it("edge: an edge a transversal rule takes passes without a link in the source action", () => {
-    write({ "actions/03-third.md": "# 03 - Third\n\nEnd.\n\n## Process\n\n1. End.\n" });
-    mutate("actions/02-second.md", "1. Answer per the rubric.", "1. Answer per the rubric.\n2. Read [third](03-third.md).");
-    mutate("SKILL.md", "second --> done((done))", 'second --> third["actions/03-third.md"] --> done((done))\n  first -->|"user stops"| third');
-    mutate("SKILL.md", "- Speak only to ask.", "- Speak only to ask.\n- When the user stops, go to third.");
-    assert.deepEqual(run(), { code: 0, out: "", err: "" });
-  });
-
-  it("edge: a self-loop needs no link", () => {
-    mutate("SKILL.md", "second --> done((done))", 'second -->|"again"| second\n  second --> done((done))');
-    assert.deepEqual(run(), { code: 0, out: "", err: "" });
-  });
-
-  it("heading: a section outside the fixed set", () => {
-    mutate("actions/02-second.md", "## Output", "## Test\n\nIt works.\n\n## Output");
-    expectError("heading");
-  });
-
-  it("heading: sections out of order", () => {
-    mutate("actions/01-first.md", "## Input\n\nThe request.\n\n", "");
-    mutate("actions/01-first.md", "## Output\n\nThe gathered request.\n", "## Output\n\nThe gathered request.\n\n## Input\n\nThe request.\n");
-    expectError("heading");
-  });
-
-  it("heading: a title without its number", () => {
-    mutate("actions/01-first.md", "# 01 - First", "# First");
-    expectError("heading");
-  });
-
-  it("read-next: a non-terminal action whose last step does not read the next", () => {
-    mutate("actions/01-first.md", "2. Read [second](02-second.md).", "2. Stop here.");
-    expectError("read-next");
-  });
-
-  it("length: an action of 100 lines or more", () => {
-    mutate("actions/02-second.md", "The answer.", `The answer.${"\n".repeat(100)}`);
-    expectError("length");
-  });
-
-  it("length: a reference of 100 lines or more", () => {
-    mutate("references/rubric.md", "| any | yes |", Array.from({ length: 100 }, (_, i) => `| c${i} | yes |`).join("\n"));
-    expectError("length");
-  });
-
-  it("citation: a link to a file that does not exist", () => {
-    mutate("actions/01-first.md", "../references/rubric.md", "../references/missing.md");
-    expectError("citation");
-  });
-
-  it("folder name: a name other than the folder's", () => {
-    mutate("SKILL.md", "name: demo", "name: other");
-    expectError("folder name");
-  });
-
-  it("no name: an empty name", () => {
-    mutate("SKILL.md", "name: demo", "name:");
-    expectError("no name");
-  });
-
-  it("no description: an empty description", () => {
-    mutate("SKILL.md", "description: Demonstrates a skill, when the user wants a demo.", "description:");
-    expectError("no description");
-  });
-
-  it("outside link: a link leaving the skill, even in an asset", () => {
-    write({ "assets/answer.md": "# Answer\n\n[out](../../../README.md)\n" });
-    expectError("outside link");
-  });
-
-  it("citation: a dead link in an asset is no finding", () => {
-    write({ "assets/answer.md": "# Answer\n\n[next](./phase-1.md)\n" });
-    assert.deepEqual(run(), { code: 0, out: "", err: "" });
+  it("sentence: two sentences in a step, with a way out for text kept exact", () => {
+    mutate(SECOND, STEP, `${STEP} Write nothing else.`);
+    expectError("sentence");
+    assert.match(run().out, /backticks/u);
   });
 
   it("sibling: a skill of a sibling plugin named in a reference, but not the plugin's own or an asset's", () => {
-    mutate("references/rubric.md", "| any | yes |", "| any | /aidd-demo:02-own |");
+    mutate(RUBRIC, "| any | yes |", "| any | /aidd-demo:02-own |");
     assert.deepEqual(run(), { code: 0, out: "", err: "" });
     write({ "assets/answer.md": "Run /aidd-dev:01-plan.\n" });
     assert.deepEqual(run(), { code: 0, out: "", err: "" });
-    mutate("references/rubric.md", "/aidd-demo:02-own", "/aidd-dev:01-plan");
+    mutate(RUBRIC, "/aidd-demo:02-own", "/aidd-dev:01-plan");
     expectError("sibling");
   });
 
   it("sibling: a user's skill outside plugins/ may name any plugin's skill", () => {
     const user = path.join(base, ".claude/skills/demo");
     fs.cpSync(root, user, { recursive: true });
-    fs.writeFileSync(path.join(user, "references/rubric.md"), "# Rubric\n\n| Case | Answer |\n| --- | --- |\n| any | /aidd-dev:01-plan |\n");
+    fs.writeFileSync(path.join(user, RUBRIC), "# Rubric\n\n| Case | Answer |\n| --- | --- |\n| any | /aidd-dev:01-plan |\n");
     assert.deepEqual(run(user), { code: 0, out: "", err: "" });
-    mutate("references/rubric.md", "| any | yes |", "| any | /aidd-dev:01-plan |");
+    mutate(RUBRIC, "| any | yes |", "| any | /aidd-dev:01-plan |");
     expectError("sibling");
   });
 
-  it("a second link to the same file is no finding", () => {
-    mutate("actions/01-first.md", "1. Read", "1. Check [the rubric](../references/rubric.md).\n2. Read");
-    assert.deepEqual(run(), { code: 0, out: "", err: "" });
-  });
-
-  it("a date or a ticket id is no finding, the skill's content is its owner's", () => {
-    mutate("references/rubric.md", "| any | yes |", "| any | yes, since 2026-11, see #1234 |");
-    assert.deepEqual(run(), { code: 0, out: "", err: "" });
-  });
-
-  it("read-next: a last step linking the next action with a ./ prefix passes", () => {
-    mutate("actions/01-first.md", "(02-second.md)", "(./02-second.md)");
-    assert.deepEqual(run(), { code: 0, out: "", err: "" });
-  });
-
-  it("slot: a comment outside an asset", () => {
-    mutate("actions/02-second.md", "1. Answer per the rubric.", "1. Answer per the rubric.\n<!-- answer briefly -->");
-    expectError("slot");
-  });
-
-  it("slot: a comment closed the way HTML also accepts, --!>", () => {
-    mutate("actions/02-second.md", "1. Answer per the rubric.", "1. Answer per the rubric.\n<!-- answer briefly --!>");
-    expectError("slot");
-  });
-
   it("quotes an excerpt as JSON so it reads back exactly", () => {
-    mutate("actions/02-second.md", "1. Answer per the rubric.", '1. **a\\"b**');
+    mutate(SECOND, STEP, '1. **a\\"b**');
     const quoted = run().out.match(/ SKILL-16 .* ("1\. .*")$/mu);
     assert.ok(quoted);
     assert.equal(JSON.parse(quoted[1]), '1. **a\\"b**');
   });
 
-  it("slot: a template slot left unfilled outside an asset", () => {
-    mutate("actions/02-second.md", "1. Answer per the rubric.", "1. {{step}}");
-    expectError("slot");
-  });
-
-  it("read-next: an action the diagram only ends needs no read-next step, wherever it sorts", () => {
-    mutate("SKILL.md", '  entry([request]) --> first["actions/01-first.md"] --> second["actions/02-second.md"]\n  second --> done((done))', '  entry([request]) -->|"one"| first["actions/01-first.md"] --> done((done))\n  entry -->|"two"| second["actions/02-second.md"] --> done');
-    mutate("actions/01-first.md", "2. Read [second](02-second.md).", "2. Answer.");
-    assert.deepEqual(run(), { code: 0, out: "", err: "" });
-  });
-
-  it("slot: a comment shown inside a code block passes", () => {
-    mutate("references/rubric.md", "| any | yes |", "| any | yes |\n\n```\n<!-- example -->\n```");
-    assert.deepEqual(run(), { code: 0, out: "", err: "" });
-  });
-
-  it("slot: a comment inside an asset passes", () => {
-    write({ "assets/answer.md": "# Answer\n\n<!-- one line per finding -->\n" });
-    assert.deepEqual(run(), { code: 0, out: "", err: "" });
-  });
-
-  it("a boundary kept with never is no finding", () => {
-    mutate("actions/02-second.md", "1. Answer per the rubric.", "1. Never answer outside the rubric.");
-    assert.deepEqual(run(), { code: 0, out: "", err: "" });
-  });
-
-  it("bold: bold", () => {
-    mutate("actions/02-second.md", "1. Answer per the rubric.", "1. **Answer** per the rubric.");
-    expectError("bold");
-  });
-
-  it("a long sentence is no finding", () => {
-    mutate("actions/02-second.md", "1. Answer per the rubric.", `1. Answer ${"word ".repeat(30)}per the rubric.`);
-    assert.deepEqual(run(), { code: 0, out: "", err: "" });
-  });
-
-  it("sentence: two sentences in a step, with a way out for text kept exact", () => {
-    mutate("actions/02-second.md", "1. Answer per the rubric.", "1. Answer per the rubric. Write nothing else.");
-    expectError("sentence");
-    assert.match(run().out, /backticks/u);
-  });
-
-  it("sentence: two sentences in a case of a step", () => {
-    mutate("actions/02-second.md", "1. Answer per the rubric.", "1. Answer per the rubric.\n   - No rubric: ask for one. Then stop.");
-    expectError("sentence");
-  });
-
-  it("sentence: two clauses joined by a semicolon in a step", () => {
-    mutate("actions/02-second.md", "1. Answer per the rubric.", "1. Answer per the rubric; write nothing else.");
-    expectError("sentence");
-  });
-
-  it("sentence: two sentences in a transversal rule", () => {
-    mutate("SKILL.md", "- Speak only to ask.", "- Speak only to ask. Wait after.");
-    expectError("sentence");
-  });
-
-  it("sentence: two sentences in an action rule", () => {
-    mutate("actions/02-second.md", "The answer.\n", "The answer.\n\n## Rules\n\n- Answer once; never twice.\n");
-    expectError("sentence");
-  });
-
-  it("rule-line: a sub-item under a transversal rule", () => {
-    mutate("SKILL.md", "- Speak only to ask.", "- Speak only to ask.\n  - In a subagent: ask the caller.");
-    expectError("rule-line");
-  });
-
-  it("rule-line: a sub-item under an action rule", () => {
-    mutate("actions/02-second.md", "The answer.\n", "The answer.\n\n## Rules\n\n- Answer once.\n  - Asked twice: repeat it.\n");
-    expectError("rule-line");
-  });
-
-  it("a case of a step as a dash sub-item is no finding", () => {
-    mutate("actions/02-second.md", "1. Answer per the rubric.", "1. Answer per the rubric.\n   - No rubric: ask for one.");
-    assert.deepEqual(run(), { code: 0, out: "", err: "" });
-  });
-
-  it("sentence: an abbreviation like e.g. ends no sentence", () => {
-    mutate("actions/02-second.md", "1. Answer per the rubric.", "1. Answer per a rubric (e.g. the team's, i.e. the shared one).");
-    assert.deepEqual(run(), { code: 0, out: "", err: "" });
-  });
-
-  it("sentence: a period inside inline code or a link target is no finding", () => {
-    mutate("actions/02-second.md", "1. Answer per the rubric.", "1. Answer per [the rubric](../references/rubric.md) with `a. b`.");
-    assert.deepEqual(run(), { code: 0, out: "", err: "" });
-  });
-
-  it("sentence: several sentences outside the process are no finding", () => {
-    mutate("actions/02-second.md", "Answer.", "Answer. Then stop.");
-    assert.deepEqual(run(), { code: 0, out: "", err: "" });
-  });
-
-  it("skips code: fenced blocks and inline code hold no finding", () => {
-    mutate("references/rubric.md", "| any | yes |", "| any | `**never** 2026-11` |\n\n```\n**never** [x](missing.md)\n```");
-    assert.deepEqual(run(), { code: 0, out: "", err: "" });
-  });
-
   it("reads a skill saved with CRLF line endings like one saved with LF", () => {
     for (const file of Object.keys(CLEAN)) fs.writeFileSync(path.join(root, file), CLEAN[file].replace(/\n/gu, "\r\n"));
     assert.deepEqual(run(), { code: 0, out: "", err: "" });
-    mutate("actions/02-second.md", "Answer per", "**Answer** per");
+    mutate(SECOND, "Answer per", "**Answer** per");
     const { code, out } = run();
     assert.equal(code, 1, out);
     assert.match(out, / SKILL-16 /u);
