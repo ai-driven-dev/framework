@@ -96,11 +96,20 @@ for (const name of shippedFlows) {
     assert.deepEqual(validateFlow(path.join(SHIPPED, name), SKILL_VALIDATOR), { status: 0, out: "", err: "" });
   });
 
-  // Each push runs the project's pre-push hooks: the branch is pushed once, in Publish.
-  it(`pushes the shipped flow ${name} only from its publish phase`, () => {
+  // Each push runs the project's pre-push hooks: Deliver pushes once, after its last phase, then Publish pushes the reports.
+  it(`pushes the shipped flow ${name} only into its assert and from its publish phase`, () => {
     const actions = path.join(SHIPPED, name, "actions");
-    const pushing = fs.readdirSync(actions).filter((file) => !file.endsWith("-publish.md") && /push/iu.test(fs.readFileSync(path.join(actions, file), "utf8")));
-    assert.deepEqual(pushing, []);
+    for (const file of fs.readdirSync(actions).filter((each) => !each.endsWith("-publish.md"))) {
+      const text = fs.readFileSync(path.join(actions, file), "utf8");
+      const pushes = [...text.matchAll(/^ {2}(\S+) -->\|([^|]*push[^|]*)\| (\S+)$/gmu)];
+      for (const [line, from, , to] of pushes) assert.ok(to === "assert" && from !== to, `${file}: ${line}`);
+      // a phase that loops on itself pushes only after its last round
+      for (const [, id] of text.matchAll(/^ {2}(\S+) -->\|next-phase\| \1$/gmu)) {
+        const label = text.match(new RegExp(`^ {4}${id}\\[\\[\"([^\"]*)\"\\]\\]`, "mu"))?.[1] ?? "";
+        assert.ok(!/push/iu.test(label) || /after the last phase/u.test(label.replaceAll("<br/>", " ")), `${file}: ${id} pushes every phase`);
+      }
+      if (!pushes.length) assert.doesNotMatch(text.replace(/^- .*$/gmu, ""), /push/iu, file);
+    }
   });
 }
 

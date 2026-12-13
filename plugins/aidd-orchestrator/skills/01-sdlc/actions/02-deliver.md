@@ -13,12 +13,12 @@ flowchart TD
   subgraph execute-stage["Execute, then assert"]
     direction TB
     batch[["/aidd-dev:10-batch repairs the<br/>independent findings in parallel"]]
-    executor[["executor agent runs<br/>/aidd-dev:02-implement on the next<br/>plan.md phase only, or on the open<br/>findings or assert.md failures,<br/>never /aidd-dev:03-assert, then<br/>commits with /aidd-vcs:01-commit,<br/>into run.md"]]
-    assert[["validator agent, never the<br/>author, runs /aidd-dev:03-assert<br/>on the committed SHA, into assert.md"]]
+    executor[["executor agent runs<br/>/aidd-dev:02-implement on the next<br/>plan.md phase only, or on the open<br/>findings or assert.md failures,<br/>never /aidd-dev:03-assert, then<br/>commits with /aidd-vcs:01-commit,<br/>pushing after the last phase,<br/>into run.md"]]
+    assert[["validator agent, never the<br/>author, runs /aidd-dev:03-assert<br/>on the pushed SHA, into assert.md"]]
   end
-  candidate-committed([Committed candidate, assert<br/>passed])
+  candidate-committed([Pushed candidate, assert<br/>passed])
   contract-gap([Contract not plannable or<br/>buildable as written])
-  stopped([Check or commit<br/>unavailable, or a failure back<br/>after its repair])
+  stopped([Check, commit or push<br/>unavailable, or a failure back<br/>after its repair])
   entry --> triage
   triage -->|new-spec| plan
   triage -->|independent-findings| batch
@@ -32,7 +32,7 @@ flowchart TD
   explain --> approve
   batch --> executor
   executor -->|next-phase| executor
-  executor -->|all-committed| assert
+  executor -->|all-pushed| assert
   executor -->|contract-gap| contract-gap
   executor -.->|blocked| stopped
   assert -->|passed| candidate-committed

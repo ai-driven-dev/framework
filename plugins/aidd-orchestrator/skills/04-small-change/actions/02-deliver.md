@@ -5,14 +5,14 @@ flowchart TD
   entry(["source.md and any findings<br/>handed back"])
   subgraph build-stage["Build, then assert"]
     direction TB
-    executor[["executor agent builds the request<br/>in source.md with its tests, or the<br/>repair of the open findings or<br/>assert.md's failures, never runs<br/>/aidd-dev:03-assert, and commits<br/>with /aidd-vcs:01-commit"]]
-    assert[["validator agent, never the<br/>author, runs /aidd-dev:03-assert<br/>on the committed SHA, into assert.md"]]
+    executor[["executor agent builds the request<br/>in source.md with its tests, or the<br/>repair of the open findings or<br/>assert.md's failures, never runs<br/>/aidd-dev:03-assert, and commits and<br/>pushes with /aidd-vcs:01-commit"]]
+    assert[["validator agent, never the<br/>author, runs /aidd-dev:03-assert<br/>on the pushed SHA, into assert.md"]]
   end
-  candidate-committed([Committed candidate, assert<br/>passed])
+  candidate-committed([Pushed candidate, assert<br/>passed])
   needs-sdlc([Change not small or not<br/>precise enough to build])
-  stopped([Check or commit<br/>unavailable, or a failure back<br/>after its repair])
+  stopped([Check, commit or push<br/>unavailable, or a failure back<br/>after its repair])
   entry --> executor
-  executor -->|committed| assert
+  executor -->|pushed| assert
   executor -.->|not-small| needs-sdlc
   executor -.->|blocked| stopped
   assert -->|passed| candidate-committed

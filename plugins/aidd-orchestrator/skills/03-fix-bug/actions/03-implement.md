@@ -11,18 +11,18 @@ flowchart TD
     direction TB
     phase[["executor agent runs<br/>/aidd-dev:02-implement on the next<br/>plan.md phase, into run.md"]]
     fix[["executor agent captures the<br/>failing regression check,<br/>applies the smallest correction or<br/>repairs assert.md's failures"]]
-    assert[["validator agent, never the<br/>author, runs /aidd-dev:03-assert on<br/>the committed SHA, into assert.md"]]
+    assert[["validator agent, never the<br/>author, runs /aidd-dev:03-assert on<br/>the pushed SHA, into assert.md"]]
   end
-  candidate-ready([Committed SHA, regression<br/>proven, assert passed])
+  candidate-ready([Pushed SHA, regression<br/>proven, assert passed])
   diagnosis-invalidated([Evidence contradicts the cause])
   needs-plan([Correction exceeds the brief])
-  blocked([Check or commit unavailable, or<br/>a repeated failure])
+  blocked([Check, commit or push unavailable, or<br/>a repeated failure])
   entry --> brief
   brief -->|planned| phase
   brief -->|direct| fix
   phase -->|next-phase| phase
-  phase -->|all-committed| assert
-  fix -->|committed| assert
+  phase -->|all-pushed| assert
+  fix -->|pushed| assert
   phase -->|scope-exceeded| needs-plan
   fix -->|scope-exceeded| needs-plan
   phase -->|contradicts-cause| diagnosis-invalidated
@@ -46,7 +46,7 @@ flowchart TD
 
 ## Rules
 
-- Have every executor commit with /aidd-vcs:01-commit, never /aidd-dev:03-assert.
+- Have every executor commit with /aidd-vcs:01-commit, pushing after its last commit, never /aidd-dev:03-assert.
 - Use a dedicated fix branch and stage only the correction and its regression tests.
 - Preserve unrelated changes.
 - Use observable before-and-after evidence when automation is unsuitable.

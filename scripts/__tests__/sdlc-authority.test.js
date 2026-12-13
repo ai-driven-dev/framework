@@ -16,7 +16,7 @@ for (const flow of flows) {
   test(`${flow} withholds actions needing authority, never the commit, push and draft pull request of its own task branch`, () => {
     const withhold = rules(flow).filter((line) => /\bwithhold\b/u.test(line));
     assert.equal(withhold.length, 1, "one instruction says what is withheld");
-    assert.match(withhold[0], /commit this run's own task branch through \/aidd-vcs:01-commit, push it once and open its draft pull request/u);
+    assert.match(withhold[0], /commit and push this run's own task branch through \/aidd-vcs:01-commit and open its draft pull request/u);
     assert.match(withhold[0], /merging/u);
   });
 }
