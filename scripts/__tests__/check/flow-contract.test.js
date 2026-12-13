@@ -95,10 +95,10 @@ for (const name of shippedFlows) {
     assert.deepEqual(validateFlow(path.join(SHIPPED, name)), { status: 0, out: "", err: "" });
   });
 
-  it(`names the modes of the shipped flow ${name} in its argument hint, and sends code changed at publish back to its check`, () => {
+  it(`names the modes of the shipped flow ${name} in its argument hint, and never sends publish back to check, since publish changes no code`, () => {
     const root = fs.readFileSync(path.join(SHIPPED, name, "SKILL.md"), "utf8");
     assert.match(root, /^argument-hint: request \| interactive request$/mu);
-    assert.match(root, /^ {2}publish -->\|candidate-changed\| check$/mu);
+    assert.doesNotMatch(root, /^ {2}publish -->\|candidate-changed\|/mu);
   });
 
   it(`lets the shipped flow ${name} route through its state script instead of read-next links`, () => {

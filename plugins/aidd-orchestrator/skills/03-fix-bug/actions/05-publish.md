@@ -9,15 +9,13 @@ flowchart TD
   end
   subgraph ship-stage["Ship"]
     direction TB
-    reports[["/aidd-vcs:01-commit the task<br/>folder and push the branch"]]
-    verify["Check nothing outside the task<br/>folder changed: git diff --quiet<br/>{candidate} HEAD -- . ':(exclude){task folder}'"]
+    reports[["/aidd-vcs:01-commit only the<br/>task folder and push the branch"]]
     pr[["/aidd-vcs:02-pull-request, auto<br/>in auto mode, opens the draft with the<br/>issue reference, the evidence and<br/>the pinned head and base SHAs"]]
   end
   debug-report-missing([debug.md missing])
   assert-report-missing([assert.md missing for the<br/>approved SHA])
   review-report-missing([review.md missing for the<br/>approved SHA])
   published([Draft for the approved SHA])
-  candidate-changed([Code changed after the<br/>approved SHA])
   blocked([Publication blocked, effects<br/>reported])
   entry --> artifacts
   artifacts -->|complete| reports
@@ -25,10 +23,8 @@ flowchart TD
   artifacts -->|debug-report-missing| debug-report-missing
   artifacts -->|assert-report-missing| assert-report-missing
   artifacts -->|review-report-missing| review-report-missing
-  reports -->|pushed| verify
+  reports -->|pushed| pr
   reports -.->|failed| blocked
-  verify -->|matches| pr
-  verify -->|code-changed| candidate-changed
   pr -->|opened| published
   pr -.->|refused-or-failed| blocked
   classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
@@ -37,8 +33,8 @@ flowchart TD
   classDef success fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
   class entry input
-  class artifacts,verify step
+  class artifacts step
   class reports,pr skill
-  class debug-report-missing,assert-report-missing,review-report-missing,published,candidate-changed success
+  class debug-report-missing,assert-report-missing,review-report-missing,published success
   class blocked stop
 ```

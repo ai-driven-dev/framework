@@ -9,12 +9,10 @@ flowchart TD
   end
   subgraph ship-stage["Ship"]
     direction TB
-    commit[["/aidd-vcs:01-commit the task<br/>folder and push the branch"]]
-    verify["Check nothing outside the task<br/>folder changed: git diff --quiet<br/>{candidate} HEAD -- . ':(exclude){task folder}'"]
+    commit[["/aidd-vcs:01-commit only the<br/>task folder and push the branch"]]
     pr[["/aidd-vcs:02-pull-request, auto in<br/>auto mode, opens the draft with the<br/>notes, source.md's assumptions and<br/>the artifact list"]]
   end
   published([Draft pull request URL])
-  candidate-changed([Code changed after the<br/>candidate SHA])
   frame-report-missing([source.md or spec.md missing])
   deliver-report-missing([plan.md, run.md or assert.md<br/>missing])
   check-report-missing([review.md or challenge.md<br/>missing])
@@ -25,10 +23,8 @@ flowchart TD
   artifacts -->|frame-report-missing| frame-report-missing
   artifacts -->|deliver-report-missing| deliver-report-missing
   artifacts -->|check-report-missing| check-report-missing
-  commit -->|pushed| verify
+  commit -->|pushed| pr
   commit -.->|failed| stopped
-  verify -->|matches| pr
-  verify -->|code-changed| candidate-changed
   pr -->|opened| published
   pr -.->|failed| stopped
   classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
@@ -37,8 +33,8 @@ flowchart TD
   classDef success fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
   class entry input
-  class artifacts,verify step
+  class artifacts step
   class commit,pr skill
-  class published,candidate-changed,frame-report-missing,deliver-report-missing,check-report-missing success
+  class published,frame-report-missing,deliver-report-missing,check-report-missing success
   class stopped stop
 ```

@@ -24,15 +24,6 @@ for (const flow of flows) {
 // A debug agent read a skill's contract.json, lib/ and custom/ before diagnosing, spending its context on the checker.
 for (const flow of flows) {
   test(`${flow} has its agents run a skill's validator, never read its code`, () => {
-    assert.ok(rules(flow).some((line) => /run a skill's validator script, never reading its code \(`scripts\/contract\.json`, `lib\/`, `custom\/`\)/u.test(line)));
-  });
-}
-
-// A run committed only its task folder after approval and took the changed-candidate outcome, looping back.
-for (const flow of flows) {
-  test(`${flow} judges a changed candidate by the diff outside its task folder`, () => {
-    const publish = fs.readdirSync(path.join(FLOWS, flow, "actions")).find((file) => /-publish\.md$/u.test(file));
-    const verify = fs.readFileSync(path.join(FLOWS, flow, "actions", publish), "utf8").split("\n").find((line) => /^\s+verify\[/u.test(line)) ?? "";
-    assert.match(verify.replace(/<br\/>/gu, " "), /git diff --quiet \{candidate\} HEAD -- \. ':\(exclude\)\{task folder\}'/u);
+    assert.ok(rules(flow).some((line) => /run a skill's validator, never reading its scripts/u.test(line)));
   });
 }
