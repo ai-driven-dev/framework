@@ -2,7 +2,7 @@
   "kind": "debug",
   "unit": "file",
   "scope": [
-    "aidd_docs/**/debug.md"
+    "aidd_docs/tasks/**/debug.md"
   ],
   "rules": {
     "DEBUG-01": {

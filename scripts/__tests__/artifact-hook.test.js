@@ -614,6 +614,15 @@ test("an old debug.md the turn edits by one link gets no answer, and a violation
   assert.match(s.stop(), / DEBUG-02 /u);
 });
 
+test("a debug.md is judged in a task folder only", () => {
+  const s = session("aidd-dev", "claude", { "aidd_docs/notes/debug.md": "# My notes\n", [OLD_DEBUG]: "# My notes\n" });
+  s.start();
+  s.wrote("aidd_docs/notes/debug.md");
+  assert.equal(s.stop(), "");
+  s.wrote(OLD_DEBUG);
+  assert.match(s.stop(), / DEBUG-01 /u);
+});
+
 test("a shell turn asks git only about the plugin's scope roots the project holds", { skip: process.platform === "win32" }, () => {
   const git = loggingGit();
   const s = session("aidd-pm", "claude", {}, { env: git.env });
