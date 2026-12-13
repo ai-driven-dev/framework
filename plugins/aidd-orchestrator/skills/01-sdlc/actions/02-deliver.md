@@ -57,5 +57,4 @@ flowchart TD
 ## Rules
 
 - Batch only findings touching disjoint files, and repair the others together.
-- Brief every executor with the project memory's coding assertions and the rules of the files it touches.
 - Assert architecture conformance whenever the project documents its architecture.

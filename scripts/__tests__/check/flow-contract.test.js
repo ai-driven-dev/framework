@@ -229,16 +229,19 @@ it("rejects a human wait with a single answer", () => {
   assert.match(result.out, /FLOW-01 .*give approve one labeled route per answer, at least two/u);
 });
 
-// Every standard rule of the template, each one taken out of a flow in turn.
+// Every standard rule of the template, each one taken out of a flow in turn; one naming /aidd-vcs: binds only a flow that opens a pull request.
 const STANDARD = flow.split("\n").filter((line) => line.startsWith("- ") && template("flow-template.md").includes(line.split("`")[0]));
+const PUBLISHING = STANDARD.filter((line) => line.includes("/aidd-vcs:"));
 
-it("requires every flow to hold each standard rule of the template", () => {
-  assert.ok(STANDARD.length >= 10, STANDARD.join("\n"));
+it("requires every flow to hold each standard rule of the template, and a flow opening a pull request its publishing rules", () => {
+  assert.ok(PUBLISHING.length > 0 && PUBLISHING.length < STANDARD.length, STANDARD.join("\n"));
+  const publishing = phase.replace("```mermaid", "Open the draft with /aidd-vcs:02-pull-request.\n\n```mermaid");
   for (const line of STANDARD) {
-    const result = trial(flow.replace(`${line}\n`, ""), phase);
+    const result = trial(flow.replace(`${line}\n`, ""), PUBLISHING.includes(line) ? publishing : phase);
     assert.equal(result.status, 1, line);
     assert.ok(result.out.includes("FLOW-03 keep the standard rule of flow-template.md: "), line);
   }
+  for (const line of PUBLISHING) assert.deepEqual(trial(flow.replace(`${line}\n`, ""), phase), { status: 0, out: "", err: "" }, line);
 });
 
 it("accepts any task folder in the standard rule and refuses a reworded rule", () => {

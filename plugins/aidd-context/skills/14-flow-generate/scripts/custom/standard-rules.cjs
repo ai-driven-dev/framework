@@ -20,8 +20,10 @@ module.exports = (ctx) => {
     const [head, tail] = rule.split(PARAMETER);
     return tail === undefined ? written.includes(rule) : written.some((text) => text.length > head.length + tail.length && text.startsWith(head) && text.endsWith(tail));
   };
+  // A rule naming /aidd-vcs: binds only a flow whose phases open a pull request.
+  const publishes = ctx.files.some((file) => file.startsWith("actions/") && ctx.view(file).text.includes("/aidd-vcs:02-pull-request"));
   const line = ctx.lines.indexOf("## Transversal rules") + 1 || 1;
   return bullets(template)
-    .filter((rule) => !rule.includes("{{") && !holds(rule))
+    .filter((rule) => !rule.includes("{{") && (publishes || !rule.includes("/aidd-vcs:")) && !holds(rule))
     .map((rule) => ({ line, values: { rule } }));
 };

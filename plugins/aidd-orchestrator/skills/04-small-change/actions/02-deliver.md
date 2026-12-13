@@ -27,7 +27,3 @@ flowchart TD
   class candidate-committed success
   class needs-sdlc,stopped stop
 ```
-
-## Rules
-
-- Brief the executor with the project memory's coding assertions and the rules of the files it touches.
