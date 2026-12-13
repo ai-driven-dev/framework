@@ -46,7 +46,7 @@ flowchart TD
 ## Transversal rules
 
 - Read each phase before acting in it, and run every call it draws through the skill it names, never writing its report by hand, however small the change.
-- Give a missing agent's brief to the host's default subagent.
+- Give a missing agent's brief to the host's default subagent, and have every agent run a skill's validator script, never reading its code (`scripts/contract.json`, `lib/`, `custom/`).
 - Run a called skill through the host's skill tool, or by reading and following its installed SKILL.md where the host has none, and stop the run only when that SKILL.md is not installed.
 - Keep the run's reports in one task folder, reused for the same request or created under `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<slug>/`.
 - Record the run with this flow's `scripts/flow-state.cjs <task-folder>`: `start <mode>` once the task folder exists, then `route <outcome>` at each phase end, following only the route it accepts.

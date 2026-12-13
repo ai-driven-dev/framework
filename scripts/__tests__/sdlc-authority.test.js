@@ -20,3 +20,10 @@ for (const flow of flows) {
     assert.match(withhold[0], /merging/u);
   });
 }
+
+// A debug agent read a skill's contract.json, lib/ and custom/ before diagnosing, spending its context on the checker.
+for (const flow of flows) {
+  test(`${flow} has its agents run a skill's validator, never read its code`, () => {
+    assert.ok(rules(flow).some((line) => /run a skill's validator script, never reading its code \(`scripts\/contract\.json`, `lib\/`, `custom\/`\)/u.test(line)));
+  });
+}
