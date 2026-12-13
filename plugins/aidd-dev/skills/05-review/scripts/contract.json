@@ -2,7 +2,6 @@
   "kind": "review",
   "unit": "file",
   "scope": ["aidd_docs/**/review.md"],
-  "flowReports": true,
   "rules": {
     "REVIEW-01": {
       "op": "template",

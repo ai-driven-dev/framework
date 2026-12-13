@@ -38,9 +38,5 @@
 - A call node on only some paths to the outcome is never required.
 - A route to an end other than `done` stops the run and needs no report.
 - The report's own plugin judges its content; the route checks only that it exists.
-- Where a host can refuse a tool call, each plugin also refuses the route command before it runs while one of its own reports in the task folder breaks its contract; an outcome that stops the run, which flow.json records as `stops`, always passes.
-- An open run holds its worktree until it ends or its task folder loses flow.json; another task's start then takes the worktree.
-- A turn end on an open run is held once per phase, unless `wait` ran right before asking the user; only an interactive run may wait, so draw each wait behind an interactive edge.
-- Any later command of the run but `wait` ends the wait.
-- Give each phase an outcome that stops the run: an open run holds its worktree until it ends, and the runtime caps how often a run enters a phase, then refuses a route back into it.
+- Give each phase an outcome that stops the run: the runtime caps how often a run enters a phase, then refuses a route back into it.
 - The cap counts one attempt: `start` after a stop opens a new attempt with a fresh count, so the user can answer a stop and resume; a model can use the same restart to pass the cap.

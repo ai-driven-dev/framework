@@ -40,7 +40,6 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 |------|
 | [artifacts.cjs](hooks/artifacts.cjs) |
 | [artifacts.messages.json](hooks/artifacts.messages.json) |
-| [flow-run.cjs](hooks/flow-run.cjs) |
 | [hooks.json](hooks/hooks.json) |
 
 #### `hooks/lib`
@@ -70,7 +69,6 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `assets` | [source-template.md](skills/01-sdlc/assets/source-template.md) | - |
 | `scripts` | [contract.json](skills/01-sdlc/scripts/contract.json) | - |
 | `scripts` | [flow-contract.json](skills/01-sdlc/scripts/flow-contract.json) | - |
-| `scripts` | [flow-run.cjs](skills/01-sdlc/scripts/flow-run.cjs) | - |
 | `scripts` | [flow-state.cjs](skills/01-sdlc/scripts/flow-state.cjs) | - |
 | `scripts` | [validate-source.cjs](skills/01-sdlc/scripts/validate-source.cjs) | - |
 | `-` | [SKILL.md](skills/01-sdlc/SKILL.md) | `Orchestrates a request end to end into a draft pull request, autonomous or supervised, isolating implementation, review and outcome challenge.` |
@@ -105,7 +103,6 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [04-check.md](skills/03-fix-bug/actions/04-check.md) | - |
 | `actions` | [05-publish.md](skills/03-fix-bug/actions/05-publish.md) | - |
 | `scripts` | [flow-contract.json](skills/03-fix-bug/scripts/flow-contract.json) | - |
-| `scripts` | [flow-run.cjs](skills/03-fix-bug/scripts/flow-run.cjs) | - |
 | `scripts` | [flow-state.cjs](skills/03-fix-bug/scripts/flow-state.cjs) | - |
 | `-` | [SKILL.md](skills/03-fix-bug/SKILL.md) | `Delivers a verified bug fix in a draft pull request when asked to fix a bug or regression.` |
 
@@ -120,7 +117,6 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `assets` | [source-template.md](skills/04-small-change/assets/source-template.md) | - |
 | `scripts` | [contract.json](skills/04-small-change/scripts/contract.json) | - |
 | `scripts` | [flow-contract.json](skills/04-small-change/scripts/flow-contract.json) | - |
-| `scripts` | [flow-run.cjs](skills/04-small-change/scripts/flow-run.cjs) | - |
 | `scripts` | [flow-state.cjs](skills/04-small-change/scripts/flow-state.cjs) | - |
 | `scripts` | [validate-source.cjs](skills/04-small-change/scripts/validate-source.cjs) | - |
 | `-` | [SKILL.md](skills/04-small-change/SKILL.md) | `Delivers a small change the user already knows precisely into a draft pull request, asserted and reviewed independently.` |

@@ -433,7 +433,7 @@ it("sets a direction only inside a box", () => {
   assert.match(result.out, /01-inspect\.md:\d+ FLOW-01 use a node or edge from the template/u);
 });
 
-// A call's report outside its skill's contract scope is a file no route gate and no turn-end check ever judge.
+// A call's report outside its skill's contract scope is a file no turn-end check ever judges.
 const reportCall = (report) => withStep(`check[["/aidd-refine:03-shadow-areas on the idea, into ${report}"]]`);
 
 it("rejects a call whose report its skill's contract scope does not hold", () => {
@@ -460,25 +460,6 @@ it("finds the called skill's contract in a flat install, beside the flow generat
     const result = trial(flow, reportCall("shadow-report.md"), path.join(skills, "aidd-context-14-flow-generate/scripts/validate-flow.cjs"));
     assert.equal(result.status, 1);
     assert.match(result.out, /FLOW-10 name the report shadow-report\.md/u);
-  } finally {
-    fs.rmSync(fixture.root, { recursive: true, force: true });
-  }
-});
-
-it("holds no report in a called skill's contract that does not declare it judges flow reports", () => {
-  const fixture = scratchRoot("flow-contract-unflagged-");
-  try {
-    const skills = fixture.at("skills");
-    fs.cpSync(SKILL, path.join(skills, "aidd-context-14-flow-generate"), { recursive: true });
-    const called = path.join(skills, "aidd-refine-03-shadow-areas");
-    fs.cpSync(path.resolve(SKILL, "../../../aidd-refine/skills/03-shadow-areas"), called, { recursive: true });
-    const contract = path.join(called, "scripts/contract.json");
-    const { flowReports, ...unflagged } = JSON.parse(fs.readFileSync(contract, "utf8"));
-    assert.equal(flowReports, true);
-    fs.writeFileSync(contract, JSON.stringify(unflagged));
-    const result = trial(flow, reportCall("idea-shadow-report.md"), path.join(skills, "aidd-context-14-flow-generate/scripts/validate-flow.cjs"));
-    assert.equal(result.status, 1);
-    assert.match(result.out, /FLOW-10 declare "flowReports": true in the contract of aidd-refine:03-shadow-areas, or no route gate or turn-end check judges the report idea-shadow-report\.md/u);
   } finally {
     fs.rmSync(fixture.root, { recursive: true, force: true });
   }

@@ -285,7 +285,6 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [mermaid-format.md](skills/14-flow-generate/references/mermaid-format.md) | - |
 | `references` | [runtime-validation.md](skills/14-flow-generate/references/runtime-validation.md) | - |
 | `scripts` | [contract.json](skills/14-flow-generate/scripts/contract.json) | - |
-| `scripts` | [flow-run.cjs](skills/14-flow-generate/scripts/flow-run.cjs) | - |
 | `scripts` | [flow-state.cjs](skills/14-flow-generate/scripts/flow-state.cjs) | - |
 | `scripts` | [scaffold-flow.cjs](skills/14-flow-generate/scripts/scaffold-flow.cjs) | - |
 | `scripts` | [validate-flow.cjs](skills/14-flow-generate/scripts/validate-flow.cjs) | - |

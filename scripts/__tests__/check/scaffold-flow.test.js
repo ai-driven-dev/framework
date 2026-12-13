@@ -12,7 +12,8 @@ const { PALETTE } = require(path.resolve(__dirname, "../../../plugins/aidd-conte
 const SKILL = path.resolve(__dirname, "../../../plugins/aidd-context/skills/14-flow-generate");
 const SCAFFOLD = path.join(SKILL, "scripts/scaffold-flow.cjs");
 const VALIDATOR = path.join(SKILL, "scripts/validate-flow.cjs");
-const RUNTIME = ["flow-state.cjs", "custom/flow-graph.cjs", "flow-run.cjs", "lib/message.cjs", "lib/hook-state.cjs", "flow-contract.json"];
+const RUNTIME = ["flow-state.cjs", "custom/flow-graph.cjs", "lib/message.cjs", "flow-contract.json"];
+const SKILL_VALIDATOR = path.join(SKILL, "../04-skill-generate/scripts/validate-skill.cjs");
 
 const PLAN = {
   name: "check-project",
@@ -91,6 +92,7 @@ it("scaffolds a flow that validates and runs once the model fills the steps and 
     );
     fillPhases(flow);
     assert.deepEqual(node(VALIDATOR, flow), { status: 0, out: "", err: "" });
+    assert.deepEqual(node(SKILL_VALIDATOR, flow), { status: 0, out: "", err: "" });
     const task = path.join(root, "task");
     fs.mkdirSync(task);
     const state = (...args) => node(path.join(flow, "scripts/flow-state.cjs"), task, ...args);
@@ -136,6 +138,7 @@ it("wraps a long label at word boundaries, keeping its words", () =>
     for (const line of label.split("<br/>")) assert.ok(line.length <= LABEL_WIDTH, line);
     fillPhases(flow);
     assert.deepEqual(node(VALIDATOR, flow), { status: 0, out: "", err: "" });
+    assert.deepEqual(node(SKILL_VALIDATOR, flow), { status: 0, out: "", err: "" });
   }));
 
 it("fills the task folder rule with the plan's folder, default aidd_docs/tasks", () =>

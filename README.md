@@ -143,7 +143,7 @@ Project memory, context generation, learning
 <a href="plugins/aidd-dev/README.md">
 <img align="right" alt="stable" src="https://img.shields.io/badge/stable-2da44e?style=flat-square" />
 <h3>⚙️ aidd-dev</h3>
-9 skills · 4 hooks<br />
+9 skills · 3 hooks<br />
 Plan, build, review, test, debug
 </a>
 </td>
@@ -169,7 +169,7 @@ Briefs, Epics, Stories, specs, Spikes, Defects
 <a href="plugins/aidd-refine/README.md">
 <img align="right" alt="stable" src="https://img.shields.io/badge/stable-2da44e?style=flat-square" />
 <h3>🪞 aidd-refine</h3>
-5 skills · 4 hooks<br />
+5 skills · 3 hooks<br />
 Brainstorm, challenge, fact-check
 </a>
 </td>
@@ -177,7 +177,7 @@ Brainstorm, challenge, fact-check
 <a href="plugins/aidd-orchestrator/README.md">
 <img align="right" alt="stable" src="https://img.shields.io/badge/stable-2da44e?style=flat-square" />
 <h3>🎼 aidd-orchestrator</h3>
-5 skills · 4 agents · 4 hooks<br />
+5 skills · 4 agents · 3 hooks<br />
 Feature flow, issue-to-PR automation, backlog
 </a>
 </td>

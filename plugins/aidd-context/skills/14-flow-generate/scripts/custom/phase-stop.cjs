@@ -1,6 +1,6 @@
 // @ts-check
 "use strict";
-// An open run holds its worktree until it ends, so every phase offers an outcome that stops it.
+// The loop cap refuses a route back into a phase, so every phase offers an outcome that stops the run.
 const { readRoot, stoplessPhases } = require("./flow-graph.cjs");
 
 /** @param {{ text: string, lines: string[] }} ctx */

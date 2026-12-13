@@ -8,7 +8,6 @@
     "includes": [
       "plugins/*/hooks/**/*.cjs",
       "!plugins/*/hooks/artifacts.cjs",
-      "!plugins/*/hooks/flow-run.cjs",
       "!plugins/*/hooks/lib/host.cjs",
       "!plugins/*/hooks/lib/hook-state.cjs",
       "!plugins/*/hooks/lib/contracts/**",

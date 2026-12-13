@@ -43,8 +43,8 @@ Bootstrap, project init, context-artifact generation, diagrams, learning, and ex
 | Event | Matcher | Runs | Verdicts | Cases |
 | --- | --- | --- | --- | --- |
 | `SessionStart` | - | `hooks/memory.cjs` `load` | `continue` `inform` | `malformed-marker` `duplicated-marker` `unpaired-marker` `markers-out-of-order` `markers-in-fence` `foreign-line` `not-written` `lost-line` `lost-lines` |
-| `SessionStart` | - | `hooks/artifacts.cjs` `start` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
-| `PostToolUse` | `Write\|Edit\|Bash\|Shell\|bash\|PowerShell` | `hooks/artifacts.cjs` `mark` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
+| `SessionStart` | - | `hooks/artifacts.cjs` `start` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+| `PostToolUse` | `Write\|Edit\|Bash\|Shell\|bash\|PowerShell` | `hooks/artifacts.cjs` `mark` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
 | `Stop` | - | `hooks/memory.cjs` `sync` | `continue` `inform` | `malformed-marker` `duplicated-marker` `unpaired-marker` `markers-out-of-order` `markers-in-fence` `foreign-line` `not-written` `lost-line` `lost-lines` |
 
 <!--extras-aidd-context:end-->
@@ -71,12 +71,9 @@ Code transformation: plan, implement, assert, audit, review, test, refactor, deb
 
 | Event | Matcher | Runs | Verdicts | Cases |
 | --- | --- | --- | --- | --- |
-| `SessionStart` | - | `hooks/artifacts.cjs` `start` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
-| `PreToolUse` | `Bash\|bash` | `hooks/artifacts.cjs` `gate` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
-| `PreToolUse` | `Shell` | `hooks/artifacts.cjs` `gate` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
-| `PreToolUse` | `PowerShell` | `hooks/artifacts.cjs` `gate` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
-| `PostToolUse` | `Write\|Edit\|Bash\|Shell\|bash\|PowerShell` | `hooks/artifacts.cjs` `mark` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
-| `Stop` | - | `hooks/artifacts.cjs` `check` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
+| `SessionStart` | - | `hooks/artifacts.cjs` `start` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+| `PostToolUse` | `Write\|Edit\|Bash\|Shell\|bash\|PowerShell` | `hooks/artifacts.cjs` `mark` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+| `Stop` | - | `hooks/artifacts.cjs` `check` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
 
 <!--extras-aidd-dev:end-->
 
@@ -103,13 +100,10 @@ Product backlog artifacts, refinement, Product Briefs, Epics, User Stories, Task
 
 | Event | Matcher | Runs | Verdicts | Cases |
 | --- | --- | --- | --- | --- |
-| `SessionStart` | - | `hooks/artifacts.cjs` `start` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
+| `SessionStart` | - | `hooks/artifacts.cjs` `start` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
 | `PreToolUse` | `Write\|Edit` | `hooks/spec-lock.cjs` | `refuse` | `locked` |
-| `PreToolUse` | `Bash\|bash` | `hooks/artifacts.cjs` `gate` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
-| `PreToolUse` | `Shell` | `hooks/artifacts.cjs` `gate` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
-| `PreToolUse` | `PowerShell` | `hooks/artifacts.cjs` `gate` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
-| `PostToolUse` | `Write\|Edit\|Bash\|Shell\|bash\|PowerShell` | `hooks/artifacts.cjs` `mark` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
-| `Stop` | - | `hooks/artifacts.cjs` `check` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
+| `PostToolUse` | `Write\|Edit\|Bash\|Shell\|bash\|PowerShell` | `hooks/artifacts.cjs` `mark` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+| `Stop` | - | `hooks/artifacts.cjs` `check` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
 
 <!--extras-aidd-pm:end-->
 
@@ -131,12 +125,9 @@ Meta-cognition: brainstorm, challenge, blind-spot scan, fact-check, conversation
 
 | Event | Matcher | Runs | Verdicts | Cases |
 | --- | --- | --- | --- | --- |
-| `SessionStart` | - | `hooks/artifacts.cjs` `start` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
-| `PreToolUse` | `Bash\|bash` | `hooks/artifacts.cjs` `gate` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
-| `PreToolUse` | `Shell` | `hooks/artifacts.cjs` `gate` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
-| `PreToolUse` | `PowerShell` | `hooks/artifacts.cjs` `gate` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
-| `PostToolUse` | `Write\|Edit\|Bash\|Shell\|bash\|PowerShell` | `hooks/artifacts.cjs` `mark` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
-| `Stop` | - | `hooks/artifacts.cjs` `check` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
+| `SessionStart` | - | `hooks/artifacts.cjs` `start` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+| `PostToolUse` | `Write\|Edit\|Bash\|Shell\|bash\|PowerShell` | `hooks/artifacts.cjs` `mark` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+| `Stop` | - | `hooks/artifacts.cjs` `check` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
 
 <!--extras-aidd-refine:end-->
 
@@ -181,12 +172,9 @@ Runs synchronous feature delivery, optional async issue automation, and the prod
 
 | Event | Matcher | Runs | Verdicts | Cases |
 | --- | --- | --- | --- | --- |
-| `SessionStart` | - | `hooks/artifacts.cjs` `start` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
-| `PreToolUse` | `Bash\|bash` | `hooks/artifacts.cjs` `gate` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
-| `PreToolUse` | `Shell` | `hooks/artifacts.cjs` `gate` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
-| `PreToolUse` | `PowerShell` | `hooks/artifacts.cjs` `gate` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
-| `PostToolUse` | `Write\|Edit` | `hooks/artifacts.cjs` `mark` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
-| `Stop` | - | `hooks/artifacts.cjs` `check` | `continue` `refuse` | `route-hold` `fix` `finding` `broken` `broken-file` `template` `more` |
+| `SessionStart` | - | `hooks/artifacts.cjs` `start` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+| `PostToolUse` | `Write\|Edit` | `hooks/artifacts.cjs` `mark` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+| `Stop` | - | `hooks/artifacts.cjs` `check` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
 
 <!--extras-aidd-orchestrator:end-->
 

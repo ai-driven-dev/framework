@@ -9,7 +9,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { readOrNull } = require("../read-or-null.cjs");
-const { readJson } = require("./hook-state.cjs");
 
 const ENGINE_FILES = ["engine.cjs", "ops.cjs", "markdown.cjs", "message.cjs"];
 const EXIT_USAGE = 2;
@@ -64,24 +63,10 @@ const { RUNTIME_FILES, runtimeSource } = require(path.join(ROOT, RUNTIME_SKILL, 
 function syncRuntime({ root = ROOT, write = false } = {}) {
   const runtime = path.join(root, RUNTIME_SKILL);
   if (!fs.existsSync(path.join(runtime, "scripts", RUNTIME_FILES[0]))) return [];
-  // The run helper reads and writes its files through the hooks' state library, which the generator carries for every flow it writes.
-  const shared = refresh(root, [{ source: path.join(__dirname, "hook-state.cjs"), copy: path.join(runtime, "scripts", "lib", "hook-state.cjs") }], write);
   const flows = skillFolders(root).filter((skill) => skill !== runtime && fs.existsSync(path.join(skill, "scripts", RUNTIME_FILES[0])));
-  // A flow a plugin ships is held by that plugin's hook, so its run helper names the plugin as its owner.
-  /** @param {string} flow @param {string} name */
-  const transformOf = (flow, name) => (name === FLOW_RUN ? stampOwner(path.basename(pluginOf(flow))) : undefined);
-  const pairs = flows.flatMap((flow) => RUNTIME_FILES.map((name) => ({ source: path.join(runtime, "scripts", runtimeSource(name)), copy: path.join(flow, "scripts", name), transform: transformOf(flow, name) })));
-  return [...shared, ...refresh(root, pairs, write)];
+  const pairs = flows.flatMap((flow) => RUNTIME_FILES.map((name) => ({ source: path.join(runtime, "scripts", runtimeSource(name)), copy: path.join(flow, "scripts", name) })));
+  return refresh(root, pairs, write);
 }
-
-// The owner line of the run helper the flow runtime and the hold hook share: a project flow's, until sync stamps a plugin's name.
-const OWNER_LINE = 'const OWNER = "project";';
-
-/** A copy whose owner line names `plugin`; a source that lost the line throws rather than ship unowned. @param {string} plugin @returns {(text: string) => string} */
-const stampOwner = (plugin) => (text) => {
-  if (!text.includes(OWNER_LINE)) throw new Error(`the source has no line ${OWNER_LINE} to stamp ${plugin} into`);
-  return text.replace(OWNER_LINE, `const OWNER = ${JSON.stringify(plugin)};`);
-};
 
 /** The line that names a stale flow runtime copy. */
 const describeRuntime = (copy) => `${copy} differs from the flow runtime, run node scripts/check/engine/sync.cjs`;
@@ -96,6 +81,14 @@ const SHARED_LIBS = [
   ["host.cjs", path.join(ROOT, "cli", "assets", "hooks-runtime", "host-claude.cjs")],
   ["hook-state.cjs", path.join(__dirname, "hook-state.cjs")],
 ].map(([name, file]) => ({ copy: path.join("hooks", "lib", name), file, require: new RegExp(`require\\(\\s*["']\\.\\/(?:lib\\/)?${name.replace(".", "\\.")}["']\\s*\\)`, "u") }));
+
+const readJson = (file) => {
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch {
+    return null;
+  }
+};
 
 /** The text of `file`, empty when it is missing. @param {string} file */
 const textOf = (file) => readOrNull(file)?.toString() ?? "";
@@ -159,20 +152,10 @@ function syncHooks({ root = ROOT, write = false } = {}) {
     for (const [copy, source] of contractCopies(skill, contract)) wanted.get(plugin).set(copy, source);
   }
   const plugins = path.join(root, "plugins");
-  const runHelper = flowRunCopy(root);
   for (const name of fs.existsSync(plugins) ? fs.readdirSync(plugins).sort() : []) {
     const plugin = path.join(plugins, name);
     const copies = wanted.get(plugin) ?? new Map();
     const scoped = copies.size > 0;
-    // The plugin holding the flow generator gates the flows it writes into projects, so its copy keeps the project owner.
-    const owner = path.join(root, RUNTIME_SKILL).startsWith(`${plugin}${path.sep}`) ? undefined : stampOwner(name);
-    // A route gate reads the worktree's open run through the flow runtime's helper, when the command hides its task folder.
-    const gated = scoped && canRefuse(plugin);
-    if (gated && runHelper) copies.set(FLOW_RUN_COPY, { file: runHelper, transform: owner });
-    else if (fs.existsSync(path.join(plugin, FLOW_RUN_COPY))) {
-      found.push({ path: rel(path.join(plugin, FLOW_RUN_COPY)), kind: "orphan" });
-      if (write) fs.rmSync(path.join(plugin, FLOW_RUN_COPY));
-    }
     for (const lib of SHARED_LIBS) {
       if (scoped || requires(plugin, lib.require)) copies.set(lib.copy, { file: lib.file });
       else if (fs.existsSync(path.join(plugin, lib.copy))) {
@@ -189,13 +172,7 @@ function syncHooks({ root = ROOT, write = false } = {}) {
       if (write) fs.rmSync(file);
     }
     if (write && fs.existsSync(generated)) pruneEmpty(generated);
-    if (scoped) {
-      const hooksJson = rel(path.join(plugin, "hooks", "hooks.json"));
-      // The gate starts node on every shell call a host does not filter by command: it is wired where a contract can refuse a route, and nowhere else.
-      const { gate, ...ungated } = GOAL_EVENTS;
-      for (const goal of unwired(plugin, "artifacts.cjs", gated ? GOAL_EVENTS : ungated)) found.push({ path: hooksJson, kind: "unwired", goal });
-      if (!gated && callsGoal(plugin, "artifacts.cjs", "gate")) found.push({ path: hooksJson, kind: "overwired", goal: "gate" });
-    }
+    if (scoped) for (const goal of unwired(plugin)) found.push({ path: rel(path.join(plugin, "hooks", "hooks.json")), kind: "unwired", goal });
     if (!scoped && fs.existsSync(path.join(plugin, "hooks", "artifacts.cjs"))) {
       found.push({ path: rel(path.join(plugin, "hooks", "artifacts.cjs")), kind: "orphan" });
       if (write) fs.rmSync(path.join(plugin, "hooks", "artifacts.cjs"));
@@ -204,39 +181,19 @@ function syncHooks({ root = ROOT, write = false } = {}) {
   return found;
 }
 
-const FLOW_RUN = "flow-run.cjs";
-const FLOW_RUN_COPY = path.join("hooks", FLOW_RUN);
-
-/** The flow runtime's run helper a gated plugin copies, or undefined when the generator ships none. @param {string} root */
-function flowRunCopy(root) {
-  const runHelper = path.join(root, RUNTIME_SKILL, "scripts", FLOW_RUN);
-  return fs.existsSync(runHelper) ? runHelper : undefined;
-}
-
 // The event each artifacts.cjs goal answers; a Stop may instead run through another hook script that requires it.
-const GOAL_EVENTS = { start: "SessionStart", mark: "PostToolUse", check: "Stop", gate: "PreToolUse" };
+const GOAL_EVENTS = { start: "SessionStart", mark: "PostToolUse", check: "Stop" };
 
-/** Whether a contract of the plugin declares it judges flow reports, so its gate could ever refuse a route. @param {string} plugin */
-const canRefuse = (plugin) => skillsOf(plugin).some((skill) => readJson(path.join(skill, "scripts", "contract.json"))?.flowReports === true);
-
-/** Whether the plugin's hooks.json calls a goal of `script`. @param {string} plugin @param {string} script @param {string} goal */
-function callsGoal(plugin, script, goal) {
-  // The path is quoted in the command, so in the JSON text its closing quote is `\"`.
-  return textOf(path.join(plugin, "hooks", "hooks.json")).includes(`hooks/${script}\\" ${goal}`);
-}
-
-/**
- * The goals of `script` the plugin's hooks.json never calls, `events` keyed by goal; the Stop goal may run through another hook script that requires it.
- * @param {string} plugin @param {string} script @param {Record<string, string>} events
- */
-function unwired(plugin, script, events) {
+/** The artifacts.cjs goals the plugin's hooks.json never calls. */
+function unwired(plugin) {
   const hooks = path.join(plugin, "hooks");
-  const relayed = fs.existsSync(hooks) && fs.readdirSync(hooks).some((file) => file.endsWith(".cjs") && file !== script && textOf(path.join(hooks, file)).includes(`require("./${script}")`));
-  return Object.keys(events).filter((goal) => !callsGoal(plugin, script, goal) && !(events[goal] === "Stop" && relayed));
+  const read = (file) => (fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "");
+  const config = read(path.join(hooks, "hooks.json"));
+  const relayed = fs.existsSync(hooks) && fs.readdirSync(hooks).some((file) => file.endsWith(".cjs") && file !== "artifacts.cjs" && read(path.join(hooks, file)).includes('require("./artifacts.cjs")'));
+  // The path is quoted in the command, so in the JSON text its closing quote is `\"`.
+  const calls = (goal) => config.includes(`hooks/artifacts.cjs\\" ${goal}`);
+  return Object.keys(GOAL_EVENTS).filter((goal) => !calls(goal) && !(goal === "check" && relayed));
 }
-
-// The findings a sync cannot repair: the hooks file is the author's to change.
-const BY_HAND = new Set(["unwired", "overwired"]);
 
 /** Whether a script of the plugin's hooks, other than the generated contracts, requires a shared library. */
 function requires(plugin, pattern) {
@@ -252,7 +209,6 @@ function pruneEmpty(dir) {
 
 /** The line that names a stale hook file. */
 const describeHook = ({ path: file, kind, goal }) => {
-  if (kind === "overwired") return `${file} calls artifacts.cjs ${goal} (${GOAL_EVENTS[goal]}) but no contract of the plugin declares flowReports: drop that entry, it starts node on every shell call and can never refuse`;
   if (kind === "unwired") return `${file} does not call artifacts.cjs ${goal} (${GOAL_EVENTS[goal]}), copy its entry from plugins/aidd-pm/hooks/hooks.json`;
   return kind === "orphan" ? `${file} has no source in a skill contract, run node scripts/check/engine/sync.cjs` : `${file} differs from its source, run node scripts/check/engine/sync.cjs`;
 };
@@ -277,8 +233,8 @@ if (require.main === module) {
     process.exitCode = stale.length || hooks.length || runtime.length ? 1 : 0;
   } else {
     for (const copy of [...stale, ...runtime]) process.stdout.write(`synced ${copy}\n`);
-    for (const copy of hooks) process.stdout.write(BY_HAND.has(copy.kind) ? `${describeHook(copy)}\n` : `${copy.kind === "orphan" ? "removed" : "synced"} ${copy.path}\n`);
-    process.exitCode = hooks.some((copy) => BY_HAND.has(copy.kind)) ? 1 : 0;
+    for (const copy of hooks) process.stdout.write(copy.kind === "unwired" ? `${describeHook(copy)}\n` : `${copy.kind === "orphan" ? "removed" : "synced"} ${copy.path}\n`);
+    process.exitCode = hooks.some((copy) => copy.kind === "unwired") ? 1 : 0;
   }
 }
 
