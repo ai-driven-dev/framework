@@ -5,7 +5,7 @@ const path = require("node:path");
 const test = require("node:test");
 const { spawnSync } = require("node:child_process");
 
-const { governedPaths, scan } = require("../lib/architecture-scan.js");
+const { scan } = require("../lib/architecture-scan.js");
 
 const REPO_ROOT = path.resolve(__dirname, "../..");
 const CHECK = path.join(REPO_ROOT, "scripts/check-architecture-rules.js");
@@ -63,13 +63,6 @@ test("a path outside the governed surface contributes nothing", () => {
 test("a path that does not exist is skipped rather than thrown over", () => {
   const { root } = makeTree(CLEAN_SKILL);
   assert.deepEqual(scan(root, ["plugins/aidd-fixture-a/skills/99-gone/SKILL.md"]), []);
-});
-
-test("the whole governed tree of this repository is silent, and is not empty", () => {
-  // A scan that matched nothing would pass every assertion above. Pin both halves.
-  const paths = governedPaths(REPO_ROOT);
-  assert.ok(paths.length > 100, `expected the tree to govern more than 100 files, got ${paths.length}`);
-  assert.deepEqual(scan(REPO_ROOT, paths), []);
 });
 
 test("the command exits 0 on this repository and says how much it checked", () => {
