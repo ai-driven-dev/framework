@@ -262,3 +262,13 @@ describe("validate-plan", () => {
   });
 
 });
+
+describe("runtime impact evidence", () => {
+  it("validates a runtime prerequisite only from the target environment, never from configuration alone", () => {
+    const findings = fs.readFileSync(path.join(SKILL, "references/findings.md"), "utf8");
+    const row = findings.split("\n").find((line) => line.startsWith("| Runtime impact |"));
+    assert.match(row, /validated only when observed in the target environment or its deployment state/u);
+    assert.match(row, /a configuration, default or document alone is unverified/u);
+    assert.match(row, /absent from that state is missing/u);
+  });
+});
