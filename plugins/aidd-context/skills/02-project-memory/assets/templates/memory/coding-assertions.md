@@ -2,12 +2,27 @@
 
 ## Gates
 
+An agent runs the `Agent` rows before it calls work done; it reads `Hooks` and `CI` results and never reruns them.
+
+### Agent
+
 | Command | When | Proves |
 | --- | --- | --- |
-| {{the command a contributor runs}} | {{before commit, before push, or in CI}} | {{what a green run proves}} |
+| {{command an agent runs, scoped to what a change can break}} | {{after a task, before a PR}} | {{what green proves}} |
+
+### Hooks
+
+| Command | When | Proves |
+| --- | --- | --- |
+| {{hook command, or none}} | {{commit or push}} | {{what green proves}} |
+
+### CI
+
+| Command | When | Proves |
+| --- | --- | --- |
+| {{CI job}} | {{event}} | {{what green proves}} |
 
 ## Prerequisites
 
 - {{What must be installed or running before the gates work?}}
-- {{Which hook runs before a commit and before a push? Say so when one runs nothing.}}
 - {{Which gate must run alone, after another, or in the background, and how is its result read?}}

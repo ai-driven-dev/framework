@@ -331,6 +331,30 @@ test("check lints every line of a bank file the last commit did not hold, and a 
   });
 });
 
+const OLD_GATES = "# Coding Assertions\n\n## Gates\n\n| Command | When | Proves |\n| --- | --- | --- |\n| `make test` | before commit | the suite |\n";
+const NEW_GATES = template("memory/coding-assertions.md").replace(/\{\{[^{}\n]*\}\}/gu, "x");
+
+test("check answers nothing for an old-shape coding-assertions.md that a change touched on an unrelated line", () => {
+  within({ [`${MEMORY}/coding-assertions.md`]: OLD_GATES }, (root) => {
+    git(root, "init", "-q");
+    commitAll(root, "bank");
+    write(root, `${MEMORY}/coding-assertions.md`, `${OLD_GATES}\n## Prerequisites\n\n- Node.\n`);
+    const result = run(root, "check");
+    assert.equal(result.status, 0, result.stdout);
+    assert.equal(result.stdout, "check: nothing to fix\n");
+  });
+});
+
+test("check refuses a newly written coding-assertions.md without an Agent table, and accepts the template's shape", () => {
+  within({ [`${MEMORY}/coding-assertions.md`]: OLD_GATES }, (root) => {
+    const result = run(root, "check");
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, new RegExp(`^${MEMORY}/coding-assertions\\.md:3 M8 "### Agent"`, "mu"));
+    write(root, `${MEMORY}/coding-assertions.md`, NEW_GATES);
+    assert.equal(run(root, "check").stdout, "check: nothing to fix\n");
+  });
+});
+
 test("check leaves out an on-demand file", () => {
   within({ [`${MEMORY}/internal/notes.md`]: `# N\n\n${PLACEHOLDER}\n` }, (root) => {
     assert.equal(run(root, "check").stdout, "check: nothing to fix\n");

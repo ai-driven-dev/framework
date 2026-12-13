@@ -249,6 +249,40 @@ test("M7: a sentence of 12 words found in another memory file is a warning namin
   assert.deepEqual(ids(lint(`# T\n\n- ${sentence}\n`, {}, { "b.md": "# B\n\nshort words only here\n" })), []);
 });
 
+const GATE_TABLE = "| Command | When | Proves |\n| --- | --- | --- |\n| `make test` | after a task | the suite |\n";
+const GATES = (parts) => `# Coding Assertions\n\n## Gates\n\n${parts.map(([name, body]) => `### ${name}\n\n${body}`).join("\n")}`;
+const FULL_GATES = GATES([["Agent", GATE_TABLE], ["Hooks", GATE_TABLE], ["CI", GATE_TABLE]]);
+
+test("M8: coding-assertions.md with Agent, Hooks and CI tables under Gates is quiet", () => {
+  assert.deepEqual(ids(lint(FULL_GATES, {}, {}, "coding-assertions.md")), []);
+});
+
+test("M8: a coding-assertions.md missing a Gates subsection is an error naming it, on the Gates heading", () => {
+  const problems = lint(GATES([["Hooks", GATE_TABLE], ["CI", GATE_TABLE]]), {}, {}, "coding-assertions.md");
+  assert.deepEqual(ids(problems), ["M8"]);
+  assert.equal(problems[0].severity, "error");
+  assert.equal(problems[0].line, 3);
+  assert.equal(problems[0].offending, "### Agent");
+});
+
+test("M8: a Gates subsection with no table is an error, the old single table too", () => {
+  const empty = GATES([["Agent", "Run it.\n"], ["Hooks", GATE_TABLE], ["CI", GATE_TABLE]]);
+  assert.deepEqual(ids(lint(empty, {}, {}, "coding-assertions.md")), ["M8"]);
+  const old = `# Coding Assertions\n\n## Gates\n\n${GATE_TABLE}`;
+  assert.deepEqual(ids(lint(old, {}, {}, "coding-assertions.md")), ["M8", "M8", "M8"]);
+});
+
+test("M8: a file with no Gates heading is one error, on line 1", () => {
+  const problems = lint("# Coding Assertions\n", {}, {}, "coding-assertions.md");
+  assert.deepEqual(problems.map((found) => [found.rule, found.line, found.offending]), [["M8", 1, "## Gates"]]);
+});
+
+test("M8: a heading inside a fence is no subsection, and another file is never judged", () => {
+  const fenced = `# Coding Assertions\n\n## Gates\n\n\`\`\`\n### Agent\n${GATE_TABLE}\`\`\`\n`;
+  assert.equal(ids(lint(fenced, {}, {}, "coding-assertions.md")).length, 3);
+  assert.deepEqual(ids(lint("# T\n", {}, {}, "testing.md")), []);
+});
+
 test("errors come before warnings", () => {
   const problems = lint(`# T\n\n- ${words(36)}\n\n${words(26)}\n`);
   assert.deepEqual(ids(problems), ["M1", "M5"]);
