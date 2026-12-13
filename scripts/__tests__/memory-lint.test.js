@@ -265,11 +265,11 @@ test("M8: a coding-assertions.md missing a Gates subsection is an error naming i
   assert.equal(problems[0].offending, "### Agent");
 });
 
-test("M8: a Gates subsection with no table is an error, the old single table too", () => {
+test("M8: a Gates subsection with no table is an error, but an older single Gates table is quiet", () => {
   const empty = GATES([["Agent", "Run it.\n"], ["Hooks", GATE_TABLE], ["CI", GATE_TABLE]]);
   assert.deepEqual(ids(lint(empty, {}, {}, "coding-assertions.md")), ["M8"]);
   const old = `# Coding Assertions\n\n## Gates\n\n${GATE_TABLE}`;
-  assert.deepEqual(ids(lint(old, {}, {}, "coding-assertions.md")), ["M8", "M8", "M8"]);
+  assert.deepEqual(ids(lint(old, {}, {}, "coding-assertions.md")), []);
 });
 
 test("M8: a file with no Gates heading is one error, on line 1", () => {

@@ -346,7 +346,8 @@ test("check answers nothing for an old-shape coding-assertions.md that a change 
 });
 
 test("check refuses a newly written coding-assertions.md without an Agent table, and accepts the template's shape", () => {
-  within({ [`${MEMORY}/coding-assertions.md`]: OLD_GATES }, (root) => {
+  const noAgent = OLD_GATES.replace("## Gates\n", "## Gates\n\n### Hooks\n");
+  within({ [`${MEMORY}/coding-assertions.md`]: noAgent }, (root) => {
     const result = run(root, "check");
     assert.equal(result.status, 1);
     assert.match(result.stdout, new RegExp(`^${MEMORY}/coding-assertions\\.md:3 M8 "### Agent"`, "mu"));

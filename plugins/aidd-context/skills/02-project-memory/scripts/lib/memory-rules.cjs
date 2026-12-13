@@ -197,7 +197,7 @@ const HEADING = /^(#{1,6})\s+(.*?)\s*$/u;
 const GATES_FILE = "coding-assertions.md";
 const GATES_PARTS = ["Agent", "Hooks", "CI"];
 
-/** The gates file's `## Gates` holds `### Agent`, `### Hooks` and `### CI`, each with a table. */
+/** The gates file's `## Gates` holds `### Agent`, `### Hooks` and `### CI`, each with a table, or an older single table read as the Agent rows. */
 function gateTables({ file, text }) {
   if (path.posix.basename(file) !== GATES_FILE) return [];
   let gates = null;
@@ -207,7 +207,7 @@ function gateTables({ file, text }) {
   for (const { number, text: line } of proseLines(text)) {
     const heading = HEADING.exec(line);
     if (heading === null) {
-      if (part !== null && line.startsWith("|")) parts.set(part, true);
+      if (line.startsWith("|") && inside) parts.set(part ?? "", true);
       continue;
     }
     const [, hashes, title] = heading;
@@ -221,6 +221,7 @@ function gateTables({ file, text }) {
   const fix = "write it as the template does: a Command, When and Proves table";
   const wrong = (offending, message, line) => problem({ file, line, rule: "M8", severity: ERROR, message, fix, offending });
   if (gates === null) return [wrong("## Gates", "no `## Gates` section", 1)];
+  if (parts.get("") === true) return [];
   return GATES_PARTS.filter((name) => parts.get(name) !== true).map((name) =>
     wrong(`### ${name}`, `\`### ${name}\` has no table under \`## Gates\``, gates)
   );
