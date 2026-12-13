@@ -95,6 +95,13 @@ for (const name of shippedFlows) {
     assert.deepEqual(validateFlow(path.join(SHIPPED, name)), { status: 0, out: "", err: "" });
     assert.deepEqual(validateFlow(path.join(SHIPPED, name), SKILL_VALIDATOR), { status: 0, out: "", err: "" });
   });
+
+  // Each push runs the project's pre-push hooks: the branch is pushed once, in Publish.
+  it(`pushes the shipped flow ${name} only from its publish phase`, () => {
+    const actions = path.join(SHIPPED, name, "actions");
+    const pushing = fs.readdirSync(actions).filter((file) => !file.endsWith("-publish.md") && /push/iu.test(fs.readFileSync(path.join(actions, file), "utf8")));
+    assert.deepEqual(pushing, []);
+  });
 }
 
 it("lets the shipped Fix Bug check hand a finding already acted on to the user instead of looping until the cap", () => {
