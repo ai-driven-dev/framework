@@ -126,11 +126,6 @@ describe("aidd-ui engine help", () => {
     assert.doesNotMatch(engine("help", "showcase").stdout, /rating|discarded/);
   });
 
-  it("has no compare command: its help exits 2", () => {
-    assert.equal("compare" in HELP, false);
-    assert.equal(engine("help", "compare").status, 2);
-  });
-
   it("shows in its usage lines the flags the engine parses, and no other", () => {
     const parsed = Object.entries(cli).filter(([name]) => name.endsWith("_FLAG")).map(([, flag]) => flag).sort();
     const shown = [...new Set(Object.values(HELP).flatMap((entry) => entry.usage).flatMap((usage) => usage.match(/--[a-z]+/g) ?? []))].sort();

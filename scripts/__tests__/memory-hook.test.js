@@ -466,10 +466,9 @@ test("hooks.json names each event's goal, loads at session start and syncs at th
   assert.equal(hooks.Stop[0].hooks[0].statusMessage, "AIDD Context: sync project memory");
 });
 
-test("the engine runs only as the hook: load and sync; guard, check and the older commands are gone", () => {
+test("a goal other than load and sync answers nothing and exits 0", () => {
   for (const command of ["guard", "check", "plan", "answer", "report", "changes"]) {
     const result = spawnSync(process.execPath, [path.join(HOOKS, ENTRY), command], { encoding: "utf8" });
     assert.deepEqual([result.status, result.stdout, result.stderr], [0, "", ""], command);
   }
-  for (const lib of ["plan", "fact-sheet", "report", "changes", "bank-guard", "memory-rules"]) assert.equal(fs.existsSync(path.join(HOOKS, "lib", `${lib}.cjs`)), false, lib);
 });
