@@ -58,6 +58,13 @@ function routeFrom(flow, phase, route, reports, outcome) {
 /** A node label that pushes the branch. */
 const PUSH = /\bpush\b/iu;
 
+/** Whether `target` can be reached from `from` along the edges of a phase graph. */
+function reachesAgain(graph, from, target) {
+  const seen = new Set([from]);
+  for (const id of seen) for (const edge of graph.edges) if (edge.from === id) seen.add(edge.to);
+  return seen.has(target);
+}
+
 /** Each route from the first phase to the success end that enters no phase more than twice and stops nowhere, as the phases it enters in order. */
 function successPaths(graphs, root) {
   const found = [];
@@ -190,12 +197,36 @@ for (const name of SHIPPED) {
     for (const id of opening) assert.ok(noting.every((note) => pathsTo(graph, id).every((nodes) => nodes.includes(note))), `${id} is reached without the notes`);
   });
 
-  test(`${name}: every route to the draft pull request pushes the branch exactly once`, () => {
-    const pushes = (phase) => [...graphs.readGraph(text(phase), graphs.PHASE_KINDS).nodes.values()].filter((node) => node.value && PUSH.test(node.value)).length;
+  test(`${name}: no code is pushed before Deliver ends, every push of code can be repaired, and Publish pushes only the reports it committed`, () => {
+    const graphOf = (phase) => graphs.readGraph(text(phase), graphs.PHASE_KINDS);
+    const pushing = (phase) => [...graphOf(phase).nodes].filter(([, node]) => node.value && PUSH.test(node.value)).map(([id]) => id);
+    const deliver = [...root.phases].find((phase) => root.routes.get(phase).has("delivered"));
+    const publish = [...root.phases].find((phase) => [...root.routes.get(phase).values()].includes(graphs.SUCCESS_END));
+    const wrong = [];
+    for (const phase of root.phases) {
+      if (phase === publish) continue;
+      const graph = graphOf(phase);
+      for (const id of pushing(phase)) {
+        // A push of code leaves a route that is not a stop, from which the push can be reached again.
+        const back = [...graph.edges].find((edge) => edge.from === id && edge.outcome === "refused");
+        const again = back && graph.nodes.get(back.to).value && reachesAgain(graph, back.to, id);
+        if (!again) wrong.push(`${phase}: ${id} has no route that repairs a refused push`);
+      }
+    }
+    assert.deepEqual(pushing(deliver).length, 1, "Deliver pushes once");
+    const [push] = pushing(deliver);
+    const everyPathPushes = pathsTo(graphOf(deliver), "delivered").every((nodes) => nodes.includes(push));
+    assert.ok(everyPathPushes, "every path out of Deliver passes its push");
+    assert.deepEqual(graphOf(deliver).edges.filter((edge) => edge.to === "delivered").map((edge) => edge.from), [push], "only the push ends Deliver");
     const paths = successPaths(graphs, root);
     assert.ok(paths.length > 0);
-    const wrong = paths.map((phases) => ({ phases, count: phases.reduce((sum, phase) => sum + pushes(phase), 0) })).filter(({ count }) => count !== 1);
-    assert.deepEqual(wrong.map(({ phases, count }) => `${phases.join(">")} pushes ${count} times`), []);
+    for (const phases of paths) {
+      const before = phases.slice(0, phases.indexOf(deliver)).flatMap(pushing);
+      if (before.length || phases.indexOf(deliver) < 0) wrong.push(`${phases.join(">")} pushes before Deliver ends`);
+    }
+    const publishing = pushing(publish).map((id) => graphOf(publish).nodes.get(id).value);
+    if (publishing.length !== 1 || !/\bcommit\b.*\btask folder\b.*\bpush\b/u.test(publishing[0])) wrong.push(`${publish} does not push only the task folder it commits`);
+    assert.deepEqual(wrong, []);
   });
 
   test(`${name}: leaving frame is refused unless source.md holds the ticket verbatim`, () => {

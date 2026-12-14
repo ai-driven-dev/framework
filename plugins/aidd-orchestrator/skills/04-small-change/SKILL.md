@@ -39,7 +39,7 @@ flowchart TD
 
 ## Transversal rules
 
-- Run every call a phase draws through the skill or agent it names, each agent briefed with [brief.md](assets/brief.md) filled and its task folder an absolute path.
+- Run every call a phase draws through the skill or agent it names, each agent briefed with [brief.md](assets/brief.md) filled, its task folder an absolute path.
 - Run every agent in the foreground, and never end the turn while one runs.
 - Keep the run in one task folder, reused for the same request or created under `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<slug>/`, recorded with this flow's `scripts/flow-state.cjs <task-folder>`: `start <mode>` once, then `route <outcome>` at each phase end.
 - Run interactive, pausing at each wait, unless the request's first word is `--auto`, which takes its auto route.

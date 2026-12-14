@@ -2,12 +2,12 @@
 
 ```mermaid
 flowchart TD
-  entry(["Committed SHA"])
+  entry(["SHA"])
   review[["reviewer agent runs /aidd-dev:05-review on the code axis over the SHA range into review.md"]]
-  cleared([Code cleared])
-  findings([Code findings])
+  cleared([Cleared])
+  findings([Findings])
   repeated([Findings already repaired])
-  stopped([Review unavailable])
+  stopped([Unavailable])
   entry --> review
   review -->|cleared| cleared
   review -->|findings| findings

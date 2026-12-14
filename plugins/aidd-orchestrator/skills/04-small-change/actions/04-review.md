@@ -2,14 +2,14 @@
 
 ```mermaid
 flowchart TD
-  entry(["Committed SHA and source.md"])
+  entry(["SHA and source.md"])
   review[["reviewer agent runs /aidd-dev:05-review on the code axis over the SHA range into review.md"]]
   meets["Check the diff against the Done when line of source.md"]
   approve(("Wait for outcome approval"))
-  cleared([Outcome cleared])
-  findings([Findings to repair])
+  cleared([Cleared])
+  findings([Findings])
   repeated([Findings already repaired])
-  stopped([Review unavailable])
+  stopped([Unavailable])
   entry --> review
   review -->|clean| meets
   review -->|findings| findings

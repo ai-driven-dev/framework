@@ -2,11 +2,11 @@
 
 ```mermaid
 flowchart TD
-  entry(["Committed SHA and spec.md"])
+  entry(["SHA and spec.md"])
   challenge[["reviewer agent runs /aidd-refine:02-challenge on the SHA range for each Done-when met and no Non-goal of spec.md changed, hidden or removed, reporting nothing outside the ticket, into challenge.md"]]
   approve(("Wait for outcome approval"))
-  cleared([Outcome cleared])
-  findings([Outcome findings])
+  cleared([Cleared])
+  findings([Findings])
   repeated([Findings already repaired])
   stopped([Spec wrong or challenge unavailable])
   entry --> challenge

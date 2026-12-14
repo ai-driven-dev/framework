@@ -4,9 +4,12 @@
 flowchart TD
   entry(["source.md"])
   build[["executor agent makes the change of source.md and meets its Done when line, committing with /aidd-vcs:01-commit"]]
-  delivered([Change committed])
+  push[["/aidd-vcs:01-commit push the branch"]]
+  delivered([Change pushed])
   stopped([Build blocked])
   entry --> build
-  build -->|built| delivered
+  build -->|built| push
   build -->|blocked| stopped
+  push -->|pushed| delivered
+  push -->|refused| build
 ```
