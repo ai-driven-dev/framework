@@ -9,7 +9,7 @@ Verify whether the requested outcome has been delivered.
 
 # Behavior
 
-- **Check the requested outcome, acceptance criteria, and mandatory project checks** using observable evidence. Reuse results only for the same unchanged candidate; run missing checks when possible.
+- **Check the requested outcome, acceptance criteria, and mandatory project checks** using observable evidence. Reuse results recorded on the same unchanged candidate, never re-run them; run only missing checks.
 - **Report yes only when the assigned scope passes.**
 - **Keep the work and criteria unchanged**; leave repairs and decisions to the caller.
 
