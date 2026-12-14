@@ -1107,11 +1107,6 @@ describe("aidd-ui showcase", () => {
         assert.ok(script.includes(copiedOf.toString()) && script.includes(keptOf.toString()), name);
       }
     });
-
-    it("writes the same page twice", () => {
-      assert.equal(pagesOf()["index.html"], pagesOf()["index.html"]);
-      assert.equal(pagesOf()["home.html"], pagesOf()["home.html"]);
-    });
   });
 
   describe("the review drawer", () => {

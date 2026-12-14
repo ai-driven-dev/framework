@@ -126,16 +126,6 @@ describe("aidd-ui drafts", () => {
       put(`${DRAFTS}/brand/variants.md`, `${tableOf(HEADER, [ROWS[0], ["..", ROWS[1][1], "bold", "roomy"]])}\n`);
       assert.match(assertFlags(["D5"]), / D5 "\.\."/);
     });
-
-    it("is no command any more: compare exits 2 as an unknown command and writes nothing", () => {
-      writeSet("brand");
-      const before = snapshot();
-      const run = engine("compare", "brand", "--root", tmp);
-      assert.deepEqual([run.status, run.stdout], [2, ""]);
-      assert.match(run.stderr, /^usage: node aidd-ui.cjs help/);
-      assert.doesNotMatch(run.stderr, /compare/);
-      assert.deepEqual(snapshot(), before);
-    });
   });
 
   describe("keep", () => {

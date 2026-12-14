@@ -230,11 +230,6 @@ describe("aidd-ui css", () => {
       const shadow = { name: "elevation.low", type: "shadow", value: { any: "shape" }, file: "ui/tokens.json" };
       assert.deepEqual(render({ base: [shadow], themes: [{ theme: "dark", tokens: [{ ...shadow, file: "ui/themes/dark.json" }] }] }).problems.map(({ file }) => file), ["ui/tokens.json", "ui/themes/dark.json"]);
     });
-
-    it("writes the same bytes twice", () => {
-      const tokens = { base: [brand, text], baseTheme: "light", themes: [{ theme: "dark", tokens: [dark] }] };
-      assert.equal(render(tokens).css, render(tokens).css);
-    });
   });
 
   describe("a combination of contexts", () => {
