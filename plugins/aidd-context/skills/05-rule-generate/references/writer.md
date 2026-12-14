@@ -61,6 +61,7 @@ With no Kilo config, the writer creates `.kilo/kilo.jsonc` with the `.kilo/rules
 | `hosts` | after `--detect`, every installed host, supported here or not; `[]` when none |
 | `files` | each path and its operation |
 | `conflicts` | each copy the writer did not produce |
+| `findings` | present only when a source under `aidd_docs/rules` is unreadable: `{path, message}` each, left untouched and skipped; tell the user to move it to a valid category or leave it |
 | `error` | `{code, message}`; `code` is `USAGE`, `REFUSED`, `FILESYSTEM` or `INTERNAL`; a request that breaks the rule contract lists each finding as `path:line RULE-nn fix` |
 | exit | `0` done, `1` refusal, `2` usage error, `3` filesystem error, `4` writer bug; any non-zero exit comes with `error` |
 | non-zero exit | quote `error.message` to the user, then stop unless the action names another step |
