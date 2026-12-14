@@ -4,7 +4,7 @@
 flowchart TD
   entry(["Reports"])
   notes["Note each repeated outcome of flow.json"]
-  commit[["/aidd-vcs:01-commit the reports"]]
+  commit[["/aidd-vcs:01-commit the task folder"]]
   pr[["/aidd-vcs:02-pull-request opens the draft with the notes, the assumptions of the source and each report by path"]]
   opened([Draft pull request URL])
   stopped([Publish failed])
