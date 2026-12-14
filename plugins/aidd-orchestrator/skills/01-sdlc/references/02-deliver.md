@@ -22,7 +22,7 @@ flowchart TD
     direction TB
     Executor(["executor agent"])
     Implement["/aidd-dev:02-implement"]
-    Assert["/aidd-dev:03-assert"]
+    Assert["/aidd-dev:03-assert on the plan's task folder"]
     Test["/aidd-dev:06-test"]
     Commit["/aidd-vcs:01-commit"]
   end

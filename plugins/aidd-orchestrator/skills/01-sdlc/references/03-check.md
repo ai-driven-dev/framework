@@ -5,7 +5,7 @@
 Use a fresh agent for each step:
 
 - **Validate the committed candidate** with the `validator` agent, against the contract, criteria, and mandatory checks.
-- **Review quality and coherence** with the `reviewer` agent once validation passes: it runs `/aidd-dev:05-review` on the code and relevancy axes with the acceptance evidence.
+- **Review quality and coherence** with the `reviewer` agent once validation passes: it runs `/aidd-dev:05-review` on the code and relevancy axes with the acceptance evidence, into the plan's task folder.
 - **Challenge the outcome** after review clears: run `/aidd-refine:02-challenge` to verify that it is trustworthy and serves the user.
 
 ## Findings
