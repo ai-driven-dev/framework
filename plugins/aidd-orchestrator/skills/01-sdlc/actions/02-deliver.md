@@ -7,7 +7,7 @@ flowchart TD
   approve(("Wait for plan approval"))
   group["Group the plan phases whose Architecture projection folders overlap or that depend on each other"]
   build[["executor agent runs /aidd-dev:02-implement on one group, committing with /aidd-vcs:01-commit, into run.md"]]
-  assert[["validator agent runs /aidd-dev:03-assert on the pushed SHA over the Test Scope rows and the Agent gates into assert.md"]]
+  assert[["validator agent runs /aidd-dev:03-assert on the SHA over the Test Scope rows and the Agent gates into assert.md"]]
   fix[["executor agent repairs the failures of assert.md, committing with /aidd-vcs:01-commit"]]
   push[["/aidd-vcs:01-commit push the branch"]]
   delivered([Work pushed])
