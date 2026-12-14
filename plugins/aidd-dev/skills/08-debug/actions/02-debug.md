@@ -1,6 +1,6 @@
 # 02 - Debug
 
-Find the root cause of an issue by enumerating hypotheses, validating each, and arriving at a cause the user signs off on.
+Find the root cause of an issue by enumerating hypotheses, validating each, and arriving at a cause the evidence confirms.
 
 ## Input
 
@@ -21,8 +21,7 @@ A one-line root cause, the 3 to 5 hypotheses with their confidence and validated
 7. **Track.** Record one task per hypothesis in the project task system, filling [task-template.md](../assets/task-template.md).
 8. **Validate.** Work the hypotheses one by one, ticking each as validated or invalidated with evidence in the task. Stop when the root cause is found.
 9. **Conclude.** State the conclusion and next steps.
-10. **Confirm.** Wait for user validation before moving on.
-11. **Fallback.** When every hypothesis is invalidated, hand off to the `reflect-issue` action for fresh sources.
+10. **Fallback.** When every hypothesis is invalidated, hand off to the `reflect-issue` action for fresh sources.
 
 ## Test
 

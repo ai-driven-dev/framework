@@ -25,7 +25,7 @@ Delegates one round of fixes to the SDLC capability discovered at runtime and pu
 1. If `trigger_comment_id` is set, add an `eyes` reaction so the reviewer sees the loop has started: `gh api -X POST repos/{owner}/{repo}/issues/comments/{id}/reactions -f content=eyes`.
 2. Resolve the PR branch with `gh pr view <pr> --repo {owner}/{repo} --json headRefName`. Check it out locally.
 3. Discover the SDLC capability via description matching (same logic as the run skill's `04-check-sdlc`). Abort if none is loaded.
-4. Compose the fix prompt: include each non-bot comment body + path/line, the comment id, and require "address every comment, do not introduce unrelated changes".
+4. Compose the fix prompt, starting with the mode word `--auto`: include each non-bot comment body + path/line, the comment id, and require "address every comment, do not introduce unrelated changes".
 5. Invoke the discovered skill via the `Skill` tool with the fix prompt.
 6. After it returns: run the project's test suite. If tests fail and `iteration < max_iterations`, allow one inner retry with the failure log appended to the prompt.
 7. Commit and push to the PR branch. Capture `commit_sha`.

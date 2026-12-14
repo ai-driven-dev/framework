@@ -32,7 +32,7 @@ Every field is the result of an observation against git or the VCS host. None is
 ## Process
 
 1. **Baseline.** `git fetch origin`. Record `default_before = git rev-parse origin/<default>`. Resolve `<default>` from `git symbolic-ref refs/remotes/origin/HEAD`.
-2. **Compose the delegation prompt.** A single free-text `request`. No orchestrator vocabulary, no branch instructions, no `Closes #N`, no PR-title format, no "do NOT" lists. The SDLC is fully agnostic; it must run identically when called by a human or by this orchestrator. Include:
+2. **Compose the delegation prompt.** A single free-text `request` starting with the mode word `--auto`, nobody being there to answer a pause. No other orchestrator vocabulary, no branch instructions, no `Closes #N`, no PR-title format, no "do NOT" lists. The SDLC is fully agnostic; it must run identically when called by a human or by this orchestrator. Include:
    - The issue title and body verbatim.
    - Human comments authored on the issue after the previous bot activity, separated by `---`. Fetch via `gh api repos/$GITHUB_REPOSITORY/issues/<n>/comments --jq '[.[] | select(.user.type != "Bot")]'`. If `trigger_kind = comment`, place that comment first.
 3. **Invoke the SDLC** via the `Skill` tool, exactly once, with the skill name in `discovered_skill` and the prompt above as `args`. The orchestrator MUST NOT mutate working files itself.

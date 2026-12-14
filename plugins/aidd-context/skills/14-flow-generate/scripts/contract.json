@@ -1,6 +1,7 @@
 {
   "kind": "flow",
   "unit": "folder",
+  "targets": "plugins/aidd-orchestrator/skills/*/scripts/flow-state.cjs",
   "marker": "scripts/flow-state.cjs",
   "rules": {
     "FLOW-01": {
@@ -28,6 +29,7 @@
         "phase-shape": "use a title, the phase Mermaid and optional Rules bullets",
         "outcome-mismatch": "make the terminal IDs in {file} match its named root routes",
         "orphan-phase": "give {file} a phase node",
+        "conditional-report": "write {report} on every path to {outcome}, or drop its declaration from {id}",
         "no-success-end": "end the success route at a root end with the id {end}",
         "stopless-phase": "give {phase} an outcome that ends the run at a stop end"
       }

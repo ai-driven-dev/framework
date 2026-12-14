@@ -21,6 +21,7 @@
 
 ## Prove the work
 
-- Name the report a node writes as `into <file>.md`: `route` refuses a run while a report that the routes taken declare is not in the task folder.
-- A node on only some paths to an outcome is never required, and a route to an end other than `done` needs no report.
+- Name the report a node writes as `into <file>.md`: `route` refuses any route, but a stop, while a report that a visited phase declares is not in the task folder.
+- Declare a report only on a node that every path to every route leaving its phase passes, as the validator checks, so no path can skip it.
+- Give a stage that a repair reruns its own phase, so a rerun leaves through the same reports as the first run.
 - Give each phase an outcome that stops the run: the runtime caps how often a run enters a phase, then refuses a route back into it.

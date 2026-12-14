@@ -161,6 +161,16 @@ function readNodes(text) {
 /** The reports a phase file's nodes declare, in declaration order. */
 const declaredReports = (text) => readNodes(text).flatMap((node) => reportOf(node.value) ?? []);
 
+/** The ids every path from the entry to `outcome` passes: blocking one of them cuts the outcome off. */
+function passedOnEveryPath(graph, outcome) {
+  const reached = (blocked) => {
+    const forward = new Map();
+    for (const { from, to } of graph.edges) if (to !== blocked) forward.set(from, [...(forward.get(from) ?? []), to]);
+    return reachable([ENTRY], forward).has(outcome);
+  };
+  return new Set([...graph.nodes.keys()].filter((id) => reached() && !reached(id)));
+}
+
 /** The phase graphs the root draws, read once per file that is present. */
 function phaseGraphs(root, ctx, hitIn = () => noHit) {
   const seen = new Set();
@@ -201,6 +211,12 @@ function check(ctx) {
     const outcomes = checkRoutes(graph, false, phaseHit);
     checkSteps(graph, phaseHit);
     if (outcomes.length !== node.routes.size || outcomes.some((name) => !node.routes.has(name))) hit(node.line, "outcome-mismatch", { file });
+    // The run needs a declared report on every route that leaves its phase, so no path to one may skip the node declaring it.
+    for (const [outcome, target] of node.routes) {
+      if (stopsAt(drawn, target)) continue;
+      const passed = passedOnEveryPath(graph, outcome);
+      for (const [id, { value, line }] of graph.nodes) if (value && reportOf(value) && !passed.has(id)) phaseHit(line, "conditional-report", { id, outcome, report: reportOf(value) });
+    }
   }
   for (const file of ctx.files.filter((name) => PHASE_FILE.test(name))) if (!used.has(file)) hit(root.start + 1, "orphan-phase", { file });
   return hits;

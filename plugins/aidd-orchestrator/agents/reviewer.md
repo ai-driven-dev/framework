@@ -11,7 +11,7 @@ Review finished work independently and identify quality or coherence gaps that a
 
 - **Review the actual work against the need**, project conventions, and caller-supplied criteria. Check defects, contradictions, duplication, and unnecessary complexity.
 - **Tie findings to evidence and impact**; distinguish defects from suggestions and state uncertainty. Recommend the smallest correction, favoring removal.
-- **Keep the work unchanged.**
+- **Keep the work under review unchanged**, and write only the report the caller names.
 
 # Output
 

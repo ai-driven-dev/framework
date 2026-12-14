@@ -1,0 +1,151 @@
+#!/usr/bin/env node
+"use strict";
+// Records a run of the flow holding this script in <task-folder>/flow.json, refuses any outcome its root graph does not
+// draw, and refuses a route on while a report that the routes taken declare is missing from the task folder.
+// One caller at a time: two concurrent commands can both read then both write, and one of them is lost.
+const fs = require("node:fs");
+const path = require("node:path");
+const { SUCCESS_END, readRoot, readNodes, declaredReports, stopsAt, stopOutcomes, stoplessPhases, routeHint } = require("./custom/flow-graph.cjs");
+
+const EXIT_REFUSED = 1;
+const EXIT_USAGE = 2;
+const MODES = ["auto", "interactive"];
+// A run enters a phase at most this many times, then has to take a stop outcome.
+const MAX_PHASE_ENTRIES = 3;
+const FLOW = path.resolve(__dirname, "..");
+// A host may prefix the skill folder with its plugin, so a flow is known by its numbered name.
+const FLOW_NAME = /\d{2}-[a-z0-9-]+$/u;
+const STATE_FILE = "flow.json";
+const JSON_INDENT = 2;
+const MESSAGES = "messages.json";
+
+class Refusal extends Error {}
+class Misuse extends Error {}
+
+/** The sentence named `name` in messages.json, its `{values}` filled in. */
+function worded(name, values = {}) {
+  const sentences = JSON.parse(fs.readFileSync(path.join(__dirname, MESSAGES), "utf8"));
+  return sentences[name].replace(/\{(\w+)\}/gu, (whole, key) => (key in values ? values[key] : whole));
+}
+
+const refuse = (name, values) => {
+  throw new Refusal(worded(name, values));
+};
+const misuse = (name, values) => {
+  throw new Misuse(worded(name, values));
+};
+
+function readFlowRoot() {
+  const file = path.join(FLOW, "SKILL.md");
+  const root = readRoot(fs.readFileSync(file, "utf8"));
+  if (root.problem) refuse("flow-invalid", { file, line: String(root.problem.line), problem: root.problem.case });
+  if (!root.first) refuse("flow-no-route", { file });
+  // Any end but the success one stops a run without proof, so a graph without it would never be gated.
+  if (!root.ends.has(SUCCESS_END)) refuse("flow-no-success", { file, end: SUCCESS_END });
+  const [stopless] = stoplessPhases(root);
+  if (stopless) refuse("flow-no-stop", { file, phase: stopless });
+  return root;
+}
+
+const flowName = (folder) => folder.match(FLOW_NAME)?.[0] ?? folder;
+const OWN = flowName(path.basename(FLOW));
+
+const readRun = (file) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : undefined);
+const writeRun = (file, run) => fs.writeFileSync(file, `${JSON.stringify(run, null, JSON_INDENT)}\n`);
+
+/** The task's run, refused when another flow owns it: only that flow's runtime may move it. */
+function ownRun(ctx) {
+  const run = readRun(ctx.file);
+  if (run && flowName(run.flow) !== OWN) refuse("run-foreign", { flow: run.flow, own: OWN });
+  return run;
+}
+
+const phaseText = (root, phase) => {
+  const file = root.files.get(phase);
+  return file && fs.existsSync(path.join(FLOW, file)) ? fs.readFileSync(path.join(FLOW, file), "utf8") : undefined;
+};
+
+/** What to read and run on entering a phase, so a model sees each drawn call before acting. */
+function phaseBrief(root, run) {
+  const text = phaseText(root, run.at);
+  if (text === undefined) return [];
+  const file = root.files.get(run.at);
+  const calls = readNodes(text).filter((node) => node.kind === "call");
+  return calls.length ? [worded("phase-read-calls", { file }), ...calls.map((node) => worded("phase-call", { call: node.value }))] : [worded("phase-read", { file })];
+}
+
+/** The reports declared by the phases the run entered, this one included, that the task folder lacks. A route to a stopping end needs none. */
+function missingReports(root, run, outcome, task) {
+  if (stopsAt(root, root.routes.get(run.at)?.get(outcome))) return [];
+  const phases = new Set([...run.route.map((step) => step.phase), run.at]);
+  return [...phases].flatMap((phase) => {
+    const text = phaseText(root, phase);
+    return (text === undefined ? [] : declaredReports(text)).filter((report) => !fs.existsSync(path.join(task, report)));
+  });
+}
+
+function start(ctx, args) {
+  const [mode] = args;
+  if (args.length !== 1 || !MODES.includes(mode)) misuse("misuse-start");
+  const root = readFlowRoot();
+  const found = ownRun(ctx);
+  if (found && !root.ends.has(found.at)) return [worded("run-resumed", { phase: found.at, mode: found.mode })];
+  const run = { flow: OWN, mode, at: root.first, route: [], attempt: (found?.attempt ?? 0) + 1 };
+  writeRun(ctx.file, run);
+  return [worded("run-started", { phase: root.first }), ...phaseBrief(root, run)];
+}
+
+/** How often the run already entered `phase`: each entry but a current one ended with a step out of it. */
+const entriesOf = (run, phase) => run.route.filter((step) => step.phase === phase).length + (run.at === phase ? 1 : 0);
+
+function route(ctx, args) {
+  const [outcome] = args;
+  if (args.length !== 1) misuse("misuse-route");
+  const root = readFlowRoot();
+  const found = ownRun(ctx);
+  if (!found) refuse("run-unstarted");
+  const drawn = root.routes.get(found.at);
+  if (!drawn) refuse("run-lost-phase", { phase: found.at });
+  const next = drawn.get(outcome);
+  if (next === undefined) refuse("run-unknown-outcome", { outcome, phase: found.at, outcomes: [...drawn.keys()].join(", ") });
+  if (!root.ends.has(next) && entriesOf(found, next) >= MAX_PHASE_ENTRIES) {
+    refuse("run-capped", { phase: next, times: String(MAX_PHASE_ENTRIES), stop: routeHint(stopOutcomes(root, found.at)) });
+  }
+  const missing = missingReports(root, found, outcome, ctx.task);
+  if (missing.length) refuse("run-missing-report", { outcome, reports: missing.join(", ") });
+  const run = { ...found, at: next, route: [...found.route, { phase: found.at, outcome }] };
+  writeRun(ctx.file, run);
+  return [worded("run-routed", { outcome, phase: run.at }), ...phaseBrief(root, run)];
+}
+
+/** What the caller is told when a command cannot complete, never a stack trace. */
+function refusalOf(error, file) {
+  if (error instanceof Refusal) return error.message;
+  if (error instanceof SyntaxError) return worded("run-bad-state", { file });
+  return `${file}: ${error instanceof Error ? error.message : String(error)}`;
+}
+
+const COMMANDS = { start, route };
+
+function main() {
+  const [folder, name, ...args] = process.argv.slice(2);
+  let file = folder;
+  try {
+    if (!folder || !name) misuse("misuse-arguments");
+    if (!fs.existsSync(folder) || !fs.statSync(folder).isDirectory()) misuse("misuse-folder", { folder });
+    // A project root would make the task folder commit the whole tree.
+    if (fs.existsSync(path.join(folder, ".git"))) misuse("misuse-root", { folder });
+    if (!Object.hasOwn(COMMANDS, name)) misuse("misuse-command", { name });
+    // The canonical path, so a task folder spelled in another case or by its Windows short name is still one task.
+    const task = fs.realpathSync.native(folder);
+    const ctx = { task, file: path.join(task, STATE_FILE) };
+    file = ctx.file;
+    process.stdout.write(`${COMMANDS[name](ctx, args).join("\n")}\n`);
+  } catch (error) {
+    const usage = error instanceof Misuse;
+    process.stderr.write(usage ? `${error.message}\n${worded("usage")}\n` : `${refusalOf(error, file)}\n`);
+    process.exitCode = usage ? EXIT_USAGE : EXIT_REFUSED;
+  }
+}
+
+if (require.main === module) main();
