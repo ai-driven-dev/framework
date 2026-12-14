@@ -1,6 +1,6 @@
 # AIDD kit for Claude Code
 
-A Docker Sandbox mixin kit that installs the [AI-Driven Dev (AIDD)](https://github.com/ai-driven-dev/framework) framework into a `claude` sandbox: its marketplace plus `aidd-context`, `aidd-refine`, `aidd-dev`, `aidd-vcs`, `aidd-pm`, `aidd-orchestrator` and `aidd-ui`.
+A Docker Sandbox mixin kit that installs the [AI-Driven Dev (AIDD)](https://github.com/ai-driven-dev/framework) framework into a `claude` sandbox: its marketplace plus `aidd-context`, `aidd-refine`, `aidd-dev`, `aidd-vcs`, `aidd-pm` and `aidd-orchestrator`.
 
 ## Install
 
@@ -25,6 +25,5 @@ sbx run claude --kit ./kits/aidd-sbx-claude
 ## Scope
 
 - Claude Code only: `setup.install` checks for the `claude` CLI and exits if it is absent.
-- `aidd-ui` is installed although it is beta and off the recommended path.
-- `aidd-telemetry` is opt-in by design and `aidd-qa` needs `ffmpeg`, `ffprobe` and a Playwright browser the sandbox lacks: neither is installed. Add one with `claude plugin install <name>@aidd-framework`.
+- `aidd-ui` is alpha, `aidd-telemetry` is opt-in by design and `aidd-qa` needs `ffmpeg`, `ffprobe` and a Playwright browser the sandbox lacks: none is installed. Add one with `claude plugin install <name>@aidd-framework`.
 - A mixin kit, not a full sandbox template: it extends an existing `claude` agent image, it does not build or replace one.

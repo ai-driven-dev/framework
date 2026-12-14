@@ -23,20 +23,19 @@ setup:
           exit 1
         }
         claude plugin marketplace add ai-driven-dev/framework
-        # aidd-telemetry (opt-in) and aidd-qa (needs ffmpeg and a browser) stay out.
+        # aidd-ui (alpha), aidd-telemetry (opt-in) and aidd-qa (needs ffmpeg and a browser) stay out.
         for plugin in \
           aidd-context \
           aidd-refine \
           aidd-dev \
           aidd-vcs \
           aidd-pm \
-          aidd-orchestrator \
-          aidd-ui
+          aidd-orchestrator
         do
           claude plugin install "${plugin}@aidd-framework"
         done
       user: "1000"
-      description: "Install the AIDD marketplace, its recommended plugins and aidd-ui"
+      description: "Install the AIDD marketplace and its recommended plugins"
 
     # `claude plugin install` writes ~/.claude/settings.json, but the sandbox
     # runtime overwrites that file at every session start. Mirror the install
@@ -61,16 +60,10 @@ setup:
 
 agentInstructions:
   content: |
-    The AI-Driven Dev (AIDD) framework is installed as Claude Code plugins. Its
-    skills are namespaced `/<plugin>:<skill>`, and cover a full SDLC:
+    The AI-Driven Dev (AIDD) framework is installed as Claude Code plugins.
+    Run `/plugin` to list what is available, and
+    `/aidd-orchestrator:01-sdlc "<goal>"` to run the whole pipeline from idea
+    to reviewed pull request.
 
-    - `/aidd-orchestrator:01-sdlc "<goal>"` runs the whole pipeline: frame →
-      plan → implement → validate → review → challenge → ship.
-    - Single steps live in `aidd-dev` (`01-plan`, `02-implement`, `05-review`,
-      `08-debug`, …), `aidd-context` (project onboarding and context artifacts),
-      `aidd-pm` (backlog, user stories), `aidd-vcs` (commit, pull-request),
-      `aidd-ui` (screen design, from `01-journeys` to `06-review`).
-
-    Prefer these skills over an ad-hoc approach when the user asks for AIDD, a
-    structured SDLC, or names one of the steps above. Run `/plugin` to list
-    what is available.
+    Prefer these skills over an ad-hoc approach when the user asks for AIDD or
+    a structured SDLC.
