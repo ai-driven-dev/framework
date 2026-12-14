@@ -41,16 +41,16 @@ Bootstrap, project init, context-artifact generation, diagrams, learning, and ex
 
 | Event | Matcher | Runs | Verdicts | Cases |
 | --- | --- | --- | --- | --- |
-| `SessionStart` | - | `hooks/memory.cjs` `load` | `continue` `inform` | `malformed-marker` `duplicated-marker` `unpaired-marker` `markers-out-of-order` `markers-in-fence` `foreign-line` `not-written` |
+| `SessionStart` | - | `hooks/memory.cjs` `load` | `continue` `inform` | `malformed-marker` `duplicated-marker` `unpaired-marker` `markers-out-of-order` `markers-in-fence` `foreign-line` `not-written` `lost-line` `lost-lines` |
 | `SessionStart` | - | `hooks/artifacts.cjs` `start` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
 | `PostToolUse` | `Write\|Edit\|Bash\|Shell\|bash\|PowerShell` | `hooks/artifacts.cjs` `mark` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
-| `Stop` | - | `hooks/memory.cjs` `sync` | `continue` `inform` | `malformed-marker` `duplicated-marker` `unpaired-marker` `markers-out-of-order` `markers-in-fence` `foreign-line` `not-written` |
+| `Stop` | - | `hooks/memory.cjs` `sync` | `continue` `inform` | `malformed-marker` `duplicated-marker` `unpaired-marker` `markers-out-of-order` `markers-in-fence` `foreign-line` `not-written` `lost-line` `lost-lines` |
 
 <!--extras-aidd-context:end-->
 
 ## 💻 aidd-dev
 
-Code transformation: plan, implement, assert, audit, review, test, refactor, debug, for-sure, batch.
+Code transformation: plan, implement, assert, audit, review, test, refactor, debug, batch.
 
 | Skill           | Role                                                                       | Actions                                                                         |
 | --------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
@@ -62,7 +62,6 @@ Code transformation: plan, implement, assert, audit, review, test, refactor, deb
 | `06-test`       | Write and iterate developer-side tests, validate journeys in the browser during implementation - not independent acceptance QA or reviewer evidence | `01-test`, `02-test-journey` |
 | `07-refactor`   | Improve code without changing behavior across four axes                    | `01-performance`, `02-security`, `03-cleanup`, `04-architecture`                 |
 | `08-debug`      | Reproduce and fix bugs with a test-driven workflow                         | `01-reproduce`, `02-debug`, `03-reflect-issue`                                   |
-| `09-for-sure`   | Iterative loop that retries until a success condition is met               | `01-init-tracking`, `02-auto-accept`, `03-autonomous-loop`                       |
 | `10-batch`       | Execute independent tasks in parallel and summarize each agent's status and result | `01-batch`                                                            |
 
 <!--extras-aidd-dev:start-->
