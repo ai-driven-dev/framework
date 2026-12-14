@@ -7,6 +7,7 @@ const { describe, it, beforeEach, afterEach } = require("node:test");
 const { ENGINE_FILES } = require("../../check/engine/sync.cjs");
 
 const SYNC = path.resolve(__dirname, "../../check/engine/sync.cjs");
+const { RUNTIME_FILES } = require("../../../plugins/aidd-context/skills/14-flow-generate/scripts/scaffold-flow.cjs");
 
 /** The vendored engine copies: sync writes them, --check reads only and names the stale ones. */
 
@@ -47,6 +48,40 @@ describe("contract sync", () => {
     assert.match(run.stdout, /skills\/a\/scripts\/lib\/ops\.cjs differs/u);
     assert.equal(sync().status, 0);
     assert.equal(sync("--check").status, 0);
+  });
+
+  describe("flow runtime", () => {
+    const flowRuntime = () => path.join(root, "plugins", "aidd-context", "skills", "14-flow-generate");
+    const writeRuntime = () => RUNTIME_FILES.forEach((file) => {
+      fs.mkdirSync(path.dirname(path.join(flowRuntime(), file)), { recursive: true });
+      fs.writeFileSync(path.join(flowRuntime(), file), `// ${file}\n`);
+    });
+    const flow = (name) => path.join(root, "plugins", "p", "skills", name);
+
+    it("refreshes each runtime file, and the brief, only in a skill that already holds flow-state.cjs", () => {
+      writeRuntime();
+      fs.mkdirSync(path.dirname(path.join(flow("held"), RUNTIME_FILES[0])), { recursive: true });
+      fs.writeFileSync(path.join(flow("held"), RUNTIME_FILES[0]), "// old\n");
+      const run = sync("--check");
+      assert.equal(run.status, 1);
+      for (const file of RUNTIME_FILES) assert.match(run.stdout, new RegExp(`skills/held/${file.replace(".", "\\.")} differs from the flow runtime`, "u"));
+      sync();
+      for (const file of RUNTIME_FILES) assert.equal(fs.readFileSync(path.join(flow("held"), file), "utf8"), `// ${file}\n`);
+      assert.equal(fs.existsSync(path.join(flow("a"), RUNTIME_FILES[0])), false);
+      assert.equal(sync("--check").status, 0);
+    });
+
+    it("names an edited runtime copy, and the sync repairs it", () => {
+      writeRuntime();
+      fs.mkdirSync(path.dirname(path.join(flow("held"), RUNTIME_FILES[0])), { recursive: true });
+      fs.writeFileSync(path.join(flow("held"), RUNTIME_FILES[0]), "");
+      sync();
+      const brief = RUNTIME_FILES.find((file) => file.endsWith("brief.md"));
+      fs.appendFileSync(path.join(flow("held"), brief), "edited\n");
+      assert.match(sync("--check").stdout, /brief\.md differs/u);
+      sync();
+      assert.equal(sync("--check").status, 0);
+    });
   });
 
   describe("hook copies", () => {

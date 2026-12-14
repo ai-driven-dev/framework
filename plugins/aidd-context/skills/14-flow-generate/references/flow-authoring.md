@@ -1,0 +1,26 @@
+# Define a flow
+
+- Give the flow one outcome and define its evidence, and end its success route at the root end `done`.
+- Group calls by handoff and load a phase when its route is taken.
+- Leave execution to the capability that owns it, called by name when installed, never searched at run time.
+- Label branches with observable conditions and give loops a way out.
+- Write a rule only for what no graph shows, once, in the narrowest scope it governs.
+
+## Choose each step
+
+| Step | When | Brief |
+| --- | --- | --- |
+| Skill call | an installed skill already owns the procedure | the input the skill needs |
+| Agent call | work that needs a fresh context: an independent judgement, a heavy read kept out of the main thread, parallel work or restricted tools | [brief.md](../assets/brief.md) |
+| Human wait | only the user can give the decision | what is decided, with one route per answer |
+| Plain step | glue between calls: read a result, choose a route | none |
+
+- Never judge work in the context that produced it.
+- Keep in the main thread any work whose brief would cost more than doing it.
+- Name the installed agent that owns the responsibility.
+
+## Prove the work
+
+- Name the report a node writes as `into <file>.md`: `route` refuses a run while a report that the routes taken declare is not in the task folder.
+- A node on only some paths to an outcome is never required, and a route to an end other than `done` needs no report.
+- Give each phase an outcome that stops the run: the runtime caps how often a run enters a phase, then refuses a route back into it.
