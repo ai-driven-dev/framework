@@ -8,29 +8,10 @@ const yaml = require("js-yaml");
 
 const root = path.resolve(__dirname, "../..");
 const specPath = path.join(root, "kits/aidd-sbx-claude/spec.yaml");
-
-const INSTALLED_PLUGINS = [
-  "aidd-context",
-  "aidd-dev",
-  "aidd-orchestrator",
-  "aidd-pm",
-  "aidd-refine",
-  "aidd-vcs",
-].sort();
+const stampPath = path.join(root, "kits/aidd-sbx-claude/stamp.sh");
 
 function loadSpec() {
   return yaml.load(fs.readFileSync(specPath, "utf8"));
-}
-
-/** The exact `for plugin in ... do` list the install command loops over, read from the live
- * spec rather than re-typed, so a future edit to the loop cannot drift from this test unnoticed. */
-function installedPlugins(installCommand) {
-  const match = installCommand.match(/for plugin in([\s\S]*?)\ndo\b/);
-  assert.ok(match, "expected a `for plugin in ... do` loop in the install command");
-  return match[1]
-    .split(/[\s\\]+/)
-    .map((name) => name.trim())
-    .filter(Boolean);
 }
 
 /** Runs the merge command verbatim, pointed at fixture paths instead of its hardcoded
@@ -51,14 +32,28 @@ function withTempDir(fn) {
   }
 }
 
-test("the install loop names the recommended plugins, never aidd-ui, aidd-qa or aidd-telemetry", () => {
+test("the install goes through the aidd CLI at the stamped release, with no hardcoded plugin list", () => {
   const spec = loadSpec();
-  const plugins = installedPlugins(spec.setup.install[0].command);
+  const command = spec.setup.install[0].command.replace(/\\\n\s*/g, "");
 
-  assert.deepEqual([...plugins].sort(), INSTALLED_PLUGINS);
-  assert.ok(!plugins.includes("aidd-ui"), "aidd-ui is alpha and off the recommended path");
-  assert.ok(!plugins.includes("aidd-qa"), "aidd-qa needs ffmpeg and a browser the sandbox lacks");
-  assert.ok(!plugins.includes("aidd-telemetry"), "aidd-telemetry is opt-in by design");
+  assert.match(command, /setup --global --source remote --ide claude --plugins recommended/);
+  assert.match(command, /--release "v@RELEASE@"/);
+  assert.match(command, /@ai-driven-dev\/cli@@CLI@/);
+  assert.doesNotMatch(command, /claude plugin install|for plugin in/);
+  assert.ok(spec.permissions.network.allow.includes("registry.npmjs.org"), "npx fetches the CLI from npm");
+});
+
+test("stamp.sh replaces every placeholder with the release and the CLI version", () => {
+  withTempDir((dir) => {
+    const out = path.join(dir, "kit");
+    execFileSync("sh", [stampPath, "1.2.3", "4.5.6", out], { stdio: "pipe" });
+    const stamped = fs.readFileSync(path.join(out, "spec.yaml"), "utf8");
+
+    assert.doesNotMatch(stamped, /@RELEASE@|@CLI@/);
+    assert.equal(yaml.load(stamped).version, "1.2.3");
+    assert.match(stamped, /--release "v1\.2\.3"/);
+    assert.match(stamped, /@ai-driven-dev\/cli@4\.5\.6/);
+  });
 });
 
 test("the managed-settings merge adds the marketplace and plugins, keeping unrelated keys", () => {
