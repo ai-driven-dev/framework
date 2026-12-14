@@ -11,7 +11,7 @@
 | M5 | warning | 35 words | a bullet or a table cell over the limit |
 | M6 | warning | 400 words | a file over the limit |
 | M7 | warning | 12 words | a sentence also written in another memory file |
-| M8 | error | none | `coding-assertions.md` `## Gates` missing a table under `Agent`, `Hooks` or `CI` |
+| M8 | error | none | `coding-assertions.md` misses a `Gates` table its template holds |
 
 ## Reader rules
 

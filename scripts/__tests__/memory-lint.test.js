@@ -283,6 +283,20 @@ test("M8: a heading inside a fence is no subsection, and another file is never j
   assert.deepEqual(ids(lint("# T\n", {}, {}, "testing.md")), []);
 });
 
+test("M8: it requires the Gates tables its own template holds, not a fixed list", () => {
+  const [rule] = RULES.filter(({ id }) => id === "M8");
+  const templates = fs.mkdtempSync(path.join(os.tmpdir(), "memory-template-"));
+  try {
+    write(templates, "memory/coding-assertions.md", `# T\n\n## Gates\n\n${GATES([["Local", GATE_TABLE], ["Notes", "Prose.\n"]]).split("## Gates\n\n")[1]}`);
+    const check = (text) => rule.check({ file: `${MEMORY}/coding-assertions.md`, text, templates: path.join(templates, "memory") }).map((found) => found.offending);
+    assert.deepEqual(check(GATES([["Local", GATE_TABLE]])), []);
+    assert.deepEqual(check(GATES([["Agent", GATE_TABLE]])), ["### Local"]);
+    assert.deepEqual(rule.check({ file: `${MEMORY}/coding-assertions.md`, text: "# T\n", templates: null }), []);
+  } finally {
+    fs.rmSync(templates, { recursive: true, force: true });
+  }
+});
+
 test("errors come before warnings", () => {
   const problems = lint(`# T\n\n- ${words(36)}\n\n${words(26)}\n`);
   assert.deepEqual(ids(problems), ["M1", "M5"]);

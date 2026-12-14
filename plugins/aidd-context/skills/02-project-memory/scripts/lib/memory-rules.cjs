@@ -132,15 +132,18 @@ function templatesFolder() {
   return fs.existsSync(folder) ? folder : null;
 }
 
-function templateSlots(name, folder) {
+/** The text of every template called `name` under `folder`. */
+function templateTexts(name, folder) {
   if (folder === null) return [];
-  const slots = new Set();
-  for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
+  return fs.readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(folder, entry.name);
-    if (entry.isDirectory()) templateSlots(name, full).forEach((slot) => slots.add(slot));
-    else if (entry.name === name) for (const [slot] of fs.readFileSync(full, "utf8").matchAll(TEMPLATE_SLOT)) slots.add(slot);
-  }
-  return [...slots];
+    if (entry.isDirectory()) return templateTexts(name, full);
+    return entry.name === name ? [fs.readFileSync(full, "utf8")] : [];
+  });
+}
+
+function templateSlots(name, folder) {
+  return [...new Set(templateTexts(name, folder).flatMap((text) => [...text.matchAll(TEMPLATE_SLOT)].map(([slot]) => slot)))];
 }
 
 /** Only an exact slot of the same template counts. Limit: no templates folder, nothing found. */
@@ -195,15 +198,13 @@ function longFile({ file, text }) {
 
 const HEADING = /^(#{1,6})\s+(.*?)\s*$/u;
 const GATES_FILE = "coding-assertions.md";
-const GATES_PARTS = ["Agent", "Hooks", "CI"];
 
-/** The gates file's `## Gates` holds `### Agent`, `### Hooks` and `### CI`, each with a table. */
-function gateTables({ file, text }) {
-  if (path.posix.basename(file) !== GATES_FILE) return [];
+/** The line of `## Gates` (null when absent) and, per `###` under it, whether it holds a table. */
+function gateSections(text) {
   let gates = null;
   let inside = false;
-  const parts = new Map();
   let part = null;
+  const parts = new Map();
   for (const { number, text: line } of proseLines(text)) {
     const heading = HEADING.exec(line);
     if (heading === null) {
@@ -218,10 +219,22 @@ function gateTables({ file, text }) {
     part = inside && hashes.length === 3 ? title : null;
     if (part !== null && !parts.has(part)) parts.set(part, false);
   }
-  const fix = "write it as the template does: a Command, When and Proves table";
+  return { gates, parts };
+}
+
+/** The gates file holds a table under each `### ` of `## Gates` that its template holds one under. Limit: no template, nothing judged. */
+function gateTables({ file, text, templates = templatesFolder() }) {
+  if (path.posix.basename(file) !== GATES_FILE) return [];
+  const required = new Set();
+  for (const template of templateTexts(GATES_FILE, templates)) {
+    for (const [name, hasTable] of gateSections(template).parts) if (hasTable) required.add(name);
+  }
+  if (required.size === 0) return [];
+  const { gates, parts } = gateSections(text);
+  const fix = "write it as the template does";
   const wrong = (offending, message, line) => problem({ file, line, rule: "M8", severity: ERROR, message, fix, offending });
   if (gates === null) return [wrong("## Gates", "no `## Gates` section", 1)];
-  return GATES_PARTS.filter((name) => parts.get(name) !== true).map((name) =>
+  return [...required].filter((name) => parts.get(name) !== true).map((name) =>
     wrong(`### ${name}`, `\`### ${name}\` has no table under \`## Gates\``, gates)
   );
 }

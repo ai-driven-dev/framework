@@ -20,7 +20,7 @@ An agent runs the `Agent` rows before it calls work done; it reads `Hooks` and `
 
 | Command | When | Proves |
 | --- | --- | --- |
-| {{CI job}} | {{event}} | {{what green proves}} |
+| {{CI job, or none}} | {{event}} | {{what green proves}} |
 
 ## Prerequisites
 

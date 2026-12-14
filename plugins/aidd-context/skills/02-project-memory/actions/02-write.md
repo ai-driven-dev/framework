@@ -22,7 +22,7 @@ The written bank.
 - `aidd_docs/memory/` holds the [capability table](../references/capabilities.md)'s files and the team's own, kept as they are.
 - Create `internal/decisions/` with the first decision record, not by scaffold.
 - Name no file whose capability was answered no.
-- Fill a created file's template with the list's lines, dropping an empty section but writing `none` in an empty `Gates` subsection.
+- Fill a created file's template with the list's lines, dropping an empty section and an unanswered question.
 - A fact goes to the file its capability row names, never to another file.
 - A file the team keeps in `internal/` or `external/`, or under an Accepted name, is written there.
 - Apply only what the reply approves; a move out of the bank counts as a removal.
