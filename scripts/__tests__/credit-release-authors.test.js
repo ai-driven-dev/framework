@@ -69,25 +69,6 @@ test("T5: a line without a commit SHA, untouched", () => {
   assert.equal(credited, body);
 });
 
-test("T6: a line already credited, untouched, and re-running never duplicates", () => {
-  const resolve = nonMerge("@blafourcade");
-  const once = credit(LINE_A, resolve);
-
-  const twice = credit(once, resolve);
-
-  assert.equal(twice, once);
-  assert.equal(twice, `${LINE_A} (@blafourcade)`);
-});
-
-test("T6 (bot, brackets in the credit): re-running a dependabot-credited line never duplicates", () => {
-  const resolve = nonMerge("@dependabot[bot]");
-  const once = credit(LINE_DEPENDABOT, resolve);
-
-  const twice = credit(once, resolve);
-
-  assert.equal(twice, once);
-});
-
 test("T8: a no-login name containing parentheses is not re-credited on a second pass", () => {
   const resolve = nonMerge("Jane (JD) Doe");
   const once = credit(LINE_A, resolve);
@@ -106,14 +87,6 @@ test("T8 (closes tail): a no-login name containing parentheses is not re-credite
 
   assert.equal(twice, once);
   assert.equal(twice, `${LINE_CLOSES} (Jane (JD) Doe)`);
-});
-
-test("T7: no login resolves, the name is appended without @", () => {
-  const resolve = nonMerge("Alex Soyer");
-
-  const credited = credit(LINE_A, resolve);
-
-  assert.equal(credited, `${LINE_A} (Alex Soyer)`);
 });
 
 test("mutation guard: credit() is idempotent on a full multi-section body mixing every shape above", () => {

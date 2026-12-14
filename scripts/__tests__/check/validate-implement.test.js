@@ -98,54 +98,28 @@ describe("validate-implement", () => {
     assert.doesNotMatch(r.out, FINDING);
   });
 
-  it("refuses a plan status outside the lifecycle", () => {
-    const r = run(folder("done", [{ status: "pending" }]));
-    assert.equal(r.code, 1);
-    assert.match(r.out, /plan\.md:\d+ IMPLEMENT-01 .*"done"/);
-  });
-
-  it("refuses a phase status outside the lifecycle", () => {
-    const r = run(folder("in-progress", [{ status: "implemented" }]));
-    assert.match(r.out, /phase-1\.md:\d+ IMPLEMENT-02 .*"implemented"/);
-  });
-
-  it("refuses a pending plan whose phase has moved", () => {
-    const r = run(folder("pending", [{ status: "in-progress" }]));
-    assert.match(r.out, /plan\.md:1 IMPLEMENT-03 status pending but phase 1 is in-progress/);
-  });
-
-  it("refuses an implemented plan with a phase not done", () => {
-    const r = run(folder("implemented", [{ status: "done" }, { status: "in-progress", deps: "1" }]));
-    assert.match(r.out, /plan\.md:1 IMPLEMENT-03 status implemented but phase 2 is in-progress/);
-  });
-
-  it("refuses two phases in progress at once", () => {
-    const r = run(folder("in-progress", [{ status: "in-progress" }, { status: "in-progress" }]));
-    assert.match(r.out, /phases 1, 2 are in-progress together/);
-  });
-
-  it("refuses a phase in progress together with the phase it depends on", () => {
-    const r = run(folder("in-progress", [{ status: "in-progress" }, { status: "in-progress", deps: "1" }]));
-    assert.match(r.out, /phase 2 is in-progress but depends on phase 1 \(in-progress\)/);
-  });
-
-  it("refuses an implemented plan with no run recorded", () => {
-    const r = run(folder("implemented", [{ status: "done" }], { runs: null }));
-    assert.match(r.out, /run\.md:1 IMPLEMENT-05 no "## Run" recorded, append one/);
-  });
-
-  it("refuses an implemented plan whose run file holds no run", () => {
-    const r = run(folder("implemented", [{ status: "done" }], { runs: "# Run\n" }));
-    assert.match(r.out, /run\.md:1 IMPLEMENT-05 no "## Run" recorded/);
-  });
+  /** Each refusal: its title, the plan status, its phases, the folder options, and the finding it prints. */
+  const REFUSALS = [
+    ["refuses a plan status outside the lifecycle", "done", [{ status: "pending" }], {}, /plan\.md:\d+ IMPLEMENT-01 .*"done"/],
+    ["refuses a phase status outside the lifecycle", "in-progress", [{ status: "implemented" }], {}, /phase-1\.md:\d+ IMPLEMENT-02 .*"implemented"/],
+    ["refuses a pending plan whose phase has moved", "pending", [{ status: "in-progress" }], {}, /plan\.md:1 IMPLEMENT-03 status pending but phase 1 is in-progress/],
+    ["refuses an implemented plan with a phase not done", "implemented", [{ status: "done" }, { status: "in-progress", deps: "1" }], {}, /plan\.md:1 IMPLEMENT-03 status implemented but phase 2 is in-progress/],
+    ["refuses two phases in progress at once", "in-progress", [{ status: "in-progress" }, { status: "in-progress" }], {}, /phases 1, 2 are in-progress together/],
+    ["refuses a phase in progress together with the phase it depends on", "in-progress", [{ status: "in-progress" }, { status: "in-progress", deps: "1" }], {}, /phase 2 is in-progress but depends on phase 1 \(in-progress\)/],
+    ["refuses an implemented plan with no run recorded", "implemented", [{ status: "done" }], { runs: null }, /run\.md:1 IMPLEMENT-05 no "## Run" recorded, append one/],
+    ["refuses an implemented plan whose run file holds no run", "implemented", [{ status: "done" }], { runs: "# Run\n" }, /run\.md:1 IMPLEMENT-05 no "## Run" recorded/],
+    ["refuses a phase started before what it depends on is done", "in-progress", [{ status: "in-progress" }, { status: "pending", deps: "1" }, { status: "done", deps: "1, 2" }], {}, /phase 3 is done but depends on phase 2 \(pending\)/],
+  ];
+  for (const [title, plan, phases, options, finding] of REFUSALS) {
+    it(title, () => {
+      const r = run(folder(plan, phases, options));
+      assert.equal(r.code, 1);
+      assert.match(r.out, finding);
+    });
+  }
 
   it("asks for no run before the plan is implemented", () => {
     assert.doesNotMatch(run(folder("in-progress", [{ status: "in-progress" }])).out, FINDING);
-  });
-
-  it("refuses a phase started before what it depends on is done", () => {
-    const r = run(folder("in-progress", [{ status: "in-progress" }, { status: "pending", deps: "1" }, { status: "done", deps: "1, 2" }]));
-    assert.match(r.out, /phase 3 is done but depends on phase 2 \(pending\)/);
   });
 
   it("lets a blocked plan stop with phases half done, in progress together", () => {
