@@ -66,9 +66,9 @@ A run line `tagged, not verified` means the tag exists and the stable branch did
 
 ## Publish the sandbox kit
 
-`build-and-push-kit` pushes `kits/aidd-sbx-claude` to `ghcr.io/ai-driven-dev/aidd-sbx-claude` with `GITHUB_TOKEN`, which writes only a package granted to this repository. One-time setup:
+`build-and-push-kit` pushes one kit per coding agent listed in `kits/aidd-sbx/targets.yaml`, to `ghcr.io/ai-driven-dev/aidd-sbx-<agent>`, with `GITHUB_TOKEN`, which writes only a package granted to this repository. For each new agent, once:
 
-1. Push the kit by hand with a classic token holding `write:packages`: `echo "$TOKEN" | docker login ghcr.io -u <user> --password-stdin`, then `sh kits/aidd-sbx-claude/stamp.sh <release> <cli-version> /tmp/aidd-kit` and `sbx kit push /tmp/aidd-kit ghcr.io/ai-driven-dev/aidd-sbx-claude:bootstrap`.
+1. Push the kit by hand with a classic token holding `write:packages`: `echo "$TOKEN" | docker login ghcr.io -u <user> --password-stdin`, then `node scripts/stamp-kit.js <agent> <release> <cli-version> /tmp/aidd-kit` and `sbx kit push /tmp/aidd-kit ghcr.io/ai-driven-dev/aidd-sbx-<agent>:bootstrap`.
 2. In the package settings, under **Manage Actions access**, add `ai-driven-dev/framework` with the **Write** role.
 3. Set the package visibility to **Public**, so `sbx kit add` pulls it without authentication.
 

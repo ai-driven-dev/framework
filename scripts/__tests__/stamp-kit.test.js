@@ -7,11 +7,14 @@ const test = require("node:test");
 const yaml = require("js-yaml");
 
 const root = path.resolve(__dirname, "../..");
-const specPath = path.join(root, "kits/aidd-sbx-claude/spec.yaml");
-const stampPath = path.join(root, "kits/aidd-sbx-claude/stamp.sh");
+const stampPath = path.join(root, "scripts/stamp-kit.js");
+const targetsPath = path.join(root, "kits/aidd-sbx/targets.yaml");
 
-function loadSpec() {
-  return yaml.load(fs.readFileSync(specPath, "utf8"));
+const tools = () => Object.keys(yaml.load(fs.readFileSync(targetsPath, "utf8")));
+
+function stamp(tool, dir) {
+  execFileSync("node", [stampPath, tool, "1.2.3", "4.5.6", dir], { stdio: "pipe" });
+  return yaml.load(fs.readFileSync(path.join(dir, "spec.yaml"), "utf8"));
 }
 
 /** Runs the merge command verbatim, pointed at fixture paths instead of its hardcoded
@@ -23,6 +26,10 @@ function runMerge(mergeCommand, managed, user) {
   execFileSync("sh", ["-c", script], { stdio: "pipe" });
 }
 
+function claudeMergeCommand() {
+  return withTempDir((dir) => stamp("claude", path.join(dir, "kit")).setup.install[1].command);
+}
+
 function withTempDir(fn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aidd-kit-managed-settings-"));
   try {
@@ -32,33 +39,42 @@ function withTempDir(fn) {
   }
 }
 
-test("the install goes through the aidd CLI at the stamped release, with no hardcoded plugin list", () => {
-  const spec = loadSpec();
-  const command = spec.setup.install[0].command.replace(/\\\n\s*/g, "");
+test("every target stamps a kit named after its agent, installed through the aidd CLI at the release", () => {
+  for (const tool of tools()) {
+    withTempDir((dir) => {
+      const spec = stamp(tool, path.join(dir, "kit"));
+      const command = spec.setup.install[0].command.replace(/\\\n\s*/g, "");
 
-  assert.match(command, /setup --global --source remote --ide claude --plugins recommended/);
-  assert.match(command, /--release "v@RELEASE@"/);
-  assert.match(command, /@ai-driven-dev\/cli@@CLI@/);
-  assert.doesNotMatch(command, /claude plugin install|for plugin in/);
-  assert.ok(spec.permissions.network.allow.includes("registry.npmjs.org"), "npx fetches the CLI from npm");
+      assert.equal(spec.name, `aidd-sbx-${tool}`);
+      assert.equal(spec.version, "1.2.3");
+      assert.match(command, new RegExp(`@ai-driven-dev/cli@4\\.5\\.6 setup --global --source remote --ide ${tool} --plugins recommended --release "v1\\.2\\.3"`));
+      assert.doesNotMatch(JSON.stringify(spec), /@TOOL@|@RELEASE@|@CLI@|claude plugin install|for plugin in/);
+      assert.ok(spec.permissions.network.allow.includes("registry.npmjs.org"), "npx fetches the CLI from npm");
+    });
+  }
 });
 
-test("stamp.sh replaces every placeholder with the release and the CLI version", () => {
-  withTempDir((dir) => {
-    const out = path.join(dir, "kit");
-    execFileSync("sh", [stampPath, "1.2.3", "4.5.6", out], { stdio: "pipe" });
-    const stamped = fs.readFileSync(path.join(out, "spec.yaml"), "utf8");
+test("only a target that asks for it mirrors the install into managed settings", () => {
+  const wanted = yaml.load(fs.readFileSync(targetsPath, "utf8"));
+  for (const tool of tools()) {
+    withTempDir((dir) => {
+      const steps = stamp(tool, path.join(dir, "kit")).setup.install.length;
+      assert.equal(steps, wanted[tool].managedSettings === true ? 2 : 1, tool);
+    });
+  }
+});
 
-    assert.doesNotMatch(stamped, /@RELEASE@|@CLI@/);
-    assert.equal(yaml.load(stamped).version, "1.2.3");
-    assert.match(stamped, /--release "v1\.2\.3"/);
-    assert.match(stamped, /@ai-driven-dev\/cli@4\.5\.6/);
-  });
+test("the matrix lists every target", () => {
+  const out = execFileSync("node", [stampPath, "--matrix"], { encoding: "utf8" });
+  assert.deepEqual(JSON.parse(out), tools());
+});
+
+test("an unknown target is refused", () => {
+  assert.throws(() => execFileSync("node", [stampPath, "nope", "1.2.3", "4.5.6", os.tmpdir()], { stdio: "pipe" }));
 });
 
 test("the managed-settings merge adds the marketplace and plugins, keeping unrelated keys", () => {
-  const spec = loadSpec();
-  const mergeCommand = spec.setup.install[1].command;
+  const mergeCommand = claudeMergeCommand();
 
   withTempDir((dir) => {
     const managed = path.join(dir, "managed.json");
@@ -88,8 +104,7 @@ test("the managed-settings merge adds the marketplace and plugins, keeping unrel
 });
 
 test("the managed-settings merge creates a missing managed file first", () => {
-  const spec = loadSpec();
-  const mergeCommand = spec.setup.install[1].command;
+  const mergeCommand = claudeMergeCommand();
 
   withTempDir((dir) => {
     const managed = path.join(dir, "nested", "managed.json");
@@ -104,8 +119,7 @@ test("the managed-settings merge creates a missing managed file first", () => {
 });
 
 test("the managed-settings merge is a no-op when the user settings file is absent", () => {
-  const spec = loadSpec();
-  const mergeCommand = spec.setup.install[1].command;
+  const mergeCommand = claudeMergeCommand();
 
   withTempDir((dir) => {
     const managed = path.join(dir, "managed.json");
