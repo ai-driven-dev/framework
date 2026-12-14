@@ -3,7 +3,7 @@
 // Usage: node write-rule.cjs --project <abs dir> (--input <request.json> --tools <ids> | --remove <category>/<slug> | --publish [--tools <ids>]) [--plan] [--force] [--kilo-config <file>] [--opencode-config <file>]
 // Tool ids: claude,cursor,copilot,antigravity,codex,opencode,kilo,kiro,kimi.
 // Writes a rule source under aidd_docs/rules and publishes it to each host it targets.
-// Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error, 4 writer bug. Prints one JSON object on stdout.
+// Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error, 4 writer bug. Prints one JSON object on stdout; `findings`, when any, lists each unreadable existing source by path, left untouched.
 const path = require("node:path");
 const { UsageError, refuse, parseOptions, runWriter } = require("./lib/cli.cjs");
 const { HOSTS, TOOLS, renderCopy, copyTools, isIndexed } = require("./rule-hosts.cjs");
@@ -34,18 +34,20 @@ function readOptions(argv) {
 // ---------- planning: decides every write, delete and conflict, touches nothing ----------
 
 // Targets only grow: --tools adds hosts to a rule, never drops one.
-function collectItems(options, sources) {
+function collectItems(options, sources, findings) {
   const tools = options["--tools"] ? selectTools(options["--tools"].split(","), TOOLS) : [];
-  if (options["--input"]) return [itemFromRequest(options["--input"], tools, sources)];
+  if (options["--input"]) return [itemFromRequest(options["--input"], tools, sources, findings)];
   if (options["--remove"]) return [itemFromRemoval(options["--remove"], sources)];
   return [...sources.values()].map((prior) => ({ rule: { ...prior, targets: selectTools([...prior.targets, ...tools], TOOLS) }, prior }));
 }
 
 const withFinalNewline = (text) => (text.endsWith("\n") ? text : `${text}\n`);
 
-function itemFromRequest(file, tools, sources) {
+function itemFromRequest(file, tools, sources, findings) {
   const rule = validateRule({ paths: [], ...readRequest(file), targets: tools });
   if (!rule.body.startsWith(TITLE_PREFIX)) refuse("Body must start with a `# <title>` line.");
+  const unreadable = findings.find((finding) => finding.path === sourcePath(rule));
+  if (unreadable) refuse(unreadable.message);
   const prior = sources.get(sourcePath(rule));
   const targets = selectTools([...(prior ? prior.targets : []), ...tools], TOOLS);
   const written = { ...rule, body: withFinalNewline(rule.body), targets, nativeOptions: { ...prior?.nativeOptions, ...rule.nativeOptions } };
@@ -60,8 +62,8 @@ function itemFromRemoval(identity, sources) {
 }
 
 function planChanges(project, options) {
-  const sources = loadSources(project);
-  const items = collectItems(options, sources);
+  const { sources, findings } = loadSources(project);
+  const items = collectItems(options, sources, findings);
   const plan = { writes: new Map(), conflicts: [] };
   const finalSources = planRuleFiles(plan, project, items, sources);
   for (const [tool, selection] of Object.entries(CONFIG_SELECTION)) {
@@ -74,7 +76,7 @@ function planChanges(project, options) {
   // An existing block is rebuilt too, so lines for hosts that now take copies disappear.
   const indexed = items.some((item) => isIndexed(item.rule));
   if (indexed || INDEX_PRESENT.test(project.read(AGENTS) ?? "")) planIndex(plan, project, finalSources, indexed);
-  return plan;
+  return { ...plan, findings };
 }
 
 function planRuleFiles(plan, project, items, sources) {
@@ -119,7 +121,7 @@ function main(argv) {
   const plan = planChanges(project, options);
   const operations = toOperations(project, plan.writes);
   if (!options["--plan"]) applyPlan(operations, plan.conflicts, options["--force"]);
-  return { files: operations.map((operation) => ({ path: operation.path, operation: operation.operation })), conflicts: plan.conflicts };
+  return { files: operations.map((operation) => ({ path: operation.path, operation: operation.operation })), conflicts: plan.conflicts, ...(plan.findings.length ? { findings: plan.findings } : {}) };
 }
 
 if (require.main === module) runWriter(main);

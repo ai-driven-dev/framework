@@ -2055,8 +2055,8 @@
         "$PROJECT",
         "--publish"
       ],
-      "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Unrecognized source: aidd_docs/rules/01-standards/1-naming.md\"\n  }\n}\n",
+      "exit": 0,
+      "stdout": "{\n  \"files\": [],\n  \"conflicts\": [],\n  \"findings\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"message\": \"Unrecognized source: aidd_docs/rules/01-standards/1-naming.md\"\n    }\n  ]\n}\n",
       "stderr": "",
       "tree": {
         "aidd_docs/rules/01-standards/1-naming.md": "plain text\n"
@@ -2085,8 +2085,8 @@
         "$PROJECT",
         "--publish"
       ],
-      "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Source path does not match its identity: aidd_docs/rules/01-standards/1-other.md\"\n  }\n}\n",
+      "exit": 0,
+      "stdout": "{\n  \"files\": [],\n  \"conflicts\": [],\n  \"findings\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-other.md\",\n      \"message\": \"Source path does not match its identity: aidd_docs/rules/01-standards/1-other.md\"\n    }\n  ]\n}\n",
       "stderr": "",
       "tree": {
         "aidd_docs/rules/01-standards/1-other.md": "<!-- aidd_rule:{\"version\":1,\"category\":\"01-standards\",\"slug\":\"1-naming\",\"description\":\"Naming\",\"paths\":[],\"targets\":[\"codex\"]} -->\n# Naming\n\n- Keep names clear.\n"
@@ -2100,8 +2100,8 @@
         "$PROJECT",
         "--publish"
       ],
-      "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Unsafe path: aidd_docs/rules/01-standards/a\\\\b.md\"\n  }\n}\n",
+      "exit": 0,
+      "stdout": "{\n  \"files\": [],\n  \"conflicts\": [],\n  \"findings\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/a\\\\b.md\",\n      \"message\": \"Unsafe path: aidd_docs/rules/01-standards/a\\\\b.md\"\n    }\n  ]\n}\n",
       "stderr": "",
       "tree": {
         "aidd_docs/rules/01-standards/a\\b.md": "---\ndescription: \"Naming\"\ntargets: [claude]\n---\n\n# Naming\n\n- Keep names clear.\n"
@@ -2146,8 +2146,8 @@
         "$PROJECT",
         "--publish"
       ],
-      "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Invalid category or slug.\"\n  }\n}\n",
+      "exit": 0,
+      "stdout": "{\n  \"files\": [],\n  \"conflicts\": [],\n  \"findings\": [\n    {\n      \"path\": \"aidd_docs/rules/02-quality/1-naming.md\",\n      \"message\": \"Invalid category or slug.\"\n    }\n  ]\n}\n",
       "stderr": "",
       "tree": {
         "aidd_docs/rules/02-quality/1-naming.md": "---\ndescription: \"Naming\"\ntargets: [claude]\n---\n\n# Naming\n\n- Keep names clear.\n"
@@ -2161,8 +2161,8 @@
         "$PROJECT",
         "--publish"
       ],
-      "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Unparseable source line in aidd_docs/rules/01-standards/1-naming.md.\"\n  }\n}\n",
+      "exit": 0,
+      "stdout": "{\n  \"files\": [],\n  \"conflicts\": [],\n  \"findings\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"message\": \"Unparseable source line in aidd_docs/rules/01-standards/1-naming.md.\"\n    }\n  ]\n}\n",
       "stderr": "",
       "tree": {
         "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\nbogus: 1\ntargets: [claude]\n---\n\n# Naming\n\n- Keep names clear.\n"
@@ -2176,8 +2176,8 @@
         "$PROJECT",
         "--publish"
       ],
-      "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Unparseable source line in aidd_docs/rules/01-standards/1-naming.md.\"\n  }\n}\n",
+      "exit": 0,
+      "stdout": "{\n  \"files\": [],\n  \"conflicts\": [],\n  \"findings\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"message\": \"Unparseable source line in aidd_docs/rules/01-standards/1-naming.md.\"\n    }\n  ]\n}\n",
       "stderr": "",
       "tree": {
         "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: Naming\ntargets: [claude]\n---\n\n# Naming\n\n- Keep names clear.\n"
@@ -2191,8 +2191,8 @@
         "$PROJECT",
         "--publish"
       ],
-      "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Unparseable source line in aidd_docs/rules/01-standards/1-naming.md.\"\n  }\n}\n",
+      "exit": 0,
+      "stdout": "{\n  \"files\": [],\n  \"conflicts\": [],\n  \"findings\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"message\": \"Unparseable source line in aidd_docs/rules/01-standards/1-naming.md.\"\n    }\n  ]\n}\n",
       "stderr": "",
       "tree": {
         "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\npaths:\n  - src/**\ntargets: [claude]\n---\n\n# Naming\n\n- Keep names clear.\n"
@@ -2206,8 +2206,8 @@
         "$PROJECT",
         "--publish"
       ],
-      "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Unknown tool; expected claude,cursor,copilot,antigravity,codex,kimi,opencode,kilo,kiro.\"\n  }\n}\n",
+      "exit": 0,
+      "stdout": "{\n  \"files\": [],\n  \"conflicts\": [],\n  \"findings\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"message\": \"Unknown tool; expected claude,cursor,copilot,antigravity,codex,kimi,opencode,kilo,kiro.\"\n    }\n  ]\n}\n",
       "stderr": "",
       "tree": {
         "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\ntargets: [claude, nope]\n---\n\n# Naming\n\n- Keep names clear.\n"
@@ -2287,8 +2287,8 @@
         "$PROJECT",
         "--publish"
       ],
-      "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Unparseable source line in aidd_docs/rules/01-standards/1-naming.md.\"\n  }\n}\n",
+      "exit": 0,
+      "stdout": "{\n  \"files\": [],\n  \"conflicts\": [],\n  \"findings\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"message\": \"Unparseable source line in aidd_docs/rules/01-standards/1-naming.md.\"\n    }\n  ]\n}\n",
       "stderr": "",
       "tree": {
         "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\nnativeOptions: {\"claude\":{\"a\":1}}\nnativeOptions: {\"claude\":{\"a\":2}}\ntargets: [claude]\n---\n\n# Naming\n\n- Keep names clear.\n"
@@ -2302,8 +2302,8 @@
         "$PROJECT",
         "--publish"
       ],
-      "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Unparseable source line in aidd_docs/rules/01-standards/1-naming.md.\"\n  }\n}\n",
+      "exit": 0,
+      "stdout": "{\n  \"files\": [],\n  \"conflicts\": [],\n  \"findings\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"message\": \"Unparseable source line in aidd_docs/rules/01-standards/1-naming.md.\"\n    }\n  ]\n}\n",
       "stderr": "",
       "tree": {
         "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\nnativeOptions: nope\ntargets: [claude]\n---\n\n# Naming\n\n- Keep names clear.\n"
@@ -2317,8 +2317,8 @@
         "$PROJECT",
         "--publish"
       ],
-      "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"cursor: native options require a selected target.\"\n  }\n}\n",
+      "exit": 0,
+      "stdout": "{\n  \"files\": [],\n  \"conflicts\": [],\n  \"findings\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"message\": \"cursor: native options require a selected target.\"\n    }\n  ]\n}\n",
       "stderr": "",
       "tree": {
         "aidd_docs/rules/01-standards/1-naming.md": "---\ndescription: \"Naming\"\nnativeOptions: {\"cursor\":{\"x\":1}}\ntargets: [claude]\n---\n\n# Naming\n\n- Keep names clear.\n"
@@ -2380,8 +2380,8 @@
         "$PROJECT",
         "--publish"
       ],
-      "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Unparseable source: aidd_docs/rules/01-standards/1-naming.md\"\n  }\n}\n",
+      "exit": 0,
+      "stdout": "{\n  \"files\": [],\n  \"conflicts\": [],\n  \"findings\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"message\": \"Unparseable source: aidd_docs/rules/01-standards/1-naming.md\"\n    }\n  ]\n}\n",
       "stderr": "",
       "tree": {
         "aidd_docs/rules/01-standards/1-naming.md": "<!-- aidd_rule:{nope -->\n# Naming\n\n- Keep names clear.\n"
@@ -5078,8 +5078,8 @@
         "$PROJECT",
         "--publish"
       ],
-      "exit": 1,
-      "stdout": "{\n  \"error\": {\n    \"code\": \"REFUSED\",\n    \"message\": \"Symlink on the way to aidd_docs/rules/01-standards/1-naming.md.\"\n  }\n}\n",
+      "exit": 0,
+      "stdout": "{\n  \"files\": [],\n  \"conflicts\": [],\n  \"findings\": [\n    {\n      \"path\": \"aidd_docs/rules/01-standards/1-naming.md\",\n      \"message\": \"Symlink on the way to aidd_docs/rules/01-standards/1-naming.md.\"\n    }\n  ]\n}\n",
       "stderr": "",
       "tree": {
         "aidd_docs/rules/01-standards/1-naming.md": "<symlink ../../../elsewhere.md>",
