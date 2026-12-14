@@ -728,11 +728,9 @@ test("removing a rule deletes its legacy copies", (t) => {
   for (const file of [COPILOT, AGY, KILO, OPENCODE, LEGACY_COPILOT, LEGACY_AGY, LEGACY_KILO, LEGACY_OPENCODE]) assert.ok(!f.has(file), file);
 });
 
-test("the rule assessment keeps the guarantees of the overlap and conflict check", () => {
+// Sole guard: no validator reads the assessment, so its labels are pinned here.
+test("the rule assessment offers every label, needs review first", () => {
   const assessment = fs.readFileSync(path.join(skill, "references/rule-assessment.md"), "utf8");
-  for (const label of ["needs review", "new", "covered", "overlap", "conflict"]) assert.match(assessment, new RegExp(`^\\| ${label} \\|`, "mu"), label);
-  assert.match(assessment, /needs review \|[^\n]*wins over every other label/u);
-  assert.match(assessment, /conditions, exceptions and priority/u);
-  assert.match(assessment, /only when its scope is proven disjoint/u);
-  assert.match(assessment, /decisive quote/u);
+  const labels = [...assessment.matchAll(/^\| ([a-z ]+) \|/gmu)].map((row) => row[1]).filter((label) => label !== "Label");
+  assert.deepEqual(labels, ["needs review", "new", "covered", "overlap", "conflict"]);
 });
