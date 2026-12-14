@@ -3,7 +3,7 @@
 schemaVersion: "2"
 kind: mixin
 name: aidd-sbx-claude
-version: "1.0.0"
+version: "0.0.0" # stamped from the release by stamp.sh
 displayName: AI-Driven Dev Framework
 description: "Installs the AI-Driven Dev (AIDD) plugins into Claude Code: an SDLC of skills and agents, from idea to reviewed pull request"
 sourceURL: "https://github.com/ai-driven-dev/framework"
@@ -11,33 +11,26 @@ sourceURL: "https://github.com/ai-driven-dev/framework"
 permissions:
   network:
     allow:
-      - github.com # for `claude plugin marketplace add`
+      - github.com # the marketplace archive for the release tag
+      - registry.npmjs.org # npx fetches the aidd CLI
 
 setup:
   install:
-    # Runs as the agent, not root: `claude plugin install` writes to $HOME/.claude.
+    # Runs as the agent, not root: the install writes to $HOME/.claude.
     - command: |
         set -e
         command -v claude >/dev/null 2>&1 || {
           echo "aidd-sbx-claude: this kit only applies to the claude agent" >&2
           exit 1
         }
-        claude plugin marketplace add ai-driven-dev/framework
-        # aidd-ui (alpha), aidd-telemetry (opt-in) and aidd-qa (needs ffmpeg and a browser) stay out.
-        for plugin in \
-          aidd-context \
-          aidd-refine \
-          aidd-dev \
-          aidd-vcs \
-          aidd-pm \
-          aidd-orchestrator
-        do
-          claude plugin install "${plugin}@aidd-framework"
-        done
+        # aidd-ui (alpha), aidd-telemetry (opt-in) and aidd-qa (needs ffmpeg and a
+        # browser) are not in the recommended set. @RELEASE@ and @CLI@ come from stamp.sh.
+        npx -y @ai-driven-dev/cli@@CLI@ setup --global --source remote --ide claude \
+          --plugins recommended --release "v@RELEASE@" --yes
       user: "1000"
-      description: "Install the AIDD marketplace and its recommended plugins"
+      description: "Install the recommended AIDD plugins through the aidd CLI"
 
-    # `claude plugin install` writes ~/.claude/settings.json, but the sandbox
+    # The install writes ~/.claude/settings.json, but the sandbox
     # runtime overwrites that file at every session start. Mirror the install
     # into managed-settings.json instead, which the runtime doesn't touch.
     # Merged, not overwritten: other kits and the base image share that file.

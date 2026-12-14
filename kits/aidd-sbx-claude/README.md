@@ -1,6 +1,6 @@
 # AIDD kit for Claude Code
 
-A Docker Sandbox mixin kit that installs the [AI-Driven Dev (AIDD)](https://github.com/ai-driven-dev/framework) framework into a `claude` sandbox: its marketplace plus `aidd-context`, `aidd-refine`, `aidd-dev`, `aidd-vcs`, `aidd-pm` and `aidd-orchestrator`.
+A Docker Sandbox mixin kit that installs the [AI-Driven Dev (AIDD)](https://github.com/ai-driven-dev/framework) framework into a `claude` sandbox: the recommended plugins (`aidd-context`, `aidd-refine`, `aidd-dev`, `aidd-vcs`, `aidd-pm` and `aidd-orchestrator`), installed through the `aidd` CLI at the release the kit was published from.
 
 ## Install
 
@@ -16,10 +16,11 @@ On a new one:
 sbx run claude --kit ghcr.io/ai-driven-dev/aidd-sbx-claude:<version>
 ```
 
-Against this checkout, before it is published:
+Against this checkout, before it is published (`spec.yaml` holds placeholders until stamped):
 
 ```bash
-sbx run claude --kit ./kits/aidd-sbx-claude
+sh kits/aidd-sbx-claude/stamp.sh <release> <cli-version> /tmp/aidd-kit
+sbx run claude --kit /tmp/aidd-kit
 ```
 
 ## Scope

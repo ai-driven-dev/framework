@@ -354,9 +354,12 @@ jobs:
         # populated for ghcr.io. Tagged both by the release version and `latest`.
         run: |
           VERSION="${{ needs.release-please.outputs.version }}"
+          CLI_VERSION="$(node -p "require('./cli/package.json').version")"
           IMAGE="ghcr.io/ai-driven-dev/aidd-sbx-claude"
-          sbx kit push kits/aidd-sbx-claude "${IMAGE}:${VERSION}"
-          sbx kit push kits/aidd-sbx-claude "${IMAGE}:latest"
+          sh kits/aidd-sbx-claude/stamp.sh "${VERSION}" "${CLI_VERSION}" "${RUNNER_TEMP}/kit"
+          sbx kit validate "${RUNNER_TEMP}/kit"
+          sbx kit push "${RUNNER_TEMP}/kit" "${IMAGE}:${VERSION}"
+          sbx kit push "${RUNNER_TEMP}/kit" "${IMAGE}:latest"
 
   publish-cli:
     name: Publish cli
