@@ -30,7 +30,7 @@ flowchart TD
   inspect -->|blocked| blocked
   repair -->|repaired| inspect
   repair -->|gave-up| blocked
-  publish -->|published| done
+  publish -->|opened| done
   publish -->|stopped| blocked
 \`\`\`
 `;
@@ -38,7 +38,7 @@ const phase = (title, nodes, edges) => `# ${title}\n\n\`\`\`mermaid\nflowchart T
 const PHASES = {
   "actions/01-inspect.md": phase("01 - Inspect", ['look[["/aidd-dev:03-assert on the project into inspect.md"]]', "ready([ready])", "broken([broken])", "blocked([blocked])"], ["entry --> look", "look -->|ok| ready", "look -->|bad| broken", "look -->|none| blocked"]),
   "actions/02-repair.md": phase("02 - Repair", ['fix["Repair what is broken"]', "repaired([repaired])", "gave-up([gave-up])"], ["entry --> fix", "fix -->|fixed| repaired", "fix -->|stuck| gave-up"]),
-  "actions/03-publish.md": phase("03 - Publish", ['ship["Write the summary into summary.md"]', "published([published])", "stopped([stopped])"], ["entry --> ship", "ship -->|written| published", "ship -->|failed| stopped"]),
+  "actions/03-publish.md": phase("03 - Publish", ['ship["Write the summary into summary.md"]', "opened([opened])", "stopped([stopped])"], ["entry --> ship", "ship -->|written| opened", "ship -->|failed| stopped"]),
 };
 
 /** A flow folder holding the shipped runtime, and an empty task folder, in a git repository unless `git` is false. */
@@ -90,15 +90,32 @@ describe("flow state", () => {
       assert.equal(run("route", "repaired").status, 0);
       assert.equal(run("route", "ready").status, 0);
       report("summary.md");
-      assert.equal(run("route", "published").status, 0);
+      assert.equal(run("route", "opened").status, 0);
       assert.deepEqual(state().route, [
         { phase: "inspect", outcome: "broken" },
         { phase: "repair", outcome: "repaired" },
         { phase: "inspect", outcome: "ready" },
-        { phase: "publish", outcome: "published" },
+        { phase: "publish", outcome: "opened" },
       ]);
       assert.equal(state().at, "done");
       assert.equal(run("route", "broken").status, 1);
+    }));
+
+  it("tells the caller once, on reaching the success end and not on a stop end", () =>
+    withFlow(({ run, report }) => {
+      const sentence = JSON.parse(fs.readFileSync(path.join(GENERATE, "scripts/messages.json"), "utf8"))["run-ended"];
+      run("start", "auto");
+      report("inspect.md", "summary.md");
+      assert.equal(run("route", "ready").out.includes(sentence), false);
+      const ended = run("route", "opened");
+      assert.equal(ended.out.trim().split("\n").length, 2);
+      assert.equal(ended.out.trim().split("\n").at(-1), sentence);
+    }));
+
+  it("says nothing more on a stop end", () =>
+    withFlow(({ run }) => {
+      run("start", "auto");
+      assert.equal(run("route", "blocked").out.trim().split("\n").length, 1);
     }));
 
   it("lists each call of the phase it enters, so a model sees them before acting", () =>
@@ -176,7 +193,7 @@ describe("flow state", () => {
 
   it("refuses a flow whose graph cannot be run, naming the file and the row", () =>
     withFlow(({ flow, run }) => {
-      fs.writeFileSync(path.join(flow, "SKILL.md"), ROOT.replace("  publish -->|published| done\n", ""));
+      fs.writeFileSync(path.join(flow, "SKILL.md"), ROOT.replace("  publish -->|opened| done\n", ""));
       const result = run("start", "auto");
       assert.equal(result.status, 1);
       assert.match(result.err, /SKILL\.md/u);
@@ -202,12 +219,12 @@ describe("flow state reports", () => {
       run("route", "ready");
       report("summary.md");
       fs.rmSync(path.join(task, "inspect.md"));
-      const refused = run("route", "published");
+      const refused = run("route", "opened");
       assert.equal(refused.status, 1);
       assert.match(refused.err, /inspect\.md/u);
       assert.doesNotMatch(refused.err, /summary\.md/u);
       report("inspect.md");
-      assert.equal(run("route", "published").status, 0);
+      assert.equal(run("route", "opened").status, 0);
     }));
 
   it("lets a run stop from a phase without its reports", () =>

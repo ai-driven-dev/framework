@@ -33,7 +33,7 @@ flowchart TD
   repair -->|review-repaired| review
   repair -->|challenge-repaired| challenge
   repair -->|stopped| stopped
-  publish -->|published| done
+  publish -->|opened| done
   publish -->|stopped| stopped
 ```
 

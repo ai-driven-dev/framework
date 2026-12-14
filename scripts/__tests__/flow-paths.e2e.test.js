@@ -197,7 +197,7 @@ for (const name of SHIPPED) {
     for (const id of opening) assert.ok(noting.every((note) => pathsTo(graph, id).every((nodes) => nodes.includes(note))), `${id} is reached without the notes`);
   });
 
-  test(`${name}: no code is pushed before Deliver ends, every push of code can be repaired, and Publish pushes only the reports it committed`, () => {
+  test(`${name}: no code is pushed before Deliver ends, every push of code can be repaired, and Publish pushes nothing, the run's end tells the caller to`, () => {
     const graphOf = (phase) => graphs.readGraph(text(phase), graphs.PHASE_KINDS);
     const pushing = (phase) => [...graphOf(phase).nodes].filter(([, node]) => node.value && PUSH.test(node.value)).map(([id]) => id);
     const deliver = [...root.phases].find((phase) => root.routes.get(phase).has("delivered"));
@@ -224,8 +224,7 @@ for (const name of SHIPPED) {
       const before = phases.slice(0, phases.indexOf(deliver)).flatMap(pushing);
       if (before.length || phases.indexOf(deliver) < 0) wrong.push(`${phases.join(">")} pushes before Deliver ends`);
     }
-    const publishing = pushing(publish).map((id) => graphOf(publish).nodes.get(id).value);
-    if (publishing.length !== 1 || !/\bcommit\b.*\btask folder\b.*\bpush\b/u.test(publishing[0])) wrong.push(`${publish} does not push only the task folder it commits`);
+    if (pushing(publish).length) wrong.push(`${publish} pushes, after which flow.json would change again`);
     assert.deepEqual(wrong, []);
   });
 

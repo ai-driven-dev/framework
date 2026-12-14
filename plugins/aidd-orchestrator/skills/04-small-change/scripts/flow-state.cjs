@@ -130,7 +130,7 @@ function route(ctx, args) {
   }
   const run = { ...found, at: next, route: [...found.route, { phase: found.at, outcome }] };
   writeRun(ctx.file, run);
-  return [worded("run-routed", { outcome, phase: run.at }), ...phaseBrief(root, run)];
+  return [worded("run-routed", { outcome, phase: run.at }), ...(next === SUCCESS_END ? [worded("run-ended")] : []), ...phaseBrief(root, run)];
 }
 
 /** What the caller is told when a command cannot complete, never a stack trace. */

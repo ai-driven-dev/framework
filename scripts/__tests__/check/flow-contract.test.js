@@ -79,3 +79,38 @@ describe("flow contract", () => {
     });
   }
 });
+
+describe("shipped publish", () => {
+  const CALL = { commit: "/aidd-vcs:01-commit", pullRequest: "/aidd-vcs:02-pull-request" };
+  const publishOf = (name) => {
+    const graph = flowGraph.readGraph(fs.readFileSync(path.join(FLOWS, name, "actions/06-publish.md"), "utf8"), flowGraph.PHASE_KINDS);
+    const callOf = (ref) => [...graph.nodes].find(([, node]) => node.kind === "call" && node.value.includes(ref))?.[0];
+    return { graph, commit: callOf(CALL.commit), pullRequest: callOf(CALL.pullRequest) };
+  };
+  const rootOf = (name) => flowGraph.readRoot(fs.readFileSync(path.join(FLOWS, name, "SKILL.md"), "utf8"));
+  /** The ids a path from `from` can reach through the edges that are not stops. */
+  const after = (graph, from) => {
+    const reached = new Set([from]);
+    for (const id of reached) for (const edge of graph.edges) if (edge.from === id && edge.outcome !== "failed") reached.add(edge.to);
+    return reached;
+  };
+
+  for (const name of SHIPPED) {
+    it(`${name} opens the draft last, straight into the success end, after the reports are committed`, () => {
+      const { graph, commit, pullRequest } = publishOf(name);
+      const [successOutcome] = [...rootOf(name).routes.get("publish")].find(([, target]) => target === flowGraph.SUCCESS_END);
+      const opening = graph.edges.filter((edge) => edge.from === pullRequest && edge.outcome === "opened");
+      assert.equal(opening.length, 1);
+      assert.equal(opening[0].to, successOutcome);
+      assert.equal(graph.nodes.get(successOutcome).value, undefined);
+      assert.ok(after(graph, commit).has(pullRequest));
+      assert.ok(!after(graph, pullRequest).has(commit));
+    });
+
+    it(`${name} has no outcome named published`, () => {
+      const { graph } = publishOf(name);
+      const outcomes = [...rootOf(name).routes.values()].flatMap((drawn) => [...drawn.keys()]);
+      assert.ok(![...outcomes, ...graph.nodes.keys()].includes("published"));
+    });
+  }
+});

@@ -14,6 +14,7 @@
   "run-started": "started at {phase}",
   "run-resumed": "resumed at {phase}, keeping mode {mode}",
   "run-routed": "{outcome} => {phase}",
+  "run-ended": "The run is over: commit the task folder and push the branch, retrying only that step if it fails.",
   "phase-read": "Read {file}.",
   "phase-read-calls": "Read {file}, then run each of these calls on the route you take:",
   "phase-call": "- {call}",
