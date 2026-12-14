@@ -12,10 +12,10 @@ const yamlList = (globs) => globs.map((glob) => `  - ${quote(glob)}\n`).join("")
 const joinedGlobs = (rule) => quote(rule.paths.join(","));
 const codeList = (globs) => globs.map((glob) => `\`${glob}\``).join(", ");
 
-// Each host's copy path and frontmatter, in `targets` order. Codex and Kimi have no rule files: they read a line of the root AGENTS.md index.
+// Each host's copy path and frontmatter, in `targets` order. Codex, Kimi and OpenCode have no rule files: they read a line of the root AGENTS.md index, which OpenCode loads on its own while an `instructions` glob would load every rule in every session.
 // A copy sits under its category folder where the host loads subfolders, else flat as `<category>-<slug>`; `legacyPath` is a former location the writer moves from.
-// Kilo and OpenCode ignore copy frontmatter and load copies through a glob in a config's `instructions`, created when none exists.
-// Kilo also reads the OpenCode config, so it may load a rule targeting both twice.
+// Kilo ignores copy frontmatter and loads copies through a glob in a config's `instructions`, created when none exists.
+// Kilo also reads the OpenCode config, but that config no longer holds a rule glob.
 const HOSTS = {
   claude: {
     path: (rule) => `.claude/rules/${rule.category}/${rule.slug}.md`,
@@ -42,11 +42,7 @@ const HOSTS = {
   },
   codex: { indexed: true },
   kimi: { indexed: true },
-  opencode: {
-    path: (rule) => `.opencode/rules/${rule.category}/${rule.slug}.md`,
-    legacyPath: (rule) => `.opencode/rules/${rule.category}-${rule.slug}.md`,
-    config: { glob: ".opencode/rules/**/*.md", files: ["opencode.json", "opencode.jsonc"] },
-  },
+  opencode: { indexed: true },
   kilo: {
     path: (rule) => `.kilo/rules/${rule.category}/${rule.slug}.md`,
     legacyPath: (rule) => `.kilo/rules/${rule.category}-${rule.slug}.md`,
