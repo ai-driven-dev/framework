@@ -1,4 +1,5 @@
 const assert = require("node:assert/strict");
+const cp = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -77,6 +78,41 @@ describe("markdown-links", () => {
     assert.deepEqual(custom("markdown-links")(anchor()), []);
     put("docs/src.md", "[x](nowhere.md)\n");
     assert.equal(custom("markdown-links")(anchor()).length, 1);
+  });
+
+  describe("in a git repository", () => {
+    const git = (...args) => cp.execFileSync("git", args, { cwd: dir, stdio: "ignore", env: Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_"))) });
+    const exclude = (pattern) => fs.appendFileSync(path.join(dir, ".git/info/exclude"), `${pattern}\n`);
+    const found = () => custom("markdown-links")(anchor()).map((finding) => finding.file);
+
+    beforeEach(() => git("init", "-q"));
+
+    it("judges a tracked folder and not one listed in .git/info/exclude", () => {
+      exclude(".opencode/");
+      put(".opencode/skills/x.md", "[x](nowhere.md)\n");
+      put("docs/x.md", "[x](nowhere.md)\n");
+      assert.deepEqual(found(), ["docs/x.md"]);
+    });
+
+    it("honours .gitignore and judges a new file git does not ignore", () => {
+      put(".gitignore", "generated/\n");
+      put("generated/x.md", "[x](nowhere.md)\n");
+      put("new.md", "[x](nowhere.md)\n");
+      assert.deepEqual(found(), ["new.md"]);
+    });
+
+    it("needs no hardcoded skip once git ignores the generated trees", () => {
+      put(".gitignore", "node_modules/\n.stryker-tmp/\n.e2e-build/\n.specstory/\n.aidd/*\n");
+      for (const tree of ["node_modules/p", ".stryker-tmp/s", ".e2e-build/r", ".specstory/h", ".aidd/cache"]) put(`${tree}/x.md`, "[x](nowhere.md)\n");
+      assert.deepEqual(found(), []);
+    });
+
+    it("leaves a nested checkout alone", () => {
+      fs.mkdirSync(path.join(dir, "checkouts/wt"), { recursive: true });
+      cp.execFileSync("git", ["init", "-q"], { cwd: path.join(dir, "checkouts/wt"), stdio: "ignore", env: { ...process.env, GIT_DIR: undefined } });
+      put("checkouts/wt/x.md", "[x](nowhere.md)\n");
+      assert.deepEqual(found(), []);
+    });
   });
 
   it("reads the markdown, @import and src: forms, and ignores anchors, mail, phone, URLs, placeholders and globs", () => {
