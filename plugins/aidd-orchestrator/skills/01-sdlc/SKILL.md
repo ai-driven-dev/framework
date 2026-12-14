@@ -49,6 +49,7 @@ flowchart TD
 ## Transversal rules
 
 - Run every step through the skill or agent its zone names, whatever the change's size.
+- Commit only through `/aidd-vcs:01-commit`.
 
 ## References
 
