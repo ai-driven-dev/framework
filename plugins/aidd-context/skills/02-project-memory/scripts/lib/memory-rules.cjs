@@ -197,46 +197,37 @@ function longFile({ file, text }) {
 }
 
 const HEADING = /^(#{1,6})\s+(.*?)\s*$/u;
-const GATES_FILE = "coding-assertions.md";
+// A template slot that accepts `none` marks its section as one the file keeps, written `none` when empty.
+const NONE_SLOT = /\{\{[^{}\n]*\bor none\b[^{}\n]*\}\}/u;
 
-/** The line of `## Gates` (null when absent) and, per `###` under it, whether it holds a table. */
-function gateSections(text) {
-  let gates = null;
-  let inside = false;
-  let part = null;
-  const parts = new Map();
+/** Each heading with the lines under it, as `{ level, title, line, body }`. */
+function sections(text) {
+  const found = [];
   for (const { number, text: line } of proseLines(text)) {
     const heading = HEADING.exec(line);
-    if (heading === null) {
-      if (part !== null && line.startsWith("|")) parts.set(part, true);
-      continue;
-    }
-    const [, hashes, title] = heading;
-    if (hashes.length <= 2) {
-      inside = title === "Gates";
-      if (inside) gates ??= number;
-    }
-    part = inside && hashes.length === 3 ? title : null;
-    if (part !== null && !parts.has(part)) parts.set(part, false);
+    if (heading !== null) found.push({ level: heading[1].length, title: heading[2], line: number, body: [] });
+    else if (line.trim() !== "") found.at(-1)?.body.push(line);
   }
-  return { gates, parts };
+  return found;
 }
 
-/** The gates file holds a table under each `### ` of `## Gates` that its template holds one under. Limit: no template, nothing judged. */
-function gateTables({ file, text, templates = templatesFolder() }) {
-  if (path.posix.basename(file) !== GATES_FILE) return [];
-  const required = new Set();
-  for (const template of templateTexts(GATES_FILE, templates)) {
-    for (const [name, hasTable] of gateSections(template).parts) if (hasTable) required.add(name);
+/** Limit: no template for the file, nothing judged. A missing section is reported on its parent heading. */
+function requiredSections({ file, text, templates = templatesFolder() }) {
+  const own = sections(text);
+  const found = [];
+  for (const template of templateTexts(path.posix.basename(file), templates)) {
+    const wanted = sections(template);
+    for (const [index, { level, title, body }] of wanted.entries()) {
+      if (!body.some((line) => NONE_SLOT.test(line))) continue;
+      if (own.some((have) => have.level === level && have.title === title && have.body.length > 0)) continue;
+      const parent = wanted.slice(0, index).findLast((above) => above.level < level);
+      const home = own.find((have) => parent !== undefined && have.level === parent.level && have.title === parent.title);
+      const offending = `${"#".repeat(level)} ${title}`;
+      const message = `\`${offending}\` is missing, or empty`;
+      found.push(problem({ file, line: home?.line ?? 1, rule: "M8", severity: ERROR, message, fix: "write it as the template does, `none` when empty", offending }));
+    }
   }
-  if (required.size === 0) return [];
-  const { gates, parts } = gateSections(text);
-  const fix = "write it as the template does";
-  const wrong = (offending, message, line) => problem({ file, line, rule: "M8", severity: ERROR, message, fix, offending });
-  if (gates === null) return [wrong("## Gates", "no `## Gates` section", 1)];
-  return [...required].filter((name) => parts.get(name) !== true).map((name) =>
-    wrong(`### ${name}`, `\`### ${name}\` has no table under \`## Gates\``, gates)
-  );
+  return found;
 }
 
 function normalise(piece) {
@@ -290,7 +281,7 @@ const RULES = Object.freeze([
   { id: "M5", severity: WARNING, check: longItems },
   { id: "M6", severity: WARNING, check: longFile },
   { id: "M7", severity: WARNING, check: repeatedSentences },
-  { id: "M8", severity: ERROR, check: gateTables },
+  { id: "M8", severity: ERROR, check: requiredSections },
 ]);
 
 // By rule id; the table in `memory-rules.md` states the same ones.

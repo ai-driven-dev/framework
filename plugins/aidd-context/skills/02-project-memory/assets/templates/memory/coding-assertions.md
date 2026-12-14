@@ -8,7 +8,7 @@ An agent runs the `Agent` rows before it calls work done; it reads `Hooks` and `
 
 | Command | When | Proves |
 | --- | --- | --- |
-| {{command an agent runs, scoped to what a change can break}} | {{after a task, before a PR}} | {{what green proves}} |
+| {{command an agent runs, scoped to what a change can break, or none}} | {{after a task, before a PR}} | {{what green proves}} |
 
 ### Hooks
 

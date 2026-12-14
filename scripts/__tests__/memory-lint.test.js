@@ -253,45 +253,36 @@ const GATE_TABLE = "| Command | When | Proves |\n| --- | --- | --- |\n| `make te
 const GATES = (parts) => `# Coding Assertions\n\n## Gates\n\n${parts.map(([name, body]) => `### ${name}\n\n${body}`).join("\n")}`;
 const FULL_GATES = GATES([["Agent", GATE_TABLE], ["Hooks", GATE_TABLE], ["CI", GATE_TABLE]]);
 
-test("M8: coding-assertions.md with Agent, Hooks and CI tables under Gates is quiet", () => {
+test("M8: coding-assertions.md written as its template is, with each Gates subsection filled, is quiet", () => {
   assert.deepEqual(ids(lint(FULL_GATES, {}, {}, "coding-assertions.md")), []);
 });
 
-test("M8: a coding-assertions.md missing a Gates subsection is an error naming it, on the Gates heading", () => {
+test("M8: a section whose template slot accepts none is an error when missing, on its parent heading", () => {
   const problems = lint(GATES([["Hooks", GATE_TABLE], ["CI", GATE_TABLE]]), {}, {}, "coding-assertions.md");
-  assert.deepEqual(ids(problems), ["M8"]);
-  assert.equal(problems[0].severity, "error");
-  assert.equal(problems[0].line, 3);
-  assert.equal(problems[0].offending, "### Agent");
+  assert.deepEqual(problems.map((found) => [found.rule, found.severity, found.line, found.offending]), [["M8", "error", 3, "### Agent"]]);
 });
 
-test("M8: a Gates subsection with no table is an error, the old single table too", () => {
-  const empty = GATES([["Agent", "Run it.\n"], ["Hooks", GATE_TABLE], ["CI", GATE_TABLE]]);
-  assert.deepEqual(ids(lint(empty, {}, {}, "coding-assertions.md")), ["M8"]);
-  const old = `# Coding Assertions\n\n## Gates\n\n${GATE_TABLE}`;
-  assert.deepEqual(ids(lint(old, {}, {}, "coding-assertions.md")), ["M8", "M8", "M8"]);
-});
-
-test("M8: a file with no Gates heading is one error, on line 1", () => {
-  const problems = lint("# Coding Assertions\n", {}, {}, "coding-assertions.md");
-  assert.deepEqual(problems.map((found) => [found.rule, found.line, found.offending]), [["M8", 1, "## Gates"]]);
-});
-
-test("M8: a heading inside a fence is no subsection, and another file is never judged", () => {
+test("M8: an empty section is missing, the old single table too, and a fenced heading is no section", () => {
+  assert.deepEqual(ids(lint(GATES([["Agent", ""], ["Hooks", GATE_TABLE], ["CI", GATE_TABLE]]), {}, {}, "coding-assertions.md")), ["M8"]);
+  assert.deepEqual(ids(lint(`# Coding Assertions\n\n## Gates\n\n${GATE_TABLE}`, {}, {}, "coding-assertions.md")), ["M8", "M8", "M8"]);
   const fenced = `# Coding Assertions\n\n## Gates\n\n\`\`\`\n### Agent\n${GATE_TABLE}\`\`\`\n`;
   assert.equal(ids(lint(fenced, {}, {}, "coding-assertions.md")).length, 3);
-  assert.deepEqual(ids(lint("# T\n", {}, {}, "testing.md")), []);
+  assert.deepEqual(problemsLine("# Coding Assertions\n"), [1, 1, 1]);
 });
 
-test("M8: it requires the Gates tables its own template holds, not a fixed list", () => {
+const problemsLine = (text) => lint(text, {}, {}, "coding-assertions.md").map((found) => found.line);
+
+test("M8: it judges any file against its own template, and none without one", () => {
   const [rule] = RULES.filter(({ id }) => id === "M8");
   const templates = fs.mkdtempSync(path.join(os.tmpdir(), "memory-template-"));
   try {
-    write(templates, "memory/coding-assertions.md", `# T\n\n## Gates\n\n${GATES([["Local", GATE_TABLE], ["Notes", "Prose.\n"]]).split("## Gates\n\n")[1]}`);
-    const check = (text) => rule.check({ file: `${MEMORY}/coding-assertions.md`, text, templates: path.join(templates, "memory") }).map((found) => found.offending);
-    assert.deepEqual(check(GATES([["Local", GATE_TABLE]])), []);
-    assert.deepEqual(check(GATES([["Agent", GATE_TABLE]])), ["### Local"]);
-    assert.deepEqual(rule.check({ file: `${MEMORY}/coding-assertions.md`, text: "# T\n", templates: null }), []);
+    write(templates, "memory/runbook.md", "# R\n\n## Steps\n\n- {{a step, or none}}\n\n## Notes\n\n- {{a note}}\n");
+    const check = (file, text) =>
+      rule.check({ file: `${MEMORY}/${file}`, text, templates: path.join(templates, "memory") }).map((found) => [found.offending, found.line]);
+    assert.deepEqual(check("runbook.md", "# R\n\n## Steps\n\n- none\n"), []);
+    assert.deepEqual(check("runbook.md", "# R\n\n## Notes\n\n- one\n"), [["## Steps", 1]]);
+    assert.deepEqual(check("other.md", "# O\n"), []);
+    assert.deepEqual(rule.check({ file: `${MEMORY}/runbook.md`, text: "# R\n", templates: null }), []);
   } finally {
     fs.rmSync(templates, { recursive: true, force: true });
   }
