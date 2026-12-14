@@ -9,4 +9,4 @@
 
 | Task | Validation | Result |
 | ---- | ---------- | ------ |
-| {{phase.task, such as 1.2}} | {{the Test Scope row, and the check that proved it}} | {{observable outcome}} |
+| {{phase.task, such as 1.2}} | {{the behaviour proved, and the check that proved it}} | {{observable outcome}} |

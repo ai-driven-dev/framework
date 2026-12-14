@@ -1,6 +1,6 @@
 # Axis: functional
 
-A criterion is a row of each phase's Test Scope table, or one the caller gives. Trace them, phase by phase, from the files as the diff leaves them.
+A criterion is a behaviour the plan states, or one the caller gives. Trace them, phase by phase, from the files as the diff leaves them.
 
 | The criterion | Its line |
 | --- | --- |

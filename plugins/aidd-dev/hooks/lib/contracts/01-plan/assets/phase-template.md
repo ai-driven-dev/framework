@@ -31,7 +31,7 @@ status: pending
 
 ## Test Scope
 
-<!-- One row per behaviour, known failure triggers included; the actor is a user role, browser journey, or API or CLI caller, never a test layer. -->
+<!-- One row per behaviour. -->
 
 | Task | Behaviour to prove      | Observed by   |
 | ---- | ----------------------- | ------------- |
