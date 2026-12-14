@@ -326,6 +326,9 @@ script, identical to the plugin source
 ## project/.github/plugins/aidd-context/hooks/lib/host.cjs
 script, identical to the host adapter host-copilot.cjs
 
+## project/.github/plugins/aidd-context/hooks/lib/lost-lines.cjs
+script, identical to the plugin source
+
 ## project/.github/plugins/aidd-context/hooks/lib/markdown.cjs
 script, identical to the plugin source
 
@@ -340,7 +343,9 @@ script, identical to the plugin source
   "markers-out-of-order": "aidd-context: {file} has its project memory markers out of order, not synced",
   "markers-in-fence": "aidd-context: {file} has its project memory markers inside a code fence, not synced",
   "foreign-line": "aidd-context: {file} holds a line the memory block would not write (\"{line}\"), not synced",
-  "not-written": "aidd-context: {file} not written ({error}), skipped"
+  "not-written": "aidd-context: {file} not written ({error}), skipped",
+  "lost-line": "aidd-context: the memory lost 1 line since the last commit, `git diff -- {dir}` shows it",
+  "lost-lines": "aidd-context: the memory lost {count} lines since the last commit, `git diff -- {dir}` shows them"
 }
 
 
@@ -412,7 +417,7 @@ script, identical to the plugin source
 
 
 # recorded
-project copilot aidd-context scope=project: 23 hook files
+project copilot aidd-context scope=project: 24 hook files
   .github/plugins/aidd-context/hooks/artifacts.cjs
   .github/plugins/aidd-context/hooks/artifacts.messages.json
   .github/plugins/aidd-context/hooks/hooks.json
@@ -433,6 +438,7 @@ project copilot aidd-context scope=project: 23 hook files
   .github/plugins/aidd-context/hooks/lib/contracts/lib/ops.cjs
   .github/plugins/aidd-context/hooks/lib/hook-state.cjs
   .github/plugins/aidd-context/hooks/lib/host.cjs
+  .github/plugins/aidd-context/hooks/lib/lost-lines.cjs
   .github/plugins/aidd-context/hooks/lib/markdown.cjs
   .github/plugins/aidd-context/hooks/memory.cjs
   .github/plugins/aidd-context/hooks/memory.messages.json

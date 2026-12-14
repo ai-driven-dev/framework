@@ -727,3 +727,10 @@ test("removing a rule deletes its legacy copies", (t) => {
   assert.equal(f.run(null, null, ["--remove", "01-standards/1-naming"]).status, 0);
   for (const file of [COPILOT, AGY, KILO, OPENCODE, LEGACY_COPILOT, LEGACY_AGY, LEGACY_KILO, LEGACY_OPENCODE]) assert.ok(!f.has(file), file);
 });
+
+// Sole guard: no validator reads the assessment, so its labels are pinned here.
+test("the rule assessment offers every label, needs review first", () => {
+  const assessment = fs.readFileSync(path.join(skill, "references/rule-assessment.md"), "utf8");
+  const labels = [...assessment.matchAll(/^\| ([a-z ]+) \|/gmu)].map((row) => row[1]).filter((label) => label !== "Label");
+  assert.deepEqual(labels, ["needs review", "new", "covered", "overlap", "conflict"]);
+});
