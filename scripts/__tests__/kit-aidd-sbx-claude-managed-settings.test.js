@@ -15,7 +15,6 @@ const INSTALLED_PLUGINS = [
   "aidd-orchestrator",
   "aidd-pm",
   "aidd-refine",
-  "aidd-ui",
   "aidd-vcs",
 ].sort();
 
@@ -52,11 +51,12 @@ function withTempDir(fn) {
   }
 }
 
-test("the install loop names the recommended plugins plus aidd-ui, never aidd-qa or aidd-telemetry", () => {
+test("the install loop names the recommended plugins, never aidd-ui, aidd-qa or aidd-telemetry", () => {
   const spec = loadSpec();
   const plugins = installedPlugins(spec.setup.install[0].command);
 
   assert.deepEqual([...plugins].sort(), INSTALLED_PLUGINS);
+  assert.ok(!plugins.includes("aidd-ui"), "aidd-ui is alpha and off the recommended path");
   assert.ok(!plugins.includes("aidd-qa"), "aidd-qa needs ffmpeg and a browser the sandbox lacks");
   assert.ok(!plugins.includes("aidd-telemetry"), "aidd-telemetry is opt-in by design");
 });
