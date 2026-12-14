@@ -75,7 +75,7 @@ aidd setup --global --ide codex,opencode --plugins all --agents-only   # every p
 | standard | Main session | `gpt-6.1-terra` | `claude-sonnet-5-5` | `mistral-large-4` |
 | light | Explorer, executor, validator | `gpt-6-luna` | `claude-haiku-5-5` | `mistral-small-latest` |
 
-Claude Code takes anthropic, Codex openai, Copilot openai or anthropic, Cursor anthropic, OpenCode and Kilo all three. A run takes one provider, so every `--ide` it names must take it: `--ide claude,codex` is refused.
+Claude Code takes anthropic, Codex openai, Copilot openai or anthropic, Cursor anthropic, OpenCode and Kilo all three. OpenCode names the anthropic models `claude-code/<model>`: it reaches them through Claude Code. A run takes one provider, so every `--ide` it names must take it: `--ide claude,codex` is refused.
 
 The tiers are the only knobs, the roles stay fixed: `--model light=<id>,smart=<id>` changes a tier's model and keeps its effort. An id outside the table is installed with a warning, and some Copilot plans refuse an agent that pins any model.
 

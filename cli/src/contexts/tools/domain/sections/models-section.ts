@@ -23,6 +23,8 @@ export interface ModelsParams {
   readonly providers: readonly string[];
   /** The tool names a model `<provider>/<model>`. */
   readonly providerPrefix?: boolean;
+  /** The tool's own id for a provider it spells differently in that prefix. */
+  readonly providerIds?: Readonly<Record<string, string>>;
   /** Absent, the main session's model stays the tool's choice. */
   readonly main?: MainSessionSettings;
   /** The tool's own id for a model it spells differently, by the provider's id. */
@@ -109,7 +111,10 @@ export class ModelsSection {
   /** A tier's model and effort at the provider, in the tool's own model ids. */
   private tierModel(provider: string, tier: ModelTier, overrides?: TierOverrides): ModelChoice {
     const profile = AGENT_MODELS.providers[provider][tier];
-    const prefix = this.#params.providerPrefix === true ? `${provider}/` : "";
+    const prefix =
+      this.#params.providerPrefix === true
+        ? `${this.#params.providerIds?.[provider] ?? provider}/`
+        : "";
     const chosen = overrides?.[tier];
     const model =
       chosen === undefined
