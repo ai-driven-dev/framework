@@ -3,14 +3,14 @@
 ```mermaid
 flowchart TD
   entry(["Candidate SHA and its reports"])
+  rerun["Pick the stage"]
   subgraph review-stage["Review"]
     direction TB
-    review[["reviewer agent runs<br/>/aidd-dev:05-review on all three axes<br/>over the candidate diff, tracing<br/>spec.md's criteria with assert.md,<br/>into review.md"]]
+    review[["reviewer agent runs<br/>/aidd-dev:05-review on the code axis<br/>over the candidate diff, into<br/>review.md"]]
   end
   subgraph challenge-stage["Challenge"]
     direction TB
-    challenge[["reviewer agent runs<br/>/aidd-refine:02-challenge on the<br/>outcome and spec.md's non-goals<br/>against the request, into<br/>challenge.md"]]
-    reopen["Keep a finding only when it<br/>shows a contradiction of the<br/>contract or the request's words,<br/>else note it"]
+    challenge[["reviewer agent runs<br/>/aidd-refine:02-challenge on the diff<br/>against the request: each outcome<br/>covered, no spec.md non-goal<br/>contradicting it, nothing outside it<br/>changed, hidden or removed, into<br/>challenge.md"]]
   end
   subgraph route-stage["Route"]
     direction TB
@@ -28,15 +28,16 @@ flowchart TD
   implementation-findings([Implementation findings for<br/>Deliver])
   decision-needed([Repeated finding awaiting the<br/>user's decision])
   stopped([Agent or evidence unavailable])
-  entry --> review
+  entry --> rerun
+  rerun -->|first-or-code| review
+  rerun -->|ticket-repaired| challenge
   review -->|clears| challenge
+  review -->|repair-cleared| outcome
   review -->|findings| repeat
   review -.->|unavailable| stopped
   challenge -->|trustworthy| outcome
-  challenge -->|findings| reopen
+  challenge -->|findings| route
   challenge -.->|unavailable| stopped
-  reopen -->|contradicts-contract| route
-  reopen -->|noted| outcome
   repeat -->|new| route
   repeat -->|already-acted-on| challenge
   route -->|product-first| product-findings
@@ -58,7 +59,7 @@ flowchart TD
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
   class entry input
   class review,challenge agent
-  class reopen,repeat,route,outcome,explain step
+  class rerun,repeat,route,outcome,explain step
   class approve wait
   class outcome-trusted,product-findings,implementation-findings success
   class decision-needed,stopped stop
@@ -66,5 +67,6 @@ flowchart TD
 
 ## Rules
 
-- Take clears when no finding of review.md is critical or contradicts the contract or the request's words, and keep the others as notes.
+- Take clears when no finding of review.md or challenge.md is critical or contradicts the contract or the request's words, and keep the others as notes.
+- Rerun only the stage a repair answers, a cleared stage staying cleared.
 - Count a product finding as again when flow.json holds a check route with outcome product-findings.

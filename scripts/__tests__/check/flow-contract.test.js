@@ -123,6 +123,15 @@ it("keeps in every shipped check a finding already acted on as a note rather tha
   }
 });
 
+// A repair reruns only the stage it answers: the challenge is reachable from the entry without passing the review.
+it("lets the sdlc check reach its challenge without rerunning its review", () => {
+  const graphs = require(path.join(SHIPPED, "01-sdlc/scripts/custom/flow-graph.cjs"));
+  const { edges } = graphs.readGraph(fs.readFileSync(path.join(SHIPPED, "01-sdlc/actions/03-check.md"), "utf8"), graphs.PHASE_KINDS);
+  const seen = new Set(["entry"]);
+  for (const id of seen) for (const { from, to } of edges) if (from === id && to !== "review") seen.add(to);
+  assert.ok(seen.has("challenge"));
+});
+
 it("accepts a phase with a repair loop and a terminal outcome", () => {
   assert.deepEqual(trial(flow, phase), { status: 0, out: "", err: "" });
   assert.deepEqual(trial(flow, phase, SKILL_VALIDATOR), { status: 0, out: "", err: "" });
@@ -461,7 +470,6 @@ const SHIPPED_GATES = [
   ["01-sdlc", "frame", "contract-ready", ["source.md"], "spec.md"],
   ["01-sdlc", "deliver", "candidate-committed", ["source.md", "plan.md", "assert.md"], "run.md"],
   ["01-sdlc", "deliver", "candidate-committed", ["source.md", "plan.md", "run.md"], "assert.md"],
-  ["01-sdlc", "check", "outcome-trusted", ["source.md", "review.md"], "challenge.md"],
   ["04-small-change", "deliver", "candidate-committed", ["source.md"], "assert.md"],
   ["04-small-change", "check", "outcome-trusted", ["source.md", "assert.md"], "review.md"],
 ];
