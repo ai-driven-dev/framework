@@ -15,6 +15,18 @@ describe("debug contract", () => {
     assert.deepEqual(validate(script, "debug.md", filled), { code: 0, out: "", err: "" });
   });
 
+  it("refuses the raw template, its placeholders unfilled", () => {
+    const result = validate(script, "debug.md", fs.readFileSync(path.join(skill, "assets/debug-template.md"), "utf8"));
+    assert.equal(result.code, 1);
+    assert.match(result.out, /placeholder/u);
+  });
+
+  it("refuses a report whose section holds no text, though no placeholder is left", () => {
+    const result = validate(script, "debug.md", filled.replace(/## Cause\n\nx\n\nx\n/u, "## Cause\n"));
+    assert.equal(result.code, 1);
+    assert.match(result.out, /DEBUG-01/u);
+  });
+
   it("refuses a report that omits a section", () => {
     const result = validate(script, "debug.md", filled.replace(/## Fix location[\s\S]*$/u, ""));
     assert.equal(result.code, 1);
