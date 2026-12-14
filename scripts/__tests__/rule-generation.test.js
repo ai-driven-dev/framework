@@ -770,3 +770,10 @@ test("removing a rule whose source is unreadable names why, not absence", (t) =>
   assert.equal(r.status, 1, r.stdout);
   assert.match(json(r).error.message, /Unrecognized source/);
 });
+
+// Sole guard: no validator reads the assessment, so its labels are pinned here.
+test("the rule assessment offers every label, needs review first", () => {
+  const assessment = fs.readFileSync(path.join(skill, "references/rule-assessment.md"), "utf8");
+  const labels = [...assessment.matchAll(/^\| ([a-z ]+) \|/gmu)].map((row) => row[1]).filter((label) => label !== "Label");
+  assert.deepEqual(labels, ["needs review", "new", "covered", "overlap", "conflict"]);
+});

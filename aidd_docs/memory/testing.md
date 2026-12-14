@@ -15,6 +15,7 @@
 
 - A new test goes in `scripts/__tests__/` for a script or a bundled hook, in `cli/tests/` at its source's mirror path for the CLI.
 - Narrowest run: `pnpm test:changed`.
+- A test guards behaviour: it turns red when that behaviour breaks. A test on wording alone stays only as the sole guard of a rule no validator checks.
 
 ## Browser QA
 

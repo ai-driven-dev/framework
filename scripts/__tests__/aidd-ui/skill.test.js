@@ -156,14 +156,6 @@ describe("aidd-ui design system templates", () => {
     assert.deepEqual(validate(tmp), { code: 0, out: ["VALID"], err: "" });
   });
 
-  it("start every element, the system and the brand as proposed at version 1", () => {
-    for (const name of ["component", "asset", "system", "brand"]) {
-      const text = filled(name);
-      assert.ok(text.includes("status: proposed\n"), name);
-      assert.ok(text.includes("version: 1\n"), name);
-    }
-  });
-
   it("hold no history section: history.md is the engine's", () => {
     for (const name of ["system", "brand", "component", "asset"]) assert.equal(template(name).includes("## History"), false, name);
   });
@@ -283,12 +275,6 @@ describe("aidd-ui review skill", () => {
 });
 
 describe("aidd-ui skills", () => {
-  it("are the six the plugin lists and holds", () => {
-    const manifest = JSON.parse(fs.readFileSync(path.join(PLUGIN, ".claude-plugin/plugin.json"), "utf8"));
-    assert.deepEqual(manifest.skills, FOLDERS.map((name) => `./skills/${name}`));
-    assert.deepEqual(fs.readdirSync(SKILLS).sort(), FOLDERS);
-  });
-
   it("have one author for each kind of record", () => {
     const authors = new Map();
     for (const folder of FOLDERS) {
