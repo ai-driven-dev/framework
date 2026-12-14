@@ -49,21 +49,13 @@ jobs:
   validate-kit:
     name: Validate kit
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Install the sbx CLI
-        # `sbx kit validate` has no standalone distribution — pull the same linux-amd64 release
-        # tarball `sbx` itself ships (matches this runner's arch) and lift just the binary out.
-        env:
-          SBX_VERSION: "0.38.0"
-        run: |
-          curl -fsSL -o sbx.tar.gz \
-            "https://github.com/docker/sbx-releases/releases/download/v${SBX_VERSION}/DockerSandboxes-linux-amd64.tar.gz"
-          tar xzf sbx.tar.gz docker-sbx/sbx
-          sudo install docker-sbx/sbx /usr/local/bin/sbx
+      - uses: ./.github/actions/install-sbx
 
       - name: Validate the kit
         run: sbx kit validate kits/aidd-sbx-claude
@@ -337,6 +329,7 @@ jobs:
     needs: [release-please]
     if: needs.release-please.outputs.release_created == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     # packages: write — `sbx kit push` publishes an OCI artifact to ghcr.io.
     permissions:
       contents: read
@@ -344,14 +337,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Install the sbx CLI
-        env:
-          SBX_VERSION: "0.38.0"
-        run: |
-          curl -fsSL -o sbx.tar.gz \
-            "https://github.com/docker/sbx-releases/releases/download/v${SBX_VERSION}/DockerSandboxes-linux-amd64.tar.gz"
-          tar xzf sbx.tar.gz docker-sbx/sbx
-          sudo install docker-sbx/sbx /usr/local/bin/sbx
+      - uses: ./.github/actions/install-sbx
 
       - name: Log in to GitHub Container Registry
         # GITHUB_TOKEN can only write a package that is linked to this repository, and
