@@ -5,7 +5,7 @@ const path = require("node:path");
 const test = require("node:test");
 const { spawnSync } = require("node:child_process");
 
-const { governedPaths, scan } = require("../lib/architecture-scan.js");
+const { scan } = require("../lib/architecture-scan.js");
 
 const REPO_ROOT = path.resolve(__dirname, "../..");
 const CHECK = path.join(REPO_ROOT, "scripts/check-architecture-rules.js");
@@ -65,17 +65,12 @@ test("a path that does not exist is skipped rather than thrown over", () => {
   assert.deepEqual(scan(root, ["plugins/aidd-fixture-a/skills/99-gone/SKILL.md"]), []);
 });
 
-test("the whole governed tree of this repository is silent, and is not empty", () => {
-  // A scan that matched nothing would pass every assertion above. Pin both halves.
-  const paths = governedPaths(REPO_ROOT);
-  assert.ok(paths.length > 100, `expected the tree to govern more than 100 files, got ${paths.length}`);
-  assert.deepEqual(scan(REPO_ROOT, paths), []);
-});
-
 test("the command exits 0 on this repository and says how much it checked", () => {
   const result = spawnSync(process.execPath, [CHECK], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /governed file\(s\) checked, no violation/);
+  // A scan that matched nothing would pass as well: pin that it governs the tree.
+  const checked = Number(/(\d+) governed file\(s\) checked, no violation/.exec(result.stdout)?.[1]);
+  assert.ok(checked > 100, `expected more than 100 governed files, got ${checked}`);
 });
 
 test("the command exits 1 and prints the fix when a governed file breaks a rule", () => {

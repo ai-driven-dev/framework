@@ -15,15 +15,24 @@ const TITLE_LINE = /^# (.+)$/m;
 const LEGACY_INDEX_SIGNATURE = /^ sha256=([a-f0-9]{64}) separator=([01]) $/;
 const CURRENT_INDEX_SUFFIX = " ";
 
-function indexLines(sources) {
-  return [...sources]
-    .sort(([a], [b]) => (a < b ? -1 : 1))
+// `kept` maps the path of a source the writer cannot read to the line it already has: that line stays as it was.
+function indexLines(sources, kept = new Map()) {
+  const lines = [...sources]
     .filter(([, rule]) => isIndexed(rule))
     .map(([relativePath, rule]) => {
       const scope = isScoped(rule) ? codeList(rule.paths) : "all files";
       const title = TITLE_LINE.exec(rule.body.replace(FENCED_CODE, ""))?.[1].trim() || rule.slug;
-      return `- ${scope}: [${title}](${relativePath})`;
+      return [relativePath, `- ${scope}: [${title}](${relativePath})`];
     });
+  return [...lines, ...kept].sort(([a], [b]) => (a < b ? -1 : 1)).map(([, line]) => line);
+}
+
+// The index lines already in the block that point at one of these paths.
+function indexLinesOf(text, paths) {
+  const [start, end] = [...text.matchAll(INDEX_MARK)];
+  if (!start || !end) return new Map();
+  const block = text.slice(start.index, end.index).split("\n");
+  return new Map(paths.flatMap((path) => block.filter((line) => line.endsWith(`](${path})`)).map((line) => [path, line])));
 }
 
 const indexBlock = (lines) => (lines.length ? `${INDEX_START}\n${INDEX_INTRO}\n\n${lines.join("\n")}\n${INDEX_END}\n` : "");
@@ -62,4 +71,4 @@ function reindexAgents(text, lines) {
   return trimmed + text.slice(blockEnd);
 }
 
-module.exports = { AGENTS, INDEX_PRESENT, indexLines, reindexAgents };
+module.exports = { AGENTS, INDEX_PRESENT, indexLines, indexLinesOf, reindexAgents };

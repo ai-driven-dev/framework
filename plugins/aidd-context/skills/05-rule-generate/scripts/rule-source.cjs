@@ -1,6 +1,6 @@
 "use strict";
 // A rule's source under aidd_docs/rules: the request that creates it, the file that keeps it, and the checks both pass.
-const { refuse } = require("./lib/cli.cjs");
+const { refuse, failureOf } = require("./lib/cli.cjs");
 const { readJsonInput } = require("./lib/project-files.cjs");
 const { isObject, selectTools, validateDescriptionAndBody } = require("./lib/request-fields.cjs");
 const { validateNativeOptions } = require("./lib/native-options.cjs");
@@ -107,16 +107,24 @@ function parseSource(text, relativePath) {
   return valid;
 }
 
+// A source the writer cannot read is a finding, not a refusal: it must not block an operation on another rule.
 function loadSources(project) {
   const sources = new Map();
+  const findings = [];
   for (const category of project.list(SOURCE_DIR)) {
     for (const name of project.list(`${SOURCE_DIR}/${category}`)) {
       if (!name.endsWith(SOURCE_EXTENSION)) continue;
       const relativePath = `${SOURCE_DIR}/${category}/${name}`;
-      sources.set(relativePath, parseSource(project.read(relativePath), relativePath));
+      try {
+        sources.set(relativePath, parseSource(project.read(relativePath), relativePath));
+      } catch (thrown) {
+        const { error } = failureOf(thrown);
+        if (error.code !== "REFUSED") throw thrown;
+        findings.push({ path: relativePath, message: error.message });
+      }
     }
   }
-  return sources;
+  return { sources, findings };
 }
 
 module.exports = { SOURCE_DIR, SOURCE_EXTENSION, validateRule, readRequest, sourcePath, renderSource, loadSources };

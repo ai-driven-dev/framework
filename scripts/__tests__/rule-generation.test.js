@@ -727,3 +727,53 @@ test("removing a rule deletes its legacy copies", (t) => {
   assert.equal(f.run(null, null, ["--remove", "01-standards/1-naming"]).status, 0);
   for (const file of [COPILOT, AGY, KILO, OPENCODE, LEGACY_COPILOT, LEGACY_AGY, LEGACY_KILO, LEGACY_OPENCODE]) assert.ok(!f.has(file), file);
 });
+
+const BAD_SOURCE = "aidd_docs/rules/code/legacy-default-exports.md";
+const LEGACY = "---\ndescription: \"Legacy\"\ntargets: [claude]\n---\n\n# Legacy default exports\n";
+const NAMED = { category: "01-standards", slug: "1-named-exports", description: "Named exports", paths: [], body: "# Named exports\n\n- Export by name.\n" };
+
+test("a bad existing source is reported by path and blocks no valid operation", (t) => {
+  const f = fixture(t);
+  f.put(BAD_SOURCE, LEGACY);
+  const written = f.run(NAMED, "claude");
+  assert.equal(written.status, 0, written.stdout);
+  assert.equal(f.has("aidd_docs/rules/01-standards/1-named-exports.md"), true);
+  assert.deepEqual(json(written).findings.map((finding) => finding.path), [BAD_SOURCE]);
+  assert.match(json(written).findings[0].message, /Invalid category or slug/);
+  assert.equal(f.read(BAD_SOURCE), LEGACY);
+  const published = f.run(null, "claude", ["--publish"]);
+  assert.equal(published.status, 0, published.stdout);
+  assert.deepEqual(json(published).findings.map((finding) => finding.path), [BAD_SOURCE]);
+});
+
+test("an operation whose own source is unreadable still refuses", (t) => {
+  const f = fixture(t);
+  f.put("aidd_docs/rules/01-standards/1-named-exports.md", "# hand written\n");
+  const r = f.run(NAMED, "claude");
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(json(r).error.message, /Unrecognized source: aidd_docs\/rules\/01-standards\/1-named-exports\.md/);
+});
+
+test("an unreadable source keeps its AGENTS.md index line", (t) => {
+  const f = fixture(t);
+  const line = `- all files: [Legacy](${BAD_SOURCE})`;
+  f.put(BAD_SOURCE, LEGACY);
+  f.put("AGENTS.md", `<!-- aidd_rules:start -->\nBefore editing a file, read each rule whose scope matches it.\n\n${line}\n<!-- aidd_rules:end -->\n`);
+  assert.equal(f.run(NAMED, "codex").status, 0);
+  assert.ok(f.read("AGENTS.md").includes(line), f.read("AGENTS.md"));
+});
+
+test("removing a rule whose source is unreadable names why, not absence", (t) => {
+  const f = fixture(t);
+  f.put("aidd_docs/rules/01-standards/1-named-exports.md", "# hand written\n");
+  const r = f.run(null, null, ["--remove", "01-standards/1-named-exports"]);
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(json(r).error.message, /Unrecognized source/);
+});
+
+// Sole guard: no validator reads the assessment, so its labels are pinned here.
+test("the rule assessment offers every label, needs review first", () => {
+  const assessment = fs.readFileSync(path.join(skill, "references/rule-assessment.md"), "utf8");
+  const labels = [...assessment.matchAll(/^\| ([a-z ]+) \|/gmu)].map((row) => row[1]).filter((label) => label !== "Label");
+  assert.deepEqual(labels, ["needs review", "new", "covered", "overlap", "conflict"]);
+});
