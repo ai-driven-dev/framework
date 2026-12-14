@@ -22,3 +22,4 @@ The findings: files to modify, create, and delete, the impact, the rules, and th
 ## Rules
 
 - Name a file to modify or delete only after reading it.
+- Name a file to create only in a folder that the project's placement guards and architecture rules admit, read first.
