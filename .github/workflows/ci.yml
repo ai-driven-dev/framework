@@ -55,10 +55,24 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Install the repository dependencies
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile --ignore-scripts
+
       - uses: ./.github/actions/install-sbx
 
-      - name: Validate the kit
-        run: sbx kit validate kits/aidd-sbx-claude
+      - name: Validate the kit of every coding agent
+        # The template carries placeholders and is not a valid kit: validate what is stamped.
+        run: |
+          for tool in $(node scripts/stamp-kit.js --matrix | jq -r '.[]'); do
+            node scripts/stamp-kit.js "${tool}" 0.0.0 0.0.0 "${RUNNER_TEMP}/kit-${tool}"
+            sbx kit validate "${RUNNER_TEMP}/kit-${tool}"
+          done
 
   release-please:
     name: Release Please
@@ -329,13 +343,22 @@ jobs:
     needs: [release-please]
     if: needs.release-please.outputs.release_created == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     # packages: write — `sbx kit push` publishes an OCI artifact to ghcr.io.
     permissions:
       contents: read
       packages: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Install the repository dependencies
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile --ignore-scripts
 
       - uses: ./.github/actions/install-sbx
 
@@ -349,17 +372,26 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Push the kit
+      - name: Push the kit of every coding agent
         # `sbx kit push` reads from the Docker credential store docker/login-action just
-        # populated for ghcr.io. Tagged both by the release version and `latest`.
+        # populated for ghcr.io. One image per agent, tagged by release version and `latest`;
+        # a failing agent does not stop the others, but fails the job.
         run: |
           VERSION="${{ needs.release-please.outputs.version }}"
           CLI_VERSION="$(node -p "require('./cli/package.json').version")"
-          IMAGE="ghcr.io/ai-driven-dev/aidd-sbx-claude"
-          sh kits/aidd-sbx-claude/stamp.sh "${VERSION}" "${CLI_VERSION}" "${RUNNER_TEMP}/kit"
-          sbx kit validate "${RUNNER_TEMP}/kit"
-          sbx kit push "${RUNNER_TEMP}/kit" "${IMAGE}:${VERSION}"
-          sbx kit push "${RUNNER_TEMP}/kit" "${IMAGE}:latest"
+          failed=0
+          for tool in $(node scripts/stamp-kit.js --matrix | jq -r '.[]'); do
+            kit="${RUNNER_TEMP}/kit-${tool}"
+            image="ghcr.io/ai-driven-dev/aidd-sbx-${tool}"
+            (
+              set -e
+              node scripts/stamp-kit.js "${tool}" "${VERSION}" "${CLI_VERSION}" "${kit}"
+              sbx kit validate "${kit}"
+              sbx kit push "${kit}" "${image}:${VERSION}"
+              sbx kit push "${kit}" "${image}:latest"
+            ) || { echo "::error::kit ${tool} failed"; failed=1; }
+          done
+          exit "${failed}"
 
   publish-cli:
     name: Publish cli

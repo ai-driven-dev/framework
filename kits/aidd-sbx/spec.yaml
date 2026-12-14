@@ -2,10 +2,10 @@
 # permissions/setup/agentInstructions. Check with `sbx version`.
 schemaVersion: "2"
 kind: mixin
-name: aidd-sbx-claude
-version: "0.0.0" # stamped from the release by stamp.sh
+name: aidd-sbx-@TOOL@
+version: "0.0.0" # stamped from the release
 displayName: AI-Driven Dev Framework
-description: "Installs the AI-Driven Dev (AIDD) plugins into Claude Code: an SDLC of skills and agents, from idea to reviewed pull request"
+description: "Installs the AI-Driven Dev (AIDD) plugins into @TOOL@: an SDLC of skills and agents, from idea to reviewed pull request"
 sourceURL: "https://github.com/ai-driven-dev/framework"
 
 permissions:
@@ -16,23 +16,19 @@ permissions:
 
 setup:
   install:
-    # Runs as the agent, not root: the install writes to $HOME/.claude.
+    # Runs as the agent, not root: the install writes to its $HOME.
     - command: |
         set -e
-        command -v claude >/dev/null 2>&1 || {
-          echo "aidd-sbx-claude: this kit only applies to the claude agent" >&2
-          exit 1
-        }
         # aidd-ui (alpha), aidd-telemetry (opt-in) and aidd-qa (needs ffmpeg and a
-        # browser) are not in the recommended set. @RELEASE@ and @CLI@ come from stamp.sh.
-        npx -y @ai-driven-dev/cli@@CLI@ setup --global --source remote --ide claude \
+        # browser) are not in the recommended set. scripts/stamp-kit.js fills the placeholders.
+        npx -y @ai-driven-dev/cli@@CLI@ setup --global --source remote --ide @TOOL@ \
           --plugins recommended --release "v@RELEASE@" --yes
       user: "1000"
       description: "Install the recommended AIDD plugins through the aidd CLI"
 
-    # The install writes ~/.claude/settings.json, but the sandbox
-    # runtime overwrites that file at every session start. Mirror the install
-    # into managed-settings.json instead, which the runtime doesn't touch.
+    # Claude only (`managedSettings` in targets.yaml): the sandbox runtime overwrites
+    # ~/.claude/settings.json at every session start. Mirror the install into
+    # managed-settings.json instead, which the runtime doesn't touch.
     # Merged, not overwritten: other kits and the base image share that file.
     - command: |
         set -e
@@ -53,10 +49,9 @@ setup:
 
 agentInstructions:
   content: |
-    The AI-Driven Dev (AIDD) framework is installed as Claude Code plugins.
-    Run `/plugin` to list what is available, and
-    `/aidd-orchestrator:01-sdlc "<goal>"` to run the whole pipeline from idea
-    to reviewed pull request.
+    The AI-Driven Dev (AIDD) framework is installed. Its `aidd-orchestrator`
+    plugin runs the whole pipeline, from idea to reviewed pull request, through
+    its `01-sdlc` skill.
 
-    Prefer these skills over an ad-hoc approach when the user asks for AIDD or
-    a structured SDLC.
+    Prefer its skills over an ad-hoc approach when the user asks for AIDD or a
+    structured SDLC.
