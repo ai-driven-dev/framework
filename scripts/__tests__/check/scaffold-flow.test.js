@@ -121,7 +121,7 @@ describe("scaffold flow", () => {
     });
 
     it("refuses a flow that drops or rewords a standard rule", () => {
-      for (const change of [(text) => text.replace(/^- Run every agent in the foreground.*\n/mu, ""), (text) => text.replace("pausing only where a phase draws a wait", "pausing now and then")]) {
+      for (const change of [(text) => text.replace(/^- Run every agent in the foreground.*\n/mu, ""), (text) => text.replace("pausing at each wait", "pausing now and then"), (text) => text.replace(/^- Repair each finding once.*\n/mu, ""), (text) => text.replace(/^- Run the project's Agent checks.*\n/mu, "")]) {
         const flow = drawn();
         edit(flow, "SKILL.md", change);
         assert.deepEqual(rulesOf(flow), ["FLOW-03"]);
@@ -132,6 +132,12 @@ describe("scaffold flow", () => {
       const flow = drawn();
       edit(flow, "SKILL.md", (text) => text.replace("aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<slug>/", "work/runs/<id>/"));
       assert.deepEqual(rulesOf(flow), []);
+    });
+
+    it("refuses the standard rule that names the task folder when it names none", () => {
+      const flow = drawn();
+      edit(flow, "SKILL.md", (text) => text.replace("aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<slug>/", ""));
+      assert.deepEqual(rulesOf(flow), ["FLOW-03"]);
     });
 
     it("reads the standard rules from the flow template alone", () => {

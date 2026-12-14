@@ -5,19 +5,21 @@ flowchart TD
   entry(["Change request, and any refusal handed back"])
   take["Take the request without its mode word"]
   ticket[["/aidd-pm:01-ticket-info on the referenced ticket"]]
-  source["Copy the ticket or request verbatim into source.md, then any refusal and a Done when line"]
+  original["Write the ticket or request verbatim into ticket.md"]
+  source["Copy ticket.md verbatim into source.md, then any refusal and a Done when line"]
   approve(("Wait for source approval"))
   ready([source.md ready])
   stopped([Request empty, ticket unavailable or change unclear])
   entry --> take
   take -->|ticket| ticket
-  take -->|request| source
+  take -->|request| original
   take -->|empty| stopped
-  ticket -->|found| source
+  ticket -->|found| original
   ticket -->|unavailable| stopped
-  source -->|auto| ready
-  source -->|interactive| approve
+  original --> source
+  source -->|stated| approve
   source -->|unclear| stopped
+  approve -->|auto| ready
   approve -->|approved| ready
   approve -->|refused| take
 ```

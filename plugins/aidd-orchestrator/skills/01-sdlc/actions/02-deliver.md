@@ -9,26 +9,23 @@ flowchart TD
   build[["executor agent runs /aidd-dev:02-implement on one group, committing with /aidd-vcs:01-commit, into run.md"]]
   assert[["validator agent runs /aidd-dev:03-assert on the committed SHA over the Test Scope rows and the Agent gates into assert.md"]]
   fix[["executor agent repairs the failures of assert.md, committing with /aidd-vcs:01-commit"]]
-  push[["/aidd-vcs:01-commit push the branch"]]
-  pushed([Branch pushed])
-  stopped([Plan impossible, build blocked, failure repeated or push refused])
+  delivered([Work committed])
+  stopped([Plan impossible, build blocked or failure repeated])
   entry --> plan
-  plan -->|auto| group
-  plan -->|interactive| approve
+  plan --> approve
   plan -->|impossible| stopped
+  approve -->|auto| group
   approve -->|approved| group
   approve -->|refused| plan
   group --> build
   build -->|next-group| group
   build -->|built| assert
   build -->|blocked| stopped
-  assert -->|passed| push
+  assert -->|passed| delivered
   assert -->|failed| fix
   assert -->|repeated| stopped
   fix -->|repaired| assert
   fix -->|blocked| stopped
-  push -->|pushed| pushed
-  push -->|refused| stopped
 ```
 
 ## Rules

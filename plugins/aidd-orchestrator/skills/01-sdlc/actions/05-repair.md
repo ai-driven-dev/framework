@@ -4,16 +4,13 @@
 flowchart TD
   entry(["Findings handed back"])
   fix[["executor agent repairs the findings, committing with /aidd-vcs:01-commit"]]
-  push[["/aidd-vcs:01-commit push the branch"]]
-  back["Return to the stage that raised the findings"]
+  back["Return to the stage that raised them"]
   review-repaired([Review findings repaired])
   challenge-repaired([Challenge findings repaired])
-  stopped([Repair blocked or push refused])
+  stopped([Repair blocked])
   entry --> fix
-  fix -->|repaired| push
+  fix -->|repaired| back
   fix -->|blocked| stopped
-  push -->|pushed| back
-  push -->|refused| stopped
   back -->|review| review-repaired
   back -->|challenge| challenge-repaired
 ```

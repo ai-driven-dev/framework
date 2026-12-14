@@ -20,13 +20,15 @@ flowchart TD
   entry --> frame
   frame -->|ready| deliver
   frame -->|stopped| stopped
-  deliver -->|pushed| assert
+  deliver -->|delivered| assert
   deliver -->|stopped| stopped
-  assert -->|clear| review
+  assert -->|cleared| review
   assert -->|findings| repair
+  assert -->|repeated| review
   assert -->|stopped| stopped
-  review -->|clear| publish
+  review -->|cleared| publish
   review -->|findings| repair
+  review -->|repeated| publish
   review -->|stopped| stopped
   repair -->|assert-repaired| assert
   repair -->|review-repaired| review
@@ -40,7 +42,7 @@ flowchart TD
 - Run every call a phase draws through the skill or agent it names, each agent briefed with [brief.md](assets/brief.md) filled and its task folder an absolute path.
 - Run every agent in the foreground, and never end the turn while one runs.
 - Keep the run in one task folder, reused for the same request or created under `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<slug>/`, recorded with this flow's `scripts/flow-state.cjs <task-folder>`: `start <mode>` once, then `route <outcome>` at each phase end.
-- Run interactive, pausing only where a phase draws a wait, unless the request's first word is `--auto`.
-- Withhold any action that spends money or is irreversible beyond this run's task branch and draft pull request, such as merging or force-pushing, say what was withheld, and end by listing the draft pull request and each report by path.
+- Run interactive, pausing at each wait, unless the request's first word is `--auto`, which takes its auto route.
+- Withhold any irreversible or paid action beyond this run's task branch and draft pull request, such as merging or force-pushing, say what was withheld, and end by listing the draft pull request and each report by path.
 - Run the project's Agent checks in every executor before it returns.
-- Repair each finding once, and carry one that returns into the pull request as a note, or ask about it at the outcome wait when interactive.
+- Repair each finding once: one that returns takes its stage's repeated outcome and becomes a pull request note.

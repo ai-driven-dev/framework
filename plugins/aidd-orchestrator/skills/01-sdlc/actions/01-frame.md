@@ -5,7 +5,8 @@ flowchart TD
   entry(["Request, and any refusal handed back"])
   take["Take the request without its mode word"]
   ticket[["/aidd-pm:01-ticket-info on the referenced ticket"]]
-  source["Copy the ticket or request verbatim into source.md, then any refusal"]
+  original["Write the ticket or request verbatim into ticket.md"]
+  source["Copy ticket.md verbatim into source.md, then any refusal"]
   shadow[["/aidd-refine:03-shadow-areas on source.md"]]
   spec[["/aidd-pm:04-spec from source.md and the shadow report into spec.md"]]
   assume["Answer each open question of spec.md with an assumption"]
@@ -14,18 +15,19 @@ flowchart TD
   stopped([Request empty, ticket unavailable or build undecided])
   entry --> take
   take -->|ticket| ticket
-  take -->|request| source
+  take -->|request| original
   take -->|empty| stopped
-  ticket -->|found| source
+  ticket -->|found| original
   ticket -->|unavailable| stopped
+  original --> source
   source --> shadow
   shadow --> spec
-  spec -->|auto| assume
-  spec -->|interactive| approve
-  assume -->|assumed| ready
-  assume -->|undecided| stopped
+  spec --> approve
+  approve -->|auto| assume
   approve -->|approved| ready
   approve -->|refused| take
+  assume -->|assumed| ready
+  assume -->|undecided| stopped
 ```
 
 ## Rules

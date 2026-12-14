@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 "use strict";
 // Records a run of the flow holding this script in <task-folder>/flow.json, refuses any outcome its root graph does not
-// draw, and refuses a route on while a report that the routes taken declare is missing from the task folder.
+// draw, and refuses a route on while a report that the routes taken declare is missing from the task folder, or a declared copy
+// does not hold its original's text.
 // One caller at a time: two concurrent commands can both read then both write, and one of them is lost.
 const fs = require("node:fs");
 const path = require("node:path");
-const { SUCCESS_END, readRoot, readNodes, declaredReports, stopsAt, stopOutcomes, stoplessPhases, routeHint } = require("./custom/flow-graph.cjs");
+const { SUCCESS_END, readRoot, readNodes, declaredReports, declaredCopies, stopsAt, stopOutcomes, stoplessPhases, routeHint } = require("./custom/flow-graph.cjs");
 
 const EXIT_REFUSED = 1;
 const EXIT_USAGE = 2;
@@ -74,14 +75,23 @@ function phaseBrief(root, run) {
   return calls.length ? [worded("phase-read-calls", { file }), ...calls.map((node) => worded("phase-call", { call: node.value }))] : [worded("phase-read", { file })];
 }
 
-/** The reports declared by the phases the run entered, this one included, that the task folder lacks. A route to a stopping end needs none. */
-function missingReports(root, run, outcome, task) {
-  if (stopsAt(root, root.routes.get(run.at)?.get(outcome))) return [];
-  const phases = new Set([...run.route.map((step) => step.phase), run.at]);
-  return [...phases].flatMap((phase) => {
-    const text = phaseText(root, phase);
-    return (text === undefined ? [] : declaredReports(text)).filter((report) => !fs.existsSync(path.join(task, report)));
-  });
+/** The phase files the run entered, this one included, read once each. */
+const visitedTexts = (root, run) => [...new Set([...run.route.map((step) => step.phase), run.at])].flatMap((phase) => phaseText(root, phase) ?? []);
+
+const absent = (task, file) => !fs.existsSync(path.join(task, file));
+
+/** The reports declared by the phases the run entered, this one included, that the task folder lacks. */
+function missingReports(root, run, task) {
+  return visitedTexts(root, run).flatMap(declaredReports).filter((report) => absent(task, report));
+}
+
+/** The declared copies, written, whose text lacks their original's, which is not empty. */
+function unfaithfulCopies(root, run, task) {
+  const holds = ([original, copy]) => {
+    const text = fs.readFileSync(path.join(task, original), "utf8").trim();
+    return text !== "" && fs.readFileSync(path.join(task, copy), "utf8").includes(text);
+  };
+  return visitedTexts(root, run).flatMap(declaredCopies).filter((pair) => !pair.some((file) => absent(task, file)) && !holds(pair));
 }
 
 function start(ctx, args) {
@@ -111,8 +121,13 @@ function route(ctx, args) {
   if (!root.ends.has(next) && entriesOf(found, next) >= MAX_PHASE_ENTRIES) {
     refuse("run-capped", { phase: next, times: String(MAX_PHASE_ENTRIES), stop: routeHint(stopOutcomes(root, found.at)) });
   }
-  const missing = missingReports(root, found, outcome, ctx.task);
-  if (missing.length) refuse("run-missing-report", { outcome, reports: missing.join(", ") });
+  // A route to a stopping end needs no proof.
+  if (!stopsAt(root, next)) {
+    const missing = missingReports(root, found, ctx.task);
+    if (missing.length) refuse("run-missing-report", { outcome, reports: missing.join(", ") });
+    const [unfaithful] = unfaithfulCopies(root, found, ctx.task);
+    if (unfaithful) refuse("run-unfaithful-copy", { outcome, original: unfaithful[0], copy: unfaithful[1] });
+  }
   const run = { ...found, at: next, route: [...found.route, { phase: found.at, outcome }] };
   writeRun(ctx.file, run);
   return [worded("run-routed", { outcome, phase: run.at }), ...phaseBrief(root, run)];

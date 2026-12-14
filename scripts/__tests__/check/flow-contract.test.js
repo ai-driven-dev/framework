@@ -53,7 +53,7 @@ describe("flow contract", () => {
     "a phase action that is missing": ["SKILL.md", (text) => text.replace("actions/06-publish.md", "actions/07-publish.md"), "missing-phase"],
     "a step that names a capability": ["actions/01-frame.md", (text) => text.replace('take["Take the request', 'take["Run /aidd-pm:04-spec on the request'), "step-calls-capability"],
     "a skill call without its slash": ["actions/01-frame.md", (text) => text.replace('[["/aidd-pm:04-spec', '[["aidd-pm:04-spec'), "unaddressed-capability"],
-    "a wait with one answer": ["actions/01-frame.md", (text) => text.replace("  approve -->|refused| take\n", ""), "wait-routes"],
+    "a wait with one answer": ["actions/01-frame.md", (text) => text.replace("  approve -->|auto| assume\n", "").replace("  approve -->|refused| take\n", ""), "wait-routes"],
     "a step nothing reaches": ["actions/01-frame.md", (text) => text.replace("  entry --> take\n", '  lonely["Unreached step"]\n  entry --> take\n'), "unreachable"],
     "a step that leads to no end": ["actions/01-frame.md", (text) => text.replace("  entry --> take\n", '  dead["Stuck step"]\n  entry --> take\n  take -->|stuck| dead\n'), "no-terminal-path"],
     "a row no node or edge draws": ["actions/01-frame.md", (text) => text.replace("  entry --> take\n", "  entry --> take\n  what is this\n"), "unknown-row"],
@@ -67,6 +67,7 @@ describe("flow contract", () => {
     "a graph without its entry": ["SKILL.md", (text) => text.replace('  entry(["Request"])\n', ""), "no-entry"],
     "a step that delegates to an agent": ["actions/01-frame.md", (text) => text.replace('take["Take the request', 'take["Ask the reviewer to take the request'), "step-delegates"],
     "a report declared on a step some paths skip": ["actions/02-deliver.md", (text) => text.replace("repairs the failures of assert.md,", "repairs the failures of assert.md into fixed.md,"), "conditional-report"],
+    "a mode route that leaves a call": ["actions/01-frame.md", (text) => text.replace("  spec --> approve\n", "  spec -->|auto| assume\n  spec -->|interactive| approve\n"), "mode-off-wait"],
     "a phase file that is not a graph": ["actions/06-publish.md", () => "# 04 - Publish\n", "not-flowchart-td"],
   };
   for (const [name, [file, change, expected]] of Object.entries(graphBreaks)) {

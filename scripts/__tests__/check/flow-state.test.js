@@ -138,7 +138,9 @@ describe("flow state", () => {
   it("resumes its own run whatever host prefix the flow folder carries, and restarts an ended one as a new attempt", () =>
     withFlow(({ task, run, state }) => {
       fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: "03-check-project", mode: "auto", at: "repair", route: [], attempt: 1 }));
-      assert.deepEqual(run("start", "interactive"), { status: 0, out: "resumed at repair, keeping mode auto\n", err: "" });
+      const resumed = run("start", "interactive");
+      assert.equal(resumed.status, 0);
+      assert.deepEqual([state().mode, state().at, state().attempt], ["auto", "repair", 1]);
       run("route", "gave-up");
       assert.equal(run("start", "interactive").status, 0);
       assert.deepEqual([state().mode, state().at, state().route, state().attempt], ["interactive", "inspect", [], 2]);
@@ -211,6 +213,53 @@ describe("flow state reports", () => {
   it("lets a run stop from a phase without its reports", () =>
     withFlow(({ run, state }) => {
       run("start", "auto");
+      assert.equal(run("route", "blocked").status, 0);
+      assert.equal(state().at, "blocked");
+    }));
+});
+
+describe("flow state copies", () => {
+  const COPYING = phase("01 - Inspect", ['note["Write the request verbatim into ticket.md"]', 'copy["Copy ticket.md verbatim into inspect.md, then any refusal"]', "ready([ready])", "broken([broken])", "blocked([blocked])"], ["entry --> note", "note --> copy", "copy -->|ok| ready", "copy -->|bad| broken", "copy -->|none| blocked"]);
+  const copying = (test) =>
+    withFlow((made) => {
+      fs.writeFileSync(path.join(made.flow, "actions/01-inspect.md"), COPYING);
+      made.run("start", "auto");
+      test(made);
+    });
+  const write = (task, name, text) => fs.writeFileSync(path.join(task, name), text);
+
+  it("takes the route once the copy holds the original verbatim, and nothing but it", () =>
+    copying(({ run, task, state }) => {
+      write(task, "ticket.md", "Fix the login\nbutton.\n");
+      write(task, "inspect.md", "# Source\n\nFix the login\nbutton.\n\nDone when it works.\n");
+      assert.equal(run("route", "ready").status, 0);
+      assert.equal(state().at, "publish");
+    }));
+
+  it("refuses the route while the copy rewords or drops the original, naming both files", () =>
+    copying(({ run, task, state }) => {
+      write(task, "ticket.md", "Fix the login\nbutton.\n");
+      for (const copy of ["# Source\n\nFix the login button.\n", "# Source\n\nFix the login\n", ""]) {
+        write(task, "inspect.md", copy);
+        const refused = run("route", "ready");
+        assert.equal(refused.status, 1, JSON.stringify(copy));
+        assert.match(refused.err, /ticket\.md/u);
+        assert.match(refused.err, /inspect\.md/u);
+        assert.equal(state().at, "inspect");
+      }
+    }));
+
+  it("refuses a copy of an empty original, which proves nothing", () =>
+    copying(({ run, task }) => {
+      write(task, "ticket.md", "\n");
+      write(task, "inspect.md", "# Source\n");
+      assert.equal(run("route", "ready").status, 1);
+    }));
+
+  it("lets a run stop without its copy", () =>
+    copying(({ run, task, state }) => {
+      write(task, "ticket.md", "Fix it\n");
+      write(task, "inspect.md", "other\n");
       assert.equal(run("route", "blocked").status, 0);
       assert.equal(state().at, "blocked");
     }));

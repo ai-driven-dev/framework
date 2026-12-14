@@ -2,13 +2,15 @@
 
 ```mermaid
 flowchart TD
-  entry(["Pushed SHA and debug.md"])
-  assert[["validator agent runs /aidd-dev:03-assert on the pushed SHA, proving the regression test red without the fix and green with it, into assert.md"]]
-  clear([Behavior proven])
+  entry(["Committed SHA and debug.md"])
+  assert[["validator agent runs /aidd-dev:03-assert on the committed SHA, proving the regression test red without the fix and green with it, into assert.md"]]
+  cleared([Behavior proven])
   findings([Assert findings])
+  repeated([Findings already repaired])
   stopped([Assert unavailable])
   entry --> assert
-  assert -->|clear| clear
+  assert -->|cleared| cleared
   assert -->|findings| findings
+  assert -->|repeated| repeated
   assert -->|unavailable| stopped
 ```

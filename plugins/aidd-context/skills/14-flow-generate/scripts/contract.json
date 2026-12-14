@@ -23,6 +23,7 @@
         "step-calls-capability": "draw the call to {ref} as a call node",
         "step-delegates": "draw the delegation to the {role} as a call node",
         "unaddressed-capability": "address {ref} as /{ref}",
+        "mode-off-wait": "route {id} by what it observed, and keep auto and interactive on the wait that asks",
         "wait-routes": "give {id} one labeled route per answer, at least two",
         "duplicate-phase": "give {file} exactly one phase node",
         "missing-phase": "write the phase action at {file}",

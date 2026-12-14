@@ -6,7 +6,7 @@ The written orchestration skill and its flow contract.
 
 ## Process
 
-1. Run the skill validation of `aidd-context:04-skill-generate` when installed.
+1. Run the project's skill validation when it provides one.
    - Structural finding: go to step 5.
 2. Run `node <this skill's folder>/scripts/validate-flow.cjs <flow folder>`.
    - Structural finding: go to step 5.

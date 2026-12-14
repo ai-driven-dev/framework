@@ -9,6 +9,7 @@
   "run-lost-phase": "{phase} draws no route: the run ended there, or flow.json names a phase the graph does not",
   "run-unknown-outcome": "{outcome} is not a route of {phase}: use {outcomes}",
   "run-missing-report": "{outcome} needs these reports in the task folder: {reports}",
+  "run-unfaithful-copy": "{outcome} needs {copy} to hold the text of {original}, verbatim and not empty",
   "run-bad-state": "{file} is not valid JSON",
   "run-started": "started at {phase}",
   "run-resumed": "resumed at {phase}, keeping mode {mode}",

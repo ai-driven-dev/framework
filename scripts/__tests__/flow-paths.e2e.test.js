@@ -55,6 +55,52 @@ function routeFrom(flow, phase, route, reports, outcome) {
   return spawnSync(process.execPath, [path.join(flow, "scripts/flow-state.cjs"), task, "route", outcome], { encoding: "utf8", env: ENV, cwd: task });
 }
 
+/** A node label that pushes the branch. */
+const PUSH = /\bpush\b/iu;
+
+/** Each route from the first phase to the success end that enters no phase more than twice and stops nowhere, as the phases it enters in order. */
+function successPaths(graphs, root) {
+  const found = [];
+  const visit = (phase, seen) => {
+    for (const [, next] of root.routes.get(phase)) {
+      if (next === graphs.SUCCESS_END) found.push(seen);
+      else if (root.phases.has(next) && seen.filter((entered) => entered === next).length < 2) visit(next, [...seen, next]);
+    }
+  };
+  visit(root.first, [root.first]);
+  return found;
+}
+
+/** The phases from `from` to the success end by the fewest routes, taking none that leads into `avoid` or to a stop. */
+function onward(graphs, root, from, avoid) {
+  const reached = new Map([[from, []]]);
+  const queue = [from];
+  for (const phase of queue) {
+    for (const [outcome, next] of root.routes.get(phase) ?? []) {
+      if (next === avoid || reached.has(next) || (!root.phases.has(next) && next !== graphs.SUCCESS_END)) continue;
+      reached.set(next, [...reached.get(phase), { phase, outcome }]);
+      queue.push(next);
+    }
+  }
+  return reached.get(graphs.SUCCESS_END);
+}
+
+/** Runs `flow` for real along `steps` ({ phase, outcome }), each time with the reports its visited phases declare in the task folder. */
+function drive(flow, declared, steps) {
+  const task = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "flow-paths-")));
+  made.push(task);
+  const run = (...args) => spawnSync(process.execPath, [path.join(flow, "scripts/flow-state.cjs"), task, ...args], { encoding: "utf8", env: ENV, cwd: task });
+  assert.equal(run("start", "auto").status, 0);
+  const visited = new Set();
+  for (const { phase, outcome } of steps) {
+    visited.add(phase);
+    for (const report of [...visited].flatMap(declared)) fs.writeFileSync(path.join(task, report), "the ticket\n");
+    const result = run("route", outcome);
+    assert.equal(result.status, 0, `${phase} -${outcome}->: ${result.stderr}`);
+  }
+  return JSON.parse(fs.readFileSync(path.join(task, "flow.json"), "utf8"));
+}
+
 for (const name of SHIPPED) {
   const flow = path.join(FLOWS, name);
   const graphs = graphsOf(flow);
@@ -105,5 +151,66 @@ for (const name of SHIPPED) {
       assert.equal(refused.status, 1, missing);
       assert.ok(refused.stderr.includes(missing), `${missing} named in ${refused.stderr}`);
     }
+  });
+  test(`${name}: every stage that sends findings to a repair draws a cleared outcome and a repeated outcome onward, never to a repair or a stop`, () => {
+    const wrong = [];
+    for (const phase of root.phases) {
+      const drawn = root.routes.get(phase);
+      const repair = drawn.get("findings");
+      if (!repair) continue;
+      if (!drawn.has("cleared")) wrong.push(`${phase} draws no cleared outcome`);
+      const next = drawn.get("repeated");
+      if (next === undefined) wrong.push(`${phase} draws no repeated outcome`);
+      else if (next === repair || !root.phases.has(next)) wrong.push(`${phase} -repeated-> ${next}`);
+    }
+    assert.deepEqual(wrong, []);
+  });
+
+  test(`${name}: a finding that returns after its one repair reaches the pull request as a note, and never stops the run`, () => {
+    const checked = [];
+    for (const [stage, drawn] of root.routes) {
+      const repair = drawn.get("findings");
+      if (!root.phases.has(stage) || !repair || !drawn.has("repeated")) continue;
+      const back = [...root.routes.get(repair)].find(([, target]) => target === stage)[0];
+      const steps = [...taken.get(stage), { phase: stage, outcome: "findings" }, { phase: repair, outcome: back }, { phase: stage, outcome: "repeated" }, ...onward(graphs, root, drawn.get("repeated"), repair)];
+      const run = drive(flow, declared, steps);
+      assert.equal(run.at, graphs.SUCCESS_END);
+      assert.ok(run.route.some((step) => step.phase === stage && step.outcome === "repeated"), `${stage} repeated recorded in flow.json`);
+      checked.push(stage);
+    }
+    assert.ok(checked.length > 0, "a flow that repairs has a stage to check");
+  });
+
+  test(`${name}: publishing takes each repeated outcome of the run as a note before the pull request opens`, () => {
+    const publish = [...root.phases].find((phase) => [...root.routes.get(phase).values()].includes(graphs.SUCCESS_END));
+    const graph = graphs.readGraph(text(publish), graphs.PHASE_KINDS);
+    const noting = [...graph.nodes].filter(([, node]) => node.value && /\brepeated\b/u.test(node.value)).map(([id]) => id);
+    const opening = [...graph.nodes].filter(([, node]) => node.kind === "call" && /pull-request/u.test(node.value)).map(([id]) => id);
+    assert.ok(noting.length > 0 && opening.length > 0, "publish notes the repeats and opens the pull request");
+    for (const id of opening) assert.ok(noting.every((note) => pathsTo(graph, id).every((nodes) => nodes.includes(note))), `${id} is reached without the notes`);
+  });
+
+  test(`${name}: every route to the draft pull request pushes the branch exactly once`, () => {
+    const pushes = (phase) => [...graphs.readGraph(text(phase), graphs.PHASE_KINDS).nodes.values()].filter((node) => node.value && PUSH.test(node.value)).length;
+    const paths = successPaths(graphs, root);
+    assert.ok(paths.length > 0);
+    const wrong = paths.map((phases) => ({ phases, count: phases.reduce((sum, phase) => sum + pushes(phase), 0) })).filter(({ count }) => count !== 1);
+    assert.deepEqual(wrong.map(({ phases, count }) => `${phases.join(">")} pushes ${count} times`), []);
+  });
+
+  test(`${name}: leaving frame is refused unless source.md holds the ticket verbatim`, () => {
+    const ticket = "TKT-1: the login button\nfails on retry.\n";
+    const attempt = (source) => {
+      const task = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "flow-paths-")));
+      made.push(task);
+      for (const report of declared(root.first)) fs.writeFileSync(path.join(task, report), ticket);
+      fs.writeFileSync(path.join(task, "source.md"), source);
+      fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: path.basename(flow), mode: "auto", at: root.first, route: [], attempt: 1 }));
+      return spawnSync(process.execPath, [path.join(flow, "scripts/flow-state.cjs"), task, "route", "ready"], { encoding: "utf8", env: ENV, cwd: task });
+    };
+    assert.equal(attempt(`# Source\n\n${ticket}\nDone when it works.\n`).status, 0);
+    const refused = attempt("# Source\n\nTKT-1: login fails on retry.\n");
+    assert.equal(refused.status, 1);
+    assert.match(refused.stderr, /source\.md/u);
   });
 }

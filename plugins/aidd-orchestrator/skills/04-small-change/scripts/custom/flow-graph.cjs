@@ -24,6 +24,9 @@ const ROLE = /\b(executor|explorer|reviewer|validator)\b/u;
 const SUCCESS_END = "done";
 // A node names the report it writes as `into <file>.md`, a file of the task folder.
 const REPORT = /\binto ([A-Za-z0-9][A-Za-z0-9._-]*\.md)\b/u;
+// A node names a copy it keeps faithful as `<file>.md verbatim into <file>.md`: the second holds the first's text.
+const COPY = /\b([A-Za-z0-9][A-Za-z0-9._-]*\.md) verbatim into ([A-Za-z0-9][A-Za-z0-9._-]*\.md)\b/u;
+const MODES = ["auto", "interactive"];
 const LINE_BREAK = /<br\/>/gu;
 const ENTRY = "entry";
 const PHASE_TITLE = /^# [^\n]+$/u;
@@ -117,6 +120,7 @@ function checkSteps(graph, hit) {
     const role = kind === "step" && ROLE.exec(text);
     if (role) hit(line, "step-delegates", { role: role[1] });
     if (kind === "call") for (const [, slash, ref] of named) if (!slash) hit(line, "unaddressed-capability", { ref });
+    if (kind !== "wait") for (const mode of MODES) if (routes.has(mode)) hit(line, "mode-off-wait", { id });
     if (kind === "wait" && (routes.size < MIN_WAIT_ROUTES || routes.has(undefined))) hit(line, "wait-routes", { id });
   }
 }
@@ -152,6 +156,9 @@ const routeHint = (outcomes) => (outcomes.length === 1 ? `route ${outcomes[0]}` 
 /** The report a node label declares it writes, or undefined. */
 const reportOf = (label) => REPORT.exec(label)?.[1];
 
+/** The `[original, copy]` pair a node label declares, or undefined. */
+const copyOf = (label) => COPY.exec(label)?.slice(1);
+
 /** The labeled nodes of a phase file, in declaration order. */
 function readNodes(text) {
   const graph = readGraph(text, PHASE_KINDS);
@@ -160,6 +167,9 @@ function readNodes(text) {
 
 /** The reports a phase file's nodes declare, in declaration order. */
 const declaredReports = (text) => readNodes(text).flatMap((node) => reportOf(node.value) ?? []);
+
+/** The copies a phase file's nodes declare, in declaration order. */
+const declaredCopies = (text) => readNodes(text).map((node) => copyOf(node.value)).filter(Boolean);
 
 /** The ids every path from the entry to `outcome` passes: blocking one of them cuts the outcome off. */
 function passedOnEveryPath(graph, outcome) {
@@ -222,4 +232,4 @@ function check(ctx) {
   return hits;
 }
 
-module.exports = Object.assign(check, { SUCCESS_END, PHASE_KINDS, readGraph, readRoot, readNodes, declaredReports, reportOf, stopsAt, stopOutcomes, stoplessPhases, routeHint });
+module.exports = Object.assign(check, { SUCCESS_END, PHASE_KINDS, readGraph, readRoot, readNodes, declaredReports, declaredCopies, reportOf, stopsAt, stopOutcomes, stoplessPhases, routeHint });
