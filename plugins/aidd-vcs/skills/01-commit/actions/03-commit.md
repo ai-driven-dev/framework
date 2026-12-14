@@ -13,7 +13,7 @@ The commit sha, branch, correction count, and push outcome.
 ## Process
 
 1. **Commit.** Run `git commit` with the message.
-2. **Retry.** On hook rejection, re-stage and retry only a deterministic correction within the current commit's files. Stop and report the hook and error when it needs judgment, leaves scope, makes no progress, or fails three times.
+2. **Retry.** On hook rejection, re-stage and retry only a deterministic correction within the current commit's files. Stop and report the hook, error and files when it needs judgment, leaves scope, is not the commit's doing, makes no progress, or fails three times.
 3. **Push.** When asked, push the branch. Use `--force-with-lease` only when explicitly required, never `--force`.
 4. **Report.** Return the short sha, subject, file count, correction count, and push outcome.
 
