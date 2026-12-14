@@ -753,3 +753,20 @@ test("an operation whose own source is unreadable still refuses", (t) => {
   assert.equal(r.status, 1, r.stdout);
   assert.match(json(r).error.message, /Unrecognized source: aidd_docs\/rules\/01-standards\/1-named-exports\.md/);
 });
+
+test("an unreadable source keeps its AGENTS.md index line", (t) => {
+  const f = fixture(t);
+  const line = `- all files: [Legacy](${BAD_SOURCE})`;
+  f.put(BAD_SOURCE, LEGACY);
+  f.put("AGENTS.md", `<!-- aidd_rules:start -->\nBefore editing a file, read each rule whose scope matches it.\n\n${line}\n<!-- aidd_rules:end -->\n`);
+  assert.equal(f.run(NAMED, "codex").status, 0);
+  assert.ok(f.read("AGENTS.md").includes(line), f.read("AGENTS.md"));
+});
+
+test("removing a rule whose source is unreadable names why, not absence", (t) => {
+  const f = fixture(t);
+  f.put("aidd_docs/rules/01-standards/1-named-exports.md", "# hand written\n");
+  const r = f.run(null, null, ["--remove", "01-standards/1-named-exports"]);
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(json(r).error.message, /Unrecognized source/);
+});

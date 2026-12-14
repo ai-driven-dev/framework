@@ -12,7 +12,7 @@ const { refuseBrokenContract } = require("./lib/contract-check.cjs");
 const engine = require("./lib/engine.cjs");
 const { SOURCE_DIR, SOURCE_EXTENSION, validateRule, readRequest, sourcePath, renderSource, loadSources } = require("./rule-source.cjs");
 const { isLegacySigned } = require("./legacy-formats.cjs");
-const { AGENTS, INDEX_PRESENT, indexLines, reindexAgents } = require("./agents-index.cjs");
+const { AGENTS, INDEX_PRESENT, indexLines, indexLinesOf, reindexAgents } = require("./agents-index.cjs");
 const { planConfig } = require("./instruction-config.cjs");
 const { openProject, planChange, toOperations, applyPlan } = require("./rule-project.cjs");
 
@@ -37,7 +37,7 @@ function readOptions(argv) {
 function collectItems(options, sources, findings) {
   const tools = options["--tools"] ? selectTools(options["--tools"].split(","), TOOLS) : [];
   if (options["--input"]) return [itemFromRequest(options["--input"], tools, sources, findings)];
-  if (options["--remove"]) return [itemFromRemoval(options["--remove"], sources)];
+  if (options["--remove"]) return [itemFromRemoval(options["--remove"], sources, findings)];
   return [...sources.values()].map((prior) => ({ rule: { ...prior, targets: selectTools([...prior.targets, ...tools], TOOLS) }, prior }));
 }
 
@@ -55,8 +55,11 @@ function itemFromRequest(file, tools, sources, findings) {
   return { rule: written, prior };
 }
 
-function itemFromRemoval(identity, sources) {
-  const prior = sources.get(`${SOURCE_DIR}/${identity}${SOURCE_EXTENSION}`);
+function itemFromRemoval(identity, sources, findings) {
+  const relativePath = `${SOURCE_DIR}/${identity}${SOURCE_EXTENSION}`;
+  const unreadable = findings.find((finding) => finding.path === relativePath);
+  if (unreadable) refuse(unreadable.message);
+  const prior = sources.get(relativePath);
   if (!prior) refuse("Cannot remove an absent rule.");
   return { rule: prior, prior, deleting: true };
 }
@@ -75,7 +78,7 @@ function planChanges(project, options) {
   }
   // An existing block is rebuilt too, so lines for hosts that now take copies disappear.
   const indexed = items.some((item) => isIndexed(item.rule));
-  if (indexed || INDEX_PRESENT.test(project.read(AGENTS) ?? "")) planIndex(plan, project, finalSources, indexed);
+  if (indexed || INDEX_PRESENT.test(project.read(AGENTS) ?? "")) planIndex(plan, project, finalSources, indexed, findings);
   return { ...plan, findings };
 }
 
@@ -106,9 +109,10 @@ function planCopy(plan, project, relativePath, wanted, previous) {
 }
 
 // An untrusted block refuses only an operation that must index; any other leaves it alone.
-function planIndex(plan, project, finalSources, required) {
+function planIndex(plan, project, finalSources, required, findings) {
   const current = project.read(AGENTS);
-  const next = reindexAgents(current ?? "", indexLines(finalSources));
+  const kept = indexLinesOf(current ?? "", findings.map((finding) => finding.path));
+  const next = reindexAgents(current ?? "", indexLines(finalSources, kept));
   if (next === null && required) refuse(`${AGENTS} has an aidd_rules block the writer cannot trust; repair or remove it by hand.`);
   if (next !== null) planChange(plan, AGENTS, current, next || null);
 }
