@@ -262,6 +262,3 @@ describe("validate-plan", () => {
   });
 
 });
-
-describe("runtime impact evidence", () => {
-});
