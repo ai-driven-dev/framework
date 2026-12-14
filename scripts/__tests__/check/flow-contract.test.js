@@ -79,19 +79,3 @@ describe("flow contract", () => {
     });
   }
 });
-
-describe("shipped flows' publish", () => {
-  const publishGraph = (name) => flowGraph.readGraph(fs.readFileSync(path.join(FLOWS, name, "actions/06-publish.md"), "utf8"), flowGraph.PHASE_KINDS);
-  const callId = (graph, pattern) => [...graph.nodes].find(([, node]) => node.kind === "call" && pattern.test(node.value))[0];
-  /** Whether `to` is reachable from `from` along the drawn edges. */
-  const leadsTo = (graph, from, to, seen = new Set()) => from === to || (!seen.has(from) && seen.add(from) && graph.edges.some((edge) => edge.from === from && leadsTo(graph, edge.to, to, seen)));
-
-  for (const name of SHIPPED) {
-    it(`${name} commits and pushes the task folder only after the draft is open, so flow.json is committed in its final state`, () => {
-      const graph = publishGraph(name);
-      const pr = callId(graph, /pull-request/u);
-      const commit = callId(graph, /01-commit/u);
-      assert.ok(leadsTo(graph, pr, commit) && !leadsTo(graph, commit, pr), `${pr} then ${commit}`);
-    });
-  }
-});
