@@ -152,10 +152,10 @@ Runs synchronous feature delivery, optional async issue automation, and the prod
 | Skill            | Role                                                    | Protocols                   |
 | ---------------- | ------------------------------------------------------- | --------------------------- |
 | `00-async-dev`   | Single entry point for the async-dev pipeline           | `setup`, `run`, `review`    |
-| `01-sdlc`        | Deliver a request end to end into a draft pull request, supervised or `--auto` | `frame`, `deliver`, `check`, `publish` |
+| `01-sdlc`        | Deliver a request end to end into a draft pull request, supervised or `--auto` | `frame`, `deliver`, `review`, `challenge`, `repair`, `publish` |
 | `02-backlog`     | Route backlog intake, refinement, lifecycle, and repair | `01-inspect` to `08-verify` |
-| `03-fix-bug`     | Diagnose a bug and fix it test first into a draft pull request | `frame`, `deliver`, `check`, `publish` |
-| `04-small-change` | Deliver a small, clearly stated change into a draft pull request | `frame`, `deliver`, `check`, `publish` |
+| `03-fix-bug`     | Diagnose a bug and fix it test first into a draft pull request | `frame`, `deliver`, `assert`, `review`, `repair`, `publish` |
+| `04-small-change` | Deliver a small, clearly stated change into a draft pull request | `frame`, `deliver`, `assert`, `review`, `repair`, `publish` |
 
 <!--extras-aidd-orchestrator:start-->
 

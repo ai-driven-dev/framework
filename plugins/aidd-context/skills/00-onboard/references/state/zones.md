@@ -39,5 +39,5 @@ Beside-the-flow tools, surfaced only when their signal fires. Scan project sourc
 | Signal      | Fires when                                  | Command             |
 | ----------- | ------------------------------------------- | ------------------- |
 | no tests    | no real test files                          | `aidd-dev:06-test`  |
-| bug markers | `TODO`/`FIXME` or reported errors in source | `aidd-dev:08-debug` |
+| bug markers | `TODO`/`FIXME` or reported errors in source | `aidd-orchestrator:03-fix-bug` |
 | messy code  | a file far longer/deeper than siblings      | `aidd-dev:04-audit` |

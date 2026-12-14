@@ -156,14 +156,9 @@ flowchart TD
   end
   subgraph z1["Code"]
     direction LR
-    n1["/aidd-dev:08-debug<br/><i>reproduces with a test, then fixes</i>"] --> n2["/aidd-dev:03-assert"]
-    n2 -. "until checks pass" .-> n1
+    n1["/aidd-orchestrator:03-fix-bug<br/><i>diagnoses, fixes test first, asserts and reviews, opens a draft PR</i>"]
   end
-  subgraph z2["Review"]
-    direction LR
-    n3["/aidd-dev:05-review"]
-  end
-  z0 --> z1 --> z2
+  z0 --> z1
   classDef spec fill:#cff4fc,stroke:#0b7285,color:#0b4a57
   classDef specOpt fill:#ffffff,stroke:#0b7285,stroke-dasharray:4 3,color:#0b4a57
   classDef code fill:#e9ddff,stroke:#8250df,color:#3b1d78
@@ -173,11 +168,9 @@ flowchart TD
   classDef plain fill:#ddf4ff,stroke:#0969da,color:#0a3069
   classDef plainOpt fill:#ffffff,stroke:#0969da,stroke-dasharray:4 3,color:#0a3069
   class n0 specOpt
-  class n1,n2 code
-  class n3 ship
+  class n1 code
   style z0 fill:none,stroke:#8c959f
   style z1 fill:none,stroke:#8c959f
-  style z2 fill:none,stroke:#8c959f
 ```
 
 ### Refactor or harden code
