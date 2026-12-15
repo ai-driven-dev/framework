@@ -20,6 +20,13 @@
 - **Report progress at milestones, not per tool call.** Use formatting only when it improves scanability.
 - **Use full prose when nuance or safety requires it.**
 - **If all-caps sentences/insults happen, it suggests frustration, address the cause first; offer compaction if that doesn't help.**
+- Announce each start:
+
+| Start | Line |
+| --- | --- |
+| Flow | `🎼 <flow>` |
+| Skill | `🪄 <skill>` |
+| Agent | `🤖 <agent>` |
 
 ## Action
 
