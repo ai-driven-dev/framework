@@ -6,6 +6,7 @@ flowchart TD
   take["Take the request without its mode word"]
   ticket[["/aidd-pm:01-ticket-info on the referenced ticket"]]
   original["Write the ticket or request verbatim into ticket.md"]
+  branch["Branch off the base per the project's convention, unless already on a task branch"]
   source["Copy ticket.md verbatim into source.md, then any refusal"]
   shadow[["/aidd-refine:03-shadow-areas on source.md"]]
   spec[["/aidd-pm:04-spec from source.md and the shadow report into spec.md"]]
@@ -19,7 +20,8 @@ flowchart TD
   take -->|empty| stopped
   ticket -->|found| original
   ticket -->|unavailable| stopped
-  original --> source
+  original --> branch
+  branch --> source
   source --> shadow
   shadow --> spec
   spec --> approve
