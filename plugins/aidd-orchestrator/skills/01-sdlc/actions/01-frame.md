@@ -10,7 +10,7 @@ flowchart TD
   source["Copy ticket.md verbatim into source.md, then any refusal"]
   shadow[["/aidd-refine:03-shadow-areas on source.md"]]
   spec[["/aidd-pm:04-spec from source.md and the shadow report into spec.md"]]
-  assume["Answer each open question of spec.md with an assumption"]
+  assume["Answer each open question of spec.md on its line: `Assumed: <answer>`"]
   approve(("Wait for contract approval"))
   ready([spec.md ready])
   stopped([Request empty, ticket unavailable, spec asked or build undecided])
