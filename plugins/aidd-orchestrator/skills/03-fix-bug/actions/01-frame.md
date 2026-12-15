@@ -6,6 +6,7 @@ flowchart TD
   take["Take the report without its mode word"]
   ticket[["/aidd-pm:01-ticket-info on the referenced ticket"]]
   original["Write the ticket or report verbatim into ticket.md"]
+  branch["Branch off the base per the project's convention, unless already on a task branch"]
   source["Copy ticket.md verbatim into source.md, then any refusal"]
   debug[["/aidd-dev:08-debug on source.md, its code read by explorer agents, into debug.md"]]
   approve(("Wait for diagnosis approval"))
@@ -17,7 +18,8 @@ flowchart TD
   take -->|empty| stopped
   ticket -->|found| original
   ticket -->|unavailable| stopped
-  original --> source
+  original --> branch
+  branch --> source
   source --> debug
   debug -->|confirmed| approve
   debug -->|unconfirmed| stopped

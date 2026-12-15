@@ -58,6 +58,12 @@ function routeFrom(flow, phase, route, reports, outcome) {
 /** A node label that pushes the branch. */
 const PUSH = /\bpush\b/iu;
 
+/** A node label that commits. */
+const COMMIT = /\/aidd-vcs:01-commit/u;
+
+/** A node label that starts the work on its own branch: its own step, or an implement call that is not conditional, as that call branches itself. */
+const BRANCH = /\bbranch off\b|\/aidd-dev:02-implement(?!.*\bwhen\b)/iu;
+
 /** Whether `target` can be reached from `from` along the edges of a phase graph. */
 function reachesAgain(graph, from, target) {
   const seen = new Set([from]);
@@ -226,6 +232,24 @@ for (const name of SHIPPED) {
     }
     if (pushing(publish).length) wrong.push(`${publish} pushes, after which flow.json would change again`);
     assert.deepEqual(wrong, []);
+  });
+
+  test(`${name}: a branch is started before the first commit, on every route`, () => {
+    const graphOf = (phase) => graphs.readGraph(text(phase), graphs.PHASE_KINDS);
+    const labelled = (graph, pattern) => [...graph.nodes].filter(([, node]) => node.value && pattern.test(node.value)).map(([id]) => id);
+    const ends = (graph) => [...graph.nodes.keys()].filter((id) => id !== "stopped" && !graph.edges.some((edge) => edge.from === id));
+    const wrong = [];
+    for (const phases of successPaths(graphs, root)) {
+      let branched = false;
+      for (const phase of phases) {
+        const graph = graphOf(phase);
+        const branching = labelled(graph, BRANCH);
+        const through = (id) => pathsTo(graph, id).every((nodes) => nodes.some((node) => branching.includes(node)));
+        for (const id of labelled(graph, COMMIT)) if (!branched && !through(id)) wrong.push(`${phases.join(">")}: ${phase} commits at ${id} before a branch is started`);
+        branched ||= ends(graph).every(through);
+      }
+    }
+    assert.deepEqual([...new Set(wrong)], []);
   });
 
   test(`${name}: leaving frame is refused unless source.md holds the ticket verbatim`, () => {
