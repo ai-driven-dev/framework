@@ -20,7 +20,7 @@ A one-line root cause, the 3 to 5 hypotheses with their confidence and validated
 6. **Causes.** List 3 to 5 potential causes in a table: analysis, evidence, confidence (1 to 10).
 7. **Track.** Record one task per hypothesis in the project task system, filling [task-template.md](../assets/task-template.md).
 8. **Validate.** Work the hypotheses one by one, ticking each as validated or invalidated with evidence in the task. Stop when the root cause is found.
-9. **Conclude.** State the conclusion and next steps.
+9. **Conclude.** State the conclusion and next steps, then read [report](04-report.md) once the root cause is confirmed.
 10. **Fallback.** When every hypothesis is invalidated, hand off to the `reflect-issue` action for fresh sources.
 
 ## Test
