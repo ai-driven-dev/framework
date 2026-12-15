@@ -24,7 +24,7 @@
 - Name the report a node writes as `into <file>.md`: `route` refuses any route, but a stop, while a report that a visited phase declares is not in the task folder.
 - Declare a report only on a node that every path to every route leaving its phase passes, as the validator checks, so no path can skip it.
 - Give a stage that a repair reruns its own phase, so a rerun leaves through the same reports as the first run.
-- Give each phase an outcome that stops the run: the runtime caps how often a run enters a phase, then refuses a route back into it.
+- Give each phase an outcome that stops the run: the runtime caps how often a run enters a phase, then refuses a route back into it; stages sharing one repair phase share its cap.
 - Name a copy that must stay faithful as `<file>.md verbatim into <file>.md`: `route` refuses while the second lacks the first's text.
-- Give a stage that sends findings to a repair a `repeated` outcome onward for a finding the repair already answered, so a loop ends in a note instead of at the cap.
+- Give a stage that sends findings to a repair a `repeated` outcome onward for a finding the repair already answered, so a loop ends in a note instead of at the cap; `route` refuses it on a phase's first entry.
 - Draw the mode on the wait that asks, as its `auto` route, and route a call by what it observed.

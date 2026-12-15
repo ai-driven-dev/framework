@@ -12,7 +12,10 @@ const EXIT_REFUSED = 1;
 const EXIT_USAGE = 2;
 const MODES = ["auto", "interactive"];
 // A run enters a phase at most this many times, then has to take a stop outcome.
+// Stages that share one repair phase share its cap: in the sdlc flow, review and challenge.
 const MAX_PHASE_ENTRIES = 3;
+// The outcome of a finding that came back after its repair, so only a phase entered before can take it.
+const REPEATED = "repeated";
 const FLOW = path.resolve(__dirname, "..");
 // A host may prefix the skill folder with its plugin, so a flow is known by its numbered name.
 const FLOW_NAME = /\d{2}-[a-z0-9-]+$/u;
@@ -72,7 +75,7 @@ function phaseBrief(root, run) {
   if (text === undefined) return [];
   const file = root.files.get(run.at);
   const calls = readNodes(text).filter((node) => node.kind === "call");
-  return calls.length ? [worded("phase-read-calls", { file }), ...calls.map((node) => worded("phase-call", { call: node.value }))] : [worded("phase-read", { file })];
+  return calls.length ? [worded("phase-read-calls", { file }), ...calls.map((node) => worded(run.mode === "auto" ? "phase-call-auto" : "phase-call", { call: node.value }))] : [worded("phase-read", { file })];
 }
 
 /** The phase files the run entered, this one included, read once each. */
@@ -99,7 +102,7 @@ function start(ctx, args) {
   if (args.length !== 1 || !MODES.includes(mode)) misuse("misuse-start");
   const root = readFlowRoot();
   const found = ownRun(ctx);
-  if (found && !root.ends.has(found.at)) return [worded("run-resumed", { phase: found.at, mode: found.mode })];
+  if (found && !root.ends.has(found.at)) return [worded("run-resumed", { phase: found.at, mode: found.mode }), ...phaseBrief(root, found)];
   const run = { flow: OWN, mode, at: root.first, route: [], attempt: (found?.attempt ?? 0) + 1 };
   writeRun(ctx.file, run);
   return [worded("run-started", { phase: root.first }), ...phaseBrief(root, run)];
@@ -118,6 +121,7 @@ function route(ctx, args) {
   if (!drawn) refuse("run-lost-phase", { phase: found.at });
   const next = drawn.get(outcome);
   if (next === undefined) refuse("run-unknown-outcome", { outcome, phase: found.at, outcomes: [...drawn.keys()].join(", ") });
+  if (outcome === REPEATED && entriesOf(found, found.at) < 2) refuse("run-unrepaired", { outcome, phase: found.at });
   if (!root.ends.has(next) && entriesOf(found, next) >= MAX_PHASE_ENTRIES) {
     refuse("run-capped", { phase: next, times: String(MAX_PHASE_ENTRIES), stop: routeHint(stopOutcomes(root, found.at)) });
   }

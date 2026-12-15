@@ -126,6 +126,36 @@ describe("flow state", () => {
       assert.doesNotMatch(run("route", "broken").out, /- \//u);
     }));
 
+  it("passes auto to every skill a call names when the run is auto, from the run's mode and not the argument", () =>
+    withFlow(({ run, task }) => {
+      assert.doesNotMatch(run("start", "interactive").out, /auto/u);
+      fs.rmSync(path.join(task, "flow.json"));
+      assert.match(run("start", "auto").out, /03-assert on the project into inspect\.md, passing auto to every skill it calls/u);
+      assert.match(run("start", "interactive").out, /passing auto/u);
+    }));
+
+  it("lists the calls of the phase a resumed run stands in", () =>
+    withFlow(({ run }) => {
+      run("start", "interactive");
+      const resumed = run("start", "interactive");
+      assert.match(resumed.out, /resumed at inspect/u);
+      assert.match(resumed.out, /03-assert on the project into inspect\.md/u);
+    }));
+
+  it("refuses repeated on a phase's first entry, naming why, and takes it once the phase was entered before", () =>
+    withFlow(({ flow, run, state, report }) => {
+      fs.writeFileSync(path.join(flow, "SKILL.md"), ROOT.replace("inspect -->|broken| repair", "inspect -->|broken| repair\n  inspect -->|repeated| publish"));
+      run("start", "auto");
+      report("inspect.md");
+      const refused = run("route", "repeated");
+      assert.equal(refused.status, 1);
+      assert.match(refused.err, /inspect.*repeated|repeated.*inspect/u);
+      assert.equal(state().at, "inspect");
+      run("route", "broken");
+      run("route", "repaired");
+      assert.equal(run("route", "repeated").status, 0);
+    }));
+
   it("refuses an outcome the graph does not draw, listing the drawn ones", () =>
     withFlow(({ run, state }) => {
       run("start", "auto");

@@ -142,7 +142,9 @@ for (const name of SHIPPED) {
     for (const [phase, route] of taken) {
       const reports = new Set([...route.map((step) => step.phase), phase].flatMap(declared));
       for (const [outcome] of root.routes.get(phase)) {
-        const result = routeFrom(flow, phase, route, reports, outcome);
+        // A finding repeats only after its repair, so the phase must have been entered before.
+        const earlier = outcome === "repeated" ? [...route, { phase, outcome: "findings" }] : route;
+        const result = routeFrom(flow, phase, earlier, reports, outcome);
         if (result.status !== 0) refused.push(`${phase} -${outcome}->: ${result.stderr.trim()}`);
       }
     }
