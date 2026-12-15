@@ -126,12 +126,12 @@ describe("flow state", () => {
       assert.doesNotMatch(run("route", "broken").out, /- \//u);
     }));
 
-  it("passes auto to every skill a call names when the run is auto, from the run's mode and not the argument", () =>
+  it("has each call answer its own questions with an assumption when the run is auto, from the run's mode and not the argument", () =>
     withFlow(({ run, task }) => {
       assert.doesNotMatch(run("start", "interactive").out, /auto/u);
       fs.rmSync(path.join(task, "flow.json"));
-      assert.match(run("start", "auto").out, /03-assert on the project into inspect\.md, passing auto to every skill it calls/u);
-      assert.match(run("start", "interactive").out, /passing auto/u);
+      assert.match(run("start", "auto").out, /03-assert on the project into inspect\.md, answering any question it asks with an assumption/u);
+      assert.match(run("start", "interactive").out, /answering any question/u);
     }));
 
   it("lists the calls of the phase a resumed run stands in", () =>
