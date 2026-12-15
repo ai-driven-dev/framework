@@ -11,7 +11,7 @@ flowchart TD
   fix[["executor agent repairs the failures handed to it, committing with /aidd-vcs:01-commit"]]
   push["Push the branch"]
   delivered([Work pushed])
-  stopped([Plan impossible, build blocked or push refused])
+  stopped([Plan impossible, build or fix blocked, or push refused])
   entry --> plan
   plan --> approve
   plan -->|impossible| stopped
