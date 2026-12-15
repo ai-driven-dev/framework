@@ -7,9 +7,10 @@ flowchart TD
   plan[["/aidd-dev:01-plan from debug.md"]]
   approve(("Wait for plan approval"))
   build[["executor agent writes the regression test of debug.md red, then the fix, running /aidd-dev:02-implement when a plan exists, committing with /aidd-vcs:01-commit"]]
-  push[["/aidd-vcs:01-commit push the branch"]]
+  fix[["executor agent repairs the failures handed to it, committing with /aidd-vcs:01-commit"]]
+  push["Push the branch and wait for its result"]
   delivered([Fix pushed])
-  stopped([Plan impossible or build blocked])
+  stopped([Plan impossible, build blocked or push refused])
   entry --> triage
   triage -->|design| plan
   triage -->|plain| build
@@ -21,5 +22,8 @@ flowchart TD
   build -->|built| push
   build -->|blocked| stopped
   push -->|pushed| delivered
-  push -->|refused| build
+  push -->|hook| fix
+  push -->|refused| stopped
+  fix -->|repaired| push
+  fix -->|blocked| stopped
 ```

@@ -3,8 +3,8 @@
 ```mermaid
 flowchart TD
   entry(["Findings handed back"])
-  fix[["executor agent repairs the findings, committing with /aidd-vcs:01-commit"]]
-  push[["/aidd-vcs:01-commit push the branch"]]
+  fix[["executor agent repairs the failures handed to it, committing with /aidd-vcs:01-commit"]]
+  push["Push the branch and wait for its result"]
   back["Return to the stage that raised them"]
   assert-repaired([Repaired])
   review-repaired([Repaired])
@@ -13,7 +13,8 @@ flowchart TD
   fix -->|repaired| push
   fix -->|blocked| stopped
   push -->|pushed| back
-  push -->|refused| fix
+  push -->|hook| fix
+  push -->|refused| stopped
   back -->|assert| assert-repaired
   back -->|review| review-repaired
 ```

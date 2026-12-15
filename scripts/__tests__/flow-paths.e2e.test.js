@@ -196,7 +196,7 @@ for (const name of SHIPPED) {
   test(`${name}: publishing takes each repeated outcome of the run as a note before the pull request opens`, () => {
     const publish = [...root.phases].find((phase) => [...root.routes.get(phase).values()].includes(graphs.SUCCESS_END));
     const graph = graphs.readGraph(text(publish), graphs.PHASE_KINDS);
-    const noting = [...graph.nodes].filter(([, node]) => node.value && /\brepeated\b/u.test(node.value)).map(([id]) => id);
+    const noting = graph.nodes.has("notes") ? ["notes"] : [];
     const opening = [...graph.nodes].filter(([, node]) => node.kind === "call" && /pull-request/u.test(node.value)).map(([id]) => id);
     assert.ok(noting.length > 0 && opening.length > 0, "publish notes the repeats and opens the pull request");
     for (const id of opening) assert.ok(noting.every((note) => pathsTo(graph, id).every((nodes) => nodes.includes(note))), `${id} is reached without the notes`);
@@ -212,10 +212,12 @@ for (const name of SHIPPED) {
       if (phase === publish) continue;
       const graph = graphOf(phase);
       for (const id of pushing(phase)) {
-        // A push of code leaves a route that is not a stop, from which the push can be reached again.
-        const back = [...graph.edges].find((edge) => edge.from === id && edge.outcome === "refused");
-        const again = back && graph.nodes.get(back.to).value && reachesAgain(graph, back.to, id);
-        if (!again) wrong.push(`${phase}: ${id} has no route that repairs a refused push`);
+        // A hook's refusal is repaired and the push reached again; any other refusal ends the run.
+        const hook = [...graph.edges].find((edge) => edge.from === id && edge.outcome === "hook");
+        const again = hook && graph.nodes.get(hook.to).value && reachesAgain(graph, hook.to, id);
+        if (!again) wrong.push(`${phase}: ${id} has no route that repairs a hook's refusal`);
+        const refused = [...graph.edges].find((edge) => edge.from === id && edge.outcome === "refused");
+        if (!refused || graph.nodes.get(refused.to).value) wrong.push(`${phase}: ${id} does not end the run on any other refusal`);
       }
     }
     assert.deepEqual(pushing(deliver).length, 1, "Deliver pushes once");
@@ -230,6 +232,15 @@ for (const name of SHIPPED) {
       if (before.length || phases.indexOf(deliver) < 0) wrong.push(`${phases.join(">")} pushes before Deliver ends`);
     }
     if (pushing(publish).length) wrong.push(`${publish} pushes, after which flow.json would change again`);
+    assert.deepEqual(wrong, []);
+  });
+
+  test(`${name}: a repeated finding never stops the run from any phase`, () => {
+    const wrong = [];
+    for (const phase of root.phases) {
+      const graph = graphs.readGraph(text(phase), graphs.PHASE_KINDS);
+      for (const edge of graph.edges) if (edge.outcome === "repeated" && graph.nodes.get(edge.to).value === undefined && root.routes.get(phase).get(edge.to) !== undefined && graphs.stopsAt(root, root.routes.get(phase).get(edge.to))) wrong.push(`${phase}: ${edge.from} -repeated-> ${edge.to}`);
+    }
     assert.deepEqual(wrong, []);
   });
 

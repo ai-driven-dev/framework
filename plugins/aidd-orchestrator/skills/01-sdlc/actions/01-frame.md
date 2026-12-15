@@ -24,7 +24,8 @@ flowchart TD
   branch --> source
   source --> shadow
   shadow --> spec
-  spec --> approve
+  spec -->|written| approve
+  spec -->|asked| stopped
   approve -->|auto| assume
   approve -->|approved| ready
   approve -->|refused| take

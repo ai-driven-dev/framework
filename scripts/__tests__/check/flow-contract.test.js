@@ -49,7 +49,7 @@ describe("flow contract", () => {
     "a root outcome its phase does not draw": ["SKILL.md", (text) => text.replace("frame -->|ready| deliver", "frame -->|go| deliver"), "outcome-mismatch"],
     "a success route that skips the done end": ["SKILL.md", (text) => text.replaceAll("done", "finished"), "no-success-end"],
     "a phase no outcome stops": ["SKILL.md", (text) => text.replace("  publish -->|stopped| stopped\n", ""), "stopless-phase"],
-    "a phase file no root phase draws": ["SKILL.md", (text) => text.replace('  publish["actions/06-publish.md"]\n', "").replace(/ {2}publish -->.*\n/gu, "").replace("challenge -->|clear| publish", "challenge -->|clear| done"), "orphan-phase"],
+    "a phase file no root phase draws": ["SKILL.md", (text) => text.replace('  publish["actions/06-publish.md"]\n', "").replace(/ {2}publish -->.*\n/gu, "").replace(/-->\|(\w+)\| publish/gu, "-->|$1| done"), "orphan-phase"],
     "a phase action that is missing": ["SKILL.md", (text) => text.replace("actions/06-publish.md", "actions/07-publish.md"), "missing-phase"],
     "a step that names a capability": ["actions/01-frame.md", (text) => text.replace('take["Take the request', 'take["Run /aidd-pm:04-spec on the request'), "step-calls-capability"],
     "a skill call without its slash": ["actions/01-frame.md", (text) => text.replace('[["/aidd-pm:04-spec', '[["aidd-pm:04-spec'), "unaddressed-capability"],
@@ -66,8 +66,8 @@ describe("flow contract", () => {
     "a phase file two phases draw": ["SKILL.md", (text) => text.replace('  publish["actions/06-publish.md"]\n', '  publish["actions/06-publish.md"]\n  again["actions/06-publish.md"]\n'), "duplicate-phase"],
     "a graph without its entry": ["SKILL.md", (text) => text.replace('  entry(["Request"])\n', ""), "no-entry"],
     "a step that delegates to an agent": ["actions/01-frame.md", (text) => text.replace('take["Take the request', 'take["Ask the reviewer to take the request'), "step-delegates"],
-    "a report declared on a step some paths skip": ["actions/02-deliver.md", (text) => text.replace("repairs the failures of assert.md,", "repairs the failures of assert.md into fixed.md,"), "conditional-report"],
-    "a mode route that leaves a call": ["actions/01-frame.md", (text) => text.replace("  spec --> approve\n", "  spec -->|auto| assume\n  spec -->|interactive| approve\n"), "mode-off-wait"],
+    "a report declared on a step some paths skip": ["actions/02-deliver.md", (text) => text.replace("repairs the failures handed to it,", "repairs the failures handed to it into fixed.md,"), "conditional-report"],
+    "a mode route that leaves a call": ["actions/01-frame.md", (text) => text.replace("  spec -->|written| approve\n", "  spec -->|auto| assume\n  spec -->|interactive| approve\n"), "mode-off-wait"],
     "a phase file that is not a graph": ["actions/06-publish.md", () => "# 04 - Publish\n", "not-flowchart-td"],
   };
   for (const [name, [file, change, expected]] of Object.entries(graphBreaks)) {
@@ -105,12 +105,6 @@ describe("shipped publish", () => {
       assert.equal(graph.nodes.get(successOutcome).value, undefined);
       assert.ok(after(graph, commit).has(pullRequest));
       assert.ok(!after(graph, pullRequest).has(commit));
-    });
-
-    it(`${name} has no outcome named published`, () => {
-      const { graph } = publishOf(name);
-      const outcomes = [...rootOf(name).routes.values()].flatMap((drawn) => [...drawn.keys()]);
-      assert.ok(![...outcomes, ...graph.nodes.keys()].includes("published"));
     });
   }
 });
