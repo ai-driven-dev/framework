@@ -1,0 +1,57 @@
+# schemaVersion "2" needs Docker Sandboxes 0.36+; an older sbx rejects
+# permissions/setup/agentInstructions. Check with `sbx version`.
+schemaVersion: "2"
+kind: mixin
+name: aidd-sbx-@TOOL@
+version: "0.0.0" # stamped from the release
+displayName: AI-Driven Dev Framework
+description: "Installs the AI-Driven Dev (AIDD) plugins into @TOOL@: an SDLC of skills and agents, from idea to reviewed pull request"
+sourceURL: "https://github.com/ai-driven-dev/framework"
+
+permissions:
+  network:
+    allow:
+      - github.com # the marketplace archive for the release tag
+      - registry.npmjs.org # npx fetches the aidd CLI
+
+setup:
+  install:
+    # Runs as the agent, not root: the install writes to its $HOME.
+    - command: |
+        set -e
+        # aidd-ui (alpha), aidd-telemetry (opt-in) and aidd-qa (needs ffmpeg and a
+        # browser) are not in the recommended set. scripts/stamp-kit.js fills the placeholders.
+        npx -y @ai-driven-dev/cli@@CLI@ setup --global --source remote --ide @TOOL@ \
+          --plugins recommended --release "v@RELEASE@" --yes
+      user: "1000"
+      description: "Install the recommended AIDD plugins through the aidd CLI"
+
+    # Claude only (`managedSettings` in targets.yaml): the sandbox runtime overwrites
+    # ~/.claude/settings.json at every session start. Mirror the install into
+    # managed-settings.json instead, which the runtime doesn't touch.
+    # Merged, not overwritten: other kits and the base image share that file.
+    - command: |
+        set -e
+        managed=/etc/claude-code/managed-settings.json
+        user=~agent/.claude/settings.json
+        mkdir -p "$(dirname "$managed")"
+        [ -s "$managed" ] || echo '{}' > "$managed"
+        # Runs as root; only reads the user file, never writes it (would leave it root-owned).
+        [ -s "$user" ] || user=/dev/null
+        tmp="$(mktemp)"
+        jq -s '.[0] * (.[1]
+                 | {extraKnownMarketplaces, enabledPlugins}
+                 | with_entries(select(.value != null)))' \
+           "$managed" "$user" > "$tmp"
+        mv "$tmp" "$managed"
+        chmod 0644 "$managed"
+      description: "Keep the plugins enabled once the runtime replaces the user settings"
+
+agentInstructions:
+  content: |
+    The AI-Driven Dev (AIDD) framework is installed. Its `aidd-orchestrator`
+    plugin runs the whole pipeline, from idea to reviewed pull request, through
+    its `01-sdlc` skill.
+
+    Prefer its skills over an ad-hoc approach when the user asks for AIDD or a
+    structured SDLC.

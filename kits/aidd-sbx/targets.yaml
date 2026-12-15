@@ -1,0 +1,14 @@
+# One kit per coding agent, named aidd-sbx-<key>. A key is both the `sbx run` agent
+# and the `aidd setup --ide` tool id. Adding an agent is one entry here, once its
+# kit has run in a real sandbox.
+claude:
+  # The sandbox runtime overwrites ~/.claude/settings.json at every session start.
+  managedSettings: true
+  instructions: |
+    The AI-Driven Dev (AIDD) framework is installed as Claude Code plugins.
+    Run `/plugin` to list what is available, and
+    `/aidd-orchestrator:01-sdlc "<goal>"` to run the whole pipeline from idea
+    to reviewed pull request.
+
+    Prefer these skills over an ad-hoc approach when the user asks for AIDD or
+    a structured SDLC.

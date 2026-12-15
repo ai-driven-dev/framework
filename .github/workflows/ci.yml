@@ -46,6 +46,34 @@ jobs:
           pnpm install --frozen-lockfile --ignore-scripts
           printf '%s' "$PR_TITLE" | pnpm exec commitlint --config commitlint.config.cjs
 
+  validate-kit:
+    name: Validate kit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Install the repository dependencies
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile --ignore-scripts
+
+      - uses: ./.github/actions/install-sbx
+
+      - name: Validate the kit of every coding agent
+        # The template carries placeholders and is not a valid kit: validate what is stamped.
+        run: |
+          for tool in $(node scripts/stamp-kit.js --matrix | jq -r '.[]'); do
+            node scripts/stamp-kit.js "${tool}" 0.0.0 0.0.0 "${RUNNER_TEMP}/kit-${tool}"
+            sbx kit validate "${RUNNER_TEMP}/kit-${tool}"
+          done
+
   release-please:
     name: Release Please
     runs-on: ubuntu-latest
@@ -310,6 +338,61 @@ jobs:
             "/tmp/${PLUGIN}-v${VERSION}.zip" \
             --clobber
 
+  build-and-push-kit:
+    name: Build and push kit
+    needs: [release-please]
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # packages: write — `sbx kit push` publishes an OCI artifact to ghcr.io.
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Install the repository dependencies
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile --ignore-scripts
+
+      - uses: ./.github/actions/install-sbx
+
+      - name: Log in to GitHub Container Registry
+        # GITHUB_TOKEN can only write a package that is linked to this repository, and
+        # `sbx kit push` cannot set the source label that creates the link. The package is
+        # created once by hand and granted to this repository — see docs/MAINTAINERS.md.
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push the kit of every coding agent
+        # `sbx kit push` reads from the Docker credential store docker/login-action just
+        # populated for ghcr.io. One image per agent, tagged by release version and `latest`;
+        # a failing agent does not stop the others, but fails the job.
+        run: |
+          VERSION="${{ needs.release-please.outputs.version }}"
+          CLI_VERSION="$(node -p "require('./cli/package.json').version")"
+          failed=0
+          for tool in $(node scripts/stamp-kit.js --matrix | jq -r '.[]'); do
+            kit="${RUNNER_TEMP}/kit-${tool}"
+            image="ghcr.io/ai-driven-dev/aidd-sbx-${tool}"
+            (
+              set -e
+              node scripts/stamp-kit.js "${tool}" "${VERSION}" "${CLI_VERSION}" "${kit}"
+              sbx kit validate "${kit}"
+              sbx kit push "${kit}" "${image}:${VERSION}"
+              sbx kit push "${kit}" "${image}:latest"
+            ) || { echo "::error::kit ${tool} failed"; failed=1; }
+          done
+          exit "${failed}"
+
   publish-cli:
     name: Publish cli
     needs: [release-please]
@@ -430,7 +513,7 @@ jobs:
   # The Slack message is n8n's.
   release-recap:
     name: Recap the release
-    needs: [release-please, build-and-attach, build-per-tool, build-plugin, build-release-video, publish-cli, publish-release, publish-marketplace]
+    needs: [release-please, build-and-attach, build-per-tool, build-plugin, build-release-video, build-and-push-kit, publish-cli, publish-release, publish-marketplace]
     if: always() && needs.release-please.outputs.release_created == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5

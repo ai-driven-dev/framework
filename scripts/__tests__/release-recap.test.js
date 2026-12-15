@@ -54,6 +54,14 @@ test("a failed video is reported even though the release went out", () => {
   assert.match(text, /No release video attached/);
 });
 
+test("a failed sandbox kit push is reported even though the release went out", () => {
+  const needs = { ...base.needs, "build-and-push-kit": { result: "failure" } };
+  const text = recap({ ...base, needs, published: true });
+
+  assert.match(text, /^Release v5\.13\.0 published/);
+  assert.match(text, /❌ Sandbox kit: failed/);
+});
+
 test("the versions that shipped are one line, the root named framework and the CLI named CLI", () => {
   const text = recap({ ...base, published: true, versions: ["framework 5.13.0", "CLI 5.6.0", "aidd-dev 2.8.0"] });
 
