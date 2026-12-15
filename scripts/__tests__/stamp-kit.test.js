@@ -49,7 +49,7 @@ test("every target stamps a kit named after its agent, installed through the aid
       assert.equal(spec.version, "1.2.3");
       assert.match(command, new RegExp(`@ai-driven-dev/cli@4\\.5\\.6 setup --global --source remote --ide ${tool} --plugins recommended --release "v1\\.2\\.3"`));
       assert.doesNotMatch(JSON.stringify(spec), /@TOOL@|@RELEASE@|@CLI@|claude plugin install|for plugin in/);
-      assert.ok(spec.permissions.network.allow.includes("registry.npmjs.org"), "npx fetches the CLI from npm");
+      assert.deepEqual(spec.permissions.network.allow, ["github.com", "registry.npmjs.org"]);
     });
   }
 });
