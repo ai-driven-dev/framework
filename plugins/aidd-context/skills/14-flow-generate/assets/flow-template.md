@@ -20,5 +20,5 @@ flowchart TD
 - Run interactive, pausing at each wait, unless the request's first word is `--auto`, which takes its auto route.
 - Withhold any irreversible or paid action beyond this run's task branch and draft pull request, such as merging or force-pushing, say what was withheld, and end by listing the draft pull request and each report by path.
 - Run the project's Agent checks in every executor before it returns.
-- Repair each finding once, so a round with any new finding is `findings` and a round whose findings all came back after their repair takes its stage's repeated outcome, noted in the pull request.
+- Repair each finding once, handing repair only the new ones: a round with a new finding is `findings`, one whose findings all came back is `repeated`, and a push hook refusing a failure already repaired is `refused`.
 - {{shared rule if needed}}
