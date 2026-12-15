@@ -2,7 +2,7 @@
 
 Docker Sandbox mixin kits that install the [AI-Driven Dev (AIDD)](https://github.com/ai-driven-dev/framework) framework into a sandbox: the recommended plugins, installed through the `aidd` CLI at the release the kit was published from. One kit per coding agent, `aidd-sbx-<agent>`, from one template (`spec.yaml`) and one list of agents (`targets.yaml`).
 
-Agents: `claude`, `codex`, `copilot`, `cursor`, `kiro`, `opencode`.
+Agents: `claude`. Others follow once their kit has run in a real sandbox.
 
 ## Install
 
