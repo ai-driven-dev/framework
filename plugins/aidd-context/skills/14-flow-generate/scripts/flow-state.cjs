@@ -12,7 +12,7 @@ const EXIT_REFUSED = 1;
 const EXIT_USAGE = 2;
 const MODES = ["auto", "interactive"];
 // A run enters a phase at most this many times, then has to take a stop outcome.
-// Stages that share one repair phase share its cap: in the sdlc flow, review and challenge.
+// Stages that share one repair phase share its cap.
 const MAX_PHASE_ENTRIES = 3;
 // The outcome of a finding that came back after its repair, so only a phase entered before can take it.
 const REPEATED = "repeated";

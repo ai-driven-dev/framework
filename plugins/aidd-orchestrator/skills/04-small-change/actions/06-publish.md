@@ -3,7 +3,7 @@
 ```mermaid
 flowchart TD
   entry(["Reports"])
-  notes["Note each finding that came back after its repair, in the last round of each stage report"]
+  notes["Note each finding the reports show came back after its repair"]
   commit[["/aidd-vcs:01-commit the task folder"]]
   pr[["/aidd-vcs:02-pull-request opens the draft with the notes and each report by path"]]
   opened([Draft pull request URL])

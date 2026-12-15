@@ -6,7 +6,7 @@
   "run-foreign": "this folder holds a run of {flow}: give {own} its own task folder",
   "run-unstarted": "start the run first",
   "run-capped": "{phase} was entered {times} times: stop the run with {stop}",
-  "run-unrepaired": "{outcome} is for a finding that came back after its repair, and {phase} was not entered before: use findings for a new finding",
+  "run-unrepaired": "{phase} was not repaired yet: use findings",
   "run-lost-phase": "{phase} draws no route: the run ended there, or flow.json names a phase the graph does not",
   "run-unknown-outcome": "{outcome} is not a route of {phase}: use {outcomes}",
   "run-missing-report": "{outcome} needs these reports in the task folder: {reports}",

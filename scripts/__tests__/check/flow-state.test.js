@@ -149,7 +149,7 @@ describe("flow state", () => {
       report("inspect.md");
       const refused = run("route", "repeated");
       assert.equal(refused.status, 1);
-      assert.match(refused.err, /inspect.*repeated|repeated.*inspect/u);
+      assert.match(refused.err, /inspect was not repaired yet/u);
       assert.equal(state().at, "inspect");
       run("route", "broken");
       run("route", "repaired");
