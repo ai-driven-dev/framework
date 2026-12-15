@@ -13,7 +13,7 @@ flowchart TD
   assume["Answer each open question of spec.md on its line: `Assumed: <answer>`"]
   approve(("Wait for contract approval"))
   ready([spec.md ready])
-  stopped([Request empty, ticket unavailable, spec asked or build undecided])
+  stopped([Request empty, ticket unavailable or build undecided])
   entry --> take
   take -->|ticket| ticket
   take -->|request| original
@@ -24,8 +24,7 @@ flowchart TD
   branch --> source
   source --> shadow
   shadow --> spec
-  spec -->|written| approve
-  spec -->|asked| stopped
+  spec --> approve
   approve -->|auto| assume
   approve -->|approved| ready
   approve -->|refused| take

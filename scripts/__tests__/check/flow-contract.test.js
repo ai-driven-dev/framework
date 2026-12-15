@@ -67,7 +67,7 @@ describe("flow contract", () => {
     "a graph without its entry": ["SKILL.md", (text) => text.replace('  entry(["Request"])\n', ""), "no-entry"],
     "a step that delegates to an agent": ["actions/01-frame.md", (text) => text.replace('take["Take the request', 'take["Ask the reviewer to take the request'), "step-delegates"],
     "a report declared on a step some paths skip": ["actions/02-deliver.md", (text) => text.replace("repairs the failures handed to it,", "repairs the failures handed to it into fixed.md,"), "conditional-report"],
-    "a mode route that leaves a call": ["actions/01-frame.md", (text) => text.replace("  spec -->|written| approve\n", "  spec -->|auto| assume\n  spec -->|interactive| approve\n"), "mode-off-wait"],
+    "a mode route that leaves a call": ["actions/01-frame.md", (text) => text.replace("  spec --> approve\n", "  spec -->|auto| assume\n  spec -->|interactive| approve\n"), "mode-off-wait"],
     "a phase file that is not a graph": ["actions/06-publish.md", () => "# 04 - Publish\n", "not-flowchart-td"],
   };
   for (const [name, [file, change, expected]] of Object.entries(graphBreaks)) {

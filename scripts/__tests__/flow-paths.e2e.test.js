@@ -255,15 +255,9 @@ for (const name of SHIPPED) {
     assert.deepEqual(wrong, []);
   });
 
-  test(`${name}: a spec that asks stops the run, and a group's build loops back to the build`, () => {
+  test(`${name}: a group's build loops back to the build`, () => {
     for (const phase of root.phases) {
       const graph = graphs.readGraph(text(phase), graphs.PHASE_KINDS);
-      for (const [id, node] of graph.nodes) {
-        if (node.value && /04-spec/u.test(node.value)) {
-          const asked = graph.edges.find((edge) => edge.from === id && edge.outcome === "asked");
-          assert.ok(asked && asked.to === "stopped", `${phase}: ${id} -asked-> stopped`);
-        }
-      }
       for (const edge of graph.edges.filter((edge) => edge.outcome === "next-group")) assert.ok(reachesAgain(graph, edge.to, edge.from), `${phase}: next-group leads back to ${edge.from}`);
     }
   });
