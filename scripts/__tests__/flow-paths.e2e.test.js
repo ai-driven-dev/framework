@@ -142,9 +142,9 @@ for (const name of SHIPPED) {
     for (const [phase, route] of taken) {
       const reports = new Set([...route.map((step) => step.phase), phase].flatMap(declared));
       for (const [outcome] of root.routes.get(phase)) {
-        // A finding repeats only after its repair, so the phase must have been entered before.
-        const earlier = outcome === "repeated" ? [...route, { phase, outcome: "findings" }] : route;
-        const result = routeFrom(flow, phase, earlier, reports, outcome);
+        // A finding repeats only after its repair: the repair's route back is proven by its own test.
+        if (outcome === "repeated") continue;
+        const result = routeFrom(flow, phase, route, reports, outcome);
         if (result.status !== 0) refused.push(`${phase} -${outcome}->: ${result.stderr.trim()}`);
       }
     }
@@ -193,12 +193,23 @@ for (const name of SHIPPED) {
     assert.ok(checked.length > 0, "a flow that repairs has a stage to check");
   });
 
+  test(`${name}: every phase drawing repeated is a target of the repair its findings go to`, () => {
+    const wrong = [];
+    for (const [phase, drawn] of root.routes) {
+      if (!drawn.has("repeated")) continue;
+      const repair = drawn.get("findings");
+      if (!root.routes.get(repair) || ![...root.routes.get(repair).values()].includes(phase)) wrong.push(phase);
+    }
+    assert.deepEqual(wrong, []);
+  });
+
   test(`${name}: publishing takes each repeated outcome of the run as a note before the pull request opens`, () => {
     const publish = [...root.phases].find((phase) => [...root.routes.get(phase).values()].includes(graphs.SUCCESS_END));
     const graph = graphs.readGraph(text(publish), graphs.PHASE_KINDS);
     const noting = graph.nodes.has("notes") ? ["notes"] : [];
     const opening = [...graph.nodes].filter(([, node]) => node.kind === "call" && /pull-request/u.test(node.value)).map(([id]) => id);
     assert.ok(noting.length > 0 && opening.length > 0, "publish notes the repeats and opens the pull request");
+    assert.match(graph.nodes.get("notes").value, /came back/u, "the notes step names the repeats");
     for (const id of opening) assert.ok(noting.every((note) => pathsTo(graph, id).every((nodes) => nodes.includes(note))), `${id} is reached without the notes`);
   });
 
@@ -242,6 +253,19 @@ for (const name of SHIPPED) {
       for (const edge of graph.edges) if (edge.outcome === "repeated" && graph.nodes.get(edge.to).value === undefined && root.routes.get(phase).get(edge.to) !== undefined && graphs.stopsAt(root, root.routes.get(phase).get(edge.to))) wrong.push(`${phase}: ${edge.from} -repeated-> ${edge.to}`);
     }
     assert.deepEqual(wrong, []);
+  });
+
+  test(`${name}: a spec that asks stops the run, and a group's build loops back to the build`, () => {
+    for (const phase of root.phases) {
+      const graph = graphs.readGraph(text(phase), graphs.PHASE_KINDS);
+      for (const [id, node] of graph.nodes) {
+        if (node.value && /04-spec/u.test(node.value)) {
+          const asked = graph.edges.find((edge) => edge.from === id && edge.outcome === "asked");
+          assert.ok(asked && asked.to === "stopped", `${phase}: ${id} -asked-> stopped`);
+        }
+      }
+      for (const edge of graph.edges.filter((edge) => edge.outcome === "next-group")) assert.ok(reachesAgain(graph, edge.to, edge.from), `${phase}: next-group leads back to ${edge.from}`);
+    }
   });
 
   test(`${name}: a branch is started before the first commit, on every route`, () => {
