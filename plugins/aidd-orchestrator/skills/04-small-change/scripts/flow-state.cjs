@@ -69,13 +69,15 @@ const phaseText = (root, phase) => {
   return file && fs.existsSync(path.join(FLOW, file)) ? fs.readFileSync(path.join(FLOW, file), "utf8") : undefined;
 };
 
-/** What to read and run on entering a phase, so a model sees each drawn call before acting. */
-function phaseBrief(root, run) {
+/** What to read and run on entering a phase, so a model sees each drawn call before acting, then how to close it. */
+function phaseBrief(root, run, task) {
   const text = phaseText(root, run.at);
   if (text === undefined) return [];
   const file = root.files.get(run.at);
   const calls = readNodes(text).filter((node) => node.kind === "call");
-  return calls.length ? [worded("phase-read-calls", { file }), ...calls.map((node) => worded(run.mode === "auto" ? "phase-call-auto" : "phase-call", { call: node.value }))] : [worded("phase-read", { file })];
+  const read = calls.length ? [worded("phase-read-calls", { file }), ...calls.map((node) => worded(run.mode === "auto" ? "phase-call-auto" : "phase-call", { call: node.value }))] : [worded("phase-read", { file })];
+  // A long phase outlives the instruction that started it, so its brief ends with the command that leaves it.
+  return [...read, worded("phase-close", { script: __filename, task, route: routeHint([...root.routes.get(run.at).keys()]) })];
 }
 
 /** The phase files the run entered, this one included, read once each. */
@@ -102,10 +104,10 @@ function start(ctx, args) {
   if (args.length !== 1 || !MODES.includes(mode)) misuse("misuse-start");
   const root = readFlowRoot();
   const found = ownRun(ctx);
-  if (found && !root.ends.has(found.at)) return [worded("run-resumed", { phase: found.at, mode: found.mode }), ...phaseBrief(root, found)];
+  if (found && !root.ends.has(found.at)) return [worded("run-resumed", { phase: found.at, mode: found.mode }), ...phaseBrief(root, found, ctx.task)];
   const run = { flow: OWN, mode, at: root.first, route: [], attempt: (found?.attempt ?? 0) + 1 };
   writeRun(ctx.file, run);
-  return [worded("run-started", { phase: root.first }), ...phaseBrief(root, run)];
+  return [worded("run-started", { phase: root.first }), ...phaseBrief(root, run, ctx.task)];
 }
 
 /** How often the run already entered `phase`: each entry but a current one ended with a step out of it. */
@@ -134,7 +136,7 @@ function route(ctx, args) {
   }
   const run = { ...found, at: next, route: [...found.route, { phase: found.at, outcome }] };
   writeRun(ctx.file, run);
-  return [worded("run-routed", { outcome, phase: run.at }), ...(next === SUCCESS_END ? [worded("run-ended")] : []), ...phaseBrief(root, run)];
+  return [worded("run-routed", { outcome, phase: run.at }), ...(next === SUCCESS_END ? [worded("run-ended")] : []), ...phaseBrief(root, run, ctx.task)];
 }
 
 /** What the caller is told when a command cannot complete, never a stack trace. */

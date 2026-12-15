@@ -20,6 +20,7 @@
   "phase-read-calls": "Read {file}, then run each of these calls on the route you take:",
   "phase-call": "- {call}",
   "phase-call-auto": "- {call}, answering any question it asks with an assumption",
+  "phase-close": "End the phase with: node \"{script}\" \"{task}\" {route}",
   "misuse-arguments": "missing arguments",
   "misuse-folder": "not a folder: {folder}",
   "misuse-root": "not a task folder, it is the project root: {folder}",

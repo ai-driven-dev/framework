@@ -134,6 +134,15 @@ describe("flow state", () => {
       assert.match(run("start", "interactive").out, /answering any question/u);
     }));
 
+  it("ends each phase brief with the exact command that closes the phase, so a long run still knows how to route on", () =>
+    withFlow(({ flow, task, run, report }) => {
+      const close = (outcomes) => `End the phase with: node "${path.join(flow, "scripts", "flow-state.cjs")}" "${task}" route <${outcomes}>`;
+      assert.equal(run("start", "auto").out.trimEnd().split("\n").at(-1), close("ready|broken|blocked"));
+      report("inspect.md");
+      assert.equal(run("route", "broken").out.trimEnd().split("\n").at(-1), close("repaired|gave-up"));
+      assert.equal(run("start", "auto").out.trimEnd().split("\n").at(-1), close("repaired|gave-up"));
+    }));
+
   it("lists the calls of the phase a resumed run stands in", () =>
     withFlow(({ run }) => {
       run("start", "interactive");
