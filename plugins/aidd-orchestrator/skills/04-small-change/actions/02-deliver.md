@@ -3,7 +3,7 @@
 ```mermaid
 flowchart TD
   entry(["source.md"])
-  build[["executor agent makes the change of source.md and meets its Done when line, committing with /aidd-vcs:01-commit"]]
+  build[["executor agent makes the change of source.md and meets its Done-when line, committing with /aidd-vcs:01-commit"]]
   fix[["executor agent repairs the failures handed to it, committing with /aidd-vcs:01-commit"]]
   push["Push the branch"]
   delivered([Change pushed])

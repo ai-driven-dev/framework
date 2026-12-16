@@ -21,14 +21,9 @@ Run `01` unless the trigger is known, then `02` (`03` when stuck), then `04`. Be
 
 ## Transversal rules
 
-- Change no product code: a diagnosis leaves the tree as it found it.
+- Leave no product code changed when you return: a diagnosis leaves the tree as it found it.
 - Confirm the root cause before reporting; never fix it.
 
 ## Assets
 
-- `assets/task-template.md`: the per-hypothesis tracking file the debug action fills.
 - `assets/debug-template.md`: the report `04` fills.
-
-## References
-
-- `references/mermaid-conventions.md`: the project's Mermaid conventions for the action-path flowchart.

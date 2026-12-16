@@ -6,8 +6,8 @@ flowchart TD
   take["Take the request without its mode word"]
   ticket[["/aidd-pm:01-ticket-info on the referenced ticket"]]
   original["Write the ticket or request verbatim into ticket.md"]
-  branch["Branch off the base per the project's convention, unless already on a task branch"]
-  source["Copy ticket.md verbatim into source.md, then any refusal and a Done when line"]
+  branch["Branch off the base per the project's convention, unless already on this task's branch"]
+  source["Copy ticket.md verbatim into source.md, then any refusal and a Done-when line"]
   approve(("Wait for source approval"))
   ready([source.md ready])
   stopped([Request empty, ticket unavailable or change unclear])

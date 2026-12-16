@@ -22,8 +22,8 @@ flowchart TD
   build -->|next-group| build
   build -->|built| assert
   build -->|blocked| stopped
-  assert -->|passed| push
-  assert -->|failed| fix
+  assert -->|cleared| push
+  assert -->|findings| fix
   assert -->|repeated| push
   fix -->|repaired| assert
   fix -->|blocked| stopped

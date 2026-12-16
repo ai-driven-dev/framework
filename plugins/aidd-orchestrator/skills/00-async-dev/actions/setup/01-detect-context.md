@@ -22,7 +22,7 @@ Inspects the current repo and the active runtime to confirm preconditions.
 1. Resolve repo root via `git rev-parse --show-toplevel`.
 2. Read `git remote get-url origin`, parse owner/repo, set `platform = "github"`. v1 supports GitHub only; abort with a clear message if the remote points elsewhere.
 3. Read `git symbolic-ref refs/remotes/origin/HEAD` to get the default branch.
-4. Discover an SDLC orchestration capability by listing loaded skills and matching a `description` that says it delivers a request into a draft pull request. Set `sdlc_capability_present` accordingly. Do not match by hardcoded skill name.
+4. Search the loaded skills for one whose `description` says it delivers or fixes a request into a draft pull request. Match by description, not by hardcoded name. Set `sdlc_capability_present` accordingly.
 5. Emit the JSON above.
 
 ## Test

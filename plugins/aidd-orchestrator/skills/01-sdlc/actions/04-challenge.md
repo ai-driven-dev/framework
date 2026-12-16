@@ -20,3 +20,7 @@ flowchart TD
   approve -->|refused| findings
   approve -->|refused-scope| stopped
 ```
+
+## Rules
+
+- A refusal that changes what to build is `refused-scope`, and any other refusal is `refused`.

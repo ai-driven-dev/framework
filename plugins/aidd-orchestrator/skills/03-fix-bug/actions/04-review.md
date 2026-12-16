@@ -8,15 +8,18 @@ flowchart TD
   cleared([Cleared])
   findings([Findings])
   repeated([Findings already repaired])
-  stopped([Cause wrong or review unavailable])
+  stopped([Review unavailable])
   entry --> review
-  review -->|clean| approve
+  review -->|cleared| approve
   review -->|findings| findings
   review -->|repeated| repeated
-  review -->|cause-wrong| stopped
   review -->|unavailable| stopped
   approve -->|auto| cleared
   approve -->|approved| cleared
   approve -->|refused| findings
   approve -->|refused-scope| stopped
 ```
+
+## Rules
+
+- A refusal that changes what to build is `refused-scope`, and any other refusal is `refused`.
