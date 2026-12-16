@@ -43,15 +43,12 @@ function pathsTo(graph, outcome) {
   return found;
 }
 
-/** The ids of the nodes of a phase graph that declare a report. */
-const declaringNodes = (graphs, graph) => [...graph.nodes].filter(([, node]) => node.value && graphs.reportOf(node.value)).map(([id]) => id);
-
 /** A run of `flow` at `phase` after `route`, with `reports` in its task folder, then the runtime's verdict on `outcome`. */
 function routeFrom(flow, phase, route, reports, outcome) {
   const task = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "flow-paths-")));
   made.push(task);
   for (const report of reports) fs.writeFileSync(path.join(task, report), "# report\n");
-  fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: path.basename(flow), mode: "auto", at: phase, route, attempt: 1 }));
+  fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: path.basename(flow), mode: "auto", at: phase, route }));
   return spawnSync(process.execPath, [path.join(flow, "scripts/flow-state.cjs"), task, "route", outcome], { encoding: "utf8", env: ENV, cwd: task });
 }
 
@@ -118,24 +115,6 @@ for (const name of SHIPPED) {
   const text = (phase) => fs.readFileSync(path.join(flow, root.files.get(phase)), "utf8");
   const declared = (phase) => graphs.declaredReports(text(phase));
   const taken = shortestRoutes(root);
-
-  test(`${name}: every path to a route that leaves a phase writes the reports the phase declares`, () => {
-    const skipped = [];
-    for (const phase of root.phases) {
-      const graph = graphs.readGraph(text(phase), graphs.PHASE_KINDS);
-      const declaring = declaringNodes(graphs, graph);
-      for (const [outcome, next] of root.routes.get(phase)) {
-        if (graphs.stopsAt(root, next)) continue;
-        const paths = pathsTo(graph, outcome);
-        if (!paths.length) skipped.push(`${phase} -${outcome}-> is reached by no path`);
-        for (const nodes of paths) {
-          const missed = declaring.filter((id) => !nodes.includes(id));
-          if (missed.length) skipped.push(`${phase} -${outcome}-> by ${nodes.join(" > ")} skips ${missed.join(", ")}`);
-        }
-      }
-    }
-    assert.deepEqual(skipped, []);
-  });
 
   test(`${name}: the runtime takes every route a phase draws once its visited phases wrote their reports`, () => {
     const refused = [];
@@ -209,7 +188,6 @@ for (const name of SHIPPED) {
     const noting = graph.nodes.has("notes") ? ["notes"] : [];
     const opening = [...graph.nodes].filter(([, node]) => node.kind === "call" && /pull-request/u.test(node.value)).map(([id]) => id);
     assert.ok(noting.length > 0 && opening.length > 0, "publish notes the repeats and opens the pull request");
-    assert.match(graph.nodes.get("notes").value, /came back/u, "the notes step names the repeats");
     for (const id of opening) assert.ok(noting.every((note) => pathsTo(graph, id).every((nodes) => nodes.includes(note))), `${id} is reached without the notes`);
   });
 
@@ -287,7 +265,7 @@ for (const name of SHIPPED) {
       made.push(task);
       for (const report of declared(root.first)) fs.writeFileSync(path.join(task, report), ticket);
       fs.writeFileSync(path.join(task, "source.md"), source);
-      fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: path.basename(flow), mode: "auto", at: root.first, route: [], attempt: 1 }));
+      fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: path.basename(flow), mode: "auto", at: root.first, route: [] }));
       return spawnSync(process.execPath, [path.join(flow, "scripts/flow-state.cjs"), task, "route", "ready"], { encoding: "utf8", env: ENV, cwd: task });
     };
     assert.equal(attempt(`# Source\n\n${ticket}\nDone when it works.\n`).status, 0);

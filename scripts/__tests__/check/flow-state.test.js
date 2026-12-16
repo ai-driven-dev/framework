@@ -7,6 +7,10 @@ const { scratchRoot } = require("./helpers.js");
 
 const GENERATE = path.resolve(__dirname, "../../../plugins/aidd-context/skills/14-flow-generate");
 const { RUNTIME_FILES } = require(path.join(GENERATE, "scripts/scaffold-flow.cjs"));
+const { fill } = require(path.join(GENERATE, "scripts/custom/flow-graph.cjs"));
+const MESSAGES = JSON.parse(fs.readFileSync(path.join(GENERATE, "scripts/messages.json"), "utf8"));
+/** The sentence `name` of the runtime's messages, its values filled in. */
+const said = (name, values) => fill(MESSAGES[name], values);
 // No git of this repository reaches a temp run.
 const ENV = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
 const ROOT = `---
@@ -41,12 +45,12 @@ const PHASES = {
   "actions/03-publish.md": phase("03 - Publish", ['ship["Write the summary into summary.md"]', "opened([opened])", "stopped([stopped])"], ["entry --> ship", "ship -->|written| opened", "ship -->|failed| stopped"]),
 };
 
-/** A flow folder holding the shipped runtime, and an empty task folder, in a git repository unless `git` is false. */
-function fixture(name = "check-project", git = true) {
+/** A flow folder holding the shipped runtime, and an empty task folder, in a git repository. */
+function fixture(name = "check-project") {
   // The runtime knows a task by its canonical path: on Windows the long, cased form of the scratch root.
   const made = scratchRoot("flow-state-");
   const root = fs.realpathSync.native(made.root);
-  if (git) spawnSync("git", ["init", "-q", root], { env: ENV });
+  spawnSync("git", ["init", "-q", root], { env: ENV });
   const flow = path.join(root, "skills", name);
   for (const file of RUNTIME_FILES) {
     fs.mkdirSync(path.dirname(path.join(flow, file)), { recursive: true });
@@ -71,8 +75,8 @@ function fixture(name = "check-project", git = true) {
 }
 
 /** Runs `test` against a fresh flow and task folder, then removes both. */
-function withFlow(test, name, git) {
-  const made = fixture(name, git);
+function withFlow(test, name) {
+  const made = fixture(name);
   try {
     test(made);
   } finally {
@@ -84,7 +88,7 @@ describe("flow state", () => {
   it("starts at the entry's phase, records each drawn route, and refuses any route once ended", () =>
     withFlow(({ run, state, report }) => {
       assert.equal(run("start", "auto").status, 0);
-      assert.deepEqual(state(), { flow: "check-project", mode: "auto", at: "inspect", route: [], attempt: 1 });
+      assert.deepEqual(state(), { flow: "check-project", mode: "auto", at: "inspect", route: [] });
       report("inspect.md");
       assert.equal(run("route", "broken").status, 0);
       assert.equal(run("route", "repaired").status, 0);
@@ -103,7 +107,7 @@ describe("flow state", () => {
 
   it("tells the caller once, on reaching the success end and not on a stop end", () =>
     withFlow(({ run, report }) => {
-      const sentence = JSON.parse(fs.readFileSync(path.join(GENERATE, "scripts/messages.json"), "utf8"))["run-ended"];
+      const sentence = MESSAGES["run-ended"];
       run("start", "auto");
       report("inspect.md", "summary.md");
       assert.equal(run("route", "ready").out.includes(sentence), false);
@@ -158,7 +162,7 @@ describe("flow state", () => {
       report("inspect.md");
       const refused = run("route", "repeated");
       assert.equal(refused.status, 1);
-      assert.match(refused.err, /inspect was not repaired yet/u);
+      assert.ok(refused.err.includes(said("run-unrepaired", { phase: "inspect", hint: "route <ready|broken>" })), refused.err);
       assert.equal(state().at, "inspect");
       run("route", "broken");
       run("route", "repaired");
@@ -191,20 +195,38 @@ describe("flow state", () => {
       assert.equal(state().at, "blocked");
     }));
 
-  it("resumes its own run whatever host prefix the flow folder carries, and restarts an ended one as a new attempt", () =>
+  it("resumes its own run whatever host prefix the flow folder carries, and restarts an ended one keeping its route", () =>
     withFlow(({ task, run, state }) => {
-      fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: "03-check-project", mode: "auto", at: "repair", route: [], attempt: 1 }));
+      fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: "03-check-project", mode: "auto", at: "repair", route: [] }));
       const resumed = run("start", "interactive");
       assert.equal(resumed.status, 0);
-      assert.deepEqual([state().mode, state().at, state().attempt], ["auto", "repair", 1]);
+      assert.deepEqual([state().mode, state().at], ["auto", "repair"]);
       run("route", "gave-up");
       assert.equal(run("start", "interactive").status, 0);
-      assert.deepEqual([state().mode, state().at, state().route, state().attempt], ["interactive", "inspect", [], 2]);
+      assert.deepEqual([state().mode, state().at, state().route], ["interactive", "inspect", [{ phase: "repair", outcome: "gave-up" }]]);
+      assert.equal("attempt" in state(), false);
     }, "aidd-orchestrator-03-check-project"));
+
+  it("counts the entries of a phase across restarts, so a stop and a restart do not escape the cap", () =>
+    withFlow(({ run, state, report }) => {
+      run("start", "auto");
+      report("inspect.md");
+      for (let loop = 0; loop < 2; loop++) {
+        run("route", "broken");
+        run("route", "repaired");
+      }
+      run("route", "broken");
+      run("route", "gave-up");
+      run("start", "auto");
+      const capped = run("route", "broken");
+      assert.equal(capped.status, 1);
+      assert.ok(capped.err.includes(said("run-capped", { phase: "repair", times: "3", stop: "route <ready|broken|blocked>" }).split(":")[0]), capped.err);
+      assert.equal(state().at, "inspect");
+    }));
 
   it("leaves a task folder holding another flow's run to that flow", () =>
     withFlow(({ task, run }) => {
-      fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: "01-other", mode: "auto", at: "inspect", route: [], attempt: 1 }));
+      fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: "01-other", mode: "auto", at: "inspect", route: [] }));
       assert.equal(run("start", "auto").status, 1);
       assert.equal(run("route", "ready").status, 1);
       assert.equal(JSON.parse(fs.readFileSync(path.join(task, "flow.json"), "utf8")).flow, "01-other");
@@ -318,5 +340,87 @@ describe("flow state copies", () => {
       write(task, "inspect.md", "other\n");
       assert.equal(run("route", "blocked").status, 0);
       assert.equal(state().at, "blocked");
+    }));
+});
+
+describe("flow state refusals", () => {
+  const SKILL = (flow) => path.join(flow, "SKILL.md");
+  const graphCases = {
+    "a row the graph cannot read": { edit: (text) => text.replace("  entry --> inspect\n", "  entry --> inspect\n  what is this\n"), message: (file) => said("flow-invalid", { file, problem: "line 17: unknown-row" }) },
+    "no route from the entry": { edit: (text) => text.replace("  entry --> inspect\n", ""), message: (file) => said("flow-no-route", { file }) },
+    "no success end": { edit: (text) => text.replace("  publish -->|opened| done\n", ""), message: (file) => said("flow-invalid", { file, problem: "no-success-end" }) },
+    "a phase with no stop outcome": { edit: (text) => text.replace("  publish -->|stopped| blocked\n", "  publish -->|stopped| done\n"), message: (file) => said("flow-invalid", { file, problem: "stopless-phase" }) },
+  };
+  for (const [name, { edit, message }] of Object.entries(graphCases)) {
+    it(`refuses ${name}, naming the file and the case`, () =>
+      withFlow(({ flow, run, task }) => {
+        fs.writeFileSync(SKILL(flow), edit(ROOT));
+        for (const args of [["start", "auto"], ["route", "ready"]]) {
+          const result = run(...args);
+          assert.equal(result.status, 1);
+          assert.ok(result.err.includes(message(SKILL(flow))), result.err);
+        }
+        assert.equal(fs.existsSync(path.join(task, "flow.json")), false);
+      }));
+  }
+
+  it("refuses as usage a task folder that is missing, the project root, or a path the printed command cannot quote, naming it", () =>
+    withFlow(({ runIn, root }) => {
+      fs.mkdirSync(path.join(root, "a$b"));
+      const cases = [
+        [path.join(root, "absent"), "misuse-folder", path.join(root, "absent")],
+        [root, "misuse-root", root],
+        [path.join(root, "a$b"), "misuse-unquotable", path.join(root, "a$b")],
+      ];
+      for (const [folder, message, named] of cases) {
+        const result = runIn(folder, "start", "auto");
+        assert.equal(result.status, 2, message);
+        assert.ok(result.err.includes(said(message, { folder: named })), result.err);
+      }
+    }));
+
+  it("refuses a flow.json that is not a run, naming the file", () =>
+    withFlow(({ run, task, state }) => {
+      run("start", "auto");
+      const good = state();
+      for (const bad of [null, [], { ...good, at: 1 }, { ...good, mode: undefined }, { ...good, flow: undefined }, { ...good, route: {} }]) {
+        fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify(bad));
+        for (const args of [["start", "auto"], ["route", "ready"]]) {
+          const result = run(...args);
+          assert.equal(result.status, 1, JSON.stringify(bad));
+          assert.ok(result.err.includes(said("run-bad-state", { file: path.join(task, "flow.json") })), result.err);
+        }
+      }
+    }));
+
+  it("refuses to start on a run standing in a phase the graph does not draw", () =>
+    withFlow(({ run, task, state }) => {
+      run("start", "auto");
+      fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ ...state(), at: "gone" }));
+      const result = run("start", "auto");
+      assert.equal(result.status, 1);
+      assert.ok(result.err.includes(said("run-lost-phase", { phase: "gone" })), result.err);
+    }));
+
+  it("refuses to leave a phase whose action file is missing, and lets the run stop from it", () =>
+    withFlow(({ flow, run, report, state }) => {
+      run("start", "auto");
+      report("inspect.md");
+      fs.rmSync(path.join(flow, "actions/01-inspect.md"));
+      const result = run("route", "ready");
+      assert.equal(result.status, 1);
+      assert.ok(result.err.includes(said("run-missing-action", { phase: "inspect" })), result.err);
+      assert.equal(run("route", "blocked").status, 0);
+      assert.equal(state().at, "blocked");
+    }));
+
+  it("takes a copy whose lines end in CRLF as holding its original", () =>
+    withFlow(({ flow, run, task, state }) => {
+      fs.writeFileSync(path.join(flow, "actions/01-inspect.md"), phase("01 - Inspect", ['copy["Copy ticket.md verbatim into inspect.md"]', "ready([ready])", "broken([broken])", "blocked([blocked])"], ["entry --> copy", "copy -->|ok| ready", "copy -->|bad| broken", "copy -->|none| blocked"]));
+      run("start", "auto");
+      fs.writeFileSync(path.join(task, "ticket.md"), "Fix the login\nbutton.\n");
+      fs.writeFileSync(path.join(task, "inspect.md"), "# Source\r\n\r\nFix the login\r\nbutton.\r\n");
+      assert.equal(run("route", "ready").status, 0);
+      assert.equal(state().at, "publish");
     }));
 });

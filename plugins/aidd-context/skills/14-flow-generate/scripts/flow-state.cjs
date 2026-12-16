@@ -6,20 +6,24 @@
 // One caller at a time: two concurrent commands can both read then both write, and one of them is lost.
 const fs = require("node:fs");
 const path = require("node:path");
-const { SUCCESS_END, readRoot, readNodes, declaredReports, declaredCopies, stopsAt, stopOutcomes, stoplessPhases, routeHint } = require("./custom/flow-graph.cjs");
+const { SUCCESS_END, readRoot, readNodes, declaredReports, declaredCopies, stopsAt, stopOutcomes, incompleteness, routeHint, fill, MODES } = require("./custom/flow-graph.cjs");
 
 const EXIT_REFUSED = 1;
 const EXIT_USAGE = 2;
-const MODES = ["auto", "interactive"];
 // A run enters a phase at most this many times, then has to take a stop outcome.
 // Stages that share one repair phase share its cap.
 const MAX_PHASE_ENTRIES = 3;
+// A finding can only come back after its repair, so its phase was entered once to find it and once again after the repair.
+const ENTRIES_BEFORE_REPEAT = 2;
 // The outcome of a finding that came back after its repair, so only a phase entered before can take it.
 const REPEATED = "repeated";
 const FLOW = path.resolve(__dirname, "..");
 // A host may prefix the skill folder with its plugin, so a flow is known by its numbered name.
 const FLOW_NAME = /\d{2}-[a-z0-9-]+$/u;
 const STATE_FILE = "flow.json";
+const RUN_TEXTS = ["flow", "at", "mode"];
+// A path the printed close command would not hold inside double quotes.
+const UNQUOTABLE = /["$`]/u;
 const JSON_INDENT = 2;
 const MESSAGES = "messages.json";
 
@@ -29,7 +33,7 @@ class Misuse extends Error {}
 /** The sentence named `name` in messages.json, its `{values}` filled in. */
 function worded(name, values = {}) {
   const sentences = JSON.parse(fs.readFileSync(path.join(__dirname, MESSAGES), "utf8"));
-  return sentences[name].replace(/\{(\w+)\}/gu, (whole, key) => (key in values ? values[key] : whole));
+  return fill(sentences[name], values);
 }
 
 const refuse = (name, values) => {
@@ -42,19 +46,25 @@ const misuse = (name, values) => {
 function readFlowRoot() {
   const file = path.join(FLOW, "SKILL.md");
   const root = readRoot(fs.readFileSync(file, "utf8"));
-  if (root.problem) refuse("flow-invalid", { file, line: String(root.problem.line), problem: root.problem.case });
+  if (root.problem) refuse("flow-invalid", { file, problem: `line ${root.problem.line}: ${root.problem.case}` });
   if (!root.first) refuse("flow-no-route", { file });
   // Any end but the success one stops a run without proof, so a graph without it would never be gated.
-  if (!root.ends.has(SUCCESS_END)) refuse("flow-no-success", { file, end: SUCCESS_END });
-  const [stopless] = stoplessPhases(root);
-  if (stopless) refuse("flow-no-stop", { file, phase: stopless });
+  const [incomplete] = incompleteness(root);
+  if (incomplete) refuse("flow-invalid", { file, problem: incomplete.case });
   return root;
 }
 
 const flowName = (folder) => folder.match(FLOW_NAME)?.[0] ?? folder;
 const OWN = flowName(path.basename(FLOW));
 
-const readRun = (file) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : undefined);
+const isRun = (run) => typeof run === "object" && run !== null && RUN_TEXTS.every((key) => typeof run[key] === "string") && Array.isArray(run.route);
+
+function readRun(file) {
+  if (!fs.existsSync(file)) return undefined;
+  const run = JSON.parse(fs.readFileSync(file, "utf8"));
+  if (!isRun(run)) refuse("run-bad-state", { file });
+  return run;
+}
 const writeRun = (file, run) => fs.writeFileSync(file, `${JSON.stringify(run, null, JSON_INDENT)}\n`);
 
 /** The task's run, refused when another flow owns it: only that flow's runtime may move it. */
@@ -80,8 +90,9 @@ function phaseBrief(root, run, task) {
   return [...read, worded("phase-close", { script: __filename, task, route: routeHint([...root.routes.get(run.at).keys()]) })];
 }
 
-/** The phase files the run entered, this one included, read once each. */
-const visitedTexts = (root, run) => [...new Set([...run.route.map((step) => step.phase), run.at])].flatMap((phase) => phaseText(root, phase) ?? []);
+/** The phase files the run entered, this one included, read once each; a missing one cannot vouch for its reports. */
+const visitedTexts = (root, run) =>
+  [...new Set([...run.route.map((step) => step.phase), run.at])].map((phase) => phaseText(root, phase) ?? refuse("run-missing-action", { phase }));
 
 const absent = (task, file) => !fs.existsSync(path.join(task, file));
 
@@ -92,9 +103,10 @@ function missingReports(root, run, task) {
 
 /** The declared copies, written, whose text lacks their original's, which is not empty. */
 function unfaithfulCopies(root, run, task) {
+  const read = (file) => fs.readFileSync(path.join(task, file), "utf8").replace(/\r\n/gu, "\n");
   const holds = ([original, copy]) => {
-    const text = fs.readFileSync(path.join(task, original), "utf8").trim();
-    return text !== "" && fs.readFileSync(path.join(task, copy), "utf8").includes(text);
+    const text = read(original).trim();
+    return text !== "" && read(copy).includes(text);
   };
   return visitedTexts(root, run).flatMap(declaredCopies).filter((pair) => !pair.some((file) => absent(task, file)) && !holds(pair));
 }
@@ -104,8 +116,12 @@ function start(ctx, args) {
   if (args.length !== 1 || !MODES.includes(mode)) misuse("misuse-start");
   const root = readFlowRoot();
   const found = ownRun(ctx);
-  if (found && !root.ends.has(found.at)) return [worded("run-resumed", { phase: found.at, mode: found.mode }), ...phaseBrief(root, found, ctx.task)];
-  const run = { flow: OWN, mode, at: root.first, route: [], attempt: (found?.attempt ?? 0) + 1 };
+  if (found && !root.ends.has(found.at)) {
+    if (!root.routes.has(found.at)) refuse("run-lost-phase", { phase: found.at });
+    return [worded("run-resumed", { phase: found.at, mode: found.mode }), ...phaseBrief(root, found, ctx.task)];
+  }
+  // A restart keeps the route, so the phase entry cap counts across attempts.
+  const run = { flow: OWN, mode, at: root.first, route: found?.route ?? [] };
   writeRun(ctx.file, run);
   return [worded("run-started", { phase: root.first }), ...phaseBrief(root, run, ctx.task)];
 }
@@ -123,7 +139,10 @@ function route(ctx, args) {
   if (!drawn) refuse("run-lost-phase", { phase: found.at });
   const next = drawn.get(outcome);
   if (next === undefined) refuse("run-unknown-outcome", { outcome, phase: found.at, outcomes: [...drawn.keys()].join(", ") });
-  if (outcome === REPEATED && entriesOf(found, found.at) < 2) refuse("run-unrepaired", { outcome, phase: found.at });
+  if (outcome === REPEATED && entriesOf(found, found.at) < ENTRIES_BEFORE_REPEAT) {
+    const stops = stopOutcomes(root, found.at);
+    refuse("run-unrepaired", { phase: found.at, hint: routeHint([...drawn.keys()].filter((name) => name !== REPEATED && !stops.includes(name))) });
+  }
   if (!root.ends.has(next) && entriesOf(found, next) >= MAX_PHASE_ENTRIES) {
     refuse("run-capped", { phase: next, times: String(MAX_PHASE_ENTRIES), stop: routeHint(stopOutcomes(root, found.at)) });
   }
@@ -159,6 +178,7 @@ function main() {
     if (!Object.hasOwn(COMMANDS, name)) misuse("misuse-command", { name });
     // The canonical path, so a task folder spelled in another case or by its Windows short name is still one task.
     const task = fs.realpathSync.native(folder);
+    if (UNQUOTABLE.test(task)) misuse("misuse-unquotable", { folder: task });
     const ctx = { task, file: path.join(task, STATE_FILE) };
     file = ctx.file;
     process.stdout.write(`${COMMANDS[name](ctx, args).join("\n")}\n`);

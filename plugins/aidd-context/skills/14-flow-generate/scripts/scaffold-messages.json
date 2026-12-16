@@ -1,5 +1,6 @@
 {
   "file-created": "created {file}",
+  "file-refreshed": "refreshed {file}",
   "file-kept": "kept {file}",
   "scaffold-refused": "scaffold-flow: {reason}",
   "scaffold-usage": "usage: scaffold-flow.cjs <plan.json|-> <flow-folder> (- reads JSON from stdin)",
@@ -15,6 +16,8 @@
   "plan-incomplete-phase": "{slug}: give it a title and an input",
   "plan-reserved": "{id}: reserved for the start of the flow",
   "plan-unlabeled-end": "{id}: give it a label",
+  "plan-rules-not-text": "rules: give a list of text",
+  "plan-task-folder-not-text": "taskFolder: give text",
   "plan-colon": "{text}: write it without a colon",
   "plan-unsafe": "{text}: write it without \" or ]"
 }

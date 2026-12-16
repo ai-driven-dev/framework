@@ -17,8 +17,7 @@ const STDIN_ARGUMENT = "-";
 const SKILL = path.resolve(__dirname, "..");
 const NUMBER_WIDTH = 2;
 const INDENT = "  ";
-const KEBAB = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
-const ENTRY = "entry";
+const { KEBAB, ENTRY, fill } = flowGraph;
 // A character that ends a quoted Mermaid label early, or that the flow validator's node patterns cannot hold.
 const UNSAFE_TEXT = /["\]\n]/u;
 // Where a flow keeps its task folder unless its plan says otherwise.
@@ -33,7 +32,6 @@ const GRAPH_CHECK = "flow-graph";
 const UNWRITTEN_PHASE = "missing-phase";
 
 const readJson = (file) => JSON.parse(fs.readFileSync(path.join(__dirname, file), "utf8"));
-const fill = (template, values = {}) => template.replace(/\{(\w+)\}/gu, (whole, key) => (key in values ? values[key] : whole));
 const line = (name, values) => ({ name, values });
 const worded = (lines) => lines.map(({ name, values }) => fill(readJson("scaffold-messages.json")[name], values));
 
@@ -50,6 +48,7 @@ function template(name, slots) {
   return text;
 }
 
+const isText = (value) => typeof value === "string";
 const isRecord = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** What stops the plan from being read at all; checked before every other rule. */
@@ -71,7 +70,8 @@ function refusals(plan) {
   const phases = plan.phases ?? [];
   const ends = plan.ends ?? [];
   const ids = [...phases.flatMap((phase) => [phase.slug, ...Object.keys(phase.routes ?? {})]), ...ends.map((end) => end.id)];
-  const texts = [plan.description, plan.request, ...phases.flatMap((phase) => [phase.title, phase.input]), ...ends.map((end) => end.label)];
+  const rules = Array.isArray(plan.rules) ? plan.rules : [];
+  const texts = [plan.description, plan.request, plan.taskFolder, ...rules, ...phases.flatMap((phase) => [phase.title, phase.input]), ...ends.map((end) => end.label)];
   return [
     ...(plan.name && plan.description && plan.request ? [] : [line("plan-unnamed")]),
     ...[plan.name, ...ids].filter((name) => name && !KEBAB.test(name)).map((name) => line("plan-not-kebab", { name: String(name) })),
@@ -80,6 +80,8 @@ function refusals(plan) {
     ...phases.filter((phase) => !phase.title || !phase.input).map((phase) => line("plan-incomplete-phase", { slug: String(phase.slug) })),
     ...(ids.includes(ENTRY) ? [line("plan-reserved", { id: ENTRY })] : []),
     ...ends.filter((end) => !end.label).map((end) => line("plan-unlabeled-end", { id: String(end.id) })),
+    ...(plan.rules === undefined || (Array.isArray(plan.rules) && plan.rules.every(isText)) ? [] : [line("plan-rules-not-text")]),
+    ...(plan.taskFolder === undefined || isText(plan.taskFolder) ? [] : [line("plan-task-folder-not-text")]),
     ...texts.filter((text) => typeof text === "string" && UNSAFE_TEXT.test(text)).map((text) => line("plan-unsafe", { text })),
     // A colon breaks the description's frontmatter line.
     ...(typeof plan.description === "string" && plan.description.includes(":") ? [line("plan-colon", { text: plan.description })] : []),
@@ -156,9 +158,10 @@ function writeSkillFiles(flow, files) {
 function copyRuntime(flow) {
   for (const file of RUNTIME_FILES) {
     const full = path.join(flow, file);
+    const existed = fs.existsSync(full);
     fs.mkdirSync(path.dirname(full), { recursive: true });
     fs.copyFileSync(path.join(SKILL, file), full);
-    process.stdout.write(`${worded([line("file-created", { file: full })])[0]}\n`);
+    process.stdout.write(`${worded([line(existed ? "file-refreshed" : "file-created", { file: full })])[0]}\n`);
   }
 }
 

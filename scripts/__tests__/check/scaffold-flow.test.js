@@ -81,6 +81,17 @@ describe("scaffold flow", () => {
     assert.equal(fs.readFileSync(path.join(flow, "scripts/flow-state.cjs"), "utf8"), fs.readFileSync(path.join(GENERATE, "scripts/flow-state.cjs"), "utf8"));
   });
 
+  it("reports the runtime as created the first time and refreshed once it exists", () => {
+    const { flow } = scaffold(PLAN);
+    for (const file of RUNTIME_FILES) fs.rmSync(path.join(flow, file));
+    const first = spawnSync(process.execPath, [SCAFFOLD, "-", flow], { input: JSON.stringify(PLAN), encoding: "utf8" });
+    const again = spawnSync(process.execPath, [SCAFFOLD, "-", flow], { input: JSON.stringify(PLAN), encoding: "utf8" });
+    for (const file of RUNTIME_FILES) {
+      assert.ok(first.stdout.includes(`created ${path.join(flow, file)}`), first.stdout);
+      assert.ok(again.stdout.includes(`refreshed ${path.join(flow, file)}`), again.stdout);
+    }
+  });
+
   /** Each plan the scaffold refuses, and what it must leave unwritten. */
   const refused = {
     "a name that is not kebab-case": { ...PLAN, name: "Check Project" },
@@ -91,6 +102,11 @@ describe("scaffold flow", () => {
     "a flow without its success end": { ...PLAN, ends: [{ id: "stopped", label: "Missing input" }], phases: PLAN.phases.map((phase) => ({ ...phase, routes: Object.fromEntries(Object.entries(phase.routes).map(([outcome, next]) => [outcome, next === "done" ? "stopped" : next])) })) },
     "a phase no outcome stops": { ...PLAN, phases: [{ ...PLAN.phases[0], routes: { ready: "done", broken: "repair" } }, { ...PLAN.phases[1], routes: { repaired: "inspect", escaped: "done" } }] },
     "a plan that is not a list of phases": { ...PLAN, phases: "inspect" },
+    "a rule that breaks the diagram": { ...PLAN, rules: ['Never say "no"'] },
+    "rules that are not a list of text": { ...PLAN, rules: "Be kind" },
+    "a rule that is not text": { ...PLAN, rules: [7] },
+    "a task folder that breaks the diagram": { ...PLAN, taskFolder: 'work/"runs"/' },
+    "a task folder that is not text": { ...PLAN, taskFolder: 7 },
   };
   for (const [name, plan] of Object.entries(refused)) {
     it(`refuses ${name} and writes nothing`, () => {
@@ -132,6 +148,17 @@ describe("scaffold flow", () => {
       const flow = drawn();
       edit(flow, "SKILL.md", (text) => text.replace("aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<slug>/", "work/runs/<id>/"));
       assert.deepEqual(rulesOf(flow), []);
+    });
+
+    it("reads the standard rules from a flow template whose lines end in CRLF", () => {
+      const flow = drawn();
+      const generate = scratchRoot("scaffold-flow-generate-");
+      scratch.push(generate);
+      fs.cpSync(GENERATE, generate.at("skill"), { recursive: true });
+      edit(generate.at("skill"), "assets/flow-template.md", (text) => text.replace(/\n/gu, "\r\n"));
+      assert.deepEqual(rulesOf(flow, generate.at("skill/scripts/contract.json")), []);
+      edit(flow, "SKILL.md", (text) => text.replace(/^- Run every agent in the foreground.*\n/mu, ""));
+      assert.deepEqual(rulesOf(flow, generate.at("skill/scripts/contract.json")), ["FLOW-03"]);
     });
 
     it("refuses the standard rule that names the task folder when it names none", () => {

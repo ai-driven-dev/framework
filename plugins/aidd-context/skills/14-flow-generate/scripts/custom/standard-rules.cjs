@@ -8,7 +8,7 @@ const HEADING = "## Transversal rules";
 const BULLET = "- ";
 
 const bullets = (text) => {
-  const lines = text.split("\n");
+  const lines = text.split(/\r?\n/u);
   const start = lines.indexOf(HEADING);
   if (start < 0) return [];
   const end = lines.findIndex((line, index) => index > start && line.startsWith("#"));

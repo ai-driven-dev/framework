@@ -3,6 +3,7 @@
 // checks that a run can only follow a drawn route; the flow runtime reads the same graphs.
 
 const NAME = "[a-z][a-z0-9]*(?:-[a-z0-9]+)*";
+const KEBAB = new RegExp(`^${NAME}$`, "u");
 const ID = `(${NAME})`;
 const PHASE_PATH = "actions/[0-9]{2}-[a-z0-9-]+\\.md";
 const KINDS = {
@@ -35,6 +36,9 @@ const FIRST_LINE = 1;
 const MIN_WAIT_ROUTES = 2;
 
 const noHit = () => {};
+
+/** `template` with each `{key}` filled from `values`; a key without a value stays as written. */
+const fill = (template, values = {}) => template.replace(/\{(\w+)\}/gu, (whole, key) => (key in values ? values[key] : whole));
 
 /** The ids reachable from `start` through `routes`. @param {string[]} start @param {Map<string, string[]>} routes */
 function reachable(start, routes) {
@@ -150,6 +154,12 @@ const stopOutcomes = (root, phase) => [...(root.routes.get(phase) ?? [])].filter
 /** The phases with no outcome that stops the run. */
 const stoplessPhases = (root) => [...root.phases].filter((phase) => stopOutcomes(root, phase).length === 0);
 
+/** What keeps a drawn root from being run: no success end, or a phase with no outcome that stops the run. */
+const incompleteness = (root) => [
+  ...(root.ends.has(SUCCESS_END) ? [] : [{ case: "no-success-end", values: { end: SUCCESS_END } }]),
+  ...stoplessPhases(root).map((phase) => ({ case: "stopless-phase", values: { phase }, phase })),
+];
+
 /** The command words that route a run out of a phase by one of `outcomes`. */
 const routeHint = (outcomes) => (outcomes.length === 1 ? `route ${outcomes[0]}` : `route <${outcomes.join("|")}>`);
 
@@ -202,10 +212,7 @@ function check(ctx) {
   if (!root) return hits;
   checkRoutes(root, true, hit);
   const drawn = readRoot(ctx.text);
-  if (!drawn.problem) {
-    if (!drawn.ends.has(SUCCESS_END)) hit(root.start + 1, "no-success-end", { end: SUCCESS_END });
-    for (const phase of stoplessPhases(drawn)) hit(root.nodes.get(phase).line, "stopless-phase", { phase });
-  }
+  if (!drawn.problem) for (const { case: problem, values, phase } of incompleteness(drawn)) hit(phase ? root.nodes.get(phase).line : root.start + 1, problem, values);
   const used = new Set();
   for (const { value: file, line } of root.nodes.values()) {
     if (!file) continue;
@@ -232,4 +239,4 @@ function check(ctx) {
   return hits;
 }
 
-module.exports = Object.assign(check, { SUCCESS_END, PHASE_KINDS, readGraph, readRoot, readNodes, declaredReports, declaredCopies, reportOf, stopsAt, stopOutcomes, stoplessPhases, routeHint });
+module.exports = Object.assign(check, { SUCCESS_END, PHASE_KINDS, readGraph, readRoot, readNodes, declaredReports, declaredCopies, reportOf, stopsAt, stopOutcomes, incompleteness, routeHint, fill, MODES, ENTRY, KEBAB });
