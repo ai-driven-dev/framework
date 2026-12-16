@@ -1,5 +1,8 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup doctor check validate reload check-hosts
+.PHONY: help setup doctor check validate eval reload check-hosts
+
+# The model the eval suite runs on.
+EVAL_MODEL ?= claude-sonnet-5-5
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*## /\t/' | sort
@@ -17,6 +20,9 @@ check: ## Run the pre-commit checks
 
 validate: ## Check the framework content against its contracts and baseline
 	node scripts/check/run.cjs
+
+eval: ## Run the skill and flow eval suite in evals/ with Claude Code (spends tokens; EVAL_MODEL to change the model)
+	claude plugin eval . --model $(EVAL_MODEL) --ablation none --scaffold --trust-plugin --no-publish --allow-tools Bash Write Edit --threshold 1
 
 reload: ## Dev: reload all plugins into Claude, Codex, OpenCode, Kilo, Copilot, and Cursor via aidd setup --global
 	pnpm --dir cli build
