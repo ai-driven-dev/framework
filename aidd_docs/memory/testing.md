@@ -11,7 +11,7 @@
 | `cli/` | `cd cli && pnpm test` |
 | `kanban/` | `cd kanban && pnpm test` |
 | Browser journey | `aidd-qa:01-acceptance-qa` |
-| Skill or flow behavior | `make eval`: the cases in `evals/`, run by `claude plugin eval` on Claude only |
+| Skill or flow behavior | `make eval`, Claude only |
 
 ## Conventions
 
@@ -21,10 +21,10 @@
 
 ## Evals
 
-- A case is `evals/<case>/`: `prompt.md`, `graders/*.md`, `case.yaml` and the scaffold it names; every plugin it loads sits under `plugins/`.
+- A case is `evals/<case>/`: `prompt.md`, which lists the plugins it loads, `graders/*.md`, `case.yaml` and its scaffold; `claude plugin eval` runs it 3 times.
 - Grade the outcome and the steps the flow promises with `tool_used`, `tool_order`, `file_exists` and `regex`; an `llm` grader only for short text.
-- Freeze the version, run each case 3 times, and fix only a failure that repeats; a real failure becomes a case.
-- Runs spend tokens and stay local: `make eval` passes `--no-publish`.
+- Compare runs on one model and one commit; rerun a red case once, and fix only a failure that repeats; a real failure becomes a case.
+- Runs spend tokens under `EVAL_BUDGET_USD` and stay local: `make eval` passes `--no-publish`.
 
 ## Browser QA
 

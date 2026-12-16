@@ -1,7 +1,6 @@
 ---
 description: Flow Generate writes a valid flow from a confirmed contract, through its scaffold and its validator.
 plugins: ["../../plugins/aidd-orchestrator", "../../plugins/aidd-dev", "../../plugins/aidd-vcs", "../../plugins/aidd-pm", "../../plugins/aidd-refine", "../../plugins/aidd-context"]
-runs: 3
 allowed_tools: [Read, Glob, Grep, Skill, Agent, Bash, Write, Edit]
 max_turns: 120
 timeout_seconds: 1800

@@ -1,5 +1,4 @@
 schema_version: "1.1"
 name: fix-bug-flow
-tags: [flow]
 context:
   scaffold_script: fixture.sh

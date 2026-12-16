@@ -1,7 +1,6 @@
 ---
-description: The Fix Bug flow, asked in auto mode, starts its run, delegates the fix and routes every phase up to publish.
+description: The Fix Bug flow, asked in auto mode, starts its run before delegating, has the executor fix the bug with a test, and ends the run at an end of its graph.
 plugins: ["../../plugins/aidd-orchestrator", "../../plugins/aidd-dev", "../../plugins/aidd-vcs", "../../plugins/aidd-pm", "../../plugins/aidd-refine", "../../plugins/aidd-context"]
-runs: 3
 allowed_tools: [Read, Glob, Grep, Skill, Agent, Bash, Write, Edit]
 max_turns: 200
 timeout_seconds: 2400

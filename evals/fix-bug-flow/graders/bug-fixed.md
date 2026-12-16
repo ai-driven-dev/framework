@@ -1,5 +1,5 @@
 ---
 type: regex
-target: { source: file, path: src/slug.js }
-pattern: 'replace|\[\^|\\w'
+target: { source: file, path: test/slug.test.js }
+pattern: 'dont-stop'
 ---
