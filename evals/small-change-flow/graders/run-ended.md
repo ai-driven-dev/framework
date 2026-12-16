@@ -1,5 +1,5 @@
 ---
 type: regex
 target: trace
-pattern: 'cleared => publish'
+pattern: '\w+ => (done|stopped)'
 ---
