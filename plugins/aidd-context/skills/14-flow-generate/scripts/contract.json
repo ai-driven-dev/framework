@@ -28,14 +28,14 @@
         "wait-routes": "give {id} one labeled route per answer, at least two",
         "duplicate-phase": "give {file} exactly one phase node",
         "missing-phase": "write the phase action at {file}",
-        "phase-shape": "use a title, the phase Mermaid and optional Rules bullets",
+        "phase-shape": "use a title numbered as its file, `# NN - <Title>`, the phase Mermaid and optional Rules bullets",
         "outcome-mismatch": "make the terminal IDs in {file} match its named root routes",
         "orphan-phase": "give {file} a phase node",
         "conditional-report": "write {report} on every path to {outcome}, or drop its declaration from {id}",
         "no-success-end": "end the success route at a root end with the id {end}",
         "stopless-phase": "give {phase} an outcome that ends the run at a stop end",
         "unquoted-terminal": "quote the label of {id}",
-        "declaration-order": "declare the entry, then every phase, then every end",
+        "declaration-order": "declare the entry, then every phase, then every end, then draw the edges",
         "phase-file-name": "name the file of {id} {file}, its position among the phases"
       }
     },
@@ -59,6 +59,14 @@
       "template": "../assets/flow-template.md",
       "why": "every flow opens the same way: its name, description, argument hint and title",
       "fix": "follow flow-template.md"
+    },
+    "FLOW-05": {
+      "op": "pattern",
+      "in": "SKILL.md",
+      "field": "argument-hint",
+      "regex": "^\\[--auto\\] \\S",
+      "why": "the hint tells the user the optional --auto word and what to type after it",
+      "fix": "write the argument hint as `[--auto]` then the text to type"
     }
   }
 }

@@ -30,11 +30,13 @@ const COPY = /\b([A-Za-z0-9][A-Za-z0-9._-]*\.md) verbatim into ([A-Za-z0-9][A-Za
 const MODES = ["auto", "interactive"];
 const LINE_BREAK = /<br\/>/gu;
 const ENTRY = "entry";
-const PHASE_TITLE = /^# [^\n]+$/u;
 const PHASE_RULES = /^## Rules\n\n- \S[^\n]*(?:\n- \S[^\n]*)*$/u;
 const FIRST_LINE = 1;
 const MIN_WAIT_ROUTES = 2;
 const NUMBER_WIDTH = 2;
+
+/** The two-digit number of the phase at `index`, as its file and its heading write it. */
+const phaseNumber = (index) => String(index + 1).padStart(NUMBER_WIDTH, "0");
 const QUOTED = /^"[^"]*"$/u;
 
 const noHit = () => {};
@@ -122,20 +124,24 @@ function checkLabels(graph, hit) {
   for (const [id, { kind, label, line }] of graph.nodes) if (!kind && !QUOTED.test(label)) hit(line, "unquoted-terminal", { id });
 }
 
-/** The root declares the entry, then every phase, then every end, as the scaffold writes them. */
+/** The root declares the entry, then every phase, then every end, then draws its edges, as the scaffold writes them. */
 function checkDeclarationOrder(graph, hit) {
   const rank = (id, node) => (id === ENTRY ? 0 : node.kind ? 1 : 2);
   const declared = [...graph.nodes].map(([id, node]) => ({ rank: rank(id, node), line: node.line }));
   const late = declared.find((node, index) => index > 0 && node.rank < declared[index - 1].rank);
-  if (late) hit(late.line, "declaration-order");
+  const lastDeclared = Math.max(...declared.map((node) => node.line));
+  const early = graph.edges.find((edge) => edge.line < lastDeclared);
+  if (late || early) hit((late ?? early).line, "declaration-order");
 }
+
+/** The phase file of the node `id` at `index` among the root's phases. */
+const phasePath = (index, id) => `actions/${phaseNumber(index)}-${id}.md`;
 
 /** A phase file is named for its position among the root's phases and for the node that draws it. */
 function checkPhaseFiles(graph, hit) {
   const phases = [...graph.nodes].filter(([, node]) => node.kind);
   phases.forEach(([id, { value, line }], index) => {
-    const expected = `actions/${String(index + 1).padStart(NUMBER_WIDTH, "0")}-${id}.md`;
-    if (value !== expected) hit(line, "phase-file-name", { id, file: expected });
+    if (value !== phasePath(index, id)) hit(line, "phase-file-name", { id, file: phasePath(index, id) });
   });
 }
 
@@ -250,8 +256,9 @@ function check(ctx) {
   for (const { node, file, graph } of phaseGraphs(root, ctx, hitIn)) {
     const phaseHit = hitIn(file);
     const title = graph.lines.slice(0, graph.start).join("\n").trimEnd();
+    const number = /^actions\/(\d\d)-/u.exec(file)[1];
     const rules = graph.lines.slice(graph.end + 1).join("\n").trim();
-    if (!PHASE_TITLE.test(title) || (rules && !PHASE_RULES.test(rules))) phaseHit(FIRST_LINE, "phase-shape");
+    if (!new RegExp(`^# ${number} - \\S[^\\n]*$`, "u").test(title) || (rules && !PHASE_RULES.test(rules))) phaseHit(FIRST_LINE, "phase-shape");
     const outcomes = checkRoutes(graph, false, phaseHit);
     checkLabels(graph, phaseHit);
     checkSteps(graph, phaseHit);
@@ -267,4 +274,4 @@ function check(ctx) {
   return hits;
 }
 
-module.exports = Object.assign(check, { SUCCESS_END, PHASE_KINDS, readGraph, readRoot, readNodes, declaredReports, declaredCopies, reportOf, stopsAt, stopOutcomes, incompleteness, routeHint, fill, MODES, ENTRY, KEBAB });
+module.exports = Object.assign(check, { SUCCESS_END, PHASE_KINDS, readGraph, readRoot, readNodes, declaredReports, declaredCopies, reportOf, stopsAt, stopOutcomes, incompleteness, routeHint, fill, MODES, ENTRY, KEBAB, phasePath, phaseNumber });

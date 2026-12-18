@@ -9,7 +9,7 @@
   "plan-not-list": "{key}: give a list",
   "plan-not-object": "{key}[{index}]: give an object",
   "plan-routes-not-object": "{slug}: give routes as an object",
-  "plan-unnamed": "give the plan a name, a description, an argument, a title and a request",
+  "plan-unnamed": "give the plan a name, a description, an argument (argument hint text after the optional --auto, e.g. request | ticket), a title and a request",
   "plan-not-kebab": "{name}: write it in kebab-case",
   "plan-no-phase": "give the plan at least one phase",
   "plan-unnamed-phase": "phases[{index}]: give it a slug",
@@ -19,5 +19,5 @@
   "plan-rules-not-text": "rules: give a list of text",
   "plan-task-folder-not-text": "taskFolder: give text",
   "plan-colon": "{text}: write it without a colon",
-  "plan-unsafe": "{text}: write it without \" or ]"
+  "plan-unsafe": "{text}: write it without \" \\ or ]"
 }

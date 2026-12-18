@@ -75,6 +75,11 @@ describe("flow contract", () => {
     "a bare outcome label in a phase": ["actions/01-frame.md", (text) => text.replace('ready(["spec.md ready"])', "ready([spec.md ready])"), "unquoted-terminal"],
     "phase files not numbered in declaration order": ["SKILL.md", (text) => text.replace('  frame["actions/01-frame.md"]\n  deliver["actions/02-deliver.md"]\n', '  deliver["actions/02-deliver.md"]\n  frame["actions/01-frame.md"]\n'), "phase-file-name"],
     "a phase file not named for its node": ["SKILL.md", (text) => text.replace('publish["actions/06-publish.md"]', 'publish["actions/06-release.md"]'), "phase-file-name"],
+    "a bare entry label": ["SKILL.md", (text) => text.replace('entry(["Request"])', "entry([Request])"), "unquoted-terminal"],
+    "an entry declared after a phase": ["SKILL.md", (text) => text.replace('  entry(["Request"])\n  frame["actions/01-frame.md"]\n', '  frame["actions/01-frame.md"]\n  entry(["Request"])\n'), "declaration-order"],
+    "a root edge between declarations": ["SKILL.md", (text) => text.replace('  entry --> frame\n', "").replace('  publish["actions/06-publish.md"]\n', '  publish["actions/06-publish.md"]\n  entry --> frame\n'), "declaration-order"],
+    "a phase heading without its number": ["actions/02-deliver.md", (text) => text.replace("# 02 - ", "# "), "phase-shape"],
+    "a phase heading with another number": ["actions/02-deliver.md", (text) => text.replace("# 02 - ", "# 03 - "), "phase-shape"],
     "an end declared before a phase": ["SKILL.md", (text) => text.replace('  frame["actions/01-frame.md"]\n', '  done(["Draft pull request"])\n  frame["actions/01-frame.md"]\n').replace(/\n {2}done\(\["Draft pull request"\]\)\n {2}stopped/u, "\n  stopped"), "declaration-order"],
   });
   for (const [name, [file, change, expected]] of Object.entries(graphBreaks)) {
@@ -89,16 +94,18 @@ describe("flow contract", () => {
 
 describe("flow root and standard rules", () => {
   const refused = {
-    "a root without its argument hint": [(text) => text.replace(/^argument-hint:.*\n/mu, ""), "FLOW-04"],
-    "a blank argument hint": [(text) => text.replace(/^argument-hint:.*$/mu, 'argument-hint: ""'), "FLOW-04"],
-    "a root without its title": [(text) => text.replace(/^# .*\n/mu, ""), "FLOW-04"],
-    "the standard rules out of order": [(text) => text.replace(/^(- Run every agent in the foreground.*\n)(- Keep the run in one task folder.*\n)/mu, "$2$1"), "FLOW-03"],
+    "a root without its argument hint": [(text) => text.replace(/^argument-hint:.*\n/mu, ""), ["FLOW-04", "FLOW-05"]],
+    "a blank argument hint": [(text) => text.replace(/^argument-hint:.*$/mu, 'argument-hint: ""'), ["FLOW-04", "FLOW-05"]],
+    "an argument hint without the auto flag": [(text) => text.replace(/^argument-hint:.*$/mu, 'argument-hint: "request | ticket"'), ["FLOW-05"]],
+    "an argument hint with only the auto flag": [(text) => text.replace(/^argument-hint:.*$/mu, 'argument-hint: "[--auto]"'), ["FLOW-05"]],
+    "a root without its title": [(text) => text.replace(/^# .*\n/mu, ""), ["FLOW-04"]],
+    "the standard rules out of order": [(text) => text.replace(/^(- Run every agent in the foreground.*\n)(- Keep the run in one task folder.*\n)/mu, "$2$1"), ["FLOW-03"]],
   };
-  for (const [name, [change, rule]] of Object.entries(refused)) {
+  for (const [name, [change, rules]] of Object.entries(refused)) {
     it(`refuses ${name}`, () => {
       const { flow, edit } = copyOf(path.join(FLOWS, "01-sdlc"));
       edit("SKILL.md", change);
-      assert.deepEqual(verdict(flow), { status: 1, rules: [rule] });
+      assert.deepEqual(verdict(flow), { status: 1, rules });
     });
   }
 });

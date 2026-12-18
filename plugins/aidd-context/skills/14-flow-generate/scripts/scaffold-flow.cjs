@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 "use strict";
 // Usage: node scaffold-flow.cjs <plan.json|-> <flow-folder>; writes the flow's SKILL.md and phase actions, only when missing, and refreshes its runtime copy.
-// Plan: {name, description, argument, title, request, phases: [{slug, title, input, routes: {<outcome>: <phase slug or end id>}}], ends: [{id, label}], rules?: [string], taskFolder?: string}.
+// Plan: {name, description, argument (argument hint text after the optional --auto, e.g. request | ticket), title, request, phases: [{slug, title, input, routes: {<outcome>: <phase slug or end id>}}], ends: [{id, label}], rules?: [string], taskFolder?: string}.
 // The first phase is where the entry routes; each phase action gets one terminal per outcome, left for the model to draw its steps and edges.
 // Exit 0 written, 1 refused plan or template, 2 usage.
 const fs = require("node:fs");
@@ -15,13 +15,12 @@ const ARGUMENT_COUNT = 2;
 const STDIN = 0;
 const STDIN_ARGUMENT = "-";
 const SKILL = path.resolve(__dirname, "..");
-const NUMBER_WIDTH = 2;
 const INDENT = "  ";
-const { KEBAB, ENTRY, fill } = flowGraph;
+const { KEBAB, ENTRY, fill, phasePath, phaseNumber } = flowGraph;
 // A flow is named as a skill is, so it may open with a number; node ids and phase slugs may not.
 const FLOW_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
-// A character that ends a quoted Mermaid label early, or that the flow validator's node patterns cannot hold.
-const UNSAFE_TEXT = /["\]\n]/u;
+// A character that ends a quoted Mermaid label or YAML value early, or that the flow validator's node patterns cannot hold.
+const UNSAFE_TEXT = /["\]\\\n]/u;
 // Where a flow keeps its task folder unless its plan says otherwise.
 const DEFAULT_TASK_FOLDER = "aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<slug>/";
 const FLOW_SLOTS = ["{{name}}", "{{description}}", "{{argument}}", "{{title}}", "{{accepted request}}", "{{phase and terminal declarations}}", "{{edges}}", "{{shared rule if needed}}"];
@@ -101,8 +100,6 @@ function graphRefusals(text) {
     .map((hit) => `${lines[hit.line - 1].trim()}: ${sentenceOf(hit)}`);
 }
 
-const number = (index) => String(index + 1).padStart(NUMBER_WIDTH, "0");
-const phaseFile = (phases, index) => `${number(index)}-${phases[index].slug}.md`;
 const asLines = (rows) => rows.join(`\n${INDENT}`);
 
 function edges({ phases }) {
@@ -112,7 +109,7 @@ function edges({ phases }) {
 
 function renderRoot(text, plan) {
   const rules = (plan.rules ?? []).map((rule) => `- ${rule}\n`).join("");
-  const declarations = [...plan.phases.map((phase, index) => `${phase.slug}["actions/${phaseFile(plan.phases, index)}"]`), ...plan.ends.map((end) => `${end.id}(["${end.label}"])`)];
+  const declarations = [...plan.phases.map((phase, index) => `${phase.slug}["${phasePath(index, phase.slug)}"]`), ...plan.ends.map((end) => `${end.id}(["${end.label}"])`)];
   return text
     .replaceAll("{task-folder}", () => plan.taskFolder ?? DEFAULT_TASK_FOLDER)
     .replace("{{name}}", () => plan.name)
@@ -127,7 +124,7 @@ function renderRoot(text, plan) {
 
 function renderPhase(text, phase, index) {
   return text
-    .replace("{{NN}}", () => number(index))
+    .replace("{{NN}}", () => phaseNumber(index))
     .replace("{{phase title}}", () => phase.title)
     .replace("{{input}}", () => phase.input)
     .replace("{{outcome declarations}}", () => asLines(Object.keys(phase.routes).map((outcome) => `${outcome}(["${outcome}"])`)));
@@ -135,7 +132,7 @@ function renderPhase(text, phase, index) {
 
 function skillFiles(plan, rootText, phaseText) {
   const files = new Map([["SKILL.md", renderRoot(rootText, plan)]]);
-  plan.phases.forEach((phase, index) => files.set(path.join("actions", phaseFile(plan.phases, index)), renderPhase(phaseText, phase, index)));
+  plan.phases.forEach((phase, index) => files.set(phasePath(index, phase.slug), renderPhase(phaseText, phase, index)));
   return files;
 }
 

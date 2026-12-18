@@ -115,6 +115,8 @@ describe("scaffold flow", () => {
     "a plan without an argument": { ...PLAN, argument: undefined },
     "a blank argument": { ...PLAN, argument: " " },
     "an argument that breaks the front matter": { ...PLAN, argument: 'a "b"' },
+    "an argument ending in a backslash": { ...PLAN, argument: "project\\" },
+    "a title ending in a backslash": { ...PLAN, title: "Check\\" },
     "a phase without a title": { ...PLAN, phases: [{ ...PLAN.phases[0], title: "" }, PLAN.phases[1]] },
     "a label that breaks the diagram": { ...PLAN, request: 'Project "root"' },
     "a description with a colon": { ...PLAN, description: "Checks: a project" },
