@@ -23,7 +23,7 @@ The review written.
    - what to look at, ending with « la vitrine »
    - the captures the user still saves, by screen and state
    - an error left, in plain words, never a warning count
-   - the single next step: look again, else the next missing part
+   - the single next step: look again, else ask what the person builds next, naming journeys or screens only when the request did
 
 ## Output
 
