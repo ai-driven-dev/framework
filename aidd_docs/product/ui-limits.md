@@ -7,7 +7,6 @@
 - `bump` migrates no history table from before its Fingerprint column: such a table gets rows one cell longer than its header.
 - A set page is a file to open, with no server. Its feedback is copied and pasted in the chat, in any browser.
 - The browser keeps the verdicts not yet copied under the showcase folder's path: a moved or renamed project starts its review empty.
-- The hook command names `${CLAUDE_PLUGIN_ROOT}` unquoted, and the OpenCode and Kilo bridges replay only that form: a plugin path with spaces breaks it.
 - Cursor: the stop is proven on a payload, not in `-p`.
 - Codex runs a project's hooks only once the person trusts the project: untrusted, a turn ends on its errors.
 - A journey step may name an existing screen without a wireframe, and a screen without a `wireframe` key only warns. A wireframe or screen stays `proposed` until its review. A coded screen also needs a capture of the real app per state.
@@ -23,3 +22,5 @@
 - The colour debt only grows: the engine never lowers a count, so a literal fixed leaves room for a new one until the file is edited by hand. A moved or renamed code file loses its debt, a code root added later has none, and a deleted `code-debt.json` is never written again.
 - A validated element's fingerprint covers its record, render, asset file and the resolved value of each token it uses: adding or removing a theme, platform or breakpoint changes it for every element using a token, and so does a checkout that changes an asset's line ends.
 - A token change stops at `aidd_docs/ui/`: the skill never writes the code. C10 names each value of the code's token files (`code-tokens`) that is no longer the design system's, until the code follows. A token or context the code's files do not hold, and an `@media` block matching no breakpoint, are not compared.
+- `ui.md` asks for a capture the project's tests cannot take: the person saves it. A screen or component no code link names reads as to create, even when its code exists. A Load cell is the bullet's own words: the engine never runs it, and a `|` in it breaks the table.
+- `ui.md` holds one code row per screen or component, whatever platforms the project declares: code linked on one platform reads as current for all of them.
