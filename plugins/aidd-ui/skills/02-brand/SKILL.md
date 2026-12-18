@@ -1,6 +1,6 @@
 ---
 name: 02-brand
-description: Writes or evolves a project's brand by comparing directions when the user wants to set its identity, users and tone, not tokens or screens.
+description: Writes or evolves a project's brand and style guide by comparing directions when the user wants its identity, users and tone, not tokens or screens.
 argument-hint: request
 ---
 # Brand
@@ -43,3 +43,4 @@ flowchart LR
 - End with one next step or question, never on an offer or a yes/no.
 - Save by writing the design files, and never use git unless asked.
 - Write only `aidd_docs/ui/brand.md` and `aidd_docs/ui/drafts/brand/`, and let the engine raise the elements the person names and what uses them.
+- Never write in the code, nor by hand what the engine writes.
