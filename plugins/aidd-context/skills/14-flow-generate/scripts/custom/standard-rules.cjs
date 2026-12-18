@@ -19,12 +19,20 @@ module.exports = (ctx) => {
   const template = fs.readFileSync(path.resolve(ctx.contractDir, "../assets/flow-template.md"), "utf8");
   const written = bullets(ctx.text);
   // The task folder is the one parameter of a standard rule: any non-empty value fills it.
-  const holds = (rule) => {
+  const placed = (rule) => {
     const [head, tail] = rule.split(PARAMETER);
-    return tail === undefined ? written.includes(rule) : written.some((text) => text.length > head.length + tail.length && text.startsWith(head) && text.endsWith(tail));
+    return written.findIndex((text) => (tail === undefined ? text === rule : text.length > head.length + tail.length && text.startsWith(head) && text.endsWith(tail)));
   };
   const line = ctx.lines.indexOf(HEADING) + 1 || 1;
+  // A rule is missing when written nowhere, and misplaced when written before the standard rule the template puts ahead of it.
+  let last = -1;
   return bullets(template)
-    .filter((rule) => !rule.includes("{{") && !holds(rule))
+    .filter((rule) => !rule.includes("{{"))
+    .filter((rule) => {
+      const at = placed(rule);
+      const kept = at > last;
+      last = Math.max(last, at);
+      return !kept;
+    })
     .map((rule) => ({ line, values: { rule } }));
 };

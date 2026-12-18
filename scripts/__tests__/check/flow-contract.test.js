@@ -70,12 +70,35 @@ describe("flow contract", () => {
     "a mode route that leaves a call": ["actions/01-frame.md", (text) => text.replace("  spec --> approve\n", "  spec -->|auto| assume\n  spec -->|interactive| approve\n"), "mode-off-wait"],
     "a phase file that is not a graph": ["actions/06-publish.md", () => "# 04 - Publish\n", "not-flowchart-td"],
   };
+  Object.assign(graphBreaks, {
+    "a bare end label in the root": ["SKILL.md", (text) => text.replace('done(["Draft pull request"])', "done([Draft pull request])"), "unquoted-terminal"],
+    "a bare outcome label in a phase": ["actions/01-frame.md", (text) => text.replace('ready(["spec.md ready"])', "ready([spec.md ready])"), "unquoted-terminal"],
+    "phase files not numbered in declaration order": ["SKILL.md", (text) => text.replace('  frame["actions/01-frame.md"]\n  deliver["actions/02-deliver.md"]\n', '  deliver["actions/02-deliver.md"]\n  frame["actions/01-frame.md"]\n'), "phase-file-name"],
+    "a phase file not named for its node": ["SKILL.md", (text) => text.replace('publish["actions/06-publish.md"]', 'publish["actions/06-release.md"]'), "phase-file-name"],
+    "an end declared before a phase": ["SKILL.md", (text) => text.replace('  frame["actions/01-frame.md"]\n', '  done(["Draft pull request"])\n  frame["actions/01-frame.md"]\n').replace(/\n {2}done\(\["Draft pull request"\]\)\n {2}stopped/u, "\n  stopped"), "declaration-order"],
+  });
   for (const [name, [file, change, expected]] of Object.entries(graphBreaks)) {
     it(`refuses ${name} as ${expected}`, () => {
       const { flow, edit } = copyOf(path.join(FLOWS, "01-sdlc"));
       edit(file, change);
       assert.ok(casesOf(flow).includes(expected), casesOf(flow).join());
       assert.deepEqual(verdict(flow), { status: 1, rules: ["FLOW-01"] });
+    });
+  }
+});
+
+describe("flow root and standard rules", () => {
+  const refused = {
+    "a root without its argument hint": [(text) => text.replace(/^argument-hint:.*\n/mu, ""), "FLOW-04"],
+    "a blank argument hint": [(text) => text.replace(/^argument-hint:.*$/mu, 'argument-hint: ""'), "FLOW-04"],
+    "a root without its title": [(text) => text.replace(/^# .*\n/mu, ""), "FLOW-04"],
+    "the standard rules out of order": [(text) => text.replace(/^(- Run every agent in the foreground.*\n)(- Keep the run in one task folder.*\n)/mu, "$2$1"), "FLOW-03"],
+  };
+  for (const [name, [change, rule]] of Object.entries(refused)) {
+    it(`refuses ${name}`, () => {
+      const { flow, edit } = copyOf(path.join(FLOWS, "01-sdlc"));
+      edit("SKILL.md", change);
+      assert.deepEqual(verdict(flow), { status: 1, rules: [rule] });
     });
   }
 });

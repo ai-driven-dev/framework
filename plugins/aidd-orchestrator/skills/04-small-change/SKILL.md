@@ -15,8 +15,8 @@ flowchart TD
   review["actions/04-review.md"]
   repair["actions/05-repair.md"]
   publish["actions/06-publish.md"]
-  done([Draft pull request])
-  stopped([Run stopped])
+  done(["Draft pull request"])
+  stopped(["Run stopped"])
   entry --> frame
   frame -->|ready| deliver
   frame -->|stopped| stopped

@@ -1,5 +1,7 @@
 # Flow contract: {{flow name}}
 
+- Title: {{the flow's heading, what it delivers}}
+- Argument: {{what the user types after `--auto`, as `request | ticket`}}
 - Outcome: {{one observable result}}
 - Evidence: {{what proves the outcome}}
 - Entry: {{accepted request}}

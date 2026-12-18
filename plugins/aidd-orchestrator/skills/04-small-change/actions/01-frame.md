@@ -9,8 +9,8 @@ flowchart TD
   branch["Branch off the base per the project's convention, unless already on this task's branch"]
   source["Copy ticket.md verbatim into source.md, then any refusal and a Done-when line"]
   approve(("Wait for source approval"))
-  ready([source.md ready])
-  stopped([Request empty, ticket unavailable or change unclear])
+  ready(["source.md ready"])
+  stopped(["Request empty, ticket unavailable or change unclear"])
   entry --> take
   take -->|ticket| ticket
   take -->|request| original

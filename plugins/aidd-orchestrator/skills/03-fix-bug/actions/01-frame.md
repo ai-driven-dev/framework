@@ -10,8 +10,8 @@ flowchart TD
   source["Copy ticket.md verbatim into source.md, then any refusal"]
   debug[["/aidd-dev:08-debug on source.md, its code read by explorer agents, into debug.md of the task folder"]]
   approve(("Wait for diagnosis approval"))
-  ready([debug.md ready])
-  stopped([Report empty, ticket unavailable or cause unconfirmed])
+  ready(["debug.md ready"])
+  stopped(["Report empty, ticket unavailable or cause unconfirmed"])
   entry --> take
   take -->|ticket| ticket
   take -->|report| original

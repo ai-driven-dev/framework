@@ -14,6 +14,8 @@ const { RUNTIME_FILES } = require(SCAFFOLD);
 const PLAN = {
   name: "check-project",
   description: "Checks a project when asked to verify its setup",
+  argument: "project | path",
+  title: "Check a project",
   request: "Project root",
   phases: [
     { slug: "inspect", title: "Inspect", input: "Project root", routes: { ready: "done", broken: "repair", blocked: "stopped" } },
@@ -72,6 +74,17 @@ describe("scaffold flow", () => {
     assert.equal(started.status, 0, started.stderr);
   });
 
+  it("accepts a name that opens with a number and writes the title, the argument hint and quoted terminals", () => {
+    const { status, flow } = scaffold({ ...PLAN, name: "01-check-project" });
+    assert.equal(status, 0);
+    const root = fs.readFileSync(path.join(flow, "SKILL.md"), "utf8");
+    assert.ok(root.includes("name: 01-check-project\n"), root);
+    assert.ok(root.includes('argument-hint: "[--auto] project | path"\n'), root);
+    assert.ok(root.includes("\n# Check a project\n"), root);
+    assert.ok(root.includes('  done(["Verified"])\n') && root.includes('  stopped(["Missing input"])\n'), root);
+    assert.ok(fs.readFileSync(path.join(flow, "actions/01-inspect.md"), "utf8").includes('  ready(["ready"])\n'));
+  });
+
   it("keeps a file that exists and refreshes the runtime copy", () => {
     const { flow } = scaffold(PLAN);
     fs.writeFileSync(path.join(flow, "SKILL.md"), "mine\n");
@@ -95,6 +108,13 @@ describe("scaffold flow", () => {
   /** Each plan the scaffold refuses, and what it must leave unwritten. */
   const refused = {
     "a name that is not kebab-case": { ...PLAN, name: "Check Project" },
+    "a name that opens with a hyphen": { ...PLAN, name: "-check" },
+    "a plan without a title": { ...PLAN, title: undefined },
+    "a blank title": { ...PLAN, title: "  " },
+    "a title that is not text": { ...PLAN, title: 7 },
+    "a plan without an argument": { ...PLAN, argument: undefined },
+    "a blank argument": { ...PLAN, argument: " " },
+    "an argument that breaks the front matter": { ...PLAN, argument: 'a "b"' },
     "a phase without a title": { ...PLAN, phases: [{ ...PLAN.phases[0], title: "" }, PLAN.phases[1]] },
     "a label that breaks the diagram": { ...PLAN, request: 'Project "root"' },
     "a description with a colon": { ...PLAN, description: "Checks: a project" },

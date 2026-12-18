@@ -10,8 +10,8 @@ flowchart TD
   assert[["validator agent runs /aidd-dev:03-assert on the SHA over the Test Scope rows and the Agent checks into assert.md"]]
   fix[["executor agent repairs the failures handed to it, committing with /aidd-vcs:01-commit"]]
   push["Push the branch"]
-  delivered([Work pushed])
-  stopped([Plan impossible, build or fix blocked, or push refused])
+  delivered(["Work pushed"])
+  stopped(["Plan impossible, build or fix blocked, or push refused"])
   entry --> plan
   plan --> approve
   plan -->|impossible| stopped

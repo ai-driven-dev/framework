@@ -10,7 +10,7 @@
 | Skill call | `step[["/plugin:NN-skill with its input"]]`, or `/skill` for a project skill |
 | Agent call | `step[["reviewer agent runs /plugin:NN-skill"]]`: a framework role, `executor`, `explorer`, `reviewer` or `validator`, or a project agent by name |
 | Human wait | `step(("Wait for the decision"))`, one labeled route per answer |
-| Terminal | `ready([Observable result])` |
+| Terminal | `ready(["Observable result"])` |
 | Root edge | `phase -->\|ready\| next` |
 | Phase edge | `step -->\|condition\| ready` |
 

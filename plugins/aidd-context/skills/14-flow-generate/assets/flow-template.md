@@ -1,6 +1,7 @@
 ---
 name: {{name}}
 description: {{description}}
+argument-hint: "[--auto] {{argument}}"
 ---
 
 # {{title}}

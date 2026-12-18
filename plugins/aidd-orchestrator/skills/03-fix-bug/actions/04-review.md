@@ -5,10 +5,10 @@ flowchart TD
   entry(["SHA"])
   review[["reviewer agent runs /aidd-dev:05-review on the code axis over the SHA range into review.md"]]
   approve(("Wait for outcome approval"))
-  cleared([Cleared])
-  findings([Findings])
-  repeated([Findings already repaired])
-  stopped([Review unavailable])
+  cleared(["Cleared"])
+  findings(["Findings"])
+  repeated(["Findings already repaired"])
+  stopped(["Review unavailable"])
   entry --> review
   review -->|cleared| approve
   review -->|findings| findings

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 "use strict";
 // Usage: node scaffold-flow.cjs <plan.json|-> <flow-folder>; writes the flow's SKILL.md and phase actions, only when missing, and refreshes its runtime copy.
-// Plan: {name, description, request, phases: [{slug, title, input, routes: {<outcome>: <phase slug or end id>}}], ends: [{id, label}], rules?: [string], taskFolder?: string}.
+// Plan: {name, description, argument, title, request, phases: [{slug, title, input, routes: {<outcome>: <phase slug or end id>}}], ends: [{id, label}], rules?: [string], taskFolder?: string}.
 // The first phase is where the entry routes; each phase action gets one terminal per outcome, left for the model to draw its steps and edges.
 // Exit 0 written, 1 refused plan or template, 2 usage.
 const fs = require("node:fs");
@@ -18,11 +18,13 @@ const SKILL = path.resolve(__dirname, "..");
 const NUMBER_WIDTH = 2;
 const INDENT = "  ";
 const { KEBAB, ENTRY, fill } = flowGraph;
+// A flow is named as a skill is, so it may open with a number; node ids and phase slugs may not.
+const FLOW_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 // A character that ends a quoted Mermaid label early, or that the flow validator's node patterns cannot hold.
 const UNSAFE_TEXT = /["\]\n]/u;
 // Where a flow keeps its task folder unless its plan says otherwise.
 const DEFAULT_TASK_FOLDER = "aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<slug>/";
-const FLOW_SLOTS = ["{{name}}", "{{description}}", "{{title}}", "{{accepted request}}", "{{phase and terminal declarations}}", "{{edges}}", "{{shared rule if needed}}"];
+const FLOW_SLOTS = ["{{name}}", "{{description}}", "{{argument}}", "{{title}}", "{{accepted request}}", "{{phase and terminal declarations}}", "{{edges}}", "{{shared rule if needed}}"];
 // The steps and edges of a phase are the model's to draw: their slots stay in the written file.
 const PHASE_SLOTS = ["{{NN}}", "{{phase title}}", "{{input}}", "{{steps}}", "{{outcome declarations}}", "{{edges}}"];
 // The flow runtime, by its path under a skill folder, copied from this skill into each flow: the one list the sync check reads too.
@@ -49,6 +51,7 @@ function template(name, slots) {
 }
 
 const isText = (value) => typeof value === "string";
+const isFilled = (value) => isText(value) && value.trim() !== "";
 const isRecord = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** What stops the plan from being read at all; checked before every other rule. */
@@ -71,10 +74,11 @@ function refusals(plan) {
   const ends = plan.ends ?? [];
   const ids = [...phases.flatMap((phase) => [phase.slug, ...Object.keys(phase.routes ?? {})]), ...ends.map((end) => end.id)];
   const rules = Array.isArray(plan.rules) ? plan.rules : [];
-  const texts = [plan.description, plan.request, plan.taskFolder, ...rules, ...phases.flatMap((phase) => [phase.title, phase.input]), ...ends.map((end) => end.label)];
+  const texts = [plan.description, plan.argument, plan.title, plan.request, plan.taskFolder, ...rules, ...phases.flatMap((phase) => [phase.title, phase.input]), ...ends.map((end) => end.label)];
   return [
-    ...(plan.name && plan.description && plan.request ? [] : [line("plan-unnamed")]),
-    ...[plan.name, ...ids].filter((name) => name && !KEBAB.test(name)).map((name) => line("plan-not-kebab", { name: String(name) })),
+    ...([plan.name, plan.description, plan.argument, plan.title, plan.request].every(isFilled) ? [] : [line("plan-unnamed")]),
+    ...(isFilled(plan.name) && !FLOW_NAME.test(plan.name) ? [line("plan-not-kebab", { name: plan.name })] : []),
+    ...ids.filter((name) => name && !KEBAB.test(name)).map((name) => line("plan-not-kebab", { name: String(name) })),
     ...(phases.length === 0 ? [line("plan-no-phase")] : []),
     ...phases.flatMap((phase, index) => (phase.slug ? [] : [line("plan-unnamed-phase", { index: String(index) })])),
     ...phases.filter((phase) => !phase.title || !phase.input).map((phase) => line("plan-incomplete-phase", { slug: String(phase.slug) })),
@@ -100,7 +104,6 @@ function graphRefusals(text) {
 const number = (index) => String(index + 1).padStart(NUMBER_WIDTH, "0");
 const phaseFile = (phases, index) => `${number(index)}-${phases[index].slug}.md`;
 const asLines = (rows) => rows.join(`\n${INDENT}`);
-const titleOf = (name) => `${name[0].toUpperCase()}${name.slice(1).replaceAll("-", " ")}`;
 
 function edges({ phases }) {
   const routes = phases.flatMap((phase) => Object.entries(phase.routes).map(([outcome, target]) => `${phase.slug} -->|${outcome}| ${target}`));
@@ -114,7 +117,8 @@ function renderRoot(text, plan) {
     .replaceAll("{task-folder}", () => plan.taskFolder ?? DEFAULT_TASK_FOLDER)
     .replace("{{name}}", () => plan.name)
     .replace("{{description}}", () => plan.description)
-    .replace("{{title}}", () => titleOf(plan.name))
+    .replace("{{argument}}", () => plan.argument)
+    .replace("{{title}}", () => plan.title)
     .replace("{{accepted request}}", () => plan.request)
     .replace("{{phase and terminal declarations}}", () => asLines(declarations))
     .replace("{{edges}}", () => edges(plan))
@@ -126,7 +130,7 @@ function renderPhase(text, phase, index) {
     .replace("{{NN}}", () => number(index))
     .replace("{{phase title}}", () => phase.title)
     .replace("{{input}}", () => phase.input)
-    .replace("{{outcome declarations}}", () => asLines(Object.keys(phase.routes).map((outcome) => `${outcome}([${outcome}])`)));
+    .replace("{{outcome declarations}}", () => asLines(Object.keys(phase.routes).map((outcome) => `${outcome}(["${outcome}"])`)));
 }
 
 function skillFiles(plan, rootText, phaseText) {

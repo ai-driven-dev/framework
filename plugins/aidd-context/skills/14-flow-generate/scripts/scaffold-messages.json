@@ -9,7 +9,7 @@
   "plan-not-list": "{key}: give a list",
   "plan-not-object": "{key}[{index}]: give an object",
   "plan-routes-not-object": "{slug}: give routes as an object",
-  "plan-unnamed": "give the plan a name, a description and a request",
+  "plan-unnamed": "give the plan a name, a description, an argument, a title and a request",
   "plan-not-kebab": "{name}: write it in kebab-case",
   "plan-no-phase": "give the plan at least one phase",
   "plan-unnamed-phase": "phases[{index}]: give it a slug",

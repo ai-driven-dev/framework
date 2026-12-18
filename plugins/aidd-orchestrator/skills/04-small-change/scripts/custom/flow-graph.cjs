@@ -34,6 +34,8 @@ const PHASE_TITLE = /^# [^\n]+$/u;
 const PHASE_RULES = /^## Rules\n\n- \S[^\n]*(?:\n- \S[^\n]*)*$/u;
 const FIRST_LINE = 1;
 const MIN_WAIT_ROUTES = 2;
+const NUMBER_WIDTH = 2;
+const QUOTED = /^"[^"]*"$/u;
 
 const noHit = () => {};
 
@@ -74,7 +76,7 @@ function readGraph(text, kinds, hit = noHit) {
     const node = kind ? kinds[kind].exec(row) : ENDPOINT.exec(row);
     if (!node) hit(index + 1, "unknown-row");
     else if (nodes.has(node[1])) hit(index + 1, "duplicate-node", { id: node[1] });
-    else nodes.set(node[1], { kind, value: kind ? node[2].replace(LINE_BREAK, " ") : undefined, line: index + 1, routes: new Map() });
+    else nodes.set(node[1], { kind, value: kind ? node[2].replace(LINE_BREAK, " ") : undefined, label: kind ? undefined : node[2], line: index + 1, routes: new Map() });
   }
   return { nodes, edges, start, end, lines };
 }
@@ -113,6 +115,28 @@ function checkRoutes(graph, root, hit) {
     if (!toTerminal.has(id)) hit(line, "no-terminal-path", { id });
   }
   return terminals;
+}
+
+/** A terminal label, the entry's included, is written quoted, as the Mermaid conventions say. */
+function checkLabels(graph, hit) {
+  for (const [id, { kind, label, line }] of graph.nodes) if (!kind && !QUOTED.test(label)) hit(line, "unquoted-terminal", { id });
+}
+
+/** The root declares the entry, then every phase, then every end, as the scaffold writes them. */
+function checkDeclarationOrder(graph, hit) {
+  const rank = (id, node) => (id === ENTRY ? 0 : node.kind ? 1 : 2);
+  const declared = [...graph.nodes].map(([id, node]) => ({ rank: rank(id, node), line: node.line }));
+  const late = declared.find((node, index) => index > 0 && node.rank < declared[index - 1].rank);
+  if (late) hit(late.line, "declaration-order");
+}
+
+/** A phase file is named for its position among the root's phases and for the node that draws it. */
+function checkPhaseFiles(graph, hit) {
+  const phases = [...graph.nodes].filter(([, node]) => node.kind);
+  phases.forEach(([id, { value, line }], index) => {
+    const expected = `actions/${String(index + 1).padStart(NUMBER_WIDTH, "0")}-${id}.md`;
+    if (value !== expected) hit(line, "phase-file-name", { id, file: expected });
+  });
 }
 
 /** A capability belongs in a call node, addressed as a slash command; a wait needs one route per answer. */
@@ -211,6 +235,9 @@ function check(ctx) {
   const root = readGraph(ctx.text, ROOT_KINDS, hit);
   if (!root) return hits;
   checkRoutes(root, true, hit);
+  checkLabels(root, hit);
+  checkDeclarationOrder(root, hit);
+  checkPhaseFiles(root, hit);
   const drawn = readRoot(ctx.text);
   if (!drawn.problem) for (const { case: problem, values, phase } of incompleteness(drawn)) hit(phase ? root.nodes.get(phase).line : root.start + 1, problem, values);
   const used = new Set();
@@ -226,6 +253,7 @@ function check(ctx) {
     const rules = graph.lines.slice(graph.end + 1).join("\n").trim();
     if (!PHASE_TITLE.test(title) || (rules && !PHASE_RULES.test(rules))) phaseHit(FIRST_LINE, "phase-shape");
     const outcomes = checkRoutes(graph, false, phaseHit);
+    checkLabels(graph, phaseHit);
     checkSteps(graph, phaseHit);
     if (outcomes.length !== node.routes.size || outcomes.some((name) => !node.routes.has(name))) hit(node.line, "outcome-mismatch", { file });
     // The run needs a declared report on every route that leaves its phase, so no path to one may skip the node declaring it.

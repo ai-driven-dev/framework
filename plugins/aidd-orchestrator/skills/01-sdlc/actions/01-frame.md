@@ -12,8 +12,8 @@ flowchart TD
   spec[["/aidd-pm:04-spec from source.md and source-shadow-report.md into spec.md"]]
   assume["Answer each open question of spec.md on its line: `Assumed: <answer>`"]
   approve(("Wait for contract approval"))
-  ready([spec.md ready])
-  stopped([Request empty, ticket unavailable or build undecided])
+  ready(["spec.md ready"])
+  stopped(["Request empty, ticket unavailable or build undecided"])
   entry --> take
   take -->|ticket| ticket
   take -->|request| original

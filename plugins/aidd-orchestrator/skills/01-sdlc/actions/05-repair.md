@@ -6,9 +6,9 @@ flowchart TD
   fix[["executor agent repairs the failures handed to it, committing with /aidd-vcs:01-commit"]]
   push["Push the branch"]
   back["Return to the stage that raised them"]
-  review-repaired([Repaired])
-  challenge-repaired([Repaired])
-  stopped([Blocked])
+  review-repaired(["Repaired"])
+  challenge-repaired(["Repaired"])
+  stopped(["Blocked"])
   entry --> fix
   fix -->|repaired| push
   fix -->|blocked| stopped
