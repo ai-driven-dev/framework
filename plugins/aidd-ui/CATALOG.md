@@ -99,7 +99,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [cases.md](skills/02-brand/references/cases.md) | - |
 | `references` | [engine.md](skills/02-brand/references/engine.md) | - |
 | `references` | [variants.md](skills/02-brand/references/variants.md) | - |
-| `-` | [SKILL.md](skills/02-brand/SKILL.md) | `Writes or evolves a project's brand by comparing directions when the user wants to set its identity, users and tone, not tokens or screens.` |
+| `-` | [SKILL.md](skills/02-brand/SKILL.md) | `Writes or evolves a project's brand and style guide by comparing directions when the user wants its identity, users and tone, not tokens or screens.` |
 
 #### `skills/03-foundations`
 
@@ -165,7 +165,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [engine.md](skills/06-review/references/engine.md) | - |
 | `references` | [look.md](skills/06-review/references/look.md) | - |
 | `references` | [review.md](skills/06-review/references/review.md) | - |
-| `-` | [SKILL.md](skills/06-review/SKILL.md) | `Reviews a project's wireframes, screens and components in the showcase, then publishes the OK ones, when the user wants to review or publish them.` |
+| `-` | [SKILL.md](skills/06-review/SKILL.md) | `Reviews a project's wireframes, screens and components, built ones beside their captures, then publishes the OK ones, when the user wants a review.` |
 
 #### `skills/07-handoff`
 
@@ -187,5 +187,5 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [engine.md](skills/08-audit/references/engine.md) | - |
 | `scripts` | [contract.json](skills/08-audit/scripts/contract.json) | - |
 | `scripts` | [validate-ui-audit.cjs](skills/08-audit/scripts/validate-ui-audit.cjs) | - |
-| `-` | [SKILL.md](skills/08-audit/SKILL.md) | `Audits a project's UI against its design into a report that fixes nothing, when the user wants its UI gaps listed, not fixed.` |
+| `-` | [SKILL.md](skills/08-audit/SKILL.md) | `Audits a project's UI against its design into a report that fixes nothing, when the user wants its UI gaps listed, not reviewed.` |
 

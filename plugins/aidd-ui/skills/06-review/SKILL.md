@@ -1,6 +1,6 @@
 ---
 name: 06-review
-description: Reviews a project's wireframes, screens and components in the showcase, then publishes the OK ones, when the user wants to review or publish them.
+description: Reviews a project's wireframes, screens and components, built ones beside their captures, then publishes the OK ones, when the user wants a review.
 argument-hint: request
 ---
 # Review
