@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { list, cells, frontMatterEnd, LINE_BREAK } = require("./markdown.cjs");
-const { placed, byId, isSystem, fm, verdictRows, stateVerdict, REVIEW_KIND, VERDICTS_SECTION, SYSTEM_ID, INTEGER_VERSION, STATUS_DEPRECATED, BREAKING, NOT_BREAKING, SEMVER, reviewStatesOf } = require("./model.cjs");
+const { placed, byId, isSystem, fm, newestOf, verdictRows, stateVerdict, REVIEW_KIND, VERDICTS_SECTION, SYSTEM_ID, INTEGER_VERSION, STATUS_DEPRECATED, BREAKING, NOT_BREAKING, SEMVER, reviewStatesOf } = require("./model.cjs");
 const { Refusal, required, withoutTrailingSeparators, HISTORY_FILE, CODE_DEBT_FILE } = require("./project.cjs");
 const { usages } = require("./graph.cjs");
 const { citations, tokenNameOf } = require("./tokens.cjs");
@@ -178,12 +178,6 @@ function bump(root, { task, change, breaking, created, removed, refs }) {
   }
 
   return { changed: files.save(), left: left.sort((a, b) => (a.id < b.id ? -1 : 1)) };
-}
-
-/** A review with no row is older than any with one; of two equal, the one loaded later. */
-function newestOf(project, reviews) {
-  const rank = (review) => project.history.findLastIndex((row) => row.Id === fm(review).id);
-  return reviews.reduce((best, review) => (best === undefined || rank(review) >= rank(best) ? review : best), undefined);
 }
 
 /** Raises the major when a task broke an element or `breaking` says so, else the minor. */
