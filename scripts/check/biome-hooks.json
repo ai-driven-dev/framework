@@ -13,7 +13,9 @@
       "!plugins/*/hooks/lib/contracts/**",
       "scripts/check/engine/**/*.cjs",
       "cli/assets/hooks-runtime/host-*.cjs",
-      "!!cli/biome.json"
+      "!!cli/biome.json",
+      "plugins/aidd-context/skills/14-flow-generate/scripts/**/*.cjs",
+      "!plugins/aidd-context/skills/14-flow-generate/scripts/lib/**"
     ]
   },
   "linter": {

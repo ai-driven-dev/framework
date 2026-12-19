@@ -1,0 +1,276 @@
+// Drives each shipped flow with its own runtime along the routes its graph draws, so a route no run can take is caught.
+const assert = require("node:assert/strict");
+const { spawnSync } = require("node:child_process");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const test = require("node:test");
+
+const FLOWS = path.resolve(__dirname, "../../plugins/aidd-orchestrator/skills");
+const SHIPPED = ["01-sdlc", "03-fix-bug", "04-small-change"];
+const ENV = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_") && !["CLAUDE_PROJECT_DIR", "CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID"].includes(key)));
+
+const made = [];
+test.after(() => made.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })));
+
+/** The graph readers of `flow`'s own copy of the runtime. */
+const graphsOf = (flow) => require(path.join(flow, "scripts/custom/flow-graph.cjs"));
+
+/** The phases a run passes, with the route taken to each: the shortest one from the entry. */
+function shortestRoutes(root) {
+  const reached = new Map([[root.first, []]]);
+  const queue = [root.first];
+  for (const phase of queue) {
+    for (const [outcome, next] of root.routes.get(phase) ?? []) {
+      if (reached.has(next) || !root.phases.has(next)) continue;
+      reached.set(next, [...reached.get(phase), { phase, outcome }]);
+      queue.push(next);
+    }
+  }
+  return reached;
+}
+
+/** Each set of ids the simple paths from a phase graph's entry to `outcome` pass through. */
+function pathsTo(graph, outcome) {
+  const forward = new Map();
+  for (const { from, to } of graph.edges) forward.set(from, [...(forward.get(from) ?? []), to]);
+  const found = [];
+  const visit = (id, seen) => {
+    if (id === outcome) return found.push(seen);
+    for (const next of forward.get(id) ?? []) if (!seen.includes(next)) visit(next, [...seen, next]);
+  };
+  visit("entry", ["entry"]);
+  return found;
+}
+
+/** A run of `flow` at `phase` after `route`, with `reports` in its task folder, then the runtime's verdict on `outcome`. */
+function routeFrom(flow, phase, route, reports, outcome) {
+  const task = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "flow-paths-")));
+  made.push(task);
+  for (const report of reports) fs.writeFileSync(path.join(task, report), "# report\n");
+  fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: path.basename(flow), mode: "auto", at: phase, route }));
+  return spawnSync(process.execPath, [path.join(flow, "scripts/flow-state.cjs"), task, "route", outcome], { encoding: "utf8", env: ENV, cwd: task });
+}
+
+/** A node label that pushes the branch. */
+const PUSH = /\bpush\b/iu;
+
+/** A node label that commits. */
+const COMMIT = /\/aidd-vcs:01-commit/u;
+
+/** Whether `target` can be reached from `from` along the edges of a phase graph. */
+function reachesAgain(graph, from, target) {
+  const seen = new Set([from]);
+  for (const id of seen) for (const edge of graph.edges) if (edge.from === id) seen.add(edge.to);
+  return seen.has(target);
+}
+
+/** Each route from the first phase to the success end that enters no phase more than twice and stops nowhere, as the phases it enters in order. */
+function successPaths(graphs, root) {
+  const found = [];
+  const visit = (phase, seen) => {
+    for (const [, next] of root.routes.get(phase)) {
+      if (next === graphs.SUCCESS_END) found.push(seen);
+      else if (root.phases.has(next) && seen.filter((entered) => entered === next).length < 2) visit(next, [...seen, next]);
+    }
+  };
+  visit(root.first, [root.first]);
+  return found;
+}
+
+/** The phases from `from` to the success end by the fewest routes, taking none that leads into `avoid` or to a stop. */
+function onward(graphs, root, from, avoid) {
+  const reached = new Map([[from, []]]);
+  const queue = [from];
+  for (const phase of queue) {
+    for (const [outcome, next] of root.routes.get(phase) ?? []) {
+      if (next === avoid || reached.has(next) || (!root.phases.has(next) && next !== graphs.SUCCESS_END)) continue;
+      reached.set(next, [...reached.get(phase), { phase, outcome }]);
+      queue.push(next);
+    }
+  }
+  return reached.get(graphs.SUCCESS_END);
+}
+
+/** Runs `flow` for real along `steps` ({ phase, outcome }), each time with the reports its visited phases declare in the task folder. */
+function drive(flow, declared, steps) {
+  const task = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "flow-paths-")));
+  made.push(task);
+  const run = (...args) => spawnSync(process.execPath, [path.join(flow, "scripts/flow-state.cjs"), task, ...args], { encoding: "utf8", env: ENV, cwd: task });
+  assert.equal(run("start", "auto").status, 0);
+  const visited = new Set();
+  for (const { phase, outcome } of steps) {
+    visited.add(phase);
+    for (const report of [...visited].flatMap(declared)) fs.writeFileSync(path.join(task, report), "the ticket\n");
+    const result = run("route", outcome);
+    assert.equal(result.status, 0, `${phase} -${outcome}->: ${result.stderr}`);
+  }
+  return JSON.parse(fs.readFileSync(path.join(task, "flow.json"), "utf8"));
+}
+
+for (const name of SHIPPED) {
+  const flow = path.join(FLOWS, name);
+  const graphs = graphsOf(flow);
+  const root = graphs.readRoot(fs.readFileSync(path.join(flow, "SKILL.md"), "utf8"));
+  const text = (phase) => fs.readFileSync(path.join(flow, root.files.get(phase)), "utf8");
+  const declared = (phase) => graphs.declaredReports(text(phase));
+  const taken = shortestRoutes(root);
+
+  test(`${name}: the runtime takes every route a phase draws once its visited phases wrote their reports`, () => {
+    const refused = [];
+    for (const [phase, route] of taken) {
+      const reports = new Set([...route.map((step) => step.phase), phase].flatMap(declared));
+      for (const [outcome] of root.routes.get(phase)) {
+        // A finding repeats only after its repair: the repair's route back is proven by its own test.
+        if (outcome === "repeated") continue;
+        const result = routeFrom(flow, phase, route, reports, outcome);
+        if (result.status !== 0) refused.push(`${phase} -${outcome}->: ${result.stderr.trim()}`);
+      }
+    }
+    assert.deepEqual(refused, []);
+  });
+
+  test(`${name}: publishing is refused for each report a visited phase declares that the task folder lacks`, () => {
+    const last = [...root.phases].find((phase) => [...root.routes.get(phase).values()].includes(graphs.SUCCESS_END));
+    const route = taken.get(last);
+    const [outcome] = [...root.routes.get(last)].find(([, next]) => next === graphs.SUCCESS_END);
+    const reports = new Set([...route.map((step) => step.phase), last].flatMap(declared));
+    assert.ok(reports.size > 0, "a flow that publishes holds reports");
+    assert.equal(routeFrom(flow, last, route, reports, outcome).status, 0);
+    for (const missing of reports) {
+      const refused = routeFrom(flow, last, route, [...reports].filter((report) => report !== missing), outcome);
+      assert.equal(refused.status, 1, missing);
+      assert.ok(refused.stderr.includes(missing), `${missing} named in ${refused.stderr}`);
+    }
+  });
+  test(`${name}: every stage that sends findings to a repair draws a cleared outcome and a repeated outcome onward, never to a repair or a stop`, () => {
+    const wrong = [];
+    for (const phase of root.phases) {
+      const drawn = root.routes.get(phase);
+      const repair = drawn.get("findings");
+      if (!repair) continue;
+      if (!drawn.has("cleared")) wrong.push(`${phase} draws no cleared outcome`);
+      const next = drawn.get("repeated");
+      if (next === undefined) wrong.push(`${phase} draws no repeated outcome`);
+      else if (next === repair || !root.phases.has(next)) wrong.push(`${phase} -repeated-> ${next}`);
+    }
+    assert.deepEqual(wrong, []);
+  });
+
+  test(`${name}: a finding that returns after its one repair reaches the pull request as a note, and never stops the run`, () => {
+    const checked = [];
+    for (const [stage, drawn] of root.routes) {
+      const repair = drawn.get("findings");
+      if (!root.phases.has(stage) || !repair || !drawn.has("repeated")) continue;
+      const back = [...root.routes.get(repair)].find(([, target]) => target === stage)[0];
+      const steps = [...taken.get(stage), { phase: stage, outcome: "findings" }, { phase: repair, outcome: back }, { phase: stage, outcome: "repeated" }, ...onward(graphs, root, drawn.get("repeated"), repair)];
+      const run = drive(flow, declared, steps);
+      assert.equal(run.at, graphs.SUCCESS_END);
+      assert.ok(run.route.some((step) => step.phase === stage && step.outcome === "repeated"), `${stage} repeated recorded in flow.json`);
+      checked.push(stage);
+    }
+    assert.ok(checked.length > 0, "a flow that repairs has a stage to check");
+  });
+
+  test(`${name}: every phase drawing repeated is a target of the repair its findings go to`, () => {
+    const wrong = [];
+    for (const [phase, drawn] of root.routes) {
+      if (!drawn.has("repeated")) continue;
+      const repair = drawn.get("findings");
+      if (!root.routes.get(repair) || ![...root.routes.get(repair).values()].includes(phase)) wrong.push(phase);
+    }
+    assert.deepEqual(wrong, []);
+  });
+
+  test(`${name}: publishing takes each repeated outcome of the run as a note before the pull request opens`, () => {
+    const publish = [...root.phases].find((phase) => [...root.routes.get(phase).values()].includes(graphs.SUCCESS_END));
+    const graph = graphs.readGraph(text(publish), graphs.PHASE_KINDS);
+    const noting = graph.nodes.has("notes") ? ["notes"] : [];
+    const opening = [...graph.nodes].filter(([, node]) => node.kind === "call" && /pull-request/u.test(node.value)).map(([id]) => id);
+    assert.ok(noting.length > 0 && opening.length > 0, "publish notes the repeats and opens the pull request");
+    for (const id of opening) assert.ok(noting.every((note) => pathsTo(graph, id).every((nodes) => nodes.includes(note))), `${id} is reached without the notes`);
+  });
+
+  test(`${name}: no code is pushed before Deliver ends, every push of code can be repaired, and Publish pushes nothing, the run's end tells the caller to`, () => {
+    const graphOf = (phase) => graphs.readGraph(text(phase), graphs.PHASE_KINDS);
+    const pushing = (phase) => [...graphOf(phase).nodes].filter(([, node]) => node.value && PUSH.test(node.value)).map(([id]) => id);
+    const deliver = [...root.phases].find((phase) => root.routes.get(phase).has("delivered"));
+    const publish = [...root.phases].find((phase) => [...root.routes.get(phase).values()].includes(graphs.SUCCESS_END));
+    const wrong = [];
+    for (const phase of root.phases) {
+      if (phase === publish) continue;
+      const graph = graphOf(phase);
+      for (const id of pushing(phase)) {
+        // A hook's refusal is repaired and the push reached again; any other refusal ends the run.
+        const hook = [...graph.edges].find((edge) => edge.from === id && edge.outcome === "hook");
+        const again = hook && graph.nodes.get(hook.to).value && reachesAgain(graph, hook.to, id);
+        if (!again) wrong.push(`${phase}: ${id} has no route that repairs a hook's refusal`);
+        const refused = [...graph.edges].find((edge) => edge.from === id && edge.outcome === "refused");
+        if (!refused || graph.nodes.get(refused.to).value) wrong.push(`${phase}: ${id} does not end the run on any other refusal`);
+      }
+    }
+    assert.deepEqual(pushing(deliver).length, 1, "Deliver pushes once");
+    const [push] = pushing(deliver);
+    const everyPathPushes = pathsTo(graphOf(deliver), "delivered").every((nodes) => nodes.includes(push));
+    assert.ok(everyPathPushes, "every path out of Deliver passes its push");
+    assert.deepEqual(graphOf(deliver).edges.filter((edge) => edge.to === "delivered").map((edge) => edge.from), [push], "only the push ends Deliver");
+    const paths = successPaths(graphs, root);
+    assert.ok(paths.length > 0);
+    for (const phases of paths) {
+      const before = phases.slice(0, phases.indexOf(deliver)).flatMap(pushing);
+      if (before.length || phases.indexOf(deliver) < 0) wrong.push(`${phases.join(">")} pushes before Deliver ends`);
+    }
+    if (pushing(publish).length) wrong.push(`${publish} pushes, after which flow.json would change again`);
+    assert.deepEqual(wrong, []);
+  });
+
+  test(`${name}: a repeated finding never stops the run from any phase`, () => {
+    const wrong = [];
+    for (const phase of root.phases) {
+      const graph = graphs.readGraph(text(phase), graphs.PHASE_KINDS);
+      for (const edge of graph.edges) if (edge.outcome === "repeated" && graph.nodes.get(edge.to).value === undefined && root.routes.get(phase).get(edge.to) !== undefined && graphs.stopsAt(root, root.routes.get(phase).get(edge.to))) wrong.push(`${phase}: ${edge.from} -repeated-> ${edge.to}`);
+    }
+    assert.deepEqual(wrong, []);
+  });
+
+  test(`${name}: a group's build loops back to the build`, () => {
+    for (const phase of root.phases) {
+      const graph = graphs.readGraph(text(phase), graphs.PHASE_KINDS);
+      for (const edge of graph.edges.filter((edge) => edge.outcome === "next-group")) assert.ok(reachesAgain(graph, edge.to, edge.from), `${phase}: next-group leads back to ${edge.from}`);
+    }
+  });
+
+  test(`${name}: a branch is started before the first commit, on every route`, () => {
+    const graphOf = (phase) => graphs.readGraph(text(phase), graphs.PHASE_KINDS);
+    const labelled = (graph, pattern) => [...graph.nodes].filter(([, node]) => node.value && pattern.test(node.value)).map(([id]) => id);
+    const ends = (graph) => [...graph.nodes.keys()].filter((id) => id !== "stopped" && !graph.edges.some((edge) => edge.from === id));
+    const wrong = [];
+    for (const phases of successPaths(graphs, root)) {
+      let branched = false;
+      for (const phase of phases) {
+        const graph = graphOf(phase);
+        const branching = graph.nodes.has("branch") ? ["branch"] : [];
+        const through = (id) => pathsTo(graph, id).every((nodes) => nodes.some((node) => branching.includes(node)));
+        for (const id of labelled(graph, COMMIT)) if (!branched && !through(id)) wrong.push(`${phases.join(">")}: ${phase} commits at ${id} before a branch is started`);
+        branched ||= ends(graph).every(through);
+      }
+    }
+    assert.deepEqual([...new Set(wrong)], []);
+  });
+
+  test(`${name}: leaving frame is refused unless source.md holds the ticket verbatim`, () => {
+    const ticket = "TKT-1: the login button\nfails on retry.\n";
+    const attempt = (source) => {
+      const task = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "flow-paths-")));
+      made.push(task);
+      for (const report of declared(root.first)) fs.writeFileSync(path.join(task, report), ticket);
+      fs.writeFileSync(path.join(task, "source.md"), source);
+      fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: path.basename(flow), mode: "auto", at: root.first, route: [] }));
+      return spawnSync(process.execPath, [path.join(flow, "scripts/flow-state.cjs"), task, "route", "ready"], { encoding: "utf8", env: ENV, cwd: task });
+    };
+    assert.equal(attempt(`# Source\n\n${ticket}\nDone when it works.\n`).status, 0);
+    const refused = attempt("# Source\n\nTKT-1: login fails on retry.\n");
+    assert.equal(refused.status, 1);
+    assert.match(refused.stderr, /source\.md/u);
+  });
+}

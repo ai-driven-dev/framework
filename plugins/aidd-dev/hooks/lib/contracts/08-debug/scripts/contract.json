@@ -1,0 +1,15 @@
+{
+  "kind": "debug",
+  "unit": "file",
+  "scope": ["aidd_docs/tasks/**/debug.md"],
+  "rules": {
+    "DEBUG-01": {
+      "op": "template",
+      "in": "debug.md",
+      "template": "../assets/debug-template.md",
+      "filled": true,
+      "why": "a fix reads the confirmed cause and where to change it in the same place every time",
+      "fix": "follow debug-template.md"
+    }
+  }
+}

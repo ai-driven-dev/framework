@@ -24,6 +24,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
   - [`skills/11-explore`](#skills11-explore)
   - [`skills/12-cook`](#skills12-cook)
   - [`skills/13-access-check`](#skills13-access-check)
+  - [`skills/14-flow-generate`](#skills14-flow-generate)
 
 ---
 
@@ -269,4 +270,25 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [01-check.md](skills/13-access-check/actions/01-check.md) | - |
 | `assets` | [access-report.md](skills/13-access-check/assets/access-report.md) | - |
 | `-` | [SKILL.md](skills/13-access-check/SKILL.md) | `Checks read-only each link of the project's ecosystem against this machine's access, when the user wants to verify or diagnose service access.` |
+
+#### `skills/14-flow-generate`
+
+| Group | File | Description |
+|-------|------|---|
+| `actions` | [01-define.md](skills/14-flow-generate/actions/01-define.md) | - |
+| `actions` | [02-write.md](skills/14-flow-generate/actions/02-write.md) | - |
+| `actions` | [03-verify.md](skills/14-flow-generate/actions/03-verify.md) | - |
+| `assets` | [brief.md](skills/14-flow-generate/assets/brief.md) | - |
+| `assets` | [contract-template.md](skills/14-flow-generate/assets/contract-template.md) | - |
+| `assets` | [flow-template.md](skills/14-flow-generate/assets/flow-template.md) | `{{description}}` |
+| `assets` | [phase-template.md](skills/14-flow-generate/assets/phase-template.md) | - |
+| `references` | [flow-authoring.md](skills/14-flow-generate/references/flow-authoring.md) | - |
+| `references` | [mermaid-format.md](skills/14-flow-generate/references/mermaid-format.md) | - |
+| `scripts` | [contract.json](skills/14-flow-generate/scripts/contract.json) | - |
+| `scripts` | [flow-state.cjs](skills/14-flow-generate/scripts/flow-state.cjs) | - |
+| `scripts` | [messages.json](skills/14-flow-generate/scripts/messages.json) | - |
+| `scripts` | [scaffold-flow.cjs](skills/14-flow-generate/scripts/scaffold-flow.cjs) | - |
+| `scripts` | [scaffold-messages.json](skills/14-flow-generate/scripts/scaffold-messages.json) | - |
+| `scripts` | [validate-flow.cjs](skills/14-flow-generate/scripts/validate-flow.cjs) | - |
+| `-` | [SKILL.md](skills/14-flow-generate/SKILL.md) | `Creates or revises flows when the user wants to orchestrate skills or agents.` |
 

@@ -5,7 +5,6 @@ Delegates one round of fixes to the SDLC capability discovered at runtime and pu
 ## Input
 - `collect_output` (required) -- output of `01-collect-comments`
 - `pr_number` (required) -- integer
-- `discovered_skill` (required) -- skill name discovered by the same heuristic used in `02-run`
 - `trigger_comment_id` (optional) -- id of the comment that triggered the loop (e.g. `@claude /review`); used to add a reaction
 
 ## Output
@@ -24,8 +23,8 @@ Delegates one round of fixes to the SDLC capability discovered at runtime and pu
 
 1. If `trigger_comment_id` is set, add an `eyes` reaction so the reviewer sees the loop has started: `gh api -X POST repos/{owner}/{repo}/issues/comments/{id}/reactions -f content=eyes`.
 2. Resolve the PR branch with `gh pr view <pr> --repo {owner}/{repo} --json headRefName`. Check it out locally.
-3. Discover the SDLC capability via description matching (same logic as the run skill's `04-check-sdlc`). Abort if none is loaded.
-4. Compose the fix prompt: include each non-bot comment body + path/line, the comment id, and require "address every comment, do not introduce unrelated changes".
+3. Discover the skill per steps 1-3 of [04-check-sdlc](../run/04-check-sdlc.md), the review comments being a small, clearly stated change. If none matches, post a comment on the PR explaining that an SDLC orchestration skill must be loaded and stop.
+4. Compose the fix prompt, starting with the mode word `--auto`: include each non-bot comment body + path/line, the comment id, and require "address every comment, do not introduce unrelated changes".
 5. Invoke the discovered skill via the `Skill` tool with the fix prompt.
 6. After it returns: run the project's test suite. If tests fail and `iteration < max_iterations`, allow one inner retry with the failure log appended to the prompt.
 7. Commit and push to the PR branch. Capture `commit_sha`.

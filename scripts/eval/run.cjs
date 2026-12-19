@@ -1,0 +1,414 @@
+#!/usr/bin/env node
+/**
+ * Runs the eval cases of `claude plugin eval` (evals/<case>/) on OpenCode or Codex.
+ * A host stream is normalized into Claude-named tool calls so the graders read unchanged;
+ * only deterministic graders score, `llm` and `baseline` are reported unscored.
+ */
+
+const { spawn, spawnSync } = require("node:child_process");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const yaml = require("js-yaml");
+
+const ROOT = path.join(__dirname, "..", "..");
+const CLI = path.join(ROOT, "cli", "dist", "cli.js");
+const FRONTMATTER = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/;
+const SKIPPED_DIRS = new Set([".git", "node_modules"]);
+const MS = 1000;
+const DEFAULT_TIMEOUT_SECONDS = 300;
+const DEFAULT_RUNS = 3;
+const KILL_GRACE_MS = 2000;
+const SKILL_PATH = /(?:\/([^/\s'"]+)\/\d[^/\s'"]*)?\/?skills\/([^/\s'"]+)\/SKILL\.md/g;
+
+function splitFrontmatter(text) {
+  const m = FRONTMATTER.exec(text);
+  return m ? { data: yaml.load(m[1]) ?? {}, body: m[2] } : { data: {}, body: text };
+}
+
+function loadCase(dir) {
+  const meta = yaml.load(fs.readFileSync(path.join(dir, "case.yaml"), "utf8")) ?? {};
+  const { data, body } = splitFrontmatter(fs.readFileSync(path.join(dir, "prompt.md"), "utf8"));
+  const gradersDir = path.join(dir, "graders");
+  const graders = fs.existsSync(gradersDir)
+    ? fs
+        .readdirSync(gradersDir)
+        .filter((f) => f.endsWith(".md"))
+        .sort()
+        .map((f) => {
+          const { type, weight = 1, ...config } = splitFrontmatter(fs.readFileSync(path.join(gradersDir, f), "utf8")).data;
+          return { name: f.slice(0, -3), type, weight, config };
+        })
+    : [];
+  const script = meta.context?.scaffold_script;
+  return {
+    name: meta.name ?? path.basename(dir),
+    dir,
+    runs: meta.runs,
+    scaffold: script ? path.join(dir, script) : null,
+    plugins: (data.plugins ?? []).map((p) => path.resolve(dir, p)),
+    timeoutSeconds: data.timeout_seconds ?? DEFAULT_TIMEOUT_SECONDS,
+    prompt: body.trim(),
+    graders,
+  };
+}
+
+// ---- host streams to Claude-shaped calls
+
+const lines = (raw) =>
+  raw
+    .split("\n")
+    .filter(Boolean)
+    .flatMap((l) => {
+      try {
+        return [JSON.parse(l)];
+      } catch {
+        return [];
+      }
+    });
+
+function opencodeInput(tool, i) {
+  switch (tool) {
+    case "bash":
+      return ["Bash", { command: i.command }];
+    case "read":
+      return ["Read", { file_path: i.filePath }];
+    case "write":
+      return ["Write", { file_path: i.filePath, content: i.content }];
+    case "edit":
+      return ["Edit", { file_path: i.filePath, old_string: i.oldString, new_string: i.newString }];
+    case "glob":
+      return ["Glob", { pattern: i.pattern, path: i.path }];
+    case "grep":
+      return ["Grep", { pattern: i.pattern, path: i.path, glob: i.include }];
+    case "skill":
+      return ["Skill", { skill: i.name }];
+    case "task":
+      return ["Agent", { subagent_type: i.subagent_type, prompt: i.prompt, description: i.description }];
+    default:
+      return null;
+  }
+}
+
+function normalizeOpencode(raw) {
+  const calls = [];
+  let lastMessage = "";
+  for (const { type, part } of lines(raw)) {
+    if (type === "text") lastMessage = part.text;
+    if (type !== "tool_use") continue;
+    const mapped = opencodeInput(part.tool, part.state?.input ?? {});
+    if (mapped) calls.push({ tool: mapped[0], input: mapped[1], output: part.state?.output ?? "" });
+  }
+  return { calls, lastMessage, raw };
+}
+
+/** Codex loads a skill by reading its SKILL.md, so a command naming one also loads that skill. */
+function skillsRead(command) {
+  return [...command.matchAll(SKILL_PATH)].map(([, plugin, name]) => (plugin ? `${plugin}:${name}` : name));
+}
+
+function normalizeCodex(raw) {
+  const calls = [];
+  let lastMessage = "";
+  for (const { type, item } of lines(raw)) {
+    if (type !== "item.completed") continue;
+    if (item.type === "agent_message") lastMessage = item.text;
+    if (item.type === "command_execution") {
+      calls.push({ tool: "Bash", input: { command: item.command }, output: item.aggregated_output ?? "" });
+      for (const skill of skillsRead(item.command)) calls.push({ tool: "Skill", input: { skill }, output: "" });
+    }
+    if (item.type === "collab_tool_call" && item.tool === "spawn_agent") {
+      const role = item.agent_type ?? item.agent_role ?? item.role;
+      calls.push({ tool: "Agent", input: { subagent_type: role, prompt: item.prompt }, output: "" });
+    }
+  }
+  return { calls, lastMessage, raw };
+}
+
+const NORMALIZE = { opencode: normalizeOpencode, codex: normalizeCodex };
+
+// ---- graders
+
+function globToRegExp(glob) {
+  const body = glob
+    .replace(/[.+^${}()|[\]\\]/g, "\\$&")
+    .replace(/\*\*\//g, "\0")
+    .replace(/\*\*/g, "\1")
+    .replace(/\*/g, "[^/]*")
+    .replace(/\?/g, "[^/]")
+    .replace(/\0/g, "(?:.*/)?")
+    .replace(/\1/g, ".*");
+  return new RegExp(`^${body}$`);
+}
+
+function listFiles(dir, base = "") {
+  return fs.readdirSync(path.join(dir, base), { withFileTypes: true }).flatMap((e) => {
+    const rel = path.posix.join(base, e.name);
+    if (e.isDirectory()) return SKIPPED_DIRS.has(e.name) ? [] : listFiles(dir, rel);
+    return [rel];
+  });
+}
+
+const callsOf = (trace, spec) => {
+  const { tool, input_match: match } = typeof spec === "string" ? { tool: spec } : spec;
+  const re = match ? new RegExp(match) : null;
+  return trace.calls.flatMap((c, index) => (c.tool === tool && (!re || re.test(JSON.stringify(c.input))) ? [index] : []));
+};
+
+const verdict = (passed, explanation) => ({ passed, explanation });
+
+const GRADE = {
+  tool_used({ tool, min = 1, max = Number.POSITIVE_INFINITY, ...rest }, { trace }) {
+    const n = callsOf(trace, { tool, input_match: rest.input_match }).length;
+    const range = `${min}..${Number.isFinite(max) ? max : "∞"}`;
+    return verdict(n >= min && n <= max, `${tool} called ${n}x (expected ${range})`);
+  },
+  tool_order({ before, after }, { trace }) {
+    const name = (s) => (typeof s === "string" ? s : s.tool);
+    const [b] = callsOf(trace, before);
+    const [a] = callsOf(trace, after);
+    if (b === undefined) return verdict(false, `"before" tool ${name(before)} never called`);
+    if (a === undefined) return verdict(false, `"after" tool ${name(after)} never called`);
+    return verdict(b < a, `${name(before)}@${b} ${b < a ? "precedes" : "does not precede"} ${name(after)}@${a}`);
+  },
+  regex({ pattern, target = "last_message", match = "contains" }, { trace, cwd }) {
+    let text;
+    let where;
+    if (target === "trace") {
+      const rendered = trace.calls.map((c) => `${c.tool} ${JSON.stringify(c.input)}\n${c.output}`).join("\n");
+      text = `${trace.raw}\n${rendered}`;
+      where = "trace";
+    } else if (target === "last_message") {
+      text = trace.lastMessage;
+      where = "last message";
+    } else {
+      const file = path.join(cwd, target.path);
+      if (!fs.existsSync(file)) return verdict(false, `file ${target.path} missing`);
+      text = fs.readFileSync(file, "utf8");
+      where = `file ${target.path}`;
+    }
+    const found = new RegExp(pattern).test(text);
+    if (match === "not_contains") return verdict(!found, found ? `pattern found in ${where}` : "pattern absent as expected");
+    return verdict(found, found ? `matched ${pattern}` : `pattern not found in ${where}`);
+  },
+  file_exists({ path: glob, exists = true }, { cwd }) {
+    const re = globToRegExp(glob);
+    const found = listFiles(cwd).some((f) => re.test(f));
+    if (exists) return verdict(found, found ? `${glob} exists as expected` : `${glob} missing (expected present)`);
+    return verdict(!found, found ? `${glob} exists (expected absent)` : `${glob} absent as expected`);
+  },
+};
+
+function grade({ name, type, weight, config }, ctx) {
+  const base = { name, weight };
+  if (!GRADE[type]) return { ...base, passed: false, scored: false, explanation: `skipped: ${type} is not deterministic` };
+  return { ...base, ...GRADE[type](config, ctx), scored: true };
+}
+
+function scoreRun(results) {
+  const scored = results.filter((r) => r.scored);
+  const total = scored.reduce((s, r) => s + r.weight, 0);
+  if (total === 0) return { score: 1, passed: true };
+  const got = scored.reduce((s, r) => s + (r.passed ? r.weight : 0), 0);
+  return { score: got / total, passed: scored.every((r) => r.passed) };
+}
+
+// ---- running a host
+
+function exec(cmd, args, { cwd, env, timeoutMs, outFile }) {
+  return new Promise((resolve) => {
+    const out = outFile ? fs.openSync(outFile, "w") : "ignore";
+    const child = spawn(cmd, args, { cwd, env, detached: true, stdio: ["ignore", out, out] });
+    let timedOut = false;
+    const kill = (signal) => {
+      try {
+        process.kill(-child.pid, signal);
+      } catch {}
+    };
+    const timer = setTimeout(() => {
+      timedOut = true;
+      kill("SIGTERM");
+      setTimeout(() => kill("SIGKILL"), KILL_GRACE_MS);
+    }, timeoutMs);
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      if (outFile) fs.closeSync(out);
+      resolve({ code, timedOut });
+    });
+    child.on("error", () => {
+      clearTimeout(timer);
+      resolve({ code: 1, timedOut });
+    });
+  });
+}
+
+const AUTH = {
+  opencode: [".local/share/opencode/auth.json"],
+  codex: [".codex/auth.json"],
+};
+
+/** PWD too: a host resolving its project from it would otherwise work in the caller's directory. */
+function isolatedEnv(home, cwd) {
+  const env = { ...process.env, HOME: home, PWD: cwd };
+  for (const k of Object.keys(env)) if (k.startsWith("XDG_") || k === "CODEX_HOME") delete env[k];
+  return env;
+}
+
+function copyAuth(host, from, to) {
+  for (const rel of AUTH[host]) {
+    const src = path.join(from, rel);
+    if (!fs.existsSync(src)) continue;
+    fs.mkdirSync(path.dirname(path.join(to, rel)), { recursive: true });
+    fs.copyFileSync(src, path.join(to, rel));
+  }
+}
+
+function hostCommand(host, model, cwd, prompt) {
+  if (host === "opencode") return ["opencode", ["run", "--auto", "--format", "json", "-m", model, prompt]];
+  return [
+    "codex",
+    [
+      "exec", "--json", "-m", model, "--skip-git-repo-check", "--trust",
+      "--dangerously-bypass-approvals-and-sandbox", "--dangerously-bypass-hook-trust", "-C", cwd, prompt,
+    ],
+  ];
+}
+
+async function runOnce(c, opts) {
+  const startedAt = new Date();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `eval-${opts.host}-`));
+  const cwd = path.join(dir, "cwd");
+  const home = path.join(dir, "home");
+  fs.mkdirSync(cwd);
+  fs.mkdirSync(home);
+  const env = isolatedEnv(home, cwd);
+  if (opts.home) copyAuth(opts.host, opts.home, home);
+  const stream = path.join(dir, "trace.jsonl");
+  let error = null;
+
+  if (c.scaffold) {
+    const r = spawnSync("bash", [c.scaffold], { cwd, env, encoding: "utf8" });
+    if (r.status !== 0) error = `scaffold failed: ${(r.stderr || r.stdout).trim().slice(-300)}`;
+  }
+  if (!error) {
+    const names = c.plugins.map((p) => path.basename(p)).join(",");
+    const setup = ["setup", "--ide", opts.host, "--source", "local", "--path", ROOT, "--plugins", names, "--yes"];
+    if (opts.host === "codex") setup.push("--global");
+    const r = spawnSync("node", [CLI, ...setup], { cwd, env, encoding: "utf8" });
+    if (r.status !== 0) error = `setup failed: ${(r.stderr || r.stdout).trim().slice(-300)}`;
+  }
+  const t0 = Date.now();
+  if (!error) {
+    const [cmd, args] = hostCommand(opts.host, opts.model, cwd, c.prompt);
+    const r = await exec(cmd, args, { cwd, env, timeoutMs: c.timeoutSeconds * MS, outFile: stream });
+    if (r.timedOut) error = `timeout after ${c.timeoutSeconds}s`;
+    else if (r.code !== 0) error = `${cmd} exited ${r.code}`;
+  }
+  const raw = fs.existsSync(stream) ? fs.readFileSync(stream, "utf8") : "";
+  const trace = NORMALIZE[opts.host](raw);
+  const graders = c.graders.map((g) => grade(g, { trace, cwd }));
+  const result = {
+    ...scoreRun(graders),
+    turns: trace.calls.length,
+    durationSeconds: Math.round((Date.now() - t0) / MS),
+    startedAt: startedAt.toISOString(),
+    error,
+    tracePath: opts.keep ? stream : null,
+    graders,
+  };
+  if (!opts.keep) fs.rmSync(dir, { recursive: true, force: true });
+  return result;
+}
+
+async function pool(tasks, jobs) {
+  const results = new Array(tasks.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < tasks.length) {
+      const i = next++;
+      results[i] = await tasks[i]();
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(jobs, tasks.length) }, worker));
+  return results;
+}
+
+function parseArgs(argv) {
+  const o = { jobs: 1, threshold: 1, keep: false, case: "*" };
+  const flags = { "--host": "host", "--model": "model", "--case": "case", "--runs": "runs", "--jobs": "jobs", "--json": "json", "--home": "home", "--threshold": "threshold" };
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === "--keep") o.keep = true;
+    else if (flags[argv[i]]) o[flags[argv[i]]] = argv[++i];
+    else throw new Error(`unknown option ${argv[i]}`);
+  }
+  for (const k of ["runs", "jobs", "threshold"]) if (o[k] !== undefined) o[k] = Number(o[k]);
+  if (!AUTH[o.host]) throw new Error("--host opencode|codex is required");
+  if (!o.model) throw new Error("--model is required");
+  o.home ??= process.env.EVAL_AUTH_HOME;
+  return o;
+}
+
+async function main(argv) {
+  const opts = parseArgs(argv);
+  if (!fs.existsSync(CLI)) {
+    const r = spawnSync("pnpm", ["-C", path.join(ROOT, "cli"), "build"], { stdio: "inherit" });
+    if (r.status !== 0) throw new Error("cli build failed");
+  }
+  const evals = path.join(ROOT, "evals");
+  const nameRe = globToRegExp(opts.case);
+  const cases = fs
+    .readdirSync(evals)
+    .filter((d) => fs.existsSync(path.join(evals, d, "case.yaml")))
+    .map((d) => loadCase(path.join(evals, d)))
+    .filter((c) => nameRe.test(c.name));
+  const started = Date.now();
+  const startedAt = new Date().toISOString();
+  const report = [];
+  for (const c of cases) {
+    const n = opts.runs ?? c.runs ?? DEFAULT_RUNS;
+    const runs = await pool(Array.from({ length: n }, () => () => runOnce(c, opts)), opts.jobs);
+    const score = runs.reduce((s, r) => s + r.score, 0) / runs.length;
+    const passRate = runs.filter((r) => r.passed).length / runs.length;
+    report.push({
+      name: c.name,
+      dir: path.relative(ROOT, c.dir),
+      runsPerCase: n,
+      timeoutSeconds: c.timeoutSeconds,
+      graders: c.graders,
+      arms: { with: runs },
+      aggregates: { score, passRate },
+    });
+    const failed = runs.flatMap((r) => r.graders.filter((g) => g.scored && !g.passed).map((g) => g.name));
+    console.log(`${c.name}: score ${score.toFixed(2)} pass ${runs.filter((r) => r.passed).length}/${n}${failed.length ? ` failed: ${[...new Set(failed)].join(", ")}` : ""}`);
+    for (const e of new Set(runs.map((r) => r.error).filter(Boolean))) console.log(`  error: ${e}`);
+  }
+  const scores = report.map((c) => c.aggregates.score);
+  const result = {
+    schemaVersion: 1,
+    host: opts.host,
+    model: opts.model,
+    startedAt,
+    durationSeconds: Math.round((Date.now() - started) / MS),
+    suite: { caseFilter: opts.case, threshold: opts.threshold },
+    cases: report,
+    aggregates: {
+      casesTotal: report.length,
+      casesPassed: scores.filter((s) => s >= opts.threshold).length,
+      overallScore: scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : 0,
+    },
+  };
+  if (opts.json) fs.writeFileSync(opts.json, `${JSON.stringify(result, null, 2)}\n`);
+  return scores.every((s) => s >= opts.threshold) ? 0 : 1;
+}
+
+if (require.main === module) {
+  main(process.argv.slice(2)).then(
+    (code) => process.exit(code),
+    (e) => {
+      console.error(e.message);
+      process.exit(2);
+    },
+  );
+}
+
+module.exports = { grade, loadCase, normalizeCodex, normalizeOpencode, scoreRun };
