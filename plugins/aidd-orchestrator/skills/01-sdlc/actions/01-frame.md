@@ -13,7 +13,7 @@ flowchart TD
   assume["Answer each open question of spec.md on its line: `Assumed: <answer>`"]
   approve(("Wait for contract approval"))
   ready(["spec.md ready"])
-  stopped(["Request empty, ticket unavailable or build undecided"])
+  stopped(["Request empty, ticket unavailable or decision unresolved"])
   entry --> take
   take -->|ticket| ticket
   take -->|request| original
@@ -34,4 +34,5 @@ flowchart TD
 
 ## Rules
 
-- Assume only what a user of the change expects complete, never a wider scope, and leave undecided a gap about what to build, a missing actor, a contradiction or a destructive choice.
+- Assume only what a user of the change expects complete, never a wider scope.
+- In auto mode, settle each open detail within the stated outcome and scope, preferring a default the repository already has, record it on its question line, and leave a question `undecided` only when the outcome or its actor cannot be told, two explicit requirements conflict, or going on needs an action the transversal rules withhold.

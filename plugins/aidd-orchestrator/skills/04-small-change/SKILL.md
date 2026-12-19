@@ -44,6 +44,7 @@ flowchart TD
 - Run every agent in the foreground, and never end the turn while one runs.
 - Keep the run in one task folder, reused for the same request or created under `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<slug>/`, recorded with this flow's `scripts/flow-state.cjs <task-folder>`: `start <mode>` once, then `route <outcome>` at each phase end.
 - Run interactive, pausing at each wait, unless the request's first word is `--auto`, which takes its auto route.
-- Withhold any irreversible or paid action beyond this run's task branch and draft pull request, such as merging or force-pushing, say what was withheld, and end by listing the draft pull request and each report by path.
+- Push only this run's task branch and open only its draft pull request, and withhold a merge, a force-push, a new charge, a live access change, a disclosure beyond the request's audience, or any other effect that reverting the task changes cannot undo, and say what was withheld.
+- End by listing the draft pull request, if opened, and each report written, by path.
 - Run the project's Agent checks in every executor before it returns.
 - Repair each finding once, handing repair only the new ones: a round with a new finding is `findings`, one whose findings all came back is `repeated`, a push hook refusing a new failure is `hook`, and any other push refusal, or one refusing a failure already repaired, is `refused`.
