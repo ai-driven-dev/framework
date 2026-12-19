@@ -26,3 +26,4 @@
 - A token change stops at `aidd_docs/ui/`: the skill never writes the code. C10 names each value of the code's token files (`code-tokens`) that is no longer the design system's, until the code follows. A token or context the code's files do not hold, and an `@media` block matching no breakpoint, are not compared.
 - `ui.md` asks for a capture the project's tests cannot take: the person saves it. A screen or component no code link names reads as to create, even when its code exists. A Load cell is the bullet's own words: the engine never runs it, and a `|` in it breaks the table.
 - `ui.md` holds one code row per screen or component, whatever platforms the project declares: code linked on one platform reads as current for all of them.
+- The audit names a control a person cannot hear (an icon with no label) only in the files it reads, by judgment: the project's own types or linter hold it, as a required `accessibilityLabel` does.
