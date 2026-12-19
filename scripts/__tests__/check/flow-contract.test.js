@@ -9,7 +9,9 @@ const flowGraph = require(path.join(__dirname, "../../../plugins/aidd-context/sk
 const PLUGINS = path.resolve(__dirname, "../../../plugins");
 const GENERATE = path.join(PLUGINS, "aidd-context/skills/14-flow-generate");
 const FLOWS = path.join(PLUGINS, "aidd-orchestrator/skills");
-const SHIPPED = ["01-sdlc", "03-fix-bug", "04-small-change"];
+const SHIPPED = ["01-sdlc", "03-fix-bug", "04-small-change", "05-answer-review"];
+// The flows that end on a draft pull request; the answer review pushes to an existing one.
+const DRAFTING = SHIPPED.filter((name) => name !== "05-answer-review");
 const CONTRACT = path.join(GENERATE, "scripts/contract.json");
 
 const scratch = [];
@@ -125,7 +127,7 @@ describe("shipped publish", () => {
     return reached;
   };
 
-  for (const name of SHIPPED) {
+  for (const name of DRAFTING) {
     it(`${name} opens the draft last, straight into the success end, after the reports are committed`, () => {
       const { graph, commit, pullRequest } = publishOf(name);
       const [successOutcome] = [...rootOf(name).routes.get("publish")].find(([, target]) => target === flowGraph.SUCCESS_END);

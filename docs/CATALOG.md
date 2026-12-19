@@ -155,6 +155,7 @@ Runs feature, bug and small-change delivery flows, and the product backlog.
 | `02-backlog`     | Route backlog intake, refinement, lifecycle, and repair | `01-inspect` to `08-verify` |
 | `03-fix-bug`     | Diagnose a bug and fix it test first into a draft pull request | `frame`, `deliver`, `assert`, `review`, `repair`, `publish` |
 | `04-small-change` | Deliver a small, clearly stated change into a draft pull request | `frame`, `deliver`, `assert`, `review`, `repair`, `publish` |
+| `05-answer-review` | Answer a pull request's review: fix what is wrong, reply on each thread | `collect`, `deliver`, `assert`, `review`, `repair`, `publish` |
 
 <!--extras-aidd-orchestrator:start-->
 

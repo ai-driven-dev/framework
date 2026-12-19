@@ -13,6 +13,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
   - [`skills/02-backlog`](#skills02-backlog)
   - [`skills/03-fix-bug`](#skills03-fix-bug)
   - [`skills/04-small-change`](#skills04-small-change)
+  - [`skills/05-answer-review`](#skills05-answer-review)
 
 ---
 
@@ -97,4 +98,19 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `scripts` | [flow-state.cjs](skills/04-small-change/scripts/flow-state.cjs) | - |
 | `scripts` | [messages.json](skills/04-small-change/scripts/messages.json) | - |
 | `-` | [SKILL.md](skills/04-small-change/SKILL.md) | `Delivers a small, clearly stated change into a draft pull request; for a larger or unclear request use the sdlc flow.` |
+
+#### `skills/05-answer-review`
+
+| Group | File | Description |
+|-------|------|---|
+| `actions` | [01-collect.md](skills/05-answer-review/actions/01-collect.md) | - |
+| `actions` | [02-deliver.md](skills/05-answer-review/actions/02-deliver.md) | - |
+| `actions` | [03-assert.md](skills/05-answer-review/actions/03-assert.md) | - |
+| `actions` | [04-review.md](skills/05-answer-review/actions/04-review.md) | - |
+| `actions` | [05-repair.md](skills/05-answer-review/actions/05-repair.md) | - |
+| `actions` | [06-publish.md](skills/05-answer-review/actions/06-publish.md) | - |
+| `assets` | [brief.md](skills/05-answer-review/assets/brief.md) | - |
+| `scripts` | [flow-state.cjs](skills/05-answer-review/scripts/flow-state.cjs) | - |
+| `scripts` | [messages.json](skills/05-answer-review/scripts/messages.json) | - |
+| `-` | [SKILL.md](skills/05-answer-review/SKILL.md) | `Answers a pull request's review, fixing what is wrong and replying on each thread; for a new change use the sdlc flow.` |
 
