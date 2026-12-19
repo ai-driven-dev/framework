@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup doctor check validate eval reload check-hosts
+.PHONY: help setup doctor check validate eval eval-host reload check-hosts
 
 # The model the eval suite runs on, how many runs each case gets, and how many go at once.
 EVAL_MODEL ?= claude-sonnet-5-5
@@ -26,6 +26,9 @@ validate: ## Check the framework content against its contracts and baseline
 
 eval: ## Run the skill and flow eval suite in evals/ with Claude Code (spends tokens: EVAL_MODEL, EVAL_RUNS, EVAL_JOBS, EVAL_BUDGET_USD)
 	claude plugin eval . --model $(EVAL_MODEL) --runs $(EVAL_RUNS) --concurrency $(EVAL_JOBS) --ablation none --scaffold --trust-plugin --no-publish --allow-tools Bash Write Edit --threshold 1 --max-cost-usd $(EVAL_BUDGET_USD)
+
+eval-host: ## Run the evals/ suite on another tool, llm graders unscored (HOST=opencode|codex, MODEL=<id>, EVAL_RUNS, EVAL_JOBS)
+	node scripts/eval/run.cjs --host $(HOST) --model $(MODEL) --runs $(EVAL_RUNS) --jobs $(EVAL_JOBS)
 
 reload: ## Dev: reload all plugins into Claude, Codex, OpenCode, Kilo, Copilot, and Cursor via aidd setup --global
 	pnpm --dir cli build

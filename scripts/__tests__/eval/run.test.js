@@ -1,0 +1,159 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { test } = require("node:test");
+const {
+  grade,
+  loadCase,
+  normalizeCodex,
+  normalizeOpencode,
+  scoreRun,
+} = require("../../eval/run.cjs");
+
+const FIXTURES = path.join(__dirname, "fixtures");
+const ROOT = path.join(__dirname, "..", "..", "..");
+const read = (name) => fs.readFileSync(path.join(FIXTURES, name), "utf8");
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "eval-run-"));
+
+test("opencode: bash and read become Claude-shaped calls, the last text is the answer", () => {
+  const trace = normalizeOpencode(read("opencode-stream.jsonl"));
+  assert.deepEqual(
+    trace.calls.map((c) => [c.tool, Object.keys(c.input)[0]]),
+    [
+      ["Bash", "command"],
+      ["Read", "file_path"],
+      ["Skill", "skill"],
+    ],
+  );
+  assert.equal(trace.calls[2].input.skill, "01-sdlc");
+  assert.equal(trace.calls[0].input.command, "ls");
+  assert.match(trace.calls[0].output, /a\.txt/);
+  assert.equal(trace.lastMessage, "DONE");
+});
+
+test("opencode: task becomes Agent with its subagent_type, write and edit keep their paths", () => {
+  const line = (part) => JSON.stringify({ type: "tool_use", part: { type: "tool", state: { status: "completed", output: "", ...part.state }, tool: part.tool } });
+  const raw = [
+    line({ tool: "task", state: { input: { subagent_type: "aidd-orchestrator-executor", prompt: "build it", description: "d" } } }),
+    line({ tool: "write", state: { input: { filePath: "/w/a.js", content: "x" } } }),
+    line({ tool: "edit", state: { input: { filePath: "/w/a.js", oldString: "x", newString: "y" } } }),
+  ].join("\n");
+  const [agent, write, edit] = normalizeOpencode(raw).calls;
+  assert.deepEqual([agent.tool, agent.input.subagent_type, agent.input.prompt], ["Agent", "aidd-orchestrator-executor", "build it"]);
+  assert.deepEqual([write.tool, write.input.file_path], ["Write", "/w/a.js"]);
+  assert.deepEqual([edit.tool, edit.input.file_path, edit.input.old_string], ["Edit", "/w/a.js", "x"]);
+});
+
+test("codex: a command is Bash, reading a SKILL.md also fires the Skill with its plugin", () => {
+  const trace = normalizeCodex(read("codex-stream.jsonl"));
+  const tools = trace.calls.map((c) => c.tool);
+  assert.equal(tools.filter((t) => t === "Bash").length, 2);
+  const skills = trace.calls.filter((c) => c.tool === "Skill").map((c) => c.input.skill);
+  assert.deepEqual(skills, ["aidd-orchestrator:01-sdlc", "working-on-cli"]);
+  assert.match(trace.calls[0].input.command, /cat .*01-sdlc\/SKILL\.md/);
+  assert.match(trace.lastMessage, /^The `--auto` route applies/);
+});
+
+test("codex: a wait is no call, a spawn is an Agent with its role", () => {
+  const spawn = JSON.stringify({
+    type: "item.completed",
+    item: { type: "collab_tool_call", tool: "spawn_agent", agent_type: "aidd-orchestrator-executor", prompt: "build it", status: "completed" },
+  });
+  const calls = normalizeCodex(`${read("codex-stream.jsonl")}${spawn}\n`).calls;
+  assert.equal(calls.filter((c) => c.tool === "Agent").length, 1);
+  const agent = calls.find((c) => c.tool === "Agent");
+  assert.deepEqual([agent.input.subagent_type, agent.input.prompt], ["aidd-orchestrator-executor", "build it"]);
+});
+
+test("a started item is not counted twice", () => {
+  const trace = normalizeCodex(read("codex-stream.jsonl"));
+  assert.equal(trace.calls.filter((c) => c.tool === "Bash").length, 2);
+});
+
+const trace = {
+  calls: [
+    { tool: "Bash", input: { command: "node flow-state.cjs start auto" }, output: "stopped => stopped" },
+    { tool: "Agent", input: { subagent_type: "x-executor" }, output: "" },
+    { tool: "Agent", input: { subagent_type: "x-reviewer" }, output: "" },
+  ],
+  lastMessage: "the answer is a-b",
+  raw: "RAWSTREAM",
+};
+const g = (type, config, weight) => ({ name: type, type, weight: weight ?? 1, config });
+const run = (grader, cwd = tmp()) => grade(grader, { trace, cwd });
+
+test("tool_used: counts calls matching input_match within min and max", () => {
+  assert.equal(run(g("tool_used", { tool: "Agent", input_match: "executor" })).passed, true);
+  assert.equal(run(g("tool_used", { tool: "Agent", min: 3 })).passed, false);
+  assert.equal(run(g("tool_used", { tool: "Agent", max: 1 })).passed, false);
+  assert.equal(run(g("tool_used", { tool: "Skill", min: 0, max: 0 })).passed, true);
+  assert.equal(run(g("tool_used", { tool: "Skill" })).explanation, "Skill called 0x (expected 1..∞)");
+});
+
+test("tool_order: the first before precedes the first after", () => {
+  const before = { tool: "Bash", input_match: "start (auto|interactive)" };
+  assert.equal(run(g("tool_order", { before, after: "Agent" })).passed, true);
+  assert.equal(run(g("tool_order", { before: "Agent", after: before })).passed, false);
+  assert.equal(run(g("tool_order", { before, after: "Skill" })).explanation, '"after" tool Skill never called');
+  assert.equal(run(g("tool_order", { before: "Skill", after: "Agent" })).explanation, '"before" tool Skill never called');
+  assert.equal(run(g("tool_order", { before, after: "Agent" })).explanation, "Bash@0 precedes Agent@1");
+});
+
+test("regex: last message by default, trace over raw and normalized lines, a file, not_contains", () => {
+  assert.equal(run(g("regex", { pattern: "a-b" })).passed, true);
+  assert.equal(run(g("regex", { pattern: "nope" })).passed, false);
+  assert.equal(run(g("regex", { pattern: "a-b", match: "not_contains" })).passed, false);
+  assert.equal(run(g("regex", { pattern: "nope", match: "not_contains" })).passed, true);
+  assert.equal(run(g("regex", { target: "trace", pattern: "RAWSTREAM" })).passed, true);
+  assert.equal(run(g("regex", { target: "trace", pattern: "stopped => stopped" })).passed, true);
+  assert.equal(run(g("regex", { target: "trace", pattern: "start auto" })).passed, true);
+  const cwd = tmp();
+  fs.mkdirSync(path.join(cwd, "src"));
+  fs.writeFileSync(path.join(cwd, "src", "slug.js"), "maxLength");
+  const file = (pattern) => g("regex", { target: { source: "file", path: "src/slug.js" }, pattern });
+  assert.equal(run(file("maxLength"), cwd).passed, true);
+  assert.equal(run(file("other"), cwd).passed, false);
+  assert.equal(run(g("regex", { target: { source: "file", path: "absent.js" }, pattern: "x" }), cwd).passed, false);
+});
+
+test("file_exists: a glob over the run directory, exists false inverts", () => {
+  const cwd = tmp();
+  fs.mkdirSync(path.join(cwd, "aidd_docs", "tasks", "a"), { recursive: true });
+  fs.writeFileSync(path.join(cwd, "aidd_docs", "tasks", "a", "plan.md"), "");
+  assert.equal(run(g("file_exists", { path: "aidd_docs/tasks/**/plan.md" }), cwd).passed, true);
+  assert.equal(run(g("file_exists", { path: "aidd_docs/tasks/**/flow.json" }), cwd).passed, false);
+  assert.equal(run(g("file_exists", { path: "aidd_docs/tasks/**/flow.json", exists: false }), cwd).passed, true);
+  assert.equal(run(g("file_exists", { path: "aidd_docs/tasks/**/plan.md", exists: false }), cwd).passed, false);
+  assert.equal(run(g("file_exists", { path: "aidd_docs/*/plan.md" }), cwd).passed, false);
+});
+
+test("llm and baseline graders are unscored", () => {
+  assert.equal(run(g("llm", { prompt: "x" })).scored, false);
+  assert.equal(run(g("baseline", {})).scored, false);
+});
+
+test("scoring: weighted share of scored graders, unscored ones ignored", () => {
+  const r = (passed, weight, scored = true) => ({ passed, weight, scored });
+  assert.deepEqual(scoreRun([r(true, 1), r(false, 1)]), { score: 0.5, passed: false });
+  assert.deepEqual(scoreRun([r(true, 3), r(false, 1)]), { score: 0.75, passed: false });
+  assert.deepEqual(scoreRun([r(true, 1), r(false, 1, false)]), { score: 1, passed: true });
+  assert.deepEqual(scoreRun([r(false, 1, false)]), { score: 1, passed: true });
+});
+
+test("loadCase reads a real evals case: scaffold, plugins, timeout, body and graders", () => {
+  const c = loadCase(path.join(ROOT, "evals", "no-flow"));
+  assert.equal(c.name, "no-flow");
+  assert.equal(c.scaffold, path.join(ROOT, "evals", "no-flow", "fixture.sh"));
+  assert.equal(c.timeoutSeconds, 300);
+  assert.match(c.prompt, /^What does `slug` in `src\/slug\.js` return/);
+  assert.deepEqual(
+    c.plugins.map((p) => path.basename(p)),
+    ["aidd-orchestrator", "aidd-dev", "aidd-vcs", "aidd-pm", "aidd-refine", "aidd-context"],
+  );
+  assert.deepEqual(c.graders.map((x) => x.name).sort(), ["answer", "no-flow-skill", "no-run"]);
+  const skill = c.graders.find((x) => x.name === "no-flow-skill");
+  assert.equal(skill.type, "tool_used");
+  assert.equal(skill.weight, 1);
+  assert.equal(skill.config.max, 0);
+});
