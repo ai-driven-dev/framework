@@ -34,7 +34,7 @@ flowchart LR
 - Say once per conversation: double-click `index.html` in `aidd_docs/ui/showcase/`.
 - On a web project, show a width by pointing to the Ordinateur or Téléphone switch.
 - Never hand over a capture or a temp file.
-- End with one next step or question, never on an offer or a yes/no.
+- End with one next step or question, never on an offer or a yes/no: name the next step, never start it.
 - Save by writing the design files, and never use git unless asked.
 - Ask with a concrete proposal, unless nothing describes the product.
 - Never offer an option that only says to type an answer.
