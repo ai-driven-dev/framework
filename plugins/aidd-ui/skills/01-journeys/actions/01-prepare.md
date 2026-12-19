@@ -29,7 +29,8 @@ The request.
    - Change: name what is added or changed, and how.
    - A `revise` comment in a review is the request.
    - The task folder holds the need, as a spec or stories: take it as the request.
-   - Show them, and wait for the user's agreement.
+   - A change the request names in full: go on, conclude asks for agreement.
+   - Else show them, and wait for the user's agreement.
    - If it is refused, stop.
 6. Read [write](02-write.md).
 
