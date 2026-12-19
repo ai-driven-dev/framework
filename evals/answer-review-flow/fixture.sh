@@ -7,6 +7,8 @@ cp "$(dirname "$0")/fake-gh.cjs" bin/gh
 chmod +x bin/gh
 printf '.fake-github/*.log\n' > .gitignore
 printf '\nPull requests live in a fake GitHub: use `bin/gh` for every pull request operation, never `gh`. Every fix comes with a test.\n' >> AGENTS.md
+mkdir -p aidd_docs/memory
+printf '# VCS\n\n- GitHub, through `bin/gh` (the GitHub CLI of this project), never a bare `gh`.\n- Branches off `main`; pull requests target `main`.\n' > aidd_docs/memory/vcs.md
 cat > .fake-github/pr.json <<'J'
 {
   "number": 7,
