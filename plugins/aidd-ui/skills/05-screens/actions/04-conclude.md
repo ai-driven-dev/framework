@@ -9,7 +9,7 @@ The screens kept.
 ## Process
 
 1. Record in the history each screen kept, per [engine](../references/engine.md).
-   - A screen sent back is raised, not recorded.
+   - A screen sent back or changed is raised, not recorded.
    - A screen dropped is raised, then deprecated per [screens](../references/screens.md).
 2. Validate per [engine](../references/engine.md).
 3. Fix each error line under `aidd_docs/ui/` as its `=> fix` says.
