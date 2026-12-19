@@ -14,6 +14,7 @@ The pastes.
    - Leave entries with `set`.
    - Two pastes for one record: the latest wins.
    - A paste for another version than the record's: ask again.
+   - A plain approval of the states the last reply showed: ok for each of them.
    - A state with no verdict: ask before writing.
    - Ok: the state stands.
    - Revise: its comment says what to change.
