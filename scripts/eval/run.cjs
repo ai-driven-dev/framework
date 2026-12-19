@@ -205,12 +205,12 @@ function grade({ name, type, weight, config }, ctx) {
   return { ...base, ...GRADE[type](config, ctx), scored: true };
 }
 
-function scoreRun(results) {
+/** A run that errored or timed out never passes: its graders only saw what it left unfinished. */
+function scoreRun(results, error = null) {
   const scored = results.filter((r) => r.scored);
   const total = scored.reduce((s, r) => s + r.weight, 0);
-  if (total === 0) return { score: 1, passed: true };
-  const got = scored.reduce((s, r) => s + (r.passed ? r.weight : 0), 0);
-  return { score: got / total, passed: scored.every((r) => r.passed) };
+  const score = total === 0 ? 1 : scored.reduce((s, r) => s + (r.passed ? r.weight : 0), 0) / total;
+  return { score, passed: !error && scored.every((r) => r.passed) };
 }
 
 // ---- running a host
@@ -308,7 +308,7 @@ async function runOnce(c, opts) {
   const trace = NORMALIZE[opts.host](raw);
   const graders = c.graders.map((g) => grade(g, { trace, cwd }));
   const result = {
-    ...scoreRun(graders),
+    ...scoreRun(graders, error),
     turns: trace.calls.length,
     durationSeconds: Math.round((Date.now() - t0) / MS),
     startedAt: startedAt.toISOString(),

@@ -141,6 +141,12 @@ test("scoring: weighted share of scored graders, unscored ones ignored", () => {
   assert.deepEqual(scoreRun([r(false, 1, false)]), { score: 1, passed: true });
 });
 
+test("scoring: a run that errored or timed out never passes, whatever its graders say", () => {
+  const r = (passed, weight) => ({ passed, weight, scored: true });
+  assert.deepEqual(scoreRun([r(true, 1)], "timeout after 1800s"), { score: 1, passed: false });
+  assert.deepEqual(scoreRun([r(true, 1)], null), { score: 1, passed: true });
+});
+
 test("loadCase reads a real evals case: scaffold, plugins, timeout, body and graders", () => {
   const c = loadCase(path.join(ROOT, "evals", "no-flow"));
   assert.equal(c.name, "no-flow");
