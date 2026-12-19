@@ -10,6 +10,7 @@ The engine and the brand kept.
 
 1. For an evolution, ask which components and screens the new tone reaches, and wait.
    - Raise each one the person names, per [engine](../references/engine.md).
+   - The engine raises what uses them too: never narrow what it raises.
 2. Validate per [engine](../references/engine.md).
 3. Fix each error line in `aidd_docs/ui/brand.md` as its `=> fix` says.
 4. Validate again per [engine](../references/engine.md), and repeat until none is left there.
