@@ -9,7 +9,6 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 - [`.claude-plugin`](#claude-plugin)
 - [`agents`](#agents)
 - [`skills`](#skills)
-  - [`skills/00-async-dev`](#skills00-async-dev)
   - [`skills/01-sdlc`](#skills01-sdlc)
   - [`skills/02-backlog`](#skills02-backlog)
   - [`skills/03-fix-bug`](#skills03-fix-bug)
@@ -33,13 +32,6 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | [validator.md](agents/validator.md) | `Validates that delivered work satisfies the request and acceptance criteria. Use to independently confirm completion and explain failures or missing verification.` |
 
 ### `skills`
-
-#### `skills/00-async-dev`
-
-| Group | File | Description |
-|-------|------|---|
-| `references` | [routing.md](skills/00-async-dev/references/routing.md) | - |
-| `-` | [SKILL.md](skills/00-async-dev/SKILL.md) | `Drive the async-dev pipeline from one entry point, whether setup, run, or review. Use when the user wants to install async dev, run a ready issue, or address PR review comments, or on a webhook trigger. Not for plain status checks.` |
 
 #### `skills/01-sdlc`
 

@@ -69,7 +69,6 @@ Bundled how-to sheets:
 | Deliver a request end to end | `/aidd-orchestrator:01-sdlc` |
 | Fix a bug, diagnosis to pull request | `/aidd-orchestrator:03-fix-bug` |
 | Deliver a small, clear change | `/aidd-orchestrator:04-small-change` |
-| Turn issues into pull requests without you | `/aidd-orchestrator:00-async-dev` |
 | Go step by step | The skills below, in order |
 
 > [!NOTE]

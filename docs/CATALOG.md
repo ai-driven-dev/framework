@@ -7,7 +7,7 @@ The exhaustive list of AIDD plugins, skills, and actions. Skills are invoked thr
 - [aidd-pm](#-aidd-pm) - product management
 - [aidd-refine](#-aidd-refine) - meta-cognition
 - [aidd-vcs](#-aidd-vcs) - version control workflows
-- [aidd-orchestrator](#-aidd-orchestrator) - delivery flows, async automation and backlog
+- [aidd-orchestrator](#-aidd-orchestrator) - delivery flows and backlog
 - [aidd-ui](#-aidd-ui) - UI / UX (🧪 beta, off the curated path)
 - [aidd-telemetry](#-aidd-telemetry) - token measurement for Claude Code and Codex (🧪 beta, off the curated path)
 - [aidd-qa](#-aidd-qa) - acceptance QA (🔭 preview, off the curated path)
@@ -147,11 +147,10 @@ Version-control workflows: repo init, commit, pull/merge request, release tag, i
 
 ## 🎼 aidd-orchestrator
 
-Runs synchronous feature delivery, optional async issue automation, and the product backlog.
+Runs feature, bug and small-change delivery flows, and the product backlog.
 
 | Skill            | Role                                                    | Protocols                   |
 | ---------------- | ------------------------------------------------------- | --------------------------- |
-| `00-async-dev`   | Single entry point for the async-dev pipeline           | `setup`, `run`, `review`    |
 | `01-sdlc`        | Deliver a request end to end into a draft pull request, supervised or `--auto` | `frame`, `deliver`, `review`, `challenge`, `repair`, `publish` |
 | `02-backlog`     | Route backlog intake, refinement, lifecycle, and repair | `01-inspect` to `08-verify` |
 | `03-fix-bug`     | Diagnose a bug and fix it test first into a draft pull request | `frame`, `deliver`, `assert`, `review`, `repair`, `publish` |
