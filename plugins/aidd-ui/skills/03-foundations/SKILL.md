@@ -34,7 +34,7 @@ flowchart LR
 - Say once per conversation: double-click `index.html` in `aidd_docs/ui/showcase/`.
 - On a web project, show a width by pointing to the Ordinateur or Téléphone switch.
 - Never hand over a capture or a temp file.
-- End with one next step or question, never on an offer or a yes/no.
+- End with one next step or question, never on an offer or a yes/no: name the next step, never start it.
 - Save by writing the design files, and never use git unless asked.
 - Write only `system.md`, `tokens.json`, `themes/`, `platforms/`, `breakpoints/` and `drafts/` under `aidd_docs/ui/`.
 - Never write in the code, nor by hand what the engine writes.
