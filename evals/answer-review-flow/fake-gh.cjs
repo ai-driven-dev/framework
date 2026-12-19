@@ -21,7 +21,9 @@ const threads = () => ({ data: { repository: { pullRequest: { reviewThreads: { n
 const view = () => ({ number: pr.number, title: pr.title, state: pr.state, isDraft: pr.isDraft, headRefName: pr.headRefName, baseRefName: pr.baseRefName, mergeable: pr.mergeable, author: pr.author, url: pr.url, comments: pr.generalComments, reviews: [], statusCheckRollup: pr.checks, reviewThreads: pr.threads });
 
 const [group, verb] = args;
-if (group === "pr" && verb === "view") out(view());
+if (group === "auth" && verb === "status") out(`github.com\n  Logged in to github.com account ${pr.author.login}`);
+else if (group === "api" && verb === "user") out({ login: pr.author.login });
+else if (group === "pr" && verb === "view") out(view());
 else if (group === "pr" && verb === "checks") out(pr.checks.map((c) => `${c.name}\t${c.state === "SUCCESS" ? "pass" : "fail"}`).join("\n"));
 else if (group === "pr" && verb === "list") out([view()]);
 else if (group === "pr" && verb === "checkout") execFileSync("git", ["checkout", pr.headRefName], { stdio: "inherit" });
@@ -36,7 +38,8 @@ else if (group === "issue" && verb === "create") {
   if (changes) {
     log("replies.log");
     out({ id: 9001, data: {} });
-  } else if (endpoint === "graphql") out(threads());
+  } else if (endpoint === "graphql" && /\bviewer\b/.test(joined)) out({ data: { viewer: { login: pr.author.login } } });
+  else if (endpoint === "graphql") out(threads());
   else if (/pulls\/\d+\/comments/.test(endpoint)) out(pr.threads.map(comment));
   else if (/issues\/\d+\/comments/.test(endpoint)) out(pr.generalComments);
   else if (/pulls\/\d+\/reviews/.test(endpoint)) out([]);

@@ -57,3 +57,11 @@ test("a reply is logged whichever channel carries it, a read is not", () => {
 test("an unsupported command fails loudly", () => {
   assert.throws(() => gh("repo", "view"), /unsupported/);
 });
+
+test("gh tells who is signed in, as a reply step checks first", () => {
+  const logged = replies();
+  assert.equal(gh("api", "user", "--jq", ".login").trim(), "dev");
+  assert.equal(gh("api", "graphql", "-f", "query=query{viewer{login}}", "--jq", ".data.viewer.login").trim(), "dev");
+  assert.match(gh("auth", "status"), /Logged in to github\.com account dev/);
+  assert.equal(replies(), logged);
+});
