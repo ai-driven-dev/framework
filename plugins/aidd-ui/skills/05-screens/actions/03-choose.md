@@ -8,7 +8,7 @@ The set, in the showcase.
 
 ## Process
 
-1. If the user left simple screens to you, and variants differ little:
+1. If the user answered yes to leaving simple screens to you, and variants differ little:
    - Keep the variant closest to their earlier picks.
    - Note it for the final reply.
    - Skip to step 5.
