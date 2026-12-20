@@ -159,7 +159,7 @@ describe("scaffold flow", () => {
     });
 
     it("refuses a flow that drops or rewords a standard rule", () => {
-      for (const change of [(text) => text.replace(/^- Run every agent in the foreground.*\n/mu, ""), (text) => text.replace("pausing at each wait", "pausing now and then"), (text) => text.replace(/^- Repair each finding once.*\n/mu, ""), (text) => text.replace(/^- Run the project's Agent checks.*\n/mu, "")]) {
+      for (const change of [(text) => text.replace(/^- Run every agent in the foreground.*\n/mu, ""), (text) => text.replace("pausing at each wait", "pausing now and then"), (text) => text.replace(/^- Repair each finding once.*\n/mu, ""), (text) => text.replace(/^- Brief every executor to prove.*\n/mu, "")]) {
         const flow = drawn();
         edit(flow, "SKILL.md", change);
         assert.deepEqual(rulesOf(flow), ["FLOW-03"]);
