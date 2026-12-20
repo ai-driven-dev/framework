@@ -26,4 +26,4 @@ Before running an action, read its file in `actions/`, not only the table or ass
 - Behavior-preserving: public inputs and outputs stay identical, and a pinned test is never edited.
 - Audit-fed, optional: when the caller pushes an audit report (a path under `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_audit/` or pasted findings), take its findings for this axis as the fix list and skip the scan. The bridge is the report artifact; this skill never loads or calls another skill. The audit `code-quality` pillar feeds the `cleanup` axis; the other axes map by name. A `security` finding is out of scope: it changes behavior, so it belongs to a bug fix.
 - Severity uses the shared 3-level scale: 🔴 critical, 🟡 major, 🟢 minor.
-- Stay inside the axis: dependency upgrades and UI redesign are out of scope. Pin the behavior before changing code and never edit a pinned test.
+- Stay inside the axis: dependency upgrades and UI redesign are out of scope.
