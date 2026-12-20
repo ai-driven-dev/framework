@@ -7,6 +7,7 @@ const {
   grade,
   loadCase,
   normalizeCodex,
+  failureCause,
   normalizeOpencode,
   scoreRun,
 } = require("../../eval/run.cjs");
@@ -145,6 +146,16 @@ test("scoring: a run that errored or timed out never passes, whatever its grader
   const r = (passed, weight) => ({ passed, weight, scored: true });
   assert.deepEqual(scoreRun([r(true, 1)], "timeout after 1800s"), { score: 1, passed: false });
   assert.deepEqual(scoreRun([r(true, 1)], null), { score: 1, passed: true });
+});
+
+test("a host that exits on error names its last error, not only its exit code", () => {
+  const codex = [
+    '{"type":"turn.started"}',
+    '{"type":"turn.failed","error":{"message":"You have hit your usage limit."}}',
+  ].join("\n");
+  assert.equal(failureCause(codex), "You have hit your usage limit.");
+  assert.equal(failureCause("starting\nError: Invalid credential\n"), "Error: Invalid credential");
+  assert.equal(failureCause(""), "");
 });
 
 test("loadCase reads a real evals case: scaffold, plugins, timeout, body and graders", () => {

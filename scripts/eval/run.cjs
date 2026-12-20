@@ -215,6 +215,18 @@ function scoreRun(results, error = null) {
 
 // ---- running a host
 
+/** The last error a host wrote, so a failed run says why instead of only its exit code. */
+function failureCause(raw) {
+  const errors = raw.split("\n").map((line) => line.trim()).filter((line) => /error/iu.test(line));
+  const last = errors.at(-1) ?? "";
+  try {
+    const event = JSON.parse(last);
+    return String(event.error?.message ?? event.message ?? last);
+  } catch {
+    return last;
+  }
+}
+
 function exec(cmd, args, { cwd, env, timeoutMs, outFile }) {
   return new Promise((resolve) => {
     const out = outFile ? fs.openSync(outFile, "w") : "ignore";
@@ -305,6 +317,8 @@ async function runOnce(c, opts) {
     else if (r.code !== 0) error = `${cmd} exited ${r.code}`;
   }
   const raw = fs.existsSync(stream) ? fs.readFileSync(stream, "utf8") : "";
+  const cause = /exited \d+$/u.test(error ?? "") ? failureCause(raw) : "";
+  if (cause) error = `${error}: ${cause.slice(0, 300)}`;
   const trace = NORMALIZE[opts.host](raw);
   const graders = c.graders.map((g) => grade(g, { trace, cwd }));
   const result = {
@@ -411,4 +425,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { grade, loadCase, normalizeCodex, normalizeOpencode, scoreRun };
+module.exports = { failureCause, grade, loadCase, normalizeCodex, normalizeOpencode, scoreRun };
