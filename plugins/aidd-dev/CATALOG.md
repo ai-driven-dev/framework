@@ -123,17 +123,17 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 |-------|------|---|
 | `actions` | [01-test.md](skills/06-test/actions/01-test.md) | - |
 | `actions` | [02-test-journey.md](skills/06-test/actions/02-test-journey.md) | - |
-| `-` | [SKILL.md](skills/06-test/SKILL.md) | `Write and iterate developer-side tests until they pass, or validate a user journey end to end in the browser during implementation. Use when the user wants to add coverage, find what's untested, or walk a flow while building it. Do NOT use for independent acceptance QA or reviewer evidence, auditing test health, or debugging a failure.` |
+| `actions` | [03-characterize.md](skills/06-test/actions/03-characterize.md) | - |
+| `-` | [SKILL.md](skills/06-test/SKILL.md) | `Write and iterate developer-side tests until they pass, validate a user journey end to end in the browser, or pin a scope's current behavior before refactoring it. Use when the user wants to add coverage, find what's untested, walk a flow while building it, or characterize code. Do NOT use for independent acceptance QA or reviewer evidence, auditing test health, or debugging a failure.` |
 
 #### `skills/07-refactor`
 
 | Group | File | Description |
 |-------|------|---|
 | `actions` | [01-performance.md](skills/07-refactor/actions/01-performance.md) | - |
-| `actions` | [02-security.md](skills/07-refactor/actions/02-security.md) | - |
 | `actions` | [03-cleanup.md](skills/07-refactor/actions/03-cleanup.md) | - |
 | `actions` | [04-architecture.md](skills/07-refactor/actions/04-architecture.md) | - |
-| `-` | [SKILL.md](skills/07-refactor/SKILL.md) | `Improve code across four axes (cleanup, performance, security, architecture) by scanning and fixing, or applying a pushed audit report. Use when the user wants to refactor, optimize, harden, or remove code. Not for read-only diagnosis or adding tests.` |
+| `-` | [SKILL.md](skills/07-refactor/SKILL.md) | `Improve code across three axes (cleanup, performance, architecture) by scanning and fixing, or applying a pushed audit report. Use when the user wants to refactor, optimize, or remove code. Not for read-only diagnosis or adding tests.` |
 
 #### `skills/08-debug`
 

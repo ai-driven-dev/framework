@@ -8,7 +8,7 @@ An optional scope, a directory or file glob, defaulting to the entire codebase. 
 
 ## Output
 
-The changes applied (file, one-line summary, severity, clean-code or tech-debt), with a verification summary confirming no behavioral regression.
+The changes applied (file, one-line summary, severity, clean-code or tech-debt).
 
 ## Process
 
@@ -26,10 +26,8 @@ The changes applied (file, one-line summary, severity, clean-code or tech-debt),
    - Shorten oversized files and functions to a single responsibility.
    - Flatten excessive nesting.
    - Fix error handling caught at the wrong boundary.
-4. **Verify.** Run tests and type checks, confirming public inputs and outputs are identical to pre-change.
 
 ## Test
 
-- All existing tests pass and type checks exit zero.
 - No public API surface has changed.
 - Each change applied maps to a concrete line-level edit in the diff.

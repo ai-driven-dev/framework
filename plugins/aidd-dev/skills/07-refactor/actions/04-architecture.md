@@ -1,6 +1,6 @@
 # 04 - Architecture
 
-Enforce documented boundaries, fix wrong-direction dependencies, and decouple structural problems, in small verifiable steps that preserve observable behavior where possible.
+Enforce documented boundaries, fix wrong-direction dependencies, and decouple structural problems, in small steps that preserve observable behavior.
 
 ## Input
 
@@ -8,7 +8,7 @@ An optional scope, a directory or file glob, defaulting to the entire codebase. 
 
 ## Output
 
-The changes applied (file, one-line summary, severity), a verification summary, and a deferred list of structural moves too large to execute atomically, each flagged as needing a plan first.
+The changes applied (file, one-line summary, severity) and a deferred list of structural moves too large to execute atomically, each flagged as needing a plan first.
 
 ## Process
 
@@ -19,13 +19,12 @@ The changes applied (file, one-line summary, severity), a verification summary, 
    - Fix wrong-direction dependencies by introducing an interface or inversion point, never letting infrastructure reach into the domain.
    - Decouple god-modules by splitting responsibilities along natural seams.
    - Enforce documented boundaries by moving code, adjusting exports, and updating internal references.
-4. **Verify.** After each step run tests and type checks, confirm the import graph still respects documented boundaries, and confirm public inputs and outputs are unchanged.
+4. **Check.** After each step confirm the import graph still respects documented boundaries.
 
 When the deferred list is non-empty, recommend planning those structural moves before any code moves.
 
 ## Test
 
-- All existing tests pass after each applied step and type checks exit zero.
 - The import graph has no new boundary violations.
 - Each change applied maps to a concrete edit in the diff.
 - Any structural move not safe to execute atomically is in the deferred list.
