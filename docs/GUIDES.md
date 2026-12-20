@@ -69,10 +69,11 @@ Bundled how-to sheets:
 | Deliver a request end to end | `/aidd-orchestrator:01-sdlc` |
 | Fix a bug, diagnosis to pull request | `/aidd-orchestrator:03-fix-bug` |
 | Deliver a small, clear change | `/aidd-orchestrator:04-small-change` |
+| Refactor code without changing its behavior | `/aidd-orchestrator:06-refactor` |
 | Go step by step | The skills below, in order |
 
 > [!NOTE]
-> A flow pauses for your approval (yellow): the contract (`01-sdlc`), the diagnosis (`03-fix-bug`), the source (`04-small-change`), the plan when one is made, and the outcome.
+> A flow pauses for your approval (yellow): the contract (`01-sdlc`), the diagnosis (`03-fix-bug`), the source (`04-small-change`), the scope (`06-refactor`), the plan when one is made, and the outcome.
 > Start the request with `--auto` to delegate it all when you are sure of the task.
 
 ```mermaid
@@ -157,32 +158,17 @@ flowchart TD
   style z1 fill:none,stroke:#8c959f
 ```
 
-### Refactor or harden code
+### Refactor code
 
 ```mermaid
 flowchart TD
   subgraph z0["Code"]
     direction LR
-    n0["/aidd-dev:07-refactor"] --> n1["/aidd-dev:03-assert"]
-    n1 -. "until checks pass" .-> n0
+    n0["/aidd-orchestrator:06-refactor<br/><i>pins the behavior, refactors one axis, asserts and reviews, opens a draft PR</i>"]
   end
-  subgraph z1["Review"]
-    direction LR
-    n2["/aidd-dev:05-review"]
-  end
-  z0 --> z1
-  classDef spec fill:#cff4fc,stroke:#0b7285,color:#0b4a57
-  classDef specOpt fill:#ffffff,stroke:#0b7285,stroke-dasharray:4 3,color:#0b4a57
   classDef code fill:#e9ddff,stroke:#8250df,color:#3b1d78
-  classDef codeOpt fill:#ffffff,stroke:#6f42c1,stroke-dasharray:4 3,color:#3b1d78
-  classDef ship fill:#ffe1d1,stroke:#c2410c,color:#7a2606
-  classDef shipOpt fill:#ffffff,stroke:#c2410c,stroke-dasharray:4 3,color:#7a2606
-  classDef plain fill:#ddf4ff,stroke:#0969da,color:#0a3069
-  classDef plainOpt fill:#ffffff,stroke:#0969da,stroke-dasharray:4 3,color:#0a3069
-  class n0,n1 code
-  class n2 ship
+  class n0 code
   style z0 fill:none,stroke:#8c959f
-  style z1 fill:none,stroke:#8c959f
 ```
 
 ### Commit and open a pull request

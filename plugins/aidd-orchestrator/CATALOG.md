@@ -14,6 +14,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
   - [`skills/03-fix-bug`](#skills03-fix-bug)
   - [`skills/04-small-change`](#skills04-small-change)
   - [`skills/05-answer-review`](#skills05-answer-review)
+  - [`skills/06-refactor`](#skills06-refactor)
 
 ---
 
@@ -113,4 +114,20 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `scripts` | [flow-state.cjs](skills/05-answer-review/scripts/flow-state.cjs) | - |
 | `scripts` | [messages.json](skills/05-answer-review/scripts/messages.json) | - |
 | `-` | [SKILL.md](skills/05-answer-review/SKILL.md) | `Answers a pull request's review, fixing what is wrong and replying on each thread; for a new change use the sdlc flow.` |
+
+#### `skills/06-refactor`
+
+| Group | File | Description |
+|-------|------|---|
+| `actions` | [01-frame.md](skills/06-refactor/actions/01-frame.md) | - |
+| `actions` | [02-pin.md](skills/06-refactor/actions/02-pin.md) | - |
+| `actions` | [03-deliver.md](skills/06-refactor/actions/03-deliver.md) | - |
+| `actions` | [04-assert.md](skills/06-refactor/actions/04-assert.md) | - |
+| `actions` | [05-review.md](skills/06-refactor/actions/05-review.md) | - |
+| `actions` | [06-repair.md](skills/06-refactor/actions/06-repair.md) | - |
+| `actions` | [07-publish.md](skills/06-refactor/actions/07-publish.md) | - |
+| `assets` | [brief.md](skills/06-refactor/assets/brief.md) | - |
+| `scripts` | [flow-state.cjs](skills/06-refactor/scripts/flow-state.cjs) | - |
+| `scripts` | [messages.json](skills/06-refactor/scripts/messages.json) | - |
+| `-` | [SKILL.md](skills/06-refactor/SKILL.md) | `Refactors code under a pinned behavior into a draft pull request, on one axis; for a feature, a bug or a small change use its own flow.` |
 

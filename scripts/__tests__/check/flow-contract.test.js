@@ -9,7 +9,7 @@ const flowGraph = require(path.join(__dirname, "../../../plugins/aidd-context/sk
 const PLUGINS = path.resolve(__dirname, "../../../plugins");
 const GENERATE = path.join(PLUGINS, "aidd-context/skills/14-flow-generate");
 const FLOWS = path.join(PLUGINS, "aidd-orchestrator/skills");
-const SHIPPED = ["01-sdlc", "03-fix-bug", "04-small-change", "05-answer-review"];
+const SHIPPED = ["01-sdlc", "03-fix-bug", "04-small-change", "05-answer-review", "06-refactor"];
 // The flows that end on a draft pull request; the answer review pushes to an existing one.
 const DRAFTING = SHIPPED.filter((name) => name !== "05-answer-review");
 const CONTRACT = path.join(GENERATE, "scripts/contract.json");
@@ -115,7 +115,8 @@ describe("flow root and standard rules", () => {
 describe("shipped publish", () => {
   const CALL = { commit: "/aidd-vcs:01-commit", pullRequest: "/aidd-vcs:02-pull-request" };
   const publishOf = (name) => {
-    const graph = flowGraph.readGraph(fs.readFileSync(path.join(FLOWS, name, "actions/06-publish.md"), "utf8"), flowGraph.PHASE_KINDS);
+    const file = fs.readdirSync(path.join(FLOWS, name, "actions")).find((entry) => entry.endsWith("-publish.md"));
+    const graph = flowGraph.readGraph(fs.readFileSync(path.join(FLOWS, name, "actions", file), "utf8"), flowGraph.PHASE_KINDS);
     const callOf = (ref) => [...graph.nodes].find(([, node]) => node.kind === "call" && node.value.includes(ref))?.[0];
     return { graph, commit: callOf(CALL.commit), pullRequest: callOf(CALL.pullRequest) };
   };
