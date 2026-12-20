@@ -61,6 +61,8 @@ const stateFolder = (base = os.tmpdir()) => path.join(base, HOOKS_FOLDER, "aidd-
 /** The turn mark of session `id`. */
 const markPath = (id, base) => path.join(stateFolder(base), id);
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** The baseline's errors and code files, without the statuses it also keeps. */
+const errorBaseline = (base) => JSON.parse(fs.readFileSync(`${markPath(sid, base)}.base`, "utf8")).filter(([key]) => JSON.parse(key).length !== 2);
 
 beforeEach(() => {
   tmp = fs.realpathSync(makeTmp("aidd-ui-validate-")); // the real path: the engine is found relative to it
@@ -486,7 +488,7 @@ describe("aidd-ui validator entries", () => {
       fs.mkdirSync(temp);
       littering(2, 0);
       hook(JSON.stringify({ hook_event_name: "SessionStart", cwd: tmp, session_id: sid, source: "startup" }), temp);
-      assert.deepEqual(JSON.parse(fs.readFileSync(`${markPath(sid, temp)}.base`, "utf8")), [[JSON.stringify([RENDER, "V4", "#000000"]), 2]]);
+      assert.deepEqual(errorBaseline(temp), [[JSON.stringify([RENDER, "V4", "#000000"]), 2]]);
     });
 
     it("reads no code file at the session's start: a code file joins the baseline at the end of the first turn that writes it", () => {
@@ -494,10 +496,10 @@ describe("aidd-ui validator entries", () => {
       fs.mkdirSync(temp);
       fs.appendFileSync(path.join(tmp, "src/ui/Button.tsx"), 'const style = "color: #ff0000";\n');
       hook(JSON.stringify({ hook_event_name: "SessionStart", cwd: tmp, session_id: sid, source: "startup" }), temp);
-      assert.deepEqual(JSON.parse(fs.readFileSync(`${markPath(sid, temp)}.base`, "utf8")), []);
+      assert.deepEqual(errorBaseline(temp), []);
       hook(postToolUse(path.join(tmp, "src/ui/Button.tsx")), temp);
       hook(stop(), temp);
-      assert.deepEqual(JSON.parse(fs.readFileSync(`${markPath(sid, temp)}.base`, "utf8")), [[JSON.stringify(["src/ui/Button.tsx", "C4", "#ff0000"]), 1], [JSON.stringify(["src/ui/Button.tsx"]), 1]]);
+      assert.deepEqual(errorBaseline(temp), [[JSON.stringify(["src/ui/Button.tsx", "C4", "#ff0000"]), 1], [JSON.stringify(["src/ui/Button.tsx"]), 1]]);
     });
 
     it("keeps its folders to their owner, the mark to its owner alone", { skip: process.platform === "win32" }, () => {
@@ -603,6 +605,80 @@ describe("aidd-ui validator entries", () => {
       begin();
       hook(editTool(BUTTON, "Any action a person starts; never for navigation.", "Any action a person starts, never for navigation."));
       assert.deepEqual(hook(stop(false, "Le fond passe en #0a0a0a et le chrono à 240 px, comme le disent les tokens.")), silent);
+    });
+  });
+
+  // A verdict is the person's: it answers a proposal, so it comes in a later turn than the proposal.
+  describe("E15 Stop holds an element validated in the turn that proposed it", () => {
+    const unasked = (file) => `${file} validated in the turn that wrote it => set status: proposed and wait for the person's verdict`;
+    const published = (file, id) => `${file} published in the turn that wrote it => run bump --task <folder> --change ${id} and wait for the person's verdict`;
+
+    it("holds the turn on an element it created already validated", () => {
+      const brand = fs.readFileSync(path.join(tmp, BRAND), "utf8").replace("status: proposed", "status: validated");
+      fs.rmSync(path.join(tmp, BRAND));
+      begin();
+      fs.writeFileSync(path.join(tmp, BRAND), brand);
+      hook(postToolUse(path.join(tmp, BRAND)));
+      assert.deepEqual(hook(stop()), finish(errorsText([unasked(BRAND)])));
+    });
+
+    it("names a raise for an element it created already published, its version being sealed", () => {
+      const button = fs.readFileSync(path.join(tmp, BUTTON), "utf8").replace("status: proposed", "status: validated");
+      fs.rmSync(path.join(tmp, BUTTON));
+      begin();
+      fs.writeFileSync(path.join(tmp, BUTTON), button);
+      hook(postToolUse(path.join(tmp, BUTTON)));
+      assert.deepEqual(hook(stop()), finish(errorsText([published(BUTTON, "button")])));
+    });
+
+    it("holds a turn whose unseen shell write created an element already validated", () => {
+      const brand = fs.readFileSync(path.join(tmp, BRAND), "utf8").replace("status: proposed", "status: validated");
+      fs.rmSync(path.join(tmp, BRAND));
+      begin();
+      fs.writeFileSync(path.join(tmp, BRAND), brand);
+      assert.deepEqual(hook(stop()), finish(errorsText([unasked(BRAND)])));
+    });
+
+    it("holds an element validated in a session that began with no design system", () => {
+      const brand = fs.readFileSync(path.join(tmp, BRAND), "utf8").replace("status: proposed", "status: validated");
+      fs.rmSync(path.join(tmp, UI), { recursive: true });
+      begin();
+      fs.mkdirSync(path.join(tmp, UI), { recursive: true });
+      fs.writeFileSync(path.join(tmp, BRAND), brand);
+      assert.deepEqual(hook(stop()), finish(errorsText([unasked(BRAND)])));
+    });
+
+    it("keeps the baseline when the session resumes, so a turn cut short is still held", () => {
+      const brand = fs.readFileSync(path.join(tmp, BRAND), "utf8").replace("status: proposed", "status: validated");
+      fs.rmSync(path.join(tmp, BRAND));
+      begin();
+      fs.writeFileSync(path.join(tmp, BRAND), brand);
+      hook(JSON.stringify({ hook_event_name: "SessionStart", cwd: tmp, session_id: sid, source: "resume" }));
+      assert.deepEqual(hook(stop()), finish(errorsText([unasked(BRAND)])));
+    });
+
+    it("takes an element an unseen shell write proposed as proposed at the next turn", () => {
+      const brand = fs.readFileSync(path.join(tmp, BRAND), "utf8");
+      fs.rmSync(path.join(tmp, BRAND));
+      begin();
+      fs.writeFileSync(path.join(tmp, BRAND), brand);
+      assert.deepEqual(hook(stop()), silent);
+      hook(editTool(BRAND, "status: proposed", "status: validated"));
+      assert.deepEqual(hook(stop()), silent);
+    });
+
+    it("lets a turn validate an element proposed when it began", () => {
+      begin();
+      hook(editTool(BUTTON, "status: proposed", "status: validated"));
+      assert.deepEqual(hook(stop()), silent);
+    });
+
+    it("holds nothing without a baseline, which alone says what was proposed before the turn", () => {
+      const button = fs.readFileSync(path.join(tmp, BUTTON), "utf8").replace("status: proposed", "status: validated");
+      fs.rmSync(path.join(tmp, BUTTON));
+      fs.writeFileSync(path.join(tmp, BUTTON), button);
+      hook(postToolUse(path.join(tmp, BUTTON)));
+      assert.deepEqual(hook(stop()), silent);
     });
   });
 
