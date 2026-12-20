@@ -187,9 +187,9 @@ Runs synchronous feature delivery, optional async issue automation, and the prod
 
 | Event | Matcher | Runs | Verdicts | Cases |
 | --- | --- | --- | --- | --- |
-| `SessionStart` | - | `hooks/design-errors.cjs` | `continue` | `one-error` `errors` `error` |
-| `PostToolUse` | `Write\|Edit\|Delete\|Bash\|Shell\|bash\|PowerShell` | `hooks/design-errors.cjs` | `continue` | `one-error` `errors` `error` |
-| `Stop` | - | `hooks/design-errors.cjs` | `continue` | `one-error` `errors` `error` |
+| `SessionStart` | - | `hooks/design-errors.cjs` | `continue` | `one-error` `errors` `error` `unasked` `unasked-published` |
+| `PostToolUse` | `Write\|Edit\|Delete\|Bash\|Shell\|bash\|PowerShell` | `hooks/design-errors.cjs` | `continue` | `one-error` `errors` `error` `unasked` `unasked-published` |
+| `Stop` | - | `hooks/design-errors.cjs` | `continue` | `one-error` `errors` `error` `unasked` `unasked-published` |
 
 <!--extras-aidd-ui:end-->
 

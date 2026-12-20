@@ -1,5 +1,7 @@
 {
   "one-error": "aidd-ui: 1 error, 0 warnings",
   "errors": "aidd-ui: {count} errors, 0 warnings",
-  "error": "{where} {rule}{excerpt} => {fix}"
+  "error": "{where} {rule}{excerpt} => {fix}",
+  "unasked": "{file} validated in the turn that wrote it => set status: proposed and wait for the person's verdict",
+  "unasked-published": "{file} published in the turn that wrote it => run bump --task <folder> --change {id} and wait for the person's verdict"
 }
