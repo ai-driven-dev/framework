@@ -137,6 +137,7 @@ function lines(stdout) {
   assert.equal(text.split("\n").length, 1, "one answer per turn");
   const [hint, ...found] = (answer.reason ?? answer.followup_message).split("\n");
   assert.match(hint, /^These files break their AIDD contract\. /u, "the answer opens with the fix hint");
+  assert.match(hint, /repeat\w* .*question/u, "a question asked before the fix stays the turn's last message");
   return found.filter((line) => !TEMPLATE_LINE.test(line));
 }
 
