@@ -73,12 +73,17 @@ describe("the marketplace layout of a plugin's hooks", () => {
       `${plugin}:${base}:${content}`;
     expect(
       hooksBuilt(
-        { "hooks/hooks.json": "{}", "hooks/lib/notes.txt": "n" },
+        {
+          "hooks/hooks.json": "{}",
+          "hooks/lib/notes.txt": "n",
+          "hooks/lib/contract.json": '{"kind":"skill"}',
+        },
         aSupportedArtifact({ transform })
       )
     ).toEqual({
       "plugins/plug/hooks/hooks.json": "plug:hooks.json:{}",
       "plugins/plug/hooks/lib/notes.txt": "n",
+      "plugins/plug/hooks/lib/contract.json": '{"kind":"skill"}',
     });
   });
 
