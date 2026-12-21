@@ -105,11 +105,11 @@
     "@stryker-mutator/vitest-runner": "^10.0.0",
     "@types/node": "^26.1.1",
     "@vitest/coverage-v8": "^5.0.0",
-    "fast-check": "^4.7.0",
+    "fast-check": "^5.0.1",
     "jscpd": "^5.0.0",
     "knip": "^6.0.0",
     "tsup": "^9.0.0",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "vitest": "^5.0.0"
   }
 }
