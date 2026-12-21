@@ -93,7 +93,7 @@ function plugins(cwd, env, home, current) {
     hasManifest = true;
     const markUnverified = () => { if (scope === 'user') globalUnverified = true; else unverified = true; };
     const data = json(file);
-    if (data?.version !== 8 || !data.tools || typeof data.tools !== 'object' || Array.isArray(data.tools)) {
+    if (![8, 9].includes(data?.version) || !data.tools || typeof data.tools !== 'object' || Array.isArray(data.tools)) {
       markUnverified();
       continue;
     }
@@ -117,12 +117,13 @@ function plugins(cwd, env, home, current) {
         installations.push({manager:'aidd',tool,scope,name:plugin.name,ref:`${plugin.name}@aidd-framework`,
           version:semver(plugin.version) ? plugin.version : null,source:pluginSource(plugin.source, plugin.name)});
         if (scope === 'user') { machinePlugins.add(`${tool}:${plugin.name}`); machineCount++; }
-        if (scope === 'user' && !userComparable) { globalUnverified = true; continue; }
-        if (scope === 'project' && !projectComparable) {
-          if (current?.source?.kind !== 'local') unverified = true;
+        const catalogue = scope === 'user' ? userEntry : current;
+        if (!(scope === 'user' ? userComparable : projectComparable)) {
+          if (catalogue?.source?.kind !== 'local' || plugin.source?.kind !== 'local' ||
+              !semver(plugin.version) || typeof plugin.source.path !== 'string' || !plugin.source.path) markUnverified();
           continue;
         }
-        const repo = scope === 'user' ? userEntry.source.repo : current.source.repo;
+        const repo = catalogue.source.repo;
         const source = plugin.source;
         const version = semver(plugin.version);
         const ref = releaseTag(source?.ref);

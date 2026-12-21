@@ -2,7 +2,9 @@
 
 Release notices and updates for an AI-Driven Development installation.
 
-The startup hook reports the registered marketplace version and the latest release, cached for 24 hours with its verification time. For a local source, the official release is an indicative reference: the local content may differ even when versions match. A marketplace version does not establish the versions of every installed plugin.
+The startup hook reads the stable marketplace and plugin versions from the official Release Please manifest on `main`. It uses GitHub releases as a fallback and for prereleases and other repositories. Results are cached for 24 hours. If a refresh fails, the hook shows the last known release and its verification date without using it to suggest updates.
+
+For a local source, the official release is an indicative reference. Local content may differ even when versions match. When the native catalogue has no version, the hook labels the local user registration from the AIDD CLI separately. A marketplace version does not establish the versions of every installed plugin.
 
 Use the update skill to inspect project and global installations, choose a release, and update supported targets.
 
