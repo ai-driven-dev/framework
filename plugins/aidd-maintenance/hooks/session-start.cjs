@@ -10,8 +10,7 @@ const DAY = 24 * HOUR;
 const REPO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 const { semver, releaseTag, compare } = require('./lib/versions.cjs');
 const { json, configDir, inspectInventory } = require('./lib/inventory.cjs');
-const { clean, releaseTitle, latestRelease, releasePluginVersions } = require('./lib/releases.cjs');
-const OFFICIAL_REPO = 'ai-driven-dev/framework';
+const { OFFICIAL_REPO, clean, releaseTitle, latestRelease, releasePluginVersions } = require('./lib/releases.cjs');
 
 function cacheFile(env, home, repo, channel) {
   const key = crypto.createHash('sha256').update(`${repo}:${channel}`).digest('hex').slice(0, 16);
@@ -27,37 +26,35 @@ function saveCache(file, data) {
   } catch { /* Cache failures never stop a conversation. */ }
 }
 
-async function releaseState(env, home, now, fetcher, repo, channel) {
+async function releaseState(env, home, now, fetcher, repo, channel, needTitle) {
   const file = cacheFile(env, home, repo, channel);
   const cached = json(file);
   let latest = null;
   let checkedAt = now; let save = false;
-  if (cached && Number.isFinite(cached.checkedAt) && now >= cached.checkedAt && now - cached.checkedAt < DAY && releaseTag(cached.latest?.tag)) {
+  const cachedTag = releaseTag(cached?.latest?.tag);
+  const validCache = cachedTag && (cachedTag.prerelease[0] || '') === channel &&
+    Number.isFinite(cached.checkedAt) && cached.checkedAt >= 0 && now >= cached.checkedAt;
+  if (validCache && now - cached.checkedAt < DAY) {
     latest = cached.latest;
     checkedAt = cached.checkedAt;
   } else {
     try {
       latest = await latestRelease(fetcher, repo, channel);
       save = true;
-    } catch { /* The release remains unknown until the next attempt. */ }
+    } catch {
+      const lastKnown = validCache ? { tag: cached.latest.tag, checkedAt: cached.checkedAt } : null;
+      return { latest: null, lastKnown };
+    }
   }
-  if (latest) {
-    if (latest.titlePending === undefined && repo === OFFICIAL_REPO && latest.title === latest.tag) {
-      latest.titlePending = true;
-      latest.titleCheckedAt = checkedAt;
-      save = true;
-    }
-    if (latest.titlePending) {
-      if (save) latest.titleCheckedAt = now;
-      else if (!Number.isFinite(latest.titleCheckedAt) || now < latest.titleCheckedAt || now - latest.titleCheckedAt >= HOUR) {
-        try {
-          latest.title = await releaseTitle(fetcher, repo, latest.tag);
-          latest.titlePending = false;
-        } catch { /* Retry the title later without hiding the known release. */ }
-        latest.titleCheckedAt = now;
-        save = true;
-      }
-    }
+  const pending = latest.titlePending ?? (repo === OFFICIAL_REPO && latest.title === latest.tag);
+  if (needTitle && pending && (!Number.isFinite(latest.titleCheckedAt) ||
+      now < latest.titleCheckedAt || now - latest.titleCheckedAt >= HOUR)) {
+    try {
+      latest.title = await releaseTitle(fetcher, repo, latest.tag);
+      latest.titlePending = false;
+    } catch { latest.titlePending = true; }
+    latest.titleCheckedAt = now;
+    save = true;
   }
   return { file, latest, checkedAt, save };
 }
@@ -79,20 +76,23 @@ async function status({ cwd = process.cwd(), env = process.env, home = os.homedi
     else if (!pinned) result.comparisonUnavailable = 'Source non épinglée à une release : comparaison indisponible';
     else result.comparisonUnavailable = 'Version du marketplace incohérente avec sa source : comparaison indisponible';
   }
+  const installed = inventory.managed;
+  const needTitle = !local || installed.found.length > 0;
   const states = new Map();
   const stateFor = (repo, channel) => {
     const key = `${repo}:${channel}`;
-    if (!states.has(key)) states.set(key, releaseState(env, home, now, fetcher, repo, channel));
+    if (!states.has(key)) states.set(key, releaseState(env, home, now, fetcher, repo, channel, needTitle));
     return states.get(key);
   };
   const currentState = local || comparable
     ? stateFor(local ? OFFICIAL_REPO : source.repo, (version || pinned)?.prerelease[0] || '') : null;
   result.local = local;
   // A native Claude catalogue and the CLI's project/global registrations can be distinct.
-  const installed = inventory.managed;
   const nativePlugins = inventory.installations.filter(plugin=>plugin.manager === 'native' && plugin.currentProject);
   if (installed.hasManifest || (!local && comparable && !nativePlugins.length)) result.pluginsUnverified = installed.unverified;
-  result.globalPluginsUnverified = installed.globalUnverified;
+  result.globalPluginsUnverified = installed.globalUnverified || (!local && installed.installations.some(
+    plugin => plugin.scope === 'user' && plugin.source.kind === 'local'
+  ));
   result.nativePluginsUnverified = inventory.warnings.length > 0;
   result.pluginUpdates = [];
   result.pluginAhead = [];
@@ -145,7 +145,10 @@ async function status({ cwd = process.cwd(), env = process.env, home = os.homedi
     const state = await currentState;
     result.latest = state.latest;
     if (state.latest) result.checkedAt = state.checkedAt;
-    else result.unavailable = true;
+    else {
+      result.unavailable = true;
+      result.lastKnown = state.lastKnown;
+    }
   }
   await Promise.all(comparisons);
   if (result.latest && comparable) {
@@ -174,12 +177,16 @@ async function status({ cwd = process.cwd(), env = process.env, home = os.homedi
 }
 
 function format(result) {
-  const identity = result.version ? `AIDD v${result.version}` : 'AIDD · version du marketplace inconnue';
+  const registered = result.local && !result.version && result.inventory?.catalogues.find(
+    entry => entry.manager === 'aidd' && entry.scope === 'user' && entry.source.kind === 'local'
+  )?.version;
+  const identity = result.version ? `AIDD v${result.version}` : registered ? 'AIDD' : 'AIDD · version du marketplace inconnue';
   if (result.upToDate) return `.\\ ${identity} · ✓ up to date`;
 
   const updates = result.pluginUpdates || [];
   const hasUpdate = result.hasUpdate || updates.length > 0;
   const lines = [hasUpdate ? '.\\ AIDD · ↑ mise à jour disponible' : `.\\ ${identity}${result.local ? ' · source locale' : ''}`];
+  if (registered) lines[0] += ` · marketplace enregistré par le CLI : v${registered.replace(/^v/, '')}`;
   if (result.hasUpdate) lines.push(`   v${result.version} → ${result.latest.tag}`);
   else if (hasUpdate && result.version) lines.push(`   ${identity}${result.local ? ' · source locale' : ''}`);
   if (result.local && result.latest) {
@@ -230,7 +237,10 @@ function format(result) {
   if (result.pluginsUnverified) lines.push('   État de certains plugins non vérifié');
   if (result.globalPluginsUnverified) lines.push('   État des plugins globaux non vérifié');
   if (result.nativePluginsUnverified) lines.push('   État de certains plugins natifs non vérifié');
-  if (result.unavailable) lines.push('   Dernière release indisponible');
+  if (result.lastKnown) {
+    const date = new Date(result.lastKnown.checkedAt).toISOString().slice(0,10);
+    lines.push(`   Dernière release connue : ${result.lastKnown.tag} (vérifiée le ${date}, hors ligne)`);
+  } else if (result.unavailable) lines.push('   Dernière release indisponible');
   if (hasUpdate) lines.push('', '   Diff et mise à jour : skill aidd-maintenance · 01-update');
   return lines.join('\n');
 }

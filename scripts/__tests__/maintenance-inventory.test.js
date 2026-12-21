@@ -33,6 +33,7 @@ function nativeRunner(options,tool='codex',overrides={}) {
   };
 }
 function fetcher(url) {
+  if(url.includes('/releases/download/')) return Promise.resolve({ok:true,json:async()=>({title:'The release title'})});
   if(url.includes('/releases?')) return Promise.resolve({ok:true,json:async()=>[{tag_name:'v5.13.0',name:'The release title',draft:false,prerelease:false}]});
   if(url.includes('.release-please-manifest.json')) return Promise.resolve({ok:true,json:async()=>({'.':'5.13.0','plugins/aidd-context':'2.10.0'})});
   throw new Error('Unexpected release request');
@@ -77,6 +78,24 @@ test('a current official catalogue does not certify a detected local native plug
   assert.equal(result.upToDate,false);
   assert.doesNotMatch(format(result),/up to date/);
   assert.equal(result.nativePluginsUnverified,true);
+});
+
+test('a versionless local Codex catalogue labels the CLI registration separately',async t=>{
+  const options=fixture(t);
+  const dir=options.env.AIDD_USER_CONFIG_DIR;
+  fs.mkdirSync(dir);
+  fs.writeFileSync(path.join(dir,'marketplaces.json'),JSON.stringify({marketplaces:[
+    {name:'aidd-framework',version:'5.12.0',source:{kind:'local',path:'/checkout'}},
+  ]}));
+  const runner=async (_,args)=>args.includes('marketplace')
+    ? {marketplaces:[{name:'aidd-framework',marketplaceSource:{sourceType:'local',source:'/built'}}]}
+    : {installed:[{pluginId:'aidd-context@aidd-framework',version:'2.10.0'}]};
+  const result=await status({...options,tool:'codex',runner,fetcher});
+  assert.equal(result.version,null);
+  const message=format(result);
+  assert.match(message,/source locale.*enregistré par le CLI.*v5\.12\.0/i);
+  assert.match(message,/dernière release.*v5\.13\.0/i);
+  assert.doesNotMatch(message,/inconnue|mise à jour disponible|up to date/i);
 });
 
 test('native Codex uses its own source even when an unrelated AIDD catalogue exists',async t=>{

@@ -17,6 +17,8 @@ function fixture(t, source = { kind: 'github', repo: 'ai-driven-dev/framework', 
   return {cwd:project, home:dir, env:{AIDD_USER_CONFIG_DIR:config}, now:Date.parse('2026-11-04T00:00:00Z')};
 }
 
+const officialManifest = 'https://raw.githubusercontent.com/ai-driven-dev/framework/main/.release-please-manifest.json';
+
 function releases(calls, list) {
   return async (url) => {
     calls.push(url);
@@ -46,6 +48,50 @@ function releasesWithVersions(calls, list, versions) {
     return fetchRelease(url);
   };
 }
+
+test('the official manifest supplies stable marketplace and plugin versions without the releases API', async t => {
+  const options = fixture(t);
+  const tools = {codex:{plugins:[plugin('aidd-context','v5.12.0','2.9.0')]}};
+  fs.writeFileSync(path.join(options.cwd,'.aidd','manifest.json'),JSON.stringify({version:9,tools}));
+  const calls = [];
+  const result = await status({...options,fetcher:async url => {
+    calls.push(url);
+    if (url !== officialManifest) throw Error('unavailable');
+    return {ok:true,json:async()=>({'.':'5.13.0','plugins/aidd-context':'2.10.0',cli:'9.0.0'})};
+  }});
+  assert.equal(result.latest?.tag,'v5.13.0');
+  assert.equal(result.pluginUpdates[0]?.targetVersion,'2.10.0');
+  assert.deepEqual(calls.filter(url=>!url.includes('/releases/download/')),[officialManifest]);
+});
+
+test('local global plugins in a v9 manifest are inventoried without suggesting release updates', async t => {
+  const options = fixture(t,{kind:'local',path:'/checkout'});
+  const config = options.env.AIDD_USER_CONFIG_DIR;
+  fs.renameSync(path.join(options.cwd,'.aidd','marketplaces.json'),path.join(config,'marketplaces.json'));
+  const local = plugin('aidd-context',null,'2.9.0','user',{source:{kind:'local',path:'/checkout/plugins/aidd-context'}});
+  const write = entry => fs.writeFileSync(path.join(config,'manifest.json'),JSON.stringify({version:9,tools:{codex:{plugins:[entry]}}}));
+  write(local);
+  const calls = [];
+  const fetcher = async url => {
+    calls.push(url);
+    return {ok:true,json:async()=>({'.':'5.13.0','plugins/aidd-context':'2.10.0'})};
+  };
+  const result = await status({...options,fetcher});
+  assert.equal(result.inventory.installations[0]?.version,'2.9.0');
+  assert.deepEqual(calls,[officialManifest]);
+  assert.match(format(result),/dernière release.*v5\.13\.0/);
+  assert.doesNotMatch(format(result),/non vérifié|mise à jour disponible|up to date/);
+  write({...local,version:'invalid'});
+  assert.equal((await status({...options,fetcher})).globalPluginsUnverified,true);
+});
+
+test('a prerelease in the main manifest falls back to the stable release list', async t => {
+  const options = fixture(t);
+  const calls = [];
+  const result = await status({...options,fetcher:releasesWithVersions(calls,available,{'.':'6.0.0-beta.1'})});
+  assert.equal(calls[0],officialManifest);
+  assert.equal(result.latest.tag,'v5.13.0');
+});
 
 test('reports a recorded project plugin behind when the catalogue already is latest', async t => {
   const options=fixture(t,{kind:'github',repo:'ai-driven-dev/framework',ref:'v5.13.0'},'5.13.0');
@@ -155,7 +201,8 @@ test('does not report local, unrelated, malformed, or up-to-date plugins as upda
 test('does not invent a target plugin version when release metadata is missing or mismatched', async t => {
   const options=fixture(t,{kind:'github',repo:'ai-driven-dev/framework',ref:'v5.13.0'},'5.13.0');
   writeManifest(path.join(options.cwd,'.aidd','manifest.json'), {codex:{plugins:[plugin('aidd-context','v5.12.0','2.9.0')]}});
-  const result=await status({...options,fetcher:releasesWithVersions([],available,{'.':'5.12.0','plugins/aidd-context':'9.9.9'})});
+  const fallback=releasesWithVersions([],available,{'.':'5.12.0','plugins/aidd-context':'9.9.9'});
+  const result=await status({...options,fetcher:url=>url===officialManifest ? {ok:false} : fallback(url)});
   const text=format(result);
   assert.match(text,/codex.*aidd-context.*v5\.12\.0.*v5\.13\.0/);
   assert.doesNotMatch(text,/9\.9\.9/);
@@ -209,7 +256,7 @@ test('does not invent a version target when a release lacks plugin metadata', as
   assert.match(format(first),/plugins non vérifié/i);
   const next=await status({...options,now:options.now+30*60000,fetcher});
   assert.match(format(next),/version cible inconnue/);
-  assert.equal(calls.filter(url=>url.startsWith('https://raw.githubusercontent.com/')).length,1);
+  assert.equal(calls.filter(url=>url.includes('/v5.13.0/.release-please-manifest.json')).length,1);
 });
 
 test('retries unavailable target versions after one hour without refreshing the release', async t => {
@@ -223,7 +270,7 @@ test('retries unavailable target versions after one hour without refreshing the 
   const next=await status({...options,now:options.now+3600000,fetcher:releasesWithVersions(calls,available,{'.':'5.13.0','plugins/aidd-context':'2.10.0'})});
   assert.match(format(next),/2\.9\.0.*2\.10\.0/);
   assert.equal(calls.filter(url=>url.includes('/releases?')).length,1);
-  assert.equal(calls.filter(url=>url.startsWith('https://raw.githubusercontent.com/')).length,2);
+  assert.equal(calls.filter(url=>url.includes('/v5.13.0/.release-please-manifest.json')).length,2);
 });
 
 test('adds plugin versions to an existing release-only cache without refreshing the release', async t => {
@@ -233,7 +280,7 @@ test('adds plugin versions to an existing release-only cache without refreshing 
   const next=await status({...options,now:options.now+23*3600000,fetcher:releasesWithVersions(calls,available,{'.':'5.13.0','plugins/aidd-context':'2.10.0'})});
   assert.match(format(next),/2\.9\.0.*2\.10\.0/);
   assert.equal(calls.filter(url=>url.includes('/releases?')).length,1);
-  assert.equal(calls.filter(url=>url.startsWith('https://raw.githubusercontent.com/')).length,1);
+  assert.equal(calls.filter(url=>url.includes('/v5.13.0/.release-please-manifest.json')).length,1);
 });
 
 test('shows at most five recorded plugin installations in a stable order', async t => {
@@ -282,6 +329,17 @@ test('keeps prerelease and stable source channels separate', async t => {
   assert.equal(result.upToDate,false);
   assert.doesNotMatch(format(result),/up to date/);
   assert.match(format(result),/plugins non vérifié/i);
+});
+
+test('an official project cannot certify local user plugins as up to date', async t => {
+  const options=fixture(t);
+  const config=options.env.AIDD_USER_CONFIG_DIR;
+  const local=plugin('aidd-dev',null,'2.6.0','user',{source:{kind:'local',path:'/other/plugins/aidd-dev'}});
+  writeManifest(path.join(config,'manifest.json'),{cursor:{plugins:[local]}});
+  fs.writeFileSync(path.join(config,'marketplaces.json'),JSON.stringify({marketplaces:[{name:'aidd-framework',source:{kind:'local',path:'/other'}}]}));
+  const result=await status({...options,fetcher:releasesWithVersions([],available,{'.':'5.12.0'})});
+  assert.equal(result.upToDate,false);
+  assert.equal(result.globalPluginsUnverified,true);
 });
 
 test('never compares global plugins against a different local user marketplace', async t => {
@@ -358,10 +416,13 @@ test('fetches independent project and global release channels concurrently', {ti
   const choices=[...available,{tag_name:'v5.13.0-beta.2',name:'Beta two',assets:[],draft:false,prerelease:true}];
   const pending=[];
   const fetcher=async url => {
-    if (url.includes('/releases?')) return new Promise(resolve=>{
-      pending.push(resolve);
-      if (pending.length===2) for (const finish of pending) finish({ok:true,json:async()=>choices});
-    });
+    if (url===officialManifest || url.includes('/releases?')) {
+      await new Promise(resolve=>{
+        pending.push(resolve);
+        if (pending.length===2) for (const finish of pending) finish();
+      });
+      if (url!==officialManifest) return {ok:true,json:async()=>choices};
+    }
     if (url.startsWith('https://raw.githubusercontent.com/')) return {ok:true,json:async()=>url.includes('beta')
       ? {'.':'5.13.0-beta.2','plugins/aidd-dev':'2.7.0-beta.2'}
       : {'.':'5.13.0','plugins/aidd-context':'2.10.0'}};
@@ -432,7 +493,7 @@ test('matches the CLI semver treatment of build metadata', async t => {
 
 test('reports a verified catalogue diff and editorial title', async t => {
   const options = fixture(t); const calls=[];
-  const text = format(await status({...options, fetcher:releases(calls, available)}), {CLAUDE_PLUGIN_ROOT:'/plugin'});
+  const text = format(await status({...options, fetcher:releasesWithVersions(calls,available,{'.':'5.13.0'})}), {CLAUDE_PLUGIN_ROOT:'/plugin'});
   assert.match(text,/v5\.12\.0/);
   assert.match(text,/Framework - Release 5\.13 : Télémétrie et Plan/);
   assert.match(text,/v5\.13\.0/);
@@ -468,7 +529,7 @@ test('a catalogue ahead of the latest release is not offered a downgrade or call
 });
 
 test('dates a release from the cache and refreshes it after 24 hours', async t => {
-  const options = fixture(t); const calls=[]; const fetcher=releases(calls, available);
+  const options = fixture(t); const calls=[]; const fetcher=releasesWithVersions(calls,available,{'.':'5.13.0'});
   const now=Date.parse('2026-11-04T23:30:00Z');
   const first=await status({...options,now,fetcher});
   assert.equal(first.checkedAt,now);
@@ -512,7 +573,7 @@ test('equal local and official versions do not imply identical content', async t
 });
 
 test('retries unavailable release title without waiting for the daily release refresh', async t => {
-  const options=fixture(t,{kind:'local',path:'/local/framework'}); const calls=[];
+  const options=fixture(t); const calls=[];
   const fetcher=async url => {
     calls.push(url);
     if (url.includes('/releases?')) return {ok:true,json:async()=>available};
@@ -539,7 +600,8 @@ test('caches the official release for a local source and handles offline state',
   assert.deepEqual(cached.latest,first.latest);
   assert.equal(cached.checkedAt,options.now);
   const offline=await status({...options,now:options.now+86400000,fetcher:async()=>{throw Error('offline');}});
-  assert.match(format(offline),/release.*indisponible/i);
+  assert.equal(offline.latest,null);
+  assert.match(format(offline),/dernière release connue.*v5\.13\.0.*2026-11-04.*hors ligne/i);
   assert.doesNotMatch(format(offline),/indicati|mise à jour disponible/i);
 });
 
