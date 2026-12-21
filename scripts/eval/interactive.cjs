@@ -10,7 +10,7 @@ const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { grade, loadCase, loadGraders, scoreRun } = require("./run.cjs");
+const { MAX_HOLDS, RUN_OVER, grade, loadBranches, loadCase, scoreRun } = require("./run.cjs");
 
 const ROOT = path.join(__dirname, "..", "..");
 const MS = 1000;
@@ -20,11 +20,9 @@ const BOOT_TIMEOUT_MS = 60 * MS;
 const TRUST = /Trust this folder\?/u;
 const DIALOG = /enter to confirm/u;
 const READY = /shift\+tab to cycle/u;
-const MAX_HOLDS = 6;
 // The host runs agents and commands in the background and ends the turn: a hold only once they all reported back.
 const TASK_STARTED = /(?:agentId: |running in background with ID: )(\w+)/gu;
 const TASK_DONE = /<task-id>(\w+)<\/task-id>/gu;
-const RUN_OVER = /\b\w+ => (done|stopped)\b/u;
 const PERMISSION = /Do you want to (proceed|make this edit|create|allow)/iu;
 const QUESTION = /enter to select/u;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -214,24 +212,6 @@ async function runOnce(c, branch, opts, n) {
     kept: opts.keep ? { dir, transcript } : null,
     graders,
   };
-}
-
-/** Each resume/<branch>/ of a case: the reply typed once the session holds, and the graders of what follows it. */
-function loadBranches(dir) {
-  const resume = path.join(dir, "resume");
-  return fs
-    .readdirSync(resume)
-    .sort()
-    .map((name) => {
-      const b = path.join(resume, name);
-      const then = path.join(b, "then.md");
-      return {
-        name,
-        reply: fs.readFileSync(path.join(b, "reply.md"), "utf8").trim(),
-        then: fs.existsSync(then) ? fs.readFileSync(then, "utf8").trim() : null,
-        graders: loadGraders(b),
-      };
-    });
 }
 
 function parseArgs(argv) {

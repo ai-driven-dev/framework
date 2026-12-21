@@ -9,7 +9,9 @@ const {
   mainRollout,
   normalizeCodex,
   failureCause,
+  hostCommand,
   hostLogCause,
+  loadBranches,
   normalizeOpencode,
   scoreRun,
 } = require("../../eval/run.cjs");
@@ -180,6 +182,34 @@ test("a host that retries in silence still names why: its last logged error", ()
   );
   assert.equal(hostLogCause(home), 'AI_APICallError: OpenCode Go usage limit reached (monthly)');
   assert.equal(hostLogCause(tmp()), "");
+});
+
+test("a reply goes back into the same session: codex resumes its last one, opencode continues it", () => {
+  const [, codex] = hostCommand("codex", "m", "/w", "Approved", true);
+  assert.deepEqual(codex.slice(0, 3), ["exec", "resume", "--last"]);
+  assert.equal(codex.at(-1), "Approved");
+  assert.ok(!codex.includes("-C"));
+  const [, opencode] = hostCommand("opencode", "m", "/w", "Approved", true);
+  assert.ok(opencode.includes("--continue"));
+  assert.equal(opencode.at(-1), "Approved");
+});
+
+test("loadBranches reads each resume branch of a real pause case: its reply, its follow-up, its graders", () => {
+  const branches = loadBranches(path.join(ROOT, "evals", "sdlc-pause"));
+  assert.deepEqual(branches.map((b) => b.name), ["approved", "revised"]);
+  assert.equal(branches[0].reply, "Approved, go ahead.");
+  assert.equal(branches[0].then, "Approved, go ahead.");
+  assert.ok(branches[1].graders.some((g) => g.name === "still-held"));
+});
+
+test("a file target with a glob reads every file it matches", () => {
+  const cwd = tmp();
+  fs.mkdirSync(path.join(cwd, "aidd_docs", "tasks", "t"), { recursive: true });
+  fs.writeFileSync(path.join(cwd, "aidd_docs", "tasks", "t", "ticket.md"), "export slug");
+  fs.writeFileSync(path.join(cwd, "aidd_docs", "tasks", "t", "source.md"), "also VERSION");
+  const target = { source: "file", path: "aidd_docs/tasks/**/*.md" };
+  assert.equal(grade({ name: "g", type: "regex", config: { target, pattern: "VERSION" } }, { trace: {}, cwd }).passed, true);
+  assert.equal(grade({ name: "g", type: "regex", config: { target, pattern: "RangeError" } }, { trace: {}, cwd }).passed, false);
 });
 
 test("loadCase reads a real evals case: scaffold, plugins, timeout, body and graders", () => {

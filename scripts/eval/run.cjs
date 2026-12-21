@@ -214,9 +214,11 @@ const GRADE = {
       text = trace.lastMessage;
       where = "last message";
     } else {
-      const file = path.join(cwd, target.path);
-      if (!fs.existsSync(file)) return verdict(false, `file ${target.path} missing`);
-      text = fs.readFileSync(file, "utf8");
+      // A glob reads every file it matches: an artifact's name differs from one flow to the next.
+      const re = globToRegExp(target.path);
+      const files = /[*?]/u.test(target.path) ? listFiles(cwd).filter((f) => re.test(f)) : [target.path].filter((f) => fs.existsSync(path.join(cwd, f)));
+      if (!files.length) return verdict(false, `file ${target.path} missing`);
+      text = files.map((f) => fs.readFileSync(path.join(cwd, f), "utf8")).join("\n");
       where = `file ${target.path}`;
     }
     const found = new RegExp(pattern, flags).test(text);
@@ -260,6 +262,10 @@ function failureCause(raw) {
 }
 
 /** OpenCode retries a refused call in silence and only logs it, so a timeout names the last logged error. */
+const MAX_HOLDS = 6;
+const RUN_OVER = /\b\w+ => (done|stopped)\b/u;
+const prefixed = (cause) => (cause ? `: ${cause.slice(0, 300)}` : "");
+
 function hostLogCause(home) {
   const dir = path.join(home, ".local", "share", "opencode", "log");
   if (!fs.existsSync(dir)) return "";
@@ -319,18 +325,34 @@ function copyAuth(host, from, to) {
   }
 }
 
-function hostCommand(host, model, cwd, prompt) {
-  if (host === "opencode") return ["opencode", ["run", "--auto", "--format", "json", "-m", model, prompt]];
-  return [
-    "codex",
-    [
-      "exec", "--json", "-m", model, "--skip-git-repo-check", "--trust",
-      "--dangerously-bypass-approvals-and-sandbox", "--dangerously-bypass-hook-trust", "-C", cwd, prompt,
-    ],
-  ];
+/** A reply goes back into the run's own session: the isolated home holds no other. */
+function hostCommand(host, model, cwd, prompt, resume = false) {
+  if (host === "opencode") return ["opencode", ["run", ...(resume ? ["--continue"] : []), "--auto", "--format", "json", "-m", model, prompt]];
+  const bypass = ["--skip-git-repo-check", "--trust", "--dangerously-bypass-approvals-and-sandbox", "--dangerously-bypass-hook-trust"];
+  if (resume) return ["codex", ["exec", "resume", "--last", "--json", "-m", model, ...bypass, prompt]];
+  return ["codex", ["exec", "--json", "-m", model, ...bypass, "-C", cwd, prompt]];
 }
 
-async function runOnce(c, opts) {
+/** Each resume/<branch>/ of a case: the reply typed once the run holds, any follow-up, and the graders of what follows. */
+function loadBranches(dir) {
+  const resume = path.join(dir, "resume");
+  if (!fs.existsSync(resume)) return [];
+  return fs
+    .readdirSync(resume)
+    .sort()
+    .map((name) => {
+      const b = path.join(resume, name);
+      const then = path.join(b, "then.md");
+      return {
+        name,
+        reply: fs.readFileSync(path.join(b, "reply.md"), "utf8").trim(),
+        then: fs.existsSync(then) ? fs.readFileSync(then, "utf8").trim() : null,
+        graders: loadGraders(b),
+      };
+    });
+}
+
+async function runOnce(c, opts, branch = null) {
   const startedAt = new Date();
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `eval-${opts.host}-`));
   const cwd = path.join(dir, "cwd");
@@ -339,7 +361,7 @@ async function runOnce(c, opts) {
   fs.mkdirSync(home);
   const env = isolatedEnv(home, cwd);
   if (opts.home) copyAuth(opts.host, opts.home, home);
-  const stream = path.join(dir, "trace.jsonl");
+  const streams = [];
   let error = null;
 
   if (c.scaffold) {
@@ -354,24 +376,42 @@ async function runOnce(c, opts) {
     if (r.status !== 0) error = `setup failed: ${(r.stderr || r.stdout).trim().slice(-300)}`;
   }
   const t0 = Date.now();
-  if (!error) {
-    const [cmd, args] = hostCommand(opts.host, opts.model, cwd, c.prompt);
-    const r = await exec(cmd, args, { cwd, env, timeoutMs: c.timeoutSeconds * MS, outFile: stream });
-    if (r.timedOut) error = `timeout after ${c.timeoutSeconds}s`;
-    else if (r.code !== 0) error = `${cmd} exited ${r.code}`;
+  const deadline = t0 + c.timeoutSeconds * MS * (branch ? 2 : 1);
+  const turn = async (prompt, resume) => {
+    const out = path.join(dir, `turn-${streams.length + 1}.jsonl`);
+    streams.push(out);
+    const [cmd, args] = hostCommand(opts.host, opts.model, cwd, prompt, resume);
+    const r = await exec(cmd, args, { cwd, env, timeoutMs: Math.max(deadline - Date.now(), MS), outFile: out });
+    const raw = fs.existsSync(out) ? fs.readFileSync(out, "utf8") : "";
+    if (r.timedOut) return `timeout after ${c.timeoutSeconds}s${prefixed(hostLogCause(home))}`;
+    if (r.code !== 0) return `${cmd} exited ${r.code}${prefixed(failureCause(raw))}`;
+    return null;
+  };
+  const traceOf = (from = 0) =>
+    NORMALIZE[opts.host](streams.slice(from).map((f) => (fs.existsSync(f) ? fs.readFileSync(f, "utf8") : "")).join(""), opts.host === "codex" ? mainRollout(home) : "");
+  if (!error) error = await turn(c.prompt, false);
+  const held = traceOf();
+  let graders = c.graders.map((g) => grade(g, { trace: held, cwd }));
+  if (branch) {
+    // A flow can hold again later (plan, outcome, a question): `then` answers each turn that ends before the run does.
+    for (let reply = error ? null : branch.reply, holds = 0; reply && !error; holds++) {
+      error = await turn(reply, true);
+      reply = branch.then && holds + 1 < MAX_HOLDS && !RUN_OVER.test(traceOf(1).raw) ? branch.then : null;
+    }
+    const full = traceOf();
+    const after = { calls: full.calls.slice(held.calls.length), lastMessage: full.lastMessage, raw: traceOf(1).raw };
+    graders = [
+      ...graders.map((g) => ({ ...g, name: `held/${g.name}` })),
+      ...branch.graders.map((g) => ({ ...grade(g, { trace: after, cwd }), name: `${branch.name}/${g.name}` })),
+    ];
   }
-  const raw = fs.existsSync(stream) ? fs.readFileSync(stream, "utf8") : "";
-  const cause = /exited \d+$/u.test(error ?? "") ? failureCause(raw) : error?.startsWith("timeout") ? hostLogCause(home) : "";
-  if (cause) error = `${error}: ${cause.slice(0, 300)}`;
-  const trace = NORMALIZE[opts.host](raw, opts.host === "codex" ? mainRollout(home) : "");
-  const graders = c.graders.map((g) => grade(g, { trace, cwd }));
   const result = {
     ...scoreRun(graders, error),
-    turns: trace.calls.length,
+    turns: traceOf().calls.length,
     durationSeconds: Math.round((Date.now() - t0) / MS),
     startedAt: startedAt.toISOString(),
     error,
-    tracePath: opts.keep ? stream : null,
+    tracePath: opts.keep ? dir : null,
     graders,
   };
   if (!opts.keep) fs.rmSync(dir, { recursive: true, force: true });
@@ -396,6 +436,7 @@ function parseArgs(argv) {
   const flags = { "--host": "host", "--model": "model", "--case": "case", "--runs": "runs", "--jobs": "jobs", "--json": "json", "--home": "home", "--threshold": "threshold" };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--keep") o.keep = true;
+    else if (argv[i] === "--resume") o.resume = true;
     else if (flags[argv[i]]) o[flags[argv[i]]] = argv[++i];
     else throw new Error(`unknown option ${argv[i]}`);
   }
@@ -424,7 +465,10 @@ async function main(argv) {
   const report = [];
   for (const c of cases) {
     const n = opts.runs ?? c.runs ?? DEFAULT_RUNS;
-    const runs = await pool(Array.from({ length: n }, () => () => runOnce(c, opts)), opts.jobs);
+    // --resume answers each held run with its case's resume branches; without it a run is one turn.
+    const branches = opts.resume ? loadBranches(c.dir) : [null];
+    if (!branches.length) continue;
+    const runs = await pool(branches.flatMap((b) => Array.from({ length: n }, () => () => runOnce(c, opts, b))), opts.jobs);
     const score = runs.reduce((s, r) => s + r.score, 0) / runs.length;
     const passRate = runs.filter((r) => r.passed).length / runs.length;
     report.push({
@@ -437,7 +481,7 @@ async function main(argv) {
       aggregates: { score, passRate },
     });
     const failed = runs.flatMap((r) => r.graders.filter((g) => g.scored && !g.passed).map((g) => g.name));
-    console.log(`${c.name}: score ${score.toFixed(2)} pass ${runs.filter((r) => r.passed).length}/${n}${failed.length ? ` failed: ${[...new Set(failed)].join(", ")}` : ""}`);
+    console.log(`${c.name}: score ${score.toFixed(2)} pass ${runs.filter((r) => r.passed).length}/${runs.length}${failed.length ? ` failed: ${[...new Set(failed)].join(", ")}` : ""}`);
     for (const e of new Set(runs.map((r) => r.error).filter(Boolean))) console.log(`  error: ${e}`);
   }
   const scores = report.map((c) => c.aggregates.score);
@@ -469,4 +513,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { failureCause, grade, hostLogCause, loadCase, loadGraders, mainRollout, normalizeCodex, normalizeOpencode, scoreRun };
+module.exports = { MAX_HOLDS, RUN_OVER, failureCause, grade, hostCommand, hostLogCause, loadBranches, loadCase, loadGraders, mainRollout, normalizeCodex, normalizeOpencode, scoreRun };
