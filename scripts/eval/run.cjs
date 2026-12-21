@@ -259,6 +259,18 @@ function failureCause(raw) {
   }
 }
 
+/** OpenCode retries a refused call in silence and only logs it, so a timeout names the last logged error. */
+function hostLogCause(home) {
+  const dir = path.join(home, ".local", "share", "opencode", "log");
+  if (!fs.existsSync(dir)) return "";
+  const errors = fs
+    .readdirSync(dir)
+    .flatMap((f) => fs.readFileSync(path.join(dir, f), "utf8").split("\n"))
+    .filter((l) => /level=ERROR/u.test(l));
+  const last = errors.at(-1) ?? "";
+  return last.match(/error\.error="([^"]*)"/u)?.[1] ?? last;
+}
+
 function exec(cmd, args, { cwd, env, timeoutMs, outFile }) {
   return new Promise((resolve) => {
     const out = outFile ? fs.openSync(outFile, "w") : "ignore";
@@ -349,7 +361,7 @@ async function runOnce(c, opts) {
     else if (r.code !== 0) error = `${cmd} exited ${r.code}`;
   }
   const raw = fs.existsSync(stream) ? fs.readFileSync(stream, "utf8") : "";
-  const cause = /exited \d+$/u.test(error ?? "") ? failureCause(raw) : "";
+  const cause = /exited \d+$/u.test(error ?? "") ? failureCause(raw) : error?.startsWith("timeout") ? hostLogCause(home) : "";
   if (cause) error = `${error}: ${cause.slice(0, 300)}`;
   const trace = NORMALIZE[opts.host](raw, opts.host === "codex" ? mainRollout(home) : "");
   const graders = c.graders.map((g) => grade(g, { trace, cwd }));
@@ -457,4 +469,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { failureCause, grade, loadCase, loadGraders, mainRollout, normalizeCodex, normalizeOpencode, scoreRun };
+module.exports = { failureCause, grade, hostLogCause, loadCase, loadGraders, mainRollout, normalizeCodex, normalizeOpencode, scoreRun };

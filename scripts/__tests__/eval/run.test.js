@@ -9,6 +9,7 @@ const {
   mainRollout,
   normalizeCodex,
   failureCause,
+  hostLogCause,
   normalizeOpencode,
   scoreRun,
 } = require("../../eval/run.cjs");
@@ -167,6 +168,18 @@ test("a host that exits on error names its last error, not only its exit code", 
   assert.equal(failureCause(codex), "You have hit your usage limit.");
   assert.equal(failureCause("starting\nError: Invalid credential\n"), "Error: Invalid credential");
   assert.equal(failureCause(""), "");
+});
+
+test("a host that retries in silence still names why: its last logged error", () => {
+  const home = tmp();
+  const log = path.join(home, ".local", "share", "opencode", "log");
+  fs.mkdirSync(log, { recursive: true });
+  fs.writeFileSync(
+    path.join(log, "run.log"),
+    'level=INFO message="start"\nlevel=ERROR message="stream error" error.error="AI_APICallError: OpenCode Go usage limit reached (monthly)"\n',
+  );
+  assert.equal(hostLogCause(home), 'AI_APICallError: OpenCode Go usage limit reached (monthly)');
+  assert.equal(hostLogCause(tmp()), "");
 });
 
 test("loadCase reads a real evals case: scaffold, plugins, timeout, body and graders", () => {
