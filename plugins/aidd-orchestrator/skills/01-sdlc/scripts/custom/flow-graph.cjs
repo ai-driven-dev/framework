@@ -221,6 +221,15 @@ function passedOnEveryPath(graph, outcome) {
   return new Set([...graph.nodes.keys()].filter((id) => reached() && !reached(id)));
 }
 
+/** The waits of a phase file, by label, and those every path to `outcome` crosses: that outcome needs their answer. */
+function waitsOf(text, outcome) {
+  const graph = readGraph(text, PHASE_KINDS);
+  if (!graph) return { all: [], before: [] };
+  const waits = [...graph.nodes].filter(([, node]) => node.kind === "wait");
+  const passed = outcome === undefined ? new Set() : passedOnEveryPath(graph, outcome);
+  return { all: waits.map(([, node]) => node.value), before: waits.filter(([id]) => passed.has(id)).map(([, node]) => node.value) };
+}
+
 /** The phase graphs the root draws, read once per file that is present. */
 function phaseGraphs(root, ctx, hitIn = () => noHit) {
   const seen = new Set();
@@ -274,4 +283,4 @@ function check(ctx) {
   return hits;
 }
 
-module.exports = Object.assign(check, { SUCCESS_END, PHASE_KINDS, readGraph, readRoot, readNodes, declaredReports, declaredCopies, reportOf, stopsAt, stopOutcomes, incompleteness, routeHint, fill, MODES, ENTRY, KEBAB, phasePath, phaseNumber });
+module.exports = Object.assign(check, { SUCCESS_END, PHASE_KINDS, readGraph, readRoot, readNodes, waitsOf, declaredReports, declaredCopies, reportOf, stopsAt, stopOutcomes, incompleteness, routeHint, fill, MODES, ENTRY, KEBAB, phasePath, phaseNumber });

@@ -43,7 +43,7 @@ flowchart TD
 - Run every call a phase draws through the skill or agent it names, each agent briefed with [brief.md](assets/brief.md) filled, its task folder an absolute path.
 - Run every agent in the foreground, and never end the turn while one runs.
 - Keep the run in one task folder, reused for the same request and flow or created under `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<slug>/`, recorded with this flow's `scripts/flow-state.cjs <task-folder>`: `start <mode>` once, then `route <outcome>` at each phase end.
-- Run interactive, pausing at each wait, unless the request's first word is `--auto`, which takes its auto route.
+- Run interactive, holding at each wait through the run's `wait` and `answer` until the user answers, unless the request's first word is `--auto`, which takes its auto route.
 - Withhold a merge of the pull request, a force-push, a new charge, a live access change, a disclosure beyond the request's audience, or any effect no phase draws that reverting cannot undo, and say what was withheld.
 - End by listing the pull request the run opened or answered, if any, and each report written, by path.
 - Brief every executor to prove its work with the project's agent checks, else the narrowest checks covering it, before it returns.

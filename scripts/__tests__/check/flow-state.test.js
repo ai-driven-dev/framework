@@ -236,7 +236,7 @@ describe("flow state", () => {
     withFlow(({ run, runIn, root }) => {
       assert.equal(run("route", "ready").status, 1);
       run("start", "auto");
-      for (const args of [["start", "fast"], ["route"], ["route", "ready", "extra"], ["start", "auto", "extra"], ["wait"]]) assert.equal(run(...args).status, 2, args.join(" "));
+      for (const args of [["start", "fast"], ["route"], ["route", "ready", "extra"], ["start", "auto", "extra"], ["hold"], ["wait", "extra"], ["answer"]]) assert.equal(run(...args).status, 2, args.join(" "));
       assert.equal(runIn(root, "start", "auto").status, 2);
       assert.equal(fs.existsSync(path.join(root, "flow.json")), false);
     }));
@@ -422,5 +422,80 @@ describe("flow state refusals", () => {
       fs.writeFileSync(path.join(task, "inspect.md"), "# Source\r\n\r\nFix the login\r\nbutton.\r\n");
       assert.equal(run("route", "ready").status, 0);
       assert.equal(state().at, "publish");
+    }));
+});
+
+describe("flow state waits", () => {
+  // Inspect holds its ready outcome behind an approval; broken and blocked leave it without one.
+  const WAITING = phase(
+    "01 - Inspect",
+    ['look[["/aidd-dev:03-assert on the project into inspect.md"]]', 'approve(("Wait for findings approval"))', "ready([ready])", "broken([broken])", "blocked([blocked])"],
+    ["entry --> look", "look -->|ok| approve", "approve -->|auto| ready", "approve -->|approved| ready", "approve -->|refused| look", "look -->|bad| broken", "look -->|none| blocked"],
+  );
+  const withWait = (test) =>
+    withFlow((made) => {
+      fs.writeFileSync(path.join(made.flow, "actions/01-inspect.md"), WAITING);
+      made.report("inspect.md");
+      test(made);
+    });
+
+  it("refuses, interactive, an outcome every path to which crosses the wait, until the user's answer is recorded", () =>
+    withWait(({ run, state }) => {
+      run("start", "interactive");
+      const early = run("route", "ready");
+      assert.equal(early.status, 1);
+      assert.match(early.err, /Wait for findings approval/u);
+      assert.equal(state().at, "inspect");
+      assert.equal(run("wait").status, 0);
+      assert.equal(run("answer", "approved").status, 0);
+      assert.equal(run("route", "ready").status, 0);
+    }));
+
+  it("lets an outcome that can skip the wait, or a stop, leave without an answer", () =>
+    withWait(({ run }) => {
+      run("start", "interactive");
+      assert.equal(run("route", "broken").status, 0);
+      assert.equal(run("route", "repaired").status, 0);
+      assert.equal(run("route", "blocked").status, 0);
+    }));
+
+  it("takes the auto route without any wait", () =>
+    withWait(({ run }) => {
+      run("start", "auto");
+      assert.equal(run("route", "ready").status, 0);
+    }));
+
+  it("keeps a refusal from opening the outcome, and asks again on each entry", () =>
+    withWait(({ run }) => {
+      run("start", "interactive");
+      run("wait");
+      run("answer", "refused");
+      assert.equal(run("route", "ready").status, 1);
+      run("wait");
+      run("answer", "approved");
+      run("route", "ready");
+      run("route", "stopped");
+      assert.equal(run("start", "interactive").status, 0);
+    }));
+
+  it("refuses any route while the wait is held, and an answer with no wait held", () =>
+    withWait(({ run }) => {
+      run("start", "interactive");
+      assert.equal(run("answer", "approved").status, 1);
+      run("wait");
+      assert.equal(run("route", "broken").status, 1);
+      assert.equal(run("answer", "maybe").status, 2);
+    }));
+
+  it("tells an interactive run how to hold at the wait, and, on the answer, the phase again with the command that closes it", () =>
+    withWait(({ run, task, flow }) => {
+      const entered = run("start", "interactive").out;
+      assert.match(entered, / wait, then end your turn/u);
+      run("wait");
+      const answered = run("answer", "approved").out;
+      assert.match(answered, /actions\/01-inspect\.md/u);
+      assert.match(answered, new RegExp(`End the phase with: node "${path.join(flow, "scripts", "flow-state.cjs")}" "${task}" route`, "u"));
+      fs.rmSync(path.join(task, "flow.json"));
+      assert.doesNotMatch(run("start", "auto").out, / wait, then end your turn/u);
     }));
 });

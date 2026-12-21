@@ -6,7 +6,7 @@
 // One caller at a time: two concurrent commands can both read then both write, and one of them is lost.
 const fs = require("node:fs");
 const path = require("node:path");
-const { SUCCESS_END, readRoot, readNodes, declaredReports, declaredCopies, stopsAt, stopOutcomes, incompleteness, routeHint, fill, MODES } = require("./custom/flow-graph.cjs");
+const { SUCCESS_END, readRoot, readNodes, waitsOf, declaredReports, declaredCopies, stopsAt, stopOutcomes, incompleteness, routeHint, fill, MODES } = require("./custom/flow-graph.cjs");
 
 const EXIT_REFUSED = 1;
 const EXIT_USAGE = 2;
@@ -26,6 +26,7 @@ const RUN_TEXTS = ["flow", "at", "mode"];
 const UNQUOTABLE = /["$`]/u;
 const JSON_INDENT = 2;
 const MESSAGES = "messages.json";
+const ANSWERS = ["approved", "refused"];
 
 class Refusal extends Error {}
 class Misuse extends Error {}
@@ -86,8 +87,11 @@ function phaseBrief(root, run, task) {
   const file = root.files.get(run.at);
   const calls = readNodes(text).filter((node) => node.kind === "call");
   const read = calls.length ? [worded("phase-read-calls", { file }), ...calls.map((node) => worded(run.mode === "auto" ? "phase-call-auto" : "phase-call", { call: node.value }))] : [worded("phase-read", { file })];
+  // A turn ends at a wait, so an interactive run is told how to hold there before acting.
+  const [wait] = run.mode === "interactive" ? waitsOf(text).all : [];
+  const hold = wait ? [worded("phase-wait", { wait, script: __filename, task })] : [];
   // A long phase outlives the instruction that started it, so its brief ends with the command that leaves it.
-  return [...read, worded("phase-close", { script: __filename, task, route: routeHint([...root.routes.get(run.at).keys()]) })];
+  return [...read, ...hold, worded("phase-close", { script: __filename, task, route: routeHint([...root.routes.get(run.at).keys()]) })];
 }
 
 /** The phase files the run entered, this one included, read once each; a missing one cannot vouch for its reports. */
@@ -139,6 +143,10 @@ function route(ctx, args) {
   if (!drawn) refuse("run-lost-phase", { phase: found.at });
   const next = drawn.get(outcome);
   if (next === undefined) refuse("run-unknown-outcome", { outcome, phase: found.at, outcomes: [...drawn.keys()].join(", ") });
+  if (found.waiting) refuse("run-held", { wait: found.waiting });
+  // Interactive, an outcome every path to which crosses a wait leaves only once the user approved there.
+  const [unanswered] = found.mode === "interactive" && found.answer !== "approved" ? waitsOf(phaseText(root, found.at) ?? "", outcome).before : [];
+  if (unanswered) refuse("run-unanswered", { outcome, wait: unanswered });
   if (outcome === REPEATED && entriesOf(found, found.at) < ENTRIES_BEFORE_REPEAT) {
     const stops = stopOutcomes(root, found.at);
     refuse("run-unrepaired", { phase: found.at, hint: routeHint([...drawn.keys()].filter((name) => name !== REPEATED && !stops.includes(name))) });
@@ -153,9 +161,33 @@ function route(ctx, args) {
     const [unfaithful] = unfaithfulCopies(root, found, ctx.task);
     if (unfaithful) refuse("run-unfaithful-copy", { outcome, original: unfaithful[0], copy: unfaithful[1] });
   }
-  const run = { ...found, at: next, route: [...found.route, { phase: found.at, outcome }] };
+  const { answer: _answer, ...left } = found;
+  const run = { ...left, at: next, route: [...found.route, { phase: found.at, outcome }] };
   writeRun(ctx.file, run);
   return [worded("run-routed", { outcome, phase: run.at }), ...(next === SUCCESS_END ? [worded("run-ended")] : []), ...phaseBrief(root, run, ctx.task)];
+}
+
+/** Holds the run at its phase's wait: the turn ends on its question, and no route leaves before the answer. */
+function wait(ctx, args) {
+  if (args.length) misuse("misuse-wait");
+  const root = readFlowRoot();
+  const found = ownRun(ctx) ?? refuse("run-unstarted");
+  const [held] = waitsOf(phaseText(root, found.at) ?? "").all;
+  if (!held) refuse("run-no-wait", { phase: found.at });
+  writeRun(ctx.file, { ...found, waiting: held });
+  return [worded("run-waiting", { wait: held, script: __filename, task: ctx.task })];
+}
+
+/** Records the user's answer at the held wait, then briefs the phase again: the answer starts a new turn. */
+function answer(ctx, args) {
+  const [given] = args;
+  if (args.length !== 1 || !ANSWERS.includes(given)) misuse("misuse-answer");
+  const root = readFlowRoot();
+  const found = ownRun(ctx) ?? refuse("run-unstarted");
+  if (!found.waiting) refuse("run-not-held");
+  const { waiting, ...run } = found;
+  writeRun(ctx.file, { ...run, answer: given });
+  return [worded("run-answered", { answer: given, wait: waiting }), ...phaseBrief(root, run, ctx.task)];
 }
 
 /** What the caller is told when a command cannot complete, never a stack trace. */
@@ -165,7 +197,7 @@ function refusalOf(error, file) {
   return `${file}: ${error instanceof Error ? error.message : String(error)}`;
 }
 
-const COMMANDS = { start, route };
+const COMMANDS = { start, route, wait, answer };
 
 function main() {
   const [folder, name, ...args] = process.argv.slice(2);
