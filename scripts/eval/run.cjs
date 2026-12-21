@@ -111,7 +111,26 @@ function skillsRead(command) {
   return [...command.matchAll(SKILL_PATH)].map(([, plugin, name]) => (plugin ? `${plugin}:${name}` : name));
 }
 
-function normalizeCodex(raw) {
+/** Codex's JSON stream omits each spawn, so the saved session gives the calls when there is one. */
+function rolloutCalls(rollout) {
+  const calls = [];
+  const outputs = new Map();
+  for (const { type, payload: p } of lines(rollout)) {
+    if (type !== "response_item") continue;
+    if (p.type === "custom_tool_call_output") outputs.set(p.call_id, p.output.map((o) => o.text ?? "").join(""));
+    if (p.type === "custom_tool_call" && /\bexec_command\(/u.test(p.input)) {
+      calls.push({ tool: "Bash", input: { command: p.input }, id: p.call_id });
+      for (const skill of skillsRead(p.input)) calls.push({ tool: "Skill", input: { skill }, output: "" });
+    }
+    if (p.type === "function_call" && p.name === "spawn_agent") {
+      const { agent_type: role, task_name: task } = JSON.parse(p.arguments);
+      calls.push({ tool: "Agent", input: { subagent_type: role, description: task }, output: "" });
+    }
+  }
+  return calls.map(({ id, ...c }) => (c.tool === "Bash" ? { ...c, output: outputs.get(id) ?? "" } : c));
+}
+
+function normalizeCodex(raw, rollout = "") {
   const calls = [];
   let lastMessage = "";
   for (const { type, item } of lines(raw)) {
@@ -121,12 +140,21 @@ function normalizeCodex(raw) {
       calls.push({ tool: "Bash", input: { command: item.command }, output: item.aggregated_output ?? "" });
       for (const skill of skillsRead(item.command)) calls.push({ tool: "Skill", input: { skill }, output: "" });
     }
-    if (item.type === "collab_tool_call" && item.tool === "spawn_agent") {
-      const role = item.agent_type ?? item.agent_role ?? item.role;
-      calls.push({ tool: "Agent", input: { subagent_type: role, prompt: item.prompt }, output: "" });
-    }
   }
-  return { calls, lastMessage, raw };
+  return { calls: rollout ? rolloutCalls(rollout) : calls, lastMessage, raw };
+}
+
+/** The session a run started is the one whose metadata names no parent. */
+function mainRollout(home) {
+  const dir = path.join(home, ".codex", "sessions");
+  if (!fs.existsSync(dir)) return "";
+  for (const f of fs.readdirSync(dir, { recursive: true })) {
+    if (!/rollout-.*\.jsonl$/u.test(f)) continue;
+    const text = fs.readFileSync(path.join(dir, f), "utf8");
+    const [meta] = lines(text);
+    if (meta?.type === "session_meta" && !meta.payload.parent_thread_id) return text;
+  }
+  return "";
 }
 
 const NORMALIZE = { opencode: normalizeOpencode, codex: normalizeCodex };
@@ -323,7 +351,7 @@ async function runOnce(c, opts) {
   const raw = fs.existsSync(stream) ? fs.readFileSync(stream, "utf8") : "";
   const cause = /exited \d+$/u.test(error ?? "") ? failureCause(raw) : "";
   if (cause) error = `${error}: ${cause.slice(0, 300)}`;
-  const trace = NORMALIZE[opts.host](raw);
+  const trace = NORMALIZE[opts.host](raw, opts.host === "codex" ? mainRollout(home) : "");
   const graders = c.graders.map((g) => grade(g, { trace, cwd }));
   const result = {
     ...scoreRun(graders, error),
@@ -429,4 +457,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { failureCause, grade, loadCase, loadGraders, normalizeCodex, normalizeOpencode, scoreRun };
+module.exports = { failureCause, grade, loadCase, loadGraders, mainRollout, normalizeCodex, normalizeOpencode, scoreRun };

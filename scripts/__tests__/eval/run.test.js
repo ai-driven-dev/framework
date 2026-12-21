@@ -6,6 +6,7 @@ const { test } = require("node:test");
 const {
   grade,
   loadCase,
+  mainRollout,
   normalizeCodex,
   failureCause,
   normalizeOpencode,
@@ -56,15 +57,25 @@ test("codex: a command is Bash, reading a SKILL.md also fires the Skill with its
   assert.match(trace.lastMessage, /^The `--auto` route applies/);
 });
 
-test("codex: a wait is no call, a spawn is an Agent with its role", () => {
-  const spawn = JSON.stringify({
-    type: "item.completed",
-    item: { type: "collab_tool_call", tool: "spawn_agent", agent_type: "aidd-orchestrator-executor", prompt: "build it", status: "completed" },
-  });
-  const calls = normalizeCodex(`${read("codex-stream.jsonl")}${spawn}\n`).calls;
-  assert.equal(calls.filter((c) => c.tool === "Agent").length, 1);
-  const agent = calls.find((c) => c.tool === "Agent");
-  assert.deepEqual([agent.input.subagent_type, agent.input.prompt], ["aidd-orchestrator-executor", "build it"]);
+test("codex: the saved session gives each spawn as an Agent with its role, in order with the commands", () => {
+  const trace = normalizeCodex(read("codex-stream.jsonl"), read("codex-rollout.jsonl"));
+  const agents = trace.calls.filter((c) => c.tool === "Agent").map((c) => c.input.subagent_type);
+  assert.deepEqual(agents, ["aidd-orchestrator-executor", "aidd-orchestrator-validator", "aidd-orchestrator-reviewer"]);
+  const start = trace.calls.findIndex((c) => c.tool === "Bash" && /flow-state\.cjs.*\bstart auto\b/.test(c.input.command));
+  assert.ok(start >= 0 && start < trace.calls.findIndex((c) => c.tool === "Agent"));
+  assert.ok(trace.calls.some((c) => c.tool === "Skill" && c.input.skill === "aidd-orchestrator:04-small-change"));
+  assert.match(trace.lastMessage, /^The `--auto` route applies/);
+});
+
+test("codex: the main session is the one no parent spawned", () => {
+  const home = tmp();
+  const day = path.join(home, ".codex", "sessions", "2026", "01", "01");
+  fs.mkdirSync(day, { recursive: true });
+  const meta = (payload) => `${JSON.stringify({ type: "session_meta", payload })}\n`;
+  fs.writeFileSync(path.join(day, "rollout-a.jsonl"), meta({ id: "child", parent_thread_id: "main" }));
+  fs.writeFileSync(path.join(day, "rollout-b.jsonl"), meta({ id: "main" }));
+  assert.match(mainRollout(home), /"id":"main"/);
+  assert.equal(mainRollout(tmp()), "");
 });
 
 test("a started item is not counted twice", () => {
