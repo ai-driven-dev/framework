@@ -52,3 +52,14 @@ test("a turn that ends while a background agent runs is not a hold: it waits for
   assert.equal(back.background, 0);
   assert.equal(back.ended, true);
 });
+
+test("an agent that reports back in the middle of a turn is done: its notification comes as an attachment", () => {
+  const trace = normalizeTranscript([
+    use("a", "Agent", { subagent_type: "Explore" }),
+    result("a", "Async agent launched successfully.\nagentId: x1"),
+    { type: "attachment", attachment: { type: "queued_command", prompt: "<task-notification>\n<task-id>x1</task-id>\n</task-notification>" } },
+    { type: "assistant", message: { stop_reason: "end_turn", content: [{ type: "text", text: "Approve the plan?" }] } },
+  ]);
+  assert.equal(trace.background, 0);
+  assert.equal(trace.ended, true);
+});

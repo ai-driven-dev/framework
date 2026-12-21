@@ -75,9 +75,8 @@ function normalizeTranscript(list) {
   let ended = false;
   const background = new Set();
   for (const e of list) {
-    if (e.type === "user" && typeof e.message?.content === "string") {
-      for (const [, id] of e.message.content.matchAll(TASK_DONE)) background.delete(id);
-    }
+    // A notification ends its task wherever it lands: a user message between turns, an attachment within one.
+    for (const [, id] of JSON.stringify(e).matchAll(TASK_DONE)) background.delete(id);
     if (e.type === "assistant" && e.message?.stop_reason) ended = e.message.stop_reason === "end_turn";
     if (e.type === "user") ended = false;
     const content = Array.isArray(e.message?.content) ? e.message.content : [];
