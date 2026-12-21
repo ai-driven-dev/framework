@@ -26,20 +26,24 @@ function splitFrontmatter(text) {
   return m ? { data: yaml.load(m[1]) ?? {}, body: m[2] } : { data: {}, body: text };
 }
 
+/** The graders/ of a case folder, or of a branch folder under it. */
+function loadGraders(dir) {
+  const gradersDir = path.join(dir, "graders");
+  if (!fs.existsSync(gradersDir)) return [];
+  return fs
+    .readdirSync(gradersDir)
+    .filter((f) => f.endsWith(".md"))
+    .sort()
+    .map((f) => {
+      const { type, weight = 1, ...config } = splitFrontmatter(fs.readFileSync(path.join(gradersDir, f), "utf8")).data;
+      return { name: f.slice(0, -3), type, weight, config };
+    });
+}
+
 function loadCase(dir) {
   const meta = yaml.load(fs.readFileSync(path.join(dir, "case.yaml"), "utf8")) ?? {};
   const { data, body } = splitFrontmatter(fs.readFileSync(path.join(dir, "prompt.md"), "utf8"));
-  const gradersDir = path.join(dir, "graders");
-  const graders = fs.existsSync(gradersDir)
-    ? fs
-        .readdirSync(gradersDir)
-        .filter((f) => f.endsWith(".md"))
-        .sort()
-        .map((f) => {
-          const { type, weight = 1, ...config } = splitFrontmatter(fs.readFileSync(path.join(gradersDir, f), "utf8")).data;
-          return { name: f.slice(0, -3), type, weight, config };
-        })
-    : [];
+  const graders = loadGraders(dir);
   const script = meta.context?.scaffold_script;
   return {
     name: meta.name ?? path.basename(dir),
@@ -171,7 +175,7 @@ const GRADE = {
     if (a === undefined) return verdict(false, `"after" tool ${name(after)} never called`);
     return verdict(b < a, `${name(before)}@${b} ${b < a ? "precedes" : "does not precede"} ${name(after)}@${a}`);
   },
-  regex({ pattern, target = "last_message", match = "contains" }, { trace, cwd }) {
+  regex({ pattern, flags = "", target = "last_message", match = "contains" }, { trace, cwd }) {
     let text;
     let where;
     if (target === "trace") {
@@ -187,7 +191,7 @@ const GRADE = {
       text = fs.readFileSync(file, "utf8");
       where = `file ${target.path}`;
     }
-    const found = new RegExp(pattern).test(text);
+    const found = new RegExp(pattern, flags).test(text);
     if (match === "not_contains") return verdict(!found, found ? `pattern found in ${where}` : "pattern absent as expected");
     return verdict(found, found ? `matched ${pattern}` : `pattern not found in ${where}`);
   },
@@ -425,4 +429,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { failureCause, grade, loadCase, normalizeCodex, normalizeOpencode, scoreRun };
+module.exports = { failureCause, grade, loadCase, loadGraders, normalizeCodex, normalizeOpencode, scoreRun };

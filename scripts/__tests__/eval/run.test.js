@@ -174,3 +174,9 @@ test("loadCase reads a real evals case: scaffold, plugins, timeout, body and gra
   assert.equal(skill.weight, 1);
   assert.equal(skill.config.max, 0);
 });
+
+test("regex: flags apply, so an `i` grader matches whatever the case", () => {
+  const trace = { calls: [], lastMessage: "Approve the spec?", raw: "" };
+  const r = grade({ name: "asks", type: "regex", weight: 1, config: { pattern: "approv", flags: "i" } }, { trace, cwd: tmp() });
+  assert.equal(r.passed, true, r.explanation);
+});
