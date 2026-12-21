@@ -682,6 +682,41 @@ describe("aidd-ui validator entries", () => {
     });
   });
 
+  describe("E16 Stop holds a review written in the turn that proposed what it judges", () => {
+    const REVIEW = `${UI}/reviews/button-review.md`;
+    const review = "---\nid: button-review\nkind: review\nstatus: validated\nversion: 1\nscope: components\nscreens: [button]\n---\n\n# Button review\n\n## Verdicts\n\n| Screen | State | Version | Verdict | Comment |\n| --- | --- | --- | --- | --- |\n| button | default | 1 | ok | |\n";
+    const judged = `${REVIEW} judges button in the turn that proposed it => remove its verdict on button and wait for the person's verdict`;
+    const writeReview = () => {
+      fs.mkdirSync(path.join(tmp, UI, "reviews"), { recursive: true });
+      fs.writeFileSync(path.join(tmp, REVIEW), review);
+    };
+
+    it("holds the turn once on a review of an element the same turn created", () => {
+      const button = fs.readFileSync(path.join(tmp, BUTTON), "utf8");
+      fs.rmSync(path.join(tmp, BUTTON));
+      begin();
+      fs.writeFileSync(path.join(tmp, BUTTON), button);
+      writeReview();
+      assert.deepEqual(hook(stop()), finish(errorsText([judged])));
+      assert.deepEqual(hook(stop()), silent);
+    });
+
+    it("lets a turn review an element proposed when it began", () => {
+      begin();
+      writeReview();
+      assert.deepEqual(hook(stop()), silent);
+    });
+
+    it("leaves a review that stood when the turn began, whatever it judges", () => {
+      const button = fs.readFileSync(path.join(tmp, BUTTON), "utf8");
+      fs.rmSync(path.join(tmp, BUTTON));
+      writeReview();
+      begin();
+      fs.writeFileSync(path.join(tmp, BUTTON), button);
+      assert.deepEqual(hook(stop()), silent);
+    });
+  });
+
   describe("E13 Stop never holds the turn on a standing error", () => {
     for (const command of [`node ${ENGINE} validate ${tmp}`, `node ${ENGINE} impact button --root ${tmp}`, `node ${ENGINE} publish button --root ${tmp}`]) {
       it(`does not mark the turn when the engine only reads: ${command.replace(tmp, "<root>").replace(ENGINE, "aidd-ui.cjs")}`, () => {
