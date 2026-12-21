@@ -3,5 +3,6 @@
   "errors": "aidd-ui: {count} errors, 0 warnings",
   "error": "{where} {rule}{excerpt} => {fix}",
   "unasked": "{file} validated in the turn that wrote it => set status: proposed and wait for the person's verdict",
-  "unasked-published": "{file} published in the turn that wrote it => run bump --task <folder> --change {id} and wait for the person's verdict"
+  "unasked-published": "{file} published in the turn that wrote it => run bump --task <folder> --change {id} and wait for the person's verdict",
+  "unasked-review": "{file} judges {id} in the turn that proposed it => remove its verdict on {id} and wait for the person's verdict"
 }
