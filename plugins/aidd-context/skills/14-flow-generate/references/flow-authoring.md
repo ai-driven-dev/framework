@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | Skill call | an installed skill already owns the procedure | the input the skill needs |
 | Agent call | work that needs a fresh context: an independent judgement, a heavy read kept out of the main thread, parallel work or restricted tools | [brief.md](../assets/brief.md) |
-| Human wait | only the user can give the decision | what is decided, with one route per answer |
+| Human wait | only the user can give the decision | what is decided, with one route per answer; one wait per phase |
 | Plain step | glue between calls: read a result, choose a route | none |
 
 - Never judge work in the context that produced it.

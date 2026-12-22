@@ -145,9 +145,11 @@ function checkPhaseFiles(graph, hit) {
   });
 }
 
-/** A capability belongs in a call node, addressed as a slash command; a wait needs one route per answer. */
+/** A capability belongs in a call node, addressed as a slash command; a phase holds one wait, with one route per answer. */
 function checkSteps(graph, hit) {
+  let waits = 0;
   for (const [id, { kind, value, line, routes }] of graph.nodes) {
+    if (kind === "wait" && ++waits > 1) hit(line, "multiple-waits", { id });
     const text = value ?? "";
     const named = [...text.matchAll(CAPABILITY)];
     if (kind === "step") for (const [, , ref] of named) hit(line, "step-calls-capability", { ref });

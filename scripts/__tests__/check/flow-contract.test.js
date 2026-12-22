@@ -56,6 +56,7 @@ describe("flow contract", () => {
     "a step that names a capability": ["actions/01-frame.md", (text) => text.replace('take["Take the request', 'take["Run /aidd-pm:04-spec on the request'), "step-calls-capability"],
     "a skill call without its slash": ["actions/01-frame.md", (text) => text.replace('[["/aidd-pm:04-spec', '[["aidd-pm:04-spec'), "unaddressed-capability"],
     "a wait with one answer": ["actions/01-frame.md", (text) => text.replace("  approve -->|auto| assume\n", "").replace("  approve -->|refused| take\n", ""), "wait-routes"],
+    "a phase with two waits": ["actions/01-frame.md", (text) => text.replace('  ready(["spec.md ready"])\n', '  again(("Wait once more"))\n  ready(["spec.md ready"])\n').replace("  assume -->|undecided| stopped\n", "  assume -->|undecided| stopped\n  take -->|twice| again\n  again -->|auto| stopped\n  again -->|approved| ready\n"), "multiple-waits"],
     "a step nothing reaches": ["actions/01-frame.md", (text) => text.replace("  entry --> take\n", '  lonely["Unreached step"]\n  entry --> take\n'), "unreachable"],
     "a step that leads to no end": ["actions/01-frame.md", (text) => text.replace("  entry --> take\n", '  dead["Stuck step"]\n  entry --> take\n  take -->|stuck| dead\n'), "no-terminal-path"],
     "a row no node or edge draws": ["actions/01-frame.md", (text) => text.replace("  entry --> take\n", "  entry --> take\n  what is this\n"), "unknown-row"],
