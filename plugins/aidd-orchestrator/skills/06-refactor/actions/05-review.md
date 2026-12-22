@@ -17,10 +17,5 @@ flowchart TD
   approve -->|auto| cleared
   approve -->|approved| cleared
   approve -->|refused| findings
-  approve -->|refused-scope| stopped
+  approve -->|scope-changed| stopped
 ```
-
-## Rules
-
-- A pinned test edited since the pin commit is a finding, never cleared.
-- A refusal that changes what to refactor is `refused-scope`, and any other refusal is `refused`.

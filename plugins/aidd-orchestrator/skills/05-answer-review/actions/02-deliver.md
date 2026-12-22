@@ -3,13 +3,13 @@
 ```mermaid
 flowchart TD
   entry(["triage.md"])
-  conflict["Take a conflict with the base to the merge, none to the fixes"]
+  conflict["Conflict with the base"]
   merge[["/aidd-vcs:05-resolve-conflict after merging the base into the branch"]]
   merged[["/aidd-vcs:01-commit the merge"]]
-  triage["Take a fix that needs a design decision to a plan, a plain fix to the build, and no fix to the end"]
-  plan[["/aidd-dev:01-plan from triage.md"]]
+  triage["A fix needing a design decision, a plain fix or no fix"]
+  plan[["/aidd-dev:01-plan from triage.md, writing plan.md"]]
   approve(("Wait for plan approval"))
-  build[["executor agent fixes each fix group of triage.md in its own commit using /aidd-vcs:01-commit, running /aidd-dev:02-implement when a plan exists"]]
+  build[["executor agent fixes each fix group of triage.md in its own commit using /aidd-vcs:01-commit, running /aidd-dev:02-implement on plan.md when it exists"]]
   delivered(["Fixes committed"])
   unchanged(["No fix to deliver"])
   stopped(["Merge needs a human decision, plan impossible or build blocked"])
@@ -31,7 +31,3 @@ flowchart TD
   build -->|built| delivered
   build -->|blocked| stopped
 ```
-
-## Rules
-
-- A merge alone with no fix to deliver is `unchanged`: the merge is pushed by publish.

@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart TD
-  entry(["SHA and source.md"])
+  entry(["SHA"])
   review[["reviewer agent runs /aidd-dev:05-review on the code axis over the SHA range into review.md"]]
   approve(("Wait for outcome approval"))
   cleared(["Cleared"])
@@ -17,9 +17,5 @@ flowchart TD
   approve -->|auto| cleared
   approve -->|approved| cleared
   approve -->|refused| findings
-  approve -->|refused-scope| stopped
+  approve -->|scope-changed| stopped
 ```
-
-## Rules
-
-- A refusal that changes what to build is `refused-scope`, and any other refusal is `refused`.

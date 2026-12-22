@@ -8,7 +8,7 @@ flowchart TD
   original["Write the ticket or report verbatim into ticket.md"]
   branch["Branch off the base per the project's convention, unless already on this task's branch"]
   source["Copy ticket.md verbatim into source.md, then any refusal"]
-  debug[["/aidd-dev:08-debug on source.md, its code read by explorer agents, into debug.md of the task folder"]]
+  debug[["/aidd-dev:08-debug on source.md, its code read by explorer agents, into debug.md"]]
   approve(("Wait for diagnosis approval"))
   ready(["debug.md ready"])
   stopped(["Report empty, ticket unavailable or cause unconfirmed"])

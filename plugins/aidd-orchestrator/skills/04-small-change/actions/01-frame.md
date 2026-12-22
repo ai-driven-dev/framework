@@ -25,7 +25,3 @@ flowchart TD
   approve -->|approved| ready
   approve -->|refused| take
 ```
-
-## Rules
-
-- Stop on a request that names no clear change: it belongs to the sdlc flow.

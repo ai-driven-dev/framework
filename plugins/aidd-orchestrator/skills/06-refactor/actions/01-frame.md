@@ -9,7 +9,7 @@ flowchart TD
   scope["Write the scope, the one axis (cleanup, performance or architecture) and the constraints into scope.md, then any refusal"]
   approve(("Wait for scope approval"))
   ready(["scope.md ready"])
-  stopped(["Request empty, scope unfound or axis unclear"])
+  stopped(["Request empty or scope unclear"])
   entry --> take
   take -->|request| branch
   take -->|report| report
@@ -17,7 +17,7 @@ flowchart TD
   report --> branch
   branch --> scope
   scope -->|framed| approve
-  scope -->|unfound| stopped
+  scope -->|unclear| stopped
   approve -->|auto| ready
   approve -->|approved| ready
   approve -->|refused| take
@@ -27,4 +27,3 @@ flowchart TD
 
 - Name one axis, and stop on a request for more than one.
 - Stop on a request that changes behavior or hardens security, and name the flow to use.
-- An audit report's findings of the axis, with the pillar `code-quality` read as `cleanup`, are the scope.

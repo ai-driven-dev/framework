@@ -17,9 +17,5 @@ flowchart TD
   approve -->|auto| cleared
   approve -->|approved| cleared
   approve -->|refused| findings
-  approve -->|refused-scope| stopped
+  approve -->|scope-changed| stopped
 ```
-
-## Rules
-
-- A refusal that changes what to build is `refused-scope`, and any other refusal is `refused`.

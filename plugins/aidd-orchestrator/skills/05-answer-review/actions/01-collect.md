@@ -8,7 +8,7 @@ flowchart TD
   read["Read its unresolved review threads, general comments, CI status and conflict with the base"]
   group["Group the comments on one defect, blockers first, and triage each group as fix, answer, ask or follow-up"]
   write["Write each group with its triage and evidence, or none, into triage.md"]
-  open["Take an open group or a red CI or a conflict to approval, and nothing open to the end"]
+  open["An open group, a red CI or a conflict"]
   approve(("Wait for triage approval"))
   triaged(["triage.md ready"])
   empty(["Nothing to answer"])

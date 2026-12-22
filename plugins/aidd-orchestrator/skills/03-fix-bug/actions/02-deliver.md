@@ -3,10 +3,10 @@
 ```mermaid
 flowchart TD
   entry(["debug.md"])
-  triage["Take a fix that needs a design decision to a plan, and a plain fix to the build"]
-  plan[["/aidd-dev:01-plan from debug.md"]]
+  triage["Fix needs a design decision or is plain"]
+  plan[["/aidd-dev:01-plan from debug.md, writing plan.md"]]
   approve(("Wait for plan approval"))
-  build[["executor agent writes the regression test of debug.md red, then the fix, running /aidd-dev:02-implement when a plan exists, committing the test with the fix using /aidd-vcs:01-commit"]]
+  build[["executor agent writes the regression test of debug.md red, then the fix, running /aidd-dev:02-implement on plan.md when it exists, committing the test with the fix using /aidd-vcs:01-commit"]]
   fix[["executor agent repairs the failures handed to it, committing with /aidd-vcs:01-commit"]]
   push["Push the branch"]
   delivered(["Fix pushed"])
