@@ -138,6 +138,13 @@ describe("scaffold flow", () => {
     });
   }
 
+  it("refuses a plan without ends as a flow without its success end, not as a crash", () => {
+    const { status, err } = scaffold({ ...PLAN, ends: undefined });
+    assert.equal(status, 1);
+    assert.doesNotMatch(err, /TypeError/u);
+    assert.match(err, /done/u);
+  });
+
   it("refuses a call without its two arguments", () => {
     assert.equal(spawnSync(process.execPath, [SCAFFOLD, "-"], { input: "{}", encoding: "utf8" }).status, 2);
   });

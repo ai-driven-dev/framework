@@ -188,7 +188,7 @@ function main(args) {
     return refuse(error instanceof Error ? error.message : String(error));
   }
   const found = worded(refusals(plan));
-  const files = found.length > 0 ? undefined : skillFiles({ ...plan, phases: plan.phases.map((phase) => ({ ...phase, routes: phase.routes ?? {} })) }, rootText, phaseText);
+  const files = found.length > 0 ? undefined : skillFiles({ ...plan, ends: plan.ends ?? [], phases: plan.phases.map((phase) => ({ ...phase, routes: phase.routes ?? {} })) }, rootText, phaseText);
   const refused = files ? graphRefusals(files.get("SKILL.md")) : found;
   if (refused.length > 0) return refuse([...worded([line("plan-refused")]), ...refused].join("\n"));
   writeSkillFiles(flow, files);
