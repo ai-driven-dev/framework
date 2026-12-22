@@ -117,7 +117,7 @@ function rolloutCalls(rollout) {
   const outputs = new Map();
   for (const { type, payload: p } of lines(rollout)) {
     if (type !== "response_item") continue;
-    if (p.type === "custom_tool_call_output") outputs.set(p.call_id, p.output.map((o) => o.text ?? "").join(""));
+    if (p.type === "custom_tool_call_output") outputs.set(p.call_id, typeof p.output === "string" ? p.output : p.output.map((o) => o.text ?? "").join(""));
     if (p.type === "custom_tool_call" && /\bexec_command\(/u.test(p.input)) {
       calls.push({ tool: "Bash", input: { command: p.input }, id: p.call_id });
       for (const skill of skillsRead(p.input)) calls.push({ tool: "Skill", input: { skill }, output: "" });
@@ -156,6 +156,9 @@ function mainRollout(home) {
   }
   return "";
 }
+
+/** Without its rollout a codex trace holds no spawn: a `max: 0` Agent grader would pass on nothing. */
+const missingRollout = (host, home) => (host === "codex" && !mainRollout(home) ? "codex wrote no session rollout" : null);
 
 const NORMALIZE = { opencode: normalizeOpencode, codex: normalizeCodex };
 
@@ -282,6 +285,7 @@ function exec(cmd, args, { cwd, env, timeoutMs, outFile }) {
     const out = outFile ? fs.openSync(outFile, "w") : "ignore";
     const child = spawn(cmd, args, { cwd, env, detached: true, stdio: ["ignore", out, out] });
     let timedOut = false;
+    let killTimer;
     const kill = (signal) => {
       try {
         process.kill(-child.pid, signal);
@@ -290,17 +294,19 @@ function exec(cmd, args, { cwd, env, timeoutMs, outFile }) {
     const timer = setTimeout(() => {
       timedOut = true;
       kill("SIGTERM");
-      setTimeout(() => kill("SIGKILL"), KILL_GRACE_MS);
+      killTimer = setTimeout(() => kill("SIGKILL"), KILL_GRACE_MS);
     }, timeoutMs);
-    child.on("close", (code) => {
+    let finished = false;
+    const finish = (result) => {
+      if (finished) return;
+      finished = true;
       clearTimeout(timer);
+      clearTimeout(killTimer);
       if (outFile) fs.closeSync(out);
-      resolve({ code, timedOut });
-    });
-    child.on("error", () => {
-      clearTimeout(timer);
-      resolve({ code: 1, timedOut });
-    });
+      resolve({ timedOut, ...result });
+    };
+    child.on("close", (code) => finish({ code }));
+    child.on("error", (e) => finish({ code: 1, spawnError: e.code ?? e.message }));
   });
 }
 
@@ -309,10 +315,13 @@ const AUTH = {
   codex: [".codex/auth.json"],
 };
 
-/** PWD too: a host resolving its project from it would otherwise work in the caller's directory. */
+const SECRET_ENV = /^(GH_|GITHUB_|XDG_|CODEX_HOME$)|(TOKEN|API_KEY|SECRET|PASSWORD)/u;
+
+/** PWD too: a host resolving its project from it would otherwise work in the caller's directory. The caller's own logins stay out: the host runs with the copied auth only. */
 function isolatedEnv(home, cwd) {
   const env = { ...process.env, HOME: home, PWD: cwd };
-  for (const k of Object.keys(env)) if (k.startsWith("XDG_") || k === "CODEX_HOME") delete env[k];
+  for (const k of Object.keys(env)) if (SECRET_ENV.test(k)) delete env[k];
+  env.PATH = `${path.join(cwd, "bin")}${path.delimiter}${env.PATH ?? ""}`;
   return env;
 }
 
@@ -324,6 +333,12 @@ function copyAuth(host, from, to) {
     fs.copyFileSync(src, path.join(to, rel));
   }
 }
+
+function removeAuth(host, home) {
+  for (const rel of AUTH[host]) fs.rmSync(path.join(home, rel), { force: true });
+}
+
+const budgetSeconds = (c, branch) => c.timeoutSeconds * (branch ? 2 : 1);
 
 /** A reply goes back into the run's own session: the isolated home holds no other. */
 function hostCommand(host, model, cwd, prompt, resume = false) {
@@ -353,12 +368,23 @@ function loadBranches(dir) {
 }
 
 async function runOnce(c, opts, branch = null) {
-  const startedAt = new Date();
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `eval-${opts.host}-`));
+  const home = path.join(dir, "home");
+  fs.mkdirSync(home);
+  try {
+    return await runIn(c, opts, branch, dir);
+  } finally {
+    // A kept directory is read by hand and shared: the copied login never stays in it.
+    if (opts.keep) removeAuth(opts.host, home);
+    else fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+async function runIn(c, opts, branch, dir) {
+  const startedAt = new Date();
   const cwd = path.join(dir, "cwd");
   const home = path.join(dir, "home");
   fs.mkdirSync(cwd);
-  fs.mkdirSync(home);
   const env = isolatedEnv(home, cwd);
   if (opts.home) copyAuth(opts.host, opts.home, home);
   const streams = [];
@@ -376,16 +402,17 @@ async function runOnce(c, opts, branch = null) {
     if (r.status !== 0) error = `setup failed: ${(r.stderr || r.stdout).trim().slice(-300)}`;
   }
   const t0 = Date.now();
-  const deadline = t0 + c.timeoutSeconds * MS * (branch ? 2 : 1);
+  const deadline = t0 + budgetSeconds(c, branch) * MS;
   const turn = async (prompt, resume) => {
     const out = path.join(dir, `turn-${streams.length + 1}.jsonl`);
     streams.push(out);
     const [cmd, args] = hostCommand(opts.host, opts.model, cwd, prompt, resume);
     const r = await exec(cmd, args, { cwd, env, timeoutMs: Math.max(deadline - Date.now(), MS), outFile: out });
     const raw = fs.existsSync(out) ? fs.readFileSync(out, "utf8") : "";
-    if (r.timedOut) return `timeout after ${c.timeoutSeconds}s${prefixed(hostLogCause(home))}`;
+    if (r.spawnError) return r.spawnError === "ENOENT" ? `${cmd} not found on PATH` : `${cmd} failed to start: ${r.spawnError}`;
+    if (r.timedOut) return `timeout after ${budgetSeconds(c, branch)}s${prefixed(hostLogCause(home))}`;
     if (r.code !== 0) return `${cmd} exited ${r.code}${prefixed(failureCause(raw))}`;
-    return null;
+    return missingRollout(opts.host, home);
   };
   const traceOf = (from = 0) =>
     NORMALIZE[opts.host](streams.slice(from).map((f) => (fs.existsSync(f) ? fs.readFileSync(f, "utf8") : "")).join(""), opts.host === "codex" ? mainRollout(home) : "");
@@ -405,7 +432,7 @@ async function runOnce(c, opts, branch = null) {
       ...branch.graders.map((g) => ({ ...grade(g, { trace: after, cwd }), name: `${branch.name}/${g.name}` })),
     ];
   }
-  const result = {
+  return {
     ...scoreRun(graders, error),
     turns: traceOf().calls.length,
     durationSeconds: Math.round((Date.now() - t0) / MS),
@@ -414,8 +441,6 @@ async function runOnce(c, opts, branch = null) {
     tracePath: opts.keep ? dir : null,
     graders,
   };
-  if (!opts.keep) fs.rmSync(dir, { recursive: true, force: true });
-  return result;
 }
 
 async function pool(tasks, jobs) {
@@ -513,4 +538,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { MAX_HOLDS, RUN_OVER, failureCause, grade, hostCommand, hostLogCause, loadBranches, loadCase, loadGraders, mainRollout, normalizeCodex, normalizeOpencode, scoreRun };
+module.exports = { budgetSeconds, copyAuth, exec, isolatedEnv, missingRollout, removeAuth, rolloutCalls, runOnce, MAX_HOLDS, RUN_OVER, failureCause, grade, hostCommand, hostLogCause, loadBranches, loadCase, loadGraders, mainRollout, normalizeCodex, normalizeOpencode, scoreRun };

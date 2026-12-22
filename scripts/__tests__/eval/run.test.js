@@ -4,7 +4,15 @@ const os = require("node:os");
 const path = require("node:path");
 const { test } = require("node:test");
 const {
+  budgetSeconds,
+  copyAuth,
+  exec,
   grade,
+  isolatedEnv,
+  missingRollout,
+  removeAuth,
+  rolloutCalls,
+  runOnce,
   loadCase,
   mainRollout,
   normalizeCodex,
@@ -232,4 +240,94 @@ test("regex: flags apply, so an `i` grader matches whatever the case", () => {
   const trace = { calls: [], lastMessage: "Approve the spec?", raw: "" };
   const r = grade({ name: "asks", type: "regex", weight: 1, config: { pattern: "approv", flags: "i" } }, { trace, cwd: tmp() });
   assert.equal(r.passed, true, r.explanation);
+});
+
+test("isolatedEnv: the run's own home, no token or API key of the caller, the case's bin first on PATH", () => {
+  const saved = { ...process.env };
+  Object.assign(process.env, { GH_TOKEN: "a", GITHUB_TOKEN: "b", OPENAI_API_KEY: "c", ANTHROPIC_API_KEY: "d", XDG_CONFIG_HOME: "/x", CODEX_HOME: "/y", KEEP_ME: "1" });
+  try {
+    const env = isolatedEnv("/h", "/w");
+    assert.deepEqual([env.HOME, env.PWD, env.KEEP_ME], ["/h", "/w", "1"]);
+    for (const k of ["GH_TOKEN", "GITHUB_TOKEN", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "XDG_CONFIG_HOME", "CODEX_HOME"]) assert.equal(k in env, false, k);
+    assert.ok(env.PATH.startsWith(`${path.join("/w", "bin")}${path.delimiter}`));
+  } finally {
+    for (const k of Object.keys(process.env)) if (!(k in saved)) delete process.env[k];
+    Object.assign(process.env, saved);
+  }
+});
+
+test("copyAuth copies the host's login into the run home and removeAuth deletes exactly that", () => {
+  const from = tmp();
+  const to = tmp();
+  fs.mkdirSync(path.join(from, ".codex"));
+  fs.writeFileSync(path.join(from, ".codex", "auth.json"), "{}");
+  fs.writeFileSync(path.join(from, ".codex", "config.toml"), "");
+  copyAuth("codex", from, to);
+  assert.ok(fs.existsSync(path.join(to, ".codex", "auth.json")));
+  fs.writeFileSync(path.join(to, ".codex", "history.jsonl"), "kept");
+  removeAuth("codex", to);
+  assert.deepEqual(fs.readdirSync(path.join(to, ".codex")), ["history.jsonl"]);
+});
+
+const leftovers = () => new Set(fs.readdirSync(os.tmpdir()).filter((f) => f.startsWith("eval-opencode-")));
+const fresh = (before) => [...leftovers()].filter((f) => !before.has(f));
+
+test("runOnce removes its directory even when it throws", async () => {
+  const before = leftovers();
+  await assert.rejects(runOnce({ scaffold: null, plugins: null, timeoutSeconds: 1, graders: [] }, { host: "opencode", model: "m" }));
+  assert.deepEqual(fresh(before), []);
+});
+
+test("runOnce --keep hands back the directory without the login it copied", async () => {
+  const before = leftovers();
+  const auth = tmp();
+  fs.mkdirSync(path.join(auth, ".local", "share", "opencode"), { recursive: true });
+  fs.writeFileSync(path.join(auth, ".local", "share", "opencode", "auth.json"), "{}");
+  const scaffold = path.join(auth, "fail.sh");
+  fs.writeFileSync(scaffold, "exit 1\n");
+  const r = await runOnce({ scaffold, plugins: [], timeoutSeconds: 1, graders: [] }, { host: "opencode", model: "m", home: auth, keep: true });
+  try {
+    assert.match(r.error, /^scaffold failed/);
+    assert.ok(fs.existsSync(r.tracePath));
+    assert.equal(fs.existsSync(path.join(r.tracePath, "home", ".local", "share", "opencode", "auth.json")), false);
+  } finally {
+    for (const f of fresh(before)) fs.rmSync(path.join(os.tmpdir(), f), { recursive: true, force: true });
+  }
+});
+
+test("exec: a host binary that is missing is named, and no kill timer outlives a finished run", async () => {
+  const out = path.join(tmp(), "out.jsonl");
+  const missing = await exec("aidd-no-such-host", [], { cwd: tmp(), env: process.env, timeoutMs: 1000, outFile: out });
+  assert.equal(missing.spawnError, "ENOENT");
+  const timers = () => process.getActiveResourcesInfo().filter((r) => r === "Timeout").length;
+  const before = timers();
+  const killed = await exec("sleep", ["5"], { cwd: tmp(), env: process.env, timeoutMs: 50, outFile: out });
+  assert.equal(killed.timedOut, true);
+  assert.equal(timers(), before);
+});
+
+test("a codex run without a main rollout is an error, not an empty trace", () => {
+  assert.match(missingRollout("codex", tmp()), /rollout/);
+  assert.equal(missingRollout("opencode", tmp()), null);
+  const home = tmp();
+  fs.mkdirSync(path.join(home, ".codex", "sessions"), { recursive: true });
+  fs.writeFileSync(path.join(home, ".codex", "sessions", "rollout-a.jsonl"), `${JSON.stringify({ type: "session_meta", payload: { id: "main" } })}\n`);
+  assert.equal(missingRollout("codex", home), null);
+});
+
+test("a resumed run has twice the case's time, and says so when it times out", () => {
+  assert.equal(budgetSeconds({ timeoutSeconds: 300 }, null), 300);
+  assert.equal(budgetSeconds({ timeoutSeconds: 300 }, { name: "approved" }), 600);
+});
+
+test("rolloutCalls: a tool output may be a plain string as well as a list of text parts", () => {
+  const item = (payload) => JSON.stringify({ type: "response_item", payload });
+  const call = (id) => item({ type: "custom_tool_call", call_id: id, input: "await tools.exec_command({cmd:\"ls\"})" });
+  const rollout = [
+    call("a"),
+    item({ type: "custom_tool_call_output", call_id: "a", output: "plain" }),
+    call("b"),
+    item({ type: "custom_tool_call_output", call_id: "b", output: [{ text: "one" }, { text: "two" }] }),
+  ].join("\n");
+  assert.deepEqual(rolloutCalls(rollout).map((c) => c.output), ["plain", "onetwo"]);
 });
