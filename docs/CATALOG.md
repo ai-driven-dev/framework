@@ -151,7 +151,7 @@ Runs feature, bug and small-change delivery flows, and the product backlog.
 
 | Skill            | Role                                                    | Protocols                   |
 | ---------------- | ------------------------------------------------------- | --------------------------- |
-| `01-sdlc`        | Deliver a request end to end into a draft pull request, supervised or `--auto` | `frame`, `deliver`, `review`, `challenge`, `repair`, `publish` |
+| `01-sdlc`        | Deliver a request end to end into a draft pull request, supervised or `--auto` | `frame`, `deliver`, `assert`, `review`, `challenge`, `repair`, `publish` |
 | `02-backlog`     | Route backlog intake, refinement, lifecycle, and repair | `01-inspect` to `08-verify` |
 | `03-fix-bug`     | Diagnose a bug and fix it test first into a draft pull request | `frame`, `deliver`, `assert`, `review`, `repair`, `publish` |
 | `04-small-change` | Deliver a small, clearly stated change into a draft pull request | `frame`, `deliver`, `assert`, `review`, `repair`, `publish` |
