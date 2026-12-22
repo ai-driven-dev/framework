@@ -105,6 +105,21 @@ describe("flow state", () => {
       assert.equal(run("route", "broken").status, 1);
     }));
 
+  it("marks the run ended on reaching an end, success or stop, and on no phase", () =>
+    withFlow(({ run, state, report }) => {
+      run("start", "auto");
+      assert.equal(state().ended, undefined);
+      assert.equal(run("route", "blocked").status, 0);
+      assert.deepEqual([state().at, state().ended], ["blocked", true]);
+      run("start", "auto");
+      assert.equal(state().ended, undefined);
+      report("inspect.md", "summary.md");
+      run("route", "ready");
+      assert.equal(state().ended, undefined);
+      run("route", "opened");
+      assert.deepEqual([state().at, state().ended], ["done", true]);
+    }));
+
   it("tells the caller once, on reaching the success end and not on a stop end", () =>
     withFlow(({ run, report }) => {
       const sentence = MESSAGES["run-ended"];

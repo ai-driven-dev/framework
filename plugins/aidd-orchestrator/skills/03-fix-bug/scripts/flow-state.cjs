@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 "use strict";
-// Records a run of the flow holding this script in <task-folder>/flow.json, refuses any outcome its root graph does not
+// Records a run of the flow holding this script in <task-folder>/flow.json (an `ended` run is at one of the graph's ends), refuses any outcome its root graph does not
 // draw, and refuses a route on while a report that the routes taken declare is missing from the task folder, or a declared copy
 // does not hold its original's text.
 // The hold at a wait is advisory: nothing stops a model from running wait then answer in the same turn.
@@ -163,7 +163,8 @@ function route(ctx, args) {
     if (unfaithful) refuse("run-unfaithful-copy", { outcome, original: unfaithful[0], copy: unfaithful[1] });
   }
   const { answer: _answer, ...left } = found;
-  const run = { ...left, at: next, route: [...found.route, { phase: found.at, outcome }] };
+  // An end is the one place a hook cannot tell from a phase: it has no graph.
+  const run = { ...left, at: next, route: [...found.route, { phase: found.at, outcome }], ...(root.ends.has(next) ? { ended: true } : {}) };
   writeRun(ctx.file, run);
   return [worded("run-routed", { outcome, phase: run.at }), ...(next === SUCCESS_END ? [worded("run-ended")] : []), ...phaseBrief(root, run, ctx.task)];
 }
