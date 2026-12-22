@@ -1,4 +1,4 @@
-# 06 - Publish
+# 07 - Publish
 
 ```mermaid
 flowchart TD

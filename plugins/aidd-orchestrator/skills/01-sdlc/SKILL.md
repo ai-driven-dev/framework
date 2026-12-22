@@ -11,17 +11,22 @@ flowchart TD
   entry(["Request"])
   frame["actions/01-frame.md"]
   deliver["actions/02-deliver.md"]
-  review["actions/03-review.md"]
-  challenge["actions/04-challenge.md"]
-  repair["actions/05-repair.md"]
-  publish["actions/06-publish.md"]
+  assert["actions/03-assert.md"]
+  review["actions/04-review.md"]
+  challenge["actions/05-challenge.md"]
+  repair["actions/06-repair.md"]
+  publish["actions/07-publish.md"]
   done(["Draft pull request"])
   stopped(["Run stopped"])
   entry --> frame
   frame -->|ready| deliver
   frame -->|stopped| stopped
-  deliver -->|delivered| review
+  deliver -->|delivered| assert
   deliver -->|stopped| stopped
+  assert -->|cleared| review
+  assert -->|findings| repair
+  assert -->|repeated| review
+  assert -->|stopped| stopped
   review -->|cleared| challenge
   review -->|findings| repair
   review -->|repeated| challenge
@@ -30,6 +35,7 @@ flowchart TD
   challenge -->|findings| repair
   challenge -->|repeated| publish
   challenge -->|stopped| stopped
+  repair -->|assert-repaired| assert
   repair -->|review-repaired| review
   repair -->|challenge-repaired| challenge
   repair -->|stopped| stopped

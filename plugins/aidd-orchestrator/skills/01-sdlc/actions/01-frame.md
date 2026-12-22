@@ -34,5 +34,4 @@ flowchart TD
 
 ## Rules
 
-- Assume only what a user of the change expects complete, never a wider scope.
-- In auto mode, settle each open detail within the stated outcome and scope, preferring a default the repository already has, record it on its question line, and leave a question `undecided` only when the outcome or its actor cannot be told, two explicit requirements conflict, or going on needs an action the transversal rules withhold.
+- Assume only what a user of the change expects complete within its stated scope, preferring a default the repository already has, and leave a question `undecided` only when the outcome or its actor cannot be told, two explicit requirements conflict, or going on needs an action the transversal rules withhold.

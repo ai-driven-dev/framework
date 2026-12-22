@@ -41,10 +41,11 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 |-------|------|---|
 | `actions` | [01-frame.md](skills/01-sdlc/actions/01-frame.md) | - |
 | `actions` | [02-deliver.md](skills/01-sdlc/actions/02-deliver.md) | - |
-| `actions` | [03-review.md](skills/01-sdlc/actions/03-review.md) | - |
-| `actions` | [04-challenge.md](skills/01-sdlc/actions/04-challenge.md) | - |
-| `actions` | [05-repair.md](skills/01-sdlc/actions/05-repair.md) | - |
-| `actions` | [06-publish.md](skills/01-sdlc/actions/06-publish.md) | - |
+| `actions` | [03-assert.md](skills/01-sdlc/actions/03-assert.md) | - |
+| `actions` | [04-review.md](skills/01-sdlc/actions/04-review.md) | - |
+| `actions` | [05-challenge.md](skills/01-sdlc/actions/05-challenge.md) | - |
+| `actions` | [06-repair.md](skills/01-sdlc/actions/06-repair.md) | - |
+| `actions` | [07-publish.md](skills/01-sdlc/actions/07-publish.md) | - |
 | `assets` | [brief.md](skills/01-sdlc/assets/brief.md) | - |
 | `scripts` | [flow-state.cjs](skills/01-sdlc/scripts/flow-state.cjs) | - |
 | `scripts` | [messages.json](skills/01-sdlc/scripts/messages.json) | - |
