@@ -1054,6 +1054,7 @@ test("a turn that ends with its run between two phases is answered with the phas
   const found = lines(runSession(runRecord()).stop());
   assert.equal(found.length, 1);
   assert.match(found[0], new RegExp(`^${RUN}:\\d+ RUN-01 .*deliver`, "u"));
+  assert.doesNotMatch(found[0], /\bstop\b|\bwait\b/u, "an open run is sent back to its phase, never offered a way out of it");
 });
 
 test("the run the runtime itself leaves after start and route is answered", () => {

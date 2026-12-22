@@ -9,7 +9,7 @@
       "check": "run-open",
       "why": "a flow's run left between two phases has nothing to resume it",
       "fix": {
-        "open": "the run is at {phase}: end the phase with its route command, or stop the run with a stop outcome; to pause for the user, hold with wait"
+        "open": "the run is at {phase}: do that phase, then end it with its route command"
       }
     }
   }
