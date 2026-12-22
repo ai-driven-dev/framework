@@ -10,7 +10,7 @@
     {
       "name": "aidd-context",
       "source": "./plugins/aidd-context",
-      "description": "Project knowledge: what AI tools know about a project and how they work in it.",
+      "description": "Harness engineering: everything that prepares AI tools to work on a project.",
       "strict": true,
       "metadata": {
         "recommended": true
@@ -19,7 +19,7 @@
     {
       "name": "aidd-dev",
       "source": "./plugins/aidd-dev",
-      "description": "Code: turning an agreed change into working, verified code.",
+      "description": "Code: everything about writing and managing the code.",
       "strict": true,
       "metadata": {
         "recommended": true
@@ -28,7 +28,7 @@
     {
       "name": "aidd-vcs",
       "source": "./plugins/aidd-vcs",
-      "description": "Version control: the project's history and its exchanges with the code host.",
+      "description": "Git and code platforms: everything about the repository and where it is hosted.",
       "strict": true,
       "metadata": {
         "recommended": true
@@ -37,7 +37,7 @@
     {
       "name": "aidd-pm",
       "source": "./plugins/aidd-pm",
-      "description": "Product management: deciding what to build and why, before it is built.",
+      "description": "Product management: everything about defining what to build.",
       "strict": true,
       "metadata": {
         "recommended": true
@@ -46,7 +46,7 @@
     {
       "name": "aidd-orchestrator",
       "source": "./plugins/aidd-orchestrator",
-      "description": "Orchestration: driving the other plugins end to end, from a request to a pull request.",
+      "description": "Orchestration: everything about running the work as end-to-end flows.",
       "strict": true,
       "metadata": {
         "recommended": true
@@ -55,7 +55,7 @@
     {
       "name": "aidd-refine",
       "source": "./plugins/aidd-refine",
-      "description": "Thinking about the work: sharpening an idea before it is built, questioning the result after.",
+      "description": "Critical thinking: everything that sharpens the work and the needs behind it.",
       "strict": true,
       "metadata": {
         "recommended": true
@@ -64,7 +64,7 @@
     {
       "name": "aidd-ui",
       "source": "./plugins/aidd-ui",
-      "description": "Beta. UI and UX design: how a product looks and how people move through it.",
+      "description": "UI and UX design (beta): everything about how the product looks and is used.",
       "strict": true,
       "metadata": {
         "recommended": false
@@ -73,7 +73,7 @@
     {
       "name": "aidd-telemetry",
       "source": "./plugins/aidd-telemetry",
-      "description": "Measurement: what the work cost in tokens, counted locally.",
+      "description": "Telemetry: everything about measuring what AI work costs.",
       "strict": true,
       "metadata": {
         "recommended": false
@@ -82,7 +82,7 @@
     {
       "name": "aidd-qa",
       "source": "./plugins/aidd-qa",
-      "description": "Acceptance QA: proof that delivered behavior meets its acceptance criteria, with video evidence.",
+      "description": "QA: everything about checking that the product does what was asked.",
       "strict": true,
       "metadata": {
         "recommended": false

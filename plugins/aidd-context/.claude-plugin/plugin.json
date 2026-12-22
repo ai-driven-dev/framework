@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "aidd-context",
   "version": "2.13.0",
-  "description": "Project knowledge: what AI tools know about a project and how they work in it.",
+  "description": "Harness engineering: everything that prepares AI tools to work on a project.",
   "author": {
     "name": "AI-Driven Dev",
     "url": "https://github.com/ai-driven-dev"

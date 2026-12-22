@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "aidd-telemetry",
   "version": "0.6.0",
-  "description": "Measurement: what the work cost in tokens, counted locally.",
+  "description": "Telemetry: everything about measuring what AI work costs.",
   "author": {
     "name": "AI-Driven Dev",
     "url": "https://github.com/ai-driven-dev"

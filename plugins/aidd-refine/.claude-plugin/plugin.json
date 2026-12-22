@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "aidd-refine",
   "version": "3.4.0",
-  "description": "Thinking about the work: sharpening an idea before it is built, questioning the result after.",
+  "description": "Critical thinking: everything that sharpens the work and the needs behind it.",
   "author": {
     "name": "AI-Driven Dev",
     "url": "https://github.com/ai-driven-dev"

@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "aidd-qa",
   "version": "1.2.0",
-  "description": "Acceptance QA: proof that delivered behavior meets its acceptance criteria, with video evidence.",
+  "description": "QA: everything about checking that the product does what was asked.",
   "author": {
     "name": "AI-Driven Dev",
     "url": "https://github.com/ai-driven-dev"
