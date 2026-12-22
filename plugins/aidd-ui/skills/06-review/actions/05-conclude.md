@@ -16,7 +16,7 @@ The review written.
 4. Validate again per [engine](../references/engine.md), and repeat until only these remain:
    - errors the [engine](../references/engine.md) says are about the code
    - `warning` lines, which are not errors
-5. Rework each sent-back record now, without asking, as its comment says.
+5. Raise each sent-back record per [engine](../references/engine.md), then rework it as its comment says, without asking.
 6. Write the showcase per [engine](../references/engine.md), in the language the person writes in.
 7. Reply in a few short lines, never a recap of the verdicts:
    - what changed, by title

@@ -31,6 +31,7 @@ The first row that applies decides. Never ask about it or mention it; it need no
 | write 2, write the review | `node <engine> review --task <task folder> <review id> <<'COPY'`, the copy, then `COPY` |
 | conclude 1, publish one record | `node <engine> publish <id>` |
 | conclude 2 and 4, validate | `node <engine> validate` |
+| conclude 5, raise a record sent back | `node <engine> bump --task <task folder> --change "<one line>" <id>…` |
 
 ## Owed
 
