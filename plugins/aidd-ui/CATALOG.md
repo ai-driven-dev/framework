@@ -64,6 +64,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | [records.cjs](hooks/lib/records.cjs) |
 | [renders.cjs](hooks/lib/renders.cjs) |
 | [resolver.cjs](hooks/lib/resolver.cjs) |
+| [review.cjs](hooks/lib/review.cjs) |
 | [script.cjs](hooks/lib/script.cjs) |
 | [showcase.cjs](hooks/lib/showcase.cjs) |
 | [steps.cjs](hooks/lib/steps.cjs) |
@@ -160,7 +161,6 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [03-choose.md](skills/06-review/actions/03-choose.md) | - |
 | `actions` | [04-write.md](skills/06-review/actions/04-write.md) | - |
 | `actions` | [05-conclude.md](skills/06-review/actions/05-conclude.md) | - |
-| `assets` | [review-template.md](skills/06-review/assets/review-template.md) | - |
 | `references` | [cases.md](skills/06-review/references/cases.md) | - |
 | `references` | [engine.md](skills/06-review/references/engine.md) | - |
 | `references` | [look.md](skills/06-review/references/look.md) | - |
