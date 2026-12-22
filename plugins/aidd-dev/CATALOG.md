@@ -131,8 +131,8 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | Group | File | Description |
 |-------|------|---|
 | `actions` | [01-performance.md](skills/07-refactor/actions/01-performance.md) | - |
-| `actions` | [03-cleanup.md](skills/07-refactor/actions/03-cleanup.md) | - |
-| `actions` | [04-architecture.md](skills/07-refactor/actions/04-architecture.md) | - |
+| `actions` | [02-cleanup.md](skills/07-refactor/actions/02-cleanup.md) | - |
+| `actions` | [03-architecture.md](skills/07-refactor/actions/03-architecture.md) | - |
 | `-` | [SKILL.md](skills/07-refactor/SKILL.md) | `Improve code across three axes (cleanup, performance, architecture) by scanning and fixing, or applying a pushed audit report. Use when the user wants to refactor, optimize, or remove code. Not for read-only diagnosis or adding tests.` |
 
 #### `skills/08-debug`

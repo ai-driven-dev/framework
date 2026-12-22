@@ -1,4 +1,4 @@
-# 03 - Cleanup
+# 02 - Cleanup
 
 Improve code quality and reduce technical debt by applying clean-code principles and removing structural rot, without changing observable behavior.
 
@@ -12,7 +12,7 @@ The changes applied (file, one-line summary, severity, clean-code or tech-debt).
 
 ## Process
 
-1. **Source.** When an audit report is pushed, take its code-quality-axis findings as the fix list and skip the scan. Otherwise scan the scope with the cleanup lens and rate each issue with the shared severity scale.
+1. **Source.** When an audit report is pushed, take its cleanup findings as the fix list and skip the scan. Otherwise scan the scope with the cleanup lens and rate each issue with the shared severity scale.
 2. **Clean.** Apply the clean-code fixes from the list:
    - Rename symbols for clarity (misleading names, abbreviations, single-letter variables outside tight loops).
    - Extract functions or modules where a block does more than one thing.

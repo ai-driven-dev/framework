@@ -1,4 +1,4 @@
-# 04 - Architecture
+# 03 - Architecture
 
 Enforce documented boundaries, fix wrong-direction dependencies, and decouple structural problems, in small steps that preserve observable behavior.
 

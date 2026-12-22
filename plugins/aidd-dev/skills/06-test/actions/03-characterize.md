@@ -16,9 +16,8 @@ The scope to pin, a module, file glob or function, from the arguments.
 
 ## Output
 
-Each pinned test by path, and the run proving them green on the untouched code.
+Each pinned test by path, the run proving them green on the untouched code, and each behavior that looks wrong.
 
 ## Rules
 
 - Leave the scope's source files unchanged.
-- Couple no pinned test to a volatile value or an implementation detail.
