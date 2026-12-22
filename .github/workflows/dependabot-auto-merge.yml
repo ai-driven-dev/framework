@@ -2,18 +2,22 @@ name: Dependabot auto-merge
 
 # Auto-merge for patch and minor Dependabot PRs; a major bump waits for a human. The PR
 # still merges only once its required checks pass.
+#
+# A Dependabot pull request reads its secrets from the Dependabot store, not the Actions
+# one: AIDD_BOT_APP_ID and AIDD_BOT_PRIVATE_KEY must be set there too.
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
+# The app token approves and merges; the run's own token only reads the metadata.
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+  pull-requests: read
 
 jobs:
   auto-merge:
