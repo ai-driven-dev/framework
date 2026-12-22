@@ -16,8 +16,8 @@ The screens to propose.
 
 ## Output
 
-The screens agreed.
+The screens agreed, by the request or by the person.
 
 ## Rules
 
-- Write nothing, and run no engine command, before the person agrees.
+- Write nothing, and run no engine command, before the request or the person agrees.
