@@ -4,8 +4,7 @@
 - Group calls by handoff and load a phase when its route is taken.
 - Call each capability by name when installed, never search for it at run time.
 - Label branches with observable conditions and give loops a way out.
-- Write a rule only for what no graph shows, once, in the narrowest scope it governs.
-- Put a transversal rule in the flow only when it governs every phase; one that governs a single phase goes in that phase's Rules, and one the graph already draws is deleted.
+- Write a rule only for what no graph shows, once: in the flow when it holds for every phase, else in the one phase it concerns.
 
 ## Choose each step
 

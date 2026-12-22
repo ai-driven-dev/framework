@@ -10,6 +10,6 @@ flowchart TD
 
 ## Rules
 
-- {{phase rule if needed}}
+- {{rule that holds for this phase alone, if any}}
 
 > Fill every slot and delete this line. Omit Rules when unused.

@@ -23,7 +23,7 @@ const FLOW_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const UNSAFE_TEXT = /["\]\\\n]/u;
 // Where a flow keeps its task folder unless its plan says otherwise.
 const DEFAULT_TASK_FOLDER = "aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<slug>/";
-const FLOW_SLOTS = ["{{name}}", "{{description}}", "{{argument}}", "{{title}}", "{{accepted request}}", "{{phase and terminal declarations}}", "{{edges}}", "{{shared rule if needed}}"];
+const FLOW_SLOTS = ["{{name}}", "{{description}}", "{{argument}}", "{{title}}", "{{accepted request}}", "{{phase and terminal declarations}}", "{{edges}}", "{{rule that holds for every phase, if any}}"];
 // The steps and edges of a phase are the model's to draw: their slots stay in the written file.
 const PHASE_SLOTS = ["{{NN}}", "{{phase title}}", "{{input}}", "{{steps}}", "{{outcome declarations}}", "{{edges}}"];
 // The flow runtime, by its path under a skill folder, copied from this skill into each flow: the one list the sync check reads too.
@@ -119,7 +119,7 @@ function renderRoot(text, plan) {
     .replace("{{accepted request}}", () => plan.request)
     .replace("{{phase and terminal declarations}}", () => asLines(declarations))
     .replace("{{edges}}", () => edges(plan))
-    .replace(/^- \{\{shared rule if needed\}\}\n/mu, () => rules);
+    .replace(/^- \{\{rule that holds for every phase, if any\}\}\n/mu, () => rules);
 }
 
 function renderPhase(text, phase, index) {
