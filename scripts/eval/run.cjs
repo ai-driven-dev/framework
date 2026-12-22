@@ -472,27 +472,33 @@ function parseArgs(argv) {
   return o;
 }
 
-async function main(argv) {
-  const opts = parseArgs(argv);
-  if (!fs.existsSync(CLI)) {
-    const r = spawnSync("pnpm", ["-C", path.join(ROOT, "cli"), "build"], { stdio: "inherit" });
-    if (r.status !== 0) throw new Error("cli build failed");
-  }
-  const evals = path.join(ROOT, "evals");
+/** Each case the filter matches with the branches to run it with; a filter that selects nothing must not pass as a green run. */
+function selectCases(evals, opts) {
   const nameRe = globToRegExp(opts.case);
   const cases = fs
     .readdirSync(evals)
     .filter((d) => fs.existsSync(path.join(evals, d, "case.yaml")))
     .map((d) => loadCase(path.join(evals, d)))
     .filter((c) => nameRe.test(c.name));
+  if (!cases.length) throw new Error(`no case matches ${opts.case}`);
+  // --resume answers each held run with its case's resume branches; without it a run is one turn.
+  const selected = cases.map((c) => ({ c, branches: opts.resume ? loadBranches(c.dir) : [null] })).filter(({ branches }) => branches.length);
+  if (!selected.length) throw new Error(`no case with resume branches matches ${opts.case}`);
+  return selected;
+}
+
+async function main(argv) {
+  const opts = parseArgs(argv);
+  const selected = selectCases(path.join(ROOT, "evals"), opts);
+  if (!fs.existsSync(CLI)) {
+    const r = spawnSync("pnpm", ["-C", path.join(ROOT, "cli"), "build"], { stdio: "inherit" });
+    if (r.status !== 0) throw new Error("cli build failed");
+  }
   const started = Date.now();
   const startedAt = new Date().toISOString();
   const report = [];
-  for (const c of cases) {
+  for (const { c, branches } of selected) {
     const n = opts.runs ?? c.runs ?? DEFAULT_RUNS;
-    // --resume answers each held run with its case's resume branches; without it a run is one turn.
-    const branches = opts.resume ? loadBranches(c.dir) : [null];
-    if (!branches.length) continue;
     const runs = await pool(branches.flatMap((b) => Array.from({ length: n }, () => () => runOnce(c, opts, b))), opts.jobs);
     const score = runs.reduce((s, r) => s + r.score, 0) / runs.length;
     const passRate = runs.filter((r) => r.passed).length / runs.length;
@@ -538,4 +544,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { budgetSeconds, copyAuth, exec, isolatedEnv, missingRollout, removeAuth, rolloutCalls, runOnce, MAX_HOLDS, RUN_OVER, failureCause, grade, hostCommand, hostLogCause, loadBranches, loadCase, loadGraders, mainRollout, normalizeCodex, normalizeOpencode, scoreRun };
+module.exports = { budgetSeconds, copyAuth, exec, isolatedEnv, missingRollout, removeAuth, parseArgs, rolloutCalls, runOnce, selectCases, MAX_HOLDS, RUN_OVER, failureCause, grade, hostCommand, hostLogCause, loadBranches, loadCase, loadGraders, mainRollout, normalizeCodex, normalizeOpencode, scoreRun };

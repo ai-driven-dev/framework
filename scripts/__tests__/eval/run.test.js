@@ -21,7 +21,9 @@ const {
   hostLogCause,
   loadBranches,
   normalizeOpencode,
+  parseArgs,
   scoreRun,
+  selectCases,
 } = require("../../eval/run.cjs");
 
 const FIXTURES = path.join(__dirname, "fixtures");
@@ -330,4 +332,35 @@ test("rolloutCalls: a tool output may be a plain string as well as a list of tex
     item({ type: "custom_tool_call_output", call_id: "b", output: [{ text: "one" }, { text: "two" }] }),
   ].join("\n");
   assert.deepEqual(rolloutCalls(rollout).map((c) => c.output), ["plain", "onetwo"]);
+});
+
+test("selectCases: a filter that matches no case, or no resumable one under --resume, is an error", () => {
+  const evals = path.join(ROOT, "evals");
+  assert.ok(selectCases(evals, { case: "no-flow" }).length === 1);
+  assert.throws(() => selectCases(evals, { case: "no-such-*" }), /no case matches no-such-\*/);
+  assert.throws(() => selectCases(evals, { case: "no-flow", resume: true }), /no case with resume branches/);
+  const resumable = selectCases(evals, { case: "*-pause", resume: true });
+  assert.ok(resumable.length > 0 && resumable.every(({ branches }) => branches.length > 0));
+  assert.deepEqual(selectCases(evals, { case: "no-flow" })[0].branches, [null]);
+});
+
+test("parseArgs: flags with values, numbers, switches, defaults; a missing host or model or an unknown flag throws", () => {
+  const saved = process.env.EVAL_AUTH_HOME;
+  process.env.EVAL_AUTH_HOME = "/auth";
+  try {
+    const o = parseArgs(["--host", "codex", "--model", "m", "--runs", "2", "--jobs", "4", "--case", "a-*", "--keep", "--resume", "--json", "out.json", "--threshold", "0.5"]);
+    assert.deepEqual(
+      [o.host, o.model, o.runs, o.jobs, o.case, o.keep, o.resume, o.json, o.threshold, o.home],
+      ["codex", "m", 2, 4, "a-*", true, true, "out.json", 0.5, "/auth"],
+    );
+    const d = parseArgs(["--host", "opencode", "--model", "m", "--home", "/h"]);
+    assert.deepEqual([d.jobs, d.threshold, d.keep, d.case, d.runs, d.home], [1, 1, false, "*", undefined, "/h"]);
+    assert.throws(() => parseArgs(["--model", "m"]), /--host/);
+    assert.throws(() => parseArgs(["--host", "claude", "--model", "m"]), /--host/);
+    assert.throws(() => parseArgs(["--host", "codex"]), /--model/);
+    assert.throws(() => parseArgs(["--host", "codex", "--model", "m", "--nope"]), /unknown option --nope/);
+  } finally {
+    if (saved === undefined) delete process.env.EVAL_AUTH_HOME;
+    else process.env.EVAL_AUTH_HOME = saved;
+  }
 });
