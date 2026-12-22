@@ -31,7 +31,7 @@ export class WriteCatalogReadme {
       add: request.addCommand(channel),
       pin: request.addCommand(tag),
       plugins,
-      ...(request.agentModels === undefined ? {} : { agentModels: request.agentModels }),
+      agentModels: request.agentModels,
     });
     await this.writer.writeFile(join(request.catalogDir, "README.md"), text);
   }
@@ -47,7 +47,6 @@ export class WriteCatalogReadme {
         : await this.reader.readFileIfReadable(
             join(resolve(request.catalogDir, source.path), request.pluginManifestFile)
           );
-    const found = description ?? pluginDescriptionOf(manifest);
-    return found === undefined ? { name } : { name, description: found };
+    return { name, description: description ?? pluginDescriptionOf(manifest) };
   }
 }

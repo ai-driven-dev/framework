@@ -68,4 +68,10 @@ describe("when the readme of a built catalog is written", () => {
 
     expect(text).toContain("| `aidd-dev` | From the catalog. |\n| `aidd-vcs` | Commit and push. |");
   });
+
+  it("reads no manifest for a plugin the catalog takes from a repository", async () => {
+    const text = await written({}, { fromRepository: ["aidd-vcs"] });
+
+    expect(text).toContain("| `aidd-vcs` |  |");
+  });
 });
