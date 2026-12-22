@@ -11,7 +11,6 @@ const LEGACY_COPILOT = ".github/instructions/01-naming.instructions.md";
 const LEGACY_AGY = ".agents/rules/1-naming.md";
 const KILO = ".kilo/rules/01-standards/1-naming.md";
 const LEGACY_KILO = ".kilo/rules/01-standards-1-naming.md";
-const LEGACY_OPENCODE = ".opencode/rules/01-standards-1-naming.md";
 const REMOVE = ["--remove", "01-standards/1-naming"];
 const START = "<!-- aidd_rules:start -->";
 const END = "<!-- aidd_rules:end -->";
@@ -145,7 +144,7 @@ module.exports = [
   { name: "publish keeps each rule's own hosts", steps: [write(rule, "claude"), write({ ...rule, slug: "1-other" }, "cursor,codex"), publish("--plan"), publish(), project("--tools", "copilot", "--publish", "--plan")] },
   { name: "publish with tools adds hosts to every rule", steps: [write(rule, "claude"), write({ ...rule, slug: "1-other", paths: [] }, "cursor"), project("--tools", "copilot,codex", "--publish")] },
   { name: "publish recreates a deleted copy", steps: [write(rule, "claude,cursor"), { args: ["--project", "$PROJECT", "--publish", "--plan"], after: { [CLAUDE]: "stale\n" } }, publish()] },
-  { name: "publish restores a removed opencode config entry", steps: [write(rule, "opencode"), publish("--plan"), { args: ["--project", "$PROJECT", "--publish", "--plan"], after: { "opencode.json": "{}\n" } }, publish()] },
+  { name: "publish restores a removed kilo config entry", steps: [write(rule, "kilo"), publish("--plan"), { args: ["--project", "$PROJECT", "--publish", "--plan"], after: { ".kilo/kilo.jsonc": "{}\n" } }, publish()] },
   { name: "publish refuses a source that is not a rule file", setup: withSource("plain text\n"), steps: [publish()] },
   { name: "publish ignores a file that is not markdown", setup: { "aidd_docs/rules/01-standards/notes.txt": "x" }, steps: [publish()] },
   { name: "publish refuses a legacy header whose identity is not its path", setup: { "aidd_docs/rules/01-standards/1-other.md": `<!-- aidd_rule:${meta()} -->\n${rule.body}` }, steps: [publish()] },
@@ -177,7 +176,7 @@ module.exports = [
   { name: "remove finds no rule for an identity with a dot part", steps: [project("--remove", "./1-naming")] },
   { name: "remove finds no rule for an identity with a backslash", steps: [project("--remove", "01-standards\\1-naming")] },
   { name: "remove conflicts on an edited copy", steps: [write(rule, NATIVE), { args: ["--project", "$PROJECT", ...REMOVE, "--plan"], after: { [CLAUDE]: "edited\n" } }, remove(), remove("--force")] },
-  { name: "remove keeps the config entry and ignores config selection", steps: [write(rule, "opencode"), remove()] },
+  { name: "remove keeps the config entry and ignores config selection", steps: [write(rule, "kilo"), remove()] },
   { name: "remove refuses a config selection", steps: [write(rule, "kilo"), remove("--kilo-config", ".kilo/kilo.jsonc")] },
   { name: "remove keeps other rules in the index", steps: [write(rule, "codex"), write({ ...rule, slug: "1-other", paths: [], body: "# Other\n" }, "codex"), remove()] },
   { name: "removing a rule deletes its legacy copies", setup: legacyCopies(), steps: [remove()] },
@@ -199,7 +198,7 @@ module.exports = [
   { name: "index block with no trailing newline", setup: { "AGENTS.md": `User\n\n${START}\nold\n${END}`, ...withSource(source("codex")) }, steps: [publish()] },
   { name: "index lines sort by path and use fenced-code-safe titles", steps: [write({ ...rule, slug: "1-b", body: "# Real B\n\n```\n# Fake\n```\n" }, "codex"), write({ ...rule, slug: "1-d", paths: [], body: "# \n\n```\n# Fake\n```\n" }, "codex"), write({ ...rule, slug: "1-a", paths: [], body: "# A\n\nNo title above.\n" }, "codex"), write({ ...rule, category: "00-architecture", slug: "0-c", paths: [], body: "# C   \n" }, "kimi")] },
   { name: "index falls back to the slug without a title line", setup: withSource(`---\ndescription: "Naming"\ntargets: [codex]\n---\n\nText only\n`), steps: [publish()] },
-  { name: "an old index line of an opencode-only rule is dropped on publish", setup: { ...withSource(source("opencode")), "AGENTS.md": `User\n\n${indexBlock(NAMING_LINE)}` }, steps: [publish()] },
+  { name: "an opencode rule keeps its index line on publish", setup: { ...withSource(source("opencode")), "AGENTS.md": `User\n\n${indexBlock(NAMING_LINE)}` }, steps: [publish()] },
   { name: "an index with only its block is deleted when emptied", setup: { ...withSource(source("claude")), "AGENTS.md": indexBlock(NAMING_LINE) }, steps: [publish()] },
   { name: "an index without a block is left alone for a copy host", setup: { "AGENTS.md": "User\n" }, steps: [write(rule, "claude")] },
   { name: "an untrusted block blocks only the codex index", setup: { "AGENTS.md": `${START}\nhand edit\n${START}\n` }, steps: [write(rule, "claude"), write(rule, "codex"), write(rule, "codex", "--force")] },
@@ -218,21 +217,20 @@ module.exports = [
 
   // Configs
   { name: "kilo creates its config under .kilo and stays idempotent", steps: [write(rule, "kilo"), write({ ...rule, slug: "1-other", paths: [] }, "kilo"), write(rule, "kilo")] },
-  { name: "opencode creates opencode.json", steps: [write(rule, "opencode")] },
-  { name: "opencode appends its entry to an existing config", setup: { "opencode.json": '{"$schema":"x"}\n' }, steps: [write(rule, "opencode")] },
+  { name: "opencode is an index line: no copy and no config", setup: { "opencode.json": '{"$schema":"x"}\n' }, steps: [write(rule, "opencode"), publish()] },
   { name: "kilo appends its entry to a config under .kilo", setup: { ".kilo/kilo.json": '{"$schema":"x"}\n' }, steps: [write(rule, "kilo")] },
   { name: "kilo uses kilo.json at the root", setup: { "kilo.json": "{}" }, steps: [write(rule, "kilo")] },
-  { name: "an entry already in a commented config leaves it byte identical", setup: { "opencode.jsonc": '// c\n{"instructions": [".opencode/rules/**/*.md"]}\n' }, steps: [write(rule, "opencode")] },
-  { name: "a glob appearing only in a comment does not count", setup: { "opencode.jsonc": '// "opencode" should use ".opencode/rules/**/*.md"\n{}\n' }, steps: [write(rule, "opencode")] },
-  { name: "several opencode configs without the entry refuse", setup: { "opencode.json": "{}\n", "opencode.jsonc": "{}\n" }, steps: [write(rule, "opencode"), write(rule, "opencode", "--opencode-config", "opencode.jsonc"), write(rule, "opencode", "--opencode-config", "opencode.json")] },
-  { name: "several configs where one has the entry need no selection", setup: { "opencode.json": "{}\n", "opencode.jsonc": '{"instructions": [".opencode/rules/**/*.md"]}\n' }, steps: [write(rule, "opencode"), write(rule, "opencode", "--opencode-config", "opencode.jsonc"), write(rule, "opencode", "--opencode-config", "opencode.json")] },
+  { name: "an entry already in a commented config leaves it byte identical", setup: { "kilo.jsonc": '// c\n{"instructions": [".kilo/rules/**/*.md"]}\n' }, steps: [write(rule, "kilo")] },
+  { name: "a glob appearing only in a comment does not count", setup: { "kilo.jsonc": '// "kilo" should use ".kilo/rules/**/*.md"\n{}\n' }, steps: [write(rule, "kilo")] },
+  { name: "several kilo configs without the entry refuse", setup: { "kilo.json": "{}\n", "kilo.jsonc": "{}\n" }, steps: [write(rule, "kilo"), write(rule, "kilo", "--kilo-config", "kilo.jsonc"), write(rule, "kilo", "--kilo-config", "kilo.json")] },
+  { name: "several configs where one has the entry need no selection", setup: { "kilo.json": "{}\n", "kilo.jsonc": '{"instructions": [".kilo/rules/**/*.md"]}\n' }, steps: [write(rule, "kilo"), write(rule, "kilo", "--kilo-config", "kilo.jsonc"), write(rule, "kilo", "--kilo-config", "kilo.json")] },
   {
     name: "a kilo config can be selected without touching the others",
     setup: { "kilo.jsonc": "// global\n{}\n", ".kilo/kilo.jsonc": '{\n  "instructions": []\n}\n', "kilo.json": "{}\n", ".kilo/kilo.json": "{}\n" },
     steps: [write(rule, "kilo"), write(rule, "kilo", "--kilo-config", ".kilo/kilo.jsonc"), write(rule, "kilo", "--kilo-config", "kilo.jsonc"), write(rule, "kilo")],
   },
   { name: "a config selection must name an existing config", setup: { "kilo.jsonc": "{}\n" }, steps: [write(rule, "kilo", "--kilo-config", "../kilo.jsonc"), write(rule, "kilo", "--kilo-config", ".kilo/kilo.jsonc"), write(rule, "kilo", "--kilo-config", "other.json")] },
-  { name: "a config selection needs a rule for its host", steps: [write(rule, "claude", "--kilo-config", ".kilo/kilo.jsonc"), write(rule, "claude", "--opencode-config", "opencode.json")] },
+  { name: "a config selection needs a rule for its host", steps: [write(rule, "claude", "--kilo-config", ".kilo/kilo.jsonc"), write(rule, "opencode", "--kilo-config", ".kilo/kilo.jsonc")] },
   { name: "a config selection with nothing to create refuses", steps: [write(rule, "kilo", "--kilo-config", ".kilo/kilo.jsonc")] },
   { name: "a selected config that already holds the entry is accepted", setup: { "kilo.jsonc": '{"instructions": [".kilo/rules/**/*.md"]}\n' }, steps: [write(rule, "kilo", "--kilo-config", "kilo.jsonc")] },
   { name: "retains comments, trailing commas, duplicates and crlf", setup: { "kilo.jsonc": kiloCrlf }, steps: [write(rule, "kilo"), write(rule, "kilo")] },
@@ -258,21 +256,21 @@ module.exports = [
   { name: "adds an instruction to an array with non-space entry line start", setup: { "kilo.jsonc": '{\n  "instructions": ["a.md",\n  "b.md"\n  ]\n}\n' }, steps: [write(rule, "kilo")] },
   { name: "adds an instruction without a final newline", setup: { "kilo.jsonc": '{\n  "instructions": [\n    "a.md"\n  ]\n}' }, steps: [write(rule, "kilo")] },
   { name: "malformed JSONC refuses", setup: { "kilo.jsonc": '// a decoy ".kilo/rules/**/*.md"\n{"instructions": [ }\n' }, steps: [write(rule, "kilo")] },
-  { name: "a config that is not an object refuses", setup: { "opencode.json": "[]\n" }, steps: [write(rule, "opencode")] },
-  { name: "an empty config refuses", setup: { "opencode.json": "" }, steps: [write(rule, "opencode")] },
-  { name: "an instructions value that is not an array refuses", setup: { "opencode.json": '{"instructions":"x"}\n' }, steps: [write(rule, "opencode")] },
+  { name: "a config that is not an object refuses", setup: { "kilo.json": "[]\n" }, steps: [write(rule, "kilo")] },
+  { name: "an empty config refuses", setup: { "kilo.json": "" }, steps: [write(rule, "kilo")] },
+  { name: "an instructions value that is not an array refuses", setup: { "kilo.json": '{"instructions":"x"}\n' }, steps: [write(rule, "kilo")] },
   { name: "a config is read even when its host is not targeted", setup: { "kilo.jsonc": "{ nope" }, steps: [write(rule, "claude")] },
-  { name: "a joint rule gets one copy and one config entry per host", steps: [write(rule, "opencode,kilo"), publish()] },
+  { name: "a joint rule gets a kilo copy and config entry and an opencode index line", steps: [write(rule, "opencode,kilo"), publish()] },
   { name: "republishing adds the Kilo glob to the selected Kilo config", steps: [write(rule, "opencode,kilo"), { args: ["--project", "$PROJECT", "--publish", "--kilo-config", ".kilo/kilo.jsonc"], after: { ".kilo/kilo.jsonc": '// local settings\n{"theme": "dark",}\n', "kilo.jsonc": "{}\n" } }, publish("--kilo-config", ".kilo/kilo.jsonc"), publish()] },
   { name: "adding opencode to a kilo rule keeps the kilo copy", steps: [write(rule, "kilo"), write(rule, "opencode")] },
-  { name: "a publish plan restores each removed host config entry", steps: [write(rule, "opencode"), publish("--plan"), { args: ["--project", "$PROJECT", "--plan", "--publish"], after: { "opencode.json": "{}\n" } }, publish("--plan")] },
+  { name: "a publish plan restores each removed host config entry", steps: [write(rule, "kilo"), publish("--plan"), { args: ["--project", "$PROJECT", "--plan", "--publish"], after: { ".kilo/kilo.jsonc": "{}\n" } }, publish("--plan")] },
 
   // Symlinks and unsafe paths
   { name: "a symlinked directory refuses without escape", setup: { outside: { dir: true }, ".claude/rules": { symlink: "../outside" } }, steps: [write(rule, "claude")] },
   { name: "a symlinked rule source refuses", setup: { "aidd_docs/rules/01-standards": { symlink: "../../elsewhere" }, elsewhere: { dir: true } }, steps: [write(rule, "claude")] },
   { name: "a symlinked rule source directory on publish refuses", setup: { "aidd_docs/rules": { symlink: "../elsewhere" }, elsewhere: { dir: true } }, steps: [publish()] },
   { name: "a symlinked source file refuses", setup: { "aidd_docs/rules/01-standards/1-naming.md": { symlink: "../../../elsewhere.md" }, "elsewhere.md": source("claude") }, steps: [publish()] },
-  { name: "a symlinked config refuses", setup: { "real.json": "{}\n", "opencode.json": { symlink: "real.json" } }, steps: [write(rule, "opencode")] },
+  { name: "a symlinked config refuses", setup: { "real.json": "{}\n", "kilo.json": { symlink: "real.json" } }, steps: [write(rule, "kilo")] },
   { name: "a symlinked AGENTS.md refuses", setup: { "real.md": "x\n", "AGENTS.md": { symlink: "real.md" } }, steps: [write(rule, "codex")] },
 
   // Filesystem
@@ -306,12 +304,10 @@ function crlfProject() {
 function legacyCopies() {
   const copy = (text) => text;
   return {
-    [SRC]: source("copilot, antigravity, opencode, kilo", `paths:\n  - "src/**/*.ts"\n  - "test/**/*.ts"\n`),
+    [SRC]: source("copilot, antigravity, kilo", `paths:\n  - "src/**/*.ts"\n  - "test/**/*.ts"\n`),
     [LEGACY_COPILOT]: copy(`---\napplyTo: "src/**/*.ts,test/**/*.ts"\n---\n${rule.body}`),
     [LEGACY_AGY]: copy(`---\ndescription: "Naming"\ntrigger: glob\nglobs: "src/**/*.ts,test/**/*.ts"\n---\n${rule.body}`),
     [LEGACY_KILO]: copy(`Applies to files matching \`src/**/*.ts\`, \`test/**/*.ts\`.\n\n${rule.body}`),
-    [LEGACY_OPENCODE]: copy(`Applies to files matching \`src/**/*.ts\`, \`test/**/*.ts\`.\n\n${rule.body}`),
-    "opencode.json": '{"instructions": [".opencode/rules/**/*.md"]}\n',
     ".kilo/kilo.jsonc": '{"instructions": [".kilo/rules/**/*.md"]}\n',
   };
 }

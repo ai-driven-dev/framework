@@ -58,6 +58,13 @@ function parseJson(text, message) {
   }
 }
 
+// A YAML single-quoted scalar escapes a quote by doubling it; any other text is JSON, which covers the double-quoted form.
+const SINGLE_QUOTED = /^'((?:[^']|'')*)'$/;
+function parseScalar(text, message) {
+  const single = SINGLE_QUOTED.exec(text);
+  return single ? single[1].replaceAll("''", "'") : parseJson(text, message);
+}
+
 function readRequest(file) {
   const request = readJsonInput(file);
   if (!isObject(request) || Object.keys(request).some((key) => !REQUEST_KEYS.includes(key))) refuse(`Request must be an object with ${REQUEST_KEYS.join(", ")}.`);
@@ -85,8 +92,8 @@ function parseFrontmatterSource(match, relativePath) {
     const glob = SOURCE_LINE.glob.exec(line);
     const targets = SOURCE_LINE.targets.exec(line);
     const nativeOptions = SOURCE_LINE.nativeOptions.exec(line);
-    if (description) rule.description = parseJson(description[1], unparseable);
-    else if (glob) rule.paths.push(parseJson(glob[1], unparseable));
+    if (description) rule.description = parseScalar(description[1], unparseable);
+    else if (glob) rule.paths.push(parseScalar(glob[1], unparseable));
     else if (targets) rule.targets = targets[1] ? targets[1].split(", ") : [];
     else if (nativeOptions && rule.nativeOptions === undefined) rule.nativeOptions = parseJson(nativeOptions[1], unparseable);
     else if (!SOURCE_LINE.paths.test(line)) refuse(unparseable);
