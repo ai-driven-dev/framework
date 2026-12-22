@@ -61,6 +61,8 @@ describe("aidd-ui engine help", () => {
       publish: { 0: () => (engine("bump", "--task", TASK, "--change", "c", "color.action.default", "--root", tmp), ["publish", "--root", tmp]), 2: ["publish", "--root", tmp] },
       keep: { 0: () => (draft(tmp, "ok", PAIR), ["keep", "ok", "a", "--root", tmp]), 2: ["keep", "none", "a", "--root", tmp] },
       review: { 0: Object.assign(["review", "--task", TASK, "home-review", "--root", tmp], { input: JSON.stringify([{ record: "home", version: 1, verdicts: ["default", "empty", "loading", "error"].map((state) => ({ state, verdict: "ok", comment: "" })) }]) }), 2: ["review", "--root", tmp] },
+      // any program that exists stands for the browser: a capture it does not give is named failed, exit 0
+      look: { 0: () => ((process.env.CHROME_PATH = process.execPath), ["look", `${UI}/screens/home.html`, "--timeout", "1", "--root", tmp]), 2: ["look", "--root", tmp] },
       handoff: { 0: ["handoff", "aidd_docs/tasks/t", "home", "--root", tmp], 2: ["handoff", "aidd_docs/tasks/t", "button", "--root", tmp] },
       showcase: { 0: () => (fs.rmSync(path.join(tmp, UI, "drafts"), { recursive: true, force: true }), ["showcase", "--root", tmp]), 1: () => (draft(tmp, "one", PAIR.slice(0, 1)), ["showcase", "--root", tmp]), 2: ["showcase", "extra", "--root", tmp] },
       help: { 0: ["help", "validate"], 2: ["help", "nothing"] },

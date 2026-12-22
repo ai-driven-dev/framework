@@ -1,5 +1,5 @@
 // What `aidd-ui.cjs help <command>` prints: usage, effects, output and exit codes.
-const { VALIDATE_USAGE, TOKENS_USAGE, IMPACT_USAGE, EXTRACT_USAGE, BUMP_USAGE, PUBLISH_USAGE, KEEP_USAGE, REVIEW_USAGE, HANDOFF_USAGE, SHOWCASE_USAGE, HELP_USAGE } = require("./cli.cjs");
+const { VALIDATE_USAGE, TOKENS_USAGE, IMPACT_USAGE, EXTRACT_USAGE, BUMP_USAGE, PUBLISH_USAGE, KEEP_USAGE, REVIEW_USAGE, LOOK_USAGE, HANDOFF_USAGE, SHOWCASE_USAGE, HELP_USAGE } = require("./cli.cjs");
 
 const COUNT_LINE = "aidd-ui: <n> error(s), <m> warning(s)";
 const ERROR_LINE = '<file>[:<line>] <rule> ["<excerpt>"] => <fix>';
@@ -128,6 +128,21 @@ const HELP = {
     ],
     output: ["Prints JSON `written`, `ok` and `revise`."],
     exits: ["0 the review is written.", REFUSED],
+  },
+  look: {
+    summary: "Capture pages at a phone and a desktop width, to look at.",
+    usage: [LOOK_USAGE],
+    effects: [
+      "Captures each page at 390 and 1280 wide, one after the other.",
+      "Uses the browser `CHROME_PATH` names, else Chrome, Chromium or Edge.",
+      "Writes each PNG in a folder under the system's temp folder.",
+      "Kills a capture not given in thirty seconds, and names it failed.",
+      "Starts no server, and writes nothing in the project.",
+      "Refuses with no browser.",
+      "Refuses a page that is no HTML inside the project.",
+    ],
+    output: ["Prints JSON `captures` and `failed`: page, width, file."],
+    exits: ["0 the captures are taken, or named failed.", REFUSED],
   },
   handoff: {
     summary: "Write a task's ui.md from its validated screens.",

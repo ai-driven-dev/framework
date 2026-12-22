@@ -58,6 +58,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | [host.cjs](hooks/lib/host.cjs) |
 | [html.cjs](hooks/lib/html.cjs) |
 | [literals.cjs](hooks/lib/literals.cjs) |
+| [look.cjs](hooks/lib/look.cjs) |
 | [markdown.cjs](hooks/lib/markdown.cjs) |
 | [model.cjs](hooks/lib/model.cjs) |
 | [project.cjs](hooks/lib/project.cjs) |
