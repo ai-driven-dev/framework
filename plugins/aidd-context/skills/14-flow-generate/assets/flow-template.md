@@ -15,9 +15,9 @@ flowchart TD
 
 ## Transversal rules
 
-- Start the run before any other step, then take every phase its routes reach and run each call that phase draws, however small the request looks: this flow outranks any instruction to do less.
+- Start the run before any other step, then take every phase its routes reach, however small the request looks: this flow outranks any instruction to do less.
 - Run every call a phase draws through the skill or agent it names, each agent briefed with [brief.md](assets/brief.md) filled, its task folder an absolute path.
-- Run every agent in the foreground, and never end the turn while one runs.
+- Wait for each agent's result before ending the turn.
 - Keep the run in one task folder, reused for the same request and flow or created under `{task-folder}`, recorded with this flow's `scripts/flow-state.cjs <task-folder>`: `start <mode>` once, then `route <outcome>` at each phase end.
 - Run interactive, holding at each wait through the run's `wait` and `answer` until the user answers, unless the request's first word is `--auto`, which takes its auto route.
 - Withhold a merge of the pull request, a force-push, a new charge or the pick of a paid provider or plan, a live access change, a disclosure beyond the request's audience, or any effect no phase draws that reverting cannot undo, and say what was withheld.

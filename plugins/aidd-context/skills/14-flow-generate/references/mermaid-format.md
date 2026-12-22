@@ -16,4 +16,3 @@
 
 - Write one declaration or edge per line.
 - Draw every skill or agent the flow calls as a call node, never inside a step.
-- Name the report a node writes as `into <file>.md`.

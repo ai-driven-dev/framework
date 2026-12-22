@@ -2,9 +2,10 @@
 
 - Give the flow one outcome and define its evidence, and end its success route at the root end `done`.
 - Group calls by handoff and load a phase when its route is taken.
-- Leave execution to the capability that owns it, called by name when installed, never searched at run time.
+- Call each capability by name when installed, never search for it at run time.
 - Label branches with observable conditions and give loops a way out.
 - Write a rule only for what no graph shows, once, in the narrowest scope it governs.
+- Put a transversal rule in the flow only when it governs every phase; one that governs a single phase goes in that phase's Rules, and one the graph already draws is deleted.
 
 ## Choose each step
 
@@ -28,3 +29,4 @@
 - Name a copy that must stay faithful as `<file>.md verbatim into <file>.md`: `route` refuses while the second lacks the first's text.
 - Give a stage that sends findings to a repair a `repeated` outcome onward for a finding the repair already answered, so a loop ends in a note instead of at the cap; `route` refuses it on a phase's first entry.
 - Draw the mode on the wait that asks, as its `auto` route, and route a call by what it observed.
+- Name a refusal by its effect: one that sends findings to repair is `refused`, one that changes what to build is `scope-changed` and stops.

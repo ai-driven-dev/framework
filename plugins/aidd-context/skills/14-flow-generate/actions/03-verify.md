@@ -22,5 +22,5 @@ A validated structure.
 
 ## Rules
 
-- Report common conformance as unverified when its validator is unavailable.
+- Report each check whose validator is unavailable as unverified.
 - End a verification loop that repeats the same finding without a change that could resolve it.

@@ -166,7 +166,7 @@ describe("scaffold flow", () => {
     });
 
     it("refuses a flow that drops or rewords a standard rule", () => {
-      for (const change of [(text) => text.replace(/^- Run every agent in the foreground.*\n/mu, ""), (text) => text.replace("holding at each wait", "pausing now and then"), (text) => text.replace(/^- Repair each finding once.*\n/mu, ""), (text) => text.replace(/^- Brief every executor to prove.*\n/mu, "")]) {
+      for (const change of [(text) => text.replace(/^- Wait for each agent.*\n/mu, ""), (text) => text.replace("holding at each wait", "pausing now and then"), (text) => text.replace(/^- Repair each finding once.*\n/mu, ""), (text) => text.replace(/^- Brief every executor to prove.*\n/mu, "")]) {
         const flow = drawn();
         edit(flow, "SKILL.md", change);
         assert.deepEqual(rulesOf(flow), ["FLOW-03"]);
@@ -186,7 +186,7 @@ describe("scaffold flow", () => {
       fs.cpSync(GENERATE, generate.at("skill"), { recursive: true });
       edit(generate.at("skill"), "assets/flow-template.md", (text) => text.replace(/\n/gu, "\r\n"));
       assert.deepEqual(rulesOf(flow, generate.at("skill/scripts/contract.json")), []);
-      edit(flow, "SKILL.md", (text) => text.replace(/^- Run every agent in the foreground.*\n/mu, ""));
+      edit(flow, "SKILL.md", (text) => text.replace(/^- Wait for each agent.*\n/mu, ""));
       assert.deepEqual(rulesOf(flow, generate.at("skill/scripts/contract.json")), ["FLOW-03"]);
     });
 
@@ -201,7 +201,7 @@ describe("scaffold flow", () => {
       const generate = scratchRoot("scaffold-flow-generate-");
       scratch.push(generate);
       fs.cpSync(GENERATE, generate.at("skill"), { recursive: true });
-      edit(generate.at("skill"), "assets/flow-template.md", (text) => text.replace("- Run every agent in the foreground, and never end the turn while one runs.", "- Run every agent in the foreground and wait for its report."));
+      edit(generate.at("skill"), "assets/flow-template.md", (text) => text.replace("- Wait for each agent's result before ending the turn.", "- Wait for each agent's report before ending the turn."));
       assert.deepEqual(rulesOf(flow, generate.at("skill/scripts/contract.json")), ["FLOW-03"]);
     });
   });

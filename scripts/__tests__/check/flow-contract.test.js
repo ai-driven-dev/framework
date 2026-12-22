@@ -102,7 +102,7 @@ describe("flow root and standard rules", () => {
     "an argument hint without the auto flag": [(text) => text.replace(/^argument-hint:.*$/mu, 'argument-hint: "request | ticket"'), ["FLOW-05"]],
     "an argument hint with only the auto flag": [(text) => text.replace(/^argument-hint:.*$/mu, 'argument-hint: "[--auto]"'), ["FLOW-05"]],
     "a root without its title": [(text) => text.replace(/^# .*\n/mu, ""), ["FLOW-04"]],
-    "the standard rules out of order": [(text) => text.replace(/^(- Run every agent in the foreground.*\n)(- Keep the run in one task folder.*\n)/mu, "$2$1"), ["FLOW-03"]],
+    "the standard rules out of order": [(text) => text.replace(/^(- Wait for each agent.*\n)(- Keep the run in one task folder.*\n)/mu, "$2$1"), ["FLOW-03"]],
   };
   for (const [name, [change, rules]] of Object.entries(refused)) {
     it(`refuses ${name}`, () => {
