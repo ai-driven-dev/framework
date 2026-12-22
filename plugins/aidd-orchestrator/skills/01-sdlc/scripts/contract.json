@@ -2,6 +2,7 @@
   "kind": "run",
   "unit": "file",
   "scope": ["aidd_docs/**/flow.json"],
+  "inherited": false,
   "rules": {
     "RUN-01": {
       "op": "custom",

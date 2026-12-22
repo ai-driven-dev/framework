@@ -417,7 +417,7 @@ function judge(cwd, entries, written, base = () => null) {
           if (done.has(`${entry.name}\0${target}`)) continue;
           done.add(`${entry.name}\0${target}`);
           const findings = entry.engine.check(entry.contract, target).filter((found) => written.has(found.path));
-          const commit = findings.length === 0 ? null : base();
+          const commit = findings.length === 0 || entry.contract.inherited === false ? null : base();
           const counts = commit === null ? new Map() : baseFindings(entry, cwd, commit, posix(path.relative(cwd, target)), existingRoots(cwd, entries));
           for (const found of addedSince(findings, cwd, counts)) {
             const foundRel = posix(path.relative(cwd, found.path));

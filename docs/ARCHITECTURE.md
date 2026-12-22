@@ -87,6 +87,7 @@ A contract states the shape of the files a skill writes, so a script judges it, 
 | `scope` | where the artifacts live in a user's project; the hook judges only these |
 | `targets` | where they live in this repository; CI judges only these |
 | `shell` | `false` when an install writes the kind: a shell turn then judges only the files a command names |
+| `inherited` | `false` when a finding the file held at the session start is still the turn's, as an open run is |
 | `watch` | the paths whose change reruns every target in a scoped run |
 | `rules` | each rule by ID |
 

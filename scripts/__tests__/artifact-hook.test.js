@@ -1084,6 +1084,17 @@ test("a run the turn did not touch never answers, however open", () => {
   assert.equal(s.stop(), "");
 });
 
+test("a run already open at the same phase when the session started is still answered once the turn routes it", () => {
+  const s = session("aidd-orchestrator", "claude", { [RUN]: runRecord({ at: "publish" }) });
+  fixtureGit(s.root, "add", "-A");
+  fixtureGit(s.root, "commit", "--quiet", "-m", "base");
+  s.start();
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+  s.put(RUN, runRecord({ at: "publish", route: [{ phase: "frame", outcome: "ready" }, { phase: "challenge", outcome: "cleared" }] }));
+  s.shell("node flow-state.cjs . route cleared");
+  assert.match(lines(s.stop())?.join("\n") ?? "", /RUN-01 .*publish/u);
+});
+
 test("several flows' runs open in one turn are each answered, in one answer", () => {
   const other = "aidd_docs/tasks/2026_12/2026_12_02_y/flow.json";
   const s = runSession(runRecord());
