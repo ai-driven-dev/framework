@@ -29,24 +29,24 @@ Each seed is a copy of a checkout, made by hand, never the checkout itself.
 
 | Id | Case | Seed | Path | Passes when | Status |
 | --- | --- | --- | --- | --- | --- |
-| A1 | New app, from nothing to verified code | S0 | 01 to 07, plan, implement, capture, 06 | the screen is validated against its capture | per skill only |
-| A2 | Existing app, first use | S1 | 03 extract, 04 extract, 01 from real screens, 05, 06 | records link the real code; a coded screen waits for its capture | per skill only |
+| A1 | New app, from nothing to verified code | S0 | 01 to 07, plan, implement, capture, 06 | the screen is validated against its capture | design half: eval `ui-from-nothing`, Codex 2 of 2 complete runs reach the handoff, 1 writes the screen before the agreement; Sonnet not run; code and capture half not run |
+| A2 | Existing app, first use | S1 | 03 extract, 04 extract, 01 from real screens, 05, 06 | records link the real code; a coded screen waits for its capture | first step only: eval `ui-brand-from-code`, Sonnet first turn 3 of 3; Codex writes `brand.md` before the answer, 3 of 3 |
 | A3 | Existing brand document | S1 plus a brand document | 02 | the brand reuses it, asks only what it lacks | passed, Haiku; red on Codex |
 | A4 | Need written in the task folder | S3 | 01 | journeys drawn from the spec or stories | passed, Haiku |
 | B1 | Change one screen | S2 | 05, 06, 07, plan | `ui.md` says update; plan raises the `code` link only | passed to plan, Haiku |
-| B2 | New screen in a journey | S2 | 01, 05, 06, 07 | empty wireframe, then screen, then create | not run |
+| B2 | New screen in a journey | S2 | 01, 05, 06, 07 | empty wireframe, then screen, then create | first turn only: eval `ui-journey-new`, Sonnet 3 of 3 |
 | B3 | New feature, new journey | S3 | 01 to 07 | own task folder, nothing of another task overwritten | engine half done; AI half done to 01 only |
-| B4 | Change a component many screens use | S2 | 04, 06, 07 | impact names each screen; `ui.md` says update for the component | engine half done; AI half not run |
-| B5 | Change a colour or size | S2 | 03 | C10 names each code value left behind | done |
-| B6 | Change the brand's tone | S2 | 02 asks which elements it reaches, then 04 or 05 | each element named, and what uses it, is bumped, none other | passed, Codex; Haiku 2 of 3 |
+| B4 | Change a component many screens use | S2 | 04, 06, 07 | impact names each screen; `ui.md` says update for the component | eval `ui-component-change`: Sonnet first turn 3 of 3; Codex agreed and refused, 3 of 3 each |
+| B5 | Change a colour or size | S2 | 03 | C10 names each code value left behind | engine half done; eval `ui-token-change-in-app`, Sonnet first turn 3 of 3; past the agreement not run |
+| B6 | Change the brand's tone | S2 | 02 asks which elements it reaches, then 04 or 05 | each element named, and what uses it, is bumped, none other | eval `ui-tone-change`, Sonnet first turn 3 of 3; past the agreement not run |
 | B7 | Drop a screen or component | S2 | 04 or 05 | deprecated, its replacement named | done |
 | B8 | Code shows the design is wrong | S2 | plan or implement, then 05 | the gap goes back to 05, no record edited by hand | passed in plan, Haiku |
 | C1 | Review, all OK | S2 | 06 | validated, its fingerprint in history | passed, Haiku |
-| C2 | Review asks for changes | S2 | 06, 06 | revise kept, record reworked by the review, reviewed again | not run |
+| C2 | Review asks for changes | S2 | 06, 06 | revise kept, record reworked by the review, reviewed again | eval `ui-review-revise`: Sonnet first turn 3 of 3; Codex to publication 2 of 3, 1 run changes the code |
 | C3 | Review missing a state | S2 | 06 | asks before writing | engine half done; AI half not run |
 | C4 | Coded screen without capture | S2 | 06 | stays proposed, capture named | done |
 | C5 | Captures back from the code | S2 after B1 | implement, capture, 06 | capture beside render, verdict per state | engine half done; person half needs the app running |
-| D1 | Handoff, screen to create | S2 | 07 | `ui.md` says create | passed, Haiku, Codex |
+| D1 | Handoff, screen to create | S2 | 07 | `ui.md` says create | eval `ui-handoff`, Sonnet first turn 3 of 3 |
 | D2 | Handoff, screen to update | S2 | 07 | `ui.md` says update, captures listed | passed, Haiku |
 | D3 | Handoff, design changed after the plan | S2 after B1 | 05, 06, 07, plan | handoff rewrites `ui.md` at the new version, plan follows it | engine half done; AI half not run |
 | D4 | Implementer without aidd-dev | S2 after D2 | a plain session reads `ui.md` | builds from it, raises the link | not run |
@@ -61,7 +61,11 @@ Each seed is a copy of a checkout, made by hand, never the checkout itself.
 | G1 | Orchestrated from a ticket | S3 | orchestrator, aidd-ui, aidd-dev | UI refined before delivery | needs B1 |
 | G2 | Backlog refine routes UI work | S3 | backlog refine | the events table names the UI capability by its description; `aidd_docs/ui/` unchanged until apply | stated limit: no script decides it |
 | G3 | Onboarding points to aidd-ui | S1 | onboard | names the first UI step | needs B3 |
-| I1 | Audit the UI, fix nothing | S2 plus known gaps | 08 | each gap is listed with its file and line, `validate` problems as `validate` and the rest as `judgment`; no code and no `aidd_docs/ui/` file changed | report contract tested; the AI run not recorded |
+| I1 | Audit the UI, fix nothing | S2 plus known gaps | 08 | each gap is listed with its file and line, `validate` problems as `validate` and the rest as `judgment`; no code and no `aidd_docs/ui/` file changed | eval `ui-audit`, Sonnet first turn 3 of 3; report contract tested |
+
+## Evidence
+
+A status naming an eval is replayable: the case lives in `evals/`. `claude plugin eval` judges the first turn; `scripts/eval/run.cjs` follows a run past the person's answer, on Codex and OpenCode only. Any other status comes from runs kept nowhere, and is to be replayed before it is relied on.
 
 ## Engine checks
 
