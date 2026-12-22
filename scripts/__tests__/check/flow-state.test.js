@@ -108,6 +108,7 @@ describe("flow state", () => {
   it("tells the caller once, on reaching the success end and not on a stop end", () =>
     withFlow(({ run, report }) => {
       const sentence = MESSAGES["run-ended"];
+      assert.doesNotMatch(sentence, /commit|push/u);
       run("start", "auto");
       report("inspect.md", "summary.md");
       assert.equal(run("route", "ready").out.includes(sentence), false);
@@ -134,8 +135,8 @@ describe("flow state", () => {
     withFlow(({ run, task }) => {
       assert.doesNotMatch(run("start", "interactive").out, /auto/u);
       fs.rmSync(path.join(task, "flow.json"));
-      assert.match(run("start", "auto").out, /03-assert on the project into inspect\.md, answering any question it asks with an assumption/u);
-      assert.match(run("start", "interactive").out, /answering any question/u);
+      assert.match(run("start", "auto").out, /03-assert on the project into inspect\.md, answering its questions with an assumption unless the phase draws an auto route/u);
+      assert.match(run("start", "interactive").out, /answering its questions/u);
     }));
 
   it("ends each phase brief with the exact command that closes the phase, so a long run still knows how to route on", () =>
@@ -206,6 +207,17 @@ describe("flow state", () => {
       assert.deepEqual([state().mode, state().at, state().route], ["interactive", "inspect", [{ phase: "repair", outcome: "gave-up" }]]);
       assert.equal("attempt" in state(), false);
     }, "aidd-orchestrator-03-check-project"));
+
+  it("restarts a run that reached the success end with an empty route, so earlier runs count for no cap", () =>
+    withFlow(({ run, state, report }) => {
+      run("start", "auto");
+      report("inspect.md", "summary.md");
+      run("route", "ready");
+      run("route", "opened");
+      assert.equal(state().at, "done");
+      assert.equal(run("start", "auto").status, 0);
+      assert.deepEqual(state(), { flow: "check-project", mode: "auto", at: "inspect", route: [] });
+    }));
 
   it("counts the entries of a phase across restarts, so a stop and a restart do not escape the cap", () =>
     withFlow(({ run, state, report }) => {
