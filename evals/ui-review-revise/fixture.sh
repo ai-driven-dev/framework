@@ -1,5 +1,6 @@
 #!/bin/bash
 set -e
 bash "$(dirname "$0")/../_shared/ui-project.sh"
-node -e 'const p = require(process.argv[1]); p.propose(process.cwd(), p.PATHS.HOME)' "$(cd "$(dirname "$0")/../.." && pwd)/scripts/__tests__/fixtures/aidd-ui/project.js"
+# The fixture's first review sent home back: raise it, so this review judges a version nobody judged.
+node "$(cd "$(dirname "$0")/../.." && pwd)/plugins/aidd-ui/hooks/aidd-ui.cjs" bump --task aidd_docs/tasks/ds-init --change "search button label" home >/dev/null
 git add -A && git commit -q -m "feat: project"
