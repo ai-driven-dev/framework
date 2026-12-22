@@ -10,7 +10,7 @@ const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { MAX_HOLDS, RUN_OVER, grade, loadBranches, loadCase, scoreRun } = require("./run.cjs");
+const { RUN_OVER, afterReply, answerHolds, globToRegExp, gradeAll, lines, loadBranches, loadCase, pool, scoreRun } = require("./run.cjs");
 
 const ROOT = path.join(__dirname, "..", "..");
 const MS = 1000;
@@ -23,7 +23,9 @@ const READY = /shift\+tab to cycle/u;
 // The host runs agents and commands in the background and ends the turn: a hold only once they all reported back.
 const TASK_STARTED = /(?:agentId: |running in background with ID: )(\w+)/gu;
 const TASK_DONE = /<task-id>(\w+)<\/task-id>/gu;
-const PERMISSION = /Do you want to (proceed|make this edit|create|allow)/iu;
+// The question followed by its selected first option: a model quoting the question in its answer has no option under it.
+const PERMISSION = /Do you want to (?:proceed|make this edit|create|allow)[^\n]*\n[^\n\d]{0,8}1\.\s*Yes/iu;
+const SCREEN_TAIL_LINES = 15;
 const QUESTION = /enter to select/u;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -38,21 +40,14 @@ function type(session, text) {
   tmux("send-keys", "-t", session, "Enter");
 }
 
-const entries = (file) =>
-  fs
-    .readFileSync(file, "utf8")
-    .split("\n")
-    .filter(Boolean)
-    .flatMap((l) => {
-      try {
-        return [JSON.parse(l)];
-      } catch {
-        return [];
-      }
-    });
+const isPermissionPrompt = (view) => PERMISSION.test(view);
+const entries = (file) => lines(fs.readFileSync(file, "utf8"));
+
+/** The error with the last lines of the screen, which the deleted run directory no longer holds. */
+const withScreenTail = (error, view, n = SCREEN_TAIL_LINES) => `${error}\n--- screen ---\n${view.split("\n").filter(Boolean).slice(-n).join("\n")}`;
 
 /** The session transcript, found by the working directory it records. */
-function transcriptOf(config, cwd) {
+function scanTranscript(config, cwd) {
   const projects = path.join(config, "projects");
   if (!fs.existsSync(projects)) return null;
   for (const dir of fs.readdirSync(projects)) {
@@ -63,6 +58,12 @@ function transcriptOf(config, cwd) {
     }
   }
   return null;
+}
+
+/** The scan reads every transcript of the config: once found, the path stands for the run. */
+function transcriptFinder(config, cwd) {
+  let found = null;
+  return () => (found ??= scanTranscript(config, cwd));
 }
 
 /** A Claude Code transcript as the trace run.cjs grades: tool calls with their output, the last text, the raw log. */
@@ -89,7 +90,7 @@ function normalizeTranscript(list) {
         const out = block.content;
         const text = Array.isArray(out) ? out.map((c) => c.text ?? "").join("\n") : String(out ?? "");
         for (const [, id] of text.matchAll(TASK_STARTED)) background.add(id);
-        open.get(block.tool_use_id).output = Array.isArray(out) ? out.map((c) => c.text ?? "").join("\n") : String(out ?? "");
+        open.get(block.tool_use_id).output = text;
         open.delete(block.tool_use_id);
       }
     }
@@ -98,15 +99,15 @@ function normalizeTranscript(list) {
 }
 
 /** Waits until the session ended its turn: the transcript says so and stays still, with no call left open. */
-async function waitIdle(session, config, cwd, deadline) {
+async function waitIdle(session, findTranscript, deadline) {
   let quiet = 0;
   let lastSize = -1;
   while (Date.now() < deadline) {
     await sleep(POLL_MS);
     const view = screen(session);
-    if (PERMISSION.test(view)) return { error: "permission prompt" };
+    if (isPermissionPrompt(view)) return { error: "permission prompt" };
     if (QUESTION.test(view)) return { error: "question dialog" };
-    const file = transcriptOf(config, cwd);
+    const file = findTranscript();
     const size = file ? fs.statSync(file).size : -1;
     const trace = file ? normalizeTranscript(entries(file)) : null;
     const idle = trace && trace.ended && !trace.pending && trace.background === 0 && size === lastSize;
@@ -144,13 +145,29 @@ async function runOnce(c, branch, opts, n) {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "eval-tmux-")));
   const cwd = path.join(dir, "cwd");
   const home = path.join(dir, "home");
+  const session = `eval-${c.name}-${branch.name}-${n}`.replace(/[^\w-]/gu, "-");
+  const findTranscript = transcriptFinder(opts.config, cwd);
+  try {
+    return await runIn(c, branch, opts, { dir, cwd, home, session, findTranscript });
+  } finally {
+    tmux("kill-session", "-t", session);
+    const transcript = findTranscript();
+    if (!opts.keep) {
+      if (transcript) fs.rmSync(transcript, { force: true });
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+}
+
+async function runIn(c, branch, opts, { dir, cwd, home, session, findTranscript }) {
   fs.mkdirSync(cwd);
   fs.mkdirSync(home);
-  const session = `eval-${c.name}-${branch.name}-${n}`.replace(/[^\w-]/gu, "-");
   let error = null;
   const t0 = Date.now();
-  let before = { calls: [], lastMessage: "", raw: "" };
-  let after = { calls: [], lastMessage: "", raw: "" };
+  const empty = { calls: [], lastMessage: "", raw: "" };
+  let before = empty;
+  let after = empty;
+  let held = null;
 
   if (c.scaffold) {
     const r = spawnSync("bash", [c.scaffold], { cwd, env: { ...process.env, HOME: home, GIT_CONFIG_GLOBAL: "/dev/null" }, encoding: "utf8" });
@@ -176,40 +193,33 @@ async function runOnce(c, branch, opts, n) {
     }
     const deadline = t0 + c.timeoutSeconds * MS;
     type(session, c.prompt);
-    const first = await waitIdle(session, opts.config, cwd, deadline);
+    const first = await waitIdle(session, findTranscript, deadline);
     error = first.error ?? null;
-    if (first.file) before = normalizeTranscript(entries(first.file));
+    const heldEntries = first.file ? entries(first.file) : [];
+    before = normalizeTranscript(heldEntries);
+    // Held graders see the state the run held in, before the reply changes it.
+    held = gradeAll(c.graders, before, cwd, "held");
     if (!error) {
-      const seen = before.calls.length;
-      const rawBefore = before.raw.length;
       let file = first.file;
-      // A flow can hold again later (plan, outcome, a question): `then` answers each turn that ends before the run does.
-      for (let reply = branch.reply, holds = 0; reply && !error; holds++) {
+      const answerTurn = async (reply) => {
         type(session, reply);
-        const turn = await waitIdle(session, opts.config, cwd, deadline + c.timeoutSeconds * MS);
-        error = turn.error ?? null;
+        const turn = await waitIdle(session, findTranscript, deadline + c.timeoutSeconds * MS);
         file = turn.file ?? file;
-        const trace = normalizeTranscript(entries(file));
-        reply = branch.then && holds + 1 < MAX_HOLDS && !RUN_OVER.test(trace.raw.slice(rawBefore)) ? branch.then : null;
-      }
-      const full = normalizeTranscript(entries(file));
-      after = { calls: full.calls.slice(seen), lastMessage: full.lastMessage, raw: full.raw.slice(rawBefore) };
+        return turn.error ?? null;
+      };
+      const sinceReply = () => normalizeTranscript(entries(file).slice(heldEntries.length));
+      error = await answerHolds(branch, { turn: answerTurn, over: () => RUN_OVER.test(sinceReply().raw) });
+      after = afterReply(before, normalizeTranscript(entries(file)), sinceReply());
     }
-    if (error) fs.writeFileSync(path.join(dir, "screen.txt"), screen(session));
-    tmux("kill-session", "-t", session);
+    if (error) error = withScreenTail(error, screen(session));
   }
 
-  const held = c.graders.map((g) => grade(g, { trace: before, cwd }));
-  const resumed = branch.graders.map((g) => grade(g, { trace: after, cwd }));
-  const graders = [...held.map((g) => ({ ...g, name: `held/${g.name}` })), ...resumed.map((g) => ({ ...g, name: `${branch.name}/${g.name}` }))];
-  const transcript = transcriptOf(opts.config, cwd);
-  if (transcript && !opts.keep) fs.rmSync(transcript, { force: true });
-  if (!opts.keep) fs.rmSync(dir, { recursive: true, force: true });
+  const graders = [...(held ?? gradeAll(c.graders, before, cwd, "held")), ...gradeAll(branch.graders, after, cwd, branch.name)];
   return {
     ...scoreRun(graders, error),
     durationSeconds: Math.round((Date.now() - t0) / MS),
     error,
-    kept: opts.keep ? { dir, transcript } : null,
+    kept: opts.keep ? { dir, transcript: findTranscript() } : null,
     graders,
   };
 }
@@ -229,27 +239,27 @@ function parseArgs(argv) {
 
 async function main(argv) {
   const opts = parseArgs(argv);
-  const pattern = new RegExp(`^${opts.case.replace(/[.+^${}()|[\]\\]/gu, "\\$&").replace(/\*/gu, ".*")}$`, "u");
+  const pattern = globToRegExp(opts.case);
   const evals = path.join(ROOT, "evals");
+  const results = [];
   const tasks = [];
   for (const name of fs.readdirSync(evals).sort()) {
     const dir = path.join(evals, name);
     if (!pattern.test(name) || !fs.existsSync(path.join(dir, "resume"))) continue;
     const c = loadCase(dir);
-    for (const branch of loadBranches(dir)) for (let n = 1; n <= opts.runs; n++) tasks.push({ c, branch, n });
-  }
-  const results = [];
-  let next = 0;
-  const worker = async () => {
-    while (next < tasks.length) {
-      const { c, branch, n } = tasks[next++];
-      const r = await runOnce(c, branch, opts, n);
-      results.push({ case: c.name, branch: branch.name, run: n, ...r });
-      const failed = r.graders.filter((g) => g.scored && !g.passed).map((g) => `${g.name}: ${g.explanation}`);
-      console.log(`${r.passed ? "PASS" : "FAIL"} ${c.name}/${branch.name}#${n} ${r.durationSeconds}s${r.error ? ` (${r.error})` : ""}${failed.length ? `\n  ${failed.join("\n  ")}` : ""}`);
+    for (const branch of loadBranches(dir)) {
+      for (let n = 1; n <= opts.runs; n++) {
+        tasks.push(async () => {
+          const r = await runOnce(c, branch, opts, n);
+          results.push({ case: c.name, branch: branch.name, run: n, ...r });
+          const failed = r.graders.filter((g) => g.scored && !g.passed).map((g) => `${g.name}: ${g.explanation}`);
+          console.log(`${r.passed ? "PASS" : "FAIL"} ${c.name}/${branch.name}#${n} ${r.durationSeconds}s${r.error ? ` (${r.error})` : ""}${failed.length ? `\n  ${failed.join("\n  ")}` : ""}`);
+        });
+      }
     }
-  };
-  await Promise.all(Array.from({ length: Math.min(opts.jobs, tasks.length) }, worker));
+  }
+  if (!tasks.length) throw new Error(`no resumable case matches ${opts.case}`);
+  await pool(tasks, opts.jobs);
   const passed = results.filter((r) => r.passed).length;
   console.log(`\n${passed}/${results.length} passed`);
   if (opts.json) fs.writeFileSync(opts.json, JSON.stringify(results, null, 2));
@@ -266,4 +276,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { normalizeTranscript };
+module.exports = { isPermissionPrompt, normalizeTranscript, transcriptFinder, withScreenTail };

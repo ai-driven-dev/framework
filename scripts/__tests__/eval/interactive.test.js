@@ -1,6 +1,9 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { normalizeTranscript } = require("../../eval/interactive.cjs");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { isPermissionPrompt, normalizeTranscript, transcriptFinder, withScreenTail } = require("../../eval/interactive.cjs");
 
 const use = (id, name, input) => ({ type: "assistant", message: { content: [{ type: "tool_use", id, name, input }] } });
 const result = (id, text) => ({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: id, content: [{ type: "text", text }] }] } });
@@ -62,4 +65,29 @@ test("an agent that reports back in the middle of a turn is done: its notificati
   ]);
   assert.equal(trace.background, 0);
   assert.equal(trace.ended, true);
+});
+
+test("a permission prompt is the dialog, not a model writing the same question", () => {
+  const dialog = " Bash command\n   rm -rf build\n Do you want to proceed?\n \u276f 1. Yes\n   2. No\n Esc to cancel";
+  assert.equal(isPermissionPrompt(dialog), true);
+  assert.equal(isPermissionPrompt("The plan is ready. Do you want to proceed?\n\n\u276f \n shift+tab to cycle"), false);
+  assert.equal(isPermissionPrompt("Do you want to proceed?"), false);
+});
+
+test("the transcript is searched for once: a later call returns the path found", () => {
+  const config = fs.mkdtempSync(path.join(os.tmpdir(), "eval-config-"));
+  const project = path.join(config, "projects", "p");
+  fs.mkdirSync(project, { recursive: true });
+  const file = path.join(project, "s.jsonl");
+  const find = transcriptFinder(config, "/work/cwd");
+  assert.equal(find(), null);
+  fs.writeFileSync(file, `${JSON.stringify({ type: "user", cwd: "/work/cwd" })}\n`);
+  assert.equal(find(), file);
+  fs.rmSync(path.join(config, "projects"), { recursive: true });
+  assert.equal(find(), file);
+});
+
+test("a failed run carries the tail of its screen, as the directory holding it is deleted", () => {
+  const view = ["a", "b", "", "c", "d", ""].join("\n");
+  assert.equal(withScreenTail("timeout", view, 2), "timeout\n--- screen ---\nc\nd");
 });
