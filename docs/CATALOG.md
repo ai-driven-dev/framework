@@ -169,6 +169,14 @@ Runs feature, bug and small-change delivery flows, and the product backlog.
 | `reviewer` | Reviews the quality and coherence of finished work |
 | `validator` | Validates that delivered work satisfies the request and acceptance criteria |
 
+**Hooks**
+
+| Event | Matcher | Runs | Verdicts | Cases |
+| --- | --- | --- | --- | --- |
+| `SessionStart` | - | `hooks/artifacts.cjs` `start` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+| `PostToolUse` | `Write\|Edit\|Bash\|Shell\|bash\|PowerShell` | `hooks/artifacts.cjs` `mark` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+| `Stop` | - | `hooks/artifacts.cjs` `check` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+
 <!--extras-aidd-orchestrator:end-->
 
 ## 🎨 aidd-ui

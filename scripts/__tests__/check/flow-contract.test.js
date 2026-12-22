@@ -142,3 +142,24 @@ describe("shipped publish", () => {
     });
   }
 });
+
+describe("run record", () => {
+  const RUN_CONTRACT = path.join(FLOWS, "01-sdlc/scripts/contract.json");
+  const record = (state) => {
+    const made = scratchRoot("flow-run-");
+    scratch.push(made);
+    const file = made.at("flow.json");
+    fs.writeFileSync(file, `${JSON.stringify({ flow: "01-sdlc", mode: "auto", at: "deliver", route: [], ...state }, null, 2)}\n`);
+    return lint(RUN_CONTRACT, file);
+  };
+
+  it("names the phase of a run left between two phases as RUN-01, on the line of `at`", () => {
+    const { status, out } = record({});
+    assert.equal(status, 1);
+    assert.match(out, /flow\.json:4 RUN-01 the run is at deliver: /u);
+  });
+
+  it("accepts a run at an end or held at a wait", () => {
+    for (const state of [{ at: "done", ended: true }, { waiting: "Approve" }]) assert.equal(record(state).status, 0);
+  });
+});

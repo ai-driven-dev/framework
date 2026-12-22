@@ -148,7 +148,7 @@ describe("repository run", () => {
     const GENERATE = "plugins/aidd-context/skills/14-flow-generate";
     const FLOW = "plugins/aidd-orchestrator/skills/01-sdlc";
     beforeEach(() => {
-      for (const skill of [GENERATE, FLOW]) fs.cpSync(path.join(REPO, skill), path.join(root, skill), { recursive: true });
+      for (const skill of [GENERATE, FLOW, "plugins/aidd-orchestrator/hooks"]) fs.cpSync(path.join(REPO, skill), path.join(root, skill), { recursive: true });
       catalogs.run({ root, write: true });
     });
 

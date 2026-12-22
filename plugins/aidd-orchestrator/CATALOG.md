@@ -8,6 +8,8 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 
 - [`.claude-plugin`](#claude-plugin)
 - [`agents`](#agents)
+- [`hooks`](#hooks)
+  - [`hooks/lib`](#hookslib)
 - [`skills`](#skills)
   - [`skills/01-sdlc`](#skills01-sdlc)
   - [`skills/02-backlog`](#skills02-backlog)
@@ -33,6 +35,21 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | [reviewer.md](agents/reviewer.md) | `Reviews the quality and coherence of finished work. Use to find concrete defects, contradictions, duplication, and unnecessary complexity against project conventions and the real need.` |
 | [validator.md](agents/validator.md) | `Validates that delivered work satisfies the request and acceptance criteria. Use to independently confirm completion and explain failures or missing verification.` |
 
+### `hooks`
+
+| File |
+|------|
+| [artifacts.cjs](hooks/artifacts.cjs) |
+| [artifacts.messages.json](hooks/artifacts.messages.json) |
+| [hooks.json](hooks/hooks.json) |
+
+#### `hooks/lib`
+
+| File |
+|------|
+| [hook-state.cjs](hooks/lib/hook-state.cjs) |
+| [host.cjs](hooks/lib/host.cjs) |
+
 ### `skills`
 
 #### `skills/01-sdlc`
@@ -47,6 +64,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [06-repair.md](skills/01-sdlc/actions/06-repair.md) | - |
 | `actions` | [07-publish.md](skills/01-sdlc/actions/07-publish.md) | - |
 | `assets` | [brief.md](skills/01-sdlc/assets/brief.md) | - |
+| `scripts` | [contract.json](skills/01-sdlc/scripts/contract.json) | - |
 | `scripts` | [flow-state.cjs](skills/01-sdlc/scripts/flow-state.cjs) | - |
 | `scripts` | [messages.json](skills/01-sdlc/scripts/messages.json) | - |
 | `-` | [SKILL.md](skills/01-sdlc/SKILL.md) | `Delivers a feature end to end into a draft pull request; for a bug or a small, clear change use its own flow.` |
