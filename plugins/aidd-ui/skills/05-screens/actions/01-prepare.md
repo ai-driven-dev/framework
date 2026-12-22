@@ -13,7 +13,7 @@ The request.
 2. Read `aidd_docs/ui/`, then name the [case](../references/cases.md).
 3. If `aidd_docs/ui/system.md` is missing, stop and say so.
 4. Take the wireframes the request names, else each one no screen dresses.
-   - Add each screen a review marks `revise`: its comment is the request.
+   - Add each screen a review marks `revise`, and each validated one the request changes: the comment, else the request, says what to change.
    - If there is none and the request drops no screen, stop and say so.
 5. For each, list the components it expects.
    - If one is missing from `components/`, stop and name it.
@@ -30,7 +30,7 @@ The request.
    - Say you would follow their earlier picks.
    - Say they would see only the screens with a real choice.
    - Keep the answer.
-9. For a change, edit each such screen as its comment says.
+9. For a change, edit each such screen as its comment, else the request, says.
    - Read [conclude](04-conclude.md).
 10. Otherwise read [propose](02-propose.md).
 
