@@ -125,6 +125,8 @@ const text = (errors, warnings, lines) => [`aidd-ui: ${counted(errors, "error")}
 const errorsText = (lines) => text(lines.length, 0, lines);
 // Claude Code reads additionalContext under hookSpecificOutput, and a block's reason at Stop.
 const finish = (report) => ({ code: 0, out: `${JSON.stringify({ decision: "block", reason: report })}\n`, err: "" });
+/** What the person alone is shown at a turn end that goes on ending. */
+const shown = (lines) => ({ code: 0, out: `${JSON.stringify({ systemMessage: lines.join("\n") })}\n`, err: "" });
 /** A render holding `errors` colour literals and `warnings` hairlines, one line each, from line 28. */
 const rendered = () => fs.readFileSync(path.join(tmp, RENDER), "utf8");
 const littering = (errors, warnings) => edit(tmp, RENDER, "</body>", `${'<p style="color: #000000">x</p>\n'.repeat(errors)}${'<p style="border-width: 1px">x</p>\n'.repeat(warnings)}</body>`);
@@ -609,52 +611,51 @@ describe("aidd-ui validator entries", () => {
   });
 
   // A verdict is the person's: it answers a proposal, so it comes in a later turn than the proposal.
-  describe("E15 Stop holds an element validated in the turn that proposed it", () => {
-    const unasked = (file) => `${file} validated in the turn that wrote it => set status: proposed and wait for the person's verdict`;
-    const published = (file, id) => `${file} published in the turn that wrote it => run bump --task <folder> --change ${id} and wait for the person's verdict`;
+  describe("E15 Stop tells the person of an element validated with no turn that proposed it", () => {
+    const unasked = (file) => `aidd-ui: ${file} is validated, and no turn before this one proposed it: check it is your verdict`;
 
-    it("holds the turn on an element it created already validated", () => {
+    it("tells the person of an element the turn created already validated, and lets the turn end", () => {
       const brand = fs.readFileSync(path.join(tmp, BRAND), "utf8").replace("status: proposed", "status: validated");
       fs.rmSync(path.join(tmp, BRAND));
       begin();
       fs.writeFileSync(path.join(tmp, BRAND), brand);
       hook(postToolUse(path.join(tmp, BRAND)));
-      assert.deepEqual(hook(stop()), finish(errorsText([unasked(BRAND)])));
+      assert.deepEqual(hook(stop()), shown([unasked(BRAND)]));
     });
 
-    it("names a raise for an element it created already published, its version being sealed", () => {
+    it("says the same of an element published, and asks no raise of a sealed version", () => {
       const button = fs.readFileSync(path.join(tmp, BUTTON), "utf8").replace("status: proposed", "status: validated");
       fs.rmSync(path.join(tmp, BUTTON));
       begin();
       fs.writeFileSync(path.join(tmp, BUTTON), button);
       hook(postToolUse(path.join(tmp, BUTTON)));
-      assert.deepEqual(hook(stop()), finish(errorsText([published(BUTTON, "button")])));
+      assert.deepEqual(hook(stop()), shown([unasked(BUTTON)]));
     });
 
-    it("holds a turn whose unseen shell write created an element already validated", () => {
+    it("says it of an element an unseen shell write created already validated", () => {
       const brand = fs.readFileSync(path.join(tmp, BRAND), "utf8").replace("status: proposed", "status: validated");
       fs.rmSync(path.join(tmp, BRAND));
       begin();
       fs.writeFileSync(path.join(tmp, BRAND), brand);
-      assert.deepEqual(hook(stop()), finish(errorsText([unasked(BRAND)])));
+      assert.deepEqual(hook(stop()), shown([unasked(BRAND)]));
     });
 
-    it("holds an element validated in a session that began with no design system", () => {
+    it("says it of an element validated in a session that began with no design system", () => {
       const brand = fs.readFileSync(path.join(tmp, BRAND), "utf8").replace("status: proposed", "status: validated");
       fs.rmSync(path.join(tmp, UI), { recursive: true });
       begin();
       fs.mkdirSync(path.join(tmp, UI), { recursive: true });
       fs.writeFileSync(path.join(tmp, BRAND), brand);
-      assert.deepEqual(hook(stop()), finish(errorsText([unasked(BRAND)])));
+      assert.deepEqual(hook(stop()), shown([unasked(BRAND)]));
     });
 
-    it("keeps the baseline when the session resumes, so a turn cut short is still held", () => {
+    it("keeps the baseline when the session resumes, so a turn cut short is still answered for", () => {
       const brand = fs.readFileSync(path.join(tmp, BRAND), "utf8").replace("status: proposed", "status: validated");
       fs.rmSync(path.join(tmp, BRAND));
       begin();
       fs.writeFileSync(path.join(tmp, BRAND), brand);
       hook(JSON.stringify({ hook_event_name: "SessionStart", cwd: tmp, session_id: sid, source: "resume" }));
-      assert.deepEqual(hook(stop()), finish(errorsText([unasked(BRAND)])));
+      assert.deepEqual(hook(stop()), shown([unasked(BRAND)]));
     });
 
     it("takes an element an unseen shell write proposed as proposed at the next turn", () => {
@@ -673,6 +674,24 @@ describe("aidd-ui validator entries", () => {
       assert.deepEqual(hook(stop()), silent);
     });
 
+    it("says nothing from a baseline that holds no status, as one an older version left", () => {
+      begin();
+      fs.writeFileSync(`${markPath(sid)}.base`, JSON.stringify(errorBaseline()));
+      const button = fs.readFileSync(path.join(tmp, BUTTON), "utf8").replace("status: proposed", "status: validated");
+      fs.writeFileSync(path.join(tmp, BUTTON), button);
+      assert.deepEqual(hook(stop()), silent);
+    });
+
+    it("holds the turn on its errors and shows the person the element validated beside them", () => {
+      const brand = fs.readFileSync(path.join(tmp, BRAND), "utf8").replace("status: proposed", "status: validated");
+      fs.rmSync(path.join(tmp, BRAND));
+      begin();
+      fs.writeFileSync(path.join(tmp, BRAND), brand);
+      littering(1, 0);
+      hook(postToolUse(path.join(tmp, RENDER)));
+      assert.deepEqual(hook(stop()), { code: 0, out: `${JSON.stringify({ decision: "block", reason: errorsText([literal(28)]), systemMessage: unasked(BRAND) })}\n`, err: "" });
+    });
+
     it("holds nothing without a baseline, which alone says what was proposed before the turn", () => {
       const button = fs.readFileSync(path.join(tmp, BUTTON), "utf8").replace("status: proposed", "status: validated");
       fs.rmSync(path.join(tmp, BUTTON));
@@ -682,22 +701,41 @@ describe("aidd-ui validator entries", () => {
     });
   });
 
-  describe("E16 Stop holds a review written in the turn that proposed what it judges", () => {
+  describe("E16 Stop tells the person of a review that judges what no turn proposed", () => {
     const REVIEW = `${UI}/reviews/button-review.md`;
     const review = "---\nid: button-review\nkind: review\nstatus: validated\nversion: 1\nscope: components\nscreens: [button]\n---\n\n# Button review\n\n## Verdicts\n\n| Screen | State | Version | Verdict | Comment |\n| --- | --- | --- | --- | --- |\n| button | default | 1 | ok | |\n";
-    const judged = `${REVIEW} judges button in the turn that proposed it => remove its verdict on button and wait for the person's verdict`;
+    const judged = `aidd-ui: ${REVIEW} judges button, and no turn before this one proposed button: check it is your verdict`;
     const writeReview = () => {
       fs.mkdirSync(path.join(tmp, UI, "reviews"), { recursive: true });
       fs.writeFileSync(path.join(tmp, REVIEW), review);
     };
 
-    it("holds the turn once on a review of an element the same turn created", () => {
+    it("tells the person once of a review of an element the same turn created", () => {
       const button = fs.readFileSync(path.join(tmp, BUTTON), "utf8");
       fs.rmSync(path.join(tmp, BUTTON));
       begin();
       fs.writeFileSync(path.join(tmp, BUTTON), button);
       writeReview();
-      assert.deepEqual(hook(stop()), finish(errorsText([judged])));
+      assert.deepEqual(hook(stop()), shown([judged]));
+      assert.deepEqual(hook(stop()), silent);
+    });
+
+    it("says it too when the hook saw the review written, and once for an element judged in two states", () => {
+      const button = fs.readFileSync(path.join(tmp, BUTTON), "utf8");
+      fs.rmSync(path.join(tmp, BUTTON));
+      begin();
+      fs.writeFileSync(path.join(tmp, BUTTON), button);
+      fs.mkdirSync(path.join(tmp, UI, "reviews"), { recursive: true });
+      const row = review.split("\n").filter((line) => line.startsWith("| button "))[0];
+      fs.writeFileSync(path.join(tmp, REVIEW), `${review.trimEnd()}\n${row.replace(/\| button \| \w+ \|/u, "| button | hover |")}\n`);
+      hook(postToolUse(path.join(tmp, REVIEW)));
+      assert.deepEqual(hook(stop()), shown([judged]));
+    });
+
+    it("says nothing of a review that names an element no record holds", () => {
+      begin();
+      fs.mkdirSync(path.join(tmp, UI, "reviews"), { recursive: true });
+      fs.writeFileSync(path.join(tmp, REVIEW), review.replaceAll("button", "nowhere").replace("nowhere-review", "button-review"));
       assert.deepEqual(hook(stop()), silent);
     });
 
