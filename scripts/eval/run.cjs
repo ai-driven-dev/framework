@@ -242,6 +242,26 @@ function grade({ name, type, weight, config }, ctx) {
   return { ...base, ...GRADE[type](config, ctx), scored: true };
 }
 
+/** Grades one trace; a prefix (`held`, a branch name) tells the phases of a resumed run apart. */
+const gradeAll = (graders, trace, cwd, prefix) =>
+  graders.map((g) => {
+    const r = grade(g, { trace, cwd });
+    return prefix ? { ...r, name: `${prefix}/${r.name}` } : r;
+  });
+
+/** What a run did once the reply was typed: the message is the model's own after it, empty if it wrote no text. */
+const afterReply = (held, full, tail) => ({ calls: full.calls.slice(held.calls.length), lastMessage: tail.lastMessage, raw: tail.raw });
+
+/** A flow can hold again later (plan, outcome, a question): `then` answers each turn that ends before the run does. */
+async function answerHolds(branch, { turn, over }) {
+  let error = null;
+  for (let reply = branch.reply, holds = 0; reply && !error; holds++) {
+    error = await turn(reply);
+    reply = !error && branch.then && holds + 1 < MAX_HOLDS && !over() ? branch.then : null;
+  }
+  return error;
+}
+
 /** An errored or timed-out run scores 0, as does one with nothing scored: its graders only saw what it left unfinished. */
 function scoreRun(results, error = null) {
   const scored = results.filter((r) => r.scored);
@@ -264,11 +284,11 @@ function failureCause(raw) {
   }
 }
 
-/** OpenCode retries a refused call in silence and only logs it, so a timeout names the last logged error. */
 const MAX_HOLDS = 6;
 const RUN_OVER = /\b\w+ => (done|stopped)\b/u;
 const prefixed = (cause) => (cause ? `: ${cause.slice(0, 300)}` : "");
 
+/** OpenCode retries a refused call in silence and only logs it, so a timeout names the last logged error. */
 function hostLogCause(home) {
   const dir = path.join(home, ".local", "share", "opencode", "log");
   if (!fs.existsSync(dir)) return "";
@@ -418,19 +438,10 @@ async function runIn(c, opts, branch, dir) {
     NORMALIZE[opts.host](streams.slice(from).map((f) => (fs.existsSync(f) ? fs.readFileSync(f, "utf8") : "")).join(""), opts.host === "codex" ? mainRollout(home) : "");
   if (!error) error = await turn(c.prompt, false);
   const held = traceOf();
-  let graders = c.graders.map((g) => grade(g, { trace: held, cwd }));
+  const graders = gradeAll(c.graders, held, cwd, branch && "held");
   if (branch) {
-    // A flow can hold again later (plan, outcome, a question): `then` answers each turn that ends before the run does.
-    for (let reply = error ? null : branch.reply, holds = 0; reply && !error; holds++) {
-      error = await turn(reply, true);
-      reply = branch.then && holds + 1 < MAX_HOLDS && !RUN_OVER.test(traceOf(1).raw) ? branch.then : null;
-    }
-    const full = traceOf();
-    const after = { calls: full.calls.slice(held.calls.length), lastMessage: full.lastMessage, raw: traceOf(1).raw };
-    graders = [
-      ...graders.map((g) => ({ ...g, name: `held/${g.name}` })),
-      ...branch.graders.map((g) => ({ ...grade(g, { trace: after, cwd }), name: `${branch.name}/${g.name}` })),
-    ];
+    if (!error) error = await answerHolds(branch, { turn: (reply) => turn(reply, true), over: () => RUN_OVER.test(traceOf(1).raw) });
+    graders.push(...gradeAll(branch.graders, afterReply(held, traceOf(), traceOf(1)), cwd, branch.name));
   }
   return {
     ...scoreRun(graders, error),
@@ -443,6 +454,7 @@ async function runIn(c, opts, branch, dir) {
   };
 }
 
+/** Runs the task functions, at most `jobs` at once; results keep the tasks' order. */
 async function pool(tasks, jobs) {
   const results = new Array(tasks.length);
   let next = 0;
@@ -544,4 +556,34 @@ if (require.main === module) {
   );
 }
 
-module.exports = { budgetSeconds, copyAuth, exec, isolatedEnv, missingRollout, removeAuth, parseArgs, rolloutCalls, runOnce, selectCases, MAX_HOLDS, RUN_OVER, failureCause, grade, hostCommand, hostLogCause, loadBranches, loadCase, loadGraders, mainRollout, normalizeCodex, normalizeOpencode, scoreRun };
+module.exports = {
+  MAX_HOLDS,
+  RUN_OVER,
+  afterReply,
+  answerHolds,
+  budgetSeconds,
+  copyAuth,
+  exec,
+  failureCause,
+  globToRegExp,
+  grade,
+  gradeAll,
+  hostCommand,
+  hostLogCause,
+  isolatedEnv,
+  lines,
+  loadBranches,
+  loadCase,
+  loadGraders,
+  mainRollout,
+  missingRollout,
+  normalizeCodex,
+  normalizeOpencode,
+  parseArgs,
+  pool,
+  removeAuth,
+  rolloutCalls,
+  runOnce,
+  scoreRun,
+  selectCases,
+};

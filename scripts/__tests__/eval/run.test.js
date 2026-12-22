@@ -4,10 +4,15 @@ const os = require("node:os");
 const path = require("node:path");
 const { test } = require("node:test");
 const {
+  MAX_HOLDS,
+  RUN_OVER,
+  afterReply,
+  answerHolds,
   budgetSeconds,
   copyAuth,
   exec,
   grade,
+  gradeAll,
   isolatedEnv,
   missingRollout,
   removeAuth,
@@ -363,4 +368,52 @@ test("parseArgs: flags with values, numbers, switches, defaults; a missing host 
     if (saved === undefined) delete process.env.EVAL_AUTH_HOME;
     else process.env.EVAL_AUTH_HOME = saved;
   }
+});
+
+const holds = (branch, over) => {
+  const replies = [];
+  const done = answerHolds(branch, { turn: async (reply) => (replies.push(reply), null), over: () => over(replies) });
+  return done.then((error) => ({ error, replies }));
+};
+
+test("answerHolds: types the reply, then the follow-up after each turn, until the run is over", async () => {
+  const { replies } = await holds({ reply: "go", then: "again" }, (r) => r.length === 3);
+  assert.deepEqual(replies, ["go", "again", "again"]);
+});
+
+test("answerHolds: a run that never ends is answered at most MAX_HOLDS times", async () => {
+  const { replies } = await holds({ reply: "go", then: "again" }, () => false);
+  assert.equal(replies.length, MAX_HOLDS);
+});
+
+test("answerHolds: no follow-up means one reply, and a failed turn stops the loop with its error", async () => {
+  assert.deepEqual((await holds({ reply: "go", then: null }, () => false)).replies, ["go"]);
+  const replies = [];
+  const error = await answerHolds({ reply: "go", then: "again" }, { turn: async (r) => (replies.push(r), "boom"), over: () => false });
+  assert.deepEqual([error, replies], ["boom", ["go"]]);
+});
+
+test("RUN_OVER: a run is over once its flow reports done or stopped", () => {
+  assert.equal(RUN_OVER.test("sdlc => done"), true);
+  assert.equal(RUN_OVER.test("sdlc => stopped"), true);
+  assert.equal(RUN_OVER.test("sdlc => plan"), false);
+});
+
+test("gradeAll: names carry their phase prefix when there is one", () => {
+  const graders = [{ name: "built", type: "tool_used", weight: 1, config: { tool: "Bash" } }];
+  const ctx = { trace: { calls: [], lastMessage: "", raw: "" }, cwd: "." };
+  assert.equal(gradeAll(graders, ctx.trace, ctx.cwd)[0].name, "built");
+  assert.equal(gradeAll(graders, ctx.trace, ctx.cwd, "held")[0].name, "held/built");
+  assert.equal(gradeAll(graders, ctx.trace, ctx.cwd, "approved")[0].name, "approved/built");
+});
+
+test("afterReply: calls after the held ones, the message only from turns after the reply", () => {
+  const call = (n) => ({ tool: "Bash", input: { command: n }, output: "" });
+  const held = { calls: [call("a")], lastMessage: "Approve the plan?", raw: "h" };
+  const full = { calls: [call("a"), call("b")], lastMessage: "Approve the plan?", raw: "h\nr" };
+  const silent = afterReply(held, full, { calls: [call("b")], lastMessage: "", raw: "r" });
+  assert.deepEqual(silent.calls.map((c) => c.input.command), ["b"]);
+  assert.equal(silent.lastMessage, "");
+  assert.equal(silent.raw, "r");
+  assert.equal(afterReply(held, full, { calls: [], lastMessage: "Done.", raw: "r" }).lastMessage, "Done.");
 });
