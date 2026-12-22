@@ -10,7 +10,7 @@
     {
       "name": "aidd-context",
       "source": "./plugins/aidd-context",
-      "description": "Knowledge production: project bootstrap, project init, generation of context artifacts (skills, agents, rules, commands, hooks), mermaid diagrams, learn, discovery",
+      "description": "Project knowledge: onboarding, bootstrap, project memory, context artifacts (skills, rules, agents, commands, hooks), diagrams, learn, explore, recipes, access check.",
       "strict": true,
       "metadata": {
         "recommended": true
@@ -28,7 +28,7 @@
     {
       "name": "aidd-vcs",
       "source": "./plugins/aidd-vcs",
-      "description": "External artifacts: commit, pull-request, release-tag, issue-create, answer-comments",
+      "description": "Version control: repo-init, commit, pull-request, release-tag, issue-create, resolve-conflict, answer-comments.",
       "strict": true,
       "metadata": {
         "recommended": true
@@ -46,7 +46,7 @@
     {
       "name": "aidd-orchestrator",
       "source": "./plugins/aidd-orchestrator",
-      "description": "Orchestration: synchronous SDLC pipeline, async issue-to-PR automation, and product backlog. Hosts the generic agents.",
+      "description": "Orchestration: the SDLC pipeline, async issue-to-PR automation and the product backlog. Hosts the generic agents.",
       "strict": true,
       "metadata": {
         "recommended": true
@@ -55,7 +55,7 @@
     {
       "name": "aidd-refine",
       "source": "./plugins/aidd-refine",
-      "description": "Meta-cognition: refine input through brainstorming, refine output through challenge, blind-spot scanning, and fact-checking.",
+      "description": "Meta-cognition: brainstorm the input; challenge, scan blind spots, fact-check and review the conversation on the output.",
       "strict": true,
       "metadata": {
         "recommended": true
@@ -64,7 +64,7 @@
     {
       "name": "aidd-ui",
       "source": "./plugins/aidd-ui",
-      "description": "Beta. UI and UX concern: design, review, and improve frontend interfaces.",
+      "description": "Beta. UI and UX: journeys and wireframes, brand, tokens, components and screens, then review and publish.",
       "strict": true,
       "metadata": {
         "recommended": false
@@ -73,7 +73,7 @@
     {
       "name": "aidd-telemetry",
       "source": "./plugins/aidd-telemetry",
-      "description": "Measurement: counts the tokens of Claude Code and Codex sessions per task, ticket, model, tool and day, locally. The hooks ask for a task on plain node; its two skills reach the `aidd` CLI to turn it on and answer.",
+      "description": "Measurement: counts the tokens of Claude Code and Codex sessions per task, ticket, model, tool and day, locally. Opt in with 00-init, ask with 01-usage.",
       "strict": true,
       "metadata": {
         "recommended": false
@@ -82,7 +82,7 @@
     {
       "name": "aidd-qa",
       "source": "./plugins/aidd-qa",
-      "description": "Acceptance QA: validates observable behavior against acceptance criteria and records reviewer evidence. Browser is the only supported interface today.",
+      "description": "Acceptance QA: validates observable behavior against acceptance criteria and records reviewer evidence. Browser only today.",
       "strict": true,
       "metadata": {
         "recommended": false
