@@ -239,12 +239,12 @@ function grade({ name, type, weight, config }, ctx) {
   return { ...base, ...GRADE[type](config, ctx), scored: true };
 }
 
-/** A run that errored or timed out never passes: its graders only saw what it left unfinished. */
+/** An errored or timed-out run scores 0, as does one with nothing scored: its graders only saw what it left unfinished. */
 function scoreRun(results, error = null) {
   const scored = results.filter((r) => r.scored);
   const total = scored.reduce((s, r) => s + r.weight, 0);
-  const score = total === 0 ? 1 : scored.reduce((s, r) => s + (r.passed ? r.weight : 0), 0) / total;
-  return { score, passed: !error && scored.every((r) => r.passed) };
+  if (error || !scored.length || !total) return { score: 0, passed: false };
+  return { score: scored.reduce((s, r) => s + (r.passed ? r.weight : 0), 0) / total, passed: scored.every((r) => r.passed) };
 }
 
 // ---- running a host

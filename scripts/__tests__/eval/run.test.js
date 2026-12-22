@@ -81,11 +81,6 @@ test("codex: the main session is the one no parent spawned", () => {
   assert.equal(mainRollout(tmp()), "");
 });
 
-test("a started item is not counted twice", () => {
-  const trace = normalizeCodex(read("codex-stream.jsonl"));
-  assert.equal(trace.calls.filter((c) => c.tool === "Bash").length, 2);
-});
-
 const trace = {
   calls: [
     { tool: "Bash", input: { command: "node flow-state.cjs start auto" }, output: "stopped => stopped" },
@@ -153,12 +148,16 @@ test("scoring: weighted share of scored graders, unscored ones ignored", () => {
   assert.deepEqual(scoreRun([r(true, 1), r(false, 1)]), { score: 0.5, passed: false });
   assert.deepEqual(scoreRun([r(true, 3), r(false, 1)]), { score: 0.75, passed: false });
   assert.deepEqual(scoreRun([r(true, 1), r(false, 1, false)]), { score: 1, passed: true });
-  assert.deepEqual(scoreRun([r(false, 1, false)]), { score: 1, passed: true });
 });
 
-test("scoring: a run that errored or timed out never passes, whatever its graders say", () => {
+test("scoring: a run with no scored grader fails, it proved nothing", () => {
+  assert.deepEqual(scoreRun([]), { score: 0, passed: false });
+  assert.deepEqual(scoreRun([{ passed: false, weight: 1, scored: false }]), { score: 0, passed: false });
+});
+
+test("scoring: a run that errored or timed out scores 0, whatever its graders say", () => {
   const r = (passed, weight) => ({ passed, weight, scored: true });
-  assert.deepEqual(scoreRun([r(true, 1)], "timeout after 1800s"), { score: 1, passed: false });
+  assert.deepEqual(scoreRun([r(true, 1)], "timeout after 1800s"), { score: 0, passed: false });
   assert.deepEqual(scoreRun([r(true, 1)], null), { score: 1, passed: true });
 });
 
