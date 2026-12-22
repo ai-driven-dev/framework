@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "aidd-refine",
   "version": "3.4.0",
-  "description": "Meta-cognition: brainstorm the input; challenge, scan blind spots, fact-check and review the conversation on the output.",
+  "description": "Thinking about the work: sharpening an idea before it is built, questioning the result after.",
   "author": {
     "name": "AI-Driven Dev",
     "url": "https://github.com/ai-driven-dev"

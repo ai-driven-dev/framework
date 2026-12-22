@@ -10,7 +10,7 @@
     {
       "name": "aidd-context",
       "source": "./plugins/aidd-context",
-      "description": "Project knowledge: onboarding, bootstrap, project memory, context artifacts (skills, rules, agents, commands, hooks), diagrams, learn, explore, recipes, access check.",
+      "description": "Project knowledge: what AI tools know about a project and how they work in it.",
       "strict": true,
       "metadata": {
         "recommended": true
@@ -19,7 +19,7 @@
     {
       "name": "aidd-dev",
       "source": "./plugins/aidd-dev",
-      "description": "Code transformation: plan, implement, assert, audit, review, test, refactor, debug.",
+      "description": "Code: turning an agreed change into working, verified code.",
       "strict": true,
       "metadata": {
         "recommended": true
@@ -28,7 +28,7 @@
     {
       "name": "aidd-vcs",
       "source": "./plugins/aidd-vcs",
-      "description": "Version control: repo-init, commit, pull-request, release-tag, issue-create, resolve-conflict, answer-comments.",
+      "description": "Version control: the project's history and its exchanges with the code host.",
       "strict": true,
       "metadata": {
         "recommended": true
@@ -37,7 +37,7 @@
     {
       "name": "aidd-pm",
       "source": "./plugins/aidd-pm",
-      "description": "Product backlog artifacts, refinement, Product Briefs, Epics, User Stories, Tasks, Spikes, Defects, requirements, and specs.",
+      "description": "Product management: deciding what to build and why, before it is built.",
       "strict": true,
       "metadata": {
         "recommended": true
@@ -46,7 +46,7 @@
     {
       "name": "aidd-orchestrator",
       "source": "./plugins/aidd-orchestrator",
-      "description": "Orchestration: the SDLC pipeline, async issue-to-PR automation and the product backlog. Hosts the generic agents.",
+      "description": "Orchestration: driving the other plugins end to end, from a request to a pull request.",
       "strict": true,
       "metadata": {
         "recommended": true
@@ -55,7 +55,7 @@
     {
       "name": "aidd-refine",
       "source": "./plugins/aidd-refine",
-      "description": "Meta-cognition: brainstorm the input; challenge, scan blind spots, fact-check and review the conversation on the output.",
+      "description": "Thinking about the work: sharpening an idea before it is built, questioning the result after.",
       "strict": true,
       "metadata": {
         "recommended": true
@@ -64,7 +64,7 @@
     {
       "name": "aidd-ui",
       "source": "./plugins/aidd-ui",
-      "description": "Beta. UI and UX: journeys and wireframes, brand, tokens, components and screens, then review and publish.",
+      "description": "Beta. UI and UX design: how a product looks and how people move through it.",
       "strict": true,
       "metadata": {
         "recommended": false
@@ -73,7 +73,7 @@
     {
       "name": "aidd-telemetry",
       "source": "./plugins/aidd-telemetry",
-      "description": "Measurement: counts the tokens of Claude Code and Codex sessions per task, ticket, model, tool and day, locally. Opt in with 00-init, ask with 01-usage.",
+      "description": "Measurement: what the work cost in tokens, counted locally.",
       "strict": true,
       "metadata": {
         "recommended": false
@@ -82,7 +82,7 @@
     {
       "name": "aidd-qa",
       "source": "./plugins/aidd-qa",
-      "description": "Acceptance QA: validates observable behavior against acceptance criteria and records reviewer evidence. Browser only today.",
+      "description": "Acceptance QA: proof that delivered behavior meets its acceptance criteria, with video evidence.",
       "strict": true,
       "metadata": {
         "recommended": false

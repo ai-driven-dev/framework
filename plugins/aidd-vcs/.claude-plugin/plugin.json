@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "aidd-vcs",
   "version": "2.6.0",
-  "description": "Version control: repo-init, commit, pull-request, release-tag, issue-create, resolve-conflict, answer-comments.",
+  "description": "Version control: the project's history and its exchanges with the code host.",
   "author": {
     "name": "AI-Driven Dev",
     "url": "https://github.com/ai-driven-dev"
