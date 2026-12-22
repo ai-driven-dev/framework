@@ -9,6 +9,8 @@ Run `node <engine> look <render.html>…`, per [engine](engine.md).
 - It gives one PNG per render and width, outside the project.
 - Capture only the screens this change reached, not every page.
 - Only you open these captures. Never hand one to the person.
+- Pages must be under `aidd_docs/ui/`.
+- A capture shows the top 1600 px: a state below it is not missing.
 - A capture wider than asked is no defect. Say nothing.
 - If the states share one page, read each one in the capture.
 

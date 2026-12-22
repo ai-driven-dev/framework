@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { describe, it, beforeEach, afterEach } = require("node:test");
-const { UI, PATHS, ENGINE, makeTmp, removeTmp, filesUnder, engine, propose, writeProject } = require("../fixtures/aidd-ui/project.js");
+const { UI, PATHS, ENGINE, makeTmp, removeTmp, filesUnder, engine, propose, writeProject, addHistory, put, edit } = require("../fixtures/aidd-ui/project.js");
 
 const TASK = "aidd_docs/tasks/search";
 const REVIEW = `${UI}/reviews/home-review.md`;
@@ -15,6 +15,7 @@ beforeEach(() => {
   tmp = makeTmp("aidd-ui-review-");
   writeProject(tmp);
   propose(tmp, PATHS.HOME);
+  edit(tmp, PATHS.REVIEW, "| revise | spinner too small |", "| ok | |"); // the fixture's own revise would hold home's version
 });
 
 afterEach(() => removeTmp(tmp));
@@ -90,6 +91,46 @@ describe("review", () => {
   it("names the review after the next free id when the one asked is taken", () => {
     review(copy(home(allOk)), "--task", TASK, "home-review");
     assert.equal(JSON.parse(review(copy(home(allOk)), "--task", TASK, "home-review").out).written, `${UI}/reviews/home-review-2.md`);
+  });
+
+  it("combines the states of copies of one record at one version, a later copy replacing a state", () => {
+    const pasted = copy({ record: "home", version: 1, verdicts: [{ state: "default", verdict: "revise", comment: "too red" }, { state: "empty", verdict: "ok", comment: "" }] });
+    const chat = copy({ record: "home", version: 1, verdicts: [{ state: "default", verdict: "ok", comment: "" }, { state: "loading", verdict: "ok", comment: "" }, { state: "error", verdict: "ok", comment: "" }] });
+    assert.deepEqual(JSON.parse(review(pasted + chat, "--task", TASK, "home-review").out), { written: REVIEW, ok: ["home"], revise: [] });
+    assert.deepEqual(read(REVIEW).split("\n").filter((line) => line.startsWith("| home")), STATES.map((state) => `| home | ${state} | 1 | ok | |`));
+  });
+
+  it("lets a later copy at another version replace the record", () => {
+    const stale = copy({ record: "home", version: 2, verdicts: [{ state: "offline", verdict: "ok", comment: "" }] });
+    assert.equal(review(stale + copy(home(allOk)), "--task", TASK, "home-review").code, 0);
+  });
+
+  it("reads only the fenced blocks when the text holds some, and bare JSON when it holds none", () => {
+    assert.equal(review(`Here are my verdicts:\n${copy(home(allOk))}\nThanks, home looks fine.\n`, "--task", TASK, "home-review").code, 0);
+    assert.equal(review(JSON.stringify([home(allOk)]), "--task", TASK, "home-two-review").code, 0);
+  });
+
+  it("refuses a record whose version already holds a revise verdict in another review, and says to bump", () => {
+    assert.equal(review(copy(home({ ...allOk, empty: ["revise", "too red"] })), "--task", TASK, "home-review").code, 0);
+    refused(copy(home(allOk)), /"home" holds a revise verdict at version 1 in another review: raise it with bump first/, "--task", TASK, "home-again-review");
+  });
+
+  it("refuses a verdict entry that is no object", () => refused(copy({ record: "home", version: 1, verdicts: [null] }), /"home" has a verdict that is not a state with a verdict/));
+  it("refuses a record that yields no row", () => refused(copy({ record: "icon-search", version: 1, verdicts: [] }), /no verdict to write/));
+  it("refuses to judge a review", () => refused(copy({ record: "first-pass", version: 1, verdicts: [{ state: "default", verdict: "ok", comment: "" }] }), /no record "first-pass"/));
+  it("refuses a task folder written with a trailing separator, like bump", () => refused(copy(home(allOk)), /must be a folder under/, "--task", "aidd_docs/tasks/", "home-review"));
+
+  it("skips an id the history holds with no file", () => {
+    addHistory(tmp, ["home-review", "1", "created", "no", TASK]);
+    const before = snapshot();
+    assert.equal(JSON.parse(review(copy(home(allOk)), "--task", TASK, "home-review").out).written, `${UI}/reviews/home-review-2.md`);
+    assert.ok(before.every(([file, content]) => file.endsWith("history.md") || fs.readFileSync(file, "utf8") === content));
+  });
+
+  it("skips an id whose file exists with another id, and leaves that file as it is", () => {
+    put(tmp, REVIEW, "---\nid: other-review\n---\n# Other\n");
+    assert.equal(JSON.parse(review(copy(home(allOk)), "--task", TASK, "home-review").out).written, `${UI}/reviews/home-review-2.md`);
+    assert.equal(read(REVIEW), "---\nid: other-review\n---\n# Other\n");
   });
 
   it("refuses verdicts for another version than the record's", () => refused(copy(home(allOk, 2)), /"home" is at version 1, the verdicts are for 2/));
