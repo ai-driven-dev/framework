@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gitCatalogAddArguments } from "../../../../../src/contexts/host-registration/domain/verify/git-catalog-source.js";
+import { gitCatalogAddArguments } from "../../../../../src/contexts/host-registration/contract/verify/git-catalog-source.js";
 
 const SOURCE = { url: "https://example.test/catalog.git", ref: "v1.2.3" };
 

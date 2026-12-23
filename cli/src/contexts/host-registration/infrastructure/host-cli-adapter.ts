@@ -1,9 +1,9 @@
 import type { Scope } from "../../../shared/domain/scope.js";
-import type { HostRefusal } from "../domain/native-refusal.js";
 import {
   type GitCatalogSource,
   gitCatalogAddArguments,
-} from "../domain/verify/git-catalog-source.js";
+} from "../contract/verify/git-catalog-source.js";
+import type { HostRefusal } from "../domain/native-refusal.js";
 import type { HostActions } from "../ports/host-actions.js";
 import type { HostCliShape } from "../ports/host-cli-shape.js";
 import {
