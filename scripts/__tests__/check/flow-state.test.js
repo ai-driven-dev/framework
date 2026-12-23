@@ -521,7 +521,7 @@ describe("flow state waits", () => {
       run("wait");
       const answered = run("answer", "approved").out;
       assert.match(answered, /actions\/01-inspect\.md/u);
-      assert.match(answered, new RegExp(`End the phase with: node "${path.join(flow, "scripts", "flow-state.cjs")}" "${task}" route`, "u"));
+      assert.ok(answered.includes(`End the phase with: node "${path.join(flow, "scripts", "flow-state.cjs")}" "${task}" route`), answered);
       fs.rmSync(path.join(task, "flow.json"));
       assert.doesNotMatch(run("start", "auto").out, / wait, then end your turn/u);
     }));

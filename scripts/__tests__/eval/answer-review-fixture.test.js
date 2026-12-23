@@ -11,7 +11,8 @@ const CLEAN_ENV = Object.fromEntries(Object.entries(process.env).filter(([name])
 let root;
 let project;
 const run = (command, ...args) => execFileSync(command, args, { cwd: project, encoding: "utf8", env: CLEAN_ENV });
-const gh = (...args) => run("bin/gh", ...args);
+// Through node: Windows runs no shebang script.
+const gh = (...args) => run(process.execPath, "bin/gh", ...args);
 const replies = () => {
   const file = path.join(project, ".fake-github", "replies.log");
   return fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
