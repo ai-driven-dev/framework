@@ -119,9 +119,7 @@ export function judgeDrift(drift: MarketplaceSourceDrift): DriftVerdict {
 }
 
 export type HostMarketplaceSourceCheck =
-  | MarketplaceSourceConflict
-  | MarketplaceSourceDriftFound
-  | undefined;
+  MarketplaceSourceConflict | MarketplaceSourceDriftFound | undefined;
 
 /** `drift` is the one field `MarketplaceSourceConflict` lacks, so its presence discriminates. */
 export function isDriftFound(

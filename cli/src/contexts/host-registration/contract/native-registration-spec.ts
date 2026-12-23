@@ -6,9 +6,7 @@ import type { MarketplaceSettingsInput } from "../../tools/contract/tool-vocabul
 
 /** The names describe the file's shape, never the tool, so another host can reuse them. */
 export type PluginRegistryLayout =
-  | "plugin-entries-by-scope"
-  | "toml-plugin-tables"
-  | "enabled-plugins-map";
+  "plugin-entries-by-scope" | "toml-plugin-tables" | "enabled-plugins-map";
 
 /** How a host's own marketplace registry is laid out. */
 export type MarketplaceRegistryLayout = "install-locations-by-name";
@@ -21,8 +19,7 @@ export type PluginListLayout = "id-scope-rows" | "installed-plugin-ids" | "name-
 
 /** How a host's binary pins a Git catalog to a ref: after a `#` in the URL, or as a flag. */
 export type GitCatalogRefForm =
-  | { readonly form: "url-fragment" }
-  | { readonly form: "flag"; readonly flag: string };
+  { readonly form: "url-fragment" } | { readonly form: "flag"; readonly flag: string };
 
 /** What a host's binary does with a Git catalog it adds with no login: how it pins a ref, and
  * the variables that hold every file it writes, so a run can be pointed at a directory of its

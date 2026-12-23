@@ -4,8 +4,7 @@ import type { NativeRefusal } from "../native-refusal.js";
 
 /** A refusal is returned, never thrown, so one refused plugin does not stop the others. */
 export type ServerInstallation =
-  | { readonly plugin: ServerPlugin }
-  | { readonly refusal: NativeRefusal };
+  { readonly plugin: ServerPlugin } | { readonly refusal: NativeRefusal };
 
 export interface ServerPlugin {
   readonly id: string;

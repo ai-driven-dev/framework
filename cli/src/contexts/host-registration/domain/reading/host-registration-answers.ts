@@ -6,10 +6,7 @@ import type {
 
 /** Whether a host's registry records one ref, and when it could not say, `unanswerable`. */
 export type RegistrationAnswer =
-  | "registered"
-  | "registered-disabled"
-  | "not-registered"
-  | "unanswerable";
+  "registered" | "registered-disabled" | "not-registered" | "unanswerable";
 
 /** What `answeredRegistry` hands over: the refs a registry produced, or why nothing did. */
 export type RegistryAnswer = ReturnType<typeof answeredRegistry>;
