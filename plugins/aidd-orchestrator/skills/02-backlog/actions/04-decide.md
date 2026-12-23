@@ -1,0 +1,27 @@
+# 04 - Decide
+
+```mermaid
+flowchart TD
+  entry(["snapshot.md, proposals.md and refinement.md"])
+  order["Order the backlog by the method of aidd_docs/memory/backlog.md, else by value plus urgency plus risk reduction over size, a blocker before what it blocks"]
+  write["Write every change, from proposals.md, refinement.md and the order, with its item, operation, owning aidd-pm skill, before, after and evidence, or none, into changes.md"]
+  any["A change"]
+  approve(("Wait for change set approval"))
+  approved(["changes.md approved"])
+  auto(["changes.md proposed"])
+  empty(["Nothing to change"])
+  stopped(["Change set refused"])
+  entry --> order
+  order --> write
+  write --> any
+  any -->|yes| approve
+  any -->|no| empty
+  approve -->|auto| auto
+  approve -->|approved| approved
+  approve -->|refused| write
+  approve -->|scope-changed| stopped
+```
+
+## Rules
+
+- Keep in changes.md only what the user approved, a group whole or one change at a time.

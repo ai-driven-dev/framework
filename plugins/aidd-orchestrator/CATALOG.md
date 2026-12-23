@@ -73,21 +73,16 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 
 | Group | File | Description |
 |-------|------|---|
-| `actions` | [01-inspect.md](skills/02-backlog/actions/01-inspect.md) | - |
+| `actions` | [01-collect.md](skills/02-backlog/actions/01-collect.md) | - |
 | `actions` | [02-triage.md](skills/02-backlog/actions/02-triage.md) | - |
-| `actions` | [03-review.md](skills/02-backlog/actions/03-review.md) | - |
-| `actions` | [04-route.md](skills/02-backlog/actions/04-route.md) | - |
-| `actions` | [05-assess.md](skills/02-backlog/actions/05-assess.md) | - |
-| `actions` | [06-decide.md](skills/02-backlog/actions/06-decide.md) | - |
-| `actions` | [07-apply.md](skills/02-backlog/actions/07-apply.md) | - |
-| `actions` | [08-verify.md](skills/02-backlog/actions/08-verify.md) | - |
-| `references` | [change-set.md](skills/02-backlog/references/change-set.md) | - |
-| `references` | [events.md](skills/02-backlog/references/events.md) | - |
-| `references` | [intake.md](skills/02-backlog/references/intake.md) | - |
-| `references` | [modes.md](skills/02-backlog/references/modes.md) | - |
-| `references` | [review.md](skills/02-backlog/references/review.md) | - |
-| `references` | [supports.md](skills/02-backlog/references/supports.md) | - |
-| `-` | [SKILL.md](skills/02-backlog/SKILL.md) | `Orchestrates a product backlog end to end. Use when the user wants to ask what it holds, or to run intake, triage, refinement, review, lifecycle events, ordering, health checks, or repair. Not for one known artifact step.` |
+| `actions` | [03-refine.md](skills/02-backlog/actions/03-refine.md) | - |
+| `actions` | [04-decide.md](skills/02-backlog/actions/04-decide.md) | - |
+| `actions` | [05-apply.md](skills/02-backlog/actions/05-apply.md) | - |
+| `actions` | [06-verify.md](skills/02-backlog/actions/06-verify.md) | - |
+| `assets` | [brief.md](skills/02-backlog/assets/brief.md) | - |
+| `scripts` | [flow-state.cjs](skills/02-backlog/scripts/flow-state.cjs) | - |
+| `scripts` | [messages.json](skills/02-backlog/scripts/messages.json) | - |
+| `-` | [SKILL.md](skills/02-backlog/SKILL.md) | `Runs one backlog refinement session, triaging, cleaning, refining, ordering and writing the backlog once approved; for one artifact use its aidd-pm skill.` |
 
 #### `skills/03-fix-bug`
 

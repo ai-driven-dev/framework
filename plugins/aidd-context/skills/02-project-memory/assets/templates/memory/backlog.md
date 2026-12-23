@@ -6,6 +6,8 @@
 - Relations: {{How are parent, dependency and cross-tool links recorded, and on which artifact?}}
 - Estimation: {{which scale is used, if any?}}
 - Ordering: {{how is the backlog ordered, and where is that order kept?}}
+- Definition of Ready: {{what must hold before an item is ready to start?}}
+- Dead items: {{after how long without activity is an item proposed for closing?}}
 - Definition of Done: {{what must hold before an item closes?}}
 
 ## Representation
