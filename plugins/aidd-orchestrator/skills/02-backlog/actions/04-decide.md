@@ -25,3 +25,4 @@ flowchart TD
 ## Rules
 
 - Keep in changes.md only what the user approved, a group whole or one change at a time.
+- Write each change so the user can approve it as it stands, and ask any open question at the wait, never inside a change.
