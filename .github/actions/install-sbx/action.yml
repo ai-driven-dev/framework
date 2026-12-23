@@ -1,0 +1,18 @@
+name: Install sbx
+description: Installs the pinned Docker Sandboxes CLI, after checking the release tarball against its SHA-256.
+
+runs:
+  using: composite
+  steps:
+    - name: Install the sbx CLI
+      shell: bash
+      env:
+        SBX_VERSION: "0.38.0"
+        # linux-amd64 tarball, matching the runner's arch; recompute with sha256sum on a bump.
+        SBX_SHA256: "9ebcea831d4d270e25ae1777bf15e24756abfbf8791ad27294754682838ed00b"
+      run: |
+        curl -fsSL -o sbx.tar.gz \
+          "https://github.com/docker/sbx-releases/releases/download/v${SBX_VERSION}/DockerSandboxes-linux-amd64.tar.gz"
+        echo "${SBX_SHA256}  sbx.tar.gz" | sha256sum -c -
+        tar xzf sbx.tar.gz docker-sbx/sbx
+        sudo install docker-sbx/sbx /usr/local/bin/sbx
