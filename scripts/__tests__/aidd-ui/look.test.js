@@ -43,8 +43,11 @@ const left = () => fs.readdirSync(scratch);
 const calls = () => fs.readFileSync(path.join(bin, "calls.log"), "utf8").trim().split("\n").map((line) => JSON.parse(line));
 const snapshot = () => filesUnder(tmp).sort();
 
+/** The fake browser is a script the system runs by its first line, which Windows does not do. */
+const posixOnly = { skip: process.platform === "win32" };
+
 describe("look", () => {
-  it("captures each page at the phone and the desktop width, one after the other, outside the project", () => {
+  it("captures each page at the phone and the desktop width, one after the other, outside the project", posixOnly, () => {
     const before = snapshot();
     const { code, out, err } = look(fakeBrowser("chrome"), HOME, BUTTON);
     assert.equal(code, 0, err);
@@ -58,7 +61,7 @@ describe("look", () => {
     assert.deepEqual(calls().map((args) => args.filter((arg) => !arg.startsWith("--screenshot=") && !arg.startsWith("--user-data-dir="))), [390, 1280, 390, 1280].map((width, at) => ["--headless=new", "--hide-scrollbars", `--window-size=${width},1600`, `file://${path.join(fs.realpathSync(tmp), at < 2 ? HOME : BUTTON)}`]));
   });
 
-  it("names a capture the browser did not give in time as failed, and goes on", () => {
+  it("names a capture the browser did not give in time as failed, and goes on", posixOnly, () => {
     const started = Date.now();
     const { code, out } = look(fakeBrowser("slow", true), "--timeout", "1", HOME);
     assert.equal(code, 0);
@@ -67,7 +70,7 @@ describe("look", () => {
     assert.deepEqual(left(), [], "a folder with no capture was left behind");
   });
 
-  it("keeps the browser's leftovers in the capture folder, and removes them after the captures", () => {
+  it("keeps the browser's leftovers in the capture folder, and removes them after the captures", posixOnly, () => {
     const { out } = look(fakeBrowser("chrome"), HOME);
     const [folder] = new Set(out.captures.map((each) => path.dirname(each.file)));
     assert.ok(calls().every((args) => args.includes(`--user-data-dir=${path.join(folder, "profile")}`)));
@@ -75,7 +78,7 @@ describe("look", () => {
     assert.deepEqual(fs.readdirSync(folder).sort(), out.captures.map((each) => path.basename(each.file)).sort());
   });
 
-  it("builds the page URL from the path, so a #, ? or % in its name is part of the name", () => {
+  it("builds the page URL from the path, so a #, ? or % in its name is part of the name", posixOnly, () => {
     const page = `${UI}/screens/a#b?c%20d.html`;
     fs.copyFileSync(path.join(tmp, HOME), path.join(tmp, page));
     const { code, out, err } = look(fakeBrowser("chrome"), page);
@@ -84,7 +87,7 @@ describe("look", () => {
     assert.ok(calls().every((args) => args.at(-1) === pathToFileURL(path.join(fs.realpathSync(tmp), page)).href), calls()[0].at(-1));
   });
 
-  it("accepts an absolute path through a symlinked root", () => {
+  it("accepts an absolute path through a symlinked root", posixOnly, () => {
     const link = path.join(scratch, "link");
     fs.symlinkSync(tmp, link);
     const { code, out, err } = look(fakeBrowser("chrome"), path.join(link, HOME));
@@ -98,7 +101,7 @@ describe("look", () => {
     assert.match(err, /no browser at CHROME_PATH/);
   });
 
-  it("finds a browser on PATH, before any installed application", () => {
+  it("finds a browser on PATH, before any installed application", posixOnly, () => {
     fakeBrowser("chromium");
     const { code, out, err } = lookWith({ CHROME_PATH: "", PATH: [bin, path.dirname(process.execPath)].join(path.delimiter) }, HOME);
     assert.equal(code, 0, err);
