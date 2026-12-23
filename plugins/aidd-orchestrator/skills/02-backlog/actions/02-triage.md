@@ -18,5 +18,5 @@ flowchart TD
 ## Rules
 
 - Classify by the observed need: several deliverable slices as an Epic, one deliverable behavior as a Story, delivery work with no user value of its own as a Task, an unknown that blocks an estimate as a Spike, and a behavior that differs from the expected one as a Defect.
-- Count an item dead past the age `aidd_docs/memory/backlog.md` sets, else 6 months without activity, and propose to close it, never to delete it.
+- Count an item dead past the age `aidd_docs/memory/backlog.md` sets, else 6 months without activity, and propose to cancel it on that age alone, never to delete it.
 - Keep at most 30 proposals, the most certain first, and say how many wait for the next session.
