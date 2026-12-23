@@ -95,9 +95,12 @@ function phaseBrief(root, run, task) {
   return [...read, ...hold, worded("phase-close", { script: __filename, task, route: routeHint([...root.routes.get(run.at).keys()]) })];
 }
 
-/** The phase files the run entered, this one included, read once each; a missing one cannot vouch for its reports. */
+/** The steps since the run's last stop: a restart keeps the route for the caps, not for the reports. */
+const sinceStop = (root, route) => route.slice(route.findLastIndex((step) => stopsAt(root, root.routes.get(step.phase)?.get(step.outcome))) + 1);
+
+/** The phase files the run entered since its last start, this one included, read once each; a missing one cannot vouch for its reports. */
 const visitedTexts = (root, run) =>
-  [...new Set([...run.route.map((step) => step.phase), run.at])].map((phase) => phaseText(root, phase) ?? refuse("run-missing-action", { phase }));
+  [...new Set([...sinceStop(root, run.route).map((step) => step.phase), run.at])].map((phase) => phaseText(root, phase) ?? refuse("run-missing-action", { phase }));
 
 const absent = (task, file) => !fs.existsSync(path.join(task, file));
 

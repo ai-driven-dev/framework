@@ -234,6 +234,17 @@ describe("flow state", () => {
       assert.deepEqual(state(), { flow: "check-project", mode: "auto", at: "inspect", route: [] });
     }));
 
+  it("asks a restarted run only for the reports of the phases it entered since the restart", () =>
+    withFlow(({ run, report }) => {
+      run("start", "auto");
+      report("inspect.md");
+      run("route", "ready");
+      run("route", "stopped");
+      run("start", "auto");
+      const routed = run("route", "ready");
+      assert.equal(routed.status, 0, routed.err);
+    }));
+
   it("counts the entries of a phase across restarts, so a stop and a restart do not escape the cap", () =>
     withFlow(({ run, state, report }) => {
       run("start", "auto");
