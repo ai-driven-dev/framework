@@ -1,8 +1,7 @@
 import type { HostMarketplaceRegistryReading } from "../reading/marketplace-registry-reading.js";
 
 export type PurgeVerdict =
-  | { readonly purge: true }
-  | { readonly purge: false; readonly warning: string };
+  { readonly purge: true } | { readonly purge: false; readonly warning: string };
 
 const PURGE: PurgeVerdict = { purge: true };
 

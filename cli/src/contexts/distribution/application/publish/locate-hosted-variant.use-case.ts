@@ -4,8 +4,7 @@ import type { CatalogRemote } from "../../ports/publish/catalog-remote.js";
 
 /** Where a tool's hosted catalog with models sits for a release, or the tag it misses. */
 export type HostedVariantLookup =
-  | { readonly found: { readonly url: string; readonly ref: string } }
-  | { readonly missing: string };
+  { readonly found: { readonly url: string; readonly ref: string } } | { readonly missing: string };
 
 /** Asks the hosted remote for the variant tag of one release; a release whose variant failed to
  * publish has the default tag alone. An unreachable remote is thrown, never read as missing. */

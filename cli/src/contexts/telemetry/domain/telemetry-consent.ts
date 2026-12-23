@@ -20,14 +20,11 @@ export type Consent = "granted" | "absent" | "unreadable";
 
 /** `unreadable`: git itself could not answer, neither a yes nor a plain "not asked". */
 export type ConsentReading =
-  | { readonly kind: "value"; readonly value: string | null }
-  | { readonly kind: "unreadable" };
+  { readonly kind: "value"; readonly value: string | null } | { readonly kind: "unreadable" };
 
 /** `absent`: nothing at the path now, maybe back. `replaced`: another directory, never back. */
 export type CloneConsentReading =
-  | ConsentReading
-  | { readonly kind: "absent" }
-  | { readonly kind: "replaced" };
+  ConsentReading | { readonly kind: "absent" } | { readonly kind: "replaced" };
 
 /** Only the key's word: the consent log's interval measures; no committed file opts anyone in. */
 export function consentOf(reading: ConsentReading): Consent {

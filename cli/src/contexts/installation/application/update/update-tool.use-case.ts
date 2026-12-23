@@ -14,8 +14,7 @@ export interface UpdateToolRequest {
 }
 
 export type UpdateToolResult =
-  | { kind: "updated"; toolId: ToolId; fileCount: number }
-  | { kind: "skipped" };
+  { kind: "updated"; toolId: ToolId; fileCount: number } | { kind: "skipped" };
 
 export interface PreparedUpdate {
   readonly command: UpdateToolRequest;
