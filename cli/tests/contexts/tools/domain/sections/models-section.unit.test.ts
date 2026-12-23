@@ -56,6 +56,16 @@ Review.
 `);
   });
 
+  it("names an OpenCode agent's Anthropic model under OpenCode's claude-code provider", () => {
+    expect(write(withAgentModels(TOOL.opencode, "anthropic"), "explorer.md")).toBe(`---
+description: 'Reviews the work'
+model: 'claude-code/claude-haiku-5-5#medium'
+mode: 'subagent'
+---
+Review.
+`);
+  });
+
   it("gives a Cursor agent the model of its role", () => {
     expect(write(withAgentModels(TOOL.cursor, "anthropic"), "reviewer.md")).toContain(
       "claude-opus-5-5"
@@ -221,9 +231,11 @@ describe("the tiers a host asks about", () => {
 
   it("does not prefix again a model that already names its provider", () => {
     const models = registeredAiProfile(TOOL.opencode).agentModels();
-    expect(models?.roleModels("anthropic", { smart: "anthropic/claude-opus-5-5" })).toContainEqual({
+    expect(
+      models?.roleModels("anthropic", { smart: "claude-code/claude-opus-5-5" })
+    ).toContainEqual({
       roles: ["reviewer"],
-      model: "anthropic/claude-opus-5-5",
+      model: "claude-code/claude-opus-5-5",
       effort: "high",
     });
   });
