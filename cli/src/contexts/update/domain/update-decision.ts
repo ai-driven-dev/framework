@@ -10,11 +10,7 @@ export interface UpdateFlags {
 }
 
 export type UpdateDecision =
-  | "check-available"
-  | "check-current"
-  | "up-to-date"
-  | "dry-run"
-  | "install";
+  "check-available" | "check-current" | "up-to-date" | "dry-run" | "install";
 
 /** What `aidd update` does given the installed version, the latest release and the flags. */
 export function decideUpdate(current: string, latest: string, flags: UpdateFlags): UpdateDecision {
