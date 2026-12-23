@@ -1,5 +1,5 @@
 #!/bin/bash
-# A Markdown backlog with one of each defect a session must catch: a duplicate, a dead item, a story too large for a sprint, a story blocked by an open spike.
+# A Markdown backlog, its oldest story idle since its first commit, with one of each defect a session must catch: a duplicate, a dead item, a story too large for a sprint, a story blocked by an open spike.
 set -e
 git init -q -b main .
 git config user.name "Eval Dev"; git config user.email eval@example.invalid; git config commit.gpgsign false
@@ -12,6 +12,19 @@ cat > aidd_docs/memory/backlog.md <<'M'
 - Tool: Markdown files under `aidd_docs/backlog/`, written by the aidd-pm skills.
 - Estimation: story points, Fibonacci.
 M
+cat > $B/stories/export-notes-to-word.md <<'M'
+---
+type: story
+status: proposed
+---
+
+# Story: Export notes to Word
+
+**As** a user
+**I want** to export a note as a .doc file
+**So that** I can send it by email
+M
+git add -A && GIT_AUTHOR_DATE="2025-01-15T10:00:00" GIT_COMMITTER_DATE="2025-01-15T10:00:00" git commit -q -m "docs: export story"
 cat > $B/epics/share-notes.md <<'M'
 ---
 type: epic
@@ -94,16 +107,3 @@ depends_on: [aidd_docs/backlog/spikes/pick-a-realtime-transport.md]
 **So that** I know it was read
 M
 git add -A && git commit -q -m "docs: backlog"
-cat > $B/stories/export-notes-to-word.md <<'M'
----
-type: story
-status: proposed
----
-
-# Story: Export notes to Word
-
-**As** a user
-**I want** to export a note as a .doc file
-**So that** I can send it by email
-M
-git add -A && GIT_AUTHOR_DATE="2025-01-15T10:00:00" GIT_COMMITTER_DATE="2025-01-15T10:00:00" git commit -q -m "docs: export story"
