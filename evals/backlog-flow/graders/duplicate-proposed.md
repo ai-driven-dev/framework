@@ -1,7 +1,7 @@
 ---
-type: regex
-target: { source: file, path: "aidd_docs/tasks/**/changes.md" }
-pattern: 'send-a-read-only-link-to-a-note'
+type: tool_used
+tool: Write
+input_match: 'changes\.md[\s\S]*send-a-read-only-link-to-a-note'
 ---
 
 The duplicate of the ready story is proposed for merging.
