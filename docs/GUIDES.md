@@ -70,10 +70,11 @@ Bundled how-to sheets:
 | Fix a bug, diagnosis to pull request | `/aidd-orchestrator:03-fix-bug` |
 | Deliver a small, clear change | `/aidd-orchestrator:04-small-change` |
 | Refactor code without changing its behavior | `/aidd-orchestrator:06-refactor` |
+| Answer a pull request's review | `/aidd-orchestrator:05-answer-review` |
 | Go step by step | The skills below, in order |
 
 > [!NOTE]
-> A flow pauses for your approval (yellow): the contract (`01-sdlc`), the diagnosis (`03-fix-bug`), the source (`04-small-change`), the scope (`06-refactor`), the plan when one is made, and the outcome.
+> A flow pauses for your approval (yellow): the contract (`01-sdlc`), the diagnosis (`03-fix-bug`), the source (`04-small-change`), the scope (`06-refactor`), the triage (`05-answer-review`), the plan when one is made, and the outcome.
 > Start the request with `--auto` to delegate it all when you are sure of the task.
 
 ```mermaid
@@ -168,6 +169,19 @@ flowchart TD
   end
   classDef code fill:#e9ddff,stroke:#8250df,color:#3b1d78
   class n0 code
+  style z0 fill:none,stroke:#8c959f
+```
+
+### Answer a review
+
+```mermaid
+flowchart TD
+  subgraph z0["Ship"]
+    direction LR
+    n0["/aidd-orchestrator:05-answer-review<br/><i>triages the threads, fixes what is wrong, asserts and reviews, replies on each thread</i>"]
+  end
+  classDef ship fill:#ffe1d1,stroke:#c2410c,color:#7a2606
+  class n0 ship
   style z0 fill:none,stroke:#8c959f
 ```
 

@@ -11,7 +11,7 @@
 | `cli/` | `cd cli && pnpm test` |
 | `kanban/` | `cd kanban && pnpm test` |
 | Browser journey | `aidd-qa:01-acceptance-qa` |
-| Skill or flow behavior | `make eval`, Claude only |
+| Skill or flow behavior | `make eval` on Claude Code, `make eval-interactive` for a held run, `make eval-host` on OpenCode or Codex |
 
 ## Conventions
 
