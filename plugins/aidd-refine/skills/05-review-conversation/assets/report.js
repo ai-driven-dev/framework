@@ -31,18 +31,29 @@
 
   function composePrompt(value, accepted, savedLines = new Map(), knownIds = new Set(accepted.map(({ id }) => id))) {
     const generatedPattern = /^- \[([^\]]+)\] /;
-    const original = value.split("\n");
+    const continuation = "  ";
+    const lines = [];
+    let entry = null;
 
-    for (const line of original) {
+    for (const line of value.split("\n")) {
+      if (entry && line.startsWith(continuation)) {
+        entry.push(line);
+        continue;
+      }
       const match = line.match(generatedPattern);
-      if (match && knownIds.has(match[1])) savedLines.set(match[1], line);
+      if (match && knownIds.has(match[1])) {
+        entry = [line];
+        savedLines.set(match[1], entry);
+        continue;
+      }
+      entry = null;
+      lines.push(line);
     }
 
-    const lines = original.filter((line) => {
-      const match = line.match(generatedPattern);
-      return !match || !knownIds.has(match[1]);
-    });
-    const generated = accepted.map(({ id, prompt }) => savedLines.get(id) || `- [${id}] ${prompt}`);
+    // An entry's later lines are indented, so they stay part of the list item they belong to.
+    const generated = accepted.map(({ id, prompt }) =>
+      savedLines.get(id)?.join("\n") || `- [${id}] ${prompt.split("\n").join(`\n${continuation}`)}`
+    );
     const markerIndex = lines.findIndex((line) => line.trim() === promptMarker);
     lines.splice(markerIndex >= 0 ? markerIndex : lines.length, 0, ...generated);
     return lines.join("\n");
