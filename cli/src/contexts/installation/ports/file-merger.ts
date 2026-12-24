@@ -3,8 +3,7 @@ import type { MergeStrategy } from "../../../shared/domain/merge.js";
 
 /** A config file as the JSON it holds, or why it cannot be read as such. */
 export type ConfigRead =
-  | { readonly ok: true; readonly json: string }
-  | { readonly ok: false; readonly reason: string };
+  { readonly ok: true; readonly json: string } | { readonly ok: false; readonly reason: string };
 
 /** How what aidd ships merges into a file, and what an earlier install recorded there. */
 export interface ConfigMerge {

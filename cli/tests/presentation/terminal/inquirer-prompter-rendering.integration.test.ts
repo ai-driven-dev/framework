@@ -136,15 +136,15 @@ describe("InquirerPrompterAdapter, bulk conflict answers", () => {
 });
 
 describe("InquirerPrompterAdapter, a disabled choice", () => {
-  it("refuses Enter, so the answer is the next enabled one", async () => {
+  it("starts on the next enabled one, so Enter answers it", async () => {
     const { adapter, inputStream, screen } = makeAdapter();
     const result = adapter.select("Pick", [
       { name: "first", value: 1, disabled: "not installed" },
       { name: "second", value: 2 },
     ]);
-    press(inputStream, ENTER, ARROW_DOWN, ENTER);
+    press(inputStream, ENTER);
 
     expect(await result).toBe(2);
-    expect(screen()).toContain("This option is disabled and cannot be selected.");
+    expect(screen()).toContain("❯ second");
   });
 });

@@ -5,8 +5,7 @@ export interface CheckIdentityRequest {
 }
 
 export type CheckIdentityResult =
-  | { readonly status: "valid"; readonly personId: string }
-  | { readonly status: "refused" };
+  { readonly status: "valid"; readonly personId: string } | { readonly status: "refused" };
 
 /** Whether what a person typed can name them, with nothing written. */
 export class CheckIdentity {

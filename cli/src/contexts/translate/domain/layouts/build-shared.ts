@@ -48,13 +48,12 @@ export function convertedHooksFile(
   plugin: string
 ): Pick<ComponentPlan, "content" | "shape"> & { readonly warnings: readonly string[] } {
   const { convertHooks, transform } = artifact;
-  if (relativePath === PLUGIN_HOOKS_RELATIVE && convertHooks !== undefined) {
-    return convertHooks(content, plugin);
-  }
+  if (relativePath !== PLUGIN_HOOKS_RELATIVE) return { content, shape: undefined, warnings: [] };
+  if (convertHooks !== undefined) return convertHooks(content, plugin);
   const shape =
-    transform !== undefined && relativePath.endsWith(".json")
-      ? (text: string) => transform(text, plugin, basename(relativePath))
-      : undefined;
+    transform === undefined
+      ? undefined
+      : (text: string) => transform(text, plugin, basename(relativePath));
   return { content, shape, warnings: [] };
 }
 

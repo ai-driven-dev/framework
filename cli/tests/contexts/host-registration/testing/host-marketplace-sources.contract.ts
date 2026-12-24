@@ -2,9 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { HostMarketplaceSources } from "../../../../src/contexts/host-registration/ports/host-marketplace-sources.js";
 
 export type MarketplaceSourcesScenario =
-  | { kind: "holds"; name: string; source: string }
-  | { kind: "empty" }
-  | { kind: "unreadable" };
+  { kind: "holds"; name: string; source: string } | { kind: "empty" } | { kind: "unreadable" };
 
 export interface MarketplaceSourcesSubject {
   readonly sources: HostMarketplaceSources;

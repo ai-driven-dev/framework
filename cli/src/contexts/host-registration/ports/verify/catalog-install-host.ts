@@ -1,6 +1,6 @@
 import type { Scope } from "../../../../shared/domain/scope.js";
+import type { GitCatalogSource } from "../../contract/verify/git-catalog-source.js";
 import type { HostRefusal } from "../../domain/native-refusal.js";
-import type { GitCatalogSource } from "../../domain/verify/git-catalog-source.js";
 
 /** What a host's own CLI is asked to prove an install from a Git catalog: add it at a ref, install
  * its plugins, and say which version of each it holds. */

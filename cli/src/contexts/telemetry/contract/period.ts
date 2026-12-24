@@ -5,5 +5,4 @@ export interface Period {
 }
 
 export type PeriodOutcome =
-  | { readonly ok: true; readonly period: Period }
-  | { readonly ok: false; readonly message: string };
+  { readonly ok: true; readonly period: Period } | { readonly ok: false; readonly message: string };

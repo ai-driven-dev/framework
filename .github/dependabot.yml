@@ -50,11 +50,16 @@ updates:
       interval: "weekly"
       day: "monday"
     open-pull-requests-limit: 5
+    # A major bump, and any typescript bump, gets its own pull request: the architecture
+    # tests drive the compiler API, which can change between minor versions.
     groups:
       npm-dev-dependencies:
         dependency-type: "development"
+        update-types: ["minor", "patch"]
         patterns:
           - "*"
+        exclude-patterns:
+          - "typescript"
     commit-message:
       prefix: "chore"
       include: "scope"

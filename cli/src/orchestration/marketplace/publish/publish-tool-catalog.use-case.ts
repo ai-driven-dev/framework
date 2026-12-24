@@ -7,7 +7,9 @@ import type {
   TagCatalogReleaseRequest,
   TagCatalogReleaseResult,
 } from "../../../contexts/distribution/contract/publish/tag-catalog-release.js";
+import type { WriteCatalogReadmeRequest } from "../../../contexts/distribution/contract/publish/write-catalog-readme.js";
 import type { VerifyCatalogInstallRequest } from "../../../contexts/host-registration/contract/verify/catalog-install.js";
+import { gitCatalogAddArguments } from "../../../contexts/host-registration/contract/verify/git-catalog-source.js";
 import type { GitRedirect } from "../../../shared/domain/git/git-redirect.js";
 import type { AiToolId } from "../../../shared/domain/tool.js";
 import type { TemporaryDirectory } from "../../../shared/ports/file-writer.js";
@@ -26,12 +28,17 @@ export interface PublishToolCatalogRequest {
   readonly catalog: HostedCatalog;
 }
 
-/** One tool's release, in the one order that keeps the stable branch proven: build, tag, install
- * from the tag with the tool's own host, and only then serve it on the stable branch. A failure
- * is raised with how far the release got. */
+/** The tree a host adds, then the readme a person adds it by, written into that tree. */
+export interface HostedCatalogBuild extends MarketplaceBuild {
+  writeReadme(request: WriteCatalogReadmeRequest): Promise<void>;
+}
+
+/** One tool's release, in the one order that keeps the stable branch proven: build with its
+ * readme, tag, install from the tag with the tool's own host, and only then serve it on the
+ * stable branch. A failure is raised with how far the release got. */
 export class PublishToolCatalog {
   constructor(
-    private readonly build: MarketplaceBuild,
+    private readonly build: HostedCatalogBuild,
     private readonly createWorkDirectory: () => Promise<TemporaryDirectory>,
     private readonly tagRelease: {
       execute(request: TagCatalogReleaseRequest): Promise<TagCatalogReleaseResult>;
@@ -70,6 +77,7 @@ export class PublishToolCatalog {
       outDir: catalogDir,
       ...(variant === undefined ? {} : { provider: variant.provider }),
     });
+    await this.build.writeReadme(readmeRequest(request, catalogDir));
     const tagged = await this.tagRelease.execute({
       remote,
       redirect,
@@ -93,4 +101,29 @@ export class PublishToolCatalog {
     progress.reached = "verified";
     return this.advanceStable.execute({ remote, redirect, tool, ...channel, version: release });
   }
+}
+
+/** The readme of the build in `catalogDir`, adding the catalog from the remote it is published to. */
+function readmeRequest(
+  { tool, release, remote, catalog }: PublishToolCatalogRequest,
+  catalogDir: string
+): WriteCatalogReadmeRequest {
+  const { variant } = catalog;
+  return {
+    tool,
+    ...channelOf(catalog),
+    version: release,
+    catalogDir,
+    catalogFile: catalog.file,
+    catalogFormat: catalog.format,
+    pluginManifestFile: catalog.pluginManifestFile,
+    addCommand: (ref) => [
+      catalog.binary,
+      "plugin",
+      "marketplace",
+      "add",
+      ...gitCatalogAddArguments({ url: remote, ref }, catalog.ref),
+    ],
+    ...(variant === undefined ? {} : { agentModels: variant.agentModels }),
+  };
 }

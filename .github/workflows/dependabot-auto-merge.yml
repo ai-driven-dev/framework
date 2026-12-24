@@ -2,18 +2,22 @@ name: Dependabot auto-merge
 
 # Auto-merge for patch and minor Dependabot PRs; a major bump waits for a human. The PR
 # still merges only once its required checks pass.
+#
+# A Dependabot pull request reads its secrets from the Dependabot store, not the Actions
+# one: AIDD_BOT_APP_ID and AIDD_BOT_PRIVATE_KEY must be set there too.
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
+# The app token approves and merges; the run's own token only reads the metadata.
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+  pull-requests: read
 
 jobs:
   auto-merge:
@@ -21,11 +25,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         id: app-token
         with:
           app-id: ${{ secrets.AIDD_BOT_APP_ID }}
           private-key: ${{ secrets.AIDD_BOT_PRIVATE_KEY }}
+
+      - name: Move a security update to next
+        # Dependabot opens security updates against the default branch and ignores
+        # target-branch; only hotfix branches may target main.
+        if: github.event.pull_request.base.ref == 'main'
+        run: gh pr edit --base next "${{ github.event.pull_request.html_url }}"
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
 
       - name: Dependabot metadata
         id: meta

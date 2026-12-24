@@ -33,9 +33,7 @@ export interface MergeAndTrackRequest {
 }
 
 export type AnyTrackedConfigFilesRequest =
-  | TrackedConfigFilesRequest
-  | WriteAndTrackRequest
-  | MergeAndTrackRequest;
+  TrackedConfigFilesRequest | WriteAndTrackRequest | MergeAndTrackRequest;
 
 export class TrackedConfigFiles {
   constructor(

@@ -1,6 +1,6 @@
 import type { Scope } from "../../../shared/domain/scope.js";
+import type { GitCatalogSource } from "../contract/verify/git-catalog-source.js";
 import type { HostRefusal } from "../domain/native-refusal.js";
-import type { GitCatalogSource } from "../domain/verify/git-catalog-source.js";
 
 /** Codex and Copilot load plugins from user-global state their `plugin` verbs populate. */
 export interface HostActions {

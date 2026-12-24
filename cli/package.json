@@ -90,7 +90,7 @@
     "knip:production": "knip --production --include exports,types --config knip.production.json"
   },
   "dependencies": {
-    "@inquirer/prompts": "^8.5.2",
+    "@inquirer/prompts": "^10.0.1",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "commander": "^15.0.0",
@@ -98,16 +98,16 @@
     "smol-toml": "^1.6.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.4.7",
+    "@biomejs/biome": "^2.6.11",
     "@commitlint/cli": "^21.2.1",
-    "@stryker-mutator/core": "^10.0.0",
-    "@stryker-mutator/instrumenter": "^10.0.0",
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/instrumenter": "^10.2.0",
     "@stryker-mutator/vitest-runner": "^10.0.0",
-    "@types/node": "^26.1.1",
+    "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.0.0",
     "fast-check": "^4.7.0",
-    "jscpd": "^5.0.0",
-    "knip": "^6.0.0",
+    "jscpd": "^5.4.4",
+    "knip": "^6.56.2",
     "tsup": "^9.0.0",
     "typescript": "7.0.2",
     "vitest": "^5.0.0"

@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "aidd-orchestrator",
   "version": "2.5.1",
-  "description": "Flows that chain skills and agents end to end: feature delivery, bug fixing and small changes, and the product backlog. Hosts the generic agents.",
+  "description": "Orchestration: everything about running the work as end-to-end flows.",
   "author": {
     "name": "AI-Driven Dev",
     "url": "https://github.com/ai-driven-dev"

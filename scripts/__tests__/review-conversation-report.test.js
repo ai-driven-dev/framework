@@ -242,3 +242,28 @@ test('the complete diff opens only when it exceeds five changed lines', () => {
   assert.equal(needsDiffDialog(5), false);
   assert.equal(needsDiffDialog(6), true);
 });
+
+test('unchecking a multi-line recommendation removes all of its lines from the copied prompt', async () => {
+  const { prompt, copy, findings, writes } = loadReport();
+  const before = prompt.value;
+  const { input } = findings[0];
+  input.dataset.prompt = 'In docs/guide.md, add this rule:\n- Keep replies short.\nThen run the tests.';
+  input.checked = true;
+  input.dispatch('change');
+  input.checked = false;
+  input.dispatch('change');
+  await copy.dispatch('click');
+
+  assert.deepEqual(writes, [before], 'the continuation lines of an unchecked recommendation stay in the copied prompt');
+});
+
+test('a multi-line recommendation edited by hand survives another acceptance whole', () => {
+  const known = new Set(['F-001', 'F-002']);
+  const saved = new Map();
+  const multi = { id: 'F-001', prompt: 'Add this rule:\n- Keep replies short.' };
+  let value = composePrompt('Apply:\n---', [multi], saved, known);
+  value = value.replace('- Keep replies short.', '- Keep replies very short.');
+  value = composePrompt(value, [multi, { id: 'F-002', prompt: 'Second edit.' }], saved, known);
+
+  assert.equal(value, 'Apply:\n- [F-001] Add this rule:\n  - Keep replies very short.\n- [F-002] Second edit.\n---');
+});

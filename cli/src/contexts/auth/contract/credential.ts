@@ -6,5 +6,4 @@ export type AuthMethod = "external" | "stored";
 
 /** What a person hands `auth login`: a token to keep, or the provider to ask for one. */
 export type Credential =
-  | { method: "stored"; token: string }
-  | { method: "external"; provider: string };
+  { method: "stored"; token: string } | { method: "external"; provider: string };

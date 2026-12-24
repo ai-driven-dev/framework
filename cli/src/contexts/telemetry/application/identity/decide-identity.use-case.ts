@@ -11,8 +11,7 @@ export interface DecideIdentityRequest {
 }
 
 export type IdentityDecision =
-  | IdentityChoice
-  | { readonly ask: { readonly proposal: string | null } };
+  IdentityChoice | { readonly ask: { readonly proposal: string | null } };
 
 interface DecideIdentityDeps {
   readonly manageIdentity: Pick<ManageIdentity, "execute">;

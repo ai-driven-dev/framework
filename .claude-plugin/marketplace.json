@@ -10,7 +10,7 @@
     {
       "name": "aidd-context",
       "source": "./plugins/aidd-context",
-      "description": "Knowledge production: project bootstrap, project init, generation of context artifacts (skills, agents, rules, commands, hooks), mermaid diagrams, learn, discovery",
+      "description": "Harness engineering: everything that prepares AI tools to work on a project.",
       "strict": true,
       "metadata": {
         "recommended": true
@@ -19,7 +19,7 @@
     {
       "name": "aidd-dev",
       "source": "./plugins/aidd-dev",
-      "description": "Code transformation: plan, implement, assert, audit, review, test, refactor, debug.",
+      "description": "Code: everything about writing and managing the code.",
       "strict": true,
       "metadata": {
         "recommended": true
@@ -28,7 +28,7 @@
     {
       "name": "aidd-vcs",
       "source": "./plugins/aidd-vcs",
-      "description": "External artifacts: commit, pull-request, release-tag, issue-create, answer-comments",
+      "description": "Git and code platforms: everything about the repository and where it is hosted.",
       "strict": true,
       "metadata": {
         "recommended": true
@@ -37,7 +37,7 @@
     {
       "name": "aidd-pm",
       "source": "./plugins/aidd-pm",
-      "description": "Product backlog artifacts, refinement, Product Briefs, Epics, User Stories, Tasks, Spikes, Defects, requirements, and specs.",
+      "description": "Product management: everything about defining what to build.",
       "strict": true,
       "metadata": {
         "recommended": true
@@ -46,7 +46,7 @@
     {
       "name": "aidd-orchestrator",
       "source": "./plugins/aidd-orchestrator",
-      "description": "Flows that chain skills and agents end to end: feature delivery, bug fixing and small changes, and the product backlog. Hosts the generic agents.",
+      "description": "Orchestration: everything about running the work as end-to-end flows.",
       "strict": true,
       "metadata": {
         "recommended": true
@@ -55,7 +55,7 @@
     {
       "name": "aidd-refine",
       "source": "./plugins/aidd-refine",
-      "description": "Meta-cognition: refine input through brainstorming, refine output through challenge, blind-spot scanning, and fact-checking.",
+      "description": "Critical thinking: everything that sharpens the work and the needs behind it.",
       "strict": true,
       "metadata": {
         "recommended": true
@@ -64,7 +64,7 @@
     {
       "name": "aidd-ui",
       "source": "./plugins/aidd-ui",
-      "description": "Beta. UI and UX concern: design, review, and improve frontend interfaces.",
+      "description": "UI and UX design (beta): everything about how the product looks and is used.",
       "strict": true,
       "metadata": {
         "recommended": false
@@ -73,7 +73,7 @@
     {
       "name": "aidd-telemetry",
       "source": "./plugins/aidd-telemetry",
-      "description": "Measurement: counts the tokens of Claude Code and Codex sessions per task, ticket, model, tool and day, locally. The hooks ask for a task on plain node; its two skills reach the `aidd` CLI to turn it on and answer.",
+      "description": "Telemetry: everything about measuring what AI work costs.",
       "strict": true,
       "metadata": {
         "recommended": false
@@ -82,7 +82,7 @@
     {
       "name": "aidd-qa",
       "source": "./plugins/aidd-qa",
-      "description": "Acceptance QA: validates observable behavior against acceptance criteria and records reviewer evidence. Browser is the only supported interface today.",
+      "description": "QA: everything about checking that the product does what was asked.",
       "strict": true,
       "metadata": {
         "recommended": false
