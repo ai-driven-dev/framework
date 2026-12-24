@@ -25,7 +25,7 @@ The output of [write](02-write.md).
    - the `code` files listed, still holding old values, for a change
    - that the code is untouched
    - that each element created or raised is `proposed` until its review
-   - the single next step the request still needs: review what was written, or dress a wireframe as a screen only when one waits for it
+   - the single next step the request still needs: dress a wireframe as a screen when one waits for it, else review what was written
 
 ## Output
 
