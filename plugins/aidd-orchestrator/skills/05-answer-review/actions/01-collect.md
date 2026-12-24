@@ -31,7 +31,7 @@ flowchart TD
 
 ## Rules
 
-- Record in triage.md the pull request's head commit before any fix, and take the commit range of every later phase from it to the branch tip, so assert and review judge only this run's fixes.
+- Record in triage.md the pull request's head commit before any fix, and take the commit range of every later phase from it, or from the base merge when deliver makes one, to the branch tip, so assert and review judge only this run's fixes.
 - Reach the pull request through the VCS tool `aidd_docs/memory/vcs.md` names, else the one the remote points to.
-- Triage a bot's comment with more caution than a human's, and a suggestion that contradicts the code, the tests or the project's conventions as answer, never fix.
+- Triage a suggestion that contradicts the code, the tests or the project's conventions as answer, never fix.
 - Triage as follow-up the feedback outside this pull request's scope, and as ask what needs a product decision, a contradiction between reviewers or a withheld action.

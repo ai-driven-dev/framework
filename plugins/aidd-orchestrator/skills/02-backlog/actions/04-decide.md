@@ -24,6 +24,6 @@ flowchart TD
 
 ## Rules
 
-- Keep in changes.md only what the user approved, a group whole or one change at a time.
+- After approval, drop from changes.md each change the user did not approve, a group whole or one change at a time.
 - Write each change so the user can approve it as it stands, and ask any open question at the wait, never inside a change.
 - Write each before and after in the statuses and fields its owning aidd-pm skill defines.

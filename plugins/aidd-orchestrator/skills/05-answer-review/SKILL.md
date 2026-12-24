@@ -53,4 +53,3 @@ flowchart TD
 - End by listing the pull request the run opened or answered, if any, and each report written, by path.
 - Brief every executor to prove its work with the project's agent checks, else the narrowest checks covering it, before it returns.
 - Repair each finding once, handing repair only the new ones: a round with a new finding is `findings`, one whose findings all came back is `repeated`, a push hook refusing a new failure is `hook`, and any other push refusal, or one refusing a failure already repaired, is `refused`.
-- Work on the pull request's own branch with new commits only, one per defect, and open no pull request.

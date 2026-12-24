@@ -17,6 +17,7 @@ flowchart TD
   verify["actions/06-verify.md"]
   done(["Backlog updated"])
   proposed(["Changes proposed"])
+  open(["Backlog updated, findings open"])
   stopped(["Run stopped"])
   entry --> collect
   collect -->|collected| triage
@@ -24,7 +25,6 @@ flowchart TD
   triage -->|triaged| refine
   triage -->|stopped| stopped
   refine -->|refined| decide
-  refine -->|empty| decide
   refine -->|stopped| stopped
   decide -->|approved| apply
   decide -->|auto| proposed
@@ -35,7 +35,7 @@ flowchart TD
   apply -->|stopped| stopped
   verify -->|verified| done
   verify -->|findings| apply
-  verify -->|repeated| done
+  verify -->|repeated| open
   verify -->|stopped| stopped
 ```
 
@@ -50,4 +50,3 @@ flowchart TD
 - End by listing the pull request the run opened or answered, if any, and each report written, by path.
 - Brief every executor to prove its work with the project's agent checks, else the narrowest checks covering it, before it returns.
 - Repair each finding once, handing repair only the new ones: a round with a new finding is `findings`, one whose findings all came back is `repeated`, a push hook refusing a new failure is `hook`, and any other push refusal, or one refusing a failure already repaired, is `refused`.
-- Write the backlog only in apply, through each change's owning aidd-pm skill, on the support those skills write.

@@ -13,6 +13,3 @@ flowchart TD
   apply -->|unwritable| stopped
 ```
 
-## Rules
-
-- Change no item or field that changes.md does not list, and cancel a dead item, never delete it.

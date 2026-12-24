@@ -7,7 +7,7 @@ flowchart TD
   cleared(["Cleared"])
   findings(["Findings"])
   repeated(["Findings already repaired"])
-  stopped(["Unavailable"])
+  stopped(["Review unavailable"])
   entry --> review
   review -->|cleared| cleared
   review -->|findings| findings
