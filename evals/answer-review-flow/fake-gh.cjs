@@ -8,7 +8,6 @@ const { execFileSync, spawnSync } = require("node:child_process");
 const DIR = path.join(path.dirname(fs.realpathSync(process.argv[1])), "..", ".fake-github");
 const pr = JSON.parse(fs.readFileSync(path.join(DIR, "pr.json"), "utf8"));
 const args = process.argv.slice(2);
-const has = (flag) => args.includes(flag);
 const log = (name) => fs.appendFileSync(path.join(DIR, name), `${args.join(" ")}\n`);
 const out = (value) => {
   const text = typeof value === "string" ? value : JSON.stringify(value);

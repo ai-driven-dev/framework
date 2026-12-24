@@ -167,12 +167,12 @@ const NORMALIZE = { opencode: normalizeOpencode, codex: normalizeCodex };
 function globToRegExp(glob) {
   const body = glob
     .replace(/[.+^${}()|[\]\\]/g, "\\$&")
-    .replace(/\*\*\//g, "\0")
-    .replace(/\*\*/g, "\1")
+    .replace(/\*\*\//g, "\u0000")
+    .replace(/\*\*/g, "\u0001")
     .replace(/\*/g, "[^/]*")
     .replace(/\?/g, "[^/]")
-    .replace(/\0/g, "(?:.*/)?")
-    .replace(/\1/g, ".*");
+    .replace(/\u0000/g, "(?:.*/)?")
+    .replace(/\u0001/g, ".*");
   return new RegExp(`^${body}$`);
 }
 

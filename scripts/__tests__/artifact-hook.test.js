@@ -6,7 +6,7 @@ const path = require("node:path");
 const test = require("node:test");
 
 const { readHookOutput } = require("../lib/hook-output.cjs");
-const { PAYLOADS, captured } = require("../lib/captured-payload.cjs");
+const { captured } = require("../lib/captured-payload.cjs");
 const { fillReview } = require("./check/helpers.js");
 
 const REPO = path.resolve(__dirname, "../..");
