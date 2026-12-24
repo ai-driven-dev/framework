@@ -39,7 +39,7 @@ flowchart LR
 - Call the showcase « la vitrine » in French, and show a page by pointing to it.
 - Say once per conversation: double-click `index.html` in `aidd_docs/ui/showcase/`.
 - On a web project, show a width by pointing to the Ordinateur or Téléphone switch.
-- Never hand over a capture or a temp file.
+- Never hand over a capture or a temp file, and leave no temp file in the project.
 - End with one next step or question, never on an offer or a yes/no: name the next step, never start it.
 - Save by writing the design files, and never use git unless asked.
 - Write only `aidd_docs/ui/brand.md` and `aidd_docs/ui/drafts/brand/`, and let the engine raise the elements the person names and what uses them.
