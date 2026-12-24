@@ -65,7 +65,7 @@ Each seed is a copy of a checkout, made by hand, never the checkout itself.
 
 ## Evidence
 
-A status naming an eval is replayable: the case lives in `evals/`. `claude plugin eval` judges the first turn; `scripts/eval/run.cjs` follows a run past the person's answer, on Codex and OpenCode. The Sonnet results past the first turn come from a Claude host that runner does not have yet. Any other status comes from runs kept nowhere, and is to be replayed before it is relied on.
+A status naming an eval is replayable: the case lives in `evals/`. `claude plugin eval` judges the first turn; `scripts/eval/run.cjs` follows a run past the person's answer, on Codex and OpenCode. The Sonnet results past the first turn come from a Claude host that runner does not have yet. On its first turn, `ui-brand-from-code`, `ui-from-nothing`, `ui-journey-new` and `ui-work-resumed` hold nothing a session without the plugin fails, but the skill it loads: what they prove of the plugin is past the answer. Any other status comes from runs kept nowhere, and is to be replayed before it is relied on.
 
 ## Engine checks
 
