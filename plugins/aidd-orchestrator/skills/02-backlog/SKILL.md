@@ -31,6 +31,7 @@ flowchart TD
   decide -->|empty| done
   decide -->|stopped| stopped
   apply -->|applied| verify
+  apply -->|refused| decide
   apply -->|stopped| stopped
   verify -->|verified| done
   verify -->|findings| apply

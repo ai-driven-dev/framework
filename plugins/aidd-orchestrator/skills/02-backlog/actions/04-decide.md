@@ -2,9 +2,9 @@
 
 ```mermaid
 flowchart TD
-  entry(["snapshot.md, proposals.md and refinement.md"])
+  entry(["snapshot.md, proposals.md, refinement.md, and any refusal of applied.md"])
   order["Order the backlog by the method of aidd_docs/memory/backlog.md, else by value plus urgency plus risk reduction over size, a blocker before what it blocks"]
-  write["Write every change, from proposals.md, refinement.md and the order, with its item, operation, owning aidd-pm skill, before, after and evidence, or none, into changes.md"]
+  write["Write every change, from proposals.md, refinement.md, the order and any refusal of applied.md, with its item, operation, owning aidd-pm skill, before, after and evidence, or none, into changes.md"]
   any["A change"]
   approve(("Wait for change set approval"))
   approved(["changes.md approved"])
