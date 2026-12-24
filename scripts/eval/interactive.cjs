@@ -181,7 +181,9 @@ async function runIn(c, branch, opts, { dir, cwd, home, session, findTranscript 
       "env", "-i", ...exports, "claude", "--model", opts.model, "--no-chrome", "--strict-mcp-config", "--mcp-config", JSON.stringify(JSON.stringify({ mcpServers: {} })), ...plugins,
       "--permission-mode", "acceptEdits", "--allowedTools", "Bash", "Write", "Edit", "Read", "Glob", "Grep", "Skill", "Agent",
       // A question dialog keeps its call open, so the turn never ends: the flow has to ask in plain text.
-      "--disallowedTools", "AskUserQuestion",
+      // The account's synced plugins, connectors and artifacts are not under test, and their prompts stall a run.
+      "--disallowedTools", "AskUserQuestion", JSON.stringify("mcp__*"),
+      "--settings", JSON.stringify(JSON.stringify({ syncClaudeAiPlugins: false, disableClaudeAiConnectors: true, enableArtifact: false })),
     ].join(" ");
     tmux("new-session", "-d", "-s", session, "-x", "220", "-y", "60", "-c", cwd, cmd);
     const boot = Date.now() + BOOT_TIMEOUT_MS;
