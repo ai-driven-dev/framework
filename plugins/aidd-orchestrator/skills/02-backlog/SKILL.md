@@ -1,6 +1,6 @@
 ---
 name: 02-backlog
-description: Runs one backlog refinement session, triaging, cleaning, refining, ordering and writing the backlog once approved; for one artifact use its aidd-pm skill.
+description: Runs one backlog refinement session that triages, cleans, refines and orders the backlog, then writes it once approved; for one item use aidd-pm.
 argument-hint: "[--auto] item | nothing"
 ---
 

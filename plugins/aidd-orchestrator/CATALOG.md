@@ -82,7 +82,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `assets` | [brief.md](skills/02-backlog/assets/brief.md) | - |
 | `scripts` | [flow-state.cjs](skills/02-backlog/scripts/flow-state.cjs) | - |
 | `scripts` | [messages.json](skills/02-backlog/scripts/messages.json) | - |
-| `-` | [SKILL.md](skills/02-backlog/SKILL.md) | `Runs one backlog refinement session, triaging, cleaning, refining, ordering and writing the backlog once approved; for one artifact use its aidd-pm skill.` |
+| `-` | [SKILL.md](skills/02-backlog/SKILL.md) | `Runs one backlog refinement session that triages, cleans, refines and orders the backlog, then writes it once approved; for one item use aidd-pm.` |
 
 #### `skills/03-fix-bug`
 
