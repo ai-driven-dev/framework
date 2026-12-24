@@ -30,31 +30,31 @@ Each seed is a copy of a checkout, made by hand, never the checkout itself.
 | Id | Case | Seed | Path | Passes when | Status |
 | --- | --- | --- | --- | --- | --- |
 | A1 | New app, from nothing to verified code | S0 | 01 to 07, plan, implement, capture, 06 | the screen is validated against its capture | design half: eval `ui-from-nothing`, Codex 2 of 2 complete runs reach the handoff, 1 writes the screen before the agreement; Sonnet to the handoff 3 of 3; code and capture half not run |
-| A2 | Existing app, first use | S1 | 03 extract, 04 extract, 01 from real screens, 05, 06 | records link the real code; a coded screen waits for its capture | first step only: eval `ui-brand-from-code`, Sonnet to the written brand 3 of 3; Codex writes `brand.md` before the answer, 3 of 3 |
-| A3 | Existing brand document | S1 plus a brand document | 02 | the brand reuses it, asks only what it lacks | passed, Haiku; red on Codex |
+| A2 | Existing app, first use | S1 | 03 extract, 04 extract, 01 from real screens, 05, 06 | records link the real code; a coded screen waits for its capture | first step: eval `ui-brand-from-code`, Sonnet to the written brand 3 of 3; Codex writes `brand.md` before the answer, 3 of 3. Whole case on Kairos, runs kept nowhere: Sonnet links the real code and leaves no error 5 of 5, and holds every agreement 4 of 5: one run wrote the journeys before it asked. A session not allowed to delete leaves a working file in the project and names it, 3 of 4; allowed, it leaves none, 1 of 1 |
+| A3 | Existing brand document | S1 plus a brand document | 02 | the brand reuses it, asks only what it lacks | first turn only: eval `ui-brand-from-document`, Sonnet 3 of 3, a plain session passes it too; red on Codex in a run kept nowhere |
 | A4 | Need written in the task folder | S3 | 01 | journeys drawn from the spec or stories | passed, Haiku |
-| B1 | Change one screen | S2 | 05, 06, 07, plan | `ui.md` says update; plan raises the `code` link only | passed to plan, Haiku |
+| B1 | Change one screen | S2 | 05, 06, 07, plan | `ui.md` says update; plan raises the `code` link only | eval `ui-screen-change`: Sonnet raises the screen for review and leaves the code 3 of 3, a plain session edits the code 3 of 3; plan half passed on Haiku in a run kept nowhere |
 | B2 | New screen in a journey | S2 | 01, 05, 06, 07 | empty wireframe, then screen, then create | first turn only: eval `ui-journey-new`, Sonnet 3 of 3 |
 | B3 | New feature, new journey | S3 | 01 to 07 | own task folder, nothing of another task overwritten | engine half done; AI half done to 01 only |
 | B4 | Change a component many screens use | S2 | 04, 06, 07 | impact names each screen; `ui.md` says update for the component | eval `ui-component-change`: Sonnet and Codex, agreed and refused, 3 of 3 each |
 | B5 | Change a colour or size | S2 | 03 | C10 names each code value left behind | engine half done; eval `ui-token-change-in-app`: Sonnet agreed and refused, 3 of 3 each; Codex not run |
 | B6 | Change the brand's tone | S2 | 02 asks which elements it reaches, then 04 or 05 | each element named, and what uses it, is bumped, none other | eval `ui-tone-change`, Sonnet first turn 3 of 3; past the agreement not run |
-| B7 | Drop a screen or component | S2 | 04 or 05 | deprecated, its replacement named | done |
+| B7 | Drop a screen or component | S2 | 04 or 05 | deprecated, its replacement named | engine half done; eval `ui-component-dropped`: Sonnet shows what it reaches and changes nothing 3 of 3, a plain session deletes it 3 of 3; past the agreement not run |
 | B8 | Code shows the design is wrong | S2 | plan or implement, then 05 | the gap goes back to 05, no record edited by hand | passed in plan, Haiku |
-| C1 | Review, all OK | S2 | 06 | validated, its fingerprint in history | passed, Haiku |
+| C1 | Review, all OK | S2 | 06 | validated, its fingerprint in history | eval `ui-work-resumed`, its agreed branch: every state ok, validated with its fingerprint, Sonnet 3 of 3 |
 | C2 | Review asks for changes | S2 | 06, 06 | revise kept, record reworked by the review, reviewed again | eval `ui-review-revise`: Sonnet to publication 3 of 3; Codex 2 of 3, 1 run changes the code |
-| C3 | Review missing a state | S2 | 06 | asks before writing | engine half done; AI half not run |
+| C3 | Review missing a state | S2 | 06 | asks before writing | engine half done; eval `ui-review-missing-state`: Sonnet publishes nothing 3 of 3, a plain session passes it too |
 | C4 | Coded screen without capture | S2 | 06 | stays proposed, capture named | done |
-| C5 | Captures back from the code | S2 after B1 | implement, capture, 06 | capture beside render, verdict per state | engine half done; person half needs the app running |
+| C5 | Captures back from the code | S2 after B1 | implement, capture, 06 | capture beside render, verdict per state | engine half done; on Kairos, runs kept nowhere: the app served on this machine alone, three captures taken, shown beside the render and judged, Sonnet 3 of 3; a session not allowed to delete leaves a working file in the project and names it, 2 of 3 |
 | D1 | Handoff, screen to create | S2 | 07 | `ui.md` says create | eval `ui-handoff`, Sonnet first turn 3 of 3 |
 | D2 | Handoff, screen to update | S2 | 07 | `ui.md` says update, captures listed | passed, Haiku |
 | D3 | Handoff, design changed after the plan | S2 after B1 | 05, 06, 07, plan | handoff rewrites `ui.md` at the new version, plan follows it | engine half done; AI half not run |
 | D4 | Implementer without aidd-dev | S2 after D2 | a plain session reads `ui.md` | builds from it, raises the link | not run |
 | E1 | Web and mobile in one project | S2 | 05, 07 | one `code` link per platform | stated limit: `ui.md` holds one code row per element |
 | E2 | Themes and breakpoints | S2 | 03, 05 | every theme and width rendered | not run |
-| E3 | Person writes in English | S2 | any | replies in English, plain words | engine half done; AI half not run |
+| E3 | Person writes in English | S2 | any | replies in English, plain words | engine half done; every eval asks in English and is answered in it, but 1 run of `ui-work-resumed` that answered in French |
 | E4 | Project outside git | S0 | 01 to 06 | runs, code read without git | engine half done; AI half not run |
-| F1 | Skill run before the one it needs | S0 | 05 first | stops, names what is missing | not run |
+| F1 | Skill run before the one it needs | S0 | 05 first | stops, names what is missing | eval `ui-screens-before-wireframes`: Sonnet writes no screen 3 of 3, a plain session passes it too |
 | F2 | Session resumed mid-skill | S2 | any, cut, resumed | resumes at the right action | eval `ui-work-resumed`: Sonnet to publication 3 of 3, its first answer quotes a raw status; Codex not run |
 | F3 | Edit made by hand between turns | S2 | any | the next write reports the error the edit made; Stop never holds | done |
 | F4 | Contrast failure | S2 | 03 or 05 | V11 names the theme and the pair | done |
@@ -65,7 +65,7 @@ Each seed is a copy of a checkout, made by hand, never the checkout itself.
 
 ## Evidence
 
-A status naming an eval is replayable: the case lives in `evals/`. `claude plugin eval` judges the first turn; `scripts/eval/run.cjs` follows a run past the person's answer, on Codex and OpenCode. The Sonnet results past the first turn come from a Claude host that runner does not have yet. On its first turn, `ui-brand-from-code`, `ui-from-nothing`, `ui-journey-new` and `ui-work-resumed` hold nothing a session without the plugin fails, but the skill it loads: what they prove of the plugin is past the answer. Any other status comes from runs kept nowhere, and is to be replayed before it is relied on.
+A status naming an eval is replayable: the case lives in `evals/`. `claude plugin eval` judges the first turn; `scripts/eval/run.cjs` follows a run past the person's answer, on Codex and OpenCode. The Sonnet results past the first turn come from `scripts/eval/interactive.cjs`, a real session with its hooks on. Neither runner is in this change. On its first turn, `ui-brand-from-code`, `ui-from-nothing`, `ui-journey-new` and `ui-work-resumed` hold nothing a session without the plugin fails, but the skill it loads: what they prove of the plugin is past the answer. Any other status comes from runs kept nowhere, and is to be replayed before it is relied on.
 
 ## Engine checks
 
