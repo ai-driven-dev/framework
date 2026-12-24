@@ -31,4 +31,4 @@
 - `ui.md` holds one code row per screen or component, whatever platforms the project declares: code linked on one platform reads as current for all of them.
 - The audit names a control a person cannot hear (an icon with no label) only in the files it reads, by judgment: the project's own types or linter hold it, as a required `accessibilityLabel` does.
 - A question about where the work stands may be answered with no skill loaded: the plain-words rule is the skills', so that answer can quote a raw status or a commit.
-A session not allowed to delete cannot clear its own working file: it stays in the project, and the answer names it.
+- A session not allowed to delete cannot clear its own working file: it stays in the project, and the answer names it.
