@@ -9,3 +9,4 @@
 | Documentation impact | always | documents to change and why, or none |
 | Docs consulted | an assumption the code cannot settle | official URL, what it settled |
 | Project rules | they govern the feature | one-line reason each |
+| UI to build | the source's folder holds a `ui.md` | its screens, components and captures, as requirements |

@@ -25,3 +25,4 @@ Each box is a file: read it, then do what it says.
 
 - Speak only to ask or to give the final reply; otherwise call tools.
 - Plan only: the plan files are the only files you write.
+- The project is the working directory the session started in, never this skill's folder.

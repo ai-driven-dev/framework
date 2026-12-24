@@ -13,7 +13,8 @@
     "./skills/03-foundations",
     "./skills/04-components",
     "./skills/05-screens",
-    "./skills/06-review"
+    "./skills/06-review",
+    "./skills/07-handoff"
   ],
   "keywords": [
     "ui",

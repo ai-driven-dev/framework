@@ -7,7 +7,7 @@ const { UI, makeTmp, removeTmp, engine, validate, writeProject, edit, editTokens
 // A placeholder the table does not know fails: a template cannot grow a slot nothing fills.
 const PLUGIN = path.resolve(__dirname, "../../../plugins/aidd-ui");
 const SKILLS = path.join(PLUGIN, "skills");
-const FOLDERS = ["01-journeys", "02-brand", "03-foundations", "04-components", "05-screens", "06-review"];
+const FOLDERS = ["01-journeys", "02-brand", "03-foundations", "04-components", "05-screens", "06-review", "07-handoff"];
 const SKILL = (name) => path.join(SKILLS, name);
 const JOURNEYS = SKILL("01-journeys");
 const OWNER = { system: "03-foundations", brand: "02-brand", component: "04-components", asset: "04-components", render: "04-components", screen: "05-screens", "screen-render": "05-screens", review: "06-review" };
@@ -76,6 +76,9 @@ const FILLS = {
     "the route's file, as path#Export@version": "src/ui/SearchPage.tsx#SearchPage@1",
     "Screen name": "Search",
     "what the screen shows, and its main action": "The query field and the results; the main action searches.",
+    "first state": "default",
+    "next state": "empty",
+    "what loads it": "open /search",
   },
   review: {
     "review id": "first-round",
@@ -190,6 +193,21 @@ describe("aidd-ui screens skill", () => {
     assert.deepEqual(JSON.parse(engine("keep", "search", "dense", "--root", tmp).stdout).written, [`${UI}/screens/search.html`, `${UI}/screens/search.md`]);
     assert.equal(engine("bump", "--task", TASK, "--created", "search", "--root", tmp).status, 0);
     assert.deepEqual(validate(tmp), { code: 0, out: ["VALID"], err: "" });
+  });
+
+  it("hands off a screen the app does not show yet with every state's Load cell filled", () => {
+    withTokens();
+    fs.rmSync(path.join(tmp, "src/ui/SearchPage.tsx"));
+    put(tmp, `${UI}/screens/search.md`, filled("screen").replace(/^code: .*\n/m, ""));
+    put(tmp, `${UI}/screens/search.html`, filled("screen-render"));
+    assert.equal(engine("bump", "--task", TASK, "--created", "search", "--root", tmp).status, 0);
+    assert.deepEqual(validate(tmp), { code: 0, out: ["VALID"], err: "" });
+    edit(tmp, `${UI}/screens/search.md`, "status: proposed", "status: validated");
+    const run = engine("handoff", TASK, "search", "--root", tmp);
+    assert.equal(run.status, 0, run.stdout + run.stderr);
+    const rows = fs.readFileSync(path.join(tmp, TASK, "ui.md"), "utf8").split("\n").filter((line) => /^\| search \| (default|empty) \|/.test(line));
+    assert.equal(rows.length, 2);
+    for (const row of rows) assert.match(row, /\| open \/search \|$/);
   });
 
   it("is held to its floor: a control below it fails V12 the template's size would pass", () => {
