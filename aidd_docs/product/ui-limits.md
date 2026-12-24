@@ -30,3 +30,4 @@
 - `ui.md` asks for a capture the project's tests cannot take: the person saves it. A screen or component no code link names reads as to create, even when its code exists. A Load cell is the bullet's own words: the engine never runs it, and a `|` in it breaks the table.
 - `ui.md` holds one code row per screen or component, whatever platforms the project declares: code linked on one platform reads as current for all of them.
 - The audit names a control a person cannot hear (an icon with no label) only in the files it reads, by judgment: the project's own types or linter hold it, as a required `accessibilityLabel` does.
+- A question about where the work stands may be answered with no skill loaded: the plain-words rule is the skills', so that answer can quote a raw status or a commit.
