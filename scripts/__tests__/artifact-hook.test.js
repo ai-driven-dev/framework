@@ -508,26 +508,47 @@ test("a report a shell command wrote and committed in the turn is judged at its 
   for (const call of scans) assert.equal(pathspec(call), pathspec(scans[0]), call);
 });
 
-test("a turn that brings in commits merged on the remote default branch judges only the session's own commits", { skip: process.platform === "win32" }, () => {
-  const own = `${REVIEW_TASK}/review.md`;
-  const merged = "aidd_docs/tasks/2026_12/2026_12_02_pay/review.md";
-  const s = committedSession("aidd-dev");
-  const base = fixtureGit(s.root, "rev-parse", "HEAD").trim();
-  s.put(merged, RAW_REVIEW);
-  fixtureGit(s.root, "add", "-A");
-  fixtureGit(s.root, "commit", "--quiet", "-m", "merged by another session");
-  fixtureGit(s.root, "update-ref", "refs/remotes/origin/next", "HEAD");
-  fixtureGit(s.root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/next");
-  fixtureGit(s.root, "reset", "--quiet", "--hard", base);
-  s.put(own, RAW_REVIEW);
-  fixtureGit(s.root, "add", "-A");
-  fixtureGit(s.root, "commit", "--quiet", "-m", "own review");
-  fixtureGit(s.root, "merge", "--quiet", "--no-edit", "origin/next");
-  s.shell("git commit -am review && git pull");
-  const found = lines(s.stop());
-  assert.ok(found?.some((line) => line.startsWith(`${own}:`)), String(found));
-  assert.ok(found.every((line) => !line.startsWith(`${merged}:`)), String(found));
-});
+// each way a session moves HEAD onto commits other sessions merged on the remote default branch
+const MOVES = {
+  "a fast-forward pull": (g) => g("merge", "--quiet", "--ff-only", "origin/next"),
+  "a checkout of the default branch": (g) => g("checkout", "--quiet", "--detach", "origin/next"),
+  "a merge of the default branch": (g, own) => {
+    own();
+    g("merge", "--quiet", "--no-edit", "origin/next");
+  },
+  "a rebase on the default branch": (g, own) => {
+    own();
+    g("rebase", "--quiet", "origin/next");
+  },
+};
+
+for (const [move, apply] of Object.entries(MOVES)) {
+  test(`after ${move}, the turn judges its own report and none the move brought in`, { skip: process.platform === "win32" }, () => {
+    const own = `${REVIEW_TASK}/review.md`;
+    const merged = "aidd_docs/tasks/2026_12/2026_12_02_pay/review.md";
+    const s = committedSession("aidd-dev");
+    const g = (...args) => fixtureGit(s.root, ...args);
+    const base = g("rev-parse", "HEAD").trim();
+    s.put(merged, RAW_REVIEW);
+    g("add", "-A");
+    g("commit", "--quiet", "-m", "merged by another session");
+    g("update-ref", "refs/remotes/origin/next", "HEAD");
+    g("symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/next");
+    g("reset", "--quiet", "--hard", base);
+    let committed = false;
+    apply(g, () => {
+      s.put(own, RAW_REVIEW);
+      g("add", "-A");
+      g("commit", "--quiet", "-m", "own review");
+      committed = true;
+    });
+    if (!committed) s.put(own, RAW_REVIEW);
+    s.shell("git pull");
+    const found = lines(s.stop());
+    assert.ok(found?.some((line) => line.startsWith(`${own}:`)), String(found));
+    assert.ok(found.every((line) => !line.startsWith(`${merged}:`)), String(found));
+  });
+}
 
 test("a start commit git cannot reach, or one that is no commit id, leaves the turn judged on what git status sees", () => {
   const report = `${REVIEW_TASK}/review.md`;
