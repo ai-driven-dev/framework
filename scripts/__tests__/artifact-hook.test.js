@@ -509,6 +509,48 @@ test("a report a shell command wrote and committed in the turn is judged at its 
   for (const call of scans) assert.equal(pathspec(call), pathspec(scans[0]), call);
 });
 
+// each way a session moves HEAD onto commits other sessions merged on the remote default branch
+const MOVES = {
+  "a fast-forward pull": (g) => g("merge", "--quiet", "--ff-only", "origin/next"),
+  "a checkout of the default branch": (g) => g("checkout", "--quiet", "--detach", "origin/next"),
+  "a merge of the default branch": (g, own) => {
+    own();
+    g("merge", "--quiet", "--no-edit", "origin/next");
+  },
+  "a rebase on the default branch": (g, own) => {
+    own();
+    g("rebase", "--quiet", "origin/next");
+  },
+};
+
+for (const [move, apply] of Object.entries(MOVES)) {
+  test(`after ${move}, the turn judges its own report and none the move brought in`, { skip: process.platform === "win32" }, () => {
+    const own = `${REVIEW_TASK}/review.md`;
+    const merged = "aidd_docs/tasks/2026_12/2026_12_02_pay/review.md";
+    const s = committedSession("aidd-dev");
+    const g = (...args) => fixtureGit(s.root, ...args);
+    const base = g("rev-parse", "HEAD").trim();
+    s.put(merged, RAW_REVIEW);
+    g("add", "-A");
+    g("commit", "--quiet", "-m", "merged by another session");
+    g("update-ref", "refs/remotes/origin/next", "HEAD");
+    g("symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/next");
+    g("reset", "--quiet", "--hard", base);
+    let committed = false;
+    apply(g, () => {
+      s.put(own, RAW_REVIEW);
+      g("add", "-A");
+      g("commit", "--quiet", "-m", "own review");
+      committed = true;
+    });
+    if (!committed) s.put(own, RAW_REVIEW);
+    s.shell("git pull");
+    const found = lines(s.stop());
+    assert.ok(found?.some((line) => line.startsWith(`${own}:`)), String(found));
+    assert.ok(found.every((line) => !line.startsWith(`${merged}:`)), String(found));
+  });
+}
+
 test("a start commit git cannot reach, or one that is no commit id, leaves the turn judged on what git status sees", () => {
   const report = `${REVIEW_TASK}/review.md`;
   const plantedDir = tempDir("artifact-planted-");

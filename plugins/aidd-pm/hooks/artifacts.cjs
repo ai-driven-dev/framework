@@ -161,8 +161,8 @@ const existingRoots = (project, entries) => scopeRoots(entries).filter((root) =>
 /**
  * The files git sees changed below `roots` of `cwd`, relative to it: modified, added or untracked, the tracked
  * files git is told not to look at (assume-unchanged, skip-worktree), which status hides, and the files
- * committed since `base`. What git ignores is never listed. Null outside a git repository or when git fails;
- * a `base` git cannot reach adds nothing.
+ * committed since `base` and not yet on the remote default branch. What git ignores is never listed. Null
+ * outside a git repository or when git fails; a `base` git cannot reach adds nothing.
  * @param {string} cwd
  * @param {string[]} roots folders relative to `cwd`, each one existing
  * @param {string | null} base the commit the session started on
@@ -174,7 +174,10 @@ function changedPaths(cwd, roots, base) {
   const status = prefix === undefined ? null : git("status", "--porcelain", "-z", "--untracked-files=all", "--no-renames", "--", ...roots);
   if (prefix === undefined || status === null) return null;
   const skipped = git("ls-files", "-v", "-z", "--full-name", "--", ...roots) ?? "";
-  const committed = base === null ? "" : (git("diff", "--name-only", "-z", "--no-renames", `${base}..HEAD`, "--", ...roots) ?? "");
+  // a pull or checkout brings in commits other sessions merged: only those not yet on the remote default branch are this session's
+  const merged = git("symbolic-ref", "--quiet", "refs/remotes/origin/HEAD")?.trim();
+  const range = merged ? ["log", "--name-only", "--format=", "-z", "--no-renames", `${base}..HEAD`, "--not", merged] : ["diff", "--name-only", "-z", "--no-renames", `${base}..HEAD`];
+  const committed = base === null ? "" : (git(...range, "--", ...roots) ?? "");
   const paths = [
     ...entryPaths(status, STATUS_TAG_LENGTH, () => true),
     ...entryPaths(skipped, FILE_TAG_LENGTH, (tag) => tag !== ORDINARY_TAG),
