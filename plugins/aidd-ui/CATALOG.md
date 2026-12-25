@@ -135,7 +135,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [look.md](skills/04-components/references/look.md) | - |
 | `references` | [variants.md](skills/04-components/references/variants.md) | - |
 | `references` | [versions.md](skills/04-components/references/versions.md) | - |
-| `-` | [SKILL.md](skills/04-components/SKILL.md) | `Writes a project's components and assets, or carries a component change, when the user wants to add, extract or change one, not brand or screens.` |
+| `-` | [SKILL.md](skills/04-components/SKILL.md) | `Writes a project's components and assets, or carries a change, when the user wants to add, extract, change or retire one, not brand or screens.` |
 
 #### `skills/05-screens`
 
