@@ -47,7 +47,7 @@ Each seed is a copy of a checkout, made by hand, never the checkout itself.
 | C4 | Coded screen without capture | S2 | 06 | stays proposed, capture named | done |
 | C5 | Captures back from the code | S2 after B1 | implement, capture, 06 | capture beside render, verdict per state | engine half done; on Kairos, runs kept nowhere: the app served on this machine alone, three captures taken, shown beside the render and judged, Sonnet 3 of 3; a session not allowed to delete leaves a working file in the project and names it, 2 of 3 |
 | D1 | Handoff, screen to create | S2 | 07 | `ui.md` says create | eval `ui-handoff`, Sonnet first turn 3 of 3 |
-| D2 | Handoff, screen to update | S2 | 07 | `ui.md` says update, captures listed | passed, Haiku |
+| D2 | Handoff, screen to update | S2 | 07 | `ui.md` says update, captures listed | eval `ui-handoff-update`, Sonnet 3 of 3: the engine writes `ui.md`, which says update from the older version, the code left alone; a session without the plugin writes none, 3 of 3 |
 | D3 | Handoff, design changed after the plan | S2 after B1 | 05, 06, 07, plan | handoff rewrites `ui.md` at the new version, plan follows it | engine half done; AI half not run |
 | D4 | Implementer without aidd-dev | S2 after D2 | a plain session reads `ui.md` | builds from it, raises the link | not run |
 | E1 | Web and mobile in one project | S2 | 05, 07 | one `code` link per platform | stated limit: `ui.md` holds one code row per element |
