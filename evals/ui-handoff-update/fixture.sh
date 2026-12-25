@@ -1,0 +1,9 @@
+#!/bin/bash
+set -e
+bash "$(dirname "$0")/../_shared/ui-project.sh"
+# The design moved to version 2 and was published; the code still builds version 1.
+engine="$(cd "$(dirname "$0")/../.." && pwd)/plugins/aidd-ui/hooks/aidd-ui.cjs"
+node "$engine" bump --task aidd_docs/tasks/ds-init --change "search button label" home >/dev/null
+printf '%s' '[{"record":"home","version":2,"verdicts":[{"state":"default","verdict":"ok","comment":""},{"state":"empty","verdict":"ok","comment":""},{"state":"loading","verdict":"ok","comment":""},{"state":"error","verdict":"ok","comment":""}]}]' | node "$engine" review --task aidd_docs/tasks/ds-init home-second-review >/dev/null
+node "$engine" publish home >/dev/null
+git add -A && git commit -q -m "feat: project"
