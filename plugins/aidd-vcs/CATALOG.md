@@ -42,8 +42,8 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [01-collect.md](skills/01-commit/actions/01-collect.md) | - |
 | `actions` | [02-message.md](skills/01-commit/actions/02-message.md) | - |
 | `actions` | [03-commit.md](skills/01-commit/actions/03-commit.md) | - |
-| `assets` | [commit-template.md](skills/01-commit/assets/commit-template.md) | `VCS commit message template` |
-| `-` | [SKILL.md](skills/01-commit/SKILL.md) | `Create atomic conventional commits; safely retry scoped hook fixes; optionally push. Use when the user wants to commit changes, optionally pushing the branch. Not for amending, rebasing, opening a pull request, or tagging a release.` |
+| `references` | [commit-format.md](skills/01-commit/references/commit-format.md) | - |
+| `-` | [SKILL.md](skills/01-commit/SKILL.md) | `Commits changes or writes a commit message per the project's commit rules, and retries a commit a hook rejected, not to amend, rebase or tag.` |
 
 #### `skills/02-pull-request`
 
