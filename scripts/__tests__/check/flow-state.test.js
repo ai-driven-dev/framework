@@ -516,6 +516,15 @@ describe("flow state waits", () => {
       assert.equal(run("start", "interactive").status, 0);
     }));
 
+  it("tells the held wait how to end the run when the user drops the request", () =>
+    withWait(({ run, task, flow }) => {
+      run("start", "interactive");
+      const held = run("wait").out;
+      assert.ok(held.includes(said("run-waiting-drop", { script: path.join(flow, "scripts", "flow-state.cjs"), task, stop: "route blocked" })), held);
+      run("answer", "refused");
+      assert.equal(run("route", "blocked").status, 0);
+    }));
+
   it("refuses any route while the wait is held, and an answer with no wait held", () =>
     withWait(({ run }) => {
       run("start", "interactive");

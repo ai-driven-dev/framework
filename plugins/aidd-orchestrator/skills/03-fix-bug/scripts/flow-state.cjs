@@ -180,7 +180,9 @@ function wait(ctx, args) {
   const [held] = waitsOf(phaseText(root, found.at) ?? "").all;
   if (!held) refuse("run-no-wait", { phase: found.at });
   writeRun(ctx.file, { ...found, waiting: held });
-  return [worded("run-waiting", { wait: held, script: __filename, task: ctx.task })];
+  const stops = stopOutcomes(root, found.at);
+  const drop = stops.length ? [worded("run-waiting-drop", { script: __filename, task: ctx.task, stop: routeHint(stops) })] : [];
+  return [worded("run-waiting", { wait: held, script: __filename, task: ctx.task }), ...drop];
 }
 
 /** Records the user's answer at the held wait, then briefs the phase again: the answer starts a new turn. */

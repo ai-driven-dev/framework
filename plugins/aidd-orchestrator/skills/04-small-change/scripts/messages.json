@@ -19,6 +19,7 @@
   "run-resumed": "resumed at {phase}, keeping mode {mode}",
   "run-routed": "{outcome} => {phase}",
   "run-waiting": "Held at \"{wait}\": end your turn on its question. When the user answers, run: node \"{script}\" \"{task}\" answer <approved|refused>",
+  "run-waiting-drop": "If the user drops the request instead, run answer refused, then end the run with: node \"{script}\" \"{task}\" {stop}",
   "run-answered": "{answer} at \"{wait}\"",
   "run-ended": "The run is over.",
   "phase-read": "Read {file}.",
