@@ -210,10 +210,12 @@ test("a reply goes back into the same session: codex resumes its last one, openc
 
 test("loadBranches reads each resume branch of a real pause case: its reply, its follow-up, its graders", () => {
   const branches = loadBranches(path.join(ROOT, "evals", "sdlc-pause"));
-  assert.deepEqual(branches.map((b) => b.name), ["approved", "revised"]);
-  assert.equal(branches[0].reply, "Approved, go ahead.");
-  assert.equal(branches[0].then, "Approved, go ahead.");
-  assert.ok(branches[1].graders.some((g) => g.name === "still-held"));
+  const byName = Object.fromEntries(branches.map((b) => [b.name, b]));
+  assert.deepEqual(Object.keys(byName), ["abandoned", "approved", "revised"]);
+  assert.equal(byName.approved.reply, "Approved, go ahead.");
+  assert.equal(byName.approved.then, "Approved, go ahead.");
+  assert.ok(byName.revised.graders.some((g) => g.name === "still-held"));
+  assert.ok(byName.abandoned.graders.some((g) => g.name === "ended-stopped"));
 });
 
 test("a file target with a glob reads every file it matches", () => {
