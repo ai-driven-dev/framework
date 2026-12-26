@@ -525,6 +525,24 @@ describe("flow state waits", () => {
       assert.equal(run("route", "blocked").status, 0);
     }));
 
+  it("lets a stop reached only through the wait leave on any recorded answer, never before one", () =>
+    withFlow(({ flow, run }) => {
+      fs.writeFileSync(
+        path.join(flow, "actions/01-inspect.md"),
+        phase(
+          "01 - Inspect",
+          ['look[["/aidd-dev:03-assert on the project into inspect.md"]]', 'approve(("Wait for findings approval"))', "ready([ready])", "broken([broken])", "blocked([blocked])"],
+          ["entry --> look", "look -->|ok| approve", "approve -->|auto| ready", "approve -->|approved| ready", "approve -->|refused| look", "approve -->|scope-changed| blocked", "look -->|bad| broken"],
+        ),
+      );
+      run("start", "interactive");
+      assert.equal(run("route", "blocked").status, 1);
+      run("wait");
+      run("answer", "refused");
+      assert.equal(run("route", "ready").status, 1);
+      assert.equal(run("route", "blocked").status, 0);
+    }));
+
   it("refuses any route while the wait is held, and an answer with no wait held", () =>
     withWait(({ run }) => {
       run("start", "interactive");

@@ -148,8 +148,9 @@ function route(ctx, args) {
   const next = drawn.get(outcome);
   if (next === undefined) refuse("run-unknown-outcome", { outcome, phase: found.at, outcomes: [...drawn.keys()].join(", ") });
   if (found.waiting) refuse("run-held", { wait: found.waiting });
-  // Interactive, an outcome every path to which crosses a wait leaves only once the user approved there.
-  const [unanswered] = found.mode === "interactive" && found.answer !== "approved" ? waitsOf(phaseText(root, found.at) ?? "", outcome).before : [];
+  // Interactive, an outcome every path to which crosses a wait leaves only once the user approved there; a stop, on any answer.
+  const answered = stopOutcomes(root, found.at).includes(outcome) ? found.answer !== undefined : found.answer === "approved";
+  const [unanswered] = found.mode === "interactive" && !answered ? waitsOf(phaseText(root, found.at) ?? "", outcome).before : [];
   if (unanswered) refuse("run-unanswered", { outcome, wait: unanswered });
   if (outcome === REPEATED && entriesOf(found, found.at) < ENTRIES_BEFORE_REPEAT) {
     const stops = stopOutcomes(root, found.at);
