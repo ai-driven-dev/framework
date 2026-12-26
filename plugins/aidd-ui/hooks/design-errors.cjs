@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 "use strict";
-// Holds a turn end once on the design-system errors the turn added; returns its verdict to `run` of
-// `lib/host.cjs`, each line a case of design-errors.messages.json. Node built-ins only.
+// Holds a turn end once on the design-system errors the turn added, and shows the person an element
+// validated or judged that no earlier turn proposed; returns its verdict to `run` of `lib/host.cjs`,
+// each line a case of design-errors.messages.json. Node built-ins only.
 const fs = require("node:fs");
 const path = require("node:path");
 // The engine first: the checks below need it loaded.
 const { problemsOf, findingOf, isError } = require("./aidd-ui.cjs");
+const { isReviewed, VALIDATED } = require("./lib/history.cjs");
+const { fm, byId, verdictRows, REVIEW_KIND } = require("./lib/model.cjs");
 const { load, relative, isUnder, UI_DIR } = require("./lib/project.cjs");
 const { codeRoots } = require("./lib/code.cjs");
 const { isShellWrite, located, quoted } = require("./lib/common-rules.cjs");
@@ -94,12 +97,62 @@ const readBaseline = (mark) => (mark ? readPairs(`${mark}${BASELINE_SUFFIX}`) : 
 /** A hook run costs what the session wrote, not the code's size: checks read no other text. */
 const readCode = (baseline) => new Set([...(baseline ?? new Map()).keys()].map((key) => JSON.parse(key)).filter((key) => key.length === 1).map(([file]) => file));
 
-/** Leaves the baseline: the errors as they stand and the code files `scope` names. */
-function leaveBaseline(mark, problems, scope) {
+/** The records a verdict validates: every element, wireframe, brand, system and journey. */
+const verdicted = (project) => project.records.filter((record) => isReviewed(record) || fm(record).kind === "journey");
+const PROPOSED = "proposed";
+
+/** Says the baseline holds the statuses, even when the project had no record: one an older version left lacks it. */
+const STATUSES_KNOWN = JSON.stringify(["", ""]);
+
+/** Whether the last turn end held `record` proposed or validated: a baseline with no status, as an older version left, asks of none. */
+function askedIn(baseline) {
+  if (!baseline?.has(STATUSES_KNOWN)) return null;
+  const stood = new Set([...baseline.keys()].map((key) => JSON.parse(key)).filter((key) => key.length === 2).map(([file]) => file));
+  return { stood, asked: (record) => baseline.has(JSON.stringify([record.file, PROPOSED])) || baseline.has(JSON.stringify([record.file, VALIDATED])) };
+}
+
+/** A verdict answers a proposal. What the person is told: each element validated now, and each one a
+ * review new this turn judges, that the last turn end held neither proposed nor validated. A rename,
+ * a restore or a pull reads the same, so this informs and never holds the turn. */
+function unaskedOf(project, baseline) {
+  const before = askedIn(baseline);
+  if (!before) return [];
+  const index = byId(project);
+  const validated = verdicted(project)
+    .filter((record) => fm(record).status === VALIDATED && !before.asked(record))
+    .map((record) => ({ case: "unasked", values: { file: record.file } }));
+  const judged = reviewsOf(project)
+    .filter((review) => !before.stood.has(review.file))
+    .flatMap((review) => [...new Set(verdictRows([review]).map((row) => row.Screen))].map((id) => ({ review, record: index.get(id) })))
+    .filter(({ record }) => record && !before.asked(record))
+    .map(({ review, record }) => ({ case: "unasked-review", values: { file: review.file, id: fm(record).id } }));
+  return [...validated, ...judged];
+}
+
+const reviewsOf = (project) => project.records.filter((record) => fm(record).kind === REVIEW_KIND);
+
+/** The turn-end answer: held on the errors, each one named after the count line; the person alone is shown `unasked`. */
+function holding(required, unasked) {
+  if (!required.length) return unasked.length ? { kind: "inform", person: unasked } : undefined;
+  const count = required.length === 1 ? { case: "one-error" } : { case: "errors", values: { count: required.length } };
+  const errors = required.map((finding) => ({ case: "error", values: { where: located(finding), rule: finding.rule, excerpt: quoted(finding.excerpt), fix: finding.fix } }));
+  return { kind: "continue", text: [count, ...errors], person: unasked };
+}
+
+/** Sets each element's status in `pairs`, the statuses `pairs` held before dropped. */
+function withStatuses(pairs, project) {
+  const kept = new Map([...pairs].filter(([key]) => JSON.parse(key).length !== 2));
+  kept.set(STATUSES_KNOWN, 1);
+  for (const record of [...verdicted(project), ...reviewsOf(project)]) kept.set(JSON.stringify([record.file, fm(record).status]), 1);
+  return kept;
+}
+
+/** Leaves the baseline: the errors as they stand, each element's status, and the code files `scope` names. */
+function leaveBaseline(mark, problems, scope, project) {
   if (!mark) return;
   const counts = countKeys(problems);
   for (const file of scope) counts.set(JSON.stringify([file]), 1);
-  writePairs(`${mark}${BASELINE_SUFFIX}`, counts);
+  writePairs(`${mark}${BASELINE_SUFFIX}`, withStatuses(counts, project));
 }
 
 /** A text's lines, trimmed, the empty ones left out. */
@@ -205,31 +258,47 @@ function atStop(project, mark, turn) {
     candidates.push(...problems.filter((problem) => problem.file === file && isError(problem) && touched.has(findingOf(problem).line)));
   }
   const required = (baseline ? newErrors(candidates, baseline) : candidates).map(findingOf);
+  const unasked = unaskedOf(project, baseline);
   // A baseline it cannot write only asks the next turn again: the answer still goes.
   try {
-    leaveBaseline(mark, problems, project.scope);
+    leaveBaseline(mark, problems, project.scope, project);
   } catch {}
-  if (!required.length) return undefined;
-  const count = required.length === 1 ? { case: "one-error" } : { case: "errors", values: { count: required.length } };
-  const errors = required.map((finding) => ({ case: "error", values: { where: located(finding), rule: finding.rule, excerpt: quoted(finding.excerpt), fix: finding.fix } }));
-  return { kind: "continue", text: [count, ...errors] };
+  return holding(required, unasked);
 }
 
-/** The verdict on one host event: at Stop, the errors the turn added on the lines it wrote. */
+/** A turn with no write the hook saw may still have validated through the shell: its statuses are
+ * read, never its errors, and kept for the next turn. */
+function atQuietStop(cwd, mark) {
+  const baseline = readBaseline(mark);
+  if (!baseline) return undefined;
+  const project = load(cwd);
+  if (project === null) return undefined;
+  const unasked = unaskedOf(project, baseline);
+  try {
+    writePairs(`${mark}${BASELINE_SUFFIX}`, withStatuses(baseline, project));
+  } catch {}
+  return holding([], unasked);
+}
+
+/** The verdict on one host event: at Stop, the errors the turn added on the lines it wrote, and for the person what was validated or judged unasked. */
 function verdictOf(event) {
   if (event.event === SESSION_START) {
     const folder = stateFolder();
     if (folder) sweepState(folder);
+    // A resumed session keeps its baseline: a turn cut short before its Stop is still answered for.
+    if (readBaseline(markFile(event))) return undefined;
     const project = load(event.cwd);
-    if (project !== null) leaveBaseline(markFile(event), problemsOf(Object.assign(project, { scope: new Set() })), []);
+    // No design system yet holds no error and proposes nothing: an empty baseline says so.
+    if (project === null) leaveBaseline(markFile(event), [], [], { records: [] });
+    else leaveBaseline(markFile(event), problemsOf(Object.assign(project, { scope: new Set() })), [], project);
     return undefined;
   }
   // A shell command that only reads, and an ignored tool, do nothing: neither reads the project.
   if (event.event === POST_TOOL_USE && !event.files.length && !marksTurn(event.command)) return undefined;
-  // Stop fires on every turn: one that wrote no watched file costs no read of the project.
+  // Stop fires on every turn: one that wrote no watched file reads the records' statuses, never the errors.
   const mark = markFile(event);
   const turn = event.event === STOP ? consumeMark(mark) : null;
-  if (event.event === STOP && turn === null) return undefined;
+  if (event.event === STOP && turn === null) return atQuietStop(event.cwd, mark);
   const project = load(event.cwd);
   if (project === null) return undefined;
   if (event.event === POST_TOOL_USE) return afterWrite(project, event);

@@ -8,7 +8,8 @@ argument-hint: request
 ```mermaid
 flowchart LR
   prepare["actions/01-prepare.md"] --> propose["actions/02-propose.md"]
-  propose -->|"screens to agree"| user((user answers))
+  propose -->|"request asked to hand over"| conclude
+  propose -->|"else screens to agree"| user((user answers))
   user -->|"a change"| propose
   user -->|"agreed"| conclude["actions/03-conclude.md"]
   conclude --> done((done))

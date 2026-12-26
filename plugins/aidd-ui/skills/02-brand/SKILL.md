@@ -1,6 +1,6 @@
 ---
 name: 02-brand
-description: Writes or evolves a project's brand by comparing directions when the user wants to set its identity, users and tone, not tokens or screens.
+description: Writes or evolves a project's brand and style guide by comparing directions when the user wants its identity, users and tone, not tokens or screens.
 argument-hint: request
 ---
 # Brand
@@ -17,6 +17,8 @@ flowchart LR
   user --> prepare
   user -->|"answer to propose"| propose
   user -->|"answer to choose"| choose
+  conclude -->|"ask what the tone reaches"| user
+  user -->|"answer to conclude"| conclude
   conclude -->|"an error is left"| conclude
   conclude --> done((done))
   prepare -->|"no engine"| stop((stop))
@@ -37,7 +39,8 @@ flowchart LR
 - Call the showcase « la vitrine » in French, and show a page by pointing to it.
 - Say once per conversation: double-click `index.html` in `aidd_docs/ui/showcase/`.
 - On a web project, show a width by pointing to the Ordinateur or Téléphone switch.
-- Never hand over a capture or a temp file.
-- End with one next step or question, never on an offer or a yes/no.
+- Never hand over a capture or a temp file, and leave no temp file in the project.
+- End with one next step or question, never on an offer or a yes/no: name the next step, never start it.
 - Save by writing the design files, and never use git unless asked.
-- Write only `aidd_docs/ui/brand.md` and `aidd_docs/ui/drafts/brand/`.
+- Write only `aidd_docs/ui/brand.md` and `aidd_docs/ui/drafts/brand/`, and let the engine raise the elements the person names and what uses them.
+- Never write in the code, nor by hand what the engine writes.

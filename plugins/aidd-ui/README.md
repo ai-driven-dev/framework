@@ -32,5 +32,6 @@ Each skill writes under `aidd_docs/ui/`. The showcase is `aidd_docs/ui/showcase/
 ## Scope
 
 - Designs and validates screens. It never writes your app's code: `07-handoff` writes the task's `ui.md`, which any implementer reads.
+- `08-audit` lists the gaps between the design and the code in a report, and fixes none.
 - Proven with Claude Code.
 - Draw with a medium model or larger. A small model writes valid screens, but bare ones that barely reuse your components.

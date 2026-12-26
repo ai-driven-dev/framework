@@ -1,0 +1,34 @@
+{
+  "kind": "ui-audit",
+  "unit": "file",
+  "rules": {
+    "UI-AUDIT-01": {
+      "op": "template",
+      "in": "*.md",
+      "template": "../assets/report-template.md",
+      "why": "every audit of a project's UI reads the same way",
+      "fix": "follow report-template.md"
+    },
+    "UI-AUDIT-02": {
+      "op": "forbidden",
+      "in": "*.md",
+      "regex": "^\\| (?!(?:critical|major|minor) \\|)(?!Severity \\|)(?!-)",
+      "why": "the worst gap is read first",
+      "fix": "rate the gap critical, major or minor"
+    },
+    "UI-AUDIT-03": {
+      "op": "forbidden",
+      "in": "*.md",
+      "regex": "^\\|[^|]*\\| (?!(?:validate|judgment) \\|)(?!Source \\|)(?!-)",
+      "why": "a gap the engine found is told from one the audit judged",
+      "fix": "write the source validate or judgment"
+    },
+    "UI-AUDIT-04": {
+      "op": "forbidden",
+      "in": "*.md",
+      "regex": "^\\|[^|]*\\|[^|]*\\| (?![^\\s|]+:[1-9]\\d* \\|)(?!Location \\|)(?!-)",
+      "why": "a gap that names no file and line cannot be found",
+      "fix": "write the location as path:line"
+    }
+  }
+}

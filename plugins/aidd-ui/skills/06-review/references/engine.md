@@ -17,9 +17,11 @@
 | --- | --- |
 | propose 1, write the showcase | `node <engine> showcase --lang <code>` |
 | conclude 6, write the showcase | `node <engine> showcase --lang <code>` |
-| write 2, record the review | `node <engine> bump --task <task folder> --created <review id>` |
+| propose 2, look at each page | `node <engine> look <page.html>…` |
+| write 2, write the review | `node <engine> review --task <task folder> <review id> <<'COPY'`, the copy, then `COPY` |
 | conclude 1, publish one record | `node <engine> publish <id>` |
 | conclude 2 and 4, validate | `node <engine> validate` |
+| conclude 5, raise a record sent back | `node <engine> bump --task <task folder> --change "<one line>" <id>…` |
 
 ## Owed
 

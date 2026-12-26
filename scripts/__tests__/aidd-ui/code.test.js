@@ -150,6 +150,27 @@ describe("aidd-ui code link", () => {
       }
     });
 
+    it("reads the tree itself when git outlasts the hook's 5 s bound, as when git fails", { skip: process.platform === "win32" }, () => {
+      const bin = path.join(tmp, "bin");
+      put(tmp, "bin/git", "#!/bin/sh\nexec sleep 8\n");
+      fs.chmodSync(path.join(bin, "git"), 0o755);
+      put(tmp, "src/ui/Orphan.tsx", "export function Orphan() {}\n");
+      const caller = process.env.PATH;
+      process.env.PATH = `${bin}${path.delimiter}${caller}`;
+      const start = Date.now();
+      try {
+        assert.deepEqual(problems(), ["src/ui/Orphan.tsx: no record links it and no ignore covers it"]);
+      } finally {
+        process.env.PATH = caller;
+      }
+      assert.ok(Date.now() - start < 5000);
+    });
+
+    it("reads, outside a repository, every file under a code root, its dependencies too", () => {
+      put(tmp, "src/ui/node_modules/kit/Kit.tsx", "export function Kit() {}\n");
+      assert.deepEqual(problems(), ["src/ui/node_modules/kit/Kit.tsx: no record links it and no ignore covers it"]);
+    });
+
     it("reads no dot file or dot folder under a code root: they hold configuration, not UI code", () => {
       put(tmp, "src/ui/.env.example", "ACCENT=#ff0000\n");
       put(tmp, "src/ui/.cache/x.css", ".x { color: #ff0000; }\n");

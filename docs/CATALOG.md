@@ -57,7 +57,7 @@ Code transformation: plan, implement, assert, audit, review, test, refactor, deb
 | `01-plan`       | Turn a request, ticket, or file into a phased implementation plan: gather, explore, wireframe, plan | `01-gather`, `02-explore`, `03-wireframe`, `04-plan`          |
 | `02-implement`  | Execute a plan phase by phase until 100% complete                          | `01-implement`                                                                   |
 | `03-assert`     | Assert the work against the project's coding assertions                   | `01-assert`                                                                      |
-| `04-audit`      | Read-only codebase audit across quality pillars                            | `01-code-quality`, `02-architecture`, `03-security`, `04-dependencies`, `05-performance`, `06-tests`, `07-ui` |
+| `04-audit`      | Read-only codebase audit across quality pillars                            | `01-code-quality`, `02-architecture`, `03-security`, `04-dependencies`, `05-performance`, `06-tests` |
 | `05-review`     | Read-only review of a diff - code quality and feature behavior             | `01-prepare`, `02-review`, `03-conclude`                                          |
 | `06-test`       | Write and iterate developer-side tests, validate journeys in the browser during implementation - not independent acceptance QA or reviewer evidence | `01-test`, `02-test-journey` |
 | `07-refactor`   | Improve code without changing behavior across four axes                    | `01-performance`, `02-security`, `03-cleanup`, `04-architecture`                 |
@@ -179,6 +179,7 @@ Runs synchronous feature delivery, optional async issue automation, and the prod
 | `04-components` | Write components and assets, from nothing or from the code, and carry a component change through its impact and versions | `01-prepare`, `02-write`, `03-conclude` |
 | `05-screens` | Write a screen per wireframe by comparing variants | `01-prepare`, `02-propose`, `03-choose`, `04-conclude` |
 | `06-review` | Review wireframes, screens and components in the showcase, then publish the OK ones | `01-prepare`, `02-propose`, `03-choose`, `04-write`, `05-conclude` |
+| `08-audit` | List the gaps between a project's design and its UI code in a report, and fix none | `01-scan`, `02-report` |
 
 <!--extras-aidd-ui:start-->
 
@@ -186,9 +187,9 @@ Runs synchronous feature delivery, optional async issue automation, and the prod
 
 | Event | Matcher | Runs | Verdicts | Cases |
 | --- | --- | --- | --- | --- |
-| `SessionStart` | - | `hooks/design-errors.cjs` | `continue` | `one-error` `errors` `error` |
-| `PostToolUse` | `Write\|Edit\|Delete\|Bash\|Shell\|bash\|PowerShell` | `hooks/design-errors.cjs` | `continue` | `one-error` `errors` `error` |
-| `Stop` | - | `hooks/design-errors.cjs` | `continue` | `one-error` `errors` `error` |
+| `SessionStart` | - | `hooks/design-errors.cjs` | `continue` `inform` | `one-error` `errors` `error` `unasked` `unasked-review` |
+| `PostToolUse` | `Write\|Edit\|Delete\|Bash\|Shell\|bash\|PowerShell` | `hooks/design-errors.cjs` | `continue` `inform` | `one-error` `errors` `error` `unasked` `unasked-review` |
+| `Stop` | - | `hooks/design-errors.cjs` | `continue` `inform` | `one-error` `errors` `error` `unasked` `unasked-review` |
 
 <!--extras-aidd-ui:end-->
 

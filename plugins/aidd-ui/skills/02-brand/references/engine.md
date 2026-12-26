@@ -9,7 +9,7 @@
 - Run the engine from the project root, and never read its source.
 - After each write, fix what the hook or the validation reports.
 - Never bypass a hook.
-- Record the history without asking, and change only what was named.
+- Record the history without asking, and change only what was named, plus what the engine raises.
 
 ## Steps
 
@@ -19,8 +19,9 @@
 | choose 4, keep the chosen variant; the engine records the others in `choices.md` | `node <engine> keep brand <variant>` |
 | choose 4, raise the brand created | `node <engine> bump --task <task folder> --created brand` |
 | choose 4, raise the brand changed | `node <engine> bump --task <task folder> --change "<one line>" brand` |
-| conclude 1 and 3, validate | `node <engine> validate` |
-| conclude 5, write the showcase | `node <engine> showcase --lang <code>` |
+| conclude 1, raise what the tone reaches | `node <engine> bump --task <task folder> --change "<one line>" <ids named>` |
+| conclude 2 and 4, validate | `node <engine> validate` |
+| conclude 6, write the showcase | `node <engine> showcase --lang <code>` |
 
 ## Owed
 

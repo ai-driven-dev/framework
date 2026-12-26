@@ -12,8 +12,8 @@ The request.
    - If it is missing, stop and say so.
 2. Read `aidd_docs/ui/` and the UI code, then name the [case](../references/cases.md).
 3. Take the task folder the user named.
+   - Else, for a change to a validated element, a new one under `aidd_docs/tasks/`, never one `history.md` already names.
    - Else the one `history.md` names for this work, any step.
-   - A change to a validated element is new work.
    - Else, for new work the person names, one under `aidd_docs/tasks/`.
    - Never ask for it, and never mention it to the user.
    - It need not exist: only `history.md` rows cite it.
@@ -29,8 +29,8 @@ The request.
    - Change: name what is added or changed, and how.
    - A `revise` comment in a review is the request.
    - The task folder holds the need, as a spec or stories: take it as the request.
-   - Show them, and wait for the user's agreement.
-   - If it is refused, stop.
+   - A change the request names in full: go on, conclude asks for agreement.
+   - Else show them, and wait for the user's agreement: if it is refused, stop.
 6. Read [write](02-write.md).
 
 ## Output

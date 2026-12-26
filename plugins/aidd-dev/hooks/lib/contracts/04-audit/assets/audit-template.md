@@ -19,7 +19,7 @@ Severity (shared rubric across every audit pillar, so a full audit ranks consist
 - 🟢 minor - nit or cleanup. Fix when convenient.
 
 Effort: `S` (under 1h), `M` (under 1d), `L` (over 1d).
-Category (the audit pillar, one of): `code-quality`, `architecture`, `security`, `dependencies`, `performance`, `tests`, `ui`.
+Category (the audit pillar, one of): `code-quality`, `architecture`, `security`, `dependencies`, `performance`, `tests`.
 
 | Sev | Category     | Location                  | Issue                                  | Suggested fix                        | Effort |
 | --- | ------------ | ------------------------- | -------------------------------------- | ------------------------------------ | ------ |

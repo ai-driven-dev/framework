@@ -12,7 +12,7 @@ flowchart LR
   choose -->|"no variant stands out"| propose
   choose -->|"a wireframe is left"| propose
   choose --> conclude["actions/04-conclude.md"]
-  prepare -->|"a review sent a screen back"| conclude
+  prepare -->|"a screen is sent back, changed or dropped"| conclude
   prepare -->|"a decision blocks"| user((user answers))
   propose -->|"a decision blocks"| user
   choose -->|"give the page, wait"| user
@@ -39,8 +39,8 @@ flowchart LR
 - Call the showcase « la vitrine » in French, and show a page by pointing to it.
 - Say once per conversation: double-click `index.html` in `aidd_docs/ui/showcase/`.
 - On a web project, show a width by pointing to the Ordinateur or Téléphone switch.
-- Never hand over a capture or a temp file.
-- End with one next step or question, never on an offer or a yes/no.
+- Never hand over a capture or a temp file, and leave no temp file in the project.
+- End with one next step or question, never on an offer or a yes/no: name the next step, never start it.
 - Save by writing the design files, and never use git unless asked.
 - Write only `screens/` and `drafts/` under `aidd_docs/ui/`.
 - Never write in the code, nor by hand what the engine writes.

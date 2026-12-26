@@ -16,7 +16,7 @@ if (log && repo) {
   const write = process.stdout.write.bind(process.stdout);
   process.stdout.write = (chunk, ...rest) => {
     for (const line of String(chunk).split("\n")) {
-      const found = /^(.+?):\d+ ([A-Z]+-\d\d) /u.exec(line);
+      const found = /^(.+?):\d+ ([A-Z]+(?:-[A-Z]+)*-\d\d) /u.exec(line);
       if (found) record(found[2], found[1]);
     }
     return write(chunk, ...rest);

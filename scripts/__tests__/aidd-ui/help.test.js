@@ -2,7 +2,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { describe, it, beforeEach, afterEach } = require("node:test");
-const { engine, makeTmp, removeTmp, writeProject, put, validate, UI, LIB, ENGINE } = require("../fixtures/aidd-ui/project.js");
+const { engine, makeTmp, removeTmp, writeProject, put, edit, validate, PATHS, UI, LIB, ENGINE } = require("../fixtures/aidd-ui/project.js");
+const { spawnSync } = require("node:child_process");
 
 // The engine documents its commands once: `help` is the only text a skill points at.
 const { COMMANDS } = require(ENGINE);
@@ -59,6 +60,10 @@ describe("aidd-ui engine help", () => {
       bump: { 0: ["bump", "--task", TASK, "--change", "c", "color.action.default", "--root", tmp], 2: ["bump", "--root", tmp] },
       publish: { 0: () => (engine("bump", "--task", TASK, "--change", "c", "color.action.default", "--root", tmp), ["publish", "--root", tmp]), 2: ["publish", "--root", tmp] },
       keep: { 0: () => (draft(tmp, "ok", PAIR), ["keep", "ok", "a", "--root", tmp]), 2: ["keep", "none", "a", "--root", tmp] },
+      // the fixture's own review holds a revise on home: a new review of it is refused until it is raised
+      review: { 0: () => (edit(tmp, PATHS.REVIEW, "| revise | spinner too small |", "| ok | |"), Object.assign(["review", "--task", TASK, "home-review", "--root", tmp], { input: JSON.stringify([{ record: "home", version: 1, verdicts: ["default", "empty", "loading", "error"].map((state) => ({ state, verdict: "ok", comment: "" })) }]) })), 2: ["review", "--root", tmp] },
+      // any program that exists stands for the browser: a capture it does not give is named failed, exit 0
+      look: { 0: () => ((process.env.CHROME_PATH = process.execPath), ["look", `${UI}/screens/home.html`, "--timeout", "1", "--root", tmp]), 2: ["look", "--root", tmp] },
       handoff: { 0: ["handoff", "aidd_docs/tasks/t", "home", "--root", tmp], 2: ["handoff", "aidd_docs/tasks/t", "button", "--root", tmp] },
       showcase: { 0: () => (fs.rmSync(path.join(tmp, UI, "drafts"), { recursive: true, force: true }), ["showcase", "--root", tmp]), 1: () => (draft(tmp, "one", PAIR.slice(0, 1)), ["showcase", "--root", tmp]), 2: ["showcase", "extra", "--root", tmp] },
       help: { 0: ["help", "validate"], 2: ["help", "nothing"] },
@@ -68,7 +73,9 @@ describe("aidd-ui engine help", () => {
       const declared = HELP[name].exits.map((line) => Number(line.split(" ")[0])).sort();
       const seen = {};
       for (const [code, args] of Object.entries(byCode)) {
-        seen[code] = engine(...(typeof args === "function" ? args() : args)).status;
+        const given = typeof args === "function" ? args() : args;
+        // a command reading standard input takes it as `input`, beside its arguments
+        seen[code] = given.input === undefined ? engine(...given).status : spawnSync(process.execPath, [ENGINE, ...given], { encoding: "utf8", input: given.input }).status;
         writeProject(tmp);
       }
       assert.deepEqual(seen, Object.fromEntries(Object.keys(byCode).map((code) => [code, Number(code)])), name);

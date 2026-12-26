@@ -16,8 +16,10 @@ const drafts = require("./lib/drafts.cjs");
 const { showcaseOf, languageOf } = require("./lib/showcase.cjs");
 const { bump, publish, validate: validateElements } = require("./lib/bump.cjs");
 const { HELP, commandList, helpText } = require("./lib/help.cjs");
-const { ROOT_FLAG, FORCE_FLAG, TASK_FLAG, CHANGE_FLAG, BREAKING_FLAG, CREATED_FLAG, REMOVED_FLAG, LANG_FLAG, IMPACT_USAGE, EXTRACT_USAGE, BUMP_USAGE, PUBLISH_USAGE, KEEP_USAGE, HANDOFF_USAGE, SHOWCASE_USAGE, HELP_USAGE } = require("./lib/cli.cjs");
+const { ROOT_FLAG, FORCE_FLAG, TASK_FLAG, CHANGE_FLAG, BREAKING_FLAG, CREATED_FLAG, REMOVED_FLAG, LANG_FLAG, TIMEOUT_FLAG, IMPACT_USAGE, EXTRACT_USAGE, BUMP_USAGE, PUBLISH_USAGE, KEEP_USAGE, REVIEW_USAGE, LOOK_USAGE, HANDOFF_USAGE, SHOWCASE_USAGE, HELP_USAGE } = require("./lib/cli.cjs");
 const { handoff } = require("./lib/handoff.cjs");
+const { review } = require("./lib/review.cjs");
+const { look } = require("./lib/look.cjs");
 
 const CHECKS = { records, history, tokens, renders, code, extraction };
 const VERDICT_VALID = "VALID";
@@ -191,6 +193,33 @@ function keepVariant(args) {
   });
 }
 
+/** Writes a review from the showcase's copy on standard input, and records it in the history. */
+function writeReview(args) {
+  const { values, rest, error } = parse(args, { options: [ROOT_FLAG, TASK_FLAG] });
+  if (error || rest.length !== 1 || values[TASK_FLAG] === undefined) {
+    console.error(`usage: ${REVIEW_USAGE}`);
+    return EXIT_USAGE;
+  }
+  return refusing(() => {
+    console.log(JSON.stringify(review(values[ROOT_FLAG] ?? process.cwd(), { task: values[TASK_FLAG], id: rest[0], text: fs.readFileSync(0, "utf8") }), null, 2));
+    return EXIT_VALID;
+  });
+}
+
+/** Captures the pages named at each width, for the assistant to look at. */
+function lookAt(args) {
+  const { values, rest, error } = parse(args, { options: [ROOT_FLAG, TIMEOUT_FLAG] });
+  const timeout = values?.[TIMEOUT_FLAG] === undefined ? undefined : Number(values[TIMEOUT_FLAG]);
+  if (error || !rest.length || (timeout !== undefined && !(timeout > 0))) {
+    console.error(`usage: ${LOOK_USAGE}`);
+    return EXIT_USAGE;
+  }
+  return refusing(() => {
+    console.log(JSON.stringify(look(values[ROOT_FLAG] ?? process.cwd(), rest, timeout === undefined ? {} : { timeout }), null, 2));
+    return EXIT_VALID;
+  });
+}
+
 /** Writes a task's ui.md from the validated screens named. */
 function handoffScreens(args) {
   const { values, rest, error } = parse(args, { options: [ROOT_FLAG] });
@@ -260,7 +289,7 @@ function help([name]) {
   return EXIT_VALID;
 }
 
-const COMMANDS = { validate, tokens: generateTokens, impact, extract: extractTokens, bump: bumpVersions, publish: publishSystem, keep: keepVariant, handoff: handoffScreens, showcase: writeShowcase, help };
+const COMMANDS = { validate, tokens: generateTokens, impact, extract: extractTokens, bump: bumpVersions, publish: publishSystem, keep: keepVariant, review: writeReview, look: lookAt, handoff: handoffScreens, showcase: writeShowcase, help };
 
 function main([command, ...args]) {
   return Object.hasOwn(COMMANDS, command) ? COMMANDS[command](args) : unknownCommand();
