@@ -1,5 +1,5 @@
 {
-  "fix": "These files break their AIDD contract. Fix each line below with a minimal edit; keep everything else as it is.",
+  "fix": "These files break their AIDD contract. Fix each line below with a minimal edit; keep everything else as it is. Then end your turn by repeating any question you had asked the user.",
   "finding": "{file}:{line} {rule} {fix}",
   "broken": "{contract}: {error}",
   "broken-file": "{file}: {contract}: {error}",

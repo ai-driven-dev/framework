@@ -1,0 +1,73 @@
+{
+  "kind": "flow",
+  "unit": "folder",
+  "targets": "plugins/aidd-orchestrator/skills/*/scripts/flow-state.cjs",
+  "marker": "scripts/flow-state.cjs",
+  "watch": ["plugins/aidd-context/skills/14-flow-generate/**"],
+  "rules": {
+    "FLOW-01": {
+      "op": "custom",
+      "in": "SKILL.md",
+      "check": "flow-graph",
+      "why": "a flow can only follow declared routes with matching phase outcomes, and a run needs a way to succeed and a way to stop",
+      "fix": {
+        "not-flowchart-td": "write a Mermaid flowchart TD",
+        "unfilled-slot": "fill the remaining template slots",
+        "unknown-row": "use a node or edge from the template",
+        "duplicate-node": "declare {id} only once",
+        "no-entry": "declare entry as an endpoint",
+        "undeclared-end": "declare both ends of this route",
+        "misplaced-route": "route from entry to a step, or from a step to its next node",
+        "duplicate-route": "give {from} only one route for {outcome}",
+        "unreachable": "make {id} reachable from entry",
+        "no-terminal-path": "give {id} a path to a terminal outcome",
+        "step-calls-capability": "draw the call to {ref} as a call node",
+        "step-delegates": "draw the delegation to the {role} as a call node",
+        "unaddressed-capability": "address {ref} as /{ref}",
+        "mode-off-wait": "route {id} by what it observed, and keep auto and interactive on the wait that asks",
+        "multiple-waits": "keep one wait in a phase: merge {id} into the first",
+        "wait-routes": "give {id} one labeled route per answer, at least two",
+        "duplicate-phase": "give {file} exactly one phase node",
+        "missing-phase": "write the phase action at {file}",
+        "phase-shape": "use a title numbered as its file, `# NN - <Title>`, the phase Mermaid and optional Rules bullets",
+        "outcome-mismatch": "make the terminal IDs in {file} match its named root routes",
+        "orphan-phase": "give {file} a phase node",
+        "conditional-report": "write {report} on every path to {outcome}, or drop its declaration from {id}",
+        "no-success-end": "end the success route at a root end with the id {end}",
+        "stopless-phase": "give {phase} an outcome that ends the run at a stop end",
+        "unquoted-terminal": "quote the label of {id}",
+        "declaration-order": "declare the entry, then every phase, then every end, then draw the edges",
+        "phase-file-name": "name the file of {id} {file}, its position among the phases"
+      }
+    },
+    "FLOW-02": {
+      "op": "oneSentence",
+      "in": "actions/*.md",
+      "sections": ["Rules"],
+      "why": "one rule carries one instruction",
+      "fix": "write one instruction per rule"
+    },
+    "FLOW-03": {
+      "op": "custom",
+      "in": "SKILL.md",
+      "check": "standard-rules",
+      "why": "every flow runs its route and its capabilities the same way",
+      "fix": "keep the standard rule of flow-template.md, in its order: {rule}"
+    },
+    "FLOW-04": {
+      "op": "template",
+      "in": "SKILL.md",
+      "template": "../assets/flow-template.md",
+      "why": "every flow opens the same way: its name, description, argument hint and title",
+      "fix": "follow flow-template.md"
+    },
+    "FLOW-05": {
+      "op": "pattern",
+      "in": "SKILL.md",
+      "field": "argument-hint",
+      "regex": "^\\[--auto\\] \\S",
+      "why": "the hint tells the user the optional --auto word and what to type after it",
+      "fix": "write the argument hint as `[--auto]` then the text to type"
+    }
+  }
+}

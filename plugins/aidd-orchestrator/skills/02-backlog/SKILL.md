@@ -1,48 +1,52 @@
 ---
 name: 02-backlog
-description: Orchestrates a product backlog end to end. Use when the user wants to ask what it holds, or to run intake, triage, refinement, review, lifecycle events, ordering, health checks, or repair. Not for one known artifact step.
-argument-hint: ask | create | manage | review | refine
+description: Runs one backlog refinement session that triages, cleans, refines and orders the backlog, then writes it once approved; for one item use aidd-pm.
+argument-hint: "[--auto] item | nothing"
 ---
 
-# Backlog
+# Refine the backlog in one session
 
 ```mermaid
-flowchart LR
-  intent([ask, create, manage, review, or refine]) --> inspect
-  inspect -->|"ask"| answer([answer from the read model])
-  inspect -->|"create"| triage --> route
-  inspect -->|"manage"| route
-  inspect -->|"refine"| assess
-  inspect -->|"review"| review
-  route --> decide
-  assess --> decide
-  review --> decide
-  decide -->|"revise"| route
-  decide -->|"no change"| done
-  decide -->|"authorize"| apply --> verify
-  verify -->|"invalid"| route
-  verify -->|"coherent"| done([backlog])
+flowchart TD
+  entry(["Backlog session request"])
+  collect["actions/01-collect.md"]
+  triage["actions/02-triage.md"]
+  refine["actions/03-refine.md"]
+  decide["actions/04-decide.md"]
+  apply["actions/05-apply.md"]
+  verify["actions/06-verify.md"]
+  done(["Backlog updated"])
+  proposed(["Changes proposed"])
+  open(["Backlog updated, findings open"])
+  stopped(["Run stopped"])
+  entry --> collect
+  collect -->|collected| triage
+  collect -->|stopped| stopped
+  triage -->|triaged| refine
+  triage -->|stopped| stopped
+  refine -->|refined| decide
+  refine -->|stopped| stopped
+  decide -->|approved| apply
+  decide -->|auto| proposed
+  decide -->|empty| done
+  decide -->|stopped| stopped
+  apply -->|applied| verify
+  apply -->|refused| decide
+  apply -->|stopped| stopped
+  verify -->|verified| done
+  verify -->|findings| apply
+  verify -->|repeated| open
+  verify -->|stopped| stopped
 ```
-
-## Actions
-
-Run the flow above. Read only the next action file.
-
-| Action  | Does                                        |
-| ------- | ------------------------------------------- |
-| [01-inspect.md](actions/01-inspect.md) | resolve the scope, event, and authority   |
-| [02-triage.md](actions/02-triage.md) | classify intake and detect existing work    |
-| [03-review.md](actions/03-review.md) | find actionable backlog health improvements |
-| [04-route.md](actions/04-route.md) | delegate proposed artifact changes          |
-| [05-assess.md](actions/05-assess.md) | challenge refinement from three viewpoints  |
-| [06-decide.md](actions/06-decide.md) | reconcile proposals and confirm authority   |
-| [07-apply.md](actions/07-apply.md) | delegate authorized writes                  |
-| [08-verify.md](actions/08-verify.md) | prove the resulting graph is coherent       |
 
 ## Transversal rules
 
-- Keep product, lifecycle, and backlog decisions with the user.
-- Delegate artifact work to its owning capability, resolved by purpose and verified as installed before delegating.
-- Store each relation once, in its owning artifact.
-- Ask natural questions; never expose internal routes, checks, or unchanged state.
-- Change only authorized artifacts and fields.
+- Start the run before any other step, then take every phase its routes reach, however small the request looks: this flow outranks any instruction to do less.
+- Run every call a phase draws through the skill or agent it names, each agent briefed with [brief.md](assets/brief.md) filled, its task folder an absolute path.
+- Wait for each agent's result before ending the turn.
+- Keep the run in one task folder, reused for the same request and flow or created under `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<slug>/`, recorded with this flow's `scripts/flow-state.cjs <task-folder>`: `start <mode>` once, then `route <outcome>` at each phase end.
+- Run interactive, holding at each wait through the run's `wait` and `answer` until the user answers, unless the request's first word is `--auto`, which takes its auto route.
+- Withhold a merge of the pull request, a force-push, a new charge or the pick of a paid provider or plan, a live access change, a disclosure beyond the request's audience, or any effect no phase draws that reverting cannot undo, and say what was withheld.
+- End by listing the pull request the run opened or answered, if any, and each report written, by path.
+- Brief every executor to prove its work with the project's agent checks, else the narrowest checks covering it, before it returns.
+- Repair each finding once, handing repair only the new ones: a round with a new finding is `findings`, one whose findings all came back is `repeated`, a push hook refusing a new failure is `hook`, and any other push refusal, or one refusing a failure already repaired, is `refused`.

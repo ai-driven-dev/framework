@@ -8,9 +8,12 @@
     "url": "https://github.com/ai-driven-dev"
   },
   "skills": [
-    "./skills/00-async-dev",
     "./skills/01-sdlc",
-    "./skills/02-backlog"
+    "./skills/02-backlog",
+    "./skills/03-fix-bug",
+    "./skills/04-small-change",
+    "./skills/05-answer-review",
+    "./skills/06-refactor"
   ],
   "agents": [
     "./agents/explorer.md",
@@ -21,7 +24,6 @@
   "keywords": [
     "orchestration",
     "sdlc",
-    "async",
     "pipeline",
     "pull-request",
     "automation",

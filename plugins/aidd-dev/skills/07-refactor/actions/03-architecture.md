@@ -1,0 +1,30 @@
+# 03 - Architecture
+
+Enforce documented boundaries, fix wrong-direction dependencies, and decouple structural problems, in small steps that preserve observable behavior.
+
+## Input
+
+An optional scope, a directory or file glob, defaulting to the entire codebase. Optionally a pushed audit report, a path under `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_audit/` or pasted findings.
+
+## Output
+
+The changes applied (file, one-line summary, severity) and a deferred list of structural moves too large to execute atomically, each flagged as needing a plan first.
+
+## Process
+
+1. **Source.** When an audit report is pushed, take its architecture findings as the fix list and skip the scan. Otherwise scan against the documented boundaries (C4 diagrams, ADRs in `aidd_docs/memory/`) for wrong-direction dependencies, god-modules, missing layers, and broken isolation, rating each with the shared severity scale.
+2. **Triage.** Separate changes safe to apply atomically now from those needing broad coordinated moves. Defer the latter, flagged as needing a plan first.
+3. **Apply.** Make the safe changes in small, independently verifiable steps:
+   - Extract or restore layers (separate domain, infrastructure, and presentation concerns).
+   - Fix wrong-direction dependencies by introducing an interface or inversion point, never letting infrastructure reach into the domain.
+   - Decouple god-modules by splitting responsibilities along natural seams.
+   - Enforce documented boundaries by moving code, adjusting exports, and updating internal references.
+4. **Check.** After each step confirm the import graph still respects documented boundaries.
+
+When the deferred list is non-empty, recommend planning those structural moves before any code moves.
+
+## Test
+
+- The import graph has no new boundary violations.
+- Each change applied maps to a concrete edit in the diff.
+- Any structural move not safe to execute atomically is in the deferred list.

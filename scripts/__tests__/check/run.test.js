@@ -144,6 +144,31 @@ describe("repository run", () => {
     assert.equal(run(skill).status, 1);
   });
 
+  describe("flows", () => {
+    const GENERATE = "plugins/aidd-context/skills/14-flow-generate";
+    const FLOW = "plugins/aidd-orchestrator/skills/01-sdlc";
+    beforeEach(() => {
+      for (const skill of [GENERATE, FLOW, "plugins/aidd-orchestrator/hooks"]) fs.cpSync(path.join(REPO, skill), path.join(root, skill), { recursive: true });
+      catalogs.run({ root, write: true });
+    });
+
+    it("judges each skill holding the flow runtime as a flow, found through its runtime", () => {
+      assert.equal(run().status, 0, run().stdout);
+      fs.writeFileSync(path.join(root, FLOW, "SKILL.md"), fs.readFileSync(path.join(root, FLOW, "SKILL.md"), "utf8").replace("frame -->|ready| deliver", "frame -->|go| deliver"));
+      const bad = run();
+      assert.equal(bad.status, 1);
+      assert.match(bad.stdout, /01-sdlc\/SKILL\.md:\d+ FLOW-01/u);
+    });
+
+    it("names a stale flow runtime copy only when a runtime file is given", () => {
+      fs.appendFileSync(path.join(root, FLOW, "scripts/flow-state.cjs"), "// edited\n");
+      assert.equal(run("agents/executor.md").status, 0);
+      const stale = run(`${GENERATE}/scripts/flow-state.cjs`);
+      assert.equal(stale.status, 1);
+      assert.match(stale.stdout, /01-sdlc\/scripts\/flow-state\.cjs differs from the flow runtime/u);
+    });
+  });
+
   it("exits 2 on --update-baseline with files", () => {
     assert.equal(run("--update-baseline", "agents/executor.md").status, 2);
   });

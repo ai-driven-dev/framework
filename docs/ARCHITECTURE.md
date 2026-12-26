@@ -87,6 +87,7 @@ A contract states the shape of the files a skill writes, so a script judges it, 
 | `scope` | where the artifacts live in a user's project; the hook judges only these |
 | `targets` | where they live in this repository; CI judges only these |
 | `shell` | `false` when an install writes the kind: a shell turn then judges only the files a command names |
+| `inherited` | `false` when a finding the file held at the session start is still the turn's, as an open run is |
 | `watch` | the paths whose change reruns every target in a scoped run |
 | `rules` | each rule by ID |
 
@@ -124,7 +125,6 @@ A contract states the shape of the files a skill writes, so a script judges it, 
 | `aidd-vcs:01-commit`, `aidd-vcs:03-release-tag` | commitlint checks the message, release-please writes the CHANGELOG |
 | `aidd-vcs:02-pull-request`, `aidd-vcs:04-issue-create` | the body lives in the tracker, and no skill reads it back |
 | `aidd-refine:01-brainstorm`, `aidd-pm:02-user-stories` | no other skill reads the document back |
-| `aidd-orchestrator:00-async-dev` | being removed |
 | `aidd-pm:01-ticket-info`, `aidd-refine:04-fact-check`, the `aidd-context:12-cook` validation report | rendered in the conversation, never written to a file |
 | the `aidd-context:12-cook` recipe | the CLI checks it (`aidd framework validate-recipes`) |
 | `aidd-context:10-learn` | `write-decision.cjs` validates its input and renders the template |

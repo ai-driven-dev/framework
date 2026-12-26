@@ -9,7 +9,6 @@ AIDD structures your AI coding assistant with skills, agents, rules, and a memor
   - [Memory Block Lifecycle](#memory-block-lifecycle)
 - [Installation](#installation)
 - [Typical Workflow](#typical-workflow)
-- [Optional: Async Automation](#optional-async-automation)
 - [Validation Rules](#validation-rules)
 - [References](#references)
 
@@ -42,7 +41,7 @@ Skills are grouped into plugins by domain. Install only the plugins you need.
 | aidd-pm           | Product management: backlog artifacts, refinement, Product Briefs, PRD, spec        | `02-user-stories`, `05-spike`, `07-epic`, `09-defect`, `10-task` |
 | aidd-dev          | Code transformation: plan, implement, assert, audit, review, test, refactor, debug | `01-plan`, `02-implement`, `05-review`, `06-test` |
 | aidd-vcs          | VCS workflows: commit, pull/merge request, release tag, issue creation             | `01-commit`, `02-pull-request`, `04-issue-create`           |
-| aidd-orchestrator | Synchronous SDLC, async issue-to-PR automation, and product backlog                 | `00-async-dev`, `01-sdlc`, `02-backlog`                    |
+| aidd-orchestrator | Flows into a draft pull request (feature, bug, small change) and product backlog | `01-sdlc`, `03-fix-bug`, `04-small-change`, `06-refactor` |
 
 > See the [CATALOG](../docs/CATALOG.md) for the exhaustive list of skills and actions.
 
@@ -103,10 +102,9 @@ AIDD is delivered as a plugin marketplace. Pick what you need; do not install ev
 | aidd-context | 00-onboard, 01-bootstrap, 02-project-memory, 03-context-generate, 09-mermaid, 10-learn, 11-explore                    |
 | aidd-refine  | 01-brainstorm, 02-challenge, 03-shadow-areas, 04-fact-check                                                        |
 | aidd-dev     | 01-plan, 02-implement, 03-assert, 04-audit, 05-review, 06-test, 07-refactor, 08-debug, 10-batch       |
-| aidd-orchestrator | 00-async-dev, 01-sdlc                                                                                         |
 | aidd-vcs     | 01-commit, 02-pull-request, 03-release-tag, 04-issue-create                                                         |
 | aidd-pm      | 01-ticket-info, 02-user-stories, 03-prd, 04-spec, 05-spike, 06-product-brief, 07-epic, 08-three-amigos, 09-defect, 10-task |
-| aidd-orchestrator | 00-async-dev, 02-backlog                                                                                     |
+| aidd-orchestrator | 01-sdlc, 02-backlog, 03-fix-bug, 04-small-change, 05-answer-review, 06-refactor              |
 
 Each plugin is independently installable; install incrementally. Smaller surface, fewer triggers competing.
 
@@ -116,22 +114,16 @@ A typical change cycles through skills from several plugins. The order below is 
 
 1. **Bootstrap** (only for a brand-new project): `aidd-context:01-bootstrap` imagines the stack and architecture, comparing candidate stacks and writing an `INSTALL.md`. Skip this step on an existing project.
 2. **Project init** (once per project, re-runnable to refresh): `aidd-context:02-project-memory` writes the memory bank under `aidd_docs/memory/`, one `aidd_docs/README.md`, and the memory block of the AI context files for the tools you use. Re-running it refreshes the bank: only the findings you approve change a file.
-3. **Frame the request**: use `aidd-refine:01-brainstorm` to clarify, then `aidd-orchestrator:02-backlog` to route product artifacts, refinement, and lifecycle changes.
+3. **Frame the request**: use `aidd-refine:01-brainstorm` to clarify, then `aidd-orchestrator:02-backlog` to triage, refine and order the backlog in one session.
 4. **Plan**: `aidd-dev:01-plan` produces the technical plan, component behavior model, or design-image extraction.
 5. **Implement and assert**: `aidd-dev:02-implement` writes code against the plan; `aidd-dev:03-assert` verifies the result.
 6. **Review**: `aidd-dev:05-review` for code and functional review; `aidd-refine:02-challenge` to stress-test the result.
 7. **Test**: `aidd-dev:06-test` adds or runs tests and validates user journeys.
 8. **Document and learn**: `aidd-context:09-mermaid` for diagrams; `aidd-context:10-learn` to feed insights back into the memory bank or rules.
 9. **Ship**: `aidd-vcs:01-commit`, `aidd-vcs:02-pull-request`, then `aidd-vcs:03-release-tag` when the work is in production. File issues with `aidd-vcs:04-issue-create`.
-10. **Refactor and maintain**: `aidd-dev:07-refactor` for performance or security, `aidd-dev:04-audit` for technical-debt sweeps, `aidd-dev:08-debug` to reproduce and fix bugs.
+10. **Refactor and maintain**: `aidd-orchestrator:06-refactor` to refactor under a pinned behavior (`aidd-dev:07-refactor` for one axis only), `aidd-dev:04-audit` for technical-debt sweeps, `aidd-orchestrator:03-fix-bug` to fix a bug, `aidd-dev:08-debug` to find its cause only.
 
-When you want the whole synchronous pipeline run autonomously in one go (frame when needed, plan, implementation, validation, independent review, outcome challenge, finalize), invoke `aidd-orchestrator:01-sdlc`.
-
----
-
-## Optional: Async Automation
-
-Beyond the synchronous path above, `aidd-orchestrator:00-async-dev` runs the SDLC asynchronously on labeled issues (webhook or cron). This capability is optional. Use it only when you want the AI to pick up `to-implement` issues without a human pressing a key.
+To run a request into a draft pull request in one go, invoke `aidd-orchestrator:01-sdlc` for a feature (frame the contract with `03-shadow-areas` and `04-spec`, plan, implement, assert, review, challenge the outcome, publish), `03-fix-bug` for a bug, `04-small-change` for a small, clearly stated change, or `06-refactor` to refactor without changing behavior. Each pauses for your approval; start the request with `--auto` to skip the pauses.
 
 ---
 

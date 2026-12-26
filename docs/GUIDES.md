@@ -67,12 +67,15 @@ Bundled how-to sheets:
 | Goal | Run |
 | --- | --- |
 | Deliver a request end to end | `/aidd-orchestrator:01-sdlc` |
-| Turn issues into pull requests without you | `/aidd-orchestrator:00-async-dev` |
+| Fix a bug, diagnosis to pull request | `/aidd-orchestrator:03-fix-bug` |
+| Deliver a small, clear change | `/aidd-orchestrator:04-small-change` |
+| Refactor code without changing its behavior | `/aidd-orchestrator:06-refactor` |
+| Answer a pull request's review | `/aidd-orchestrator:05-answer-review` |
 | Go step by step | The skills below, in order |
 
 > [!NOTE]
-> Delegate it all when you are sure of the task.
-> Start the request with `interactive` to approve the contract, the plan and the outcome (yellow).
+> A flow pauses for your approval (yellow): the contract (`01-sdlc`), the diagnosis (`03-fix-bug`), the source (`04-small-change`), the scope (`06-refactor`), the triage (`05-answer-review`), the plan when one is made, and the outcome.
+> Start the request with `--auto` to delegate it all when you are sure of the task.
 
 ```mermaid
 flowchart TD
@@ -85,7 +88,7 @@ flowchart TD
     end
     subgraph frame["Frame: write the contract"]
       direction TB
-      request(["your request"]) --> ticket["/aidd-pm:01-ticket-info"] --> brainstorm["/aidd-refine:01-brainstorm"] --> spec["/aidd-pm:04-spec"] --> approveContract(["approve the contract"])
+      request(["your request"]) --> ticket["/aidd-pm:01-ticket-info"] --> shadow["/aidd-refine:03-shadow-areas"] --> spec["/aidd-pm:04-spec"] --> approveContract(["approve the contract"])
     end
     subgraph deliver["Deliver: build and validate"]
       direction TB
@@ -104,8 +107,8 @@ flowchart TD
   classDef you fill:#fff8c5,stroke:#9a6700,color:#633c01
   classDef entry fill:#fff,stroke:#8250df,stroke-width:3px,color:#3b1d78
   classDef plain fill:#eaeef2,stroke:#57606a,color:#24292f
-  class projectMemory,spec,plan,implement,assert,commit,review,challenge,pr skill
-  class ticket,brainstorm opt
+  class projectMemory,shadow,spec,plan,implement,assert,commit,review,challenge,pr skill
+  class ticket opt
   class approveContract,approvePlan,approveOutcome you
   class request plain
   class start entry
@@ -122,26 +125,11 @@ flowchart TD
 flowchart TD
   subgraph z0["Code"]
     direction LR
-    n0["/aidd-dev:01-plan"] --> n1["/aidd-dev:02-implement"] --> n2["/aidd-dev:03-assert"]
-    n2 -. "until checks pass" .-> n1
+    n0["/aidd-orchestrator:04-small-change<br/><i>states the change, builds it, asserts and reviews, opens a draft PR</i>"]
   end
-  subgraph z1["Review"]
-    direction LR
-    n3["/aidd-dev:05-review"]
-  end
-  z0 --> z1
-  classDef spec fill:#cff4fc,stroke:#0b7285,color:#0b4a57
-  classDef specOpt fill:#ffffff,stroke:#0b7285,stroke-dasharray:4 3,color:#0b4a57
   classDef code fill:#e9ddff,stroke:#8250df,color:#3b1d78
-  classDef codeOpt fill:#ffffff,stroke:#6f42c1,stroke-dasharray:4 3,color:#3b1d78
-  classDef ship fill:#ffe1d1,stroke:#c2410c,color:#7a2606
-  classDef shipOpt fill:#ffffff,stroke:#c2410c,stroke-dasharray:4 3,color:#7a2606
-  classDef plain fill:#ddf4ff,stroke:#0969da,color:#0a3069
-  classDef plainOpt fill:#ffffff,stroke:#0969da,stroke-dasharray:4 3,color:#0a3069
-  class n0,n1,n2 code
-  class n3 ship
+  class n0 code
   style z0 fill:none,stroke:#8c959f
-  style z1 fill:none,stroke:#8c959f
 ```
 
 ### Fix a bug
@@ -154,42 +142,7 @@ flowchart TD
   end
   subgraph z1["Code"]
     direction LR
-    n1["/aidd-dev:08-debug<br/><i>reproduces with a test, then fixes</i>"] --> n2["/aidd-dev:03-assert"]
-    n2 -. "until checks pass" .-> n1
-  end
-  subgraph z2["Review"]
-    direction LR
-    n3["/aidd-dev:05-review"]
-  end
-  z0 --> z1 --> z2
-  classDef spec fill:#cff4fc,stroke:#0b7285,color:#0b4a57
-  classDef specOpt fill:#ffffff,stroke:#0b7285,stroke-dasharray:4 3,color:#0b4a57
-  classDef code fill:#e9ddff,stroke:#8250df,color:#3b1d78
-  classDef codeOpt fill:#ffffff,stroke:#6f42c1,stroke-dasharray:4 3,color:#3b1d78
-  classDef ship fill:#ffe1d1,stroke:#c2410c,color:#7a2606
-  classDef shipOpt fill:#ffffff,stroke:#c2410c,stroke-dasharray:4 3,color:#7a2606
-  classDef plain fill:#ddf4ff,stroke:#0969da,color:#0a3069
-  classDef plainOpt fill:#ffffff,stroke:#0969da,stroke-dasharray:4 3,color:#0a3069
-  class n0 specOpt
-  class n1,n2 code
-  class n3 ship
-  style z0 fill:none,stroke:#8c959f
-  style z1 fill:none,stroke:#8c959f
-  style z2 fill:none,stroke:#8c959f
-```
-
-### Refactor or harden code
-
-```mermaid
-flowchart TD
-  subgraph z0["Code"]
-    direction LR
-    n0["/aidd-dev:07-refactor"] --> n1["/aidd-dev:03-assert"]
-    n1 -. "until checks pass" .-> n0
-  end
-  subgraph z1["Review"]
-    direction LR
-    n2["/aidd-dev:05-review"]
+    n1["/aidd-orchestrator:03-fix-bug<br/><i>diagnoses, fixes test first, asserts and reviews, opens a draft PR</i>"]
   end
   z0 --> z1
   classDef spec fill:#cff4fc,stroke:#0b7285,color:#0b4a57
@@ -200,10 +153,36 @@ flowchart TD
   classDef shipOpt fill:#ffffff,stroke:#c2410c,stroke-dasharray:4 3,color:#7a2606
   classDef plain fill:#ddf4ff,stroke:#0969da,color:#0a3069
   classDef plainOpt fill:#ffffff,stroke:#0969da,stroke-dasharray:4 3,color:#0a3069
-  class n0,n1 code
-  class n2 ship
+  class n0 specOpt
+  class n1 code
   style z0 fill:none,stroke:#8c959f
   style z1 fill:none,stroke:#8c959f
+```
+
+### Refactor code
+
+```mermaid
+flowchart TD
+  subgraph z0["Code"]
+    direction LR
+    n0["/aidd-orchestrator:06-refactor<br/><i>pins the behavior, refactors one axis, asserts and reviews, opens a draft PR</i>"]
+  end
+  classDef code fill:#e9ddff,stroke:#8250df,color:#3b1d78
+  class n0 code
+  style z0 fill:none,stroke:#8c959f
+```
+
+### Answer a review
+
+```mermaid
+flowchart TD
+  subgraph z0["Ship"]
+    direction LR
+    n0["/aidd-orchestrator:05-answer-review<br/><i>triages the threads, fixes what is wrong, asserts and reviews, replies on each thread</i>"]
+  end
+  classDef ship fill:#ffe1d1,stroke:#c2410c,color:#7a2606
+  class n0 ship
+  style z0 fill:none,stroke:#8c959f
 ```
 
 ### Commit and open a pull request

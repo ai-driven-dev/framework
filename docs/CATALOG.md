@@ -7,7 +7,7 @@ The exhaustive list of AIDD plugins, skills, and actions. Skills are invoked thr
 - [aidd-pm](#-aidd-pm) - product management
 - [aidd-refine](#-aidd-refine) - meta-cognition
 - [aidd-vcs](#-aidd-vcs) - version control workflows
-- [aidd-orchestrator](#-aidd-orchestrator) - feature flow, async automation and backlog
+- [aidd-orchestrator](#-aidd-orchestrator) - delivery flows and backlog
 - [aidd-ui](#-aidd-ui) - UI / UX (🧪 beta, off the curated path)
 - [aidd-telemetry](#-aidd-telemetry) - token measurement for Claude Code and Codex (🧪 beta, off the curated path)
 - [aidd-qa](#-aidd-qa) - acceptance QA (🔭 preview, off the curated path)
@@ -34,6 +34,7 @@ Bootstrap, project init, context-artifact generation, diagrams, learning, and ex
 | `11-explore`           | Survey the project across tooling, context, and codebase, then drill into one axis | `01-survey`, `02-drill`                                                                                  |
 | `12-cook`              | Manage and validate technical project or bundled recipes                       | `01-list`, `02-upsert`, `03-research`, `04-apply`, `05-validate`                                         |
 | `13-access-check`      | Check, read-only, each service link in project memory against this machine     | `01-check`                                                                                               |
+| `14-flow-generate`     | Create or revise a flow that orchestrates skills and agents                    | `01-define`, `02-write`, `03-verify`                                                                     |
 
 <!--extras-aidd-context:start-->
 
@@ -59,9 +60,9 @@ Code transformation: plan, implement, assert, audit, review, test, refactor, deb
 | `03-assert`     | Assert the work against the project's coding assertions                   | `01-assert`                                                                      |
 | `04-audit`      | Read-only codebase audit across quality pillars                            | `01-code-quality`, `02-architecture`, `03-security`, `04-dependencies`, `05-performance`, `06-tests`, `07-ui` |
 | `05-review`     | Read-only review of a diff - code quality and feature behavior             | `01-prepare`, `02-review`, `03-conclude`                                          |
-| `06-test`       | Write and iterate developer-side tests, validate journeys in the browser during implementation - not independent acceptance QA or reviewer evidence | `01-test`, `02-test-journey` |
-| `07-refactor`   | Improve code without changing behavior across four axes                    | `01-performance`, `02-security`, `03-cleanup`, `04-architecture`                 |
-| `08-debug`      | Reproduce and fix bugs with a test-driven workflow                         | `01-reproduce`, `02-debug`, `03-reflect-issue`                                   |
+| `06-test`       | Write and iterate developer-side tests, validate journeys in the browser during implementation - not independent acceptance QA or reviewer evidence | `01-test`, `02-test-journey`, `03-characterize` |
+| `07-refactor`   | Improve code without changing behavior across three axes                   | `01-performance`, `02-cleanup`, `03-architecture`                                |
+| `08-debug`      | Diagnose a bug down to its confirmed cause, written as `debug.md`          | `01-reproduce`, `02-debug`, `03-reflect-issue`, `04-report`                      |
 | `10-batch`       | Execute independent tasks in parallel and summarize each agent's status and result | `01-batch`                                                            |
 
 <!--extras-aidd-dev:start-->
@@ -146,13 +147,16 @@ Version-control workflows: repo init, commit, pull/merge request, release tag, i
 
 ## 🎼 aidd-orchestrator
 
-Runs synchronous feature delivery, optional async issue automation, and the product backlog.
+Runs feature, bug and small-change delivery flows, and the product backlog.
 
 | Skill            | Role                                                    | Protocols                   |
 | ---------------- | ------------------------------------------------------- | --------------------------- |
-| `00-async-dev`   | Single entry point for the async-dev pipeline           | `setup`, `run`, `review`    |
-| `01-sdlc`        | Drive the full development flow end to end, autonomous or supervised | `frame`, `deliver`, `check` |
+| `01-sdlc`        | Deliver a request end to end into a draft pull request, supervised or `--auto` | `frame`, `deliver`, `assert`, `review`, `challenge`, `repair`, `publish` |
 | `02-backlog`     | Route backlog intake, refinement, lifecycle, and repair | `01-inspect` to `08-verify` |
+| `03-fix-bug`     | Diagnose a bug and fix it test first into a draft pull request | `frame`, `deliver`, `assert`, `review`, `repair`, `publish` |
+| `04-small-change` | Deliver a small, clearly stated change into a draft pull request | `frame`, `deliver`, `assert`, `review`, `repair`, `publish` |
+| `05-answer-review` | Answer a pull request's review: fix what is wrong, reply on each thread | `collect`, `deliver`, `assert`, `review`, `repair`, `publish` |
+| `06-refactor`    | Pin a scope's behavior, refactor it on one axis, open a draft pull request | `frame`, `pin`, `deliver`, `assert`, `review`, `repair`, `publish` |
 
 <!--extras-aidd-orchestrator:start-->
 
@@ -164,6 +168,14 @@ Runs synchronous feature delivery, optional async issue automation, and the prod
 | `explorer` | Explores a codebase to answer scoped questions |
 | `reviewer` | Reviews the quality and coherence of finished work |
 | `validator` | Validates that delivered work satisfies the request and acceptance criteria |
+
+**Hooks**
+
+| Event | Matcher | Runs | Verdicts | Cases |
+| --- | --- | --- | --- | --- |
+| `SessionStart` | - | `hooks/artifacts.cjs` `start` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+| `PostToolUse` | `Write\|Edit\|Bash\|Shell\|bash\|PowerShell` | `hooks/artifacts.cjs` `mark` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+| `Stop` | - | `hooks/artifacts.cjs` `check` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
 
 <!--extras-aidd-orchestrator:end-->
 

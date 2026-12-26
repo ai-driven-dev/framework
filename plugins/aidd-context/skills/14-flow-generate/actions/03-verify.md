@@ -1,0 +1,26 @@
+# 03 - Verify the orchestration
+
+## Input
+
+The written orchestration skill and its flow contract.
+
+## Process
+
+1. Run the project's skill validation when it provides one.
+   - Structural finding: go to step 5.
+2. Run `node <this skill's folder>/scripts/validate-flow.cjs <flow folder>`.
+   - Structural finding: go to step 5.
+3. Compare each phase and completion outcome with the defined contract.
+   - Revision: compare decisions, handoffs, side effects and failure paths with the source.
+   - Scope decision needed: go to step 5.
+4. Report which validators ran, and stop.
+5. Read [write](02-write.md) for a finding or [define](01-define.md) for a scope decision.
+
+## Output
+
+A validated structure.
+
+## Rules
+
+- Report each check whose validator is unavailable as unverified.
+- End a verification loop that repeats the same finding without a change that could resolve it.

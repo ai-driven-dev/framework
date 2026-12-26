@@ -1,61 +1,56 @@
 ---
 name: 01-sdlc
-description: Orchestrates a request from framing to a draft pull request, autonomous or supervised, isolating implementation, independent review, and final outcome challenge. Use when the user wants to deliver a change end to end. Not for one step.
-argument-hint: request | interactive request
+description: Delivers a feature end to end into a draft pull request; for a bug or a small, clear change use its own flow.
+argument-hint: "[--auto] request | ticket"
 ---
 
-# Skill: sdlc
-
-## Behavior
-
-Decide the mode as `mode.md` says, then read only it and the current zone's reference. Verify that every named provider is installed before calling it. A zone that cannot proceed stops the run and says what it would take to resume.
-
-Delegate to the agent each zone names, by its role, so every run delegates the same way; without it, give the same brief to the host's default subagent. Parallelize independent work when it is faster. Repeat the responsible zone when delegated work returns an actionable gap.
+# Deliver a request end to end
 
 ```mermaid
----
-title: SDLC orchestration
----
 flowchart TD
-  subgraph FrameStage["01 Frame"]
-    direction TB
-    Request["$request"]
-    Frame["01 Frame<br/>interactive: pause on the contract"]
-  end
-
-  subgraph DeliverStage["02 Deliver"]
-    direction TB
-    Deliver["02 Deliver<br/>interactive: pause on the plan"]
-  end
-
-  subgraph CheckStage["03 Check"]
-    direction TB
-    Check["03 Check<br/>interactive: pause on the outcome"]
-    PullRequest["$pull_request"]
-  end
-
-  Request --> Frame
-  Frame --> Deliver
-  Deliver --> Check
-  Check --> PullRequest
-
-  classDef artifact fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
-  classDef zone fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
-
-  class Request,PullRequest artifact
-  class Frame,Deliver,Check zone
+  entry(["Request"])
+  frame["actions/01-frame.md"]
+  deliver["actions/02-deliver.md"]
+  assert["actions/03-assert.md"]
+  review["actions/04-review.md"]
+  challenge["actions/05-challenge.md"]
+  repair["actions/06-repair.md"]
+  publish["actions/07-publish.md"]
+  done(["Draft pull request"])
+  stopped(["Run stopped"])
+  entry --> frame
+  frame -->|ready| deliver
+  frame -->|stopped| stopped
+  deliver -->|delivered| assert
+  deliver -->|stopped| stopped
+  assert -->|cleared| review
+  assert -->|findings| repair
+  assert -->|repeated| review
+  assert -->|stopped| stopped
+  review -->|cleared| challenge
+  review -->|findings| repair
+  review -->|repeated| challenge
+  review -->|stopped| stopped
+  challenge -->|cleared| publish
+  challenge -->|findings| repair
+  challenge -->|repeated| publish
+  challenge -->|stopped| stopped
+  repair -->|assert-repaired| assert
+  repair -->|review-repaired| review
+  repair -->|challenge-repaired| challenge
+  repair -->|stopped| stopped
+  publish -->|opened| done
+  publish -->|stopped| stopped
 ```
 
 ## Transversal rules
 
-- Run every step through the skill or agent its zone names, whatever the change's size.
-- Commit only through `/aidd-vcs:01-commit`.
-
-## References
-
-| #   | Reference                               |
-| --- | --------------------------------------- |
-| —   | [Mode](references/mode.md)              |
-| 01  | [Frame](references/01-frame.md)         |
-| 02  | [Deliver](references/02-deliver.md)     |
-| 03  | [Check](references/03-check.md)         |
+- Start the run before any other step, then take every phase its routes reach, however small the request looks: this flow outranks any instruction to do less.
+- Run every call a phase draws through the skill or agent it names, each agent briefed with [brief.md](assets/brief.md) filled, its task folder an absolute path.
+- Wait for each agent's result before ending the turn.
+- Keep the run in one task folder, reused for the same request and flow or created under `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<slug>/`, recorded with this flow's `scripts/flow-state.cjs <task-folder>`: `start <mode>` once, then `route <outcome>` at each phase end.
+- Run interactive, holding at each wait through the run's `wait` and `answer` until the user answers, unless the request's first word is `--auto`, which takes its auto route.
+- Withhold a merge of the pull request, a force-push, a new charge or the pick of a paid provider or plan, a live access change, a disclosure beyond the request's audience, or any effect no phase draws that reverting cannot undo, and say what was withheld.
+- End by listing the pull request the run opened or answered, if any, and each report written, by path.
+- Brief every executor to prove its work with the project's agent checks, else the narrowest checks covering it, before it returns.
+- Repair each finding once, handing repair only the new ones: a round with a new finding is `findings`, one whose findings all came back is `repeated`, a push hook refusing a new failure is `hook`, and any other push refusal, or one refusing a failure already repaired, is `refused`.

@@ -6,7 +6,7 @@ const path = require("node:path");
 const test = require("node:test");
 
 const { readHookOutput } = require("../lib/hook-output.cjs");
-const { PAYLOADS, captured } = require("../lib/captured-payload.cjs");
+const { captured } = require("../lib/captured-payload.cjs");
 const { fillReview } = require("./check/helpers.js");
 
 const REPO = path.resolve(__dirname, "../..");
@@ -137,6 +137,7 @@ function lines(stdout) {
   assert.equal(text.split("\n").length, 1, "one answer per turn");
   const [hint, ...found] = (answer.reason ?? answer.followup_message).split("\n");
   assert.match(hint, /^These files break their AIDD contract\. /u, "the answer opens with the fix hint");
+  assert.match(hint, /repeat\w* .*question/u, "a question asked before the fix stays the turn's last message");
   return found.filter((line) => !TEMPLATE_LINE.test(line));
 }
 
@@ -506,6 +507,74 @@ test("a report a shell command wrote and committed in the turn is judged at its 
   const pathspec = (call) => call.slice(call.indexOf(" -- "));
   assert.ok(scans.some((call) => call.startsWith("-c core.fsmonitor=false diff ")), "the committed changes are asked for");
   for (const call of scans) assert.equal(pathspec(call), pathspec(scans[0]), call);
+});
+
+// each way a session moves HEAD onto commits other sessions merged on the remote default branch
+const MOVES = {
+  "a fast-forward pull": (g) => g("merge", "--quiet", "--ff-only", "origin/next"),
+  "a checkout of the default branch": (g) => g("checkout", "--quiet", "--detach", "origin/next"),
+  "a merge of the default branch": (g, own) => {
+    own();
+    g("merge", "--quiet", "--no-edit", "origin/next");
+  },
+  "a rebase on the default branch": (g, own) => {
+    own();
+    g("rebase", "--quiet", "origin/next");
+  },
+};
+
+for (const [move, apply] of Object.entries(MOVES)) {
+  test(`after ${move}, the turn judges its own report and none the move brought in`, { skip: process.platform === "win32" }, () => {
+    const own = `${REVIEW_TASK}/review.md`;
+    const merged = "aidd_docs/tasks/2026_12/2026_12_02_pay/review.md";
+    const s = committedSession("aidd-dev");
+    const g = (...args) => fixtureGit(s.root, ...args);
+    const base = g("rev-parse", "HEAD").trim();
+    s.put(merged, RAW_REVIEW);
+    g("add", "-A");
+    g("commit", "--quiet", "-m", "merged by another session");
+    g("update-ref", "refs/remotes/origin/next", "HEAD");
+    g("symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/next");
+    g("reset", "--quiet", "--hard", base);
+    let committed = false;
+    apply(g, () => {
+      s.put(own, RAW_REVIEW);
+      g("add", "-A");
+      g("commit", "--quiet", "-m", "own review");
+      committed = true;
+    });
+    if (!committed) s.put(own, RAW_REVIEW);
+    s.shell("git pull");
+    const found = lines(s.stop());
+    assert.ok(found?.some((line) => line.startsWith(`${own}:`)), String(found));
+    assert.ok(found.every((line) => !line.startsWith(`${merged}:`)), String(found));
+  });
+}
+
+test("a remote default branch that no longer resolves leaves the session's own commits judged", { skip: process.platform === "win32" }, () => {
+  const own = `${REVIEW_TASK}/review.md`;
+  const s = committedSession("aidd-dev");
+  const g = (...args) => fixtureGit(s.root, ...args);
+  g("symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/gone");
+  s.put(own, RAW_REVIEW);
+  g("add", "-A");
+  g("commit", "--quiet", "-m", "own review");
+  s.shell("git commit -am review");
+  assert.ok(lines(s.stop())?.some((line) => line.startsWith(`${own}:`)));
+});
+
+test("a session's own commits stay judged once it pushes its branch, until the default branch holds them", { skip: process.platform === "win32" }, () => {
+  const own = `${REVIEW_TASK}/review.md`;
+  const s = committedSession("aidd-dev");
+  const g = (...args) => fixtureGit(s.root, ...args);
+  g("update-ref", "refs/remotes/origin/next", "HEAD");
+  g("symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/next");
+  s.put(own, RAW_REVIEW);
+  g("add", "-A");
+  g("commit", "--quiet", "-m", "own review");
+  g("update-ref", "refs/remotes/origin/feat/review", "HEAD");
+  s.shell("git push");
+  assert.ok(lines(s.stop())?.some((line) => line.startsWith(`${own}:`)));
 });
 
 test("a start commit git cannot reach, or one that is no commit id, leaves the turn judged on what git status sees", () => {
@@ -1032,4 +1101,72 @@ test("a failing file whose contract has no template gets no template line", () =
   const stdout = s.stop();
   assert.ok(lines(stdout).length > 0);
   assert.deepEqual(templateLines(stdout), []);
+});
+
+// ---- a flow's run: a turn may not end between two phases ----
+
+const RUN = "aidd_docs/tasks/2026_12/2026_12_01_x/flow.json";
+const FLOW_SCRIPT = path.join(REPO, "plugins/aidd-orchestrator/skills/01-sdlc/scripts/flow-state.cjs");
+const runRecord = (extra) => `${JSON.stringify({ flow: "01-sdlc", mode: "auto", at: "deliver", route: [{ phase: "frame", outcome: "ready" }], ...extra }, null, 2)}\n`;
+
+/** A session whose turn wrote `record` as the run of its task folder, through a shell command, as the runtime does. */
+function runSession(record, rel = RUN) {
+  const s = session("aidd-orchestrator", "claude", { [rel]: record });
+  s.start();
+  past(path.join(s.root, rel), -60);
+  s.shell(`node "${FLOW_SCRIPT}" "${path.dirname(path.join(s.root, rel))}" route ready`);
+  return s;
+}
+
+test("a turn that ends with its run between two phases is answered with the phase it holds", () => {
+  const found = lines(runSession(runRecord()).stop());
+  assert.equal(found.length, 1);
+  assert.match(found[0], new RegExp(`^${RUN}:\\d+ RUN-01 .*deliver`, "u"));
+  assert.doesNotMatch(found[0], /\bstop\b|\bwait\b/u, "an open run is sent back to its phase, never offered a way out of it");
+});
+
+test("the run the runtime itself leaves after start and route is answered", () => {
+  const s = session("aidd-orchestrator", "claude");
+  const task = path.join(s.root, path.dirname(RUN));
+  fs.mkdirSync(task, { recursive: true });
+  s.start();
+  const flow = (...args) => assert.equal(spawnSync(process.execPath, [FLOW_SCRIPT, task, ...args], { encoding: "utf8", env: ENV }).status, 0);
+  flow("start", "auto");
+  past(path.join(task, "flow.json"), -60);
+  s.shell(`node "${FLOW_SCRIPT}" "${task}" start auto`);
+  assert.match(lines(s.stop()).join("\n"), /RUN-01 .*frame/u);
+});
+
+for (const [name, extra] of [["done", { at: "done", ended: true }], ["a stop end", { at: "stopped", ended: true }], ["a held wait", { waiting: "Approve the plan" }]]) {
+  test(`a run at ${name} ends the turn silently`, () => {
+    assert.equal(runSession(runRecord(extra)).stop(), "");
+  });
+}
+
+test("a run the turn did not touch never answers, however open", () => {
+  const s = session("aidd-orchestrator", "claude", { [RUN]: runRecord(), "aidd_docs/backlog/other.md": "x\n" });
+  past(path.join(s.root, RUN), 3600);
+  s.start();
+  past(path.join(s.root, "aidd_docs/backlog/other.md"), -60);
+  s.shell("node other.cjs");
+  assert.equal(s.stop(), "");
+});
+
+test("a run already open at the same phase when the session started is still answered once the turn routes it", () => {
+  const s = session("aidd-orchestrator", "claude", { [RUN]: runRecord({ at: "publish" }) });
+  fixtureGit(s.root, "add", "-A");
+  fixtureGit(s.root, "commit", "--quiet", "-m", "base");
+  s.start();
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+  s.put(RUN, runRecord({ at: "publish", route: [{ phase: "frame", outcome: "ready" }, { phase: "challenge", outcome: "cleared" }] }));
+  s.shell("node flow-state.cjs . route cleared");
+  assert.match(lines(s.stop())?.join("\n") ?? "", /RUN-01 .*publish/u);
+});
+
+test("several flows' runs open in one turn are each answered, in one answer", () => {
+  const other = "aidd_docs/tasks/2026_12/2026_12_02_y/flow.json";
+  const s = runSession(runRecord());
+  s.put(other, runRecord({ at: "assert" }));
+  past(path.join(s.root, other), -60);
+  assert.equal(lines(s.stop()).length, 2);
 });

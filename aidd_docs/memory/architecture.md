@@ -14,6 +14,7 @@
 - Knowledge plugins produce artifacts to read; they never write or run application source.
 - `cli/` and `kanban/` each own a lockfile; `pnpm-workspace.yaml` lists no `packages:`, since membership would change how their dependencies resolve.
 - A hook returns a verdict and a message case; the host adapter owns the output, and one Stop answer leaves each plugin (`docs/ARCHITECTURE.md`).
+- A flow carries a copy of the `14-flow-generate` runtime (`sync.cjs` refreshes it): it refuses an undrawn route, caps loops, and refuses a route while a report a visited phase declares as `into <file>.md` is missing.
 - A launcher runs an external binary, never embeds it: `kanban` broke that, so it was unwired.
 - Measurement stays on the machine: nothing shipped sends a record anywhere.
 - release-please owns every version; `.claude-plugin/marketplace.json` lists the plugins without one.

@@ -1,0 +1,17 @@
+{
+  "kind": "run",
+  "unit": "file",
+  "scope": ["aidd_docs/**/flow.json"],
+  "inherited": false,
+  "rules": {
+    "RUN-01": {
+      "op": "custom",
+      "in": "flow.json",
+      "check": "run-open",
+      "why": "a flow's run left between two phases has nothing to resume it",
+      "fix": {
+        "open": "the run is at {phase}: do that phase, then end it with its route command"
+      }
+    }
+  }
+}

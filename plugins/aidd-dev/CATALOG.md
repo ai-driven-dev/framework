@@ -123,17 +123,17 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 |-------|------|---|
 | `actions` | [01-test.md](skills/06-test/actions/01-test.md) | - |
 | `actions` | [02-test-journey.md](skills/06-test/actions/02-test-journey.md) | - |
-| `-` | [SKILL.md](skills/06-test/SKILL.md) | `Write and iterate developer-side tests until they pass, or validate a user journey end to end in the browser during implementation. Use when the user wants to add coverage, find what's untested, or walk a flow while building it. Do NOT use for independent acceptance QA or reviewer evidence, auditing test health, or debugging a failure.` |
+| `actions` | [03-characterize.md](skills/06-test/actions/03-characterize.md) | - |
+| `-` | [SKILL.md](skills/06-test/SKILL.md) | `Write and iterate developer-side tests until they pass, validate a user journey end to end in the browser, or pin a scope's current behavior before refactoring it. Use when the user wants to add coverage, find what's untested, walk a flow while building it, or characterize code. Do NOT use for independent acceptance QA or reviewer evidence, auditing test health, or debugging a failure.` |
 
 #### `skills/07-refactor`
 
 | Group | File | Description |
 |-------|------|---|
 | `actions` | [01-performance.md](skills/07-refactor/actions/01-performance.md) | - |
-| `actions` | [02-security.md](skills/07-refactor/actions/02-security.md) | - |
-| `actions` | [03-cleanup.md](skills/07-refactor/actions/03-cleanup.md) | - |
-| `actions` | [04-architecture.md](skills/07-refactor/actions/04-architecture.md) | - |
-| `-` | [SKILL.md](skills/07-refactor/SKILL.md) | `Improve code across four axes (cleanup, performance, security, architecture) by scanning and fixing, or applying a pushed audit report. Use when the user wants to refactor, optimize, harden, or remove code. Not for read-only diagnosis or adding tests.` |
+| `actions` | [02-cleanup.md](skills/07-refactor/actions/02-cleanup.md) | - |
+| `actions` | [03-architecture.md](skills/07-refactor/actions/03-architecture.md) | - |
+| `-` | [SKILL.md](skills/07-refactor/SKILL.md) | `Improve code across three axes (cleanup, performance, architecture) by scanning and fixing, or applying a pushed audit report. Use when the user wants to refactor, optimize, or remove code. Not for read-only diagnosis or adding tests.` |
 
 #### `skills/08-debug`
 
@@ -142,9 +142,11 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [01-reproduce.md](skills/08-debug/actions/01-reproduce.md) | - |
 | `actions` | [02-debug.md](skills/08-debug/actions/02-debug.md) | - |
 | `actions` | [03-reflect-issue.md](skills/08-debug/actions/03-reflect-issue.md) | - |
-| `assets` | [task-template.md](skills/08-debug/assets/task-template.md) | `Task tracking system to ensure all tasks are categorized and addressed` |
-| `references` | [mermaid-conventions.md](skills/08-debug/references/mermaid-conventions.md) | `Rules for generating valid, high-quality Mermaid diagrams. Apply when creating or reviewing any Mermaid diagram (flowchart, state, ER, sequence, gantt).` |
-| `-` | [SKILL.md](skills/08-debug/SKILL.md) | `Reproduce and fix a known bug, or find an unknown root cause by hypothesis validation. Use when the user wants to fix a bug, find why something breaks, or reopen a stuck investigation. Not for building a feature or reviewing a diff.` |
+| `actions` | [04-report.md](skills/08-debug/actions/04-report.md) | - |
+| `assets` | [debug-template.md](skills/08-debug/assets/debug-template.md) | - |
+| `scripts` | [contract.json](skills/08-debug/scripts/contract.json) | - |
+| `scripts` | [validate-debug.cjs](skills/08-debug/scripts/validate-debug.cjs) | - |
+| `-` | [SKILL.md](skills/08-debug/SKILL.md) | `Find why a bug happens by reproducing it and validating hypotheses down to a confirmed root cause, written as debug.md. Use when something breaks and the cause is unknown or contested. Not for fixing the bug, building a feature or reviewing a diff.` |
 
 #### `skills/10-batch`
 
