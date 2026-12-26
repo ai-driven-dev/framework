@@ -175,7 +175,7 @@ function changedPaths(cwd, roots, base) {
   if (prefix === undefined || status === null) return null;
   const skipped = git("ls-files", "-v", "-z", "--full-name", "--", ...roots) ?? "";
   // a pull or checkout brings in commits other sessions merged: only those not yet on the remote default branch are this session's
-  const merged = git("symbolic-ref", "--quiet", "refs/remotes/origin/HEAD")?.trim();
+  const merged = git("rev-parse", "--verify", "--quiet", "refs/remotes/origin/HEAD^{commit}")?.trim();
   const range = merged ? ["log", "--name-only", "--format=", "-z", "--no-renames", `${base}..HEAD`, "--not", merged] : ["diff", "--name-only", "-z", "--no-renames", `${base}..HEAD`];
   const committed = base === null ? "" : (git(...range, "--", ...roots) ?? "");
   const paths = [
