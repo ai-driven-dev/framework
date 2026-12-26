@@ -10,7 +10,7 @@ const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { RUN_OVER, afterReply, answerHolds, globToRegExp, gradeAll, lines, loadBranches, loadCase, pool, scoreRun } = require("./run.cjs");
+const { afterReply, answerHolds, globToRegExp, gradeAll, lines, loadBranches, loadCase, pool, runEnded, scoreRun } = require("./run.cjs");
 
 const ROOT = path.join(__dirname, "..", "..");
 const MS = 1000;
@@ -210,7 +210,7 @@ async function runIn(c, branch, opts, { dir, cwd, home, session, findTranscript 
         return turn.error ?? null;
       };
       const sinceReply = () => normalizeTranscript(entries(file).slice(heldEntries.length));
-      error = await answerHolds(branch, { turn: answerTurn, over: () => RUN_OVER.test(sinceReply().raw) });
+      error = await answerHolds(branch, { turn: answerTurn, over: () => runEnded(cwd) });
       after = afterReply(before, normalizeTranscript(entries(file)), sinceReply());
     }
     if (error) error = withScreenTail(error, screen(session));

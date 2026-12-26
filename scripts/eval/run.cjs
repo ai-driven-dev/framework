@@ -285,7 +285,19 @@ function failureCause(raw) {
 }
 
 const MAX_HOLDS = 6;
-const RUN_OVER = /\b\w+ => (done|stopped)\b/u;
+/** A run is over once its record under aidd_docs/ reaches any end: the runtime says nothing on a stop end, so the trace cannot tell. */
+function runEnded(cwd) {
+  const root = path.join(cwd, "aidd_docs");
+  if (!fs.existsSync(root)) return false;
+  return fs.readdirSync(root, { recursive: true }).some((f) => {
+    if (path.basename(f) !== "flow.json") return false;
+    try {
+      return JSON.parse(fs.readFileSync(path.join(root, f), "utf8")).ended === true;
+    } catch {
+      return false;
+    }
+  });
+}
 const prefixed = (cause) => (cause ? `: ${cause.slice(0, 300)}` : "");
 
 /** OpenCode retries a refused call in silence and only logs it, so a timeout names the last logged error. */
@@ -440,7 +452,7 @@ async function runIn(c, opts, branch, dir) {
   const held = traceOf();
   const graders = gradeAll(c.graders, held, cwd, branch && "held");
   if (branch) {
-    if (!error) error = await answerHolds(branch, { turn: (reply) => turn(reply, true), over: () => RUN_OVER.test(traceOf(1).raw) });
+    if (!error) error = await answerHolds(branch, { turn: (reply) => turn(reply, true), over: () => runEnded(cwd) });
     graders.push(...gradeAll(branch.graders, afterReply(held, traceOf(), traceOf(1)), cwd, branch.name));
   }
   return {
@@ -558,7 +570,7 @@ if (require.main === module) {
 
 module.exports = {
   MAX_HOLDS,
-  RUN_OVER,
+  runEnded,
   afterReply,
   answerHolds,
   budgetSeconds,

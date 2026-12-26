@@ -5,7 +5,7 @@ const path = require("node:path");
 const { test } = require("node:test");
 const {
   MAX_HOLDS,
-  RUN_OVER,
+  runEnded,
   afterReply,
   answerHolds,
   budgetSeconds,
@@ -395,10 +395,19 @@ test("answerHolds: no follow-up means one reply, and a failed turn stops the loo
   assert.deepEqual([error, replies], ["boom", ["go"]]);
 });
 
-test("RUN_OVER: a run is over once its flow reports done or stopped", () => {
-  assert.equal(RUN_OVER.test("sdlc => done"), true);
-  assert.equal(RUN_OVER.test("sdlc => stopped"), true);
-  assert.equal(RUN_OVER.test("sdlc => plan"), false);
+test("runEnded: a run is over once its record reaches any end, a stop end named open included", () => {
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "run-ended-"));
+  try {
+    const task = path.join(cwd, "aidd_docs/tasks/2026_12/2026_12_01_x");
+    fs.mkdirSync(task, { recursive: true });
+    assert.equal(runEnded(cwd), false);
+    fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: "02-backlog", at: "decide", route: [] }));
+    assert.equal(runEnded(cwd), false);
+    fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: "02-backlog", at: "open", route: [], ended: true }));
+    assert.equal(runEnded(cwd), true);
+  } finally {
+    fs.rmSync(cwd, { recursive: true, force: true });
+  }
 });
 
 test("gradeAll: names carry their phase prefix when there is one", () => {
