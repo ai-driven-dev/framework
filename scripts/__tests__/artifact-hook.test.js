@@ -551,6 +551,32 @@ for (const [move, apply] of Object.entries(MOVES)) {
   });
 }
 
+test("a remote default branch that no longer resolves leaves the session's own commits judged", { skip: process.platform === "win32" }, () => {
+  const own = `${REVIEW_TASK}/review.md`;
+  const s = committedSession("aidd-dev");
+  const g = (...args) => fixtureGit(s.root, ...args);
+  g("symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/gone");
+  s.put(own, RAW_REVIEW);
+  g("add", "-A");
+  g("commit", "--quiet", "-m", "own review");
+  s.shell("git commit -am review");
+  assert.ok(lines(s.stop())?.some((line) => line.startsWith(`${own}:`)));
+});
+
+test("a session's own commits stay judged once it pushes its branch, until the default branch holds them", { skip: process.platform === "win32" }, () => {
+  const own = `${REVIEW_TASK}/review.md`;
+  const s = committedSession("aidd-dev");
+  const g = (...args) => fixtureGit(s.root, ...args);
+  g("update-ref", "refs/remotes/origin/next", "HEAD");
+  g("symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/next");
+  s.put(own, RAW_REVIEW);
+  g("add", "-A");
+  g("commit", "--quiet", "-m", "own review");
+  g("update-ref", "refs/remotes/origin/feat/review", "HEAD");
+  s.shell("git push");
+  assert.ok(lines(s.stop())?.some((line) => line.startsWith(`${own}:`)));
+});
+
 test("a start commit git cannot reach, or one that is no commit id, leaves the turn judged on what git status sees", () => {
   const report = `${REVIEW_TASK}/review.md`;
   const plantedDir = tempDir("artifact-planted-");
