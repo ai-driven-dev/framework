@@ -46,15 +46,19 @@ describe("a plugin of one skill, its action and its asset", () => {
     ]);
   });
 
-  it("namespaces every skill file per plugin, prose and asset alike, for a flat target", () => {
-    const { ".opencode/skills/sample-plugin/hello/SKILL.md": entry, ...rest } = treeOf(
+  it("prefixes every skill folder with its plugin, prose and asset alike, for a flat target", () => {
+    const { ".opencode/skills/sample-plugin-hello/SKILL.md": entry, ...rest } = treeOf(
       opencode,
       skillDist()
     );
-    expect(parseFrontmatter(entry)).toEqual(parseFrontmatter(skillEntryContent));
+    const expected = parseFrontmatter(skillEntryContent);
+    expect(parseFrontmatter(entry)).toEqual({
+      ...expected,
+      frontmatter: { ...expected.frontmatter, name: "sample-plugin-hello" },
+    });
     expect(rest).toEqual({
-      ".opencode/skills/sample-plugin/hello/actions/run.md": skillActionContent,
-      ".opencode/skills/sample-plugin/hello/reference.json": skillAssetContent,
+      ".opencode/skills/sample-plugin-hello/actions/run.md": skillActionContent,
+      ".opencode/skills/sample-plugin-hello/reference.json": skillAssetContent,
     });
   });
 });
@@ -80,7 +84,7 @@ describe("a skill's @ links", () => {
     expect(
       bodyOf(
         treeOf(opencode, distOf([...skills], { skills })),
-        ".opencode/skills/sample-plugin/hello/SKILL.md"
+        ".opencode/skills/sample-plugin-hello/SKILL.md"
       )
     ).toBe("See [reference.json](./reference.json) and [commit/SKILL.md](../commit/SKILL.md)\n");
   });
@@ -125,16 +129,16 @@ describe("a flat target that rewrites what it hosts", () => {
       makeFile("skills/hello/SKILL.md", "Read SOURCE.\n"),
       makeFile("skills/hello/reference.json", '{ "from": "SOURCE" }\n'),
     ];
-    const { ".opencode/skills/sample-plugin/hello/SKILL.md": entry, ...rest } = treeOf(
+    const { ".opencode/skills/sample-plugin-hello/SKILL.md": entry, ...rest } = treeOf(
       rewriting,
       distOf([...skills], { skills })
     );
     expect(parseFrontmatter(entry)).toEqual({
-      frontmatter: { name: "hello" },
+      frontmatter: { name: "sample-plugin-hello" },
       body: "Read REWRITTEN.\n",
     });
     expect(rest).toEqual({
-      ".opencode/skills/sample-plugin/hello/reference.json": '{ "from": "SOURCE" }\n',
+      ".opencode/skills/sample-plugin-hello/reference.json": '{ "from": "SOURCE" }\n',
     });
   });
 });

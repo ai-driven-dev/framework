@@ -41,7 +41,7 @@ describe("building Kilo's flat contract", () => {
       ".kilo/agents/aidd-dev-reviewer.md"
     );
     expect(artifactPath(supported(artifacts.skills), "aidd-dev", "skills/01-plan/SKILL.md")).toBe(
-      ".kilo/skills/aidd-dev/01-plan/SKILL.md"
+      ".kilo/skills/aidd-dev-01-plan/SKILL.md"
     );
     const hooks = supported(artifacts.hooks);
     expect(artifactPath(hooks, "aidd-context", "hooks/update_memory.js")).toBe(

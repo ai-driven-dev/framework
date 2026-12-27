@@ -5,17 +5,22 @@ import { type HomeTemplate, resolveHomeTemplate } from "../../contract/home-path
 import type { GlobalFiles } from "../../contract/tool-vocabulary.js";
 
 /** Hooks, commands and MCP entries stay project-scoped. */
-export function flatGlobalFilePath(directory: string): GlobalFiles["map"] {
+export function flatGlobalFilePath(layout: FlatArtifactLayout): GlobalFiles["map"] {
   return (builtPath, plugin) => {
-    if (!builtPath.startsWith(directory)) return null;
-    const relative = builtPath.slice(directory.length);
-    return ownsPath(relative, plugin) ? relative : null;
+    if (!builtPath.startsWith(layout.directory)) return null;
+    const relative = builtPath.slice(layout.directory.length);
+    return ownsPath(relative, plugin, layout) ? relative : null;
   };
 }
 
 /** Whether a path below the directory is one of the plugin's skills or agents. */
-function ownsPath(relative: string, plugin: Parameters<GlobalFiles["map"]>[1]): boolean {
-  if (relative.startsWith(`skills/${plugin.name}/`)) return true;
+function ownsPath(
+  relative: string,
+  plugin: Parameters<GlobalFiles["map"]>[1],
+  layout: FlatArtifactLayout
+): boolean {
+  const separator = layout.skills === "nested" ? "/" : "-";
+  if (relative.startsWith(`skills/${plugin.name}${separator}`)) return true;
   const agent = /^agents\/(.+)\.md$/.exec(relative)?.[1];
   if (agent === undefined || !agent.startsWith(`${plugin.name}-`)) return false;
   return plugin.agents.has(agent.slice(plugin.name.length + 1));

@@ -173,7 +173,7 @@ describe("building OpenCode's flat contract", () => {
         "description: 'Plans the work'",
         "mode: 'subagent'",
         "---",
-        "Read [SKILL.md](../skills/aidd-dev/01-plan/SKILL.md)",
+        "Read [SKILL.md](../skills/aidd-dev-01-plan/SKILL.md)",
         "Ask [reviewer.md](./aidd-dev-reviewer.md)",
         "Run [journal.cjs](../../hooks/journal.cjs)",
         "",

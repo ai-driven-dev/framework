@@ -1,12 +1,18 @@
 import { describe, expect, it } from "vitest";
+import { kilo } from "../../../../../src/composition/tool-profiles/kilo.js";
 import { kiro } from "../../../../../src/composition/tool-profiles/kiro.js";
 import { opencode } from "../../../../../src/composition/tool-profiles/opencode.js";
 
 describe("where a flat plugin's files are installed", () => {
-  it("nests a skill under its plugin when the tool scans nested folders", () => {
-    expect(opencode.flatInstallPath("skills", "aidd", "plan/SKILL.md")).toBe(
-      ".opencode/skills/aidd/plan/SKILL.md"
-    );
+  // Both find a skill by its name: two plugins' `05-review` would collide if nested.
+  it("names a skill with its plugin on OpenCode and Kilo, so two plugins' skills stay apart", () => {
+    expect([
+      opencode.flatInstallPath("skills", "aidd-dev", "05-review/SKILL.md"),
+      kilo.flatInstallPath("skills", "aidd-dev", "05-review/SKILL.md"),
+    ]).toStrictEqual([
+      ".opencode/skills/aidd-dev-05-review/SKILL.md",
+      ".kilo/skills/aidd-dev-05-review/SKILL.md",
+    ]);
   });
 
   it("prefixes a skill with its plugin when the tool scans a single level", () => {
@@ -27,26 +33,25 @@ describe("where a flat plugin's files are installed", () => {
     ]);
   });
 
-  it("owns what it places for a skill and an agent, and no sibling plugin's nested skill", () => {
+  it("owns what it places for a skill and an agent, and no other plugin's skill", () => {
     const placed = [
-      opencode.flatInstallPath("skills", "aidd", "plan/SKILL.md"),
-      opencode.flatInstallPath("agents", "aidd", "a.md"),
+      opencode.flatInstallPath("skills", "aidd-dev", "plan/SKILL.md"),
+      opencode.flatInstallPath("agents", "aidd-dev", "a.md"),
     ];
-    expect(placed.map((path) => opencode.ownsFlatPath(path, "aidd"))).toStrictEqual([true, true]);
+    expect(placed.map((path) => opencode.ownsFlatPath(path, "aidd-dev"))).toStrictEqual([
+      true,
+      true,
+    ]);
     expect(
-      opencode.ownsFlatPath(opencode.flatInstallPath("skills", "aidd-x", "plan/SKILL.md"), "aidd")
+      opencode.ownsFlatPath(
+        opencode.flatInstallPath("skills", "aidd-vcs", "plan/SKILL.md"),
+        "aidd-dev"
+      )
     ).toBe(false);
   });
 });
 
 describe("whether a built path belongs to a flat plugin", () => {
-  it("owns a nested skill under the plugin's own folder and no sibling plugin's", () => {
-    expect([
-      opencode.ownsFlatPath(".opencode/skills/aidd/plan/SKILL.md", "aidd"),
-      opencode.ownsFlatPath(".opencode/skills/aidd-extra/plan/SKILL.md", "aidd"),
-    ]).toStrictEqual([true, false]);
-  });
-
   it("owns a single-level skill by its plugin prefix and not a nested folder", () => {
     expect([
       kiro.ownsFlatPath(".kiro/skills/aidd-plan/SKILL.md", "aidd"),

@@ -590,7 +590,7 @@ exports[`the data each registered profile declares > kilo 1`] = `
     "flatLayout": {
       "namespacePrefix": "aidd-",
       "rules": "top-level-no-frontmatter",
-      "skillLayout": "nested",
+      "skillLayout": "single-level",
     },
     "kind": "flat",
   },
@@ -881,7 +881,7 @@ exports[`the data each registered profile declares > opencode 1`] = `
     "flatLayout": {
       "namespacePrefix": "aidd-",
       "rules": "top-level-no-frontmatter",
-      "skillLayout": "nested",
+      "skillLayout": "single-level",
     },
     "kind": "flat",
   },

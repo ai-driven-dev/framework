@@ -57,7 +57,7 @@ const AGENT_FRONTMATTER = agentFrontmatterOf({
 const TOOL_SUFFIX = ".kilo.md";
 
 const KILO_FLAT_LAYOUT: FlatArtifactLayout = flatArtifactLayout(KILO_DIRECTORY, {
-  skills: "nested",
+  skills: "single-level",
   rules: "top-level-no-frontmatter",
   agent: { ext: ".md" },
 });
@@ -129,7 +129,7 @@ export const kilo = defineAiTool(
         namespacePrefix: "aidd-",
         globalFiles: {
           dir: "{home}/.config/kilo",
-          map: flatGlobalFilePath(KILO_DIRECTORY),
+          map: flatGlobalFilePath(KILO_FLAT_LAYOUT),
         },
       }),
       models: new ModelsSection({

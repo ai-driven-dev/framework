@@ -39,7 +39,7 @@ const DIRECTORY = ".opencode/";
 const TOOL_SUFFIX = ".opencode.md";
 
 const OPENCODE_FLAT_LAYOUT: FlatArtifactLayout = flatArtifactLayout(".opencode/", {
-  skills: "nested",
+  skills: "single-level",
   rules: "top-level-no-frontmatter",
   agent: { ext: ".md" },
 });
@@ -64,7 +64,7 @@ const FLAT_PLACEMENT = flatPlacement({
   namespacePrefix: "aidd-",
   globalFiles: {
     dir: "{home}/.config/opencode",
-    map: flatGlobalFilePath(DIRECTORY),
+    map: flatGlobalFilePath(OPENCODE_FLAT_LAYOUT),
   },
 });
 
