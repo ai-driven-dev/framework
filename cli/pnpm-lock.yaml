@@ -222,8 +222,8 @@ importers:
         specifier: ^5.0.0
         version: 5.1.2(vitest@5.1.2)
       fast-check:
-        specifier: ^4.7.0
-        version: 4.11.0
+        specifier: ^5.0.1
+        version: 5.0.1
       jscpd:
         specifier: ^5.4.4
         version: 5.4.4
@@ -2137,9 +2137,9 @@ packages:
     resolution: {integrity: sha512-KfYbmpRm0VbLjEvVa9yGwCi9GI34xvi7A/HXYWQO65CSD2u3MczUJSuwXKFIxlGsgBQizV9q5J9NHj4VG0n+pA==}
     engines: {node: '>=12.0.0'}
 
-  fast-check@4.11.0:
-    resolution: {integrity: sha512-V4Uc238rhQOdQlc+Gz7JG6SGBtrWnWL8d/6RyiBeCMcNKMhF6DZ0KkAVHJSyNV5r4lA0PmIpZ6iRpTVoz4qjoA==}
-    engines: {node: '>=12.17.0'}
+  fast-check@5.0.1:
+    resolution: {integrity: sha512-QhqzI5HwDBlYie0+RelgFvb/M8vadSaq23nAGsVU8KDYrVAog+2xMJ7OOLLhQEsCR4hjQ+UMSNMXaBBnKjZ7fA==}
+    engines: {node: '>=22.12.0'}
 
   fast-deep-equal@3.1.3:
     resolution: {integrity: sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==}
@@ -4491,7 +4491,7 @@ snapshots:
 
   expect-type@1.4.0: {}
 
-  fast-check@4.11.0:
+  fast-check@5.0.1:
     dependencies:
       pure-rand: 8.4.2
 
