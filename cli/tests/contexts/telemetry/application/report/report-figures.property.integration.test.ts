@@ -349,7 +349,7 @@ describe("the figures of a report", () => {
   }, 120_000);
 
   it("leave out the ledger lines that are no record, whose count changes once a report has settled them", async () => {
-    const [held] = fc.sample(scenario, { numRuns: 1, seed: 1 });
+    const [held] = await fc.sample(scenario, { numRuns: 1, seed: 1 });
     if (held === undefined) throw new Error("the scenario drew nothing");
     const quiet: Run = {
       filesRead: 0,
