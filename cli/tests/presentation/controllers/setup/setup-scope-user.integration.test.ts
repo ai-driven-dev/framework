@@ -90,9 +90,8 @@ describe("setup --global for OpenCode", () => {
     );
     expect(await gitStatusPorcelain(project)).toBe("");
     expect(await readFile(agentPath(), "utf-8")).toMatch(/^mode: '?subagent'?$/m);
-    expect(
-      (await readdir(join(home, ".config", "opencode", "skills", "aidd-dev"))).length
-    ).toBeGreaterThan(0);
+    const skills = await readdir(join(home, ".config", "opencode", "skills"));
+    expect(skills.some((skill) => skill.startsWith("aidd-dev-"))).toBe(true);
 
     const sync = await aidd(["sync", "--global"]);
     expect(sync.exitCode).toBe(0);

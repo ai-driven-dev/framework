@@ -31,7 +31,7 @@ function distribution(name: string, agents: string[]): PluginDistribution {
 }
 
 const tree = new InMemoryFileAdapter({
-  [`${BUILT}/.opencode/skills/aidd-dev/01-plan/SKILL.md`]: "skill",
+  [`${BUILT}/.opencode/skills/aidd-dev-01-plan/SKILL.md`]: "skill",
   [`${BUILT}/.opencode/agents/aidd-dev-reviewer.md`]: "reviewer",
   [`${BUILT}/.opencode/agents/aidd-dev-tools-reviewer.md`]: "another plugin's",
   [`${BUILT}/.opencode/agents/aidd-pm-reviewer.md`]: "another plugin's",
@@ -53,7 +53,7 @@ describe("reading a plugin's global files", () => {
 
     expect(files.map((file) => [file.relativePath, file.content])).toEqual([
       ["agents/aidd-dev-reviewer.md", "reviewer"],
-      ["skills/aidd-dev/01-plan/SKILL.md", "skill"],
+      ["skills/aidd-dev-01-plan/SKILL.md", "skill"],
     ]);
   });
 

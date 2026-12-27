@@ -147,6 +147,11 @@ export const HOST_MCP_SCHEMA = "https://hostmcp.invalid/config.json";
 /** The file the mcp host keeps its servers in. */
 export const HOST_MCP_FILE = "hostmcp.json";
 
+const HOST_MCP_LAYOUT = flatArtifactLayout(".hostmcp/", {
+  skills: "nested",
+  agent: { ext: ".md" },
+});
+
 /** A flat tool whose only surface is an MCP servers file the framework primes. */
 const mcp = defineAiTool({
   toolId: "hostmcp",
@@ -158,9 +163,9 @@ const mcp = defineAiTool({
   buildContracts: { flat: () => anEmptyContract() },
   capabilities: {
     layout: flatPlacement({
-      artifacts: flatArtifactLayout(".hostmcp/", { skills: "nested", agent: { ext: ".md" } }),
+      artifacts: HOST_MCP_LAYOUT,
       namespacePrefix: "aidd-",
-      globalFiles: { dir: hostMcpGlobalDir, map: flatGlobalFilePath(".hostmcp/") },
+      globalFiles: { dir: hostMcpGlobalDir, map: flatGlobalFilePath(HOST_MCP_LAYOUT) },
     }),
     models: new ModelsSection({
       providers: ["openai", "anthropic", "mistral"],

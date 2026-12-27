@@ -20,7 +20,7 @@ const PLUGIN_FIXTURE = join(process.cwd(), "tests/fixtures/plugins/claude-format
 const PROJECT_ROOT = "/test-project";
 const HOME = "/home/u";
 // Skills nest under <plugin>/ in the built tree (agents stay hyphen-namespaced).
-const BUILT_OPENCODE_SKILL = "/built/opencode/.opencode/skills/sample-plugin/demo/SKILL.md";
+const BUILT_OPENCODE_SKILL = "/built/opencode/.opencode/skills/sample-plugin-demo/SKILL.md";
 
 // A plugin whose catalog entry resolves to a github-hosted source (git-subdir).
 const GIT_SUBDIR_SOURCE = {
@@ -171,7 +171,7 @@ describe("UpdatePlugin - flat-mode tools are unaffected (regression guard)", () 
     expect(plugin?.plugin.version).toBe("1.0.0");
     expect(plugin?.plugin.files.size).toBeGreaterThan(0);
     expect(
-      deps.fs.getFile(join(PROJECT_ROOT, ".opencode/skills/sample-plugin/demo/SKILL.md"))
+      deps.fs.getFile(join(PROJECT_ROOT, ".opencode/skills/sample-plugin-demo/SKILL.md"))
     ).toBe("# Demo skill v2");
   });
 });

@@ -117,9 +117,9 @@ describe("an agent installed flat as its tool's build artifact", () => {
       "opencode",
       opencode,
       ".opencode/agents/aidd-pm-reviewer.md",
-      "../skills/aidd-pm/review/SKILL.md",
+      "../skills/aidd-pm-review/SKILL.md",
     ],
-    ["kilo", kilo, ".kilo/agents/aidd-pm-reviewer.md", "../skills/aidd-pm/review/SKILL.md"],
+    ["kilo", kilo, ".kilo/agents/aidd-pm-reviewer.md", "../skills/aidd-pm-review/SKILL.md"],
   ])("reads the links of %s's agent from where it is written", (_name, tool, path, skill) => {
     const file = translator.translate(distWithAgent(), tool).find((f) => f.relativePath === path);
 
