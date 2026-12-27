@@ -195,4 +195,10 @@ const HOSTS = {
 };
 const TOOLS = Object.keys(HOSTS);
 
-module.exports = { HOSTS, TOOLS, NAMES };
+// A model sees some tools under another name than its host's hooks match. Kept out of HOSTS so
+// --describe never shows the model a name it would copy into a matcher.
+const HOOK_NAMES = {
+  codex: { exec_command: { hook: "Bash", source: CODEX_DOC } },
+};
+
+module.exports = { HOSTS, TOOLS, NAMES, HOOK_NAMES };

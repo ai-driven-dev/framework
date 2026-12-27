@@ -426,6 +426,13 @@ test("a described event is exactly an accepted event", (t) => {
   }
 });
 
+test("a Codex matcher naming the model's own shell tool is refused, since Codex hooks call it Bash", (t) => {
+  const { run } = fixture(t);
+  const r = run(withHost("codex", command({ event: "PreToolUse", matcher: "^(apply_patch|exec_command)$" })), ["--plan"]);
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(json(r).error.message, /exec_command.*Bash/);
+});
+
 // Facts citing a capture are pinned against the file, recorded through the writer's route.
 const dotted = (value, field) => field.split(".").reduce((node, key) => (node === null || typeof node !== "object" ? undefined : node[key]), value);
 const capture = (source) => {
