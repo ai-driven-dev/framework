@@ -16,7 +16,7 @@ const { FROM_STDIN, orWhenMissing, realProject, assertNoSymlink, readOrNull, rea
 const { planFile, applyChanges } = require("./lib/file-changes.cjs");
 const { isObject, isKebabCase, isFilled, isFilledLine } = require("./lib/request-fields.cjs");
 const { validateNativeOptions } = require("./lib/native-options.cjs");
-const { HOSTS, TOOLS, NAMES } = require("./hook-hosts.cjs");
+const { HOSTS, TOOLS, NAMES, HOOK_NAMES } = require("./hook-hosts.cjs");
 const { GROUPED, FLAT, KEYED, COPILOT, KIRO } = require("./config-formats.cjs");
 
 const OPTIONS = { flags: ["--plan", "--force", "--describe"], values: ["--project", "--input", "--remove", "--hosts"] };
@@ -90,6 +90,9 @@ function validateMatcher(tool, target) {
   if (!momentOf(tool, target.event).matcher) refuse(`${tool}: ${target.event} takes no matcher.`);
   if (!isFilledLine(target.matcher)) refuse(`${tool}: matcher must be a non-empty single line.`);
   if (!isPattern(target.matcher)) refuse(`${tool}: matcher must be a valid pattern.`);
+  for (const [seen, { hook }] of Object.entries(HOOK_NAMES[tool] ?? {})) {
+    if (new RegExp(`\\b${seen}\\b`).test(target.matcher)) refuse(`${tool}: hooks see the model's ${seen} tool as ${hook}; write ${hook} in the matcher.`);
+  }
 }
 
 function validateCommandHost(tool, target) {
