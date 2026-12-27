@@ -2,15 +2,18 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { test } = require("node:test");
+const { after, test } = require("node:test");
 const { grade, loadGraders } = require("../../eval/run.cjs");
 
 const EVALS = path.join(__dirname, "..", "..", "..", "evals");
 const grader = (name, file) => loadGraders(path.join(EVALS, name)).find((g) => g.name === file);
 const bash = (command) => ({ calls: [{ tool: "Bash", input: { command }, output: "" }], lastMessage: "", raw: "" });
 const skill = (name) => ({ calls: [{ tool: "Skill", input: { skill: name }, output: "" }], lastMessage: "", raw: "" });
+const made = [];
+after(() => made.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })));
 const cwdWith = (file, text) => {
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "eval-graders-"));
+  made.push(cwd);
   fs.writeFileSync(path.join(cwd, file), text);
   return cwd;
 };

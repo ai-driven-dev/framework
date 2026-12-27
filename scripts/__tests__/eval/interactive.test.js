@@ -85,6 +85,7 @@ test("the transcript is searched for once: a later call returns the path found",
   assert.equal(find(), file);
   fs.rmSync(path.join(config, "projects"), { recursive: true });
   assert.equal(find(), file);
+  fs.rmSync(config, { recursive: true, force: true });
 });
 
 test("a failed run carries the tail of its screen, as the directory holding it is deleted", () => {

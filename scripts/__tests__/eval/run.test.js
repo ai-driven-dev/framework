@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { test } = require("node:test");
+const { after, test } = require("node:test");
 const {
   MAX_HOLDS,
   runEnded,
@@ -34,7 +34,9 @@ const {
 const FIXTURES = path.join(__dirname, "fixtures");
 const ROOT = path.join(__dirname, "..", "..", "..");
 const read = (name) => fs.readFileSync(path.join(FIXTURES, name), "utf8");
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "eval-run-"));
+const made = [];
+const tmp = () => made[made.push(fs.mkdtempSync(path.join(os.tmpdir(), "eval-run-"))) - 1];
+after(() => made.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })));
 
 test("opencode: bash and read become Claude-shaped calls, the last text is the answer", () => {
   const trace = normalizeOpencode(read("opencode-stream.jsonl"));
