@@ -66,15 +66,14 @@ const cliRequire = createRequire(new URL("../cli/package.json", import.meta.url)
 const importFromCli = (specifier) => import(pathToFileURL(cliRequire.resolve(specifier)).href);
 
 async function countTypeAssertions() {
-  const { API } = await importFromCli("typescript/unstable/sync");
+  const { API } = await importFromCli("typescript/sync");
   const {
     isAsExpression,
     isTypeAssertion,
     isTypeReferenceNode,
     isIdentifier,
     isVariableDeclaration,
-  } =
-    await importFromCli("typescript/unstable/ast/is");
+  } = await importFromCli("typescript/ast/is");
   const isConst = (type) =>
     isTypeReferenceNode(type) && isIdentifier(type.typeName) && type.typeName.text === "const";
   const api = new API({ cwd: CLI });
@@ -89,7 +88,7 @@ async function countTypeAssertions() {
     (flagsOf(project, node.initializer) & ANY_FLAG) !== 0;
   try {
     const project = api
-      .updateSnapshot({ openProject: path.join(CLI, "tsconfig.json") })
+      .createSnapshot({ openProjects: [path.join(CLI, "tsconfig.json")] })
       .getProjects()[0];
     const found = new Map();
     for (const name of project.program.getSourceFileNames()) {

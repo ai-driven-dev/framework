@@ -1,8 +1,8 @@
 /** Each call starts and closes a compiler process: a caller reads all it needs inside `run`. */
 import { tmpdir } from "node:os";
-import type { Node } from "typescript/unstable/ast";
-import { createVirtualFileSystem } from "typescript/unstable/fs";
-import { API, type Project } from "typescript/unstable/sync";
+import type { Node } from "typescript/ast";
+import { createFileSystemLayer } from "typescript/fs";
+import { API, type Project } from "typescript/sync";
 import { present } from "../shared/testing/present.builder.js";
 
 export function walk(node: Node, visit: (node: Node) => void): void {
@@ -12,8 +12,12 @@ export function walk(node: Node, visit: (node: Node) => void): void {
   });
 }
 
-function openFirst(api: API, tsconfig: string): Project {
-  const [project] = api.updateSnapshot({ openProject: tsconfig }).getProjects();
+function openFirst(
+  api: API,
+  tsconfig: string,
+  fileSystem?: ReturnType<typeof createFileSystemLayer>
+): Project {
+  const [project] = api.createSnapshot({ openProjects: [tsconfig], fileSystem }).getProjects();
   if (!project) throw new Error("the compiler opened no project");
   return project;
 }
@@ -37,15 +41,13 @@ export function withVirtualProject<T>(
   const root = `${tmpdir().replaceAll("\\", "/")}/${name}`;
   const at = (path: string) => `${root}/${path}`;
   const paths = Object.keys(files);
-  const api = new API({
-    cwd: root,
-    fs: createVirtualFileSystem({
-      [at("tsconfig.json")]: JSON.stringify({ compilerOptions, files: paths.map(at) }),
-      ...Object.fromEntries(paths.map((path) => [at(path), present(files[path])])),
-    }),
-  });
+  const api = new API({ cwd: root });
+  const fileSystem = createFileSystemLayer([
+    [at("tsconfig.json"), JSON.stringify({ compilerOptions, files: paths.map(at) })],
+    ...paths.map((path) => [at(path), present(files[path])] as const),
+  ]);
   try {
-    return run(openFirst(api, at("tsconfig.json")), at);
+    return run(openFirst(api, at("tsconfig.json"), fileSystem), at);
   } finally {
     api.close();
   }
