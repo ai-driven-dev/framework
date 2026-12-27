@@ -3,7 +3,7 @@ const { test } = require("node:test");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { isPermissionPrompt, normalizeTranscript, transcriptFinder, withScreenTail } = require("../../eval/interactive.cjs");
+const { forgetRuns, isPermissionPrompt, normalizeTranscript, transcriptFinder, withScreenTail } = require("../../eval/interactive.cjs");
 
 const use = (id, name, input) => ({ type: "assistant", message: { content: [{ type: "tool_use", id, name, input }] } });
 const result = (id, text) => ({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: id, content: [{ type: "text", text }] }] } });
@@ -90,4 +90,25 @@ test("the transcript is searched for once: a later call returns the path found",
 test("a failed run carries the tail of its screen, as the directory holding it is deleted", () => {
   const view = ["a", "b", "", "c", "d", ""].join("\n");
   assert.equal(withScreenTail("timeout", view, 2), "timeout\n--- screen ---\nc\nd");
+});
+
+test("forgetting a run deletes its directory and its transcript's whole project folder, and nothing of another run", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "forget-"));
+  try {
+    const run = (id) => {
+      const dir = path.join(root, `eval-tmux-${id}`);
+      const project = path.join(root, "config/projects", `-x-eval-tmux-${id}-cwd`);
+      fs.mkdirSync(path.join(dir, "cwd"), { recursive: true });
+      fs.mkdirSync(path.join(project, "session/subagents"), { recursive: true });
+      fs.writeFileSync(path.join(project, "session.jsonl"), "{}");
+      return { dir, transcript: () => path.join(project, "session.jsonl"), project };
+    };
+    const gone = run("aaa");
+    const kept = run("bbb");
+    forgetRuns(new Set([gone]));
+    assert.deepEqual([fs.existsSync(gone.dir), fs.existsSync(gone.project)], [false, false]);
+    assert.deepEqual([fs.existsSync(kept.dir), fs.existsSync(kept.project)], [true, true]);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });

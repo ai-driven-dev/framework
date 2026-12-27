@@ -141,21 +141,31 @@ function childEnv(opts, home, cwd) {
   };
 }
 
+/** The runs still on disk: an interrupt deletes them too, since their finally never runs. */
+const ACTIVE = new Set();
+
+/** Deletes each run's directory and its transcript's project folder, which also holds its subagents and memory. */
+function forgetRuns(runs) {
+  for (const run of runs) {
+    const transcript = run.transcript();
+    if (transcript) fs.rmSync(path.dirname(transcript), { recursive: true, force: true });
+    fs.rmSync(run.dir, { recursive: true, force: true });
+  }
+}
+
 async function runOnce(c, branch, opts, n) {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "eval-tmux-")));
   const cwd = path.join(dir, "cwd");
   const home = path.join(dir, "home");
   const session = `eval-${c.name}-${branch.name}-${n}`.replace(/[^\w-]/gu, "-");
   const findTranscript = transcriptFinder(opts.config, cwd);
+  const run = { dir, session, transcript: findTranscript };
+  if (!opts.keep) ACTIVE.add(run);
   try {
     return await runIn(c, branch, opts, { dir, cwd, home, session, findTranscript });
   } finally {
     tmux("kill-session", "-t", session);
-    const transcript = findTranscript();
-    if (!opts.keep) {
-      if (transcript) fs.rmSync(transcript, { force: true });
-      fs.rmSync(dir, { recursive: true, force: true });
-    }
+    if (ACTIVE.delete(run)) forgetRuns([run]);
   }
 }
 
@@ -269,6 +279,12 @@ async function main(argv) {
 }
 
 if (require.main === module) {
+  for (const signal of ["SIGINT", "SIGTERM"])
+    process.on(signal, () => {
+      for (const run of ACTIVE) tmux("kill-session", "-t", run.session);
+      forgetRuns(ACTIVE);
+      process.exit(130);
+    });
   main(process.argv.slice(2)).then(
     (code) => process.exit(code),
     (err) => {
@@ -278,4 +294,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { isPermissionPrompt, normalizeTranscript, transcriptFinder, withScreenTail };
+module.exports = { forgetRuns, isPermissionPrompt, normalizeTranscript, transcriptFinder, withScreenTail };
