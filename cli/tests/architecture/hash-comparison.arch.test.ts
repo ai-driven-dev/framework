@@ -8,7 +8,7 @@ import {
   isPropertyAccessExpression,
   type Node,
   SyntaxKind,
-} from "typescript/unstable/ast";
+} from "typescript/ast";
 import { describe, expect, it } from "vitest";
 import { readEach } from "./kind-rule-support.js";
 import { read, sourceFiles } from "./source-graph.js";

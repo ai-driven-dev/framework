@@ -9,8 +9,8 @@ import {
   isTypeAliasDeclaration,
   type Node,
   SyntaxKind,
-} from "typescript/unstable/ast";
-import type { Project, Type } from "typescript/unstable/sync";
+} from "typescript/ast";
+import type { Project, Type } from "typescript/sync";
 import { walk, withRealProject, withVirtualProject } from "./ts-project.js";
 
 /** The types that are the whole profile, declared in the profile module. */
@@ -47,7 +47,7 @@ function enclosingCall(node: Node): Node | null {
 /** The path, relative to the project root, of the file that declares the called signature. */
 function declaringFile(project: Project, call: Node, root: string): string | undefined {
   const declaration = project.checker.getResolvedSignature(call)?.declaration?.resolve(project);
-  let node = declaration;
+  let node: Node | undefined = declaration;
   while (node && !isSourceFile(node)) node = node.parent;
   const name = node?.fileName;
   return name?.startsWith(root) ? name.slice(root.length) : undefined;

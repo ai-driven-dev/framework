@@ -14,8 +14,8 @@ import {
   type SourceFile,
   SyntaxKind,
   type TypeReferenceNode,
-} from "typescript/unstable/ast";
-import type { Project } from "typescript/unstable/sync";
+} from "typescript/ast";
+import type { Project } from "typescript/sync";
 import { isUseCase } from "./kinds.js";
 import { walk, withRealProject, withVirtualProject } from "./ts-project.js";
 import { bagCount, type DependencyReader, dependencyCount } from "./use-case-shape-dependencies.js";
@@ -63,7 +63,7 @@ function implementsPort(declaration: ClassDeclaration, ports: ReadonlySet<string
   return (declaration.heritageClauses ?? []).some(
     (clause) =>
       clause.token === SyntaxKind.ImplementsKeyword &&
-      clause.types.some((type) => ports.has(type.expression.getText().replace(/<.*$/s, "")))
+      clause.types.some((type) => ports.has(type.getText().replace(/<.*$/s, "")))
   );
 }
 

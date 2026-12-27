@@ -10,7 +10,7 @@ import {
   isImportDeclaration,
   isInterfaceDeclaration,
   isTypeAliasDeclaration,
-} from "typescript/unstable/ast";
+} from "typescript/ast";
 import { describe, expect, it } from "vitest";
 import { present } from "../shared/testing/present.builder.js";
 import { KINDS, type Kind } from "./kind-table.js";
