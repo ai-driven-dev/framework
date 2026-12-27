@@ -62,7 +62,7 @@ const HOSTS = {
     doc: CODEX_DOC,
     config: { path: ".codex/hooks.json", shape: "grouped: each event lists groups of a matcher and handlers", source: CODEX_DOC },
     cwd: { value: "the session's folder; reach the project through git rev-parse --show-toplevel", source: CODEX_DOC },
-    trust: { value: "review in /hooks after each change", source: CODEX_DOC },
+    trust: { value: "a trusted project, then review in /hooks after each change", source: CODEX_DOC },
     shell: { value: "Bash", command: "command", source: capture("codex-PreToolUse.json") },
     moments: {
       "session-start": moment("SessionStart", true, CODEX_DOC),
