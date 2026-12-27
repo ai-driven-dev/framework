@@ -232,6 +232,15 @@ function waitsOf(text, outcome) {
   return { all: waits.map(([, node]) => node.value), before: waits.filter(([id]) => passed.has(id)).map(([, node]) => node.value) };
 }
 
+/** The step or end a wait's answer leads to in a phase graph. */
+function answerTarget(text, wait, answer) {
+  const graph = readGraph(text, PHASE_KINDS);
+  const [id] = [...(graph?.nodes ?? [])].find(([, node]) => node.kind === "wait" && node.value === wait) ?? [];
+  const edge = graph?.edges.find((e) => e.from === id && e.outcome === answer);
+  const node = edge && graph.nodes.get(edge.to);
+  return node && (node.value ?? node.label);
+}
+
 /** The phase graphs the root draws, read once per file that is present. */
 function phaseGraphs(root, ctx, hitIn = () => noHit) {
   const seen = new Set();
@@ -285,4 +294,4 @@ function check(ctx) {
   return hits;
 }
 
-module.exports = Object.assign(check, { SUCCESS_END, PHASE_KINDS, readGraph, readRoot, readNodes, waitsOf, declaredReports, declaredCopies, reportOf, stopsAt, stopOutcomes, incompleteness, routeHint, fill, MODES, ENTRY, KEBAB, phasePath, phaseNumber });
+module.exports = Object.assign(check, { SUCCESS_END, PHASE_KINDS, readGraph, readRoot, readNodes, waitsOf, answerTarget, declaredReports, declaredCopies, reportOf, stopsAt, stopOutcomes, incompleteness, routeHint, fill, MODES, ENTRY, KEBAB, phasePath, phaseNumber });

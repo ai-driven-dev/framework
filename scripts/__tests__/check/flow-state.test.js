@@ -516,13 +516,15 @@ describe("flow state waits", () => {
       assert.equal(run("start", "interactive").status, 0);
     }));
 
-  it("tells the held wait how to end the run when the user drops the request", () =>
+  it("sends a refusal back to the step it loops to, and tells how to end the run if the user dropped it", () =>
     withWait(({ run, task, flow }) => {
       run("start", "interactive");
-      const held = run("wait").out;
-      assert.ok(held.includes(said("run-waiting-drop", { script: path.join(flow, "scripts", "flow-state.cjs"), task, stop: "route blocked" })), held);
-      run("answer", "refused");
-      assert.equal(run("route", "blocked").status, 0);
+      assert.ok(!run("wait").out.includes("route blocked"));
+      const refused = run("answer", "refused").out;
+      assert.ok(refused.includes(said("run-refused", { step: "/aidd-dev:03-assert on the project into inspect.md" })), refused);
+      assert.ok(refused.includes(said("run-refused-drop", { script: path.join(flow, "scripts", "flow-state.cjs"), task, stop: "route blocked" })), refused);
+      run("wait");
+      assert.ok(!run("answer", "approved").out.includes("Back to"));
     }));
 
   it("lets a stop reached only through the wait leave on any recorded answer, never before one", () =>

@@ -7,7 +7,7 @@
 // One caller at a time: two concurrent commands can both read then both write, and one of them is lost.
 const fs = require("node:fs");
 const path = require("node:path");
-const { SUCCESS_END, readRoot, readNodes, waitsOf, declaredReports, declaredCopies, stopsAt, stopOutcomes, incompleteness, routeHint, fill, MODES } = require("./custom/flow-graph.cjs");
+const { SUCCESS_END, readRoot, readNodes, waitsOf, answerTarget, declaredReports, declaredCopies, stopsAt, stopOutcomes, incompleteness, routeHint, fill, MODES } = require("./custom/flow-graph.cjs");
 
 const EXIT_REFUSED = 1;
 const EXIT_USAGE = 2;
@@ -181,9 +181,7 @@ function wait(ctx, args) {
   const [held] = waitsOf(phaseText(root, found.at) ?? "").all;
   if (!held) refuse("run-no-wait", { phase: found.at });
   writeRun(ctx.file, { ...found, waiting: held });
-  const stops = stopOutcomes(root, found.at);
-  const drop = stops.length ? [worded("run-waiting-drop", { script: __filename, task: ctx.task, stop: routeHint(stops) })] : [];
-  return [worded("run-waiting", { wait: held, script: __filename, task: ctx.task }), ...drop];
+  return [worded("run-waiting", { wait: held, script: __filename, task: ctx.task })];
 }
 
 /** Records the user's answer at the held wait, then briefs the phase again: the answer starts a new turn. */
@@ -195,7 +193,15 @@ function answer(ctx, args) {
   if (!found.waiting) refuse("run-not-held");
   const { waiting, ...run } = found;
   writeRun(ctx.file, { ...run, answer: given });
-  return [worded("run-answered", { answer: given, wait: waiting }), ...phaseBrief(root, run, ctx.task)];
+  const answered = [worded("run-answered", { answer: given, wait: waiting })];
+  // A refusal loops inside the phase; a model that reads it as a route ends the run instead.
+  if (given === "refused") {
+    const step = answerTarget(phaseText(root, run.at) ?? "", waiting, given);
+    const stops = stopOutcomes(root, run.at);
+    if (step) answered.push(worded("run-refused", { step }));
+    if (stops.length) answered.push(worded("run-refused-drop", { script: __filename, task: ctx.task, stop: routeHint(stops) }));
+  }
+  return [...answered, ...phaseBrief(root, run, ctx.task)];
 }
 
 /** What the caller is told when a command cannot complete, never a stack trace. */
