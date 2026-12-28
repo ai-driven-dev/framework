@@ -171,6 +171,15 @@ describe("digest of the tokens", () => {
     assert.deepEqual(tokens, { input: 230, output: 14 });
   });
 
+  test("takes a Claude Code result's totals over its messages, its subagents included", () => {
+    const message = { id: "m1", usage: { input_tokens: 10, output_tokens: 1 } };
+    const modelUsage = { a: { inputTokens: 1, cacheReadInputTokens: 100, cacheCreationInputTokens: 10, outputTokens: 50 }, b: { inputTokens: 2, cacheReadInputTokens: 0, cacheCreationInputTokens: 0, outputTokens: 5 } };
+
+    const { tokens } = digest(raw({ type: "assistant", message }, { type: "result", modelUsage }), tmp(), []);
+
+    assert.deepEqual(tokens, { input: 113, output: 55 });
+  });
+
   test("sums each Codex turn", () => {
     const usage = { input_tokens: 16709, cached_input_tokens: 11392, output_tokens: 5 };
 

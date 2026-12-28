@@ -325,7 +325,7 @@ const FLOW_STATE = /flow-state\.cjs[ \t]+([^\n]*)/u;
  * What a failed run needs to be read without rerunning it, from the parsed trace and the run record:
  * no environment, no file of the home, tokens redacted.
  */
-/** Tokens the session reported, input with its cache: Claude Code repeats a message per block, Codex counts cache within input. */
+/** Tokens the session reported, input with its cache. A Claude Code result holds the totals, subagents included; its streamed messages undercount output. Codex counts cache within input. */
 function tokensOf(raw) {
   const seen = new Set();
   let input = 0;
@@ -350,6 +350,14 @@ function tokensOf(raw) {
       output += (t.output ?? 0) + (t.reasoning ?? 0);
       found = true;
     }
+  }
+  const result = lines(raw).findLast((e) => e.type === "result" && e.modelUsage);
+  if (result) {
+    const models = Object.values(result.modelUsage);
+    return {
+      input: models.reduce((n, m) => n + (m.inputTokens ?? 0) + (m.cacheReadInputTokens ?? 0) + (m.cacheCreationInputTokens ?? 0), 0),
+      output: models.reduce((n, m) => n + (m.outputTokens ?? 0), 0),
+    };
   }
   return found ? { input, output } : null;
 }
