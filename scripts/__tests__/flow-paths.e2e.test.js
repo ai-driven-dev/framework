@@ -5,6 +5,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
+const { describe } = test;
 
 const FLOWS = path.resolve(__dirname, "../../plugins/aidd-orchestrator/skills");
 const SHIPPED = ["01-sdlc", "03-fix-bug", "04-small-change"];
@@ -92,6 +93,20 @@ function onward(graphs, root, from, avoid) {
   return reached.get(graphs.SUCCESS_END);
 }
 
+/** The routes from phase `from` to phase `to` by the fewest phases, taking no findings, repeated or stop route. */
+function between(root, from, to) {
+  const reached = new Map([[from, []]]);
+  const queue = [from];
+  for (const phase of queue) {
+    for (const [outcome, next] of root.routes.get(phase) ?? []) {
+      if (["findings", "repeated"].includes(outcome) || reached.has(next) || !root.phases.has(next)) continue;
+      reached.set(next, [...reached.get(phase), { phase, outcome }]);
+      queue.push(next);
+    }
+  }
+  return reached.get(to);
+}
+
 /** Runs `flow` for real along `steps` ({ phase, outcome }), each time with the reports its visited phases declare in the task folder. */
 function drive(flow, declared, steps) {
   const task = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "flow-paths-")));
@@ -162,8 +177,7 @@ for (const name of SHIPPED) {
     for (const [stage, drawn] of root.routes) {
       const repair = drawn.get("findings");
       if (!root.phases.has(stage) || !repair || !drawn.has("repeated")) continue;
-      const back = [...root.routes.get(repair)].find(([, target]) => target === stage)[0];
-      const steps = [...taken.get(stage), { phase: stage, outcome: "findings" }, { phase: repair, outcome: back }, { phase: stage, outcome: "repeated" }, ...onward(graphs, root, drawn.get("repeated"), repair)];
+      const steps = [...taken.get(stage), { phase: stage, outcome: "findings" }, ...between(root, repair, stage), { phase: stage, outcome: "repeated" }, ...onward(graphs, root, drawn.get("repeated"), repair)];
       const run = drive(flow, declared, steps);
       assert.equal(run.at, graphs.SUCCESS_END);
       assert.ok(run.route.some((step) => step.phase === stage && step.outcome === "repeated"), `${stage} repeated recorded in flow.json`);
@@ -172,12 +186,12 @@ for (const name of SHIPPED) {
     assert.ok(checked.length > 0, "a flow that repairs has a stage to check");
   });
 
-  test(`${name}: every phase drawing repeated is a target of the repair its findings go to`, () => {
+  test(`${name}: every phase drawing repeated is reached again from where its findings go, without a stop`, () => {
     const wrong = [];
     for (const [phase, drawn] of root.routes) {
       if (!drawn.has("repeated")) continue;
       const repair = drawn.get("findings");
-      if (!root.routes.get(repair) || ![...root.routes.get(repair).values()].includes(phase)) wrong.push(phase);
+      if (!root.phases.has(repair) || !between(root, repair, phase)) wrong.push(phase);
     }
     assert.deepEqual(wrong, []);
   });
@@ -274,3 +288,57 @@ for (const name of SHIPPED) {
     assert.match(refused.stderr, /source\.md/u);
   });
 }
+
+describe("01-sdlc fix rounds", () => {
+  const flow = path.join(FLOWS, "01-sdlc");
+  const graphs = graphsOf(flow);
+  const root = graphs.readRoot(fs.readFileSync(path.join(flow, "SKILL.md"), "utf8"));
+  const declared = (phase) => graphs.declaredReports(fs.readFileSync(path.join(flow, root.files.get(phase)), "utf8"));
+  const BUILT = [
+    { phase: "frame", outcome: "ready" },
+    { phase: "plan", outcome: "planned" },
+    { phase: "deliver", outcome: "delivered" },
+  ];
+
+  test("a finding of review is answered by deliver, then proven by assert, before review reads again", () => {
+    const steps = [...BUILT, { phase: "assert", outcome: "cleared" }, { phase: "review", outcome: "findings" }, { phase: "deliver", outcome: "delivered" }, { phase: "assert", outcome: "cleared" }];
+
+    const run = drive(flow, declared, steps);
+
+    assert.equal(run.at, "review");
+    assert.deepEqual(run.route.slice(-3).map((step) => step.phase), ["review", "deliver", "assert"]);
+  });
+
+  test("interactive, a finding back after its fix publishes only once the user approved the outcome", () => {
+    const task = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "flow-paths-")));
+    made.push(task);
+    for (const report of [...root.phases].flatMap(declared)) fs.writeFileSync(path.join(task, report), "the ticket\n");
+    const route = [...BUILT, { phase: "assert", outcome: "cleared" }, { phase: "review", outcome: "findings" }, { phase: "deliver", outcome: "delivered" }, { phase: "assert", outcome: "cleared" }];
+    fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: "01-sdlc", mode: "interactive", at: "review", route }));
+    const run = (...args) => spawnSync(process.execPath, [path.join(flow, "scripts/flow-state.cjs"), task, ...args], { encoding: "utf8", env: ENV, cwd: task });
+
+    const unanswered = run("route", "repeated");
+
+    assert.equal(unanswered.status, 1);
+    assert.match(unanswered.stderr, /repeated needs the user's answer at "Wait for outcome approval"/u);
+    assert.equal(run("wait").status, 0);
+    assert.equal(run("answer", "approved").status, 0);
+    assert.equal(run("route", "repeated").status, 0);
+  });
+
+  test("deliver builds once and answers two rounds of findings; a third round is refused and the run stops", () => {
+    const round = [{ phase: "assert", outcome: "findings" }, { phase: "deliver", outcome: "delivered" }];
+    const task = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "flow-paths-")));
+    made.push(task);
+    const run = (...args) => spawnSync(process.execPath, [path.join(flow, "scripts/flow-state.cjs"), task, ...args], { encoding: "utf8", env: ENV, cwd: task });
+    for (const report of [...root.phases].flatMap(declared)) fs.writeFileSync(path.join(task, report), "the ticket\n");
+    run("start", "auto");
+    for (const { phase, outcome } of [...BUILT, ...round, ...round]) assert.equal(run("route", outcome).status, 0, `${phase} -${outcome}->`);
+
+    const capped = run("route", "findings");
+
+    assert.equal(capped.status, 1);
+    assert.match(capped.stderr, /deliver was entered 3 times: stop the run with route stopped/u);
+    assert.equal(run("route", "stopped").status, 0);
+  });
+});

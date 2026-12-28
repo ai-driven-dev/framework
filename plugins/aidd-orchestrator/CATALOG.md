@@ -57,12 +57,11 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | Group | File | Description |
 |-------|------|---|
 | `actions` | [01-frame.md](skills/01-sdlc/actions/01-frame.md) | - |
-| `actions` | [02-deliver.md](skills/01-sdlc/actions/02-deliver.md) | - |
-| `actions` | [03-assert.md](skills/01-sdlc/actions/03-assert.md) | - |
-| `actions` | [04-review.md](skills/01-sdlc/actions/04-review.md) | - |
-| `actions` | [05-challenge.md](skills/01-sdlc/actions/05-challenge.md) | - |
-| `actions` | [06-repair.md](skills/01-sdlc/actions/06-repair.md) | - |
-| `actions` | [07-publish.md](skills/01-sdlc/actions/07-publish.md) | - |
+| `actions` | [02-plan.md](skills/01-sdlc/actions/02-plan.md) | - |
+| `actions` | [03-deliver.md](skills/01-sdlc/actions/03-deliver.md) | - |
+| `actions` | [04-assert.md](skills/01-sdlc/actions/04-assert.md) | - |
+| `actions` | [05-review.md](skills/01-sdlc/actions/05-review.md) | - |
+| `actions` | [06-publish.md](skills/01-sdlc/actions/06-publish.md) | - |
 | `assets` | [brief.md](skills/01-sdlc/assets/brief.md) | - |
 | `scripts` | [contract.json](skills/01-sdlc/scripts/contract.json) | - |
 | `scripts` | [flow-state.cjs](skills/01-sdlc/scripts/flow-state.cjs) | - |

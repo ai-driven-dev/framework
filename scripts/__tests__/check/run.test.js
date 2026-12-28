@@ -154,7 +154,7 @@ describe("repository run", () => {
 
     it("judges each skill holding the flow runtime as a flow, found through its runtime", () => {
       assert.equal(run().status, 0, run().stdout);
-      fs.writeFileSync(path.join(root, FLOW, "SKILL.md"), fs.readFileSync(path.join(root, FLOW, "SKILL.md"), "utf8").replace("frame -->|ready| deliver", "frame -->|go| deliver"));
+      fs.writeFileSync(path.join(root, FLOW, "SKILL.md"), fs.readFileSync(path.join(root, FLOW, "SKILL.md"), "utf8").replace("frame -->|ready| plan", "frame -->|go| plan"));
       const bad = run();
       assert.equal(bad.status, 1);
       assert.match(bad.stdout, /01-sdlc\/SKILL\.md:\d+ FLOW-01/u);

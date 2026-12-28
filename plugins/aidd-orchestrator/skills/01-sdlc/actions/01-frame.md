@@ -3,7 +3,7 @@
 ```mermaid
 flowchart TD
   entry(["Request, and any refusal handed back"])
-  take["Take the request without its mode word"]
+  take["Tell a ticket reference from a plain request"]
   ticket[["/aidd-pm:01-ticket-info on the referenced ticket"]]
   original["Write the ticket or request verbatim into ticket.md"]
   branch["Branch off the base per the project's convention, unless already on this task's branch"]
@@ -27,7 +27,7 @@ flowchart TD
   spec --> approve
   approve -->|auto| assume
   approve -->|approved| ready
-  approve -->|refused| take
+  approve -->|refused| source
   assume -->|assumed| ready
   assume -->|undecided| stopped
   classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px

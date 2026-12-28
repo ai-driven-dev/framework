@@ -12,39 +12,33 @@ Before any other step, start the run with this flow's `scripts/flow-state.cjs <t
 flowchart TD
   entry(["Request"])
   frame["actions/01-frame.md"]
-  deliver["actions/02-deliver.md"]
-  assert["actions/03-assert.md"]
-  review["actions/04-review.md"]
-  challenge["actions/05-challenge.md"]
-  repair["actions/06-repair.md"]
-  publish["actions/07-publish.md"]
+  plan["actions/02-plan.md"]
+  deliver["actions/03-deliver.md"]
+  assert["actions/04-assert.md"]
+  review["actions/05-review.md"]
+  publish["actions/06-publish.md"]
   done(["Draft pull request"])
   stopped(["Run stopped"])
   entry --> frame
-  frame -->|ready| deliver
+  frame -->|ready| plan
   frame -->|stopped| stopped
+  plan -->|planned| deliver
+  plan -->|stopped| stopped
   deliver -->|delivered| assert
   deliver -->|stopped| stopped
   assert -->|cleared| review
-  assert -->|findings| repair
+  assert -->|findings| deliver
   assert -->|repeated| review
   assert -->|stopped| stopped
-  review -->|cleared| challenge
-  review -->|findings| repair
-  review -->|repeated| challenge
+  review -->|cleared| publish
+  review -->|findings| deliver
+  review -->|repeated| publish
   review -->|stopped| stopped
-  challenge -->|cleared| publish
-  challenge -->|findings| repair
-  challenge -->|repeated| publish
-  challenge -->|stopped| stopped
-  repair -->|assert-repaired| assert
-  repair -->|review-repaired| review
-  repair -->|challenge-repaired| challenge
-  repair -->|stopped| stopped
   publish -->|opened| done
   publish -->|stopped| stopped
   subgraph frame-stage ["Frame"]
     frame
+    plan
   end
   subgraph deliver-stage ["Deliver"]
     deliver
@@ -52,8 +46,6 @@ flowchart TD
   subgraph check-stage ["Check"]
     assert
     review
-    challenge
-    repair
   end
   subgraph publish-stage ["Publish"]
     publish
@@ -63,8 +55,8 @@ flowchart TD
   classDef phase fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
   class entry input
+  class frame,plan,deliver,assert,review,publish phase
   class done success
-  class frame,deliver,assert,review,challenge,repair,publish phase
   class stopped stop
 ```
 

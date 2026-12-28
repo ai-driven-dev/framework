@@ -1158,7 +1158,7 @@ test("a run already open at the same phase when the session started is still ans
   fixtureGit(s.root, "commit", "--quiet", "-m", "base");
   s.start();
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
-  s.put(RUN, runRecord({ at: "publish", route: [{ phase: "frame", outcome: "ready" }, { phase: "challenge", outcome: "cleared" }] }));
+  s.put(RUN, runRecord({ at: "publish", route: [{ phase: "frame", outcome: "ready" }, { phase: "review", outcome: "cleared" }] }));
   s.shell("node flow-state.cjs . route cleared");
   assert.match(lines(s.stop())?.join("\n") ?? "", /RUN-01 .*publish/u);
 });
