@@ -3,7 +3,7 @@
 ```mermaid
 flowchart TD
   entry(["scope.md and pin.md"])
-  refactor[["executor agent runs /aidd-dev:07-refactor on the axis of scope.md, given any baseline of pin.md, in small steps, committing each with /aidd-vcs:01-commit"]]
+  refactor[["executor agent runs /aidd-dev:02-implement on the axis of scope.md against pin.md, committing each step with /aidd-vcs:01-commit"]]
   fix[["executor agent repairs the failures handed to it, committing with /aidd-vcs:01-commit"]]
   push["Push the branch"]
   delivered(["Refactor pushed"])
@@ -31,3 +31,7 @@ flowchart TD
   class refactor,fix agent
   class stopped stop
 ```
+
+## Rules
+
+- Preserve behaviour, in small steps, tests green after each step.

@@ -16,7 +16,6 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
   - [`skills/04-audit`](#skills04-audit)
   - [`skills/05-review`](#skills05-review)
   - [`skills/06-test`](#skills06-test)
-  - [`skills/07-refactor`](#skills07-refactor)
   - [`skills/08-debug`](#skills08-debug)
   - [`skills/10-batch`](#skills10-batch)
 
@@ -125,15 +124,6 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [02-test-journey.md](skills/06-test/actions/02-test-journey.md) | - |
 | `actions` | [03-characterize.md](skills/06-test/actions/03-characterize.md) | - |
 | `-` | [SKILL.md](skills/06-test/SKILL.md) | `Write and iterate developer-side tests until they pass, validate a user journey end to end in the browser, or pin a scope's current behavior before refactoring it. Use when the user wants to add coverage, find what's untested, walk a flow while building it, or characterize code. Do NOT use for independent acceptance QA or reviewer evidence, auditing test health, or debugging a failure.` |
-
-#### `skills/07-refactor`
-
-| Group | File | Description |
-|-------|------|---|
-| `actions` | [01-performance.md](skills/07-refactor/actions/01-performance.md) | - |
-| `actions` | [02-cleanup.md](skills/07-refactor/actions/02-cleanup.md) | - |
-| `actions` | [03-architecture.md](skills/07-refactor/actions/03-architecture.md) | - |
-| `-` | [SKILL.md](skills/07-refactor/SKILL.md) | `Improve code across three axes (cleanup, performance, architecture) by scanning and fixing, or applying a pushed audit report. Use when the user wants to refactor, optimize, or remove code. Not for read-only diagnosis or adding tests.` |
 
 #### `skills/08-debug`
 

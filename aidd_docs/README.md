@@ -101,7 +101,7 @@ AIDD is delivered as a plugin marketplace. Pick what you need; do not install ev
 | ------------ | ------------------------------------------------------------------------------------------------------------------- |
 | aidd-context | 00-onboard, 01-bootstrap, 02-project-memory, 03-context-generate, 09-mermaid, 10-learn, 11-explore                    |
 | aidd-refine  | 01-brainstorm, 02-challenge, 03-shadow-areas, 04-fact-check                                                        |
-| aidd-dev     | 01-plan, 02-implement, 03-assert, 04-audit, 05-review, 06-test, 07-refactor, 08-debug, 10-batch       |
+| aidd-dev     | 01-plan, 02-implement, 03-assert, 04-audit, 05-review, 06-test, 08-debug, 10-batch       |
 | aidd-vcs     | 01-commit, 02-pull-request, 03-release-tag, 04-issue-create                                                         |
 | aidd-pm      | 01-ticket-info, 02-user-stories, 03-prd, 04-spec, 05-spike, 06-product-brief, 07-epic, 08-three-amigos, 09-defect, 10-task |
 | aidd-orchestrator | 01-sdlc, 02-backlog, 03-fix-bug, 04-small-change, 05-answer-review, 06-refactor              |
@@ -121,7 +121,7 @@ A typical change cycles through skills from several plugins. The order below is 
 7. **Test**: `aidd-dev:06-test` adds or runs tests and validates user journeys.
 8. **Document and learn**: `aidd-context:09-mermaid` for diagrams; `aidd-context:10-learn` to feed insights back into the memory bank or rules.
 9. **Ship**: `aidd-vcs:01-commit`, `aidd-vcs:02-pull-request`, then `aidd-vcs:03-release-tag` when the work is in production. File issues with `aidd-vcs:04-issue-create`.
-10. **Refactor and maintain**: `aidd-orchestrator:06-refactor` to refactor under a pinned behavior (`aidd-dev:07-refactor` for one axis only), `aidd-dev:04-audit` for technical-debt sweeps, `aidd-orchestrator:03-fix-bug` to fix a bug, `aidd-dev:08-debug` to find its cause only.
+10. **Refactor and maintain**: `aidd-orchestrator:06-refactor` to refactor under a pinned behavior, `aidd-dev:04-audit` for technical-debt sweeps, `aidd-orchestrator:03-fix-bug` to fix a bug, `aidd-dev:08-debug` to find its cause only.
 
 To run a request into a draft pull request in one go, invoke `aidd-orchestrator:01-sdlc` for a feature (frame the contract with `03-shadow-areas` and `04-spec`, plan, implement, assert, review, challenge the outcome, publish), `03-fix-bug` for a bug, `04-small-change` for a small, clearly stated change, or `06-refactor` to refactor without changing behavior. Each pauses for your approval; start the request with `--auto` to skip the pauses.
 
