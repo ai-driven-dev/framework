@@ -5,7 +5,7 @@ flowchart TD
   entry(["SHA range, scope.md and pin.md"])
   review[["reviewer agent runs /aidd-dev:05-review on the code axis over the SHA range into review.md"]]
   challenge[["reviewer agent runs /aidd-refine:02-challenge on the SHA range against scope.md and pin.md into challenge.md"]]
-  merge["Merge and deduplicate the reachable findings of review.md and challenge.md"]
+  merge["Merge and deduplicate the reproduced findings of review.md and challenge.md"]
   approve(("Wait for outcome approval"))
   verdict["Tell whether a finding came back after its fix"]
   cleared(["Cleared"])
@@ -45,11 +45,12 @@ flowchart TD
 
 ## Rules
 
-- The SHA range is the whole branch, or after a fix only the fix's commits unless that pass finds a new reachable gap.
+- The SHA range is the whole branch, or after a fix only the fix's commits unless that pass finds a new reproduced finding.
 - Check that the pinned tests of pin.md are untouched since its commit.
 - Challenge that the axis of scope.md is met and no behavior pin.md pins changed, reporting nothing outside the scope.
-- A finding is reachable when current repository input, generated output, a supported host contract or an accepted fixture reaches it.
-- Keep a theoretical limit no supported input reaches out of the findings, for publish to list.
+- A finding goes back to deliver only with an input that reproduces it and that already exists in the request's source (scope.md, pin.md), the tests or the fixtures.
+- Any other finding is a theoretical limit: keep it out of the findings, for publish to list in the pull request notes.
+- Each agent's brief states this rule and asks it to mark each finding reproduced (with the input) or limit.
 - A finding back after its fix is not new: route met, and let verdict tell it.
 - Hand deliver the merged findings as the brief's Findings to answer, with each report path.
 - Turn each objection of a refused outcome into a finding.
