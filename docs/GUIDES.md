@@ -74,7 +74,7 @@ Bundled how-to sheets:
 | Go step by step | The skills below, in order |
 
 > [!NOTE]
-> A flow pauses for your approval (yellow): the contract (`01-sdlc`), the diagnosis (`03-fix-bug`), the source (`04-small-change`), the scope (`06-refactor`), the triage (`05-answer-review`), the plan when one is made, and the outcome.
+> A flow pauses for your approval (yellow): the contract (`01-sdlc`), the diagnosis (`03-fix-bug`), the source (`04-small-change`), the scope (`06-refactor`), the triage (`05-answer-review`), the plan (all but `04-small-change`), and the outcome.
 > Start the request with `--auto` to delegate it all when you are sure of the task.
 
 ```mermaid
@@ -86,20 +86,20 @@ flowchart TD
       direction TB
       projectMemory["/aidd-context:02-project-memory"]
     end
-    subgraph frame["Frame: write the contract"]
+    subgraph frame["Frame: write the contract and the plan"]
       direction TB
-      request(["your request"]) --> ticket["/aidd-pm:01-ticket-info"] --> shadow["/aidd-refine:03-shadow-areas"] --> spec["/aidd-pm:04-spec"] --> approveContract(["approve the contract"])
+      request(["your request"]) --> ticket["/aidd-pm:01-ticket-info"] --> shadow["/aidd-refine:03-shadow-areas"] --> spec["/aidd-pm:04-spec"] --> approveContract(["approve the contract"]) --> plan["/aidd-dev:01-plan"] --> approvePlan(["approve the plan"])
     end
-    subgraph deliver["Deliver: build and validate"]
+    subgraph deliver["Deliver: build"]
       direction TB
-      plan["/aidd-dev:01-plan"] --> approvePlan(["approve the plan"]) --> implement["/aidd-dev:02-implement"] --> assert["/aidd-dev:03-assert"] --> commit["/aidd-vcs:01-commit"]
-      assert -. "until checks pass" .-> implement
+      implement["/aidd-dev:02-implement"] --> commit["/aidd-vcs:01-commit"]
     end
-    subgraph check["Check: independent review"]
+    subgraph check["Check: assert, then review and challenge together"]
       direction TB
-      review["/aidd-dev:05-review"] --> challenge["/aidd-refine:02-challenge"] --> approveOutcome(["approve the outcome"]) --> pr["/aidd-vcs:02-pull-request"]
+      assert["/aidd-dev:03-assert"] --> review["/aidd-dev:05-review"] & challenge["/aidd-refine:02-challenge"] --> approveOutcome(["approve the outcome"]) --> pr["/aidd-vcs:02-pull-request"]
     end
     start --> memory --> frame --> deliver --> check
+    check -. "findings" .-> deliver
   end
 
   classDef skill fill:#e9ddff,stroke:#8250df,color:#3b1d78

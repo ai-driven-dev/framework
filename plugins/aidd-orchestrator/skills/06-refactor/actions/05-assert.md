@@ -1,12 +1,12 @@
-# 04 - Assert
+# 05 - Assert
 
 ```mermaid
 flowchart TD
-  entry(["SHA and pin.md"])
-  assert[["validator agent runs /aidd-dev:03-assert on the pushed SHA, proving each pinned test of pin.md green and, for performance, measuring the scope as pin.md did, into assert.md"]]
+  entry(["Pushed SHA, plan.md and pin.md"])
+  assert[["validator agent runs /aidd-dev:03-assert on the pushed SHA into assert.md"]]
   cleared(["Proven"])
   findings(["Findings"])
-  repeated(["Findings already repaired"])
+  repeated(["Findings back after their fix"])
   stopped(["Unavailable"])
   entry --> assert
   assert -->|cleared| cleared
@@ -25,3 +25,8 @@ flowchart TD
   class assert agent
   class stopped stop
 ```
+
+## Rules
+
+- Assert over the Test Scope rows of plan.md and the Agent checks, proving each pinned test of pin.md green.
+- For the performance axis, measure the scope as pin.md did.

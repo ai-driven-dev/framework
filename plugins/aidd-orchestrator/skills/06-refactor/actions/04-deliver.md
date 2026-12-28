@@ -1,24 +1,23 @@
-# 03 - Deliver
+# 04 - Deliver
 
 ```mermaid
 flowchart TD
-  entry(["scope.md and pin.md"])
-  refactor[["executor agent runs /aidd-dev:02-implement on the axis of scope.md against pin.md, committing each step with /aidd-vcs:01-commit"]]
-  fix[["executor agent repairs the failures handed to it, committing with /aidd-vcs:01-commit"]]
+  entry(["plan.md and pin.md, or the findings handed back"])
+  group["Group the plan phases, or take the findings handed back as one group"]
+  build[["executor agent runs /aidd-dev:02-implement on one plan group, or fixes the findings handed back, committing with /aidd-vcs:01-commit, into run.md"]]
   push["Push the branch"]
   delivered(["Refactor pushed"])
   stopped(["Refactor blocked or push refused"])
-  entry --> refactor
-  refactor -->|refactored| push
-  refactor -->|blocked| stopped
+  entry --> group
+  group --> build
+  build -->|next-group| build
+  build -->|built| push
+  build -->|blocked| stopped
   push -->|pushed| delivered
-  push -->|hook| fix
+  push -->|hook| build
   push -->|refused| stopped
-  fix -->|repaired| push
-  fix -->|blocked| stopped
   subgraph executor-agent ["executor agent"]
-    refactor
-    fix
+    build
   end
   classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
   classDef success fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
@@ -27,11 +26,13 @@ flowchart TD
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
   class entry input
   class delivered success
-  class push step
-  class refactor,fix agent
+  class group,push step
+  class build agent
   class stopped stop
 ```
 
 ## Rules
 
+- Group together the plan phases whose Architecture projection folders overlap or that depend on each other.
 - Preserve behaviour, in small steps, tests green after each step.
+- Brief the executor with the findings, or the push hook's failure, as its Findings to answer.

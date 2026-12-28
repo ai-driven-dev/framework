@@ -1,9 +1,9 @@
-# 06 - Publish
+# 05 - Publish
 
 ```mermaid
 flowchart TD
   entry(["Reports"])
-  notes["Note each finding the reports show came back after its repair"]
+  notes["Note each finding back after its fix and each theoretical limit review kept out"]
   commit[["/aidd-vcs:01-commit the task folder"]]
   pr[["/aidd-vcs:02-pull-request opens the draft with the notes and each report by path"]]
   opened(["Draft pull request URL"])

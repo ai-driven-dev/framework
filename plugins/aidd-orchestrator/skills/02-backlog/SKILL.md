@@ -58,8 +58,8 @@ flowchart TD
   classDef phase fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
   class entry input
-  class done success
   class collect,triage,refine,decide,apply,verify phase
+  class done success
   class proposed,open,stopped stop
 ```
 

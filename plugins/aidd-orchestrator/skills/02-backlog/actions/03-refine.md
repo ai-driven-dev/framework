@@ -3,24 +3,30 @@
 ```mermaid
 flowchart TD
   entry(["snapshot.md and proposals.md"])
-  pick["Pick the named item, else at most 5 Epics or Stories nearest the top that are not ready"]
-  amigos[["three reviewer agents in parallel, one per role (product, delivery, quality), each run /aidd-pm:08-three-amigos on the picked items with its role"]]
+  pick["Take the items proposals.md keeps for this sprint"]
+  product[["reviewer agent runs /aidd-pm:08-three-amigos as product on the kept items"]]
+  delivery[["reviewer agent runs /aidd-pm:08-three-amigos as delivery on the kept items"]]
+  quality[["reviewer agent runs /aidd-pm:08-three-amigos as quality on the kept items"]]
   reconcile[["/aidd-pm:08-three-amigos with the three reports"]]
   challenge[["reviewer agent runs /aidd-refine:02-challenge on the reconciled findings"]]
-  write["Write each picked item's acceptance criteria, estimate, split and any blocking Spike, answering every finding and question, or none, into refinement.md"]
+  write["Write each kept item's acceptance criteria, estimate, split and any blocking Spike, or none, into refinement.md"]
   refined(["refinement.md ready"])
   stopped(["Refinement unavailable"])
   entry --> pick
-  pick -->|picked| amigos
+  pick --> product & delivery & quality
   pick -->|none| write
-  amigos -->|assessed| reconcile
-  amigos -->|unavailable| stopped
+  product -->|unavailable| stopped
+  delivery -->|unavailable| stopped
+  quality -->|unavailable| stopped
+  product & delivery & quality --> reconcile
   reconcile --> challenge
   challenge -->|challenged| write
   challenge -->|unavailable| stopped
   write --> refined
   subgraph reviewer-agent ["reviewer agent"]
-    amigos
+    product
+    delivery
+    quality
     challenge
   end
   classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
@@ -33,11 +39,12 @@ flowchart TD
   class refined success
   class pick,write step
   class reconcile skill
-  class amigos,challenge agent
+  class product,delivery,quality,challenge agent
   class stopped stop
 ```
 
 ## Rules
 
 - Keep the three agents' disagreements explicit.
+- Answer in refinement.md every finding and question the challenge left.
 - Split a Story that fails INVEST into sibling Stories under its Epic, and turn an Epic that fits one sprint into a Story.

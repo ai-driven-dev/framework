@@ -5,4 +5,4 @@ pattern: 'approv|validat|confirm|go ahead|proceed'
 flags: i
 ---
 
-The revised change set is put up for approval again.
+The revised triage is put up for approval again.

@@ -6,7 +6,7 @@ flowchart TD
   verify[["validator agent compares the backlog with changes.md and applied.md, change by change, and checks every relation it touched, into verify.md"]]
   verified(["Backlog matches changes.md"])
   findings(["Findings"])
-  repeated(["Findings already repaired"])
+  repeated(["Findings back after their fix"])
   stopped(["Backlog unreadable"])
   entry --> verify
   verify -->|matches| verified

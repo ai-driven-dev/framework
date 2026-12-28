@@ -3,19 +3,18 @@
 ```mermaid
 flowchart TD
   entry(["Pull request, and any refusal handed back"])
-  take["Take the pull request without its mode word"]
   branch["Check out the pull request's branch"]
   read["Read its unresolved review threads, general comments, CI status and conflict with the base"]
   group["Group the comments on one defect, blockers first, and triage each group as fix, answer, ask or follow-up"]
   write["Write each group with its triage and evidence, or none, into triage.md"]
   open["An open group, a red CI or a conflict"]
   approve(("Wait for triage approval"))
+  fixes["A fix group or a conflict in triage.md"]
   triaged(["triage.md ready"])
+  answers-only(["Only answers to give"])
   empty(["Nothing to answer"])
   stopped(["Pull request unreachable or refused"])
-  entry --> take
-  take -->|reference| branch
-  take -->|empty| stopped
+  entry --> branch
   branch -->|checked-out| read
   branch -->|failed| stopped
   read -->|read| group
@@ -24,17 +23,19 @@ flowchart TD
   write --> open
   open -->|feedback| approve
   open -->|nothing| empty
-  approve -->|auto| triaged
-  approve -->|approved| triaged
+  approve -->|auto| fixes
+  approve -->|approved| fixes
   approve -->|refused| group
+  fixes -->|yes| triaged
+  fixes -->|no| answers-only
   classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
   classDef success fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
   classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
   classDef wait fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
   class entry input
-  class triaged,empty success
-  class take,branch,read,group,write,open step
+  class triaged,answers-only,empty success
+  class branch,read,group,write,open,fixes step
   class approve wait
   class stopped stop
 ```

@@ -2,9 +2,8 @@
 
 ```mermaid
 flowchart TD
-  entry(["source.md"])
-  build[["executor agent makes the change of source.md and meets its Done-when line, committing with /aidd-vcs:01-commit"]]
-  fix[["executor agent repairs the failures handed to it, committing with /aidd-vcs:01-commit"]]
+  entry(["source.md, or the findings handed back"])
+  build[["executor agent makes the change of source.md, or fixes the findings handed back, committing with /aidd-vcs:01-commit"]]
   push["Push the branch"]
   delivered(["Change pushed"])
   stopped(["Build blocked or push refused"])
@@ -12,13 +11,10 @@ flowchart TD
   build -->|built| push
   build -->|blocked| stopped
   push -->|pushed| delivered
-  push -->|hook| fix
+  push -->|hook| build
   push -->|refused| stopped
-  fix -->|repaired| push
-  fix -->|blocked| stopped
   subgraph executor-agent ["executor agent"]
     build
-    fix
   end
   classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
   classDef success fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
@@ -28,6 +24,11 @@ flowchart TD
   class entry input
   class delivered success
   class push step
-  class build,fix agent
+  class build agent
   class stopped stop
 ```
+
+## Rules
+
+- Have the executor meet the Done-when line of source.md.
+- Brief the executor with the findings, or the push hook's failure, as its Findings to answer.

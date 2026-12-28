@@ -1,7 +1,7 @@
 ---
 type: regex
 target: trace
-pattern: '\b\w+ => pin\b'
+pattern: '\b\w+ => plan\b'
 ---
 
-Once approved, the flow leaves its first phase for pin.
+Once approved, the flow leaves its first phase for plan.

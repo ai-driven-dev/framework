@@ -3,7 +3,7 @@
 ```mermaid
 flowchart TD
   entry(["Bug report, and any refusal handed back"])
-  take["Take the report without its mode word"]
+  take["Tell a ticket reference from a plain report"]
   ticket[["/aidd-pm:01-ticket-info on the referenced ticket"]]
   original["Write the ticket or report verbatim into ticket.md"]
   branch["Branch off the base per the project's convention, unless already on this task's branch"]
@@ -25,7 +25,7 @@ flowchart TD
   debug -->|unconfirmed| stopped
   approve -->|auto| ready
   approve -->|approved| ready
-  approve -->|refused| take
+  approve -->|refused| source
   classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
   classDef success fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
   classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px

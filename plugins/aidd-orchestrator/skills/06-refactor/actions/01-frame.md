@@ -3,8 +3,8 @@
 ```mermaid
 flowchart TD
   entry(["Refactor request, and any refusal handed back"])
-  take["Take the request without its mode word"]
-  report["Take an audit report path as the fix list"]
+  take["Tell an audit report path from a plain request"]
+  report["Take the audit report as the fix list"]
   branch["Branch off the base per the project's convention, unless already on this task's branch"]
   scope["Write the scope, the one axis (cleanup, performance or architecture) and the constraints into scope.md, then any refusal"]
   approve(("Wait for scope approval"))
@@ -20,7 +20,7 @@ flowchart TD
   scope -->|unclear| stopped
   approve -->|auto| ready
   approve -->|approved| ready
-  approve -->|refused| take
+  approve -->|refused| scope
   classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
   classDef success fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
   classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px

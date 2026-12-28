@@ -3,7 +3,7 @@
 ```mermaid
 flowchart TD
   entry(["changes.md, and any findings of verify.md"])
-  apply[["executor agent runs each change of changes.md not yet applied, or each finding, through its owning aidd-pm skill, its approval already given, into applied.md with one receipt per change"]]
+  apply[["executor agent runs each change of changes.md not yet applied, or each finding, through its owning aidd-pm skill, into applied.md"]]
   applied(["applied.md ready"])
   refused(["A change refused, with its reason"])
   stopped(["Backlog unwritable"])
@@ -24,3 +24,6 @@ flowchart TD
   class stopped stop
 ```
 
+## Rules
+
+- Run each change as already approved, and write one receipt per change into applied.md.

@@ -88,10 +88,10 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | Group | File | Description |
 |-------|------|---|
 | `actions` | [01-frame.md](skills/03-fix-bug/actions/01-frame.md) | - |
-| `actions` | [02-deliver.md](skills/03-fix-bug/actions/02-deliver.md) | - |
-| `actions` | [03-assert.md](skills/03-fix-bug/actions/03-assert.md) | - |
-| `actions` | [04-review.md](skills/03-fix-bug/actions/04-review.md) | - |
-| `actions` | [05-repair.md](skills/03-fix-bug/actions/05-repair.md) | - |
+| `actions` | [02-plan.md](skills/03-fix-bug/actions/02-plan.md) | - |
+| `actions` | [03-deliver.md](skills/03-fix-bug/actions/03-deliver.md) | - |
+| `actions` | [04-assert.md](skills/03-fix-bug/actions/04-assert.md) | - |
+| `actions` | [05-review.md](skills/03-fix-bug/actions/05-review.md) | - |
 | `actions` | [06-publish.md](skills/03-fix-bug/actions/06-publish.md) | - |
 | `assets` | [brief.md](skills/03-fix-bug/assets/brief.md) | - |
 | `scripts` | [flow-state.cjs](skills/03-fix-bug/scripts/flow-state.cjs) | - |
@@ -106,8 +106,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [02-deliver.md](skills/04-small-change/actions/02-deliver.md) | - |
 | `actions` | [03-assert.md](skills/04-small-change/actions/03-assert.md) | - |
 | `actions` | [04-review.md](skills/04-small-change/actions/04-review.md) | - |
-| `actions` | [05-repair.md](skills/04-small-change/actions/05-repair.md) | - |
-| `actions` | [06-publish.md](skills/04-small-change/actions/06-publish.md) | - |
+| `actions` | [05-publish.md](skills/04-small-change/actions/05-publish.md) | - |
 | `assets` | [brief.md](skills/04-small-change/assets/brief.md) | - |
 | `scripts` | [flow-state.cjs](skills/04-small-change/scripts/flow-state.cjs) | - |
 | `scripts` | [messages.json](skills/04-small-change/scripts/messages.json) | - |
@@ -118,10 +117,10 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | Group | File | Description |
 |-------|------|---|
 | `actions` | [01-collect.md](skills/05-answer-review/actions/01-collect.md) | - |
-| `actions` | [02-deliver.md](skills/05-answer-review/actions/02-deliver.md) | - |
-| `actions` | [03-assert.md](skills/05-answer-review/actions/03-assert.md) | - |
-| `actions` | [04-review.md](skills/05-answer-review/actions/04-review.md) | - |
-| `actions` | [05-repair.md](skills/05-answer-review/actions/05-repair.md) | - |
+| `actions` | [02-plan.md](skills/05-answer-review/actions/02-plan.md) | - |
+| `actions` | [03-deliver.md](skills/05-answer-review/actions/03-deliver.md) | - |
+| `actions` | [04-assert.md](skills/05-answer-review/actions/04-assert.md) | - |
+| `actions` | [05-review.md](skills/05-answer-review/actions/05-review.md) | - |
 | `actions` | [06-publish.md](skills/05-answer-review/actions/06-publish.md) | - |
 | `assets` | [brief.md](skills/05-answer-review/assets/brief.md) | - |
 | `scripts` | [flow-state.cjs](skills/05-answer-review/scripts/flow-state.cjs) | - |
@@ -133,11 +132,11 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | Group | File | Description |
 |-------|------|---|
 | `actions` | [01-frame.md](skills/06-refactor/actions/01-frame.md) | - |
-| `actions` | [02-pin.md](skills/06-refactor/actions/02-pin.md) | - |
-| `actions` | [03-deliver.md](skills/06-refactor/actions/03-deliver.md) | - |
-| `actions` | [04-assert.md](skills/06-refactor/actions/04-assert.md) | - |
-| `actions` | [05-review.md](skills/06-refactor/actions/05-review.md) | - |
-| `actions` | [06-repair.md](skills/06-refactor/actions/06-repair.md) | - |
+| `actions` | [02-plan.md](skills/06-refactor/actions/02-plan.md) | - |
+| `actions` | [03-pin.md](skills/06-refactor/actions/03-pin.md) | - |
+| `actions` | [04-deliver.md](skills/06-refactor/actions/04-deliver.md) | - |
+| `actions` | [05-assert.md](skills/06-refactor/actions/05-assert.md) | - |
+| `actions` | [06-review.md](skills/06-refactor/actions/06-review.md) | - |
 | `actions` | [07-publish.md](skills/06-refactor/actions/07-publish.md) | - |
 | `assets` | [brief.md](skills/06-refactor/assets/brief.md) | - |
 | `scripts` | [flow-state.cjs](skills/06-refactor/scripts/flow-state.cjs) | - |

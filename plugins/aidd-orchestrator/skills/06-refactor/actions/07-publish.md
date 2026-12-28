@@ -3,7 +3,7 @@
 ```mermaid
 flowchart TD
   entry(["Reports"])
-  notes["Note each finding the reports show came back after its repair, any behavior pin.md flags as wrong, and for performance the figures of pin.md and assert.md"]
+  notes["Note each finding back after its fix, each theoretical limit review kept out and each behavior pin.md flags"]
   commit[["/aidd-vcs:01-commit the task folder"]]
   pr[["/aidd-vcs:02-pull-request opens the draft with the notes and each report by path"]]
   opened(["Draft pull request URL"])
@@ -25,3 +25,7 @@ flowchart TD
   class commit,pr skill
   class stopped stop
 ```
+
+## Rules
+
+- For the performance axis, note the figures of pin.md and assert.md.

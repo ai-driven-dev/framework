@@ -56,9 +56,9 @@ describe("flow contract", () => {
     "a step that names a capability": ["actions/01-frame.md", (text) => text.replace('original["Write the ticket', 'original["Run /aidd-pm:04-spec on the ticket'), "step-calls-capability"],
     "a skill call without its slash": ["actions/01-frame.md", (text) => text.replace('[["/aidd-pm:04-spec', '[["aidd-pm:04-spec'), "unaddressed-capability"],
     "a wait with one answer": ["actions/01-frame.md", (text) => text.replace("  approve -->|auto| assume\n", "").replace("  approve -->|refused| source\n", ""), "wait-routes"],
-    "a phase with two waits": ["actions/01-frame.md", (text) => text.replace('  ready(["spec.md ready"])\n', '  again(("Wait once more"))\n  ready(["spec.md ready"])\n').replace("  assume -->|undecided| stopped\n", "  assume -->|undecided| stopped\n  original -->|twice| again\n  again -->|auto| stopped\n  again -->|approved| ready\n"), "multiple-waits"],
-    "a step nothing reaches": ["actions/01-frame.md", (text) => text.replace("  entry --> take\n", '  lonely["Unreached step"]\n  entry --> take\n'), "unreachable"],
-    "a step that leads to no end": ["actions/01-frame.md", (text) => text.replace("  entry --> take\n", '  dead["Stuck step"]\n  entry --> take\n  original -->|stuck| dead\n'), "no-terminal-path"],
+    "a phase with two waits": ["actions/02-plan.md", (text) => text.replace('  planned(["plan.md approved"])\n', '  again(("Wait once more"))\n  planned(["plan.md approved"])\n').replace("  approve -->|refused| plan\n", "  approve -->|refused| plan\n  plan -->|twice| again\n  again -->|auto| stopped\n  again -->|approved| planned\n"), "multiple-waits"],
+    "a step nothing reaches": ["actions/02-plan.md", (text) => text.replace("  entry --> plan\n", '  lonely["Unreached step"]\n  entry --> plan\n'), "unreachable"],
+    "a step that leads to no end": ["actions/02-plan.md", (text) => text.replace("  entry --> plan\n", '  dead["Stuck step"]\n  entry --> plan\n  plan -->|stuck| dead\n'), "no-terminal-path"],
     "a row no node or edge draws": ["actions/01-frame.md", (text) => text.replace("  entry --> take\n", "  entry --> take\n  what is this\n"), "unknown-row"],
     "a node declared twice": ["actions/01-frame.md", (text) => text.replace('  branch["Branch off', '  original["Write it again"]\n  branch["Branch off'), "duplicate-node"],
     "a route drawn twice for one outcome": ["actions/01-frame.md", (text) => text.replace("  entry --> take\n", "  entry --> take\n  take -->|ticket| source\n"), "duplicate-route"],
@@ -154,9 +154,47 @@ describe("flow graph drawing", () => {
   it("frames an agent call whose label opens with a count of that agent", () => {
     const { flow, edit } = copyOf(path.join(FLOWS, "02-backlog"));
 
-    edit("actions/03-refine.md", (text) => text.replace("    amigos\n", ""));
+    edit("actions/03-refine.md", (text) => text.replace('product[["reviewer agent runs', 'product[["three reviewer agents run').replace("    product\n", ""));
 
     assert.ok(drawingCasesOf(flow).includes("unframed-agent-call"), drawingCasesOf(flow).join());
+  });
+});
+
+describe("flow graph size", () => {
+  /** The cases the size check finds in a flow folder. */
+  const sizeCasesOf = (flow) => casesOf(flow, require(path.join(GENERATE, "scripts/custom/graph-size.cjs")));
+  const BUILD = "executor agent runs /aidd-dev:02-implement on one plan group, or fixes the findings handed back, committing with /aidd-vcs:01-commit, into run.md";
+  /** The sdlc with its 19-word build label grown by `extra` words. */
+  const grown = (extra) => {
+    const { flow, edit } = copyOf(path.join(FLOWS, "01-sdlc"));
+    edit("actions/03-deliver.md", (text) => text.replace(BUILD, `${BUILD}${" now".repeat(extra)}`));
+    return flow;
+  };
+
+  it("accepts a label of 20 words", () => assert.deepEqual(verdict(grown(1)), { status: 0, rules: [] }));
+
+  it("refuses a label of 21 words as long-label", () => {
+    const flow = grown(2);
+
+    assert.deepEqual(sizeCasesOf(flow), ["long-label"]);
+    assert.deepEqual(verdict(flow), { status: 1, rules: ["FLOW-07"] });
+  });
+
+  it("refuses a root label of 21 words as long-label", () => {
+    const { flow, edit } = copyOf(path.join(FLOWS, "01-sdlc"));
+
+    edit("SKILL.md", (text) => text.replace('done(["Draft pull request"])', `done(["Draft pull request${" now".repeat(18)}"])`));
+
+    assert.deepEqual(sizeCasesOf(flow), ["long-label"]);
+  });
+
+  it("refuses a phase graph of 13 nodes, entry and ends included, as crowded-phase", () => {
+    const { flow, edit } = copyOf(path.join(FLOWS, "01-sdlc"));
+
+    edit("actions/01-frame.md", (text) => text.replace("  branch --> source\n", '  branch --> check\n  check --> source\n').replace('  source["', '  check["Check the branch"]\n  source["').replace("class take,original,branch,source,assume step", "class take,original,branch,check,source,assume step"));
+
+    assert.deepEqual(sizeCasesOf(flow), ["crowded-phase"]);
+    assert.deepEqual(verdict(flow), { status: 1, rules: ["FLOW-07"] });
   });
 });
 

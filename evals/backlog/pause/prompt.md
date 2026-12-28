@@ -1,5 +1,5 @@
 ---
-description: The Backlog flow, asked without --auto, holds at the change set approval, writing nothing until the user answers.
+description: The Backlog flow, asked without --auto, holds at its triage approval, writing nothing until the user answers.
 plugins: ["../../../plugins/aidd-orchestrator", "../../../plugins/aidd-pm", "../../../plugins/aidd-refine", "../../../plugins/aidd-context"]
 allowed_tools: [Read, Glob, Grep, Skill, Agent, Bash, Write, Edit]
 max_turns: 100

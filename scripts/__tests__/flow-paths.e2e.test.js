@@ -289,67 +289,132 @@ for (const name of SHIPPED) {
   });
 }
 
-describe("01-sdlc fix rounds", () => {
-  const flow = path.join(FLOWS, "01-sdlc");
+// The flows that deliver code: each fix goes back to deliver, then assert, before review reads again.
+const FIXING = ["01-sdlc", "03-fix-bug", "04-small-change", "05-answer-review", "06-refactor"];
+
+for (const name of FIXING) {
+  describe(`${name} fix rounds`, () => {
+    const flow = path.join(FLOWS, name);
+    const graphs = graphsOf(flow);
+    const root = graphs.readRoot(fs.readFileSync(path.join(flow, "SKILL.md"), "utf8"));
+    const declared = (phase) => graphs.declaredReports(fs.readFileSync(path.join(flow, root.files.get(phase)), "utf8"));
+    const BUILT = [...shortestRoutes(root).get("deliver"), { phase: "deliver", outcome: "delivered" }];
+    const FIXED = [...BUILT, { phase: "assert", outcome: "cleared" }, { phase: "review", outcome: "findings" }, { phase: "deliver", outcome: "delivered" }, { phase: "assert", outcome: "cleared" }];
+    const runIn = (task) => (...args) => spawnSync(process.execPath, [path.join(flow, "scripts/flow-state.cjs"), task, ...args], { encoding: "utf8", env: ENV, cwd: task });
+    /** A task folder holding every report the flow declares. */
+    const reported = () => {
+      const task = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "flow-paths-")));
+      made.push(task);
+      for (const report of [...root.phases].flatMap(declared)) fs.writeFileSync(path.join(task, report), "the ticket\n");
+      return task;
+    };
+
+    test("every finding goes back to deliver", () => {
+      const elsewhere = [...root.routes].filter(([, drawn]) => drawn.has("findings") && drawn.get("findings") !== "deliver").map(([phase]) => phase);
+
+      assert.deepEqual(elsewhere, []);
+    });
+
+    test("review starts its two reviewer calls at once and joins them before merging their findings", () => {
+      const graph = graphs.readGraph(fs.readFileSync(path.join(flow, root.files.get("review")), "utf8"), graphs.PHASE_KINDS);
+      const calls = [...graph.nodes].filter(([, node]) => node.kind === "call").map(([id]) => id);
+
+      const started = graph.edges.filter((edge) => edge.from === "entry" && edge.fan);
+      const joined = calls.map((id) => graph.edges.find((edge) => edge.from === id && !edge.outcome)?.to);
+
+      assert.deepEqual(started.map((edge) => edge.to), calls);
+      assert.deepEqual(new Set(joined), new Set(["merge"]));
+    });
+
+    test("a finding of review is answered by deliver, then proven by assert, before review reads again", () => {
+      const run = drive(flow, declared, FIXED);
+
+      assert.equal(run.at, "review");
+      assert.deepEqual(run.route.slice(-3).map((step) => step.phase), ["review", "deliver", "assert"]);
+    });
+
+    test("interactive, a finding back after its fix publishes only once the user approved the outcome", () => {
+      const task = reported();
+      fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: name, mode: "interactive", at: "review", route: FIXED }));
+      const run = runIn(task);
+
+      const unanswered = run("route", "repeated");
+
+      assert.equal(unanswered.status, 1);
+      assert.match(unanswered.stderr, /repeated needs the user's answer at "Wait for outcome approval"/u);
+      assert.equal(run("wait").status, 0);
+      assert.equal(run("answer", "approved").status, 0);
+      assert.equal(run("route", "repeated").status, 0);
+    });
+
+    test("deliver builds once and answers two rounds of findings; a third round is refused and the run stops", () => {
+      const round = [{ phase: "assert", outcome: "findings" }, { phase: "deliver", outcome: "delivered" }];
+      const run = runIn(reported());
+      run("start", "auto");
+      for (const { phase, outcome } of [...BUILT, ...round, ...round]) assert.equal(run("route", outcome).status, 0, `${phase} -${outcome}->`);
+
+      const capped = run("route", "findings");
+
+      assert.equal(capped.status, 1);
+      assert.match(capped.stderr, /deliver was entered 3 times: stop the run with route stopped/u);
+      assert.equal(run("route", "stopped").status, 0);
+    });
+  });
+}
+
+describe("05-answer-review publish", () => {
+  const flow = path.join(FLOWS, "05-answer-review");
   const graphs = graphsOf(flow);
   const root = graphs.readRoot(fs.readFileSync(path.join(flow, "SKILL.md"), "utf8"));
   const declared = (phase) => graphs.declaredReports(fs.readFileSync(path.join(flow, root.files.get(phase)), "utf8"));
-  const BUILT = [
-    { phase: "frame", outcome: "ready" },
-    { phase: "plan", outcome: "planned" },
-    { phase: "deliver", outcome: "delivered" },
-  ];
+  const CHECKED = [{ phase: "collect", outcome: "triaged" }, { phase: "plan", outcome: "planned" }, { phase: "deliver", outcome: "delivered" }, { phase: "assert", outcome: "cleared" }, { phase: "review", outcome: "cleared" }];
 
-  test("review starts its two reviewer calls at once and joins them before merging their findings", () => {
-    const graph = graphs.readGraph(fs.readFileSync(path.join(flow, root.files.get("review")), "utf8"), graphs.PHASE_KINDS);
-    const calls = [...graph.nodes].filter(([, node]) => node.kind === "call").map(([id]) => id);
+  for (const outcome of ["hook", "ci-red"]) {
+    test(`a ${outcome} at publish is answered by deliver, then proven by assert, before review reads again`, () => {
+      const run = drive(flow, declared, [...CHECKED, { phase: "publish", outcome }, { phase: "deliver", outcome: "delivered" }, { phase: "assert", outcome: "cleared" }]);
 
-    const started = graph.edges.filter((edge) => edge.from === "entry" && edge.fan);
-    const joined = calls.map((id) => graph.edges.find((edge) => edge.from === id && !edge.outcome)?.to);
+      assert.equal(run.at, "review");
+    });
+  }
 
-    assert.deepEqual(started.map((edge) => edge.to), calls);
-    assert.deepEqual(new Set(joined), new Set(["merge"]));
+  test("a triage with only answers to give publishes without delivering", () => {
+    const run = drive(flow, declared, [{ phase: "collect", outcome: "answers-only" }, { phase: "publish", outcome: "published" }]);
+
+    assert.equal(run.at, graphs.SUCCESS_END);
   });
+});
 
-  test("a finding of review is answered by deliver, then proven by assert, before review reads again", () => {
-    const steps = [...BUILT, { phase: "assert", outcome: "cleared" }, { phase: "review", outcome: "findings" }, { phase: "deliver", outcome: "delivered" }, { phase: "assert", outcome: "cleared" }];
+describe("02-backlog", () => {
+  const flow = path.join(FLOWS, "02-backlog");
+  const graphs = graphsOf(flow);
+  const root = graphs.readRoot(fs.readFileSync(path.join(flow, "SKILL.md"), "utf8"));
+  const graphOf = (phase) => graphs.readGraph(fs.readFileSync(path.join(flow, root.files.get(phase)), "utf8"), graphs.PHASE_KINDS);
 
-    const run = drive(flow, declared, steps);
-
-    assert.equal(run.at, "review");
-    assert.deepEqual(run.route.slice(-3).map((step) => step.phase), ["review", "deliver", "assert"]);
-  });
-
-  test("interactive, a finding back after its fix publishes only once the user approved the outcome", () => {
+  test("interactive, triage hands its proposals to refine only once the user approved them", () => {
     const task = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "flow-paths-")));
     made.push(task);
-    for (const report of [...root.phases].flatMap(declared)) fs.writeFileSync(path.join(task, report), "the ticket\n");
-    const route = [...BUILT, { phase: "assert", outcome: "cleared" }, { phase: "review", outcome: "findings" }, { phase: "deliver", outcome: "delivered" }, { phase: "assert", outcome: "cleared" }];
-    fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: "01-sdlc", mode: "interactive", at: "review", route }));
+    for (const report of ["snapshot.md", "proposals.md"]) fs.writeFileSync(path.join(task, report), "# report\n");
+    fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: "02-backlog", mode: "interactive", at: "triage", route: [{ phase: "collect", outcome: "collected" }] }));
     const run = (...args) => spawnSync(process.execPath, [path.join(flow, "scripts/flow-state.cjs"), task, ...args], { encoding: "utf8", env: ENV, cwd: task });
 
-    const unanswered = run("route", "repeated");
+    const unanswered = run("route", "triaged");
 
     assert.equal(unanswered.status, 1);
-    assert.match(unanswered.stderr, /repeated needs the user's answer at "Wait for outcome approval"/u);
+    assert.match(unanswered.stderr, /triaged needs the user's answer at "Wait for triage approval"/u);
     assert.equal(run("wait").status, 0);
     assert.equal(run("answer", "approved").status, 0);
-    assert.equal(run("route", "repeated").status, 0);
+    assert.equal(run("route", "triaged").status, 0);
   });
 
-  test("deliver builds once and answers two rounds of findings; a third round is refused and the run stops", () => {
-    const round = [{ phase: "assert", outcome: "findings" }, { phase: "deliver", outcome: "delivered" }];
-    const task = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "flow-paths-")));
-    made.push(task);
-    const run = (...args) => spawnSync(process.execPath, [path.join(flow, "scripts/flow-state.cjs"), task, ...args], { encoding: "utf8", env: ENV, cwd: task });
-    for (const report of [...root.phases].flatMap(declared)) fs.writeFileSync(path.join(task, report), "the ticket\n");
-    run("start", "auto");
-    for (const { phase, outcome } of [...BUILT, ...round, ...round]) assert.equal(run("route", outcome).status, 0, `${phase} -${outcome}->`);
+  test("refine starts its three amigos at once and joins them before reconciling their reports", () => {
+    const graph = graphOf("refine");
+    const amigos = [...graph.nodes].filter(([, node]) => node.kind === "call" && /08-three-amigos as /u.test(node.value)).map(([id]) => id);
 
-    const capped = run("route", "findings");
+    const started = graph.edges.filter((edge) => edge.from === "pick" && edge.fan).map((edge) => edge.to);
+    const joined = amigos.map((id) => graph.edges.find((edge) => edge.from === id && !edge.outcome)?.to);
 
-    assert.equal(capped.status, 1);
-    assert.match(capped.stderr, /deliver was entered 3 times: stop the run with route stopped/u);
-    assert.equal(run("route", "stopped").status, 0);
+    assert.equal(amigos.length, 3);
+    assert.deepEqual(started, amigos);
+    assert.deepEqual(new Set(joined), new Set(["reconcile"]));
   });
 });

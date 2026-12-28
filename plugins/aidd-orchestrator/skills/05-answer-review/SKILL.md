@@ -12,38 +12,37 @@ Before any other step, start the run with this flow's `scripts/flow-state.cjs <t
 flowchart TD
   entry(["Pull request with review feedback"])
   collect["actions/01-collect.md"]
-  deliver["actions/02-deliver.md"]
-  assert["actions/03-assert.md"]
-  review["actions/04-review.md"]
-  repair["actions/05-repair.md"]
+  plan["actions/02-plan.md"]
+  deliver["actions/03-deliver.md"]
+  assert["actions/04-assert.md"]
+  review["actions/05-review.md"]
   publish["actions/06-publish.md"]
   done(["Every thread answered"])
   stopped(["Run stopped"])
   entry --> collect
-  collect -->|triaged| deliver
+  collect -->|triaged| plan
+  collect -->|answers-only| publish
   collect -->|empty| done
   collect -->|stopped| stopped
+  plan -->|planned| deliver
+  plan -->|stopped| stopped
   deliver -->|delivered| assert
-  deliver -->|unchanged| publish
   deliver -->|stopped| stopped
   assert -->|cleared| review
-  assert -->|findings| repair
+  assert -->|findings| deliver
   assert -->|repeated| review
   assert -->|stopped| stopped
   review -->|cleared| publish
-  review -->|findings| repair
+  review -->|findings| deliver
   review -->|repeated| publish
   review -->|stopped| stopped
-  repair -->|assert-repaired| assert
-  repair -->|review-repaired| review
-  repair -->|publish-repaired| review
-  repair -->|stopped| stopped
   publish -->|published| done
-  publish -->|hook| repair
-  publish -->|ci-red| repair
+  publish -->|hook| deliver
+  publish -->|ci-red| deliver
   publish -->|stopped| stopped
-  subgraph collect-stage ["Collect"]
+  subgraph frame-stage ["Frame"]
     collect
+    plan
   end
   subgraph deliver-stage ["Deliver"]
     deliver
@@ -51,7 +50,6 @@ flowchart TD
   subgraph check-stage ["Check"]
     assert
     review
-    repair
   end
   subgraph publish-stage ["Publish"]
     publish
@@ -61,8 +59,8 @@ flowchart TD
   classDef phase fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
   class entry input
+  class collect,plan,deliver,assert,review,publish phase
   class done success
-  class collect,deliver,assert,review,repair,publish phase
   class stopped stop
 ```
 

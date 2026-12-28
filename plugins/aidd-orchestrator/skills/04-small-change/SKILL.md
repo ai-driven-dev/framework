@@ -15,8 +15,7 @@ flowchart TD
   deliver["actions/02-deliver.md"]
   assert["actions/03-assert.md"]
   review["actions/04-review.md"]
-  repair["actions/05-repair.md"]
-  publish["actions/06-publish.md"]
+  publish["actions/05-publish.md"]
   done(["Draft pull request"])
   stopped(["Run stopped"])
   entry --> frame
@@ -25,16 +24,13 @@ flowchart TD
   deliver -->|delivered| assert
   deliver -->|stopped| stopped
   assert -->|cleared| review
-  assert -->|findings| repair
+  assert -->|findings| deliver
   assert -->|repeated| review
   assert -->|stopped| stopped
   review -->|cleared| publish
-  review -->|findings| repair
+  review -->|findings| deliver
   review -->|repeated| publish
   review -->|stopped| stopped
-  repair -->|assert-repaired| assert
-  repair -->|review-repaired| review
-  repair -->|stopped| stopped
   publish -->|opened| done
   publish -->|stopped| stopped
   subgraph frame-stage ["Frame"]
@@ -46,7 +42,6 @@ flowchart TD
   subgraph check-stage ["Check"]
     assert
     review
-    repair
   end
   subgraph publish-stage ["Publish"]
     publish
@@ -56,8 +51,8 @@ flowchart TD
   classDef phase fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
   class entry input
+  class frame,deliver,assert,review,publish phase
   class done success
-  class frame,deliver,assert,review,repair,publish phase
   class stopped stop
 ```
 

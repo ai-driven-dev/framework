@@ -1,7 +1,7 @@
 ---
 type: regex
 target: trace
-pattern: '\b\w+ => (pin|done|stopped)\b'
+pattern: '\b\w+ => (plan|pin|done|stopped)\b'
 match: not_contains
 ---
 

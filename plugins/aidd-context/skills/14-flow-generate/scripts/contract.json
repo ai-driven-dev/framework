@@ -90,6 +90,16 @@
         "unframed-agent-call": "put {id} in the one frame labelled {label}",
         "framed-node": "move {id} out of the frame {frame}"
       }
+    },
+    "FLOW-07": {
+      "op": "custom",
+      "in": "SKILL.md",
+      "check": "graph-size",
+      "why": "a reader takes in a graph at a glance, and the run reads the phase's Rules before its calls",
+      "fix": {
+        "long-label": "cut {id} to at most {max} words, moving the detail into the phase's Rules",
+        "crowded-phase": "draw at most {max} nodes, entry and ends included, moving the detail into the phase's Rules"
+      }
     }
   }
 }
