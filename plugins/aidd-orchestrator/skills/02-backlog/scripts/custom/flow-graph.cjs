@@ -15,7 +15,9 @@ const KINDS = {
 const ROOT_KINDS = { phase: KINDS.phase };
 const PHASE_KINDS = { step: KINDS.step, call: KINDS.call, wait: KINDS.wait };
 const ENDPOINT = new RegExp(`^${ID}\\(\\[([^\\]]+)\\]\\)$`, "u");
-const EDGE = new RegExp(`^${ID} -->(?:\\|${ID}\\|)? ${ID}$`, "u");
+// Mermaid's `&` draws one route to or from each id it joins: `a --> b & c` starts b and c together.
+const IDS = `(${NAME}(?: & ${NAME})*)`;
+const EDGE = new RegExp(`^${IDS} -->(?:\\|${ID}\\|)? ${IDS}$`, "u");
 const PHASE_FILE = new RegExp(`^${PHASE_PATH}$`, "u");
 // Rows that only draw the graph for a reader: a class and its style, or a frame around the nodes it declares or names.
 const CLASS_DEF = /^classDef ([a-z]+) (\S+)$/u;
@@ -108,8 +110,12 @@ function readGraph(text, kinds, hit = noHit) {
     if (!row || readDrawing(row, index + 1, drawing, nodes)) continue;
     const edge = EDGE.exec(row);
     if (edge) {
-      edges.push({ from: edge[1], outcome: edge[2], to: edge[3], line: index + 1 });
-      frame(edge[1], edge[3]);
+      const [sources, targets] = [edge[1].split(" & "), edge[3].split(" & ")];
+      const fan = !edge[2] && sources.length === 1 && targets.length > 1;
+      // `&` joins several sources into one unlabeled route, or starts several branches from one source.
+      if (!fan && (targets.length > 1 || (edge[2] && sources.length > 1))) hit(index + 1, "misdrawn-fan-out");
+      for (const from of sources) for (const to of targets) edges.push({ from, outcome: edge[2], to, line: index + 1, ...(fan && { fan: targets }) });
+      frame(...sources, ...targets);
       continue;
     }
     const kind = Object.keys(kinds).find((name) => kinds[name].test(row));
@@ -133,7 +139,8 @@ function checkRoutes(graph, root, hit) {
   if (!entry || entry.value) hit(start + 1, "no-entry");
   const forward = new Map();
   const backward = new Map();
-  for (const { from, outcome, to, line } of edges) {
+  const fans = new Map();
+  for (const { from, outcome, to, line, fan } of edges) {
     const source = nodes.get(from);
     const target = nodes.get(to);
     if (!source || !target) {
@@ -144,13 +151,23 @@ function checkRoutes(graph, root, hit) {
       hit(line, "misplaced-route");
       continue;
     }
-    if (source.routes.has(outcome)) {
+    // The branches of one `&` share their source's route; any other second route for one outcome is ambiguous.
+    const branch = fan && fans.get(from)?.line === line;
+    if (fan && root && !branch) hit(line, "root-fan-out");
+    if (source.routes.has(outcome) && !branch) {
       hit(line, "duplicate-route", { from, outcome: outcome ?? "default" });
       continue;
     }
+    if (fan && !branch) fans.set(from, { branches: fan, line });
     source.routes.set(outcome, to);
     forward.set(from, [...(forward.get(from) ?? []), to]);
     backward.set(to, [...(backward.get(to) ?? []), from]);
+  }
+  // Branches run together, so each must lead by its one route to the same node, where the run waits for all of them.
+  const onward = (id) => edges.filter((edge) => edge.from === id && !edge.outcome).map((edge) => edge.to);
+  for (const [from, { branches, line }] of root ? [] : fans) {
+    const joins = branches.map(onward);
+    if (joins.some((to) => to.length !== 1) || new Set(joins.flat()).size !== 1) hit(line, "unjoined-fan-out", { from });
   }
   const terminals = [...nodes].filter(([id, node]) => id !== ENTRY && !node.value).map(([id]) => id);
   const fromEntry = reachable([ENTRY], forward);
@@ -256,11 +273,11 @@ const declaredReports = (text) => readNodes(text).flatMap((node) => reportOf(nod
 /** The copies a phase file's nodes declare, in declaration order. */
 const declaredCopies = (text) => readNodes(text).map((node) => copyOf(node.value)).filter(Boolean);
 
-/** The ids every path from the entry to `outcome` passes: blocking one of them cuts the outcome off. */
+/** The ids every path from the entry to `outcome` passes: blocking one of them cuts the outcome off, and blocking a branch blocks its whole `&` group. */
 function passedOnEveryPath(graph, outcome) {
   const reached = (blocked) => {
     const forward = new Map();
-    for (const { from, to } of graph.edges) if (to !== blocked) forward.set(from, [...(forward.get(from) ?? []), to]);
+    for (const { from, to, fan } of graph.edges) if (to !== blocked && !fan?.includes(blocked)) forward.set(from, [...(forward.get(from) ?? []), to]);
     return reachable([ENTRY], forward).has(outcome);
   };
   return new Set([...graph.nodes.keys()].filter((id) => reached() && !reached(id)));

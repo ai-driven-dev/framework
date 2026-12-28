@@ -83,8 +83,21 @@ describe("flow contract", () => {
     "a root edge between declarations": ["SKILL.md", (text) => text.replace('  entry --> frame\n', "").replace('  publish["actions/06-publish.md"]\n', '  publish["actions/06-publish.md"]\n  entry --> frame\n'), "declaration-order"],
     "a phase heading without its number": ["actions/03-deliver.md", (text) => text.replace("# 03 - ", "# "), "phase-shape"],
     "a phase heading with another number": ["actions/03-deliver.md", (text) => text.replace("# 03 - ", "# 04 - "), "phase-shape"],
+    "a parallel group whose branches do not join": ["actions/05-review.md", (text) => text.replace("  review & challenge --> merge\n", "  review --> merge\n  challenge --> verdict\n"), "unjoined-fan-out"],
+    "a parallel branch with no route on": ["actions/05-review.md", (text) => text.replace("  review & challenge --> merge\n", "  challenge --> merge\n"), "unjoined-fan-out"],
+    "a parallel group started by a labeled route": ["actions/05-review.md", (text) => text.replace("  merge -->|findings| findings\n", "  merge -->|findings| findings & stopped\n"), "misdrawn-fan-out"],
+    "a parallel group joined by a labeled route": ["actions/05-review.md", (text) => text.replace("  challenge -->|unavailable| stopped\n", "").replace("  review -->|unavailable| stopped", "  review & challenge -->|unavailable| stopped"), "misdrawn-fan-out"],
+    "a parallel group of phases": ["SKILL.md", (text) => text.replace("  entry --> frame\n", "  entry --> frame & plan\n"), "root-fan-out"],
     "an end declared before a phase": ["SKILL.md", (text) => text.replace('  frame["actions/01-frame.md"]\n', '  done(["Draft pull request"])\n  frame["actions/01-frame.md"]\n').replace(/\n {2}done\(\["Draft pull request"\]\)\n {2}stopped/u, "\n  stopped"), "declaration-order"],
   });
+  it("takes every branch of a parallel group as on each path to its join, so each branch's report is required", () => {
+    const { flow } = copyOf(path.join(FLOWS, "01-sdlc"));
+
+    const cases = casesOf(flow);
+
+    assert.ok(!cases.includes("conditional-report"), cases.join());
+  });
+
   // A break that adds, drops or renames a node leaves the drawing wrong too.
   const redrawn = new Set(["no-success-end", "stopless-phase", "orphan-phase", "multiple-waits", "unreachable", "no-terminal-path", "duplicate-phase"]);
   for (const [name, [file, change, expected]] of Object.entries(graphBreaks)) {

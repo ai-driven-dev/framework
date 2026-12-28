@@ -12,10 +12,9 @@ flowchart TD
   findings(["Findings"])
   repeated(["Findings back after their fix"])
   stopped(["Spec wrong, scope changed or review unavailable"])
-  entry --> review
-  review --> challenge
+  entry --> review & challenge
   review -->|unavailable| stopped
-  challenge --> merge
+  review & challenge --> merge
   challenge -->|spec-wrong| stopped
   challenge -->|unavailable| stopped
   merge -->|met| approve
@@ -46,7 +45,6 @@ flowchart TD
 
 ## Rules
 
-- Start both reviewer agents at once and wait for both results.
 - The SHA range is the whole branch, or after a fix only the fix's commits unless that pass finds a new reachable gap.
 - Challenge that each Done-when of spec.md is met and no Non-goal changed, hidden or removed, reporting nothing outside the ticket.
 - A finding is reachable when current repository input, generated output, a supported host contract or an accepted fixture reaches it.

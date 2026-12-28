@@ -300,6 +300,17 @@ describe("01-sdlc fix rounds", () => {
     { phase: "deliver", outcome: "delivered" },
   ];
 
+  test("review starts its two reviewer calls at once and joins them before merging their findings", () => {
+    const graph = graphs.readGraph(fs.readFileSync(path.join(flow, root.files.get("review")), "utf8"), graphs.PHASE_KINDS);
+    const calls = [...graph.nodes].filter(([, node]) => node.kind === "call").map(([id]) => id);
+
+    const started = graph.edges.filter((edge) => edge.from === "entry" && edge.fan);
+    const joined = calls.map((id) => graph.edges.find((edge) => edge.from === id && !edge.outcome)?.to);
+
+    assert.deepEqual(started.map((edge) => edge.to), calls);
+    assert.deepEqual(new Set(joined), new Set(["merge"]));
+  });
+
   test("a finding of review is answered by deliver, then proven by assert, before review reads again", () => {
     const steps = [...BUILT, { phase: "assert", outcome: "cleared" }, { phase: "review", outcome: "findings" }, { phase: "deliver", outcome: "delivered" }, { phase: "assert", outcome: "cleared" }];
 
