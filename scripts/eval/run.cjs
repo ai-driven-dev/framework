@@ -325,6 +325,35 @@ const FLOW_STATE = /flow-state\.cjs[ \t]+([^\n]*)/u;
  * What a failed run needs to be read without rerunning it, from the parsed trace and the run record:
  * no environment, no file of the home, tokens redacted.
  */
+/** Tokens the session reported, input with its cache: Claude Code repeats a message per block, Codex counts cache within input. */
+function tokensOf(raw) {
+  const seen = new Set();
+  let input = 0;
+  let output = 0;
+  let found = false;
+  for (const e of lines(raw)) {
+    const u = e.message?.usage;
+    if (e.type === "assistant" && u && !seen.has(e.message.id)) {
+      seen.add(e.message.id);
+      input += (u.input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0);
+      output += u.output_tokens ?? 0;
+      found = true;
+    }
+    if (e.type === "turn.completed" && e.usage) {
+      input += e.usage.input_tokens ?? 0;
+      output += e.usage.output_tokens ?? 0;
+      found = true;
+    }
+    const t = e.type === "step_finish" ? e.part?.tokens : undefined;
+    if (t) {
+      input += (t.input ?? 0) + (t.cache?.read ?? 0) + (t.cache?.write ?? 0);
+      output += (t.output ?? 0) + (t.reasoning ?? 0);
+      found = true;
+    }
+  }
+  return found ? { input, output } : null;
+}
+
 function digest(trace, cwd, graders) {
   const record = runRecords(cwd)[0];
   const runtime = trace.calls.flatMap((c) => {
@@ -337,15 +366,16 @@ function digest(trace, cwd, graders) {
     agents: trace.calls.filter((c) => c.tool === "Agent").map((c) => ({ type: redact(c.input.subagent_type, OUTPUT_CAP), description: redact(c.input.description, OUTPUT_CAP) })),
     last: redact(trace.lastMessage, LAST_CAP),
     failed: graders.filter((g) => g.scored && !g.passed).map((g) => g.name),
+    tokens: tokensOf(trace.raw),
   };
 }
 
 /** One line of a digest for the log: the route taken and where the run stands. */
-function digestLine({ flow }) {
+function digestLine({ flow, tokens }) {
   if (!flow) return "no run record";
   const route = (flow.route ?? []).map((s) => `${s.phase}:${s.outcome}`).join(" > ") || "-";
   const state = flow.ended ? " (ended)" : flow.waiting ? ` (waiting ${flow.waiting})` : "";
-  return `route ${route} | at ${flow.at}${state}`;
+  return `route ${route} | at ${flow.at}${state}${tokens ? ` | tokens ${tokens.input} in, ${tokens.output} out` : ""}`;
 }
 const prefixed = (cause) => (cause ? `: ${cause.slice(0, 300)}` : "");
 

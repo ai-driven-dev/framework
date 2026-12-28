@@ -158,3 +158,36 @@ describe("digest of a run that fails before cleanup", () => {
     assert.deepEqual(r.digest.failed, []);
   });
 });
+
+describe("digest of the tokens", () => {
+  const raw = (...events) => ({ calls: [], lastMessage: "", raw: events.map((e) => JSON.stringify(e)).join("\n") });
+
+  test("sums a Claude Code session, counting each message once and cache reads as input", () => {
+    const usage = { input_tokens: 10, cache_read_input_tokens: 100, cache_creation_input_tokens: 5, output_tokens: 7 };
+    const message = { id: "m1", usage };
+
+    const { tokens } = digest(raw({ type: "assistant", message }, { type: "assistant", message }, { type: "assistant", message: { id: "m2", usage } }), tmp(), []);
+
+    assert.deepEqual(tokens, { input: 230, output: 14 });
+  });
+
+  test("sums each Codex turn", () => {
+    const usage = { input_tokens: 16709, cached_input_tokens: 11392, output_tokens: 5 };
+
+    const { tokens } = digest(raw({ type: "turn.completed", usage }, { type: "turn.completed", usage }), tmp(), []);
+
+    assert.deepEqual(tokens, { input: 33418, output: 10 });
+  });
+
+  test("sums each OpenCode step, with its cache reads and writes as input", () => {
+    const part = { type: "step-finish", tokens: { input: 179, output: 77, reasoning: 3, cache: { write: 1, read: 7808 } } };
+
+    const { tokens } = digest(raw({ type: "step_finish", part }), tmp(), []);
+
+    assert.deepEqual(tokens, { input: 7988, output: 80 });
+  });
+
+  test("is null when the trace reports no usage", () => {
+    assert.equal(digest(raw({ type: "text" }), tmp(), []).tokens, null);
+  });
+});
