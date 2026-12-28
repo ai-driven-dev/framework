@@ -1,5 +1,5 @@
 "use strict";
-// Each run of run.md names its head commit and what is left; the last run covers every task.
+// Each run of run.md names its head commit, what is left and what it deviated from; the last run covers every task.
 const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
@@ -8,6 +8,7 @@ const { readState } = require("./state.cjs");
 
 const HEAD_LINE = /^- Head:\s*`([0-9a-f]{7,40})`\s*$/mu;
 const LEFT_LINE = /^- Left:\s*\S/mu;
+const DEVIATIONS_LINE = /^- Deviations:\s*\S/mu;
 const RESULT_HEADER = /^\|\s*Task\s*\|\s*Validation\s*\|\s*Result\s*\|\s*$/u;
 const SEPARATOR_ROW = /^\|[\s:|-]+\|$/u;
 
@@ -41,6 +42,7 @@ module.exports = (ctx) => {
     else if (isCommit(ctx.root, head) === false) say("head-unknown", { head });
     if (!resultRows(block).some((row) => row.every(Boolean))) say("table-missing");
     if (!LEFT_LINE.test(block)) say("left-missing");
+    if (!DEVIATIONS_LINE.test(block)) say("deviations-missing");
   });
   const covered = new Set(resultRows(blocks.at(-1)).map((row) => row[0]));
   for (const task of phases.flatMap((phase) => phase.tasks).filter((name) => !covered.has(name))) {

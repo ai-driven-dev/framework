@@ -6,6 +6,7 @@
 
 - Head: `{{sha of HEAD when the validations ran}}`
 - Left: {{undone, uncommitted, or different from the plan; or none}}
+- Deviations: {{each project rule broken or plan step set aside, why, and who approved it; or none}}
 
 | Task | Validation | Result |
 | ---- | ---------- | ------ |

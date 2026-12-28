@@ -39,7 +39,7 @@ const taskHeadings = (tasks) => Array.from({ length: tasks }, (_, i) => `\n### \
 const phaseMd = (status, tasks = 0) => `---\nstatus: ${status}\n---\n\n# Instruction: x\n${taskHeadings(tasks)}`;
 
 const runMd = (number = 1, head = "abc1234", rows = ["| 1.1 | pnpm test | 80 passed |"]) =>
-  `## Run ${number}\n\n- Head: \`${head}\`\n- Left: none\n\n| Task | Validation | Result |\n| ---- | ---------- | ------ |\n${rows.join("\n")}\n`;
+  `## Run ${number}\n\n- Head: \`${head}\`\n- Left: none\n- Deviations: none\n\n| Task | Validation | Result |\n| ---- | ---------- | ------ |\n${rows.join("\n")}\n`;
 const RUN_MD = `# Run: A plan\n\n${runMd()}`;
 
 function withoutComments(text) {
@@ -193,7 +193,8 @@ describe("validate-implement: what a run records", () => {
       .replace("{{sha of HEAD when the validations ran}}", "abc1234")
       .replace("{{phase.task, such as 1.2}}", "1.1").replace("{{the behaviour proved, and the check that proved it}}", "pnpm test")
       .replace("{{observable outcome}}", "80 passed")
-      .replace(/\{\{undone[^}]*\}\}/, "none");
+      .replace(/\{\{undone[^}]*\}\}/, "none")
+      .replace(/\{\{each project rule[^}]*\}\}/, "none");
 
   it("accepts a run filled from the template", () => {
     assert.doesNotMatch(closedWith(filledTemplate()).out, FINDING);
@@ -235,6 +236,10 @@ describe("validate-implement: what a run records", () => {
 
   it("refuses a run that does not say what is left", () => {
     assert.match(closedWith(`# Run: A plan\n\n${runMd(1).replace("- Left: none\n", "")}`).out, /run 1: "Left:" missing/);
+  });
+
+  it("refuses a run that does not say what it deviated from", () => {
+    assert.match(closedWith(`# Run: A plan\n\n${runMd(1).replace("- Deviations: none\n", "")}`).out, /run 1: "Deviations:" missing/);
   });
 
   it("refuses a comment left in the run file", () => {
