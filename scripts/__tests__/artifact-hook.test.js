@@ -508,7 +508,7 @@ test("a report a shell command wrote and committed in the turn is judged at its 
   for (const call of scans) assert.equal(pathspec(call), pathspec(scans[0]), call);
 });
 
-test.describe("commits the session did not make", { skip: process.platform === "win32" }, () => {
+test.describe("commits the session did not make", () => {
   const own = `${REVIEW_TASK}/review.md`;
   const merged = "aidd_docs/tasks/2026_12/2026_12_02_pay/review.md";
 
