@@ -7,6 +7,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const flowGraph = require("./custom/flow-graph.cjs");
+const { PALETTE, classOf, stopsOf } = require("./custom/graph-drawing.cjs");
 
 const EXIT_WRITTEN = 0;
 const EXIT_REFUSED = 1;
@@ -16,14 +17,17 @@ const STDIN = 0;
 const STDIN_ARGUMENT = "-";
 const SKILL = path.resolve(__dirname, "..");
 const INDENT = "  ";
-const { KEBAB, ENTRY, fill, phasePath, phaseNumber } = flowGraph;
+const { KEBAB, ENTRY, ROOT_KINDS, fill, phasePath, phaseNumber, readGraph, readRoot } = flowGraph;
 // A flow is named as a skill is, so it may open with a number; node ids and phase slugs may not.
 const FLOW_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 // A character that ends a quoted Mermaid label or YAML value early, or that the flow validator's node patterns cannot hold.
 const UNSAFE_TEXT = /["\]\\\n]/u;
 // Where a flow keeps its task folder unless its plan says otherwise.
 const DEFAULT_TASK_FOLDER = "aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<slug>/";
-const FLOW_SLOTS = ["{{name}}", "{{description}}", "{{argument}}", "{{title}}", "{{accepted request}}", "{{phase and terminal declarations}}", "{{edges}}", "{{rule that holds for every phase, if any}}"];
+const DRAWING_SLOT = "{{stage frames, each holding its phases, then the class of every node}}";
+const FLOW_SLOTS = ["{{name}}", "{{description}}", "{{argument}}", "{{title}}", "{{accepted request}}", "{{phase and terminal declarations}}", "{{edges}}", DRAWING_SLOT, "{{rule that holds for every phase, if any}}"];
+// The classes a phase may need, since the model draws its steps after the scaffold.
+const PHASE_CLASSES = Object.keys(PALETTE).filter((name) => name !== "phase");
 // The steps and edges of a phase are the model's to draw: their slots stay in the written file.
 const PHASE_SLOTS = ["{{NN}}", "{{phase title}}", "{{input}}", "{{steps}}", "{{outcome declarations}}", "{{edges}}"];
 // The flow runtime, by its path under a skill folder, copied from this skill into each flow: the one list the sync check reads too.
@@ -107,23 +111,45 @@ function edges({ phases }) {
   return asLines([`entry --> ${phases[0].slug}`, ...routes]);
 }
 
+/** The classDef of each of `names`, the classes `nodes` carry unless given, then a class row per class they carry. */
+function classRows(nodes, stops, names) {
+  const members = new Map();
+  for (const [id, { kind, value }] of nodes) {
+    const name = classOf(id, kind, value, stops);
+    members.set(name, [...(members.get(name) ?? []), id]);
+  }
+  const defined = names ?? Object.keys(PALETTE).filter((name) => members.has(name));
+  return [...defined.map((name) => `classDef ${name} ${PALETTE[name]}`), ...[...members].map(([name, ids]) => `class ${ids.join(",")} ${name}`)];
+}
+
+/** One stage frame per phase, titled as the phase, then the class of every node of the routed root `text`. */
+function rootDrawing(text, plan) {
+  const frames = plan.phases.flatMap((phase) => [`subgraph ${phase.slug}-stage ["${phase.title}"]`, `  ${phase.slug}`, "end"]);
+  return asLines([...frames, ...classRows(readGraph(text, ROOT_KINDS).nodes, stopsOf(readRoot(text)))]);
+}
+
 function renderRoot(text, plan) {
   const rules = (plan.rules ?? []).map((rule) => `- ${rule}\n`).join("");
   const declarations = [...plan.phases.map((phase, index) => `${phase.slug}["${phasePath(index, phase.slug)}"]`), ...plan.ends.map((end) => `${end.id}(["${end.label}"])`)];
-  return text
+  const routed = text
+    .replace("{{phase and terminal declarations}}", () => asLines(declarations))
+    .replace("{{edges}}", () => edges(plan));
+  return routed
+    .replace(DRAWING_SLOT, () => rootDrawing(routed, plan))
     .replaceAll("{task-folder}", () => plan.taskFolder ?? DEFAULT_TASK_FOLDER)
     .replace("{{name}}", () => plan.name)
     .replace("{{description}}", () => plan.description)
     .replace("{{argument}}", () => plan.argument)
     .replace("{{title}}", () => plan.title)
     .replace("{{accepted request}}", () => plan.request)
-    .replace("{{phase and terminal declarations}}", () => asLines(declarations))
-    .replace("{{edges}}", () => edges(plan))
     .replace(/^- \{\{rule that holds for every phase, if any\}\}\n/mu, () => rules);
 }
 
-function renderPhase(text, phase, index) {
+/** The phase's classes, then the class of its entry and of each outcome, after the edges the model draws. */
+function renderPhase(text, phase, index, root) {
+  const nodes = [ENTRY, ...Object.keys(phase.routes)].map((id) => [id, {}]);
   return text
+    .replace("{{edges}}", () => asLines(["{{edges}}", ...classRows(nodes, stopsOf(root, phase.slug), PHASE_CLASSES)]))
     .replace("{{NN}}", () => phaseNumber(index))
     .replace("{{phase title}}", () => phase.title)
     .replace("{{input}}", () => phase.input)
@@ -132,7 +158,8 @@ function renderPhase(text, phase, index) {
 
 function skillFiles(plan, rootText, phaseText) {
   const files = new Map([["SKILL.md", renderRoot(rootText, plan)]]);
-  plan.phases.forEach((phase, index) => files.set(phasePath(index, phase.slug), renderPhase(phaseText, phase, index)));
+  const root = readRoot(files.get("SKILL.md"));
+  plan.phases.forEach((phase, index) => files.set(phasePath(index, phase.slug), renderPhase(phaseText, phase, index, root)));
   return files;
 }
 

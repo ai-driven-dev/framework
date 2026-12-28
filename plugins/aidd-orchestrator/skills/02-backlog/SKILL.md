@@ -37,6 +37,28 @@ flowchart TD
   verify -->|findings| apply
   verify -->|repeated| open
   verify -->|stopped| stopped
+  subgraph survey-stage ["Survey"]
+    collect
+    triage
+  end
+  subgraph refine-stage ["Refine"]
+    refine
+  end
+  subgraph decide-stage ["Decide"]
+    decide
+  end
+  subgraph apply-stage ["Apply"]
+    apply
+    verify
+  end
+  classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  classDef success fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  classDef phase fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+  classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
+  class entry input
+  class done success
+  class collect,triage,refine,decide,apply,verify phase
+  class proposed,open,stopped stop
 ```
 
 ## Transversal rules

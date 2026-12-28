@@ -13,6 +13,7 @@
 | Terminal | `ready(["Observable result"])` |
 | Root edge | `phase -->\|ready\| next` |
 | Phase edge | `step -->\|condition\| ready` |
+| Drawing | after the edges, each root phase in one stage `subgraph id ["Stage"]`, each agent call in its `["<name> agent"]` one, then the scaffold's `classDef` and a `class <ids> <kind>` per node |
 
 - Write one declaration or edge per line.
 - Draw every skill or agent the flow calls as a call node, never inside a step.

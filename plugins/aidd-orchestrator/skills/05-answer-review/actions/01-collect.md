@@ -27,6 +27,16 @@ flowchart TD
   approve -->|auto| triaged
   approve -->|approved| triaged
   approve -->|refused| group
+  classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  classDef success fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+  classDef wait fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
+  class entry input
+  class triaged,empty success
+  class take,branch,read,group,write,open step
+  class approve wait
+  class stopped stop
 ```
 
 ## Rules

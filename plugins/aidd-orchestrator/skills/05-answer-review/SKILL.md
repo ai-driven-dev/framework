@@ -40,6 +40,28 @@ flowchart TD
   publish -->|hook| repair
   publish -->|ci-red| repair
   publish -->|stopped| stopped
+  subgraph collect-stage ["Collect"]
+    collect
+  end
+  subgraph deliver-stage ["Deliver"]
+    deliver
+  end
+  subgraph check-stage ["Check"]
+    assert
+    review
+    repair
+  end
+  subgraph publish-stage ["Publish"]
+    publish
+  end
+  classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  classDef success fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  classDef phase fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+  classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
+  class entry input
+  class done success
+  class collect,deliver,assert,review,repair,publish phase
+  class stopped stop
 ```
 
 ## Transversal rules

@@ -17,6 +17,14 @@ const PHASE_KINDS = { step: KINDS.step, call: KINDS.call, wait: KINDS.wait };
 const ENDPOINT = new RegExp(`^${ID}\\(\\[([^\\]]+)\\]\\)$`, "u");
 const EDGE = new RegExp(`^${ID} -->(?:\\|${ID}\\|)? ${ID}$`, "u");
 const PHASE_FILE = new RegExp(`^${PHASE_PATH}$`, "u");
+// Rows that only draw the graph for a reader: a class and its style, or a frame around the nodes it declares or names.
+const CLASS_DEF = /^classDef ([a-z]+) (\S+)$/u;
+const CLASS_ROW = new RegExp(`^class (${NAME}(?:,${NAME})*) ([a-z]+)$`, "u");
+// A space before the label keeps a frame from reading as a node to the skill checks.
+const FRAME = new RegExp(`^subgraph ${ID} \\["([^"]+)"\\]$`, "u");
+const FRAME_END = "end";
+const DIRECTION = /^direction (?:TB|TD|BT|RL|LR)$/u;
+const MEMBER = new RegExp(`^${ID}$`, "u");
 const SLOT = /\{\{[^}\n]+\}\}/u;
 // A framework capability is a skill addressed as /plugin:NN-skill, or an agent addressed by its role.
 const CAPABILITY = /(?<![\w/@-])(\/?)([a-z0-9]+(?:-[a-z0-9]+)*:\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*)/gu;
@@ -52,7 +60,33 @@ function reachable(start, routes) {
 }
 
 /**
- * The nodes and edges of the first mermaid block of `text`, each row read as one of `kinds` or as an endpoint.
+ * Reads `row` into `drawing` and returns true when it only draws: a style, a class, a frame, its end, its direction,
+ * or a declared node it names. A row naming an undeclared node draws nothing.
+ */
+function readDrawing(row, line, drawing, nodes) {
+  const { classDefs, classes, frames, open, problems } = drawing;
+  const classDef = CLASS_DEF.exec(row);
+  const classRow = CLASS_ROW.exec(row);
+  const frame = FRAME.exec(row);
+  const member = open.length > 0 && MEMBER.exec(row);
+  if (classDef) classDefs.set(classDef[1], { style: classDef[2], line });
+  else if (classRow && classRow[1].split(",").every((id) => nodes.has(id))) for (const id of classRow[1].split(",")) classes.set(id, [...(classes.get(id) ?? []), classRow[2]]);
+  else if (frame) {
+    const opened = { id: frame[1], label: frame[2], line, members: [] };
+    if (open.length > 0) problems.push({ line, case: "nested-frame", values: { id: open.at(-1).id } });
+    if (frames.has(frame[1])) problems.push({ line, case: "frame-clash", values: { id: frame[1] } });
+    else frames.set(frame[1], opened);
+    open.push(opened);
+  } else if (row === FRAME_END) {
+    if (!open.pop()) problems.push({ line, case: "stray-end" });
+  } else if (member && nodes.has(member[1])) open.at(-1).members.push(member[1]);
+  else return open.length > 0 && DIRECTION.test(row);
+  return true;
+}
+
+/**
+ * The nodes and edges of the first mermaid block of `text`, each row read as one of `kinds` or as an endpoint, and
+ * what only draws it: `classDefs`, `classes` by node, `frames` with the nodes each holds, and `frameProblems`.
  * `hit(line, case, values)` receives what cannot be read.
  */
 function readGraph(text, kinds, hit = noHit) {
@@ -66,21 +100,30 @@ function readGraph(text, kinds, hit = noHit) {
   if (SLOT.test(text)) hit(start + 1, "unfilled-slot");
   const nodes = new Map();
   const edges = [];
+  const drawing = { classDefs: new Map(), classes: new Map(), frames: new Map(), open: [], problems: [] };
+  // Mermaid places in a frame every node its rows name, an edge's ends included.
+  const frame = (...ids) => drawing.open.at(-1)?.members.push(...ids);
   for (let index = start + 2; index < end; index++) {
     const row = lines[index].trim();
-    if (!row) continue;
+    if (!row || readDrawing(row, index + 1, drawing, nodes)) continue;
     const edge = EDGE.exec(row);
     if (edge) {
       edges.push({ from: edge[1], outcome: edge[2], to: edge[3], line: index + 1 });
+      frame(edge[1], edge[3]);
       continue;
     }
     const kind = Object.keys(kinds).find((name) => kinds[name].test(row));
     const node = kind ? kinds[kind].exec(row) : ENDPOINT.exec(row);
     if (!node) hit(index + 1, "unknown-row");
     else if (nodes.has(node[1])) hit(index + 1, "duplicate-node", { id: node[1] });
-    else nodes.set(node[1], { kind, value: kind ? node[2].replace(LINE_BREAK, " ") : undefined, label: kind ? undefined : node[2], line: index + 1, routes: new Map() });
+    else {
+      nodes.set(node[1], { kind, value: kind ? node[2].replace(LINE_BREAK, " ") : undefined, label: kind ? undefined : node[2], line: index + 1, routes: new Map() });
+      frame(node[1]);
+    }
   }
-  return { nodes, edges, start, end, lines };
+  for (const { id, line } of drawing.open) drawing.problems.push({ line, case: "unclosed-frame", values: { id } });
+  const { classDefs, classes, frames, problems: frameProblems } = drawing;
+  return { nodes, edges, start, end, lines, classDefs, classes, frames, frameProblems };
 }
 
 /** Records each edge as a route of its source and returns the terminal ids. */
@@ -244,12 +287,12 @@ function answerTarget(text, wait, answer) {
 /** The phase graphs the root draws, read once per file that is present. */
 function phaseGraphs(root, ctx, hitIn = () => noHit) {
   const seen = new Set();
-  return [...root.nodes].flatMap(([, node]) => {
+  return [...root.nodes].flatMap(([id, node]) => {
     const file = node.value;
     if (!file || seen.has(file)) return [];
     seen.add(file);
     const graph = ctx.files.includes(file) ? readGraph(ctx.view(file).text, PHASE_KINDS, hitIn(file)) : undefined;
-    return graph ? [{ node, file, graph }] : [];
+    return graph ? [{ id, node, file, graph }] : [];
   });
 }
 
@@ -294,4 +337,4 @@ function check(ctx) {
   return hits;
 }
 
-module.exports = Object.assign(check, { SUCCESS_END, PHASE_KINDS, readGraph, readRoot, readNodes, waitsOf, answerTarget, declaredReports, declaredCopies, reportOf, stopsAt, stopOutcomes, incompleteness, routeHint, fill, MODES, ENTRY, KEBAB, phasePath, phaseNumber });
+module.exports = Object.assign(check, { SUCCESS_END, ROOT_KINDS, PHASE_KINDS, readGraph, readRoot, phaseGraphs, readNodes, waitsOf, answerTarget, declaredReports, declaredCopies, reportOf, stopsAt, stopOutcomes, incompleteness, routeHint, fill, MODES, ENTRY, KEBAB, phasePath, phaseNumber });

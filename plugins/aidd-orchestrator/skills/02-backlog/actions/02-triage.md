@@ -13,6 +13,14 @@ flowchart TD
   classify -->|unusable| stopped
   health --> write
   write --> triaged
+  classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  classDef success fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+  classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
+  class entry input
+  class triaged success
+  class classify,health,write step
+  class stopped stop
 ```
 
 ## Rules

@@ -68,6 +68,25 @@
       "regex": "^\\[--auto\\] \\S",
       "why": "the hint tells the user the optional --auto word and what to type after it",
       "fix": "write the argument hint as `[--auto]` then the text to type"
+    },
+    "FLOW-06": {
+      "op": "custom",
+      "in": "SKILL.md",
+      "check": "graph-drawing",
+      "why": "a reader tells a node's kind by its color, and a phase's stage or a call's agent by its frame",
+      "fix": {
+        "unclassed-node": "give {id} only the class {class}",
+        "off-palette": "define {name} as {style}",
+        "unknown-class": "define only the palette classes, not {name}",
+        "undefined-class": "define the class {name} with classDef",
+        "unclosed-frame": "close the frame {id} with end",
+        "stray-end": "open a frame before this end",
+        "nested-frame": "close the frame {id} before opening another",
+        "frame-clash": "give the frame {id} an id no node or other frame uses",
+        "unframed-phase": "put {id} in exactly one stage frame",
+        "unframed-agent-call": "put {id} in the one frame labelled {label}",
+        "framed-node": "move {id} out of the frame {frame}"
+      }
     }
   }
 }

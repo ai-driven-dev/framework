@@ -11,5 +11,16 @@ flowchart TD
   apply -->|applied| applied
   apply -->|refused| refused
   apply -->|unwritable| stopped
+  subgraph executor-agent ["executor agent"]
+    apply
+  end
+  classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  classDef success fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  classDef agent fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
+  classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
+  class entry input
+  class applied,refused success
+  class apply agent
+  class stopped stop
 ```
 

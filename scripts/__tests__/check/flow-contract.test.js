@@ -33,12 +33,12 @@ function verdict(flow, contract = CONTRACT) {
   return { status, rules: [...new Set([...out.matchAll(/ (FLOW-\d\d) /gu)].map((found) => found[1]))] };
 }
 
-/** The cases the graph check finds in a flow folder. */
-function casesOf(flow) {
+/** The cases `check`, the graph check unless named, finds in a flow folder. */
+function casesOf(flow, check = flowGraph) {
   const files = fs.readdirSync(path.join(flow, "actions")).map((name) => `actions/${name}`);
   const text = fs.readFileSync(path.join(flow, "SKILL.md"), "utf8");
   const view = (file) => ({ text: fs.readFileSync(path.join(flow, file), "utf8") });
-  return flowGraph({ text, lines: text.split("\n"), files, view }).map((hit) => hit.case);
+  return check({ text, lines: text.split("\n"), files, view }).map((hit) => hit.case);
 }
 
 describe("flow contract", () => {
@@ -85,14 +85,66 @@ describe("flow contract", () => {
     "a phase heading with another number": ["actions/02-deliver.md", (text) => text.replace("# 02 - ", "# 03 - "), "phase-shape"],
     "an end declared before a phase": ["SKILL.md", (text) => text.replace('  frame["actions/01-frame.md"]\n', '  done(["Draft pull request"])\n  frame["actions/01-frame.md"]\n').replace(/\n {2}done\(\["Draft pull request"\]\)\n {2}stopped/u, "\n  stopped"), "declaration-order"],
   });
+  // A break that adds, drops or renames a node leaves the drawing wrong too.
+  const redrawn = new Set(["no-success-end", "stopless-phase", "orphan-phase", "multiple-waits", "unreachable", "no-terminal-path", "duplicate-phase"]);
   for (const [name, [file, change, expected]] of Object.entries(graphBreaks)) {
     it(`refuses ${name} as ${expected}`, () => {
       const { flow, edit } = copyOf(path.join(FLOWS, "01-sdlc"));
       edit(file, change);
       assert.ok(casesOf(flow).includes(expected), casesOf(flow).join());
-      assert.deepEqual(verdict(flow), { status: 1, rules: ["FLOW-01"] });
+      const { status, rules } = verdict(flow);
+      assert.deepEqual({ status, rules: rules.sort() }, { status: 1, rules: redrawn.has(expected) ? ["FLOW-01", "FLOW-06"] : ["FLOW-01"] });
     });
   }
+});
+
+describe("flow graph drawing", () => {
+  /** The cases the drawing check finds in a flow folder. */
+  const drawingCasesOf = (flow) => casesOf(flow, require(path.join(GENERATE, "scripts/custom/graph-drawing.cjs")));
+
+  /** Each break of the shipped sdlc: the file it edits, and the drawing case that must refuse it. */
+  const drawingBreaks = {
+    "a node without its class": ["SKILL.md", (text) => text.replace("  class entry input\n", ""), "unclassed-node"],
+    "a class drawn off the palette": ["SKILL.md", (text) => text.replace(/classDef phase \S+/u, "classDef phase fill:#000000"), "off-palette"],
+    "a class outside the palette": ["SKILL.md", (text) => text.replace("  class entry input\n", "  classDef extra fill:#000000\n  class entry input\n"), "unknown-class"],
+    "a class nothing defines": ["SKILL.md", (text) => text.replace(/ {2}classDef stop .*\n/u, ""), "undefined-class"],
+    "a frame left open": ["SKILL.md", (text) => text.replace(/(\n {4}publish\n) {2}end\n/u, "$1"), "unclosed-frame"],
+    "an end with no frame open": ["SKILL.md", (text) => text.replace("  class entry input\n", "  end\n  class entry input\n"), "stray-end"],
+    "a frame inside another": ["SKILL.md", (text) => text.replace('    publish\n', '    subgraph inner ["Inner"]\n    publish\n    end\n'), "nested-frame"],
+    "a frame named as a node": ["SKILL.md", (text) => text.replace("subgraph publish-stage", "subgraph publish"), "frame-clash"],
+    "two frames with one id": ["SKILL.md", (text) => text.replace("subgraph publish-stage", "subgraph check-stage"), "frame-clash"],
+    "a phase outside every stage": ["SKILL.md", (text) => text.replace("    repair\n", ""), "unframed-phase"],
+    "a phase in two stages": ["SKILL.md", (text) => text.replace("    publish\n", "    publish\n    repair\n"), "unframed-phase"],
+    "an end inside a stage": ["SKILL.md", (text) => text.replace("    publish\n", "    publish\n    done\n"), "framed-node"],
+    "a step inside an agent frame": ["actions/02-deliver.md", (text) => text.replace("    fix\n", "    fix\n    push\n"), "framed-node"],
+    "an agent call outside its agent frame": ["actions/02-deliver.md", (text) => text.replace("    fix\n", ""), "unframed-agent-call"],
+    "an agent call in another agent's frame": ["actions/02-deliver.md", (text) => text.replace('["executor agent"]', '["reviewer agent"]'), "unframed-agent-call"],
+    "an agent split over two frames": ["actions/02-deliver.md", (text) => text.replace("    fix\n", '  end\n  subgraph executor-again ["executor agent"]\n    fix\n'), "unframed-agent-call"],
+  };
+  for (const [name, [file, change, expected]] of Object.entries(drawingBreaks)) {
+    it(`refuses ${name} as ${expected}`, () => {
+      const { flow, edit } = copyOf(path.join(FLOWS, "01-sdlc"));
+      edit(file, change);
+      assert.ok(drawingCasesOf(flow).includes(expected), drawingCasesOf(flow).join());
+      assert.deepEqual(verdict(flow), { status: 1, rules: ["FLOW-06"] });
+    });
+  }
+
+  it("reads a direction inside a frame as drawing only", () => {
+    const { flow, edit } = copyOf(path.join(FLOWS, "01-sdlc"));
+
+    edit("SKILL.md", (text) => text.replace('subgraph check-stage ["Check"]\n', 'subgraph check-stage ["Check"]\n    direction LR\n'));
+
+    assert.deepEqual(verdict(flow), { status: 0, rules: [] });
+  });
+
+  it("frames an agent call whose label opens with a count of that agent", () => {
+    const { flow, edit } = copyOf(path.join(FLOWS, "02-backlog"));
+
+    edit("actions/03-refine.md", (text) => text.replace("    amigos\n", ""));
+
+    assert.ok(drawingCasesOf(flow).includes("unframed-agent-call"), drawingCasesOf(flow).join());
+  });
 });
 
 describe("flow root and standard rules", () => {

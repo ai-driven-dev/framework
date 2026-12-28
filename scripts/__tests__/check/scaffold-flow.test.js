@@ -10,6 +10,7 @@ const CONTRACT = path.resolve(__dirname, "../../../plugins/aidd-context/skills/1
 const GENERATE = path.resolve(__dirname, "../../../plugins/aidd-context/skills/14-flow-generate");
 const SCAFFOLD = path.join(GENERATE, "scripts/scaffold-flow.cjs");
 const { RUNTIME_FILES } = require(SCAFFOLD);
+const flowGraph = require(path.join(GENERATE, "scripts/custom/flow-graph.cjs"));
 
 const PLAN = {
   name: "check-project",
@@ -49,9 +50,10 @@ function fillPhases(flow) {
     "actions/01-inspect.md": ["entry --> look", "look -->|ok| ready", "look -->|bad| broken", "look -->|none| blocked"],
     "actions/02-repair.md": ["entry --> fix", "fix -->|fixed| repaired", "fix -->|stuck| gave-up"],
   };
+  const classes = { "actions/01-inspect.md": "class look step", "actions/02-repair.md": "class fix step" };
   for (const [file, steps] of Object.entries(FILLED)) {
     const full = path.join(flow, file);
-    fs.writeFileSync(full, fs.readFileSync(full, "utf8").replace("{{steps}}", steps.join("\n  ")).replace("{{edges}}", edges[file].join("\n  ")).replace(/\n## Rules[\s\S]*$/u, "\n"));
+    fs.writeFileSync(full, fs.readFileSync(full, "utf8").replace("{{steps}}", steps.join("\n  ")).replace("{{edges}}", [...edges[file], classes[file]].join("\n  ")).replace(/\n## Rules[\s\S]*$/u, "\n"));
   }
 }
 
@@ -83,6 +85,25 @@ describe("scaffold flow", () => {
     assert.ok(root.includes("\n# Check a project\n"), root);
     assert.ok(root.includes('  done(["Verified"])\n') && root.includes('  stopped(["Missing input"])\n'), root);
     assert.ok(fs.readFileSync(path.join(flow, "actions/01-inspect.md"), "utf8").includes('  ready(["ready"])\n'));
+  });
+
+  it("frames each phase in a stage of its own, titled as the phase", () => {
+    const { flow } = scaffold(PLAN);
+
+    const { frames } = flowGraph.readGraph(fs.readFileSync(path.join(flow, "SKILL.md"), "utf8"), flowGraph.ROOT_KINDS);
+
+    assert.deepEqual([...frames].map(([id, { label, members }]) => [id, label, members]), [
+      ["inspect-stage", "Inspect", ["inspect"]],
+      ["repair-stage", "Repair", ["repair"]],
+    ]);
+  });
+
+  it("classes a phase outcome as a stop only when it routes to a stop end", () => {
+    const { flow } = scaffold(PLAN);
+
+    const { classes } = flowGraph.readGraph(fs.readFileSync(path.join(flow, "actions/01-inspect.md"), "utf8"), flowGraph.PHASE_KINDS);
+
+    assert.deepEqual([classes.get("ready"), classes.get("broken"), classes.get("blocked")], [["success"], ["success"], ["stop"]]);
   });
 
   it("keeps a file that exists and refreshes the runtime copy", () => {
