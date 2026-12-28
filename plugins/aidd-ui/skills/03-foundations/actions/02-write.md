@@ -10,19 +10,9 @@ The output of [prepare](01-prepare.md).
 
 1. From the code, [read it](../references/extraction.md).
 2. If the user asks for variants, propose and choose per [variants](../references/variants.md).
-   - Write the showcase per [engine](../references/engine.md), in the language the person writes in.
-   - Fix what it reports.
+   - Write the showcase per [engine](../references/engine.md).
    - Give the user the set's page, and ask them to choose, then paste the copied feedback here.
-   - Wait for the feedback.
-     - Read the entry with `set`.
-     - Leave record entries.
-     - Read a comment against the tokens it names.
-     - Keep: a candidate as it is.
-     - Discard: out.
-     - Revise: a lead whose comment says what to change.
-     - No verdict: not looked at, so ask before deciding.
-     - Several kept: keep the one nearer the brand.
-     - Only revise: revise per the comments, then write the showcase again.
+   - Wait for the feedback, then weigh it per [variants](../references/variants.md).
    - Keep the chosen variant per [engine](../references/engine.md).
 3. If no `system.md` exists, write `aidd_docs/ui/system.md` from the [system](../assets/system-template.md) template.
    - Code: answer from step 1's reading.

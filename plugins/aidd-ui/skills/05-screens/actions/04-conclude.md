@@ -21,12 +21,12 @@ The screens kept.
    - Look on each platform the screen targets.
    - Skip those already looked at and unchanged since.
    - Hand back only when all are looked at.
-6. Write the showcase per [engine](../references/engine.md), in the language the person writes in.
+6. Write the showcase per [engine](../references/engine.md).
 7. Reply with:
    - the screens created, by title, and the screen dropped with what replaces it
    - the screens you picked yourself
    - each screen left without `code`, and why
-   - an error left, in plain words, never a warning count
+   - an error left, in plain words
    - that no browser was found, if so
    - that the code is untouched
    - that each screen awaits a verdict

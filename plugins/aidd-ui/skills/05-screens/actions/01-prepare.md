@@ -17,7 +17,6 @@ The request.
    - If there is none and the request drops no screen, stop and say so.
 5. For each, list the components it expects.
    - If one is missing from `components/`, stop and name it.
-   - Never create it: the components are written elsewhere.
 6. Take the task folder per [engine](../references/engine.md).
 7. If the request drops a screen, name what replaces it, or none.
    - Read [conclude](04-conclude.md).
