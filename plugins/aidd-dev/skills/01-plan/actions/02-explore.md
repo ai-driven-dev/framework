@@ -14,7 +14,7 @@ The source from capture.
 4. Decide what comes next:
    - If something is missing, go back to step 1 with it.
    - If only the user can settle it and it blocks the plan, ask and wait, then go back to step 1.
-   - Otherwise read [conclude](03-conclude.md).
+5. Read [conclude](03-conclude.md).
 
 ## Output
 

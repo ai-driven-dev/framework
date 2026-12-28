@@ -16,6 +16,7 @@ The explored source.
 4. From the project root, run this skill's `scripts/validate-plan.cjs` on the feature folder written, fix each finding and validate again, and after 3 passes stop and show what is left.
 5. Have a read-only subagent, independent of its author, check the plan against [plan-checks](../references/plan-checks.md), once.
 6. Reply with only the folder path, the ✗ lines, and "Approve, correct, or explore more?".
+7. On "explore more", read [explore](02-explore.md).
 
 ## Output
 

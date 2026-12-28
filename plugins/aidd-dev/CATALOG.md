@@ -59,7 +59,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [wireframe-conventions.md](skills/01-plan/references/wireframe-conventions.md) | - |
 | `scripts` | [contract.json](skills/01-plan/scripts/contract.json) | - |
 | `scripts` | [validate-plan.cjs](skills/01-plan/scripts/validate-plan.cjs) | - |
-| `-` | [SKILL.md](skills/01-plan/SKILL.md) | `Turn a request, ticket, or file into a phased implementation plan. Use to plan a feature before building, or to turn a ticket into phases. Not for writing code or reviewing a diff.` |
+| `-` | [SKILL.md](skills/01-plan/SKILL.md) | `Turns a request, ticket or file into a phased implementation plan, when the user wants to plan work before building it.` |
 
 #### `skills/02-implement`
 
@@ -73,7 +73,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [stop.md](skills/02-implement/references/stop.md) | - |
 | `scripts` | [contract.json](skills/02-implement/scripts/contract.json) | - |
 | `scripts` | [validate-implement.cjs](skills/02-implement/scripts/validate-implement.cjs) | - |
-| `-` | [SKILL.md](skills/02-implement/SKILL.md) | `Write an existing plan's code, phase by phase, until every acceptance criterion holds. Use when a plan exists and needs implementing. Do NOT use to write a plan, review a diff.` |
+| `-` | [SKILL.md](skills/02-implement/SKILL.md) | `Writes an existing plan's code phase by phase until every acceptance criterion holds, when the user wants a plan implemented.` |
 
 #### `skills/03-assert`
 
@@ -83,7 +83,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `assets` | [assert-template.md](skills/03-assert/assets/assert-template.md) | - |
 | `scripts` | [contract.json](skills/03-assert/scripts/contract.json) | - |
 | `scripts` | [validate-assert.cjs](skills/03-assert/scripts/validate-assert.cjs) | - |
-| `-` | [SKILL.md](skills/03-assert/SKILL.md) | `Assert the work against the project's coding assertions into a pass or fail report. Use to verify an implementation. Not for fixing code, reviewing a diff, or writing tests.` |
+| `-` | [SKILL.md](skills/03-assert/SKILL.md) | `Checks work against the project's coding assertions into a pass or fail report, when the user wants an implementation verified.` |
 
 #### `skills/04-audit`
 
