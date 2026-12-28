@@ -8,7 +8,10 @@ The prepared plan.
 
 ## Process
 
-1. Run this skill's `scripts/validate-implement.cjs` with node on the feature folder, and follow its NEXT line: take a phase (step 2), build the next task or close the phase (step 3), or read [finalize](03-finalize.md).
+1. Run this skill's `scripts/validate-implement.cjs` with node on the feature folder, and follow its NEXT line:
+   - a phase to take: step 2;
+   - a task to build or a phase to close: step 3;
+   - nothing left: read [finalize](03-finalize.md).
 2. Mark the phase `in-progress`, uncommitted, and read its `phase-<n>.md`.
 3. Build the next task against the plan's behaviours and the project's documented architecture, in the plan's order.
 4. Prove each behaviour with the project's agent checks, else the narrowest checks covering it.
