@@ -287,11 +287,11 @@ function wireframeProblems(project) {
     });
 }
 
-/** A screen draws its zones with the design system's components: one that names none drew them its own way. */
+/** A screen draws its zones with the design system's components: one that names none warns, since a plain page may need none. */
 function screenComponentProblems(project) {
   return placed(project)
     .filter((record) => fm(record).kind === "screen" && !list(fm(record).uses).length)
-    .map((record) => problem(record, "uses no component", "list in uses the components it shows, and draw its zones with them"));
+    .map((record) => ({ ...problem(record, "uses no component", "list in uses the components it shows, and draw its zones with them"), severity: WARNING }));
 }
 
 /** The one problem a system.md of another format earns: every rule would misread it. */
