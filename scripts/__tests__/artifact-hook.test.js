@@ -508,72 +508,91 @@ test("a report a shell command wrote and committed in the turn is judged at its 
   for (const call of scans) assert.equal(pathspec(call), pathspec(scans[0]), call);
 });
 
-// each way a session moves HEAD onto commits other sessions merged on the remote default branch
-const MOVES = {
-  "a fast-forward pull": (g) => g("merge", "--quiet", "--ff-only", "origin/next"),
-  "a checkout of the default branch": (g) => g("checkout", "--quiet", "--detach", "origin/next"),
-  "a merge of the default branch": (g, own) => {
-    own();
-    g("merge", "--quiet", "--no-edit", "origin/next");
-  },
-  "a rebase on the default branch": (g, own) => {
-    own();
-    g("rebase", "--quiet", "origin/next");
-  },
-};
+test.describe("commits the session did not make", { skip: process.platform === "win32" }, () => {
+  const own = `${REVIEW_TASK}/review.md`;
+  const merged = "aidd_docs/tasks/2026_12/2026_12_02_pay/review.md";
 
-for (const [move, apply] of Object.entries(MOVES)) {
-  test(`after ${move}, the turn judges its own report and none the move brought in`, { skip: process.platform === "win32" }, () => {
-    const own = `${REVIEW_TASK}/review.md`;
-    const merged = "aidd_docs/tasks/2026_12/2026_12_02_pay/review.md";
+  /** A committed session with `origin/HEAD` naming `ref`, and the git of its project. */
+  function sessionWithRemote(ref) {
     const s = committedSession("aidd-dev");
     const g = (...args) => fixtureGit(s.root, ...args);
+    g("symbolic-ref", "refs/remotes/origin/HEAD", ref);
+    return { s, g };
+  }
+
+  /** Commits the session's own broken report. */
+  function commitOwn(s, g) {
+    s.put(own, RAW_REVIEW);
+    g("add", "-A");
+    g("commit", "--quiet", "-m", "own review");
+  }
+
+  /** Puts on `origin/next` a broken report another session merged, then moves HEAD back to where it was. */
+  function mergeElsewhere(s, g) {
     const base = g("rev-parse", "HEAD").trim();
     s.put(merged, RAW_REVIEW);
     g("add", "-A");
     g("commit", "--quiet", "-m", "merged by another session");
     g("update-ref", "refs/remotes/origin/next", "HEAD");
-    g("symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/next");
     g("reset", "--quiet", "--hard", base);
-    let committed = false;
-    apply(g, () => {
+  }
+
+  const judged = (found, file) => found?.some((line) => line.startsWith(`${file}:`)) ?? false;
+
+  const MOVES = {
+    "a fast-forward pull": (s, g) => {
+      g("merge", "--quiet", "--ff-only", "origin/next");
       s.put(own, RAW_REVIEW);
-      g("add", "-A");
-      g("commit", "--quiet", "-m", "own review");
-      committed = true;
+    },
+    "a checkout of the default branch": (s, g) => {
+      g("checkout", "--quiet", "--detach", "origin/next");
+      s.put(own, RAW_REVIEW);
+    },
+    "a merge of the default branch": (s, g) => {
+      commitOwn(s, g);
+      g("merge", "--quiet", "--no-edit", "origin/next");
+    },
+    "a rebase on the default branch": (s, g) => {
+      commitOwn(s, g);
+      g("rebase", "--quiet", "origin/next");
+    },
+  };
+
+  for (const [move, apply] of Object.entries(MOVES)) {
+    test(`after ${move}, its own report is judged and none the move brought in`, () => {
+      const { s, g } = sessionWithRemote("refs/remotes/origin/next");
+      mergeElsewhere(s, g);
+
+      apply(s, g);
+      s.shell("git pull");
+      const found = lines(s.stop());
+
+      assert.ok(judged(found, own), String(found));
+      assert.ok(!judged(found, merged), String(found));
     });
-    if (!committed) s.put(own, RAW_REVIEW);
-    s.shell("git pull");
+  }
+
+  test("its own commits stay judged once its branch is pushed, until the default branch holds them", () => {
+    const { s, g } = sessionWithRemote("refs/remotes/origin/next");
+    g("update-ref", "refs/remotes/origin/next", "HEAD");
+
+    commitOwn(s, g);
+    g("update-ref", "refs/remotes/origin/feat/review", "HEAD");
+    s.shell("git push");
     const found = lines(s.stop());
-    assert.ok(found?.some((line) => line.startsWith(`${own}:`)), String(found));
-    assert.ok(found.every((line) => !line.startsWith(`${merged}:`)), String(found));
+
+    assert.ok(judged(found, own), String(found));
   });
-}
 
-test("a remote default branch that no longer resolves leaves the session's own commits judged", { skip: process.platform === "win32" }, () => {
-  const own = `${REVIEW_TASK}/review.md`;
-  const s = committedSession("aidd-dev");
-  const g = (...args) => fixtureGit(s.root, ...args);
-  g("symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/gone");
-  s.put(own, RAW_REVIEW);
-  g("add", "-A");
-  g("commit", "--quiet", "-m", "own review");
-  s.shell("git commit -am review");
-  assert.ok(lines(s.stop())?.some((line) => line.startsWith(`${own}:`)));
-});
+  test("with a remote default branch that no longer resolves, its own commits stay judged", () => {
+    const { s, g } = sessionWithRemote("refs/remotes/origin/gone");
 
-test("a session's own commits stay judged once it pushes its branch, until the default branch holds them", { skip: process.platform === "win32" }, () => {
-  const own = `${REVIEW_TASK}/review.md`;
-  const s = committedSession("aidd-dev");
-  const g = (...args) => fixtureGit(s.root, ...args);
-  g("update-ref", "refs/remotes/origin/next", "HEAD");
-  g("symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/next");
-  s.put(own, RAW_REVIEW);
-  g("add", "-A");
-  g("commit", "--quiet", "-m", "own review");
-  g("update-ref", "refs/remotes/origin/feat/review", "HEAD");
-  s.shell("git push");
-  assert.ok(lines(s.stop())?.some((line) => line.startsWith(`${own}:`)));
+    commitOwn(s, g);
+    s.shell("git commit -am review");
+    const found = lines(s.stop());
+
+    assert.ok(judged(found, own), String(found));
+  });
 });
 
 test("a start commit git cannot reach, or one that is no commit id, leaves the turn judged on what git status sees", () => {
