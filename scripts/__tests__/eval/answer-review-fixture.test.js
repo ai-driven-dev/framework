@@ -5,7 +5,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { after, before, test } = require("node:test");
 
-const CASE = path.join(__dirname, "..", "..", "..", "evals", "answer-review-flow");
+const CASE = path.join(__dirname, "..", "..", "..", "evals", "answer-review", "auto");
 // A git hook exports GIT_DIR and GIT_INDEX_FILE: the fixture's git calls would hit this repository instead of the scratch project.
 const CLEAN_ENV = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")));
 let root;

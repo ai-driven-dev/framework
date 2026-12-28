@@ -3,7 +3,7 @@ const { test } = require("node:test");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { forgetRuns, isPermissionPrompt, normalizeTranscript, transcriptFinder, withScreenTail } = require("../../eval/interactive.cjs");
+const { resumableCases, forgetRuns, isPermissionPrompt, normalizeTranscript, transcriptFinder, withScreenTail } = require("../../eval/interactive.cjs");
 
 const use = (id, name, input) => ({ type: "assistant", message: { content: [{ type: "tool_use", id, name, input }] } });
 const result = (id, text) => ({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: id, content: [{ type: "text", text }] }] } });
@@ -111,5 +111,21 @@ test("forgetting a run deletes its directory and its transcript's whole project 
     assert.deepEqual([fs.existsSync(kept.dir), fs.existsSync(kept.project)], [true, true]);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("resumableCases: nested cases holding a resume folder, filtered by name like claude plugin eval", () => {
+  const evals = fs.mkdtempSync(path.join(os.tmpdir(), "eval-interactive-"));
+  for (const [name, resume] of [["sdlc/auto", false], ["sdlc/pause", true], ["fix-bug/pause", true]]) {
+    const dir = path.join(evals, name);
+    fs.mkdirSync(path.join(dir, resume ? "resume" : "graders"), { recursive: true });
+    fs.writeFileSync(path.join(dir, "case.yaml"), `name: ${name}\n`);
+    fs.writeFileSync(path.join(dir, "prompt.md"), "---\nplugins: []\n---\nhi\n");
+  }
+  try {
+    assert.deepEqual(resumableCases(evals, "*").map((d) => path.relative(evals, d)).sort(), ["fix-bug/pause", "sdlc/pause"]);
+    assert.deepEqual(resumableCases(evals, "sdlc/*").map((d) => path.relative(evals, d)), ["sdlc/pause"]);
+  } finally {
+    fs.rmSync(evals, { recursive: true, force: true });
   }
 });

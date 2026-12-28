@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Runs the eval cases of `claude plugin eval` (evals/<case>/) on OpenCode or Codex.
+ * Runs the eval cases of `claude plugin eval` (evals/<flow>/<case>/) on OpenCode or Codex.
  * A host stream is normalized into Claude-named tool calls so the graders read unchanged;
  * only deterministic graders score, `llm` and `baseline` are reported unscored.
  */
@@ -496,14 +496,24 @@ function parseArgs(argv) {
   return o;
 }
 
+/** `claude plugin eval --case`: a star spans folders, so `sdlc/*` picks a flow and `*` every case. */
+function caseMatcher(glob) {
+  return new RegExp(`^${glob.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".")}$`);
+}
+
+/** Every folder under the evals dir holding a case.yaml, at any depth; results/ is output, not cases. */
+function findCases(evals) {
+  return fs
+    .readdirSync(evals, { recursive: true })
+    .filter((f) => path.basename(f) === "case.yaml" && !f.startsWith(`results${path.sep}`))
+    .map((f) => path.join(evals, path.dirname(f)))
+    .sort();
+}
+
 /** Each case the filter matches with the branches to run it with; a filter that selects nothing must not pass as a green run. */
 function selectCases(evals, opts) {
-  const nameRe = globToRegExp(opts.case);
-  const cases = fs
-    .readdirSync(evals)
-    .filter((d) => fs.existsSync(path.join(evals, d, "case.yaml")))
-    .map((d) => loadCase(path.join(evals, d)))
-    .filter((c) => nameRe.test(c.name));
+  const nameRe = caseMatcher(opts.case);
+  const cases = findCases(evals).map(loadCase).filter((c) => nameRe.test(c.name));
   if (!cases.length) throw new Error(`no case matches ${opts.case}`);
   // --resume answers each held run with its case's resume branches; without it a run is one turn.
   const selected = cases.map((c) => ({ c, branches: opts.resume ? loadBranches(c.dir) : [null] })).filter(({ branches }) => branches.length);
@@ -569,6 +579,8 @@ if (require.main === module) {
 }
 
 module.exports = {
+  caseMatcher,
+  findCases,
   MAX_HOLDS,
   runEnded,
   afterReply,

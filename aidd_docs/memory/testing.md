@@ -21,7 +21,7 @@
 
 ## Evals
 
-- A case is `evals/<case>/`: `prompt.md`, which lists the plugins it loads, `graders/*.md`, `case.yaml` and its scaffold; `claude plugin eval` runs it 3 times.
+- A case is `evals/<flow>/<case>/`, named `<flow>/<case>`: `prompt.md`, which lists the plugins it loads, `graders/*.md`, `case.yaml` and its scaffold; `claude plugin eval` runs it 3 times.
 - Grade the outcome and the steps the flow promises with `tool_used`, `tool_order`, `file_exists` and `regex`; an `llm` grader only for short text.
 - Compare runs on one model and one commit; rerun a red case once, and fix only a failure that repeats; a real failure becomes a case.
 - Runs spend tokens under `EVAL_BUDGET_USD` and stay local: `make eval` passes `--no-publish`.

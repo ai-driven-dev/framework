@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Runs the interactive eval cases (evals/<case>/resume/<branch>/) in a real Claude Code session inside tmux:
+ * Runs the interactive eval cases (evals/<flow>/<case>/resume/<branch>/) in a real Claude Code session inside tmux:
  * the case prompt is typed, the session must hold (graders/), then the branch's reply.md is typed and the
  * session is graded again on what it did after the reply (resume/<branch>/graders/).
  * Graders are the ones of `claude plugin eval`, scored by run.cjs; the trace is the session's own transcript.
@@ -10,7 +10,7 @@ const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { afterReply, answerHolds, globToRegExp, gradeAll, lines, loadBranches, loadCase, pool, runEnded, scoreRun } = require("./run.cjs");
+const { afterReply, answerHolds, caseMatcher, findCases, gradeAll, lines, loadBranches, loadCase, pool, runEnded, scoreRun } = require("./run.cjs");
 
 const ROOT = path.join(__dirname, "..", "..");
 const MS = 1000;
@@ -249,15 +249,18 @@ function parseArgs(argv) {
   return opts;
 }
 
+/** The case folders that hold a resume/ and whose name matches the glob. */
+function resumableCases(evals, glob) {
+  const nameRe = caseMatcher(glob);
+  return findCases(evals).filter((dir) => fs.existsSync(path.join(dir, "resume")) && nameRe.test(loadCase(dir).name));
+}
+
 async function main(argv) {
   const opts = parseArgs(argv);
-  const pattern = globToRegExp(opts.case);
   const evals = path.join(ROOT, "evals");
   const results = [];
   const tasks = [];
-  for (const name of fs.readdirSync(evals).sort()) {
-    const dir = path.join(evals, name);
-    if (!pattern.test(name) || !fs.existsSync(path.join(dir, "resume"))) continue;
+  for (const dir of resumableCases(evals, opts.case)) {
     const c = loadCase(dir);
     for (const branch of loadBranches(dir)) {
       for (let n = 1; n <= opts.runs; n++) {
@@ -294,4 +297,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { forgetRuns, isPermissionPrompt, normalizeTranscript, transcriptFinder, withScreenTail };
+module.exports = { resumableCases, forgetRuns, isPermissionPrompt, normalizeTranscript, transcriptFinder, withScreenTail };

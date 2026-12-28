@@ -29,6 +29,8 @@ const {
   parseArgs,
   scoreRun,
   selectCases,
+  findCases,
+  caseMatcher,
 } = require("../../eval/run.cjs");
 
 const FIXTURES = path.join(__dirname, "fixtures");
@@ -211,7 +213,7 @@ test("a reply goes back into the same session: codex resumes its last one, openc
 });
 
 test("loadBranches reads each resume branch of a real pause case: its reply, its follow-up, its graders", () => {
-  const branches = loadBranches(path.join(ROOT, "evals", "sdlc-pause"));
+  const branches = loadBranches(path.join(ROOT, "evals", "sdlc", "pause"));
   const byName = Object.fromEntries(branches.map((b) => [b.name, b]));
   assert.deepEqual(Object.keys(byName), ["abandoned", "approved", "revised"]);
   assert.equal(byName.approved.reply, "Approved, go ahead.");
@@ -231,9 +233,9 @@ test("a file target with a glob reads every file it matches", () => {
 });
 
 test("loadCase reads a real evals case: scaffold, plugins, timeout, body and graders", () => {
-  const c = loadCase(path.join(ROOT, "evals", "no-flow"));
-  assert.equal(c.name, "no-flow");
-  assert.equal(c.scaffold, path.join(ROOT, "evals", "no-flow", "fixture.sh"));
+  const c = loadCase(path.join(ROOT, "evals", "guards", "no-flow"));
+  assert.equal(c.name, "guards/no-flow");
+  assert.equal(c.scaffold, path.join(ROOT, "evals", "guards", "no-flow", "fixture.sh"));
   assert.equal(c.timeoutSeconds, 300);
   assert.match(c.prompt, /^What does `slug` in `src\/slug\.js` return/);
   assert.deepEqual(
@@ -345,12 +347,12 @@ test("rolloutCalls: a tool output may be a plain string as well as a list of tex
 
 test("selectCases: a filter that matches no case, or no resumable one under --resume, is an error", () => {
   const evals = path.join(ROOT, "evals");
-  assert.ok(selectCases(evals, { case: "no-flow" }).length === 1);
+  assert.ok(selectCases(evals, { case: "guards/no-flow" }).length === 1);
   assert.throws(() => selectCases(evals, { case: "no-such-*" }), /no case matches no-such-\*/);
-  assert.throws(() => selectCases(evals, { case: "no-flow", resume: true }), /no case with resume branches/);
-  const resumable = selectCases(evals, { case: "*-pause", resume: true });
+  assert.throws(() => selectCases(evals, { case: "guards/no-flow", resume: true }), /no case with resume branches/);
+  const resumable = selectCases(evals, { case: "*/pause", resume: true });
   assert.ok(resumable.length > 0 && resumable.every(({ branches }) => branches.length > 0));
-  assert.deepEqual(selectCases(evals, { case: "no-flow" })[0].branches, [null]);
+  assert.deepEqual(selectCases(evals, { case: "guards/no-flow" })[0].branches, [null]);
 });
 
 test("parseArgs: flags with values, numbers, switches, defaults; a missing host or model or an unknown flag throws", () => {
@@ -429,4 +431,37 @@ test("afterReply: calls after the held ones, the message only from turns after t
   assert.equal(silent.lastMessage, "");
   assert.equal(silent.raw, "r");
   assert.equal(afterReply(held, full, { calls: [], lastMessage: "Done.", raw: "r" }).lastMessage, "Done.");
+});
+
+const nestedEvals = () => {
+  const evals = tmp();
+  for (const name of ["sdlc/auto", "sdlc/pause", "guards/no-flow", "solo"]) {
+    const dir = path.join(evals, name);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, "case.yaml"), `name: ${name}\n`);
+    fs.writeFileSync(path.join(dir, "prompt.md"), "---\nplugins: []\n---\nhi\n");
+  }
+  fs.mkdirSync(path.join(evals, "_shared"));
+  fs.mkdirSync(path.join(evals, "results", "run"), { recursive: true });
+  fs.writeFileSync(path.join(evals, "results", "run", "case.yaml"), "name: stale\n");
+  return evals;
+};
+
+test("findCases: every case.yaml under the evals dir, nested or not, results excluded", () => {
+  const evals = nestedEvals();
+  const found = findCases(evals).map((d) => path.relative(evals, d));
+  assert.deepEqual(found.sort(), ["guards/no-flow", "sdlc/auto", "sdlc/pause", "solo"]);
+});
+
+test("caseMatcher: a star spans folders like claude plugin eval's --case, a flow glob picks its cases", () => {
+  assert.ok(caseMatcher("*").test("sdlc/auto"));
+  assert.ok(caseMatcher("sdlc/*").test("sdlc/pause"));
+  assert.ok(!caseMatcher("sdlc/*").test("guards/no-flow"));
+  assert.ok(!caseMatcher("sdlc").test("sdlc/auto"));
+});
+
+test("selectCases: a flow glob selects the nested cases of that flow, by their name", () => {
+  const names = selectCases(nestedEvals(), { case: "sdlc/*" }).map(({ c }) => c.name);
+  assert.deepEqual(names.sort(), ["sdlc/auto", "sdlc/pause"]);
+  assert.equal(selectCases(nestedEvals(), { case: "*" }).length, 4);
 });
