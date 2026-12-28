@@ -418,14 +418,14 @@ describe("aidd-ui records and history", () => {
       assert.deepEqual(found(), []);
     });
 
-    it("names a screen that uses no component", () => {
+    it("warns of a screen that uses no component", () => {
       change(HOME, "uses: [search-field, dialog]", "uses: []");
-      assert.deepEqual(found(), [["error", "uses no component"]]);
+      assert.deepEqual(found(), [["warning", "uses no component"]]);
     });
 
-    it("names a screen with no uses", () => {
+    it("warns of a screen with no uses", () => {
       change(HOME, "uses: [search-field, dialog]\n", "");
-      assert.deepEqual(found(), [["error", "uses no component"]]);
+      assert.deepEqual(found(), [["warning", "uses no component"]]);
     });
   });
 
