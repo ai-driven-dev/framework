@@ -3,8 +3,15 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { generateKiloHooksBridge } from "../../../../src/contexts/tools/domain/behaviours/kilo/kilo-hooks-bridge.model.js";
-import { generateOpencodeHooksBridge } from "../../../../src/contexts/tools/domain/behaviours/opencode/opencode-hooks-bridge.model.js";
+import {
+  generateKiloHooksBridge,
+  kiloBridgeRuntime,
+} from "../../../../src/contexts/tools/domain/behaviours/kilo/kilo-hooks-bridge.model.js";
+import {
+  generateOpencodeHooksBridge,
+  opencodeBridgeRuntime,
+} from "../../../../src/contexts/tools/domain/behaviours/opencode/opencode-hooks-bridge.model.js";
+import { BRIDGE_RUNTIME_FILE } from "../../../../src/contexts/tools/domain/bridges/event-bridge.js";
 import { madeFolder } from "./made-folders.builder.js";
 
 export const ROOT = "$" + "{CLAUDE_PLUGIN_ROOT}";
@@ -25,6 +32,8 @@ export interface BridgedHost {
   /** Its name in what its bridge logs. */
   readonly label: string;
   readonly generate: (hooksJson: string, plugin: string, hookLimitMs?: number) => string | null;
+  /** The module every plugin's bridge imports. */
+  readonly runtime: () => string;
   /** What the host loads of the descriptor. */
   readonly descriptorKeys: readonly string[];
   /** The client call its bridge sends a Stop follow-up through. */
@@ -37,6 +46,7 @@ export const BRIDGED_HOSTS: readonly BridgedHost[] = [
     label: "OpenCode",
     generate: (hooksJson, plugin, hookLimitMs = PATIENT_HOOK_LIMIT_MS) =>
       generateOpencodeHooksBridge(hooksJson, plugin, hookLimitMs).content,
+    runtime: opencodeBridgeRuntime,
     descriptorKeys: ["id", "server", "setup"],
     followUp: "prompt",
   },
@@ -45,6 +55,7 @@ export const BRIDGED_HOSTS: readonly BridgedHost[] = [
     label: "Kilo",
     generate: (hooksJson, plugin, hookLimitMs = PATIENT_HOOK_LIMIT_MS) =>
       generateKiloHooksBridge(hooksJson, plugin, hookLimitMs).content,
+    runtime: kiloBridgeRuntime,
     descriptorKeys: ["id", "server"],
     followUp: "promptAsync",
   },
@@ -118,27 +129,33 @@ export async function jsonLines<T>(path: string): Promise<T[]> {
 /** A script's node start alone can outlast the shipped limit on a loaded machine; a case not about the limit generates a patient one. */
 const PATIENT_HOOK_LIMIT_MS = 45_000;
 
-/** Writes the bridge where a build puts it, beside the events adapter OpenCode's module imports. */
+/** Writes the bridge where a build puts it, beside the runtime and the events adapter its module
+ * imports; `into` places another plugin in a folder already placed. */
 export async function placeBridge({
   prefix,
   plugin,
   bridge,
+  runtime,
   scripts: written,
   eventsAdapter,
+  into,
 }: {
   readonly prefix: string;
   readonly plugin: string;
   readonly bridge: string;
+  readonly runtime: string;
   readonly scripts: Readonly<Record<string, string>>;
   readonly eventsAdapter?: string;
+  readonly into?: string;
 }): Promise<{ readonly dir: string; readonly scripts: string; readonly module: string }> {
-  const dir = await madeFolder(prefix);
+  const dir = into ?? (await madeFolder(prefix));
   const scripts = join(dir, "hooks", plugin);
   await mkdir(join(dir, "plugin"), { recursive: true });
   for (const [name, content] of Object.entries(written)) {
     await mkdir(dirname(join(scripts, name)), { recursive: true });
     await writeFile(join(scripts, name), content);
   }
+  await writeFile(join(dir, "hooks", BRIDGE_RUNTIME_FILE), runtime);
   await writeFile(
     join(dir, "hooks", "opencode-events.js"),
     eventsAdapter ?? (await readFile(OPENCODE_EVENTS, "utf8"))

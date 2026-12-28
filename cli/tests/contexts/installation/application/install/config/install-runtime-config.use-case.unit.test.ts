@@ -58,9 +58,10 @@ describe("installing a tool's runtime config", () => {
     );
     expect(result.skipped).toBe(false);
     expect(result.warnings).toStrictEqual([]);
-    expect(manifest.getToolFiles(TOOL.opencode)).toStrictEqual([
-      { relativePath: RUNTIME, hash: FileHash.of(content) },
-    ]);
+    expect(manifest.getToolFiles(TOOL.opencode)).toContainEqual({
+      relativePath: RUNTIME,
+      hash: FileHash.of(content),
+    });
   });
 
   it("writes config on fresh install", async () => {

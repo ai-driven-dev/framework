@@ -37,6 +37,7 @@ function emit(input: {
   present?: readonly string[];
   base?: string;
   events?: string | Record<string, unknown>;
+  runtime?: string;
 }): readonly ConfigArtifactFile[] {
   return configArtifactOf().emit({
     builtPlugins: input.builtPlugins ?? [],
@@ -53,6 +54,7 @@ function emit(input: {
         },
       ],
       ["opencode-events.js", input.events ?? "export async function setupOpencodeEvents() {}"],
+      ["aidd-bridge.js", input.runtime ?? "export function pluginBridge() {}"],
     ]),
   });
 }
@@ -69,23 +71,26 @@ describe("building OpenCode's flat contract", () => {
     ]);
     expect(configArtifactOf().assets).toStrictEqual({
       tool: TOOL.opencode,
-      names: ["opencode.json", "opencode-events.js"],
+      names: ["opencode.json", "opencode-events.js", "aidd-bridge.js"],
     });
   });
 
   it.each(["aidd-dev.js", "aidd-dev-hooks.js"])(
-    "delivers one shared adapter outside plugin discovery when %s was built",
+    "delivers the adapter and the runtime the bridges share, once, outside plugin discovery when %s was built",
     (entry) => {
       const adapter = "export async function setupOpencodeEvents() {}";
+      const runtime = "export function pluginBridge() {}";
       const files = emit({
         builtPlugins: ["aidd-dev", "aidd-pm"],
         present: [`.opencode/plugin/${entry}`],
         events: adapter,
+        runtime,
       });
 
       expect(files).toStrictEqual([
         { path: "opencode.json", content: expect.any(String) },
         { path: ".opencode/hooks/opencode-events.js", content: adapter },
+        { path: ".opencode/hooks/aidd-bridge.js", content: runtime },
       ]);
     }
   );
@@ -124,7 +129,7 @@ describe("building OpenCode's flat contract", () => {
         present: [".opencode/plugin/aidd-dev.js"],
         events: {},
       })
-    ).toThrow(new TypeError("OpenCode event adapter must be source text"));
+    ).toThrow(new TypeError("opencode-events.js must be source text"));
   });
 
   it("writes no manifest and no marketplace of its own", () => {

@@ -3,7 +3,14 @@ import opencodeEvents from "../../../assets/configs/opencode/opencode-events.js.
 // biome-ignore lint/correctness/noUnresolvedImports: a source text the bundler inlines, never run here
 import adapter from "../../../assets/hooks-runtime/host-bridge.cjs";
 import { buildOpencodeFlatContract } from "../../contexts/tools/domain/behaviours/opencode/opencode-build.model.js";
-import { declareBridgeHooks } from "../../contexts/tools/domain/bridges/event-bridge.js";
+import {
+  OPENCODE_BRIDGE_NATIVES,
+  opencodeBridgeRuntime,
+} from "../../contexts/tools/domain/behaviours/opencode/opencode-hooks-bridge.model.js";
+import {
+  BRIDGE_RUNTIME_FILE,
+  declareBridgeHooks,
+} from "../../contexts/tools/domain/bridges/event-bridge.js";
 import { agentFrontmatterOf } from "../../contexts/tools/domain/formats/agents/agent-format.js";
 import {
   aiddCommandsUnder,
@@ -68,11 +75,16 @@ const FLAT_PLACEMENT = flatPlacement({
   },
 });
 
+/** The modules every plugin's bridge imports, written once per project. */
+const BRIDGE_RUNTIMES = [
+  { asset: "opencode-events.js", path: `${DIRECTORY}hooks/opencode-events.js` },
+  { asset: BRIDGE_RUNTIME_FILE, path: `${DIRECTORY}hooks/${BRIDGE_RUNTIME_FILE}` },
+] as const;
+
 // OpenCode scans no "hooks" family: scripts land under `hooks/` per plugin and are never imported.
 const hooks = declareBridgeHooks(
   { toolId: "opencode", directory: DIRECTORY, adapter },
-  // SessionStart runs on the first event naming a session; `session.created` marks a new one.
-  ["session.created", "tool.execute.after", "session.idle", "tool.execute.before", "chat.message"],
+  OPENCODE_BRIDGE_NATIVES,
   {
     // The loader scans `{plugin,plugins}/*.{ts,js}` one level: only a plugin module or bridge fits.
     loaderEntry: {
@@ -80,10 +92,7 @@ const hooks = declareBridgeHooks(
       // The one hook filename that is, by convention, a plugin's own OpenCode plugin module.
       baseName: "opencode-plugin.js",
     },
-    bridgeRuntime: {
-      asset: "opencode-events.js",
-      path: `${DIRECTORY}hooks/opencode-events.js`,
-    },
+    bridgeRuntimes: BRIDGE_RUNTIMES,
   }
 );
 
@@ -117,9 +126,15 @@ export const opencode = defineAiTool(
         delivery: "section",
       },
       {
-        name: hooks.bridgeRuntime.asset,
+        name: BRIDGE_RUNTIMES[0].asset,
         content: opencodeEvents,
-        destination: hooks.bridgeRuntime.path,
+        destination: BRIDGE_RUNTIMES[0].path,
+        delivery: "runtime",
+      },
+      {
+        name: BRIDGE_RUNTIMES[1].asset,
+        content: opencodeBridgeRuntime(),
+        destination: BRIDGE_RUNTIMES[1].path,
         delivery: "runtime",
       },
     ],

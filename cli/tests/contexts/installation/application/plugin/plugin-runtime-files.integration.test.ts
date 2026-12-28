@@ -77,6 +77,7 @@ describe("plugin runtime files on an existing tool", () => {
     expect(manifest?.getToolFiles(TOOL.opencode).map((file) => file.relativePath)).toEqual([
       "opencode.json",
       EVENTS_FILE,
+      ".opencode/hooks/aidd-bridge.js",
     ]);
     expect(manifest?.getPlugins(TOOL.opencode)[0]?.files.has(EVENTS_FILE)).toBe(false);
   });

@@ -23,14 +23,18 @@ function emit(input: {
   rulesGlobs?: readonly string[];
   existing?: Readonly<Record<string, string>>;
   asset?: string | Record<string, unknown>;
+  present?: readonly string[];
 }): readonly ConfigArtifactFile[] {
   return configArtifactOf().emit({
     builtPlugins: input.builtPlugins ?? [],
     pluginMcp: input.pluginMcp ?? new Map(),
     rulesGlobs: input.rulesGlobs ?? [],
     existing: new Map(Object.entries(input.existing ?? {})),
-    present: new Set(),
-    assets: new Map([["kilo.json", input.asset ?? { $schema: "https://app.kilo.ai/config.json" }]]),
+    present: new Set(input.present ?? []),
+    assets: new Map<string, string | Record<string, unknown>>([
+      ["kilo.json", input.asset ?? { $schema: "https://app.kilo.ai/config.json" }],
+      ["aidd-bridge.js", "export function pluginBridge() {}"],
+    ]),
   });
 }
 
@@ -67,8 +71,24 @@ describe("building Kilo's flat contract", () => {
       "kilo.json",
       "kilo.jsonc",
     ]);
-    expect(configArtifactOf().assets).toStrictEqual({ tool: TOOL.kilo, names: ["kilo.json"] });
-    expect(configArtifactOf().probes(["aidd-dev"])).toStrictEqual([]);
+    expect(configArtifactOf().assets).toStrictEqual({
+      tool: TOOL.kilo,
+      names: ["kilo.json", "aidd-bridge.js"],
+    });
+    expect(configArtifactOf().probes(["aidd-dev"])).toStrictEqual([
+      ".kilo/plugin/aidd-dev.js",
+      ".kilo/plugin/aidd-dev-hooks.js",
+    ]);
+  });
+
+  it("delivers the runtime the bridges share once a plugin's bridge was built, and none before", () => {
+    const paths = (present: readonly string[]) =>
+      emit({ builtPlugins: ["aidd-dev", "aidd-pm"], present }).map((file) => file.path);
+
+    expect([paths([".kilo/plugin/aidd-dev-hooks.js"]), paths([])]).toStrictEqual([
+      [".kilo/kilo.jsonc", ".kilo/hooks/aidd-bridge.js"],
+      [".kilo/kilo.jsonc"],
+    ]);
   });
 
   it("writes Kilo's project-local base config and Kilo-compatible MCP entries", () => {

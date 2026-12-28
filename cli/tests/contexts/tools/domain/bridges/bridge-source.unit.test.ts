@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   ANSWER_OF_SOURCE,
-  hooksDirDeclaration,
   reportHookFailureSource,
 } from "../../../../../src/contexts/tools/domain/bridges/bridge-source.js";
 
@@ -85,18 +84,5 @@ describe("the source every generated bridge writes the same way", () => {
     report("a.cjs", "boom");
 
     expect(warned).toEqual(["[aidd] Probe hook a.cjs failed: boom"]);
-  });
-
-  it("resolves the scripts folder of a plugin from the module's own url", () => {
-    const declaration = hooksDirDeclaration("probe").replace(
-      "import.meta.url",
-      JSON.stringify("file:///host/plugin/bridge.mjs")
-    );
-
-    expect(
-      evaluated<string>(declaration, "HOOKS_DIR", {
-        fileURLToPath: (url: URL) => url.pathname,
-      })
-    ).toBe("/host/hooks/probe/");
   });
 });

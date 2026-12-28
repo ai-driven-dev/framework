@@ -28,8 +28,14 @@ const FLAT_FOLDS: Record<string, Record<string, string[]>> = {
   claude: { "flat hooks file": [".claude/settings.json"], "flat MCP file": [".mcp.json"] },
   cursor: { "flat hooks file": [".cursor/hooks.json"], "flat MCP file": [".cursor/mcp.json"] },
   copilot: { "flat MCP file": [".vscode/mcp.json"] },
-  opencode: { "flat config artifact": [".opencode/hooks/opencode-events.js", "opencode.json"] },
-  kilo: { "flat config artifact": [".kilo/kilo.jsonc"] },
+  opencode: {
+    "flat config artifact": [
+      ".opencode/hooks/aidd-bridge.js",
+      ".opencode/hooks/opencode-events.js",
+      "opencode.json",
+    ],
+  },
+  kilo: { "flat config artifact": [".kilo/hooks/aidd-bridge.js", ".kilo/kilo.jsonc"] },
   codex: {
     "flat hooks file": [".codex/hooks.json"],
     "flat config artifact": [".codex/config.toml"],

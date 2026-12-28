@@ -9,8 +9,15 @@ describe("generating OpenCode's hooks bridge", () => {
     const bridge = generateOpencodeHooksBridge(STOP_HOOK, "aidd-test").content;
 
     expect(bridge).toContain('import { setupOpencodeEvents } from "../hooks/opencode-events.js";');
-    expect(bridge).toContain("export const AiddTestHooks = async (input) => {");
+    expect(bridge).toContain("export const AiddTestHooks = opencodeServer(bridgeHooks);");
     expect(bridge).toContain('id: "aidd-test-hooks"');
     expect(bridge).toContain("setup: (ctx) => setupOpencodeEvents(ctx, AiddTestHooks),");
+  });
+
+  it("holds the plugin's scripts under the OpenCode event that runs them, and none of the runtime", () => {
+    const bridge = generateOpencodeHooksBridge(STOP_HOOK, "aidd-test").content ?? "";
+
+    expect(bridge).toContain('    // session.idle\n    Stop: [{"script":"a.cjs","args":[]}],');
+    expect(bridge).not.toContain("function runCapture");
   });
 });
