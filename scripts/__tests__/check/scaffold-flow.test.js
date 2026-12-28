@@ -186,8 +186,16 @@ describe("scaffold flow", () => {
       assert.deepEqual(rulesOf(flow), ["FLOW-02"]);
     });
 
-    it("refuses a flow that drops or rewords a standard rule", () => {
-      for (const change of [(text) => text.replace(/^- Wait for each agent.*\n/mu, ""), (text) => text.replace("holding at each wait", "pausing now and then"), (text) => text.replace(/^- Repair each finding once.*\n/mu, ""), (text) => text.replace(/^- Brief every executor to prove.*\n/mu, "")]) {
+    it("writes the opening line between the title and the graph, and one standard rule", () => {
+      const lines = fs.readFileSync(path.join(scaffold(PLAN).flow, "SKILL.md"), "utf8").split("\n");
+      const opening = lines.findIndex((text) => text.startsWith("Before any other step, start the run"));
+      const rules = lines.slice(lines.indexOf("## Transversal rules")).filter((text) => text.startsWith("- "));
+      assert.ok(lines.indexOf("# Check a project") < opening && opening < lines.indexOf("```mermaid"), lines.join("\n"));
+      assert.deepEqual(rules.map((text) => text.split(" ")[1]), ["Withhold"]);
+    });
+
+    it("refuses a flow that drops or rewords its opening line or its standard rule", () => {
+      for (const change of [(text) => text.replace(/^Before any other step.*\n/mu, ""), (text) => text.replace("start the run with", "begin with"), (text) => text.replace(/^- Withhold.*\n/mu, ""), (text) => text.replace("reverting cannot undo", "nobody can undo")]) {
         const flow = drawn();
         edit(flow, "SKILL.md", change);
         assert.deepEqual(rulesOf(flow), ["FLOW-03"]);
@@ -207,7 +215,7 @@ describe("scaffold flow", () => {
       fs.cpSync(GENERATE, generate.at("skill"), { recursive: true });
       edit(generate.at("skill"), "assets/flow-template.md", (text) => text.replace(/\n/gu, "\r\n"));
       assert.deepEqual(rulesOf(flow, generate.at("skill/scripts/contract.json")), []);
-      edit(flow, "SKILL.md", (text) => text.replace(/^- Wait for each agent.*\n/mu, ""));
+      edit(flow, "SKILL.md", (text) => text.replace(/^Before any other step.*\n/mu, ""));
       assert.deepEqual(rulesOf(flow, generate.at("skill/scripts/contract.json")), ["FLOW-03"]);
     });
 
@@ -222,7 +230,7 @@ describe("scaffold flow", () => {
       const generate = scratchRoot("scaffold-flow-generate-");
       scratch.push(generate);
       fs.cpSync(GENERATE, generate.at("skill"), { recursive: true });
-      edit(generate.at("skill"), "assets/flow-template.md", (text) => text.replace("- Wait for each agent's result before ending the turn.", "- Wait for each agent's report before ending the turn."));
+      edit(generate.at("skill"), "assets/flow-template.md", (text) => text.replace("start the run with", "begin with"));
       assert.deepEqual(rulesOf(flow, generate.at("skill/scripts/contract.json")), ["FLOW-03"]);
     });
   });

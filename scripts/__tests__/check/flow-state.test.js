@@ -163,6 +163,13 @@ describe("flow state", () => {
       assert.equal(run("start", "auto").out.trimEnd().split("\n").at(-1), close("repaired|gave-up"));
     }));
 
+  it("points each call of a phase at the flow's agent brief", () =>
+    withFlow(({ flow, run }) => {
+      const started = run("start", "auto").out;
+
+      assert.ok(started.includes(path.join(flow, "assets", "brief.md")), started);
+    }));
+
   it("lists the calls of the phase a resumed run stands in", () =>
     withFlow(({ run }) => {
       run("start", "interactive");
@@ -526,6 +533,38 @@ describe("flow state waits", () => {
       run("wait");
       assert.ok(!run("answer", "approved").out.includes("Back to"));
     }));
+
+  describe("a refusal that leads to an end of the phase", () => {
+    const refusing = (edges) => phase("01 - Inspect", ['look[["/aidd-dev:03-assert on the project into inspect.md"]]', 'approve(("Wait for findings approval"))', "ready([ready])", "broken([broken])", "blocked([blocked])"], ["entry --> look", "look -->|ok| approve", "approve -->|auto| ready", "approve -->|approved| ready", "approve -->|refused| broken", "look -->|none| blocked", ...edges]);
+
+    it("tells to route that outcome, not to revise at the end", () =>
+      withFlow(({ flow, run, task, report }) => {
+        fs.writeFileSync(path.join(flow, "actions/01-inspect.md"), refusing(["look -->|bad| broken"]));
+        report("inspect.md");
+        run("start", "interactive");
+        run("wait");
+
+        const refused = run("answer", "refused").out;
+
+        assert.doesNotMatch(refused, /Back to/u);
+        assert.ok(refused.includes(said("run-refused-end", { script: path.join(flow, "scripts", "flow-state.cjs"), task, outcome: "broken" })), refused);
+      }));
+
+    it("lets that outcome leave once the refusal is recorded, never before", () =>
+      withFlow(({ flow, run, state, report }) => {
+        fs.writeFileSync(path.join(flow, "actions/01-inspect.md"), refusing([]));
+        report("inspect.md");
+        run("start", "interactive");
+        assert.equal(run("route", "broken").status, 1);
+        run("wait");
+        run("answer", "refused");
+
+        const routed = run("route", "broken");
+
+        assert.equal(routed.status, 0, routed.err);
+        assert.equal(state().at, "repair");
+      }));
+  });
 
   it("lets a stop reached only through the wait leave on any recorded answer, never before one", () =>
     withFlow(({ flow, run }) => {

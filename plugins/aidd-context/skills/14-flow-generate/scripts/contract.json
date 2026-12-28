@@ -51,8 +51,8 @@
       "op": "custom",
       "in": "SKILL.md",
       "check": "standard-rules",
-      "why": "every flow runs its route and its capabilities the same way",
-      "fix": "keep the standard rule of flow-template.md, in its order: {rule}"
+      "why": "every flow starts its run and withholds an irreversible effect the same way",
+      "fix": "keep this line of flow-template.md: {rule}"
     },
     "FLOW-04": {
       "op": "template",

@@ -12,7 +12,6 @@ const { SUCCESS_END, readRoot, readNodes, waitsOf, answerTarget, declaredReports
 const EXIT_REFUSED = 1;
 const EXIT_USAGE = 2;
 // A run enters a phase at most this many times, then has to take a stop outcome.
-// Stages that share one repair phase share its cap.
 const MAX_PHASE_ENTRIES = 3;
 // A finding can only come back after its repair, so its phase was entered once to find it and once again after the repair.
 const ENTRIES_BEFORE_REPEAT = 2;
@@ -27,6 +26,7 @@ const RUN_TEXTS = ["flow", "at", "mode"];
 const UNQUOTABLE = /["$`]/u;
 const JSON_INDENT = 2;
 const MESSAGES = "messages.json";
+const BRIEF = "assets/brief.md";
 const ANSWERS = ["approved", "refused"];
 
 class Refusal extends Error {}
@@ -87,7 +87,7 @@ function phaseBrief(root, run, task) {
   if (text === undefined) return [];
   const file = root.files.get(run.at);
   const calls = readNodes(text).filter((node) => node.kind === "call");
-  const read = calls.length ? [worded("phase-read-calls", { file }), ...calls.map((node) => worded(run.mode === "auto" ? "phase-call-auto" : "phase-call", { call: node.value }))] : [worded("phase-read", { file })];
+  const read = calls.length ? [worded("phase-read-calls", { file, brief: path.join(FLOW, BRIEF) }), ...calls.map((node) => worded(run.mode === "auto" ? "phase-call-auto" : "phase-call", { call: node.value }))] : [worded("phase-read", { file })];
   // A turn ends at a wait, so an interactive run is told how to hold there before acting.
   const [wait] = run.mode === "interactive" ? waitsOf(text).all : [];
   const hold = wait ? [worded("phase-wait", { wait, script: __filename, task })] : [];
@@ -148,10 +148,11 @@ function route(ctx, args) {
   const next = drawn.get(outcome);
   if (next === undefined) refuse("run-unknown-outcome", { outcome, phase: found.at, outcomes: [...drawn.keys()].join(", ") });
   if (found.waiting) refuse("run-held", { wait: found.waiting });
-  // Interactive, an outcome every path to which crosses a wait leaves only once the user approved there; a stop, on any answer.
+  // Interactive, an outcome every path to which crosses a wait leaves only once the user approved there, or refused when the refusal leads to it; a stop, on any answer.
+  const text = phaseText(root, found.at) ?? "";
   const answered = stopOutcomes(root, found.at).includes(outcome) ? found.answer !== undefined : found.answer === "approved";
-  const [unanswered] = found.mode === "interactive" && !answered ? waitsOf(phaseText(root, found.at) ?? "", outcome).before : [];
-  if (unanswered) refuse("run-unanswered", { outcome, wait: unanswered });
+  const [unanswered] = found.mode === "interactive" && !answered ? waitsOf(text, outcome).before : [];
+  if (unanswered && !(found.answer === "refused" && answerTarget(text, unanswered, found.answer)?.id === outcome)) refuse("run-unanswered", { outcome, wait: unanswered });
   if (outcome === REPEATED && entriesOf(found, found.at) < ENTRIES_BEFORE_REPEAT) {
     const stops = stopOutcomes(root, found.at);
     refuse("run-unrepaired", { phase: found.at, hint: routeHint([...drawn.keys()].filter((name) => name !== REPEATED && !stops.includes(name))) });
@@ -194,11 +195,12 @@ function answer(ctx, args) {
   const { waiting, ...run } = found;
   writeRun(ctx.file, { ...run, answer: given });
   const answered = [worded("run-answered", { answer: given, wait: waiting })];
-  // A refusal loops inside the phase; a model that reads it as a route ends the run instead.
+  // A refusal loops back to a step of the phase, or ends it with an outcome; a model that reads a loop as a route ends the run instead.
   if (given === "refused") {
-    const step = answerTarget(phaseText(root, run.at) ?? "", waiting, given);
+    const target = answerTarget(phaseText(root, run.at) ?? "", waiting, given);
     const stops = stopOutcomes(root, run.at);
-    if (step) answered.push(worded("run-refused", { step }));
+    if (target?.step) answered.push(worded("run-refused", { step: target.step }));
+    else if (target) answered.push(worded("run-refused-end", { script: __filename, task: ctx.task, outcome: target.id }));
     if (stops.length) answered.push(worded("run-refused-drop", { script: __filename, task: ctx.task, stop: routeHint(stops) }));
   }
   return [...answered, ...phaseBrief(root, run, ctx.task)];

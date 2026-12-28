@@ -275,13 +275,12 @@ function waitsOf(text, outcome) {
   return { all: waits.map(([, node]) => node.value), before: waits.filter(([id]) => passed.has(id)).map(([, node]) => node.value) };
 }
 
-/** The step or end a wait's answer leads to in a phase graph. */
+/** The node a wait's answer leads to in a phase graph: its id, and its label when it is a step rather than an outcome of the phase. */
 function answerTarget(text, wait, answer) {
   const graph = readGraph(text, PHASE_KINDS);
   const [id] = [...(graph?.nodes ?? [])].find(([, node]) => node.kind === "wait" && node.value === wait) ?? [];
   const edge = graph?.edges.find((e) => e.from === id && e.outcome === answer);
-  const node = edge && graph.nodes.get(edge.to);
-  return node && (node.value ?? node.label);
+  return edge && { id: edge.to, step: graph.nodes.get(edge.to)?.value };
 }
 
 /** The phase graphs the root draws, read once per file that is present. */

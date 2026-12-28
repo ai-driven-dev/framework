@@ -1,38 +1,44 @@
 "use strict";
-// The standard rules are the slot-free transversal rules of the flow template, so the template stays their only source.
+// The standard lines are the slot-free prose lines of the flow template, its opening line and its transversal rule, so the template stays their only source.
 const fs = require("node:fs");
 const path = require("node:path");
 
 const PARAMETER = "{task-folder}";
-const HEADING = "## Transversal rules";
-const BULLET = "- ";
+const FRONT_MATTER = "---";
+const FENCE = "```";
+const HEADING = /^(#{1,6}) /u;
+const SLOT = "{{";
 
-const bullets = (text) => {
+/** The lines of `text` outside its front matter and fences. */
+function prose(text) {
   const lines = text.split(/\r?\n/u);
-  const start = lines.indexOf(HEADING);
-  if (start < 0) return [];
-  const end = lines.findIndex((line, index) => index > start && line.startsWith("#"));
-  return lines.slice(start + 1, end < 0 ? undefined : end).filter((line) => line.startsWith(BULLET)).map((line) => line.slice(BULLET.length));
-};
+  const body = lines[0] === FRONT_MATTER ? lines.slice(lines.indexOf(FRONT_MATTER, 1) + 1) : lines;
+  let fenced = false;
+  return body.filter((line) => {
+    if (line.startsWith(FENCE)) fenced = !fenced;
+    return !fenced && !line.startsWith(FENCE);
+  });
+}
 
 module.exports = (ctx) => {
-  const template = fs.readFileSync(path.resolve(ctx.contractDir, "../assets/flow-template.md"), "utf8");
-  const written = bullets(ctx.text);
-  // The task folder is the one parameter of a standard rule: any non-empty value fills it.
-  const placed = (rule) => {
-    const [head, tail] = rule.split(PARAMETER);
-    return written.findIndex((text) => (tail === undefined ? text === rule : text.length > head.length + tail.length && text.startsWith(head) && text.endsWith(tail)));
+  const template = prose(fs.readFileSync(path.resolve(ctx.contractDir, "../assets/flow-template.md"), "utf8"));
+  const written = prose(ctx.text);
+  // The task folder is the one parameter of a standard line: any non-empty value fills it.
+  const holds = (standard) => {
+    const [head, tail] = standard.split(PARAMETER);
+    return written.some((text) => (tail === undefined ? text === standard : text.length > head.length + tail.length && text.startsWith(head) && text.endsWith(tail)));
   };
-  const line = ctx.lines.indexOf(HEADING) + 1 || 1;
-  // A rule is missing when written nowhere, and misplaced when written before the standard rule the template puts ahead of it.
-  let last = -1;
-  return bullets(template)
-    .filter((rule) => !rule.includes("{{"))
-    .filter((rule) => {
-      const at = placed(rule);
-      const kept = at > last;
-      last = Math.max(last, at);
-      return !kept;
-    })
-    .map((rule) => ({ line, values: { rule } }));
+  // A missing line is reported on the heading the template puts above it; a heading holding a slot is found by its level.
+  const lineOf = (heading) => {
+    const level = HEADING.exec(heading)[1];
+    const at = heading.includes(SLOT) ? ctx.lines.findIndex((text) => HEADING.exec(text)?.[1] === level) : ctx.lines.indexOf(heading);
+    return at + 1 || 1;
+  };
+  let heading = "# ";
+  const missing = [];
+  for (const line of template) {
+    if (HEADING.test(line)) heading = line;
+    else if (line.trim() !== "" && !line.includes(SLOT) && !holds(line)) missing.push({ line: lineOf(heading), values: { rule: line } });
+  }
+  return missing;
 };

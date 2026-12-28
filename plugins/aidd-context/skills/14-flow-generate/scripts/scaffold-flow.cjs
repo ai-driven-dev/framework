@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 "use strict";
 // Usage: node scaffold-flow.cjs <plan.json|-> <flow-folder>; writes the flow's SKILL.md and phase actions, only when missing, and refreshes its runtime copy.
-// Plan: {name, description, argument (argument hint text after the optional --auto, e.g. request | ticket), title, request, phases: [{slug, title, input, routes: {<outcome>: <phase slug or end id>}}], ends: [{id, label}], rules?: [string], taskFolder?: string}.
+// Plan: the JSON shape of assets/flow-plan.md.
 // The first phase is where the entry routes; each phase action gets one terminal per outcome, left for the model to draw its steps and edges.
 // Exit 0 written, 1 refused plan or template, 2 usage.
 const fs = require("node:fs");

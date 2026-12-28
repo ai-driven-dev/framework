@@ -17,4 +17,4 @@ An intended outcome or an existing flow.
 
 ## Output
 
-The confirmed flow contract with the reason for each agent call, and the target folder.
+The confirmed flow contract with the reason for each call, and the target folder.

@@ -1,6 +1,7 @@
 ---
 name: 14-flow-generate
-description: Creates or revises flows when the user wants to orchestrate skills or agents.
+description: Creates or revises a flow, a skill chaining skills and agents through phases and user pauses, its runtime refusing a skipped step; not for one skill.
+argument-hint: outcome | flow
 ---
 
 # Flow Generate

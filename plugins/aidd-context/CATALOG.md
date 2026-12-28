@@ -103,7 +103,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 
 | File | Description |
 |------|---|
-| [SKILL.md](skills/03-context-generate/SKILL.md) | `Routes a request to generate a skill, rule, agent, command or hook to its generator when the kind is unnamed, not for listing existing artifacts.` |
+| [SKILL.md](skills/03-context-generate/SKILL.md) | `Routes a request to generate a skill, rule, agent, command, hook or flow to its generator when the kind is unnamed, not for listing existing ones.` |
 
 #### `skills/04-skill-generate`
 
@@ -280,6 +280,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [03-verify.md](skills/14-flow-generate/actions/03-verify.md) | - |
 | `assets` | [brief.md](skills/14-flow-generate/assets/brief.md) | - |
 | `assets` | [contract-template.md](skills/14-flow-generate/assets/contract-template.md) | - |
+| `assets` | [flow-plan.md](skills/14-flow-generate/assets/flow-plan.md) | - |
 | `assets` | [flow-template.md](skills/14-flow-generate/assets/flow-template.md) | `{{description}}` |
 | `assets` | [phase-template.md](skills/14-flow-generate/assets/phase-template.md) | - |
 | `references` | [flow-authoring.md](skills/14-flow-generate/references/flow-authoring.md) | - |
@@ -290,5 +291,5 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `scripts` | [scaffold-flow.cjs](skills/14-flow-generate/scripts/scaffold-flow.cjs) | - |
 | `scripts` | [scaffold-messages.json](skills/14-flow-generate/scripts/scaffold-messages.json) | - |
 | `scripts` | [validate-flow.cjs](skills/14-flow-generate/scripts/validate-flow.cjs) | - |
-| `-` | [SKILL.md](skills/14-flow-generate/SKILL.md) | `Creates or revises flows when the user wants to orchestrate skills or agents.` |
+| `-` | [SKILL.md](skills/14-flow-generate/SKILL.md) | `Creates or revises a flow, a skill chaining skills and agents through phases and user pauses, its runtime refusing a skipped step; not for one skill.` |
 
