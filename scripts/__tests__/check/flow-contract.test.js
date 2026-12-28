@@ -9,9 +9,9 @@ const flowGraph = require(path.join(__dirname, "../../../plugins/aidd-context/sk
 const PLUGINS = path.resolve(__dirname, "../../../plugins");
 const GENERATE = path.join(PLUGINS, "aidd-context/skills/14-flow-generate");
 const FLOWS = path.join(PLUGINS, "aidd-orchestrator/skills");
-const SHIPPED = ["01-sdlc", "03-fix-bug", "04-small-change", "05-answer-review", "06-refactor"];
-// The flows that end on a draft pull request; the answer review pushes to an existing one.
-const DRAFTING = SHIPPED.filter((name) => name !== "05-answer-review");
+const SHIPPED = ["01-sdlc", "02-backlog", "03-fix-bug", "04-small-change", "05-answer-review", "06-refactor"];
+// The flows that end on a draft pull request; the answer review pushes to an existing one, the backlog opens none.
+const DRAFTING = SHIPPED.filter((name) => !["02-backlog", "05-answer-review"].includes(name));
 const CONTRACT = path.join(GENERATE, "scripts/contract.json");
 
 const scratch = [];
