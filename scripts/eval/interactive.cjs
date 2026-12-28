@@ -10,7 +10,7 @@ const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { afterReply, answerHolds, caseMatcher, findCases, gradeAll, lines, loadBranches, loadCase, pool, runEnded, scoreRun } = require("./run.cjs");
+const { afterReply, answerHolds, caseMatcher, digest, digestLine, findCases, gradeAll, lines, loadBranches, loadCase, pool, runEnded, scoreRun } = require("./run.cjs");
 
 const ROOT = path.join(__dirname, "..", "..");
 const MS = 1000;
@@ -177,6 +177,7 @@ async function runIn(c, branch, opts, { dir, cwd, home, session, findTranscript 
   const empty = { calls: [], lastMessage: "", raw: "" };
   let before = empty;
   let after = empty;
+  let full = empty;
   let held = null;
 
   if (c.scaffold) {
@@ -209,6 +210,7 @@ async function runIn(c, branch, opts, { dir, cwd, home, session, findTranscript 
     error = first.error ?? null;
     const heldEntries = first.file ? entries(first.file) : [];
     before = normalizeTranscript(heldEntries);
+    full = before;
     // Held graders see the state the run held in, before the reply changes it.
     held = gradeAll(c.graders, before, cwd, "held");
     if (!error) {
@@ -221,7 +223,8 @@ async function runIn(c, branch, opts, { dir, cwd, home, session, findTranscript 
       };
       const sinceReply = () => normalizeTranscript(entries(file).slice(heldEntries.length));
       error = await answerHolds(branch, { turn: answerTurn, over: () => runEnded(cwd) });
-      after = afterReply(before, normalizeTranscript(entries(file)), sinceReply());
+      full = normalizeTranscript(entries(file));
+      after = afterReply(before, full, sinceReply());
     }
     if (error) error = withScreenTail(error, screen(session));
   }
@@ -233,6 +236,7 @@ async function runIn(c, branch, opts, { dir, cwd, home, session, findTranscript 
     error,
     kept: opts.keep ? { dir, transcript: findTranscript() } : null,
     graders,
+    digest: digest(full, cwd, graders),
   };
 }
 
@@ -268,7 +272,7 @@ async function main(argv) {
           const r = await runOnce(c, branch, opts, n);
           results.push({ case: c.name, branch: branch.name, run: n, ...r });
           const failed = r.graders.filter((g) => g.scored && !g.passed).map((g) => `${g.name}: ${g.explanation}`);
-          console.log(`${r.passed ? "PASS" : "FAIL"} ${c.name}/${branch.name}#${n} ${r.durationSeconds}s${r.error ? ` (${r.error})` : ""}${failed.length ? `\n  ${failed.join("\n  ")}` : ""}`);
+          console.log(`${r.passed ? "PASS" : "FAIL"} ${c.name}/${branch.name}#${n} ${r.durationSeconds}s${r.error ? ` (${r.error})` : ""}${failed.length ? `\n  ${failed.join("\n  ")}` : ""}${r.passed ? "" : `\n  ${digestLine(r.digest)}`}`);
         });
       }
     }

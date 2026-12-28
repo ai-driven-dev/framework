@@ -285,18 +285,67 @@ function failureCause(raw) {
 }
 
 const MAX_HOLDS = 6;
-/** A run is over once its record under aidd_docs/ reaches any end: the runtime says nothing on a stop end, so the trace cannot tell. */
-function runEnded(cwd) {
+/** The run records under aidd_docs/ (flow.json), the last written first. */
+function runRecords(cwd) {
   const root = path.join(cwd, "aidd_docs");
-  if (!fs.existsSync(root)) return false;
-  return fs.readdirSync(root, { recursive: true }).some((f) => {
-    if (path.basename(f) !== "flow.json") return false;
-    try {
-      return JSON.parse(fs.readFileSync(path.join(root, f), "utf8")).ended === true;
-    } catch {
-      return false;
-    }
+  if (!fs.existsSync(root)) return [];
+  return fs
+    .readdirSync(root, { recursive: true })
+    .filter((f) => path.basename(f) === "flow.json")
+    .flatMap((f) => {
+      try {
+        const file = path.join(root, f);
+        return [{ mtime: fs.statSync(file).mtimeMs, record: JSON.parse(fs.readFileSync(file, "utf8")) }];
+      } catch {
+        return [];
+      }
+    })
+    .sort((a, b) => b.mtime - a.mtime)
+    .map((r) => r.record);
+}
+
+/** A run is over once its record reaches any end: the runtime says nothing on a stop end, so the trace cannot tell. */
+const runEnded = (cwd) => runRecords(cwd).some((r) => r.ended === true);
+
+const OUTPUT_CAP = 600;
+const LAST_CAP = 1500;
+const LIST_CAP = 60;
+const TOKENS = [
+  /\b(?:sk|pk)-[\w-]{16,}/gu,
+  /\b(?:gh[pousr]_|github_pat_)\w{20,}/gu,
+  /\bxox[abpr]-[\w-]{10,}/gu,
+  /\beyJ[\w-]+\.[\w-]+\.[\w-]+/gu,
+  // Long base64-like: mixed case with a digit, so a slug or a path stays readable.
+  /(?<![\w/-])(?=[\w+=-]*\d)(?=[\w+=-]*[a-z])(?=[\w+=-]*[A-Z])[\w+=-]{40,}/gu,
+];
+const redact = (text, cap) => TOKENS.reduce((t, re) => t.replace(re, "[redacted]"), String(text ?? "")).slice(0, cap);
+const FLOW_STATE = /flow-state\.cjs[ \t]+([^\n]*)/u;
+
+/**
+ * What a failed run needs to be read without rerunning it, from the parsed trace and the run record:
+ * no environment, no file of the home, tokens redacted.
+ */
+function digest(trace, cwd, graders) {
+  const record = runRecords(cwd)[0];
+  const runtime = trace.calls.flatMap((c) => {
+    const args = c.tool === "Bash" ? FLOW_STATE.exec(c.input.command ?? "")?.[1] : undefined;
+    return args === undefined ? [] : [{ args: redact(args.replace(/["'})\s;]+$/u, ""), OUTPUT_CAP), output: redact(c.output, OUTPUT_CAP) }];
   });
+  return {
+    flow: record ? { at: record.at, waiting: record.waiting, answer: record.answer, ended: record.ended, route: record.route } : null,
+    runtime: runtime.slice(-LIST_CAP),
+    agents: trace.calls.filter((c) => c.tool === "Agent").map((c) => ({ type: redact(c.input.subagent_type, OUTPUT_CAP), description: redact(c.input.description, OUTPUT_CAP) })),
+    last: redact(trace.lastMessage, LAST_CAP),
+    failed: graders.filter((g) => g.scored && !g.passed).map((g) => g.name),
+  };
+}
+
+/** One line of a digest for the log: the route taken and where the run stands. */
+function digestLine({ flow }) {
+  if (!flow) return "no run record";
+  const route = (flow.route ?? []).map((s) => `${s.phase}:${s.outcome}`).join(" > ") || "-";
+  const state = flow.ended ? " (ended)" : flow.waiting ? ` (waiting ${flow.waiting})` : "";
+  return `route ${route} | at ${flow.at}${state}`;
 }
 const prefixed = (cause) => (cause ? `: ${cause.slice(0, 300)}` : "");
 
@@ -463,6 +512,7 @@ async function runIn(c, opts, branch, dir) {
     error,
     tracePath: opts.keep ? dir : null,
     graders,
+    digest: digest(traceOf(), cwd, graders),
   };
 }
 
@@ -548,6 +598,7 @@ async function main(argv) {
     const failed = runs.flatMap((r) => r.graders.filter((g) => g.scored && !g.passed).map((g) => g.name));
     console.log(`${c.name}: score ${score.toFixed(2)} pass ${runs.filter((r) => r.passed).length}/${runs.length}${failed.length ? ` failed: ${[...new Set(failed)].join(", ")}` : ""}`);
     for (const e of new Set(runs.map((r) => r.error).filter(Boolean))) console.log(`  error: ${e}`);
+    for (const r of runs.filter((x) => !x.passed)) console.log(`  FAIL ${digestLine(r.digest)}`);
   }
   const scores = report.map((c) => c.aggregates.score);
   const result = {
@@ -587,6 +638,8 @@ module.exports = {
   answerHolds,
   budgetSeconds,
   copyAuth,
+  digest,
+  digestLine,
   exec,
   failureCause,
   globToRegExp,
