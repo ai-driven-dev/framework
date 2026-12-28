@@ -41,7 +41,9 @@ describe("building a tool's config files", () => {
       version: "1.0.0",
     });
 
-    expect(files.map((f) => [f.relativePath, f.content])).toEqual([[RUNTIME, content]]);
+    expect(
+      files.filter((f) => f.relativePath === RUNTIME).map((f) => [f.relativePath, f.content])
+    ).toEqual([[RUNTIME, content]]);
   });
 
   it("leaves out a config file the user owns", async () => {
@@ -56,6 +58,6 @@ describe("building a tool's config files", () => {
       version: "1.0.0",
     });
 
-    expect(files).toEqual([]);
+    expect(files.map((f) => f.relativePath)).not.toContain(RUNTIME);
   });
 });

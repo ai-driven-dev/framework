@@ -88,6 +88,8 @@ const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8"));
 // 760 KB: 745.1 KB, hosted marketplace publication: the git catalog session, the install proof in an isolated host profile and the publish command (+26.4 KB over the 718.7 KB above, of which the lean-up already removed 0.9 KB); 2.0% measured headroom.
 // 776 KB: 760.2 KB, setup registering the hosted catalog with models and switching a host between
 // catalogs (+6.3 KB over the branch's 753.9 KB); 2.0% measured headroom.
+// 793 KB: 776.9 KB, one shared runtime for the OpenCode and Kilo bridges, each plugin's module its
+// table alone (+1.8 KB over next's 775.1 KB); 2.1% measured headroom.
 const budgetKB = pkg.bundleBudgetKB ?? 500;
 const budgetBytes = budgetKB * 1024;
 

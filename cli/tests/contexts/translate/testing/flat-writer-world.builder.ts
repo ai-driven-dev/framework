@@ -29,6 +29,7 @@ export function makeAssetProvider(): AssetProvider {
       if (fileName === "opencode-events.js") {
         return "export async function setupOpencodeEvents() {}";
       }
+      if (fileName === "aidd-bridge.js") return "export function pluginBridge() {}";
       if (fileName === "opencode.json") {
         return {
           $schema: "https://opencode.ai/config.json",

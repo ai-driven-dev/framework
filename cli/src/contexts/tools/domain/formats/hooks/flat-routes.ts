@@ -2,6 +2,8 @@
 
 import type {
   ArtifactContract,
+  ConfigArtifactFile,
+  ConfigArtifactInput,
   FlatHooksBridge,
   SupportedArtifact,
 } from "../../../../../shared/domain/materialization/build-contract.js";
@@ -93,6 +95,33 @@ function hooksFileOf(
 /** Renamed per plugin so two bridges beside one loader module cannot collide. */
 export function hooksBridgePath(loaderEntry: FlatHooksLoaderEntry, plugin: string): string {
   return `${loaderEntry.dir}${plugin}-hooks.js`;
+}
+
+/** A built plugin's own loader or its generated bridge: either means the host will run hooks. */
+export function pluginLoaders(
+  loaderEntry: FlatHooksLoaderEntry,
+  plugin: string
+): readonly string[] {
+  return [`${loaderEntry.dir}${plugin}.js`, hooksBridgePath(loaderEntry, plugin)];
+}
+
+/** The modules the bridges share, written once while a built plugin's loader is present. */
+export function bridgeRuntimeFiles(
+  hooks: {
+    readonly flat: { readonly loaderEntry: FlatHooksLoaderEntry };
+    readonly bridgeRuntimes: readonly { readonly asset: string; readonly path: string }[];
+  },
+  { builtPlugins, present, assets }: ConfigArtifactInput
+): readonly ConfigArtifactFile[] {
+  const runsHooks = builtPlugins.some((plugin) =>
+    pluginLoaders(hooks.flat.loaderEntry, plugin).some((loader) => present.has(loader))
+  );
+  if (!runsHooks) return [];
+  return hooks.bridgeRuntimes.map(({ asset, path }) => {
+    const content = assets.get(asset);
+    if (typeof content !== "string") throw new TypeError(`${asset} must be source text`);
+    return { path, content };
+  });
 }
 
 function hooksBridge(

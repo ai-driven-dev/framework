@@ -34,7 +34,7 @@ export const RECORDING = `const fs = require("node:fs"); const path = require("n
 process.stdin.on("data", (chunk) => { body += chunk; });
 process.stdin.on("end", () => {
   const payload = JSON.parse(body);
-  fs.appendFileSync(path.resolve(__dirname, "../../calls.jsonl"), JSON.stringify({ script: path.basename(__filename), args: process.argv.slice(2), payload }) + "\\n");`;
+  fs.appendFileSync(path.resolve(__dirname, "../../calls.jsonl"), JSON.stringify({ plugin: path.basename(__dirname), script: path.basename(__filename), args: process.argv.slice(2), payload }) + "\\n");`;
 export const SCRIPTS: Record<string, string> = {
   "record.cjs": "",
   "trap.cjs": "",
@@ -112,6 +112,8 @@ export async function cleanBridges(): Promise<void> {
 }
 
 export interface Call {
+  /** The plugin whose scripts folder ran it. */
+  readonly plugin: string;
   readonly script: string;
   readonly args: readonly string[];
   readonly payload: Record<string, unknown>;
@@ -121,13 +123,17 @@ export async function open(
   host: BridgedHost,
   hooksJson = REFERENCE_HOOKS,
   inputDirectory: (directory: string) => string = (directory) => directory,
-  hookLimitMs?: number
+  hookLimitMs?: number,
+  /** Another plugin's name, and the folder of a plugin already opened, to share its runtime. */
+  { plugin = "probe", into }: { readonly plugin?: string; readonly into?: string } = {}
 ) {
   const recording = Object.entries(SCRIPTS).map(([name, tail]) => [name, recordingScript(tail)]);
   const { dir: directory, module } = await placeBridge({
     prefix: "aidd-event-bridge-",
-    plugin: "probe",
-    bridge: host.generate(hooksJson, "probe", hookLimitMs) ?? "",
+    plugin,
+    bridge: host.generate(hooksJson, plugin, hookLimitMs) ?? "",
+    runtime: host.runtime(),
+    into,
     scripts: { ...Object.fromEntries(recording), "deaf.cjs": DEAF, "hang.cjs": HANG },
     // A stand-in for the shipped events adapter, so a test sees what the descriptor hands it.
     eventsAdapter: "export function setupOpencodeEvents(ctx, server) { return { ctx, server }; }\n",
@@ -159,7 +165,8 @@ export async function open(
     }
   };
   const calls = () => jsonLines<Call>(join(directory, "calls.jsonl"));
-  const of = async (script: string) => (await calls()).filter((c) => c.script === script);
+  const of = async (script: string) =>
+    (await calls()).filter((c) => c.script === script && c.plugin === plugin);
   const tool = async (name: string, args: unknown = {}) => {
     const output = { output: "done" };
     await server["tool.execute.after"]({ tool: name, sessionID: "ses_one", args }, output);

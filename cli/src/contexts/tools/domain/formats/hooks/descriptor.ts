@@ -80,8 +80,8 @@ export interface HooksDescriptor {
   readonly project?: ProjectHooksRoute;
   readonly config?: HooksConfigParams;
   readonly runtime?: HooksRuntime;
-  /** A module the bridges share, shipped once per project: its asset name and destination. */
-  readonly bridgeRuntime?: { readonly asset: string; readonly path: string };
+  /** The modules the bridges share, shipped once per project: each asset name and destination. */
+  readonly bridgeRuntimes?: readonly { readonly asset: string; readonly path: string }[];
 }
 
 export type HooksFileMerge = NonNullable<
