@@ -201,6 +201,32 @@ test("Stop: a continuation turn answers nothing", () => {
   assert.equal(stopped(root, { active: true }), null);
 });
 
+/** A claude write of `rel` noted by the artifact check bundled beside memory.cjs, in the turn's temp folder `tmp`. */
+function markWrite(root, rel, tmp) {
+  const payload = captured("claude-PostToolUse.json", 0, root);
+  payload.tool_input.file_path = path.join(root, rel);
+  const result = spawnSync(process.execPath, [path.join(path.dirname(hookFor("claude")), "artifacts.cjs"), "mark"], { input: JSON.stringify(payload), encoding: "utf8", cwd: os.tmpdir(), env: { ...ENV, ...tempEnv(tmp) } });
+  assert.equal(result.status, 0, result.stderr);
+}
+
+test("Stop continues the turn on the artifact findings alone, and shows the person memory's text with them", () => {
+  const agent = ".claude/agents/a.md";
+  const root = project({ "CLAUDE.md": TEAM_BLOCK, [agent]: "# nope\n" });
+  write(root, `${MEMORY}/internal/new.md`, "# New\n");
+  const tmp = tempDir("memory-hook-state-");
+  markWrite(root, agent, tmp);
+
+  const result = run("claude", stopPayload("claude", root), { tmp });
+
+  const answer = JSON.parse(readHookOutput(result.stdout).answer);
+  const [, ...continued] = answer.reason.split("\n");
+  const shown = answer.systemMessage.split("\n");
+  assert.ok(continued.some((line) => line.startsWith(`${agent}:`)), answer.reason);
+  assert.ok(!continued.some((line) => NOT_SYNCED.test(line)), answer.reason);
+  assert.ok(shown.some((line) => line.startsWith(`${agent}:`)), answer.systemMessage);
+  assert.ok(shown.some((line) => NOT_SYNCED.test(line)), answer.systemMessage);
+});
+
 // ---- Stop: what the person sees -------------------------------------------------------------
 
 // The model cannot always fix a line the team wrote: the person is told, the turn ends.
