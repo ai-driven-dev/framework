@@ -12,7 +12,6 @@ import {
 } from "./bridge-hook-table.js";
 import { generateBridgeRuntime, HEADER } from "./bridge-runtime.js";
 
-/** The module every plugin's bridge imports, beside the plugins' scripts folders. */
 export const BRIDGE_RUNTIME_FILE = "aidd-bridge.js";
 
 /** A host whose loader reads no hooks file: how its modules are named, logged and written. */
@@ -56,7 +55,6 @@ export interface BridgeParts {
   readonly body: string;
 }
 
-/** A host's two generators: a plugin's module from its raw hooks.json, and the runtime they share. */
 export function hostBridge(host: BridgeHost) {
   return {
     generate: (rawHooksJson: string, plugin: string, hookLimitMs?: number): GeneratedBridge =>

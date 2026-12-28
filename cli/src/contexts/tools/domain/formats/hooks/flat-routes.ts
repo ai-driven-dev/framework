@@ -105,7 +105,7 @@ export function pluginLoaders(
   return [`${loaderEntry.dir}${plugin}.js`, hooksBridgePath(loaderEntry, plugin)];
 }
 
-/** The modules the bridges share, written once while a built plugin's loader is present. */
+/** Written only while a built plugin's loader is present. */
 export function bridgeRuntimeFiles(
   hooks: {
     readonly flat: { readonly loaderEntry: FlatHooksLoaderEntry };

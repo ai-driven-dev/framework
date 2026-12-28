@@ -75,12 +75,6 @@ const FLAT_PLACEMENT = flatPlacement({
   },
 });
 
-/** The modules every plugin's bridge imports, written once per project. */
-const BRIDGE_RUNTIMES = [
-  { asset: "opencode-events.js", path: `${DIRECTORY}hooks/opencode-events.js` },
-  { asset: BRIDGE_RUNTIME_FILE, path: `${DIRECTORY}hooks/${BRIDGE_RUNTIME_FILE}` },
-] as const;
-
 // OpenCode scans no "hooks" family: scripts land under `hooks/` per plugin and are never imported.
 const hooks = declareBridgeHooks(
   { toolId: "opencode", directory: DIRECTORY, adapter },
@@ -92,11 +86,15 @@ const hooks = declareBridgeHooks(
       // The one hook filename that is, by convention, a plugin's own OpenCode plugin module.
       baseName: "opencode-plugin.js",
     },
-    bridgeRuntimes: BRIDGE_RUNTIMES,
+    bridgeRuntimes: [
+      { asset: "opencode-events.js", path: `${DIRECTORY}hooks/opencode-events.js` },
+      { asset: BRIDGE_RUNTIME_FILE, path: `${DIRECTORY}hooks/${BRIDGE_RUNTIME_FILE}` },
+    ],
   }
 );
 
 const hooksDelivery = flatHooksSupport(hooks);
+const [eventsRuntime, bridgeRuntime] = hooks.bridgeRuntimes;
 
 /** The MCP servers file, rewritten in place so the comments a person wrote in it stay. */
 const MCP_CONFIG: McpJsonDeclaration = {
@@ -126,15 +124,15 @@ export const opencode = defineAiTool(
         delivery: "section",
       },
       {
-        name: BRIDGE_RUNTIMES[0].asset,
+        name: eventsRuntime.asset,
         content: opencodeEvents,
-        destination: BRIDGE_RUNTIMES[0].path,
+        destination: eventsRuntime.path,
         delivery: "runtime",
       },
       {
-        name: BRIDGE_RUNTIMES[1].asset,
+        name: bridgeRuntime.asset,
         content: opencodeBridge.runtime(),
-        destination: BRIDGE_RUNTIMES[1].path,
+        destination: bridgeRuntime.path,
         delivery: "runtime",
       },
     ],

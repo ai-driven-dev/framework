@@ -69,7 +69,6 @@ const KILO_FLAT_LAYOUT: FlatArtifactLayout = flatArtifactLayout(KILO_DIRECTORY, 
   agent: { ext: ".md" },
 });
 
-/** The module every plugin's bridge imports, written once per project. */
 const BRIDGE_RUNTIME = {
   asset: BRIDGE_RUNTIME_FILE,
   path: `${KILO_DIRECTORY}hooks/${BRIDGE_RUNTIME_FILE}`,
