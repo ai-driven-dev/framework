@@ -25,7 +25,7 @@
   "run-refused-drop": "If the user dropped the request instead, end the run with: node \"{script}\" \"{task}\" {stop}",
   "run-ended": "The run is over: list the pull request it opened or answered, if any, and each report written, by path.",
   "phase-read": "Read {file}.",
-  "phase-read-calls": "Read {file}, then run each of these calls on the route you take, briefing each agent with {brief} filled and waiting for its result:",
+  "phase-read-calls": "Read {file}, then run each of these calls on the route you take; a call that names an agent goes through that agent, even for a small change, never yourself. Brief each agent with {brief} filled and wait for its result:",
   "phase-call": "- {call}",
   "phase-call-auto": "- {call}, answering its questions with an assumption unless the phase draws an auto route",
   "phase-wait": "At \"{wait}\", run: node \"{script}\" \"{task}\" wait, then end your turn on its question.",
