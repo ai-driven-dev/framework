@@ -3,14 +3,8 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
-import {
-  generateKiloHooksBridge,
-  kiloBridgeRuntime,
-} from "../../../../src/contexts/tools/domain/behaviours/kilo/kilo-hooks-bridge.model.js";
-import {
-  generateOpencodeHooksBridge,
-  opencodeBridgeRuntime,
-} from "../../../../src/contexts/tools/domain/behaviours/opencode/opencode-hooks-bridge.model.js";
+import { kiloBridge } from "../../../../src/contexts/tools/domain/behaviours/kilo/kilo-hooks-bridge.model.js";
+import { opencodeBridge } from "../../../../src/contexts/tools/domain/behaviours/opencode/opencode-hooks-bridge.model.js";
 import { BRIDGE_RUNTIME_FILE } from "../../../../src/contexts/tools/domain/bridges/event-bridge.js";
 import { madeFolder } from "./made-folders.builder.js";
 
@@ -45,8 +39,8 @@ export const BRIDGED_HOSTS: readonly BridgedHost[] = [
     id: "opencode",
     label: "OpenCode",
     generate: (hooksJson, plugin, hookLimitMs = PATIENT_HOOK_LIMIT_MS) =>
-      generateOpencodeHooksBridge(hooksJson, plugin, hookLimitMs).content,
-    runtime: opencodeBridgeRuntime,
+      opencodeBridge.generate(hooksJson, plugin, hookLimitMs).content,
+    runtime: opencodeBridge.runtime,
     descriptorKeys: ["id", "server", "setup"],
     followUp: "prompt",
   },
@@ -54,8 +48,8 @@ export const BRIDGED_HOSTS: readonly BridgedHost[] = [
     id: "kilo",
     label: "Kilo",
     generate: (hooksJson, plugin, hookLimitMs = PATIENT_HOOK_LIMIT_MS) =>
-      generateKiloHooksBridge(hooksJson, plugin, hookLimitMs).content,
-    runtime: kiloBridgeRuntime,
+      kiloBridge.generate(hooksJson, plugin, hookLimitMs).content,
+    runtime: kiloBridge.runtime,
     descriptorKeys: ["id", "server"],
     followUp: "promptAsync",
   },

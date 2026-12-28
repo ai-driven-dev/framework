@@ -5,7 +5,7 @@ import adapter from "../../../assets/hooks-runtime/host-bridge.cjs";
 import { buildOpencodeFlatContract } from "../../contexts/tools/domain/behaviours/opencode/opencode-build.model.js";
 import {
   OPENCODE_BRIDGE_NATIVES,
-  opencodeBridgeRuntime,
+  opencodeBridge,
 } from "../../contexts/tools/domain/behaviours/opencode/opencode-hooks-bridge.model.js";
 import {
   BRIDGE_RUNTIME_FILE,
@@ -133,7 +133,7 @@ export const opencode = defineAiTool(
       },
       {
         name: BRIDGE_RUNTIMES[1].asset,
-        content: opencodeBridgeRuntime(),
+        content: opencodeBridge.runtime(),
         destination: BRIDGE_RUNTIMES[1].path,
         delivery: "runtime",
       },

@@ -8,10 +8,8 @@ import {
   type BridgeHost,
   type BridgeNativeEvents,
   type BridgeParts,
-  generateBridge,
-  generateBridgeRuntime,
+  hostBridge,
 } from "../../bridges/event-bridge.js";
-import type { GeneratedBridge } from "../../formats/hooks/flat-routes.js";
 
 /** SessionStart runs on the first event naming a session; `session.created` marks a new one. */
 export const OPENCODE_BRIDGE_NATIVES: BridgeNativeEvents = [
@@ -84,12 +82,4 @@ export default {
 `,
 };
 
-export function generateOpencodeHooksBridge(
-  rawHooksJson: string,
-  plugin: string,
-  hookLimitMs?: number
-): GeneratedBridge {
-  return generateBridge(OPENCODE_HOST, rawHooksJson, { plugin, hookLimitMs });
-}
-
-export const opencodeBridgeRuntime = (): string => generateBridgeRuntime(OPENCODE_HOST);
+export const opencodeBridge = hostBridge(OPENCODE_HOST);

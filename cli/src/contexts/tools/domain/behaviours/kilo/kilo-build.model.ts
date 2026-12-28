@@ -31,7 +31,7 @@ import { addTypedInstruction } from "../../formats/mcp/typed-instructions.js";
 import { buildTypedMcpFlatConfig } from "../../formats/mcp/typed-mcp-merge.js";
 import { collectTypedMcp } from "../../formats/mcp/typed-mcp-section.js";
 import { chooseOutputPath, type McpOutputPathCandidates } from "../../sections/mcp-section.js";
-import { generateKiloHooksBridge } from "./kilo-hooks-bridge.model.js";
+import { kiloBridge } from "./kilo-hooks-bridge.model.js";
 
 /** Kilo's hooks as the profile declares them: a loader with no hooks file. */
 type KiloHooks = HooksRouting & {
@@ -90,7 +90,7 @@ export function buildKiloFlatContract(
       rules: rulesArtifact(layout),
       commands: commandsArtifact(layout, commandMarkdown),
       mcp: { supported: false, reason: "carried by the config artifact, not a file of its own" },
-      hooks: flatHooksArtifact(hooks, { tool: "kilo", bridge: generateKiloHooksBridge }),
+      hooks: flatHooksArtifact(hooks, { tool: "kilo", bridge: kiloBridge.generate }),
     },
     buildMarketplaceCatalog: null,
     buildMarketplaceEntry: null,

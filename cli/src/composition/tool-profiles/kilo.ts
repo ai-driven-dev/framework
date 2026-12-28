@@ -4,7 +4,7 @@ import adapter from "../../../assets/hooks-runtime/host-bridge.cjs";
 import { buildKiloFlatContract } from "../../contexts/tools/domain/behaviours/kilo/kilo-build.model.js";
 import {
   KILO_BRIDGE_NATIVES,
-  kiloBridgeRuntime,
+  kiloBridge,
 } from "../../contexts/tools/domain/behaviours/kilo/kilo-hooks-bridge.model.js";
 import {
   BRIDGE_RUNTIME_FILE,
@@ -112,7 +112,7 @@ export const kilo = defineAiTool(
       },
       {
         name: BRIDGE_RUNTIME.asset,
-        content: kiloBridgeRuntime(),
+        content: kiloBridge.runtime(),
         destination: BRIDGE_RUNTIME.path,
         delivery: "runtime",
       },

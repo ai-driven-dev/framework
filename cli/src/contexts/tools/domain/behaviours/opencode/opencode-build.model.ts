@@ -28,7 +28,7 @@ import {
 import { buildTypedMcpFlatConfig } from "../../formats/mcp/typed-mcp-merge.js";
 import { collectTypedMcp } from "../../formats/mcp/typed-mcp-section.js";
 import { chooseOutputPath, type McpOutputPathCandidates } from "../../sections/mcp-section.js";
-import { generateOpencodeHooksBridge } from "./opencode-hooks-bridge.model.js";
+import { opencodeBridge } from "./opencode-hooks-bridge.model.js";
 
 type OpencodeHooks = HooksRouting & {
   readonly file?: never;
@@ -92,7 +92,7 @@ export function buildOpencodeFlatContract(
       rules: rulesArtifact(layout),
       commands: commandsArtifact(layout, commandMarkdown),
       mcp: { supported: false, reason: "carried by the config artifact (opencode.json mcp)" },
-      hooks: flatHooksArtifact(hooks, { tool: "opencode", bridge: generateOpencodeHooksBridge }),
+      hooks: flatHooksArtifact(hooks, { tool: "opencode", bridge: opencodeBridge.generate }),
     },
     buildMarketplaceCatalog: null,
     buildMarketplaceEntry: null,

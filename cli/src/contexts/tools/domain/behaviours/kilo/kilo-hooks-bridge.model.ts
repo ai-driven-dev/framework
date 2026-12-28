@@ -6,12 +6,10 @@ import {
   type BridgeHost,
   type BridgeNativeEvents,
   type BridgeParts,
-  generateBridge,
-  generateBridgeRuntime,
+  hostBridge,
 } from "../../bridges/event-bridge.js";
-import type { GeneratedBridge } from "../../formats/hooks/flat-routes.js";
 
-/** Kilo is OpenCode's fork: same plugin hooks. */
+/** Kilo, OpenCode's fork, keeps its plugin hooks. */
 export const KILO_BRIDGE_NATIVES: BridgeNativeEvents = [
   "session.created",
   "tool.execute.after",
@@ -39,12 +37,4 @@ export default { id: ${parts.descriptorId}, server: ${parts.identifier} };
 `,
 };
 
-export function generateKiloHooksBridge(
-  rawHooksJson: string,
-  plugin: string,
-  hookLimitMs?: number
-): GeneratedBridge {
-  return generateBridge(KILO_HOST, rawHooksJson, { plugin, hookLimitMs });
-}
-
-export const kiloBridgeRuntime = (): string => generateBridgeRuntime(KILO_HOST);
+export const kiloBridge = hostBridge(KILO_HOST);

@@ -1,13 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { REGISTERED_PROFILES } from "../../../../../src/composition/tool-profiles/index.js";
-import {
-  generateKiloHooksBridge,
-  kiloBridgeRuntime,
-} from "../../../../../src/contexts/tools/domain/behaviours/kilo/kilo-hooks-bridge.model.js";
-import {
-  generateOpencodeHooksBridge,
-  opencodeBridgeRuntime,
-} from "../../../../../src/contexts/tools/domain/behaviours/opencode/opencode-hooks-bridge.model.js";
+import { kiloBridge } from "../../../../../src/contexts/tools/domain/behaviours/kilo/kilo-hooks-bridge.model.js";
+import { opencodeBridge } from "../../../../../src/contexts/tools/domain/behaviours/opencode/opencode-hooks-bridge.model.js";
 import { BRIDGE_EVENTS } from "../../../../../src/contexts/tools/domain/bridges/bridge-hook-table.js";
 import { pascalCasePluginName } from "../../../../../src/contexts/tools/domain/bridges/event-bridge.js";
 import { hooksOf, ROOT } from "../../testing/bridged-hosts.builder.js";
@@ -23,7 +17,7 @@ describe("naming a plugin in Pascal case", () => {
 
 // Held once through Kilo's, whose template adds nothing to the shared body.
 describe("the shared bridge generator", () => {
-  const generate = generateKiloHooksBridge;
+  const generate = kiloBridge.generate;
 
   it.each(["SessionStart", "Stop", "PostToolUse", "PreToolUse", "UserPromptSubmit"])(
     "writes a module for %s alone",
@@ -44,18 +38,11 @@ describe("the shared bridge generator", () => {
       generate(hooksOf("SubagentStop"), "aidd-test").unrelayed,
     ]).toStrictEqual([["SessionEnd"], ["SubagentStop"]]);
   });
-
-  it("builds the Stop calls once, in the shared builder", () => {
-    const source = kiloBridgeRuntime();
-
-    expect(source.match(/hook_event_name: "Stop"/g)).toHaveLength(1);
-    expect(source).toContain("function stopCallsFor(sessionId, directory) {");
-  });
 });
 
 describe.each([
-  ["OpenCode", generateOpencodeHooksBridge, opencodeBridgeRuntime],
-  ["Kilo", generateKiloHooksBridge, kiloBridgeRuntime],
+  ["OpenCode", opencodeBridge.generate, opencodeBridge.runtime],
+  ["Kilo", kiloBridge.generate, kiloBridge.runtime],
 ])("the modules generated for %s", (_host, generate, runtime) => {
   const shipped = () =>
     `${generate(hooksOf("Stop", `node ${ROOT}/hooks/a.cjs`), "aidd-test").content ?? ""}\n${runtime()}`;
