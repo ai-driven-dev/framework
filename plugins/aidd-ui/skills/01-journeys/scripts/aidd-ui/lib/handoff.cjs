@@ -37,13 +37,23 @@ const isInside = (folder) => folder !== "." && !folder.startsWith("..") && !path
 /** The screens a `ui.md` lists: the first cell of each row of its first table. */
 const listedScreens = (text) => table({ lines: text.split(LINE_BREAK) }).map((row) => row.Screen);
 
+/** A file's text, empty when there is none: read in one step, so nothing is checked before it is used. */
+function textOf(file) {
+  try {
+    return fs.readFileSync(file, "utf8");
+  } catch (error) {
+    if (error.code === "ENOENT") return "";
+    throw error;
+  }
+}
+
 /** Writes `<folder>/ui.md` for the screens named, in the order named. Refuses a folder not inside the project, an id that is no screen, a screen not validated, and a `ui.md` already there that lists a screen not named, writing nothing. */
 function handoff(root, task, ids) {
   const folder = path.posix.normalize(task).replace(/\/$/, "");
   if (!isInside(folder)) throw new Refusal(`"${task}" is no folder inside the project`);
   const file = `${folder}/${UI_FILE}`;
   const there = path.join(root, file);
-  const kept = fs.existsSync(there) ? listedScreens(fs.readFileSync(there, "utf8")).find((id) => !ids.includes(id)) : undefined;
+  const kept = listedScreens(textOf(there)).find((id) => !ids.includes(id));
   if (kept) throw new Refusal(`${file} already holds "${kept}": hand off into the folder of your own task`);
   const index = byId(required(root));
   const screens = ids.map((id) => {
