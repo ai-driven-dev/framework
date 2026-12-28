@@ -16,4 +16,6 @@ When several design systems coexist, ask which is the norm. Follow that one.
 | prop varying on its own | an axis, `size=sm` |
 | prop named `variant` | gives bare items |
 | icon, image, illustration | an asset record, never `code` |
-| file no record links (C3) | a record, or named to the user for `system.md`'s `ignore`. Else a backlog left listed |
+| layout file wrapping routes: the navigation it draws, tab bar, header, drawer | a record linking the layout, never left to the screens |
+| route file drawing one screen, a layout aside | no record: the screen links it when it is written |
+| file no record links (C3), a route aside | a record, or named to the user for `system.md`'s `ignore`. Else a backlog left listed |
