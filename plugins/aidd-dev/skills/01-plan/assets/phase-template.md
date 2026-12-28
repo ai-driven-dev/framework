@@ -17,7 +17,7 @@ status: pending
 
 ## Wireframe
 
-<!-- Screen layout phase only (page, view, panel), per [wireframe conventions](../references/wireframe-conventions.md). -->
+<!-- Screen layout phase only (page, view, panel), per [wireframe conventions](../references/wireframe-conventions.md). Omit it for a screen the task's `ui.md` names: the task points to that screen there. -->
 
 ```txt
 {{the confirmed wireframe}}
