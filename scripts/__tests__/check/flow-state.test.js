@@ -530,6 +530,12 @@ describe("flow state waits", () => {
       assert.equal(run("start", "interactive").status, 0);
     }));
 
+  it("tells, while held, that a dropped request is answered refused and that the run then says how to end it", () =>
+    withWait(({ run }) => {
+      run("start", "interactive");
+      assert.match(run("wait").out, /If the user drops the request, answer refused: the run then tells how to end it\./u);
+    }));
+
   it("sends a refusal back to the step it loops to, and tells how to end the run if the user dropped it", () =>
     withWait(({ run, task, flow }) => {
       run("start", "interactive");

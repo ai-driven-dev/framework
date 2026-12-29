@@ -18,7 +18,7 @@
   "run-started": "started at {phase}",
   "run-resumed": "resumed at {phase}, keeping mode {mode}",
   "run-routed": "{outcome} => {phase}",
-  "run-waiting": "Held at \"{wait}\": end your turn on its question. When the user answers, run: node \"{script}\" \"{task}\" answer <approved|refused>. A dropped request is refused too.",
+  "run-waiting": "Held at \"{wait}\": end your turn on its question. When the user answers, run: node \"{script}\" \"{task}\" answer <approved|refused>. If the user drops the request, answer refused: the run then tells how to end it.",
   "run-answered": "{answer} at \"{wait}\"",
   "run-refused": "Back to \"{step}\": revise there, then run wait again. A refusal is never a route.",
   "run-refused-end": "The refusal ends the phase: node \"{script}\" \"{task}\" route {outcome}",
