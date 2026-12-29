@@ -11,14 +11,10 @@ The review written.
 1. Take each record with every state ok.
    - The engine publishes it per [engine](../references/engine.md).
    - If it refuses for a capture, keep the record `proposed`.
-2. Validate per [engine](../references/engine.md).
-3. Fix each error line under `aidd_docs/ui/` as its `=> fix` says.
-4. Validate again per [engine](../references/engine.md), and repeat until only these remain:
-   - errors the [engine](../references/engine.md) says are about the code
-   - `warning` lines, which are not errors
-5. Raise each sent-back record per [engine](../references/engine.md), then rework it as its comment says, without asking.
-6. Write the showcase per [engine](../references/engine.md).
-7. Reply in a few short lines, never a recap of the verdicts:
+2. Validate per [engine](../references/engine.md), fix each error line as its `=> fix` says, and repeat until it passes.
+3. Raise each sent-back record per [engine](../references/engine.md), then rework it as its comment says, without asking.
+4. Write the showcase per [engine](../references/engine.md).
+5. Reply in a few short lines, never a recap of the verdicts:
    - what changed, by title
    - what to look at, ending with « la vitrine »
    - the captures the user still saves, by screen and state

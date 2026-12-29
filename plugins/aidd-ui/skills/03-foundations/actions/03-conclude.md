@@ -8,15 +8,10 @@ The output of [write](02-write.md).
 
 ## Process
 
-1. Validate per [engine](../references/engine.md).
-2. Fix each error line under `aidd_docs/ui/` as its `=> fix` says.
-3. Skip a fix that publishes: the review publishes.
-4. Validate again per [engine](../references/engine.md), and repeat until only these remain:
-   - errors the [engine](../references/engine.md) says are about the code
-   - errors the [engine](../references/engine.md) says another skill owes
-   - `warning` lines, which are not errors
-5. Write the showcase per [engine](../references/engine.md).
-6. Reply with:
+1. Validate per [engine](../references/engine.md), fix each error line as its `=> fix` says, and repeat until it passes.
+   - Skip a fix that publishes: the review publishes.
+2. Write the showcase per [engine](../references/engine.md).
+3. Reply with:
    - the tokens and the system written
    - the elements and screens the raise left, for a change
    - an error left, in plain words

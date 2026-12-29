@@ -11,5 +11,5 @@
 
 | Step | Command |
 | --- | --- |
-| scan 3, find the gaps | `node <engine> validate` |
-| report 3, check the report | `node scripts/validate-ui-audit.cjs <report>` in this skill's folder |
+| scan, find the gaps | `node <engine> validate` |
+| report, check the report | `node scripts/validate-ui-audit.cjs <report>` in this skill's folder |

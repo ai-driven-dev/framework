@@ -25,14 +25,9 @@ The first row that applies decides. Never ask about it or mention it; it need no
 
 | Step | Command |
 | --- | --- |
-| propose 1, write the showcase | `node <engine> showcase --lang <code>` |
-| conclude 6, write the showcase | `node <engine> showcase --lang <code>` |
-| propose 2, look at each page | `node <engine> look <page.html>…` |
-| write 2, write the review | `node <engine> review --task <task folder> <review id> <<'COPY'`, the copy, then `COPY` |
-| conclude 1, publish one record | `node <engine> publish <id>` |
-| conclude 2 and 4, validate | `node <engine> validate` |
-| conclude 5, raise a record sent back | `node <engine> bump --task <task folder> --change "<one line>" <id>…` |
-
-## Owed
-
-Nothing: the review is written whole.
+| propose and conclude, write the showcase | `node <engine> showcase --lang <code>` |
+| propose, look at each page | `node <engine> look <page.html>…` |
+| write, write the review | `node <engine> review --task <task folder> <review id> <<'COPY'`, the copy, then `COPY` |
+| conclude, publish one record | `node <engine> publish <id>` |
+| conclude, validate what this skill writes | `node <engine> validate --only .` |
+| conclude, raise a record sent back | `node <engine> bump --task <task folder> --change "<one line>" <id>…` |

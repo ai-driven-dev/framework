@@ -10,12 +10,9 @@ The engine and the brand kept.
 
 1. For an evolution, ask which components and screens the new tone reaches, and wait.
    - Raise each one the person names, per [engine](../references/engine.md).
-2. Validate per [engine](../references/engine.md).
-3. Fix each error line in `aidd_docs/ui/brand.md` as its `=> fix` says.
-4. Validate again per [engine](../references/engine.md), and repeat until none is left there.
-5. Keep the errors the [engine](../references/engine.md) says another skill owes.
-6. Write the showcase per [engine](../references/engine.md).
-7. Reply with:
+2. Validate per [engine](../references/engine.md), fix each error line as its `=> fix` says, and repeat until it passes.
+3. Write the showcase per [engine](../references/engine.md).
+4. Reply with:
    - the brand written
    - every element the bump's `changed` output lists, by title
    - the brand, to review in the showcase

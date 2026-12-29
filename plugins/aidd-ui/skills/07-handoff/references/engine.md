@@ -13,8 +13,4 @@
 
 | Step | Command |
 | --- | --- |
-| conclude 1, write ui.md | `node <engine> handoff <folder> <screen id>…` |
-
-## Owed
-
-Nothing: the engine writes `ui.md` whole.
+| conclude, write ui.md | `node <engine> handoff <folder> <screen id>…` |
