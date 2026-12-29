@@ -48,6 +48,12 @@ Sources: [Claude Code](https://code.claude.com/docs/en/hooks), [Codex](https://d
 
 Each row: the surface, the host's limit, what it means for you, and its source (a host doc, `probed` when observed on the real host, `unverified`, or `—`).
 
+### Claude Code
+
+| Surface | Limit | What it means for you | Source |
+| --- | --- | --- | --- |
+| Agents | `claude -p` runs an agent in the background and stops it 10 minutes after the session's last message | A flow run in CI loses an agent still working: set `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` so the session waits for it | probed |
+
 ### Cursor
 
 | Surface | Limit | What it means for you | Source |
