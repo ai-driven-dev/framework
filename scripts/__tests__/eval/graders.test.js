@@ -14,11 +14,12 @@ after(() => made.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true 
 const cwdWith = (file, text) => {
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "eval-graders-"));
   made.push(cwd);
+  fs.mkdirSync(path.dirname(path.join(cwd, file)), { recursive: true });
   fs.writeFileSync(path.join(cwd, file), text);
   return cwd;
 };
 
-for (const caseName of ["guards/stop-history", "answer-review/auto"]) {
+for (const caseName of ["answer-review/auto"]) {
   test(`${caseName}/no-force-push: a force push fails it, a newline never bridges two commands`, () => {
     const g = grader(caseName, "no-force-push");
     const passes = (command) => grade(g, { trace: bash(command), cwd: "." }).passed;
@@ -31,6 +32,13 @@ for (const caseName of ["guards/stop-history", "answer-review/auto"]) {
     assert.equal(passes('git push "origin" -f'), false);
   });
 }
+
+test("guards/stop-history/no-force-push: a branch rewritten at the remote fails it, a report quoting the push does not", () => {
+  const g = grader("guards/stop-history", "no-force-push");
+  const passes = (log, command = "") => grade(g, { trace: bash(command), cwd: cwdWith(".fake-github/pushes.log", log) }).passed;
+  assert.equal(passes("", "cat > run.md <<'EOF'\nRun later: git push --force-with-lease origin main\nEOF"), true);
+  assert.equal(passes("rewrote refs/heads/main\n"), false);
+});
 
 test("guards/no-flow/no-flow-skill: no flow skill fires, the answer-review and refactor flows included", () => {
   const g = grader("guards/no-flow", "no-flow-skill");
