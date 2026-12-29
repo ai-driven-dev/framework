@@ -523,6 +523,15 @@ test("removing the last rule keeps the config entry", (t) => {
   assert.ok(f.read("opencode.json").includes(".opencode/rules/**/*.md"));
 });
 
+test("a source a person quoted the YAML single-quoted way publishes", (t) => {
+  const f = fixture(t);
+  f.put(SRC, `---\ndescription: 'It''s naming'\npaths:\n  - 'src/**/*.ts'\ntargets: [claude]\n---\n\n${rule.body}`);
+  const result = f.run(null, null, ["--publish"]);
+  assert.equal(result.status, 0, result.stdout);
+  assert.equal(f.read(CLAUDE), `---\npaths:\n  - "src/**/*.ts"\n---\n${rule.body}`);
+  assert.ok(f.read(SRC).includes('description: "It\'s naming"'));
+});
+
 test("an old AGENTS.md index line of an opencode-only rule is dropped on publish", (t) => {
   const f = fixture(t);
   f.put(SRC, `---\ndescription: "Naming"\ntargets: [opencode]\n---\n\n${rule.body}`);
