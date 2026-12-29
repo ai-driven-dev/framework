@@ -120,14 +120,14 @@ describe("validate-plan", () => {
     }
   });
 
-  it("accepts a wireframe that links the task's ui.md in place of a sketch", () => {
-    for (const body of ["[home](ui.md)", "`home`: [ui.md](../home-design/ui.md)"]) {
+  it("accepts a wireframe that links the screen's design in place of a sketch", () => {
+    for (const body of ["[home](ui.md)", "`home`: [design](../home-design/home.md)"]) {
       assert.deepEqual(run(mutate("phase-1.md", (s) => s.replace(/(## Wireframe\n\n)[\s\S]*?(?=## Tasks)/, `$1${body}\n\n`))), OK, body);
     }
   });
 
-  it("rejects a wireframe that links another file in place of a sketch", () => {
-    for (const body of ["[home](gui.md)", "[home](ui.md.bak)", "see ui.md"]) {
+  it("rejects a wireframe that names a design without linking it", () => {
+    for (const body of ["see ui.md", "[home]", "[home]()"]) {
       const r = run(mutate("phase-1.md", (s) => s.replace(/(## Wireframe\n\n)[\s\S]*?(?=## Tasks)/, `$1${body}\n\n`)));
       assert.equal(r.code, 1, body);
       assert.match(r.out, /phase-1\.md:\d+ PLAN-06 section "Wireframe" needs a frame/, body);

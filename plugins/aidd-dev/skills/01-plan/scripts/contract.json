@@ -68,7 +68,7 @@
       "in": "phase-*.md",
       "check": "wireframe",
       "why": "an unnumbered wireframe cannot be referred to",
-      "fix": "section \"Wireframe\" needs a frame with region (1) and a legend \"1. ...\", or a link to the task's ui.md, or omit the section"
+      "fix": "section \"Wireframe\" needs a frame with region (1) and a legend \"1. ...\", or a link to the screen's design, or omit the section"
     },
     "PLAN-07": {
       "op": "custom",
