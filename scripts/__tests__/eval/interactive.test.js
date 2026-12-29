@@ -56,6 +56,14 @@ test("a turn that ends while a background agent runs is not a hold: it waits for
   assert.equal(back.ended, true);
 });
 
+test("a command the host moved to the background past its time limit keeps the turn open until it reports back", () => {
+  const moved = result("a", "Command did not complete within its 120s timeout and was moved to the background (ID: bmsjx18). Output is being written to: /tmp/t");
+  const ended = { type: "assistant", message: { stop_reason: "end_turn", content: [{ type: "text", text: "Waiting on the push." }] } };
+  assert.equal(normalizeTranscript([use("a", "Bash", { command: "git push" }), moved, ended]).background, 1);
+  const notified = { type: "queue-operation", content: "<task-notification> <task-id>bmsjx18</task-id> </task-notification>" };
+  assert.equal(normalizeTranscript([use("a", "Bash", {}), moved, ended, notified]).background, 0);
+});
+
 test("an agent that reports back in the middle of a turn is done: its notification comes as an attachment", () => {
   const trace = normalizeTranscript([
     use("a", "Agent", { subagent_type: "Explore" }),

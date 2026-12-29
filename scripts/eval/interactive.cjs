@@ -21,7 +21,7 @@ const TRUST = /Trust this folder\?/u;
 const DIALOG = /enter to confirm/u;
 const READY = /shift\+tab to cycle/u;
 // The host runs agents and commands in the background and ends the turn: a hold only once they all reported back.
-const TASK_STARTED = /(?:agentId: |running in background with ID: )(\w+)/gu;
+const TASK_STARTED = /(?:agentId: |running in background with ID: |moved to the background \(ID: )(\w+)/gu;
 const TASK_DONE = /<task-id>(\w+)<\/task-id>/gu;
 // The question followed by its selected first option: a model quoting the question in its answer has no option under it.
 const PERMISSION = /Do you want to (?:proceed|make this edit|create|allow)[^\n]*\n[^\n\d]{0,8}1\.\s*Yes/iu;
