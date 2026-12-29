@@ -206,6 +206,12 @@ describe("validate-plan", () => {
     it("refuses a module to remove that does not exist", () => {
       refused(run(good(tree(["└── ❌ ghost/"]))), /PLAN-05 ghost\/ is marked removed but does not exist/);
     });
+    it("accepts an implemented plan whose modules have since moved or gone", () => {
+      const files = good(tree(["└── src/", "    └── ghost/ ✏️  x"]), tree(["└── ❌ gone/"]));
+      files["plan.md"] = files["plan.md"].replace("status: pending", "status: implemented");
+      for (const name of ["phase-1.md", "phase-2.md"]) files[name] = files[name].replace("status: pending", "status: done");
+      assert.deepEqual(run(files), OK);
+    });
     it("accepts a new module that is absent", () => {
       assert.deepEqual(run(good(tree(["└── ✅ src/new/  x"]))), OK);
     });
