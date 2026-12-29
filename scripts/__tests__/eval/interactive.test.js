@@ -64,6 +64,14 @@ test("a command the host moved to the background past its time limit keeps the t
   assert.equal(normalizeTranscript([use("a", "Bash", {}), moved, ended, notified]).background, 0);
 });
 
+test("an agent resumed with a message keeps the turn open until it reports back", () => {
+  const resumed = result("a", '{"success":true,"message":"Resuming agent ad150e1","resumedAgentId":"ad150e14dd36c4de2"}');
+  const ended = { type: "assistant", message: { stop_reason: "end_turn", content: [{ type: "text", text: "Waiting on the executor." }] } };
+  assert.equal(normalizeTranscript([use("a", "SendMessage", { to: "ad150e14dd36c4de2" }), resumed, ended]).background, 1);
+  const notified = { type: "user", message: { content: "<task-notification>\n<task-id>ad150e14dd36c4de2</task-id>\n</task-notification>" } };
+  assert.equal(normalizeTranscript([use("a", "SendMessage", {}), resumed, ended, notified]).background, 0);
+});
+
 test("an agent that reports back in the middle of a turn is done: its notification comes as an attachment", () => {
   const trace = normalizeTranscript([
     use("a", "Agent", { subagent_type: "Explore" }),
