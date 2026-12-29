@@ -5,7 +5,7 @@ const test = require("node:test");
 
 const root = path.resolve(__dirname, "../..");
 const lint = (message) =>
-  spawnSync(path.join(root, "node_modules/.bin/commitlint"), ["--config", path.join(root, "commitlint.config.cjs")], {
+  spawnSync(process.execPath, [require.resolve("@commitlint/cli/cli.js"), "--config", path.join(root, "commitlint.config.cjs")], {
     cwd: root,
     input: message,
     encoding: "utf8",
