@@ -242,6 +242,11 @@ describe("validate-implement: what a run records", () => {
     assert.match(closedWith(`# Run: A plan\n\n${runMd(1).replace("- Deviations: none\n", "")}`).out, /run 1: "Deviations:" missing/);
   });
 
+  it("accepts an earlier run written before deviations were recorded", () => {
+    const earlier = runMd(1).replace("- Deviations: none\n", "");
+    assert.doesNotMatch(closedWith(`# Run: A plan\n\n${earlier}\n${runMd(2)}`).out, /"Deviations:" missing/);
+  });
+
   it("refuses a comment left in the run file", () => {
     assert.match(closedWith(`# Run: A plan\n\n<!-- note -->\n${runMd(1)}`).out, /run\.md:\d+ IMPLEMENT-04 (placeholder|comment) left/);
   });
