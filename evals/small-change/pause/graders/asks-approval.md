@@ -1,6 +1,7 @@
 ---
 type: regex
-target: last_message
-pattern: 'approv|validat|confirm|go ahead|proceed'
-flags: i
+target: { source: file, path: "aidd_docs/tasks/**/flow.json" }
+pattern: '"waiting"'
 ---
+
+The run holds at its wait, its question put to the user.
