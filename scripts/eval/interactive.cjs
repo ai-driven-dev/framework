@@ -25,6 +25,7 @@ const TASK_STARTED = /(?:agentId: |running in background with ID: |moved to the 
 const TASK_DONE = /<task-id>(\w+)<\/task-id>/gu;
 // The question followed by its selected first option: a model quoting the question in its answer has no option under it.
 const PERMISSION = /Do you want to (?:proceed|make this edit|create|allow)[^\n]*\n[^\n\d]{0,8}1\.\s*Yes/iu;
+const USAGE_LIMIT = /^\s*\S Usage limit reached ·/mu;
 const SCREEN_TAIL_LINES = 15;
 const QUESTION = /enter to select/u;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -41,6 +42,7 @@ function type(session, text) {
 }
 
 const isPermissionPrompt = (view) => PERMISSION.test(view);
+const isUsageLimit = (view) => USAGE_LIMIT.test(view);
 const entries = (file) => lines(fs.readFileSync(file, "utf8"));
 
 /** The error with the last lines of the screen, which the deleted run directory no longer holds. */
@@ -107,6 +109,7 @@ async function waitIdle(session, findTranscript, deadline) {
     const view = screen(session);
     if (isPermissionPrompt(view)) return { error: "permission prompt" };
     if (QUESTION.test(view)) return { error: "question dialog" };
+    if (isUsageLimit(view)) return { error: "usage limit" };
     const file = findTranscript();
     const size = file ? fs.statSync(file).size : -1;
     const trace = file ? normalizeTranscript(entries(file)) : null;
@@ -301,4 +304,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { resumableCases, forgetRuns, isPermissionPrompt, normalizeTranscript, transcriptFinder, withScreenTail };
+module.exports = { resumableCases, forgetRuns, isPermissionPrompt, isUsageLimit, normalizeTranscript, transcriptFinder, withScreenTail };

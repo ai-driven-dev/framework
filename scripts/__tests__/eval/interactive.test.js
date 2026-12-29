@@ -3,7 +3,7 @@ const { test } = require("node:test");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { resumableCases, forgetRuns, isPermissionPrompt, normalizeTranscript, transcriptFinder, withScreenTail } = require("../../eval/interactive.cjs");
+const { resumableCases, forgetRuns, isPermissionPrompt, isUsageLimit, normalizeTranscript, transcriptFinder, withScreenTail } = require("../../eval/interactive.cjs");
 
 const use = (id, name, input) => ({ type: "assistant", message: { content: [{ type: "tool_use", id, name, input }] } });
 const result = (id, text) => ({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: id, content: [{ type: "text", text }] }] } });
@@ -81,6 +81,11 @@ test("an agent that reports back in the middle of a turn is done: its notificati
   ]);
   assert.equal(trace.background, 0);
   assert.equal(trace.ended, true);
+});
+
+test("a usage limit is the host's banner, not a model writing about one", () => {
+  assert.equal(isUsageLimit("\u276f \n  \u26a0 Usage limit reached \u00b7 limit resets 10pm\n    Continuing automatically at 10pm \u00b7 esc to cancel"), true);
+  assert.equal(isUsageLimit("\u23fa The API answers 429 once its usage limit is reached.\n\u276f "), false);
 });
 
 test("a permission prompt is the dialog, not a model writing the same question", () => {
