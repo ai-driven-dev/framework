@@ -9,7 +9,7 @@ Which host AI tools receive rules, and what each receives.
 | GitHub Copilot / `copilot` | a copy in `.github/instructions/<category>/` |
 | Antigravity / `antigravity` | a flat copy in `.agents/rules/` |
 | Codex CLI / `codex` | a line in the root `AGENTS.md` index |
-| OpenCode / `opencode` | a rule for every file: a copy in `.opencode/rules/<category>/` and the `.opencode/rules/**/*.md` entry in opencode config `instructions`; a scoped rule: a copy in `.opencode/scoped-rules/<category>/`, loaded by `.opencode/plugin/aidd-scoped-rules.js` |
+| OpenCode / `opencode` | a rule for every file: a copy in `.opencode/rules/<category>/` and the `.opencode/rules/*/*.md` entry in opencode config `instructions`; a scoped rule: a copy in `.opencode/rules/scoped/<category>/`, loaded by `.opencode/plugin/aidd-scoped-rules.js` |
 | Kilo Code / `kilo` | a copy in `.kilo/rules/<category>/` and the `.kilo/rules/**/*.md` entry in kilo config `instructions` |
 | Kiro / `kiro` | a flat copy in `.kiro/steering/` |
 | Kimi Code CLI / `kimi` | a line in the root `AGENTS.md` index |

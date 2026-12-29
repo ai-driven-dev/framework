@@ -11,12 +11,12 @@ const isScoped = (rule) => rule.paths.length > 0;
 const yamlList = (globs) => globs.map((glob) => `  - ${quote(glob)}\n`).join("");
 const joinedGlobs = (rule) => quote(rule.paths.join(","));
 const codeList = (globs) => globs.map((glob) => `\`${glob}\``).join(", ");
-const opencodeDir = (scoped) => (scoped ? ".opencode/scoped-rules" : ".opencode/rules");
+const opencodeDir = (scoped) => (scoped ? ".opencode/rules/scoped" : ".opencode/rules");
 
 // Each host's copy path and frontmatter, in `targets` order. Codex and Kimi have no rule files: they read a line of the root AGENTS.md index.
 // A copy sits under its category folder where the host loads subfolders, else flat as `<category>-<slug>`; `legacyPath` names the former locations the writer moves from.
 // Kilo and OpenCode ignore copy frontmatter and load copies through a glob in a config's `instructions`, created when none exists.
-// An OpenCode scoped copy sits outside that glob: the `scoped-rules-loader.cjs` plugin loads it once a session touches a covered file.
+// OpenCode's glob takes one folder level, so a scoped copy one level deeper stays out: the `scoped-rules-loader.cjs` plugin loads it once a session touches a covered file.
 // Kilo also reads the OpenCode config, so it may load a rule targeting both twice.
 const HOSTS = {
   claude: {
@@ -47,7 +47,7 @@ const HOSTS = {
   opencode: {
     path: (rule) => `${opencodeDir(isScoped(rule))}/${rule.category}/${rule.slug}.md`,
     legacyPath: (rule) => [`.opencode/rules/${rule.category}-${rule.slug}.md`, `${opencodeDir(!isScoped(rule))}/${rule.category}/${rule.slug}.md`],
-    config: { glob: ".opencode/rules/**/*.md", files: ["opencode.json", "opencode.jsonc"] },
+    config: { glob: ".opencode/rules/*/*.md", formerGlob: ".opencode/rules/**/*.md", files: ["opencode.json", "opencode.jsonc"] },
   },
   kilo: {
     path: (rule) => `.kilo/rules/${rule.category}/${rule.slug}.md`,

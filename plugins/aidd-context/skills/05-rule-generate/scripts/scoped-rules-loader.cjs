@@ -19,7 +19,7 @@ function globSource(glob) {
       i += 1;
     } else if (char === "*") source += "[^/]*";
     else if (char === "?") source += "[^/]";
-    else source += char.replace(/[.+^${}()|[\]\\]/u, "\\$&");
+    else source += char.replace(/[.+^${}()|[\]\\]/gu, "\\$&");
   }
   return `^${source}$`;
 }

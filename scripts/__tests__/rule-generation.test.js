@@ -18,7 +18,7 @@ const LEGACY_COPILOT = ".github/instructions/01-naming.instructions.md";
 const LEGACY_AGY = ".agents/rules/1-naming.md";
 const KILO = ".kilo/rules/01-standards/1-naming.md";
 const LEGACY_KILO = ".kilo/rules/01-standards-1-naming.md";
-const OPENCODE = ".opencode/scoped-rules/01-standards/1-naming.md";
+const OPENCODE = ".opencode/rules/scoped/01-standards/1-naming.md";
 const OPENCODE_LOADED = ".opencode/rules/01-standards/1-naming.md";
 const LOADER = ".opencode/plugin/aidd-scoped-rules.js";
 const LEGACY_OPENCODE = ".opencode/rules/01-standards-1-naming.md";
@@ -388,7 +388,7 @@ test("opencode appends its entry to an existing config and keeps the rest", (t) 
   f.put("opencode.json", '{"$schema":"x"}\n');
   assert.equal(f.run(rule, "opencode").status, 0);
   assert.equal(f.read(OPENCODE), scopeLine + rule.body);
-  assert.deepEqual(JSON.parse(f.read("opencode.json")), { $schema: "x", instructions: [".opencode/rules/**/*.md"] });
+  assert.deepEqual(JSON.parse(f.read("opencode.json")), { $schema: "x", instructions: [".opencode/rules/*/*.md"] });
   assert.ok(!f.has("AGENTS.md"));
 });
 
@@ -402,7 +402,7 @@ test("kilo appends its entry to a config under .kilo", (t) => {
 
 test("an entry already in a commented config leaves it byte identical", (t) => {
   const f = fixture(t);
-  const config = '// c\n{"instructions": [".opencode/rules/**/*.md"]}\n';
+  const config = '// c\n{"instructions": [".opencode/rules/*/*.md"]}\n';
   f.put("opencode.jsonc", config);
   assert.equal(f.run(rule, "opencode").status, 0);
   assert.equal(f.read("opencode.jsonc"), config);
@@ -420,10 +420,10 @@ test("a malformed config beside one that holds the glob is left alone", (t) => {
 
 test("a glob appearing only in a comment does not count as an instruction", (t) => {
   const f = fixture(t);
-  const original = '// "opencode" should use ".opencode/rules/**/*.md"\n{}\n';
+  const original = '// "opencode" should use ".opencode/rules/*/*.md"\n{}\n';
   f.put("opencode.jsonc", original);
   assert.equal(f.run(rule, "opencode").status, 0);
-  assert.equal(f.read("opencode.jsonc"), original.replace("{}", '{"instructions": [".opencode/rules/**/*.md"]}'));
+  assert.equal(f.read("opencode.jsonc"), original.replace("{}", '{"instructions": [".opencode/rules/*/*.md"]}'));
 });
 
 test("several opencode configs without the entry refuse and write nothing", (t) => {
@@ -503,7 +503,7 @@ test("an instructions value that is not an array refuses", (t) => {
   const r = f.run(rule, "opencode");
   assert.equal(r.status, 1);
   assert.equal(json(r).error.code, "REFUSED");
-  assert.ok(json(r).error.message.includes(".opencode/rules/**/*.md"));
+  assert.ok(json(r).error.message.includes(".opencode/rules/*/*.md"));
   assert.deepEqual(f.snapshot(), before);
 });
 
@@ -523,7 +523,7 @@ test("removing the last rule keeps the config entry", (t) => {
   assert.equal(f.run(null, null, ["--remove", "01-standards/1-naming"]).status, 0);
   assert.ok(!f.has(OPENCODE));
   assert.ok(!f.has(LOADER));
-  assert.ok(f.read("opencode.json").includes(".opencode/rules/**/*.md"));
+  assert.ok(f.read("opencode.json").includes(".opencode/rules/*/*.md"));
 });
 
 test("an old AGENTS.md index line of an opencode-only rule is dropped on publish", (t) => {
@@ -670,7 +670,7 @@ test("a joint rule gets one copy and one config entry per host", (t) => {
   assert.equal(f.run(rule, "opencode,kilo").status, 0);
   assert.equal(f.read(OPENCODE), scopeLine + rule.body);
   assert.equal(f.read(KILO), scopeLine + rule.body);
-  assert.equal(f.read("opencode.json"), '{\n  "instructions": [".opencode/rules/**/*.md"]\n}\n');
+  assert.equal(f.read("opencode.json"), '{\n  "instructions": [".opencode/rules/*/*.md"]\n}\n');
   assert.equal(f.read(".kilo/kilo.jsonc"), '{\n  "instructions": [".kilo/rules/**/*.md"]\n}\n');
   assert.deepEqual(json(f.run(null, null, ["--publish"])).files, []);
 });
@@ -756,6 +756,17 @@ test("a scoped opencode copy published under the loaded glob moves out on publis
   assert.deepEqual(paths(json(result).files, "delete"), [OPENCODE_LOADED]);
   assert.ok(f.has(OPENCODE) && f.has(LOADER));
   assert.deepEqual(json(f.run(null, null, ["--publish"])).files, []);
+});
+
+test("an opencode config holding the former glob gets the current one in its place", (t) => {
+  const f = fixture(t);
+  assert.equal(f.run(rule, "opencode").status, 0);
+  f.put("opencode.jsonc", '// mine\n{"instructions": ["docs/x.md", ".opencode/rules/**/*.md"]}\n');
+  fs.rmSync(path.join(f.project, "opencode.json"));
+  const result = f.run(null, null, ["--publish"]);
+  assert.equal(result.status, 0, result.stdout);
+  assert.equal(f.read("opencode.jsonc"), '// mine\n{"instructions": ["docs/x.md", ".opencode/rules/*/*.md"]}\n');
+  assert.ok(!f.has("opencode.json"));
 });
 
 test("a file of the person's own at the loader path is a conflict", (t) => {
