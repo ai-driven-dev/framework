@@ -131,6 +131,7 @@ describe("validate-plan", () => {
     ["an unknown section", "plan.md", (s) => `${s}\n## Extra\n`, /plan\.md:\d+ PLAN-01 section "Extra" is not in the template/],
     ["sections out of order", "plan.md", (s) => s.replace("## Rules", "## Zzz").replace("## Impact", "## Rules").replace("## Zzz", "## Impact"), /out of order/],
     ["a table header renamed", "plan.md", (s) => s.replace("| Rule ", "| Law  "), /table header differs/],
+    ["a decision table naming no rule", "plan.md", (s) => s.replace(/(## Decisions[\s\S]*?)\| Decision +\| Why +\|[^\n]*\n\|[^\n]*\n\|[^\n]*/, "$1| Decision | Why |\n| --- | --- |\n| x | x |"), /section "Decisions": table header differs/],
     ["a front matter key missing", "plan.md", (s) => s.replace(/objective:.*\n/, ""), /front matter key "objective" missing/],
     ["a status outside the lifecycle", "phase-1.md", (s) => s.replace("status: pending", "status: implemented"), /phase-1\.md:\d+ PLAN-02 front matter "status" must be one of pending, in-progress, done/],
     ["an empty objective", "plan.md", (s) => s.replace(/objective:.*\n/, 'objective: ""\n'), /"objective" empty/],
@@ -205,6 +206,12 @@ describe("validate-plan", () => {
     });
     it("refuses a module to remove that does not exist", () => {
       refused(run(good(tree(["└── ❌ ghost/"]))), /PLAN-05 ghost\/ is marked removed but does not exist/);
+    });
+    it("accepts an implemented plan whose modules have since moved or gone", () => {
+      const files = good(tree(["└── src/", "    └── ghost/ ✏️  x"]), tree(["└── ❌ gone/"]));
+      files["plan.md"] = files["plan.md"].replace("status: pending", "status: implemented");
+      for (const name of ["phase-1.md", "phase-2.md"]) files[name] = files[name].replace("status: pending", "status: done");
+      assert.deepEqual(run(files), OK);
     });
     it("accepts a new module that is absent", () => {
       assert.deepEqual(run(good(tree(["└── ✅ src/new/  x"]))), OK);

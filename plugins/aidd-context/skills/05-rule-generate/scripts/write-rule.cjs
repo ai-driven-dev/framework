@@ -6,7 +6,7 @@
 // Exit 0 ok, 1 refusal, 2 usage error, 3 filesystem error, 4 writer bug. Prints one JSON object on stdout; `findings`, when any, lists each unreadable existing source by path, left untouched.
 const path = require("node:path");
 const { UsageError, refuse, parseOptions, runWriter } = require("./lib/cli.cjs");
-const { HOSTS, TOOLS, renderCopy, copyTools, isIndexed } = require("./rule-hosts.cjs");
+const { HOSTS, TOOLS, isScoped, renderCopy, copyTools, isIndexed } = require("./rule-hosts.cjs");
 const { selectTools } = require("./lib/request-fields.cjs");
 const { refuseBrokenContract } = require("./lib/contract-check.cjs");
 const engine = require("./lib/engine.cjs");
@@ -14,6 +14,7 @@ const { SOURCE_DIR, SOURCE_EXTENSION, validateRule, readRequest, sourcePath, ren
 const { isLegacySigned } = require("./legacy-formats.cjs");
 const { AGENTS, INDEX_PRESENT, indexLines, indexLinesOf, reindexAgents } = require("./agents-index.cjs");
 const { planConfig } = require("./instruction-config.cjs");
+const { planLoader } = require("./scoped-rules-loader.cjs");
 const { openProject, planChange, toOperations, applyPlan } = require("./rule-project.cjs");
 
 const CONFIG_SELECTION = { kilo: "--kilo-config", opencode: "--opencode-config" };
@@ -76,6 +77,8 @@ function planChanges(project, options) {
     if (selected && !targeted) refuse(`${selection} requires a published ${tool} rule.`);
     if (targeted) planConfig(plan, project, config, selection, selected);
   }
+  const scoped = [...finalSources.values()].filter((rule) => rule.targets.includes("opencode") && isScoped(rule));
+  planLoader(plan, project, scoped.map((rule) => ({ file: HOSTS.opencode.path(rule), paths: rule.paths })));
   // An existing block is rebuilt too, so lines for hosts that now take copies disappear.
   const indexed = items.some((item) => isIndexed(item.rule));
   if (indexed || INDEX_PRESENT.test(project.read(AGENTS) ?? "")) planIndex(plan, project, finalSources, indexed, findings);
@@ -93,7 +96,7 @@ function planRuleFiles(plan, project, items, sources) {
       const wanted = deleting ? null : renderCopy(rule, tool);
       const previous = prior && renderCopy(prior, tool);
       planCopy(plan, project, HOSTS[tool].path(rule), wanted, previous);
-      if (HOSTS[tool].legacyPath) planCopy(plan, project, HOSTS[tool].legacyPath(rule), null, previous);
+      for (const legacy of [HOSTS[tool].legacyPath?.(rule) ?? []].flat()) planCopy(plan, project, legacy, null, previous);
     }
   }
   return finalSources;
