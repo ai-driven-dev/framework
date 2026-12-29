@@ -18,7 +18,9 @@ const LEGACY_COPILOT = ".github/instructions/01-naming.instructions.md";
 const LEGACY_AGY = ".agents/rules/1-naming.md";
 const KILO = ".kilo/rules/01-standards/1-naming.md";
 const LEGACY_KILO = ".kilo/rules/01-standards-1-naming.md";
-const OPENCODE = ".opencode/rules/01-standards/1-naming.md";
+const OPENCODE = ".opencode/scoped-rules/01-standards/1-naming.md";
+const OPENCODE_LOADED = ".opencode/rules/01-standards/1-naming.md";
+const LOADER = ".opencode/plugin/aidd-scoped-rules.js";
 const LEGACY_OPENCODE = ".opencode/rules/01-standards-1-naming.md";
 const sha = (t) => createHash("sha256").update(t).digest("hex");
 const json = (r) => JSON.parse(r.stdout);
@@ -211,7 +213,7 @@ test("--plan writes nothing and lists files to create, update or delete and conf
   assert.equal(r.status, 0, r.stdout);
   const p = json(r);
   assert.deepEqual(Object.keys(p), ["files", "conflicts"]);
-  assert.deepEqual(paths(p.files, "create"), [SRC, CLAUDE, CURSOR, COPILOT, AGY, OPENCODE, "opencode.json"].sort());
+  assert.deepEqual(paths(p.files, "create"), [SRC, CLAUDE, CURSOR, COPILOT, AGY, OPENCODE, LOADER, "opencode.json"].sort());
   assert.deepEqual(p.conflicts, []);
   assert.deepEqual(f.snapshot(), before);
   assert.equal(f.run().status, 0);
@@ -520,6 +522,7 @@ test("removing the last rule keeps the config entry", (t) => {
   assert.equal(f.run(rule, "opencode").status, 0);
   assert.equal(f.run(null, null, ["--remove", "01-standards/1-naming"]).status, 0);
   assert.ok(!f.has(OPENCODE));
+  assert.ok(!f.has(LOADER));
   assert.ok(f.read("opencode.json").includes(".opencode/rules/**/*.md"));
 });
 
@@ -529,7 +532,8 @@ test("an old AGENTS.md index line of an opencode-only rule is dropped on publish
   f.put("AGENTS.md", "User\n\n<!-- aidd_rules:start -->\nBefore editing a file, read each rule whose scope matches it.\n\n- all files: [Naming](aidd_docs/rules/01-standards/1-naming.md)\n<!-- aidd_rules:end -->\n");
   assert.equal(f.run(null, null, ["--publish"]).status, 0);
   assert.equal(f.read("AGENTS.md"), "User\n");
-  assert.equal(f.read(OPENCODE), rule.body);
+  assert.equal(f.read(OPENCODE_LOADED), rule.body);
+  assert.ok(!f.has(LOADER));
 });
 
 test("antigravity output over 24000 bytes refuses", (t) => {
@@ -690,6 +694,75 @@ test("adding opencode to a kilo rule keeps the kilo copy", (t) => {
   assert.equal(f.run(rule, "opencode").status, 0);
   assert.equal(f.read(KILO), scopeLine + rule.body);
   assert.equal(f.read(OPENCODE), scopeLine + rule.body);
+});
+
+// The loader is ESM run by OpenCode; a test drives its two entry points with a fake host.
+async function loaderOf(f) {
+  const file = path.join(f.project, LOADER);
+  return (await import(`${require("node:url").pathToFileURL(file).href}?${sha(fs.readFileSync(file, "utf8"))}`)).default;
+}
+
+async function v2Host(loader) {
+  const hooks = {};
+  const register = (name, callback) => { hooks[name] = callback; };
+  await loader.setup({ tool: { hook: register }, session: { hook: register } });
+  return {
+    touch: (sessionID, file) => hooks["execute.after"]({ tool: "read", sessionID, input: { path: file } }),
+    system: (sessionID) => {
+      const event = { sessionID, system: [] };
+      hooks.context(event);
+      return event.system.map((part) => part.text);
+    },
+  };
+}
+
+test("a scoped opencode rule stays out of the loaded glob and loads once a session touches a covered file", async (t) => {
+  const f = fixture(t);
+  assert.equal(f.run(rule, "opencode").status, 0);
+  assert.ok(!f.has(OPENCODE_LOADED));
+  assert.equal(f.read(OPENCODE), scopeLine + rule.body);
+  const host = await v2Host(await loaderOf(f));
+  assert.deepEqual(host.system("s1"), []);
+  host.touch("s1", path.join(f.project, "lib/a.ts"));
+  host.touch("s1", path.join(f.project, "src/a.js"));
+  assert.deepEqual(host.system("s1"), []);
+  host.touch("s1", path.join(f.project, "src/deep/a.ts"));
+  assert.deepEqual(host.system("s1"), [scopeLine + rule.body]);
+  assert.deepEqual(host.system("s2"), []);
+});
+
+test("opencode 1 gets the same scoped rule through the loader's server", async (t) => {
+  const f = fixture(t);
+  assert.equal(f.run(rule, "opencode").status, 0);
+  const hooks = await (await loaderOf(f)).server();
+  const system = async (sessionID) => {
+    const output = { system: [] };
+    await hooks["experimental.chat.system.transform"]({ sessionID }, output);
+    return output.system;
+  };
+  await hooks["tool.execute.after"]({ tool: "edit", sessionID: "s1", args: { filePath: path.join(f.project, "test/a.ts") } });
+  assert.deepEqual(await system("s1"), [scopeLine + rule.body]);
+  assert.deepEqual(await system("s2"), []);
+});
+
+test("a scoped opencode copy published under the loaded glob moves out on publish", (t) => {
+  const f = fixture(t);
+  assert.equal(f.run(rule, "opencode").status, 0);
+  f.put(OPENCODE_LOADED, f.read(OPENCODE));
+  fs.rmSync(path.join(f.project, OPENCODE));
+  fs.rmSync(path.join(f.project, LOADER));
+  const result = f.run(null, null, ["--publish"]);
+  assert.equal(result.status, 0, result.stdout);
+  assert.deepEqual(paths(json(result).files, "delete"), [OPENCODE_LOADED]);
+  assert.ok(f.has(OPENCODE) && f.has(LOADER));
+  assert.deepEqual(json(f.run(null, null, ["--publish"])).files, []);
+});
+
+test("a file of the person's own at the loader path is a conflict", (t) => {
+  const f = fixture(t);
+  f.put(LOADER, "export default {};\n");
+  assert.equal(f.run(rule, "opencode").status, 1);
+  assert.equal(f.read(LOADER), "export default {};\n");
 });
 
 function toLegacyLayout(f) {
