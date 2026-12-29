@@ -1,15 +1,15 @@
 # Hosts
 
-Which host AI tools receive rules, and what each receives.
+The hosts that receive rules. The writer's `--plan` lists the files each one gets.
 
-| Host / ID | Rule for every file | Scoped rule |
-| --- | --- | --- |
-| Claude Code / `claude` | `.claude/rules/<category>/` | same, with `paths` |
-| Cursor / `cursor` | `.cursor/rules/<category>/` | same, with `globs` |
-| GitHub Copilot / `copilot` | `.github/instructions/<category>/` | same, with `applyTo` |
-| Antigravity / `antigravity` | `.agents/rules/<category>-<slug>.md` | same, with `trigger: glob` |
-| Codex CLI / `codex` | a line in the root `AGENTS.md` index | same |
-| OpenCode / `opencode` | `.opencode/rules/<category>/`, loaded by the `.opencode/rules/*/*.md` entry in opencode config `instructions` | `.opencode/rules/scoped/<category>/`, loaded by `.opencode/plugin/aidd-scoped-rules.js` once the session reads or edits a covered file |
-| Kilo Code / `kilo` | `.kilo/rules/<category>/`, loaded by the `.kilo/rules/**/*.md` entry in kilo config `instructions`; Kilo also reads the OpenCode config, so a rule targeting both loads twice | same, loaded in every session |
-| Kiro / `kiro` | `.kiro/steering/<category>-<slug>.md` | same, with `inclusion: fileMatch` |
-| Kimi Code CLI / `kimi` | a line in the root `AGENTS.md` index | same |
+| Host / ID |
+| --- |
+| Claude Code / `claude` |
+| Cursor / `cursor` |
+| GitHub Copilot / `copilot` |
+| Antigravity / `antigravity` |
+| Codex CLI / `codex` |
+| OpenCode / `opencode` |
+| Kilo Code / `kilo` |
+| Kiro / `kiro` |
+| Kimi Code CLI / `kimi` |
