@@ -52,4 +52,4 @@ Source: {{file, ticket, or text}}
 
 | Decision   | Why   | Rule   |
 | ---------- | ----- | ------ |
-| {{decision}} | {{why}} | {{the project rule it follows or sets aside, or `none`}} |
+| {{decision}} | {{why}} | {{the project rule it follows or sets aside, in the rule's own words, or `none`}} |
