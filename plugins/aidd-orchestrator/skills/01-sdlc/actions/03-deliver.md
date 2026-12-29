@@ -5,17 +5,13 @@ flowchart TD
   entry(["plan.md, or the findings handed back"])
   group["Group the plan phases, or take the findings handed back as one group"]
   build[["executor agent runs /aidd-dev:02-implement on one plan group, or fixes the findings handed back, committing with /aidd-vcs:01-commit, into run.md"]]
-  push["Push the branch"]
-  delivered(["Work pushed"])
-  stopped(["Build blocked or push refused"])
+  delivered(["Work committed"])
+  stopped(["Build blocked"])
   entry --> group
   group --> build
   build -->|next-group| build
-  build -->|built| push
+  build -->|built| delivered
   build -->|blocked| stopped
-  push -->|pushed| delivered
-  push -->|hook| build
-  push -->|refused| stopped
   subgraph executor-agent ["executor agent"]
     build
   end
@@ -26,7 +22,7 @@ flowchart TD
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
   class entry input
   class delivered success
-  class group,push step
+  class group step
   class build agent
   class stopped stop
 ```

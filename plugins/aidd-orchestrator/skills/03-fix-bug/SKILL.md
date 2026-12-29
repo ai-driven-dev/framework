@@ -35,6 +35,7 @@ flowchart TD
   review -->|repeated| publish
   review -->|stopped| stopped
   publish -->|opened| done
+  publish -->|hook| deliver
   publish -->|stopped| stopped
   subgraph frame-stage ["Frame"]
     frame

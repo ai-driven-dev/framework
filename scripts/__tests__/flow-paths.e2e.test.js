@@ -205,37 +205,20 @@ for (const name of SHIPPED) {
     for (const id of opening) assert.ok(noting.every((note) => pathsTo(graph, id).every((nodes) => nodes.includes(note))), `${id} is reached without the notes`);
   });
 
-  test(`${name}: no code is pushed before Deliver ends, every push of code can be repaired, and Publish pushes nothing, the run's end tells the caller to`, () => {
+  test(`${name}: code is pushed once, in Publish before its pull request, and a push hook's refusal goes back to Deliver`, () => {
     const graphOf = (phase) => graphs.readGraph(text(phase), graphs.PHASE_KINDS);
-    const pushing = (phase) => [...graphOf(phase).nodes].filter(([, node]) => node.value && PUSH.test(node.value)).map(([id]) => id);
+    const pushing = (phase) => [...graphOf(phase).nodes].filter(([, node]) => node.kind === "step" && PUSH.test(node.value)).map(([id]) => id);
     const deliver = [...root.phases].find((phase) => root.routes.get(phase).has("delivered"));
     const publish = [...root.phases].find((phase) => [...root.routes.get(phase).values()].includes(graphs.SUCCESS_END));
-    const wrong = [];
-    for (const phase of root.phases) {
-      if (phase === publish) continue;
-      const graph = graphOf(phase);
-      for (const id of pushing(phase)) {
-        // A hook's refusal is repaired and the push reached again; any other refusal ends the run.
-        const hook = [...graph.edges].find((edge) => edge.from === id && edge.outcome === "hook");
-        const again = hook && graph.nodes.get(hook.to).value && reachesAgain(graph, hook.to, id);
-        if (!again) wrong.push(`${phase}: ${id} has no route that repairs a hook's refusal`);
-        const refused = [...graph.edges].find((edge) => edge.from === id && edge.outcome === "refused");
-        if (!refused || graph.nodes.get(refused.to).value) wrong.push(`${phase}: ${id} does not end the run on any other refusal`);
-      }
-    }
-    assert.deepEqual(pushing(deliver).length, 1, "Deliver pushes once");
-    const [push] = pushing(deliver);
-    const everyPathPushes = pathsTo(graphOf(deliver), "delivered").every((nodes) => nodes.includes(push));
-    assert.ok(everyPathPushes, "every path out of Deliver passes its push");
-    assert.deepEqual(graphOf(deliver).edges.filter((edge) => edge.to === "delivered").map((edge) => edge.from), [push], "only the push ends Deliver");
-    const paths = successPaths(graphs, root);
-    assert.ok(paths.length > 0);
-    for (const phases of paths) {
-      const before = phases.slice(0, phases.indexOf(deliver)).flatMap(pushing);
-      if (before.length || phases.indexOf(deliver) < 0) wrong.push(`${phases.join(">")} pushes before Deliver ends`);
-    }
-    if (pushing(publish).length) wrong.push(`${publish} pushes, after which flow.json would change again`);
-    assert.deepEqual(wrong, []);
+    for (const phase of root.phases) if (phase !== publish) assert.deepEqual(pushing(phase), [], `${phase} pushes before Publish`);
+    const graph = graphOf(publish);
+    const [push, ...more] = pushing(publish);
+    assert.ok(push && !more.length, "Publish pushes once");
+    const opening = [...graph.nodes].filter(([, node]) => node.kind === "call" && /pull-request/u.test(node.value)).map(([id]) => id);
+    assert.ok(opening.every((id) => pathsTo(graph, id).every((nodes) => nodes.includes(push))), "the pull request opens after the push");
+    const out = (outcome) => graph.edges.find((edge) => edge.from === push && edge.outcome === outcome);
+    assert.equal(root.routes.get(publish).get(out("hook")?.to), deliver, "a push hook's refusal goes back to Deliver");
+    assert.ok(out("refused") && graphs.stopsAt(root, root.routes.get(publish).get(out("refused").to)), "any other refusal ends the run");
   });
 
   test(`${name}: a repeated finding never stops the run from any phase`, () => {

@@ -2,8 +2,8 @@
 
 ```mermaid
 flowchart TD
-  entry(["Pushed SHA, plan.md and pin.md"])
-  assert[["validator agent runs /aidd-dev:03-assert on the pushed SHA into assert.md"]]
+  entry(["Committed SHA, plan.md and pin.md"])
+  assert[["validator agent runs /aidd-dev:03-assert on the committed SHA into assert.md"]]
   cleared(["Proven"])
   findings(["Findings"])
   repeated(["Findings back after their fix"])

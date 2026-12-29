@@ -5,12 +5,17 @@ flowchart TD
   entry(["Reports"])
   notes["Note each finding back after its fix and each theoretical limit review kept out"]
   commit[["/aidd-vcs:01-commit the task folder"]]
+  push["Push the branch"]
   pr[["/aidd-vcs:02-pull-request opens the draft with the notes and each report by path"]]
   opened(["Draft pull request URL"])
+  hook(["Push hook refused"])
   stopped(["Publish failed"])
   entry --> notes
   notes --> commit
-  commit -->|committed| pr
+  commit -->|committed| push
+  push -->|pushed| pr
+  push -->|hook| hook
+  push -->|refused| stopped
   commit -->|refused| stopped
   pr -->|opened| opened
   pr -->|failed| stopped
@@ -20,8 +25,8 @@ flowchart TD
   classDef skill fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
   class entry input
-  class opened success
-  class notes step
+  class opened,hook success
+  class notes,push step
   class commit,pr skill
   class stopped stop
 ```
