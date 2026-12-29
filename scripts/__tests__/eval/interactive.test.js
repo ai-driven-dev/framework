@@ -131,8 +131,8 @@ test("resumableCases: nested cases holding a resume folder, filtered by name lik
     fs.writeFileSync(path.join(dir, "prompt.md"), "---\nplugins: []\n---\nhi\n");
   }
   try {
-    assert.deepEqual(resumableCases(evals, "*").map((d) => path.relative(evals, d)).sort(), ["fix-bug/pause", "sdlc/pause"]);
-    assert.deepEqual(resumableCases(evals, "sdlc/*").map((d) => path.relative(evals, d)), ["sdlc/pause"]);
+    assert.deepEqual(resumableCases(evals, "*").map((d) => path.relative(evals, d).split(path.sep).join("/")).sort(), ["fix-bug/pause", "sdlc/pause"]);
+    assert.deepEqual(resumableCases(evals, "sdlc/*").map((d) => path.relative(evals, d).split(path.sep).join("/")), ["sdlc/pause"]);
   } finally {
     fs.rmSync(evals, { recursive: true, force: true });
   }

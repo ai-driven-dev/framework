@@ -294,8 +294,13 @@ function runRecords(cwd) {
     .filter((f) => path.basename(f) === "flow.json")
     .flatMap((f) => {
       try {
-        const file = path.join(root, f);
-        return [{ mtime: fs.statSync(file).mtimeMs, record: JSON.parse(fs.readFileSync(file, "utf8")) }];
+        // One descriptor for the date and the content: a record rewritten in between cannot pair them wrong.
+        const fd = fs.openSync(path.join(root, f), "r");
+        try {
+          return [{ mtime: fs.fstatSync(fd).mtimeMs, record: JSON.parse(fs.readFileSync(fd, "utf8")) }];
+        } finally {
+          fs.closeSync(fd);
+        }
       } catch {
         return [];
       }

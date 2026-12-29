@@ -449,7 +449,7 @@ const nestedEvals = () => {
 
 test("findCases: every case.yaml under the evals dir, nested or not, results excluded", () => {
   const evals = nestedEvals();
-  const found = findCases(evals).map((d) => path.relative(evals, d));
+  const found = findCases(evals).map((d) => path.relative(evals, d).split(path.sep).join("/"));
   assert.deepEqual(found.sort(), ["guards/no-flow", "sdlc/auto", "sdlc/pause", "solo"]);
 });
 
