@@ -35,7 +35,7 @@ flowchart LR
 - Never show a path, file name, id, rule code, size, version or unit.
 - Never show a skill name, history, changelog or warning count.
 - Never use jargon like wireframe, design system, token or hex code.
-- Say « maquette » for a wireframe, never « plan ».
+- Call a wireframe a layout sketch, « maquette » in French, never « plan ».
 - Call the showcase « la vitrine » in French, and show a page by pointing to it.
 - Say once per conversation: double-click `index.html` in `aidd_docs/ui/showcase/`.
 - On a web project, show a width by pointing to the Ordinateur or Téléphone switch.
