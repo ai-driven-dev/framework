@@ -13,12 +13,14 @@
 
 ## Task folder
 
-- The one the user named.
-- Else the one `history.md` names for this work, any step.
-- A change to a validated element is new work.
-- Else, for new work the person names, one under `aidd_docs/tasks/`.
-- Never ask for it, and never mention it to the user.
-- It need not exist: only `history.md` rows cite it.
+The first row that applies decides. Never ask about it or mention it; it need not exist.
+
+| When | Folder |
+| --- | --- |
+| The request names one | that one |
+| It changes a validated element | a new one under `aidd_docs/tasks/` |
+| `history.md` names one for this work | that one |
+| It starts new work | a new one under `aidd_docs/tasks/` |
 
 ## Steps
 
