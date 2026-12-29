@@ -19,11 +19,10 @@ The output of [prepare](01-prepare.md).
 4. For each element new, extracted, or reached by a change:
    - Skip one already kept above.
    - Write its record per [elements](../references/elements.md), from the [component](../assets/component-template.md) or [asset](../assets/asset-template.md) template.
-   - Write its render when new or its markup changes.
-   - Use the [render](../assets/render-template.html) template.
+   - Write its render from the [render](../assets/render-template.html) template when new or its markup changes.
    - A value change rewrites no render: renders read `tokens.css`.
    - For a deprecation, follow [versions](../references/versions.md).
-5. Generate the stylesheet until nothing blocks, per [engine](../references/engine.md).
+5. Generate the stylesheet per [engine](../references/engine.md).
 6. Record in the history each element this run created, per [engine](../references/engine.md).
 7. Read [conclude](03-conclude.md).
 

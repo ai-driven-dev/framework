@@ -14,7 +14,6 @@ An axis is one choice in how the element is built.
 
 - Take it from the element: its variants, states, density, keyboard driving.
 - Keep the same states in every variant, so they compare.
-- Use tokens only, never a literal.
 
 ## Feedback
 

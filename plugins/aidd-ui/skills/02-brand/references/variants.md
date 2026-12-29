@@ -36,4 +36,3 @@ An axis is one choice on which the directions differ.
 - It shows the direction at work.
 - Show its name, its words and one screen of the subject.
 - It carries its own styles.
-- The showcase dresses the project's wireframes in the palette, type and sizes.

@@ -28,7 +28,7 @@ The first row that applies decides. Never ask about it or mention it; it need no
 | --- | --- |
 | prepare, what a change reaches | `node <engine> impact <token>…` |
 | write and conclude, write the showcase | `node <engine> showcase --lang <code>` |
-| write, keep the chosen variant; the engine records the others in `choices.md` | `node <engine> keep <set> <variant>` |
+| write, keep the chosen variant | `node <engine> keep <set> <variant>` |
 | write, extract the tokens of the code | `node <engine> extract` |
 | write, raise what a change reaches | `node <engine> bump --task <task folder> --change "<one line>" [--breaking] <agreed refs>` |
 | write, generate the stylesheet | `node <engine> tokens`, until it exits 0 |

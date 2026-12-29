@@ -4,7 +4,7 @@
 | --- | --- |
 | id | its own, unique among all records. Lowercase words joined by hyphens. The step names it |
 | `uses` | the ids of the components it expects. Existing or not yet, each in the form of an id |
-| `uses`, component missing | warning R18. Named to the user, for the design system to add |
+| `uses`, component missing | named to the user, for the design system to add |
 | `states` | `default`. `empty`, `loading`, `error`, `no-rights` when they exist |
 | `zones` | the named regions of the screen, in reading order |
 | step | a screen the persona sees. A notification or an email is the action of the step before. Another actor's screens make their own journey |

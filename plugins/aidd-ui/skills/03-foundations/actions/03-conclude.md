@@ -8,7 +8,7 @@ The output of [write](02-write.md).
 
 ## Process
 
-1. Validate per [engine](../references/engine.md), fix each error line as its `=> fix` says, and repeat until it passes.
+1. Validate per [engine](../references/engine.md) until it passes.
    - Skip a fix that publishes: the review publishes.
 2. Write the showcase per [engine](../references/engine.md).
 3. Reply with:

@@ -27,7 +27,7 @@ The first row that applies decides. Never ask about it or mention it; it need no
 | Step | Command |
 | --- | --- |
 | propose and conclude, write the showcase | `node <engine> showcase --lang <code>` |
-| choose, keep the chosen variant; the engine records the others in `choices.md` | `node <engine> keep <set> <variant>` |
+| choose, keep the chosen variant | `node <engine> keep <set> <variant>` |
 | propose and conclude, look | `node <engine> look <render.html>…` |
 | conclude, record what this run created | `node <engine> bump --task <task folder> --created <id>…` |
 | conclude, raise a screen sent back or changed | `node <engine> bump --task <task folder> --change "<one line>" <id>…` |

@@ -30,7 +30,7 @@ The first row that applies decides. Never ask about it or mention it; it need no
 | write, raise what a change reaches | `node <engine> bump --task <task folder> --change "<one line>" [--breaking] <agreed refs>` |
 | write, raise a removal | `node <engine> bump --task <task folder> --removed <ids>`, in place of `--change` |
 | write, write the showcase | `node <engine> showcase --lang <code>` |
-| write, keep the chosen variant; the engine records the others in `choices.md` | `node <engine> keep <set> <variant>` |
+| write, keep the chosen variant | `node <engine> keep <set> <variant>` |
 | write, generate the stylesheet | `node <engine> tokens`, until it exits 0 |
 | write, record what this run created | `node <engine> bump --task <task folder> --created <id>…` |
 | conclude, validate what this skill writes | `node <engine> validate --only components,assets,drafts` |

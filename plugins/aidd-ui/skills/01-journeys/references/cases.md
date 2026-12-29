@@ -1,7 +1,7 @@
 # Cases
 
-| Case | Journeys under `aidd_docs/ui/journeys/` | UI code | Request |
+| Case | Journeys under `aidd_docs/ui/journeys/` | UI code | Journeys come from |
 | --- | --- | --- | --- |
-| from scratch | none | none | the persona and the journeys come from the user |
-| from the code | none | exists | journeys and wireframes are deduced from its real screens |
-| change | exist | either | adds or changes a journey, or a wireframe marked `revise` |
+| from scratch | none | none | the persona, each drafted with its steps |
+| from the code | none | exists | its routes and real screens |
+| change | exist | either | what the request or a `revise` comment adds or changes, and how |

@@ -2,8 +2,6 @@
 
 A variant is a whole alternative of the foundations.
 
-It may hold the system record, tokens and themes.
-
 ## Set
 
 - Name the set after what varies, such as `tokens`.

@@ -11,7 +11,7 @@ The screens kept.
 1. Record in the history each screen kept, per [engine](../references/engine.md).
    - A screen sent back or changed is raised, not recorded.
    - A screen dropped is raised, then deprecated per [screens](../references/screens.md).
-2. Validate per [engine](../references/engine.md), fix each error line as its `=> fix` says, and repeat until it passes.
+2. Validate per [engine](../references/engine.md) until it passes.
 3. Look at every screen the change reached per [look](../references/look.md), and fix it.
    - A change reaches each screen `bump` lists in `changed`.
    - Look on each platform the screen targets.
@@ -23,9 +23,7 @@ The screens kept.
    - the screens you picked yourself
    - each screen left without `code`, and why
    - an error left, in plain words
-   - that no browser was found, if so
    - that the code is untouched
-   - that each screen awaits a verdict
    - the single next step: give a verdict in the showcase
 
 ## Output

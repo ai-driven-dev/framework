@@ -8,7 +8,7 @@ The output of [write](02-write.md).
 
 ## Process
 
-1. Validate per [engine](../references/engine.md), fix each error line as its `=> fix` says, and repeat until it passes.
+1. Validate per [engine](../references/engine.md) until it passes.
    - Skip a fix that publishes: the review publishes.
 2. Look at every element the change reached per [look](../references/look.md), and fix it.
    - A change reaches each record `bump` lists in `changed`.

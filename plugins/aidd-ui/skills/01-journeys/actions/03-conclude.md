@@ -8,7 +8,7 @@ The engine and the files written.
 
 ## Process
 
-1. Validate per [engine](../references/engine.md), fix each error line as its `=> fix` says, and repeat until it passes.
+1. Validate per [engine](../references/engine.md) until it passes.
 2. Ask the person to agree with each journey still proposed.
    - Name each by its title, with its steps in a few words.
    - Ask for the set at once when there are few.
@@ -24,7 +24,7 @@ The engine and the files written.
    - the journeys agreed, and those still awaiting their agreement
    - how to open the showcase, once
    - the single next step: set the brand
-   - leave out the review wait, and what validation left to others
+   - never that a record awaits its review, nor what validation left to other skills
 
 ## Output
 

@@ -21,12 +21,9 @@ The case and the engine. In a later round, the mix and comments.
      - A page that reads empty: ask for screenshots.
    - Screenshots: read them.
    - Evolution: read `aidd_docs/ui/brand.md`, and ask what changes.
-3. Draw the directions per [variants](../references/variants.md).
-4. Write each direction as a variant.
-   - Use the [brand](../assets/brand-template.md) template.
-   - Add a preview of the direction.
-5. Write the showcase per [engine](../references/engine.md).
-6. Read [choose](03-choose.md).
+3. Draw the directions per [variants](../references/variants.md), each written from the [brand](../assets/brand-template.md) template.
+4. Write the showcase per [engine](../references/engine.md).
+5. Read [choose](03-choose.md).
 
 ## Output
 

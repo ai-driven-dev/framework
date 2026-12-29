@@ -23,3 +23,5 @@ flowchart LR
 - Write every reply and question in the language the person writes in.
 - Name a screen by its title, and never show an id, version, rule code or skill name.
 - Never use jargon like wireframe, design system, token or hex code.
+- Never write in the code, nor `ui.md` by hand.
+- Never use git unless asked.

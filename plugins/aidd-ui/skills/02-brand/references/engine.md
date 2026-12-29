@@ -27,7 +27,7 @@ The first row that applies decides. Never ask about it or mention it; it need no
 | Step | Command |
 | --- | --- |
 | propose and conclude, write the showcase | `node <engine> showcase --lang <code>` |
-| choose, keep the chosen variant; the engine records the others in `choices.md` | `node <engine> keep brand <variant>` |
+| choose, keep the chosen variant | `node <engine> keep brand <variant>` |
 | choose, raise the brand created | `node <engine> bump --task <task folder> --created brand` |
 | choose, raise the brand changed | `node <engine> bump --task <task folder> --change "<one line>" brand` |
 | conclude, raise what the tone reaches | `node <engine> bump --task <task folder> --change "<one line>" <ids named>` |

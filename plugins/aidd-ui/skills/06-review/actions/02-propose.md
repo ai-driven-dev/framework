@@ -13,17 +13,10 @@ The records to review, and the captures to save.
    - Never edit a record: tell the user what reads badly.
 3. Give the home page first, then each record's page.
    - The review panel, on every page, gathers every verdict.
-   - A coded screen shows its captures beside each render.
    - Name each missing capture.
-4. Ask them to give a verdict on each state in the showcase.
-   - Then ask them to paste the panel's copy here.
-   - The showcase is where verdicts are given.
-   - If a page fails, say it is a defect.
-   - Never say the person cannot vote.
-   - Then collect the verdicts in the chat instead.
-   - Ask one record at a time, ok or what to change, and keep it short.
-5. Wait for the paste, or the chat verdicts.
-6. Read [choose](03-choose.md).
+4. Ask them to give a verdict on each state in the showcase, then paste the panel's copy here.
+   - If a page fails, say it is a defect, never that the person cannot vote, and collect the verdicts in the chat instead: one record at a time, ok or what to change, short.
+5. Read [choose](03-choose.md).
 
 ## Output
 

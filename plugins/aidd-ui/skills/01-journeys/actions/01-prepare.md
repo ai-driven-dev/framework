@@ -17,12 +17,8 @@ The request.
    - Otherwise draft one from the request: who, and what they want.
    - Nothing describes the product: ask what it is, and for whom.
    - Offer no invented product.
-   - Ask it alone, and wait for the answer.
-5. Settle the journeys, for that persona:
-   - Code: deduce each from its routes and screens.
-   - Scratch: draft them from the persona, each with its steps.
-   - Change: name what is added or changed, and how.
-   - A `revise` comment in a review is the request.
+   - Ask it alone.
+5. Settle the journeys, for that persona, as the [case](../references/cases.md) says.
    - The task folder holds the need, as a spec or stories: take it as the request.
    - A change the request names in full: go on, conclude asks for agreement.
    - Else show them, and wait for the user's agreement: if it is refused, stop.

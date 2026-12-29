@@ -24,7 +24,7 @@ ignore: [{{paths no record links}}]
 <!--
 - Replace every `{{...}}` and delete every comment.
 - A list with no answer is `[]`.
-- Only `code-tokens` may go.
+- Delete the `code-tokens` line when the code has no token file.
 - The right to left languages are `ar`, `he`, `fa` and `ur`.
 - A locale in one of them is written right to left.
 -->

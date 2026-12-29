@@ -18,8 +18,3 @@ The folder and the screens agreed.
 ## Output
 
 The reply to the person.
-
-## Rules
-
-- Never write in the code, nor `ui.md` by hand.
-- Never use git unless asked.

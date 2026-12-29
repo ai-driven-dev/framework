@@ -14,7 +14,6 @@ The request.
 3. If `aidd_docs/ui/system.md` is missing, stop and say so.
 4. Take the task folder per [engine](../references/engine.md).
 5. For a change only:
-   - A `revise` comment in a review is the request.
    - If vague, ask which element changes, and how.
    - Measure what it reaches per [engine](../references/engine.md), and show the report.
    - Wait for the user's agreement.

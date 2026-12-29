@@ -40,6 +40,6 @@ flowchart LR
 - Never hand over a capture or a temp file, and leave no temp file in the project.
 - End with one next step or question, never on an offer or a yes/no: name the next step, never start it.
 - Save by writing the design files, and never use git unless asked.
-- Under `aidd_docs/ui/`, write only `reviews/` and the records sent back for rework.
+- Under `aidd_docs/ui/`, write only `reviews/`, the records sent back for rework, and a missing `status` or `version`.
 - Never write in the code, nor by hand what the engine writes.
 - Never write a capture: the user saves it.

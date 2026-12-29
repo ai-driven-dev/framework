@@ -8,11 +8,10 @@ The review written.
 
 ## Process
 
-1. Take each record with every state ok.
-   - The engine publishes it per [engine](../references/engine.md).
+1. Publish each record with every state ok, per [engine](../references/engine.md).
    - If it refuses for a capture, keep the record `proposed`.
-2. Validate per [engine](../references/engine.md), fix each error line as its `=> fix` says, and repeat until it passes.
-3. Raise each sent-back record per [engine](../references/engine.md), then rework it as its comment says, without asking.
+2. Raise each sent-back record per [engine](../references/engine.md), then rework it as its comment says, without asking.
+3. Validate per [engine](../references/engine.md) until it passes.
 4. Write the showcase per [engine](../references/engine.md).
 5. Reply in a few short lines, never a recap of the verdicts:
    - what changed, by title

@@ -2,7 +2,6 @@
 
 | Topic | Rule |
 | --- | --- |
-| who writes it | the engine, from the showcase's copy. Never by hand |
 | `id` | what the round reviewed, then `-review`: `screens-review`. Never a record's id, never a date |
 | a chat answer as a copy | `[{"record": "<id>", "version": <n>, "verdicts": [{"state": "<state>", "verdict": "ok" or "revise", "comment": "<what to change>"}]}]` |
 | brand, system | one state, `default` |
