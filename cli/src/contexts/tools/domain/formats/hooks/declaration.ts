@@ -48,15 +48,15 @@ function canonicalEvents(
 }
 
 function ownPaths(declaration: HooksDeclaration): readonly string[] {
-  const { flat, project, bridgeRuntime, config } = declaration;
+  const { flat, project, bridgeRuntimes = [], config } = declaration;
   return [
     flat?.scriptsDir,
     flat?.sharedFile,
     flat?.loaderEntry?.dir,
     project?.sharedFile,
     project?.scriptsDir,
-    bridgeRuntime?.path,
     config?.outputPath,
+    ...bridgeRuntimes.map((runtime) => runtime.path),
   ].filter((path): path is string => path !== undefined);
 }
 

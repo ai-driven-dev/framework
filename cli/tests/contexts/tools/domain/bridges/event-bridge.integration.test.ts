@@ -90,6 +90,7 @@ describe("the bridge body every host shares, in Kilo's module", () => {
     });
     expect(await of("record.cjs")).toEqual([
       {
+        plugin: "probe",
         script: "record.cjs",
         args: ["--quiet"],
         payload: {
@@ -206,9 +207,35 @@ describe("the bridge body every host shares, in Kilo's module", () => {
     await idling;
   });
 
+  it("runs each plugin's own SessionStart once when their bridges share one runtime", async () => {
+    const first = await open(host);
+    const second = await open(host, REFERENCE_HOOKS, undefined, undefined, {
+      plugin: "other",
+      into: first.directory,
+    });
+    for (const plugin of [first, second])
+      await plugin.emit(sessionStarted(host, "ses_one", first.directory));
+
+    await vi.waitFor(
+      async () =>
+        expect([
+          (await first.of("record.cjs")).length,
+          (await second.of("record.cjs")).length,
+        ]).toEqual([1, 1]),
+      { timeout: CHILD_PROCESS_WAIT_MS }
+    );
+  });
+
   // Observed on Kilo 7.7.5 and 7.8.32: the host idles between follow-ups, Stop blocked forever.
   it("continues a turn once when two plugins each send a follow-up, never again at the second one's turn", async () => {
-    const plugins = [await open(host), await open(host)];
+    const first = await open(host);
+    const plugins = [
+      first,
+      await open(host, REFERENCE_HOOKS, undefined, undefined, {
+        plugin: "other",
+        into: first.directory,
+      }),
+    ];
     const idle = { type: "session.idle", properties: { sessionID: "shared" } };
     for (const plugin of plugins)
       await plugin.emit(sessionStarted(host, "shared", plugin.directory));

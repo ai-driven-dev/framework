@@ -3,7 +3,14 @@ import opencodeEvents from "../../../assets/configs/opencode/opencode-events.js.
 // biome-ignore lint/correctness/noUnresolvedImports: a source text the bundler inlines, never run here
 import adapter from "../../../assets/hooks-runtime/host-bridge.cjs";
 import { buildOpencodeFlatContract } from "../../contexts/tools/domain/behaviours/opencode/opencode-build.model.js";
-import { declareBridgeHooks } from "../../contexts/tools/domain/bridges/event-bridge.js";
+import {
+  OPENCODE_BRIDGE_NATIVES,
+  opencodeBridge,
+} from "../../contexts/tools/domain/behaviours/opencode/opencode-hooks-bridge.model.js";
+import {
+  BRIDGE_RUNTIME_FILE,
+  declareBridgeHooks,
+} from "../../contexts/tools/domain/bridges/event-bridge.js";
 import { agentFrontmatterOf } from "../../contexts/tools/domain/formats/agents/agent-format.js";
 import {
   aiddCommandsUnder,
@@ -39,7 +46,7 @@ const DIRECTORY = ".opencode/";
 const TOOL_SUFFIX = ".opencode.md";
 
 const OPENCODE_FLAT_LAYOUT: FlatArtifactLayout = flatArtifactLayout(".opencode/", {
-  skills: "nested",
+  skills: "single-level",
   rules: "top-level-no-frontmatter",
   agent: { ext: ".md" },
 });
@@ -64,15 +71,14 @@ const FLAT_PLACEMENT = flatPlacement({
   namespacePrefix: "aidd-",
   globalFiles: {
     dir: "{home}/.config/opencode",
-    map: flatGlobalFilePath(DIRECTORY),
+    map: flatGlobalFilePath(OPENCODE_FLAT_LAYOUT),
   },
 });
 
 // OpenCode scans no "hooks" family: scripts land under `hooks/` per plugin and are never imported.
 const hooks = declareBridgeHooks(
   { toolId: "opencode", directory: DIRECTORY, adapter },
-  // SessionStart runs on the first event naming a session; `session.created` marks a new one.
-  ["session.created", "tool.execute.after", "session.idle", "tool.execute.before", "chat.message"],
+  OPENCODE_BRIDGE_NATIVES,
   {
     // The loader scans `{plugin,plugins}/*.{ts,js}` one level: only a plugin module or bridge fits.
     loaderEntry: {
@@ -80,14 +86,15 @@ const hooks = declareBridgeHooks(
       // The one hook filename that is, by convention, a plugin's own OpenCode plugin module.
       baseName: "opencode-plugin.js",
     },
-    bridgeRuntime: {
-      asset: "opencode-events.js",
-      path: `${DIRECTORY}hooks/opencode-events.js`,
-    },
+    bridgeRuntimes: [
+      { asset: "opencode-events.js", path: `${DIRECTORY}hooks/opencode-events.js` },
+      { asset: BRIDGE_RUNTIME_FILE, path: `${DIRECTORY}hooks/${BRIDGE_RUNTIME_FILE}` },
+    ],
   }
 );
 
 const hooksDelivery = flatHooksSupport(hooks);
+const [eventsRuntime, bridgeRuntime] = hooks.bridgeRuntimes;
 
 /** The MCP servers file, rewritten in place so the comments a person wrote in it stay. */
 const MCP_CONFIG: McpJsonDeclaration = {
@@ -117,9 +124,15 @@ export const opencode = defineAiTool(
         delivery: "section",
       },
       {
-        name: hooks.bridgeRuntime.asset,
+        name: eventsRuntime.asset,
         content: opencodeEvents,
-        destination: hooks.bridgeRuntime.path,
+        destination: eventsRuntime.path,
+        delivery: "runtime",
+      },
+      {
+        name: bridgeRuntime.asset,
+        content: opencodeBridge.runtime(),
+        destination: bridgeRuntime.path,
         delivery: "runtime",
       },
     ],

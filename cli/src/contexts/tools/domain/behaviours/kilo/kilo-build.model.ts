@@ -17,18 +17,27 @@ import type {
   FlatArtifactLayout,
   FlatHooksLoaderEntry,
 } from "../../../../../shared/domain/materialization/flat-paths.js";
-import type { FlatHooksRoute, HooksRouting } from "../../formats/hooks/descriptor.js";
-import { flatHooksArtifact } from "../../formats/hooks/flat-routes.js";
+import type {
+  FlatHooksRoute,
+  HooksDescriptor,
+  HooksRouting,
+} from "../../formats/hooks/descriptor.js";
+import {
+  bridgeRuntimeFiles,
+  flatHooksArtifact,
+  pluginLoaders,
+} from "../../formats/hooks/flat-routes.js";
 import { addTypedInstruction } from "../../formats/mcp/typed-instructions.js";
 import { buildTypedMcpFlatConfig } from "../../formats/mcp/typed-mcp-merge.js";
 import { collectTypedMcp } from "../../formats/mcp/typed-mcp-section.js";
 import { chooseOutputPath, type McpOutputPathCandidates } from "../../sections/mcp-section.js";
-import { generateKiloHooksBridge } from "./kilo-hooks-bridge.model.js";
+import { kiloBridge } from "./kilo-hooks-bridge.model.js";
 
 /** Kilo's hooks as the profile declares them: a loader with no hooks file. */
 type KiloHooks = HooksRouting & {
   readonly file?: never;
   readonly flat: FlatHooksRoute & { readonly loaderEntry: FlatHooksLoaderEntry };
+  readonly bridgeRuntimes: NonNullable<HooksDescriptor["bridgeRuntimes"]>;
 };
 
 /** What the profile declares for a flat build: its agent and command markdown and its config candidates. */
@@ -39,9 +48,10 @@ interface KiloFlatData {
 }
 
 function emitKiloConfig(
-  candidates: McpOutputPathCandidates,
-  { builtPlugins, pluginMcp, rulesGlobs, existing, assets }: ConfigArtifactInput
+  { hooks, candidates }: { hooks: KiloHooks; candidates: McpOutputPathCandidates },
+  input: ConfigArtifactInput
 ): readonly ConfigArtifactFile[] {
+  const { builtPlugins, pluginMcp, rulesGlobs, existing, assets } = input;
   const configPath = chooseOutputPath(candidates, (relPath) => existing.has(relPath));
   const incoming = collectTypedMcp(builtPlugins, pluginMcp);
   const asset = assets.get("kilo.json");
@@ -52,7 +62,7 @@ function emitKiloConfig(
     incoming,
   });
   const listed = rulesGlobs.reduce(addTypedInstruction, config);
-  return [{ path: configPath, content: listed }];
+  return [{ path: configPath, content: listed }, ...bridgeRuntimeFiles(hooks, input)];
 }
 
 export function buildKiloFlatContract(
@@ -80,15 +90,19 @@ export function buildKiloFlatContract(
       rules: rulesArtifact(layout),
       commands: commandsArtifact(layout, commandMarkdown),
       mcp: { supported: false, reason: "carried by the config artifact, not a file of its own" },
-      hooks: flatHooksArtifact(hooks, { tool: "kilo", bridge: generateKiloHooksBridge }),
+      hooks: flatHooksArtifact(hooks, { tool: "kilo", bridge: kiloBridge.generate }),
     },
     buildMarketplaceCatalog: null,
     buildMarketplaceEntry: null,
     configArtifact: {
       reads: () => config.tiers.flat(),
-      probes: () => [],
-      assets: { tool: "kilo", names: ["kilo.json"] },
-      emit: (input) => emitKiloConfig(config, input),
+      probes: (builtPlugins) =>
+        builtPlugins.flatMap((plugin) => pluginLoaders(hooks.flat.loaderEntry, plugin)),
+      assets: {
+        tool: "kilo",
+        names: ["kilo.json", ...hooks.bridgeRuntimes.map((runtime) => runtime.asset)],
+      },
+      emit: (input) => emitKiloConfig({ hooks, candidates: config }, input),
     },
   };
 }

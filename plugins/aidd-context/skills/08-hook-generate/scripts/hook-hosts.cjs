@@ -62,7 +62,7 @@ const HOSTS = {
     doc: CODEX_DOC,
     config: { path: ".codex/hooks.json", shape: "grouped: each event lists groups of a matcher and handlers", source: CODEX_DOC },
     cwd: { value: "the session's folder; reach the project through git rev-parse --show-toplevel", source: CODEX_DOC },
-    trust: { value: "review in /hooks after each change", source: CODEX_DOC },
+    trust: { value: "a trusted project, then review in /hooks after each change", source: CODEX_DOC },
     shell: { value: "Bash", command: "command", source: capture("codex-PreToolUse.json") },
     moments: {
       "session-start": moment("SessionStart", true, CODEX_DOC),
@@ -195,4 +195,10 @@ const HOSTS = {
 };
 const TOOLS = Object.keys(HOSTS);
 
-module.exports = { HOSTS, TOOLS, NAMES };
+// A model sees some tools under another name than its host's hooks match. Kept out of HOSTS so
+// --describe never shows the model a name it would copy into a matcher.
+const HOOK_NAMES = {
+  codex: { exec_command: { hook: "Bash", source: CODEX_DOC } },
+};
+
+module.exports = { HOSTS, TOOLS, NAMES, HOOK_NAMES };

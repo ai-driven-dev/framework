@@ -517,7 +517,9 @@ exports[`the data each registered profile declares > kilo 1`] = `
   "builds": [
     "flat",
   ],
-  "configFiles": {},
+  "configFiles": {
+    "aidd-bridge.js": ".kilo/hooks/aidd-bridge.js",
+  },
   "directory": ".kilo/",
   "displayName": "Kilo Code",
   "distribution": {
@@ -590,7 +592,7 @@ exports[`the data each registered profile declares > kilo 1`] = `
     "flatLayout": {
       "namespacePrefix": "aidd-",
       "rules": "top-level-no-frontmatter",
-      "skillLayout": "nested",
+      "skillLayout": "single-level",
     },
     "kind": "flat",
   },
@@ -808,6 +810,7 @@ exports[`the data each registered profile declares > opencode 1`] = `
     "flat",
   ],
   "configFiles": {
+    "aidd-bridge.js": ".opencode/hooks/aidd-bridge.js",
     "opencode-events.js": ".opencode/hooks/opencode-events.js",
   },
   "directory": ".opencode/",
@@ -881,7 +884,7 @@ exports[`the data each registered profile declares > opencode 1`] = `
     "flatLayout": {
       "namespacePrefix": "aidd-",
       "rules": "top-level-no-frontmatter",
-      "skillLayout": "nested",
+      "skillLayout": "single-level",
     },
     "kind": "flat",
   },

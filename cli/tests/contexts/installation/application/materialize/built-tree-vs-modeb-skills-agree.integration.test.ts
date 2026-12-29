@@ -63,10 +63,10 @@ describe("opencode flat skills - built-tree route agrees with mode-B install rou
 
     expect(builtTree).toEqual(modeB);
     expect(modeB).toEqual([
-      ".opencode/skills/aidd-telemetry/01-cost/SKILL.md",
-      ".opencode/skills/aidd-telemetry/01-cost/scripts/telemetry-report.cjs",
-      ".opencode/skills/aidd-telemetry/package.json",
-      ".opencode/skills/aidd-telemetry/shared/attribution.cjs",
+      ".opencode/skills/aidd-telemetry-01-cost/SKILL.md",
+      ".opencode/skills/aidd-telemetry-01-cost/scripts/telemetry-report.cjs",
+      ".opencode/skills/aidd-telemetry-package.json",
+      ".opencode/skills/aidd-telemetry-shared/attribution.cjs",
     ]);
   });
 });
@@ -90,8 +90,8 @@ function pluginsByLeafSkillName(): Map<string, string[]> {
   return byLeaf;
 }
 
-// Nested skills share a leaf `name`, so nothing else stops two plugins shipping the same.
-describe("skill names across plugins, now that the plugin prefix is a directory", () => {
+// A leaf skill name is shared by no two plugins, whatever a tool's flat layout does with it.
+describe("skill names across plugins", () => {
   it("no two plugins ship a skill with the same leaf name", () => {
     const byLeaf = pluginsByLeafSkillName();
 
